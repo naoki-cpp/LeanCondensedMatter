@@ -709,6 +709,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** For a partition with k blocks the Möbius coefficient to the top is (−1)^(k−1)(k−1)!, yielding the ordinary joint-cumulant formula.
   - **Scope and assumptions:** Restricted partition families can have different incidence-algebra inverses.
 
+- **Arizmendi, Hasebe, Lehner and Vargas.** [Relations between cumulants in noncommutative probability](https://doi.org/10.1016/j.aim.2015.03.029).
+  - **Basis and significance:** [Theorem 2.5, (2.3), (2.10) and item (1) after (2.12)](https://arxiv.org/pdf/1408.2977#page=6) relate classical cumulants over all set partitions to the logarithm of the normalized exponential generating function.
+  - **Scope and assumptions:** This is not the free-cumulant transform. Connected weights must separately reproduce the moments on every finite label set.
+
 - **Zwiernik.** [L-cumulants, L-cumulant embeddings and algebraic statistics](https://arxiv.org/abs/1011.1722).
   - **Basis and significance:** Condition (C3), pp. 21–22, identifies upper intervals with partitions of existing blocks. Inversion depends on block count, not element labels.
   - **Scope and assumptions:** Constrained partition posets need not have ordinary upper intervals.

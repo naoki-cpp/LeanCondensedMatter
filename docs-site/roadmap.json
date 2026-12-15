@@ -321,7 +321,8 @@
       ],
       "milestones": [
         {
-          "status": "proved"
+          "status": "proved",
+          "scope": "In a commutative ring, μ(π, σ) factors over the blocks of σ whenever π refines σ"
         }
       ],
       "details": {
@@ -340,12 +341,13 @@
       ],
       "milestones": [
         {
-          "status": "proved"
+          "status": "proved",
+          "scope": "Each block containing k finer blocks contributes (−1)^(k−1)(k−1)! over ℤ; the empty product is one"
         }
       ],
       "details": {
-        "label": "combinatorics",
-        "path": "docs/roadmaps/combinatorics.md#partition-lattice-möbius-theory"
+        "label": "integer coefficients",
+        "path": "docs/roadmaps/combinatorics.md#explicit-möbius-coefficients"
       }
     },
     {
@@ -360,7 +362,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Nonempty supports; m(∅) = 1, κ(∅) = 0 for global inversion. Weighted uniqueness by additive and top-weight cancellation; recursive inverse for top weight one"
+          "scope": "Commutative ring: inversion on nonempty supports; m(∅) = 1 and κ(∅) = 0 for global inversion. Weighted uniqueness needs cancellation; the recursive inverse uses top weight one"
         }
       ],
       "details": {
@@ -370,26 +372,7 @@
     },
     {
       "id": "R017",
-      "title": "Mixed cumulants vanish when normalized moments factor on every subset across disjoint regions",
-      "tracks": [
-        "B"
-      ],
-      "areas": [
-        "Math"
-      ],
-      "milestones": [
-        {
-          "status": "proved"
-        }
-      ],
-      "details": {
-        "label": "combinatorics",
-        "path": "docs/roadmaps/combinatorics.md#cumulants-and-independence"
-      }
-    },
-    {
-      "id": "R018",
-      "title": "Formal log of a unit-constant moment EGF",
+      "title": "Vanishing of mixed cumulants across independent regions",
       "tracks": [
         "B"
       ],
@@ -399,12 +382,32 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Over a commutative ℚ-algebra, n![Xⁿ] log Z gives the cumulant and, when moments match multiplicative weights, the connected contribution"
+          "scope": "For disjoint A, B and commutative-ring moments with m(∅) = 1, factorization on every subset of A ∪ B gives κ(T) = 0 for T ⊆ A ∪ B meeting both regions"
         }
       ],
       "details": {
-        "label": "Math/RingTheory/PowerSeries/Cumulant.lean",
-        "path": "LeanCondensedMatter/Math/RingTheory/PowerSeries/Cumulant.lean"
+        "label": "combinatorics",
+        "path": "docs/roadmaps/combinatorics.md#cumulants-and-independence"
+      }
+    },
+    {
+      "id": "R018",
+      "title": "Classical cumulants from the moment exponential generating function",
+      "tracks": [
+        "B"
+      ],
+      "areas": [
+        "Math"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Over a commutative ℚ-algebra with Z(0) = 1, n![Xⁿ] log Z gives classical cumulants. Connected weights require matching moments on every finite label set"
+        }
+      ],
+      "details": {
+        "label": "formal logarithm",
+        "path": "docs/roadmaps/combinatorics.md#formal-log-bridge"
       }
     },
     {
@@ -471,8 +474,8 @@
         }
       ],
       "details": {
-        "label": "linked-cluster theorem",
-        "path": "docs/roadmaps/linked-cluster-theorem.md#open-work"
+        "label": "analytic sources",
+        "path": "docs/roadmaps/linked-cluster-theorem.md#analytic-source-functional"
       }
     },
     {
@@ -615,12 +618,12 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Bounded V on [0, β], β ≥ 0, ‖1‖ ≤ 1. Volterra uniqueness also assumes globally continuous V and continuous solutions"
+          "scope": "On [0, β] with β ≥ 0 and bounded V, ‖1‖ ≤ 1 gives uniform convergence. For globally continuous V, uniqueness among continuous Volterra solutions does not need the unit bound"
         }
       ],
       "details": {
-        "label": "Math/Analysis/Dyson/",
-        "path": "LeanCondensedMatter/Math/Analysis/Dyson/"
+        "label": "bounded Dyson series",
+        "path": "docs/roadmaps/operator-algebra.md#bounded-dyson-series"
       }
     },
     {
@@ -784,8 +787,8 @@
         }
       ],
       "details": {
-        "label": "second-quantization status",
-        "path": "docs/roadmaps/second-quantization-status.md"
+        "label": "algebraic evolution",
+        "path": "docs/roadmaps/second-quantization-status.md#algebraic-imaginary-time-evolution"
       }
     },
     {
@@ -829,7 +832,7 @@
       ],
       "details": {
         "label": "two-point and 1PI boundary",
-        "path": "docs/roadmaps/linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants"
+        "path": "docs/roadmaps/linked-cluster-theorem.md#two-point-series-and-self-energy"
       }
     },
     {
@@ -850,7 +853,8 @@
       ],
       "details": {
         "label": "thermal expectation architecture",
-        "path": "docs/roadmaps/thermal-expectation-architecture.md"
+        "path": "docs/roadmaps/thermal-expectation-architecture.md",
+        "summaryAnchor": "generic-pairing-recursion"
       }
     },
     {
@@ -869,8 +873,8 @@
         }
       ],
       "details": {
-        "label": "second-quantization status",
-        "path": "docs/roadmaps/second-quantization-status.md"
+        "label": "bosonic fields",
+        "path": "docs/roadmaps/second-quantization-status.md#bosonic-fields-and-wick-factorization"
       }
     },
     {
@@ -952,12 +956,12 @@
         },
         {
           "status": "idea",
-          "scope": "Hamiltonian and product domains, completed Dyson evolution, analytic Gibbs expansion under stability hypotheses and infinite-mode or thermodynamic limits"
+          "scope": "Control interacting domains, Dyson products and thermodynamic limits; distinguish analytic convergence from fixed-order remainder bounds"
         }
       ],
       "details": {
-        "label": "completed-space boundary",
-        "path": "docs/roadmaps/completed-space-and-infinite-mode.md#open-work"
+        "label": "interacting domains",
+        "path": "docs/roadmaps/completed-space-and-infinite-mode.md#interacting-fock-domains-and-convergence"
       }
     },
     {
@@ -972,11 +976,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Finite configurations and nonnegative intervals: entire unnormalized one- and two-insertion traces, cut factorization and stable two-insertion order. Measurable, locally bounded integrands matching the ordered trace at strictly decreasing interaction times give the two-insertion coefficient convolution"
+          "scope": "Finite configurations and nonnegative intervals: entire unnormalized one- and two-insertion traces. The two-cut convolution assumes measurable, locally bounded integrands matching the trace at strictly decreasing interaction times, including insertion ties. Formal bilinears use stable order"
         },
         {
           "status": "idea",
-          "scope": "Check the trace identity and signs for fermionic fields, normalize near zero coupling and extend to arbitrary insertion counts"
+          "scope": "Match fermionic insertion coefficients to interacting traces with the correct signs and free normalization, divide by the partition ratio near zero coupling and extend to arbitrary insertion counts"
         }
       ],
       "details": {
@@ -1238,7 +1242,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Binary and finite-family complex scalar integrals with measurable locally bounded factors; fixed-size owner and family-order versions"
+          "scope": "For real β, the product of ordered integrals of measurable locally bounded complex factors equals the sum of their order-preserving shuffle integrals"
         }
       ],
       "details": {
@@ -1282,7 +1286,7 @@
       "milestones": [
         {
           "status": "idea",
-          "scope": "Resolve review decisions by exact name, separate theorem premises from axioms and link replacement evidence to compiled consumers"
+          "scope": "Derive review flags from unambiguous catalog entries, distinguish premises from axioms and reconcile theorem uses with compiled consumers"
         }
       ],
       "details": {

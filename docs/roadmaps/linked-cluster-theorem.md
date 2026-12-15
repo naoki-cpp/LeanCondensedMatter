@@ -19,7 +19,7 @@ supplies the common moment identity. The public theorem uses replica counting;
 the [independent inversion proof](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/Inversion.lean)
 is a checked example that also covers order zero.
 
-## Analytic log-partition theorem
+### Analytic log-partition theorem
 
 For the same vertices and `0 ≤ β`, write `H(λ) = H₀ + λV` and
 `Q(λ) = Tr(exp(-β H(λ)))`. The [analytic bridge](../../LeanCondensedMatter/SecondQuantization/Common/Perturbation/AnalyticLinkedCluster.lean)
@@ -61,12 +61,23 @@ and `hasFPowerSeriesAt_dysonTwoInsertionTrace` give the Taylor series at zero.
   gives regularity even at nonzero `μ`. The [atomic sign and dispersion shift](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/MixedTimeOrdering.lean)
   are known; matching the signed Gibbs expectation to the trace above remains open.
 
-For two **number-conserving bilinears** in this model, the connected series subtracts the product
-of normalized single-observable moments by definition. At `0 ≤ β`,
+**Two number-conserving bilinears.** The [formal kernel expansion](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservable.lean)
+`bilinearObservableDysonSeries_eq_four_fields` reduces each coefficient to
+four elementary fields. At equal insertion times the left bilinear comes
+first, not the average of both orders. For `β ≥ 0` division by the normalized
+vacuum series removes vacuum components. Subtracting the product of the two
+normalized one-observable moments gives the connected series:
 [`connectedBilinearObservableDysonSeries_eq_partitionSum`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservable.lean)
 removes only `{0,1} | {2,3}` from the four-field partition sum, not all disconnected
 partitions. [`constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservableThermal.lean)
 identifies the free Gibbs cumulant at order zero.
+
+**Normalization target.** Write `Q(λ)` for the interacting partition function
+and `T(λ)` for an unnormalized insertion trace with the same generator.
+Match free-Gibbs-weighted coefficients to those of `T(λ)/Q(0)`, then divide by
+`Q(λ)/Q(0)` near zero coupling on a nonempty configuration space. Prove
+the resulting identity for arbitrary insertion counts, tracking charged
+field factors and the order at ties.
 
 ## Statistics-independent moment boundary
 
@@ -130,20 +141,6 @@ uses `0 ≤ β`, dispersion `ε − μ` and [external-field factors](../../LeanC
 `grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries`
 also requires a **nonempty even** subset.
 
-**Two fields.** `vacuumFreeExternalInsertionDysonSeries_eq_connected_two` and
-`connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant` hold for any real `β`.
-Annihilation at `τ` and creation at `τ'` give the physical-H factor `exp(μ(τ' − τ))`.
-`partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDysonSeries`
-requires `0 ≤ β` and divides out a vacuum series of constant coefficient one.
-
-**One-particle irreducibility.** `unamputatedOneParticleIrreducibleTwoPointDysonSeries`
-takes a single dispersion with no separate `μ` factor. It retains both external
-propagators and [requires a nonempty interaction sector](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/Core/Diagram.lean).
-The **full** graph must be connected before and after removal of any single
-internal pair, keeping other parallel pairs. For a preconnected finite-leg pairing with even
-unmarked arities, [`PairingOn.preconnected_withoutPair_iff_marked_connected`](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VertexGraph.lean)
-reduces this test to reachability among marked vertices.
-
 ### Formal source targets
 
 These two problems use the normalized formal moments above. Neither requires
@@ -165,6 +162,39 @@ convergence in the interaction strength or a path integral.
   exclude only the partition separating the bilinears. In the free case both
   cross pairings retain their fermionic signs.
 
+## Two-point series and self-energy
+
+For two fields on finitely many fermionic modes with number-conserving
+quartic vertices, removing vacuum components leaves a connected series.
+Both external propagators remain.
+
+[The two-field identities](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetMoment.lean)
+`vacuumFreeExternalInsertionDysonSeries_eq_connected_two` and
+`connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant` hold for any real `β`.
+Annihilation at `τ` and creation at `τ'` give the physical-H factor `exp(μ(τ' − τ))`.
+`partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDysonSeries`
+requires `0 ≤ β` and divides out a vacuum series of constant coefficient one.
+
+The [Dyson product](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/MixedTimeOrdering.lean)
+has the exchange sign, not the overall minus sign of the
+[Green function](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/GrandCanonicalFreeGreenFunction.lean).
+At zero coupling and equal times, the stable annihilation–creation order
+gives `1 − fᵢ` on one mode with Fermi occupation `fᵢ`. The midpoint Green
+function instead gives `fᵢ − 1/2`.
+
+**One-particle irreducibility.** `unamputatedOneParticleIrreducibleTwoPointDysonSeries`
+takes a single dispersion with no separate `μ` factor. It retains both external
+propagators and [requires a nonempty interaction sector](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/Core/Diagram.lean).
+The **full** graph must be connected before and after removal of any single
+internal pair, keeping other parallel pairs. For a preconnected finite-leg pairing with even
+unmarked arities, [`PairingOn.preconnected_withoutPair_iff_marked_connected`](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VertexGraph.lean)
+reduces this test to reachability among marked vertices.
+
+**Target.** Factor the connected sum into chains of bridge-free components,
+including the ordering signs and sums over internal labels. Fix the Green
+function convention and an invertible free propagator before removing the
+two external legs and identifying the Dyson self-energy.
+
 ## Higher-point diagram-selection boundary
 
 For `2E > 0` fields, [`vacuumFreeExternalComponentPolynomial_coeff_one`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/DysonSeries.lean)
@@ -172,13 +202,12 @@ selects diagrams with a single component at fixed order, assuming no vacuum bubb
 
 ## Open work
 
-- **R044:** Match the weighted two-insertion products on each chamber, including
-  free Gibbs normalization. Justify division by the partition function near zero
-  coupling on nonempty configuration spaces; extend to arbitrary insertion counts.
-- **R021:** Construct the analytic signed source functional and identify its
-  connected coefficients with the formal source cumulants.
-- **R037:** Derive two-point bridge-component chains, amputate the external
-  propagators and identify the Dyson self-energy.
-- **R043:** Control interacting completed-space domains and bosonic Dyson
-  convergence under stability hypotheses. Infinite-mode and thermodynamic
-  limits require separate estimates.
+### Analytic source functional
+
+With finitely many Grassmann sources, the source polynomial terminates.
+Analyticity in the interaction strength is a separate requirement.
+Construct its coefficients from [normalized thermal traces](#analytic-thermal-insertion-traces)
+on a common neighborhood of zero coupling. Set the source-free term to one.
+Show that the Taylor coefficients of the source logarithm reproduce the
+[signed formal cumulants](#formal-source-targets). This requires no
+infinite-volume limit.
