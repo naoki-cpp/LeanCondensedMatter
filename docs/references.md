@@ -504,9 +504,10 @@ The sources below identify mathematical results, physical modeling choices and n
 
 ### Disorder, kinetic theory and model benchmarks
 
-- **Ado, Dmitriev, Ostrovsky and Titov.** [Sensitivity of anomalous Hall effect to disorder correlations](https://arxiv.org/abs/1710.09354).
-  - **Basis and significance:** Section II fixes p₀=√(ε²−m²) in the paper's units. Eqs. (11)–(13) define the Dirac factor; §III.B, Eqs. (18)–(22), distinguish the normalized first harmonic, transport rate and Drude conductivity.
-  - **Scope and assumptions:** The Fermi-circle reduction assumes metallic on-shell kinematics and a disorder approximation, not an exact finite-cutoff identity.
+- **Ado, Dmitriev, Ostrovsky and Titov.** [Sensitivity of anomalous Hall effect to disorder correlations](https://doi.org/10.1103/PhysRevB.96.235148).
+  - **Basis and significance:** [§II.B, Eqs. (6)–(13)](https://arxiv.org/pdf/1710.09354v1#page=3) give the quadratic denominator width Γ, the pole half-width Γ/(2ε) and the Dirac factor. §III.B, Eqs. (18)–(22), distinguish the normalized first harmonic, transport rate and Drude conductivity.
+  - **Scope and assumptions:** The on-shell reduction uses p₀=√(ε²−m²) in the metallic regime, not an exact finite-cutoff identity. For white noise α₁=0 in Eq. (6).
+  - **Sign convention:** In arXiv v1, Eq. (9) prints only +i/(2τ) under both labels. Use the retarded plus and advanced minus signs of Eq. (7), consistent with the adjoint relation after [Eq. (8) of the earlier paper](https://arxiv.org/pdf/1504.03658#page=3).
 
 - **Culcer, Sekine and MacDonald.** [Inter-band coherence response to electric fields in crystals](https://doi.org/10.1103/PhysRevB.96.035106).
   - **Basis and significance:** [Sections IV.A–B](https://arxiv.org/pdf/1612.06865#page=5) give the Born double commutator (24) and resolve the switched integral (26) into on-shell (27) and principal-value (28) terms.
