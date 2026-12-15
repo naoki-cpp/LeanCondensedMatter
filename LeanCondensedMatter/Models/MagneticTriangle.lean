@@ -18,7 +18,7 @@ set_option linter.style.header false
 
 A spinless particle hops around (0,0), (1,0), (0,1) with the same oriented
 amplitude `-z` on each edge, in units q = ℏ = 1. With `z = exp(iφ)`, the
-loop phase is 3φ. Coordinate conjugation reverses the flux. We choose the
+Peierls phase around the loop is 3φ. Coordinate conjugation reverses the flux. We choose the
 stationary *coherent* uniform vector, not the maximally mixed state.
 
 The Peierls source conjugates H by exp(i A⋅X); the measured current is
@@ -177,7 +177,6 @@ theorem expectation_current_commutator (z : ℂ) :
   simp [Matrix.trace, J, Fin.sum_univ_three, Matrix.mul_apply, velocity_apply, coord, hamiltonian]
   ring_nf
   simp
-  ring
 
 /-- The full finite-window conductivity, including its contact and volume
 normalization, has odd Hall part under flux reversal at every duration. -/
