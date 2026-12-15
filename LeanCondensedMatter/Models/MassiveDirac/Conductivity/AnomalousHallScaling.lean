@@ -13,6 +13,8 @@ set_option linter.style.header false
 The tensor already contains the trace and momentum normalization. The dimensionless
 coordinates in units of e²/h are its xx component and antisymmetric Hall projection.
 Planar isotropy identifies the latter with the ordered xy component here.
+The dispersion is the pure cone, not the fixed-p_z scalar-quadratic model
+of Onoda, Sugimoto and Nagaosa ([Eq. (2)](https://arxiv.org/pdf/cond-mat/0605580#page=2)).
 
 At fixed W > 0, taking η → 0⁺ requires the renormalization bound and nonzero ladder
 determinant below. The W → 0⁺ limit of the Hall boundary matches the non-crossing

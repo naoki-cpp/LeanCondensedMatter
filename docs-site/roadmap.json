@@ -1419,7 +1419,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Normalized Born–ladder surface response of the pure Dirac cone: conditional zero-broadening limit, then non-crossing weak-disorder Hall limit"
+          "scope": "Pure-cone conditional zero-broadening then non-crossing weak-disorder Hall limit; distinct fixed-longitudinal-momentum quadratic bands, interband curvature and resonance edge"
         },
         {
           "status": "idea",

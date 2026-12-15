@@ -651,12 +651,19 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Scope and assumptions:** Both inverses must exist. For real strength and conjugate scalar retarded and advanced loops, division by `2i` recovers the optical theorem [after Eq. (59)](https://arxiv.org/pdf/cond-mat/9803076#page=9). The ordered identity alone does not determine a scattering rate.
 
 - **Onoda, Sugimoto and Nagaosa.** [Intrinsic vs. extrinsic anomalous Hall effect in ferromagnets](https://arxiv.org/abs/cond-mat/0605580).
-  - **Basis and significance:** The intrinsic/extrinsic Hall classification depends on disorder and spin-orbit energy scales, motivating explicit transport regimes.
-  - **Scope and assumptions:** A finite algebraic kernel decomposition alone does not prove clean/dirty mechanism scaling.
+  - **Basis and significance:** [Eq. (2) and Fig. 1](https://arxiv.org/pdf/cond-mat/0605580#page=2)
+    fix the scalar-quadratic clean Hamiltonian at fixed longitudinal momentum. Figure 1 labels
+    the upper branch ε₋ and measures its minimum from the lower-band bottom to define the resonance energy.
+  - **Scope and assumptions:** The clean two-band spectrum does not imply cancellation between
+    longitudinal slices, the Keldysh disorder closure or transport scaling.
 
 - **Onoda, Sugimoto and Nagaosa.** [Quantum transport theory of anomalous electric, thermoelectric, and thermal Hall effects in ferromagnets](https://arxiv.org/abs/0712.0210).
-  - **Basis and significance:** The quantum transport formulation connects Green functions, self-energy and vertex corrections in electric, thermal and thermoelectric Hall coefficients.
-  - **Scope and assumptions:** Model-dependent disorder closures and thermal-current corrections cannot be transferred to arbitrary operators without derivation.
+  - **Basis and significance:** [Eqs. (10b), (11)](https://arxiv.org/pdf/0712.0210#page=4)
+    give the quadratic avoided crossing and its momentum-space curvature. In the
+    [connection convention of Eq. (3)](https://arxiv.org/pdf/0712.0210#page=2),
+    compare the band sign in Eq. (11) only after translating the reversed branch labels.
+  - **Scope and assumptions:** The clean slice checks the band geometry; impurity and
+    thermal response require their own derivations.
 
 - **Marsiglio and Pavelich.** [The tight-binding formulation of the Kronig-Penney model](https://doi.org/10.1038/s41598-017-17223-2).
   - **Basis and significance:** The square-barrier relation continues κ→ik above the barrier, converting hyperbolic terms to trigonometric terms and fixing the coefficient sign.
