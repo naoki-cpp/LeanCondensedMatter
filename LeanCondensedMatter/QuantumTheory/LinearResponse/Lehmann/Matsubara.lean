@@ -11,7 +11,7 @@ set_option linter.style.header false
 /-!
 # Finite Gibbs Matsubara response
 
-For a bosonic Matsubara energy `ν = 2π n / β`, the connected Euclidean Fourier
+For every bosonic Matsubara energy `ν = 2π n / β`, `n : ℤ`, the connected Euclidean Fourier
 coefficient equals the finite complex-energy Lehmann response at `z = iν`
 plus a static term `β C` only when `ν = 0`. For positive `ν` and `hbar`
 this is the fixed-rate response at `omega = 0, eta = ν / hbar`.
@@ -40,14 +40,15 @@ def finiteLehmannTableConnectedEuclidean
     (∑ m, (table.probability m : ℂ) * table.matrixA m m) *
       (∑ n, (table.probability n : ℂ) * table.matrixB n n)
 
-/-- The positive bosonic Matsubara phase returns to one at inverse temperature `β`. -/
-theorem exp_bosonicMatsubaraEnergy_mul_beta (β : ℝ) (hβ : β ≠ 0) (n : ℕ) :
+/-- The bosonic phase is periodic for all integer indices (Allen, arXiv:cond-mat/0407777,
+after Eq. (6)). This alone does not give a convergent retarded integral. -/
+theorem exp_bosonicMatsubaraEnergy_mul_beta (β : ℝ) (hβ : β ≠ 0) (n : ℤ) :
     Complex.exp (Complex.I * ((2 * Real.pi * (n : ℝ) / β : ℝ) : ℂ) * (β : ℂ)) = 1 := by
   rw [show Complex.I * ((2 * Real.pi * (n : ℝ) / β : ℝ) : ℂ) * (β : ℂ) =
     (n : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) by
       push_cast
       field_simp [hβ]]
-  exact Complex.exp_nat_mul_two_pi_mul_I n
+  exact Complex.exp_int_mul_two_pi_mul_I n
 
 /-- The periodic bosonic transform of a single exponential mode.
 The constant mode contributes `β` only at zero gap and zero frequency;
@@ -212,15 +213,14 @@ theorem connectedCorrelation_imaginaryTime_eq_finiteLehmannTable
     (data.hamiltonian_apply_basis mn.2) (data.hamiltonian_apply_basis mn.1)]
   ring
 
-omit [Fintype ι] in
-/-- The positive Matsubara coefficient of the connected operator Gibbs
-correlation equals the physical fixed-rate retarded response. The inverse
-temperature enters only through the state and the positive Matsubara energy.
-Neither a thermodynamic limit nor a zero-frequency limit is taken. -/
-theorem integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility
-    [Finite ι] [Nonempty ι] (system : BoundedFreeSystem H)
+/-- In the Gibbs state the connected operator correlation splits into the regular
+Lehmann response and a static covariance on the full integer grid. At zero index
+the covariance includes all equal-energy pairs, not just identical basis vectors
+(Watzenböck et al., arXiv:2112.02903, Eqs. (30)–(31)). -/
+theorem integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode
+    [Nonempty ι] (system : BoundedFreeSystem H)
     (data : EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H)
-    (β : ℝ) (hβ : 0 < β) (n : ℕ) (hn : 0 < n)
+    (β : ℝ) (hβ : β ≠ 0) (n : ℤ)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
     let ν := 2 * Real.pi * (n : ℝ) / β
     (∫ τ in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
@@ -228,9 +228,10 @@ theorem integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility
         (fun X => (eigenbasisGibbsDensityOperator data.basis data.energy β
           (eigenbasisGibbsSummable_of_finite data.energy β)).expectation X)
         (imaginaryTimeEvolution system.hamiltonian τ A) B) =
-      adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
-        (eigenbasisNormalizedFunctional system data) A B 0 (ν / system.hbar) := by
-  let _ := Fintype.ofFinite ι
+      finiteLehmannTableComplexEnergyResponse (finiteLehmannTableOfEigenbasis system data A B)
+          (Complex.I * (ν : ℂ)) +
+        (if n = 0 then (β : ℂ) else 0) *
+          (finiteLehmannTableOfEigenbasis system data A B).zeroModeCovariance := by
   have hρ : eigenbasisDensityOperator system data =
       eigenbasisGibbsDensityOperator data.basis data.energy β
         (eigenbasisGibbsSummable_of_finite data.energy β) := by
@@ -246,13 +247,39 @@ theorem integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility
     (imaginaryTimeEvolution system.hamiltonian τ A) B) = _
   simp_rw [connectedCorrelation_imaginaryTime_eq_finiteLehmannTable system data A B]
   let ν := 2 * Real.pi * (n : ℝ) / β
-  have hν : 0 < ν := by unfold ν; positivity
   rw [integral_finiteLehmannTableConnectedEuclidean_eq_response_add_zeroMode
     (finiteLehmannTableOfEigenbasis system data A B) β ν
-    (exp_bosonicMatsubaraEnergy_mul_beta β hβ.ne' n) (fun i j _ => by
+    (exp_bosonicMatsubaraEnergy_mul_beta β hβ n) (fun i j _ => by
       change data.probability j = Real.exp ((data.energy i - data.energy j) * β) * data.probability i
-      rw [hp, hp, eigenbasisGibbsProbability_eq_exp_gap_mul data.energy β i j]),
-    ite_eq_right hν.ne', zero_mul, add_zero]
+      rw [hp, hp, eigenbasisGibbsProbability_eq_exp_gap_mul data.energy β i j])]
+  have hn : ν = 0 ↔ n = 0 := by simp [ν, div_eq_zero_iff, Real.pi_ne_zero, hβ]
+  simp only [hn]
+  rfl
+
+omit [Fintype ι] in
+/-- The positive Matsubara coefficient of the connected operator Gibbs
+correlation equals the physical fixed-rate retarded response. The inverse
+temperature enters only through the state and the positive Matsubara energy.
+Neither a thermodynamic limit nor a zero-frequency limit is taken. -/
+theorem integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility
+    [Finite ι] [Nonempty ι] (system : BoundedFreeSystem H)
+    (data : EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H)
+    (β : ℝ) (hβ : 0 < β) (n : ℤ) (hn : 0 < n)
+    (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
+    let ν := 2 * Real.pi * (n : ℝ) / β
+    (∫ τ in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
+      connectedCorrelation
+        (fun X => (eigenbasisGibbsDensityOperator data.basis data.energy β
+          (eigenbasisGibbsSummable_of_finite data.energy β)).expectation X)
+        (imaginaryTimeEvolution system.hamiltonian τ A) B) =
+      adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
+        (eigenbasisNormalizedFunctional system data) A B 0 (ν / system.hbar) := by
+  let _ := Fintype.ofFinite ι
+  dsimp only
+  let ν := 2 * Real.pi * (n : ℝ) / β
+  have hν : 0 < ν := by unfold ν; positivity
+  rw [integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode
+    system data A B β hβ.ne' n hp, ite_eq_right hn.ne', zero_mul, add_zero]
   have hresponse := finiteLehmannTableResponse_eq_complexEnergyResponse
     system.hbar 0 (ν / system.hbar) (finiteLehmannTableOfEigenbasis system data A B)
     system.hbar_pos.ne'
