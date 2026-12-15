@@ -156,22 +156,19 @@ private theorem upperBandProjectorOverlap_eq
   simp [diracPauliCoefficients]
   field_simp [hp, hq]
 
-/-- Gauge-independent scalar-disorder overlap weight between an upper-band state chosen on the
-positive `p_x` axis and a state at relative Fermi-circle angle `θ`. This is the canonical real
-representative of `Tr(P_+(p) P_+(p'))`; the theorem below proves the lossless complex-valued bridge
-in the metallic regime rather than projecting with `Complex.re`. -/
-def upperBandFermiSurfaceScalarOverlapWeight
-    (_v m fermiEnergy θ : ℝ) : ℝ :=
-  (1 + m ^ 2 / fermiEnergy ^ 2 +
-    (1 - m ^ 2 / fermiEnergy ^ 2) * Real.cos θ) / 2
+/-- The Dirac factor Δ(θ) of [Ado et al., Eqs. (11)–(13)](https://arxiv.org/pdf/1710.09354#page=3),
+the squared upper-band spinor overlap on the Fermi circle. At fixed energy the cone
+velocity cancels; the projector identity below still needs a nonzero velocity. -/
+def diracFactor (m fermiEnergy θ : ℝ) : ℝ :=
+  (1 + m ^ 2 / fermiEnergy ^ 2) / 2 + ((1 - m ^ 2 / fermiEnergy ^ 2) / 2) * Real.cos θ
 
 /-- The real overlap weight embeds back into `ℂ` as exactly the projector trace on the Fermi circle.
 This is the reality certificate for the physical scalar API whenever the Fermi radius is real and
 the Fermi energy is nonzero. -/
-theorem coe_upperBandFermiSurfaceScalarOverlapWeight_eq_projectorTrace
+theorem coe_diracFactor_eq_projectorTrace
     (v m fermiEnergy θ : ℝ) (hv : v ≠ 0)
     (hmF : |m| ≤ fermiEnergy) (hfermiEnergy : fermiEnergy ≠ 0) :
-    (upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy θ : ℂ) =
+    (diracFactor m fermiEnergy θ : ℂ) =
       Matrix.trace
         (bandProjector .upper v m (metallicFermiRadius v m fermiEnergy) 0 *
           bandProjector .upper v m
@@ -184,7 +181,7 @@ theorem coe_upperBandFermiSurfaceScalarOverlapWeight_eq_projectorTrace
     energy_polar_eq_radial, hE, zero_mul, add_zero,
     ← mul_assoc (metallicFermiRadius v m fermiEnergy), ← sq (metallicFermiRadius v m fermiEnergy),
     metallicFermiRadius_sq v m fermiEnergy hmF]
-  unfold upperBandFermiSurfaceScalarOverlapWeight
+  unfold diracFactor
   push_cast
   field_simp [hfermiEnergy, hv]
   ring

@@ -2,11 +2,10 @@ import LeanCondensedMatter.QuantumTheory.ScatteringRate
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.Rung
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate
-import LeanCondensedMatter.Transport.Analysis.FermiSurface
+import LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import Mathlib.Topology.Algebra.Order.Field
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -24,7 +23,7 @@ approach opposite sides of the resonance.
 
 The resulting scalar rung coefficient is connected to the microscopic transport-to-single-particle
 lifetime factor. Exact finite-cutoff normalization and arctangent evaluation are owned upstream by
-`BornCurrentVertexRung.lean`; no ultraviolet limit, Kubo conductivity, or exact disorder-average
+`Disorder.Vertex.Born.Rung`; no ultraviolet limit, Kubo conductivity, or exact disorder-average
 identification is made here.
 -/
 
@@ -123,33 +122,21 @@ theorem one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoeffi
   field_simp [hsum]
   ring
 
-/-- The microscopic weak-disorder RA rung is the first cosine moment of
-the shell gain kernel divided by its total loss weight. This identifies
-the scalar longitudinal rung with the normalized Boltzmann gain on the
-first angular harmonic, not merely the final lifetime ratio. -/
+/-- The longitudinal RA rung is the normalized first cosine moment of the
+Dirac factor for white noise ([Ado et al., Eq. (18)](https://arxiv.org/pdf/1710.09354#page=4)).
+Compute the gain directly rather than inferring it from the lifetime ratio. -/
 theorem continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean
-    (v m probeEnergy : ℝ) (hprobe : probeEnergy ≠ 0) :
+    (m probeEnergy : ℝ) (hprobe : probeEnergy ≠ 0) :
     continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m probeEnergy =
-      AngularHarmonics.circleMean
-        (fun θ => upperBandFermiSurfaceScalarOverlapWeight v m probeEnergy θ * Real.cos θ) /
-      AngularHarmonics.circleMean (upperBandFermiSurfaceScalarOverlapWeight v m probeEnergy) := by
-  have hW : Continuous (upperBandFermiSurfaceScalarOverlapWeight v m probeEnergy) := by
-    unfold upperBandFermiSurfaceScalarOverlapWeight
-    fun_prop
-  have hmoment := circleTransportRate_eq_mean_sub_cos
-    (upperBandFermiSurfaceScalarOverlapWeight v m probeEnergy) hW
-  change isotropicUpperBandTransportAngularWeight v m probeEnergy =
-    isotropicUpperBandSingleParticleAngularWeight v m probeEnergy -
-      AngularHarmonics.circleMean
-        (fun θ => upperBandFermiSurfaceScalarOverlapWeight v m probeEnergy θ * Real.cos θ) at hmoment
-  have hsp := (isotropicUpperBandSingleParticleAngularWeight_pos v m probeEnergy).ne'
-  change _ = _ / isotropicUpperBandSingleParticleAngularWeight v m probeEnergy
-  rw [← sub_sub_cancel (1 : ℝ)
-      (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m probeEnergy),
-    one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-      m probeEnergy (by positivity),
-    ← isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight v m _ hprobe,
-    hmoment, sub_div, div_self hsp, sub_sub_cancel]
+      AngularHarmonics.circleMean (fun θ => diracFactor m probeEnergy θ * Real.cos θ) /
+        AngularHarmonics.circleMean (diracFactor m probeEnergy) := by
+  have hmean (a b : ℝ) :
+      AngularHarmonics.circleMean (fun θ => (a + b * Real.cos θ) * Real.cos θ) = b / 2 := by
+    simpa only [zero_add, one_mul, mul_zero, mul_one] using
+      AngularHarmonics.circleMean_mul_affineCosine a b 0 1
+  unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient diracFactor
+  rw [hmean, AngularHarmonics.circleMean_affineCosine]
+  field_simp
 
 /-- Solving the scalar ladder equation gives the transport-over-single-particle lifetime factor. -/
 theorem inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
