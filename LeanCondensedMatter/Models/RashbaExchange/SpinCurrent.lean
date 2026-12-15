@@ -4,6 +4,7 @@ import LeanCondensedMatter.QuantumTheory.SpinHalf
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Module
 
 set_option linter.style.header false
 
@@ -47,20 +48,61 @@ theorem conventionalSpinCurrentMatrix_eq
         SpinHalf.spinMatrix spinScale n +
       ((spinScale / 2 * params.rashbaVelocity *
         (if direction = 0 then -n 1 else n 0) : ℝ) : ℂ) • (1 : InternalSpace.PauliMatrix) := by
-  have hs : SpinHalf.spinMatrix spinScale n = ((spinScale / 2 : ℝ) : ℂ) •
-      ((n 0 : ℂ) • InternalSpace.pauliX + (n 1 : ℂ) • InternalSpace.pauliY +
-        (n 2 : ℂ) • InternalSpace.pauliZ) := by
-    simp only [SpinHalf.spinMatrix, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
-      LinearMap.smul_apply, InternalSpace.pauliCombination_eq_components]
+  let u : InternalSpace.PauliAxis → ℂ := fun a =>
+    InternalSpace.pauliAxisComponent a (n 0 : ℂ) (n 1 : ℂ) (n 2 : ℂ)
+  let c : ℂ := ((spinScale / 2 : ℝ) : ℂ)
+  let S := SpinHalf.spinMatrix spinScale n
+  have hs : S = c • InternalSpace.pauliCombination u := by
+    simp only [S, c, SpinHalf.spinMatrix, LinearMap.comp_apply,
+      LinearMap.restrictScalars_apply, LinearMap.smul_apply,
+      InternalSpace.pauliCombination_eq_components]
     rfl
-  rw [hs]
-  fin_cases direction <;>
-    ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [ConservationLaw.conventionalCurrent, LinearMap.symmetrizedProduct_eq,
-      velocityOperator, InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ,
-      smul_eq_mul] <;> ring_nf
-  all_goals simp only [Complex.I_sq]
-  all_goals ring
+  have hsym (v : InternalSpace.PauliAxis → ℂ) :
+      LinearMap.symmetrizedProduct (K := ℂ) (InternalSpace.pauliCombination v) S =
+        (c * dotProduct v u) • (1 : InternalSpace.PauliMatrix) := by
+    have hd : dotProduct u v = dotProduct v u := by
+      rw [InternalSpace.dotProduct_pauliAxis, InternalSpace.dotProduct_pauliAxis]
+      ring
+    have hc : InternalSpace.pauliCross v u + InternalSpace.pauliCross u v = 0 := by
+      funext a
+      cases a <;> simp [InternalSpace.pauliCross, InternalSpace.pauliAxisComponent,
+        cross_apply] <;> ring
+    have hcross :
+        Complex.I • InternalSpace.pauliCombination (InternalSpace.pauliCross v u) +
+          Complex.I • InternalSpace.pauliCombination (InternalSpace.pauliCross u v) = 0 := by
+      rw [← smul_add, ← map_add, hc, map_zero, smul_zero]
+    rw [hs, map_smul, LinearMap.symmetrizedProduct_eq,
+      InternalSpace.pauliCombination_mul_pauliCombination,
+      InternalSpace.pauliCombination_mul_pauliCombination, hd,
+      add_add_add_comm, hcross, add_zero, ← add_smul, smul_smul]
+    rw [show (1 / 2 : ℂ) * (dotProduct v u + dotProduct v u) = dotProduct v u by ring,
+      smul_smul]
+  have hX : LinearMap.symmetrizedProduct (K := ℂ) InternalSpace.pauliX S =
+      (c * (n 0 : ℂ)) • (1 : InternalSpace.PauliMatrix) := by
+    let v : InternalSpace.PauliAxis → ℂ := fun a =>
+      InternalSpace.pauliAxisComponent a 1 0 0
+    have hv : InternalSpace.pauliCombination v = InternalSpace.pauliX := by
+      simp [v, InternalSpace.pauliCombination_eq_components, InternalSpace.pauliAxisComponent]
+    rw [← hv, hsym]
+    simp [v, u, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliAxisComponent]
+  have hY : LinearMap.symmetrizedProduct (K := ℂ) InternalSpace.pauliY S =
+      (c * (n 1 : ℂ)) • (1 : InternalSpace.PauliMatrix) := by
+    let v : InternalSpace.PauliAxis → ℂ := fun a =>
+      InternalSpace.pauliAxisComponent a 0 1 0
+    have hv : InternalSpace.pauliCombination v = InternalSpace.pauliY := by
+      simp [v, InternalSpace.pauliCombination_eq_components, InternalSpace.pauliAxisComponent]
+    rw [← hv, hsym]
+    simp [v, u, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliAxisComponent]
+  have hOne : LinearMap.symmetrizedProduct (K := ℂ) (1 : InternalSpace.PauliMatrix) S = S := by
+    rw [LinearMap.symmetrizedProduct_comm, LinearMap.symmetrizedProduct_one_right]
+  change LinearMap.symmetrizedProduct (K := ℂ) (velocityOperator params direction px py) S = _
+  by_cases h : direction = 0
+  · simp only [velocityOperator, if_pos h, map_sub, map_smul, LinearMap.sub_apply,
+      LinearMap.smul_apply, hOne, hY, c, Complex.ofReal_mul, Complex.ofReal_neg]
+    module
+  · simp only [velocityOperator, if_neg h, map_add, map_smul, LinearMap.add_apply,
+      LinearMap.smul_apply, hOne, hX, c, Complex.ofReal_mul]
+    module
 
 /-- The actual clean two-level Rashba Hamiltonian with its positive time scale. -/
 noncomputable def rashbaPointFreeSystem
