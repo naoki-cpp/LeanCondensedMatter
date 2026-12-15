@@ -41,17 +41,14 @@ end Monoid
 variable [CommRing R]
 
 /-- Moment products are invariant under meeting with a fixed partition exactly when cumulant
-products are supported on its refinements (Zwiernik, 2012, Theorem 24, (i) ↔ (iii)). -/
+products are supported on its refinements (Zwiernik, arXiv:1011.1722, Theorem 5.2, (i) ↔ (iii)). -/
 theorem partitionProduct_inf_eq_iff_cumulant_support {m : Finset α → R} {T : Finset α}
     (σ : Finpartition T) :
     (∀ π : Finpartition T, partitionProduct m (π ⊓ σ) = partitionProduct m π) ↔
       ∀ π : Finpartition T, ¬ π ≤ σ → partitionProduct (cumulantFromMoment m) π = 0 := by
   classical
   let f : Finpartition T → R := partitionProduct (cumulantFromMoment m)
-  have hsum (π : Finpartition T) : (∑ ρ ∈ Finset.Iic π, f ρ) = partitionProduct m π := by
-    unfold f
-    rw [sum_Iic_partitionProduct_eq]
-    exact Finset.prod_congr rfl fun _ h => momentFromCumulant_cumulantFromMoment m (π.ne_bot h)
+  have hsum := sum_Iic_partitionProduct_cumulantFromMoment (S := T) m
   constructor
   · intro h π hπ
     have hcut (τ : Finpartition T) :
@@ -76,18 +73,15 @@ theorem cumulantFromMoment_eq_zero_of_straddles {m : Finset α → R} {A B : Fin
   have hd : Disjoint (T ⊓ A) (T ⊓ B) := hind.1.mono inf_le_right inf_le_right
   have ha : T ⊓ A ≠ ⊥ := fun h => hTB (inf_eq_left.mp (by simpa [h] using hu))
   have hb : T ⊓ B ≠ ⊥ := fun h => hTA (inf_eq_left.mp (by simpa [h] using hu))
-  have hne : T ⊓ A ≠ T ⊓ B := fun h => ha (hd.eq_bot_of_le h.le)
-  let σ : Finpartition T := ⟨{T ⊓ A, T ⊓ B}, (Finset.supIndep_pair hne).2 hd,
-    by simp only [Finset.sup_insert, Finset.sup_singleton, id, hu],
-    by simp only [Finset.mem_insert, Finset.mem_singleton, not_or]; exact ⟨ha.symm, hb.symm⟩⟩
-  have hA : T ⊓ A ∈ σ.parts := Finset.mem_insert_self _ _
-  have hB : T ⊓ B ∈ σ.parts := Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
+  let σ := (indiscrete ha).extend hb hd hu
+  have hA : T ⊓ A ∈ σ.parts := Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
+  have hB : T ⊓ B ∈ σ.parts := Finset.mem_insert_self _ _
   have hT0 : T ≠ ∅ := fun h => hTA (h ▸ bot_le)
   rw [← partitionProduct_top hT0 (cumulantFromMoment m)]
   apply (partitionProduct_inf_eq_iff_cumulant_support σ).mp _ ⊤
   · intro h
-    rw [top_le_iff.mp h] at hA hB
-    exact hne (parts_top_subsingleton T hA hB)
+    rw [top_le_iff.mp h] at hB
+    exact hTB (inf_eq_left.mp (Finset.mem_singleton.mp (parts_top_subset T hB)))
   · intro π
     rw [partitionProduct_eq_mul_of_isIndependentAcross hind hT (π ⊓ σ),
       partitionProduct_eq_mul_of_isIndependentAcross hind hT π, restrict_inf, restrict_inf,
@@ -96,14 +90,9 @@ theorem cumulantFromMoment_eq_zero_of_straddles {m : Finset α → R} {A B : Fin
 /-- The cumulant of a union of two nonempty independent regions vanishes. -/
 theorem cumulantFromMoment_eq_zero_of_isIndependentAcross {m : Finset α → R} {A B : Finset α}
     (hind : IsIndependentAcross m A B) (hA : A ≠ ⊥) (hB : B ≠ ⊥) :
-    cumulantFromMoment m (A ⊔ B) = 0 := by
-  have hAB := hind.1
-  refine cumulantFromMoment_eq_zero_of_straddles hind le_rfl ?_ ?_
-  · intro h
-    obtain ⟨x, hx⟩ := Finset.nonempty_iff_ne_empty.2 hB
-    exact (Finset.disjoint_left.1 hAB) (h (Finset.mem_union.2 (Or.inr hx))) hx
-  · intro h
-    obtain ⟨x, hx⟩ := Finset.nonempty_iff_ne_empty.2 hA
-    exact (Finset.disjoint_left.1 hAB) hx (h (Finset.mem_union.2 (Or.inl hx)))
+    cumulantFromMoment m (A ⊔ B) = 0 :=
+  cumulantFromMoment_eq_zero_of_straddles hind le_rfl
+    (fun h => hB (hind.1.symm.eq_bot_of_le (le_sup_right.trans h)))
+    (fun h => hA (hind.1.eq_bot_of_le (le_sup_left.trans h)))
 
 end Finpartition

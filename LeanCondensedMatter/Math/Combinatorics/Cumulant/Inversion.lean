@@ -61,18 +61,22 @@ theorem momentFromCumulant_cumulantFromMoment (m : Finset α → R)
   simpa only [cumulantFromMoment, ite_eq_right (show T ≠ ∅ from hT)] using
     (cumulantFromMoment_momentFromCumulant (cumulantFromMoment m) hT)
 
+/-- Refinement sums of cumulant products recover moment products. Only nonempty
+blocks occur, even for the empty partition, so no normalization of `m ∅` is needed. -/
+theorem sum_Iic_partitionProduct_cumulantFromMoment (m : Finset α → R)
+    {S : Finset α} (π : Finpartition S) :
+    (∑ ρ ∈ Finset.Iic π, partitionProduct (cumulantFromMoment m) ρ) = partitionProduct m π := by
+  rw [sum_Iic_partitionProduct_eq]
+  exact Finset.prod_congr rfl fun _ h => momentFromCumulant_cumulantFromMoment m (π.ne_bot h)
+
 /-- Möbius-weighted refinement sums factor into blockwise cumulants. -/
 theorem sum_Iic_mu_partitionProduct_eq (m : Finset α → R)
     {S : Finset α} (π : Finpartition S) :
     (∑ ρ ∈ Finset.Iic π, mu R ρ π * partitionProduct m ρ) =
       partitionProduct (cumulantFromMoment m) π := by
   classical
-  refine (moebius_inversion_bot (α := Finpartition S)
-    (partitionProduct (cumulantFromMoment m)) (partitionProduct m) ?_ π).symm
-  intro σ
-  rw [sum_Iic_partitionProduct_eq]
-  exact Finset.prod_congr rfl fun B hB =>
-    (momentFromCumulant_cumulantFromMoment m (σ.ne_bot hB)).symm
+  exact (moebius_inversion_bot (partitionProduct (cumulantFromMoment m)) (partitionProduct m)
+    (fun σ => (sum_Iic_partitionProduct_cumulantFromMoment m σ).symm) π).symm
 
 /-- The ordinary Möbius formula is the unit-weight specialization of the recursive inverse,
 including its zero value on empty support. -/
