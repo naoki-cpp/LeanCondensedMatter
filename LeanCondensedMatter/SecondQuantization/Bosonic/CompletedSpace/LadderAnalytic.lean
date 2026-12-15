@@ -128,18 +128,6 @@ theorem completedAnnihilate_adjoint_eq_completedCreate (i : Mode) :
   simpa only [inner_smul_left, completedBasisState, Common.inner_completedBasisState_left,
     Complex.conj_ofReal, Nat.cast_add_one] using ha
 
-/-- Completed bosonic creation is closed on its maximal weighted-shift domain. -/
-theorem completedCreate_isClosed (i : Mode) :
-    (completedCreate i).IsClosed := by
-  rw [← completedAnnihilate_adjoint_eq_completedCreate i]
-  exact LinearPMap.adjoint_isClosed (completedAnnihilate_denseDomain i)
-
-/-- Completed bosonic annihilation is closed on its maximal weighted-shift domain. -/
-theorem completedAnnihilate_isClosed (i : Mode) :
-    (completedAnnihilate i).IsClosed := by
-  rw [← completedCreate_adjoint_eq_completedAnnihilate i]
-  exact LinearPMap.adjoint_isClosed (completedCreate_denseDomain i)
-
 end
 end Bosonic
 end SecondQuantization

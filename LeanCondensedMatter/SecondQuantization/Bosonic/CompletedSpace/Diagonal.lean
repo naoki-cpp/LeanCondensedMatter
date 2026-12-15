@@ -55,17 +55,6 @@ theorem completedNumberOperator_comp_algebraicCore (i : Mode) :
     (Common.completedDiagonalOperator_comp_algebraicCore
       (fun n : Occupation Mode => (n i : ℂ)))
 
-/-- On the finite-support core, the completed free Hamiltonian agrees with the existing algebraic
-free bosonic Hamiltonian. -/
-theorem completedFreeHamiltonian_comp_algebraicCore (ε : Mode → ℝ) :
-    (completedFreeHamiltonian ε).toFun.comp
-        (Common.algebraicToCompletedDiagonalDomain
-          (fun n : Occupation Mode => (freeEigenvalue ε n : ℂ))) =
-      algebraicToCompleted.comp (freeHamiltonian ε) := by
-  simpa [completedFreeHamiltonian, algebraicToCompleted, freeHamiltonian] using
-    (Common.completedDiagonalOperator_comp_algebraicCore
-      (fun n : Occupation Mode => (freeEigenvalue ε n : ℂ)))
-
 end
 end Bosonic
 end SecondQuantization
