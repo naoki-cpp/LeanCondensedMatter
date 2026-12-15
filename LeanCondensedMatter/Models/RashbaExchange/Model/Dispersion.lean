@@ -70,7 +70,6 @@ private theorem spinOrbitEnergy_sq_eq (hm : 0 < p.effectiveMass) (px py : ℝ) :
         |p.exchangeSplitting| ^ 2 := by
   rw [spinOrbitEnergy_sq, spinOrbitEnergySq, kineticEnergy, sq_abs]
   field_simp [hm.ne']
-  ring
 
 /-- For positive effective mass the upper band attains its minimum at zero momentum. -/
 theorem isLeast_upperBandEnergy (hm : 0 < p.effectiveMass) :
@@ -146,7 +145,8 @@ theorem isLeast_lowerBandEnergy (hm : 0 < p.effectiveMass) :
       ring)
     refine ⟨⟨(r, 0), ?_⟩, ?_⟩
     · change K r 0 - E r 0 = _
-      simp only [hcomp r 0, hrE, sub_self, zero_pow (by decide : 2 ≠ 0), zero_div, add_zero]
+      rw [hcomp r 0, hrE]
+      simp
     · rintro _ ⟨⟨x, y⟩, rfl⟩
       change _ ≤ K x y - E x y
       rw [hcomp]
