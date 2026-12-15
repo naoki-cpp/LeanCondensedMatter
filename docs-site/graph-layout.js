@@ -5,10 +5,9 @@
  * Levels are negative for dependencies and positive for consumers. Both traversals share
  * the node cap; dependencies are visited first and truncation is reported to the caller.
  */
-export function buildGraphScene(byName, { root, direction = "both", depth: depthLimit = 2, accepts = () => true, maxNodes = 80 }) {
-  const MIN_BRANCH_ARC = 52;
-  const MIN_LEAF_ARC = 22;
-  function addTraversal(levels, accessor, sign) {
+export function* graphNeighborhood({ root, direction = "both", depth: depthLimit = 2,
+  accepts = () => true, maxNodes = 80, has }) {
+  function* addTraversal(levels, accessor, sign) {
     const visited = new Set([root]);
     const queue = [[root, 0]];
     let truncated = false;
@@ -16,11 +15,11 @@ export function buildGraphScene(byName, { root, direction = "both", depth: depth
     while (queue.length > 0) {
       const [name, depth] = queue.shift();
       if (depth >= depthLimit) continue;
-      const entry = byName.get(name);
+      const entry = yield name;
       if (!entry) continue;
 
       const neighbors = accessor(entry)
-        .filter((neighbor) => byName.has(neighbor))
+        .filter((neighbor) => has(neighbor))
         .filter((neighbor) => neighbor === root || accepts(neighbor))
         .sort((a, b) => a.localeCompare(b));
 
@@ -43,18 +42,49 @@ export function buildGraphScene(byName, { root, direction = "both", depth: depth
     return truncated;
   }
 
-  function collectNeighborhood() {
+  function* collectNeighborhood() {
     const levels = new Map([[root, 0]]);
     let truncated = false;
     if (direction === "dependencies" || direction === "both") {
-      truncated = addTraversal(levels, (entry) => entry.dependencies, -1) || truncated;
+      truncated = (yield* addTraversal(levels, (entry) => entry.dependencies, -1)) || truncated;
     }
     if (direction === "consumers" || direction === "both") {
-      truncated = addTraversal(levels, (entry) => entry.dependents, 1) || truncated;
+      truncated = (yield* addTraversal(levels, (entry) => entry.dependents, 1)) || truncated;
     }
     return { levels, truncated };
   }
 
+  return yield* collectNeighborhood();
+}
+
+function collectNeighborhood(byName, options) {
+  const traversal = graphNeighborhood({ ...options, has: (name) => byName.has(name) });
+  let step = traversal.next();
+  while (!step.done) step = traversal.next(byName.get(step.value));
+  return step.value;
+}
+
+export async function loadGraphNeighborhood(directory, getEntry, options) {
+  const rows = new Map();
+  async function get(name) {
+    if (!rows.has(name)) {
+      const row = await getEntry(name);
+      if (!row) throw new Error("Missing declaration in graph snapshot: " + name);
+      rows.set(name, row);
+    }
+    return rows.get(name);
+  }
+  const traversal = graphNeighborhood({ ...options, has: (name) => directory.has(name) });
+  let step = traversal.next();
+  while (!step.done) step = traversal.next(await get(step.value));
+  const neighborhood = step.value;
+  await Promise.all([...neighborhood.levels.keys()].map(get));
+  return { rows, neighborhood };
+}
+
+export function buildGraphScene(byName, { root, direction = "both", depth: depthLimit = 2, accepts = () => true, maxNodes = 80, neighborhood = null }) {
+  const MIN_BRANCH_ARC = 52;
+  const MIN_LEAF_ARC = 22;
   function chooseTreeParents(levels) {
     const parents = new Map();
     const ordered = [...levels.entries()]
@@ -211,6 +241,8 @@ export function buildGraphScene(byName, { root, direction = "both", depth: depth
   }
 
 
-  const { levels, truncated } = collectNeighborhood();
+  const { levels, truncated } = neighborhood ?? collectNeighborhood(byName, {
+    root, direction, depth: depthLimit, accepts, maxNodes,
+  });
   return { ...radialLayout(levels), levels, truncated };
 }

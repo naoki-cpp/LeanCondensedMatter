@@ -43,6 +43,30 @@ function decodeCompactIndex(index) {
   return rows;
 }
 
+function decodeSearchIndex(index) {
+  if (!index || index.version !== 1 || !Array.isArray(index.moduleNames) ||
+      !index.moduleNames.every((name) => typeof name === "string") ||
+      !Array.isArray(index.entries)) {
+    throw new Error("invalid declaration search index");
+  }
+  const names = new Set();
+  return index.entries.map((row) => {
+    if (!Array.isArray(row) || (row.length !== 4 && row.length !== 5)) {
+      throw new Error("invalid declaration search row");
+    }
+    const [name, moduleId, kind, generated, docString] = row;
+    if (typeof name !== "string" || names.has(name) ||
+        !Number.isInteger(moduleId) || moduleId < 0 || moduleId >= index.moduleNames.length ||
+        typeof kind !== "string" || typeof generated !== "boolean" ||
+        (row.length === 5 && typeof docString !== "string")) {
+      throw new Error("invalid declaration search row");
+    }
+    names.add(name);
+    return { name, module: index.moduleNames[moduleId], kind, generated,
+      ...(docString === undefined ? {} : { docString }) };
+  });
+}
+
 export function createCatalogData(fetchData = (...args) => fetch(...args), base = BASE_URL) {
   let modules = {};
   let statementModules = {};
@@ -56,27 +80,7 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
           if (response.status === 404) return null;
           if (!response.ok) throw new Error("failed to load declaration search: " + response.status);
           const index = await response.json();
-          if (!index || index.version !== 1 || !Array.isArray(index.moduleNames) ||
-              !index.moduleNames.every((name) => typeof name === "string") ||
-              !Array.isArray(index.entries)) {
-            throw new Error("invalid declaration search index");
-          }
-          const names = new Set();
-          return index.entries.map((row) => {
-            if (!Array.isArray(row) || (row.length !== 4 && row.length !== 5)) {
-              throw new Error("invalid declaration search row");
-            }
-            const [name, moduleId, kind, generated, docString] = row;
-            if (typeof name !== "string" || names.has(name) ||
-                !Number.isInteger(moduleId) || moduleId < 0 || moduleId >= index.moduleNames.length ||
-                typeof kind !== "string" || typeof generated !== "boolean" ||
-                (row.length === 5 && typeof docString !== "string")) {
-              throw new Error("invalid declaration search row");
-            }
-            names.add(name);
-            return { name, module: index.moduleNames[moduleId], kind, generated,
-              ...(docString === undefined ? {} : { docString }) };
-          });
+          return decodeSearchIndex(index);
         }).catch((error) => {
           searchRequest = undefined;
           throw error;
@@ -98,7 +102,17 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
               Number.isSafeInteger(row[key]) && row[key] >= 0)))) {
       throw new Error("invalid module summary");
     }
-    return data.groups;
+    if (data.directoryPath !== undefined &&
+        (typeof data.directoryPath !== "string" ||
+          !/^declaration-directories\/[a-f0-9]{64}\.json$/u.test(data.directoryPath))) {
+      throw new Error("invalid declaration directory path");
+    }
+    return data.groups.map((group) => data.directoryPath
+      ? { ...group, directoryPath: data.directoryPath } : group);
+  }
+
+  async function directory(path) {
+    return decodeSearchIndex(await loadShard(path, "declaration-directories"));
   }
 
   async function region(group) {
@@ -250,7 +264,7 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
       structuredUnavailable: structured.unavailable };
   }
 
-  return { overview, search, region, load, hasDeferredStatement, statement, presentation };
+  return { overview, search, directory, region, load, hasDeferredStatement, statement, presentation };
 }
 
 export const catalogData = createCatalogData();

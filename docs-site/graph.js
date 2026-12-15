@@ -1,5 +1,5 @@
 import { searchCatalog } from "./catalog-search.js";
-import { buildGraphScene } from "./graph-layout.js";
+import { buildGraphScene, loadGraphNeighborhood } from "./graph-layout.js";
 import { catalogData } from "./catalog-data.js";
 import { createGraphPresentation } from "./graph-presentation.js";
 import { readExplorerLocation, writeExplorerLocation } from "./explorer-location.js";
@@ -92,6 +92,11 @@ const composition = createExplorerComposition(ui);
 let moduleOverview = null;
 let moduleSummary = null;
 const regionRequests = new Map();
+const regionRows = new Map();
+let graphDirectory;
+let directoryRequest;
+let graphRevision = 0;
+let graphNeighborhoodCache;
 let declarationRequest;
 let locationRevision = 0;
 let searchRevision = 0;
@@ -157,7 +162,10 @@ function displayName(name) {
 }
 
 function moduleAllowed(name) {
-  return state.graphKind === "modules" || visibleDeclarations().allows(name, state.module);
+  if (state.graphKind === "modules") return true;
+  const entry = (moduleOverview ? state.theoremByName : graphDirectory ?? state.theoremByName).get(name);
+  return declarationAllowed(entry, state.kind, state.generated) &&
+    (state.module === "*" || entry.module === state.module);
 }
 
 function highlightMatches(entry) {
@@ -364,12 +372,54 @@ function setGraphModeChrome(focusTarget) {
 }
 
 function renderGraph({ preserveView = false } = {}) {
+  const revision = ++graphRevision;
+  ui.detail.querySelector(".graph-load-retry")?.remove();
+  if (state.graphKind === "modules" || moduleOverview || !graphDirectory) {
+    if (state.graphKind === "theorems" && moduleOverview) state.byName = state.theoremByName;
+    drawGraph({ preserveView });
+    return;
+  }
+  const { root, direction, depth, kind, generated, module } = state;
+  if (!root) return;
+  const key = JSON.stringify([root, direction, depth, kind, generated, module]);
+  const show = (result) => {
+    if (revision !== graphRevision || state.page !== "theorem" || state.root !== root) return;
+    graphNeighborhoodCache = { key, result };
+    state.byName = result.rows;
+    drawGraph({ preserveView, neighborhood: result.neighborhood });
+  };
+  if (graphNeighborhoodCache?.key === key) {
+    show(graphNeighborhoodCache.result);
+    return;
+  }
+  stopGraphCamera();
+  ui.graph.replaceChildren();
+  ui.graphStatus.textContent = "Loading graph neighborhood…";
+  loadGraphNeighborhood(graphDirectory, getRegionalEntry, {
+    root, direction, depth,
+    accepts: (name) => {
+      const entry = graphDirectory.get(name);
+      return declarationAllowed(entry, kind, generated) &&
+        (module === "*" || entry.module === module);
+    },
+  }).then(show).catch((error) => {
+    if (revision !== graphRevision || state.page !== "theorem") return;
+    console.error(error);
+    ui.graphStatus.textContent = "Graph neighborhood could not be loaded.";
+    const retry = element("button", "focus-button graph-load-retry", "Retry graph");
+    retry.type = "button";
+    retry.addEventListener("click", () => { retry.remove(); renderGraph(); });
+    ui.detail.append(retry);
+  });
+}
+
+function drawGraph({ preserveView = false, neighborhood = null } = {}) {
   if (!state.root || !state.byName.has(state.root)) return;
   stopGraphCamera();
 
   const previousView = preserveView ? state.viewBox : null;
   const { levels, truncated, positions, parents, children, branchFor, width, height, cx, cy } = buildGraphScene(state.byName, {
-    root: state.root, direction: state.direction, depth: state.depth, accepts: moduleAllowed,
+    root: state.root, direction: state.direction, depth: state.depth, accepts: moduleAllowed, neighborhood,
   });
   const presentation = createGraphPresentation(state.graphKind);
   const branchNames = [...new Set(branchFor.values())].filter((branch) => branch !== "root");
@@ -520,7 +570,8 @@ function badge(text, kind = "") {
 function relationSection(title, names) {
   const section = document.createElement("section");
   section.className = "relation-section";
-  const { entries } = declarationRelations(names, (name) => state.byName.has(name));
+  const { entries } = declarationRelations(names, (name) =>
+    state.byName.has(name) || (state.graphKind === "theorems" && graphDirectory?.has(name)));
   section.append(element("h3", "", `${title} (${entries.length})`));
   if (entries.length === 0) {
     section.append(element("p", "muted", "None"));
@@ -628,7 +679,43 @@ function writeLocation(push) {
   else history.replaceState(navigation, "", path);
 }
 
-function focusRoot(name, { historyEntry = true, fromMap = false, returnMap = null, returnBrowse = null } = {}) {
+async function focusRoot(name, options = {}) {
+  if (state.graphKind === "modules" || moduleOverview) {
+    locationRevision += 1;
+    if (state.graphKind === "theorems") state.byName = state.theoremByName;
+    if (!state.byName.has(name)) {
+      ui.searchStatus.textContent = "Declaration is not in the current graph snapshot.";
+      return false;
+    }
+    commitRoot(name, options);
+    return true;
+  }
+  const revision = ++locationRevision;
+  const search = searchRevision;
+  ui.searchStatus.textContent = "Loading declaration…";
+  try {
+    await ensureGraphDirectory();
+    const entry = moduleOverview ? state.theoremByName.get(name) :
+      await getRegionalEntry(name);
+    if (revision !== locationRevision || search !== searchRevision ||
+        state.graphKind === "modules") return;
+    if (!entry) {
+      ui.searchStatus.textContent = "Declaration is not in the current graph snapshot.";
+      return false;
+    }
+    state.byName = moduleOverview ? state.theoremByName : new Map([[name, entry]]);
+    commitRoot(name, options);
+    return true;
+  } catch (error) {
+    if (revision === locationRevision && search === searchRevision) {
+      console.error(error);
+      ui.searchStatus.textContent = "Declaration graph could not be loaded. Try again.";
+      return false;
+    }
+  }
+}
+
+function commitRoot(name, { historyEntry = true, fromMap = false, returnMap = null, returnBrowse = null } = {}) {
   if (!state.byName.has(name)) return;
   if (state.graphKind === "theorems") {
     if (!historyEntry) {
@@ -666,10 +753,51 @@ function regionGroup(moduleName) {
     (canonical === group.module || canonical.startsWith(group.module + ".")));
 }
 
+function loadRegionRows(group) {
+  if (!regionRows.has(group.path)) {
+    const request = catalogData.region(group).then((entries) =>
+      new Map(entries.map((entry) => [entry.name, normalizeEntry(entry)])))
+      .catch((error) => { regionRows.delete(group.path); throw error; });
+    regionRows.set(group.path, request);
+  }
+  return regionRows.get(group.path);
+}
+
+function graphDirectoryPath() {
+  return moduleSummary?.length && moduleSummary.every((group) => group.path)
+    ? moduleSummary[0].directoryPath : null;
+}
+
+function ensureGraphDirectory() {
+  if (moduleOverview) return Promise.resolve();
+  if (!graphDirectoryPath()) return ensureDeclarations();
+  if (!directoryRequest) {
+    directoryRequest = catalogData.directory(graphDirectoryPath()).then((entries) => {
+      graphDirectory = new Map(entries.map((entry) => [entry.name, entry]));
+      populateControls(entries);
+    }).catch((error) => { directoryRequest = undefined; throw error; });
+  }
+  return directoryRequest;
+}
+
+async function getRegionalEntry(name) {
+  const meta = graphDirectory?.get(name);
+  if (!meta) return undefined;
+  const group = moduleSummary.find((item) => item.module ===
+    meta.module.split(".").slice(0, 2).join("."));
+  if (!group?.path) throw new Error("Missing declaration region: " + meta.module);
+  const row = (await loadRegionRows(group)).get(name);
+  if (!row || row.module !== meta.module || row.kind !== meta.kind ||
+      Boolean(row.generated) !== meta.generated) {
+    throw new Error("Declaration directory and region disagree: " + name);
+  }
+  return row;
+}
+
 async function loadRegionOverview(group) {
   if (!regionRequests.has(group.path)) {
-    const request = catalogData.region(group).then((entries) => {
-      const catalog = entries.map(normalizeEntry);
+    const request = loadRegionRows(group).then((entries) => {
+      const catalog = [...entries.values()];
       return createModuleOverview({
         catalog,
         modules: state.moduleCatalog.map((entry) => entry.name).filter((name) =>
@@ -693,23 +821,8 @@ async function loadRegionOverview(group) {
   return regionRequests.get(group.path);
 }
 
-async function openRegionDeclaration(name, options) {
-  const revision = ++locationRevision;
-  ui.searchStatus.textContent = "Loading declaration graph…";
-  try {
-    await ensureDeclarations();
-    if (revision !== locationRevision || state.page !== "overview") return;
-    if (!state.theoremByName.has(name)) {
-      ui.searchStatus.textContent = "Declaration is no longer in the current graph snapshot.";
-      return;
-    }
-    focusRoot(name, options);
-  } catch (error) {
-    if (revision === locationRevision) {
-      console.error(error);
-      ui.searchStatus.textContent = "Declaration graph could not be loaded. Try again.";
-    }
-  }
+function openRegionDeclaration(name, options) {
+  return focusRoot(name, options);
 }
 
 function renderOverviewContent(focusSelection, forceFull = false) {
@@ -761,6 +874,8 @@ function renderOverviewContent(focusSelection, forceFull = false) {
 }
 
 function showOverview({ historyEntry = true, browse = null, focusFilter = null, mapSelection = null, forceFull = false } = {}) {
+  graphRevision += 1;
+  locationRevision += 1;
   stopGraphCamera();
   state.graphKind = "theorems";
   state.catalog = state.theoremCatalog;
@@ -794,6 +909,8 @@ function showOverview({ historyEntry = true, browse = null, focusFilter = null, 
 
 function showModuleImports({ historyEntry = true, moduleName = null, depth = state.depth } = {}) {
   if (state.moduleCatalog.length === 0) return;
+  graphRevision += 1;
+  locationRevision += 1;
   if (state.page === "theorem") {
     state.browse = state.returnBrowse;
     state.mapSelection = state.returnMap;
@@ -822,14 +939,17 @@ function showModuleImports({ historyEntry = true, moduleName = null, depth = sta
   if (historyEntry) writeLocation(true);
 }
 
-function populateControls() {
-  const modules = [...new Set(state.theoremCatalog.map((entry) => entry.module))].sort((a, b) => a.localeCompare(b));
+function populateControls(entries = state.theoremCatalog) {
+  const selected = state.module;
+  while (ui.module.options.length > 1) ui.module.remove(1);
+  const modules = [...new Set(entries.map((entry) => entry.module))].sort((a, b) => a.localeCompare(b));
   for (const moduleName of modules) {
     const option = document.createElement("option");
     option.value = moduleName;
     option.textContent = shortModule(moduleName);
     ui.module.append(option);
   }
+  ui.module.value = selected;
 }
 
 function updateSearchActive(reveal = false) {
@@ -926,38 +1046,8 @@ function hideSearchResults({ keepStatus = false } = {}) {
   state.searchIndex = -1;
 }
 
-async function openSearchResult(name) {
-  if (state.graphKind === "modules") {
-    focusRoot(name);
-    return;
-  }
-  if (moduleOverview) {
-    if (state.theoremByName.has(name)) focusRoot(name);
-    else {
-      hideSearchResults();
-      ui.searchStatus.textContent = "This declaration is not in the current graph snapshot. Search again.";
-    }
-    return;
-  }
-  const revision = ++searchRevision;
-  const navigation = locationRevision;
-  ui.searchStatus.textContent = "Loading declaration graph…";
-  try {
-    await ensureDeclarations();
-    if (revision !== searchRevision || navigation !== locationRevision ||
-        state.graphKind === "modules") return;
-    if (!state.theoremByName.has(name)) {
-      hideSearchResults();
-      ui.searchStatus.textContent = "This declaration is not in the current graph snapshot. Search again.";
-      return;
-    }
-    focusRoot(name);
-  } catch (error) {
-    if (revision === searchRevision && navigation === locationRevision) {
-      ui.searchStatus.textContent = "Declaration graph could not be loaded. Try again.";
-      console.error(error);
-    }
-  }
+function openSearchResult(name) {
+  return focusRoot(name);
 }
 
 function openActiveSearchResult() {
@@ -989,7 +1079,8 @@ async function restoreLocation() {
   }
   if (needsDeclarations && !moduleOverview) {
     try {
-      await ensureDeclarations();
+      if (location.hash) await ensureGraphDirectory();
+      else await ensureDeclarations();
     } catch (error) {
       if (revision === locationRevision) {
         console.error(error);
@@ -1004,10 +1095,11 @@ async function restoreLocation() {
     hasImports: state.moduleCatalog.length > 0,
     hasImport: (name) => state.moduleByName.has(name),
     hasDeclaration: (name) => state.theoremByName.has(name) ||
-      Boolean(scopedOverview?.hasDeclaration(name)),
+      Boolean(graphDirectory?.has(name)) || Boolean(scopedOverview?.hasDeclaration(name)),
     hasModule: (name) => name === "LeanCondensedMatter" || moduleOverview?.hasModule(name) ||
       Boolean(scopedOverview?.hasModule(name)),
-    hasGraphModule: (name) => state.theoremCatalog.some((entry) => entry.module === name),
+    hasGraphModule: (name) => moduleOverview ? state.theoremCatalog.some((entry) => entry.module === name)
+      : Boolean(graphDirectory && [...graphDirectory.values()].some((entry) => entry.module === name)),
   });
   state.direction = route.direction;
   state.depth = route.depth;
@@ -1021,7 +1113,11 @@ async function restoreLocation() {
     ui.direction.value = state.direction;
     ui.depth.value = String(state.depth);
     ui.module.value = state.module;
-    focusRoot(route.root, { historyEntry: false, returnMap: route.returnMap, returnBrowse: route.returnBrowse });
+    const opened = await focusRoot(route.root, { historyEntry: false, returnMap: route.returnMap, returnBrowse: route.returnBrowse });
+    if (opened === false && state.page !== "theorem") {
+      showOverview({ historyEntry: false });
+      ui.searchStatus.textContent = "Declaration link could not be loaded. Reload to retry.";
+    }
   } else {
     showOverview({ historyEntry: false, browse: route.browse, mapSelection: route.mapSelection });
   }

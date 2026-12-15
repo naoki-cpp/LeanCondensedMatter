@@ -294,3 +294,19 @@ test("region loads one shard with cross-region names and snapshot-local statemen
   });
   assert.deepEqual(calls, [base + regionPath, base + textPath, base + path]);
 });
+
+test("graph directory is pinned by the overview and contains no graph edges", async () => {
+  const directoryPath = "declaration-directories/" + "d".repeat(64) + ".json";
+  const calls = [];
+  const data = createCatalogData(async (url) => {
+    calls.push(url);
+    return url.endsWith("module-summary.json")
+      ? response({ version: 1, directoryPath, groups: [{ module: "M", counts: [] }] })
+      : response({ version: 1, moduleNames: ["M"], entries: [["A", 0, "theorem", false]] });
+  }, base);
+  const [group] = await data.overview();
+  assert.equal(group.directoryPath, directoryPath);
+  assert.deepEqual(await data.directory(group.directoryPath),
+    [{ name: "A", module: "M", kind: "theorem", generated: false }]);
+  assert.deepEqual(calls, [base + "module-summary.json", base + directoryPath]);
+});

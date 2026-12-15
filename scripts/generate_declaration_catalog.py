@@ -216,7 +216,7 @@ def explorer_module_summary(declarations):
     ]}
 
 
-def explorer_search_index(declarations):
+def explorer_search_index(declarations, *, include_docs=True):
     """Project only the fields used for search, with interned module names."""
     modules = sorted({row["module"] for row in declarations})
     module_ids = {name: i for i, name in enumerate(modules)}
@@ -224,7 +224,7 @@ def explorer_search_index(declarations):
     for row in sorted(declarations, key=lambda row: row["name"]):
         entry = [row["name"], module_ids[row["module"]], row["kind"],
                  bool(row.get("generated"))]
-        if row.get("docString"):
+        if include_docs and row.get("docString"):
             entry.append(row["docString"])
         entries.append(entry)
     return {"version": 1, "moduleNames": modules, "entries": entries}
@@ -312,6 +312,12 @@ def export_explorer_data(declarations, destination):
     paths = write_region_indexes(declarations, destination, modules, compact["statementModules"])
     for group in summary["groups"]:
         group["path"] = paths[group["module"]]
+    directory = destination / "declaration-directories"
+    directory.mkdir(parents=True, exist_ok=True)
+    payload = compact_json(explorer_search_index(declarations, include_docs=False))
+    filename = sha256(payload).hexdigest() + ".json"
+    (directory / filename).write_bytes(payload)
+    summary["directoryPath"] = "declaration-directories/" + filename
     (destination / "module-summary.json").write_bytes(compact_json(summary))
     (destination / "declaration-search.json").write_bytes(
         compact_json(explorer_search_index(declarations)))
