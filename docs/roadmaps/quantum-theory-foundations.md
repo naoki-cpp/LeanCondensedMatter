@@ -1,7 +1,6 @@
 # Quantum theory foundations (Track A)
 
-See the [project roadmap](../roadmap.md) for status across tracks and the
-[density-state architecture](../architecture/quantum-density-theory.md) for API ownership.
+See the [roadmap](../roadmap.md) and [density-state API](../architecture/quantum-density-theory.md).
 
 ## Minimal bounded theory
 
@@ -12,51 +11,53 @@ event `B`, and unitary evolution sends `ρ` to `U ρ U†`.
 
 ## Bounded one-particle dynamics
 
-Status: `proved` without a finite-dimensional assumption. For bounded self-adjoint `H₀`
-and `ℏ > 0`, [free evolution](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/Free.lean)
-gives `U₀(t) = exp(−itH₀/ℏ)`, equivalent Schrödinger and Heisenberg expectations,
-and the [Schrödinger, Heisenberg and von Neumann equations](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/EquationsOfMotion.lean).
-An observable commuting with `H₀` has constant expectation; a density operator
-commuting with `H₀` is stationary.
+For bounded self-adjoint `H₀` and `ℏ > 0`, [`U₀(t) = exp(−itH₀/ℏ)`](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/Free.lean)
+gives equivalent Schrödinger and Heisenberg expectations and the
+[Schrödinger, Heisenberg and von Neumann equations](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/EquationsOfMotion.lean)
+in any dimension. Observables and densities commuting with `H₀` are stationary.
 
-**General unitary groups.** `heisenbergEvolution U t` sends `A` to `U(t)† A U(t)`.
-Composition, norm preservation and relative-time commutator identities require only
-a one-parameter unitary group. The [Stone correspondence](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/ResolventEvolution.lean)
-uses strong continuity. The generator is unique, with domain exactly the vectors whose
-orbits are differentiable at zero. Supply the physical time scale in the generator
-(`H₀/ℏ`), not just in the response prefactor. Position, momentum, particle number and
-charge require representation data, not just a Hilbert space.
+For any one-parameter unitary group, `heisenbergEvolution U t` sends `X` to
+`Xₜ = U(t)† X U(t)`. Composition, norm preservation and relative-time identities
+need no continuity. With strong continuity the [Stone correspondence](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/ResolventEvolution.lean)
+gives a unique self-adjoint generator (`H₀/ℏ` for `U₀`) on exactly the vectors
+with differentiable orbits at zero. Position, momentum, particle number and
+charge require representation data.
 
-**Scalar response.** For bounded `A,B`, the commutator kernel at `(t,0)` is continuous
-under either of two sets of hypotheses:
+**Scalar response.** The commutator kernel at `(t,0)` is continuous for bounded `A,B` if
 
-- A [norm-continuous orbit of A](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/RetardedSusceptibility.lean)
-  suffices for a general normalized continuous functional.
-- For a [density state with a supplied diagonalizing basis](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/DensitySusceptibility.lean),
-  strong continuity of `U` suffices, without stationarity or operator-norm continuity.
+- [A's orbit is norm-continuous](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/RetardedSusceptibility.lean)
+  and the [continuous linear functional](../../LeanCondensedMatter/Math/FunctionalAnalysis/NormalizedFunctional.lean)
+  satisfies `φ(I) = 1` (positivity is not assumed), or
+- [the density is diagonal in a supplied Hilbert basis](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/DensitySusceptibility.lean)
+  and `U` is strongly continuous.
 
-Stationarity reduces the two-time kernel to a lag. For `η > 0`, almost-everywhere strong
-measurability of the positive-lag kernel suffices for [adiabatic integrability](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/Integrability.lean).
-Integrability of the weighted lag kernel gives the [observation-time limit](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/InfiniteTime.lean)
-of the transform, not removal of the regulator.
+Neither continuity result needs stationarity. At `η > 0`, [adiabatic integrability](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/Integrability.lean)
+is equivalent to a.e. strong measurability of the kernel on positive lags.
+The [infinite observation-time limit](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/InfiniteTime.lean)
+for an integrable weighted kernel does not remove the regulator.
 
-**Finite-time perturbations.** The [Kubo formula](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/KuboFormula.lean)
-differentiates the interaction-picture Dyson expectation at zero coupling for
-a bounded, interval-integrable interaction-picture perturbation, self-adjoint
-almost everywhere on the observation interval, and a differentiable observable path.
-The [density first variation](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Perturbation/DensityFirstVariation.lean)
-is trace class and yields the same commutator term under trace pairing;
-this does not assert trace-norm differentiability.
-For [source coupling](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/SourceCoupling.lean)
-`V(s) = −f(s) B` with real `f` and self-adjoint `B`, the retarded convolution uses
-`(i/ℏ)⟨[A(t),B(s)]⟩` for `s ≤ t`.
-The contact term is the expectation of the freely evolved observable derivative,
-including any source-profile factor once. It is not the equal-time value of the kernel.
-[Dyson unitarity](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Perturbation/Unitary.lean)
-uses a continuous interaction-picture perturbation with a finite-window bound
-and pointwise self-adjointness there. For unbounded `H₀`, identifying full evolution
-with that of `H₀ + λV(t)` still needs a domain argument. Unbounded perturbations
-and currents are outside this theorem.
+**Finite-time response.** For `t ≥ 0`, the [Kubo formula](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/KuboFormula.lean)
+assumes a bounded, interval-integrable interaction-picture perturbation,
+self-adjoint almost everywhere on `[0,t]`, and operator-norm differentiability
+of the measured `A(λ)` at zero. For [`λV(s) = −λ f(s) B`](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/SourceCoupling.lean)
+with real `f` and self-adjoint `B`, the expectation's derivative at `λ = 0` is
+
+```text
+∫₀ᵗ f(s) χ_{A(0),B}(t,s) ds + ⟨A′ₜ(0)⟩,   χ_{A,B}(t,s) = (i/ℏ)⟨[Aₜ,Bₛ]⟩  (s ≤ t).
+```
+
+[Stationarity](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/Stationarity.lean)
+reduces the two-time integral to a convolution. The contact term is not fixed by
+the measured kernel. For the [time derivative of a bounded displacement D](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/FiniteTime.lean)
+with `A(0) = (i/ℏ)[H₀,D]` and `A′(0) = f(t)(i/ℏ)[−B,D]`, it equals `f(t) χ_{D,B}(t,t)`:
+the **displacement** kernel, with the profile included once.
+
+The [density variation](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Perturbation/DensityFirstVariation.lean)
+is trace class and gives the same commutator under trace pairing. The derivative
+is proved in operator norm, not trace norm. [Dyson unitarity](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Perturbation/Unitary.lean)
+uses a globally continuous interaction-picture perturbation, self-adjoint
+pointwise on the window. Unbounded perturbations and currents are excluded.
+For unbounded `H₀`, identifying the dynamics of `H₀ + λV(t)` needs a domain argument.
 
 ## Density operators, physical pure states, expectations, and purity
 
@@ -77,10 +78,10 @@ is `Tr(ρ²)` in `[0,1]` and equals one exactly for `IsPureDensity ρ`.
 (`∑ₘ Fₘ x = x` for every vector) define a POVM without a countability assumption.
 For countable outcomes with measurable singletons, [`bornPMF`](../../LeanCondensedMatter/QuantumTheory/POVM/Discrete.lean)
 recovers the singleton masses with sum one. For finite such outcomes,
-`QuantumTheory.measurementExpectation` reduces to a weighted sum and
+`QuantumTheory.measurementExpectation` of `f : M → ℝ` reduces to a weighted sum and
 [`POVM.firstMoment`](../../LeanCondensedMatter/Math/OperatorTheory/POVM/Moment.lean)
-represents it. For a PVM the first moment acts by the outcome value on each
-singleton projection's range. The Hilbert space need not be finite-dimensional.
+represents it. For a finite PVM its restriction to the range of the projection
+at `m` is `f(m) I`, even on an infinite-dimensional Hilbert space.
 
 ## General measurable POVMs and PVMs
 
@@ -109,28 +110,27 @@ The conversion to thermodynamic entropy with Boltzmann's constant is a physical 
 
 ## Gibbs states and Helmholtz free energy
 
-**Bounded Hamiltonian.** For bounded `H`, `gibbsOp` is the invertible exponential
-`exp(−βH)`, so compactness forces finite dimension. On a nontrivial finite-dimensional space,
-[`gibbsState`](../../LeanCondensedMatter/QuantumTheory/Gibbs/State.lean) exists for
-every real `β` and satisfies [`S(ρβ) = β⟨H⟩β + log Z`](../../LeanCondensedMatter/QuantumTheory/Gibbs/Variational.lean).
-For `β ≠ 0`, `Fβ(ρ) = ⟨H⟩ρ − S(ρ)/β` equals `−log Z/β` exactly at `ρβ`.
-For `β > 0` this is the unique **minimum**. Dividing the
+**Bounded self-adjoint H.** The invertible `gibbsOp` (`exp(−βH)`) is compact
+only in finite dimension. On a nontrivial finite-dimensional space, [`gibbsState`](../../LeanCondensedMatter/QuantumTheory/Gibbs/State.lean)
+satisfies [`S(ρβ) = β⟨H⟩β + log Z`](../../LeanCondensedMatter/QuantumTheory/Gibbs/Variational.lean)
+for every real `β`. For `β ≠ 0`, `Fβ(ρ) = ⟨H⟩ρ − S(ρ)/β` equals `−log Z/β`
+exactly at `ρβ`. This gives a unique minimum for `β > 0`; dividing the
 [entropy bound](../../LeanCondensedMatter/QuantumTheory/Gibbs/FreeEnergy.lean)
-by negative `β` reverses the inequality. At `β = 0` this free-energy formula is undefined.
+by `β < 0` reverses the inequality. The physical formula excludes `β = 0`.
 See [Jakšić et al., Theorem 2.8(2)](https://web.ma.utexas.edu/mp_arc/c/11/11-99.pdf#page=43).
 
-**Pure-point data.** For a nonempty Hilbert basis and real energies,
-[summable Boltzmann weights](../../LeanCondensedMatter/QuantumTheory/Gibbs/Eigenbasis.lean)
-define a density without constructing a Hamiltonian. Count each basis vector once,
-including degeneracies. Absolute integrability of energy in this distribution yields
-the [entropy identity](../../LeanCondensedMatter/QuantumTheory/Gibbs/EigenbasisEntropy.lean).
-At `β > 0` the [variational bound and equality criterion](../../LeanCondensedMatter/QuantumTheory/Gibbs/DistributionVariational.lean)
-compare normalized energy-level distributions with absolutely integrable energy.
-Attainment requires the Gibbs distribution itself to have finite absolute mean energy.
-This is not a variational theorem for arbitrary noncommuting density operators.
+**Pure-point data.** [Summable Boltzmann weights](../../LeanCondensedMatter/QuantumTheory/Gibbs/Eigenbasis.lean)
+on a nonempty Hilbert basis with real energies define a density, counting each
+basis vector once. Absolute energy integrability yields the [entropy identity](../../LeanCondensedMatter/QuantumTheory/Gibbs/EigenbasisEntropy.lean).
+At `β > 0` the [variational bound](../../LeanCondensedMatter/QuantumTheory/Gibbs/DistributionVariational.lean)
+compares energy-integrable distributions, not arbitrary quantum states.
+Equality holds exactly for the normalized Gibbs weights, if admissible.
+For `β = 1` and `Eₙ = log(n log² n)`, `n ≥ 2`, their mean energy diverges
+like `∑ 1/(n log n)` despite finite `Z`.
 
-**Heat operator.** Given `K bₙ = exp(−β Eₙ) bₙ` on a Hilbert basis indexed by `ℕ`,
-an eventual bound `β Eₙ ≥ p log n` with `p > 1` implies trace class by the
+**Heat operator.** Suppose `K` is bounded linear and `K bₙ = exp(−β Eₙ) bₙ`
+on a Hilbert basis indexed by `ℕ`. If `β Eₙ ≥ p log n` eventually for `p > 1`,
+then `K` is trace class by the
 [p-series test](../../LeanCondensedMatter/QuantumTheory/Gibbs/Boltzmann.lean)
 (`Real.summable_one_div_nat_rpow`). [`isTraceClass_heat_of_eventually_log_le`](../../LeanCondensedMatter/QuantumTheory/Gibbs/HeatOperator.lean)
 and `heatTrace_eq_eigenbasisPartitionFunction_of_basis_action` then give `Tr K = Z` at that `β`.

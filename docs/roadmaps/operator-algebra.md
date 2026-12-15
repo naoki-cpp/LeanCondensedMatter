@@ -1,7 +1,6 @@
 # Operator analysis (Track C)
 
-Track C supplies mathematical results for quantum theory, transport and second quantization.
-Operator statements below use a complex Hilbert space unless otherwise noted.
+Assume complex Hilbert spaces unless otherwise noted.
 
 ## Quadratic normalization
 
@@ -34,26 +33,28 @@ Completing with the kernel gives a Hilbert basis, not necessarily countable.
 
 For bounded `T`, let `|T| = (T†T)^(1/2)`. [Polar decomposition](../../LeanCondensedMatter/Math/OperatorAlgebra/Polar.lean)
 (`ContinuousLinearMap.exists_polarPartialIsometry`) gives a contraction `U` with
-`UU†U = U`, `U|T| = T` and `U†T = |T|`. The API does not assert
-uniqueness or specify the initial and final projections identified in
-[Nayak, Corollary 2.2](https://arxiv.org/pdf/1707.04378#page=5).
+`UU†U = U`, `U|T| = T` and `U†T = |T|`. These identities do not fix the
+initial and final projections as in [Nayak, Corollary 2.2](https://arxiv.org/pdf/1707.04378#page=5):
+on a nonzero space, both `U = 0` and `U = I` work for `T = 0`.
 
 [`ContinuousLinearMap.IsTraceClass`](../../LeanCondensedMatter/Math/OperatorAlgebra/TraceClass/General.lean)
-means that `CFC.sqrt (CFC.abs T)` is Hilbert–Schmidt. Its squared Hilbert–Schmidt
-norm is the trace norm `‖T‖₁ = ∑ᵢ ⟨eᵢ, |T| eᵢ⟩` in any Hilbert basis. The
-complex trace sums the diagonal of `T` itself absolutely. For positive `T`
-it equals the trace norm. For [compact self-adjoint T](../../LeanCondensedMatter/Math/OperatorAlgebra/TraceClass/Spectral.lean),
-trace class is equivalent to absolute eigenvalue summability with multiplicity.
-`IsTraceClass.hasSum_eigenvalues_realTrace` gives the real trace; summing absolute
-eigenvalues gives the trace norm. This is not a criterion for general nonnormal operators.
+requires `CFC.sqrt (CFC.abs T)` to be Hilbert–Schmidt. Its squared Hilbert–Schmidt norm is
+`‖T‖₁ = ∑ᵢ ⟨eᵢ, |T| eᵢ⟩` in any Hilbert basis. The trace sums the diagonal
+of `T` absolutely; it equals `‖T‖₁` for positive `T`.
 
-[Ideal operations](../../LeanCondensedMatter/Math/OperatorAlgebra/TraceClass/Ops.lean)
-include `traceClassSubmodule`, linear trace, adjoint invariance of the norm, the
-triangle inequality and closure under bounded multiplication on either side.
-`traceNorm_comp_right_le` gives `‖TW‖₁ ≤ ‖W‖ ‖T‖₁`; the left estimate follows
-by taking adjoints. Cyclicity for a trace-class factor and a bounded factor gives
-`Tr(UTU†) = Tr T` when `U†U = I`. Trace-norm topology, finite-rank density,
-completeness (R026) and the broader Schatten hierarchy remain open.
+For [compact self-adjoint T](../../LeanCondensedMatter/Math/OperatorAlgebra/TraceClass/Spectral.lean),
+trace class is equivalent to absolute eigenvalue summability with multiplicity.
+`IsTraceClass.hasSum_eigenvalues_realTrace` sums the eigenvalues; their absolute
+values sum to `‖T‖₁`. This criterion fails for nonnormal operators: on a Hilbert basis
+of pairs `(eₙ,fₙ)`, `n ≥ 1`, the Hilbert–Schmidt map `T eₙ = fₙ/n`, `T fₙ = 0`
+satisfies `T² = 0` yet `|T| eₙ = eₙ/n` gives a divergent harmonic sum.
+
+[`traceClassSubmodule`](../../LeanCondensedMatter/Math/OperatorAlgebra/TraceClass/Ops.lean)
+is a two-sided ideal with linear trace. The trace norm is adjoint-invariant
+and subadditive. `traceNorm_comp_right_le` gives `‖TW‖₁ ≤ ‖W‖ ‖T‖₁`, hence
+the left bound by adjunction. Cyclicity gives `Tr(UTU†) = Tr T` for `U†U = I`.
+Trace-norm topology, finite-rank density, completeness (R026) and the broader
+Schatten hierarchy remain open.
 
 ## Hilbert--Schmidt operators
 
@@ -78,13 +79,15 @@ The [functional calculus](../../LeanCondensedMatter/Math/OperatorTheory/Spectral
 acts on eigenvectors. For compact self-adjoint operators, continuous functions
 vanishing at zero [preserve compactness](../../LeanCondensedMatter/Math/OperatorAlgebra/Ideals/Compact.lean).
 
-[`Dyson.BoundedInteraction`](../../LeanCondensedMatter/Math/Analysis/Dyson/Series.lean)
-requires `‖1‖ ≤ 1`, `M ≥ 0` and `‖V(t)‖ ≤ M` on `[0,β]` for factorial estimates
-and summability. `Dyson.ContinuousBoundedInteraction` adds global continuity,
-not a global bound. The [Volterra theory](../../LeanCondensedMatter/Math/Analysis/Dyson/Volterra.lean)
-gives uniqueness under its continuity and interval hypotheses; a
-[constant generator](../../LeanCondensedMatter/Math/Analysis/Dyson/EvolutionProperties.lean)
-recovers the exponential for nonnegative time.
+In a complex Banach algebra, [`Dyson.BoundedInteraction`](../../LeanCondensedMatter/Math/Analysis/Dyson/Series.lean)
+assumes `‖1‖ ≤ 1`, `M ≥ 0` and `‖V(t)‖ ≤ M` on `[0,β]`.
+For `0 ≤ t ≤ β`, the term bound `(‖λ‖Mt)ⁿ/n!` gives uniform convergence.
+It does not imply measurability of `V`: Lean assigns zero to nonintegrable
+interval integrals.
+`Dyson.ContinuousBoundedInteraction` adds global continuity. Then
+[`U(t) = I − λ ∫₀ᵗ V(s)U(s) ds`](../../LeanCondensedMatter/Math/Analysis/Dyson/Volterra.lean)
+has a unique continuous solution on that window, [`exp(−tλK)`](../../LeanCondensedMatter/Math/Analysis/Dyson/EvolutionProperties.lean)
+for constant `V = K`.
 
 ## Domain-aware and completed-space analysis
 
@@ -92,14 +95,14 @@ recovers the exponential for nonnegative time.
 restricts the inner map before applying Mathlib's `LinearPMap.comp`:
 `D(AB) = {x ∈ D(B) | Bx ∈ D(A)}`. See [Teschl, 2nd ed., §2.2](https://radon.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=78).
 
-**Completed Fock space.** [Diagonal operators](../../LeanCondensedMatter/SecondQuantization/Common/CompletedSpace/DiagonalAnalytic.lean)
-with real weights are self-adjoint on their maximal domains. Completed CAR
-operators are bounded. The closed, densely defined [bosonic ladders](../../LeanCondensedMatter/SecondQuantization/Bosonic/CompletedSpace/LadderAnalytic.lean)
+**Completed Fock space.** [Diagonal operators with real weights](../../LeanCondensedMatter/SecondQuantization/Common/CompletedSpace/DiagonalAnalytic.lean)
+are self-adjoint on maximal domains. CAR ladders are bounded; the closed,
+densely defined [bosonic ladders](../../LeanCondensedMatter/SecondQuantization/Bosonic/CompletedSpace/LadderAnalytic.lean)
 are mutual adjoints. Both [equal-mode mixed products](../../LeanCondensedMatter/SecondQuantization/Bosonic/CompletedSpace/ProductDomain.lean)
 have the single-mode number-operator domain. [Finite quartic sums](../../LeanCondensedMatter/SecondQuantization/Bosonic/CompletedSpace/Quartic.lean)
-use the intersection of the specified vertex domains, retaining each intermediate
-ladder condition. Finite-support vectors give density and agreement with algebraic
-actions, not by themselves a graph-core or self-adjointness theorem for the sum.
+intersect vertex domains, including intermediate ladder conditions. Finite support
+gives density and agreement with algebraic actions, not a graph-core
+or self-adjointness result for the sum.
 
 **Real time (R053).** The [unbounded package](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded.lean)
 uses [nonreal resolvents and the Cayley transform](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/BoundedResolvent.lean)
@@ -113,22 +116,19 @@ for `(z − A)⁻¹` use positive time above the real axis and negative time bel
 (`nonrealResolvent_apply_eq_laplace_integral` and
 `nonrealResolvent_apply_eq_laplace_integral_neg_time`).
 
-**Equilibrium (R013).** At fixed `β > 0`, [`DensityOperator.normalizePositive`](../../LeanCondensedMatter/QuantumTheory/DensityOperator/Basic.lean)
-normalizes a supplied nonzero positive trace-class operator `Kβ`. For
-`Kβ bᵢ = exp(−β Eᵢ) bᵢ` on a Hilbert basis,
+**Equilibrium (R013).** [`DensityOperator.normalizePositive`](../../LeanCondensedMatter/QuantumTheory/DensityOperator/Basic.lean)
+normalizes any nonzero positive trace-class operator. For bounded `Kβ` acting
+on a Hilbert basis by `exp(−β Eᵢ)` with real `β,Eᵢ`,
 `ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights` equates trace
-class with Boltzmann summability. For such trace-class data,
+class with Boltzmann summability. Under that hypothesis,
 [`heatTrace_eq_eigenbasisPartitionFunction_of_basis_action`](../../LeanCondensedMatter/QuantumTheory/Gibbs/HeatOperator.lean)
-identifies the trace with the partition sum. For a nonempty basis and summable
-weights, `inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op` identifies
-the normalized operator with the pure-point density.
-The [Gibbs roadmap](quantum-theory-foundations.md#gibbs-states-and-helmholtz-free-energy)
-gives a fixed-temperature growth test and separates the proved distributional
-variational principle from arbitrary quantum competitors.
+gives `Tr Kβ = Z`; on a nonempty basis
+`inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op` identifies
+`Kβ/Z` with the [pure-point Gibbs density](quantum-theory-foundations.md#gibbs-states-and-helmholtz-free-energy).
 
 **Open work.**
 
-- Construct `exp(−βH)` for lower-bounded self-adjoint `H` via domain-aware
+- For `β > 0` and lower-bounded self-adjoint `H`, construct `exp(−βH)` via
   functional calculus or a heat semigroup, not formal substitution in real time.
   Compact resolvent alone is insufficient for trace class: a diagonal spectrum
   `Eₙ = log(n+1)`, `n ≥ 1`, gives a divergent partition sum at `β = 1`.
