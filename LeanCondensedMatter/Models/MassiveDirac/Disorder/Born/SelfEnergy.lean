@@ -8,17 +8,14 @@ import Mathlib.Tactic.Ring
 set_option linter.style.header false
 
 /-!
-# Finite-cutoff continuum Born self-energy core
+# Finite-cutoff continuum Born self-energy
 
-This module owns the finite-cutoff continuum Born self-energy and its channelized radial decomposition.
-The analytic core is written at an
-arbitrary signed regulator `γ`; physical spectral sides specialize through the canonical
-`side.regulator η` boundary.
+A signed regulator `γ` specializes to either spectral side via `side.regulator η`.
 
 The radial integral keeps the `p dp` Jacobian explicit, and the continuum prefactor keeps the
 physical-momentum measure `d²p/(2πℏ)²`. The two surviving isotropic Pauli channels are represented
-by one indexed API. Explicit full-angle reduction gives the radial integral with its factor
-`2π`; the common denominator factorization is developed in `SelfEnergy.DenominatorIntegral`.
+by one indexed API. Both use the same radial integral, with the angular factor `2π`
+included exactly once in the measure.
 
 No ultraviolet limit, zero-broadening limit, exact disorder average, SCBA closure, scattering-rate
 identification, or current-vertex resummation is claimed here.
@@ -265,6 +262,84 @@ theorem finiteCutoffContinuumBornPolarGreenIntegralOfRegulator_eq
   unfold finiteCutoffContinuumBornGreenIntegralOfRegulator
   simp_rw [hkernel]
   rw [intervalIntegral.integral_smul]
+
+/-- Common radial denominator integrand at an arbitrary signed regulator, including the polar
+Jacobian `p`. -/
+noncomputable def continuumBornRadialDenominatorIntegrandOfRegulator
+    (v m probeEnergy regulator p : ℝ) : ℂ :=
+  massiveDiracRadialDenominatorKernel v p
+    (spectralParameterOfRegulator probeEnergy regulator) (m : ℂ)
+
+/-- Finite-cutoff interval integral of the common radial denominator integrand at an arbitrary
+signed regulator. -/
+noncomputable def finiteCutoffContinuumBornDenominatorIntegralOfRegulator
+    (v m probeEnergy regulator pMax : ℝ) : ℂ :=
+  ∫ p in (0 : ℝ)..pMax,
+    continuumBornRadialDenominatorIntegrandOfRegulator
+      v m probeEnergy regulator p
+
+/-- Physical-side common denominator integral. -/
+noncomputable def finiteCutoffContinuumBornDenominatorIntegral
+    (side : SpectralSide) (v m probeEnergy broadening pMax : ℝ) : ℂ :=
+  finiteCutoffContinuumBornDenominatorIntegralOfRegulator
+    v m probeEnergy (side.regulator broadening) pMax
+
+/-- Physical-side factorization of either surviving Born self-energy channel. -/
+theorem finiteCutoffContinuumBornIntegral_eq_weight_mul_denominatorIntegral
+    (channel : BornSelfEnergyChannel) (side : SpectralSide)
+    (v m probeEnergy broadening pMax : ℝ) :
+    finiteCutoffContinuumBornIntegral channel side v m probeEnergy broadening pMax =
+      bornSelfEnergyChannelWeight channel side m probeEnergy broadening *
+        finiteCutoffContinuumBornDenominatorIntegral
+          side v m probeEnergy broadening pMax := by
+  unfold finiteCutoffContinuumBornIntegral finiteCutoffContinuumBornIntegralOfRegulator
+    finiteCutoffContinuumBornDenominatorIntegral
+    finiteCutoffContinuumBornDenominatorIntegralOfRegulator bornSelfEnergyChannelWeight
+  rw [← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro p _
+  simp [continuumBornRadialIntegrandOfRegulator, continuumBornRadialDenominatorIntegrandOfRegulator,
+    massiveDiracRadialDenominatorKernel, massiveDiracRadialDenominator,
+    pauliGreenDenominatorOfRegulator, energySq]
+  ring
+
+/-- Channel dependence enters only through the numerator; the measure occurs once. -/
+theorem finiteCutoffContinuumBornSelfEnergyCoefficient_eq_denominatorIntegral
+    (channel : BornSelfEnergyChannel) (side : SpectralSide)
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    finiteCutoffContinuumBornSelfEnergyCoefficient channel side
+      v m probeEnergy broadening disorderStrength hbar pMax =
+    ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
+      bornSelfEnergyChannelWeight channel side m probeEnergy broadening *
+      finiteCutoffContinuumBornDenominatorIntegral
+        side v m probeEnergy broadening pMax := by
+  rw [mul_assoc, ← finiteCutoffContinuumBornIntegral_eq_weight_mul_denominatorIntegral]
+  rfl
+
+/-- The scalar and z channels share one radial integral, even before taking limits. -/
+theorem finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_z_balance
+    (side : SpectralSide)
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    (m : ℂ) *
+        finiteCutoffContinuumBornSelfEnergyCoefficient .scalar
+          side v m probeEnergy broadening disorderStrength hbar pMax =
+      spectralParameter side probeEnergy broadening *
+        finiteCutoffContinuumBornSelfEnergyCoefficient .z
+          side v m probeEnergy broadening disorderStrength hbar pMax := by
+  rw [finiteCutoffContinuumBornSelfEnergyCoefficient_eq_denominatorIntegral,
+    finiteCutoffContinuumBornSelfEnergyCoefficient_eq_denominatorIntegral]
+  simp only [bornSelfEnergyChannelWeight, bornSelfEnergyChannelWeightOfRegulator,
+    spectralParameter]
+  ring
+
+/-- Scalar Born disorder cannot generate a mass term at zero bare mass. -/
+@[simp] theorem finiteCutoffContinuumBornSelfEnergyCoefficient_z_zero_mass
+    (side : SpectralSide)
+    (v probeEnergy broadening disorderStrength hbar pMax : ℝ) :
+    finiteCutoffContinuumBornSelfEnergyCoefficient
+      .z side v 0 probeEnergy broadening disorderStrength hbar pMax = 0 := by
+  rw [finiteCutoffContinuumBornSelfEnergyCoefficient_eq_denominatorIntegral]
+  simp [bornSelfEnergyChannelWeight, bornSelfEnergyChannelWeightOfRegulator]
 
 end
 

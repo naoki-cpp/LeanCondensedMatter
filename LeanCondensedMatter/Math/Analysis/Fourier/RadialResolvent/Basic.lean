@@ -22,7 +22,7 @@ namespace RadialResolvent
 
 noncomputable section
 
-open MeasureTheory
+open MeasureTheory Filter
 open scoped Interval
 
 /-- A nonreal spectral parameter cannot meet a real pole. -/
@@ -98,6 +98,30 @@ theorem integral_eq_log
   apply mul_left_cancel₀ hcoeff
   rw [hmain]
   field_simp
+
+/-- The real part of the two-dimensional radial integral diverges logarithmically
+at any fixed nonreal spectral parameter. No angular or measure factor is included. -/
+theorem tendsto_integral_re_atBot (v : ℝ) (s : ℂ) (hv : v ≠ 0) (hs : s.im ≠ 0) :
+    Tendsto (fun R : ℝ =>
+      (∫ p in (0 : ℝ)..R, (p : ℂ) * (s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹).re)
+      atTop atBot := by
+  have hsq : Tendsto (fun p : ℝ => v ^ 2 * p ^ 2) atTop atTop :=
+    (tendsto_pow_atTop (by norm_num)).const_mul_atTop (sq_pos_of_ne_zero hv)
+  have hnorm : Tendsto (fun p : ℝ => ‖s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)‖) atTop atTop := by
+    refine tendsto_atTop_mono (fun p => ?_) (tendsto_atTop_add_const_right atTop (-s.re) hsq)
+    rw [norm_sub_rev]
+    simpa only [Complex.sub_re, Complex.ofReal_re, sub_eq_add_neg] using
+      Complex.re_le_norm (((v ^ 2 * p ^ 2 : ℝ) : ℂ) - s)
+  have hlog := tendsto_atTop_add_const_right atTop (-Real.log ‖s‖)
+    (Real.tendsto_log_atTop.comp hnorm)
+  have hcoeff : -(((2 : ℝ) * v ^ 2)⁻¹) < 0 :=
+    neg_lt_zero.mpr (inv_pos.mpr (mul_pos (by norm_num) (sq_pos_of_ne_zero hv)))
+  refine ((tendsto_const_mul_atBot_of_neg hcoeff).2 hlog).congr' (Eventually.of_forall ?_)
+  intro R
+  rw [integral_eq_log v R s hv hs,
+    show -(((2 : ℂ) * (v : ℂ) ^ 2)⁻¹) = ((-(((2 : ℝ) * v ^ 2)⁻¹) : ℝ) : ℂ)
+      from by push_cast; rfl, Complex.re_ofReal_mul]
+  simp [Function.comp_def, Complex.log_re, sub_eq_add_neg]
 
 /-- A pole-free quadratic radial denominator with positive real spectral
 parameter has nonzero imaginary part. This uses only the radial pole
