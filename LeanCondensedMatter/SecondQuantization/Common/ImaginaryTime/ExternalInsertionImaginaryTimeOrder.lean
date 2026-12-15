@@ -3,6 +3,7 @@ import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import Mathlib.Order.Prod.Lex.Basic
+import Mathlib.LinearAlgebra.Multilinear.Curry
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign
 import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
@@ -395,6 +396,61 @@ theorem orderedExternalInsertionTimedEvents_two_eq_cut {n : ℕ}
     (orderedExternalInsertionTimedEvents_pairwise (E := 1) (twoPointExternalTimes d c) σ)
     hsorted (hsub.antisymm hrev)
   simpa [target, mid, rest, a, b, l, k, m] using heq
+
+/-- Expanding a finite weighted interaction at every vertex of a stable
+mixed-event product gives a sum over independent vertex labels. The
+external factors remain fixed; no commutation of the algebra elements
+is required. -/
+theorem orderedExternalInsertionTimedEvents_prod_sum
+    {R A Label : Type*} [CommSemiring R] [Semiring A] [Algebra R A] [Fintype Label]
+    {E n : ℕ} (times : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+    (ext : Fin (2 * E) → A) (vertex : Fin n → Label → A) (g : Label → R) :
+    ((orderedExternalInsertionTimedEvents times σ).map
+      (Sum.elim ext (fun i => ∑ q : Label, g q • vertex i q))).prod =
+      ∑ q : Fin n → Label, (∏ i, g (q i)) •
+        ((orderedExternalInsertionTimedEvents times σ).map
+          (Sum.elim ext (fun i => vertex i (q i)))).prod := by
+  classical
+  let L := orderedExternalInsertionTimedEvents times σ
+  let e : Fin L.length ≃ ExternalInsertionTimedEvent E n :=
+    Equiv.ofBijective L.get
+      ⟨(orderedExternalInsertionTimedEvents_nodup times σ).injective_get,
+        fun a => List.mem_iff_get.mp (orderedExternalInsertionTimedEvents_all_mem times σ a)⟩
+  let P := MultilinearMap.domDomCongr e
+    (MultilinearMap.mkPiAlgebraFin R L.length A)
+  let Q := P.currySum ext
+  have hprod (F : ExternalInsertionTimedEvent E n → A) :
+      P F = (L.map F).prod := by
+    change (List.ofFn (fun i : Fin L.length => F L[(i : ℕ)])).prod = _
+    rw [List.ofFn_getElem_eq_map]
+  have hQ (F : Fin n → A) :
+      Q F = (L.map (Sum.elim ext F)).prod := by
+    change P (Sum.elim ext F) = _
+    exact hprod _
+  change (L.map (Sum.elim ext (fun i => ∑ q : Label, g q • vertex i q))).prod = _
+  rw [← hQ, Q.map_sum (fun i q => g q • vertex i q)]
+  apply Finset.sum_congr rfl
+  intro q _
+  rw [Q.map_smul_univ (fun i => g (q i)) (fun i => vertex i (q i))]
+  simp only [RingHom.id_apply, hQ, L]
+
+/-- The ordered product with two fixed insertions is the product of the
+three consecutive interaction blocks and the two external operators. -/
+theorem orderedExternalInsertionTimedEvents_prod_two_eq_cut
+    {A : Type*} [Monoid A] {n : ℕ}
+    (c d : ℝ) (hcd : c ≤ d) (σ : Fin n → ℝ) (hσ : StrictAnti σ)
+    (ext : Fin 2 → A) (vertex : Fin n → A) :
+    ((orderedExternalInsertionTimedEvents (E := 1) (twoPointExternalTimes d c) σ).map
+      (Sum.elim ext vertex)).prod =
+      let xs := List.ofFn vertex
+      let k := intervalIntegral.orderedSimplexAboveCutCount d σ
+      let m := intervalIntegral.orderedSimplexAboveCutCount c σ - k
+      (xs.take k).prod * ext 0 *
+        (((xs.drop k).take m).prod * ext 1 * (xs.drop (k + m)).prod) := by
+  rw [orderedExternalInsertionTimedEvents_two_eq_cut c d hcd σ hσ]
+  simp only [List.map_append, List.map_cons, List.map_take, List.map_drop,
+    List.map_ofFn, Function.comp_def, Sum.elim_inr, Sum.elim_inl,
+    List.prod_append, List.prod_cons, mul_assoc]
 
 variable {E₁ E₂ m n : ℕ}
 
