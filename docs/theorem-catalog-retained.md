@@ -563,6 +563,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Algebra.sum_smul_sq_of_orthogonalIdempotents` — Reduces the square of a weighted orthogonal family to coefficient squares for band trace calculations.
 - `BesselRadialMoments.besselJ_zero_sq_add_one_sq_tendsto_zero` — Decay of the radial Bessel energy, independent of any integrated moment.
 - `BesselRadialMoments.tendsto_integral_besselJ_one_sq_div` — The order-one radial moment limit 1/2 without a Wronskian-pair hypothesis.
+- `BesselRadialMoments.integral_wronskianBesselIntegrand_eq_endpoints` — Finite-radius endpoint identity for any normalized Wronskian pair, including the concrete second-kind series.
 - `BesselRadialMoments.tendsto_integral_wronskianBesselIntegrand_one_div_pi` — The universal limit 1/π for a normalized Wronskian pair, independent of any Massive Dirac application.
 - `Combinatorics.Pairing.crossingCount_eraseZeroPair` — Exact crossing-number decomposition under first-pair deletion, retaining information beyond parity.
 - `Combinatorics.Pairing.crossingsWithFirstPair_mod_two` — Boundary crossing parity for the first pair, independent of the pairing weights.
@@ -1003,11 +1004,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumMechanics.SingleParticle.orbitalAngularMomentum_apply` — Evaluates the alternating orbital observable on two arbitrary directions without choosing a metric or axial-vector identification.
 - `QuantumMechanics.SingleParticle.orbitalAngularMomentum_eq_rotationDerivative` — Relates the oriented orbital generator to the pointwise inverse-rotation derivative under explicit Cartesian representation hypotheses.
 - `QuantumTheory.Models.MassiveDirac.quadraticCleanLoopSelfEnergy_eq_finiteCutoffContinuumBornSelfEnergyOfRegulator` — Identifies the quadratic clean-loop coefficient with the Born self-energy under the density-times-strength-squared convention, excluding the linear mean potential.
-- `QuantumTheory.Models.MassiveDirac.adoCrossedXBesselReference_tendsto_benchmark` — Isolates the reference X limit for any Bessel pair satisfying the stated Wronskian, without asserting a regulator limit.
-- `QuantumTheory.Models.MassiveDirac.adoCrossedXConcreteBesselReference_integral_eq_endpoints` — Gives the finite-radius endpoint expression for the concrete Bessel series without a Wronskian premise.
 - `QuantumTheory.Models.MassiveDirac.adoCrossedXConcreteBesselReference_tendsto_benchmark` — Evaluates the infinite-radius X reference with the concrete second-kind series and no assumption on a physical current block.
-- `QuantumTheory.Models.MassiveDirac.adoEq18SkewBenchmark_neg_mass` — Checks mass reversal for the reconstructed skew numerator, distinguishing it from a printed expression missing the mass factor.
-- `QuantumTheory.Models.MassiveDirac.adoNonCrossingSkew_mul_fullSkew_neg` — Establishes sign reversal of the skew contribution in the strict metallic regime, not of the total Hall conductivity.
+- `QuantumTheory.Models.MassiveDirac.whiteNoiseSkewBenchmark_neg_mass` — Checks mass reversal for the reconstructed skew numerator, distinguishing it from a printed expression missing the mass factor.
+- `QuantumTheory.Models.MassiveDirac.nonCrossingSkew_mul_whiteNoiseSkew_neg` — Establishes sign reversal of the skew contribution in the strict metallic regime, not of the total Hall conductivity.
 - `QuantumTheory.Models.MassiveDirac.continuumBornUpperBandDampingEnergy_pos` — Strict metallicity and positive disorder give positive damping without identifying a lifetime.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal_eq_x_add_psi` — Separates the two Gaussian crossed topologies in physical conductivity without absorbing either into the ladder contribution.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal_zero_disorder` — Normalizes the entire crossed conductivity to zero at zero disorder without a weak-disorder limit.
@@ -1032,10 +1031,10 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient_no_finite_uv_limit` — Rules out a finite complex ultraviolet limit for a physical Born coefficient with nonzero normalization.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_z_balance` — Expresses the exact scalar and z channel balance at finite cutoff before either ultraviolet or regulator limits.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient_z_zero_mass` — Canonical massless simplification of the z self-energy at every finite cutoff for either causal side.
-- `QuantumTheory.Models.MassiveDirac.gaussianHallBenchmark_neg_mass` — Expresses oddness under mass reversal of the full Gaussian Hall benchmark, independently of the skew component.
-- `QuantumTheory.Models.MassiveDirac.intrinsic_sideJumpType_adoEq18SkewBenchmark_sum_eq_gaussianBenchmark` — Reconstructs the Hall benchmark from intrinsic, side-jump and full skew terms rather than the non-crossing split.
+- `QuantumTheory.Models.MassiveDirac.whiteNoiseHallBenchmark_neg_mass` — Expresses oddness under mass reversal of the white-noise Hall benchmark, independently of the skew component.
+- `QuantumTheory.Models.MassiveDirac.intrinsic_add_sideJump_add_skew_eq_whiteNoiseHallBenchmark` — Reconstructs the Hall benchmark from intrinsic, side-jump and full skew terms rather than the non-crossing split.
 - `QuantumTheory.Models.MassiveDirac.matrixOperator_finiteCutoffContinuumBornDysonGreenLoopMatrix_zero_disorder_eq` — Identifies the clean zero-disorder impurity loop with the finite-cutoff radial operator integral, including exactly one angular measure factor.
-- `QuantumTheory.Models.MassiveDirac.nonCrossingHallConductivity_add_gaussianCrossedTarget_eq_gaussianBenchmark` — Specifies the aggregate crossed correction required by the full Hall benchmark without resolving its individual regulated diagrams.
+- `QuantumTheory.Models.MassiveDirac.nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark` — Specifies the aggregate crossed correction required by the full Hall benchmark without resolving its individual regulated diagrams.
 - `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornEffectiveEnergy_shift_normalized_re_atBot` — Transfers the normalized ultraviolet divergence to the bare minus effective spectral energy, fixing the Dyson sign.
 - `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornEffectiveMass_shift_normalized_re_atBot` — Transfers the normalized ultraviolet divergence to the effective minus bare mass under nonzero channel normalization.
 - `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_broadening_zero` — The unsimplified imaginary limit keeps the continuum measure explicit and does not require nonzero hbar.
