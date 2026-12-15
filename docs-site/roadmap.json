@@ -563,7 +563,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "General membership via sqrt(|T|), optimal Hilbert–Schmidt factorization, trace and trace-norm algebra, bounded ideal estimates and compactness"
+          "scope": "General membership via square root of the operator absolute value, optimal Hilbert–Schmidt factorization, trace and trace-norm algebra, bounded ideal estimates and compactness"
         },
         {
           "status": "idea",
@@ -1207,10 +1207,6 @@
         {
           "status": "proved",
           "scope": "Self-adjoint LinearPMap generator ↔ strongly continuous unitary group, mutually inverse constructions, domain transport and upper/lower half-plane Laplace resolvent formulas"
-        },
-        {
-          "status": "idea",
-          "scope": "General unbounded spectral-measure/functional calculus where needed for the heat-operator bridge (R013); real-time Stone evolution is not a heat-semigroup construction"
         }
       ],
       "details": {
@@ -1234,10 +1230,6 @@
         {
           "status": "proved",
           "scope": "Binary and finite-family complex scalar integrals with measurable locally bounded factors; fixed-size owner and family-order versions"
-        },
-        {
-          "status": "idea",
-          "scope": "Extend only when a concrete consumer needs weaker integrability or a genuinely different ordered-product theorem; no separate shuffle algebra wrapper is required"
         }
       ],
       "details": {
