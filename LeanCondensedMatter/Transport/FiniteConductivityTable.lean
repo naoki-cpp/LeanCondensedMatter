@@ -81,10 +81,12 @@ theorem finiteConductivityTableValue_eq_subtractedLehmann
         finiteVolumeConductivityNormalization volume ω η := by
   have hq := (mul_ne_zero_iff.mp
     (finiteVolumeConductivityDenominator_ne_zero volume ω η (Or.inr hη.ne'))).2
-  rw [finiteConductivityTableValue, sub_eq_iff_eq_add.mp
-    (finiteLehmannTableResponse_sub_static hbar ω η table.lehmann hhbar hη hdeg),
+  have hsub := finiteLehmannTableResponse_sub_static hbar ω η table.lehmann hhbar hη
+    (fun m n e => by simp [FiniteLehmannTable.transitionNumerator, hdeg m n e])
+  rw [finiteConductivityTableValue, sub_eq_iff_eq_add.mp hsub,
     ← adiabaticElectricFieldFactor, add_assoc, add_mul, finiteVolumeConductivityNormalization,
     ← div_eq_mul_inv, mul_comm (adiabaticElectricFieldFactor ω η), mul_div_mul_right _ _ hq]
+  simp only [FiniteLehmannTable.transitionNumerator, mul_assoc]
 
 end
 end Transport
