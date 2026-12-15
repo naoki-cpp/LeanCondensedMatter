@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.AngularMomentum.Rotation
+import LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors
 import Mathlib.Tactic.Module
 import Mathlib.Basic.Real.Basic
@@ -62,18 +62,18 @@ def orbitalPolynomial (axis : Fin 3) (c₁ c₂ : ℝ) (k : Fin 3 → ℝ) : ℝ
 
 /-- Exact matrix double-commutator coefficient for any Cartesian
 polarization axis. The minus sign accounts for the physical generator
-being `i G`, whereas `cartesianRotationGenerator` is real and skew. -/
+being `i G`, whereas `Matrix.cartesianRotationGenerator` is real and skew. -/
 noncomputable def orbitalDoubleCommutator (axis : Fin 3) (c₁ c₂ : ℝ)
     (k : Fin 3 → ℝ) : ℝ :=
   let H := orbitalHamiltonian c₁ c₂ k
-  let G := QuantumTheory.cartesianRotationGenerator (R := ℝ) axis
+  let G := Matrix.cartesianRotationGenerator (R := ℝ) axis
   (-Matrix.trace ((H * (H * G - G * H) - (H * G - G * H) * H) * G)) / 2
 
 theorem orbitalDoubleCommutator_eq_polynomial (axis : Fin 3) (c₁ c₂ : ℝ)
     (k : Fin 3 → ℝ) :
     orbitalDoubleCommutator axis c₁ c₂ k = orbitalPolynomial axis c₁ c₂ k := by
   fin_cases axis <;>
-    simp [orbitalDoubleCommutator, orbitalHamiltonian, cartesianRotationGenerator,
+    simp [orbitalDoubleCommutator, orbitalHamiltonian, Matrix.cartesianRotationGenerator,
       LinearMap.toMatrix'_apply, cross_apply, Matrix.mul_apply, Matrix.vecMul, dotProduct,
       orbitalPolynomial, Matrix.trace, Fin.sum_univ_three] <;> ring
 

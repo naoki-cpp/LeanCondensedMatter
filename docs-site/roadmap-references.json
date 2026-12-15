@@ -10,7 +10,7 @@
     "pderiv_monomial",
     "Algebra.MvPolynomial.PDeriv",
     "Analysis.InnerProductSpace.Laplacian",
-    "QuantumTheory.AngularMomentum.Rotation",
+    "QuantumMechanics.AngularMomentum.CartesianOrbital",
     "Models.OrbitalRelaxation.Finite"
   ],
   "docs/roadmaps/quantum-theory-foundations.md#minimal-bounded-theory": [
@@ -43,7 +43,7 @@
     "simultaneousSubspace",
     "twiceSpin",
     "spinStateEquiv",
-    "LocalizedSpin.State",
+    "QuantumTheory.SpinHalf.oneMagnonEmbedding",
     "spinAlgebra",
     "spinRepresentation",
     "spinRepresentation_intertwines",
@@ -607,7 +607,7 @@
   "docs/roadmaps/transport.md#orbital-currents-and-local-balance": [
     "Models.OrbitalTransport.TwoSite",
     "SecondQuantization.Fermionic.Validation.TwoSiteOrbitalResponse",
-    "QuantumMechanics.SingleParticle.OrbitalAngularMomentum",
+    "QuantumMechanics.AngularMomentum.Orbital",
     "Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra"
   ],
   "docs/roadmaps/model-transport.md#band-benchmarks": [

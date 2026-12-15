@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
-import LeanCondensedMatter.QuantumTheory.AngularMomentum.SpinHalf
+import LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf
 import Mathlib.Order.Prod.Lex.Basic
 
 set_option linter.style.header false

@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
-import LeanCondensedMatter.QuantumTheory.AngularMomentum.Rotation
+import LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.Gibbs.State
 import LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal
@@ -103,7 +103,7 @@ as the identity on the other site. -/
 noncomputable def localOrbitalRotation (site : Fin 2) (θ : ℝ) : OrbitalMatrix :=
   fun i j =>
     if (siteOrbitalBasis.symm i).1 = site ∧ (siteOrbitalBasis.symm j).1 = site then
-      QuantumTheory.cartesianRotation 2 θ (siteOrbitalBasis.symm i).2.castSucc
+      Matrix.cartesianRotation 2 θ (siteOrbitalBasis.symm i).2.castSucc
         (siteOrbitalBasis.symm j).2.castSucc
     else (1 : OrbitalMatrix) i j
 

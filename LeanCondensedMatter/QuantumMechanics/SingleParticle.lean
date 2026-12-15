@@ -3,7 +3,7 @@ import LeanCondensedMatter.QuantumMechanics.SingleParticle.SpinfulModes
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Lattice.PeierlsPhase
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Lattice.Peierls
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum
-import LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum
+import LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital
 
 set_option linter.style.header false
 

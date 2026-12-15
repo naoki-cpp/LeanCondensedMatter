@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.AngularMomentum.LocalizedSpinHalf
+import LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalfManyBody
 import LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic
 
 set_option linter.style.header false
@@ -22,7 +22,7 @@ noncomputable section
 variable {N : ℕ} [NeZero N]
 
 /-- The zero-field spin-1/2 ring Hamiltonian in the exchange representation. -/
-def hamiltonian (J : ℝ) : QuantumTheory.LocalizedSpin.State 1 (ZMod N) →ₗ[ℂ] QuantumTheory.LocalizedSpin.State 1 (ZMod N) :=
+def hamiltonian (J : ℝ) : EuclideanSpace ℂ (ZMod N → Fin 2) →ₗ[ℂ] EuclideanSpace ℂ (ZMod N → Fin 2) :=
   ∑ i : ZMod N, (J : ℂ) •
     ((1 / 2 : ℂ) • LinearMap.id - (exchange i (i + 1)).toLinearMap)
 
@@ -31,7 +31,7 @@ energy for J ≥ 0 by `excitationHamiltonian_isPositive`. -/
 def polarizedEnergy (N : ℕ) (J : ℝ) : ℝ := -J * N / 2
 
 /-- The exchange Hamiltonian measured relative to the polarized energy. -/
-def excitationHamiltonian (J : ℝ) : QuantumTheory.LocalizedSpin.State 1 (ZMod N) →ₗ[ℂ] QuantumTheory.LocalizedSpin.State 1 (ZMod N) :=
+def excitationHamiltonian (J : ℝ) : EuclideanSpace ℂ (ZMod N → Fin 2) →ₗ[ℂ] EuclideanSpace ℂ (ZMod N → Fin 2) :=
   (J : ℂ) • ∑ i : ZMod N, (LinearMap.id - (exchange i (i + 1)).toLinearMap)
 
 theorem hamiltonian_eq_excitation_add_polarizedEnergy (J : ℝ) :
@@ -91,7 +91,7 @@ theorem excitationHamiltonian_oneMagnonKet (J : ℝ) (k : ZMod N) :
         (oneMagnonKet k - oneMagnonKet (k - 1))) := by
   have hprev : k - 1 ≠ k := by simpa using site_ne_next hN (k - 1)
   have hterm (i : ZMod N) :
-      ((LinearMap.id : QuantumTheory.LocalizedSpin.State 1 (ZMod N) →ₗ[ℂ] QuantumTheory.LocalizedSpin.State 1 (ZMod N)) -
+      ((LinearMap.id : EuclideanSpace ℂ (ZMod N → Fin 2) →ₗ[ℂ] EuclideanSpace ℂ (ZMod N → Fin 2)) -
         (exchange i (i + 1)).toLinearMap) (oneMagnonKet k) =
         (if i = k then oneMagnonKet k - oneMagnonKet (k + 1) else 0) +
         (if i = k - 1 then oneMagnonKet k - oneMagnonKet (k - 1) else 0) := by

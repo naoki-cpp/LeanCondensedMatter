@@ -120,7 +120,7 @@ internal moment but not with continuum angular momentum.
   but negates the orbital flux. Prove the mixed retarded kernel vanishes
   at every lag in invariant states. For a field-dependent flux also check
   the contact; reciprocity alone does not prove a nonzero response.
-- **Continuum angular momentum.** For [`L_z = X P_y − Y P_x`](../../LeanCondensedMatter/QuantumMechanics/SingleParticle/OrbitalAngularMomentum.lean)
+- **Continuum angular momentum.** For [`L_z = X P_y − Y P_x`](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/Orbital.lean)
   and a multiplication localizer `M = N(df)` commuting with both positions on a common
   invariant domain, `[M,L_z] = X[M,P_y] − Y[M,P_x]`. Given a velocity
   representation of localizer evolution and `P_j = −iℏ ∂_j`, insert the

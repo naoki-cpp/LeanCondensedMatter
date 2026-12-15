@@ -1060,11 +1060,11 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.isSelfEnergy_iff_eq_exactSelfEnergyOfRegulator` — Characterizes the unique exact self-energy by the two-sided Dyson relation in arbitrary Hilbert-space dimension.
 - `QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator` — Identifies the dimensionful Cartesian generator with the entrywise derivative of the finite rotation at zero.
 - `QuantumTheory.cartesianOrbitalFunction_pullback` — Transports a linear orbital coefficient by the transpose of an arbitrary finite-dimensional matrix under radial invariance.
-- `QuantumTheory.cartesianRotationGenerator_commutator` — Fixes the cyclic Cartesian bracket orientation over arbitrary commutative rings.
-- `QuantumTheory.cartesianRotation_transpose` — Relates the transpose of the finite vector rotation to the opposite angle, independently of a wavefunction model.
-- `QuantumTheory.crossProduct_matrix_commutator` — Expresses the Lie action of two arbitrary axes by their cross product over a commutative ring.
-- `QuantumTheory.crossProduct_matrix_cube` — Derives the cubic generator identity from unit-axis normalization without assuming a coordinate axis.
-- `QuantumTheory.crossProduct_matrix_transpose` — Establishes skewness for any cross-product generator without a unit-axis hypothesis.
+- `Matrix.cartesianRotationGenerator_commutator` — Fixes the cyclic Cartesian bracket orientation over arbitrary commutative rings.
+- `Matrix.cartesianRotation_transpose` — Relates the transpose of the finite vector rotation to the opposite angle, independently of a wavefunction model.
+- `Matrix.crossProduct_matrix_commutator` — Expresses the Lie action of two arbitrary axes by their cross product over a commutative ring.
+- `Matrix.crossProduct_matrix_cube` — Derives the cubic generator identity from unit-axis normalization without assuming a coordinate axis.
+- `Matrix.crossProduct_matrix_transpose` — Establishes skewness for any cross-product generator without a unit-axis hypothesis.
 - `QuantumTheory.planarOrbitalMatrix_eq_rotationGenerator` — Identifies the planar orbital block as a full-angle Cartesian generator rather than a half-angle spinor action.
 - `RadialODE.energy_tendsto_zero_of_firstOrderSystem` — Radial energy decay follows from the two-component differential system without Bessel asymptotics.
 - `SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum` — Fixes the head-first bosonic KMS multiplier q/(q − 1) under the positive energy-gap and trace convergence hypotheses.
@@ -1158,7 +1158,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.timeOrderedProduct_swap` — Swapping both time-labelled operators gives the chosen exchange factor for the symmetric equal-time convention as well; a physical sign needs the matching exchange parity.
 - `QuantumTheory.cartesianAngularMomentum_commutator` — Canonical cyclic commutator of the Cartesian p-orbital angular-momentum matrices, retaining the orientation and the physical ℏ factor.
 - `QuantumTheory.cartesianOrbitalQuadrupole_eq_angularMomentum` — Identifies the p-orbital quadrupole with the half-anticommutator of dimensionless angular momenta minus the diagonal 2/3 identity term, independently of its generator definition.
-- `QuantumTheory.cartesianSpecialUnitaryDirection_decomposition` — Separates every traceless skew-Hermitian Cartesian 3×3 generator into real antisymmetric rotation and imaginary symmetric traceless quadrupole sectors without asserting irreducibility.
+- `Matrix.cartesianSpecialUnitaryDirection_decomposition` — Separates every traceless skew-Hermitian Cartesian 3×3 generator into real antisymmetric rotation and imaginary symmetric traceless quadrupole sectors without asserting irreducibility.
 - `QuantumTheory.DensityOperator.hasSum_real_expectation_common_eigenbasis` — The weighted products of real density and observable eigenvalues in a supplied common Hilbert basis sum to the actual real trace expectation, without a finite-dimensional hypothesis.
 - `QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine` — Scalar intertwining ρC = qCρ rotates the operator across the trace expectation with factor q, independently of a Gibbs or ladder realization.
 - `QuantumTheory.DensityOperator.expectation_eq_linearMap_trace` — Identifies the canonical trace-class expectation with the ordinary finite-dimensional linear-map trace of ρA, linking general density operators to matrix calculations.

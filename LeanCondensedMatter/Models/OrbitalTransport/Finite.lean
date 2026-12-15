@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.AngularMomentum.Rotation
+import LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum

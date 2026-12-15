@@ -1,6 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import LeanCondensedMatter.QuantumTheory.Postulates
-import LeanCondensedMatter.QuantumTheory.AngularMomentum
 import LeanCondensedMatter.QuantumTheory.Occupation
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.QuantumTheory.Dynamics
@@ -17,6 +16,6 @@ set_option linter.style.header false
 # Quantum theory
 
 Particle-statistics-independent quantum theory: postulates, quantum states, measurements,
-entropy, Gibbs states, spectral occupations, angular momentum and spin representations,
+entropy, Gibbs states, spectral occupations,
 conservation laws, quantum dynamics, two-band spectra, and linear response.
 -/

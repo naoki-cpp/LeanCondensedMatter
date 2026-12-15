@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Models.HolsteinPrimakoff
-import LeanCondensedMatter.QuantumTheory.AngularMomentum.LocalizedSpin
+import Mathlib.Analysis.InnerProductSpace.PiL2
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Occupation
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 import LeanCondensedMatter.Math.Algebra.SubalgebraRestriction
@@ -95,7 +95,7 @@ variable [Fintype Mode]
 
 /-- Convert finite spin configurations to bounded bosonic occupations and back. -/
 def configurationEquivOccupation (twiceSpin : ℕ) :
-    QuantumTheory.LocalizedSpin.Configuration twiceSpin Mode ≃
+    (Mode → Fin (twiceSpin + 1)) ≃
       {n : Occupation Mode // ∀ i, n i ≤ twiceSpin} where
   toFun c := ⟨Finsupp.equivFunOnFinite.symm (fun i => (c i).val), fun i => by
     simpa using Nat.le_of_lt_succ (c i).isLt⟩
@@ -106,16 +106,16 @@ def configurationEquivOccupation (twiceSpin : ℕ) :
 /-- A basis-preserving complex-linear equivalence from the full finite-spin state
 space to the simultaneous physical Fock sector. This is an algebraic identification. -/
 def spinStateEquiv (twiceSpin : ℕ) :
-    QuantumTheory.LocalizedSpin.State twiceSpin Mode ≃ₗ[ℂ]
+    EuclideanSpace ℂ (Mode → Fin (twiceSpin + 1)) ≃ₗ[ℂ]
       simultaneousSubspace (Mode := Mode) twiceSpin :=
-  (WithLp.linearEquiv 2 ℂ (QuantumTheory.LocalizedSpin.Configuration twiceSpin Mode → ℂ)).trans
+  (WithLp.linearEquiv 2 ℂ ((Mode → Fin (twiceSpin + 1)) → ℂ)).trans
     ((Finsupp.linearEquivFunOnFinite ℂ ℂ _).symm.trans
       ((Finsupp.domLCongr (configurationEquivOccupation twiceSpin)).trans
         (Finsupp.supportedEquivFinsupp
           {n : Occupation Mode | ∀ i, n i ≤ twiceSpin}).symm))
 
 theorem spinStateEquiv_single (twiceSpin : ℕ)
-    (c : QuantumTheory.LocalizedSpin.Configuration twiceSpin Mode) :
+    (c : (Mode → Fin (twiceSpin + 1))) :
     (spinStateEquiv twiceSpin (EuclideanSpace.single c 1) : FockSpace Mode) =
       basisState (configurationEquivOccupation twiceSpin c).val := by
   classical
@@ -130,7 +130,7 @@ theorem spinStateEquiv_single (twiceSpin : ℕ)
 Restriction to the all-site physical sector precedes transport through the state equivalence. -/
 def spinRepresentation (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) :
     spinAlgebra hbar twiceSpin i →ₐ[ℂ]
-      Module.End ℂ (QuantumTheory.LocalizedSpin.State twiceSpin Mode) :=
+      Module.End ℂ (EuclideanSpace ℂ (Mode → Fin (twiceSpin + 1))) :=
   ((spinStateEquiv (Mode := Mode) twiceSpin).symm.conjAlgEquiv ℂ).toAlgHom.comp
     ((spinAlgebra hbar twiceSpin i).restrictEnd (simultaneousSubspace twiceSpin)
       (fun A hA ψ hψ => mem_simultaneousSubspace_of_mem_spinAlgebra hbar twiceSpin i A hA ψ hψ))
@@ -139,7 +139,7 @@ def spinRepresentation (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) :
 bosonic operator, including products and linear combinations in the local spin algebra. -/
 theorem spinRepresentation_intertwines (hbar : ℝ) (twiceSpin : ℕ) (i : Mode)
     (A : spinAlgebra hbar twiceSpin i)
-    (ψ : QuantumTheory.LocalizedSpin.State twiceSpin Mode) :
+    (ψ : EuclideanSpace ℂ (Mode → Fin (twiceSpin + 1))) :
     (spinStateEquiv twiceSpin (spinRepresentation hbar twiceSpin i A ψ) : FockSpace Mode) =
       A.val (spinStateEquiv twiceSpin ψ) := by
   change ((spinStateEquiv twiceSpin) ((spinStateEquiv twiceSpin).symm _)).val = _
