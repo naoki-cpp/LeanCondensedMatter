@@ -1,287 +1,144 @@
 # Transport roadmap
 
-Current ownership is summarized in [`../architecture/transport.md`](../architecture/transport.md).
-This file tracks proved chains and open transport targets.
+See [transport ownership](../architecture/transport.md) for module boundaries and the
+[spin Hall roadmap](spin-hall.md) for Rashba currents and inverse response.
 
 ## Proved clean-response chain
 
-```text
-time-dependent perturbation
-  → causal Kubo response
-  → current/contact response
-  → finite-time harmonic response
-  → finite pure-point Lehmann form
-  → finite-volume conductivity normalization
-  → Kubo–Greenwood / Kubo–Bastin representation
-  → regularized Středa surface-plus-sea response
-```
+**Causal response.** The [bounded Kubo formula](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/KuboFormula.lean)
+is a first variation at zero coupling, with a differentiable observable, bounded
+interaction and the stated integrability and a.e. self-adjointness hypotheses.
+The observable variation supplies the contact term. For bounded free dynamics
+and a stationary expectation, the [observation-time limit](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/InfiniteTime.lean)
+exists at fixed switching rate `η > 0`.
 
-The bounded resolvent layer is dimension-independent. Finite spectral sums require a finite index;
-the unrestricted traces of bounded operator products in the finite spectral/Středa chain require finite dimension. Trace-class density expectations and bounded reciprocity do not. These assumptions are kept separate.
+With a finite energy eigenbasis and diagonal state, the same channel has two descriptions:
 
-Středa response matrices are not physical conductivity tensors. Physical prefactors, volume or
-continuum normalization, and required limits remain explicit before constructing
-`Transport.Core.ConductivityTensor`.
+- [`infiniteTimeAdiabaticResponse_eq_bastinSpectral`](../../LeanCondensedMatter/Transport/KuboBastin/Finite.lean):
+  spectral resolvent sum plus contact;
+- [`infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable`](../../LeanCondensedMatter/Transport/FiniteConductivityTable/Eigenbasis.lean):
+  the Lehmann sum plus contact, divided by `V(iω − η)` for positive volume `V`.
+
+After the long-time limit, [both local orders of `ω → 0` and `η → 0⁺`](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/Eigenbasis/Limits.lean)
+give the algebraic static **susceptibility** iff the **sum** of the zero-gap
+transition weights vanishes. This is not a limit after division by `V(iω − η)`.
+
+**Regularized Středa identity.** [Integration by parts](../../LeanCondensedMatter/Transport/Streda/Integration.lean)
+splits a finite-window energy integral into conventional surface and sea terms.
+For the [finite-dimensional traced kernels](../../LeanCondensedMatter/Transport/Streda/TraceRepresentation.lean),
+`TracedStredaAnalyticData` requires a self-adjoint Hamiltonian, positive spectral
+broadening, a continuous occupation differentiable in the interior with integrable
+derivative, and a vanishing endpoint term for the chosen current pair.
+`RegularizedStredaRepresentation.response_eq_energyIntegral` is an **input**:
+identifying this broadened integral with microscopic response is R031.
+Switching and spectral broadening are not interchangeable.
 
 ## Tensor symmetry and magnetic reciprocity
 
-`Transport.Core.ConductivityTensor` carries physical, already-normalized conductivity.
-Its `symmetricComponent` and `hallComponent` are complementary index-exchange projections;
-`component_eq_symmetricComponent_add_hallComponent` reconstructs the ordered component.
-The former contains the longitudinal response, while the latter is the Hall response.
+[`ConductivityTensor`](../../LeanCondensedMatter/Transport/Core/ConductivityTensor.lean)
+splits an ordered component into symmetric and antisymmetric (Hall) parts.
+Unsigned `IsOnsagerReciprocal` makes the symmetric part even and the Hall part
+odd under control reversal. Neither tensor projection supplies physical normalization.
 
-`ConductivityTensor.IsOnsagerReciprocal` is an **explicit hypothesis** on a family of
-conductivity tensors indexed by a reversed control parameter (e.g. magnetization).
-Under this hypothesis, the symmetric projection and longitudinal conductivity are even under
-reversal, and the Hall projection is odd. These are algebraic consequences, not a
-derivation of microscopic reciprocity.
+[`KuboTimeReversalData`](../../LeanCondensedMatter/Transport/Reciprocity/Data.lean)
+uses bounded Hamiltonians, stationary trace-class densities, and an antiunitary
+transforming both families and each observable with its prescribed parity.
+No choice of paired eigenvectors or restriction on the antiunitary square is required.
+The [signed exchange laws](../../LeanCondensedMatter/Transport/Reciprocity/Kubo.lean)
+distinguish two source conventions:
 
-The `Transport.Reciprocity.Data` module defines
-`KuboTimeReversalData` on a complex Hilbert space with bounded Hamiltonians. It uses a
-positive normalized density operator commuting with the Hamiltonian, a
-Hilbert-space antiunitary inducing conjugation on bounded operators,
-and the transformation laws of the Hamiltonian, density, independently selected
-observables with signs of time reversal. The independently supplied contact
-operators and their covariance are arguments only to the current/current
-conductivity results. The canonical `DensityOperator.expectation` and `toNormalizedFunctional` APIs
-supply state expectations without choosing an eigenbasis. In particular, there is no
-same-label pairing requirement that would exclude Kramers systems.
+- `conductivityFamily_reverse` needs signed covariance of the independent
+  Hermitian contacts. At finite duration the reversed transpose carries the
+  product of the observable parities. `conductivityFamily_isOnsagerReciprocal_iff`
+  gives unsigned reciprocity exactly when all opposite-parity blocks vanish
+  throughout the family. Compare [Jacquod et al., Table IV](https://arxiv.org/pdf/1207.1629#page=8)
+  for the signs, not an identification with scattering conductances.
+- `displacementForceResponse_reverse` uses perturbation `−F D_j` and measured
+  derivative of `Dᵢ`. Its contact cancels the lower boundary at infinite
+  observation time and positive switching rate. Odd spin and even charge
+  displacements give a **negative transpose** at a reversal-fixed control
+  ([Shi et al., Eqs. (5), (7)–(8)](https://arxiv.org/pdf/cond-mat/0503505#page=2)).
+  The [two-site orbital example](../../LeanCondensedMatter/Models/OrbitalTransport/TwoSite.lean)
+  realizes that parity product, not a transverse Hall coefficient.
 
-`Transport.Reciprocity.Kubo` derives the reversed
-Schrödinger/Heisenberg evolution, stationarity, and the reciprocal two-point
-observable correlation with the product of their reversal parities. The contact
-expectation obeys the same signed exchange by its required operator covariance
-and Hermiticity. `conductivityFamily_reverse` proves the signed law for the
-finite-time, exponentially switched response with common electric-field normalization;
-`conductivityFamily_isOnsagerReciprocal_iff` characterizes ordinary unsigned reciprocity:
-the opposite-parity blocks must vanish, not just for one value of the control
-parameter but throughout the family. Equal-parity blocks need no such restriction.
-For the sign convention compare [Jacquod et al., Table IV](https://arxiv.org/pdf/1207.1629#page=8);
-the scattering conductances there are not identified with the finite-time Kubo response.
-Mixed spin/orbital and charge response needs the
-appropriate conjugate source/force identification and contact covariance; these are
-not implied by parity alone.
-
-For a family of displacement observables, `displacementForceResponse_reverse`
-instead uses the force perturbation `-F D_j` and measured derivative of `D_i`.
-The existing displacement-response integration-by-parts identity cancels the
-contact boundary and yields signed reciprocity at positive switching rate and
-infinite observation time. No independent contact covariance is needed in this
-case. Symmetric position/spin or position/orbital displacement gives the proper
-current. In the spin/charge convention of
-[Shi et al., Eqs. (5), (7)–(8)](https://arxiv.org/pdf/cond-mat/0503505#page=2),
-spin displacement is odd and charge displacement is even. At a control fixed by
-time reversal, the spin-current response to an electric field is therefore
-the **negative transpose** of the charge-current response to the conjugate spin
-force. This sign concerns displacement derivatives, not a conventional spin
-current chosen independently of its force. Model-specific identifications are
-still required. The two-site theorem `orbitalChargeForceResponse_eq_neg_reverse`
-tests the same parity product, not a transverse Hall coefficient.
-
-The `OperatorAlgebra.Conjugation.Antiunitary` module constructs the action
-`A ↦ Θ A Θ⁻¹` from a conjugate-linear isometric equivalence. It preserves
-multiplication and exponentiation. Trace conjugation uses the two absolutely
-summable diagonal series in antiunitarily related Hilbert bases. Here the
-density operators on both sides are trace class, hence so are their products
-with bounded observables. No trace per volume or limit of finite systems is involved.
-
-The next targets are to instantiate the induced operator action in a
-spin-half model with time reversal squared equal to minus identity,
-derive Peierls contact covariance from a magnetic Hamiltonian family,
-and prove an infinite-time Kubo limit under explicit convergence
-hypotheses. No DC, zero-switching, or thermodynamic limit follows
-automatically. Concrete AMR additionally requires a magnetization-dependent
-Hamiltonian, model-specific conductivity response, tensor invertibility,
-and the resistivity (rather than conductivity) angular comparison.
-Planar Hall resistivity must not be identified with the Hall projection
-of conductivity.
+Open: instantiate spin-half reversal with `Θ² = −I`, derive magnetic Peierls
+contact covariance, and specialize the channel limit to the corresponding
+conductivity family. Anisotropic magnetoresistance requires a magnetization-dependent
+model and inversion of the conductivity tensor; planar Hall resistivity is
+not its antisymmetric conductivity projection.
 
 ## Proved disorder chain
 
+For a [finite normalized ensemble](../../LeanCondensedMatter/Transport/Disorder/Finite.lean)
+of bounded self-adjoint potentials on a complex Hilbert space, let
+`z = E + iγ`, `γ ≠ 0`. [`averagedGreenOfRegulator_isUnit`](../../LeanCondensedMatter/Transport/Disorder/AveragedSelfEnergy.lean)
+gives an invertible mean Green operator and exact self-energy
+`Σ = G₀⁻¹ − Ḡ⁻¹`, without a finite-dimensional assumption.
+
+[Born theory](../../LeanCondensedMatter/Transport/Disorder/Born.lean) uses the raw
+second moment `C₂(X) = E[V X V]`. Only for `V = u I` on the **whole** space
+does the scalar specialization `bornSelfEnergyOfRegulator_of_scalar` apply
+directly; `E[u²] G₀` uses a variance only for centered amplitudes.
+For `E[V] = 0`, the [second-order expansion](../../LeanCondensedMatter/Transport/Disorder/BornNormBound.lean) satisfies
+
 ```text
-finite normalized ensemble
-  → exact configuration and averaged Green operators G(E,γ)
-  → exact second moment C₂(X) = E[Vω X Vω]
-  → averaged-Green invertibility for γ ≠ 0
-  → exact self-energy Σ_exact(E,γ) = G₀(E,γ)⁻¹ - Ḡ(E,γ)⁻¹
+Ḡ = G₀ + G₀ C₂(G₀) G₀ + R₃,     R₃ = E[G₀ V G₀ V Gω V G₀],
+‖R₃‖ ≤ |γ|⁻⁴ E[‖V‖³].
 ```
 
-The exact Green and self-energy analytic core is parameterized by the signed regulator
-`z(E,γ) = E + iγ`. Physical retarded/advanced consumers specialize through the canonical
-`SpectralSide.regulator` conversion. `spectralParameter` and `spectralResolvent` own the side-indexed
-physical boundary; named retarded/advanced APIs are consumed specializations rather than parallel
-analytic implementations.
+The exact configuration propagator `Gω` inside the remainder prevents
+discarding it on the basis of a vanishing signed third moment.
 
-The exact averaged Green operator is invertible for arbitrary nonzero `γ` on an arbitrary complete
-complex Hilbert space. `exactSelfEnergyOfRegulator` satisfies the two-sided `IsSelfEnergy` relation
-and is not identified with Born or SCBA data.
+For independent nonzero signed regulators (not necessarily RA) put
+`B_L = 1/|γ_L|`, `B_R = 1/|γ_R|`,
+and assume `‖Vω‖ ≤ M`. The [connected insertion](../../LeanCondensedMatter/Transport/Disorder/TwoGreen.lean)
+`C(J) = E[Gᴸ J Gᴿ] − Ḡᴸ J Ḡᴿ` obeys `‖C(J)‖ ≤ B_L² B_R² M² ‖J‖`
+without centering. For centered disorder:
 
-The first-Born layer is kept directly in `Disorder.Born`:
-`bornSelfEnergyOfRegulator E γ = C₂(G₀(E,γ))`. No separate R/A Born routing modules or
-closure/truncation API are maintained.
+- The [first Born rung](../../LeanCondensedMatter/Transport/Disorder/FirstRungNormBound.lean)
+  `G₀ᴸ C₂(G₀ᴸ J G₀ᴿ) G₀ᴿ` differs from `C(J)` by at most
+  `(B_L³ B_R² + B_L² B_R³) M³ ‖J‖`.
+- For `q = M² B_L B_R < 1`, comparison with the [resummed clean ladder](../../LeanCondensedMatter/Transport/Disorder/ConnectedLadderNormBound.lean)
+  `G₀ᴸ(Γ_res − J)G₀ᴿ` adds at most `B_L B_R q² ‖J‖/(1−q)` to that bound.
+  Neither estimate is uniform as the regulators vanish.
 
-For *centered* finite disorder (`E[V] = 0`), the exact configuration Dyson identities give
-`Ḡ = G₀ + G₀ C₂(G₀) G₀ + E[G₀ V G₀ V Gω V G₀]` at any nonzero signed regulator.
-The last term is an exact cubic-in-impurity **remainder expression** (containing the exact
-configuration propagator `Gω`). `Disorder.BornNormBound` proves the unconditional fixed-regulator
-estimate `‖R₃‖ ≤ |γ|⁻⁴ E[‖V‖³]` and hence the same error bound for the centered second-order
-Born approximation. The bound is not uniform in `γ → 0` and does not identify an exact
-continuum white-noise scalar-disorder strength or yield a DC/Hall conductivity estimate.
-
-
-`Disorder.TwoGreen` proves the **exact finite-ensemble two-Green decomposition**
-`E[G₁ J G₂] = E[G₁] J E[G₂] + E[(G₁-E[G₁]) J (G₂-E[G₂])]`
-for independently supplied signed regulators and an arbitrary bounded insertion `J`.
-The connected term is a disorder covariance, not a diffuson, non-crossing vertex correction,
-or an assertion that a supplied Born/SCBA ladder equals the exact connected response.
-The same module derives a fixed-regulator uniform-amplitude estimate
-`‖C(Gᴸ,J,Gᴿ)‖ ≤ M² ‖J‖ / (|γᴸ|² |γᴿ|²)` from the exact Dyson identity and
-self-adjoint resolvent norm bounds, where `‖Vω‖ ≤ M` for all configurations.
-The left factor can be recentered at its clean value because the right fluctuation has
-zero mean. Applied to each test vector, the right fluctuation has mean norm at most
-the radius of its clean-centered ball by the variance identity and Mathlib’s finite
-Cauchy–Schwarz inequality (`Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul`).
-This argument uses Hilbert-space vectors, not a Hilbert norm on bounded operators.
-It needs no centering of the disorder or Gaussian statistics, but is **not** a proof of equality or closeness to a ladder
-resummation and is not uniform at vanishing broadening.
-
-`Disorder.TraceBridge` now proves that finite-ensemble averaging commutes with the ordinary
-finite-dimensional operator trace and connects the exact two-Green insertion to the canonical
-`twoGreenVertexTraceKernel`. This establishes the exact RA (or other two-regulator) trace
-identity, not a full conductivity formula. Contact/same-side/sea response, physical normalization,
-and controlled limits remain separate.
-
-The `OperatorAlgebra.FiniteTrace` estimate `‖Tr(A)‖ ≤ (finrank ℂ H) ‖A‖`
-propagates the exact connected two-Green operator-norm bound into a finite-dimensional
-scalar trace comparison:
-`|E[Tr(Jx Gᴸ Jy Gᴿ)] - Tr(Jx E[Gᴸ] Jy E[Gᴿ])| ≤ d M² ‖Jx‖ ‖Jy‖ / (|γᴸ|² |γᴿ|²)`.
-The two-component massive-Dirac x/y-current specialization proves this with `d = 2`.
-This pointwise RA trace comparison is not a dressed-vertex or DC conductivity approximation,
-and does not establish momentum integration, same-side/sea/contact contributions, or an
-error estimate against the model's Born-Dyson ladder.
-
-For centered finite disorder with `‖Vω‖ ≤ M`, `Disorder.LinearizedFluctuation`
-proves the configuration-to-average Green fluctuation differs from `G₀ Vω G₀`
-by at most `2 |γ|⁻³ M²`. The canonical first-rung insertion
-`G₀ᴸ C₂(G₀ᴸ J G₀ᴿ) G₀ᴿ` is the average of products of first Dyson insertions.
-`Disorder.FirstRungNormBound` controls the exact connected two-Green insertion minus
-this first rung by
-`[|γᴸ|⁻³ |γᴿ|⁻² + |γᴸ|⁻² |γᴿ|⁻³] M³ ‖J‖`.
-The covariance splits into two ordered errors, one for each replaced leg.
-`norm_connectedOperatorInsertion_le` uses the Hilbert-space variance about deterministic
-reference operators, not the worst pointwise fluctuation. The first Dyson remainder
-about the clean propagator is bounded by `|γ|⁻³ M²` before centering.
-The next finite-ensemble resummation step is in `Disorder.LadderNormBound` and
-`Disorder.ConnectedLadderNormBound`. At fixed nonzero signed regulators and `‖Vω‖≤M`,
-the exact finite second moment and clean-operator ladder obey
-`‖C₂(X)‖≤M²‖X‖` and `‖L‖≤q=M²/(|γL||γR|)`.
-If `q<1`, `I-L` is a unit and the vertex after `n` rungs converges to the resummed
-fixed point with error at most `q^(n+1) ‖J‖/(1-q)`. For centered disorder, combining
-the `n = 1` bound with
-the cubic first-rung comparison yields a bound on
-`‖C_LR(J)-G₀ᴸ(Γ_res-J)G₀ᴿ‖` by
-`[B_L³ B_R² + B_L² B_R³] M³ ‖J‖ + B_L B_R q² ‖J‖/(1-q)`.
-This controls **all finite-ensemble clean-ladder iterations** under an explicit
-microscopic smallness condition, without identifying the result with the
-continuum massive-Dirac Born–Dyson/SCBA ladder or a physical DC conductivity.
-
-The cubic truncation bound compares the covariance with a single Born rung.
-The additional geometric-tail estimate above controls its comparison with the resummed
-finite clean ladder under `q < 1`. Neither comparison is a bound against a dressed
-continuum vertex. All bounds are at fixed nonzero regulators.
-
-The exact two-Green Středa trace also admits an algebraic decomposition of its difference from a
-*supplied* dressed-vertex RA trace: left/right mean-Green mismatches plus a connected-vertex
-remainder. The `Models.MassiveDirac.Streda.BornLadder.DisorderComparison` specialization compares
-this exact trace with the pointwise finite-cutoff Born-Dyson **RA-dressed/bare-same-side**
-candidate and keeps the RR/AA remainder explicit. It assumes neither matching microscopic
-impurity statistics nor control of any mismatch, and it is not a proof that the approximation
-equals the exact AHE conductivity.
-
-The generic `Disorder.DressedTraceNormBound` now bounds the fixed-regulator exact-vs-
-supplied-dressed RA trace by `d ‖J_meas‖` times three *independent* residual norms:
-`‖Ḡᴸ-Gᴸ_sup‖ ‖J_src‖ |γᴿ|⁻¹`, `‖Gᴸ_sup‖ ‖J_src‖ ‖Ḡᴿ-Gᴿ_sup‖`, and
-`‖C_LR(J_src)-Gᴸ_sup(Γ_sup-J_src)Gᴿ_sup‖`. The massive-Dirac Born–Dyson
-surface candidate specializes `d=2` and includes the extra `‖RR/AA remainder‖`
-term. This is an **a-posteriori conditional error estimate**, not a proof that
-the vertex residual vanishes or is small. In particular, pointwise Hall traces
-are not the momentum-integrated DC conductivity.
-
-The explicit massive-Dirac clean Green operator, its angular/radial reduction, common continuum Born
-denominator, polar-integral bridge, and finite-cutoff continuum Born self-energy use the same
-arbitrary-`γ` analytic ownership. Side-indexed forms remain only where broadening-limit, Born-Dyson,
-or RA vertex consumers require physical branch semantics, and those specializations consume
-`SpectralSide.regulator` rather than reconstructing the sign representation where practical.
-
-Finite-cutoff real-space Fourier reduction uses explicit full-angle zeroth, first-cosine,
-and second-cosine kernels as the canonical radial intermediate. Mathlib v4.35.0 introduces
-`Complex.besselJ` in `Mathlib.Analysis.SpecialFunctions.Bessel`, including integer-order
-analyticity and parity laws. The project now proves the normalized zeroth-kernel bridge
-`PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ`: `K₀(z) = 2π J₀(z)` for real `z`,
-using cosine moments and justified termwise integration. Consequently, the zeroth-kernel
-evenness theorem can be obtained from Mathlib's integer-order Bessel parity.
-
-The first-cosine bridge is also proved:
-`PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ` gives
-`K₁(z) = 2π i J₁(z)` by comparing the derivative of the J₀ bridge with the
-existing derivative of the angular kernel. The needed special-function
-derivative is established from Mathlib's regularized hypergeometric series.
-
-The second-cosine bridge is also established:
-`PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ` gives
-`K₂(z) = -2π J₂(z)`. Its proof connects the angular-integration-by-parts
-recurrence to the Bessel recurrence `2 J₁(z) = z (J₀(z) + J₂(z))`, derived
-from regularized hypergeometric coefficients; the origin is handled by the
-canonical angular harmonic evaluation. All three full-angle Bessel bridges
-are now proved for real arguments. Retain the explicit angular-integral
-definitions as the Fourier-reduction API. Do not introduce local Bessel definitions.
-
-## Harmonic and measure boundaries
-
-The implementation uses `AngularHarmonics.AngularHarmonicCoefficients` from `Analysis.Fourier.AngularHarmonics` as the single
-constant/first/second-harmonic representation. `Transport.Analysis.PolarFourier` consumes it for phase-weighted reduction at an arbitrary polar point; concrete
-massive-Dirac consumers specialize it to the radial axis where the sine and mixed channels drop out.
-Continuum measure factors are kept separate from trace/current normalization.
-`Analysis.ContinuumMeasure` owns both the bare two-dimensional physical-momentum prefactor and its
-exact full-angle radial specialization, while `Streda.ConductivityNormalization` owns the
-model-independent static Bastin/Středa trace prefactor and its composition with an explicit measure.
-The massive-Dirac Born disorder stage attaches a scalar disorder line to the bare physical-momentum
-measure. Crossed real-space Fourier blocks retain their momentum measure upstream.
+In finite dimension `d`, the [trace comparison](../../LeanCondensedMatter/Transport/Disorder/TraceNormBound.lean)
+multiplies the covariance bound by `d ‖J_meas‖`. For a [supplied dressed vertex](../../LeanCondensedMatter/Transport/Disorder/DressedTraceNormBound.lean),
+the residuals are the two mean-Green mismatches and
+`C(J) − Gᴸ_sup(Γ_sup − J)Gᴿ_sup`. The [Massive Dirac comparison](../../LeanCondensedMatter/Models/MassiveDirac/Streda/BornLadder/DisorderComparison.lean)
+has `d = 2` and retains the bare RR/AA remainder when comparing an exact
+RA trace with the dressed surface candidate. The bound is pointwise, not
+a smallness proof for the residuals or a momentum-integrated error estimate.
 
 ## SCBA and ladder boundary
 
-SCBA stores algebraic retarded fixed-point data using the same exact second-moment action
-`C₂` and derives the advanced side by adjoint. The spectral label alone does not impose
-dissipativity. For fixed `η > 0` and `‖C₂‖ η⁻² < 1`, the
-[SCBA contraction theorem](impurity-vertex-correction.md#scba-boundary) selects a unique
-dissipative solution, not an identification with the exact disorder average.
+The [SCBA contraction](impurity-vertex-correction.md#scba-boundary) selects a unique
+**dissipative** solution at `η > 0` and `‖C₂‖ η⁻² < 1`. Equality with the
+exact average does not follow.
+For the [ladder action](impurity-vertex-correction.md#ladder-boundary)
+`L(Γ) = C₂(Gᴿ Γ Gᴬ)`, invertibility of `I − L` gives a unique fixed point
+`Γ = J + L(Γ)`; convergence of iterates needs separate control.
+The [Ward identity](impurity-vertex-correction.md#conservation-bridge) assumes two SCBA
+solutions for the same ensemble, a charge symmetry and an invertible ladder shift.
+As the spectral separation vanishes, an eventual positive lower bound on the
+charge-weighted Green jump forces the **homogeneous insertion norm** to diverge.
+It supplies neither the family nor a finite-momentum diffusion pole.
 
-`Disorder.Ladder` owns the reusable retarded-advanced action
+## Harmonic and measure boundaries
 
-```text
-L_RA(Γ) = C₂(Gᴿ Γ Gᴬ)
-```
+For real arguments the [full-angle Fourier kernels](../../LeanCondensedMatter/Math/Analysis/Fourier/PolarRadialKernels/Bessel.lean)
+are `K₀ = 2π J₀`, `K₁ = 2π i J₁`, `K₂ = −2π J₂` using Mathlib's `Complex.besselJ`.
+For nonreal spectral center and nonzero velocity and radial argument,
+[`RadialResolvent.tendsto_fourierIntegral`](../../LeanCondensedMatter/Math/Analysis/Fourier/RadialResolvent/CutoffLimit.lean)
+removes the radial cutoff. [`HasOutgoingHankelTransform.of_one`](../../LeanCondensedMatter/Math/Analysis/Fourier/RadialResolvent/HankelScaling.lean)
+**assumes** the outgoing identity at unit velocity; convergence does not evaluate the transform.
 
-together with finite iteration and conditional resummation/uniqueness under the canonical
-`IsUnit (1 - L_RA)` hypothesis. Separate inverse-data, one-rung, and residual-routing wrappers are
-not public APIs. For the clean finite-ensemble ladder, `Disorder.LadderNormBound` proves
-Neumann invertibility under `q = M²/(|γL||γR|) < 1` and bounds the resummed tail;
-`Disorder.ConnectedLadderNormBound` controls the exact covariance comparison for centered disorder.
-For supplied propagators the sharper second-moment norm bound in the [ladder boundary](impurity-vertex-correction.md#ladder-boundary) already gives a contraction criterion when its product is below one. SCBA well-posedness and physical dressed-ladder convergence outside the proved norm regimes remain open.
-The [conditional charge-vertex Ward identity](impurity-vertex-correction.md#conservation-bridge)
-in `Disorder.Ward` uses two supplied SCBA solutions for the same ensemble, a charge symmetry,
-and an invertible RA ladder shift. The homogeneous insertion norm diverges as the complex
-spectral separation vanishes if the charge-weighted Green jump stays bounded away from zero.
-This does not establish such a family, a full electromagnetic Ward–Takahashi identity,
-a momentum-dependent diffuson, or a conductivity/DC limit.
+The [2D measure](../../LeanCondensedMatter/Transport/Analysis/ContinuumMeasure.lean)
+`d²p/(2πℏ)²` is separate from [trace normalization](../../LeanCondensedMatter/Transport/Streda/ConductivityNormalization.lean).
+The crossed real-space blocks already contain the momentum measures; their
+conductivity prefactor restores only the two current scales and `ℏ/(2π)`.
 
 ## Proved model-specific checkpoints
-
-These Lean endpoints make physical content of the clean and finite-response
-models directly discoverable. They concern the **stated model or supplied
-spectral data**; none alone establishes an integrated Hall conductivity,
-an exact disorder-averaged transport coefficient, or an unrestricted
-thermodynamic/DC limit.
 
 - **Periodic projector topology** ([source](../../LeanCondensedMatter/Transport/Topology.lean)).
   `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_periodic`
@@ -315,20 +172,31 @@ thermodynamic/DC limit.
   gives the stronger `σᵢⱼ = σₓₓ δᵢⱼ` after full-angle integration at fixed cutoff and broadening.
   The [model-independent normalization](../../LeanCondensedMatter/Transport/Streda/ConductivityNormalization.lean)
   `QuantumTheory.Transport.lifetimeOfDamping_mul_lorentzianNumerator`
-  needs only `η ≠ 0`. If `η` is a physical half-width and `ℏ > 0`, the lifetime in
-  `τ_q (η/π) = ℏ/(2π)` is the single-particle lifetime. The transport rate has
-  an extra `1 − cos θ` weight ([Das Sarma and Hwang, Eq. (11)](https://arxiv.org/pdf/1403.4256#page=5)).
+  needs only nonzero width `γ`. If `γ` is a positive physical half-width and `ℏ > 0`,
+  the lifetime in `τ_q (γ/π) = ℏ/(2π)` is the single-particle lifetime. For the isotropic elastic shell,
+  the transport rate has an extra `1 − cos θ` weight ([Das Sarma and Hwang, Eq. (11)](https://arxiv.org/pdf/1403.4256#page=5)).
   The finite regulator alone fixes neither physical lifetime; neither result takes a limit.
-- **Massive Dirac Born transport lifetime in RTA**
-  ([source](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Longitudinal/BornRelaxationTime.lean)).
-  `QuantumTheory.Models.MassiveDirac.zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifetime_eq`
-  proves the benchmark
-  `σₓₓ = e² ℏ v²(ε_F²-m²) / [π W(ε_F²+3m²)]`;
-  `QuantumTheory.Models.MassiveDirac.disorderStrength_mul_zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifetime_eq`
-  proves the corresponding finite `W σₓₓ` coefficient.
-  Assumptions include `v ≠ 0`, `ℏ > 0`, `W > 0`, and `|m| < ε_F`.
-  These are Born-lifetime **RTA benchmark** identities, not an equality with
-  exact disorder-averaged Kubo–Středa conductivity.
+- **Massive Dirac clean Hall response.**
+  [`tendsto_bastinCleanHallConductivityCutoff_atTop_massiveDirac`](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/CleanBastin.lean)
+  gives `−(e²/2h)(m/ε_F)` as the radial cutoff is removed from the **clean**
+  occupied interband profile, for `|m| ≤ ε_F` (physically `ε_F, ℏ > 0`).
+  This does not interchange a finite-broadening limit and momentum integration.
+- **Massive Dirac non-crossing surface response.**
+  For a [fixed cutoff containing the metallic shell](../../LeanCondensedMatter/Models/MassiveDirac/TransportDomain.lean),
+  the [longitudinal](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/FiniteBroadeningBornLadderLongitudinalZeroBroadening.lean)
+  and [ordered xy](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/FiniteBroadeningBornLadderZeroBroadening.lean)
+  Born–Dyson limits take broadening to zero at fixed positive disorder,
+  with real renormalization below one and nonzero limiting ladder determinant.
+  For `ℏ > 0`, `v ≠ 0`, `|m| < ε_F`, `ε_F² − m² < v² p_max²`, the **boundary formulas**
+  then have weak-disorder limits: [`tendsto_hallComponent`](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/FiniteBroadeningBornLadderProjection.lean)
+  for the Hall projection and [`tendsto_disorder_mul_conductivity_born_rta`](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/FiniteBroadeningBornLadderLongitudinalWeakDisorder.lean)
+  for the scaled longitudinal benchmark below. These are not joint limits
+  or exact disorder-averaged results.
+- **Massive Dirac Gaussian crossed terms.** Both [regulated X and Ψ contributions](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossed.lean)
+  reduce to radial moment integrals for nonzero broadening, nonnegative
+  disorder strength and nonnegative momentum cutoff. [`adoCrossedXConcreteBesselReference_tendsto_benchmark`](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossedBenchmark.lean)
+  evaluates a separate reference limit. Matching the physical X integral to
+  that limit and proving Ψ cancellation in the intended regime remain open.
 
 ## Collision and relaxation-time boundary
 
@@ -347,36 +215,29 @@ C_W f(φ) = mean_θ W(θ) [f(φ + θ) - f(φ)]
 r_tr = mean_θ W(θ) (1 - cos θ).
 ```
 
-For continuous W with reflection symmetry, `circleCollision_firstHarmonic`
+For continuous W with `W(2π−θ) = W(θ)`, `circleCollision_firstHarmonic`
 proves that a cos φ + b sin φ is an eigenmode of C_W with eigenvalue −r_tr.
 The total loss rate is the unweighted mean of W; it need not equal r_tr.
 `circleCollision_stationary_electricField` gives the stationary first-harmonic
-solution with lifetime τ when prefactor × r_tr × τ = 1, and
+solution for positive τ when `prefactor × r_tr × τ = 1`, and
 `circle_electricField_current_eq` evaluates its current as
 E q² ν v² τ/2. This is a derived solution of the supplied stationary shell
 equation, not a relaxation-time ansatz for an arbitrary distribution.
 
-The [Massive Dirac transport rate](../../LeanCondensedMatter/Models/MassiveDirac/Disorder/TransportRate.lean)
-specializes the scalar-disorder projector overlap to that collision eigenmode.
-For nonzero Fermi energy the rate ratio is
-r_tr/r_sp = (ε_F² + 3m²)/(2(ε_F² + m²)) when r_sp is nonzero;
-the proved multiplicative identity also holds at zero disorder.
-`stationaryBornFermiCircle_current_eq` in
-[BornRelaxationTime](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Longitudinal/BornRelaxationTime.lean)
-establishes the driven equation and the Born-RTA current for positive ℏ,
-positive disorder, nonzero velocity and |m| < ε_F. This supplies the transport
-lifetime inside the kinetic model; a generic supplied lifetime in
-`Transport.Analysis.RelaxationTime` remains phenomenological unless so identified.
-The weak-disorder comparison quantity at fixed metallic parameters is W σxx,
-not a finite limit of σxx at W = 0.
+The [Massive Dirac scalar-disorder rate](../../LeanCondensedMatter/Models/MassiveDirac/Disorder/TransportRate.lean)
+satisfies `r_tr = [(ε_F² + 3m²)/(2(ε_F² + m²))] r_sp` for `ε_F ≠ 0`,
+including zero disorder. Write `W` here for disorder strength, not the
+angular kernel. For `v ≠ 0`, `ℏ > 0`, `W > 0` and `|m| < ε_F`,
+[`stationaryBornFermiCircle_current_eq`](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Longitudinal/BornRelaxationTime.lean)
+gives the driven upper-band current with the Born transport lifetime.
+The zero-temperature benchmark
+`disorderStrength_mul_zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifetime_eq`
+is `W σₓₓ = e² ℏ v²(ε_F²−m²) / [π(ε_F²+3m²)]`,
+not a finite limit of unscaled `σₓₓ` at `W = 0`.
 
 ## Open targets
 
-The following targets have distinct mathematical endpoints; the detailed
-[impurity roadmap](impurity-vertex-correction.md) owns the disorder/vertex
-assumptions.
-
-- **R047 — disorder approximation:** extend SCBA and dressed-ladder control
+- **R047 — disorder approximation:** extend [SCBA](impurity-vertex-correction.md) and dressed-ladder control
   beyond the contraction regimes, and match microscopic continuum disorder.
 - **R048 — diffuson:** construct a suitable limiting Green/vertex family and
   obtain the finite-momentum and frequency dependence and diffusion coefficient.
@@ -393,14 +254,7 @@ assumptions.
   frequency, switching-rate, broadening and weak-disorder limits. Keep their
   ordering explicit, and compare the scaled microscopic longitudinal
   coefficient with R052 when appropriate.
-- Crossed-diagram, weak-localization, skew-scattering, and side-jump extensions;
-  unbounded Hamiltonian/current/position operators and gauge equivalence.
-
-## Spin Hall specialization
-
-The spin-Hall-specific model, current-definition, disorder-vertex, and inverse-
-response work is tracked separately in the [spin Hall roadmap](spin-hall.md).
-The generic current/source architecture is documented in
-[transport ownership](../architecture/transport.md); the spin-Hall roadmap
-covers Rashba and impurity specializations without duplicating generic
-transport targets.
+- Match the regulated crossed diagrams to the reference integrals, separate
+  skew scattering and side jump microscopically, and address weak localization.
+  Treat unbounded observables, unbounded Hamiltonians and gauge equivalence
+  separately.
