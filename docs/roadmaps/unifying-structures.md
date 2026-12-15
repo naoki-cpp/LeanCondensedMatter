@@ -22,17 +22,12 @@ existing exchange identity and a mixed even/odd identity, preserving Fock domain
 
 ## 2. Multisource generating functional
 
-For `Z(0) = 1` over a commutative ℚ-algebra, the [one-variable bridge](../../LeanCondensedMatter/Math/RingTheory/PowerSeries/Cumulant.lean)
-gives classical cumulants `n! [Xⁿ] log Z`. Identifying them with
-[connected contributions](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/ConnectedDecomposition.lean)
-requires a multiplicative decomposition with moment `n! [Xⁿ] Z` for **every**
-label set of size `n`. Unequal singleton moments already violate this condition.
-
-Beyond the [finite-set API](linked-cluster-theorem.md), normalize an insertion
-series by its invertible zero-source term. Extract higher ordered and connected
-correlators from `Z[J]` and `log Z[J]` with explicit factorials. Use commuting
-sources for even observables; fix Grassmann derivative order for odd fields.
-Convergence and analytic differentiation require separate arguments.
+The [one-variable formula](combinatorics.md#formal-log-bridge) assigns the same
+moment to all singletons. For [distinct sources](linked-cluster-theorem.md#formal-source-targets),
+divide by the invertible zero-source term before taking the logarithm.
+Use commuting sources for even observables and fix Grassmann derivative
+order for odd fields. Specify factorials for repeated commuting sources;
+analytic differentiation requires a separate convergence argument.
 
 ## 3. Parameter-dependent operator-valued Green functions
 
@@ -40,19 +35,20 @@ At a fixed parameter [`IsSelfEnergy`](../../LeanCondensedMatter/Transport/Resolv
 requires both `G = G₀ + G₀ Σ G` and `G = G₀ + G Σ G₀`.
 With two-sided inverses this is equivalent to `Σ = G₀⁻¹ − G⁻¹`.
 
-For [resolvents](../../LeanCondensedMatter/Transport/Resolvent/Basic.lean) and
-[finite SCBA](../../LeanCondensedMatter/Transport/Disorder/SCBA.lean), identify
-a common domain for `G(z)` and `Σ(z)` and prove a shared analyticity or
-adjoint-reflection result. Keep exact averaging separate from Born and SCBA
-approximations. Boundary values on the real axis need a limiting argument.
+Adjunction exchanges the two equations. [Finite averages](../../LeanCondensedMatter/Transport/Disorder/Resolvent.lean)
+already respect regulator reversal, and [self-consistent Born theory](../../LeanCondensedMatter/Transport/Disorder/SCBA.lean)
+constructs the advanced side by adjunction. The target is a family on an
+explicit complex domain: prove analytic dependence of `G(z)` and `Σ(z)`
+there, keeping exact averages distinct from the approximation. Real-axis
+boundary values need a limiting argument.
 
 ## 4. Ordered-simplex shuffle extensions
 
-[`FamilySlotShuffleTo.sum_integral_eq_mul_prod`](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/FamilyShuffle.lean)
-sums shuffled integrals to a common constant times the product of local integrals.
-[R054](combinatorics.md#ordered-simplex-shuffle-identities) assumes a finite family,
-factorization and measurable, locally bounded complex integrands. Noncommuting
-products need a separate theorem specifying factor order.
+To extend the [scalar shuffle identity](combinatorics.md#ordered-simplex-shuffle-identities),
+distinguish the order of integration from the order of multiplication.
+For one constant factor `A` and one `B` integrated on `[0,1]`, the product
+is `AB`. Ordering factors by time would give `(AB + BA)/2`. Preserve the
+original factor order or supply a commutation hypothesis.
 
 ## 5. Source-dependent Hamiltonian and response derivatives
 
