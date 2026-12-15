@@ -1,5 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateIsometry
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalFullFock
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalSector
 
 set_option linter.style.header false
 

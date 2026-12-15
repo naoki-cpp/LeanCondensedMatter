@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalPartition
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.OccupationBasis
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 

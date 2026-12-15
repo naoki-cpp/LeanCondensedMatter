@@ -1,5 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalPartition
-import LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalSector
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
+import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 
 set_option linter.style.header false
 

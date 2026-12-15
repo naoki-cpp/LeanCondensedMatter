@@ -38,8 +38,9 @@ private def addModeQuantaEquiv (i : Mode) {N k : ℕ} (hk : k ≤ N) :
   toFun n := by
     classical
     refine ⟨⟨n.val + Finsupp.single i k, ?_⟩, ?_⟩
-    · change particleNumber (n.val + Finsupp.single i k) = N
-      rw [particleNumber_add, particleNumber_single, n.property, Nat.sub_add_cancel hk]
+    · have hn : particleNumber n.val = N - k := n.property
+      change particleNumber (n.val + Finsupp.single i k) = N
+      rw [particleNumber_add, particleNumber_single, hn, Nat.sub_add_cancel hk]
     · simp
   invFun n := by
     have hk' : (Finsupp.single i k : Occupation Mode) ≤ n.val.val :=
@@ -47,7 +48,8 @@ private def addModeQuantaEquiv (i : Mode) {N k : ℕ} (hk : k ≤ N) :
     refine ⟨n.val.val - Finsupp.single i k, ?_⟩
     change particleNumber (n.val.val - Finsupp.single i k) = N - k
     have h := congrArg particleNumber (tsub_add_cancel_of_le hk')
-    rw [particleNumber_add, particleNumber_single, n.val.property] at h
+    have hn : particleNumber n.val.val = N := n.val.property
+    rw [particleNumber_add, particleNumber_single, hn] at h
     omega
   left_inv n := Subtype.ext (add_tsub_cancel_right _ _)
   right_inv n := Subtype.ext (Subtype.ext
@@ -64,17 +66,22 @@ theorem tsum_canonicalBoltzmannWeight_modeOccupation_ge
   have hε : freeEigenvalue ε (Finsupp.single i k) = (k : ℝ) * ε i := by
     classical
     simp [freeEigenvalue_eq_finsupp_sum]
-  rw [← (addModeQuantaEquiv i hk).tsum_eq]
-  change (∑' n : Sector (N - k),
-    eigenbasisBoltzmannWeight (freeEigenvalue ε) β (n.val + Finsupp.single i k)) =
-      Real.exp (-(β * ε i) * (k : ℝ)) *
-        ∑' n : Sector (N - k), eigenbasisBoltzmannWeight (freeEigenvalue ε) β n.val
-  rw [← tsum_mul_left]
-  refine tsum_congr fun n => ?_
-  rw [eigenbasisBoltzmannWeight, freeEigenvalue_add, hε, mul_add, Real.exp_add,
-    eigenbasisBoltzmannWeight, mul_comm]
-  congr 2
-  ring
+  let e := addModeQuantaEquiv i hk
+  let f (n : {n : Sector N // k ≤ n.val i}) :=
+    eigenbasisBoltzmannWeight (freeEigenvalue ε) β n.val.val
+  calc
+    (∑' n, f n) = ∑' n : Sector (N - k), f (e n) := (e.tsum_eq f).symm
+    _ = _ := by
+      change (∑' n : Sector (N - k),
+        eigenbasisBoltzmannWeight (freeEigenvalue ε) β (n.val + Finsupp.single i k)) =
+          Real.exp (-(β * ε i) * (k : ℝ)) *
+            ∑' n : Sector (N - k), eigenbasisBoltzmannWeight (freeEigenvalue ε) β n.val
+      rw [← tsum_mul_left]
+      refine tsum_congr fun n => ?_
+      rw [eigenbasisBoltzmannWeight, freeEigenvalue_add, hε, mul_add, Real.exp_add,
+        eigenbasisBoltzmannWeight, mul_comm]
+      congr 2
+      ring
 
 /-- For finitely many modes the unnormalized first moment of a fixed mode is the
 sum of its occupation tails. In Eq. (5a) of Tsutsui–Kita, this is the diagonal
@@ -103,7 +110,7 @@ theorem tsum_modeOccupation_mul_canonicalBoltzmannWeight [Finite Mode]
     _ = _ := by
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun r hr => ?_
-      rw [← tsum_fintype]
+      rw [← tsum_fintype (fun n : Sector N => if r + 1 ≤ n.val i then w n else 0)]
       simpa only [tsum_subtype, Set.indicator_apply, Set.mem_setOf_eq, w] using
         (tsum_canonicalBoltzmannWeight_modeOccupation_ge ε β i
           (Nat.succ_le_of_lt (Finset.mem_range.mp hr)))
@@ -148,7 +155,7 @@ theorem mul_canonicalPartitionFunction_eq_sum_cycleWeights [Fintype Mode]
     _ = ∑ i, ∑ r ∈ Finset.range N,
         Real.exp (-(β * ε i) * ((r + 1 : ℕ) : ℝ)) * Z ε β (N - (r + 1)) := by
       refine Finset.sum_congr rfl fun i _ => ?_
-      rw [← tsum_fintype]
+      rw [← tsum_fintype (fun n : Sector N => (n.val i : ℝ) * w n)]
       exact tsum_modeOccupation_mul_canonicalBoltzmannWeight ε β N i
     _ = _ := by rw [Finset.sum_comm]; simp_rw [Finset.sum_mul]
 
