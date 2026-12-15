@@ -29,7 +29,7 @@
   "targets": [
     {
       "id": "R001",
-      "title": "Atomic orbitals, rotations and cubic crystal fields",
+      "title": "Harmonic-polynomial orbitals, rotations and cubic crystal fields",
       "tracks": [
         "A",
         "C",
@@ -52,7 +52,7 @@
     },
     {
       "id": "R002",
-      "title": "Minimal bounded axiomatic quantum theory",
+      "title": "Postulates for bounded observables, Born probabilities and unitary evolution",
       "tracks": [
         "A"
       ],
@@ -117,7 +117,7 @@
     },
     {
       "id": "R005",
-      "title": "Canonical density operators and expectations",
+      "title": "Density operators and bounded-operator expectations",
       "tracks": [
         "A",
         "C"
@@ -137,7 +137,7 @@
     },
     {
       "id": "R006",
-      "title": "Canonical purity, bounds, pure-state value, and finite-dimensional trace formula",
+      "title": "Purity Tr(ρ²): bounds, pure-state value and spectral sum",
       "tracks": [
         "A",
         "C"
@@ -177,7 +177,7 @@
     },
     {
       "id": "R008",
-      "title": "Discrete and general measurable POVMs, Born measures and bounded spectral PVMs",
+      "title": "POVMs, Born measures and spectral PVMs",
       "tracks": [
         "A"
       ],
@@ -188,7 +188,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Countable singleton normalization and PMF; general measurable Born measure; bounded spectral PVM"
+          "scope": "General measurable outcomes; PMF for countable outcomes with measurable singletons; spectral PVM for bounded self-adjoint operators"
         },
         {
           "status": "idea",
@@ -202,7 +202,7 @@
     },
     {
       "id": "R009",
-      "title": "Von Neumann entropy with finite-dimensional specialization",
+      "title": "Extended von Neumann entropy; trace formula for trace-class entropy operators (automatic in finite dimension)",
       "tracks": [
         "A",
         "C"
@@ -284,7 +284,7 @@
     },
     {
       "id": "R013",
-      "title": "Domain-aware heat operators and Gibbs theory for general unbounded Hamiltonians",
+      "title": "Heat operators and Gibbs states for unbounded Hamiltonians",
       "tracks": [
         "A",
         "C"
@@ -296,11 +296,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Normalization of supplied nonzero positive trace-class heat data; pure-point trace and density compatibility; sufficient diagonal eigenvalue growth criterion"
+          "scope": "Normalization of positive nonzero trace-class heat data; pure-point formulas and a sufficient eigenvalue growth criterion"
         },
         {
           "status": "idea",
-          "scope": "Construct the heat operator from a general semibounded unbounded self-adjoint Hamiltonian and establish its trace-class criteria; extend the finite-energy Gibbs variational principle"
+          "scope": "For lower-bounded self-adjoint Hamiltonians and β > 0, construct heat operators, prove trace criteria and extend finite-energy Gibbs minimization"
         }
       ],
       "details": {
@@ -358,7 +358,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Ordinary Möbius inversion and normalized moment/cumulant equivalence; weighted triangular uniqueness for cancellable top weights and recursive inverse for top weight one"
+          "scope": "Nonempty supports; m(∅) = 1, κ(∅) = 0 for global inversion. Weighted uniqueness by additive and top-weight cancellation; recursive inverse for top weight one"
         }
       ],
       "details": {
@@ -368,7 +368,7 @@
     },
     {
       "id": "R017",
-      "title": "Cumulants vanish across independence",
+      "title": "Mixed cumulants vanish when normalized moments factor on every subset across disjoint regions",
       "tracks": [
         "B"
       ],
@@ -387,7 +387,7 @@
     },
     {
       "id": "R018",
-      "title": "Formal-log coefficient / finite-set cumulant bridge",
+      "title": "Formal log of a unit-constant moment EGF",
       "tracks": [
         "B"
       ],
@@ -397,7 +397,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Factorial-normalized formal log and connected-decomposition coefficients via finite-set cumulants; independent replica proof in R019"
+          "scope": "Over a commutative ℚ-algebra, n![Xⁿ] log Z gives the cumulant and, when moments match multiplicative weights, the connected contribution"
         }
       ],
       "details": {
@@ -407,7 +407,7 @@
     },
     {
       "id": "R019",
-      "title": "Independent replica-method formal linked-cluster proof",
+      "title": "Replica proof of the connected formula (R018): positive orders, characteristic-zero fields",
       "tracks": [
         "B",
         "C",
@@ -490,7 +490,7 @@
     },
     {
       "id": "R023",
-      "title": "Self-adjoint spectral specialization of the general trace class",
+      "title": "Trace class for compact self-adjoint operators",
       "tracks": [
         "C"
       ],
@@ -500,7 +500,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Absolute eigenvalue summability, spectral trace and trace-norm formulas under explicit self-adjointness; general ideal and canonical complex trace belong to R026"
+          "scope": "Absolute eigenvalue summability with multiplicity characterizes membership; signed and absolute sums give the trace and trace norm"
         }
       ],
       "details": {
@@ -510,7 +510,7 @@
     },
     {
       "id": "R024",
-      "title": "Hilbert–Schmidt operator ideal, pairing and squared norm",
+      "title": "Hilbert–Schmidt ideal",
       "tracks": [
         "C"
       ],
@@ -520,7 +520,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Basis-independent membership and norm square, adjoint and bounded composition laws, basis-independent pairing on Hilbert–Schmidt inputs and compactness"
+          "scope": "Basis-independent membership, squared norm and pairing; adjoints, bounded composition and compactness"
         }
       ],
       "details": {
@@ -530,7 +530,7 @@
     },
     {
       "id": "R025",
-      "title": "Fredholm determinant of absolutely summable diagonal data",
+      "title": "Diagonal Fredholm determinant",
       "tracks": [
         "C"
       ],
@@ -540,11 +540,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Arbitrary index type with summable absolute coefficients; reindexing, finite determinant agreement, zero characterization and nonzero kernel witness"
+          "scope": "Reindexing, finite determinant agreement and, for absolutely summable aᵢ, ∏ᵢ(1 + aᵢ) = 0 iff some aᵢ = −1 (kernel witness)"
         },
         {
           "status": "idea",
-          "scope": "Prove invertibility equivalence and independence of diagonalizing basis; connect to trace/log identities under explicit hypotheses"
+          "scope": "Invertibility equivalence, independence of diagonalizing basis and trace/log identities under convergence hypotheses"
         }
       ],
       "details": {
@@ -554,7 +554,7 @@
     },
     {
       "id": "R026",
-      "title": "General non-self-adjoint trace-class ideal",
+      "title": "General trace-class ideal",
       "tracks": [
         "C"
       ],
@@ -564,11 +564,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "General membership via square root of the operator absolute value, optimal Hilbert–Schmidt factorization, trace and trace-norm algebra, bounded ideal estimates and compactness"
+          "scope": "Hilbert–Schmidt criterion for √|T|, optimal factorization, complex trace, trace-norm and ideal estimates, compactness"
         },
         {
           "status": "idea",
-          "scope": "Construct the trace-norm topology, finite-rank approximation and completeness; establish only the prerequisites needed by the selected Fredholm construction (R027)"
+          "scope": "Trace-norm topology, finite-rank density and completeness"
         }
       ],
       "details": {
@@ -578,7 +578,7 @@
     },
     {
       "id": "R027",
-      "title": "General Fredholm determinant",
+      "title": "Fredholm determinant for trace-class operators",
       "tracks": [
         "C"
       ],
@@ -588,7 +588,7 @@
       "milestones": [
         {
           "status": "idea",
-          "scope": "Choose a convergent operator-level construction and prove finite-rank compatibility, basis independence, continuity, multiplicativity and invertibility criterion; reuse the diagonal result (R025) and relevant R026 estimates"
+          "scope": "Prove convergence, basis independence, finite-rank agreement, trace-norm continuity, multiplicativity and the invertibility criterion, using R025–R026 as needed"
         }
       ],
       "details": {
@@ -598,7 +598,7 @@
     },
     {
       "id": "R028",
-      "title": "Generic bounded Dyson–Volterra theory",
+      "title": "Dyson summability and Volterra uniqueness in complex Banach algebras",
       "tracks": [
         "C",
         "D"
@@ -608,7 +608,8 @@
       ],
       "milestones": [
         {
-          "status": "proved"
+          "status": "proved",
+          "scope": "Bounded V on [0, β], β ≥ 0, ‖1‖ ≤ 1. Volterra uniqueness also assumes globally continuous V and continuous solutions"
         }
       ],
       "details": {
@@ -618,7 +619,7 @@
     },
     {
       "id": "R029",
-      "title": "Finite-volume Kubo–Bastin and regularized Středa response chain",
+      "title": "Finite-volume Kubo–Bastin response and regularized Středa identity",
       "tracks": [
         "A",
         "C",
@@ -631,7 +632,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Bounded causal response, finite-volume electric-field normalization, finite spectral Kubo–Bastin and regularized Středa identities; no identification of the broadened integral with the microscopic conductivity limit (R031–R032)"
+          "scope": "Bounded causal response; finite spectral sum with contact and electric-field normalization at positive switching rate. Separate finite-window Středa split with positive broadening, occupation regularity and vanishing boundary term"
         }
       ],
       "details": {
@@ -662,7 +663,7 @@
     },
     {
       "id": "R031",
-      "title": "Microscopic conductivity identification and controlled vertex-corrected Středa response",
+      "title": "Microscopic conductivity and vertex corrections",
       "tracks": [
         "E"
       ],
@@ -672,11 +673,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Representation-level Středa prefactors and fixed-regulator conditional dressed-trace error bound with mean-Green and connected-vertex residuals"
+          "scope": "Středa prefactors; fixed-regulator, finite-dimensional dressed-trace bound via mean-Green and connected-vertex residuals"
         },
         {
           "status": "idea",
-          "scope": "Identify the broadened representation with microscopic Kubo response; control all residuals, same-side/sea/contact terms and continuum normalization; limits belong to R032"
+          "scope": "Match the broadened integral to Kubo response; control residuals, same-side, sea and contact terms and continuum normalization before R032"
         }
       ],
       "details": {
@@ -697,7 +698,7 @@
       "milestones": [
         {
           "status": "idea",
-          "scope": "Trace per unit volume, directed volume limits and justified order of frequency, switching-rate, spectral broadening and disorder limits; transport comparisons use R031 and R052"
+          "scope": "Trace per unit volume; justify the order of volume, frequency, switching, spectral broadening and disorder limits (R031, R052)"
         }
       ],
       "details": {
@@ -707,7 +708,7 @@
     },
     {
       "id": "R033",
-      "title": "Spin Hall response: Rashba model, proper current, disorder vertices, and inverse reciprocity",
+      "title": "Rashba spin Hall response and inverse reciprocity",
       "tracks": [
         "E"
       ],
@@ -718,11 +719,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Finite Rashba momentum-grid response; real-space spin-displacement current, contact and fixed-positive-rate Lehmann conductivity"
+          "scope": "Finite momentum grid: conventional current with supplied variation. Finite lattice: spin-displacement current, contact and positive-rate Lehmann conductivity"
         },
         {
           "status": "idea",
-          "scope": "Exact nonzero model benchmark, local torque-divergence identification, microscopic disorder cancellation, model-specific inverse reciprocity and bulk/device limits"
+          "scope": "Rectangle nonvanishing, local torque-divergence law, inverse reciprocity, conditions for disorder cancellation and bulk/device limits"
         }
       ],
       "details": {
@@ -764,7 +765,7 @@
     },
     {
       "id": "R035",
-      "title": "Generic algebraic second-quantization evolution and local-operator layer",
+      "title": "Algebraic imaginary-time evolution for diagonal H₀; finite ordered products under ladder energy-shift laws",
       "tracks": [
         "D"
       ],
@@ -848,7 +849,7 @@
     },
     {
       "id": "R039",
-      "title": "Bosonic algebraic CCR and thermal pairing identities",
+      "title": "Bosonic CCR and Wick factorization",
       "tracks": [
         "D"
       ],
@@ -858,7 +859,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "under stated summability/admissibility assumptions"
+          "scope": "Algebraic CCR for arbitrary modes; Wick factorization of even products for β(εᵢ − μ) > 0, Z ≠ 0 and Gibbs-summable ordered products of all lengths"
         }
       ],
       "details": {
@@ -889,7 +890,7 @@
     },
     {
       "id": "R041",
-      "title": "Bosonic finite-order even-leg Dyson formal linked-cluster theorem",
+      "title": "Formal bosonic linked-cluster theorem",
       "tracks": [
         "D"
       ],
@@ -899,7 +900,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Finite modes and label-dependent even widths with β(εᵢ − μ) > 0 for every mode; not an analytic interacting partition function"
+          "scope": "Finite modes, finite vertex family of even, label-dependent widths and β(εᵢ − μ) > 0 per mode; all orders including zero"
         }
       ],
       "details": {
@@ -930,7 +931,7 @@
     },
     {
       "id": "R043",
-      "title": "Interacting completed Fock theory and bosonic analytic Dyson convergence",
+      "title": "Interacting Fock domains and bosonic Dyson convergence",
       "tracks": [
         "C",
         "D"
@@ -941,11 +942,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Finite bosonic quartic ladder compositions on a dense common domain, with algebraic-core agreement"
+          "scope": "Finite sums of number-conserving bosonic quartic vertices: dense common domain and agreement on finite-support vectors"
         },
         {
           "status": "idea",
-          "scope": "Control of interacting Hamiltonians and product domains, completed interacting Dyson evolution, analytic bosonic Gibbs expansion under stability and convergence hypotheses, and controlled infinite-mode or thermodynamic limits"
+          "scope": "Hamiltonian and product domains, completed Dyson evolution, analytic Gibbs expansion under stability hypotheses and infinite-mode or thermodynamic limits"
         }
       ],
       "details": {
@@ -979,7 +980,7 @@
     },
     {
       "id": "R045",
-      "title": "Crystal symmetry, full translation lattices and crystallographic restriction",
+      "title": "Crystal symmetries and lattice geometry",
       "tracks": [
         "A",
         "C"
@@ -991,7 +992,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Space-symmetry quotient by translations, faithful lattice representation and finite point group for full periodic configurations in finite dimension; planar element orders; Gram characterization and Gauss reduction"
+          "scope": "Point group as symmetries modulo translations. Full periodicity gives a faithful lattice action and, in finite dimension, a finite point group. Planar element orders, Gram criterion and Gauss reduction"
         },
         {
           "status": "idea",
@@ -1019,7 +1020,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Reciprocal membership and phase periodicity, full-lattice double reciprocity, finite-support Fourier intertwining and embedded entry shift"
+          "scope": "Reciprocal phase criterion; double reciprocity for full discrete lattices in finite dimension. Finite-range hopping: periodic cell matrix, embedded phase shifts and Fourier intertwining on finite-support states"
         },
         {
           "status": "idea",
@@ -1126,7 +1127,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Algebraic exchange and localized spin transport, bounded step potential and nonreal interface resolvent equation; separate regularized RA reduction and fixed-width thermal localization"
+          "scope": "1D algebraic exchange and localized transport; step-potential resolvent equation for nonreal energy and L² sources. Separate RA split with remainders and fixed-width thermal localization for integrable kernels"
         },
         {
           "status": "idea",
@@ -1140,7 +1141,7 @@
     },
     {
       "id": "R051",
-      "title": "Periodic Bloch projector geometry and topological transport",
+      "title": "Finite-band Berry curvature and topological transport",
       "tracks": [
         "A",
         "C",
@@ -1154,11 +1155,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Berry curvature periodicity for supplied smooth periodic orthogonal projectors and local rank-one curvature identity with supplied derivatives"
+          "scope": "Periodic curvature for supplied smooth, strictly periodic orthogonal projectors; rank-one identity given local eigenvector derivative formulas"
         },
         {
           "status": "idea",
-          "scope": "Construct occupied projector from gapped Hamiltonian; Chern integrality and transport identification"
+          "scope": "Construct the occupied projector from a gapped Hamiltonian; prove Chern integrality and identify the transport coefficient"
         }
       ],
       "details": {
