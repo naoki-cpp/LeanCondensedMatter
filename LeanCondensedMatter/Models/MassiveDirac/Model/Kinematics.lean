@@ -1,4 +1,3 @@
-import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -28,10 +27,6 @@ the radial derivative away from a zero-energy degeneracy is
 ```text
 dE/dp = v^2 p / E(p).
 ```
-
-For an isotropic Fermi circle, projecting the radial group velocity onto the `x` axis gives a
-`cos θ` factor.  Its full-angle mean square is derived below rather than inserted as an unexplained
-factor of `1/2`.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
@@ -92,19 +87,6 @@ theorem continuous_radialEnergyDerivative
     fun_prop
   exact (continuous_const.mul continuous_id).div hE
     (fun p => ne_of_gt (energy_pos_of_mass_ne_zero v m p 0 hm))
-
-/-- Full-angle mean square of the projected radial group velocity. -/
-def isotropicMeanSquareRadialGroupVelocityX (v m p : ℝ) : ℝ :=
-  AngularHarmonics.circleMean (fun θ => (radialEnergyDerivative v m p * Real.cos θ) ^ 2)
-
-/-- The two-dimensional isotropic mean is one half of the squared radial velocity,
-by the model-independent quadratic cosine moment. -/
-theorem isotropicMeanSquareRadialGroupVelocityX_eq
-    (v m p : ℝ) :
-    isotropicMeanSquareRadialGroupVelocityX v m p =
-      radialEnergyDerivative v m p ^ 2 / 2 := by
-  simpa only [isotropicMeanSquareRadialGroupVelocityX, mul_pow, zero_mul, zero_add] using
-    AngularHarmonics.circleMean_quadraticCosine 0 0 (radialEnergyDerivative v m p ^ 2)
 
 end
 

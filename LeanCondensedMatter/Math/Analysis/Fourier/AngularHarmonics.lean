@@ -171,6 +171,11 @@ theorem circleMean_quadraticCosine (a b c : ℝ) :
   rw [integral_quadratic_cos_zero_two_pi]
   field_simp [ne_of_gt Real.pi_pos]
 
+/-- Mean square of a Cartesian projection on the circle. -/
+theorem circleMean_mul_cos_sq (a : ℝ) :
+    circleMean (fun θ => (a * Real.cos θ) ^ 2) = a ^ 2 / 2 := by
+  simpa only [mul_pow, zero_mul, zero_add] using circleMean_quadraticCosine 0 0 (a ^ 2)
+
 /-- The first cosine harmonic has zero mean. -/
 theorem circleMean_affineCosine (a b : ℝ) :
     circleMean (fun θ => a + b * Real.cos θ) = a := by
