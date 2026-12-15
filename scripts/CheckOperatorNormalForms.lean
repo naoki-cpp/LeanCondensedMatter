@@ -46,12 +46,12 @@ private def hasCandidate (e : Expr) : Bool :=
 private def homogeneousComposition (e : Expr) : MetaM Bool := withCurrHeartbeats do
   let args := e.getAppArgs
   if args.size < 2 then return false
-  let resultType ← withReducible <| whnf (← inferType e)
+  let resultType ← withReducible do whnf (← inferType e)
   unless mapType resultType do return false
-  let leftType ← withReducible <| whnf (← inferType args[args.size - 2]!)
+  let leftType ← withReducible do whnf (← inferType args[args.size - 2]!)
   unless mapType leftType do return false
   unless ← withReducible (isDefEq leftType resultType) do return false
-  let rightType ← withReducible <| whnf (← inferType args.back!)
+  let rightType ← withReducible do whnf (← inferType args.back!)
   unless mapType rightType do return false
   unless ← withReducible (isDefEq rightType resultType) do return false
   -- A homogeneous semilinear composition need not carry the usual operator product.
@@ -60,7 +60,7 @@ private def homogeneousComposition (e : Expr) : MetaM Bool := withCurrHeartbeats
 private def homogeneousAdjoint (e : Expr) : MetaM Bool := withCurrHeartbeats do
   -- Mathlib's adjoints are bundled equivalences, not bare function applications.
   -- Their two map-space parameters encode the source and target of the equivalence.
-  let ty ← withReducible <| whnf (← inferType e)
+  let ty ← withReducible do whnf (← inferType e)
   let spaces := ty.getAppArgs.filter mapType
   unless spaces.size == 2 do return false
   unless ← withReducible (isDefEq spaces[0]! spaces[1]!) do return false
