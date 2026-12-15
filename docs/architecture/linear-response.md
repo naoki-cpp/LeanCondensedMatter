@@ -46,6 +46,11 @@ from a physical density operator. `Dynamics` owns the free system and its action
 observables. `Perturbation` supplies time-dependent evolution; `Response` relates its first variation
 to measured/source observables, including the derivative of a differentiable measured-observable path.
 
+Mathlib's `InnerProductSpace.rankOne` and `ext_inner_left` give matrix-element tests.
+The trace pairing separates trace-class operators in `Math.OperatorAlgebra.TraceClass.Ops`.
+`Dynamics.EquationsOfMotion` uses that separation and the bounded von Neumann equation
+to characterize stationary densities, without an energy basis or a Gibbs assumption.
+
 `Frequency` owns the transform convention, real-valued harmonic profiles, convergence hypotheses
 and filter orders. `Lehmann.Transition` is scalar transition data independent of the operator
 realization. `Lehmann.Eigenbasis.Data` supplies the basis, energy and state data;

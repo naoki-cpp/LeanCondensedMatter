@@ -90,6 +90,15 @@ theorem isStationary_toNormalizedFunctional_of_commute_hamiltonian
   rw [ρ.toNormalizedFunctional_apply, ← expectation_evolveDensityOperator,
     evolveDensityOperator_eq_self_of_commute_hamiltonian system ρ hρ, ρ.toNormalizedFunctional_apply]
 
+/-- Stationary expectations on all bounded operators fix the density operator itself. -/
+theorem evolveDensityOperator_eq_self_of_isStationary (ρ : DensityOperator H)
+    (h : IsStationary (freePropagatorGroup system) ρ.toNormalizedFunctional) (t : ℝ) :
+    evolveDensityOperator system ρ t = ρ := by
+  apply DensityOperator.ext
+  apply (evolveDensityOperator system ρ t).isTraceClass.eq_of_tracePairing_eq ρ.isTraceClass
+  intro A
+  exact (expectation_evolveDensityOperator system ρ A t).trans (h t A)
+
 /-- A normalized real-energy eigenvector supplies a stationary physical
 rank-one density expectation, including on non-self-adjoint operators. -/
 theorem isStationary_pure_of_eigenvector

@@ -110,6 +110,31 @@ theorem vonNeumannEquation (ρ : DensityOperator H) (t : ℝ) :
     neg_neg, neg_smul, one_smul] using
     (heisenbergEquation system ρ.op (-t)).scomp t (hasDerivAt_neg t)
 
+/-- For a bounded free Hamiltonian, a density is stationary exactly when it commutes with the
+Hamiltonian. No Gibbs hypothesis or nondegeneracy of the spectrum is needed. -/
+theorem isStationary_toNormalizedFunctional_iff_commute_hamiltonian (ρ : DensityOperator H) :
+    IsStationary (freePropagatorGroup system) ρ.toNormalizedFunctional ↔
+      Commute system.hamiltonian.1 ρ.op := by
+  refine ⟨fun h => ?_, isStationary_toNormalizedFunctional_of_commute_hamiltonian system ρ⟩
+  have hd := vonNeumannEquation system ρ 0
+  simp_rw [evolveDensityOperator_eq_self_of_isStationary system ρ h] at hd
+  have hzero := hd.unique (hasDerivAt_const (0 : ℝ) ρ.op)
+  have hc : -(Complex.I / (system.hbar : ℂ)) ≠ 0 :=
+    neg_ne_zero.mpr (div_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr system.hbar_pos.ne'))
+  exact sub_eq_zero.mp ((smul_eq_zero.mp hzero).resolve_left hc)
+
+/-- A stationary ray is an energy eigenstate; its vector need not be fixed pointwise. -/
+theorem isStationary_pure_iff_exists_eigenvalue (ψ : ↥(Metric.sphere (0 : H) 1)) :
+    IsStationary (freePropagatorGroup system) (pure ψ).toNormalizedFunctional ↔
+      ∃ E : ℝ, system.hamiltonian.1 ψ.1 = (E : ℂ) • ψ.1 := by
+  refine ⟨fun h => ?_, fun ⟨E, hE⟩ => isStationary_pure_of_eigenvector system ψ E hE⟩
+  have hc := (isStationary_toNormalizedFunctional_iff_commute_hamiltonian system (pure ψ)).mp h
+  refine ⟨diagonalExpectationValue system.hamiltonian.1 system.hamiltonian.2 ψ.1, ?_⟩
+  rw [coe_diagonalExpectationValue_right]
+  simpa only [mul_apply_eq_comp, pure, InnerProductSpace.rankOne_apply,
+    inner_self_eq_norm_sq_to_K, norm_eq_of_mem_sphere, one_pow, RCLike.ofReal_one, one_smul] using
+    congrArg (fun A : H →L[ℂ] H => A ψ.1) hc.eq
+
 end
 end LinearResponse
 end QuantumTheory

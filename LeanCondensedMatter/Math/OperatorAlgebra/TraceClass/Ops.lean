@@ -307,6 +307,23 @@ noncomputable def tracePairing {T : H →L[ℂ] H} (hT : IsTraceClass T) :
     change ‖(hT.comp_right A).trace‖ ≤ hT.traceNorm * ‖A‖
     simpa only [mul_comm] using hT.norm_trace_comp_right_le A)
 
+/-- The trace pairing against a rank-one operator recovers the corresponding matrix element. -/
+theorem tracePairing_rankOne {T : H →L[ℂ] H} (hT : IsTraceClass T) (x y : H) :
+    hT.tracePairing (InnerProductSpace.rankOne ℂ x y) = inner ℂ y (T x) := by
+  have hp : T * InnerProductSpace.rankOne ℂ x y = InnerProductSpace.rankOne ℂ (T x) y :=
+    InnerProductSpace.comp_rankOne x y T
+  have hr := hT.comp_right (InnerProductSpace.rankOne ℂ x y)
+  have hrank : IsTraceClass (InnerProductSpace.rankOne ℂ (T x) y) := hp ▸ hr
+  exact (hr.trace_congr hrank hp).trans hrank.trace_rankOne
+
+/-- Equality of trace pairings on bounded operators separates trace-class operators. -/
+theorem eq_of_tracePairing_eq {T S : H →L[ℂ] H} (hT : IsTraceClass T) (hS : IsTraceClass S)
+    (h : ∀ A, hT.tracePairing A = hS.tracePairing A) : T = S := by
+  ext x
+  apply ext_inner_left ℂ
+  intro y
+  simpa only [tracePairing_rankOne] using h (InnerProductSpace.rankOne ℂ x y)
+
 end IsTraceClass
 
 end ContinuousLinearMap
