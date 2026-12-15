@@ -130,9 +130,11 @@ theorem regularizedTracedBastinResponseMatrix_symm
       calc
         _ = occupationDerivative energy * ((P i j energy + P j i energy) / 2) := by ring
         _ = _ := by
-          exact congrArg (fun z : ℂ => occupationDerivative energy * z)
-            (regularizedStredaSurfacePrimitiveTrace_symm hamiltonian (current i) (current j)
-              energy broadening)
+          dsimp only [P]
+          rw [regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen,
+            regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen,
+            suppliedGreenStredaIPrimitiveTraceKernel_symm]
+          rfl
 
 end
 end QuantumTheory.Transport

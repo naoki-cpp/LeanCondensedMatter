@@ -45,10 +45,8 @@ therefore a symmetry for equal Green operators, not in general for an RA block. 
 theorem twoGreenVertexTraceKernel_swap_pairs
     (X L Y M : H →L[ℂ] H) :
     twoGreenVertexTraceKernel X L Y M =
-      twoGreenVertexTraceKernel Y M X L := by
-  unfold twoGreenVertexTraceKernel
-  simpa only [mul_assoc] using
-    (finiteDimensionalOperatorTrace_mul_comm (H := H) (X * L) (Y * M))
+      twoGreenVertexTraceKernel Y M X L :=
+  Algebra.projectorBlockTrace_swap _ finiteDimensionalOperatorTrace_mul_comm X L Y M
 
 /-- Explicit same-side half-sum accompanying the RA block for arbitrary measured/source vertices.
 The advanced term retains the current order produced directly by the Smrčka–Středa surface factor. -/
@@ -81,25 +79,13 @@ theorem regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen
         (advancedResolvent hamiltonian energy broadening) := by
   let R : H →L[ℂ] H := retardedResolvent hamiltonian energy broadening
   let A : H →L[ℂ] H := advancedResolvent hamiltonian energy broadening
-  have hcyclic :
-      finiteDimensionalOperatorTrace (sourceVertex * A * measuredVertex * R) =
-        finiteDimensionalOperatorTrace (measuredVertex * R * sourceVertex * A) := by
-    exact twoGreenVertexTraceKernel_swap_pairs sourceVertex A measuredVertex R
-  have hexpand :
-      (measuredVertex * R * sourceVertex - sourceVertex * A * measuredVertex) * (R - A) =
-        measuredVertex * R * sourceVertex * R - measuredVertex * R * sourceVertex * A -
-          sourceVertex * A * measuredVertex * R + sourceVertex * A * measuredVertex * A := by
-    noncomm_ring
-  unfold regularizedStredaSurfacePrimitiveTrace
-    regularizedStredaSurfacePrimitiveOperator smrckaStredaSurfaceFactor
-    retardedAdvancedResolventDifference suppliedGreenStredaIPrimitiveTraceKernel
-    sameSideVertexTraceRemainder twoGreenVertexTraceKernel
-  change finiteDimensionalOperatorTrace
-      ((-(1 / 2 : ℂ)) •
-        ((measuredVertex * R * sourceVertex - sourceVertex * A * measuredVertex) * (R - A))) = _
-  rw [hexpand]
-  simp only [map_smul, map_add, map_sub]
-  rw [hcyclic]
+  simp only [regularizedStredaSurfacePrimitiveTrace, regularizedStredaSurfacePrimitiveOperator,
+    smrckaStredaSurfaceFactor, retardedAdvancedResolventDifference,
+    suppliedGreenStredaIPrimitiveTraceKernel, sameSideVertexTraceRemainder,
+    twoGreenVertexTraceKernel, sub_mul, mul_sub, map_smul, map_sub, smul_eq_mul]
+  rw [show finiteDimensionalOperatorTrace (sourceVertex * A * measuredVertex * R) =
+      finiteDimensionalOperatorTrace (measuredVertex * R * sourceVertex * A) from
+    twoGreenVertexTraceKernel_swap_pairs sourceVertex A measuredVertex R]
   ring
 
 /-- The RR/AA remainder is symmetric in the ordered vertices. -/
