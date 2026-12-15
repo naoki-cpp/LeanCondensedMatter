@@ -2,14 +2,13 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Fintype.Basic
-import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
 /-! # Finite gain-loss collision operators
 
-A symmetric weighted transition kernel yields a conservative gain-minus-loss
-operator on a finite state space, independently of any angular geometry.
+The gain-minus-loss operator conserves the unweighted sum exactly when
+each state has equal total incoming and outgoing weights.
 -/
 
 open scoped BigOperators
@@ -31,9 +30,7 @@ theorem finiteCollision_const_mul
     finiteCollision kernel (fun q => c * f q) p =
       c * finiteCollision kernel f p := by
   simp only [finiteCollision, ← mul_sub, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro q _
-  ring
+  exact Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _
 
 /-- A gain eigenmode with constant loss rate is a collision eigenmode. -/
 theorem finiteCollision_of_gain (kernel : Ω → Ω → ℝ) (f : Ω → ℝ)
@@ -41,22 +38,18 @@ theorem finiteCollision_of_gain (kernel : Ω → Ω → ℝ) (f : Ω → ℝ)
     (htotal : ∑ q, kernel p q = total)
     (hgain : ∑ q, kernel p q * f q = gain * f p) :
     finiteCollision kernel f p = (gain - total) * f p := by
-  rw [finiteCollision_eq, htotal, hgain]
-  ring
+  rw [finiteCollision_eq, htotal, hgain, sub_mul]
 
-/-- A symmetric finite transition kernel conserves total occupation.
-Nonnegativity of the kernel is not needed for this cancellation. -/
-theorem sum_finiteCollision_eq_zero (kernel : Ω → Ω → ℝ) (f : Ω → ℝ)
-    (hsym : ∀ p q, kernel p q = kernel q p) :
-    ∑ p, finiteCollision kernel f p = 0 := by
-  have h : (∑ p, ∑ q, kernel p q * f q) = ∑ p, ∑ q, kernel p q * f p := by
-    calc
-      _ = ∑ q, ∑ p, kernel p q * f q := Finset.sum_comm
-      _ = _ := by
-        apply Finset.sum_congr rfl
-        intro q _
-        apply Finset.sum_congr rfl
-        intro p _
-        rw [hsym p q]
-  simp only [finiteCollision, mul_sub, Finset.sum_sub_distrib]
-  rw [h, sub_self]
+/-- Conservation for every input is equivalent to balance of the row and
+column sums. Pointwise symmetry suffices but is not necessary. -/
+theorem sum_finiteCollision_eq_zero_iff (kernel : Ω → Ω → ℝ) :
+    (∀ f, ∑ p, finiteCollision kernel f p = 0) ↔
+      ∀ p, ∑ q, kernel q p = ∑ q, kernel p q := by
+  classical
+  simp_rw [finiteCollision_eq, Finset.sum_sub_distrib, sub_eq_zero]
+  constructor
+  · intro h p
+    simpa [mul_ite] using h (fun q => if q = p then 1 else 0)
+  · intro h f
+    rw [Finset.sum_comm]
+    simp_rw [← Finset.sum_mul, h]
