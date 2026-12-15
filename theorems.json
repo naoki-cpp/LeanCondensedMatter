@@ -136655,6 +136655,7 @@
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_flatMap_of_monotone",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_paired",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_perm_slots",
+      "SecondQuantization.Common.orderedExternalInsertionTimedEvents_prod_sum",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_two_eq_cut",
       "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields",
       "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedEventShuffle_slotEquiv",
@@ -136672,12 +136673,13 @@
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_flatMap_of_monotone",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_paired",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_perm_slots",
+      "SecondQuantization.Common.orderedExternalInsertionTimedEvents_prod_sum",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_two_eq_cut",
       "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields",
       "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedEventShuffle_slotEquiv",
       "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 11,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -136763,6 +136765,7 @@
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_flatMap_of_monotone",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_paired",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_perm_slots",
+      "SecondQuantization.Common.orderedExternalInsertionTimedEvents_prod_sum",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_two_eq_cut",
       "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields",
       "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedEventShuffle_slotEquiv",
@@ -136779,12 +136782,13 @@
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_flatMap_of_monotone",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_paired",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_perm_slots",
+      "SecondQuantization.Common.orderedExternalInsertionTimedEvents_prod_sum",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_two_eq_cut",
       "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields",
       "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedEventShuffle_slotEquiv",
       "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 10,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -136950,8 +136954,53 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} {A : Type u_2} {Label : Type u_3} [inst : CommSemiring R] [inst_1 : Semiring A] [inst_2 : Algebra R A]\n  [inst_3 : Fintype Label] {E n : ℕ} (times : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (ext : Fin (2 * E) → A)\n  (vertex : Fin n → Label → A) (g : Label → R),\n  (List.map (Sum.elim ext fun i => ∑ q, g q • vertex i q)\n        (SecondQuantization.Common.orderedExternalInsertionTimedEvents times σ)).prod =\n    ∑ q,\n      (∏ i, g (q i)) •\n        (List.map (Sum.elim ext fun i => vertex i (q i))\n            (SecondQuantization.Common.orderedExternalInsertionTimedEvents times σ)).prod",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.orderedExternalInsertionTimedEvents_prod_sum",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "externalAxioms": [],
+    "docString": "Expanding a finite weighted interaction at every vertex of a stable\nmixed-event product gives a sum over independent vertex labels. The\nexternal factors remain fixed; no commutation of the algebra elements\nis required.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_sum_eq_interaction"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.orderedExternalInsertionTimedEvents_all_mem",
+      "SecondQuantization.Common.orderedExternalInsertionTimedEvents_nodup"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_sum_eq_interaction"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": true,
-    "statement": "∀ {n : ℕ} (c d : ℝ),\n  c ≤ d →\n    ∀ (σ : Fin n → ℝ),\n      StrictAnti σ →\n        SecondQuantization.Common.orderedExternalInsertionTimedEvents\n            (SecondQuantization.Common.twoPointExternalTimes d c) σ =\n          have l := List.ofFn fun i => Sum.inr i;\n          have k := intervalIntegral.orderedSimplexAboveCutCount d σ;\n          have m := intervalIntegral.orderedSimplexAboveCutCount c σ - k;\n          List.take k l ++ Sum.inl 0 :: (List.take m (List.drop k l) ++ Sum.inl 1 :: List.drop (k + m) l)",
+    "statement": "∀ {A : Type u_1} [inst : Monoid A] {n : ℕ} (c d : ℝ),\n  c ≤ d →\n    ∀ (σ : Fin n → ℝ),\n      StrictAnti σ →\n        ∀ (ext : Fin 2 → A) (vertex : Fin n → A),\n          (List.map (Sum.elim ext vertex)\n                (SecondQuantization.Common.orderedExternalInsertionTimedEvents\n                  (SecondQuantization.Common.twoPointExternalTimes d c) σ)).prod =\n            have xs := List.ofFn vertex;\n            have k := intervalIntegral.orderedSimplexAboveCutCount d σ;\n            have m := intervalIntegral.orderedSimplexAboveCutCount c σ - k;\n            (List.take k xs).prod * ext 0 * ((List.take m (List.drop k xs)).prod * ext 1 * (List.drop (k + m) xs).prod)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -136963,13 +137012,55 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
+    "name": "SecondQuantization.Common.orderedExternalInsertionTimedEvents_prod_two_eq_cut",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "externalAxioms": [],
+    "docString": "The ordered product with two fixed insertions is the product of the\nthree consecutive interaction blocks and the two external operators.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SecondQuantization.Common.orderedExternalInsertionTimedEvents_two_eq_cut"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {n : ℕ} (c d : ℝ),\n  c ≤ d →\n    ∀ (σ : Fin n → ℝ),\n      StrictAnti σ →\n        SecondQuantization.Common.orderedExternalInsertionTimedEvents\n            (SecondQuantization.Common.twoPointExternalTimes d c) σ =\n          have l := List.ofFn fun i => Sum.inr i;\n          have k := intervalIntegral.orderedSimplexAboveCutCount d σ;\n          have m := intervalIntegral.orderedSimplexAboveCutCount c σ - k;\n          List.take k l ++ Sum.inl 0 :: (List.take m (List.drop k l) ++ Sum.inl 1 :: List.drop (k + m) l)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
     "name": "SecondQuantization.Common.orderedExternalInsertionTimedEvents_two_eq_cut",
     "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
     "externalAxioms": [],
     "docString": "On the strictly decreasing interaction-time chamber, the stable\ntwo-insertion order consists of the three successive interaction segments\nseparated by the two external events. Equal-time interactions are placed\nafter the corresponding external event, and the first external event\nprecedes the second when their times coincide.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Common.orderedExternalInsertionTimedEvents_prod_two_eq_cut"
+    ],
     "dependencies": [
       "SecondQuantization.Common.instAntisymmExternalInsertionTimedEventExternalInsertionTimedEventBeforeOrEqual",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_all_mem",
@@ -136983,8 +137074,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Common.orderedExternalInsertionTimedEvents_prod_two_eq_cut"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147749,6 +147842,46 @@
       "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_eq_four_fields"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {n : ℕ} (ε : Mode → ℝ) (τ τ' : ℝ)\n  (leftKernel rightKernel : Mode → Mode → ℂ) (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n  (σ : Fin n → ℝ),\n  (-1) ^ n •\n      ∑ q,\n        (∏ i, g (q i)) •\n          (List.map\n              (SecondQuantization.Fermionic.bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ)\n              (SecondQuantization.Common.orderedExternalInsertionTimedEvents\n                (SecondQuantization.Common.twoPointExternalTimes τ τ') σ)).prod =\n    (List.map\n        (Sum.elim\n          (fun e =>\n            if e = 0 then SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel\n            else SecondQuantization.Fermionic.bilinearObservableInsertion ε τ' rightKernel)\n          fun i =>\n          -SecondQuantization.Common.interactionPicture (SecondQuantization.Fermionic.fermionEnergy ε)\n              (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                SecondQuantization.Fermionic.annihilate SecondQuantization.Common.quarticLocalLeg g)\n              (σ i))\n        (SecondQuantization.Common.orderedExternalInsertionTimedEvents\n          (SecondQuantization.Common.twoPointExternalTimes τ τ') σ)).prod",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_sum_eq_interaction",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
+    "externalAxioms": [],
+    "docString": "Summing independent vertex labels at fixed interaction times reconstructs\nthe stable product of the full signed interaction-picture operator with the\ntwo observable insertions. The Dyson sign is carried by the interaction\nfactors, leaving the external observables unchanged.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SecondQuantization.Common.orderedExternalInsertionTimedEvents_prod_sum"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
