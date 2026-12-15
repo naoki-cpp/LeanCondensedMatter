@@ -1,4 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.Normed.Operator.Extend
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.Topology.DenseEmbedding
@@ -8,11 +11,10 @@ set_option linter.style.header false
 /-!
 # Completed fermionic creation fields with square-summable coefficients
 
-Finite linear combinations of mode creation operators satisfy the CAR norm bound in the
-one-particle ℓ² norm. Mathlib's dense linear extension therefore supplies a bounded creation
-field for arbitrary square-summable mode coefficients, including vectors with infinite support.
-Annihilation is the Hilbert adjoint of this field. The field construction itself does not
-require a Fock-space lift of one-particle unitaries.
+Write `C(v)` for creation and `C(v)†` for annihilation. The mixed CAR (Dereziński,
+*Introduction to Representations of the CCR and CAR*, §5.7, Theorem 17(2)) give
+`C(v)† C(v) ≤ ⟨v,v⟩ I`. This bounds finite sums in operator norm, so they extend to all
+square-summable coefficients without a Fock-space lift of one-particle unitaries.
 -/
 
 namespace SecondQuantization.Fermionic
@@ -47,34 +49,19 @@ private theorem createFieldCore_anticomm (v w : Mode →₀ ℂ) :
     rfl
   · rw [ite_eq_right hi, Finsupp.notMem_support_iff.mp hi, inner_zero_right, zero_smul]
 
-private theorem norm_createFieldCore_le (v : Mode →₀ ℂ) :
-    ‖createFieldCore v‖ ≤ ‖Common.algebraicToCompleted v‖ := by
-  classical
-  let C := createFieldCore v
-  let u := Common.algebraicToCompleted v
-  have hcar : star C * C + C * star C = inner ℂ u u •
-      ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := by
-    simpa only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add] using
-      createFieldCore_anticomm v v
-  apply C.opNorm_le_bound (norm_nonneg u)
-  intro x
-  have hinner := congrArg (fun T : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode =>
-    inner ℂ x (T x)) hcar
-  simp only [add_apply, mul_apply_eq_comp, smul_apply, ContinuousLinearMap.id_apply,
-    inner_add_right, inner_smul_right] at hinner
-  simp only [ContinuousLinearMap.star_eq_adjoint] at hinner
-  rw [ContinuousLinearMap.adjoint_inner_right C x (C x),
-    ← ContinuousLinearMap.adjoint_inner_left C ((ContinuousLinearMap.adjoint C) x) x] at hinner
-  have hreal : ‖C x‖ ^ 2 + ‖(ContinuousLinearMap.adjoint C) x‖ ^ 2 =
-      ‖u‖ ^ 2 * ‖x‖ ^ 2 := by
-    simpa only [map_add, RCLike.mul_re, inner_self_eq_norm_sq, inner_self_im,
-      mul_zero, sub_zero] using congrArg (RCLike.re : ℂ → ℝ) hinner
-  rw [← sq_le_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg u) (norm_nonneg x)),
-    mul_pow]
-  calc
-    _ ≤ ‖C x‖ ^ 2 + ‖(ContinuousLinearMap.adjoint C) x‖ ^ 2 :=
-      le_add_of_nonneg_right (sq_nonneg _)
-    _ = _ := hreal
+private theorem norm_le_of_mixed_car {H V : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [NormedAddCommGroup V] [InnerProductSpace ℂ V] {C : H →L[ℂ] H} {u : V}
+    (h : ScalarExchange.qCommutator (-1 : ℂ) (star C) C =
+      inner ℂ u u • ContinuousLinearMap.id ℂ H) :
+    ‖C‖ ≤ ‖u‖ := by
+  simp only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add] at h
+  have hle := CStarAlgebra.norm_le_norm_of_le_of_nonneg
+    ((le_add_of_nonneg_right (mul_star_self_nonneg C)).trans_eq h) (star_mul_self_nonneg C)
+  rw [CStarRing.norm_star_mul_self, norm_smul] at hle
+  rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), sq, sq]
+  exact hle.trans ((mul_le_of_le_one_right (norm_nonneg _) ContinuousLinearMap.norm_id_le).trans
+    (norm_inner_le_norm u u))
 
 /-- Creation smeared with square-summable one-particle mode coefficients. The mode type may be
 infinite. The extension is in operator norm, and its Hilbert adjoint gives annihilation. -/
@@ -87,7 +74,8 @@ theorem completedCreateField_algebraicToCompleted (v : Mode →₀ ℂ) :
     completedCreateField (Common.algebraicToCompleted v) =
       ∑ i ∈ v.support, v i • completedCreate i := by
   exact LinearMap.extendOfNorm_eq Common.algebraicToCompleted_denseRange
-    ⟨1, fun v => by simpa only [one_mul] using norm_createFieldCore_le v⟩ v
+    ⟨1, fun a => by
+      simpa only [one_mul] using norm_le_of_mixed_car (createFieldCore_anticomm a a)⟩ v
 
 /-- A mode basis vector recovers the original completed creation operator. -/
 @[simp]
@@ -157,9 +145,7 @@ theorem inner_completedCreateField_vacuum (v w : Common.CompletedFock Mode) :
 theorem norm_completedCreateField (v : Common.CompletedFock Mode) :
     ‖completedCreateField v‖ = ‖v‖ := by
   apply le_antisymm
-  · simpa only [completedCreateField, one_mul] using LinearMap.norm_extendOfNorm_apply_le
-      (f := createFieldCore) Common.algebraicToCompleted_denseRange 1
-      (fun v => by simpa only [one_mul] using norm_createFieldCore_le v) v
+  · exact norm_le_of_mixed_car (completedAnticomm_adjoint_createField v v)
   · have hv := (completedCreateField v).le_opNorm (completedBasisState vacuum)
     have hunit := completedOccupationHilbertBasis.orthonormal.1 (vacuum : Occupation Mode)
     rw [completedOccupationHilbertBasis_apply] at hunit
