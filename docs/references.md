@@ -208,10 +208,18 @@ Annotated reference list. One entry per source: full citation, what it is used f
   “Suppression of the persistent spin Hall current by defect scattering.”
   *Physical Review B* **70**, 041303(R) (2004). DOI:
   [10.1103/PhysRevB.70.041303](https://doi.org/10.1103/PhysRevB.70.041303).
-  - **Project use:** Primary provenance for the isotropic short-range disorder
-    vertex-cancellation benchmark and the forward-scattering exception in R3.
-  - **Caveat:** The cancellation is model- and disorder-assumption-specific;
-    it is not a universal statement about every spin-orbit system.
+  - **Project use:** Vertex cancellation for isotropic short-range scattering in the
+    linear Rashba 2DEG.
+  - **Caveat:** The [forward-scattering estimate in Eq. (30)](https://arxiv.org/pdf/cond-mat/0402442#page=3)
+    omits part of the anisotropy and does not establish a stationary exception.
+
+- **Oleg Chalaev and Daniel Loss.** “Spin-Hall conductivity due to Rashba spin-orbit
+  interaction in disordered systems.” *Physical Review B* **71**, 245318 (2005).
+  DOI: [10.1103/PhysRevB.71.245318](https://doi.org/10.1103/PhysRevB.71.245318).
+  - **Project use:** [Eqs. (42)–(45)](https://arxiv.org/pdf/cond-mat/0407342#page=5)
+    relate uniform conventional spin current to spin precession for static,
+    spin-independent disorder. For nonzero pure Rashba coupling, cancellation assumes
+    stationarity of the spin, not isotropy of the disorder.
 
 - **Junren Shi, Ping Zhang, Di Xiao, and Qian Niu.** “Proper Definition of Spin Current in
   Spin-Orbit Coupled Systems.” *Physical Review Letters* **96**, 076604 (2006). DOI:

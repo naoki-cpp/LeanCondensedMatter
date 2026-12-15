@@ -1,10 +1,8 @@
 # Spin Hall response roadmap
 
-A transverse spin response to an electric source and a charge response to a
-conjugate spin force are distinct from edge accumulation or a device spin Hall
-angle. The finite Rashba models supply response channels, not a bulk value.
-The [transport roadmap](transport.md#open-targets) owns microscopic conductivity
-identification, disorder vertices, diffusion and the order of physical limits.
+A finite spin response to an electric source does not establish inverse
+response to a spin force, edge accumulation or a device spin Hall angle.
+See [transport](transport.md#open-targets) for bulk limits.
 
 ## Momentum-space Rashba response
 
@@ -24,18 +22,15 @@ channel has zero explicit contact. Compare [Rashba, Eqs. (1), (3), (6)](https://
 for the Pauli-matrix convention.
 
 **Finite grid.** [`finiteRashbaMomentumSpinChargeChannel`](../../LeanCondensedMatter/Models/RashbaExchange/FiniteMomentumSpinResponse.lean)
-lifts the conventional current and signed source `q v_j` (`q ∈ ℝ`) to
-fermionic Fock space. Hermitian momentum blocks give a self-adjoint Fock
-Hamiltonian. The observable variation is **supplied**, not fixed to zero.
-This is a bare vertex pair ([Grimaldi et al., Eqs. (5)–(6)](https://arxiv.org/abs/cond-mat/0512210)),
-not a Peierls derivation.
+lifts Hermitian momentum blocks and a [bare current pair](https://arxiv.org/abs/cond-mat/0512210)
+(Grimaldi et al., Eqs. (5)–(6); here `q v_j`, `q ∈ ℝ`) to fermionic Fock space.
+The observable variation is supplied, not derived from Peierls phases.
 
-**Position obstruction.** Identifying this velocity with `δ_H X_i = (i/ℏ)[H,X_i]`
-requires more than a finite momentum sample. At fixed momentum,
-`Tr v_i = 2 p_i/m_eff`, whereas any matrix commutator has zero trace.
+**Position obstruction.** At fixed momentum `Tr v_i = 2 p_i/m_eff`, whereas
+a matrix commutator is traceless.
 [`no_pointwise_rashba_position_of_nonzero_parabolic_velocity`](../../LeanCondensedMatter/Models/RashbaExchange/VelocityPositionObstruction.lean)
-rules out a pointwise 2 × 2 position matrix when `p_i/m_eff ≠ 0`, not a
-derivative on momentum wavefunctions or a real-space representation.
+rules out `v_i = (i/ℏ)[H,X_i]` for a 2 × 2 matrix when `p_i/m_eff ≠ 0`,
+not a momentum derivative or a real-space position.
 
 ## Finite real-space position and hopping commutator
 
@@ -94,10 +89,9 @@ alone omits them. No DC limit is taken.
 ## Centered open 2 × 3 benchmark
 
 The [one-particle reduction](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/OneParticleResponse.lean)
-uses the isometric degree-one embedding and the same `ℏ` and second-quantized
-Hamiltonian. A single occupied eigenvector gives a stationary Fock state;
-`displacementConductivity_oneParticleFock_eq_finiteLehmannTable` reduces
-its positive-rate response to the one-particle table without a Fock eigenbasis.
+`displacementConductivity_oneParticleFock_eq_finiteLehmannTable` uses the
+isometric degree-one embedding, a single occupied eigenvector and the same
+`ℏ` under second quantization, not a full Fock eigenbasis.
 
 [`RectangleBenchmark`](../../LeanCondensedMatter/Models/RashbaExchange/RectangleBenchmark.lean)
 uses origin `(1/2,1)`, `ℏ = q = a = t = 1`, `S_z = σ_z/2`, onsite energy
@@ -108,10 +102,9 @@ uses origin `(1/2,1)`, `ℏ = q = a = t = 1`, `S_z = σ_z/2`, onsite energy
   one-particle sum. `conductivityYX_eq_conventional_add_torqueDipole` proves
   the contact-inclusive split for this component. Neither proves nonvanishing.
 
-**Numerical reference.** [The NumPy script](../../scripts/rashba_proper_spin_benchmark.py)
-compares the current/contact and displacement calculations and checks the
-zero-Rashba case. The two retarded columns exclude contacts; the combined
-contact expectation is numerically zero for this state.
+**Numerical reference.** [NumPy](../../scripts/rashba_proper_spin_benchmark.py)
+checks the current and displacement formulas and the zero-Rashba case.
+The last two columns omit contacts; their combined contact is numerically zero.
 
 | Component | Proper spin conductivity | Conventional retarded contribution | Torque-dipole retarded contribution |
 | --- | --- | --- | --- |
@@ -127,11 +120,10 @@ For a simple eigenvalue `λ` of `M`, the common-denominator response numerator i
 tr(C(λ) D C(λ+s) B) f(λ−s) + tr(C(λ) B C(λ−s) D) f(λ+s).
 ```
 
-Modulo 101 with `i ↦ 10`, each of the derivative, shifted denominator
-product and numerator is coprime to the monic `f`. This certifies simplicity
-and nonzero yx response for each singly occupied eigenstate of the **reference
-matrix**. Its entrywise identification with the Lean operators and the
-formal adjugate and coprimality argument are open.
+Modulo 101 with `i ↦ 10`, the derivative, shifted denominator product and
+numerator are each coprime to `f`. This certifies simple spectrum and nonzero
+yx response for every singly occupied eigenstate of the **reference matrix**.
+The entrywise Lean identification and formal certificate remain open.
 
 ## Open targets
 
@@ -145,10 +137,13 @@ formal adjugate and coprimality argument are open.
    for a Rashba spin force and reversed exchange field, including the connection
    to the electric source. A conventional current need not obey the
    [proper-current sign rule](https://arxiv.org/pdf/cond-mat/0503505#page=2).
-3. **Disorder.** Specify covariance and ladder control for the
-   [short-range cancellation and forward-scattering exception](https://doi.org/10.1103/PhysRevB.70.041303).
-   Distinguish vertex dressing from a change of current and from microscopic
-   side-jump and skew-scattering contributions.
+3. **Disorder.** Reproduce [short-range vertex cancellation](https://doi.org/10.1103/PhysRevB.70.041303)
+   and test any anisotropic ladder against [Chalaev–Loss, Eqs. (42)–(45)](https://arxiv.org/pdf/cond-mat/0407342#page=5).
+   For a parabolic 2DEG with only linear Rashba coupling `α ≠ 0` and a static
+   scalar potential, `d⟨S_y⟩/dt = −(2 m_eff α/ℏ) ⟨J_y^z⟩` for the uniform
+   conventional current. Stationary spin forces zero current even for forward
+   scattering. This does not cover exchange torque, AC response or the proper
+   current. Separate vertex dressing from skew scattering and side jump.
 4. **Bulk and devices.** Control volume and DC limits before comparing with
    edge accumulation, diffusion, interfaces or measured conversion angles.
    The [Dyakonov–Perel mechanism](../references.md#current-definitions-and-berry-geometry)

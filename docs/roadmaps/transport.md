@@ -6,32 +6,36 @@ See [transport ownership](../architecture/transport.md) for module boundaries an
 ## Proved clean-response chain
 
 **Causal response.** The [bounded Kubo formula](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/KuboFormula.lean)
-is a first variation at zero coupling, with a differentiable observable, bounded
-interaction and the stated integrability and a.e. self-adjointness hypotheses.
-The observable variation supplies the contact term. For bounded free dynamics
-and a stationary expectation, the [observation-time limit](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/InfiniteTime.lean)
-exists at fixed switching rate `η > 0`.
+is a first variation at zero coupling under the stated differentiability, integrability
+and a.e. self-adjointness assumptions. The observable derivative supplies the contact. The
+[long-time limit](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/InfiniteTime.lean)
+exists at fixed `η > 0` for bounded free dynamics and a stationary expectation.
 
-With a finite energy eigenbasis and diagonal state, the same channel has two descriptions:
+For a diagonal state in a finite energy eigenbasis:
 
-- [`infiniteTimeAdiabaticResponse_eq_bastinSpectral`](../../LeanCondensedMatter/Transport/KuboBastin/Finite.lean):
-  spectral resolvent sum plus contact;
-- [`infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable`](../../LeanCondensedMatter/Transport/FiniteConductivityTable/Eigenbasis.lean):
-  the Lehmann sum plus contact, divided by `V(iω − η)` for positive volume `V`.
+- [`infiniteTimeAdiabaticResponse_eq_bastinSpectral`](../../LeanCondensedMatter/Transport/KuboBastin/Finite.lean)
+  gives a spectral vertex sum plus contact. The [common-energy integral](../../LeanCondensedMatter/Transport/KuboBastin/CommonEnergy.lean)
+  also needs an [occupation interpolation](../../LeanCondensedMatter/Transport/KuboBastin/Occupation.lean):
+  probabilities must agree within each degenerate energy level.
+- [`infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable`](../../LeanCondensedMatter/Transport/FiniteConductivityTable/Eigenbasis.lean)
+  divides the Lehmann sum plus contact by `V(iω − η)`, `V > 0`.
+- After the long-time limit, [both local orders of `ω → 0` and `η → 0⁺`](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/Eigenbasis/Limits.lean)
+  give the static **susceptibility** iff the zero-gap weights sum to zero.
+  Individual weights need not vanish. This is not a conductivity limit.
 
-After the long-time limit, [both local orders of `ω → 0` and `η → 0⁺`](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/Eigenbasis/Limits.lean)
-give the algebraic static **susceptibility** iff the **sum** of the zero-gap
-transition weights vanishes. This is not a limit after division by `V(iω − η)`.
+**Static Středa representation.** [Integration by parts](../../LeanCondensedMatter/Transport/Streda/Integration.lean)
+gives conventional I and II. [`TracedStredaAnalyticData`](../../LeanCondensedMatter/Transport/Streda/TraceRepresentation.lean)
+requires a finite-dimensional self-adjoint Hamiltonian, positive broadening, an
+occupation continuous on the window and differentiable inside with integrable
+derivative, and cancellation of the two weighted endpoints for the current pair.
+The [antisymmetric projection](../../LeanCondensedMatter/Transport/Streda/ResponseMatrixRepresentation.lean)
+of the full integral differs in general from conventional II; for the same
+Hamiltonian and broadening it allows any integrable occupation, even a step.
 
-**Regularized Středa identity.** [Integration by parts](../../LeanCondensedMatter/Transport/Streda/Integration.lean)
-splits a finite-window energy integral into conventional surface and sea terms.
-For the [finite-dimensional traced kernels](../../LeanCondensedMatter/Transport/Streda/TraceRepresentation.lean),
-`TracedStredaAnalyticData` requires a self-adjoint Hamiltonian, positive spectral
-broadening, a continuous occupation differentiable in the interior with integrable
-derivative, and a vanishing endpoint term for the chosen current pair.
-`RegularizedStredaRepresentation.response_eq_energyIntegral` is an **input**:
-identifying this broadened integral with microscopic response is R031.
-Switching and spectral broadening are not interchangeable.
+`RegularizedStredaRepresentation.response_eq_energyIntegral` is an **input**.
+For a [channel](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/Channel.lean) with
+zero vertices and identity observable variation, the response is one but the integral is zero.
+R031 must specify the source and contact; switching is not spectral broadening.
 
 ## Tensor symmetry and magnetic reciprocity
 
@@ -61,11 +65,10 @@ distinguish two source conventions:
   The [two-site orbital example](../../LeanCondensedMatter/Models/OrbitalTransport/TwoSite.lean)
   realizes that parity product, not a transverse Hall coefficient.
 
-Open: instantiate spin-half reversal with `Θ² = −I`, derive magnetic Peierls
-contact covariance, and specialize the channel limit to the corresponding
-conductivity family. Anisotropic magnetoresistance requires a magnetization-dependent
-model and inversion of the conductivity tensor; planar Hall resistivity is
-not its antisymmetric conductivity projection.
+Open: realize single-particle spin-½ reversal (`Θ² = −I`), derive magnetic
+Peierls contact covariance and take the conductivity-family limit. To study
+anisotropic magnetoresistance, model the magnetization and invert the tensor:
+planar Hall resistivity is not the antisymmetric conductivity projection.
 
 ## Proved disorder chain
 
@@ -112,17 +115,15 @@ a smallness proof for the residuals or a momentum-integrated error estimate.
 
 ## SCBA and ladder boundary
 
-The [SCBA contraction](impurity-vertex-correction.md#scba-boundary) selects a unique
-**dissipative** solution at `η > 0` and `‖C₂‖ η⁻² < 1`. Equality with the
-exact average does not follow.
-For the [ladder action](impurity-vertex-correction.md#ladder-boundary)
-`L(Γ) = C₂(Gᴿ Γ Gᴬ)`, invertibility of `I − L` gives a unique fixed point
-`Γ = J + L(Γ)`; convergence of iterates needs separate control.
-The [Ward identity](impurity-vertex-correction.md#conservation-bridge) assumes two SCBA
+For `η > 0` and `‖C₂‖ < η²`, [SCBA](impurity-vertex-correction.md#scba-boundary)
+has a unique dissipative solution, not necessarily the exact mean. For
+`L(Γ) = C₂(Gᴿ Γ Gᴬ)`, [invertibility of `I − L`](impurity-vertex-correction.md#ladder-boundary)
+gives a unique `Γ = J + L(Γ)`, not convergence of the iteration.
+The [Ward identity](impurity-vertex-correction.md#conservation-bridge) needs two SCBA
 solutions for the same ensemble, a charge symmetry and an invertible ladder shift.
-As the spectral separation vanishes, an eventual positive lower bound on the
-charge-weighted Green jump forces the **homogeneous insertion norm** to diverge.
-It supplies neither the family nor a finite-momentum diffusion pole.
+As the spectral points coalesce, an eventual positive lower bound on the
+charge-weighted Green jump forces the homogeneous insertion norm to diverge.
+No finite-momentum diffusion pole follows.
 
 ## Harmonic and measure boundaries
 
@@ -141,14 +142,13 @@ conductivity prefactor restores only the two current scales and `ℏ/(2π)`.
 ## Proved model-specific checkpoints
 
 - **Periodic projector topology** ([source](../../LeanCondensedMatter/Transport/Topology.lean)).
+  For a smooth reciprocal-lattice-periodic orthogonal projector in finite dimension,
   `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_periodic`
-  proves `Ω(k + G; u, v) = Ω(k; u, v)` for a supplied smooth, reciprocal-lattice-periodic
-  orthogonal-projector family on a finite-dimensional complex Hilbert space.
+  gives `Ω(k + G; u, v) = Ω(k; u, v)`.
   `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne`
-  identifies `i Tr(P [∂ᵤP, ∂ᵥP])` with the eigenvector Berry curvature when
-  the **local** rank-one projector and its two derivative identities are supplied;
-  it needs no global eigenvector gauge. Neither theorem constructs an occupied
-  projector from a gapped Hamiltonian or proves Chern-number integrality.
+  identifies `i Tr(P [∂ᵤP, ∂ᵥP])` with eigenvector curvature given a local
+  rank-one representation and both derivative identities. No global gauge,
+  construction from a gap or Chern-number integrality follows.
 - **Massive Dirac Berry curvature**
   ([symmetries](../../LeanCondensedMatter/Models/MassiveDirac/Model/Basic.lean),
   [eigenbasis bridge](../../LeanCondensedMatter/Models/MassiveDirac/Model/Berry/Bridge.lean)).
@@ -172,10 +172,9 @@ conductivity prefactor restores only the two current scales and `ℏ/(2π)`.
   gives the stronger `σᵢⱼ = σₓₓ δᵢⱼ` after full-angle integration at fixed cutoff and broadening.
   The [model-independent normalization](../../LeanCondensedMatter/Transport/Streda/ConductivityNormalization.lean)
   `QuantumTheory.Transport.lifetimeOfDamping_mul_lorentzianNumerator`
-  needs only nonzero width `γ`. If `γ` is a positive physical half-width and `ℏ > 0`,
-  the lifetime in `τ_q (γ/π) = ℏ/(2π)` is the single-particle lifetime. For the isotropic elastic shell,
-  the transport rate has an extra `1 − cos θ` weight ([Das Sarma and Hwang, Eq. (11)](https://arxiv.org/pdf/1403.4256#page=5)).
-  The finite regulator alone fixes neither physical lifetime; neither result takes a limit.
+  gives `τ_q (γ/π) = ℏ/(2π)` for `γ ≠ 0`. A physical single-particle lifetime
+  requires an actual half-width `γ > 0` and `ℏ > 0`, not just a regulator. Transport
+  adds a [`1 − cos θ` weight](https://arxiv.org/pdf/1403.4256#page=5) on the isotropic elastic shell.
 - **Massive Dirac clean Hall response.**
   [`tendsto_bastinCleanHallConductivityCutoff_atTop_massiveDirac`](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/CleanBastin.lean)
   gives `−(e²/2h)(m/ε_F)` as the radial cutoff is removed from the **clean**
@@ -200,60 +199,51 @@ conductivity prefactor restores only the two current scales and `ℏ/(2π)`.
 
 ## Collision and relaxation-time boundary
 
-The collision equation is a kinetic model, distinct from an exact quantum
-disorder average. [FiniteCollision](../../LeanCondensedMatter/Math/LinearAlgebra/FiniteCollision.lean)
-proves that the finite gain-minus-loss operator conserves the unweighted sum
-for every input exactly when the total incoming and outgoing weights agree
-at each state (`sum_finiteCollision_eq_zero_iff`). Symmetry is sufficient,
-not necessary. This is not the SCBA charge Ward identity.
+[FiniteCollision](../../LeanCondensedMatter/Math/LinearAlgebra/FiniteCollision.lean)
+conserves the unweighted sum for every input iff total incoming and outgoing
+weights agree at each state (`sum_finiteCollision_eq_zero_iff`). Symmetry
+suffices but is not necessary. This kinetic statement is not the SCBA Ward identity.
 
-[Transport.Analysis.FermiSurface](../../LeanCondensedMatter/Transport/Analysis/FermiSurface.lean)
-uses the normalized full-circle angular mean and a supplied kernel W:
+On the [Fermi circle](../../LeanCondensedMatter/Transport/Analysis/FermiSurface.lean),
+let `⟨·⟩` be the normalized angular mean and `w` a continuous kernel:
 
 ```text
-C_W f(φ) = mean_θ W(θ) [f(φ + θ) - f(φ)]
-r_tr = mean_θ W(θ) (1 - cos θ).
+C_w f(φ) = ⟨w(θ) [f(φ + θ) − f(φ)]⟩,    r₁ = ⟨w(θ) (1 − cos θ)⟩.
 ```
 
-For continuous W with `W(2π−θ) = W(θ)`, `circleCollision_firstHarmonic`
-proves that a cos φ + b sin φ is an eigenmode of C_W with eigenvalue −r_tr.
-The total loss rate is the unweighted mean of W; it need not equal r_tr.
-`circleCollision_stationary_electricField` gives the stationary first-harmonic
-solution for positive τ when `prefactor × r_tr × τ = 1`, and
-`circle_electricField_current_eq` evaluates its current as
-E q² ν v² τ/2. This is a derived solution of the supplied stationary shell
-equation, not a relaxation-time ansatz for an arbitrary distribution.
+For continuous `f` and `⟨w⟩ ≠ 0`, `circleCollision_eq_neg_source_iff_gain_fixedPoint`
+rewrites `C_w f = −s` as `f(φ) = (s(φ) + ⟨w(θ) f(φ + θ)⟩)/⟨w⟩`.
+This is not a microscopic ladder or uniqueness result: constants lie in the kernel.
+Reflection symmetry `w(2π−θ) = w(θ)` gives eigenvalue `−r₁` on first harmonics
+(`circleCollision_firstHarmonic`). With collision prefactor `A`, `τ > 0` and
+`A r₁ τ = 1`, `circleCollision_stationary_electricField` gives a particular solution
+`q E v τ cos φ` of `A C_w f = −q E v cos φ`; `circle_electricField_current_eq`
+gives current `E q² ν v² τ/2`.
 
-The [Massive Dirac scalar-disorder rate](../../LeanCondensedMatter/Models/MassiveDirac/Disorder/TransportRate.lean)
-satisfies `r_tr = [(ε_F² + 3m²)/(2(ε_F² + m²))] r_sp` for `ε_F ≠ 0`,
-including zero disorder. Write `W` here for disorder strength, not the
-angular kernel. For `v ≠ 0`, `ℏ > 0`, `W > 0` and `|m| < ε_F`,
+For [Massive Dirac scalar disorder](../../LeanCondensedMatter/Models/MassiveDirac/Disorder/TransportRate.lean),
+`r_tr = [(ε_F² + 3m²)/(2(ε_F² + m²))] r_sp` at `ε_F ≠ 0`.
+Both rates vanish at zero disorder, so the identity does not allow division by the rate.
+For strength `W > 0`, `v ≠ 0`, `ℏ > 0`, `|m| < ε_F`,
 [`stationaryBornFermiCircle_current_eq`](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Longitudinal/BornRelaxationTime.lean)
-gives the driven upper-band current with the Born transport lifetime.
-The zero-temperature benchmark
+uses the upper-band Born transport lifetime. The zero-temperature benchmark
 `disorderStrength_mul_zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifetime_eq`
-is `W σₓₓ = e² ℏ v²(ε_F²−m²) / [π(ε_F²+3m²)]`,
-not a finite limit of unscaled `σₓₓ` at `W = 0`.
+gives `W σₓₓ = e² ℏ v²(ε_F²−m²) / [π(ε_F²+3m²)]`; for `e ≠ 0` the
+unscaled conductivity grows as `1/W`.
 
 ## Open targets
 
-- **R047 — disorder approximation:** extend [SCBA](impurity-vertex-correction.md) and dressed-ladder control
-  beyond the contraction regimes, and match microscopic continuum disorder.
-- **R048 — diffuson:** construct a suitable limiting Green/vertex family and
-  obtain the finite-momentum and frequency dependence and diffusion coefficient.
-  A homogeneous Ward divergence alone is insufficient.
-- **R052 — kinetic bridge:** derive the stationary shell collision equation from
-  microscopic dynamics or Kubo vertices; relate its transport lifetime and
-  Born-RTA current to the microscopic response. A diffuson derivation is one
-  possible route, not an assumption of the existing shell theorem.
-- **R031 — conductivity identification:** justify the broadened spectral
-  representation of microscopic Kubo response, control the dressed-trace
-  residuals and same-side/sea/contact terms with explicit normalization, and
-  connect the resulting full response to a physical conductivity tensor.
-- **R032 — limits:** trace per unit volume and controlled thermodynamic,
-  frequency, switching-rate, broadening and weak-disorder limits. Keep their
-  ordering explicit, and compare the scaled microscopic longitudinal
-  coefficient with R052 when appropriate.
+- **R047 — disorder approximation:** extend [SCBA](impurity-vertex-correction.md) and dressed-ladder
+  control beyond contraction and match microscopic continuum disorder.
+- **R048 — diffuson:** construct the limiting Green/vertex family and derive
+  the finite-momentum and frequency dependence and diffusion coefficient.
+- **R052 — kinetic bridge:** derive the shell equation, transport lifetime and
+  Born-RTA current from microscopic dynamics or Kubo vertices.
+- **R031 — conductivity identification:** justify the static representation for
+  a specified physical response, controlling dressed-trace residuals, same-side,
+  sea and contact terms and normalization.
+- **R032 — limits:** define the trace per unit volume and justify the order of
+  thermodynamic, frequency, switching, broadening and weak-disorder limits.
+  Compare the scaled microscopic longitudinal coefficient with R052.
 - Match the regulated crossed diagrams to the reference integrals, separate
   skew scattering and side jump microscopically, and address weak localization.
   Treat unbounded observables, unbounded Hamiltonians and gauge equivalence
