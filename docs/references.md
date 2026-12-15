@@ -388,7 +388,7 @@ The sources below identify mathematical results, physical modeling choices and n
 
 - **Seemann, Ködderitzsch, Wimmer and Ebert.** [Symmetry-imposed shape of linear response tensors](https://arxiv.org/abs/1507.04947).
   - **Basis and significance:** Eqs. (3), (12), (37), (39) give transformation laws for response tensors, with each observable carrying its own representation. Selection rules follow from covariance.
-  - **Scope and assumptions:** Antiunitary operations require conjugation and time-reversal parity, not just the unitary formula.
+  - **Scope and assumptions:** Eqs. (4), (13)–(22) treat antiunitary conjugation and slot exchange. The Kubo susceptibility here uses diagonal time-reversal parities and a stationary density; it does not require the full Gibbs correlation formula.
 
 - **Michel Panhans and Frank Ortmann.** [Efficient Time-Domain Approach for Linear Response Functions](https://doi.org/10.1103/PhysRevLett.127.016601). *Physical Review Letters* **127**, 016601 (2021).
   - **Basis and significance:** For a perturbation `−F(t)B`, [Eqs. (1)–(3)](https://arxiv.org/pdf/2104.08608#page=1) give the response as `−(i/ℏ)⟨[B(0), A(t)]⟩`. Putting the measured observable first reverses the commutator, giving the project's `+(i/ℏ)⟨[A(t), B(0)]⟩`.

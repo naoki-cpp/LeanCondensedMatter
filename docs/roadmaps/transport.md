@@ -45,11 +45,11 @@ splits an ordered component into symmetric and antisymmetric (Hall) parts.
 Unsigned `IsOnsagerReciprocal` makes the symmetric part even and the Hall part
 odd under control reversal. Neither tensor projection supplies physical normalization.
 
-[`KuboTimeReversalData`](../../LeanCondensedMatter/Transport/Reciprocity/Data.lean)
+[`KuboTimeReversalData`](../../LeanCondensedMatter/QuantumTheory/LinearResponse/TimeReversal.lean)
 uses bounded Hamiltonians, stationary trace-class densities, and an antiunitary
 transforming both families and each observable with its prescribed parity.
 No choice of paired eigenvectors or restriction on the antiunitary square is required.
-The [signed exchange laws](../../LeanCondensedMatter/Transport/Reciprocity/Kubo.lean)
+The [signed exchange laws](../../LeanCondensedMatter/Transport/OnsagerCasimir.lean)
 distinguish two source conventions:
 
 - `conductivityFamily_reverse` needs signed covariance of the independent

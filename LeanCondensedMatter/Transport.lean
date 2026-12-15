@@ -2,8 +2,7 @@ import LeanCondensedMatter.Transport.Core
 import LeanCondensedMatter.Transport.Topology
 import LeanCondensedMatter.Transport.FiniteConductivityTable
 import LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis
-import LeanCondensedMatter.Transport.Reciprocity.Data
-import LeanCondensedMatter.Transport.Reciprocity.Kubo
+import LeanCondensedMatter.Transport.OnsagerCasimir
 import LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime
 import LeanCondensedMatter.Transport.Resolvent
 import LeanCondensedMatter.Transport.KuboBastin
