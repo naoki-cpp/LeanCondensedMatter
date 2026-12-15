@@ -156,14 +156,10 @@ theorem scalarResolventCoefficient_targetCentered
 theorem abs_gap_sub_radius_le_abs_gap_add_offset
     (gap offset radius : ℝ) (hoffset : |offset| ≤ radius) :
     |gap| - radius ≤ |gap + offset| := by
-  have htri : |gap| ≤ |gap + offset| + |offset| := by
-    calc
-      |gap| = |(gap + offset) + (-offset)| := by
-        congr 1
-        ring
-      _ ≤ |gap + offset| + |-offset| := abs_add_le _ _
-      _ = |gap + offset| + |offset| := by rw [abs_neg]
-  linarith
+  apply sub_le_iff_le_add.mpr
+  have h := abs_sub (gap + offset) offset
+  rw [add_sub_cancel_right] at h
+  exact h.trans (add_le_add le_rfl hoffset)
 
 /-- Regular opposite-source interband current factor in target-centered coordinates. -/
 noncomputable def interbandPoleRegularFactor
@@ -249,22 +245,23 @@ theorem interbandPoleRegularFactor_zero_im
   rw [interbandPoleRegularFactor_zero, mul_comm, inv_pow, ← div_eq_mul_inv,
     ← Complex.ofReal_pow, Complex.div_ofReal_im]
 
-/-- The regular interband factor is jointly continuous wherever the shifted real source denominator
-does not vanish. -/
-theorem continuousAt_interbandPoleRegularFactor_of_gap_add_offset_ne_zero
+/-- The source factor is regular off the actual pole, including at real-part
+resonance when the regulator is nonzero. No boundary limit there is implied. -/
+theorem continuousAt_interbandPoleRegularFactor
     (gap : ℝ) (forward reverse : ℂ) (p : ℝ × ℝ)
-    (hshift : gap + p.1 ≠ 0) :
+    (h : gap + p.1 ≠ 0 ∨ p.2 ≠ 0) :
     ContinuousAt (interbandPoleRegularFactor gap forward reverse) p := by
-  have hside : ∀ side : SpectralSide, ContinuousAt
-      (fun q : ℝ × ℝ =>
-        targetCenteredSourceCoefficient side gap q.1 q.2) p := by
-    intro side
-    simp only [targetCenteredSourceCoefficient_eq]
-    apply ContinuousAt.inv₀
-    · unfold SpectralSide.regulator
+  have hside (side : SpectralSide) : ContinuousAt
+      (fun q : ℝ × ℝ => targetCenteredSourceCoefficient side gap q.1 q.2) p := by
+    apply continuousAt_scalarResolventCoefficient
+      (z := fun q : ℝ × ℝ => spectralParameter side q.1 q.2) (ε := fun _ => -gap)
+    · unfold spectralParameter spectralParameterOfRegulator SpectralSide.regulator
       fun_prop
-    · intro hzero
-      exact hshift (by simpa using congrArg Complex.re hzero)
+    · exact continuousAt_const
+    · intro e
+      rcases h with h | h
+      · exact h (by rw [show p.1 = -gap by simpa using congrArg Complex.re e, add_neg_cancel])
+      · exact side.regulator_ne_zero h (by simpa using congrArg Complex.im e)
   exact (((hside .retarded).pow 2).mul continuousAt_const).sub
     (((hside .advanced).pow 2).mul continuousAt_const)
 
@@ -292,7 +289,8 @@ theorem tendsto_interbandPoleRegularFactorIntegral
     (interbandPoleRegularFactor gap forward reverse) radius hradiusPos ⟨1, zero_lt_one, ?_⟩
   intro p hp
   apply ContinuousAt.continuousWithinAt
-  apply continuousAt_interbandPoleRegularFactor_of_gap_add_offset_ne_zero
+  apply continuousAt_interbandPoleRegularFactor
+  left
   exact abs_pos.mp ((sub_pos.mpr hradius).trans_le
     (abs_gap_sub_radius_le_abs_gap_add_offset gap p.1 radius (abs_le.mpr hp.1)))
 
