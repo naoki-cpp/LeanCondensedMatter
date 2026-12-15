@@ -885,9 +885,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.externalPartitionOrderSign_eq_of_blockOrder` — Even source blocks make the regrouping parity independent of block order on an arbitrary external subset.
 - `SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree` — Identifies the partition source sign with the physical graph sign for vacuum-free Wick diagrams by matching occupied external slots.
 - `SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_separated` — Order separation together with even block sizes forces positive source sign; interleaved even blocks need not have positive sign.
-- `SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_gt_self` — The later annihilation branch carries the negative unoccupied weight with physical Hamiltonian evolution, excluding equal time.
-- `SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_lt_self` — The earlier annihilation branch carries the positive occupied weight after the fermionic exchange, excluding equal time.
-- `SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_ne` — Distinct modes have vanishing free propagator at arbitrary times, including the symmetric equal-time prescription.
 - `SecondQuantization.Fermionic.mem_toggleOccupation` — Normalizes membership of the toggled mode to the complement of its original occupancy.
 - `SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries_eq_normalizedVertexSeries` — Identifies the normalized one-observable moment with its physical vertex expansion before any two-observable subtraction.
 - `SecondQuantization.Fermionic.particleNumberSector_nonempty_iff_card` — The finite-mode Pauli bound is both necessary and sufficient for the sharp particle-number sector to be nonempty.

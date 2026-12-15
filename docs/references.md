@@ -615,7 +615,7 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Scope and assumptions:** The sector series needs convergence and nonzero Z_G; ideal-gas Wick factorization is not generic for interacting states.
 
 - **Dierckx, Fannes and Pogorzelska.** [Fermionic Quasi-free States and Maps in Information Theory](https://arxiv.org/abs/0709.1061).
-  - **Basis and significance:** Section 4, k=1, identifies ⟨cᵢ†cⱼ⟩=Qⱼᵢ. Contracting a one-body observable gives Tr(AQ). Section 4.1, Proposition 4 gives the von Neumann entropy as a sum of binary entropies over the eigenvalues of Q.
+  - **Basis and significance:** Section 4, k=1, identifies ⟨cᵢ†cⱼ⟩=Qⱼᵢ. Contracting a one-body observable gives Tr(AQ). For k=2, CAR reordering and disconnected subtraction leave the particle and hole factors Q and I−Q. Section 4.1, Proposition 4 gives the von Neumann entropy as a sum of binary entropies over the eigenvalues of Q.
   - **Scope and assumptions:** For fermionic quasi-free states 0≤Q≤I; a general higher-point state is not determined by Q.
 
 - **Netz.** [Approach to equilibrium and nonequilibrium stationary distributions of interacting many-particle systems that are coupled to different heat baths](https://doi.org/10.1103/PhysRevE.101.022120).
@@ -633,6 +633,10 @@ The sources below identify mathematical results, physical modeling choices and n
 - **König and Hucht.** [Newton series expansion of bosonic operator functions](https://arxiv.org/abs/2008.11139).
   - **Basis and significance:** Section 3.1, Eqs. (3.1)–(3.2), expresses (a†)^r a^r as a falling factorial of number. Newton coefficients expand occupation-number functions in that basis.
   - **Scope and assumptions:** Infinite expansions of unbounded operators need convergence and domain control.
+
+- **Sasagawa and Tanaka.** [Spectral Functions at finite temperature and chemical potential](https://arxiv.org/abs/1105.1423).
+  - **Basis and significance:** Eqs. (4), (14)–(15), (25) distinguish evolution under H−μN from H. With τ=it, the H propagator carries exp(−μΔτ) relative to the H−μN propagator.
+  - **Scope and assumptions:** With grand-canonical weights, the two opposite phases cancel for a neutral bilinear bubble, not for a single charged line. The symmetric equal-time prescription is a separate convention.
 
 - **Kugler, Lee and von Delft.** [Multipoint correlation functions: spectral representation and numerical evaluation](https://arxiv.org/abs/2101.00707).
   - **Basis and significance:** Eqs. (17), (32)–(34) organize multipoint correlators by time sectors and permutation signs, motivating stable ordering and coincident-time conventions.

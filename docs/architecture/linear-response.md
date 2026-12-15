@@ -141,7 +141,7 @@ For a source `exp((η − iω)t)`, [static subtraction](../../LeanCondensedMatte
 at `ℏ,η > 0` separates a pole `R / [ℏ(ω + iη)]`, with `R` the sum of all
 zero-gap numerators. The remaining difference factors out `iω − η`.
 When each zero-gap numerator vanishes, the complex-energy derivative gives
-the finite source-velocity coefficient `iℏ χ′(0)`. In the [free bilinear Matsubara bubble](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/GrandCanonicalFreeGreenFunction.lean)
+the finite source-velocity coefficient `iℏ χ′(0)`. In the [free bilinear Matsubara bubble](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/ParticleHoleBubble.lean)
 the zero frequency also carries `β` times the equal-energy covariance.
 Neither statement supplies a metallic retarded–advanced (RA) approximation.
 
