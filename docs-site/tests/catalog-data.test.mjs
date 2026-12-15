@@ -41,6 +41,7 @@ test("decodes regional references and preserves audit status", async () => {
   const data = createCatalogData(async () => response(compact), base);
   const [first, second] = await data.region(group);
   assert.equal(first.name, "A");
+  assert.equal(first.sourceFile, "M.lean");
   assert.deepEqual(first.dependencies, ["B", "C"]);
   assert.deepEqual(first.typeDependencies, ["B"]);
   assert.deepEqual(first.valueDependencies, ["B", "C"]);

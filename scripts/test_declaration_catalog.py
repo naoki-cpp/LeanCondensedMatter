@@ -115,7 +115,8 @@ class CatalogTests(unittest.TestCase):
                        compiledConsumers=["b", "External.consumer"], directWrapperOf="c",
                        axioms=[], terminal=True, docString="documentation",
                        externalAxioms=["unused"])
-        rows[2].update(module="LeanCondensedMatter.Other", structuredStatement={"version": 1})
+        rows[2].update(module="LeanCondensedMatter.Other", sourceFile="LeanCondensedMatter/Other.lean",
+                       structuredStatement={"version": 1})
         with tempfile.TemporaryDirectory() as directory:
             destination = Path(directory)
             export_explorer_data(rows, destination, source_commit="a" * 40)
@@ -134,6 +135,7 @@ class CatalogTests(unittest.TestCase):
                     structured = (json.loads((destination / structured_path).read_bytes())
                                   if structured_path else {})
                     rebuilt[name] = (row, raw[name], structured.get(name))
+                    self.assertNotIn("sourceFile", row)
                     self.assertNotIn("statement", row)
                     self.assertNotIn("structuredStatement", row)
                     self.assertNotIn("externalAxioms", row)

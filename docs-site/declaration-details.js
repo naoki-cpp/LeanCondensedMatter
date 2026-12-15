@@ -18,7 +18,6 @@ function sourcePath(entry) {
 }
 
 function sourceHref(entry) {
-  if (entry.sourceUrl) return entry.sourceUrl;
   if (!entry.sourceFile) return null;
   const line = entry.sourceLine ? `#L${entry.sourceLine}` : "";
   return `https://github.com/naoki-cpp/LeanCondensedMatter/blob/${sourcePath(entry)}${line}`;
