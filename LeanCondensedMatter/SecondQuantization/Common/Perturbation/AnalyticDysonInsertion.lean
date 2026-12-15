@@ -1,6 +1,9 @@
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction
 import LeanCondensedMatter.Math.Analysis.Dyson.OrderedSimplex
+import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
+import Mathlib.Data.List.FinRange
+import Mathlib.Topology.Algebra.Monoid
 
 set_option linter.style.header false
 
@@ -284,6 +287,76 @@ theorem orderedSimplexTwoCutIntegral_interactionPicture_trace
     continuousDiagonalEvolution_mul_assoc, neg_add_cancel, continuousDiagonalEvolution_zero,
     one_mul]
   rw [show -β + d = -(β - d) by ring, show -d + c = -(d - c) by ring]
+
+/-- A measurable locally bounded integrand agreeing with the ordered
+two-insertion product on the strict time chamber has the full thermal
+trace coefficient. Its branch is selected by the two cumulative cut
+counts, so no continuity of the global integrand at the cuts is needed.
+The free weight is unnormalized. -/
+theorem orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff
+    (energy : Config → ℝ)
+    (V A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (n : ℕ) {c d β : ℝ} (hc : 0 ≤ c) (hcd : c ≤ d) (hdβ : d ≤ β)
+    (f : (Fin n → ℝ) → ℂ) (hf : intervalIntegral.MeasurableLocallyBounded f)
+    (h : ∀ σ : Fin n → ℝ, StrictAnti σ → (∀ i, σ i < β) →
+      let k := intervalIntegral.orderedSimplexAboveCutCount d σ
+      let m := intervalIntegral.orderedSimplexAboveCutCount c σ - k
+      let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
+      f σ = ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (continuousDiagonalEvolution energy (-β) *
+          ((xs.take k).prod * continuousInteractionPicture energy A d *
+            (((xs.drop k).take m).prod * continuousInteractionPicture energy B c *
+              (xs.drop (k + m)).prod)))) :
+    intervalIntegral.orderedSimplexIntegral n β f =
+      dysonTwoInsertionTraceCoeff energy V (finiteContinuousOperatorAlgEquiv A)
+        (finiteContinuousOperatorAlgEquiv B) (β - d) (d - c) c n := by
+  let branch (k m : ℕ) (σ : Fin n → ℝ) :=
+    let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
+    ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (continuousDiagonalEvolution energy (-β) *
+        ((xs.take k).prod * continuousInteractionPicture energy A d *
+          (((xs.drop k).take m).prod * continuousInteractionPicture energy B c *
+            (xs.drop (k + m)).prod)))
+  have hbranch (k m : ℕ) : intervalIntegral.MeasurableLocallyBounded (branch k m) := by
+    let g (i : Fin n) (σ : Fin n → ℝ) := -continuousInteractionPicture energy V (σ i)
+    have hprod (l : List (Fin n)) : Continuous (fun σ => (l.map (fun i => g i σ)).prod) := by
+      refine continuous_list_prod (f := g) l fun i _ => ?_
+      exact ((continuous_continuousInteractionPicture energy V).comp (continuous_apply i)).neg
+    apply intervalIntegral.Continuous.measurableLocallyBounded
+    unfold branch
+    simp only [List.ofFn_eq_map, ← List.map_drop, ← List.map_take]
+    let l := List.finRange n
+    exact ContinuousLinearMap.finiteDimensionalOperatorTrace.continuous.comp
+      (continuous_const.mul (((hprod (l.take k)).mul continuous_const).mul
+        (((hprod ((l.drop k).take m)).mul continuous_const).mul (hprod (l.drop (k + m))))))
+  rw [intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq n hc hcd hdβ f hf
+    branch (fun k m _ => hbranch k m) h]
+  calc
+    _ = ∑ k ∈ Finset.range (n + 1), ∑ m ∈ Finset.range (n - k + 1),
+        ContinuousLinearMap.finiteDimensionalOperatorTrace
+          (dysonPropagatorCoeff energy V (β - d) k * finiteContinuousOperatorAlgEquiv A *
+            (dysonPropagatorCoeff energy V (d - c) m * finiteContinuousOperatorAlgEquiv B *
+              dysonPropagatorCoeff energy V c (n - k - m))) := by
+      apply Finset.sum_congr rfl
+      intro k hk
+      apply Finset.sum_congr rfl
+      intro m hm
+      have hk' := Finset.mem_range.mp hk
+      have hm' := Finset.mem_range.mp hm
+      have hkm : k + m ≤ n := by omega
+      exact orderedSimplexTwoCutIntegral_interactionPicture_trace energy V A B n k m hkm c d β
+    _ = _ := by
+      rw [Combinatorics.sum_range_sum_range_sub_eq_sum_range_sum_range_total]
+      unfold dysonTwoInsertionTraceCoeff
+      simp only [Finset.sum_mul, map_sum]
+      apply Finset.sum_congr rfl
+      intro s hs
+      apply Finset.sum_congr rfl
+      intro k hk
+      have hk' := Finset.mem_range.mp hk
+      have hsub : n - k - (s - k) = n - s := by omega
+      rw [hsub]
+      simp only [mul_assoc]
 
 end
 end SecondQuantization.Common
