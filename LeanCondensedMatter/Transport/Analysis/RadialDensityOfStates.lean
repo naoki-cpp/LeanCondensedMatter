@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 set_option linter.style.header false
 
