@@ -11,9 +11,9 @@ In the self-consistent Born approximation (SCBA),
 Set `Gᴬ = (Gᴿ)†` and `Σˢ = C₂(Gˢ)`. Compare [Ajanki, Erdős and Krüger,
 Eqs. (1.2)–(1.3)](https://arxiv.org/pdf/1604.08188#page=2) with `M = −Gᴿ` for centered disorder.
 
-Dissipativity is additional: `Im Gᴿ ≤ 0` iff `Im Σᴿ ≤ 0`. The self-energy update is a
-contraction for `‖C₂‖ < η²`, giving a unique **dissipative** solution. This sufficient
-condition is not a physical threshold.
+Dissipativity is additional: `Im Gᴿ ≤ 0` iff `Im Σᴿ ≤ 0`. For `‖C₂‖ < η²`,
+`existsUnique_dissipative_scbaSolution_of_contracting` gives a unique **dissipative**
+solution by contraction. This sufficient condition is not a physical threshold.
 
 For centered disorder and `Im Gᴿ ≤ 0` or `Im Gᴬ ≥ 0` on the chosen side,
 `norm_averagedGreen_sub_green_le_of_centered` needs no contraction:
