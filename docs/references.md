@@ -103,6 +103,13 @@ Annotated reference list. One entry per source: full citation, what it is used f
     `Models/MassiveDirac/Conductivity/Hall/NonCrossingMechanismClassification.lean`.
   - **Caveat:** The project formalizes ordered finite-cutoff ladder expressions, not the paper's
     full diagrammatic calculation or a general equivalence of mechanism decompositions.
+  - **Crossed diagrams:** `Transport.Disorder.GaussianCrossed` gives the finite-matrix X and Ψ
+    trace kernels of [Eqs. (13a,b)–(14)](https://arxiv.org/pdf/1504.03658#page=4). The
+    insertions are Fourier-transformed current blocks, not local ladder vertices. MassiveDirac
+    supplies the two-band realization and its regulators. In the [Rashba calculation,
+    Eqs. (6a,b)–(7)](https://arxiv.org/pdf/1511.07413#page=3), the Ψ prefactor is double
+    the X prefactor and multiplies a real part: this is the same pairing as `z + conj z`
+    with a common prefactor. The physical weights are model-specific.
   - **Benchmark-only bridge:** `Hall/GaussianCrossedBenchmark.lean` checks algebraically that the
     non-crossing skew Eq. (12c) plus the crossed Eq. (17) target gives full skew Eq. (18),
     and that intrinsic Eq. (12a) + side-jump Eq. (12b) + skew Eq. (18) gives total Eq. (4).
