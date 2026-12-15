@@ -40,15 +40,9 @@ theorem replicaPolynomial_coeff_one (κ : Finset α → R) {S : Finset α} (hS :
     (replicaPolynomial κ S).coeff 1 = κ S := by
   classical
   simp only [replicaPolynomial, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow]
-  rw [Fintype.sum_eq_single (Finpartition.indiscrete hS) (fun π hπ => by
-    have hcard : 1 ≠ π.parts.card := by
-      intro h
-      apply hπ
-      apply Finpartition.ext
-      simpa using (π.parts_card_eq_one_iff_parts_eq_singleton.mp h.symm)
-    simp [hcard])]
-  simp [partitionProduct]
-
+  have hone (π : Finpartition S) : 1 = π.parts.card ↔ π = indiscrete hS := by
+    rw [eq_comm, π.parts_card_eq_one_iff_parts_eq_singleton, Finpartition.ext_iff, indiscrete_parts]
+  simp [hone, partitionProduct]
 
 /-- Evaluating the replica polynomial at a natural replica number is the sum over independent
 replica labelings of the blocks of every partition. Each labeling carries the partition's block
@@ -58,11 +52,9 @@ theorem replicaPolynomial_eval_nat_eq_sum_labelings
     (replicaPolynomial κ S).eval (n : R) =
       ∑ π : Finpartition S, ∑ _ : π.parts → Fin n, partitionProduct κ π := by
   classical
-  rw [replicaPolynomial, Polynomial.eval_finsetSum]
-  apply Finset.sum_congr rfl
-  intro π hπ
-  rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
-  simp [Fintype.card_fin, nsmul_eq_mul, mul_comm]
+  simp only [replicaPolynomial, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C,
+    Polynomial.eval_pow, Polynomial.eval_X]
+  simp [nsmul_eq_mul, mul_comm]
 
 /-- Summing products of moments over outer partitions with `k` blocks can be reindexed by the
 underlying fine partition.  The multiplicity of a fine partition is the Stirling number counting
@@ -109,33 +101,16 @@ theorem replicaPolynomial_eq_sum_descPochhammer_stirling
               (Nat.stirlingSecond π.parts.card k : F) * partitionProduct κ π) *
           descPochhammer F k := by
   classical
-  rw [replicaPolynomial]
-  trans ∑ π : Finpartition S, ∑ k ∈ Finset.range (S.card + 1),
-    Polynomial.C ((Nat.stirlingSecond π.parts.card k : F) * partitionProduct κ π) *
-      descPochhammer F k
-  · apply Finset.sum_congr rfl
-    intro π _
-    rw [Combinatorics.X_pow_eq_sum_stirlingSecond_descPochhammer, Finset.mul_sum]
-    calc
-      _ = ∑ k ∈ Finset.range (π.parts.card + 1),
-          Polynomial.C ((Nat.stirlingSecond π.parts.card k : F) * partitionProduct κ π) *
-            descPochhammer F k := by
-        apply Finset.sum_congr rfl
-        intro k _
-        simp [mul_assoc, mul_comm]
-      _ = _ := by
-        apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ π.card_parts_le_card))
-        intro k _ hk
-        have hlt : π.parts.card < k := by
-          simpa only [Finset.mem_range, Nat.lt_succ_iff, not_le] using hk
-        rw [Nat.stirlingSecond_eq_zero_of_lt hlt]
-        simp
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [← Finset.sum_mul]
-  congr 1
-  rw [← map_sum]
+  simp only [replicaPolynomial, map_sum, Finset.sum_mul]
+  rw [Finset.sum_comm (s := Finset.range (S.card + 1))]
+  refine Finset.sum_congr rfl fun π _ => ?_
+  rw [Combinatorics.X_pow_eq_sum_stirlingSecond_descPochhammer, Finset.mul_sum]
+  simp only [map_mul, mul_assoc, mul_left_comm (Polynomial.C (partitionProduct κ π))]
+  refine Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ π.card_parts_le_card)) ?_
+  intro k _ hk
+  have hlt : π.parts.card < k := by
+    simpa only [Finset.mem_range, Nat.lt_succ_iff, not_le] using hk
+  simp [Nat.stirlingSecond_eq_zero_of_lt hlt]
 
 end Ring
 
