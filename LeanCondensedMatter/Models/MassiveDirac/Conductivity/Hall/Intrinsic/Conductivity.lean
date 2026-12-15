@@ -12,7 +12,7 @@ For `|m| ≤ εF ≤ Λ`, the occupied Berry weight at energy cutoff `Λ` is
 `m / (2 εF) - m / (2 Λ)`. Removing the cutoff and applying the 2D intrinsic Hall
 prefactor gives `σxy = −(e²/2h) m/εF`, as in
 [Sinitsyn et al., Eqs. (57)–(58)](https://arxiv.org/pdf/cond-mat/0608682#page=9)
-and [Ado et al., Eq. (12a)](https://arxiv.org/pdf/1504.03658#page=3).
+and [Ado et al., Eq. (12a)](https://arxiv.org/pdf/1504.03658#page=4).
 
 The single-cone weight is not a lattice Chern number. At `m = εF = 0` the
 vanishing density gives zero with totalized division, not a regular band at the crossing.
