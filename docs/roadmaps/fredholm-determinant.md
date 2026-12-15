@@ -5,7 +5,7 @@ diagonal data, but not a general Fredholm determinant on arbitrary trace-class o
 
 ## Proved diagonal boundary
 
-For
+For arbitrary index type `ι`, with
 
 ```text
 coeff : ι → ℂ
@@ -49,20 +49,13 @@ Trace-class completeness/approximation required by Fredholm theory remains open.
 
 The compact self-adjoint spectral formulas use the general trace-class ideal and explicit self-adjointness.
 
-Reindexing invariance of `diagonalDet` does not imply independence from arbitrary unrelated
+Absolute summability forces at most countably many nonzero coefficients, not a countable ambient index type. Reindexing invariance of `diagonalDet` does not imply independence from arbitrary unrelated
 diagonalizing Hilbert bases. Such a statement needs spectral uniqueness on the relevant operator
 class.
 
 ## Requirements for a general Fredholm determinant
 
-A determinant on arbitrary trace-class operators requires, at minimum:
-
-1. a general non-self-adjoint trace-class ideal closed under adjoint and bounded multiplication;
-2. a trace-class norm with the completeness/approximation results needed by the chosen construction;
-3. a convergent determinant construction, such as an exterior-power series, eigenvalue product with
-   multiplicity control, or trace-norm completion of finite-rank determinants;
-4. structural results such as finite-rank compatibility, continuity, and multiplicativity under
-   explicit hypotheses.
+The general non-self-adjoint trace-class ideal, norm estimates, and cyclic trace are already supplied by R026. A determinant on arbitrary trace-class operators (R027) needs a convergent operator-level construction, e.g. an exterior-power series, eigenvalue product with multiplicity control, or extension from finite-rank determinants. The approximation route requires finite-rank density and the relevant continuity/extension estimates; completeness of the trace-class space is a separate valuable result, not an unconditional prerequisite for every determinant construction. Choose the route by its actual mathematical dependencies. Prove finite-rank compatibility, basis independence, continuity, multiplicativity and the invertibility criterion under explicit hypotheses.
 
 Trace-log identities additionally require explicit convergence and complex-logarithm branch
 conditions.
@@ -71,8 +64,9 @@ conditions.
 
 - characterize invertibility of `1 + diagonalOp b coeff` under exact diagonal hypotheses;
 - relate the diagonal determinant to the existing spectral trace on a proved overlap;
-- complete trace-class approximation/completeness;
-- extend the determinant beyond diagonal or otherwise explicitly controlled spectral data.
+- prove basis independence for different diagonalizing bases of the same operator;
+- complete the trace-class approximation/topology work in R026 as needed by the selected construction;
+- extend the determinant beyond diagonal or otherwise explicitly controlled spectral data (R027).
 
 The current API must not be broadened by finite-dimensional fallback behavior or by silently treating
 compactness, Hilbert--Schmidt membership, or spectral trace class as general trace class.

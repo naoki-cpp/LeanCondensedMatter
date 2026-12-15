@@ -294,8 +294,12 @@
       ],
       "milestones": [
         {
+          "status": "proved",
+          "scope": "Normalization of supplied nonzero positive trace-class heat data; pure-point trace and density compatibility; sufficient diagonal eigenvalue growth criterion"
+        },
+        {
           "status": "idea",
-          "scope": "Construct the heat operator and establish trace-class normalization under explicit hypotheses; do not assume a normal Gibbs state for continuous spectrum"
+          "scope": "Construct the heat operator from a general semibounded unbounded self-adjoint Hamiltonian and establish its trace-class criteria; extend the finite-energy Gibbs variational principle"
         }
       ],
       "details": {
@@ -352,7 +356,8 @@
       ],
       "milestones": [
         {
-          "status": "proved"
+          "status": "proved",
+          "scope": "Ordinary Möbius inversion and normalized moment/cumulant equivalence; weighted triangular uniqueness for cancellable top weights and recursive inverse for top weight one"
         }
       ],
       "details": {
@@ -390,7 +395,8 @@
       ],
       "milestones": [
         {
-          "status": "proved"
+          "status": "proved",
+          "scope": "Factorial-normalized formal log and connected-decomposition coefficients via finite-set cumulants; independent replica proof in R019"
         }
       ],
       "details": {
@@ -483,7 +489,7 @@
     },
     {
       "id": "R023",
-      "title": "Spectral trace-class theory and trace identities",
+      "title": "Self-adjoint spectral specialization of the general trace class",
       "tracks": [
         "C"
       ],
@@ -492,7 +498,8 @@
       ],
       "milestones": [
         {
-          "status": "proved"
+          "status": "proved",
+          "scope": "Absolute eigenvalue summability, spectral trace and trace-norm formulas under explicit self-adjointness; general ideal and canonical complex trace belong to R026"
         }
       ],
       "details": {
@@ -502,7 +509,7 @@
     },
     {
       "id": "R024",
-      "title": "Hilbert–Schmidt basic, inner-product, and trace infrastructure",
+      "title": "Hilbert–Schmidt operator ideal, pairing and squared norm",
       "tracks": [
         "C"
       ],
@@ -511,7 +518,8 @@
       ],
       "milestones": [
         {
-          "status": "proved"
+          "status": "proved",
+          "scope": "Basis-independent membership and norm square, adjoint and bounded composition laws, basis-independent pairing on Hilbert–Schmidt inputs and compactness"
         }
       ],
       "details": {
@@ -521,7 +529,7 @@
     },
     {
       "id": "R025",
-      "title": "Countable diagonal infinite-dimensional Fredholm determinant",
+      "title": "Fredholm determinant of absolutely summable diagonal data",
       "tracks": [
         "C"
       ],
@@ -530,7 +538,12 @@
       ],
       "milestones": [
         {
-          "status": "proved"
+          "status": "proved",
+          "scope": "Arbitrary index type with summable absolute coefficients; reindexing, finite determinant agreement, zero characterization and nonzero kernel witness"
+        },
+        {
+          "status": "idea",
+          "scope": "Prove invertibility equivalence and independence of diagonalizing basis; connect to trace/log identities under explicit hypotheses"
         }
       ],
       "details": {
@@ -550,11 +563,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Membership closure, left/right norm bounds, and trace cyclicity"
+          "scope": "General membership via square root of the operator absolute value, optimal Hilbert–Schmidt factorization, trace and trace-norm algebra, bounded ideal estimates and compactness"
         },
         {
           "status": "idea",
-          "scope": "Completeness"
+          "scope": "Construct the trace-norm topology, finite-rank approximation and completeness; establish only the prerequisites needed by the selected Fredholm construction (R027)"
         }
       ],
       "details": {
@@ -573,7 +586,8 @@
       ],
       "milestones": [
         {
-          "status": "idea"
+          "status": "idea",
+          "scope": "Choose a convergent operator-level construction and prove finite-rank compatibility, basis independence, continuity, multiplicativity and invertibility criterion; reuse the diagonal result (R025) and relevant R026 estimates"
         }
       ],
       "details": {
@@ -1176,6 +1190,51 @@
       "details": {
         "label": "kinetic and relaxation-time boundary",
         "path": "docs/roadmaps/transport.md#collision-and-relaxation-time-boundary"
+      }
+    },
+    {
+      "id": "R053",
+      "title": "Stone correspondence and nonreal resolvents of unbounded self-adjoint operators",
+      "tracks": [
+        "A",
+        "C"
+      ],
+      "areas": [
+        "Math",
+        "QuantumTheory"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Self-adjoint LinearPMap generator ↔ strongly continuous unitary group, mutually inverse constructions, domain transport and upper/lower half-plane Laplace resolvent formulas"
+        }
+      ],
+      "details": {
+        "label": "domain-aware analysis",
+        "path": "docs/roadmaps/operator-algebra.md#domain-aware-and-completed-space-analysis"
+      }
+    },
+    {
+      "id": "R054",
+      "title": "Finite-family shuffle identities for scalar ordered-simplex integrals",
+      "tracks": [
+        "B",
+        "C",
+        "D"
+      ],
+      "areas": [
+        "Math",
+        "SecondQuantization"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Binary and finite-family complex scalar integrals with measurable locally bounded factors; fixed-size owner and family-order versions"
+        }
+      ],
+      "details": {
+        "label": "ordered-simplex shuffle",
+        "path": "docs/roadmaps/combinatorics.md#ordered-simplex-shuffle-identities"
       }
     }
   ]
