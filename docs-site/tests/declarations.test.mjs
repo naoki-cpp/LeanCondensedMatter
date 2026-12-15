@@ -33,7 +33,11 @@ class Element {
   }
   focus() {}
   getContext() { return null; }
-  append(...children) { this.children.push(...children); }
+  append(...children) {
+    for (const node of children) if (typeof node === "object") node.parent = this;
+    this.children.push(...children);
+  }
+  remove() { this.parent.children = this.parent.children.filter(child => child !== this); }
   prepend(...children) { this.children.unshift(...children); }
   replaceChildren(...children) { this.children = children; }
   setAttribute(key, value) { this[key] = value; }
@@ -45,7 +49,7 @@ class Element {
 }
 
 test("shared declaration detail counts distinct relations and keeps opaque bodies hidden", () => {
-  globalThis.document = { createElement: (tag) => new Element(tag), createTextNode: (text) => text };
+  globalThis.document = { createDocumentFragment: () => new Element("fragment"), createElement: (tag) => new Element(tag), createTextNode: (text) => text };
   const entry = { name: "example", sourceFile: "Example.lean", sourceLine: 1, sourceEndLine: 2, statement: "Nat" };
   assert.deepEqual(declarationRelations(["a", "b", "a"], (name) => name === "a"), {
     entries: [{ name: "a", available: true }, { name: "b", available: false }], availableCount: 1,
@@ -58,7 +62,7 @@ test("shared declaration detail counts distinct relations and keeps opaque bodie
 });
 
 test("source links and cached definition bodies follow the catalog revision", async (t) => {
-  globalThis.document = { createElement: (tag) => new Element(tag) };
+  globalThis.document = { createDocumentFragment: () => new Element("fragment"), createElement: (tag) => new Element(tag) };
   const requests = [];
   t.mock.method(globalThis, "fetch", async (url) => {
     requests.push(url);
@@ -80,8 +84,15 @@ test("source links and cached definition bodies follow the catalog revision", as
     ["main", a, b].map((sha) => [sha, "A%20B.lean"]));
 });
 
+function togglePicker(overview, open = true) {
+  const disclosure = overview.find("details").find(item => item.className === "research-map-picker");
+  disclosure.open = open;
+  disclosure.toggle();
+  return disclosure.find("select")[0];
+}
+
 test("MixedOrderData overview counts and opens both definitions", async () => {
-  globalThis.document = { createElement: (tag) => new Element(tag), createTextNode: (text) => text };
+  globalThis.document = { createDocumentFragment: () => new Element("fragment"), createElement: (tag) => new Element(tag), createTextNode: (text) => text };
   globalThis.window = { devicePixelRatio: 1 };
   globalThis.fetch = async () => ({ ok: true, text: async () => "/-! # Mixed order data -/" });
   const overview = new Element("div");
@@ -128,8 +139,11 @@ test("MixedOrderData overview counts and opens both definitions", async () => {
   canvas.keydown({ key: "]", preventDefault() {} });
   assert.ok(hover.text().includes(names[1]));
   canvas.keydown({ key: "Enter", preventDefault() {} });
-  assert.equal(overview.find("select")[0].value, names[1]);
-  const picker = overview.find("select")[0];
+  assert.equal(overview.find("option").length, 0);
+  const picker = togglePicker(overview);
+  assert.equal(picker.value, names[1]);
+  assert.equal(togglePicker(overview, false).find("option").length, 0);
+  assert.equal(togglePicker(overview).value, names[1]);
   picker.value = names[0];
   picker.change();
   assert.match(overview.text(), /Depends on \(0\)/);
@@ -144,12 +158,12 @@ test("MixedOrderData overview counts and opens both definitions", async () => {
   assert.match(overview.text(), /Theorems 0/);
   assert.match(overview.text(), /Total 2/);
   overview.replaceChildren(...(await explorer.prepare("LeanCondensedMatter", names[1]))().nodes);
-  assert.equal(overview.find("select")[0].value, names[1]);
+  assert.equal(togglePicker(overview).value, names[1]);
   assert.equal(overview.find("h3").find((item) => item.className === "research-map-detail-title").title, names[1]);
 });
 
 test("map filters points and picker while preserving the total dependency count", async () => {
-  globalThis.document = { createElement: (tag) => new Element(tag), createTextNode: (text) => text };
+  globalThis.document = { createDocumentFragment: () => new Element("fragment"), createElement: (tag) => new Element(tag), createTextNode: (text) => text };
   globalThis.window = { devicePixelRatio: 1 };
   globalThis.fetch = async () => ({ ok: false });
   const overview = new Element("div");
@@ -163,7 +177,7 @@ test("map filters points and picker while preserving the total dependency count"
   const explorer = createModuleOverview({ catalog,
     visibleDeclarations: () => createDeclarationVisibility(catalog, "theorem", generated) });
   overview.replaceChildren(...(await explorer.prepare("LeanCondensedMatter"))().nodes);
-  let picker = overview.find("select")[0];
+  let picker = togglePicker(overview);
   assert.deepEqual(picker.find("option").map(({ value }) => value), ["", "result"]);
   assert.match(overview.text(), /Definitions 0.*Theorems 1.*Total 1/);
   picker.value = "result";
@@ -171,14 +185,15 @@ test("map filters points and picker while preserving the total dependency count"
   assert.match(overview.text(), /Depends on \(2 total, 0 on map\)/);
   overview.replaceChildren(...(await explorer.prepare("Example"))().nodes);
   assert.ok(overview.find("div").some(node => node.className?.includes("research-map-stage") && node.hidden));
-  assert.equal(overview.find("select")[0].value, "result");
+  assert.equal(overview.find("option").length, 0);
+  assert.equal(overview.find("h3").find(item => item.className === "research-map-detail-title").title, "result");
   const empty = createModuleOverview({ catalog, modules: ["LeanCondensedMatter.Empty"] });
   overview.replaceChildren(...(await empty.prepare("Empty"))().nodes);
   assert.match(overview.text(), /No visible declarations/);
   assert.ok(overview.find("div").some(node => node.className?.includes("research-map-stage") && node.hidden));
   generated = true;
   overview.replaceChildren(...(await explorer.prepare("LeanCondensedMatter"))().nodes);
-  picker = overview.find("select")[0];
+  picker = togglePicker(overview);
   assert.deepEqual(picker.find("option").map(({ value }) => value), ["", "generated", "result"]);
   assert.match(overview.text(), /Theorems 2.*Total 2.*Generated 1/);
   assert.match(overview.text(), /0 definitions · 0 proved theorems · 1 theorem without axiom data/);

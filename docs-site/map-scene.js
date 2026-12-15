@@ -3,8 +3,23 @@ const goldenAngle = Math.PI * (3 - Math.sqrt(5));
 export function createMapScene(hierarchy, width, height) {
   const byName = new Map();
   const regions = [];
-  const allRegions = [];
   const regionByModule = new Map();
+  const pendingClouds = new Map();
+
+  function ensureScope(scope) {
+    const clouds = pendingClouds.get(scope);
+    if (!clouds) return;
+    pendingClouds.delete(scope);
+    for (const { points, x, y, radius } of clouds) {
+      placeCloud(points, scope, x, y, radius);
+    }
+  }
+
+  function positionForScope(scope) {
+    ensureScope(scope);
+    return this.positions.get(scope);
+  }
+
   function placeCloud(points, scope, x, y, radius) {
     points.forEach((point, i) => {
       const distance = radius * .94 * Math.sqrt(i / points.length);
@@ -36,7 +51,7 @@ export function createMapScene(hierarchy, width, height) {
       const radius = maxRadius * Math.sqrt(count / largest) / zoom;
       if (!child) {
         const direct = module.declarations.map((entry) => {
-          const point = { entry, region: parent, positions: new Map() };
+          const point = { entry, region: parent, positions: new Map(), positionForScope };
           byName.set(entry.name, point);
           return point;
         });
@@ -47,16 +62,22 @@ export function createMapScene(hierarchy, width, height) {
       const name = child.name.replace(/([a-z])([A-Z])/g, "$1 $2");
       const region = { name, moduleName: child.path, module: child, x, y, radius, parent, children: [],
         zoom: Math.hypot(width, height) / (2 * radius) };
-      allRegions.push(region);
       regionByModule.set(child, region);
       (parent?.children ?? regions).push(region);
-      region.points = child.aggregate ? [] : buildLevel(child, region, x, y, region.zoom);
-      placeCloud(region.points, parent, x, y, radius);
+      if (child.aggregate) {
+        region.points = [];
+        return region.points;
+      }
+      region.points = buildLevel(child, region, x, y, region.zoom);
+      // Materialize the cloud in its parent only when that scope is viewed.
+      if (!pendingClouds.has(parent)) pendingClouds.set(parent, []);
+      pendingClouds.get(parent).push({ points: region.points, x, y, radius });
       return region.points;
     });
   }
 
   const points = buildLevel(hierarchy.root, null, width / 2, height / 2, 1);
+  ensureScope(null);
   const bundleCache = new Map();
   function bundlesFor(module) {
     if (!bundleCache.has(module)) {
@@ -79,12 +100,12 @@ export function createMapScene(hierarchy, width, height) {
   }
 
   return {
-    allRegions,
     points,
     point: (name) => byName.get(name),
     region: (moduleName) => regionByModule.get(hierarchy.find(moduleName)),
     frame(navigation) {
       const { active, screen, pointOnScreen, view } = navigation;
+      ensureScope(active);
       const labels = active?.children ?? regions;
       const visiblePoints = active?.points ?? points;
       function regionAt(x, y) {

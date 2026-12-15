@@ -223,3 +223,36 @@ test("direct declarations are selectable only in their own scope including home"
   }
   assert.ok(!scene.frame(nav).points.includes(scene.point("root")));
 });
+
+test("whole map defers nested point clouds until their scopes are viewed", () => {
+  const hierarchy = buildDeclarationHierarchy([
+    { name: "a", module: "A.Child.Deep.Leaf" },
+    { name: "b", module: "A.Child.Deep.Leaf" },
+    { name: "c", module: "A.Other" },
+    { name: "d", module: "B" },
+  ]);
+  const scene = createMapScene(hierarchy, 960, 670);
+  const nav = createMapNavigation(960, 670);
+  const point = scene.point("a");
+  const a = scene.region("A");
+  const child = scene.region("A.Child");
+  const deep = scene.region("A.Child.Deep");
+  assert.equal(point.positions.size, 2);
+  assert.ok(point.positions.has(null));
+  assert.ok(point.positions.has(point.region));
+  assert.ok(!point.positions.has(a));
+  assert.ok(!point.positions.has(child));
+  const home = nav.pointOnScreen(point);
+  nav.open(a, false);
+  assert.ok(scene.frame(nav).points.includes(point));
+  assert.ok(point.positions.has(a));
+  assert.ok(!point.positions.has(child));
+  nav.open(deep, false);
+  assert.ok(nav.pointOnScreen(point).every(Number.isFinite));
+  assert.ok(point.positions.has(deep));
+  assert.ok(!point.positions.has(child));
+  nav.reset(false);
+  assert.deepEqual(nav.pointOnScreen(point), home);
+  nav.select(point);
+  assert.deepEqual(nav.pointOnScreen(point), [480, 335]);
+});

@@ -134,7 +134,10 @@
 }
 .research-map-region:hover { background: #203630; }
 .research-map-region:disabled { opacity: .55; cursor: default; }
-.research-map-picker { display: grid; gap: 6px; margin-top: 20px; color: inherit; }
+.research-map-picker { margin-top: 20px; color: inherit; }
+.research-map-picker summary { cursor: pointer; }
+.research-map-picker[open] select { margin-top: 6px; }
+.research-map-picker[hidden] { display: none; }
 .research-map-picker select { width: 100%; min-width: 0; }
 .research-map-region:focus-visible { outline: 2px solid #90bed2; outline-offset: 0; }
 .research-map-detail {
