@@ -1,5 +1,4 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Data
 import LeanCondensedMatter.Transport.Streda.TraceSpectral
 
 set_option linter.style.header false
@@ -11,7 +10,6 @@ This module begins the validation layer for the clean finite Kubo–Středa chai
 models separate from the general theorems and introduces:
 
 * a concrete two-level Hilbert space with a degenerate zero Hamiltonian;
-* its canonical finite pure-point basis and uniform diagonal state;
 * zero-current and independently supplied scalar-current validation data;
 * a zero-current check of the canonical Bastin/Středa identity; and
 * a nontrivial two-site Hermitian dimer hopping model.
@@ -27,48 +25,23 @@ namespace Validation
 
 open _root_.SecondQuantization.Fermionic.Lattice
 
-open QuantumTheory.LinearResponse QuantumTheory.Transport
+open QuantumTheory.Transport
 
 noncomputable section
-
-/-- Degenerate two-level free system with `H = 0` and `ℏ = 1`. -/
-noncomputable def twoLevelSystem : BoundedFreeSystem (EuclideanSpace ℂ (Fin 2)) where
-  hamiltonian := ⟨0, by simp⟩
-  hbar := 1
-  hbar_pos := by norm_num
-
-/-- Uniform pure-point state on the degenerate two-level basis. -/
-noncomputable def twoLevelData : EnergyEigenbasisLehmannData twoLevelSystem (Fin 2) where
-  basis := (EuclideanSpace.basisFun (Fin 2) ℂ).toHilbertBasis
-  energy := fun _ => 0
-  hamiltonian_apply_basis := by
-    intro i
-    simp [twoLevelSystem]
-  probability := fun _ => (1 : ℝ) / 2
-  probability_nonneg := by
-    intro i
-    norm_num
-  probability_hasSum := by
-    convert (Summable.of_finite : Summable fun _ : Fin 2 => (1 : ℝ) / 2).hasSum using 1
-    rw [tsum_fintype]
-    norm_num [Fin.sum_univ_two]
 
 /-- Independently supplied scalar current on the two-level space. -/
 def twoLevelScalarCurrent :
     EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
   1
 
-/-- Consequently, the corresponding pointwise Středa surface-derivative plus residual-sea trace
-also vanishes. -/
+/-- A zero vertex annihilates the pointwise Středa sum for the zero Hamiltonian. -/
 theorem twoLevel_zeroCurrent_streda_sum_zero
     (energy broadening : ℝ) :
     regularizedStredaSurfacePrimitiveTraceDerivative
-        twoLevelSystem.hamiltonian.1
-        (0 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))
+        0 (0 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))
         twoLevelScalarCurrent energy broadening +
       regularizedStredaIITraceKernel
-        twoLevelSystem.hamiltonian.1
-        (0 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))
+        0 (0 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))
         twoLevelScalarCurrent energy broadening = 0 := by
   rw [← regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII]
   simp [regularizedBastinTraceIntegrand, regularizedBastinOperatorIntegrand,

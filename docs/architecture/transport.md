@@ -145,9 +145,12 @@ specializations.
 
 Generic bounded-resolvent facts belong upstream in `OperatorTheory.Spectral.Resolvent`.
 `Resolvent.Spectral` specializes those facts to the arbitrary signed-regulator transport parameter
-without importing response data. `Spectral.Eigenbasis` is the neutral adapter that combines this
-generic resolvent action with `EnergyEigenbasisLehmannData`; Lehmann and Středa representations consume that
-adapter rather than owning duplicate pure-point spectral proofs.
+without importing response data. `Spectral.Eigenbasis` specializes this action to
+`EnergyEigenbasisLehmannData` for a normalized diagonal state. The
+[static Bastin trace](../../LeanCondensedMatter/Transport/Streda/TraceSpectral.lean)
+uses the generic action directly: it counts the orthonormal basis vectors of each
+energy level, with no state probabilities or choice of ℏ. The occupation enters only
+in the energy integral.
 
 `Resolvent.SelfEnergy` owns the representation-independent two-sided Dyson relation
 `IsSelfEnergy G₀ G Σ` and its inverse-difference characterization when compatible inverses are

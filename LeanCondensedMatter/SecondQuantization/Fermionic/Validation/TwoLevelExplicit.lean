@@ -6,8 +6,7 @@ set_option linter.style.header false
 /-!
 # Explicit nonzero evaluation of the two-level transport toy
 
-The foundation toy model supplies a degenerate two-level Hamiltonian and an independently chosen
-identity current. This module evaluates its canonical finite pure-point Bastin trace at the concrete
+We use a degenerate zero Hamiltonian and an independently chosen identity current. This module evaluates its canonical finite pure-point Bastin trace at the concrete
 regularized point `E = 1`, `γ = 1`.
 
 The result is the nonzero value `-2`. It therefore checks the overall retarded/advanced sign and the
@@ -21,16 +20,17 @@ namespace Fermionic
 namespace Validation
 
 open scoped BigOperators
-open QuantumTheory.LinearResponse QuantumTheory.Transport
+open QuantumTheory.Transport
 
 noncomputable section
 
 /-- Closed scalar form of the canonical Bastin spectral trace for the identity-current two-level
 toy. Both levels have the same zero energy, so the outer trace contributes the explicit factor two. -/
 theorem twoLevel_scalarCurrent_spectralTraceSum
+    (basis : OrthonormalBasis (Fin 2) ℂ (EuclideanSpace ℂ (Fin 2)))
     (energy broadening : ℝ) :
     regularizedBastinSpectralTraceSum
-        twoLevelSystem twoLevelData
+        basis (fun _ => 0)
         twoLevelScalarCurrent twoLevelScalarCurrent energy broadening =
       2 *
         ((spectralParameter .retarded energy broadening)⁻¹ -
@@ -38,16 +38,15 @@ theorem twoLevel_scalarCurrent_spectralTraceSum
         (((spectralParameter .retarded energy broadening)⁻¹) ^ 2 -
           ((spectralParameter .advanced energy broadening)⁻¹) ^ 2) := by
   classical
-  have henergy (i : Fin 2) : twoLevelData.energy i = 0 := rfl
   simp [regularizedBastinSpectralTraceSum, scalarResolventCoefficient,
-    twoLevelScalarCurrent, orthonormal_iff_ite.mp twoLevelData.basis.orthonormal,
-    henergy]
+    twoLevelScalarCurrent, orthonormal_iff_ite.mp basis.orthonormal]
   ring
 
 /-- At `E = 1` and `γ = 1`, the two-level scalar-current spectral trace is exactly `-2`. -/
-theorem twoLevel_scalarCurrent_spectralTraceSum_one_one :
+theorem twoLevel_scalarCurrent_spectralTraceSum_one_one
+    (basis : OrthonormalBasis (Fin 2) ℂ (EuclideanSpace ℂ (Fin 2))) :
     regularizedBastinSpectralTraceSum
-        twoLevelSystem twoLevelData
+        basis (fun _ => 0)
         twoLevelScalarCurrent twoLevelScalarCurrent 1 1 = -2 := by
   rw [twoLevel_scalarCurrent_spectralTraceSum]
   apply Complex.ext <;> norm_num [Complex.normSq, pow_two]
@@ -55,21 +54,19 @@ theorem twoLevel_scalarCurrent_spectralTraceSum_one_one :
 /-- The canonical ordinary-trace Bastin integrand has the same explicit nonzero value. -/
 theorem twoLevel_scalarCurrent_bastinTrace_one_one :
     regularizedBastinTraceIntegrand
-        twoLevelSystem.hamiltonian.1
-        twoLevelScalarCurrent twoLevelScalarCurrent 1 1 = -2 := by
+        0 twoLevelScalarCurrent twoLevelScalarCurrent 1 1 = -2 := by
   rw [regularizedBastinTraceIntegrand_eq_spectral_sum
-    twoLevelSystem twoLevelData twoLevelScalarCurrent twoLevelScalarCurrent 1 1 (by norm_num)]
-  exact twoLevel_scalarCurrent_spectralTraceSum_one_one
+    (EuclideanSpace.basisFun (Fin 2) ℂ) (fun _ => 0) twoLevelScalarCurrent twoLevelScalarCurrent
+    (hamiltonian := 0) (by simp) (by simp) 1 1 (by norm_num)]
+  exact twoLevel_scalarCurrent_spectralTraceSum_one_one _
 
 /-- The corresponding Středa surface-derivative plus residual-sea trace evaluates to the same
 nonzero value, giving a concrete sign check of the pointwise decomposition. -/
 theorem twoLevel_scalarCurrent_streda_sum_one_one :
     regularizedStredaSurfacePrimitiveTraceDerivative
-        twoLevelSystem.hamiltonian.1
-        twoLevelScalarCurrent twoLevelScalarCurrent 1 1 +
+        0 twoLevelScalarCurrent twoLevelScalarCurrent 1 1 +
       regularizedStredaIITraceKernel
-        twoLevelSystem.hamiltonian.1
-        twoLevelScalarCurrent twoLevelScalarCurrent 1 1 = -2 := by
+        0 twoLevelScalarCurrent twoLevelScalarCurrent 1 1 = -2 := by
   rw [← regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII]
   exact twoLevel_scalarCurrent_bastinTrace_one_one
 
