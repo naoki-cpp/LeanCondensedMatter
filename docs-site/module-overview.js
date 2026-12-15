@@ -41,7 +41,7 @@ function summaryChip(text) {
 }
 
 export function createModuleOverview({ catalog, modules = [], onOpenDeclaration, onMapStateChange,
-  visibleDeclarations = () => createDeclarationVisibility(catalog) }) {
+  visibleDeclarations = () => createDeclarationVisibility(catalog), onReturnToOverview }) {
   const moduleDescriptionPromises = new Map();
 
   const tree = buildDeclarationHierarchy(catalog, modules);
@@ -128,7 +128,7 @@ export function createModuleOverview({ catalog, modules = [], onOpenDeclaration,
       });
     }
     const map = renderResearchMap(onOpenDeclaration, updateMapHeader,
-      { breadcrumb, header, catalog }, visibleTree, selectedName, moduleName, onMapStateChange);
+      { breadcrumb, header, catalog, onReturnToOverview }, visibleTree, selectedName, moduleName, onMapStateChange);
     return {
       nodes: [map.element],
       mount: map.mount,

@@ -197,6 +197,23 @@ class CatalogTests(unittest.TestCase):
             export_explorer_data(rows, destination)
             summary = json.loads((destination / "module-summary.json").read_bytes())
             self.assertEqual(summary["version"], 1)
+            for group in summary["groups"]:
+                path = group.pop("path")
+                payload = (destination / path).read_bytes()
+                self.assertEqual(Path(path).stem, sha256(payload).hexdigest())
+                region = json.loads(payload)
+                self.assertEqual(region["region"], group["module"])
+                self.assertTrue(all(region["moduleNames"][row["module"]].startswith(group["module"])
+                                    for row in region["declarations"]))
+                by_name = {region["names"][row["name"]]: row for row in region["declarations"]}
+                expected = {row["name"]: row for row in rows
+                            if row["module"].startswith(group["module"])}
+                self.assertEqual(set(by_name), set(expected))
+                for name, row in by_name.items():
+                    for key in ("typeDependencies", "valueDependencies", "dependents"):
+                        self.assertEqual([region["names"][i] for i in row.get(key, [])],
+                                         expected[name][key])
+                    self.assertNotIn("statement", row)
             self.assertEqual(summary["groups"], [
                 {"module": "LeanCondensedMatter.Fixture", "counts": [
                     {"kind": "def", "generated": True, "total": 1, "proved": 0, "missingAxiomData": 0},

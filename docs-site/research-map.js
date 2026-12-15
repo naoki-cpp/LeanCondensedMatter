@@ -30,7 +30,7 @@ function button(text, action, className = "") {
   return control;
 }
 
-export function renderResearchMap(onOpenDeclaration, onRegionChange, { breadcrumb, header: overviewHeader, catalog }, hierarchy, selectedName, initialModule, onMapStateChange) {
+export function renderResearchMap(onOpenDeclaration, onRegionChange, { breadcrumb, header: overviewHeader, catalog, onReturnToOverview }, hierarchy, selectedName, initialModule, onMapStateChange) {
   const rootName = hierarchy.root.name;
   let width = defaultWidth;
   const section = element("section", "research-map explorer-map-theme explorer-map-frame");
@@ -379,14 +379,14 @@ export function renderResearchMap(onOpenDeclaration, onRegionChange, { breadcrum
   }
 
   function returnToWholeMap() {
+    if (onReturnToOverview) { onReturnToOverview(); return; }
     reset();
     publishSelection();
   }
 
   function browseMap(moduleName) {
     if (moduleName === rootName) {
-      reset();
-      publishSelection();
+      returnToWholeMap();
       return;
     }
     const region = scene.region(moduleName);

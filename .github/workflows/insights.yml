@@ -190,17 +190,19 @@ jobs:
           git -C "$graph_data_dir" rm --ignore-unmatch -- declarations.json
           cp docs/generated/module-imports.json "$graph_data_dir/module-imports.json"
           # Replace the previous shard set; unchanged content-addressed files retain their names.
-          git -C "$graph_data_dir" rm -r --ignore-unmatch -- declaration-details declaration-statements
+          git -C "$graph_data_dir" rm -r --ignore-unmatch -- declaration-details declaration-statements declaration-regions
           python3 scripts/generate_declaration_catalog.py --export-explorer "$graph_data_dir"
           echo "### Explorer index size" >> "$GITHUB_STEP_SUMMARY"
           echo "Compact v2 index: $(wc -c < "$graph_data_dir/declaration-index-v2.json") bytes" >> "$GITHUB_STEP_SUMMARY"
           echo "Compact v3 index: $(wc -c < "$graph_data_dir/declaration-index-v3.json") bytes" >> "$GITHUB_STEP_SUMMARY"
           echo "Root module summary: $(wc -c < "$graph_data_dir/module-summary.json") bytes" >> "$GITHUB_STEP_SUMMARY"
           echo "Declaration search: $(wc -c < "$graph_data_dir/declaration-search.json") bytes" >> "$GITHUB_STEP_SUMMARY"
+          echo "Region shard sizes (bytes):" >> "$GITHUB_STEP_SUMMARY"
+          wc -c "$graph_data_dir"/declaration-regions/*.json >> "$GITHUB_STEP_SUMMARY"
 
           git -C "$graph_data_dir" config user.name "github-actions[bot]"
           git -C "$graph_data_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C "$graph_data_dir" add theorems.json module-imports.json declaration-index.json declaration-index-v2.json declaration-index-v3.json module-summary.json declaration-search.json declaration-details/ declaration-statements/
+          git -C "$graph_data_dir" add theorems.json module-imports.json declaration-index.json declaration-index-v2.json declaration-index-v3.json module-summary.json declaration-search.json declaration-details/ declaration-statements/ declaration-regions/
 
           if git -C "$graph_data_dir" diff --cached --quiet; then
             echo "Graph data is unchanged."

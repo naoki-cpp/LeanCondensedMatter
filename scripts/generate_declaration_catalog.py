@@ -230,6 +230,52 @@ def explorer_search_index(declarations):
     return {"version": 1, "moduleNames": modules, "entries": entries}
 
 
+def write_region_indexes(declarations, destination, structured_modules, statement_modules):
+    """Partition declarations by top-level region; intern all local and cross-region names."""
+    regions = {}
+    for row in declarations:
+        region = ".".join(row["module"].split(".")[:2])
+        regions.setdefault(region, []).append(row)
+    directory = destination / "declaration-regions"
+    directory.mkdir(parents=True, exist_ok=True)
+    paths = {}
+    for region, entries in sorted(regions.items()):
+        entries = sorted(entries, key=lambda row: row["name"])
+        owners = sorted({row["module"] for row in entries})
+        module_ids = {name: i for i, name in enumerate(owners)}
+        names = sorted({row["name"] for row in entries} | {
+            name for row in entries
+            for key in ("typeDependencies", "valueDependencies", "dependents", "compiledConsumers")
+            for name in row.get(key, [])
+        } | {row["directWrapperOf"] for row in entries if row.get("directWrapperOf") is not None})
+        ids = {name: i for i, name in enumerate(names)}
+        rows = []
+        for declaration in entries:
+            row = {key: declaration[key] for key in EXPLORER_FIELDS
+                   if key != "statement" and key in declaration}
+            module = declaration["module"]
+            row["name"] = ids[declaration["name"]]
+            row["module"] = module_ids[module]
+            if declaration.get("sourceFile") != module.replace(".", "/") + ".lean":
+                row["sourceFile"] = declaration.get("sourceFile")
+            for key in ("typeDependencies", "valueDependencies", "dependents", "compiledConsumers"):
+                if declaration.get(key):
+                    row[key] = [ids[name] for name in declaration[key]]
+            if declaration.get("directWrapperOf") is not None:
+                row["directWrapperOf"] = ids[declaration["directWrapperOf"]]
+            rows.append(row)
+        payload = compact_json({
+            "version": 1, "region": region, "names": names, "moduleNames": owners,
+            "modules": {name: structured_modules[name] for name in owners if name in structured_modules},
+            "statementModules": {name: statement_modules[name] for name in owners},
+            "declarations": rows,
+        })
+        filename = sha256(payload).hexdigest() + ".json"
+        (directory / filename).write_bytes(payload)
+        paths[region] = "declaration-regions/" + filename
+    return paths
+
+
 def export_explorer_data(declarations, destination):
     """Keep searchable metadata in the index and structured statements in module shards."""
     details = {}
@@ -262,8 +308,11 @@ def export_explorer_data(declarations, destination):
     for row in compact["declarations"]:
         row.pop("statement", None)
     (destination / "declaration-index-v3.json").write_bytes(compact_json(compact))
-    (destination / "module-summary.json").write_bytes(
-        compact_json(explorer_module_summary(declarations)))
+    summary = explorer_module_summary(declarations)
+    paths = write_region_indexes(declarations, destination, modules, compact["statementModules"])
+    for group in summary["groups"]:
+        group["path"] = paths[group["module"]]
+    (destination / "module-summary.json").write_bytes(compact_json(summary))
     (destination / "declaration-search.json").write_bytes(
         compact_json(explorer_search_index(declarations)))
 

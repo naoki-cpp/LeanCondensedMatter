@@ -270,3 +270,27 @@ test("search projection preserves declaration rankings and visibility", async ()
     }
   }
 });
+
+test("region loads one shard with cross-region names and snapshot-local statements", async () => {
+  const regionPath = "declaration-regions/" + "c".repeat(64) + ".json";
+  const calls = [];
+  const data = createCatalogData(async (url) => {
+    calls.push(url);
+    if (url.endsWith(regionPath)) return response({
+      version: 1, region: "M", names: ["A", "Outside"], moduleNames: ["M"],
+      modules: { M: path }, statementModules: { M: textPath },
+      declarations: [{ name: 0, module: 0, typeDependencies: [1], dependents: [1] }],
+    });
+    if (url.endsWith(textPath)) return response({ A: "Nat" });
+    return response({ A: structure });
+  }, base);
+  const [entry] = await data.region({ module: "M", path: regionPath });
+  assert.equal(entry.name, "A");
+  assert.deepEqual(entry.dependencies, ["Outside"]);
+  assert.deepEqual(entry.dependents, ["Outside"]);
+  assert.deepEqual(calls, [base + regionPath]);
+  assert.deepEqual(await data.presentation(entry), {
+    statement: "Nat", structuredStatement: structure, structuredUnavailable: false,
+  });
+  assert.deepEqual(calls, [base + regionPath, base + textPath, base + path]);
+});
