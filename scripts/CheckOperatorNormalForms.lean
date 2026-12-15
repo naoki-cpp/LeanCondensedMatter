@@ -10,7 +10,9 @@ namespace LeanCondensedMatter.OperatorNormalFormAudit
 Advisory audit of elaborated source declarations. Do not unfold called definitions,
 rewrite theorem proofs, or ban heterogeneous compositions. Report candidates before
 making the policy a required check. Identity checks are limited to direct algebraic
-contexts; a general identity morphism is not itself a violation.
+contexts; a general identity morphism is not itself a violation. Homogeneity is checked with
+reducible transparency: the advisory audit does not unfold ordinary definitions merely to decide
+whether two operator spaces admit the same algebraic notation.
 -/
 
 private def mapType (e : Expr) : Bool :=
@@ -41,26 +43,27 @@ private def candidateConstants : Array Name := #[
 private def hasCandidate (e : Expr) : Bool :=
   e.getUsedConstants.any fun name => candidateConstants.contains name
 
-private def homogeneousComposition (e : Expr) : MetaM Bool := do
+private def homogeneousComposition (e : Expr) : MetaM Bool := withCurrHeartbeats do
   let args := e.getAppArgs
   if args.size < 2 then return false
-  let resultType ← whnf (← inferType e)
+  let resultType ← withReducible do whnf (← inferType e)
   unless mapType resultType do return false
-  let leftType ← whnf (← inferType args[args.size - 2]!)
-  let rightType ← whnf (← inferType args.back!)
-  unless mapType leftType && mapType rightType do return false
-  unless (← isDefEq leftType resultType) && (← isDefEq rightType resultType) do
-    return false
+  let leftType ← withReducible do whnf (← inferType args[args.size - 2]!)
+  unless mapType leftType do return false
+  unless ← withReducible (isDefEq leftType resultType) do return false
+  let rightType ← withReducible do whnf (← inferType args.back!)
+  unless mapType rightType do return false
+  unless ← withReducible (isDefEq rightType resultType) do return false
   -- A homogeneous semilinear composition need not carry the usual operator product.
   return (← synthInstance? (← mkAppM ``Mul #[resultType])).isSome
 
-private def homogeneousAdjoint (e : Expr) : MetaM Bool := do
+private def homogeneousAdjoint (e : Expr) : MetaM Bool := withCurrHeartbeats do
   -- Mathlib's adjoints are bundled equivalences, not bare function applications.
   -- Their two map-space parameters encode the source and target of the equivalence.
-  let ty ← whnf (← inferType e)
+  let ty ← withReducible do whnf (← inferType e)
   let spaces := ty.getAppArgs.filter mapType
   unless spaces.size == 2 do return false
-  unless ← isDefEq spaces[0]! spaces[1]! do return false
+  unless ← withReducible (isDefEq spaces[0]! spaces[1]!) do return false
   return (← synthInstance? (← mkAppM ``Star #[spaces[0]!])).isSome
 
 private def identityInAlgebraicContext (e : Expr) : Bool :=
@@ -133,6 +136,9 @@ private theorem standardForms (A B : H →L[ℂ] H) :
 
 private noncomputable def bodyComp (A B : H →L[ℂ] H) : H →L[ℂ] H := A.comp B
 
+private def submoduleComp (p : Submodule ℂ H) (A : H →ₗ[ℂ] H) : p →ₗ[ℂ] H :=
+  A.comp p.subtype
+
 run_cmd do
   for (name, expected) in #[
     (``selfComp, #["homogeneous composition: prefer *"]),
@@ -151,6 +157,11 @@ run_cmd do
   let actual ← liftTermElabM <| inspect info.value
   unless actual == #["homogeneous composition: prefer *"] do
     throwError "operator normal-form definition-body regression: {actual}"
+  let .defnInfo restricted ← getConstInfo ``submoduleComp
+    | throwError "missing submodule composition audit fixture"
+  let actual ← liftTermElabM <| inspect restricted.value
+  unless actual.isEmpty do
+    throwError "operator normal-form submodule composition regression: {actual}"
 
 end Tests
 
@@ -171,13 +182,17 @@ private def report : CommandElabM Unit := do
         if getReducibilityStatusCore env name == .instanceReducible then none else some d.value
       | _ => none
     scanned := scanned + 1
-    let typeFindings ← liftTermElabM <| inspect info.type
-    for finding in typeFindings do
-      findings := findings.push s!"{name} [type]: {finding}"
+    -- Each declaration is an independent audit unit, not one proof shared by the repository.
+    -- Keep the ordinary heartbeat limit for each unit even as the library grows.
+    if hasCandidate info.type then
+      let typeFindings ← liftTermElabM <| withCurrHeartbeats <| inspect info.type
+      for finding in typeFindings do
+        findings := findings.push s!"{name} [type]: {finding}"
     if let some body := body? then
-      let bodyFindings ← liftTermElabM <| inspect body
-      for finding in bodyFindings do
-        findings := findings.push s!"{name} [definition]: {finding}"
+      if hasCandidate body then
+        let bodyFindings ← liftTermElabM <| withCurrHeartbeats <| inspect body
+        for finding in bodyFindings do
+          findings := findings.push s!"{name} [definition]: {finding}"
   if scanned == 0 then
     throwError "operator normal-form audit did not scan any project declarations"
   for finding in findings.qsort (fun a b => decide (a < b)) do

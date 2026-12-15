@@ -1,6 +1,7 @@
 import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Tactic.Ring
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 set_option linter.style.header false
 
@@ -92,6 +93,27 @@ theorem realMultiplicationOperator_symmetric
        hf.coeFn_toLp] with x hψ hφ hf'
   rw [hψ, hφ, hf']
   simp [RCLike.inner_apply, mul_assoc]; ring
+
+/-- The imaginary part of a real-multiplier matrix element is the weighted
+imaginary part of the pointwise inner product. -/
+theorem inner_realMultiplicationOperator_im
+    (μ : Measure α) (f : α → ℝ)
+    (hf : MemLp (fun x => (f x : ℂ)) ∞ μ)
+    (u w : ComplexL2 μ) :
+    (inner ℂ (multiplicationOperator μ (hf.toLp (fun x => (f x : ℂ))) u) w).im =
+      ∫ x, f x * (inner ℂ (u x) (w x)).im ∂μ := by
+  let v := multiplicationOperator μ (hf.toLp (fun x => (f x : ℂ))) u
+  change (inner ℂ v w).im = _
+  have hi := Complex.imCLM.integral_comp_comm (MeasureTheory.L2.integrable_inner (𝕜 := ℂ) v w)
+  change (∫ x, (inner ℂ (v x) (w x)).im ∂μ) =
+    (∫ x, inner ℂ (v x) (w x) ∂μ).im at hi
+  rw [MeasureTheory.L2.inner_def, ← hi]
+  apply integral_congr_ae
+  filter_upwards [multiplicationOperator_coeFn μ (hf.toLp (fun x => (f x : ℂ))) u,
+    hf.coeFn_toLp] with x hv hf'
+  change v x = _ at hv
+  rw [hv, hf']
+  simp [RCLike.inner_apply, Complex.mul_re, Complex.mul_im]; ring
 
 /-- Multiplication on complex `L²` depends complex-linearly on the `L∞` multiplier, after
 forgetting continuity of each individual operator. -/

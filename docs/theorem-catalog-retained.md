@@ -212,12 +212,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `LinearPMap.resolventApproximationEvolution_apply_hasDerivAt` — vectorwise bounded-generator
   differential equation for the named resolvent approximation, forming the strong-evolution bridge
   used by the Stone construction.
-- `QuantumMechanics.SingleParticle.Continuum.inner_l2MultiplicationOperator1D_eq_integral` —
-  continuum-quantum-mechanics expectation-value formula identifying a named multiplication-operator
-  matrix element with its pointwise Lebesgue integral.
-- `QuantumMechanics.SingleParticle.Continuum.realLInfMultiplier1D_coeFn` — continuum-vocabulary
-  normalization theorem exposing the almost-everywhere representative of a bounded real multiplier;
-  it is the bridge used by the probability-density layer.
 - `QuantumTheory.zeroTemperatureOccupation_eq_one_of_isFilledBand` — canonical
   physical endpoint that every state of a filled band has unit zero-temperature occupation.
 - `SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_iff_vertex_mem` — semantic normalization
@@ -583,7 +577,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Finsupp.hasAlgebraicDerivAt_of_matrixEntries` — Reconstructs the algebraic derivative from finite matrix entries without choosing an operator norm.
 - `HasAlgebraicDerivAt.const_smul` — Exposes constant scalar multiplication as a derivative rule without requiring callers to construct a scaled identity map.
 - `HasAlgebraicDerivAt.sum` — Transports scalarwise differentiation through arbitrary finite sums in modules without a topology.
-- `L2Multiplication.inner_multiplicationOperator_eq_integral` — Converts an abstract L² expectation to a representative-independent integral for arbitrary measures, used by the 1D specialization.
+- `L2Multiplication.inner_multiplicationOperator_eq_integral` — Converts an abstract L² expectation to a representative-independent integral for arbitrary measures, used directly by the continuum probability layer.
 - `L2Multiplication.multiplicationOperator_norm_le` — Bounds the operator norm by the essential supremum on arbitrary measure spaces without assuming equality or finite measure.
 - `L2Multiplication.realMultiplicationOperator_symmetric` — Establishes the L² inner-product symmetry of real bounded multipliers before specialization to the real line.
 - `LeanCondensedMatter.Crystal.blochPhase_add_inv_eq_two_cos` — Converts a Bloch character and its inverse to the real cosine discriminant used by Kronig–Penney.
