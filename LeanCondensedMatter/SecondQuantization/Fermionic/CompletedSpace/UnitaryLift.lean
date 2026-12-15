@@ -13,8 +13,8 @@ set_option linter.style.header false
 The exterior algebra of the full one-particle ℓ² space acts by the bounded creation fields.
 Evaluating this action on the vacuum gives a dense linear realization in completed occupation
 Fock space. Its inner product is preserved by exterior transport along a one-particle isometry.
-Mathlib's dense isometric extension then lifts a one-particle unitary without a finite-mode
-restriction. No norm or inner-product instance is imposed on the algebraic exterior algebra.
+The Fock functor Γ carries a unitary between two one-particle spaces to a unitary between
+their completed Fock spaces (Dereziński, §5.2). The ordered mode types may differ.
 -/
 
 namespace SecondQuantization.Fermionic
@@ -96,61 +96,61 @@ private theorem inner_completedExterior_create (v : Common.CompletedFock Mode)
 private theorem completedExterior_denseRange :
     DenseRange (completedExterior (Mode := Mode)) := by
   classical
-  have hbasis (n : Occupation Mode) :
-      ∃ x, completedExterior x = completedBasisState n := by
-    induction n using Finset.induction_on with
-    | empty =>
-        refine ⟨algebraMap ℂ _ 1, ?_⟩
-        simp only [completedExterior_algebraMap, one_smul, vacuum]
-    | @insert i n hi hn =>
-        obtain ⟨x, hx⟩ := hn
-        refine ⟨fermionPhase i n •
-          AlgebraicFock.create _ (Common.completedBasisState i) x, ?_⟩
-        rw [map_smul, completedExterior_create, hx, completedCreateField_basisState,
-          completedCreate_basisState_of_not_mem hi, smul_smul]
-        simp only [fermionPhase, fermionSign_sq_complex, one_smul, insertOccupation]
-  intro x
-  apply closure_mono _ (Common.algebraicToCompleted_denseRange x)
-  rintro _ ⟨y, rfl⟩
-  change Common.algebraicToCompleted y ∈ LinearMap.range completedExterior
-  induction y using Finsupp.induction_linear with
-  | zero => rw [map_zero]; exact Submodule.zero_mem _
-  | add _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
-  | single n a =>
-      rw [show Finsupp.single n a = a • Common.basisState n by
-        simp [Common.basisState], map_smul, Common.algebraicToCompleted_basisState]
-      exact Submodule.smul_mem _ _ (hbasis n)
+  change Dense (LinearMap.range (completedExterior (Mode := Mode)) : Set (CompletedFockSpace Mode))
+  apply Submodule.dense_iff_topologicalClosure_eq_top.mpr
+  refine top_unique ((completedOccupationHilbertBasis (Mode := Mode)).dense_span.ge.trans
+    (Submodule.topologicalClosure_mono (Submodule.span_le.mpr ?_)))
+  rintro _ ⟨n, rfl⟩
+  rw [completedOccupationHilbertBasis_apply]
+  change ∃ x, completedExterior x = completedBasisState n
+  induction n using Finset.induction_on with
+  | empty =>
+      refine ⟨algebraMap ℂ _ 1, ?_⟩
+      simp only [completedExterior_algebraMap, one_smul, vacuum]
+  | @insert i n hi hn =>
+      obtain ⟨x, hx⟩ := hn
+      refine ⟨fermionPhase i n •
+        AlgebraicFock.create _ (Common.completedBasisState i) x, ?_⟩
+      rw [map_smul, completedExterior_create, hx, completedCreateField_basisState,
+        completedCreate_basisState_of_not_mem hi, smul_smul]
+      simp only [fermionPhase, fermionSign_sq_complex, one_smul, insertOccupation]
 
-private def exteriorUnitary (e : Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Mode) :
+variable {Target Last : Type*} [LinearOrder Target] [LinearOrder Last]
+
+private def exteriorUnitary (e : Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Target) :
     AlgebraicFock (Common.CompletedFock Mode) ≃ₗ[ℂ]
-      AlgebraicFock (Common.CompletedFock Mode) :=
+      AlgebraicFock (Common.CompletedFock Target) :=
   (CliffordAlgebra.equivOfIsometry
-    (show (0 : QuadraticForm ℂ (Common.CompletedFock Mode)).IsometryEquiv 0 from
+    (show (0 : QuadraticForm ℂ (Common.CompletedFock Mode)).IsometryEquiv
+      (0 : QuadraticForm ℂ (Common.CompletedFock Target)) from
       { e.toLinearEquiv with map_app' := fun _ => rfl })).toLinearEquiv
 
+private theorem norm_completedExterior_one : ‖completedExterior (Mode := Mode) 1‖ = 1 := by
+  rw [← (algebraMap ℂ (AlgebraicFock (Common.CompletedFock Mode))).map_one,
+    completedExterior_algebraMap, one_smul, ← completedOccupationHilbertBasis_apply]
+  exact completedOccupationHilbertBasis.orthonormal.1 _
+
 private theorem norm_completedExterior_map
-    (e : Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Mode)
+    (e : Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Target)
     (x : AlgebraicFock (Common.CompletedFock Mode)) :
     ‖completedExterior (exteriorUnitary e x)‖ = ‖completedExterior x‖ := by
   have h := AlgebraicFock.inner_realization_map_eq completedExterior completedExterior
-    e.toLinearIsometry inner_completedExterior_create inner_completedExterior_create rfl x x
-  change inner ℂ (completedExterior (exteriorUnitary e x))
-    (completedExterior (exteriorUnitary e x)) = inner ℂ (completedExterior x)
-      (completedExterior x) at h
-  apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
-  simpa only [inner_self_eq_norm_sq] using congrArg (RCLike.re : ℂ → ℝ) h
+    e.toLinearIsometry inner_completedExterior_create inner_completedExterior_create
+    (norm_completedExterior_one.trans norm_completedExterior_one.symm) x x
+  rw [norm_eq_sqrt_re_inner (𝕜 := ℂ), norm_eq_sqrt_re_inner (𝕜 := ℂ) (completedExterior x)]
+  exact congrArg (fun z : ℂ => Real.sqrt (RCLike.re z)) h
 
 /-- The fermionic Fock lift of a one-particle unitary on ℓ² modes, extended isometrically from
 finite exterior expressions. The mode type need not be finite or countable. -/
 def completedFockUnitary
-    (e : Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Mode) :
-    CompletedFockSpace Mode ≃ₗᵢ[ℂ] CompletedFockSpace Mode :=
+    (e : Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Target) :
+    CompletedFockSpace Mode ≃ₗᵢ[ℂ] CompletedFockSpace Target :=
   (exteriorUnitary e).extendOfIsometry completedExterior completedExterior
     completedExterior_denseRange completedExterior_denseRange (norm_completedExterior_map e)
 
 /-- The completed unitary agrees with exterior transport on its dense realization. -/
 theorem completedFockUnitary_completedExterior
-    (e : Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Mode)
+    (e : Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Target)
     (x : AlgebraicFock (Common.CompletedFock Mode)) :
     completedFockUnitary e (completedExterior x) =
       completedExterior (ExteriorAlgebra.map e.toLinearEquiv.toLinearMap x) := by
@@ -158,7 +158,7 @@ theorem completedFockUnitary_completedExterior
 
 /-- The Fock lift fixes the vacuum. -/
 theorem completedFockUnitary_vacuum
-    (e : Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Mode) :
+    (e : Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Target) :
     completedFockUnitary e (completedBasisState (vacuum : Occupation Mode)) =
       completedBasisState vacuum := by
   have h := completedFockUnitary_completedExterior e (algebraMap ℂ _ 1)
@@ -167,7 +167,7 @@ theorem completedFockUnitary_vacuum
 /-- A one-particle unitary intertwines arbitrary square-summable creation fields through its
 Fock lift. -/
 theorem completedFockUnitary_createField
-    (e : Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Mode)
+    (e : Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Target)
     (v : Common.CompletedFock Mode) (x : CompletedFockSpace Mode) :
     completedFockUnitary e (completedCreateField v x) =
       completedCreateField (e v) (completedFockUnitary e x) := by
@@ -175,9 +175,9 @@ theorem completedFockUnitary_createField
   · apply isClosed_eq <;> fun_prop
   · intro y
     rw [← completedExterior_create, completedFockUnitary_completedExterior,
-      completedFockUnitary_completedExterior]
-    rw [AlgebraicFock.map_create_apply]
-    exact completedExterior_create (e v) (ExteriorAlgebra.map e.toLinearEquiv.toLinearMap y)
+      completedFockUnitary_completedExterior, AlgebraicFock.map_create_apply,
+      completedExterior_create]
+    rfl
 
 /-- The identity one-particle unitary lifts to the identity on completed Fock space. -/
 theorem completedFockUnitary_refl (x : CompletedFockSpace Mode) :
@@ -191,7 +191,8 @@ theorem completedFockUnitary_refl (x : CompletedFockSpace Mode) :
 
 /-- Composition of one-particle unitaries agrees with composition of their Fock lifts. -/
 theorem completedFockUnitary_trans
-    (e f : Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Mode)
+    (e : Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Target)
+    (f : Common.CompletedFock Target ≃ₗᵢ[ℂ] Common.CompletedFock Last)
     (x : CompletedFockSpace Mode) :
     completedFockUnitary (e.trans f) x = completedFockUnitary f (completedFockUnitary e x) := by
   refine completedExterior_denseRange.induction_on x ?_ ?_
@@ -199,11 +200,8 @@ theorem completedFockUnitary_trans
   · intro y
     rw [completedFockUnitary_completedExterior, completedFockUnitary_completedExterior,
       completedFockUnitary_completedExterior]
-    exact (congrArg
-      (fun F : AlgebraicFock (Common.CompletedFock Mode) →ₐ[ℂ]
-          AlgebraicFock (Common.CompletedFock Mode) => completedExterior (F y))
-      (ExteriorAlgebra.map_comp_map e.toLinearEquiv.toLinearMap
-        f.toLinearEquiv.toLinearMap)).symm
+    exact congrArg completedExterior (AlgHom.congr_fun (ExteriorAlgebra.map_comp_map
+      e.toLinearEquiv.toLinearMap f.toLinearEquiv.toLinearMap) y).symm
 
 /-- Finite exterior expressions from a dense one-particle realization are dense in completed
 Fock space. No boundedness or norm on the source vector space is required. -/
@@ -243,7 +241,7 @@ theorem completedExterior_map_denseRange {V : Type*} [AddCommGroup V] [Module �
 /-- Strongly continuous one-particle unitary families act jointly continuously on completed
 Fock space. No operator-norm continuity of the one-particle or Fock family is assumed. -/
 theorem completedFockUnitary_joint_continuous {X : Type*} [TopologicalSpace X]
-    (e : X → (Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Mode))
+    (e : X → (Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Target))
     (he : ∀ v, Continuous (fun t => e t v)) :
     Continuous (fun p : CompletedFockSpace Mode × X => completedFockUnitary (e p.2) p.1) := by
   have hcore (y : AlgebraicFock (Common.CompletedFock Mode)) :
