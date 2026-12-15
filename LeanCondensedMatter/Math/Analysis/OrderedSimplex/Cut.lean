@@ -45,6 +45,32 @@ private theorem aboveCutCount_cons {n : ℕ} (c t : ℝ) (σ : Fin n → ℝ) :
   simp only [orderedSimplexAboveCutCount, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ]
   split_ifs <;> omega
 
+/-- For strictly decreasing coordinates, the points above a fixed cut
+are exactly the initial segment of indices of length given by the cut count.
+Coordinates equal to the cut belong to the remaining segment. -/
+theorem lt_orderedSimplexAboveCutCount_iff {n : ℕ} (c : ℝ)
+    (σ : Fin n → ℝ) (hσ : StrictAnti σ) (i : Fin n) :
+    i.val < orderedSimplexAboveCutCount c σ ↔ c < σ i := by
+  induction n with
+  | zero => exact i.elim0
+  | succ n ih =>
+      have htail : StrictAnti (Fin.tail σ) := by
+        intro a b hab
+        exact hσ (Fin.succ_lt_succ_iff.mpr hab)
+      by_cases h0 : c < σ 0
+      · have hcount := aboveCutCount_cons c (σ 0) (Fin.tail σ)
+        rw [Fin.cons_self_tail] at hcount
+        rw [hcount]
+        simp only [h0, ite_true]
+        induction i using Fin.cases with
+        | zero => simp [h0]
+        | succ i =>
+            simpa using ih (Fin.tail σ) htail i
+      · have hall (j : Fin (n + 1)) : σ j ≤ c :=
+          (hσ.antitone (Fin.zero_le j)).trans (le_of_not_gt h0)
+        rw [aboveCutCount_eq_zero hall]
+        simp [not_lt_of_ge (hall i)]
+
 private theorem measurable_aboveCutCount {n : ℕ} (c : ℝ) :
     Measurable (orderedSimplexAboveCutCount (n := n) c) := by
   unfold orderedSimplexAboveCutCount
@@ -207,7 +233,8 @@ theorem orderedSimplexIntegral_eq_sum_cut_of_eq (n : ℕ) {c β : ℝ}
   · simpa [hcount] using h σ hanti hbound
   · simp [hcount]
 
-private theorem aboveCutCount_antitone {n : ℕ} {c d : ℝ} (hcd : c ≤ d)
+/-- Moving a cut to a later time cannot increase the number of coordinates above it. -/
+theorem orderedSimplexAboveCutCount_antitone {n : ℕ} {c d : ℝ} (hcd : c ≤ d)
     (σ : Fin n → ℝ) :
     orderedSimplexAboveCutCount d σ ≤ orderedSimplexAboveCutCount c σ := by
   unfold orderedSimplexAboveCutCount
@@ -305,7 +332,7 @@ theorem orderedSimplexIntegral_eq_sum_twoCut (n : ℕ) {c d β : ℝ}
       by_cases hk : orderedSimplexAboveCutCount d σ = k
       · have hle : k ≤ orderedSimplexAboveCutCount c σ := by
           rw [← hk]
-          exact aboveCutCount_antitone hcd σ
+          exact orderedSimplexAboveCutCount_antitone hcd σ
         have hm : orderedSimplexAboveCutCount c σ - k ∈ Finset.range (n - k + 1) := by
           apply Finset.mem_range.mpr
           have hb := aboveCutCount_le c σ
