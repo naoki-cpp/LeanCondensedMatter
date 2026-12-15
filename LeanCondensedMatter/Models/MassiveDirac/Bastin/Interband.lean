@@ -35,12 +35,8 @@ open QuantumTheory.Transport QuantumTheory.TwoBand
 /-- Antisymmetric direction exchange of the interband Bastin block at a selected target band. -/
 noncomputable def bastinInterbandBlockDifference
     (μ ν : Fin 2) (band : TwoBand) (e v m px py : ℝ) : ℂ :=
-  Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
-    (bandProjectorOperator band v m px py) (currentOperator μ e v)
-    (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator ν e v) -
-    Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
-      (bandProjectorOperator band v m px py) (currentOperator ν e v)
-      (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator μ e v)
+  bandCurrentBlockTrace μ ν band (oppositeBand band) e v m px py -
+    bandCurrentBlockTrace ν μ band (oppositeBand band) e v m px py
 
 /-- The normalized Hall antisymmetric Bastin block is the negative of `e²` times the clean Berry
 curvature. -/
@@ -49,25 +45,21 @@ theorem bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvat
     (bastinInterbandBlockDifference 0 1 band e v m px py).im /
         interbandEnergyGap band v m px py ^ 2 =
       -(e ^ 2 * berryCurvature band v m px py) := by
-  have hband :=
-    two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_pointwiseBerryCurvature
-      band e v m px py hE
-  have hopp :=
-    two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_pointwiseBerryCurvature
-      (oppositeBand band) e v m px py hE
-  rw [pointwiseBerryCurvature_xy_eq_berryCurvature band v m px py hE] at hband
-  rw [pointwiseBerryCurvature_xy_eq_berryCurvature (oppositeBand band) v m px py hE] at hopp
-  simp only [oppositeBand_oppositeBand, interbandEnergyGap_oppositeBand,
-    berryCurvature_oppositeBand, neg_sq] at hopp
-  rw [bastinInterbandBlockDifference, Algebra.projectorBlockTrace_swap
-      (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
-      ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm
-      (bandProjectorOperator band v m px py) (currentOperator 1 e v)
-      (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 0 e v),
-    Complex.sub_im, sub_div]
-  rw [mul_div_assoc] at hband hopp
-  linarith only [hband, hopp]
-
+  have him (b : TwoBand) :
+      (bandCurrentBlockTrace 0 1 (oppositeBand b) b e v m px py).im =
+        -(e ^ 2 * (bandSign b * m * v ^ 2 / energy v m px py)) := by
+    rw [currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator,
+      forceMatrixTraceNumerator_xy_eq b v m px py hE]
+    rw [Complex.im_ofReal_mul, Complex.sub_im, Complex.neg_im, Complex.ofReal_im,
+      Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_im, Complex.I_re]
+    ring
+  have hop := him (oppositeBand band)
+  rw [oppositeBand_oppositeBand, bandSign_oppositeBand] at hop
+  rw [bastinInterbandBlockDifference, bandCurrentBlockTrace_swap 1 0 band (oppositeBand band),
+    Complex.sub_im, him, hop, interbandEnergyGap_eq, berryCurvature]
+  rw [mul_pow, mul_pow, bandSign_sq]
+  field_simp [hE]
+  ring
 
 /-- The regular Hall interband spectator/current factor written in target-centered coordinates
 `(offset, broadening)`. -/
@@ -75,12 +67,8 @@ noncomputable def targetCenteredInterbandSpectatorCurrentFactor
     (band : TwoBand) (e v m px py : ℝ) (offsetBroadening : ℝ × ℝ) : ℂ :=
   interbandPoleRegularFactor
     (interbandEnergyGap band v m px py)
-    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
-      (bandProjectorOperator band v m px py) (currentOperator 0 e v)
-      (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 1 e v))
-    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
-      (bandProjectorOperator band v m px py) (currentOperator 1 e v)
-      (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 0 e v))
+    (bandCurrentBlockTrace 0 1 band (oppositeBand band) e v m px py)
+    (bandCurrentBlockTrace 1 0 band (oppositeBand band) e v m px py)
     offsetBroadening
 
 /-! ## Fixed-window interband pole extraction -/
@@ -103,23 +91,15 @@ theorem targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
         band e v m px py radius broadening =
       interbandBastinPoleIntegral
         (interbandEnergyGap band v m px py)
-        (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
-          (bandProjectorOperator band v m px py) (currentOperator 0 e v)
-          (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 1 e v))
-        (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
-          (bandProjectorOperator band v m px py) (currentOperator 1 e v)
-          (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 0 e v))
+        (bandCurrentBlockTrace 0 1 band (oppositeBand band) e v m px py)
+        (bandCurrentBlockTrace 1 0 band (oppositeBand band) e v m px py)
         radius broadening := by
   simpa only [targetCenteredInterbandBastinPairIntegral, interbandBastinPoleIntegral,
     interbandPoleRegularFactorIntegral, bastinBandPairContribution, interbandEnergyGap, one_mul] using
     (integral_weighted_scalarBastinBandPairContribution_targetCentered
       (bandEnergy (oppositeBand band) v m px py) (bandEnergy band v m px py)
-      radius broadening (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
-        (bandProjectorOperator band v m px py) (currentOperator 0 e v)
-        (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 1 e v))
-      (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
-        (bandProjectorOperator band v m px py) (currentOperator 1 e v)
-        (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 0 e v))
+      radius broadening (bandCurrentBlockTrace 0 1 band (oppositeBand band) e v m px py)
+      (bandCurrentBlockTrace 1 0 band (oppositeBand band) e v m px py)
       (fun _ => 1))
 
 /-! ## Berry-curvature form of the extracted pole -/

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.TwoModeResponse
 import LeanCondensedMatter.QuantumTheory.TwoBand
@@ -236,10 +237,8 @@ theorem cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature
   have hmat (mu nu : Fin 2) (i j : Fin 2) :
       pointwiseFockCurrentMatrix mu e v m px py hE i j *
         pointwiseFockCurrentMatrix nu e v m px py hE j i =
-      Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
-        (bandProjectorOperator (modeBand i) v m px py) (currentOperator mu e v)
-        (bandProjectorOperator (modeBand j) v m px py) (currentOperator nu e v) := by
-    simpa only [pointwiseFockCurrentMatrix, data] using
+      bandCurrentBlockTrace mu nu (modeBand i) (modeBand j) e v m px py := by
+    simpa only [pointwiseFockCurrentMatrix, data, bandCurrentBlockTrace] using
       (hblock mu nu (modeBand j) (modeBand i)).symm
   rw [← bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
     band e v m px py hE]
@@ -247,10 +246,7 @@ theorem cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature
   rw [dite_eq_left hE]
   cases band <;>
     (simp [twoModeFockHallCleanResponse, bandMode, modeBand,
-      bastinInterbandBlockDifference, hmat, interbandEnergyGap, bandEnergy,
-      Algebra.projectorBlockTrace_swap
-        (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
-        ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm])
+      bastinInterbandBlockDifference, bandCurrentBlockTrace_swap, hmat, interbandEnergyGap, bandEnergy])
   ring
 
 private theorem twoPi_mul_cleanBandFockHallDensity_eq_bastin

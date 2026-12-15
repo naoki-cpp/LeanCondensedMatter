@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
+import LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialCleanLimit
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Transport.Streda.InterbandPole
@@ -14,7 +14,9 @@ set_option linter.style.header false
 The target-centered finite-broadening interband pair is weighted by the zero-temperature
 Fermi occupation. Since the occupation takes values in `{0, 1}`, the weighted pair satisfies
 the same uniform radial bound as the unweighted pair. This provides a domination estimate
-for momentum integration; the exact Fermi-edge limit requires a separate theorem.
+for momentum integration. The strict occupation of the clean spectral weight is not a pole
+limit at the Fermi edge: the unweighted spectator would sample a half-mass Lorentzian there
+(`Math.Analysis.Lorentzian.Threshold`). The bound below does not prove that weighted limit.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
@@ -23,7 +25,7 @@ noncomputable section
 
 open QuantumTheory.Transport QuantumTheory.TwoBand
 
-open MeasureTheory QuantumTheory.Transport
+open MeasureTheory
 
 /-- Target-centered interband Bastin Hall pair with the physical zero-temperature occupation
 inserted before the energy integration. -/
@@ -47,12 +49,8 @@ theorem norm_targetCenteredZeroTemperatureInterbandBastinPairIntegral_radial_le
   exact norm_integral_weighted_scalarBastinBandPairContribution_targetCentered_le
     (bandEnergy (oppositeBand band) v m p 0) (bandEnergy band v m p 0)
     radius broadening (radialInterbandSpectatorUniformBound e v m radius)
-    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
-      (bandProjectorOperator band v m p 0) (currentOperator 0 e v)
-      (bandProjectorOperator (oppositeBand band) v m p 0) (currentOperator 1 e v))
-    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
-      (bandProjectorOperator band v m p 0) (currentOperator 1 e v)
-      (bandProjectorOperator (oppositeBand band) v m p 0) (currentOperator 0 e v))
+    (bandCurrentBlockTrace 0 1 band (oppositeBand band) e v m p 0)
+    (bandCurrentBlockTrace 1 0 band (oppositeBand band) e v m p 0)
     (fun offset => (zeroTemperatureOccupation fermiEnergy
       (bandEnergy band v m p 0 + offset) : ℂ))
     hradiusPos.le hbroadening (radialInterbandSpectatorUniformBound_nonneg e v m radius)
