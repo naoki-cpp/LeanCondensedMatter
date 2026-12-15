@@ -28,16 +28,21 @@ open InternalSpace Transport MeasureTheory ContinuousLinearMap
 
 noncomputable section
 
-/-- A clean single-node benchmark. The cutoff is a half-width in each of
-the three wave-vector directions; the chemical potential is relative to the node. -/
+/-- Clean single-node response with independent energy and wave-vector regulators. -/
 structure Parameters where
+  /-- Local cone at the centre of the integration cube. -/
   node : Node
+  /-- Reduced Planck constant for converting wave-vector derivatives to velocities. -/
   hbar : ℝ
   hbar_pos : 0 < hbar
+  /-- Carrier charge Q, negative for electrons. -/
   signedCharge : ℝ
+  /-- Probe energy μ measured from the crossing. -/
   chemicalPotential : ℝ
+  /-- Constant imaginary half-width η in the shifts μ ± iη. -/
   broadening : ℝ
   broadening_pos : 0 < broadening
+  /-- Half-width Λ of the cube along each wave-vector axis. -/
   cutoff : ℝ
   cutoff_pos : 0 < cutoff
 

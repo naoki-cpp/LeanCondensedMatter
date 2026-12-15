@@ -32,7 +32,9 @@ noncomputable section
 
 /-- Untilted diagonal cone. Every direction must disperse to isolate the crossing. -/
 structure Node where
+  /-- Crossing wave vector k₀ in the chosen right-handed frame. -/
   position : PauliAxis → ℝ
+  /-- Signed Pauli slopes aᵢ (energy times length), not velocities. -/
   slope : PauliAxis → ℝ
   slope_ne_zero : ∀ i, slope i ≠ 0
 
