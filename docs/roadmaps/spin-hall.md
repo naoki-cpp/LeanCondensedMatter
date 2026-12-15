@@ -20,9 +20,11 @@ distinct:
 
 The conventional spin current is `1/2 {v, S}`. In a spin-orbit-coupled model
 this is not automatically the measurable transport current. Shi, Zhang, Xiao,
-and Niu motivate a torque-dipole completion; the existing abstract
-`ConservationLaw.localizationCorrectionCurrentFlux` is therefore only a semantic hook until a model
-identification theorem is proved. No roadmap item should silently identify the
+and Niu motivate a torque-dipole completion. The existing abstract
+`ConservationLaw.localizationCorrectionCurrentFlux` is a double-commutator correction to
+symmetrization order, not the torque dipole. The dipole derivative and its source moment
+are owned by `QuantumTheory.ConservationLaw`; identifying a source-free local current
+requires additional differential representation and boundary hypotheses. No roadmap item should silently identify the
 conventional, proper, and effective total-angular-momentum currents.
 
 The mechanism vocabulary is also explicit:
@@ -39,7 +41,7 @@ The mechanism vocabulary is also explicit:
 | Dyakonov--Perel (1971) | Original current-induced spin orientation and spin-orbit-scattering picture | Historical provenance and an eventual impurity/boundary benchmark; not a direct formalization of the experiment |
 | Sinova et al. (2004) | Clean Rashba intrinsic spin Hall response | Primary finite-model target after the Hamiltonian and source conventions are fixed |
 | Inoue, Bauer--Molenkamp (2004) | Isotropic short-range disorder can cancel the Rashba response through a vertex correction; forward scattering changes the conclusion | A finite ladder/cancellation theorem with all disorder hypotheses stated |
-| Shi et al. (2006) | Proper spin-current definition with torque-dipole completion | Primary semantic source for specializing `CorrectedCurrent.lean`; not a blanket equality for every correction |
+| Shi et al. (2006) | Proper spin-current definition with torque-dipole completion | Primary semantic source for the dipole derivative and torque moment; not an identification with the nesting correction |
 | Niimi et al. (2012) | Large extrinsic skew-scattering signal in CuBi | Finite impurity-model benchmark; material calibration remains out of scope |
 | Kato et al. (2004) | Optical detection of edge spin accumulation | Experimental validation only; requires boundary and detector models |
 | Kimura et al. (2007) | Direct/inverse spin Hall conversion and Onsager reciprocity in a device | Reciprocity target after source/contact conventions are explicit; device measurement is not the theorem |
