@@ -1,35 +1,26 @@
 # Spin waves roadmap
 
-The exact spin-1/2 ring result is a **one-magnon spectrum**, not a diagonalization
-of the full spin Hamiltonian. The quadratic boson model has its own operator
-diagonalization. Neither proves an error estimate between the two models.
-See [ADR 0022](../adr/0022-spin-wave-model-boundaries.md) and the
-[magnetism glossary](../glossary/magnetism/CONTEXT.md).
+SW1–SW3 prove a spin-1/2 **one-magnon** spectrum, a capped spin representation and
+a separate quadratic boson diagonalization, not a full spin spectrum or approximation
+bound. SW4–SW6 are targets; SW5 can proceed independently. See [ADR 0022](../adr/0022-spin-wave-model-boundaries.md)
+and the [magnetism glossary](../glossary/magnetism/CONTEXT.md).
 
-## Source and status
-
-Section, equation and printed page references are to Stancil and Prabhakar,
-[*Spin Waves: Theory and Applications*](https://doi.org/10.1007/978-0-387-77865-5)
-(2009). SW1–SW3 give the exact finite benchmark, capped spin representation and
-quadratic model. SW4–SW6 are targets; macroscopic dynamics can proceed independently.
+Unless stated otherwise, numbering follows Stancil and Prabhakar,
+[*Spin Waves: Theory and Applications*](https://doi.org/10.1007/978-0-387-77865-5) (2009).
 
 ## Existing infrastructure
 
-- [LocalizedSpin](../../LeanCondensedMatter/QuantumTheory/LocalizedSpin.lean),
-  [SpinHalf](../../LeanCondensedMatter/QuantumTheory/SpinHalf.lean) and the
-  [Pauli algebra](../../LeanCondensedMatter/Math/LinearAlgebra/Matrix/Pauli.lean)
-  supply the configuration space and local matrices. [SpinHalf/Finite](../../LeanCondensedMatter/QuantumTheory/SpinHalf/Finite.lean)
-  uses `LinearIsometryEquiv.piLpCongrLeft` for site exchange and
-  `isometryOfOrthonormal` to embed the orthonormal one-spin-flip family.
-- [Ladder operators](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CreationAnnihilation.lean),
+- [LocalizedSpin](../../LeanCondensedMatter/QuantumTheory/LocalizedSpin.lean), [SpinHalf](../../LeanCondensedMatter/QuantumTheory/SpinHalf.lean)
+  and [Pauli matrices](../../LeanCondensedMatter/Math/LinearAlgebra/Matrix/Pauli.lean) underlie the
+  [site exchange and one-flip embedding](../../LeanCondensedMatter/QuantumTheory/SpinHalf/Finite.lean)
+  via `LinearIsometryEquiv.piLpCongrLeft` and `isometryOfOrthonormal` respectively.
+- [Ladders](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CreationAnnihilation.lean),
   [CCR](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CCR.lean) and
   [number operators](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/NumberOperator.lean)
-  act on algebraic Fock space. [`Common.fieldInteractionOn`](../../LeanCondensedMatter/SecondQuantization/Common/Algebra/FieldLabel.lean)
-  supports finite label sets with label-dependent widths; the ordered quartic vertex
-  is a specialization, not a derivation of a magnon interaction.
-- [Crystal lattice](../../LeanCondensedMatter/Crystal/Lattice.lean) and
-  [Brillouin quotient](../../LeanCondensedMatter/Crystal/Brillouin.lean) supply conventions for
-  periodic extensions. The ring itself uses cyclic characters.
+  are algebraic. [`Common.fieldInteractionOn`](../../LeanCondensedMatter/SecondQuantization/Common/Algebra/FieldLabel.lean)
+  can encode quartic vertices, not derive their couplings.
+- For periodic extensions see [lattices](../../LeanCondensedMatter/Crystal/Lattice.lean)
+  and the [Brillouin quotient](../../LeanCondensedMatter/Crystal/Brillouin.lean).
 
 ## Implementation order and acceptance criteria
 
@@ -111,18 +102,18 @@ give the quadratic Hamiltonian plus \(-2J\sum_i n_i n_{i+1}\) **after**
 replacing the transverse square roots by \(\sqrt{2s}\). This remainder does not
 include the transverse replacement error.
 
-On an embedded single boson, `exchangeBond_oneParticleEmbedding` instead uses
-the **exact** HP bond at distinct sites. The two square roots act on the vacuum
+For finitely many sites and distinct endpoints, `exchangeBond_oneParticleEmbedding`
+uses the **exact** HP bond. On one boson the square roots act on the vacuum
 and \(n_i n_j\) vanishes, leaving the polarized bond energy plus the quadratic
-excitation. The algebraic identity allows any natural `twiceSpin`;
-a nonzero one-boson state is physical only for \(2s\ge1\).
+excitation for any natural `twiceSpin`. A nonzero one-boson state is physical
+only for \(2s\ge1\).
 Compare [Liu, Xiong and Wang, (1), (6)](https://arxiv.org/html/2509.26607v1#S3)
 with \(J_z=J_\perp=2J\), zero field and no single-ion anisotropy.
 
 **Fourier modes.** [`Bosonic.dGamma`](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/FiniteModes.lean)
 is the additive lift: `dGamma_one_basisState` counts particles, unlike the
 tensor-power lift Γ ([Dereziński, §§5.2, 5.5](https://arxiv.org/abs/math-ph/0511030)).
-Creation is linear and annihilation conjugate-linear in the mode vector.
+Conjugate-linearity gives annihilation the opposite Fourier sign (−) to creation (+).
 [`comm_fourier_annihilate_create` and `excitationHamiltonian_eq_sum_fourier`](../../LeanCondensedMatter/Models/Heisenberg/QuadraticMagnonFourier.lean)
 give the Fourier CCR and diagonalize \(d\Gamma(L_{2Js})\) with mode energies
 \(4Js(1-\cos(2\pi q/N))\). This operator identity holds on algebraic
@@ -137,19 +128,20 @@ the states, occupation control, time interval and error norm or observable.
 
 ### SW4: Free-magnon equilibrium and interactions
 
-**Equilibrium.** For \(\mu=0\), \(\beta>0\) and nonnegative energies the
-[completed free heat operator](../../LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/Completed/FreeGibbs.lean)
-is bounded. `completedFreeHeatOperator_isTraceClass_iff` equates trace class
-with summability of the occupation weights. By [`eigenbasisGibbsSummable_freeEigenvalue_iff`](../../LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BoltzmannSummability.lean),
-this means strictly positive energies and summable one-particle Boltzmann weights,
-even for infinitely many modes. Only the latter condition is automatic for finite
-modes. The unrestricted zero-field ring fails this criterion at \(q=0\), unlike
-the finite spin model.
+**Equilibrium.** At \(\mu=0\), \(\beta>0\), nonnegative energies give a bounded
+[free heat operator](../../LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/Completed/FreeGibbs.lean).
+By `completedFreeHeatOperator_isTraceClass_iff` and
+[`eigenbasisGibbsSummable_freeEigenvalue_iff`](../../LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BoltzmannSummability.lean),
+it is trace class iff all energies are strictly positive and the one-particle
+Boltzmann weights are summable. Only the latter is automatic for finite modes.
 
-Use a positive Zeeman gap to connect the finite quadratic ring to free Gibbs
-theory (R040), then derive magnetization reduction with explicit moment sign
-and volume normalization. Removing the gap, constraining the zero mode and
-deriving a dimension-dependent Bloch law are separate problems.
+For the finite ring require \(\Delta+4Js(1-\cos(2\pi q/N))>0\) for **every** mode.
+For \(J\ge0\), a Zeeman shift \(\Delta>0\) suffices. At zero field \(q=0\) blocks
+unrestricted Gibbs normalization, not finite-spin equilibrium. For R040, relate
+the site model to diagonal Fourier occupations; SW3 gives no unitary on completed
+Fock space. Derive magnetization reduction with moment sign and volume normalization.
+Distinguish gap removal from constraining the zero mode; check infrared convergence
+before a continuum Bloch-law limit.
 
 **Interaction.** Section 2.7.2, pp. 60–63. For distinct sites, \(s>0\) and
 dimensionless spins with exchange \(-2J\,\mathbf S_i\cdot\mathbf S_j\), the
@@ -176,15 +168,19 @@ interacting Gibbs expansion (R043).
 ### SW5: Macroscopic magnetization and Polder susceptibility
 
 Sections 3.7–3.8, pp. 91–101, (3.104), (3.109)–(3.116), (3.127)–(3.129).
-For differentiable Landau–Lifshitz or Gilbert solutions, prove conservation of
-magnetization magnitude and, for a time-independent energy, dissipation with
-explicit effective-field, gyromagnetic and damping signs. Existence is separate.
+For differentiable Gilbert solutions with \(\alpha\ge0\), \(\gamma>0\) and
+precession \(-\gamma\mathbf M\times\mathbf B_{\rm eff}\), prove conservation of
+\(|\mathbf M|=M_s>0\). For \(\mathbf B_{\rm eff}=-\nabla_{\mathbf M}E\) and
+time-independent energy density \(E\), show \(dE/dt\le0\).
+Derive the Landau–Lifshitz factor \(\gamma/(1+\alpha^2)\) for **given** scalar
+\(\alpha\). Existence is separate.
 
-Linearize about a saturated uniform equilibrium and solve for the Polder tensor,
-fixing time convention, field units and nonzero denominator. Derive Gilbert
-damping and the parameter rescaling in the Landau–Lifshitz conversion.
-Comparison to [Kubo susceptibility](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/RetardedSusceptibility.lean)
-requires matching the source, observables and approximations.
+Linearize about uniform saturation, fixing time convention, field units and
+a nonzero denominator. The [Polder tensor](../references.md#magnetism-and-spin-waves)
+maps the **total effective rf field** to the transverse magnetization change.
+Solve for the induced field to get the applied-field response, which need not
+have Polder form under anisotropy. A [Kubo comparison](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/RetardedSusceptibility.lean)
+also requires matching the source, observables and approximations.
 
 ### SW6: Dipolar-exchange waves and finite samples
 
