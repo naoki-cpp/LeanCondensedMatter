@@ -254,6 +254,7 @@ theorem integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMo
       rw [hp, hp, eigenbasisGibbsProbability_eq_exp_gap_mul data.energy β i j])]
   have hn : ν = 0 ↔ n = 0 := by simp [ν, div_eq_zero_iff, Real.pi_ne_zero, hβ]
   simp only [hn]
+  rfl
 
 omit [Fintype ι] in
 /-- The positive Matsubara coefficient of the connected operator Gibbs
