@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction
+import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.Analytic.OfScalars
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -90,6 +91,27 @@ theorem taylorSeries_inv {f : ℂ → ℂ}
   cases n with
   | zero => simp
   | succ n => simp
+
+/-- Finite weighted sums of analytic germs commute with formation of the
+formal Taylor series. The weights may be arbitrary complex scalars. -/
+theorem taylorSeries_finiteWeightedSum {Ω : Type*} [Fintype Ω]
+    (w : Ω → ℂ) (f : Ω → ℂ → ℂ) (hf : ∀ ω, AnalyticAt ℂ (f ω) 0) :
+    taylorSeries (fun z => LinearMap.finiteWeightedSum w (fun ω => f ω z)) =
+      LinearMap.finiteWeightedSum w (fun ω => taylorSeries (f ω)) := by
+  classical
+  apply ext_of_egfCoeff
+  intro n
+  rw [egfCoeff_taylorSeries]
+  simp only [LinearMap.finiteWeightedSum_apply, smul_eq_mul]
+  rw [iteratedDeriv_fun_sum (fun ω _ =>
+    ((analyticAt_const (v := w ω)).mul (hf ω)).contDiffAt)]
+  simp only [iteratedDeriv_const_mul_field, egfCoeff, map_sum, map_smul,
+    smul_eq_mul, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro ω _
+  rw [← egfCoeff_taylorSeries (f ω) n]
+  unfold egfCoeff
+  ring
 
 end
 
