@@ -71,7 +71,8 @@ theorem twoLevel_zeroCurrent_streda_sum_zero
         (0 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))
         twoLevelScalarCurrent energy broadening = 0 := by
   rw [← regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII]
-  simp [regularizedBastinTraceIntegrand, regularizedBastinOperatorIntegrand]
+  simp [regularizedBastinTraceIntegrand, regularizedBastinOperatorIntegrand,
+    bastinOperatorKernelFromPropagators]
 
 /-- Two-site type used by the finite tight-binding dimer validation. -/
 abbrev TwoSite := Fin 2

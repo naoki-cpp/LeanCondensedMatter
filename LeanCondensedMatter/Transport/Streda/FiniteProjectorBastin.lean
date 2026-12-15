@@ -30,12 +30,6 @@ open ContinuousLinearMap
 variable {H ι : Type*}
 variable [NormedAddCommGroup H] [Fintype ι]
 
-/-- Bonbien–Manchon, arXiv:2005.04678, Eq. (5), in squared-resolvent form
-with the prefactor omitted. The advanced term reverses the current order.
-The polynomial itself uses ring operations, not adjoints or a trace. -/
-def bastinOperatorKernelFromPropagators {A : Type*} [Ring A] (J K retarded advanced : A) : A :=
-  (J * retarded ^ 2 * K - K * advanced ^ 2 * J) * (retarded - advanced)
-
 section Algebraic
 
 variable [NormedSpace ℂ H] [FiniteDimensional ℂ H]
@@ -108,10 +102,9 @@ theorem regularizedBastinTraceIntegrand_eq_projectorSum
       (resolvent_spectralParameterOfRegulator_eq_sum
         hamiltonian hself P eigenvalue hcomplete haction
         probeEnergy (side.regulator broadening) (side.regulator_ne_zero hbroadening))
-  rw [regularizedBastinTraceIntegrand, regularizedBastinOperatorIntegrand_eq_squared_resolvents]
-  unfold retardedAdvancedResolventDifference retardedResolvent advancedResolvent
+  unfold regularizedBastinTraceIntegrand regularizedBastinOperatorIntegrand
+    retardedResolvent advancedResolvent
   rw [hside .retarded, hside .advanced]
-  rfl
 
 end
 
