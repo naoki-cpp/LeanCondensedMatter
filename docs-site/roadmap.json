@@ -615,7 +615,8 @@
       ],
       "milestones": [
         {
-          "status": "proved"
+          "status": "proved",
+          "scope": "Bounded causal response, finite-volume electric-field normalization, finite spectral Kubo–Bastin and regularized Středa identities; no identification of the broadened integral with the microscopic conductivity limit (R031–R032)"
         }
       ],
       "details": {
@@ -625,7 +626,7 @@
     },
     {
       "id": "R030",
-      "title": "Exact finite-disorder averaged Green invertibility and canonical exact self-energy at nonzero broadening",
+      "title": "Exact finite-disorder Green operators, self-energy and centered Born approximation",
       "tracks": [
         "C",
         "E"
@@ -635,7 +636,8 @@
       ],
       "milestones": [
         {
-          "status": "proved"
+          "status": "proved",
+          "scope": "Nonzero signed regulators: exact average invertibility and self-energy, centered second-order Born expansion with third-moment error, exact two-Green covariance and finite-dimensional trace bridge"
         }
       ],
       "details": {
@@ -645,7 +647,7 @@
     },
     {
       "id": "R031",
-      "title": "Physical conductivity bridge from response-level Středa data with explicit normalization and limits",
+      "title": "Microscopic conductivity identification and controlled vertex-corrected Středa response",
       "tracks": [
         "E"
       ],
@@ -655,11 +657,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Finite-volume causal conductivity normalization and representation-level Středa prefactors"
+          "scope": "Representation-level Středa prefactors and fixed-regulator conditional dressed-trace error bound with mean-Green and connected-vertex residuals"
         },
         {
           "status": "idea",
-          "scope": "Identify the regularized traced response with physical conductivity under justified spectral, normalization and limit hypotheses"
+          "scope": "Identify the broadened representation with microscopic Kubo response; control all residuals, same-side/sea/contact terms and continuum normalization; limits belong to R032"
         }
       ],
       "details": {
@@ -669,7 +671,7 @@
     },
     {
       "id": "R032",
-      "title": "Trace-per-unit-volume / thermodynamic-limit transport",
+      "title": "Thermodynamic, DC and zero-broadening conductivity limits",
       "tracks": [
         "C",
         "E"
@@ -679,7 +681,8 @@
       ],
       "milestones": [
         {
-          "status": "idea"
+          "status": "idea",
+          "scope": "Trace per unit volume, directed volume limits and justified order of frequency, switching-rate, spectral broadening and disorder limits; transport comparisons use R031 and R052"
         }
       ],
       "details": {
@@ -1025,11 +1028,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Unique dissipative SCBA for positive width and ‖C₂‖η⁻² < 1; centered fixed-regulator error; conditional invertible ladder and clean contraction bound"
+          "scope": "Positive-width dissipative SCBA contraction and centered fixed-regulator error; supplied-Green ladder norm bound by ‖C₂‖‖Gᴿ‖‖Gᴬ‖, conditional resummation and centered clean-ladder covariance error"
         },
         {
           "status": "idea",
-          "scope": "Beyond-contraction SCBA, general dressed ladder convergence and controlled continuum/disorder matching"
+          "scope": "SCBA beyond contraction; physical dressed-ladder convergence where not covered by the norm criterion, and microscopic continuum-disorder matching"
         }
       ],
       "details": {
@@ -1039,7 +1042,7 @@
     },
     {
       "id": "R048",
-      "title": "Conserving charge vertex and diffuson/DC bridge",
+      "title": "Conserving charge vertex and finite-momentum diffuson",
       "tracks": [
         "C",
         "E"
@@ -1050,11 +1053,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Conditional bounded Ward identity for supplied SCBA solutions and invertible ladder; homogeneous insertion divergence with positive jump lower bound"
+          "scope": "Conditional bounded Ward identity for supplied SCBA solutions and invertible ladder; homogeneous insertion divergence with a positive jump lower bound"
         },
         {
           "status": "idea",
-          "scope": "Microscopic limiting family, finite-momentum diffusion pole, transport lifetime and full vertex-corrected conductivity"
+          "scope": "Construct the limiting family and derive momentum/frequency dependence and diffusion coefficient; conductivity identification (R031) and kinetic comparison (R052) are separate"
         }
       ],
       "details": {
@@ -1145,6 +1148,34 @@
       "details": {
         "label": "model checkpoints",
         "path": "docs/roadmaps/transport.md#proved-model-specific-checkpoints"
+      }
+    },
+    {
+      "id": "R052",
+      "title": "Collision eigenmodes, transport lifetime and longitudinal Born-RTA benchmark",
+      "tracks": [
+        "A",
+        "C",
+        "E"
+      ],
+      "areas": [
+        "Math",
+        "Transport",
+        "Models"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Finite gain-loss conservation iff balanced row/column sums; continuous reflection-symmetric Fermi-circle first harmonic, stationary driven solution and current; metallic scalar-disorder Massive Dirac transport rate and Born-RTA coefficient"
+        },
+        {
+          "status": "idea",
+          "scope": "Derive the kinetic shell approximation from microscopic disorder dynamics or Kubo vertices, extend beyond the isotropic first harmonic, and compare controlled Kubo weak-disorder conductivity with the shell coefficient"
+        }
+      ],
+      "details": {
+        "label": "kinetic and relaxation-time boundary",
+        "path": "docs/roadmaps/transport.md#collision-and-relaxation-time-boundary"
       }
     }
   ]

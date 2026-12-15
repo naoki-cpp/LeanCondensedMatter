@@ -76,8 +76,7 @@ For clean finite-ensemble propagators at independent nonzero signed regulators,
 `‖Vω‖ ≤ M` gives `‖L‖ ≤ q = M²/(|γL||γR|)`. When `q < 1`,
 `isUnit_one_sub_freeGreenLadder_of_smallPotential` supplies the inverse.
 For centered disorder, `Disorder.ConnectedLadderNormBound.norm_connectedTwoGreen_sub_resummedFreeLadder_le`
-combines the `n = 1` tail with the cubic first-rung comparison. These results do not justify a
-supplied continuum/SCBA ladder or a zero-broadening limit.
+combines the `n = 1` tail with the cubic first-rung comparison. The supplied-Green bound also gives a sufficient contraction criterion whenever its product is strictly below one; the generic norm-tail theorem then applies after invertibility is established. None of these estimates alone identifies the continuum/SCBA ladder with an exact disorder covariance or controls zero broadening.
 
 ## Conservation bridge
 
@@ -118,10 +117,14 @@ a density of states, a finite-momentum diffusion pole, or a conductivity limit; 
 [Janiš, Eqs. (6)–(8)](https://arxiv.org/pdf/0901.3057#page=3).
 
 ## Open work
-- connect a corrected vertex to Kubo--Bastin/Středa conductivity with source, contact, and tensor
-  normalization assumptions stated explicitly;
-- extend dissipative SCBA well-posedness beyond the contraction regime and justify
-  dressed-ladder convergence beyond the finite clean-ladder bound;
-- crossed diagrams, weak localization, skew scattering, and side-jump decompositions;
-- trace-per-unit-volume, thermodynamic, and conductivity DC/zero-broadening limits; derive the
-  microscopic hypotheses and momentum/frequency dependence needed for a diffuson.
+
+- R047: dissipative SCBA beyond contraction and physical dressed-ladder convergence beyond
+  the proved norm criteria; microscopic continuum-disorder matching and exact-vs-dressed
+  covariance control.
+- R048: derive a limiting family and momentum/frequency-dependent conserving vertex, with a
+  diffusion pole and diffusion coefficient under explicit hypotheses.
+- Crossed diagrams, weak localization, skew scattering, and side-jump decompositions.
+
+The conductivity identification (R031), kinetic shell comparison (R052), and thermodynamic/DC/
+zero-broadening limits (R032) are tracked in the [transport roadmap](transport.md#open-targets),
+not duplicated as independent impurity targets.
