@@ -227,9 +227,10 @@ theorem bilinearObservableTimedEventProduct_sum_eq_interaction {n : ℕ}
         (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)
         (σ i)))).prod
   simp only [hfull]
-  rw [Common.orderedExternalInsertionTimedEvents_prod_sum
-    (Common.twoPointExternalTimes τ τ') σ ext vertex (fun q => -g q)]
-  simp only [hweight, hfixed, Finset.smul_sum, smul_smul]
+  have hexp := Common.orderedExternalInsertionTimedEvents_prod_sum
+    (R := ℂ) (A := Module.End ℂ (OccupationFock Mode)) (E := 1) (n := n)
+    (Common.twoPointExternalTimes τ τ') σ ext vertex (fun q => -g q)
+  simpa only [hweight, hfixed, Finset.smul_sum, smul_smul] using hexp.symm
 
 /-- The stable two-observable Dyson coefficient at finite perturbative order,
 with physical time evolution at ε and free Gibbs weight at ε − μ. Equal
