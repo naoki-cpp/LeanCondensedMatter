@@ -519,6 +519,14 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** [Fig. 2 and Eq. (11)](https://arxiv.org/pdf/cond-mat/0602598#page=2) place the vertex between retarded and advanced propagators in the order `Gᴿ Υ Gᴬ`. With bare source `J` and ladder map `L`, the dressed vertex is `Υ = J + L(Υ)`; the connected comparison uses only the correction `Υ − J`.
   - **Scope and assumptions:** The finite-ensemble norm and covariance bounds are derived in the project. They do not establish convergence of the paper's continuum ladder integral or identify clean propagators with disorder-dressed ones.
 
+- **Václav Janiš.** [Parquet approach to nonlocal vertex functions and electrical conductivity of disordered electrons](https://doi.org/10.1103/PhysRevB.64.115115). *Physical Review B* **64**, 115115 (2001).
+  - **Basis and significance:** The Velický identity in [Eq. (26a)](https://arxiv.org/pdf/cond-mat/0010044#page=10) fixes the sign: multiplying the contracted two-particle propagator by `zᴬ − zᴿ` gives `Gᴿ − Gᴬ`.
+  - **Scope and assumptions:** This is an exact disorder identity. The finite SCBA charge insertion reproduces its form for unit charge with a common second-moment map and invertible ladder shift, not by identifying the ladder with the exact average.
+
+- **Václav Janiš.** [Integrability of the diffusion pole in the diagrammatic description of noninteracting electrons in a random potential](https://doi.org/10.1088/0953-8984/21/48/485501). *Journal of Physics: Condensed Matter* **21**, 485501 (2009).
+  - **Basis and significance:** [Eqs. (6)–(7)](https://arxiv.org/pdf/0901.3057#page=3) connect the resolvent identity to the homogeneous (`q = 0`) charge response.
+  - **Scope and assumptions:** A Green jump bounded away from zero forces the insertion norm to diverge as the spectral separation vanishes. This does not determine the frequency residue or the spatial dependence of a diffusion pole.
+
 - **Pokorný and Janiš.** [Vertex corrections to the mean-field electrical conductivity in strongly disordered electron systems](https://arxiv.org/abs/1209.6128).
   - **Basis and significance:** Eq. (3) separates uncorrelated two-particle propagation from the full vertex contribution; the bare source differs from the dressed vertex.
   - **Scope and assumptions:** Irreducible and full vertices are distinct. Finite ladder sums alone do not prove convergence or a diffusion pole.
@@ -528,7 +536,7 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Scope and assumptions:** The operator product is ordered; this is not a scalar variance or an independence assertion.
 
 - **Das Sarma and Hwang.** [Mobility versus quality in 2D semiconductor structures](https://arxiv.org/abs/1403.4256).
-  - **Basis and significance:** The discussion of Fig. 11 distinguishes quantum lifetime τq, with pole half-width Γ=ℏ/(2τq), from momentum relaxation τtr, weighted by loss of forward momentum.
+  - **Basis and significance:** [Eqs. (1)–(2)](https://arxiv.org/pdf/1403.4256#page=4) weight the scattering kernel by `1 − cos θ` for the transport rate and by unity for the quantum rate. The pole half-width Γ=ℏ/(2τq) uses the latter (Fig. 11 discussion).
   - **Scope and assumptions:** Identifying a regulator with Γ is a physical assumption; anisotropic scattering need not satisfy τq=τtr.
 
 - **Horsell et al.** [Mesoscopic conductance fluctuations in graphene](https://arxiv.org/abs/0902.0904).

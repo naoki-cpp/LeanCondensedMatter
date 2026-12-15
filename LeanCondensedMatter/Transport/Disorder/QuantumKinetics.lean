@@ -790,11 +790,10 @@ theorem inner_regularizedBornCollisionIntegral_of_diagonal
   dsimp only [v, r]
   ring
 
-/-- The positive-rate Born collision integral on a diagonal operator is
-the finite energy-basis gain-loss sum. The Lorentzian is expressed in
-frequency units, with switching rate `η` (inverse time). This is the
-regularized form of the diagonal collision term in Eq. (27) of Culcer,
-Sekine and MacDonald (2017), not the zero-rate continuum limit. -/
+/-- On diagonal input the diagonal collision term is loss minus gain,
+the negative of `finiteCollision` (Culcer, Sekine and MacDonald, Eq. (27)).
+The switching rate `η > 0` gives energy half-width `ℏη` in Eq. (26);
+no zero-rate continuum limit is taken. -/
 theorem inner_regularizedBornCollisionIntegral_diag
     {ι : Type*} [Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar)
     (η : ℝ) (hη : 0 < η) (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)

@@ -155,14 +155,14 @@ and assume `‖Vω‖ ≤ M`. The [connected insertion](../../LeanCondensedMatte
 `C(J) = E[Gᴸ J Gᴿ] − Ḡᴸ J Ḡᴿ` obeys `‖C(J)‖ ≤ B_L² B_R² M² ‖J‖`
 without centering. For centered disorder:
 
-- The [first Born rung](../../LeanCondensedMatter/Transport/Disorder/FirstRungNormBound.lean)
+- The [first Born rung](../../LeanCondensedMatter/Transport/Disorder/BornLadder.lean)
   `G₀ᴸ C₂(G₀ᴸ J G₀ᴿ) G₀ᴿ` differs from `C(J)` by at most
   `(B_L³ B_R² + B_L² B_R³) M³ ‖J‖`.
-- For `q = M² B_L B_R < 1`, comparison with the [resummed clean ladder](../../LeanCondensedMatter/Transport/Disorder/ConnectedLadderNormBound.lean)
+- For `q = M² B_L B_R < 1`, comparison with the [resummed clean ladder](../../LeanCondensedMatter/Transport/Disorder/BornLadder.lean)
   `G₀ᴸ(Γ_res − J)G₀ᴿ` adds at most `B_L B_R q² ‖J‖/(1−q)` to that bound.
   Neither estimate is uniform as the regulators vanish.
 
-In finite dimension `d`, the [trace comparison](../../LeanCondensedMatter/Transport/Disorder/TraceNormBound.lean)
+In finite dimension `d`, the [trace comparison](../../LeanCondensedMatter/Transport/Disorder/TwoGreenTrace.lean)
 multiplies the covariance bound by `d ‖J_meas‖`. It compares with the product
 of **exact means**, not with an approximate dressed vertex.
 
@@ -175,7 +175,7 @@ In finite dimension `d`, fix measured and source vertices `K, J`.
 Let `Gᴸ, Gᴿ` be the left and right resolvents of the same disorder
 configuration. Approximate the ensemble means `Ḡᴸ, Ḡᴿ` by `P, Q` and
 the dressed vertex by `Γ`. With `C(J) = E[Gᴸ J Gᴿ] − Ḡᴸ J Ḡᴿ`, the
-[trace estimate](../../LeanCondensedMatter/Transport/Disorder/DressedTraceNormBound.lean)
+[trace estimate](../../LeanCondensedMatter/Transport/Disorder/TwoGreenTrace.lean)
 for right regulator `γ_R ≠ 0` is
 
 ```text
