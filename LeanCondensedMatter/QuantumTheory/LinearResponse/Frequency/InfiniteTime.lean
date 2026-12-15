@@ -59,16 +59,6 @@ open Set MeasureTheory Filter Topology
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 
-private theorem adiabaticFrequencySusceptibilityIntegrand_eqOn_Ioi
-    (expectation : NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H) (ω η : ℝ) :
-    EqOn (adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η)
-      (fun τ => adiabaticFrequencyPhase ω η τ * commutatorSusceptibility U hbar expectation A B τ 0)
-      (Ioi (0 : ℝ)) := by
-  intro τ hτ
-  rw [adiabaticFrequencySusceptibilityIntegrand,
-    retardedTimeDifferenceKernel_eq_commutatorSusceptibility_of_nonneg
-      U hbar expectation A B (le_of_lt hτ)]
-
 /-- On the causal half-line the commutator lag transform equals the whole-line retarded
 susceptibility. This is an identity of totalized integrals, not a regulator-removal limit. -/
 theorem infiniteTimeAdiabaticTransform_commutator_eq_susceptibility
@@ -114,10 +104,9 @@ theorem adiabaticIntegrable_of_bounded_pos
     (system : BoundedFreeSystem H) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
     AdiabaticIntegrable (freePropagatorGroup system) system.hbar expectation A B ω η :=
-  adiabaticIntegrable_of_pos (freePropagatorGroup system) system.hbar expectation A B ω η hη
-    (measurable_retardedTimeDifferenceKernel _ _ expectation A B
-      (continuous_commutatorSusceptibility_timeDifference _ _ expectation A B
-        (continuous_heisenbergEvolution system A)).measurable)
+  (adiabaticIntegrable_iff _ _ _ _ _ _ _).mpr ⟨hη,
+    (continuous_commutatorSusceptibility_timeDifference _ _ expectation A B
+      (continuous_heisenbergEvolution system A)).aestronglyMeasurable⟩
 
 namespace ResponseChannel
 
@@ -183,20 +172,20 @@ theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationar
   exact (channel.finiteTimeAdiabaticResponse_eq_stationaryLag
     U hbar expectation hstationary ω η hT).symm
 
-/-- A measurable scalar channel kernel is integrable at positive switching rate, giving the
-observation-time limit in a stationary state. Rate removal and volume limits remain separate. -/
+/-- Almost everywhere strong measurability of the commutator at positive lags suffices for the
+stationary observation-time limit at fixed positive rate. This is not a rate or volume limit. -/
 theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos
     (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
     (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hstationary : IsStationary U expectation) (ω η : ℝ) (hη : 0 < η)
-    (hMeas : Measurable
-      (retardedTimeDifferenceKernel U hbar expectation channel.measured channel.source)) :
+    (hMeas : AEStronglyMeasurable (fun τ => commutatorSusceptibility U hbar expectation
+      channel.measured channel.source τ 0) (volume.restrict (Ioi (0 : ℝ)))) :
     HasInfiniteObservationTimeLimit
       (channel.finiteTimeAdiabaticResponse U hbar expectation ω η)
       (channel.infiniteTimeAdiabaticResponse U hbar expectation ω η) := by
   apply channel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary
     U hbar expectation hstationary ω η
-  exact (adiabaticIntegrable_of_pos U hbar expectation _ _ ω η hη hMeas).lag
+  exact ((adiabaticIntegrable_iff U hbar expectation _ _ ω η).mpr ⟨hη, hMeas⟩).lag
 
 /-- For a bounded free system the lag kernel is automatically measurable, so
 stationarity and positive switching rate alone give the observation-time limit

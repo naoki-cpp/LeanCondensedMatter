@@ -73,9 +73,8 @@ theorem adiabaticIntegrable_grandCanonicalGibbsDensityOperator
         (completedDiagonalOperator_isSelfAdjoint_of_star _ (fun n => by simp)))
       hbar (grandCanonicalGibbsDensityOperator (Config := Config) ε β μ hsum).toNormalizedFunctional
       A B ω η := by
-  apply adiabaticIntegrable_of_pos _ _ _ A B ω η hη
-  apply measurable_retardedTimeDifferenceKernel
-  apply Continuous.measurable
+  refine (adiabaticIntegrable_iff _ _ _ A B ω η).mpr ⟨hη, ?_⟩
+  apply Continuous.aestronglyMeasurable
   apply continuous_commutatorSusceptibility_of_diagonal_density _ _ _
     (completedHilbertBasis (Config := Config))
     (eigenbasisGibbsProbability (grandCanonicalEnergy (Config := Config) ε μ) β)
