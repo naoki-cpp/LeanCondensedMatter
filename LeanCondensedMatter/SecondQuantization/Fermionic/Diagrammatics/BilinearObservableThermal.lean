@@ -14,8 +14,9 @@ The constant coefficient of the normalized connected series is the free grand-ca
 correlation of the two observable insertions in stable imaginary-time order.
 At equal times the first observable precedes the second, rather than using a
 half-symmetrized product. The disconnected subtraction uses the same Gibbs
-state as the two-observable expectation. No analytic continuation or
-convergence of the normalized interacting series is assumed.
+state as the two-observable expectation. The connected diagram series gives
+the Taylor coefficients at zero coupling of the analytic connected thermal
+trace. No global convergence or analytic continuation is assumed.
 -/
 
 namespace SecondQuantization.Fermionic
@@ -330,6 +331,23 @@ theorem connectedBilinearObservableDysonSeries_eq_traceSeries
       ε β μ τ τ' h0 horder hβ,
     normalizedSingleObservableDysonSeries_eq_traceSeries_mul_inv ε β μ τ (h0.trans horder) hβ,
     normalizedSingleObservableDysonSeries_eq_traceSeries_mul_inv ε β μ τ' h0 (horder.trans hβ)]
+
+/-- The normalized connected diagrammatic series is exactly the Taylor
+series of the actual connected interacting thermal correlation at zero
+coupling. The previously proved external-partition linked-cluster identity
+therefore computes the Taylor coefficients of this correlation. -/
+theorem taylorSeries_analyticConnectedTwoInsertionTrace_eq_connectedBilinearObservableDysonSeries
+    (ε : Mode → ℝ) (β μ τ τ' : ℝ) (h0 : 0 ≤ τ') (horder : τ' ≤ τ) (hβ : τ ≤ β)
+    (g : Common.QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    PowerSeries.taylorSeries (Common.analyticConnectedTwoInsertionTrace
+      (fermionEnergy (fun k => ε k - μ))
+      (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)
+      (Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 leftKernel))
+      (Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 rightKernel))
+      β τ τ') =
+      connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel := by
+  rw [Common.taylorSeries_analyticConnectedTwoInsertionTrace _ _ _ _ h0 horder hβ,
+    connectedBilinearObservableDysonSeries_eq_traceSeries ε β μ τ τ' h0 horder hβ]
 
 private theorem constantCoeff_bilinearObservableDysonSeries
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)

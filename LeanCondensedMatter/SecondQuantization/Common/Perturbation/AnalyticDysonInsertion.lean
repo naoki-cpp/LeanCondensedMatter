@@ -1,4 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction
+import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor
 import LeanCondensedMatter.Math.Analysis.Dyson.OrderedSimplex
 import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
@@ -211,6 +212,90 @@ theorem hasFPowerSeriesAt_dysonTwoInsertionTrace
   · intro lam _
     simpa [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, mul_comm] using
       hasSum_dysonTwoInsertionTraceCoeff energy V A B ha hb hc lam
+
+/-- The connected thermal correlation of two operators at ordered imaginary
+times, normalized by the interacting partition function. At complex
+coupling this expression is analytic locally wherever the denominator
+is nonzero. At zero interval length the given operator order is retained. -/
+def analyticConnectedTwoInsertionTrace (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (A B : FiniteContinuousOperator Config) (β τ τ' : ℝ) (lam : ℂ) : ℂ :=
+  let H := continuousInteractingHamiltonian energy V lam
+  let Z := analyticDysonPartitionFunction energy β V lam
+  ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (NormedSpace.exp ((-(β - τ)) • H) * A *
+        (NormedSpace.exp ((-(τ - τ')) • H) * B) * NormedSpace.exp ((-τ') • H)) * Z⁻¹ -
+    (ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (NormedSpace.exp ((-(β - τ)) • H) * A * NormedSpace.exp ((-τ) • H)) * Z⁻¹) *
+    (ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (NormedSpace.exp ((-(β - τ')) • H) * B * NormedSpace.exp ((-τ') • H)) * Z⁻¹)
+
+/-- The Taylor series of the connected thermal trace is the formal
+quotient and connected subtraction of the insertion trace coefficients.
+Nonempty finite configurations guarantee a nonzero partition function
+at zero coupling. -/
+theorem taylorSeries_analyticConnectedTwoInsertionTrace [Nonempty Config]
+    (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (A B : FiniteContinuousOperator Config) {β τ τ' : ℝ}
+    (h0 : 0 ≤ τ') (horder : τ' ≤ τ) (hβ : τ ≤ β) :
+    let Z := dysonTraceSeries energy β V
+    PowerSeries.taylorSeries (analyticConnectedTwoInsertionTrace energy V A B β τ τ') =
+      PowerSeries.mk (dysonTwoInsertionTraceCoeff energy V A B (β - τ) (τ - τ') τ') * Z⁻¹ -
+        (PowerSeries.mk (dysonOneInsertionTraceCoeff energy V A (β - τ) τ) * Z⁻¹) *
+          (PowerSeries.mk (dysonOneInsertionTraceCoeff energy V B (β - τ') τ') * Z⁻¹) := by
+  let F := analyticDysonPartitionFunction energy β V
+  let H (lam : ℂ) := continuousInteractingHamiltonian energy V lam
+  let FA (lam : ℂ) := ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (NormedSpace.exp ((-(β - τ)) • H lam) * A * NormedSpace.exp ((-τ) • H lam))
+  let FB (lam : ℂ) := ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (NormedSpace.exp ((-(β - τ')) • H lam) * B * NormedSpace.exp ((-τ') • H lam))
+  let FAB (lam : ℂ) := ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (NormedSpace.exp ((-(β - τ)) • H lam) * A *
+      (NormedSpace.exp ((-(τ - τ')) • H lam) * B) * NormedSpace.exp ((-τ') • H lam))
+  have hF := hasFPowerSeriesAt_analyticDysonPartitionFunction energy
+    (h0.trans (horder.trans hβ)) V
+  have hA := hasFPowerSeriesAt_dysonOneInsertionTrace energy V A
+    (sub_nonneg.mpr hβ) (h0.trans horder)
+  have hB := hasFPowerSeriesAt_dysonOneInsertionTrace energy V B
+    (sub_nonneg.mpr (horder.trans hβ)) h0
+  have hAB := hasFPowerSeriesAt_dysonTwoInsertionTrace energy V A B
+    (sub_nonneg.mpr hβ) (sub_nonneg.mpr horder) h0
+  have hF0 : F 0 ≠ 0 := by
+    change analyticDysonPartitionFunction energy β V 0 ≠ 0
+    rw [analyticDysonPartitionFunction_zero, ← constantCoeff_dysonTraceSeries energy β V]
+    exact constantCoeff_dysonTraceSeries_ne_zero energy β V
+  have hf : AnalyticAt ℂ F 0 := hF.analyticAt
+  have ha : AnalyticAt ℂ FA 0 := hA.analyticAt
+  have hb : AnalyticAt ℂ FB 0 := hB.analyticAt
+  have hab : AnalyticAt ℂ FAB 0 := hAB.analyticAt
+  have hi := hf.inv hF0
+  change PowerSeries.taylorSeries (FAB * F⁻¹ - (FA * F⁻¹) * (FB * F⁻¹)) = _
+  rw [PowerSeries.taylorSeries_sub (hab.mul hi) ((ha.mul hi).mul (hb.mul hi)),
+    PowerSeries.taylorSeries_mul (ha.mul hi) (hb.mul hi),
+    PowerSeries.taylorSeries_mul hab hi, PowerSeries.taylorSeries_mul ha hi,
+    PowerSeries.taylorSeries_mul hb hi, PowerSeries.taylorSeries_inv hf hF0]
+  have hTF : PowerSeries.taylorSeries F = dysonTraceSeries energy β V := by
+    rw [PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt hF]
+    ext n
+    simp only [PowerSeries.coeff_mk, dysonTraceSeries, dysonTraceFPowerSeries,
+      FormalMultilinearSeries.coeff_ofScalars]
+  have hTA : PowerSeries.taylorSeries FA =
+      PowerSeries.mk (dysonOneInsertionTraceCoeff energy V A (β - τ) τ) := by
+    rw [PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt hA]
+    ext n
+    simp only [PowerSeries.coeff_mk, FormalMultilinearSeries.coeff_ofScalars]
+  have hTB : PowerSeries.taylorSeries FB =
+      PowerSeries.mk (dysonOneInsertionTraceCoeff energy V B (β - τ') τ') := by
+    rw [PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt hB]
+    ext n
+    simp only [PowerSeries.coeff_mk, FormalMultilinearSeries.coeff_ofScalars]
+  have hTAB : PowerSeries.taylorSeries FAB =
+      PowerSeries.mk (dysonTwoInsertionTraceCoeff energy V A B (β - τ) (τ - τ') τ') := by
+    rw [PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt hAB]
+    ext n
+    simp only [PowerSeries.coeff_mk, FormalMultilinearSeries.coeff_ofScalars]
+  rw [hTF, hTA, hTB, hTAB]
 
 private theorem continuousDiagonalEvolution_mul_assoc (energy : Config → ℝ)
     (s t : ℝ) (X : FiniteContinuousOperator Config) :
