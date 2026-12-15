@@ -246,17 +246,18 @@ theorem taylorSeries_analyticNormalizedOneInsertionTrace [Nonempty Config]
     rw [analyticDysonPartitionFunction_zero, ← constantCoeff_dysonTraceSeries energy β V]
     exact constantCoeff_dysonTraceSeries_ne_zero energy β V
   change PowerSeries.taylorSeries (FA * F⁻¹) = _
-  rw [PowerSeries.taylorSeries_mul hA.analyticAt (hF.analyticAt.inv hF0),
-    PowerSeries.taylorSeries_inv hF.analyticAt hF0,
-    PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt hA,
-    PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt hF]
-  congr 1
-  · ext n
+  have hTA : PowerSeries.taylorSeries FA =
+      PowerSeries.mk (dysonOneInsertionTraceCoeff energy V A β 0) := by
+    rw [PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt hA]
+    ext n
     simp only [PowerSeries.coeff_mk, FormalMultilinearSeries.coeff_ofScalars]
-  · congr 1
+  have hTF : PowerSeries.taylorSeries F = dysonTraceSeries energy β V := by
+    rw [PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt hF]
     ext n
     simp only [PowerSeries.coeff_mk, dysonTraceSeries, dysonTraceFPowerSeries,
       FormalMultilinearSeries.coeff_ofScalars]
+  rw [PowerSeries.taylorSeries_mul hA.analyticAt (hF.analyticAt.inv hF0),
+    PowerSeries.taylorSeries_inv hF.analyticAt hF0, hTA, hTF]
 
 /-- The connected thermal correlation of two operators at ordered imaginary
 times, normalized by the interacting partition function. At complex
