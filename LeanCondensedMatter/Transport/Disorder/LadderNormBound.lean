@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.Ladder
 import LeanCondensedMatter.Transport.Disorder.Resolvent
+import Mathlib.Analysis.Normed.Operator.Mul
 import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Topology.MetricSpace.Contracting
@@ -84,37 +85,25 @@ namespace FiniteDisorderEnsemble
 
 variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
 
-/-- Microscopic norm control of the exact finite second-moment action. -/
-theorem norm_secondMoment_le_uniformPotential_sq
-    (kernel : H →L[ℂ] H) (potentialBound : ℝ)
-    (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ potentialBound) :
-    ‖ensemble.secondMoment kernel‖ ≤
-      potentialBound ^ 2 * ‖kernel‖ := by
-  have hbound : 0 ≤ potentialBound :=
-    ensemble.uniformPotentialBound_nonneg potentialBound hpotential
-  rw [ensemble.secondMoment_eq_average]
-  apply LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
-    ensemble.probability_nonneg ensemble.probability_sum _ _
-  intro ω
-  have hp := hpotential ω
-  refine norm_mul₃_le.trans ?_
-  rw [sq, mul_right_comm potentialBound]
-  exact mul_le_mul (mul_le_mul_of_nonneg_right hp (norm_nonneg _)) hp
-    (norm_nonneg _) (by positivity)
+/-- The raw second-moment map is bounded by the mean squared potential norm.
+Neither centering nor a uniform potential bound is needed. -/
+theorem norm_secondMoment_le :
+    ‖ensemble.secondMoment‖ ≤
+      ∑ ω, ensemble.probability ω * ‖(ensemble.impurityPotential ω).1‖ ^ 2 := by
+  refine LinearMap.norm_finiteWeightedAverage_le_sum_of_forall ensemble.probability
+    ensemble.probability_nonneg _ _ fun ω => ?_
+  rw [sq]
+  exact ContinuousLinearMap.opNorm_mulLeftRight_apply_apply_le ℂ _ _ _
 
-/-- The second-moment ladder has norm at most `M² ‖Gᴸ‖ ‖Gᴿ‖`. The raw moment
-is a covariance for centered disorder, but this estimate needs no centering. -/
-theorem norm_retardedAdvancedLadderCLM_le_uniformPotential_sq
-    (leftGreen rightGreen : H →L[ℂ] H)
-    (potentialBound : ℝ)
-    (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ potentialBound) :
+/-- Retain the actual second-moment norm for the supplied-Green ladder.
+The RA order is that of Sinitsyn et al., arXiv:cond-mat/0602598, Eq. (11);
+the bound concerns the finite operator map, not their momentum integral. -/
+theorem norm_retardedAdvancedLadderCLM_le (leftGreen rightGreen : H →L[ℂ] H) :
     ‖ensemble.retardedAdvancedLadderCLM leftGreen rightGreen‖ ≤
-      potentialBound ^ 2 * ‖leftGreen‖ * ‖rightGreen‖ := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun vertex => ?_
-  rw [retardedAdvancedLadderCLM_apply]
-  refine (ensemble.norm_secondMoment_le_uniformPotential_sq _ potentialBound hpotential).trans ?_
-  refine (mul_le_mul_of_nonneg_left norm_mul₃_le (sq_nonneg potentialBound)).trans_eq ?_
-  rw [mul_right_comm ‖leftGreen‖, ← mul_assoc, ← mul_assoc]
+      ‖ensemble.secondMoment‖ * ‖leftGreen‖ * ‖rightGreen‖ := by
+  rw [retardedAdvancedLadderCLM, mul_assoc]
+  exact (ContinuousLinearMap.opNorm_comp_le _ _).trans (mul_le_mul_of_nonneg_left
+    (ContinuousLinearMap.opNorm_mulLeftRight_apply_apply_le ℂ _ _ _) (norm_nonneg _))
 
 /-- Explicit microscopic fixed-regulator sufficient bound for small ladder norm.
 The clean resolvents have norms at most the inverse absolute regulators. -/
@@ -131,9 +120,15 @@ theorem norm_freeGreenLadder_le_uniformPotential_sq
       ‖ensemble.freeGreenOfRegulator E γ‖ ≤ |γ|⁻¹ :=
     norm_resolvent_spectralParameterOfRegulator_le
       ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 E γ hγ
-  refine (ensemble.norm_retardedAdvancedLadderCLM_le_uniformPotential_sq
-    _ _ potentialBound hpotential).trans ?_
-  exact mul_le_mul (mul_le_mul_of_nonneg_left (hgreen _ _ hregLeft) (sq_nonneg _))
+  have hmoment : ‖ensemble.secondMoment‖ ≤ potentialBound ^ 2 := by
+    refine ensemble.norm_secondMoment_le.trans ?_
+    calc
+      _ ≤ ∑ ω, ensemble.probability ω * potentialBound ^ 2 :=
+        Finset.sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left
+          (pow_le_pow_left₀ (norm_nonneg _) (hpotential ω) 2) (ensemble.probability_nonneg ω)
+      _ = _ := by rw [← Finset.sum_mul, ensemble.probability_sum, one_mul]
+  refine (ensemble.norm_retardedAdvancedLadderCLM_le _ _).trans ?_
+  exact mul_le_mul (mul_le_mul hmoment (hgreen _ _ hregLeft) (norm_nonneg _) (sq_nonneg _))
     (hgreen _ _ hregRight) (norm_nonneg _) (by positivity)
 
 /-- The microscopic condition `M²/(|γL| |γR|)<1` makes
