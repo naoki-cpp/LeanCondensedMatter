@@ -24,15 +24,6 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 
-/-- The physical Dyson scalar for a real coupling is skew-adjoint. -/
-theorem star_timeDependentPhysicalDysonCoupling_eq_neg (lam : ℝ) :
-    star (timeDependentPhysicalDysonCoupling hbar lam) =
-      -timeDependentPhysicalDysonCoupling hbar lam := by
-  unfold timeDependentPhysicalDysonCoupling
-  rw [Complex.star_def]
-  simp
-  ring_nf
-
 variable {V : ℝ → (H →L[ℂ] H)} {t : ℝ}
 
 /-- The physical interaction-picture Dyson propagator is unitary. -/
@@ -45,11 +36,14 @@ theorem timeDependentInteractionPropagator_mem_unitary_of_isSelfAdjoint
     ContinuousLinearMap.norm_id_le
   unfold timeDependentInteractionPropagator
   rw [Dyson.evolution_congr hW _ (right_mem_Icc.mpr ht)]
-  refine Dyson.evolution_mem_unitary_of_isSelfAdjoint ?_ _
-    (star_timeDependentPhysicalDysonCoupling_eq_neg hbar lam) hM (right_mem_Icc.mpr ht)
-  intro s hs
-  rw [← hW hs]
-  exact (hVself s hs).map (heisenbergEvolution U s)
+  refine Dyson.evolution_mem_unitary_of_isSelfAdjoint ?_ _ ?_ hM (right_mem_Icc.mpr ht)
+  · intro s hs
+    rw [← hW hs]
+    exact (hVself s hs).map (heisenbergEvolution U s)
+  · unfold timeDependentPhysicalDysonCoupling
+    rw [Complex.star_def]
+    simp
+    ring_nf
 
 /-- For a perturbation Hermitian on `[0,t]`, the finite-coupling observable map preserves the
 identity. This is the exact hypothesis needed to pull back a normalized expectation. -/
