@@ -194,12 +194,12 @@ generic pure-point Gibbs entropy identity on the full occupation space, not a
 fixed-number sector.
 
 `Fermionic.Thermal.BoltzmannSummability` owns the **arbitrary-mode** fermionic theorem
-that one-particle Gibbs summability at the effective dispersion `ε - μ` implies
+that one-particle Gibbs summability at the effective dispersion `ε - μ` is equivalent to
 summability over **all** occupation configurations at explicit `μ`. It also proves the
 infinite-product partition formula `Ξ(β, μ) = ∏' i (1 + exp (-β(ε i - μ)))`.
 Neither theorem assumes `[Fintype Mode]`; the finite real product formula in the same module
 is obtained directly by `tprod_fintype` and finite Gibbs summability. In infinite systems where the one-particle weights are not
-summable, the normal full-Fock Gibbs density is not constructed by these results; a
+summable, restriction to singleton occupations rules out a normal full-Fock Gibbs density; a
 separate algebraic KMS/quasifree treatment may be required.
 
 The completed CAR algebra identifies each bounded occupation projection
