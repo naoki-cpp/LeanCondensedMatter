@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Basic
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Ring
@@ -59,13 +60,13 @@ theorem finiteBroadeningBornDyson_singlePoleRadialIntegral_eq_log_of_center_re_p
       side v m p 0 probeEnergy broadening disorderStrength hbar pMax
       hbroadening hdisorder hpMax
   have him : (energy ^ 2 - mass ^ 2).im ≠ 0 :=
-    massiveDiracRadialCenter_im_ne_zero_of_re_pos
+    RadialResolvent.im_ne_zero_of_re_pos
       v (energy ^ 2 - mass ^ 2) hvelocity hcenterRe
       (fun p => by simpa only [massiveDiracRadialDenominator] using hden p)
-  have hlog := integral_massiveDiracRadialDenominatorKernel_eq_log
-    v pMax energy mass hvelocity him
-  simpa only [massiveDiracRadialDenominatorKernel,
-    ← finiteCutoffContinuumBornDysonDenominator_eq_radial] using hlog
+  have hlog := RadialResolvent.integral_eq_log
+    v pMax (energy ^ 2 - mass ^ 2) hvelocity him
+  simpa only [← finiteCutoffContinuumBornDysonDenominator_eq_radial,
+    massiveDiracRadialDenominator] using hlog
 
 /-- Every finite-cutoff radial moment of the Born-Dyson RA double pole
 reduces, after multiplication by the momentum-independent spectral center gap,
@@ -109,26 +110,9 @@ theorem finiteCutoffContinuumBornDysonRadial_ra_weighted_moment_mul_center_gap
           .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ -
         (finiteCutoffContinuumBornDysonDenominator
           .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ := by
-    have hnonzero (side : SpectralSide) :
-        massiveDiracRadialDenominator v p
-          (finiteCutoffContinuumBornEffectiveEnergy
-            side v m probeEnergy broadening disorderStrength hbar pMax)
-          (finiteCutoffContinuumBornEffectiveMass
-            side v m probeEnergy broadening disorderStrength hbar pMax) ≠ 0 := by
-      rw [finiteCutoffContinuumBornDysonDenominator_eq_radial]
-      exact finiteCutoffContinuumBornDysonDenominator_ne_zero
-        side v m p 0 probeEnergy broadening disorderStrength hbar pMax
-        hbroadening hdisorder hpMax
-    have hspectral := (inv_sub_inv
-      (a := energyR ^ 2 - massR ^ 2 - (((v ^ 2 * p ^ 2 : ℝ) : ℂ)))
-      (b := energyA ^ 2 - massA ^ 2 - (((v ^ 2 * p ^ 2 : ℝ) : ℂ)))
-      (by simpa only [massiveDiracRadialDenominator] using hnonzero .retarded)
-      (by simpa only [massiveDiracRadialDenominator] using hnonzero .advanced)).symm
-    dsimp only [energyR, energyA, massR, massA] at hspectral
-    simpa only [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct,
-      massiveDiracRetardedAdvancedRadialDenominatorProduct,
-      ← finiteCutoffContinuumBornDysonDenominator_eq_radial,
-      massiveDiracRadialDenominator, sub_sub_sub_cancel_right, div_eq_mul_inv] using hspectral
+    rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul, mul_inv]
+    exact finiteCutoffContinuumBornDysonRACenterDifference_mul_inv_product
+      v m probeEnergy broadening disorderStrength hbar pMax p hbroadening hdisorder hpMax
   dsimp only
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr

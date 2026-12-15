@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator
-import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.QuadraticKernel
+import LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.IntegrationByParts
 
 set_option linter.style.header false
 
@@ -8,7 +8,7 @@ set_option linter.style.header false
 
 Only the finite-regulator Born-Dyson denominator specialization is owned here. The
 model-independent derivative, integration-by-parts and UV-limit results live in
-`Propagator.RadialFourier.QuadraticKernel`.
+`Math.Analysis.Fourier.RadialResolvent.IntegrationByParts`.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
@@ -56,7 +56,7 @@ theorem finiteCutoffContinuumBornDysonRadialScalarKernel_by_parts
         side v m probeEnergy broadening disorderStrength hbar pMax) ^ 2 -
       ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0 := by
     simpa only [massiveDiracRadialDenominator] using hden p
-  have h := integral_massiveDiracRadialCenter_inv_fourierKernel_by_parts
+  have h := RadialResolvent.integral_fourierKernel_by_parts
     v c a b
     ((finiteCutoffContinuumBornEffectiveEnergy
       side v m probeEnergy broadening disorderStrength hbar pMax) ^ 2 -

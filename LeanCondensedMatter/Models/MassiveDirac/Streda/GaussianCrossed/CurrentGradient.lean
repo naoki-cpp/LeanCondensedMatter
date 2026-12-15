@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace
-import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.ResolventDifference
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
 import Mathlib.Tactic.Ring
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator
@@ -12,13 +11,13 @@ set_option linter.style.header false
 # Physical Gaussian-crossed current gradient identities
 
 For the finite-cutoff retarded/advanced Born-Dyson Green functions, the common quadratic
-spectral gap converts the two-resolvent first harmonics into a single-resolvent difference.
+spectral-center difference converts the two-resolvent first harmonics into a single-resolvent difference.
 The integrated difference moment is then identified with the difference of the actual
 radial scalar Green-generator derivatives, retaining the Fourier scale and momentum measure.
 
 The scalar and Pauli-z channels for source-x use the sums of effective energies and masses;
 source-y uses the corresponding differences with its Pauli/Fourier phase.
-These are exact spectral-gap-multiplied identities at finite broadening and cutoff.
+These are exact center-difference-weighted identities at finite broadening and cutoff.
 No division by the gap, weak-disorder approximation, cutoff removal, or full matrix-current
 gradient identity is asserted.
 -/
@@ -29,62 +28,6 @@ noncomputable section
 
 open QuantumTheory.Transport
 open PolarRadialKernels
-
-/-- The physical retarded/advanced Born-Dyson quadratic spectral gap.
-It is independent of the radial momentum, even though each Dyson
-spectral parameter depends on the fixed Born reference cutoff. -/
-noncomputable def finiteCutoffContinuumBornDysonRASpectralGap
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
-  (finiteCutoffContinuumBornEffectiveEnergy
-    .advanced v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
-    finiteCutoffContinuumBornEffectiveMass
-      .advanced v m probeEnergy broadening disorderStrength hbar pMax ^ 2) -
-  (finiteCutoffContinuumBornEffectiveEnergy
-    .retarded v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
-    finiteCutoffContinuumBornEffectiveMass
-      .retarded v m probeEnergy broadening disorderStrength hbar pMax ^ 2)
-
-/-- The *physical* RA two-resolvent radial weight is the spectral
-difference of single Dyson resolvents. This equation stays valid even
-if the spectral gap itself vanishes, because it is not divided out. -/
-theorem finiteCutoffContinuumBornDysonRASpectralGap_mul_inv_product
-    (v m probeEnergy broadening disorderStrength hbar pMax p : ℝ)
-    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
-    (hpMax : 0 ≤ pMax) :
-    finiteCutoffContinuumBornDysonRASpectralGap
-        v m probeEnergy broadening disorderStrength hbar pMax *
-      ((finiteCutoffContinuumBornDysonDenominator
-          .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
-       (finiteCutoffContinuumBornDysonDenominator
-          .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹) =
-      (finiteCutoffContinuumBornDysonDenominator
-        .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ -
-      (finiteCutoffContinuumBornDysonDenominator
-        .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ := by
-  let eR : ℂ := finiteCutoffContinuumBornEffectiveEnergy
-    .retarded v m probeEnergy broadening disorderStrength hbar pMax
-  let eA : ℂ := finiteCutoffContinuumBornEffectiveEnergy
-    .advanced v m probeEnergy broadening disorderStrength hbar pMax
-  let mR : ℂ := finiteCutoffContinuumBornEffectiveMass
-    .retarded v m probeEnergy broadening disorderStrength hbar pMax
-  let mA : ℂ := finiteCutoffContinuumBornEffectiveMass
-    .advanced v m probeEnergy broadening disorderStrength hbar pMax
-  let sR : ℂ := eR ^ 2 - mR ^ 2
-  let sA : ℂ := eA ^ 2 - mA ^ 2
-  let q : ℂ := ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
-  have hR : sR - q ≠ 0 := by
-    simpa [sR, q, eR, mR, finiteCutoffContinuumBornDysonDenominator] using
-      (finiteCutoffContinuumBornDysonDenominator_ne_zero
-        .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
-        hbroadening hdisorder hpMax)
-  have hA : sA - q ≠ 0 := by
-    simpa [sA, q, eA, mA, finiteCutoffContinuumBornDysonDenominator] using
-      (finiteCutoffContinuumBornDysonDenominator_ne_zero
-        .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
-        hbroadening hdisorder hpMax)
-  simpa [finiteCutoffContinuumBornDysonRASpectralGap,
-    finiteCutoffContinuumBornDysonDenominator, sR, sA, q, eR, eA, mR, mA] using
-    (massiveDiracUnitResolvent_inverse_sub sR sA q hR hA).symm
 
 /-- The two Pauli components carried by the first angular harmonic of the crossed current.
 The in-plane Pauli components instead use zeroth and second harmonics. -/
@@ -135,7 +78,7 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurr
       .z source v m probeEnergy broadening disorderStrength hbar pMax radius
 
 /-- Both first-harmonic components become a single-resolvent difference after multiplication
-by the physical spectral gap, for either source direction. -/
+by the physical spectral-center difference, for either source direction. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq
     (component : CrossedFirstHarmonicComponent) (source : Fin 2)
     (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ)
@@ -145,7 +88,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq
       .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
     let dA := finiteCutoffContinuumBornDysonDenominator
       .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
-    finiteCutoffContinuumBornDysonRASpectralGap
+    finiteCutoffContinuumBornDysonRACenterDifference
         v m probeEnergy broadening disorderStrength hbar pMax *
       finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel
         component source v m probeEnergy broadening disorderStrength hbar pMax radius p =
@@ -155,7 +98,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq
           polarFourierFirstCosineAngularKernel (p * radius / hbar) *
           (dR⁻¹ - dA⁻¹)) := by
   dsimp only
-  have hgap := finiteCutoffContinuumBornDysonRASpectralGap_mul_inv_product
+  have hgap := finiteCutoffContinuumBornDysonRACenterDifference_mul_inv_product
     v m probeEnergy broadening disorderStrength hbar pMax p
     hbroadening hdisorder hpMax
   cases component
@@ -203,7 +146,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
-    finiteCutoffContinuumBornDysonRASpectralGap
+    finiteCutoffContinuumBornDysonRACenterDifference
         v m probeEnergy broadening disorderStrength hbar pMax *
       finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent
         component source v m probeEnergy broadening disorderStrength hbar pMax radius =
@@ -228,7 +171,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq
   rw [hIntegral]
   unfold finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
   rw [← mul_assoc,
-    mul_comm (finiteCutoffContinuumBornDysonRASpectralGap
+    mul_comm (finiteCutoffContinuumBornDysonRACenterDifference
       v m probeEnergy broadening disorderStrength hbar pMax), mul_assoc,
     ← intervalIntegral.integral_const_mul]
   simp_rw [finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq
@@ -325,14 +268,14 @@ theorem finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradien
   dsimp [moment]
   ring
 
-/-- Exact spectral-gap-multiplied gradient identity for both first-harmonic components
+/-- Exact center-difference-weighted gradient identity for both first-harmonic components
 and both source directions, without dividing by the gap. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_gradient
     (component : CrossedFirstHarmonicComponent) (source : Fin 2)
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
     (hhbar : hbar ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
-    Complex.I * (finiteCutoffContinuumBornDysonRASpectralGap
+    Complex.I * (finiteCutoffContinuumBornDysonRACenterDifference
         v m probeEnergy broadening disorderStrength hbar pMax *
       finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent
         component source v m probeEnergy broadening disorderStrength hbar pMax radius) =

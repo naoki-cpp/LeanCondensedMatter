@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.FinitePart
+import LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.CutoffLimit
 import LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.Series
 import Mathlib.Analysis.RCLike.Sqrt
 
@@ -7,7 +7,11 @@ set_option linter.style.header false
 /-!
 # Fixed-center Fourier UV boundary: half-plane Hankel reduction
 
-This file records the correctly normalized proposed outgoing two-dimensional
+For the free resolvent see [Alexander, Cor. 2.2.13, (2.19)–(2.20)](https://angusalexander.me/pdf/thesis.pdf#page=29).
+In two dimensions, replacing the kernel of (H₀ − s/v²)⁻¹ by that of (s − v²H₀)⁻¹
+and removing the (2π)⁻² Fourier prefactor multiplies i/4 by −(2π)²/v².
+
+This file records the proposed outgoing two-dimensional
 Helmholtz resolvent and rigorously reduces its identification with the
 existing fixed-center Fourier UV value to **one upper-half-plane, positive-
 radius Fourier–Hankel transform identity**.
@@ -19,31 +23,27 @@ For an upper-half-plane quadratic center `s` the proposed result is
 
 where `r=|c|` and `k=√s/|v|`, with the *principal* complex square root
 and the concrete DLMF Y₀ series. Here the integral denotes the already
-constructed oscillatory UV limit, not an absolutely convergent raw integral.
+constructed cutoff limit; this argument does not require absolute convergence.
 The outgoing identity itself requires a contour/resolvent transform theorem
 that is not in Mathlib, and **is not asserted or assumed unconditionally**.
 
 The existing evenness and Schwarz reflection of the Fourier UV value
 show that it suffices to prove the upper-half-plane identity at r>0.
 The lower-half-plane candidate is defined as the Schwarz reflection of
-the upper-half-plane outgoing candidate, avoiding an unjustified
-choice of analytic continuation across the negative-real Bessel cut.
-
-This module does not change Born self-energy, take its running UV cutoff,
-exchange real-space limits, or evaluate physical crossed X/Psi diagrams.
+the upper-half-plane outgoing candidate, respecting the logarithmic branch cut.
 -/
 
-namespace QuantumTheory.Models.MassiveDirac
+namespace RadialResolvent
 
 noncomputable section
 
-open QuantumTheory.Transport BesselSecondKind
+open BesselSecondKind
 open scoped ComplexConjugate
 
 /-- Dimensionless Bessel argument `√s |c| / |v|` for a fixed quadratic
-spectral center. The absolute values are essential: the radial UV Fourier
+spectral center. The absolute values are essential: the radial Fourier
 kernel depends only on `v²` and `|c|`. -/
-noncomputable def massiveDiracRadialHankelArgument
+def hankelArgument
     (v c : ℝ) (center : ℂ) : ℂ :=
   Complex.sqrt center * (((|c| / |v| : ℝ) : ℂ))
 
@@ -52,11 +52,11 @@ unrenormalized fixed-center UV radial Fourier transform, in the
 Fourier convention with full angular factor `2π J₀`.
 The formula uses the concrete entire-plus-logarithm Y₀ series.
 This definition alone does not establish equality with the Fourier UV integral. -/
-noncomputable def massiveDiracRadialOutgoingHankelCandidate
+def outgoingHankelCandidate
     (v c : ℝ) (center : ℂ) : ℂ :=
   (-(Complex.I * (((Real.pi : ℝ) : ℂ) ^ 2 / (v : ℂ) ^ 2))) *
-    (Complex.besselJ 0 (massiveDiracRadialHankelArgument v c center) +
-      Complex.I * besselY0Series (massiveDiracRadialHankelArgument v c center))
+    (Complex.besselJ 0 (hankelArgument v c center) +
+      Complex.I * besselY0Series (hankelArgument v c center))
 
 /-- Lower-half-plane candidate obtained by Schwarz reflection from
 the upper-half-plane outgoing expression. The *quadratic spectral center*
@@ -65,49 +65,49 @@ may lie below the real axis even for a physically retarded Green function
 retarded/advanced spectral side. This definition preserves the
 square-root and logarithmic branches and does not silently equate
 `conj (Y₀ z)` with `Y₀ (conj z)` on the branch cut. -/
-noncomputable def massiveDiracRadialLowerHalfPlaneHankelCandidate
+def reflectedHankelCandidate
     (v c : ℝ) (center : ℂ) : ℂ :=
-  conj (massiveDiracRadialOutgoingHankelCandidate v c (conj center))
+  conj (outgoingHankelCandidate v c (conj center))
 
 /-- Outgoing Bessel/Hankel reference depends on radius only through
 `|c|`, just like the exact finite-cutoff Fourier transform. -/
-theorem massiveDiracRadialOutgoingHankelCandidate_neg
+theorem outgoingHankelCandidate_neg
     (v c : ℝ) (center : ℂ) :
-    massiveDiracRadialOutgoingHankelCandidate v (-c) center =
-      massiveDiracRadialOutgoingHankelCandidate v c center := by
-  simp [massiveDiracRadialOutgoingHankelCandidate,
-    massiveDiracRadialHankelArgument, abs_neg]
+    outgoingHankelCandidate v (-c) center =
+      outgoingHankelCandidate v c center := by
+  simp [outgoingHankelCandidate,
+    hankelArgument, abs_neg]
 
 /-- The lower-half-plane candidate inherits the same radial parity. -/
-theorem massiveDiracRadialLowerHalfPlaneHankelCandidate_neg
+theorem reflectedHankelCandidate_neg
     (v c : ℝ) (center : ℂ) :
-    massiveDiracRadialLowerHalfPlaneHankelCandidate v (-c) center =
-      massiveDiracRadialLowerHalfPlaneHankelCandidate v c center := by
-  simp only [massiveDiracRadialLowerHalfPlaneHankelCandidate,
-    massiveDiracRadialOutgoingHankelCandidate_neg]
+    reflectedHankelCandidate v (-c) center =
+      reflectedHankelCandidate v c center := by
+  simp only [reflectedHankelCandidate,
+    outgoingHankelCandidate_neg]
 
 /-- The *only genuinely new* Fourier–Hankel integral identity needed
 for a fixed velocity is the upper-half-plane identity at positive radius.
 This is an explicit proposition, not an axiom and not proved here. -/
-def MassiveDiracUpperHalfPlaneHankelTransform (v : ℝ) : Prop :=
+def HasOutgoingHankelTransform (v : ℝ) : Prop :=
   v ≠ 0 ∧
     ∀ (radius : ℝ) (center : ℂ), 0 < radius → 0 < center.im →
-      massiveDiracRadialFourierUVCenter v radius center =
-        massiveDiracRadialOutgoingHankelCandidate v radius center
+      fourierTransform v radius center =
+        outgoingHankelCandidate v radius center
 
 /-- If the upper-half-plane Fourier–Hankel identity is established at
 positive radius, the result extends to *both signs* of every nonzero
 real radius by the already-proved Fourier parity. -/
-theorem massiveDiracRadialFourierUVCenter_eq_outgoing_of_upper
+theorem fourierTransform_eq_outgoing_of_upper
     (v c : ℝ) (center : ℂ)
     (hc : c ≠ 0) (hupperCenter : 0 < center.im)
-    (hupper : MassiveDiracUpperHalfPlaneHankelTransform v) :
-    massiveDiracRadialFourierUVCenter v c center =
-      massiveDiracRadialOutgoingHankelCandidate v c center := by
+    (hupper : HasOutgoingHankelTransform v) :
+    fourierTransform v c center =
+      outgoingHankelCandidate v c center := by
   rcases lt_or_gt_of_ne hc with hneg | hpos
   · have h := hupper.2 (-c) center (neg_pos.mpr hneg) hupperCenter
-    rw [massiveDiracRadialFourierUVCenter_neg v c center hupper.1 hc (ne_of_gt hupperCenter),
-      massiveDiracRadialOutgoingHankelCandidate_neg] at h
+    rw [fourierTransform_neg v c center hupper.1 hc (ne_of_gt hupperCenter),
+      outgoingHankelCandidate_neg] at h
     exact h
   · exact hupper.2 c center hpos hupperCenter
 
@@ -115,48 +115,48 @@ theorem massiveDiracRadialFourierUVCenter_eq_outgoing_of_upper
 *without another contour integral*: Schwarz reflection of the exact
 Fourier UV boundary turns the upper-plane expression into its
 lower-plane Schwarz reflection. -/
-theorem massiveDiracRadialFourierUVCenter_eq_lowerHalfPlane_of_upper
+theorem fourierTransform_eq_reflected_of_upper
     (v c : ℝ) (center : ℂ)
     (hc : c ≠ 0) (hlowerCenter : center.im < 0)
-    (hupper : MassiveDiracUpperHalfPlaneHankelTransform v) :
-    massiveDiracRadialFourierUVCenter v c center =
-      massiveDiracRadialLowerHalfPlaneHankelCandidate v c center := by
+    (hupper : HasOutgoingHankelTransform v) :
+    fourierTransform v c center =
+      reflectedHankelCandidate v c center := by
   have hconjIm : 0 < (conj center).im := by
     rw [Complex.conj_im]
     exact neg_pos.mpr hlowerCenter
   have hupperReflected :=
-    massiveDiracRadialFourierUVCenter_eq_outgoing_of_upper
+    fourierTransform_eq_outgoing_of_upper
       v c (conj center) hc hconjIm hupper
   have hreflection :=
-    massiveDiracRadialFourierUVCenter_conj
+    fourierTransform_conj
       v c (conj center) hupper.1 hc (ne_of_gt hconjIm)
   calc
-    massiveDiracRadialFourierUVCenter v c center =
-        conj (massiveDiracRadialFourierUVCenter v c (conj center)) := by
+    fourierTransform v c center =
+        conj (fourierTransform v c (conj center)) := by
       simpa using hreflection.symm
-    _ = conj (massiveDiracRadialOutgoingHankelCandidate v c (conj center)) :=
+    _ = conj (outgoingHankelCandidate v c (conj center)) :=
       congrArg conj hupperReflected
-    _ = massiveDiracRadialLowerHalfPlaneHankelCandidate v c center := rfl
+    _ = reflectedHankelCandidate v c center := rfl
 
 /-- Fixed-center half-plane Fourier–Hankel formula for nonreal quadratic
 spectral center, *conditional only on the single upper branch identity*.
 Both the lower branch and negative radius are reduced to already
 proved symmetries. -/
-theorem massiveDiracRadialFourierUVCenter_eq_halfPlaneHankel_of_upper
+theorem fourierTransform_eq_hankel_of_upper
     (v c : ℝ) (center : ℂ)
     (hc : c ≠ 0) (hcenter : center.im ≠ 0)
-    (hupper : MassiveDiracUpperHalfPlaneHankelTransform v) :
-    massiveDiracRadialFourierUVCenter v c center =
+    (hupper : HasOutgoingHankelTransform v) :
+    fourierTransform v c center =
       if 0 < center.im then
-        massiveDiracRadialOutgoingHankelCandidate v c center
-      else massiveDiracRadialLowerHalfPlaneHankelCandidate v c center := by
+        outgoingHankelCandidate v c center
+      else reflectedHankelCandidate v c center := by
   by_cases him : 0 < center.im
   · simpa [him] using
-      (massiveDiracRadialFourierUVCenter_eq_outgoing_of_upper
+      (fourierTransform_eq_outgoing_of_upper
         v c center hc him hupper)
   · have hlower : center.im < 0 := lt_of_le_of_ne (le_of_not_gt him) hcenter
     simpa [him] using
-      (massiveDiracRadialFourierUVCenter_eq_lowerHalfPlane_of_upper
+      (fourierTransform_eq_reflected_of_upper
         v c center hc hlower hupper)
 
 /-- **Exact logical reduction:** the Fourier UV limit equals the half-plane
@@ -164,14 +164,14 @@ Hankel expression for all nonreal centers and nonzero radii if and only
 if the positive-radius upper-half-plane transform holds.
 The forward implication specializes; the reverse uses parity and
 Schwarz reflection. No Fourier–Hankel integral is assumed proved. -/
-theorem massiveDiracRadialFourierUVCenter_halfPlaneHankel_iff_upper
+theorem fourierTransform_eq_hankel_iff_upper
     (v : ℝ) (hv : v ≠ 0) :
     (∀ (c : ℝ) (center : ℂ), c ≠ 0 → center.im ≠ 0 →
-      massiveDiracRadialFourierUVCenter v c center =
+      fourierTransform v c center =
         if 0 < center.im then
-          massiveDiracRadialOutgoingHankelCandidate v c center
-        else massiveDiracRadialLowerHalfPlaneHankelCandidate v c center) ↔
-      MassiveDiracUpperHalfPlaneHankelTransform v := by
+          outgoingHankelCandidate v c center
+        else reflectedHankelCandidate v c center) ↔
+      HasOutgoingHankelTransform v := by
   constructor
   · intro h
     refine ⟨hv, ?_⟩
@@ -179,9 +179,9 @@ theorem massiveDiracRadialFourierUVCenter_halfPlaneHankel_iff_upper
     have hresult := h c center (ne_of_gt hc) (ne_of_gt him)
     simpa [him] using hresult
   · intro h c center hc him
-    exact massiveDiracRadialFourierUVCenter_eq_halfPlaneHankel_of_upper
+    exact fourierTransform_eq_hankel_of_upper
       v c center hc him h
 
 end
 
-end QuantumTheory.Models.MassiveDirac
+end RadialResolvent

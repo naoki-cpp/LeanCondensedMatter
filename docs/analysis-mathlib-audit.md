@@ -168,6 +168,14 @@ These are analytic and algebraic results independent of physical momentum normal
 transport regulators. The Wronskian theorem does not itself establish a general second-kind
 Bessel differential equation or an outgoing Hankel transform.
 
+## Quadratic radial resolvent
+
+`Math/Analysis/Fourier/RadialResolvent.lean` uses Mathlib's `Complex.besselJ`, principal
+logarithm and `inv_sub_inv`. It owns the fixed-parameter cutoff limit, Fourier–Bessel
+representation and resolvent difference. These do not require a Hamiltonian, a momentum
+measure or a regulator prescription. The upper-half-plane outgoing identity at unit scale
+is an explicit hypothesis: Mathlib does not supply this singular Hankel transform.
+
 ## Continuous functional calculus applications
 
 The project-specific eigenvector and compactness lemmas support:

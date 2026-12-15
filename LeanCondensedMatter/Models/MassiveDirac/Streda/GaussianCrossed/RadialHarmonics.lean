@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Green.RadialPauli
@@ -589,7 +590,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
         .y 1 v m probeEnergy broadening disorderStrength hbar pMax 0 = value) := by
   intro energyR energyA massR massA gap factor logDiff value
   have hgap : gap ≠ 0 :=
-    finiteCutoffContinuumBornDysonRadial_center_gap_ne_zero_of_re_pos
+    finiteCutoffContinuumBornDysonRACenterDifference_ne_zero_of_re_pos
       v m probeEnergy broadening disorderStrength hbar pMax
       hvelocity hbroadening hdisorder hpMax hcenterR
   have h := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_mul_center_gap_eq_log

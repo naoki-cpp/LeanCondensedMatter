@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.BesselJ
-import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.HankelReduction
+import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel
+import LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelReduction
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.RCLike.Sqrt
 
@@ -16,18 +16,17 @@ The upper-half-plane transform reduces to a unit-velocity resolvent
 problem, without requiring a contour integral or special-function identity.
 -/
 
-namespace QuantumTheory.Models.MassiveDirac
+namespace RadialResolvent
 
 noncomputable section
 
-open QuantumTheory.Transport
 open PolarRadialKernels
 open MeasureTheory
 open scoped Interval
 
 /-- Removing the velocity scale from the *finite-cutoff* resolvent
 radial Fourier integral is an exact algebraic identity. -/
-theorem massiveDiracRadialBesselJ_integral_scale_velocity
+theorem fourierBesselIntegral_rescale
     (v c b : ℝ) (center : ℂ) (hv : v ≠ 0) :
     (∫ p in (0 : ℝ)..b,
       (p : ℂ) *
@@ -56,7 +55,7 @@ theorem massiveDiracRadialBesselJ_integral_scale_velocity
 /-- Nonreal spectral centers stay nonreal when divided by a
 nonzero real squared velocity; the sign of their imaginary part is
 also preserved. -/
-theorem massiveDiracRadial_center_div_velocity_sq_im
+theorem im_div_ofReal_sq
     (v : ℝ) (center : ℂ) :
     (center / (v : ℂ) ^ 2).im = center.im / v ^ 2 := by
   rw [show (v : ℂ) ^ 2 = ((v ^ 2 : ℝ) : ℂ) by norm_cast]
@@ -67,25 +66,25 @@ the unit-velocity UV value at rescaled quadratic spectral center.
 Both UV values are defined as limits of the same cutoff integral,
 so no interchange of limits or arbitrary power-series evaluation
 is required. -/
-theorem massiveDiracRadialFourierUVCenter_scale_velocity
+theorem fourierTransform_rescale
     (v c : ℝ) (center : ℂ) (hv : v ≠ 0) (hc : c ≠ 0)
     (hcenter : center.im ≠ 0) :
-    massiveDiracRadialFourierUVCenter v c center =
+    fourierTransform v c center =
       ((v : ℂ) ^ 2)⁻¹ *
-        massiveDiracRadialFourierUVCenter 1 c (center / (v : ℂ) ^ 2) := by
+        fourierTransform 1 c (center / (v : ℂ) ^ 2) := by
   have hcenter' :
       (center / (v : ℂ) ^ 2).im ≠ 0 := by
-    rw [massiveDiracRadial_center_div_velocity_sq_im]
+    rw [im_div_ofReal_sq]
     exact div_ne_zero hcenter (pow_ne_zero 2 hv)
-  have hvel := massiveDiracRadialFourier_tendsto_uvValue_center
+  have hvel := tendsto_fourierIntegral
     v c center hv hc hcenter
-  have hunit := massiveDiracRadialFourier_tendsto_uvValue_center
+  have hunit := tendsto_fourierIntegral
     1 c (center / (v : ℂ) ^ 2) one_ne_zero hc hcenter'
   apply tendsto_nhds_unique hvel
   refine (hunit.const_mul (((v : ℂ) ^ 2)⁻¹)).congr' (Filter.Eventually.of_forall ?_)
   intro b
   simpa only [one_pow, one_mul, polarFourierZerothAngularKernel_eq_besselJ] using
-    (massiveDiracRadialBesselJ_integral_scale_velocity v c b center hv).symm
+    (fourierBesselIntegral_rescale v c b center hv).symm
 
 open scoped ComplexOrder
 
@@ -94,11 +93,11 @@ original Fourier resolvent does, including the principal square root
 and logarithmic Y₀ branch (DLMF 4.2.28, 10.4.3). At zero velocity
 or zero argument this is only an identity of totalized expressions,
 not a value for the singular Fourier integral. -/
-theorem massiveDiracRadialOutgoingHankelCandidate_scale_velocity
+theorem outgoingHankelCandidate_rescale
     (v c : ℝ) (center : ℂ) :
-    massiveDiracRadialOutgoingHankelCandidate v c center =
+    outgoingHankelCandidate v c center =
       ((v : ℂ) ^ 2)⁻¹ *
-        massiveDiracRadialOutgoingHankelCandidate
+        outgoingHankelCandidate
           1 c (center / (v : ℂ) ^ 2) := by
   have hsqrt : Complex.sqrt (center / (v : ℂ) ^ 2) = Complex.sqrt center / (|v| : ℝ) := by
     have hn : 0 ≤ (v ^ 2)⁻¹ := inv_nonneg.mpr (sq_nonneg _)
@@ -110,11 +109,11 @@ theorem massiveDiracRadialOutgoingHankelCandidate_scale_velocity
     change Complex.sqrt center * Complex.sqrt (((v ^ 2)⁻¹ : ℝ) : ℂ) = _
     rw [Complex.sqrt_of_nonneg (Complex.zero_le_real.mpr hn), Complex.ofReal_re,
       Real.sqrt_inv, Real.sqrt_sq_eq_abs, Complex.ofReal_inv, div_eq_mul_inv]
-  have harg : massiveDiracRadialHankelArgument 1 c (center / (v : ℂ) ^ 2) =
-      massiveDiracRadialHankelArgument v c center := by
-    simp only [massiveDiracRadialHankelArgument, hsqrt, abs_one, div_one, Complex.ofReal_div]
+  have harg : hankelArgument 1 c (center / (v : ℂ) ^ 2) =
+      hankelArgument v c center := by
+    simp only [hankelArgument, hsqrt, abs_one, div_one, Complex.ofReal_div]
     ring
-  unfold massiveDiracRadialOutgoingHankelCandidate
+  unfold outgoingHankelCandidate
   rw [harg]
   simp only [div_eq_mul_inv, Complex.ofReal_one, inv_one, one_pow, mul_one]
   ring
@@ -123,19 +122,19 @@ theorem massiveDiracRadialOutgoingHankelCandidate_scale_velocity
 unit-velocity problem: one proof at velocity 1 implies it at all
 nonzero real velocities, by exact Fourier scaling and principal-branch
 compatibility. This does **not** prove the unit-velocity hypothesis. -/
-theorem massiveDiracUpperHalfPlaneHankelTransform_of_unitVelocity
+theorem HasOutgoingHankelTransform.of_one
     (v : ℝ) (hv : v ≠ 0)
-    (hunit : MassiveDiracUpperHalfPlaneHankelTransform 1) :
-    MassiveDiracUpperHalfPlaneHankelTransform v := by
+    (hunit : HasOutgoingHankelTransform 1) :
+    HasOutgoingHankelTransform v := by
   refine ⟨hv, ?_⟩
   intro radius center hr him
   have hnormalized : 0 < (center / (v : ℂ) ^ 2).im := by
-    rw [massiveDiracRadial_center_div_velocity_sq_im]
+    rw [im_div_ofReal_sq]
     exact div_pos him (sq_pos_of_ne_zero hv)
-  rw [massiveDiracRadialFourierUVCenter_scale_velocity v radius center hv hr.ne' him.ne',
-    massiveDiracRadialOutgoingHankelCandidate_scale_velocity v radius center,
+  rw [fourierTransform_rescale v radius center hv hr.ne' him.ne',
+    outgoingHankelCandidate_rescale v radius center,
     hunit.2 radius (center / (v : ℂ) ^ 2) hr hnormalized]
 
 end
 
-end QuantumTheory.Models.MassiveDirac
+end RadialResolvent

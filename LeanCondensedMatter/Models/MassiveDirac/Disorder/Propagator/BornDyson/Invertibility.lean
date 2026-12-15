@@ -1,7 +1,9 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Basic
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.Denominator
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.DysonShift
+import Mathlib.Algebra.Field.Basic
 import Mathlib.Analysis.Normed.Operator.Banach
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.Tactic.Linarith
@@ -107,6 +109,41 @@ theorem finiteCutoffContinuumBornDysonDenominator_ne_zero
     isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det M).mp hmatrixUnit)
   simpa only [M, finiteCutoffContinuumBornDysonShiftMatrix_det] using hdet
 
+/-- Advanced minus retarded quadratic spectral center, not a band gap.
+It is independent of the radial momentum, even though each Dyson
+spectral parameter depends on the fixed Born reference cutoff. -/
+noncomputable def finiteCutoffContinuumBornDysonRACenterDifference
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
+  (finiteCutoffContinuumBornEffectiveEnergy
+    .advanced v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
+    finiteCutoffContinuumBornEffectiveMass
+      .advanced v m probeEnergy broadening disorderStrength hbar pMax ^ 2) -
+  (finiteCutoffContinuumBornEffectiveEnergy
+    .retarded v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
+    finiteCutoffContinuumBornEffectiveMass
+      .retarded v m probeEnergy broadening disorderStrength hbar pMax ^ 2)
+
+/-- The *physical* RA two-resolvent radial weight is the spectral
+difference of single Dyson resolvents. This equation stays valid even
+if the center difference itself vanishes, because it is not divided out. -/
+theorem finiteCutoffContinuumBornDysonRACenterDifference_mul_inv_product
+    (v m probeEnergy broadening disorderStrength hbar pMax p : ℝ)
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
+    (hpMax : 0 ≤ pMax) :
+    finiteCutoffContinuumBornDysonRACenterDifference
+        v m probeEnergy broadening disorderStrength hbar pMax *
+      ((finiteCutoffContinuumBornDysonDenominator
+          .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
+       (finiteCutoffContinuumBornDysonDenominator
+          .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹) =
+      (finiteCutoffContinuumBornDysonDenominator
+        .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ -
+      (finiteCutoffContinuumBornDysonDenominator
+        .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ := by
+  have h (side : SpectralSide) := finiteCutoffContinuumBornDysonDenominator_ne_zero
+    side v m p 0 probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  simpa only [finiteCutoffContinuumBornDysonRACenterDifference, finiteCutoffContinuumBornDysonDenominator,
+    sub_sub_sub_cancel_right, div_eq_mul_inv, mul_inv] using (inv_sub_inv (h .retarded) (h .advanced)).symm
 
 /-- The finite-broadening retarded and advanced massive-Dirac Dyson spectral
 centers are distinct in the metallic-center region. The real part of the
@@ -114,7 +151,7 @@ retarded center is positive, so if its imaginary part vanished there would
 be a pole at real momentum. Dyson invertibility excludes that pole; spectral
 conjugation then makes the advanced-minus-retarded center gap nonzero.
 No zero-broadening, disorder, or cutoff limit is taken. -/
-theorem finiteCutoffContinuumBornDysonRadial_center_gap_ne_zero_of_re_pos
+theorem finiteCutoffContinuumBornDysonRACenterDifference_ne_zero_of_re_pos
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
     (hvelocity : v ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax)
@@ -123,14 +160,8 @@ theorem finiteCutoffContinuumBornDysonRadial_center_gap_ne_zero_of_re_pos
           .retarded v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
         finiteCutoffContinuumBornEffectiveMass
           .retarded v m probeEnergy broadening disorderStrength hbar pMax ^ 2).re) :
-    (finiteCutoffContinuumBornEffectiveEnergy
-        .advanced v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
-      finiteCutoffContinuumBornEffectiveMass
-        .advanced v m probeEnergy broadening disorderStrength hbar pMax ^ 2) -
-    (finiteCutoffContinuumBornEffectiveEnergy
-        .retarded v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
-      finiteCutoffContinuumBornEffectiveMass
-        .retarded v m probeEnergy broadening disorderStrength hbar pMax ^ 2) ≠ 0 := by
+    finiteCutoffContinuumBornDysonRACenterDifference v m probeEnergy broadening disorderStrength hbar pMax ≠ 0 := by
+  unfold finiteCutoffContinuumBornDysonRACenterDifference
   let energyR := finiteCutoffContinuumBornEffectiveEnergy
     .retarded v m probeEnergy broadening disorderStrength hbar pMax
   let energyA := finiteCutoffContinuumBornEffectiveEnergy
@@ -145,7 +176,7 @@ theorem finiteCutoffContinuumBornDysonRadial_center_gap_ne_zero_of_re_pos
       .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
       hbroadening hdisorder hpMax
   have him : (energyR ^ 2 - massR ^ 2).im ≠ 0 :=
-    massiveDiracRadialCenter_im_ne_zero_of_re_pos
+    RadialResolvent.im_ne_zero_of_re_pos
       v (energyR ^ 2 - massR ^ 2) hvelocity hcenterR
       (fun p => by simpa only [massiveDiracRadialDenominator] using hden p)
   have hstar : star (energyR ^ 2 - massR ^ 2) = energyA ^ 2 - massA ^ 2 := by
