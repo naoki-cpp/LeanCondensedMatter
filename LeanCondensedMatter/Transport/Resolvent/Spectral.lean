@@ -39,36 +39,28 @@ noncomputable def spectralProjectorResolvent
     (z : ℂ) (P : ι → A) (eigenvalue : ι → ℝ) : A :=
   ∑ i, scalarResolventCoefficient z (eigenvalue i) • P i
 
-/-- Away from a real spectral pole, the side-indexed regulated scalar coefficient converges to the
-ordinary real-energy scalar resolvent as the broadening tends to zero. -/
+/-- The scalar Green function `(z - ε)⁻¹` (Geng et al., arXiv:2105.12461, after
+Eq. (14)) is continuous along any joint path avoiding the pole at the evaluation point.
+In particular a nonzero imaginary regulator permits real-part resonance. -/
+theorem continuousAt_scalarResolventCoefficient
+    {α : Type*} [TopologicalSpace α] {x : α} {z : α → ℂ} {ε : α → ℝ}
+    (hz : ContinuousAt z x) (hε : ContinuousAt ε x) (hne : z x ≠ (ε x : ℂ)) :
+    ContinuousAt (fun y => scalarResolventCoefficient (z y) (ε y)) x :=
+  (hz.sub hε.ofReal).inv₀ (sub_ne_zero.mpr hne)
+
+/-- Off the pole either spectral side tends to the ordinary real-energy resolvent. -/
 theorem tendsto_scalarResolventCoefficient_spectralParameter_zero
     (side : SpectralSide) (probeEnergy eigenvalue : ℝ)
     (hprobe : probeEnergy ≠ eigenvalue) :
     Filter.Tendsto
       (fun broadening : ℝ =>
-        scalarResolventCoefficient
-          (spectralParameter side probeEnergy broadening) eigenvalue)
-      (nhds 0)
-      (nhds (scalarResolventCoefficient (probeEnergy : ℂ) eigenvalue)) := by
-  have hden :
-      spectralParameter side probeEnergy 0 - (eigenvalue : ℂ) ≠ 0 := by
-    have hreal : (((probeEnergy - eigenvalue : ℝ) : ℂ)) ≠ 0 := by
-      exact_mod_cast sub_ne_zero.mpr hprobe
-    simpa [spectralParameter, spectralParameterOfRegulator, SpectralSide.regulator] using hreal
-  have hcontinuous : ContinuousAt
-      (fun broadening : ℝ =>
-        spectralParameter side probeEnergy broadening - (eigenvalue : ℂ)) 0 := by
-    unfold spectralParameter spectralParameterOfRegulator SpectralSide.regulator
-    fun_prop
-  have hinv : Filter.Tendsto
-      (fun broadening : ℝ =>
-        (spectralParameter side probeEnergy broadening - (eigenvalue : ℂ))⁻¹)
-      (nhds 0)
-      (nhds
-        ((spectralParameter side probeEnergy 0 - (eigenvalue : ℂ))⁻¹)) :=
-    (hcontinuous.inv₀ hden).tendsto
-  simpa [scalarResolventCoefficient, spectralParameter, spectralParameterOfRegulator,
-    SpectralSide.regulator] using hinv
+        scalarResolventCoefficient (spectralParameter side probeEnergy broadening) eigenvalue)
+      (nhds 0) (nhds (scalarResolventCoefficient (probeEnergy : ℂ) eigenvalue)) := by
+  have h := continuousAt_scalarResolventCoefficient (x := (0 : ℝ))
+    (z := spectralParameter side probeEnergy) (ε := fun _ => eigenvalue)
+    (by unfold spectralParameter spectralParameterOfRegulator SpectralSide.regulator; fun_prop)
+    continuousAt_const (fun e => hprobe (by simpa using congrArg Complex.re e))
+  simpa [spectralParameter, spectralParameterOfRegulator, SpectralSide.regulator] using h.tendsto
 
 /-- A resolvent with arbitrary nonzero signed regulator acts on a Hamiltonian eigenvector by the
 corresponding scalar resolvent factor. -/
