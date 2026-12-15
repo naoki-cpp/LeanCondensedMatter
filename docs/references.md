@@ -962,8 +962,8 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Section 3.1 gives the exponential solution of a constant-coefficient scalar linear ODE. Lipschitz uniqueness identifies a differentiable orbit with this solution.
   - **Scope and assumptions:** The bounded scalar argument does not establish existence/uniqueness for arbitrary unbounded generators.
 
-- **Nonnenmacher.** [Introduction to Spectral Theory](https://leautaud.perso.math.cnrs.fr/files/spectral-theory-2024.pdf). Paris-Saclay lecture notes (2024).
-  - **Basis and significance:** Eq. (4.3.9) relates the closed span of the range to the adjoint kernel. Proposition 5.5.1 recovers domain eigenvectors and multiplicities from a compact resolvent.
+- **Nonnenmacher and Léautaud.** [Introduction to Spectral Theory](https://leautaud.perso.math.cnrs.fr/files/spectral-theory-2026.pdf). Paris-Saclay lecture notes (2026).
+  - **Basis and significance:** Eq. (4.3.9) relates the closed span of the range to the adjoint kernel. Proposition 5.7.1 recovers domain eigenvectors and multiplicities from a compact resolvent.
   - **Scope and assumptions:** The Lean construction takes a real shift below a form lower bound. Compactness yields a basis, not convergence of the heat trace.
 
 - **Winter.** [Tight uniform continuity bounds for quantum entropies: conditional entropy, relative entropy distance and energy constraints](https://arxiv.org/abs/1507.07775).

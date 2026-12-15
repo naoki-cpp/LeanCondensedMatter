@@ -154,7 +154,7 @@ For a self-adjoint partial operator with
 `Re ⟪x, Hx⟫ ≥ m ‖x‖²` on its original domain, the
 [positive resolvent](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/LowerResolvent.lean)
 `R = (H − aI)⁻¹` for `a < m` satisfies `‖R‖ ≤ (m − a)⁻¹`.
-[Nonnenmacher, *Introduction to Spectral Theory*, Eq. (4.3.9)](https://leautaud.perso.math.cnrs.fr/files/spectral-theory-2024.pdf)
+[Nonnenmacher and Léautaud, *Introduction to Spectral Theory*, Eq. (4.3.9)](https://leautaud.perso.math.cnrs.fr/files/spectral-theory-2026.pdf)
 identifies the closure of the shifted range. With `a = m − 1`, the
 [heat operator](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/Heat.lean)
 `LinearPMap.heatOperator` uses bounded real continuous functional calculus on
@@ -169,7 +169,7 @@ evolution, a spectral measure for `H`, or an unbounded exponential series.
 
 If `R` is compact for any one `a < m`, its nonzero eigenvectors give a
 [Hilbert basis of domain eigenvectors](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/CompactResolvent.lean)
-of `H` with energies `a + 1/r` (Nonnenmacher, Prop. 5.5.1). Mathlib's compact
+of `H` with energies `a + 1/r` (Nonnenmacher and Léautaud, Prop. 5.7.1). Mathlib's compact
 spectral theorem gives completeness and finite multiplicity away from zero;
 injectivity removes the kernel. The index `ContinuousLinearMap.EigenvectorIndex`
 counts each basis vector, not just distinct energies.
