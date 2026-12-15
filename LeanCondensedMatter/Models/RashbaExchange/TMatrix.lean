@@ -130,11 +130,13 @@ theorem selfConsistentTMatrix_iff (H : HamiltonianParameters)
         ((d p)⁻¹ * a p * (1 : PauliMatrix) i j + (d p)⁻¹ * b * pauliZ i j)) = _
       unfold w
       ring
+    have h₀ : IntervalIntegrable (fun p => w p * a p) MeasureTheory.volume 0 cutoff :=
+      (hw.mul ha.continuousOn).intervalIntegrable
+    have hz : IntervalIntegrable (fun p => w p * b) MeasureTheory.volume 0 cutoff :=
+      hw.intervalIntegrable.mul_const b
     unfold G localGreenMatrix
-    dsimp only
     rw [hrad, intervalIntegral.integral_add
-      ((hw.mul ha.continuousOn).intervalIntegrable.mul_const _)
-      ((hw.mul continuousOn_const).intervalIntegrable.mul_const _),
+      (h₀.mul_const ((1 : PauliMatrix) i j)) (hz.mul_const (pauliZ i j)),
       intervalIntegral.integral_mul_const, intervalIntegral.integral_mul_const]
     simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, g₀, gz,
       fullAngleMomentumMeasurePrefactor, Complex.ofReal_mul]
