@@ -19,12 +19,13 @@ or a single energy pole requires a different benchmark.
   A finite grid sum need not be integral. For two decoupled time-reversed
   BHZ blocks with equal filling, show that their charge Hall terms cancel
   even if their difference is nonzero.
-- **Weyl node.** For `H = ∑ᵢ aᵢ(kᵢ − k₀ᵢ)σᵢ` with nonzero slopes, fix
-  right-handed axes and chirality `sign(aₓaᵧa_z)`. With wave vector `k`, use
-  `vᵢ = ∂ᵢH/ℏ`. Derive the bands, charge currents and Berry curvature off the
-  node. At fixed chemical potential and positive broadening, integrate the
-  Green-function response over a bounded region with measure `d³k/(2π)³`.
-  A single regulated node is not a periodic lattice model.
+- **Weyl node.** For the [untilted cone](../../LeanCondensedMatter/Models/Weyl.lean)
+  with nonzero signed slopes \(a_i\) in right-handed axes, let \(q = k-k_0\)
+  and \(E = \sqrt{\sum_i a_i^2 q_i^2}\). Off the node the interband trace gives
+  \(\boldsymbol\Omega_s = -s a_x a_y a_z \mathbf q/(2 E^3)\) for energy \(s E\).
+  At fixed chemical potential and positive broadening the conventional Smrčka–Středa I
+  kernel is continuous at the crossing and integrable on a finite cube with measure
+  \(d^3 k/(2\pi)^3\). Treat II separately. This is not a periodic lattice model.
 - **Rashba–exchange.** At fixed nondegenerate momentum the [diagonal pairs](../../LeanCondensedMatter/Models/RashbaExchange/Bastin/Bands.lean)
   cancel pointwise under current antisymmetrization. For a window of positive
   radius smaller than the band separation and centered on band `b`, the real

@@ -612,6 +612,7 @@
     "QWZ.gappedBlochSystem",
     "QWZ.chernIntegral",
     "Models.QWZ",
+    "Models.Weyl",
     "Models.RashbaExchange.Bastin.Bands",
     "Models.RashbaExchange.Bastin.Pole"
   ],
