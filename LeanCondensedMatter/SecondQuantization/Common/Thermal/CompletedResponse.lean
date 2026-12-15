@@ -52,7 +52,7 @@ theorem isStationary_grandCanonicalGibbsDensityOperator
     ρ.expectation_eq_tsum_diagonal _ completedHilbertBasis p hρ]
   apply tsum_congr
   intro n
-  congr 1
+  apply congrArg (fun z : ℂ => (p n : ℂ) * z)
   simp only [Unitary.conjStarAlgAut_star_apply, LinearPMap.stoneEvolutionUnitaryGroup_apply,
     mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint,
     ContinuousLinearMap.adjoint_inner_right, completedHilbertBasis_apply]
