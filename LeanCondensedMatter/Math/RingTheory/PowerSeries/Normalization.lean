@@ -27,6 +27,26 @@ theorem constantCoeff_normalizeByConstantCoeff {Z : PowerSeries R}
     constantCoeff (normalizeByConstantCoeff Z) = 1 := by
   rw [normalizeByConstantCoeff, map_mul, constantCoeff_C, inv_mul_cancel₀ hZ]
 
+/-- A numerator expressed in free-state-normalized units has the same
+quotient as the unnormalized numerator divided by the original series. -/
+theorem mul_inv_normalizeByConstantCoeff {Z D T : PowerSeries R}
+    (hZ : constantCoeff Z ≠ 0) (hT : C (constantCoeff Z) * D = T) :
+    D * (normalizeByConstantCoeff Z)⁻¹ = T * Z⁻¹ := by
+  apply (eq_mul_inv_iff_mul_eq hZ).2
+  have hnorm : constantCoeff (normalizeByConstantCoeff Z) ≠ 0 := by
+    rw [constantCoeff_normalizeByConstantCoeff hZ]
+    exact one_ne_zero
+  have hD : (D * (normalizeByConstantCoeff Z)⁻¹) * normalizeByConstantCoeff Z = D := by
+    rw [mul_assoc, PowerSeries.inv_mul_cancel _ hnorm, mul_one]
+  have hscale : C (constantCoeff Z) * normalizeByConstantCoeff Z = Z := by
+    rw [normalizeByConstantCoeff, ← mul_assoc, ← map_mul, mul_inv_cancel₀ hZ, map_one, one_mul]
+  calc
+    _ = (D * (normalizeByConstantCoeff Z)⁻¹) *
+        (C (constantCoeff Z) * normalizeByConstantCoeff Z) := by rw [hscale]
+    _ = C (constantCoeff Z) *
+        ((D * (normalizeByConstantCoeff Z)⁻¹) * normalizeByConstantCoeff Z) := by ac_rfl
+    _ = T := by rw [hD, hT]
+
 end ConstantCoeff
 
 section LogDerivative
