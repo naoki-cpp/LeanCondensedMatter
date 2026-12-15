@@ -114,7 +114,7 @@ private theorem completedExterior_denseRange :
         AlgebraicFock.create _ (Common.completedBasisState i) x, ?_⟩
       rw [map_smul, completedExterior_create, hx, completedCreateField_basisState,
         completedCreate_basisState_of_not_mem hi, smul_smul]
-      simp only [fermionSign_sq_complex, one_smul, insertOccupation]
+      simp only [← Int.cast_mul, fermionSign_sq, Int.cast_one, one_smul, insertOccupation]
 
 variable {Target Last : Type*} [LinearOrder Target] [LinearOrder Last]
 

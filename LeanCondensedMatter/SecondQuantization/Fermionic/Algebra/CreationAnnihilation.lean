@@ -59,11 +59,6 @@ theorem fermionSign_sq (i : Mode) (n : Occupation Mode) :
   rw [fermionSign, ← pow_add, ← two_mul, pow_mul]
   norm_num
 
-@[simp]
-theorem fermionSign_sq_complex (i : Mode) (n : Occupation Mode) :
-    (fermionSign i n : ℂ) * (fermionSign i n : ℂ) = 1 := by
-  rw [← Int.cast_mul, fermionSign_sq, Int.cast_one]
-
 /-- **Creation, on a basis state.** `0` if `i` is already occupied (Pauli exclusion); otherwise
 the signed basis state with `i` newly occupied. -/
 noncomputable def createBasis (i : Mode) (n : Occupation Mode) : OccupationFock Mode :=
