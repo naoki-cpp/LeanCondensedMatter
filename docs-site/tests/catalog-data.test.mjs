@@ -173,3 +173,26 @@ test("prefers a published v2 index to the legacy v1 during rollout", async () =>
   assert.equal(entry.statement, "Nat");
   assert.deepEqual(calls, [base + "declaration-index-v3.json", base + "declaration-index-v2.json"]);
 });
+
+test("root overview requests no declaration index", async () => {
+  const calls = [];
+  const groups = [{ module: "LeanCondensedMatter.Math", counts: [
+    { kind: "theorem", generated: false, total: 10, proved: 9, missingAxiomData: 1 },
+  ] }];
+  const data = createCatalogData(async (url) => {
+    calls.push(url);
+    return response({ version: 1, groups });
+  }, base);
+  assert.deepEqual(await data.overview(), groups);
+  assert.deepEqual(calls, [base + "module-summary.json"]);
+});
+
+test("missing overview falls back without implicitly fetching declarations", async () => {
+  const calls = [];
+  const data = createCatalogData(async (url) => {
+    calls.push(url);
+    return response(null, 404);
+  }, base);
+  assert.equal(await data.overview(), null);
+  assert.deepEqual(calls, [base + "module-summary.json"]);
+});

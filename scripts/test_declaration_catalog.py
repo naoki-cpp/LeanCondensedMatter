@@ -186,6 +186,28 @@ class CatalogTests(unittest.TestCase):
             export_explorer_data(list(reversed(rows)), destination)
             self.assertEqual(path.read_bytes(), original)
 
+    def test_root_module_summary_aggregates_without_declaration_names(self):
+        rows = fixture()
+        rows[0].update(axioms=[], generated=False)
+        rows[1]["generated"] = True
+        rows[2].update(module="LeanCondensedMatter.Other.Child", axioms=["sorryAx"])
+        rows[3]["module"] = "LeanCondensedMatter.Other"
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory)
+            export_explorer_data(rows, destination)
+            summary = json.loads((destination / "module-summary.json").read_bytes())
+            self.assertEqual(summary["version"], 1)
+            self.assertEqual(summary["groups"], [
+                {"module": "LeanCondensedMatter.Fixture", "counts": [
+                    {"kind": "def", "generated": True, "total": 1, "proved": 0, "missingAxiomData": 0},
+                    {"kind": "theorem", "generated": False, "total": 1, "proved": 1, "missingAxiomData": 0},
+                ]},
+                {"module": "LeanCondensedMatter.Other", "counts": [
+                    {"kind": "def", "generated": False, "total": 1, "proved": 0, "missingAxiomData": 0},
+                    {"kind": "theorem", "generated": False, "total": 1, "proved": 0, "missingAxiomData": 0},
+                ]},
+            ])
+
     def test_completed_catalog_checks_exact_names_and_owners(self):
         document = (
             "| Target | Track | Lean declaration(s) | Source |\n"

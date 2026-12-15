@@ -8,6 +8,7 @@ import { addMapSearchSlot, createMapHeader } from "./map-header.js";
 import { ZOOM_STEP, cameraProgress, canAnimateCamera, createCameraFrames, zoomFactorForKey, zoomFactorForWheel } from "./map-zoom.js";
 import { createModuleOverview } from "./module-overview.js";
 import { createDeclarationVisibility } from "./declaration-visibility.js";
+import { renderModuleSummary } from "./module-summary.js";
 import { curvedEdgePath } from "./graph-edge.js";
 import { buildModuleGraphCatalog } from "./module-import-map.js";
 import { declarationRelations, declarationSourceLink, declarationStatement } from "./declaration-details.js";
@@ -88,6 +89,10 @@ const ui = {
 
 const composition = createExplorerComposition(ui);
 let moduleOverview = null;
+let moduleSummary = null;
+let declarationRequest;
+let locationRevision = 0;
+let searchRevision = 0;
 let visibility;
 let visibilityKey;
 
@@ -615,6 +620,7 @@ function renderDetails(name) {
 }
 
 function writeLocation(push) {
+  locationRevision += 1;
   const { path, navigation } = writeExplorerLocation(location.href, state, state.mapSelection);
   if (push) history.pushState(navigation, "", path);
   else history.replaceState(navigation, "", path);
@@ -650,11 +656,21 @@ function summaryChip(text) {
   return element("span", "summary-chip", text);
 }
 
-function renderOverviewContent(focusSelection) {
+function renderOverviewContent(focusSelection, forceFull = false) {
   const requestedBrowse = state.browse ?? "LeanCondensedMatter";
   const mapSelection = state.mapSelection;
   composition.renderOverview({
-    render: () => moduleOverview?.prepare(requestedBrowse, mapSelection),
+    async render() {
+      if (!forceFull && !moduleOverview && moduleSummary &&
+          requestedBrowse === "LeanCondensedMatter" && !mapSelection) {
+        return () => renderModuleSummary(moduleSummary, {
+          kind: state.kind, generated: state.generated,
+          onOpen: (moduleName) => showOverview({ browse: moduleName, forceFull: true }),
+        });
+      }
+      await ensureDeclarations();
+      return moduleOverview.prepare(requestedBrowse, mapSelection);
+    },
     mounted() {
       if (focusSelection) ui.overview.querySelector(".research-map-detail-title")?.focus();
     },
@@ -674,7 +690,7 @@ function renderOverviewContent(focusSelection) {
   });
 }
 
-function showOverview({ historyEntry = true, browse = null, focusFilter = null, mapSelection = null } = {}) {
+function showOverview({ historyEntry = true, browse = null, focusFilter = null, mapSelection = null, forceFull = false } = {}) {
   stopGraphCamera();
   state.graphKind = "theorems";
   state.catalog = state.theoremCatalog;
@@ -692,7 +708,9 @@ function showOverview({ historyEntry = true, browse = null, focusFilter = null, 
   ui.direction.value = state.direction;
   ui.depth.value = String(state.depth);
   const requestedBrowse = browse ?? "LeanCondensedMatter";
-  state.browse = moduleOverview?.hasModule(requestedBrowse) && requestedBrowse !== "LeanCondensedMatter"
+  state.browse = requestedBrowse !== "LeanCondensedMatter" &&
+    (moduleOverview?.hasModule(requestedBrowse) ||
+      moduleSummary?.some((group) => group.module === requestedBrowse))
     ? shortModule(requestedBrowse)
     : "LeanCondensedMatter";
   ui.search.value = "";
@@ -700,7 +718,7 @@ function showOverview({ historyEntry = true, browse = null, focusFilter = null, 
   setGraphModeChrome(focusFilter);
   ui.graphStatus.textContent = "";
   ui.detail.replaceChildren();
-  renderOverviewContent(mapSelection && !focusFilter);
+  renderOverviewContent(mapSelection && !focusFilter, forceFull);
   if (historyEntry) writeLocation(true);
 }
 
@@ -757,8 +775,23 @@ function updateSearchActive(reveal = false) {
   else ui.search.removeAttribute("aria-activedescendant");
 }
 
-function renderSearchResults() {
+async function renderSearchResults() {
+  const revision = ++searchRevision;
   const query = ui.search.value.trim();
+  if (query && state.graphKind !== "modules" && !moduleOverview) {
+    ui.searchStatus.textContent = "Loading declaration search…";
+    try {
+      await ensureDeclarations();
+    } catch (error) {
+      if (revision === searchRevision) {
+        ui.searchStatus.textContent = "Declaration catalog could not be loaded. Try again.";
+        console.error(error);
+      }
+      return;
+    }
+    if (revision !== searchRevision || state.graphKind === "modules" ||
+        ui.search.value.trim() !== query) return;
+  }
   const entries = state.graphKind === "modules" ? state.catalog : visibleDeclarations().entries;
   state.searchResults = searchCatalog(entries, query, SEARCH_LIMIT);
   ui.searchStatus.textContent = query && state.searchResults.length === 0
@@ -800,6 +833,7 @@ function renderSearchResults() {
 }
 
 function hideSearchResults({ keepStatus = false } = {}) {
+  searchRevision += 1;
   if (!keepStatus) ui.searchStatus.textContent = "";
   ui.searchResults.hidden = true;
   ui.search.setAttribute("aria-expanded", "false");
@@ -813,12 +847,30 @@ function openActiveSearchResult() {
   if (entry) focusRoot(entry.name);
 }
 
-function restoreLocation() {
+async function restoreLocation() {
+  const revision = ++locationRevision;
+  const params = new URLSearchParams(location.search);
+  const imports = params.get("view") === "imports" && state.moduleCatalog.length > 0;
+  const needsDeclarations = !imports && (location.hash || params.has("browse") ||
+    params.has("module") || params.has("declaration") || history.state?.mapSelection);
+  if (needsDeclarations && !moduleOverview) {
+    try {
+      await ensureDeclarations();
+    } catch (error) {
+      if (revision === locationRevision) {
+        setGraphModeChrome();
+        composition.replaceOverview(element("p", "error-message", "Declaration catalog could not be loaded. Reload to retry."));
+        console.error(error);
+      }
+      return;
+    }
+    if (revision !== locationRevision) return;
+  }
   const route = readExplorerLocation(location, history.state, {
     hasImports: state.moduleCatalog.length > 0,
     hasImport: (name) => state.moduleByName.has(name),
     hasDeclaration: (name) => state.theoremByName.has(name),
-    hasModule: (name) => moduleOverview?.hasModule(name),
+    hasModule: (name) => name === "LeanCondensedMatter" || moduleOverview?.hasModule(name),
     hasGraphModule: (name) => state.theoremCatalog.some((entry) => entry.module === name),
   });
   state.direction = route.direction;
@@ -959,10 +1011,12 @@ function bindEvents() {
       hideSearchResults();
     }
   });
-  ui.searchForm.addEventListener("submit", (event) => {
+  ui.searchForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (state.searchResults.length === 0) renderSearchResults();
-    openActiveSearchResult();
+    const query = ui.search.value.trim();
+    const mode = state.graphKind;
+    if (state.searchResults.length === 0) await renderSearchResults();
+    if (query === ui.search.value.trim() && mode === state.graphKind) openActiveSearchResult();
   });
   document.addEventListener("pointerdown", (event) => {
     if (!ui.searchForm.contains(event.target)) hideSearchResults();
@@ -995,12 +1049,39 @@ function bindEvents() {
   bindGraphNavigation();
 }
 
-async function main() {
-  state.theoremCatalog = (await catalogData.load()).map(normalizeEntry).sort((a, b) => a.name.localeCompare(b.name));
-  state.theoremByName = new Map(state.theoremCatalog.map((entry) => [entry.name, entry]));
-  state.catalog = state.theoremCatalog;
-  state.byName = state.theoremByName;
-  if (state.theoremCatalog.length === 0) throw new Error("declaration catalog is empty");
+function ensureDeclarations() {
+  if (!declarationRequest) {
+    declarationRequest = catalogData.load().then((entries) => {
+      state.theoremCatalog = entries.map(normalizeEntry).sort((a, b) => a.name.localeCompare(b.name));
+      if (state.theoremCatalog.length === 0) throw new Error("declaration catalog is empty");
+      state.theoremByName = new Map(state.theoremCatalog.map((entry) => [entry.name, entry]));
+      visibilityKey = undefined;
+      if (state.graphKind === "theorems") {
+        state.catalog = state.theoremCatalog;
+        state.byName = state.theoremByName;
+      }
+      moduleOverview = createModuleOverview({
+        catalog: state.theoremCatalog,
+        visibleDeclarations,
+        modules: ["LeanCondensedMatter", ...state.moduleCatalog.map((entry) => entry.name)],
+        onOpenDeclaration: (name, options) => focusRoot(name, options),
+        onMapStateChange({ moduleName, selectedName }) {
+          if (state.page !== "overview") return;
+          state.browse = moduleName ?? "LeanCondensedMatter";
+          state.mapSelection = selectedName;
+          writeLocation(false);
+        },
+      });
+      populateControls();
+    }).catch((error) => {
+      declarationRequest = undefined;
+      throw error;
+    });
+  }
+  return declarationRequest;
+}
+
+async function loadModuleImports() {
   try {
     const modulesResponse = await fetch(MODULES_URL, { cache: "no-store" });
     if (!modulesResponse.ok) throw new Error("failed to load module imports: " + modulesResponse.status);
@@ -1012,21 +1093,19 @@ async function main() {
     ui.moduleImportsLink.disabled = true;
     ui.moduleImportsLink.title = "Module import data is unavailable.";
   }
-  moduleOverview = createModuleOverview({
-    catalog: state.theoremCatalog,
-    visibleDeclarations,
-    modules: ["LeanCondensedMatter", ...state.moduleCatalog.map((entry) => entry.name)],
-    onOpenDeclaration: (name, options) => focusRoot(name, options),
-    onMapStateChange({ moduleName, selectedName }) {
-      if (state.page !== "overview") return;
-      state.browse = moduleName ?? "LeanCondensedMatter";
-      state.mapSelection = selectedName;
-      writeLocation(false);
-    },
-  });
-  populateControls();
+}
+
+async function main() {
+  const [summary] = await Promise.all([
+    catalogData.overview().catch((error) => { console.error(error); return null; }),
+    loadModuleImports(),
+  ]);
+  moduleSummary = summary;
+  if (!moduleSummary && new URLSearchParams(location.search).get("view") !== "imports") {
+    await ensureDeclarations();
+  }
   bindEvents();
-  restoreLocation();
+  await restoreLocation();
 }
 
 main().catch((error) => {
