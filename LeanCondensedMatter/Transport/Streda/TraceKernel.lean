@@ -18,7 +18,7 @@ operator kernels and proves that:
 * the traced surface primitive has the traced operator derivative;
 * the independently defined conventional II kernel gives the exact traced Bastin split and is
   antisymmetric under exchanging the current vertices;
-* the Bonbien–Manchon surface, overlap, and sea expressions are the corresponding permutation
+* the Bonbien–Manchon overlap and sea expressions are the antisymmetric
   projections of the conventional I primitive and the Bastin trace; and
 * the traced derivative and conventional II kernel are continuous at positive broadening.
 
@@ -115,29 +115,6 @@ theorem regularizedStredaIITraceKernel_swap
   dsimp only [regularizedStredaIITraceKernel]
   rw [trace_rotate current₁ (R ^ 2) current₂ R, trace_rotate current₁ R current₂ (R ^ 2),
     trace_rotate current₁ A current₂ (A ^ 2), trace_rotate current₁ (A ^ 2) current₂ A]
-  ring
-
-/-- The symmetric part of the conventional I primitive is the Bonbien–Manchon
-surface primitive (Eq. (9), with the sign required by integration by parts). -/
-theorem regularizedStredaSurfacePrimitiveTrace_symm
-    (hamiltonian X Y : H →L[ℂ] H) (energy broadening : ℝ) :
-    (regularizedStredaSurfacePrimitiveTrace hamiltonian X Y energy broadening +
-      regularizedStredaSurfacePrimitiveTrace hamiltonian Y X energy broadening) / 2 =
-      -(1 / 2 : ℂ) * finiteDimensionalOperatorTrace
-        (X * retardedAdvancedResolventDifference hamiltonian energy broadening * Y *
-          retardedAdvancedResolventDifference hamiltonian energy broadening) := by
-  let R := retardedResolvent hamiltonian energy broadening
-  let A := advancedResolvent hamiltonian energy broadening
-  let D := R - A
-  let T := finiteDimensionalOperatorTrace (H := H)
-  change (T ((-(1 / 2 : ℂ)) • ((X * R * Y - Y * A * X) * D)) +
-    T ((-(1 / 2 : ℂ)) • ((Y * R * X - X * A * Y) * D))) / 2 =
-      -(1 / 2 : ℂ) * T (X * D * Y * D)
-  simp only [map_smul, smul_eq_mul]
-  rw [← mul_add, ← map_add]
-  rw [show (X * R * Y - Y * A * X) * D + (Y * R * X - X * A * Y) * D =
-      X * D * Y * D + Y * D * X * D by dsimp only [D]; noncomm_ring, map_add]
-  rw [trace_rotate Y D X D]
   ring
 
 /-- Exchanging current vertices selects the sum of the two middle factors:
