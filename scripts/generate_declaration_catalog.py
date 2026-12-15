@@ -136,6 +136,46 @@ def compact_json(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 
+# The Explorer is a projection of the full audit, not another audit artifact.
+EXPLORER_FIELDS = (
+    "kind", "generated", "statement", "docString", "sourceUrl",
+    "declarationStartLine", "sourceLine", "sourceEndLine", "axioms",
+    "terminal", "compiledConsumerCount", "singleCompiledConsumer",
+    "retainedMention", "completedMention",
+)
+
+
+def compact_explorer_index(declarations, shards):
+    """Encode each project declaration name once and derive reverse/union edges in the reader."""
+    declarations = sorted(declarations, key=lambda row: row["name"])
+    names = {row["name"]: i for i, row in enumerate(declarations)}
+    module_names = sorted({row["module"] for row in declarations})
+    module_ids = {name: i for i, name in enumerate(module_names)}
+    rows = []
+    for declaration in declarations:
+        module = declaration["module"]
+        row = {key: declaration[key] for key in EXPLORER_FIELDS if key in declaration}
+        row["name"] = declaration["name"]
+        row["module"] = module_ids[module]
+        source_file = module.replace(".", "/") + ".lean"
+        if declaration.get("sourceFile") != source_file:
+            row["sourceFile"] = declaration.get("sourceFile")
+        for key in ("typeDependencies", "valueDependencies"):
+            refs = declaration.get(key, [])
+            if refs:
+                row[key] = [names[name] for name in refs]
+        # Audit consumers and wrapper targets can refer to names outside the graph.
+        if declaration.get("compiledConsumers"):
+            row["compiledConsumers"] = [names.get(name, name)
+                                        for name in declaration["compiledConsumers"]]
+        if declaration.get("directWrapperOf") is not None:
+            name = declaration["directWrapperOf"]
+            row["directWrapperOf"] = names.get(name, name)
+        rows.append(row)
+    return {"version": 2, "moduleNames": module_names,
+            "modules": shards, "declarations": rows}
+
+
 def export_explorer_data(declarations, destination):
     """Keep searchable metadata in the index and structured statements in module shards."""
     details = {}
@@ -161,6 +201,8 @@ def export_explorer_data(declarations, destination):
     (destination / "declaration-index.json").write_bytes(compact_json({
         "version": 1, "modules": modules, "declarations": index,
     }))
+    (destination / "declaration-index-v2.json").write_bytes(
+        compact_json(compact_explorer_index(index, modules)))
 
 
 if __name__ == "__main__":

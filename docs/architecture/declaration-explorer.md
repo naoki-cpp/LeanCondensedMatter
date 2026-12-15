@@ -54,6 +54,12 @@ When introducing or changing mathematical notation:
 
 This is the policy for custom notation, not a claim that every existing renderer rule or library declaration already conforms. Existing noncanonical special cases are candidates for removal after the Lean migration. The original Lean statement must remain accessible, and CI audits of compiled declarations should enforce the Lean-side invariant once existing candidates have been reviewed.
 
+## Catalog delivery
+
+The complete generated declaration and theorem audit catalogs remain independent of the browser projection. `scripts/generate_declaration_catalog.py` exports a compact versioned Explorer index containing only presentation, search, and graph metadata. Module names are interned; project references use declaration row IDs. The browser reconstructs the dependency union and reverse edges from the type and value references, while external audit consumer names remain strings. Structured statements are fetched on demand from content-addressed module shards. The index retains the original Lean statement and documentation for fallback rendering and search.
+
+The data and Pages workflows publish independently. The reader prefers the compact index and falls back to the version 1 snapshot when the compact index is not published; the publisher supplies both formats during rollout.
+
 ## Browser integration
 
 `docs-site/graph.js` owns browser state, data loading, navigation, DOM rendering, selection, and viewport interaction. It supplies the filter predicate and renders the results from the layout and presentation modules.

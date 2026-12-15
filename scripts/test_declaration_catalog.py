@@ -137,6 +137,32 @@ class CatalogTests(unittest.TestCase):
             export_explorer_data(rows, destination)
             self.assertEqual(index_path.read_bytes(), original)
 
+    def test_compact_explorer_index_preserves_visible_graph(self):
+        rows = fixture()
+        rows[0].update(compiledConsumers=["b", "External.consumer"], directWrapperOf="c",
+                       axioms=[], terminal=True, docString="documentation",
+                       externalAxioms=["unused"], structuredStatement={"version": 1})
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory)
+            export_explorer_data(list(reversed(rows)), destination)
+            data = json.loads((destination / "declaration-index-v2.json").read_bytes())
+            self.assertEqual(data["version"], 2)
+            self.assertEqual(data["moduleNames"], ["LeanCondensedMatter.Fixture"])
+            first = data["declarations"][0]
+            self.assertEqual(first["name"], "a")
+            self.assertEqual(first["module"], 0)
+            self.assertEqual(first["typeDependencies"], [1])
+            self.assertEqual(first["valueDependencies"], [2])
+            self.assertEqual(first["compiledConsumers"], [1, "External.consumer"])
+            self.assertEqual(first["directWrapperOf"], 2)
+            self.assertEqual(first["axioms"], [])
+            self.assertTrue(first["terminal"])
+            self.assertEqual(first["docString"], "documentation")
+            for key in ("dependencies", "dependents", "externalAxioms",
+                        "sourceFile", "structuredStatement", "projection"):
+                self.assertNotIn(key, first)
+            self.assertIn("LeanCondensedMatter.Fixture", data["modules"])
+
     def test_completed_catalog_checks_exact_names_and_owners(self):
         document = (
             "| Target | Track | Lean declaration(s) | Source |\n"
