@@ -232,25 +232,73 @@ theorem bilinearObservableTimedEventProduct_sum_eq_interaction {n : ℕ}
     (Common.twoPointExternalTimes τ τ') σ ext vertex (fun q => -g q)
   simpa only [hweight, hfixed, Finset.smul_sum, smul_smul] using hexp.symm
 
-/-- The stable two-observable Dyson coefficient at finite perturbative order,
-with physical time evolution at ε and free Gibbs weight at ε − μ. Equal
-observable times use stable block order rather than symmetric time ordering. -/
+/-- The stable composite-observable Dyson integrand, with physical
+time evolution and chemical-potential-shifted free Gibbs weight. -/
+noncomputable def bilinearObservableDysonIntegrand
+    {n : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ)
+    (g : Common.QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ)
+    (σ : Fin n → ℝ) : ℂ :=
+  (-1 : ℂ) ^ n *
+    ∑ q : Fin n → Common.QuarticVertexLabel Mode,
+      (∏ i : Fin n, g (q i)) *
+        Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
+          (((Common.orderedExternalInsertionTimedEvents (E := 1)
+              (Common.twoPointExternalTimes τ τ') σ).map
+            (bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ)).prod)
+
+/-- The stable two-observable Dyson coefficient at finite perturbative order.
+Equal observable times use stable block order rather than symmetric time ordering. -/
 noncomputable def bilinearObservableDysonCoefficient
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
     (g : Common.QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) : ℂ :=
   intervalIntegral.orderedSimplexIntegral n β
-    (fun σ => (-1 : ℂ) ^ n *
-      ∑ q : Fin n → Common.QuarticVertexLabel Mode,
-        (∏ i : Fin n, g (q i)) *
-          Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-            (((Common.orderedExternalInsertionTimedEvents (E := 1)
-                (fun e => if e = 0 then τ else τ') σ).map
-              (bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ)).prod))
+    (bilinearObservableDysonIntegrand ε β μ τ τ' g leftKernel rightKernel)
+
+private theorem bilinearObservableDysonIntegrand_eq_four_fields
+    {n : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ)
+    (g : Common.QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ)
+    (σ : Fin n → ℝ) :
+    bilinearObservableDysonIntegrand ε β μ τ τ' g leftKernel rightKernel σ =
+      ∑ p : (Mode × Mode) × (Mode × Mode),
+        (leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2) *
+          ((-1 : ℂ) ^ n *
+            ∑ q : Fin n → Common.QuarticVertexLabel Mode,
+              (∏ i : Fin n, g (q i)) *
+                Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
+                  (externalInsertionMixedTimeOrderedVertexComp (E := 2) ε
+                    (pairedObservableExternalLabels p.1.1 p.1.2 p.2.1 p.2.2)
+                    (Common.pairedExternalTimes τ τ') q σ)) := by
+  classical
+  unfold bilinearObservableDysonIntegrand Common.twoPointExternalTimes
+  simp only [Common.finiteGibbsExpectation,
+    bilinearObservableTimedEventProduct_eq_four_fields, map_sum, map_smul, smul_eq_mul,
+    Fintype.sum_prod_type]
+  simp_rw [Finset.mul_sum]
+  iterate 4
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro _ _
+  apply Finset.sum_congr rfl
+  intro q _
+  ring
+
+/-- The composite integrand is measurable and locally bounded, including
+time crossings, by the finite weighted four-field expansion. -/
+theorem measurableLocallyBounded_bilinearObservableDysonIntegrand
+    {n : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ)
+    (g : Common.QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    intervalIntegral.MeasurableLocallyBounded
+      (bilinearObservableDysonIntegrand (n := n) ε β μ τ τ' g leftKernel rightKernel) := by
+  rw [funext (bilinearObservableDysonIntegrand_eq_four_fields ε β μ τ τ' g leftKernel rightKernel)]
+  exact intervalIntegral.MeasurableLocallyBounded.finsetSum Finset.univ _ (fun p _ =>
+    (intervalIntegral.measurableLocallyBounded_const
+      (leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)).mul
+      (measurableLocallyBounded_externalInsertionVertexDysonIntegrand (E := 2) ε β μ g
+        (pairedObservableExternalLabels p.1.1 p.1.2 p.2.1 p.2.2)
+        (Common.pairedExternalTimes τ τ')))
 
 /-- Integrating the composite-observable product gives a finite weighted sum of
-the canonical four-external-field Dyson coefficients. The sum/integral
-exchange is justified by measurable local boundedness, including at time
-crossings; no convergence of a perturbation series is assumed. -/
+the canonical four-external-field Dyson coefficients. -/
 theorem bilinearObservableDysonCoefficient_eq_four_fields
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
     (g : Common.QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) :
@@ -260,46 +308,20 @@ theorem bilinearObservableDysonCoefficient_eq_four_fields
           externalInsertionVertexDysonCoefficient (E := 2) ε β μ g
             (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') n := by
   classical
-  let F (p : (Mode × Mode) × (Mode × Mode)) (σ : Fin n → ℝ) :=
-    (-1 : ℂ) ^ n *
-      ∑ q : Fin n → Common.QuarticVertexLabel Mode,
-        (∏ i : Fin n, g (q i)) *
-          Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-            (externalInsertionMixedTimeOrderedVertexComp (E := 2) ε
-              (pairedObservableExternalLabels p.1.1 p.1.2 p.2.1 p.2.2)
-              (Common.pairedExternalTimes τ τ') q σ)
-  let w (p : (Mode × Mode) × (Mode × Mode)) := leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2
-  have hpoint (σ : Fin n → ℝ) :
-      (-1 : ℂ) ^ n *
-        (∑ q : Fin n → Common.QuarticVertexLabel Mode,
-          (∏ i : Fin n, g (q i)) *
-            Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-              (((Common.orderedExternalInsertionTimedEvents (E := 1)
-                  (fun e => if e = 0 then τ else τ') σ).map
-                (bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ)).prod)) =
-        ∑ p, w p * F p σ := by
-    simp only [Common.finiteGibbsExpectation,
-      bilinearObservableTimedEventProduct_eq_four_fields, map_sum, map_smul, smul_eq_mul,
-      F, w, Fintype.sum_prod_type]
-    simp_rw [Finset.mul_sum]
-    iterate 4
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro _ _
-    apply Finset.sum_congr rfl
-    intro q _
-    ring
   unfold bilinearObservableDysonCoefficient
-  rw [intervalIntegral.orderedSimplexIntegral_congr hpoint]
+  rw [intervalIntegral.orderedSimplexIntegral_congr
+    (bilinearObservableDysonIntegrand_eq_four_fields ε β μ τ τ' g leftKernel rightKernel)]
   rw [intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded
-    Finset.univ n β (fun p σ => w p * F p σ) (by
+    Finset.univ n β _ (by
       intro p _
-      exact (intervalIntegral.measurableLocallyBounded_const (w p)).mul
+      exact (intervalIntegral.measurableLocallyBounded_const
+        (leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)).mul
         (measurableLocallyBounded_externalInsertionVertexDysonIntegrand (E := 2) ε β μ g
           (pairedObservableExternalLabels p.1.1 p.1.2 p.2.1 p.2.2)
           (Common.pairedExternalTimes τ τ')))]
   simp_rw [intervalIntegral.orderedSimplexIntegral_smul]
-  simpa only [Fintype.sum_prod_type, w, F, externalInsertionVertexDysonCoefficient]
+  simp only [Fintype.sum_prod_type, externalInsertionVertexDysonCoefficient,
+    intervalIntegral.orderedSimplexIntegral_smul]
 
 
 
@@ -313,6 +335,22 @@ theorem externalFieldFamilyChemicalPotentialFactor_pairedObservable
   simp [externalFieldFamilyChemicalPotentialFactor, Fin.prod_univ_four,
     pairedObservableExternalLabels, Common.pairedExternalTimes,
     externalFieldChemicalPotentialFactor, ← Complex.exp_add]
+
+/-- Both bilinear insertions are number neutral, so their Dyson coefficient
+is unchanged when the chemical potential is absorbed into the dispersion. -/
+theorem bilinearObservableDysonCoefficient_eq_shiftedDispersion
+    (ε : Mode → ℝ) (β μ τ τ' : ℝ)
+    (g : Common.QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) :
+    bilinearObservableDysonCoefficient ε β μ τ τ' g leftKernel rightKernel n =
+      bilinearObservableDysonCoefficient (fun i => ε i - μ) β 0 τ τ' g leftKernel rightKernel n := by
+  rw [bilinearObservableDysonCoefficient_eq_four_fields,
+    bilinearObservableDysonCoefficient_eq_four_fields]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+    Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
+  have h := externalInsertionVertexDysonCoefficient_eq_shiftedDispersion (E := 2)
+    ε β μ g (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') n
+  rw [externalFieldFamilyChemicalPotentialFactor_pairedObservable μ τ τ' i j k l, one_mul] at h
+  exact congrArg (fun z : ℂ => (leftKernel i j * rightKernel k l) * z) h
 
 /-- Formal series of the independently integrated stable two-observable coefficients. -/
 noncomputable def bilinearObservableDysonSeries

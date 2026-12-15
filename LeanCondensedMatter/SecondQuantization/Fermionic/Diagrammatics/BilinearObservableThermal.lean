@@ -1,18 +1,21 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
-import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate
+import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion
 
 set_option linter.style.header false
 
 /-!
-# Free thermal boundary of the connected observable Dyson series
+# Thermal trace coefficients of the observable Dyson series
 
-The constant coefficient is the free grand-canonical Gibbs connected
+The two-insertion coefficients agree with the unnormalized interacting trace
+Taylor coefficients after multiplication by the free partition function.
+The constant coefficient of the normalized connected series is the free grand-canonical Gibbs connected
 correlation of the two observable insertions in stable imaginary-time order.
 At equal times the first observable precedes the second, rather than using a
 half-symmetrized product. The disconnected subtraction uses the same Gibbs
 state as the two-observable expectation. No analytic continuation or
-interacting-series convergence is assumed.
+convergence of the normalized interacting series is assumed.
 -/
 
 namespace SecondQuantization.Fermionic
@@ -22,6 +25,93 @@ open scoped BigOperators
 noncomputable section
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
+
+private theorem interactionPicture_bilinearObservableInsertion_zero
+    (ε : Mode → ℝ) (τ : ℝ) (kernel : Mode → Mode → ℂ) :
+    Common.interactionPicture (fermionEnergy ε) (bilinearObservableInsertion ε 0 kernel) τ =
+      bilinearObservableInsertion ε τ kernel := by
+  change Common.heisenbergEvolve (fermionEnergy ε) τ (bilinearObservableInsertion ε 0 kernel) = _
+  have hzero (X : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) :
+      Common.heisenbergEvolve (fermionEnergy ε) 0 X = X :=
+    Common.interactionPicture_zero (fermionEnergy ε) X
+  simp only [bilinearObservableInsertion, externalFieldOperator_creation,
+    externalFieldOperator_annihilation, imaginaryTimeEvolve, hzero, map_sum, map_smul, map_mul]
+
+/-- At every order the free-partition-weighted composite Dyson coefficient
+is the Taylor coefficient of the actual unnormalized two-insertion thermal
+trace. The free energy includes the chemical potential, and both insertions
+are number neutral. The ordering is stable, including coincident times. -/
+theorem bilinearObservableDysonCoefficient_mul_partition_eq_trace
+    (ε : Mode → ℝ) (β μ τ τ' : ℝ) (h0 : 0 ≤ τ') (horder : τ' ≤ τ) (hβ : τ ≤ β)
+    (g : Common.QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) :
+    (QuantumTheory.eigenbasisPartitionFunction (fermionEnergy (fun i => ε i - μ)) β : ℂ) *
+      bilinearObservableDysonCoefficient ε β μ τ τ' g leftKernel rightKernel n =
+      Common.dysonTwoInsertionTraceCoeff (fermionEnergy (fun i => ε i - μ))
+        (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)
+        (Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 leftKernel))
+        (Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 rightKernel))
+        (β - τ) (τ - τ') τ' n := by
+  classical
+  let δ : Mode → ℝ := fun i => ε i - μ
+  let energy := fermionEnergy δ
+  let V := Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g
+  let A := bilinearObservableInsertion δ 0 leftKernel
+  let B := bilinearObservableInsertion δ 0 rightKernel
+  let Z : ℂ := QuantumTheory.eigenbasisPartitionFunction energy β
+  have hbare (kernel : Mode → Mode → ℂ) :
+      bilinearObservableInsertion δ 0 kernel = bilinearObservableInsertion ε 0 kernel := by
+    simp only [bilinearObservableInsertion, externalFieldOperator_creation,
+      externalFieldOperator_annihilation, imaginaryTimeEvolve_create, imaginaryTimeEvolve_annihilate,
+      Complex.ofReal_zero, zero_mul, neg_zero, Complex.exp_zero, one_smul]
+  rw [bilinearObservableDysonCoefficient_eq_shiftedDispersion ε β μ,
+    ← hbare leftKernel, ← hbare rightKernel]
+  change Z * intervalIntegral.orderedSimplexIntegral n β
+    (bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel) =
+      Common.dysonTwoInsertionTraceCoeff energy V
+        (Common.finiteContinuousOperatorAlgEquiv A) (Common.finiteContinuousOperatorAlgEquiv B)
+        (β - τ) (τ - τ') τ' n
+  rw [← intervalIntegral.orderedSimplexIntegral_smul]
+  apply Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff energy V A B n h0 horder hβ
+  · exact (intervalIntegral.measurableLocallyBounded_const Z).mul
+      (measurableLocallyBounded_bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel)
+  · intro σ hσ _
+    let ext : Fin 2 → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode := fun e =>
+      if e = 0 then bilinearObservableInsertion δ τ leftKernel
+      else bilinearObservableInsertion δ τ' rightKernel
+    let vertex : Fin n → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
+      fun i => -Common.interactionPicture energy V (σ i)
+    let X := ((Common.orderedExternalInsertionTimedEvents (E := 1)
+      (Common.twoPointExternalTimes τ τ') σ).map (Sum.elim ext vertex)).prod
+    have hG : bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel σ =
+        Common.finiteGibbsExpectation energy β X := by
+      have h := congrArg (Common.finiteGibbsExpectationLinearMap energy β)
+        (bilinearObservableTimedEventProduct_sum_eq_interaction δ τ τ'
+          leftKernel rightKernel g σ)
+      simpa only [bilinearObservableDysonIntegrand, sub_zero, Common.finiteGibbsExpectation,
+        map_sum, map_smul, smul_eq_mul, energy, X, ext, vertex, V] using h
+    have hZ : Z ≠ 0 := by
+      change (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) ≠ 0
+      rw [← Common.traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction]
+      exact Common.traceFock_diagonalEvolution_ne_zero energy β
+    have htrace : Z * Common.finiteGibbsExpectation energy β X =
+        ContinuousLinearMap.finiteDimensionalOperatorTrace
+          (Common.continuousDiagonalEvolution energy (-β) *
+            Common.finiteContinuousOperatorAlgEquiv X) := by
+      rw [Common.finiteGibbsExpectation_eq_trace_div,
+        Common.traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction,
+        Common.continuousDiagonalEvolution, ← map_mul,
+        Common.finiteDimensionalOperatorTrace_finiteContinuousOperator]
+      change Z * (_ / Z) = _
+      rw [mul_comm Z, div_mul_cancel₀ _ hZ]
+    change Z * bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel σ = _
+    rw [hG, htrace]
+    have hcut := Common.orderedExternalInsertionTimedEvents_prod_two_eq_cut τ' τ horder σ hσ ext vertex
+    change X = _ at hcut
+    rw [hcut]
+    simp only [map_mul, map_list_prod, List.map_take, List.map_drop, List.map_ofFn,
+      Function.comp_def, vertex, map_neg, Common.continuousInteractionPicture, ext,
+      ite_eq_left (show (0 : Fin 2) = 0 from rfl), ite_eq_right (show (1 : Fin 2) ≠ 0 by decide),
+      interactionPicture_bilinearObservableInsertion_zero, A, B, energy]
 
 private theorem constantCoeff_bilinearObservableDysonSeries
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
@@ -33,12 +123,11 @@ private theorem constantCoeff_bilinearObservableDysonSeries
   classical
   letI : Unique (Fin 0 → Common.QuarticVertexLabel Mode) := Pi.uniqueOfIsEmpty _
   rw [bilinearObservableDysonSeries, PowerSeries.constantCoeff_mk,
-    bilinearObservableDysonCoefficient, intervalIntegral.orderedSimplexIntegral_zero,
-    Fintype.sum_unique]
+    bilinearObservableDysonCoefficient, intervalIntegral.orderedSimplexIntegral_zero]
+  unfold bilinearObservableDysonIntegrand
+  rw [Fintype.sum_unique]
   simp only [pow_zero, Finset.univ_eq_empty, Finset.prod_empty, one_mul]
-  have ht : (fun e : Fin 2 => if e = 0 then τ else τ') =
-      Common.twoPointExternalTimes τ τ' := rfl
-  rw [ht, Common.orderedExternalInsertionTimedEvents_two_zero]
+  rw [Common.orderedExternalInsertionTimedEvents_two_zero]
   by_cases h : τ < τ' <;> simp [h, bilinearObservableTimedEventOperator]
 
 private theorem constantCoeff_externalInsertionVertexDysonSeries_observablePair

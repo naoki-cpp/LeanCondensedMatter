@@ -4,10 +4,8 @@ See [current status](second-quantization-status.md) and [module ownership](../ar
 
 ## Mathematical scope
 
-For diagonal `H₀`, `Common.matrixCoeff_heisenbergEvolve` multiplies entry `(m,n)`
-by `exp(τ(Eₘ − Eₙ))`. For an algebraic interaction,
-`Common.support_dysonCoeff_basisState_subset_reachableSupport` bounds the support
-of each column at fixed order, not the operator norm on the completion.
+[Diagonal evolution](second-quantization-status.md#algebraic-imaginary-time-evolution)
+acts on finite-support vectors, without requiring a bounded operator on the completion.
 
 Fermionic configurations are finite subsets; concrete CAR signs use a linear order.
 `Bosonic.comm_annihilate_create` holds on finite-support states for arbitrary modes.
@@ -34,14 +32,18 @@ For finite modes with `β(εᵢ − μ) > 0` at every mode, [fixed-order Gibbs s
 allows finite label support, arbitrary widths and any imaginary-time endpoint `τ ∈ ℝ`. The [connected logarithm](../../LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/LinkedCluster.lean)
 uses a finite label type, even widths and `τ = β`. For the normalized formal
 series `Z`, the connected sum equals `n! [λⁿ] log Z` even at order zero.
-This does not prove convergence in the coupling.
+[Dyson evolution](../../LeanCondensedMatter/SecondQuantization/Bosonic/Perturbation/DysonGibbsSeries.lean)
+uses `H₀` while the Gibbs weight uses `H₀ − μN`. Even width alone does not
+give number conservation. No interacting partition function or
+[convergence in the coupling](completed-space-and-infinite-mode.md#interacting-fock-domains-and-convergence)
+follows from the formal logarithm.
 
 ## Research directions
 
 - [Analytic insertions](linked-cluster-theorem.md#analytic-thermal-insertion-traces): match signed products
   to finite traces with the correct [equal-time convention](thermal-expectation-architecture.md#imaginary-time-and-response)
   before normalization and the analytic source construction.
-- [Two-point chains](linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants):
+- [Two-point chains](linked-cluster-theorem.md#two-point-series-and-self-energy):
   factor through bridge components and amputate external lines to identify the self-energy.
 - [Completed Fock theory](completed-space-and-infinite-mode.md#open-work): control interacting
   domains and Dyson convergence; thermodynamic limits need separate estimates.

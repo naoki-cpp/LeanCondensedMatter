@@ -5,10 +5,12 @@ evidence for keeping, generalizing or replacing a declaration in one catalog.
 
 ## Identify the declaration
 
-Match completed results and retained APIs by fully qualified name, never by
-substring. Accept a short name only if it identifies one declaration. Report
-missing names and list candidates for ambiguous ones without changing review
-status. A shared short name must not remove two results from the review queue.
+The [catalog checks](../../scripts/check_declaration_catalog.py) verify exact
+declaration names, completed source files and retained declaration kinds.
+The [theorem audit](../../scripts/TheoremCatalog.lean) can still infer a
+completed mention from a substring or a short name in prose. Derive review
+flags from validated entries instead. Listing “A.fooBar” must not mark
+“A.foo” complete. Report ambiguous short names without changing review status.
 
 ## Distinguish assumptions from axioms
 
@@ -21,9 +23,10 @@ the statement and proof without the premise; a usage count is not a proof.
 
 ## Connect evidence to decisions
 
-A terminal theorem is not used by another audited proof, but a compiled
-definition or opaque declaration can still use it. Link the theorem to each such
-consumer or explain its exclusion. For the same build and import scope, the
+A terminal theorem has no direct consumer among audited proof bodies. The
+compiled-consumer list also counts references in source-backed definitions,
+opaque bodies and theorem-valued projections. It does not certify that a
+public API is unused downstream. For the same build and import scope, the
 Explorer and catalog should agree on unresolved terminal results, single-consumer
 helpers and direct wrappers, and show retained candidates separately for review.
 
