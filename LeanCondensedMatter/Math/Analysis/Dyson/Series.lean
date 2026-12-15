@@ -116,7 +116,7 @@ theorem evolution_congr {V W : ℝ → A} {t : ℝ}
       rw [Set.uIcc_of_le hs.1]
       intro r hr
       have hr' : r ∈ Set.Icc 0 t := ⟨hr.1, hr.2.trans hs.2⟩
-      rw [h hr', ih hr']
+      exact congrArg₂ (· * ·) (h hr') (ih hr')
   exact fun s hs => tsum_congr fun n => congrArg ((lam ^ n) • ·) (hc n hs)
 
 /-- The generic Dyson evolution starts at the algebra unit. -/
@@ -234,8 +234,8 @@ theorem exists_continuousBoundedInteraction_extension {V : ℝ → A} {t : ℝ}
     (ht : 0 ≤ t) (hV : ContinuousOn V (Icc 0 t)) (hOne : ‖(1 : A)‖ ≤ 1) :
     ∃ W M, EqOn V W (Icc 0 t) ∧ ContinuousBoundedInteraction W t M := by
   obtain ⟨M, hM⟩ := exists_continuousBoundedInteraction _ ht
-    (Continuous.Icc_extend' (h := ht) (continuousOn_iff_continuous_restrict.mp hV)) hOne
-  exact ⟨_, M, fun _ hs => (IccExtend_of_mem ht _ hs).symm, hM⟩
+    (Continuous.Icc_extend' (h := ht) (continuousOn_iff_continuous_domRestrict.mp hV)) hOne
+  exact ⟨_, M, fun _ hs => (IccExtend_of_mem ht ((Icc 0 t).domRestrict V) hs).symm, hM⟩
 
 end Dyson
 

@@ -12,23 +12,9 @@ set_option linter.style.header false
 /-!
 # General bounded time-dependent perturbations
 
-This module owns the bounded interaction-picture time evolution for a general time-dependent
-perturbation
-
-`H_λ(t) = H₀ + λ V(t)`
-
-without assuming a separated source form such as `f(t) B`. Its interaction-picture representative is
-
-`V_I(t) = U₀(-t) V(t) U₀(t)`.
-
-The generic Dyson recursion uses `Dₙ₊₁(t) = -∫₀ᵗ V_I(s) Dₙ(s) ds`, so the physical scalar coupling
-is `λ i / ℏ`. Consequently the propagator solves the corresponding Volterra equation and its first
-variation is
-
-`K_V(t) = -(i / ℏ) ∫₀ᵗ V_I(s) ds`.
-
-Source-coupled perturbations are downstream specializations obtained by choosing, for example,
-`V(t) = -f(t) B`.
+For `H_λ(t) = H₀ + λ V(t)`, set `V_I(t) = U₀(-t) V(t) U₀(t)`. The minus sign in the
+Dyson recursion leaves physical scalar coupling `λ i / ℏ` and first variation
+`K_V(t) = -(i / ℏ) ∫₀ᵗ V_I(s) ds`. The source form `V(t) = -f(t) B` is a specialization.
 
 The unperturbed dynamics are supplied as a one-parameter unitary group, without assuming a bounded
 generator. The Volterra equation only needs norm continuity of `V_I` on `[0,t]`; quantitative
@@ -115,11 +101,11 @@ theorem timeDependentInteractionPropagator_eq_one_sub_integral_of_continuousOn
   unfold timeDependentInteractionPropagator
   rw [hU (right_mem_Icc.mpr ht), Dyson.evolution_eq_one_sub_integral_of_bound hM
     (right_mem_Icc.mpr ht)]
-  congr 2
+  refine congrArg (fun x : H →L[ℂ] H => 1 - timeDependentPhysicalDysonCoupling hbar lam • x) ?_
   apply intervalIntegral.integral_congr
   rw [uIcc_of_le ht]
   intro s hs
-  rw [hW hs, hU hs]
+  exact (congrArg₂ (· * ·) (hW hs) (hU hs)).symm
 
 /-- The physical interaction-picture propagator has the generic Dyson remainder bound
 after retaining degrees less than `p`. -/
