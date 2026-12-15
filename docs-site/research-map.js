@@ -348,7 +348,8 @@ export function renderResearchMap(onOpenDeclaration, onRegionChange, { breadcrum
     showDeclarationCount(region?.module.visibleCounts ?? hierarchy.root.visibleCounts);
     onRegionChange(region?.moduleName ?? null, browseMap);
     parentControl.disabled = !region;
-    const backLabel = region?.parent ? "Back to parent region" : "Back to whole map";
+    const backLabel = region?.parent ? "Back to parent region" :
+      onReturnToOverview ? "Back to module overview" : "Back to whole map";
     parentControl.setAttribute("aria-label", backLabel);
     parentControl.title = region ? backLabel : "Already at the whole map";
     populatePicker(region);
@@ -465,7 +466,7 @@ export function renderResearchMap(onOpenDeclaration, onRegionChange, { breadcrum
     head.append(element("small", "", [kind, parts.join(".")].filter(Boolean).join(" · ")), title);
     const actions = element("div", "declaration-detail-actions");
     actions.append(graph);
-    appendRoadmapLinks(actions, name, catalog);
+    appendRoadmapLinks(actions, name, catalog, Boolean(onReturnToOverview));
     const source = declarationSourceLink(point.entry);
     if (source) head.prepend(source);
     detail.replaceChildren(head, ...declarationStatement(point.entry), actions,
@@ -587,8 +588,7 @@ export function renderResearchMap(onOpenDeclaration, onRegionChange, { breadcrum
       navigation.pan(shift[0] * 70, shift[1] * 70);
       draw();
     } else if (event.key === "0" || event.key === "Escape") {
-      reset();
-      publishSelection();
+      returnToWholeMap();
     }
     else {
       const factor = zoomFactorForKey(event.key);
@@ -603,8 +603,8 @@ export function renderResearchMap(onOpenDeclaration, onRegionChange, { breadcrum
   const zoomIn = button("+", () => zoomBy(ZOOM_STEP), "map-zoom-button");
   zoomIn.setAttribute("aria-label", "Zoom in");
   const home = button("⌂", returnToWholeMap, "map-zoom-button");
-  home.setAttribute("aria-label", "Whole map");
-  home.title = "Whole map";
+  home.title = onReturnToOverview ? "Module overview" : "Whole map";
+  home.setAttribute("aria-label", home.title);
   controls.append(parentControl, zoomOut, zoomIn, home);
   stage.append(canvas, ...labels.values(), hoverLabel);
   const overviewFooter = element("div", "research-map-overview");

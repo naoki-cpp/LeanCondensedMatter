@@ -659,6 +659,7 @@ function summaryChip(text) {
 }
 
 function regionGroup(moduleName) {
+  if (!moduleName || moduleName === "LeanCondensedMatter") return null;
   const canonical = moduleName.startsWith("LeanCondensedMatter.")
     ? moduleName : "LeanCondensedMatter." + moduleName;
   return moduleSummary?.find((group) => group.module !== "LeanCondensedMatter" &&
@@ -973,6 +974,19 @@ async function restoreLocation() {
   const scoped = !location.hash && scopedGroup?.path;
   const needsDeclarations = !imports && !scoped && (location.hash || params.has("browse") ||
     params.has("module") || params.has("declaration") || history.state?.mapSelection);
+  let scopedOverview;
+  if (scoped && !moduleOverview) {
+    try {
+      scopedOverview = await loadRegionOverview(scopedGroup);
+    } catch (error) {
+      if (revision === locationRevision) {
+        console.error(error);
+        showOverview({ historyEntry: false, browse: requestedBrowse });
+      }
+      return;
+    }
+    if (revision !== locationRevision) return;
+  }
   if (needsDeclarations && !moduleOverview) {
     try {
       await ensureDeclarations();
@@ -990,9 +1004,9 @@ async function restoreLocation() {
     hasImports: state.moduleCatalog.length > 0,
     hasImport: (name) => state.moduleByName.has(name),
     hasDeclaration: (name) => state.theoremByName.has(name) ||
-      Boolean(scoped && name === params.get("declaration")),
+      Boolean(scopedOverview?.hasDeclaration(name)),
     hasModule: (name) => name === "LeanCondensedMatter" || moduleOverview?.hasModule(name) ||
-      Boolean(regionGroup(name)),
+      Boolean(scopedOverview?.hasModule(name)),
     hasGraphModule: (name) => state.theoremCatalog.some((entry) => entry.module === name),
   });
   state.direction = route.direction;

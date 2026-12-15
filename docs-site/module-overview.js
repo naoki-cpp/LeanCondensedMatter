@@ -143,6 +143,9 @@ export function createModuleOverview({ catalog, modules = [], onOpenDeclaration,
     hasModule(moduleName) {
       return tree.find(moduleName) !== null;
     },
+    hasDeclaration(name) {
+      return catalog.some((entry) => entry.name === name);
+    },
     prepare,
   };
 }

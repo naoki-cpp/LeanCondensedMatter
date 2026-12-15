@@ -1,4 +1,5 @@
 import { modulePath } from "./declaration-hierarchy.js";
+import { catalogData } from "./catalog-data.js";
 
 export function resolveReferences(catalog, references) {
   const exact = new Map();
@@ -52,11 +53,16 @@ export function loadRoadmap() {
 }
 
 const catalogs = new WeakMap();
-export async function appendRoadmapLinks(container, name, catalog) {
-  if (!catalogs.has(catalog)) {
+let globalReferences;
+export async function appendRoadmapLinks(container, name, catalog, scoped = false) {
+  if (scoped) {
+    globalReferences ??= Promise.all([loadRoadmap(), catalogData.search().then((entries) => entries ?? catalogData.load())])
+      .then(([data, entries]) => resolveReferences(entries, data.references).byDeclaration)
+      .catch(() => { globalReferences = undefined; return new Map(); });
+  } else if (!catalogs.has(catalog)) {
     catalogs.set(catalog, loadRoadmap().then(data => resolveReferences(catalog, data.references).byDeclaration).catch(() => new Map()));
   }
-  const ids = (await catalogs.get(catalog)).get(name);
+  const ids = (await (scoped ? globalReferences : catalogs.get(catalog))).get(name);
   if (!ids || !container.isConnected) return;
   for (const id of ids) {
     const link = document.createElement("a");
