@@ -137,5 +137,17 @@ theorem imaginaryTimeEvolve_occupationConjugate_dGamma_eq_bilinearObservableInse
   simp only [imaginaryTimeEvolve, bilinearObservableInsertion, externalFieldOperator_creation,
     externalFieldOperator_annihilation, map_sum, map_smul, map_mul]
 
+/-- At zero imaginary time the bilinear kernel of a one-particle operator
+is precisely its exterior second quantization in occupation coordinates. -/
+theorem bilinearObservableInsertion_zero_eq_occupationConjugate_dGamma
+    {H : Type*} [AddCommGroup H] [Module ℂ H]
+    (b : Module.Basis Mode ℂ H) (A : H →ₗ[ℂ] H) (ε : Mode → ℝ) :
+    bilinearObservableInsertion ε 0 (fun i j => b.repr (A (b j)) i) =
+      AlgebraicFock.occupationConjugate b (AlgebraicFock.dGamma H A) := by
+  rw [AlgebraicFock.occupationConjugate_dGamma_eq_sum]
+  simp only [bilinearObservableInsertion, externalFieldOperator_creation,
+    externalFieldOperator_annihilation, imaginaryTimeEvolve_create, imaginaryTimeEvolve_annihilate,
+    Complex.ofReal_zero, zero_mul, neg_zero, Complex.exp_zero, one_smul]
+
 end
 end SecondQuantization.Fermionic
