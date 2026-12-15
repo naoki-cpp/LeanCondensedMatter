@@ -55,8 +55,8 @@ theorem momentFromCumulant_cumulantFromMoment (m : Finset α → R)
     {S : Finset α} (hS : S ≠ ⊥) :
     momentFromCumulant (cumulantFromMoment m) S = m S := by
   refine eq_on_nonempty_of_weightedPartitionSum_eq
-    (fun _ π => mu R π ⊤) (fun _ _ => by rw [mu_self])
-    (momentFromCumulant (cumulantFromMoment m)) m ?_ hS
+    (fun _ π => mu R π ⊤) (momentFromCumulant (cumulantFromMoment m)) m
+    (fun _ _ _ => by rw [mu_self]; exact isRegular_one.left) ?_ hS
   intro T _ hT
   simpa only [cumulantFromMoment, ite_eq_right (show T ≠ ∅ from hT)] using
     (cumulantFromMoment_momentFromCumulant (cumulantFromMoment m) hT)
