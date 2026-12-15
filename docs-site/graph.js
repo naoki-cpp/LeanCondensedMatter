@@ -1286,10 +1286,14 @@ function bindEvents() {
 
 function ensureDeclarations() {
   if (!declarationRequest) {
-    declarationRequest = catalogData.load().then((entries) => {
-      state.theoremCatalog = entries.map(normalizeEntry).sort((a, b) => a.name.localeCompare(b.name));
-      if (state.theoremCatalog.length === 0) throw new Error("declaration catalog is empty");
-      state.theoremByName = new Map(state.theoremCatalog.map((entry) => [entry.name, entry]));
+    declarationRequest = Promise.all(moduleSummary.map(loadRegionRows)).then((regions) => {
+      const entries = regions.flatMap((region) => [...region.values()]);
+      const byName = new Map(entries.map((entry) => [entry.name, entry]));
+      if (!entries.length || byName.size !== entries.length) {
+        throw new Error("invalid combined declaration regions");
+      }
+      state.theoremCatalog = entries.sort((a, b) => a.name.localeCompare(b.name));
+      state.theoremByName = byName;
       visibilityKey = undefined;
       if (state.graphKind === "theorems") {
         state.catalog = state.theoremCatalog;

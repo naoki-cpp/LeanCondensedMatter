@@ -1,48 +1,5 @@
 const BASE_URL = "https://raw.githubusercontent.com/naoki-cpp/LeanCondensedMatter/graph-data/";
 
-function decodeCompactIndex(index) {
-  const { moduleNames, declarations } = index;
-  if (!Array.isArray(moduleNames) || !moduleNames.every((name) => typeof name === "string") ||
-      !declarations.every((row) => row && typeof row.name === "string")) {
-    throw new Error("invalid compact declaration index");
-  }
-  const names = declarations.map((row) => row.name);
-  if (new Set(names).size !== names.length) throw new Error("duplicate declaration name");
-
-  function reference(id, external = false) {
-    if (external && typeof id === "string") return id;
-    if (!Number.isInteger(id) || id < 0 || id >= names.length) {
-      throw new Error("invalid declaration reference");
-    }
-    return names[id];
-  }
-
-  const rows = declarations.map((row) => {
-    const module = moduleNames[row.module];
-    if (!Number.isInteger(row.module) || typeof module !== "string") {
-      throw new Error("invalid declaration module");
-    }
-    const typeIds = row.typeDependencies ?? [];
-    const valueIds = row.valueDependencies ?? [];
-    const dependencyIds = [...new Set([...typeIds, ...valueIds])].sort((a, b) => a - b);
-    return {
-      ...row, module,
-      sourceFile: Object.hasOwn(row, "sourceFile") ? row.sourceFile : module.replaceAll(".", "/") + ".lean",
-      typeDependencies: typeIds.map((id) => reference(id)),
-      valueDependencies: valueIds.map((id) => reference(id)),
-      dependencies: dependencyIds.map((id) => reference(id)),
-      dependents: [],
-      compiledConsumers: (row.compiledConsumers ?? []).map((id) => reference(id, true)),
-      directWrapperOf: row.directWrapperOf == null ? null : reference(row.directWrapperOf, true),
-    };
-  });
-  const byName = new Map(rows.map((row) => [row.name, row]));
-  for (const row of rows) {
-    for (const dependency of row.dependencies) byName.get(dependency).dependents.push(row.name);
-  }
-  return rows;
-}
-
 function decodeSearchIndex(index) {
   if (!index || index.version !== 1 || !Array.isArray(index.moduleNames) ||
       !index.moduleNames.every((name) => typeof name === "string") ||
@@ -68,8 +25,6 @@ function decodeSearchIndex(index) {
 }
 
 export function createCatalogData(fetchData = (...args) => fetch(...args), base = BASE_URL) {
-  let modules = {};
-  let statementModules = {};
   const requests = new Map();
   let searchRequest;
 
@@ -145,7 +100,7 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
         dependents: (row.dependents ?? []).map(reference),
         compiledConsumers: (row.compiledConsumers ?? []).map(reference),
         directWrapperOf: row.directWrapperOf == null ? null : reference(row.directWrapperOf),
-        // Bind details to this snapshot even when the global catalog is loaded later.
+        // Bind statement paths to the region snapshot.
         detailShard: index.modules[module] ?? null,
         originalShard: index.statementModules[module],
       };
@@ -156,37 +111,12 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
     return rows;
   }
 
-  async function load() {
-    const response = await fetchData(base + "declaration-index-v3.json", { cache: "no-cache" });
-    if (!response.ok) throw new Error("failed to load declaration index: " + response.status);
-    const index = await response.json();
-    if (!index || index.version !== 3 || !Array.isArray(index.declarations) ||
-        !index.modules || typeof index.modules !== "object" || Array.isArray(index.modules)) {
-      throw new Error("unsupported declaration index");
-    }
-    if (!index.statementModules ||
-        typeof index.statementModules !== "object" || Array.isArray(index.statementModules)) {
-      throw new Error("invalid declaration statement index");
-    }
-    const declarations = decodeCompactIndex(index);
-    if (declarations.some((entry) =>
-        !Object.hasOwn(index.statementModules, entry.module) ||
-        !/^declaration-statements\/[a-f0-9]{64}\.json$/u.test(index.statementModules[entry.module]))) {
-      throw new Error("missing declaration statement module");
-    }
-    modules = index.modules;
-    statementModules = index.statementModules;
-    return declarations;
-  }
-
   function shardPath(entry) {
-    if (Object.hasOwn(entry, "detailShard")) return entry.detailShard;
-    return Object.hasOwn(modules, entry.module) ? modules[entry.module] : null;
+    return entry.detailShard ?? null;
   }
 
   function textShardPath(entry) {
-    if (Object.hasOwn(entry, "originalShard")) return entry.originalShard;
-    return Object.hasOwn(statementModules, entry.module) ? statementModules[entry.module] : null;
+    return entry.originalShard ?? null;
   }
 
   function hasDeferredStatement(entry) {
@@ -249,7 +179,7 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
       structuredUnavailable: structured.unavailable };
   }
 
-  return { overview, search, directory, region, load, hasDeferredStatement, statement, presentation };
+  return { overview, search, directory, region, hasDeferredStatement, statement, presentation };
 }
 
 export const catalogData = createCatalogData();

@@ -109,82 +109,47 @@ class CatalogTests(unittest.TestCase):
             cache.write_text("not JSON", encoding="utf-8")
             self.assertEqual(cached_presentations(cache, first), {})
 
-    def test_explorer_index_and_shards_round_trip(self):
+    def test_region_indexes_and_statement_shards_round_trip(self):
         rows = fixture()
-        rows[0]["structuredStatement"] = {"version": 1, "text": "∀ x, x = x"}
-        rows[1]["structuredStatement"] = None
-        rows[2]["module"] = "LeanCondensedMatter.Other"
-        rows[2]["structuredStatement"] = {"version": 1, "text": "ℂ"}
-        rows[3]["structuredStatement"] = None
-        with tempfile.TemporaryDirectory() as directory:
-            destination = Path(directory)
-            export_explorer_data(rows, destination)
-            index_path = destination / "declaration-index-v3.json"
-            original = index_path.read_bytes()
-            index = json.loads(original)
-            self.assertEqual(index["version"], 3)
-            self.assertEqual(len(index["modules"]), 2)
-            self.assertTrue(all("structuredStatement" not in row
-                                for row in index["declarations"]))
-            shards = {}
-            for module, path in index["modules"].items():
-                payload = (destination / path).read_bytes()
-                self.assertEqual(Path(path).stem, sha256(payload).hexdigest())
-                shards[module] = json.loads(payload)
-            rebuilt = {row["name"]: shards.get(index["moduleNames"][row["module"]], {}).get(row["name"])
-                       for row in index["declarations"]}
-            self.assertEqual(rebuilt, {row["name"]: row["structuredStatement"] for row in rows})
-            export_explorer_data(rows, destination)
-            self.assertEqual(index_path.read_bytes(), original)
-
-    def test_compact_explorer_index_preserves_visible_graph(self):
-        rows = fixture()
-        rows[0].update(compiledConsumers=["b", "External.consumer"], directWrapperOf="c",
+        rows[0].update(statement="∀ x, x = x", structuredStatement={"version": 1},
+                       compiledConsumers=["b", "External.consumer"], directWrapperOf="c",
                        axioms=[], terminal=True, docString="documentation",
-                       externalAxioms=["unused"], structuredStatement={"version": 1})
-        with tempfile.TemporaryDirectory() as directory:
-            destination = Path(directory)
-            export_explorer_data(list(reversed(rows)), destination)
-            data = json.loads((destination / "declaration-index-v3.json").read_bytes())
-            self.assertEqual(data["version"], 3)
-            self.assertEqual(data["moduleNames"], ["LeanCondensedMatter.Fixture"])
-            first = data["declarations"][0]
-            self.assertEqual(first["name"], "a")
-            self.assertEqual(first["module"], 0)
-            self.assertEqual(first["typeDependencies"], [1])
-            self.assertEqual(first["valueDependencies"], [2])
-            self.assertEqual(first["compiledConsumers"], [1, "External.consumer"])
-            self.assertEqual(first["directWrapperOf"], 2)
-            self.assertEqual(first["axioms"], [])
-            self.assertTrue(first["terminal"])
-            self.assertEqual(first["docString"], "documentation")
-            for key in ("dependencies", "dependents", "externalAxioms",
-                        "sourceFile", "structuredStatement", "statement", "projection"):
-                self.assertNotIn(key, first)
-            self.assertIn("LeanCondensedMatter.Fixture", data["modules"])
-
-    def test_original_statements_are_deferred_in_v3(self):
-        rows = fixture()
-        rows[0]["statement"] = "∀ x, x = x"
-        rows[0]["structuredStatement"] = {"version": 1}
-        rows[2]["module"] = "LeanCondensedMatter.Other"
+                       externalAxioms=["unused"])
+        rows[2].update(module="LeanCondensedMatter.Other", structuredStatement={"version": 1})
         with tempfile.TemporaryDirectory() as directory:
             destination = Path(directory)
             export_explorer_data(rows, destination)
-            path = destination / "declaration-index-v3.json"
-            original = path.read_bytes()
-            data = json.loads(original)
-            self.assertEqual(data["version"], 3)
-            self.assertTrue(all("statement" not in row for row in data["declarations"]))
-            self.assertEqual(set(data["statementModules"]), {row["module"] for row in rows})
-            for module, shard in data["statementModules"].items():
-                payload = (destination / shard).read_bytes()
-                self.assertEqual(Path(shard).stem, sha256(payload).hexdigest())
-                self.assertEqual(json.loads(payload), {row["name"]: row["statement"]
-                                                      for row in rows if row["module"] == module})
-            self.assertEqual(len(data["modules"]), 1)
+            summary_path = destination / "module-summary.json"
+            original = summary_path.read_bytes()
+            summary = json.loads(original)
+            rebuilt = {}
+            for group in summary["groups"]:
+                region = json.loads((destination / group["path"]).read_bytes())
+                for row in region["declarations"]:
+                    name = region["names"][row["name"]]
+                    module = region["moduleNames"][row["module"]]
+                    raw = json.loads((destination / region["statementModules"][module]).read_bytes())
+                    structured_path = region["modules"].get(module)
+                    structured = (json.loads((destination / structured_path).read_bytes())
+                                  if structured_path else {})
+                    rebuilt[name] = (row, raw[name], structured.get(name))
+                    self.assertNotIn("statement", row)
+                    self.assertNotIn("structuredStatement", row)
+                    self.assertNotIn("externalAxioms", row)
+                if group["module"] == "LeanCondensedMatter.Fixture":
+                    first = region["declarations"][0]
+                    self.assertEqual([region["names"][i] for i in first["compiledConsumers"]],
+                                     ["b", "External.consumer"])
+                    self.assertEqual(region["names"][first["directWrapperOf"]], "c")
+                    self.assertEqual(first["axioms"], [])
+                    self.assertTrue(first["terminal"])
+                    self.assertEqual(first["docString"], "documentation")
+            self.assertEqual(set(rebuilt), {row["name"] for row in rows})
+            for row in rows:
+                self.assertEqual(rebuilt[row["name"]][1:],
+                                 (row["statement"], row.get("structuredStatement")))
             export_explorer_data(list(reversed(rows)), destination)
-            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(summary_path.read_bytes(), original)
 
     def test_root_module_summary_aggregates_without_declaration_names(self):
         rows = fixture()
