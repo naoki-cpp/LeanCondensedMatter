@@ -149,6 +149,14 @@ The advanced term reverses the current order. No adjoint or trace is needed. -/
 def bastinOperatorKernelFromPropagators {A : Type*} [Ring A] (J K retarded advanced : A) : A :=
   (J * retarded ^ 2 * K - K * advanced ^ 2 * J) * (retarded - advanced)
 
+/-- Exchanging both the vertices and the spectral sides leaves the Bastin polynomial unchanged.
+This is a finite-regulator algebraic identity, not time reversal. -/
+theorem bastinOperatorKernelFromPropagators_swap {A : Type*} [Ring A] (J K R A' : A) :
+    bastinOperatorKernelFromPropagators K J A' R =
+      bastinOperatorKernelFromPropagators J K R A' := by
+  unfold bastinOperatorKernelFromPropagators
+  rw [← neg_sub (J * R ^ 2 * K) (K * A' ^ 2 * J), ← neg_sub R A', neg_mul_neg]
+
 /-- Static Kubo–Bastin kernel at fixed broadening, before applying the physical
 prefactor and trace (Bastin et al., [1971](https://doi.org/10.1016/S0022-3697(71)80147-6)).
 This is the same polynomial used with finite spectral projectors. -/

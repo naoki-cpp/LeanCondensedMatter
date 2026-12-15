@@ -114,6 +114,16 @@ Annotated reference list. One entry per source: full citation, what it is used f
   - **Caveat:** The conventional I/II integrals are not the overlap-free surface/sea integrals.
     No magnetic-density derivative or zero-broadening limit follows from these trace identities.
 
+- **V. Bonbien and A. Manchon.** “Theory of Perturbatively Nonlinear Quantum Transport I:
+  General Formulation and Structure of the Retarded Correlator.”
+  [DOI:10.48550/arXiv.2202.05379](https://doi.org/10.48550/arXiv.2202.05379).
+  - **Project use:** [Appendix E, Eqs. (E1)–(E5)](https://arxiv.org/pdf/2202.05379#page=43)
+    gives the spectral side convention, the Fourier relation and the retarded/advanced adjoint
+    pairing. At a fixed real regulator, `Streda.TraceKernel` uses this pairing and the cyclic trace
+    to preserve real Bastin weights for self-adjoint vertices.
+  - **Scope:** Exchanging the resolvent sides transposes the Bastin vertices without magnetic-field
+    reversal. No nonlinear response theorem, distributional boundary value or DC limit is used.
+
 ### Massive-Dirac mechanisms and the Smrčka–Středa bridge
 
 - **I. A. Ado, I. A. Dmitriev, P. M. Ostrovsky, and M. Titov.** “Anomalous Hall effect with
