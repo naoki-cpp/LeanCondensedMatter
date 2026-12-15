@@ -145,38 +145,6 @@ EXPLORER_FIELDS = (
 )
 
 
-def compact_explorer_index(declarations, shards, statement_modules):
-    """Encode each project declaration name once and derive reverse/union edges in the reader."""
-    declarations = sorted(declarations, key=lambda row: row["name"])
-    names = {row["name"]: i for i, row in enumerate(declarations)}
-    module_names = sorted({row["module"] for row in declarations})
-    module_ids = {name: i for i, name in enumerate(module_names)}
-    rows = []
-    for declaration in declarations:
-        module = declaration["module"]
-        row = {key: declaration[key] for key in EXPLORER_FIELDS if key in declaration}
-        row["name"] = declaration["name"]
-        row["module"] = module_ids[module]
-        source_file = module.replace(".", "/") + ".lean"
-        if declaration.get("sourceFile") != source_file:
-            row["sourceFile"] = declaration.get("sourceFile")
-        for key in ("typeDependencies", "valueDependencies"):
-            refs = declaration.get(key, [])
-            if refs:
-                row[key] = [names[name] for name in refs]
-        # Audit consumers and wrapper targets can refer to names outside the graph.
-        if declaration.get("compiledConsumers"):
-            row["compiledConsumers"] = [names.get(name, name)
-                                        for name in declaration["compiledConsumers"]]
-        if declaration.get("directWrapperOf") is not None:
-            name = declaration["directWrapperOf"]
-            row["directWrapperOf"] = names.get(name, name)
-        rows.append(row)
-    return {"version": 3, "moduleNames": module_names,
-            "modules": shards, "statementModules": statement_modules,
-            "declarations": rows}
-
-
 def write_statement_shards(declarations, destination):
     """Store the original Lean types separately from structured presentations."""
     directory = destination / "declaration-statements"
@@ -296,8 +264,6 @@ def export_explorer_data(declarations, destination):
     # Content-addressed shard names let clients detect a publication change
     # instead of accidentally combining incompatible declaration snapshots.
     statement_modules = write_statement_shards(declarations, destination)
-    compact = compact_explorer_index(declarations, modules, statement_modules)
-    (destination / "declaration-index-v3.json").write_bytes(compact_json(compact))
     summary = explorer_module_summary(declarations)
     paths = write_region_indexes(declarations, destination, modules, statement_modules)
     for group in summary["groups"]:

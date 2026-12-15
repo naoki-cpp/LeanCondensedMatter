@@ -11,109 +11,91 @@ const response = (value, status = 200) => ({
   status, ok: status === 200, json: async () => value,
 });
 
-test("missing full index does not request a legacy format", async () => {
-  const calls = [];
-  const data = createCatalogData(async (url) => {
-    calls.push(url);
-    return response(null, 404);
-  }, base);
-  await assert.rejects(data.load(), /failed to load declaration index: 404/);
-  assert.deepEqual(calls, [base + "declaration-index-v3.json"]);
-});
+const textPath = "declaration-statements/" + "b".repeat(64) + ".json";
+const regionPath = "declaration-regions/" + "c".repeat(64) + ".json";
+const group = { module: "M", path: regionPath };
+const split = {
+  version: 1, region: "M", names: ["A", "B"], modules: { M: path },
+  statementModules: { M: textPath }, moduleNames: ["M"],
+  declarations: [{ name: 0, module: 0 }, { name: 1, module: 0 }],
+};
 
-test("rejects unsupported index schemas and invalid shard paths", async () => {
-  const invalid = createCatalogData(async () => response({ ...split, version: 1 }), base);
-  await assert.rejects(invalid.load(), /unsupported/);
+test("rejects unsupported region schemas and invalid shard paths", async () => {
+  const invalid = createCatalogData(async () => response({ ...split, version: 99 }), base);
+  await assert.rejects(invalid.region(group), /invalid declaration region/);
   const unsafe = createCatalogData(async () => response({ ...split, modules: { M: "../x" } }), base);
-  const [entry] = await unsafe.load();
+  const [entry] = await unsafe.region(group);
   await assert.rejects(unsafe.statement(entry), /invalid declaration detail path/);
 });
 
-test("decodes compact references, reconstructs reverse edges and preserves audit status", async () => {
+test("decodes regional references and preserves audit status", async () => {
   const compact = {
-    version: 3, modules: { M: path }, moduleNames: ["M", "N"],
-    statementModules: { M: path.replace("declaration-details", "declaration-statements"),
-      N: path.replace("declaration-details", "declaration-statements") },
+    ...split, names: ["A", "B", "C", "External.consumer"],
     declarations: [
-      { name: "A", module: 0, kind: "theorem", axioms: [],
+      { name: 0, module: 0, kind: "theorem", axioms: [],
         typeDependencies: [1], valueDependencies: [1, 2], directWrapperOf: 1,
-        compiledConsumers: [2, "External.consumer"], docString: "docs" },
-      { name: "B", module: 0, typeDependencies: [0] },
-      { name: "C", module: 1, sourceFile: "custom.lean" },
+        compiledConsumers: [2, 3], docString: "docs", dependents: [1] },
+      { name: 1, module: 0, typeDependencies: [0], dependents: [0] },
     ],
   };
-  const calls = [];
-  const data = createCatalogData(async (url) => {
-    calls.push(url);
-    return response(url.endsWith("declaration-index-v3.json") ? compact : { A: structure });
-  }, base);
-  const [first, second, third] = await data.load();
-  assert.deepEqual(first, {
-    name: "A", module: "M", kind: "theorem", axioms: [],
-    typeDependencies: ["B"], valueDependencies: ["B", "C"], directWrapperOf: "B",
-    compiledConsumers: ["C", "External.consumer"], docString: "docs",
-    sourceFile: "M.lean", dependencies: ["B", "C"], dependents: ["B"],
-  });
+  const data = createCatalogData(async () => response(compact), base);
+  const [first, second] = await data.region(group);
+  assert.equal(first.name, "A");
+  assert.deepEqual(first.dependencies, ["B", "C"]);
+  assert.deepEqual(first.typeDependencies, ["B"]);
+  assert.deepEqual(first.valueDependencies, ["B", "C"]);
+  assert.deepEqual(first.compiledConsumers, ["C", "External.consumer"]);
+  assert.equal(first.directWrapperOf, "B");
+  assert.deepEqual(first.axioms, []);
+  assert.deepEqual(first.dependents, ["B"]);
   assert.deepEqual(second.dependents, ["A"]);
-  assert.deepEqual(third.dependents, ["A"]);
-  assert.equal(third.sourceFile, "custom.lean");
-  assert.equal(third.axioms, undefined);
-  assert.deepEqual(calls, [base + "declaration-index-v3.json"]);
-  assert.deepEqual(await data.statement(first), structure);
 });
 
-test("rejects out-of-range compact references", async () => {
+test("rejects out-of-range region references", async () => {
   const data = createCatalogData(async () => response({
-    version: 3, modules: {}, moduleNames: ["M"], statementModules: { M: textPath },
-    declarations: [{ name: "A", module: 0, typeDependencies: [1] }],
+    ...split, declarations: [{ name: 0, module: 0, typeDependencies: [9] }],
   }), base);
-  await assert.rejects(data.load(), /invalid declaration reference/);
+  await assert.rejects(data.region(group), /invalid region reference/);
 });
 
-const textPath = "declaration-statements/" + "b".repeat(64) + ".json";
-const split = {
-  version: 3, modules: { M: path }, statementModules: { M: textPath },
-  moduleNames: ["M"], declarations: [{ name: "A", module: 0 }, { name: "B", module: 0 }],
-};
-
-test("v3 defers both original and structured statements, sharing module requests", async () => {
+test("region defers both original and structured statements, sharing module requests", async () => {
   const calls = [];
   const data = createCatalogData(async (url) => {
     calls.push(url);
-    if (url.endsWith("declaration-index-v3.json")) return response(split);
+    if (url.endsWith(regionPath)) return response(split);
     if (url.endsWith(textPath)) return response({ A: "∀ x, x = x", B: "Nat" });
     return response({ A: structure });
   }, base);
-  const [first, second] = await data.load();
+  const [first, second] = await data.region(group);
   assert.equal(first.statement, undefined);
-  assert.deepEqual(calls, [base + "declaration-index-v3.json"]);
+  assert.deepEqual(calls, [base + regionPath]);
   const presentations = await Promise.all([data.presentation(first), data.presentation(second)]);
   assert.deepEqual(presentations, [
     { statement: "∀ x, x = x", structuredStatement: structure, structuredUnavailable: false },
     { statement: "Nat", structuredStatement: null, structuredUnavailable: false },
   ]);
-  assert.deepEqual(calls, [base + "declaration-index-v3.json", base + textPath, base + path]);
+  assert.deepEqual(calls, [base + regionPath, base + textPath, base + path]);
 });
 
-test("v3 preserves the original Lean type when a structured shard fails", async () => {
+test("region preserves the original Lean type when a structured shard fails", async () => {
   const data = createCatalogData(async (url) => {
-    if (url.endsWith("declaration-index-v3.json")) return response(split);
+    if (url.endsWith(regionPath)) return response(split);
     if (url.endsWith(textPath)) return response({ A: "Nat" });
     return response(null, 404);
   }, base);
-  const [entry] = await data.load();
+  const [entry] = await data.region(group);
   assert.deepEqual(await data.presentation(entry), {
     statement: "Nat", structuredStatement: null, structuredUnavailable: true,
   });
 });
 
-test("v3 original statement failures can be retried", async () => {
+test("region original statement failures can be retried", async () => {
   let attempts = 0;
   const data = createCatalogData(async (url) => {
-    if (url.endsWith("declaration-index-v3.json")) return response({ ...split, modules: {} });
+    if (url.endsWith(regionPath)) return response({ ...split, modules: {} });
     return ++attempts === 1 ? response(null, 404) : response({ A: "Nat" });
   }, base);
-  const [entry] = await data.load();
+  const [entry] = await data.region(group);
   assert.equal(data.hasDeferredStatement(entry), true);
   await assert.rejects(data.presentation(entry), /404/);
   assert.deepEqual(await data.presentation(entry), {
@@ -260,10 +242,10 @@ test("graph directory is pinned by the overview and contains no graph edges", as
 test("structured shard failures are not permanently cached", async () => {
   let attempts = 0;
   const data = createCatalogData(async (url) => {
-    if (url.endsWith("declaration-index-v3.json")) return response(split);
+    if (url.endsWith(regionPath)) return response(split);
     return ++attempts === 1 ? response(null, 404) : response({ A: structure });
   }, base);
-  const [entry] = await data.load();
+  const [entry] = await data.region(group);
   await assert.rejects(data.statement(entry), /404/);
   assert.deepEqual(await data.statement(entry), structure);
   assert.equal(attempts, 2);
