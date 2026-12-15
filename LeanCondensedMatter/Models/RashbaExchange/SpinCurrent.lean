@@ -74,9 +74,9 @@ theorem conventionalSpinCurrentMatrix_eq
     rw [hs, map_smul, LinearMap.symmetrizedProduct_eq,
       InternalSpace.pauliCombination_mul_pauliCombination,
       InternalSpace.pauliCombination_mul_pauliCombination, hd,
-      add_add_add_comm, hcross, add_zero, ← add_smul, smul_smul]
-    rw [show (1 / 2 : ℂ) * (dotProduct v u + dotProduct v u) = dotProduct v u by ring,
-      smul_smul]
+      add_add_add_comm, hcross, add_zero, ← add_smul]
+    simp only [smul_smul]
+    congr 1 <;> ring
   have hX : LinearMap.symmetrizedProduct (K := ℂ) InternalSpace.pauliX S =
       (c * (n 0 : ℂ)) • (1 : InternalSpace.PauliMatrix) := by
     let v : InternalSpace.PauliAxis → ℂ := fun a =>
@@ -95,7 +95,10 @@ theorem conventionalSpinCurrentMatrix_eq
     simp [v, u, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliAxisComponent]
   have hOne : LinearMap.symmetrizedProduct (K := ℂ) (1 : InternalSpace.PauliMatrix) S = S := by
     rw [LinearMap.symmetrizedProduct_comm, LinearMap.symmetrizedProduct_one_right]
-  change LinearMap.symmetrizedProduct (K := ℂ) (velocityOperator params direction px py) S = _
+  change LinearMap.symmetrizedProduct (K := ℂ) (velocityOperator params direction px py) S =
+    (((if direction = 0 then px else py) / params.effectiveMass : ℝ) : ℂ) • S +
+      ((spinScale / 2 * params.rashbaVelocity *
+        (if direction = 0 then -n 1 else n 0) : ℝ) : ℂ) • (1 : InternalSpace.PauliMatrix)
   by_cases h : direction = 0
   · simp only [velocityOperator, if_pos h, map_sub, map_smul, LinearMap.sub_apply,
       LinearMap.smul_apply, hOne, hY, c, Complex.ofReal_mul, Complex.ofReal_neg]
