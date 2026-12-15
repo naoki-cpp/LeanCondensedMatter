@@ -164,6 +164,26 @@ export function renderResearchMap(hierarchy, {
   let hovered = null;
   const hoverLabel = button("", () => openPoint(hovered, true), "research-map-hover");
   hoverLabel.hidden = true;
+  const choices = element("div", "research-map-choices");
+  choices.hidden = true;
+  function showChoices(points, y) {
+    choices.hidden = true;
+    hoverLabel.hidden = !points.length;
+    hovered = points[0] ?? null;
+    draw();
+    if (points.length < 2) return;
+    hoverLabel.hidden = true;
+    choices.replaceChildren(button("Close ×", () => { hovered = null; draw(); }));
+    for (const point of points.slice(0, 12)) {
+      const option = button(point.entry.name.split(".").at(-1), () => openPoint(point, true));
+      option.append(element("small", "", point.entry.kind + " · " + point.entry.name));
+      choices.append(option);
+    }
+    choices.style.top = y > height / 2 ? "8px" : "auto";
+    choices.style.bottom = y > height / 2 ? "auto" : "8px";
+    choices.hidden = false;
+    choices.scrollTop = 0;
+  }
   function dismissPreview(event) {
     if (event.key !== "Escape" || !hovered) return;
     event.preventDefault();
@@ -177,6 +197,7 @@ export function renderResearchMap(hierarchy, {
   let previewPoint;
   function updatePreview(point) {
     if (previewPoint === point) return;
+    choices.hidden = true;
     previewPoint = point;
     clearTimeout(previewTimer);
     hoverLabel.hidden = !point;
@@ -592,8 +613,12 @@ export function renderResearchMap(hierarchy, {
     return [(event.clientX - rect.left) * width / rect.width, (event.clientY - rect.top) * height / rect.height];
   }
 
+  let touch = false;
   canvas.addEventListener("pointerdown", (event) => {
-    if (!event.isPrimary || event.button !== 0 || (event.pointerType === "touch" && !navigation.canPanTouch)) return;
+    touch = event.pointerType === "touch";
+    if (!event.isPrimary || event.button !== 0) return;
+    drag = null;
+    if (touch && !navigation.canPanTouch) return;
     stopCamera();
     canvas.style.cursor = "";
     if (hovered) {
@@ -608,7 +633,11 @@ export function renderResearchMap(hierarchy, {
     if (drag?.id === event.pointerId) {
       const dx = x - drag.start[0];
       const dy = y - drag.start[1];
-      if (!drag.moved && Math.hypot(dx, dy) < 7) return;
+      if (!drag.moved) {
+        const rect = canvas.getBoundingClientRect();
+        if (touch ? Math.hypot(dx * rect.width / width, dy * rect.height / height) < 10
+          : Math.hypot(dx, dy) < 7) return;
+      }
       if (!drag.moved) canvas.classList.add("is-dragging");
       drag.moved = true;
       navigation.pan(-dx, -dy, drag.view);
@@ -647,12 +676,18 @@ export function renderResearchMap(hierarchy, {
     if (drag?.moved) { drag = null; return; }
     drag = null;
     const [x, y] = coords(event);
-    const target = scene.frame(navigation).target(x, y);
-    if (target?.region) openRegion(target.region);
-    else if (event.pointerType === "touch") {
-      hovered = target.point ?? null;
-      draw();
-    } else if (target.point) openPoint(target.point, true);
+    const frame = scene.frame(navigation);
+    const target = frame.target(x, y);
+    if (!aggregate && (event.pointerType === "touch" || touch)) {
+      const rect = canvas.getBoundingClientRect();
+      const points = frame.nearby(x, y, rect.width / width, rect.height / height);
+      if (!target.region || target.region.points.length === 1 && points.length) {
+        showChoices(points, y);
+        return;
+      }
+    }
+    if (target.region) openRegion(target.region);
+    else if (target.point) openPoint(target.point, true);
   });
   canvas.addEventListener("wheel", (event) => {
     const factor = zoomFactorForWheel(event);
@@ -701,7 +736,7 @@ export function renderResearchMap(hierarchy, {
   actions.home = returnToWholeMap;
   home.title = onReturnToOverview ? "Module overview" : "Whole map";
   home.setAttribute("aria-label", home.title);
-  stage.append(canvas, hoverLabel);
+  stage.append(canvas, hoverLabel, choices);
   surface.replaceChildren(stage);
   footer.replaceChildren(preview);
   if (!aggregate) {

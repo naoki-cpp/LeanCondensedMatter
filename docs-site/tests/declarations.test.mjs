@@ -128,6 +128,14 @@ test("MixedOrderData overview counts and opens both definitions", async () => {
   assert.equal(overview.find("canvas").length, 1);
   const canvas = overview.find("canvas")[0];
   const hover = overview.find("button").find((item) => item.className === "research-map-hover");
+  canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 320, height: 224 });
+  canvas.setPointerCapture = () => {};
+  const tap = { clientX: 174, clientY: 112, pointerType: "touch", pointerId: 2, isPrimary: true, button: 0 };
+  canvas.pointerdown(tap);
+  canvas.pointermove({ ...tap, clientX: 180 });
+  canvas.click({ ...tap, clientX: 180 });
+  assert.equal(hover.hidden, false);
+  assert.ok(hover.text().includes(names[0]));
   canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 960, height: 670 });
   canvas.pointermove({ clientX: 480, clientY: 335, pointerType: "mouse", pointerId: 1 });
   assert.equal(hover.hidden, false);

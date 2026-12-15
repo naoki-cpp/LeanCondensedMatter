@@ -115,6 +115,18 @@ export function createMapScene(hierarchy, width, height) {
           return Math.hypot(x - px, y - py) <= hitRadius;
         });
       }
+      // Measure finger targets in CSS pixels, independently of the canvas resolution.
+      function nearby(x, y, scaleX, scaleY) {
+        const region = regionAt(x, y);
+        const matches = [];
+        for (const point of region?.points ?? visiblePoints) {
+          if (!region && point.region !== active && point.region?.points.length !== 1) continue;
+          const [px, py] = pointOnScreen(point);
+          const distance = Math.hypot((px - x) * scaleX, (py - y) * scaleY);
+          if (distance <= 24) matches.push({ point, distance });
+        }
+        return matches.sort((a, b) => a.distance - b.distance).map(match => match.point);
+      }
       function target(x, y) {
         const region = regionAt(x, y);
         // Reserve the gaps between clustered dots for opening the region.
@@ -125,7 +137,7 @@ export function createMapScene(hierarchy, width, height) {
         return { point: pointAt(x, y, pointOnScreen, visiblePoints, active) };
       }
       return {
-        labels, points: visiblePoints, screen, pointOnScreen, target,
+        labels, points: visiblePoints, screen, pointOnScreen, target, nearby,
         bundles: bundlesFor(active?.module ?? hierarchy.root),
       };
     },

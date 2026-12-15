@@ -29,6 +29,22 @@ test("map labels and hit tests use the same visible child regions", () => {
   assert.equal(leaf.target(...leaf.pointOnScreen(scene.point("left"))).point.entry.name, "left");
 });
 
+test("touch uses a 24 CSS pixel radius and ranks nearby declarations by distance", () => {
+  const hierarchy = buildDeclarationHierarchy(["a", "b", "c"].map(name =>
+    ({ name, module: "Example", kind: "theorem" })));
+  const scene = createMapScene(hierarchy, 960, 670);
+  const nav = createMapNavigation(960, 670);
+  nav.open(scene.region("Example"), false);
+  const frame = scene.frame(nav);
+  const [x, y] = frame.pointOnScreen(scene.point("a"));
+  assert.equal(frame.nearby(x + 60, y, .4, .4)[0], scene.point("a"));
+  assert.ok(!frame.nearby(x + 61, y, .4, .4).includes(scene.point("a")));
+  const [bx, by] = frame.pointOnScreen(scene.point("b"));
+  const dense = frame.nearby(bx, by, .05, .05);
+  assert.equal(dense.length, 3);
+  assert.equal(dense[0], scene.point("b"));
+});
+
 test("catalog visibility agrees across search, module filtering, and map hierarchy", () => {
   const catalog = [
     { name: "a", module: "A", kind: "theorem" },
