@@ -31,9 +31,11 @@ theorem orderedSimplexIntegral_map_prod (V : ℝ → A) (hV : Continuous V)
   induction n generalizing L β with
   | zero => simp
   | succ n ih =>
+      have hInt : IntervalIntegrable (fun t => V t * coeff V n t)
+          MeasureTheory.volume 0 β :=
+        (hV.mul (continuous_coeff hV n)).intervalIntegrable 0 β
       rw [orderedSimplexIntegral_succ, coeff_succ, map_neg,
-        L.intervalIntegral_comp_comm ((hV.mul (continuous_coeff hV n)).intervalIntegrable 0 β),
-        ← intervalIntegral.integral_neg]
+        ← L.intervalIntegral_comp_comm hInt, ← intervalIntegral.integral_neg]
       apply intervalIntegral.integral_congr
       intro t _
       let M : A →L[ℂ] ℂ := L.comp ((ContinuousLinearMap.mul ℂ A) (-V t))
@@ -57,8 +59,10 @@ private theorem integral_map_shifted_coeff_succ (V : ℝ → A) (hV : Continuous
     _ = ∫ t in (0 : ℝ)..(β - c), F t := by
       rw [intervalIntegral.integral_comp_sub_right F c, sub_self]
     _ = M (coeff W (n + 1) (β - c)) := by
-      rw [coeff_succ, map_neg,
-        M.intervalIntegral_comp_comm ((hW.mul (continuous_coeff hW n)).intervalIntegrable 0 (β - c)),
+      have hInt : IntervalIntegrable (fun t => W t * coeff W n t)
+          MeasureTheory.volume 0 (β - c) :=
+        (hW.mul (continuous_coeff hW n)).intervalIntegrable 0 (β - c)
+      rw [coeff_succ, map_neg, ← M.intervalIntegral_comp_comm hInt,
         ← intervalIntegral.integral_neg]
       apply intervalIntegral.integral_congr
       intro t _
