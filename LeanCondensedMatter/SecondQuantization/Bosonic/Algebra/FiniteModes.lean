@@ -97,6 +97,23 @@ theorem dGamma_eq_sum_of_basis {ι : Type*} [Fintype ι]
   conv_lhs => rw [hT, map_sum]
   simp_rw [dGamma_rankOne]
 
+/-- On algebraic Fock space the commutator with an additive lift acts on the
+created vector (Dereziński, arXiv:math-ph/0511030, §5.7, Theorem 18(4)). -/
+theorem comm_dGamma_createVector (T : Module.End ℂ (EuclideanSpace ℂ Mode))
+    (v : EuclideanSpace ℂ Mode) :
+    ScalarExchange.qCommutator (1 : ℂ) (dGamma T) (createVector v) = createVector (T v) := by
+  let b := EuclideanSpace.basisFun Mode ℂ
+  have h := congrArg (fun x => createVector (T x)) (b.sum_repr' v)
+  simp only [map_sum, map_smul] at h
+  rw [dGamma_eq_sum_of_basis b, ScalarExchange.qCommutator_eq, one_smul,
+    Finset.sum_mul, Finset.mul_sum, ← Finset.sum_sub_distrib, ← h]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have hmix := comm_annihilateVector_createVector (b i) v
+  have hcre := comm_createVector_createVector (T (b i)) v
+  simp only [ScalarExchange.qCommutator_eq, one_smul, sub_eq_zero] at hmix hcre
+  rw [mul_assoc, sub_eq_iff_eq_add.mp hmix, mul_add, ← mul_assoc, hcre, mul_assoc,
+    add_sub_cancel_right, mul_smul_comm, Module.End.mul_eq_comp, LinearMap.comp_id]
+
 /-- The additive lift of the identity counts particles on every occupation basis state. -/
 theorem dGamma_one_basisState (n : Occupation Mode) :
     dGamma (1 : Module.End ℂ (EuclideanSpace ℂ Mode)) (basisState n) =

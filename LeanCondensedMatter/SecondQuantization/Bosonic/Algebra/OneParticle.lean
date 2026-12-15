@@ -21,22 +21,19 @@ variable {Mode : Type*} [Fintype Mode]
 /-- File-local classical decidable equality matching finite-mode second quantization. -/
 local instance instDecidableEqOneParticle : DecidableEq Mode := Classical.decEq Mode
 
-/-- The linear embedding of site amplitudes as superpositions of one-boson occupations. -/
-def oneParticleEmbedding : EuclideanSpace ℂ Mode →ₗ[ℂ] FockSpace Mode where
-  toFun v := ∑ i, v i • basisState (singleOccupation i)
-  map_add' v w := by simp [add_smul, Finset.sum_add_distrib]
-  map_smul' c v := by simp [Finset.smul_sum, smul_smul, -Finsupp.smul_single]
+/-- Embed one particle by applying the creation field to the vacuum. -/
+def oneParticleEmbedding : EuclideanSpace ℂ Mode →ₗ[ℂ] FockSpace Mode :=
+  createVector.flip (basisState vacuum)
 
 /-- The one-particle embedding sends a site basis vector to its one-boson occupation state. -/
 @[simp]
 theorem oneParticleEmbedding_single (i : Mode) :
     oneParticleEmbedding (EuclideanSpace.single i 1) = basisState (singleOccupation i) := by
-  simp [oneParticleEmbedding, PiLp.single_apply, ite_smul, -Finsupp.smul_single]
+  rw [oneParticleEmbedding, LinearMap.flip_apply, createVector_single, create_fockVacuum]
 
 /-- The embedded vector is obtained by creating that one-particle amplitude from the vacuum. -/
 theorem createVector_fockVacuum (v : EuclideanSpace ℂ Mode) :
-    createVector v (basisState (vacuum : Occupation Mode)) = oneParticleEmbedding v := by
-  simp [createVector, oneParticleEmbedding, LinearMap.sum_apply]
+    createVector v (basisState (vacuum : Occupation Mode)) = oneParticleEmbedding v := rfl
 
 /-- Annihilation recovers the corresponding one-particle amplitude as a vacuum coefficient. -/
 @[simp]
@@ -59,6 +56,8 @@ theorem oneParticleEmbedding_injective :
 theorem oneParticleEmbedding_mem_supported (v : EuclideanSpace ℂ Mode) :
     oneParticleEmbedding v ∈
       Finsupp.supported ℂ ℂ {n : Occupation Mode | particleNumber n = 1} := by
+  change (∑ i, v i • create i) (basisState vacuum) ∈ _
+  simp only [LinearMap.sum_apply, LinearMap.smul_apply, create_fockVacuum]
   exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _
     (Finsupp.single_mem_supported ℂ 1 (particleNumber_singleOccupation i))
 
@@ -66,16 +65,14 @@ theorem oneParticleEmbedding_mem_supported (v : EuclideanSpace ℂ Mode) :
 theorem dGamma_comp_oneParticleEmbedding
     (T : Module.End ℂ (EuclideanSpace ℂ Mode)) :
     (dGamma T).comp oneParticleEmbedding = oneParticleEmbedding.comp T := by
-  rw [dGamma_eq_sum_of_basis (EuclideanSpace.basisFun Mode ℂ)]
+  have hΩ : dGamma T (basisState vacuum) = 0 := by
+    rw [dGamma_eq_sum_of_basis (EuclideanSpace.basisFun Mode ℂ)]
+    simp [LinearMap.sum_apply, Module.End.mul_eq_comp, EuclideanSpace.basisFun_apply]
   apply LinearMap.ext
   intro v
-  simp only [Module.End.mul_eq_comp, LinearMap.comp_apply, LinearMap.sum_apply,
-    EuclideanSpace.basisFun_apply,
-    annihilateVector_single, annihilate_oneParticleEmbedding, map_smul,
-    createVector_fockVacuum]
-  have h := congrArg (fun x => oneParticleEmbedding (T x))
-    ((EuclideanSpace.basisFun Mode ℂ).sum_repr' v)
-  simpa [map_sum, map_smul, EuclideanSpace.inner_single_left] using h
+  simpa only [LinearMap.comp_apply, ScalarExchange.qCommutator_apply, hΩ, map_zero, smul_zero, sub_zero,
+    createVector_fockVacuum] using
+    LinearMap.congr_fun (comm_dGamma_createVector T v) (basisState vacuum)
 
 end
 end SecondQuantization.Bosonic
