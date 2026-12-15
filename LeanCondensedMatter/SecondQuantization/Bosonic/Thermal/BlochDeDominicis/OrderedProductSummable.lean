@@ -13,7 +13,8 @@ A finite ordered product of bosonic creation and annihilation operators sends ev
 state either to zero or to one occupation-basis state multiplied by a product of square-root ladder
 factors. During a list of length `L`, no mode occupation can rise by more than `L`.
 
-We dominate every ladder factor by a finite-mode product of shifted occupations. The shifted
+The sector estimate `‖aᵢ† ψₙ‖ ≤ √(N+1) ‖ψₙ‖` (Robinson, arXiv:1204.0712, p. 4)
+bounds each factor by `√(N+L)` independently of the number of modes. The shifted
 polynomial Gibbs moments proved in `PolynomialOccupationWeightSummable` then make the diagonal Gibbs
 numerator summable for every fixed finite list. This discharges the product-domain part of the
 multi-point free-boson Wick/KMS boundary without any finite occupation-basis assumption.
@@ -26,131 +27,63 @@ open Common
 
 noncomputable section
 
-variable {Mode : Type*} [Fintype Mode]
+variable {Mode : Type*}
 
-/-- File-local classical decidable equality for finite-mode products. -/
-local instance instDecidableEqOrderedProductSummable : DecidableEq Mode := Classical.decEq Mode
-
-/-- A uniform product majorant for ladder factors after at most `K` field operations. -/
-private noncomputable def orderedProductMajorant (n : Occupation Mode) (K : ℕ) : ℝ :=
-  ∏ i, ((n i + K + 1 : ℕ) : ℝ)
-
-/-- The product majorant is nonnegative. -/
-private theorem orderedProductMajorant_nonneg (n : Occupation Mode) (K : ℕ) :
-    0 ≤ orderedProductMajorant n K := by
-  rw [orderedProductMajorant]
-  exact Finset.prod_nonneg fun i _ => by positivity
-
-/-- A single ladder factor is bounded by the same polynomial majorant for either ladder kind. -/
-private theorem sqrt_natCast_le_orderedProductMajorant
-    (n : Occupation Mode) (K k : ℕ) (i : Mode)
-    (hk : k ≤ n i + K + 1) :
-    Real.sqrt (k : ℝ) ≤ orderedProductMajorant n K := by
-  have hone (j : Mode) : 1 ≤ ((n j + K + 1 : ℕ) : ℝ) := by
-    exact_mod_cast Nat.succ_pos (n j + K)
-  refine (Real.sqrt_le_sqrt (Nat.cast_le.mpr hk)).trans ?_
-  refine (Real.sqrt_le_self_iff.mpr (.inr (hone i))).trans ?_
-  unfold orderedProductMajorant
-  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
-  exact le_mul_of_one_le_right (by positivity) (Finset.one_le_prod₀ fun j _ => hone j)
-
-/-- Basis-state action of an arbitrary free-thermal-field list, with a uniform coefficient bound.
-
-`K` is an external upper bound on the list length. Keeping it fixed through the induction avoids
-changing the majorant while fields are peeled from the left. -/
+/-- Apply a word of length at most `K` right to left. The particle number increases by
+at most one at each step, so a common square-root bound suffices for both ladder kinds. -/
 private theorem FreeThermalField.orderedProduct_basisState_bound_aux
     (fields : List (FreeThermalField Mode)) (n : Occupation Mode) (K : ℕ)
     (hK : fields.length ≤ K) :
     ∃ c : ℂ, ∃ m : Occupation Mode,
-      FreeThermalField.orderedProduct fields (basisState n) = c • basisState m ∧
-      (∀ i, m i ≤ n i + fields.length) ∧
-      ‖c‖ ≤ (orderedProductMajorant n K) ^ fields.length := by
+      orderedProduct fields (basisState n) = c • basisState m ∧
+      particleNumber m ≤ particleNumber n + fields.length ∧
+      ‖c‖ ≤ Real.sqrt ((particleNumber n + K : ℕ) : ℝ) ^ fields.length := by
   induction fields with
-  | nil =>
-      refine ⟨1, n, ?_, ?_, ?_⟩
-      · simp [FreeThermalField.orderedProduct]
-      · intro i
-        simp
-      · simp
+  | nil => exact ⟨1, n, by simp, by simp, by simp⟩
   | cons field fields ih =>
-      have hKtail : fields.length ≤ K := by
-        simpa only [List.length_cons] using Nat.le_trans (Nat.le_succ fields.length) hK
-      rcases ih hKtail with ⟨c, m, haction, hm, hc⟩
-      have hB0 := orderedProductMajorant_nonneg n K
-      cases field with
-      | creation i =>
-          let a : ℝ := Real.sqrt (m i + 1 : ℝ)
-          refine ⟨c * (a : ℂ), createOccupation i m, ?_, ?_, ?_⟩
-          · simp only [FreeThermalField.orderedProduct_cons, LinearMap.comp_apply,
-              FreeThermalField.operator, Common.FieldLabel.ladderOperator]
-            rw [haction, map_smul, create_basisState_eq, smul_smul]
-          · intro j
-            simp only [List.length_cons]
-            by_cases hji : j = i
-            · subst j
-              rw [createOccupation_apply_same]
-              have hmi := hm i
-              omega
-            · rw [createOccupation_apply_ne hji]
-              have hmj := hm j
-              omega
-          · have hmK : m i + 1 ≤ n i + K + 1 := by
-              have hmi := hm i
-              omega
-            have haB : a ≤ orderedProductMajorant n K := by
-              simpa only [a, Nat.cast_add, Nat.cast_one] using
-                (sqrt_natCast_le_orderedProductMajorant n K (m i + 1) i hmK)
-            rw [List.length_cons, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-              abs_of_nonneg (show 0 ≤ a from Real.sqrt_nonneg _), pow_succ]
-            exact mul_le_mul hc haB (Real.sqrt_nonneg _) (pow_nonneg hB0 _)
-      | annihilation i =>
-          by_cases hi : m i = 0
-          · refine ⟨0, m, ?_, ?_, ?_⟩
-            · simp only [FreeThermalField.orderedProduct_cons, LinearMap.comp_apply, FreeThermalField.operator, Common.FieldLabel.ladderOperator]
-              rw [haction, map_smul, annihilate_basisState_of_zero hi, smul_zero]
-              simp
-            · intro j
-              have hmj := hm j
-              simp only [List.length_cons]
-              omega
-            · simp only [norm_zero]
-              exact pow_nonneg hB0 _
-          · let a : ℝ := Real.sqrt (m i : ℝ)
-            refine ⟨c * (a : ℂ), removeOccupation i m, ?_, ?_, ?_⟩
-            · simp only [FreeThermalField.orderedProduct_cons, LinearMap.comp_apply, FreeThermalField.operator, Common.FieldLabel.ladderOperator]
-              rw [haction, map_smul, annihilate_basisState_eq, smul_smul]
-            · intro j
-              simp only [List.length_cons]
-              by_cases hji : j = i
-              · subst j
-                rw [removeOccupation_apply_same]
-                have hmi := hm i
-                omega
-              · rw [removeOccupation_apply_ne hji]
-                have hmj := hm j
-                omega
-            · have hmK : m i ≤ n i + K + 1 := by
-                have hmi := hm i
-                omega
-              have haB : a ≤ orderedProductMajorant n K :=
-                sqrt_natCast_le_orderedProductMajorant n K (m i) i hmK
-              rw [List.length_cons, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-                abs_of_nonneg (show 0 ≤ a from Real.sqrt_nonneg _), pow_succ]
-              exact mul_le_mul hc haB (Real.sqrt_nonneg _) (pow_nonneg hB0 _)
+    rw [List.length_cons] at hK ⊢
+    obtain ⟨c, m, haction, hm, hc⟩ := ih (by omega)
+    rw [orderedProduct_cons, LinearMap.comp_apply, haction, map_smul]
+    have step (x : ℝ) (hx : x ≤ ((particleNumber n + K : ℕ) : ℝ)) :
+        ‖c * (Real.sqrt x : ℂ)‖ ≤
+          Real.sqrt ((particleNumber n + K : ℕ) : ℝ) ^ (fields.length + 1) := by
+      rw [Complex.norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), pow_succ]
+      exact mul_le_mul hc (Real.sqrt_le_sqrt hx) (Real.sqrt_nonneg _) (by positivity)
+    cases field with
+    | creation i =>
+      rw [show operator (.creation i) = create i from rfl, create_basisState_eq, smul_smul]
+      refine ⟨_, _, rfl, ?_, step _ ?_⟩
+      · rw [particleNumber_createOccupation]; omega
+      · have := occupation_le_particleNumber m i
+        exact_mod_cast (show m i + 1 ≤ particleNumber n + K by omega)
+    | annihilation i =>
+      rw [show operator (.annihilation i) = annihilate i from rfl]
+      by_cases hi : m i = 0
+      · rw [annihilate_basisState_of_zero hi]
+        exact ⟨0, m, by simp, by omega, by rw [norm_zero]; positivity⟩
+      rw [annihilate_basisState_eq, smul_smul]
+      refine ⟨_, _, rfl, ?_, step _ ?_⟩
+      · have := particleNumber_removeOccupation_of_pos hi
+        omega
+      · have := occupation_le_particleNumber m i
+        exact_mod_cast (show m i ≤ particleNumber n + K by omega)
 
-/-- Diagonal matrix coefficients of an arbitrary fixed free-thermal-field list have polynomial
-growth controlled by a uniform finite-mode product. -/
+/-- Every matrix coefficient of a fixed word of length `L` is bounded by
+`√(N+L)^L`, where `N` counts particles of the input. The mode type may be infinite. -/
 theorem FreeThermalField.norm_matrixCoeff_orderedProduct_le
-    (fields : List (FreeThermalField Mode)) (n : Occupation Mode) :
-    ‖Common.matrixCoeff (FreeThermalField.orderedProduct fields) n n‖ ≤
-      (orderedProductMajorant n fields.length) ^ fields.length := by
-  rcases FreeThermalField.orderedProduct_basisState_bound_aux
-      fields n fields.length (le_refl _) with ⟨c, m, haction, _, hc⟩
+    (fields : List (FreeThermalField Mode)) (m n : Occupation Mode) :
+    ‖Common.matrixCoeff (orderedProduct fields) m n‖ ≤
+      Real.sqrt ((particleNumber n + fields.length : ℕ) : ℝ) ^ fields.length := by
+  classical
+  obtain ⟨c, k, haction, _, hc⟩ :=
+    orderedProduct_basisState_bound_aux fields n fields.length le_rfl
   rw [Common.matrixCoeff_eq_ite_of_basisState_smul haction]
-  split_ifs
-  · simpa using hc
+  split
+  · exact hc
   · rw [norm_zero]
-    exact pow_nonneg (orderedProductMajorant_nonneg n fields.length) _
+    positivity
+
+variable [Fintype Mode]
 
 /-- Every finite ordered product of free bosonic thermal fields has a summable
 grand-canonical Gibbs numerator under positive effective one-mode Boltzmann exponents. -/
@@ -162,8 +95,8 @@ theorem FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain
   change Summable (fun n : Occupation Mode =>
     Common.matrixCoeff ((imaginaryTimeEvolveFree ξ (-β)).comp
       (FreeThermalField.orderedProduct fields)) n n)
-  have hmajorant := summable_shiftedOccupationPowerProduct_boltzmannWeight
-    ξ β hpos (fun _ => fields.length + 1) (fun _ => fields.length)
+  have hmajorant := summable_shiftedParticleNumberPow_boltzmannWeight
+    ξ β hpos fields.length fields.length
   apply hmajorant.of_norm_bounded
   intro n
   rw [show imaginaryTimeEvolveFree ξ (-β) =
@@ -171,10 +104,14 @@ theorem FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain
     ← Module.End.mul_eq_comp, Common.matrixCoeff_diagonalEvolution_comp, norm_mul, Complex.norm_exp]
   change boltzmannWeight ξ β n *
       ‖Common.matrixCoeff (FreeThermalField.orderedProduct fields) n n‖ ≤ _
-  have hcoeff := FreeThermalField.norm_matrixCoeff_orderedProduct_le fields n
-  rw [orderedProductMajorant, ← Finset.prod_pow] at hcoeff
   rw [mul_comm]
-  exact mul_le_mul_of_nonneg_right hcoeff (Real.exp_nonneg _)
+  refine mul_le_mul_of_nonneg_right
+    ((FreeThermalField.norm_matrixCoeff_orderedProduct_le fields n n).trans
+      (pow_le_pow_left₀ (Real.sqrt_nonneg _) ?_ _)) (Real.exp_nonneg _)
+  apply Real.sqrt_le_self_iff.mpr
+  rcases Nat.eq_zero_or_pos (particleNumber n + fields.length) with h | h
+  · exact Or.inl (by exact_mod_cast h)
+  · exact Or.inr (by exact_mod_cast Nat.succ_le_of_lt h)
 
 end
 end Bosonic

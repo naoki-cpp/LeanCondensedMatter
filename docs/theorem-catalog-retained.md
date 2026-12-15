@@ -676,7 +676,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.resolvent_apply_eigenvector` — The scalar action of a resolvent on an eigenvector requires neither self-adjointness nor a transport regulator.
 - `QuantumTheory.signed_im_inner_intervalIntegral_nonpos` — Passes the dissipativity sign through operator-valued interval integration independently of the model and regulator.
 - `QuantumTheory.vonNeumannEntropy_gibbsState` — The entropy identity includes finiteness and covers zero inverse temperature, where division by inverse temperature is unavailable.
-- `SecondQuantization.Bosonic.FreeThermalField.norm_matrixCoeff_orderedProduct_le` — The polynomial growth estimate bounds arbitrary ordered diagonal coefficients independently of temperature, chemical potential or Gibbs summability.
+- `SecondQuantization.Bosonic.FreeThermalField.norm_matrixCoeff_orderedProduct_le` — The bound on all coefficients of a finite word depends only on its length and the input particle number, not on the mode count or Gibbs summability.
 - `SecondQuantization.Bosonic.comm_create_annihilate` — The reverse mixed CCR supplies the negative Kronecker delta directly for creation-first exchanges in the thermal operator peel.
 - `SecondQuantization.Bosonic.eigenbasisGibbsSummable_freeEigenvalue_iff_of_finite` — For finite modes and positive inverse temperature, every energy must be strictly positive, and this suffices.
 - `SecondQuantization.Bosonic.eigenbasisGibbsSummable_grandCanonicalEnergy_iff` — For arbitrary modes this characterizes convergence by strict scaled gaps and shifted one-particle summability.
