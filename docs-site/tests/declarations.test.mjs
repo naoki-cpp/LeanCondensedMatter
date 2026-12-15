@@ -238,6 +238,41 @@ test("roadmap renders progress scopes, expands results and refreshes filters", (
   assert.equal(section.find("li").length, 0);
 });
 
+test("roadmap appends near the last row and ignores obsolete filter callbacks", () => {
+  globalThis.document = { createElement: tag => new Element(tag) };
+  const section = new Element("section");
+  let notify;
+  section.ownerDocument = { defaultView: { IntersectionObserver: class {
+    constructor(callback) { notify = callback; }
+    observe(row) { assert.equal(row, section.find("li").at(-1)); }
+    disconnect() {}
+  } } };
+  const targets = Array.from({ length: 54 }, (_, i) => ({
+    id: "R" + i, title: "Goal " + i, tracks: [], areas: [], milestones: [], details: {},
+  }));
+  renderRoadmap(section, { tracks: {}, statuses: {}, targets });
+  const first = section.find("li")[0];
+  assert.equal(section.find("button")[0].hidden, true);
+  notify([{ isIntersecting: false }]);
+  assert.equal(section.find("li").length, 5);
+  notify([{ isIntersecting: true }]);
+  assert.equal(section.find("li").length, 15);
+  const stale = notify;
+  const search = section.find("input")[0];
+  search.value = "Goal 1";
+  search.input();
+  stale([{ isIntersecting: true }]);
+  assert.equal(section.find("li").length, 5);
+  notify([{ isIntersecting: true }]);
+  assert.equal(section.find("li").length, 11);
+  search.value = "";
+  search.input();
+  const row = section.find("li")[0];
+  for (let i = 0; i < 5; i++) notify([{ isIntersecting: true }]);
+  assert.equal(section.find("li").length, 54);
+  assert.equal(section.find("li")[0], row);
+});
+
 test("the root uses the shared map slots and opens only the requested region", () => {
   globalThis.document = { createElement: tag => new Element(tag), createTextNode: text => text };
   globalThis.window = { devicePixelRatio: 1 };

@@ -102,10 +102,17 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
   const list = element("ul");
   const expand = element("button");
   expand.type = "button";
-  const limit = 5;
-  function update(expanded = false) {
+  const Observer = section.ownerDocument?.defaultView?.IntersectionObserver;
+  const batchSize = 10;
+  let observer;
+  let matches;
+  let shown;
+  function update() {
+    observer?.disconnect();
+    observer = null;
+    shown = 0;
     const query = (search.value ?? "").trim().toLowerCase();
-    const matches = filterTargets(targets, { area: area.value, track: track.value, status: status.value }).filter(target =>
+    matches = filterTargets(targets, { area: area.value, track: track.value, status: status.value }).filter(target =>
       [target.id, target.title, target.details.label, target.details.path, ...target.areas,
         ...target.tracks.map(key => tracks[key].name), ...target.milestones.flatMap(step => [step.status, step.scope]),
         ...(references[target.id] ?? [])].join(" ").toLowerCase().includes(query));
@@ -114,7 +121,11 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
       status.value && statuses[status.value]].filter(Boolean).join(" · ");
     description.hidden = !description.textContent;
     list.replaceChildren();
-    for (const target of matches.slice(0, expanded ? matches.length : limit)) {
+    appendRows(5);
+  }
+  function appendRows(amount) {
+    let last;
+    for (const target of matches.slice(shown, shown + amount)) {
       const row = element("li");
       const name = element("div");
       const link = element("a", target.title);
@@ -124,10 +135,20 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
         element("small", target.tracks.map(key => tracks[key].name).join(" · ")));
       row.append(name, milestones(target), element("span", "View details →"));
       list.append(row);
+      last = row;
+      shown++;
     }
-    expand.hidden = matches.length <= limit;
-    expand.setAttribute("aria-expanded", String(expanded));
-    expand.textContent = expanded ? "Show fewer" : "Show all " + matches.length + " targets";
+    expand.hidden = Boolean(Observer) || shown >= matches.length;
+    expand.textContent = "Show all " + matches.length + " targets";
+    if (!Observer || shown >= matches.length) return;
+    const current = new Observer(entries => {
+      if (observer !== current || !entries.some(entry => entry.isIntersecting)) return;
+      current.disconnect();
+      observer = null;
+      appendRows(batchSize);
+    }, { rootMargin: "0px 0px 240px" });
+    observer = current;
+    current.observe(last);
   }
   area.addEventListener("change", () => update());
   track.addEventListener("change", () => {
@@ -141,7 +162,7 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
     update();
   });
   status.addEventListener("change", () => update());
-  expand.addEventListener("click", () => update(expand.getAttribute("aria-expanded") !== "true"));
+  expand.addEventListener("click", () => appendRows(matches.length));
   section.replaceChildren(filters, description, list, expand);
   update();
 }
