@@ -78,32 +78,22 @@ theorem grandCanonicalGibbsExpectation_sum_of_summable
   classical
   let terms : ι → grandCanonicalGibbsDomain ε β μ := fun i =>
     ⟨A i, hA i⟩
-  have hcoe :
-      ((↑(∑ i, terms i) : FockSpace Mode →ₗ[ℂ] FockSpace Mode)) = ∑ i, A i := by
-    rw [Submodule.coe_sum]
-  rw [← hcoe]
-  change (Finsupp.summableDiagonalTraceRatioLinear
-      (imaginaryTimeEvolveFree (fun i => ε i - μ) (-β))) (∑ i, terms i) =
-    ∑ i, (Finsupp.summableDiagonalTraceRatioLinear
-      (imaginaryTimeEvolveFree (fun i => ε i - μ) (-β))) (terms i)
-  exact map_sum
-    (Finsupp.summableDiagonalTraceRatioLinear
-      (imaginaryTimeEvolveFree (fun i => ε i - μ) (-β))) terms Finset.univ
+  rw [← show (↑(∑ i, terms i) : FockSpace Mode →ₗ[ℂ] FockSpace Mode) = ∑ i, A i by
+    rw [Submodule.coe_sum]]
+  exact map_sum (Finsupp.summableDiagonalTraceRatioLinear
+    (imaginaryTimeEvolveFree (fun i => ε i - μ) (-β))) terms Finset.univ
 
-/-- Under positive one-mode Boltzmann exponents, the free diagonal trace equals the convergent real
-Boltzmann partition sum embedded in `ℂ`. -/
-theorem grandCanonicalAlgebraicPartition_eq_tsum
-    (ε : Mode → ℝ) (β μ : ℝ)
-    (hpos : ∀ i, 0 < β * (ε i - μ)) :
+omit [Fintype Mode] in
+/-- The algebraic trace is the complex embedding of the shifted occupation sum.
+This is an identity of totalized sums, not a convergence or normalization claim. -/
+theorem grandCanonicalAlgebraicPartition_eq_tsum (ε : Mode → ℝ) (β μ : ℝ) :
     grandCanonicalAlgebraicPartition ε β μ =
       ((∑' n : Occupation Mode,
         boltzmannWeight (fun i => ε i - μ) β n : ℝ) : ℂ) := by
   change (∑' n, Common.matrixCoeff (imaginaryTimeEvolveFree (fun i => ε i - μ) (-β)) n n) = _
-  have h := (hasSum_boltzmannWeight (fun i => ε i - μ) β hpos).mapL
-    Complex.ofRealCLM
-  rw [tsum_boltzmannWeight (fun i => ε i - μ) β hpos]
-  simpa [Complex.ofRealCLM_apply, matrixCoeff_imaginaryTimeEvolveFree_self,
-    boltzmannWeight] using h.tsum_eq
+  rw [Complex.ofReal_tsum]
+  exact tsum_congr fun n => by
+    rw [matrixCoeff_imaginaryTimeEvolveFree_self, boltzmannWeight, Complex.ofReal_exp]
 
 /-- The free bosonic partition series is nonzero under the explicit positive-energy/temperature
 hypothesis. -/
@@ -111,7 +101,7 @@ theorem grandCanonicalAlgebraicPartition_ne_zero
     (ε : Mode → ℝ) (β μ : ℝ)
     (hpos : ∀ i, 0 < β * (ε i - μ)) :
     grandCanonicalAlgebraicPartition ε β μ ≠ 0 := by
-  rw [grandCanonicalAlgebraicPartition_eq_tsum ε β μ hpos]
+  rw [grandCanonicalAlgebraicPartition_eq_tsum ε β μ]
   exact Complex.ofReal_ne_zero.2
     (ne_of_gt (tsum_boltzmannWeight_pos (fun i => ε i - μ) β hpos))
 
@@ -120,11 +110,8 @@ theorem grandCanonicalGibbsExpectation_id (ε : Mode → ℝ) (β μ : ℝ)
     (hpos : ∀ i, 0 < β * (ε i - μ)) :
     grandCanonicalGibbsExpectation ε β μ
       (LinearMap.id : FockSpace Mode →ₗ[ℂ] FockSpace Mode) = 1 := by
-  have hZ : grandCanonicalAlgebraicPartition ε β μ ≠ 0 :=
-    grandCanonicalAlgebraicPartition_ne_zero ε β μ hpos
-  unfold grandCanonicalGibbsExpectation
-  rw [LinearMap.comp_id]
-  simpa only [grandCanonicalAlgebraicPartition] using (div_self hZ)
+  rw [grandCanonicalGibbsExpectation, LinearMap.comp_id]
+  exact div_self (grandCanonicalAlgebraicPartition_ne_zero ε β μ hpos)
 
 end
 end Bosonic
