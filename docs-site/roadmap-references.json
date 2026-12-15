@@ -526,7 +526,10 @@
     "QuantumTheory.ScatteringRate",
     "Models.MassiveDirac.Disorder.Born.Damping",
     "Models.MassiveDirac.Disorder.SingleParticleRate",
-    "Models.MassiveDirac.Disorder.TransportRate"
+    "Models.MassiveDirac.Disorder.TransportRate",
+    "Transport.Disorder.Moments",
+    "Transport.Disorder.Born",
+    "Transport.Disorder.Ladder"
   ],
   "docs/architecture/linear-response.md#exchange-driven-spin-pumping": [
     "dGamma_exchangeHamiltonian_harmonics",
