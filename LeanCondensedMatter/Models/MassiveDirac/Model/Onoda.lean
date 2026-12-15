@@ -121,14 +121,14 @@ theorem resonanceEnergy_eq :
   simp only [resonanceEnergy, RashbaExchange.lowerBandMinimum, toRashba, neg_sq, abs_neg,
     abs_of_pos s.halfGap_pos]
   change s.halfGap - (if L ≤ s.halfGap then -s.halfGap else
-    -(L ^ 2 + s.halfGap ^ 2) / (2 * L)) = _
+    -(L ^ 2 + s.halfGap ^ 2) / (2 * L)) =
+      (if L ≤ s.halfGap then 2 * s.halfGap else (L + s.halfGap) ^ 2 / (2 * L))
   by_cases hL : L ≤ s.halfGap
   · rw [ite_eq_left hL, ite_eq_left hL]
     ring
   · have hpos : 0 < L := s.halfGap_pos.trans (lt_of_not_ge hL)
     rw [ite_eq_right hL, ite_eq_right hL]
-    field_simp [hpos.ne']
-    ring
+    field_simp [hpos.ne'] <;> ring
 
 /-- The upper band has a state strictly below the Fermi level exactly above E_res,
 with energies measured from the lower-band bottom. -/
