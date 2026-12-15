@@ -31,6 +31,8 @@ terms and finite-volume electric-field normalization belong to the downstream tr
 namespace QuantumTheory
 namespace LinearResponse
 
+open Filter Topology
+
 noncomputable section
 
 /-- Scalar data sufficient to evaluate a finite eigenbasis Lehmann response.
@@ -102,75 +104,129 @@ theorem finiteLehmannTableResponse_eq_complexEnergyResponse
     orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _ hhbar,
     add_assoc, FiniteLehmannTable.transitionNumerator]
 
-/-- Only transitions with nonzero numerator need a regular denominator.
-A selection rule suffices even for unequal populations. Cancellation between
-different transitions at a common pole is not required or tested here. -/
-theorem analyticAt_finiteLehmannTableComplexEnergyResponse
-    {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) (z : ℂ)
-    (hregular : ∀ m n, table.transitionNumerator m n = 0 ∨
-      ((table.energy m - table.energy n : ℝ) : ℂ) + z ≠ 0) :
-    AnalyticAt ℂ (finiteLehmannTableComplexEnergyResponse table) z := by
-  unfold finiteLehmannTableComplexEnergyResponse
-  apply Finset.analyticAt_fun_sum Finset.univ
-  intro mn _
-  rcases hregular mn.1 mn.2 with hp | hd
-  · simp only [hp, zero_div]
-    exact analyticAt_const
-  · exact analyticAt_const.fun_div (analyticAt_const.fun_add analyticAt_id) hd
+/-- Residue obtained by summing all transitions with a pole at the same complex energy.
+For nonreal energy the sum is empty because energy gaps are real. -/
+def FiniteLehmannTable.residueAt {ι : Type*} [Fintype ι]
+    (table : FiniteLehmannTable ι) (z : ℂ) : ℂ :=
+  ∑ mn : ι × ι with ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z = 0,
+    table.transitionNumerator mn.1 mn.2
 
-/-- All finite Lehmann response tables are holomorphic on the open upper
-half-plane; no Gibbs or nondegeneracy hypothesis is required. -/
+/-- Separate all fractions sharing a candidate pole. Totalized division is retained, so this
+identity includes evaluation at the pole, where the last fraction is zero. -/
+theorem finiteLehmannTableComplexEnergyResponse_decompose
+    {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) (pole z : ℂ) :
+    finiteLehmannTableComplexEnergyResponse table z =
+      (∑ mn : ι × ι with ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + pole ≠ 0,
+        table.transitionNumerator mn.1 mn.2 /
+          (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z)) +
+        table.residueAt pole / (z - pole) := by
+  unfold finiteLehmannTableComplexEnergyResponse FiniteLehmannTable.residueAt
+  rw [← Finset.sum_filter_add_sum_filter_not Finset.univ
+    (fun mn : ι × ι => ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + pole ≠ 0),
+    Finset.sum_div]
+  simp only [ne_eq, not_not]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro mn hm
+  have hd := (Finset.mem_filter.mp hm).2
+  rw [eq_neg_of_add_eq_zero_left hd, sub_eq_add_neg, add_comm z]
+
+/-- Holomorphy except possibly for a common pole, removed here from the sum. -/
+private theorem analyticAt_regular_part {ι : Type*} [Fintype ι]
+    (table : FiniteLehmannTable ι) (pole : ℂ) :
+    AnalyticAt ℂ (fun z =>
+      ∑ mn : ι × ι with ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + pole ≠ 0,
+        table.transitionNumerator mn.1 mn.2 /
+          (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z)) pole := by
+  apply Finset.analyticAt_fun_sum
+  intro mn hm
+  exact analyticAt_const.fun_div (analyticAt_const.fun_add analyticAt_id)
+    (Finset.mem_filter.mp hm).2
+
+private theorem finiteLehmannTableComplexEnergyResponse_eq_regular_part_of_residueAt_eq_zero
+    {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) {pole : ℂ}
+    (h : table.residueAt pole = 0) :
+    finiteLehmannTableComplexEnergyResponse table = fun z =>
+      ∑ mn : ι × ι with ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + pole ≠ 0,
+        table.transitionNumerator mn.1 mn.2 /
+          (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z) := by
+  funext z
+  rw [finiteLehmannTableComplexEnergyResponse_decompose table pole z, h, zero_div, add_zero]
+
+/-- The finite Lehmann response is analytic at a point exactly when the transitions
+resonant there have zero total residue. Individual numerators need not vanish. -/
+theorem analyticAt_finiteLehmannTableComplexEnergyResponse_iff_residueAt_eq_zero
+    {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) (pole : ℂ) :
+    AnalyticAt ℂ (finiteLehmannTableComplexEnergyResponse table) pole ↔
+      table.residueAt pole = 0 := by
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · let R := fun z => ∑ mn : ι × ι with
+        ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + pole ≠ 0,
+        table.transitionNumerator mn.1 mn.2 /
+          (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z)
+    have hcont : ContinuousAt (fun z => (z - pole) *
+        (finiteLehmannTableComplexEnergyResponse table z - R z)) pole :=
+      (continuousAt_id.sub continuousAt_const).mul
+        (h.continuousAt.sub (analyticAt_regular_part table pole).continuousAt)
+    have hzero := hcont.continuousWithinAt (s := {pole}ᶜ).tendsto
+    have heq : (fun z => (z - pole) * (finiteLehmannTableComplexEnergyResponse table z - R z)) =ᶠ[𝓝[≠] pole]
+        fun _ => table.residueAt pole := by
+      filter_upwards [self_mem_nhdsWithin (a := pole) (s := {pole}ᶜ)] with z hz
+      rw [finiteLehmannTableComplexEnergyResponse_decompose table pole z]
+      change (z - pole) * (R z + table.residueAt pole / (z - pole) - R z) = _
+      rw [add_sub_cancel_left, mul_div_cancel₀ _ (sub_ne_zero.mpr hz)]
+    exact tendsto_nhds_unique tendsto_const_nhds
+      (by simpa only [sub_self, zero_mul] using hzero.congr' heq)
+  · rw [finiteLehmannTableComplexEnergyResponse_eq_regular_part_of_residueAt_eq_zero table h]
+    exact analyticAt_regular_part table pole
+
+/-- All finite Lehmann response tables are holomorphic on the open upper half-plane. -/
 theorem analyticOnNhd_finiteLehmannTableComplexEnergyResponse
     {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) :
-    AnalyticOnNhd ℂ (finiteLehmannTableComplexEnergyResponse table)
-      {z : ℂ | 0 < z.im} := by
+    AnalyticOnNhd ℂ (finiteLehmannTableComplexEnergyResponse table) {z : ℂ | 0 < z.im} := by
   intro z hz
-  exact analyticAt_finiteLehmannTableComplexEnergyResponse table z fun _ _ =>
-    .inr fun e => (ne_of_gt hz) (by simpa using congrArg Complex.im e)
+  rw [analyticAt_finiteLehmannTableComplexEnergyResponse_iff_residueAt_eq_zero,
+    FiniteLehmannTable.residueAt]
+  apply Finset.sum_eq_zero
+  exact fun mn hm =>
+    ((ne_of_gt hz) (by simpa using congrArg Complex.im (Finset.mem_filter.mp hm).2)).elim
 
-/-- The same active transitions determine the complex derivative. -/
+/-- Nonresonant transitions determine the derivative once the common residue vanishes. -/
 theorem hasDerivAt_finiteLehmannTableComplexEnergyResponse
     {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) (z : ℂ)
-    (hregular : ∀ m n, table.transitionNumerator m n = 0 ∨
-      ((table.energy m - table.energy n : ℝ) : ℂ) + z ≠ 0) :
+    (hregular : table.residueAt z = 0) :
     HasDerivAt (finiteLehmannTableComplexEnergyResponse table)
       (∑ mn : ι × ι,
         -table.transitionNumerator mn.1 mn.2 /
           ((((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z) ^ 2)) z := by
-  unfold finiteLehmannTableComplexEnergyResponse
-  apply HasDerivAt.fun_sum
-  intro mn _
-  rcases hregular mn.1 mn.2 with hp | hd
-  · simp only [hp, neg_zero, zero_div]
-    exact hasDerivAt_const z 0
-  · simpa only [zero_mul, mul_one, zero_sub] using
+  let r := Finset.univ.filter fun mn : ι × ι =>
+    ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z ≠ 0
+  have hr : HasDerivAt (fun y => ∑ mn ∈ r, table.transitionNumerator mn.1 mn.2 /
+      (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + y)) (∑ mn ∈ r,
+        -table.transitionNumerator mn.1 mn.2 /
+          ((((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z) ^ 2)) z := by
+    apply HasDerivAt.fun_sum
+    intro mn hm
+    simpa only [zero_mul, mul_one, zero_sub] using
       (hasDerivAt_const z (table.transitionNumerator mn.1 mn.2)).fun_div
-        ((hasDerivAt_id' z).const_add ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)) hd
+        ((hasDerivAt_id' z).const_add ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ))
+        (Finset.mem_filter.mp hm).2
+  rw [finiteLehmannTableComplexEnergyResponse_eq_regular_part_of_residueAt_eq_zero table hregular]
+  convert hr using 1
+  simp only [r, Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro mn _
+  by_cases hd : ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z = 0 <;> simp [hd]
 
-/-- Static derivative in a finite diagonal ensemble without active zero-gap
-transitions. With time dependence `exp ((η - iω)t)`, the
-adiabatic coefficient of the source velocity is `iℏ` times this derivative.
-No continuum, infinite-system dissipation, or Fermi-surface approximation
-is used. -/
+/-- Static derivative after cancellation of the total zero-energy residue. -/
 theorem deriv_finiteLehmannTableComplexEnergyResponse_zero
-    {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι)
-    (hdeg : ∀ m n, table.energy m = table.energy n → table.transitionNumerator m n = 0) :
+    {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) (hdeg : table.residueAt 0 = 0) :
     deriv (finiteLehmannTableComplexEnergyResponse table) 0 =
       ∑ mn : ι × ι,
         -table.transitionNumerator mn.1 mn.2 /
           ((((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)) ^ 2) := by
-  have hregular : ∀ m n, table.transitionNumerator m n = 0 ∨
-      ((table.energy m - table.energy n : ℝ) : ℂ) + (0 : ℂ) ≠ 0 := by
-    simp only [add_zero, ne_eq, Complex.ofReal_eq_zero, sub_eq_zero]
-    exact fun m n => or_not_of_imp (hdeg m n)
   simpa only [add_zero] using
-    (hasDerivAt_finiteLehmannTableComplexEnergyResponse table 0 hregular).deriv
-
-/-- Residue at zero complex energy. Distinct transitions inside degenerate
-eigenspaces can cancel even when their individual numerators are nonzero. -/
-def FiniteLehmannTable.zeroGapResidue {ι : Type*} [Fintype ι]
-    (table : FiniteLehmannTable ι) : ℂ :=
-  ∑ mn : ι × ι with table.energy mn.1 = table.energy mn.2, table.transitionNumerator mn.1 mn.2
+    (hasDerivAt_finiteLehmannTableComplexEnergyResponse table 0 hdeg).deriv
 
 /-- Exact static subtraction for any finite measured/source Lehmann table.
 For a source with time profile `exp ((η - iω)t)`, the factor `iω - η`
@@ -192,12 +248,13 @@ theorem finiteLehmannTableResponse_sub_static
             ((((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)) *
               (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) +
                 (hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))))) +
-        table.zeroGapResidue / ((hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) := by
+        table.residueAt 0 / ((hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) := by
   rw [finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hhbar.ne',
     finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hhbar.ne']
   unfold finiteLehmannTableComplexEnergyResponse
-  rw [← Finset.sum_sub_distrib, Finset.mul_sum, FiniteLehmannTable.zeroGapResidue,
-    Finset.sum_filter, Finset.sum_div, ← Finset.sum_add_distrib]
+  rw [← Finset.sum_sub_distrib, Finset.mul_sum, FiniteLehmannTable.residueAt]
+  simp only [add_zero, Complex.ofReal_eq_zero, sub_eq_zero]
+  rw [Finset.sum_filter, Finset.sum_div, ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro mn _
   by_cases h : table.energy mn.1 = table.energy mn.2

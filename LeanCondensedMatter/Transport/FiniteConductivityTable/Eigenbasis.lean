@@ -228,7 +228,7 @@ theorem infiniteTimeAdiabaticResponse_conductivity_eq_subtractedLehmann
             (((data.energy mn.1 - data.energy mn.2 : ℝ) : ℂ) +
               (system.hbar : ℂ) * (ω : ℂ) +
                 Complex.I * ((system.hbar : ℂ) * (η : ℂ))))) / (volume.volume : ℂ) +
-      ((finiteLehmannTableOfEigenbasis system data channel.measured channel.source).zeroGapResidue /
+      ((finiteLehmannTableOfEigenbasis system data channel.measured channel.source).residueAt 0 /
           ((system.hbar : ℂ) * (ω : ℂ) + Complex.I * ((system.hbar : ℂ) * (η : ℂ))) +
         (eigenbasisLehmannSeries system data channel.measured channel.source 0 0 +
           eigenbasisNormalizedFunctional system data channel.observableVariation)) *
