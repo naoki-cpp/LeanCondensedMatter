@@ -42,9 +42,11 @@
       "name": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction",
       "sourceFile": "LeanCondensedMatter/Crystal/LatticePointGroup/PlanarReduction.lean",
       "imports": [
-        "LeanCondensedMatter.Crystal.PointGroup"
+        "LeanCondensedMatter.Crystal.LatticePointGroup.Gram",
+        "LeanCondensedMatter.Crystal.PointGroup",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Crystal.OrbitalBloch",
@@ -1257,7 +1259,7 @@
       "name": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
       "sourceFile": "LeanCondensedMatter/Math/Geometry/SphericalMoments.lean",
       "imports": [],
-      "externalImportCount": 7
+      "externalImportCount": 9
     },
     {
       "name": "LeanCondensedMatter.Math.Geometry",
@@ -3033,10 +3035,12 @@
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.ContinuousZonalScattering",
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/ContinuousZonalScattering.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Geometry.FiniteAngularKernel",
+        "LeanCondensedMatter.Math.Geometry.SphericalMoments",
         "LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering",
         "LeanCondensedMatter.Models.OrbitalRelaxation.SphereMoments"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.Finite",
@@ -3141,9 +3145,12 @@
       "sourceFile": "LeanCondensedMatter/Models/QWZ.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.Math.RingTheory.Idempotents.Involution",
+        "LeanCondensedMatter.QuantumTheory.TwoBand",
         "LeanCondensedMatter.Transport.Topology"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands",
@@ -3367,6 +3374,33 @@
       "externalImportCount": 3
     },
     {
+      "name": "LeanCondensedMatter.Models.Weyl.Node",
+      "sourceFile": "LeanCondensedMatter/Models/Weyl/Node.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.Math.RingTheory.Idempotents.Involution",
+        "LeanCondensedMatter.QuantumTheory.TwoBand"
+      ],
+      "externalImportCount": 8
+    },
+    {
+      "name": "LeanCondensedMatter.Models.Weyl",
+      "sourceFile": "LeanCondensedMatter/Models/Weyl.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
+        "LeanCondensedMatter.Models.Weyl.Node",
+        "LeanCondensedMatter.Transport.Resolvent.Basic",
+        "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
+        "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
+        "LeanCondensedMatter.Transport.Streda.TraceKernel"
+      ],
+      "externalImportCount": 4
+    },
+    {
       "name": "LeanCondensedMatter.Models",
       "sourceFile": "LeanCondensedMatter/Models.lean",
       "imports": [
@@ -3386,7 +3420,8 @@
         "LeanCondensedMatter.Models.Parabolic2DEG",
         "LeanCondensedMatter.Models.QWZ",
         "LeanCondensedMatter.Models.RashbaExchange",
-        "LeanCondensedMatter.Models.SpinPumping"
+        "LeanCondensedMatter.Models.SpinPumping",
+        "LeanCondensedMatter.Models.Weyl"
       ],
       "externalImportCount": 0
     },
@@ -6908,7 +6943,12 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion",
         "LeanCondensedMatter.Transport.Analysis.BornTransitionRate",
-        "LeanCondensedMatter.Transport.Disorder.Moments"
+        "LeanCondensedMatter.Transport.Disorder.Born",
+        "LeanCondensedMatter.Transport.Disorder.Ladder",
+        "LeanCondensedMatter.Transport.Disorder.Moments",
+        "LeanCondensedMatter.Transport.Disorder.Resolvent",
+        "LeanCondensedMatter.Transport.Resolvent.Basic",
+        "LeanCondensedMatter.Transport.Resolvent.Spectral"
       ],
       "externalImportCount": 8
     },
@@ -7254,6 +7294,7 @@
       "sourceFile": "LeanCondensedMatter/Transport/Topology.lean",
       "imports": [
         "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent"
       ],
       "externalImportCount": 6
