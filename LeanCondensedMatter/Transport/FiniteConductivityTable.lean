@@ -73,7 +73,7 @@ theorem finiteConductivityTableValue_eq_subtractedLehmann
             (((table.lehmann.energy mn.1 - table.lehmann.energy mn.2 : ℝ) : ℂ) +
               (hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))))) /
         (volume.volume : ℂ) +
-      (table.lehmann.zeroGapResidue /
+      (table.lehmann.residueAt 0 /
           ((hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) +
         (finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact)) *
         finiteVolumeConductivityNormalization volume ω η := by

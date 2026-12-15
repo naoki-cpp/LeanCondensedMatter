@@ -81,10 +81,11 @@ requires `η > 0` and uses the retarded extension on the whole line. Mathlib's
 `integrable_indicator_iff` and `integrableOn_Ici_iff_integrableOn_Ioi` handle the support
 and endpoint. The observation-time limit at fixed `η` does not remove the regulator.
 
-The finite complex-energy response in `Lehmann.FiniteTable` is a finite sum of simple
-spectral fractions with real energy gaps. Mathlib's analytic finite sums and quotients
-(`Mathlib.Analysis.Analytic.Constructions`) establish its analyticity on the upper half-plane
-and at regular real points, including terms with identically zero occupation difference.
+`Lehmann.FiniteTable` is a finite sum of simple spectral fractions with real energy gaps
+([Rostami et al., Eqs. (39)–(41)](https://arxiv.org/pdf/2102.04425#page=12)).
+At any candidate pole, the sum of the resonant numerators is its residue;
+vanishing of this sum, not individual numerators, is equivalent to analyticity.
+Mathlib's analytic finite sums and quotients handle the remaining nonresonant terms.
 `Lehmann.Matsubara` uses Mathlib’s `Complex.exp_int_mul_two_pi_mul_I` on the
 [integer bosonic grid](https://arxiv.org/pdf/cond-mat/0407777#page=2) and
 `integral_exp_mul_complex` away from the constant mode. The connected Gibbs operator
