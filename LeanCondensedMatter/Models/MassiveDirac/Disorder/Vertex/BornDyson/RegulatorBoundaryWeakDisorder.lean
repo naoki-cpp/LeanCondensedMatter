@@ -2,6 +2,7 @@ import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.Damping
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.Rung
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryIntegral
 import Mathlib.Tactic.FieldSimp

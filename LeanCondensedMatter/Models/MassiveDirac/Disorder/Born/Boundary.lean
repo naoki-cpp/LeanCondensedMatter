@@ -143,10 +143,7 @@ theorem tendsto_finiteCutoffContinuumBornDenominatorIntegral_im_broadening_zero
             (pauliGreenDenominator side v m 0 0 probeEnergy broadening).arg)
         (nhdsWithin 0 (Set.Ioi 0)) (nhds (side.sign * Real.pi)) := by
     simpa using hargCutoff.sub hargZero
-  refine ((tendsto_const_nhds : Tendsto
-    (fun _ : ℝ => -(((2 : ℝ) * v ^ 2)⁻¹))
-    (nhdsWithin 0 (Set.Ioi 0))
-    (nhds (-(((2 : ℝ) * v ^ 2)⁻¹)))).mul hdiff).congr' ?_
+  refine (hdiff.const_mul (-(((2 : ℝ) * v ^ 2)⁻¹))).congr' ?_
   filter_upwards [self_mem_nhdsWithin] with broadening hbroadening
   have hbroadening_ne : broadening ≠ 0 := ne_of_gt hbroadening
   exact (finiteCutoffContinuumBornDenominatorIntegral_im_eq
@@ -236,17 +233,7 @@ theorem tendsto_finiteCutoffContinuumBornDenominatorIntegral_broadening_zero
         (nhds
           (finiteCutoffContinuumBornDenominatorIntegralBoundaryValue
             side v m probeEnergy pMax).re) := by
-    change Tendsto
-      (fun broadening : ℝ =>
-        (finiteCutoffContinuumBornDenominatorIntegral
-          side v m probeEnergy broadening pMax).re)
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds
-        (-(((2 : ℝ) * v ^ 2)⁻¹) *
-          (Real.log
-              ‖pauliGreenDenominator side v m pMax 0 probeEnergy 0‖ -
-            Real.log
-              ‖pauliGreenDenominator side v m 0 0 probeEnergy 0‖)))
+    rw [finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_re]
     have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
     have hprobeEnergy : probeEnergy ≠ 0 := ne_of_gt hprobe
     have hzeroRe := pauliGreenDenominator_zero_radial_re_pos side v m probeEnergy hmetal
@@ -254,40 +241,14 @@ theorem tendsto_finiteCutoffContinuumBornDenominatorIntegral_broadening_zero
         (pauliGreenDenominator side v m pMax 0 probeEnergy 0).re < 0 := by
       rw [pauliGreenDenominator_radial_re]
       nlinarith
-    have hnonzero {p : ℝ}
-        (hre : (pauliGreenDenominator side v m p 0 probeEnergy 0).re ≠ 0) :
-        pauliGreenDenominator side v m p 0 probeEnergy 0 ≠ 0 := by
-      intro hz
-      exact hre (by simpa using congrArg Complex.re hz)
-    have hzeroDen := hnonzero (ne_of_gt hzeroRe)
-    have hcutoffDen := hnonzero (ne_of_lt hcutoffRe)
-    have hnorm (p : ℝ) :
-        Tendsto
-          (fun broadening : ℝ =>
-            ‖pauliGreenDenominator side v m p 0 probeEnergy broadening‖)
-          (nhdsWithin 0 (Set.Ioi 0))
-          (nhds ‖pauliGreenDenominator side v m p 0 probeEnergy 0‖) := by
-      have hcontinuous :
-          ContinuousAt
-            (fun broadening : ℝ =>
-              ‖pauliGreenDenominator side v m p 0 probeEnergy broadening‖) 0 := by
-        unfold pauliGreenDenominator pauliGreenDenominatorOfRegulator energySq
-          spectralParameterOfRegulator SpectralSide.regulator
-        fun_prop
-      exact hcontinuous.tendsto.mono_left inf_le_left
-    have hzeroNormNe :
-        ‖pauliGreenDenominator side v m 0 0 probeEnergy 0‖ ≠ 0 := by
-      simpa using hzeroDen
-    have hcutoffNormNe :
-        ‖pauliGreenDenominator side v m pMax 0 probeEnergy 0‖ ≠ 0 := by
-      simpa using hcutoffDen
-    have hlogCutoff := (hnorm pMax).log hcutoffNormNe
-    have hlogZero := (hnorm 0).log hzeroNormNe
-    have hdiff := hlogCutoff.sub hlogZero
-    refine ((tendsto_const_nhds : Tendsto
-      (fun _ : ℝ => -(((2 : ℝ) * v ^ 2)⁻¹))
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds (-(((2 : ℝ) * v ^ 2)⁻¹)))).mul hdiff).congr' ?_
+    have hlog (p : ℝ)
+        (hre : (pauliGreenDenominator side v m p 0 probeEnergy 0).re ≠ 0) :=
+      (tendsto_pauliGreenDenominator_radial_broadening_zero
+        side v m probeEnergy p).norm.log (norm_ne_zero_iff.mpr (by
+          intro hz
+          exact hre (by simpa using congrArg Complex.re hz)))
+    have hdiff := (hlog pMax hcutoffRe.ne).sub (hlog 0 hzeroRe.ne')
+    refine (hdiff.const_mul (-(((2 : ℝ) * v ^ 2)⁻¹))).congr' ?_
     filter_upwards [self_mem_nhdsWithin] with broadening hbroadening
     have hbroadening_ne : broadening ≠ 0 := ne_of_gt hbroadening
     exact (finiteCutoffContinuumBornDenominatorIntegral_re_eq
@@ -304,11 +265,7 @@ theorem tendsto_finiteCutoffContinuumBornDenominatorIntegral_broadening_zero
     simpa only [finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_im] using
       (tendsto_finiteCutoffContinuumBornDenominatorIntegral_im_broadening_zero
         side v m probeEnergy pMax hvelocity hmetal hcutoff)
-  have hcomplex :=
-    hre.ofReal.add
-      (him.ofReal.mul
-        (tendsto_const_nhds : Tendsto (fun _ : ℝ => Complex.I)
-          (nhdsWithin 0 (Set.Ioi 0)) (nhds Complex.I)))
+  have hcomplex := hre.ofReal.add (him.ofReal.mul_const Complex.I)
   simpa only [Complex.re_add_im] using hcomplex
 
 /-- At fixed finite cutoff beyond the on-shell circle, either surviving Born self-energy channel
@@ -371,10 +328,7 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_broadening_zero
   simpa [finiteCutoffContinuumBornSelfEnergyCoefficient,
     finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator,
     finiteCutoffContinuumBornIntegral] using
-    (tendsto_const_nhds : Tendsto
-      (fun _ : ℝ => ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ))
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ))).mul hchannel
+    hchannel.const_mul ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ)
 
 end
 

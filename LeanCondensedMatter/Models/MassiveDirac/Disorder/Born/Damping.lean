@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.Boundary
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.RadialKernel
 import LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
@@ -13,16 +14,15 @@ set_option linter.style.header false
 
 This module consumes the complex finite-cutoff Born boundary values, projects the scalar and `σ_z`
 channels to their damping-generating imaginary parts, then carries them through the physical
-continuum prefactor and the upper-band Fermi-surface projection. The resulting positive damping
-energy is
+continuum prefactor and the upper-band Fermi-surface projection. The projected half-width is
 
 ```text
 Γ_Born = disorderStrength / (4 ℏ² v²) * (ε_F + m² / ε_F).
 ```
 
-All limits are fixed-cutoff positive-broadening limits. No lifetime identification, transport
-vertex relation, renormalization prescription, or simultaneous ultraviolet / zero-broadening limit
-is introduced here.
+For white noise, Ado et al., arXiv:1710.09354, Eqs. (6)–(9), use `Γ` for the imaginary
+part of the *quadratic* retarded denominator. Dividing by `2ε_F` gives the half-width
+above, not a transport rate. All broadening limits here are at fixed cutoff.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
@@ -34,38 +34,15 @@ open QuantumTheory.Transport
 open Filter
 open ContinuousLinearMap
 
-/-- At fixed cutoff beyond the on-shell circle, the imaginary channel limit is the real
-zero-width numerator times the side-indexed denominator jump. The complex limit already
-accounts for the scalar regulator cross term. -/
-theorem tendsto_finiteCutoffContinuumBornIntegral_im_broadening_zero
-    (channel : BornSelfEnergyChannel) (side : SpectralSide) (v m probeEnergy pMax : ℝ)
-    (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
-    (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
-    Tendsto
-      (fun broadening : ℝ =>
-        (finiteCutoffContinuumBornIntegral channel side v m probeEnergy broadening pMax).im)
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds ((match channel with | .scalar => probeEnergy | .z => m) *
-        (-(((2 : ℝ) * v ^ 2)⁻¹) * (side.sign * Real.pi)))) := by
-  have h := Complex.continuous_im.continuousAt.tendsto.comp
-    (tendsto_finiteCutoffContinuumBornIntegral_broadening_zero
-      channel side v m probeEnergy pMax hvelocity hmetal hcutoff)
-  cases channel <;>
-    simpa [Function.comp_def, bornSelfEnergyChannelWeight,
-      bornSelfEnergyChannelWeightOfRegulator, SpectralSide.regulator,
-      spectralParameterOfRegulator, Complex.mul_im,
-      finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_im] using h
-
-/-- The common damping magnitude from the physical-momentum continuum measure simplifies to
-`disorderStrength / (4 ℏ² v²)`. -/
-theorem continuumBornDampingPrefactor_eq
-    (disorderStrength hbar v : ℝ) (hhbar : hbar ≠ 0) (hvelocity : v ≠ 0) :
-    (disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
-        (((2 : ℝ) * v ^ 2)⁻¹ * Real.pi) =
-      disorderStrength / (4 * hbar ^ 2 * v ^ 2) := by
+/-- Physical momentum measure times the magnitude of the imaginary radial limit. -/
+theorem continuumBornDampingScale_eq_selfEnergyPrefactor
+    (v disorderStrength hbar : ℝ) (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) :
+    continuumBornDampingScale v disorderStrength hbar =
+      (disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
+        (((2 : ℝ) * v ^ 2)⁻¹ * Real.pi) := by
   have hpi : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
-  unfold fullAngleMomentumMeasurePrefactor momentumMeasurePrefactor
-  (field_simp [hhbar, hvelocity, hpi]; ring)
+  unfold continuumBornDampingScale fullAngleMomentumMeasurePrefactor momentumMeasurePrefactor
+  field_simp [hhbar, hvelocity, hpi] <;> ring
 
 /-- The physical continuum prefactor rescales the metallic imaginary limit of either
 surviving Pauli channel. -/
@@ -82,11 +59,14 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_im_broadening_zer
       (nhds ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
         ((match channel with | .scalar => probeEnergy | .z => m) *
           (-(((2 : ℝ) * v ^ 2)⁻¹) * (side.sign * Real.pi))))) := by
-  simpa [finiteCutoffContinuumBornSelfEnergyCoefficient,
-    finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator, finiteCutoffContinuumBornIntegral] using
-    (tendsto_finiteCutoffContinuumBornIntegral_im_broadening_zero
-      channel side v m probeEnergy pMax hvelocity hmetal hcutoff).const_mul
-        (disorderStrength * fullAngleMomentumMeasurePrefactor hbar)
+  have h := Complex.continuous_im.continuousAt.tendsto.comp
+    (tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_broadening_zero
+      channel side v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff)
+  cases channel <;>
+    simpa [Function.comp_def, bornSelfEnergyChannelWeight,
+      bornSelfEnergyChannelWeightOfRegulator, SpectralSide.regulator,
+      spectralParameterOfRegulator, Complex.mul_im,
+      finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_im] using h
 
 /-- Retarded continuum Born self-energy projected onto the upper-band Fermi-surface state through
 its gauge-independent rank-one projector. -/
@@ -138,11 +118,21 @@ theorem finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq
   rw [henergy]
   ring
 
-/-- Physical-momentum-measure Born damping energy of the metallic upper band. -/
+/-- Upper-band pole half-width from the quadratic denominator at the Fermi energy. -/
 def continuumBornUpperBandDampingEnergy
     (v m fermiEnergy disorderStrength hbar : ℝ) : ℝ :=
-  disorderStrength / (4 * hbar ^ 2 * v ^ 2) *
-    (fermiEnergy + m ^ 2 / fermiEnergy)
+  continuumBornRADenominatorWidth v m fermiEnergy disorderStrength hbar / (2 * fermiEnergy)
+
+/-- The half-width has the scalar and mass contributions of the projector trace. -/
+theorem continuumBornUpperBandDampingEnergy_eq
+    (v m fermiEnergy disorderStrength hbar : ℝ) :
+    continuumBornUpperBandDampingEnergy v m fermiEnergy disorderStrength hbar =
+      continuumBornDampingScale v disorderStrength hbar *
+        (fermiEnergy + m ^ 2 / fermiEnergy) := by
+  unfold continuumBornUpperBandDampingEnergy continuumBornRADenominatorWidth
+  by_cases h : fermiEnergy = 0
+  · simp [h]
+  field_simp <;> ring
 
 /-- The upper-band Born damping energy is strictly positive for positive disorder strength in the
 strict metallic regime `|m| < εF`. -/
@@ -155,7 +145,7 @@ theorem continuumBornUpperBandDampingEnergy_pos
   have hfermi : 0 < fermiEnergy := lt_of_le_of_lt (abs_nonneg m) hmF
   have hhbarSq : 0 < hbar ^ 2 := sq_pos_of_ne_zero hhbar
   have hvelocitySq : 0 < v ^ 2 := sq_pos_of_ne_zero hvelocity
-  unfold continuumBornUpperBandDampingEnergy
+  unfold continuumBornUpperBandDampingEnergy continuumBornRADenominatorWidth continuumBornDampingScale
   positivity
 
 /-- At fixed finite cutoff beyond the upper-band Fermi circle, the projected retarded Born
@@ -201,8 +191,8 @@ theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_dam
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (-continuumBornUpperBandDampingEnergy
         v m fermiEnergy disorderStrength hbar)) := by
-  simpa only [continuumBornUpperBandDampingEnergy,
-    continuumBornDampingPrefactor_eq disorderStrength hbar v hhbar hvelocity] using
+  simpa only [continuumBornUpperBandDampingEnergy_eq,
+    continuumBornDampingScale_eq_selfEnergyPrefactor v disorderStrength hbar hvelocity hhbar] using
     tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_broadening_zero
       v m fermiEnergy disorderStrength hbar pMax hvelocity hmF hcutoff
 
