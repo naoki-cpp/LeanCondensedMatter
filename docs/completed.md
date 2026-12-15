@@ -1,7 +1,8 @@
 # Completed
 
-Selected targets with kernel-checked implementations. See the roadmaps for hypotheses and
-unproved generalizations; in particular, the bosonic Dyson endpoint is coefficientwise formal.
+Selected kernel-checked results. The bosonic Dyson identity is coefficientwise formal.
+The fermionic external-insertion identities use formal Dyson series, finite modes, number-conserving
+quartic vertices and β ≥ 0, with arbitrary real μ in the grand-canonical identities.
 
 | Target | Track | Lean declaration(s) | Source |
 |---|---|---|---|
@@ -31,18 +32,9 @@ unproved generalizations; in particular, the bosonic Dyson endpoint is coefficie
 | Entire one- and two-insertion traces (finite configurations, nonnegative intervals, no normalization); two-insertion integral under measurability, local bounds and ordered-trace agreement | D | `SecondQuantization.Common.hasSum_dysonOneInsertionTraceCoeff`, `SecondQuantization.Common.hasSum_dysonTwoInsertionTraceCoeff`, `SecondQuantization.Common.hasFPowerSeriesAt_dysonOneInsertionTrace`, `SecondQuantization.Common.hasFPowerSeriesAt_dysonTwoInsertionTrace`, `SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff` | `LeanCondensedMatter/SecondQuantization/Common/Perturbation/AnalyticDysonInsertion.lean` |
 | One- and two-cut Dyson integral factorization for continuous interactions | C/D | `Dyson.orderedSimplexCutIntegral_map_prod`, `Dyson.orderedSimplexTwoCutIntegral_map_prod` | `LeanCondensedMatter/Math/Analysis/Dyson/OrderedSimplex.lean` |
 | Fermionic linked clusters: positive-order log derivatives at zero coupling (finite modes, even-leg vertices, β ≥ 0) | D | `SecondQuantization.Fermionic.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude` | `LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/Analytic.lean` |
-
-## Fermionic external insertions
-
-These formal Dyson identities assume finitely many modes, number-conserving quartic vertices and β ≥ 0.
-The moment and cumulant identities cover every subset of an even family of external fields.
-The declarations are in [ExternalSubsetMoment.lean](../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetMoment.lean) (track D).
-
-| Target | Lean declaration(s) |
-|---|---|
-| Koszul-signed moment decomposition and connected source cumulants at supplied energies | `SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected`, `SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries` |
-| Physical-H moments, partition normalization and connected source cumulants at any real μ | `SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_eq_signedConnected`, `SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries`, `SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries` |
-| Partition-normalized two-point series equals the connected series at any real μ | `SecondQuantization.Fermionic.partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDysonSeries` |
+| Koszul-signed Dyson moments and connected source cumulants for all subsets of an even fermionic field family | B/D | `SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected`, `SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries` | `LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetMoment.lean` |
+| Grand-canonical physical-H moments, partition normalization and connected source cumulants | B/D | `SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_eq_signedConnected`, `SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries`, `SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries` | `LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetMoment.lean` |
+| Grand-canonical partition-normalized two-point series equals the connected series | D | `SecondQuantization.Fermionic.partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDysonSeries` | `LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetMoment.lean` |
 
 For assumptions and open extensions, see the [linked-cluster roadmap](roadmaps/linked-cluster-theorem.md)
 and [completed-space boundary](roadmaps/completed-space-and-infinite-mode.md).
