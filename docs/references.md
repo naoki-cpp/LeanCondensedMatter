@@ -545,6 +545,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** The sum rule following Eq. (13) uses complete band states. Interchanging paired band indices reverses the imaginary curvature contribution, so the complete finite sum cancels.
   - **Scope and assumptions:** A subset of bands may have nonzero curvature; degeneracies require subspace projectors.
 
+- **Mera and Mitscherling.** [Nontrivial quantum geometry of degenerate flat bands](https://doi.org/10.1103/PhysRevB.106.165133).
+  - **Basis and significance:** For the orthogonal splitting in Eq. (10), the paragraph following Eq. (11) states that the traced Berry curvature adds. The quantum metric instead has a mixed term.
+  - **Scope and assumptions:** The projector groups must vary smoothly and remain mutually orthogonal. The trace identity does not require flat dispersion or imply Hall quantization.
+
 - **Mitscherling, Avdoshkin and Moore.** [Gauge-invariant projector calculus for quantum state geometry and applications to observables in crystals](https://arxiv.org/abs/2412.03637).
   - **Basis and significance:** Eq. (19) gives curvature i Tr(P[∂μP,∂νP]) for the connection convention A=i⟨u,du⟩, independently of eigenvector phase.
   - **Scope and assumptions:** Smooth projector derivatives are needed; the sign depends on connection convention and higher-rank curvature needs care.

@@ -14,6 +14,7 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.CStarAlgebra.Spectrum
 import Mathlib.LinearAlgebra.Complex.Module
 import Mathlib.MeasureTheory.Group.FundamentalDomain
+import Mathlib.MeasureTheory.Group.Measure
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Tactic.Abel
@@ -237,7 +238,8 @@ theorem continuous_berryCurvature {Lstar : Submodule ℤ K}
 
 /-- Traced Berry curvature adds across smooth orthogonal subspaces even when both
 move with momentum. No choice of eigenvectors or internal nondegeneracy is needed.
-Compare the ordered tensor and its antisymmetric part in
+See [Mera and Mitscherling, text following Eq. (11)](https://doi.org/10.1103/PhysRevB.106.165133)
+and the ordered tensor in
 [Mitscherling et al., Eqs. (16)–(19)](https://arxiv.org/pdf/2412.03637#page=5). -/
 theorem berryCurvature_orthogonalSum {Lstar : Submodule ℤ K}
     (P Q : PeriodicBlochProjector (H := H) Lstar)
@@ -365,6 +367,8 @@ theorem chernIntegral_eq_of_isAddFundamentalDomain [Countable Lstar]
     {F G : Set (ℝ × ℝ)} (hF : IsAddFundamentalDomain Lstar F volume)
     (hG : IsAddFundamentalDomain Lstar G volume) : P.chernIntegral F = P.chernIntegral G := by
   unfold chernIntegral
+  have : VAddInvariantMeasure Lstar (ℝ × ℝ) volume :=
+    inferInstanceAs (VAddInvariantMeasure Lstar.toAddSubgroup (ℝ × ℝ) volume)
   rw [hF.setIntegral_eq hG (f := fun k => P.berryCurvature k (1, 0) (0, 1))
     (fun g k => P.berryCurvature_periodic g k (1, 0) (0, 1))]
 
