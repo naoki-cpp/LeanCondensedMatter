@@ -79,21 +79,6 @@ theorem timeOrderedProduct_bilinearObservableInsertion_eq_four_fields
   · simp only [Common.timeOrderedProduct_of_gt .boson _ _ h,
       bilinearObservableInsertion_comp_eq_four_fields]
 
-/-- The expectation of two observable insertions expands into the weighted sum of four-field
-expectations for any complex-linear functional, independently of the statistical ensemble. -/
-theorem bilinearObservablePair_expectation_eq_four_fields
-    (ε : Mode → ℝ) (τ τ' : ℝ)
-    (expectation : (OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) →ₗ[ℂ] ℂ)
-    (leftKernel rightKernel : Mode → Mode → ℂ) :
-    expectation
-        ((bilinearObservableInsertion ε τ leftKernel * bilinearObservableInsertion ε τ' rightKernel)) =
-      ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
-        (leftKernel i j * rightKernel k l) *
-          expectation
-            (((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j)) * (externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)))) := by
-  rw [bilinearObservableInsertion_comp_eq_four_fields]
-  simp only [map_sum, map_smul, smul_eq_mul]
-
 /-- Any complex-linear expectation of an observable insertion is the finite weighted sum of
 two elementary fermionic fields. -/
 theorem bilinearObservable_expectation_eq_two_fields
@@ -128,10 +113,10 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_four_fields
               expectation
                 ((externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)))) := by
   unfold connectedCorrelation
-  rw [bilinearObservablePair_expectation_eq_four_fields,
+  rw [bilinearObservableInsertion_comp_eq_four_fields,
     bilinearObservable_expectation_eq_two_fields,
     bilinearObservable_expectation_eq_two_fields]
-  simp only [mul_sub, Finset.sum_sub_distrib]
+  simp only [map_sum, map_smul, smul_eq_mul, mul_sub, Finset.sum_sub_distrib]
   congr 1
   simp_rw [Finset.sum_mul]
   simp_rw [Finset.mul_sum]

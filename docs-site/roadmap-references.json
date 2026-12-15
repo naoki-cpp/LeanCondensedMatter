@@ -391,7 +391,7 @@
     "Fermionic.Thermal.Completed.BlochDeDominicis",
     "Fermionic.grandCanonicalFreeGreenFunction",
     "Common.timeOrderedProduct_self_time",
-    "grandCanonicalFreeGreenFunction_self_time_self",
+    "grandCanonicalFreeGreenFunction_eq",
     "mixedTimeOrderedVertexComp_zero_of_ne",
     "integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode",
     "Bosonic.Thermal.GrandCanonicalGibbs",
@@ -532,7 +532,7 @@
     "Models.SpinPumping",
     "Models.SpinPumping.Interface",
     "QuantumTheory.LinearResponse.Lehmann.FiniteTable",
-    "SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction",
+    "SecondQuantization.Fermionic.Thermal.ParticleHoleBubble",
     "Transport.Streda.TraceRepresentation",
     "SecondQuantization.Fermionic.Transport.FermiSurface"
   ],
