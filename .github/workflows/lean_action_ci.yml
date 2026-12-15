@@ -25,7 +25,9 @@ jobs:
       advisory: ${{ steps.filter.outputs.advisory == 'true' }}
 
     steps:
+      # Pull requests use the API; manual runs bypass filtering.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        if: github.event_name == 'push'
         with:
           persist-credentials: false
           fetch-depth: 20
@@ -35,7 +37,6 @@ jobs:
         if: github.event_name != 'workflow_dispatch'
         uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.3
         with:
-          base: ${{ github.ref }}
           filters: |
             source:
               - 'LeanCondensedMatter.lean'
@@ -187,8 +188,6 @@ jobs:
         if: needs.changes.outputs.advisory == 'true'
         run: python3 scripts/merge_theorem_replacements.py
 
-      # The declaration audits now take seconds. Reuse the built library and
-      # Mathlib installation instead of provisioning three additional runners.
       # Run each check independently after a successful build, even if a
       # preceding check fails, so all diagnostics are still available.
       - name: Check duplicate declarations
