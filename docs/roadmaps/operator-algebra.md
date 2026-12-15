@@ -128,9 +128,18 @@ gives `Tr Kβ = Z`; on a nonempty basis
 
 **Open work.**
 
-- For `β > 0` and lower-bounded self-adjoint `H`, construct `exp(−βH)` via
-  functional calculus or a heat semigroup, not formal substitution in real time.
-  Compact resolvent alone is insufficient for trace class: a diagonal spectrum
+- **Functional calculus.** For self-adjoint `H ≥ m I` on `D(H)`, construct
+  `f(H)` for bounded continuous functions on the spectrum, preserving
+  self-adjointness for real `f` and positivity for `f ≥ 0`. Alternatively, construct the
+  heat semigroup directly, not by formal substitution in real time.
+- **Heat operator.** For `β > 0`, prove `0 ≤ Kβ = exp(−βH) ≤ exp(−βm) I`
+  and `Kβ ≠ 0` on a nonzero space. Show `Kβ v = exp(−βE) v` for `v ∈ D(H)`
+  with `Hv = Ev`, and agreement with `gibbsOp` when `H` is bounded.
+- **Heat trace.** If `(H − aI)⁻¹` is compact for `a < m`, use its zero kernel
+  and self-adjointness to obtain a Hilbert eigenbasis of `H`. Each eigenvalue
+  `r` of the inverse gives energy `a + 1/r` with the same finite multiplicity.
+  Counting repetitions, apply the existing trace criterion when `β Eₙ ≥ p log n`
+  eventually for some `p > 1`. Compact resolvent alone does not suffice:
   `Eₙ = log(n+1)`, `n ≥ 1`, gives a divergent partition sum at `β = 1`.
 - Develop the required form-domain and finite-energy assumptions for noncommuting
   competitors. `EigenbasisGibbsEnergyIntegrable` controls only the Gibbs weights.

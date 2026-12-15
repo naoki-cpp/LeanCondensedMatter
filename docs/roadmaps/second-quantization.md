@@ -45,3 +45,20 @@ This does not prove convergence in the coupling.
   factor through bridge components and amputate external lines to identify the self-energy.
 - [Completed Fock theory](completed-space-and-infinite-mode.md#open-work): control interacting
   domains and Dyson convergence; thermodynamic limits need separate estimates.
+
+## Fermionic coherent-state path integral
+
+An independent, longer-term goal is to derive a finite imaginary-time integral
+from Fock-space traces. Grassmann coordinates are not CAR operators.
+
+1. Fix an order of the variables and define Berezin integration by extracting
+   the top coefficient. Prove the Gaussian determinant identity and recover
+   `Ξ = det(I + exp(−β(h − μI)))` for a finite free system with one-body
+   Hamiltonian `h`. Check the sign and normalization on one mode.
+2. Derive the coherent-state resolution of the identity and distinguish the
+   ordinary trace from the supertrace. For an even `K = H − μN` on finitely many
+   modes and integer `M > 0`, represent `Tr[(exp(−βK/M))^M]` by exact kernels.
+   Derive the antiperiodic boundary condition from the ordinary trace.
+3. If a short-time approximation replaces the exact kernel, bound the error
+   and prove convergence of the partition function and ordered correlations
+   as `M → ∞`. This does not require an infinite-dimensional Grassmann measure.

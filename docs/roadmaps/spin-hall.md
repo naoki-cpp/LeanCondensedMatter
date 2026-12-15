@@ -128,25 +128,33 @@ The entrywise Lean identification and formal certificate remain open.
 ## Open targets
 
 1. **Finite response.** Complete the rectangle certificate in Lean. Separately
-   choose a stationary state, physical source and contact for the momentum grid.
-   For the [clean intrinsic benchmark](https://doi.org/10.1103/PhysRevLett.92.126603),
-   fix band occupancy and the order of broadening and continuum limits.
+   derive the clean interband sum on the momentum grid and exhibit a nonzero
+   transverse response at fixed stationary occupations, spin polarization, frequency
+   and switching rate. Fix the source, contact and volume normalization before
+   comparing with the [intrinsic benchmark](https://doi.org/10.1103/PhysRevLett.92.126603);
+   justify the order of continuum and broadening limits.
 2. **Proper and inverse currents.** Derive a local torque-divergence law under
    explicit localization, gauge and boundary assumptions. Instantiate
    [displacement reciprocity](transport.md#tensor-symmetry-and-magnetic-reciprocity)
    for a Rashba spin force and reversed exchange field, including the connection
    to the electric source. A conventional current need not obey the
    [proper-current sign rule](https://arxiv.org/pdf/cond-mat/0503505#page=2).
-3. **Disorder.** Reproduce [short-range vertex cancellation](https://doi.org/10.1103/PhysRevB.70.041303)
-   and test any anisotropic ladder against [Chalaev–Loss, Eqs. (42)–(45)](https://arxiv.org/pdf/cond-mat/0407342#page=5).
+3. **Disorder.** Construct the ladder from a specified impurity covariance,
+   justify resummation and reproduce [short-range vertex cancellation](https://doi.org/10.1103/PhysRevB.70.041303).
+   Test any anisotropic ladder against [Chalaev–Loss, Eqs. (42)–(45)](https://arxiv.org/pdf/cond-mat/0407342#page=5).
    For a parabolic 2DEG with only linear Rashba coupling `α ≠ 0` and a static
    scalar potential, `d⟨S_y⟩/dt = −(2 m_eff α/ℏ) ⟨J_y^z⟩` for the uniform
    conventional current. Stationary spin forces zero current even for forward
    scattering. This does not cover exchange torque, AC response or the proper
-   current. Separate vertex dressing from skew scattering and side jump.
-4. **Bulk and devices.** Control volume and DC limits before comparing with
-   edge accumulation, diffusion, interfaces or measured conversion angles.
-   The [Dyakonov–Perel mechanism](../references.md#current-definitions-and-berry-geometry)
-   motivates the impurity model. [CuBi skew scattering, optical accumulation,
-   metallic conversion and silicon inverse response](../references.md#spin-hall-conversion-and-validation-boundaries)
-   are validation cases with distinct observables.
+   current. Compare disorder ranges in a [cubic Rashba model](https://arxiv.org/pdf/cond-mat/0510815#page=5),
+   not as a counterexample to the linear identity.
+4. **Extrinsic response.** In a finite spin-dependent impurity model,
+   distinguish an asymmetric scattering probability from a lateral shift
+   per event. Compute [skew and side-jump currents](https://arxiv.org/pdf/cond-mat/0505535#page=3)
+   separately without importing material coefficients.
+5. **Bulk, edge and devices.** Compare [finite momentum spacing](https://arxiv.org/pdf/cond-mat/0605687#page=7)
+   with the continuum at fixed broadening before taking a DC limit. Compute
+   the spin density near a [reflecting boundary](https://arxiv.org/pdf/0909.3156#page=3): accumulation
+   need not imply a bulk spin current. Connecting either observable to a
+   [measured conversion angle](../references.md#spin-hall-conversion-and-validation-boundaries)
+   in a diffusive bilayer requires a model of diffusion and interface transfer.

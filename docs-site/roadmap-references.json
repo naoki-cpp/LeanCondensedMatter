@@ -176,6 +176,7 @@
     "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
     "heatTrace_eq_eigenbasisPartitionFunction_of_basis_action",
     "inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op",
+    "gibbsOp",
     "EigenbasisGibbsEnergyIntegrable",
     "Math.RingTheory.Idempotents.Involution",
     "Math.Algebra.QCommutator",
@@ -336,7 +337,7 @@
     "Models.MassiveDirac.Streda.BornLadder.DisorderComparison"
   ],
   "docs/architecture/transport.md#resolvent-and-response-boundary": [
-    "QuantumTheory.LinearResponse.RetardedSusceptibility",
+    "QuantumTheory.LinearResponse.Response.RetardedSusceptibility",
     "ResponseChannel",
     "KuboFormula",
     "SourceCoupling",
@@ -354,7 +355,9 @@
     "Core.ConductivityTensor",
     "Transport.Streda.PermutationDecomposition"
   ],
-  "docs/roadmaps/transport.md#open-targets": [],
+  "docs/roadmaps/transport.md#open-targets": [
+    "Transport.Disorder.QuantumKinetics"
+  ],
   "docs/roadmaps/spin-hall.md": [
     "conventionalSpinCurrentMatrix_eq",
     "rashbaSpinChargePointChannel_retardedKernel_eq",
@@ -514,28 +517,10 @@
     "SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
     "SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal"
   ],
-  "docs/adr/0017-crystal-from-atomic-configurations.md": [
-    "Metric.IsSeparated",
-    "MulAction.stabilizer",
-    "Subgroup.comap",
-    "translationSymmetryHom",
-    "AddAction.exists_finite_orbit_representatives",
-    "AddAction.exists_finite_orbit_normal_form",
-    "MeasureTheory.IsAddFundamentalDomain.setIntegral_eq",
-    "LinearEquiv.ofSubmodules",
-    "pointGroup_crystallographic_restriction",
-    "mem_representation_range_iff_gram",
-    "Crystal.LatticePointGroup.Gram",
+  "docs/roadmaps/research-dependencies.md#planar-bravais-types": [
     "Crystal.LatticePointGroup.PlanarReduction",
     "Math.LinearAlgebra.Matrix.PlanarGram",
-    "Crystal.Classification",
-    "Crystal.AtomicConfiguration",
-    "Crystal.Symmetry",
-    "Crystal.Translation",
-    "Crystal.Periodicity",
-    "Crystal.Lattice",
-    "Crystal.Brillouin",
-    "Crystal.PointGroup"
+    "Crystal.LatticePointGroup.Gram"
   ],
   "docs/roadmaps/orbital-relaxation.md#missing-orbital-to-band-bridge": [
     "cellFourier_comp_orbitalHopping",
@@ -624,34 +609,10 @@
     "LinearPMap.nonrealResolvent",
     "interfaceResolvent_eq_solution"
   ],
-  "docs/roadmaps/transport.md#proved-model-specific-checkpoints": [
+  "docs/roadmaps/transport.md#clean-tknn-target": [
     "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_periodic",
     "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne",
-    "QuantumTheory.Models.MassiveDirac.berryCurvature_oppositeBand",
-    "QuantumTheory.Models.MassiveDirac.berryCurvature_neg_mass",
-    "QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_berryCurvature",
-    "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
-    "QuantumTheory.Models.Parabolic2DEG.finiteCutoffConductivityTensor_hallComponent_eq_zero",
-    "QuantumTheory.Models.Parabolic2DEG.finiteCutoffConductivityTensor_component_eq_ite",
-    "QuantumTheory.Transport.lifetimeOfDamping_mul_lorentzianNumerator",
-    "tendsto_bastinCleanHallConductivityCutoff_atTop_massiveDirac",
-    "tendsto_hallComponent",
-    "tendsto_disorder_mul_conductivity_born_rta",
-    "adoCrossedXConcreteBesselReference_tendsto_benchmark",
-    "Transport.Topology",
-    "Models.MassiveDirac.Model.Basic",
-    "Models.MassiveDirac.Model.Berry.Bridge",
-    "Models.RashbaExchange.Model.Interband",
-    "Models.Parabolic2DEG.Response",
-    "Transport.Streda.ConductivityNormalization",
-    "Models.MassiveDirac.Conductivity.Hall.CleanBastin",
-    "Models.MassiveDirac.TransportDomain",
-    "Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderLongitudinalZeroBroadening",
-    "Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderZeroBroadening",
-    "Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderProjection",
-    "Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderLongitudinalWeakDisorder",
-    "Models.MassiveDirac.Conductivity.Hall.GaussianCrossed",
-    "Models.MassiveDirac.Conductivity.Hall.GaussianCrossedBenchmark"
+    "Transport.Topology"
   ],
   "docs/roadmaps/transport.md#collision-and-relaxation-time-boundary": [
     "sum_finiteCollision_eq_zero_iff",
@@ -678,6 +639,7 @@
     "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
     "heatTrace_eq_eigenbasisPartitionFunction_of_basis_action",
     "inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op",
+    "gibbsOp",
     "EigenbasisGibbsEnergyIntegrable",
     "Math.LinearAlgebra.LinearPMap.Composition",
     "SecondQuantization.Common.CompletedSpace.DiagonalAnalytic",
@@ -698,5 +660,39 @@
     "Math.Analysis.OrderedSimplex.BinarySlotShuffle",
     "Math.Analysis.OrderedSimplex.FamilyShuffle",
     "Math.Analysis.OrderedSimplex.Integral"
+  ],
+  "docs/roadmaps/second-quantization.md#fermionic-coherent-state-path-integral": [],
+  "docs/roadmaps/declaration-audit.md": [],
+  "docs/roadmaps/transport.md#tensor-symmetry-and-magnetic-reciprocity": [
+    "ConductivityTensor",
+    "IsOnsagerReciprocal",
+    "KuboTimeReversalData",
+    "conductivityFamily_reverse",
+    "conductivityFamily_isOnsagerReciprocal_iff",
+    "displacementForceResponse_reverse",
+    "eventually_hallComponent_ne_zero",
+    "Transport.Core.ConductivityTensor",
+    "QuantumTheory.LinearResponse.Frequency.FiniteTime",
+    "SecondQuantization.Fermionic.Transport.ConductivityNormalization",
+    "QuantumTheory.LinearResponse.TimeReversal",
+    "Transport.OnsagerCasimir",
+    "Models.OrbitalTransport.TwoSite"
+  ],
+  "docs/roadmaps/transport.md#orbital-currents-and-local-balance": [
+    "Models.OrbitalTransport.TwoSite",
+    "SecondQuantization.Fermionic.Validation.TwoSiteOrbitalResponse",
+    "QuantumMechanics.SingleParticle.OrbitalAngularMomentum",
+    "Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra"
+  ],
+  "docs/roadmaps/model-transport.md#band-benchmarks": [
+    "Models.QWZ",
+    "Models.RashbaExchange.Bastin.Pole"
+  ],
+  "docs/roadmaps/model-transport.md#massive-dirac-response": [
+    "Models.MassiveDirac.ManyBody.PointwiseHall",
+    "Models.MassiveDirac.Conductivity.Hall.GaussianCrossed"
+  ],
+  "docs/roadmaps/model-transport.md#anomalous-hall-scaling": [
+    "Transport.Disorder.TMatrix"
   ]
 }

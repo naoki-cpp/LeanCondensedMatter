@@ -132,9 +132,13 @@ Deriving this model from a crystal requires the [local orbital construction](ato
 
 ## Open kinetic work
 
-1. Prove the all-directions degree-two law (Funk–Hecke) and derive the
-   closure with controlled error. Check state positivity, Fermi-surface
-   averaging and finite temperature separately.
+1. Identify the angular average with normalized sphere measure. For an
+   integrable nonnegative zonal kernel, derive the degree-one and degree-two
+   rates in every direction (Funk–Hecke), including off-diagonal quadrupoles.
+   Bound the error of eliminating the fast mode in a specified kinetic
+   equation. At fixed positive `γₒ` and fixed nonzero matrix coefficient, test
+   `1/Γₒ ∝ 1/τₘ` only within that regime. Check state positivity, Fermi-surface
+   weighting and finite temperature separately.
 2. Construct the physical quadrupoles and invariant kinetic blocks. Derive
    the rational rates, asymptotes and component ratio, separating cylindrical modes.
 3. Specialize [R047, R048 and R052](transport.md#open-targets) to orbital disorder.

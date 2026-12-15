@@ -55,6 +55,7 @@ Follow these topic documents for details.
 | Area | Topic documents |
 | --- | --- |
 | Cross-track structures | [Unifying mathematical structures (ideas)](roadmaps/unifying-structures.md) |
+| Tooling | [Declaration audit](roadmaps/declaration-audit.md) |
 | Quantum theory | [Foundations](roadmaps/quantum-theory-foundations.md), [atomic orbitals](roadmaps/atomic-orbitals.md) |
 | Crystal and lattice | [Crystal architecture](adr/0017-crystal-from-atomic-configurations.md), [orbital-to-band bridge](roadmaps/orbital-relaxation.md#missing-orbital-to-band-bridge) |
 | Magnetism | [Spin waves](roadmaps/spin-waves.md), [terminology](glossary/magnetism/CONTEXT.md), [model boundaries](adr/0022-spin-wave-model-boundaries.md) |
