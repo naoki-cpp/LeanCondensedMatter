@@ -45,11 +45,12 @@ A mean number need not select a sector; conservation does not imply equilibratio
 the ordered expectation must equal one on the empty list and satisfy the first-pair
 recurrence for the supplied pair values. No basis or ensemble is assumed.
 
-In `Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion`,
-`finiteGibbsExpectation_prod_eq_sum_pairing` permits arbitrary energies on
-finite nonempty configurations **provided** the operators transform by scalar
-Gibbs rotation factors, have scalar exchange brackets at distinct positions,
-and have nonzero exchange denominators.
+The [finite Gibbs realization](../../LeanCondensedMatter/SecondQuantization/Common/Thermal/BlochDeDominicis/GibbsExpectation/Recursion.lean)
+`finiteGibbsExpectation_prod_eq_sum_pairing` permits arbitrary energies on a
+finite nonempty configuration space. Finiteness alone is not enough: each
+operator must rotate by a scalar `exp(−βΔᵢ)`, its denominator
+`1 − ζ exp(βΔᵢ)` must be nonzero, and exchange brackets must be scalar
+for distinct positions. Pair values are Gibbs expectations of ordered pairs.
 
 ## Scalar exchange expansion
 
@@ -144,5 +145,5 @@ Setting `μ = 0` does not project onto a fixed particle number.
 
 - Establish product and integration domains for further bosonic observable families.
 - Specify dynamics and hypotheses for KMS statements on number-preserving subalgebras.
-- Realize the proved **formal** source cumulants as an [analytic connected functional](linked-cluster-theorem.md#open-work).
+- Realize the proved **formal** source cumulants as an [analytic connected functional](linked-cluster-theorem.md#analytic-source-functional).
 - Control [interacting domains and thermodynamic limits](completed-space-and-infinite-mode.md#open-work).

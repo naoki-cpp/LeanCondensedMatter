@@ -1,12 +1,30 @@
 # Second quantization — current status
 
-| Result | Proved scope |
-|---|---|
-| [Algebraic evolution](second-quantization.md#mathematical-scope) | Diagonal free generator, arbitrary configuration set. Finite reachable support per Dyson order and input column is not a spatial locality bound. |
-| Field products | Ladder eigenoperator laws give the total energy shift of an ordered finite product; the factors need not commute. |
-| [Bosonic fields](thermal-expectation-architecture.md#bosonic-boundary) | Algebraic CCR need no state. The even-list Wick theorem assumes positive scaled gaps, summable Gibbs numerators for all finite field lists and a nonzero partition trace. |
-| [Completed operators](completed-space-and-infinite-mode.md) | Fermionic mode fields are bounded. The bosonic equal-mode CCR holds on the single-mode number domain, not the whole Hilbert space. |
+## Algebraic imaginary-time evolution
 
-See [fermionic](second-quantization.md#fermionic-line) and [bosonic](second-quantization.md#bosonic-line)
-linked-cluster results, [insertion traces](linked-cluster-theorem.md#analytic-thermal-insertion-traces)
-and [open problems](second-quantization.md#research-directions).
+For a real diagonal free Hamiltonian on any configuration set, conjugation
+multiplies the matrix entry from `n` to `m` by `exp(τ(Eₘ − Eₙ))`.
+If each factor evolves with multiplier `exp(τδᵢ)` at the same time, the
+[ordered product](../../LeanCondensedMatter/SecondQuantization/Common/ImaginaryTime/DiagonalEvolution.lean)
+has multiplier `exp(τ ∑ᵢ δᵢ)` without commuting the factors
+(`Common.heisenbergEvolve_prod_ofFn_eq_smul`). Creation and annihilation
+carry opposite shifts, so a uniform chemical-potential shift cancels for
+a number-conserving vertex, not necessarily for an individual field.
+
+At each Dyson order, an algebraic interaction reaches only finitely many
+configurations per input column. This [support bound](../../LeanCondensedMatter/SecondQuantization/Common/Perturbation/DysonExpansion.lean)
+implies neither spatial locality nor boundedness on the completion.
+
+## Bosonic fields and Wick factorization
+
+The [canonical commutation relations](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CCR.lean)
+include `Bosonic.comm_annihilate_create` on finite-support vectors for any
+mode set, independently of a state. On the completion, the [equal-mode products](completed-space-and-infinite-mode.md#completed-bosonic-free-thermal-representation)
+have the domain of the mode number operator.
+
+For the [even-list Wick expansion](../../LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BlochDeDominicis/ConcreteExpectationRecursion.lean)
+`grandCanonicalGibbsExpectation_eq_sum_pairing_concrete`, require
+`β(εᵢ − μ) > 0` for each mode, a nonzero partition trace and summable
+Gibbs numerators for all finite field lists. With finite modes the gaps
+suffice; infinitely many equal positive gaps violate
+[one-particle summability](thermal-expectation-architecture.md#bosonic-boundary).

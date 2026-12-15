@@ -101,10 +101,7 @@ sums alone proves neither convergence nor normalization.
 The free Hamiltonian and each `Nᵢ` are self-adjoint on their maximal diagonal
 domains. The ladders are closed, densely defined mutual adjoints with the same
 square-root occupation domain. Both equal-mode mixed products have domain
-`Dom(Nᵢ)`: `aᵢ† aᵢ = Nᵢ` and `aᵢ aᵢ† = Nᵢ + 1` there. Each ordered quartic
-vertex `a† a† a a` uses the exact iterated composition domain. A finite sum
-uses their dense intersection; `completedQuarticInteractionOn_algebraicCore`
-identifies its action on finite support, not a self-adjoint extension.
+`Dom(Nᵢ)`: `aᵢ† aᵢ = Nᵢ` and `aᵢ aᵢ† = Nᵢ + 1` there.
 
 `tendsto_completedParticleNumberTruncation` gives strong convergence of the
 particle-number cutoffs. For **nonempty** modes,
@@ -123,10 +120,32 @@ with a diagonal density. `adiabaticIntegrable_grandCanonicalGibbsDensityOperator
 gives integrability for positive switching rate, not the zero-rate limit or
 response to unbounded currents.
 
+## Interacting Fock domains and convergence
+
+A finite sum of bosonic [quartic vertices](../../LeanCondensedMatter/SecondQuantization/Bosonic/CompletedSpace/Quartic.lean)
+acts on the dense intersection of their iterated composition domains.
+`completedQuarticInteractionOn_algebraicCore` identifies its action on
+finite support, not a self-adjoint realization of the Hamiltonian.
+
+**Domain target.** Characterize mixed-mode and quartic product domains
+by weighted ℓ² conditions. Specify hypotheses for a self-adjoint interacting
+Hamiltonian and justify the domains of its Dyson products.
+
+**Convergence test, not a formalized result.** Stability for positive coupling
+does not imply analyticity at zero. At `β = 1`, take a single mode with
+number operator `N` and `H(λ) = N + λ(a†)²a²`. The [ladder action](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CreationAnnihilation.lean)
+gives `Tr exp(−H(λ)) = ∑ₙ exp(−n − λ n(n−1))` for `λ ≥ 0`. Each formal
+coefficient is finite. Yet for `k ≥ 1` the term `n = 2k` alone bounds
+the absolute order-`k` coefficient of the unnormalized trace from below by
+`exp(−2k) [2k(2k−1)]ᵏ / k!`: all contributions have sign `(−1)ᵏ`.
+Since `k! ≤ kᵏ`, the series has radius zero. For other models, seek a
+geometric coefficient bound to prove convergence, or estimate fixed-order
+remainders instead. Thermodynamic limits also require uniform control as
+the volume grows.
+
 ## Open work
 
 - Identify the free-boson partition sum with the infinite product of geometric factors.
-- Characterize mixed-mode and quartic product domains by explicit weighted ℓ² conditions.
-- Control interacting Hamiltonians and Dyson products beyond the dense quartic domain.
+- Establish [interacting domain and remainder estimates](#interacting-fock-domains-and-convergence).
 - Relate truncation convergence to trace norms, and specify the observable algebra,
   state topology, directed system and uniform estimates for a thermodynamic limit.
