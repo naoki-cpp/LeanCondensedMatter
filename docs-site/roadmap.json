@@ -429,7 +429,7 @@
     },
     {
       "id": "R020",
-      "title": "Finite-mode fermionic quartic Dyson moments and connected source cumulants",
+      "title": "Finite-mode fermionic Dyson moments and connected source cumulants",
       "tracks": [
         "B",
         "D"
@@ -440,7 +440,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Formal series for all subsets of an even external family at β ≥ 0, including grand-canonical weights with physical-H evolution at any real μ"
+          "scope": "Number-conserving quartic vertices, β ≥ 0: formal series for all subsets of an even external family, including physical-H evolution with grand-canonical weights at real μ"
         }
       ],
       "details": {
@@ -813,7 +813,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Partition-normalized connected two-point series for β ≥ 0 and real μ (formal, quartic interaction); unamputated 1PI selection defined"
+          "scope": "Formal partition-normalized two-point identity for number-conserving quartic vertices, β ≥ 0 and real μ; unamputated 1PI selection defined"
         },
         {
           "status": "idea",
@@ -965,11 +965,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Finite configurations, nonnegative intervals: entire unnormalized traces (one or two insertions), cut factorization and stable two-insertion order. The integral equals its convolution for measurable, locally bounded integrands matching the trace at strictly ordered interaction times"
+          "scope": "Finite configurations and nonnegative intervals: entire unnormalized one- and two-insertion traces, cut factorization and stable two-insertion order. Measurable, locally bounded integrands matching the ordered trace at strictly decreasing interaction times give the two-insertion coefficient convolution"
         },
         {
           "status": "idea",
-          "scope": "Check these hypotheses and signs for fermionic fields, normalize near zero coupling and extend to arbitrary insertion counts"
+          "scope": "Check the trace identity and signs for fermionic fields, normalize near zero coupling and extend to arbitrary insertion counts"
         }
       ],
       "details": {

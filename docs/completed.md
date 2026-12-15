@@ -34,7 +34,7 @@ unproved generalizations; in particular, the bosonic Dyson endpoint is coefficie
 
 ## Fermionic external insertions
 
-For finitely many modes and β ≥ 0, the identities below hold as formal quartic Dyson series.
+These formal Dyson identities assume finitely many modes, number-conserving quartic vertices and β ≥ 0.
 The moment and cumulant identities cover every subset of an even family of external fields.
 The declarations are in [ExternalSubsetMoment.lean](../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetMoment.lean) (track D).
 

@@ -32,7 +32,7 @@ for IDs. Each row lists inputs for one route, not prerequisites for every route 
 
 This order is advisory. Measurement instruments (R008), crystal classification
 (R045), projector geometry (R051) and macroscopic magnetism (R004) can proceed
-independently. The finite [Rashba benchmark](spin-hall.md) (R033) need not wait
+independently. The finite nonzero [Rashba benchmark](spin-hall.md) (R033) need not wait
 for the disorder or device limits.
 
 ## Shared targets and abstraction gates
