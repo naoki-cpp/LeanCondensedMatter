@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'docs-site/**'
+      - '!docs-site/tests/**'
+      - '!docs-site/package.json'
       - '.github/workflows/pages.yml'
 
 permissions:
@@ -28,6 +30,11 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs-site/
+            !/docs-site/tests/
+            !/docs-site/package.json
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
