@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalPartition
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalSector
 
 set_option linter.style.header false

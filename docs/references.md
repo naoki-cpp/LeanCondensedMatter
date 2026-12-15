@@ -642,8 +642,16 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Scope and assumptions:** The rotation uses the free grand-canonical trace. At fixed N the occupations need not factorize.
 
 - **Tsutsui and Kita.** [Quantum Correlations of Ideal Bose and Fermi Gases in the Canonical Ensemble](https://arxiv.org/abs/1610.03617).
-  - **Basis and significance:** Eqs. (2), (8) and the appendix weight canonical sectors by exp(βμN)Z_N/Z_G and retain normally ordered products.
-  - **Scope and assumptions:** The sector series needs convergence and nonzero Z_G; ideal-gas Wick factorization is not generic for interacting states.
+  - **Basis and significance:** [Eqs. (4)–(7)](https://arxiv.org/pdf/1610.03617#page=2) give the fixed-number one-mode occupation and recover the partition recurrence by summing occupations. Eq. (8) and Appendix A recover grand-canonical factorization by fugacity weighting.
+  - **Scope and assumptions:** The free canonical sector is distinct from the grand-canonical ensemble. The finite-mode recurrence does not need a positive mode gap; the grand-canonical series needs convergence and nonzero normalization.
+
+- **H.-J. Schmidt and J. Schnack.** [Partition functions and symmetric polynomials](https://doi.org/10.1119/1.1412643).
+  - **Basis and significance:** [Eqs. (28)–(31)](https://arxiv.org/pdf/cond-mat/0104293#page=7) identify the finite-mode bosonic partition with the complete homogeneous symmetric polynomial in the mode weights. Its power sums are the one-particle partitions at integer multiples of β.
+  - **Scope and assumptions:** Ideal gas with finitely many modes in the implemented recurrence; an infinite-mode evaluation has separate convergence requirements.
+
+- **M. Holthaus, E. Kalinowski and K. Kirsten.** [Condensate Fluctuations in Trapped Bose Gases: Canonical vs. Microcanonical Ensemble](https://doi.org/10.1006/aphy.1998.5852).
+  - **Basis and significance:** [Eqs. (4)–(6)](https://arxiv.org/pdf/cond-mat/9804171#page=4) impose the sharp-N constraint on the excited particle count and use n₀ = N − Nₑₓ, so their canonical variances coincide.
+  - **Scope and assumptions:** This concerns the fixed-number ideal gas, not independent grand-canonical occupations. The Lean one-mode mean and partition recurrence do not establish a fluctuation law.
 
 - **Dierckx, Fannes and Pogorzelska.** [Fermionic Quasi-free States and Maps in Information Theory](https://arxiv.org/abs/0709.1061).
   - **Basis and significance:** Section 4, k=1, identifies ⟨cᵢ†cⱼ⟩=Qⱼᵢ. Contracting a one-body observable gives Tr(AQ). For k=2, CAR reordering and disconnected subtraction leave the particle and hole factors Q and I−Q. Section 4.1, Proposition 4 gives the von Neumann entropy as a sum of binary entropies over the eigenvalues of Q.
