@@ -457,6 +457,14 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Eq. (19) gives curvature i Tr(P[∂μP,∂νP]) for the connection convention A=i⟨u,du⟩, independently of eigenvector phase.
   - **Scope and assumptions:** Smooth projector derivatives are needed; the sign depends on connection convention and higher-rank curvature needs care.
 
+- **Qi, Wu and Zhang.** [Topological quantization of the spin Hall effect in two-dimensional paramagnetic semiconductors](https://doi.org/10.1103/PhysRevB.74.085308).
+  - **Basis and significance:** [Eqs. (1), (7)](https://arxiv.org/pdf/cond-mat/0505308#page=2) give the two-band lattice model. Drop the scalar dispersion, set V = 1, c = −1, eₛ = m + 2 and rotate the Pauli vector by +π/2 about z.
+  - **Scope and assumptions:** The gap at zero refers to the traceless Hamiltonian. Its gap criterion alone does not compute the occupied Chern number.
+
+- **Fuchs and Piéchon.** [Orbital embedding and topology of one-dimensional two-band insulators](https://doi.org/10.1103/PhysRevB.104.235428).
+  - **Basis and significance:** [Appendix A](https://arxiv.org/pdf/2106.03595#page=8) distinguishes Fourier phases based on cell positions from phases based on the full orbital positions.
+  - **Scope and assumptions:** The embedded matrix changes by diagonal conjugation under a reciprocal shift. The one-dimensional example does not provide a general unitary Bloch decomposition.
+
 - **Cayssol and Fuchs.** [Topological and geometrical aspects of band theory](https://doi.org/10.1088/2515-7639/abf0b5).
   - **Basis and significance:** For H=d₀I+d·σ the isolated projector depends on d/|d|. With A=i⟨u,du⟩ the curvature is −s d·(∂ₓd×∂ᵧd)/(2|d|³) for band sign s.
   - **Scope and assumptions:** Requires d≠0 and differentiability; totalizing the denominator does not extend the geometry through a touching.

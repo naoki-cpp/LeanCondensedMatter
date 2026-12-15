@@ -32,7 +32,7 @@ collision eigenvalues `−I₁` and `−I₂` when nonzero.
 [`momentumRate_pos_and_angularRateRatio_mem_Ioo`](../../LeanCondensedMatter/Models/OrbitalRelaxation/KineticClosure.lean)
 gives `I₁ > 0` and `0 < I₂/I₁ < 3` for a nonempty grid with `I₂ > 0`.
 
-In the same file `QuasistationaryOrbitalKineticClosure` additionally requires
+`QuasistationaryOrbitalKineticClosure` additionally requires
 `ℏ > 0`, positive degree-two loss and a nonzero selected quadrupole.
 It **assumes** both quasistationary quadrupole balance and the coupling to
 polarization at every time. Under these hypotheses `polarization_eq_exp`
@@ -112,23 +112,34 @@ the out-of-plane dipole rate, not three fifths.
 
 ### Missing orbital-to-band bridge
 
+Separate the cell Fourier transform from the choice of orbital positions
+inside a cell. Neither construction selects the local orbitals.
+
+**Proved.** For finitely many orbitals and hopping terms,
 [`cellFourier_comp_orbitalHopping`](../../LeanCondensedMatter/Crystal/OrbitalBloch.lean)
-intertwines finite-range hopping and the cell-periodic Bloch matrix on
-finite-support states. A ket moved from `x` to `x − R` contributes
-`exp(+i k·R)` with Fourier evaluation `exp(−i k·x)`. Reverse adjoint pairing
-suffices for Hermiticity. For [embedded phases](https://arxiv.org/pdf/2106.03595#page=8),
-`embeddedBlochEntry_add` gives the entrywise shift `exp(i G·(δ_b − δ_a))`,
-not a completed unitary decomposition or an identification of Berry observables.
+intertwines hopping and the periodic matrix on finite-support states.
+Moving a ket from `x` to `x − R` gives a factor `exp(+i k·R)` with Fourier
+phase `exp(−i k·x)`. A permutation matching reversed displacements to adjoint
+blocks suffices for Hermiticity. For [embedded orbitals](https://arxiv.org/pdf/2106.03595#page=8),
+`embeddedBlochEntry_add` multiplies entry `ab` by `exp(i G·(δ_b − δ_a))`
+under a reciprocal shift `G`.
 
-Deriving this model from a crystal requires the [local orbital construction](atomic-orbitals.md):
+**Fourier target.** For a full lattice in finite dimension, normalize Haar
+measure on the reciprocal torus to mass one. Extend the cell transform to
+a unitary from square-summable lattice states onto square-integrable orbital
+amplitudes and prove that hopping becomes matrix multiplication in each fiber.
+For `D(k) = diag(exp(i k·δ_a))`, recover the embedded matrix `D(k)† H(k) D(k)`
+from the periodic matrix `H(k)`. Include derivatives of `D` when comparing
+Berry connections; entrywise covariance does not make them equal.
+A reciprocal fundamental cell need not be the first Brillouin zone.
 
-1. Specify the inner product and ordered `d_xy, d_yz, d_zx` fiber at each site.
-   Distinguish atomic states, Wannier functions and abstract labels.
-2. Project physical `l = 2` onto that fiber with explicit phases, units and
-   effective `l = 1` sign. Similar matrices do not identify atomic orbitals.
-3. Supply hopping blocks and prove the Bloch symmetry; it does not fix `t,r`.
-4. Assume the spherical quadratic expansion near Γ or bound its remainder.
-   Track which conclusions survive beyond the truncation and an energy shift.
+**Model target.** In the [atomic construction](atomic-orbitals.md), use the
+orthonormal triplet `(d_yz,d_zx,d_xy)` for Cartesian slots `(x,y,z)`. A different
+order requires conjugating every operator by the same permutation. The sign
+in `Q Jᵢ Q = −ℏ Lᵢ` drops out of the spherical Hamiltonian but not out of an
+orbital observable. Supply symmetry-compatible hopping and bound the remainder
+of the expansion near Γ, or state the spherical truncation as an assumption.
+Cubic symmetry alone fixes neither that form nor its coefficients.
 
 ## Open kinetic work
 

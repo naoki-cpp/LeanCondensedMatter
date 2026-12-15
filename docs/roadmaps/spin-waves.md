@@ -1,8 +1,8 @@
 # Spin waves roadmap
 
-SW1–SW3 prove a spin-1/2 **one-magnon** spectrum, a capped spin representation and
-a separate quadratic boson diagonalization, not a full spin spectrum or approximation
-bound. SW4–SW6 are targets; SW5 can proceed independently. See [ADR 0022](../adr/0022-spin-wave-model-boundaries.md)
+The one-flip spectrum and the separate quadratic Fock diagonalization are
+exact; neither bounds the many-magnon error. Macroscopic dynamics is an
+independent target. See [ADR 0022](../adr/0022-spin-wave-model-boundaries.md)
 and the [magnetism glossary](../glossary/magnetism/CONTEXT.md).
 
 Unless stated otherwise, numbering follows Stancil and Prabhakar,
@@ -128,20 +128,25 @@ the states, occupation control, time interval and error norm or observable.
 
 ### SW4: Free-magnon equilibrium and interactions
 
-**Equilibrium.** At \(\mu=0\), \(\beta>0\), nonnegative energies give a bounded
+**Equilibrium.** Derive the thermal magnetization change for gapped magnons.
+Check the zero-mode divergence separately from the many-magnon approximation.
+
+At \(\mu=0\), \(\beta>0\), nonnegative energies give a bounded
 [free heat operator](../../LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/Completed/FreeGibbs.lean).
 By `completedFreeHeatOperator_isTraceClass_iff` and
 [`eigenbasisGibbsSummable_freeEigenvalue_iff`](../../LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BoltzmannSummability.lean),
 it is trace class iff all energies are strictly positive and the one-particle
 Boltzmann weights are summable. Only the latter is automatic for finite modes.
 
-For the finite ring require \(\Delta+4Js(1-\cos(2\pi q/N))>0\) for **every** mode.
-For \(J\ge0\), a Zeeman shift \(\Delta>0\) suffices. At zero field \(q=0\) blocks
-unrestricted Gibbs normalization, not finite-spin equilibrium. For R040, relate
-the site model to diagonal Fourier occupations; SW3 gives no unitary on completed
-Fock space. Derive magnetization reduction with moment sign and volume normalization.
-Distinguish gap removal from constraining the zero mode; check infrared convergence
-before a continuum Bloch-law limit.
+For the finite ring let \(E_q=\Delta+4Js(1-\cos(2\pi q/N))\). For \(J\ge0\)
+a positive gap \(\Delta\) makes every mode positive. Extend the Fourier map to
+completed Fock space and derive the mean magnon number per site
+\(N^{-1}\sum_q(\exp(\beta E_q)-1)^{-1}\), with a specified magnetic moment
+and volume for the magnetization change. At fixed \(N\), the zero-mode term
+diverges as \(1/(N\beta\Delta)\) when \(\Delta\to0^+\). This obstructs
+unrestricted Bose normalization at zero field, not finite-spin equilibrium.
+Removing that mode is a different constraint. A three-dimensional Bloch law
+needs its own density of states and infrared estimate, not the ring alone.
 
 **Interaction.** Section 2.7.2, pp. 60–63. For distinct sites, \(s>0\) and
 dimensionless spins with exchange \(-2J\,\mathbf S_i\cdot\mathbf S_j\), the
@@ -168,18 +173,26 @@ interacting Gibbs expansion (R043).
 ### SW5: Macroscopic magnetization and Polder susceptibility
 
 Sections 3.7–3.8, pp. 91–101, (3.104), (3.109)–(3.116), (3.127)–(3.129).
-For differentiable Gilbert solutions with \(\alpha\ge0\), \(\gamma>0\) and
-precession \(-\gamma\mathbf M\times\mathbf B_{\rm eff}\), prove conservation of
-\(|\mathbf M|=M_s>0\). For \(\mathbf B_{\rm eff}=-\nabla_{\mathbf M}E\) and
-time-independent energy density \(E\), show \(dE/dt\le0\).
-Derive the Landau–Lifshitz factor \(\gamma/(1+\alpha^2)\) for **given** scalar
-\(\alpha\). Existence is separate.
+For \(\alpha\ge0\), \(\gamma>0\), and \(|\mathbf M(0)|=M_s>0\), assume a
+differentiable solution of the Gilbert equation
 
-Linearize about uniform saturation, fixing time convention, field units and
-a nonzero denominator. The [Polder tensor](../references.md#magnetism-and-spin-waves)
-maps the **total effective rf field** to the transverse magnetization change.
-Solve for the induced field to get the applied-field response, which need not
-have Polder form under anisotropy. A [Kubo comparison](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/RetardedSusceptibility.lean)
+\[
+\dot{\mathbf M}=-\gamma\mathbf M\times\mathbf B_{\rm eff}
+ + (\alpha/M_s)\mathbf M\times\dot{\mathbf M}.
+\]
+
+Prove constant magnitude and the Landau–Lifshitz factor \(\gamma/(1+\alpha^2)\).
+For a differentiable, time-independent energy density with
+\(\mathbf B_{\rm eff}=-\nabla_{\mathbf M}E\), derive
+\(dE/dt=-\alpha|\dot{\mathbf M}|^2/(\gamma M_s)\).
+This assumes scalar damping and does not establish existence.
+
+Linearize about uniform saturation, fixing time convention and field units.
+The [Polder tensor](../references.md#magnetism-and-spin-waves) maps the total
+effective rf field to transverse magnetization: \(m=\chi_P(h+D m)\), with
+applied field \(h\) and induced field \(D m\). When \(I-\chi_P D\) is invertible,
+the applied-field tensor \((I-\chi_P D)^{-1}\chi_P\) need not have Polder form.
+A [Kubo comparison](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/RetardedSusceptibility.lean)
 also requires matching the source, observables and approximations.
 
 ### SW6: Dipolar-exchange waves and finite samples

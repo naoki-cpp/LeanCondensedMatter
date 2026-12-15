@@ -21,8 +21,11 @@ See [status](../roadmap.md) and [target IDs](../../docs-site/roadmap.json). Each
 
 ## Planar Bravais types
 
-Classify the symmetries of a full lattice in the plane, not the shape of
-each unit cell or the symmetries of a species-labeled motif.
+For a [periodic atomic configuration](../../LeanCondensedMatter/Crystal/Classification.lean)
+the point group acts faithfully on the translation lattice. In two dimensions
+each element has order 1, 2, 3, 4 or 6. These are not the five Bravais types:
+a species-labeled motif can break symmetries of the lattice. Classify the full
+lattice group, not this subgroup.
 
 In a [Gauss-reduced primitive basis](../../LeanCondensedMatter/Crystal/LatticePointGroup/PlanarReduction.lean),
 write the Gram matrix as `G = [[a,b],[b,c]]`, with `0 < a ≤ c` and

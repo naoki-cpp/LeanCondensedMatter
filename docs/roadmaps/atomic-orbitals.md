@@ -1,7 +1,8 @@
 # Atomic orbitals
 
-The cubic d-orbital basis and [orbital-to-band bridge](orbital-relaxation.md#missing-orbital-to-band-bridge)
-are targets (`idea`).
+Construct the five d orbitals as harmonic quadratics, then derive the angular
+momentum on the cubic triplet. The three-dimensional Cartesian rotation law
+alone does not identify this subspace.
 
 ## First theorem and dependencies
 
@@ -38,19 +39,18 @@ and a change of basis.
   inequivalent summands. Neither splitting nor level order is fixed.
   Equivalent copies in a larger space can mix.
 
-Let Q project orthogonally onto T₂g. In the normalized `(yz,zx,xy)` basis,
-show `Q Jᵢ Q` acts as the negative Cartesian l = 1 generator. Projection need
-not preserve squares: `Q Jᵢ² Q − (Q Jᵢ Q)² = Q Jᵢ (I−Q) Jᵢ Q`.
+Let Q project orthogonally onto T₂g. In the normalized real basis
+`(yz,zx,xy)`, identify the coordinates with `(x,y,z)` in that order. Prove
+`Q Jᵢ Q = −ℏ Lᵢ` on the triplet for the dimensionless Cartesian generators
+`Lᵢ v = i eᵢ × v`. For example, `J_z(yz) = −iℏ zx`. Projection need not preserve
+squares: `Q Jᵢ² Q − (Q Jᵢ Q)² = Q Jᵢ (I−Q) Jᵢ Q`.
 Since `J_z(xy) = iℏ(y²−x²)` lies in E_g, `Q J_z Q` kills `xy` but `Q J_z² Q`
 gives `4ℏ² xy`.
 
 ## Connection to bands
 
-[`cellFourier_comp_orbitalHopping`](../../LeanCondensedMatter/Crystal/OrbitalBloch.lean)
-intertwines finite-range hopping and the periodic Bloch matrix on finite-support
-states. Supply orthonormal triplets per site, reverse-adjoint hopping blocks and
-symmetry covariance. Derive the expansion at Γ with a controlled remainder
-or assume a quadratic truncation.
+Use the [orbital-to-band bridge](orbital-relaxation.md#missing-orbital-to-band-bridge)
+to specify hopping and symmetry.
 
 Cubic symmetry does **not** imply the spherical model of [Manchon et al., Eq. (1)](https://arxiv.org/pdf/2512.06355v1#page=2).
 In the ordered triplet, `diag(k_x²,k_y²,k_z²)` is covariant under signed axis

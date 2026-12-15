@@ -1,8 +1,8 @@
 {
-  "R001": "The cubic d-orbital basis and orbital-to-band bridge are targets (idea).",
+  "R001": "Construct the five d orbitals as harmonic quadratics, then derive the angular momentum on the cubic triplet. The three-dimensional Cartesian rotation law alone does not identify this subspace.",
   "R002": "The postulate layer models states as positive trace-class operators of trace one on a complex Hilbert space. Observables are bounded self-adjoint operators. The Born rule assigns Tr(ρ P(B)) to…",
   "R003": "Section 2.5, pp. 46–50, (2.71)–(2.92). The zero-field ring counts each nearest-neighbor bond once. For \\(N\\ge3\\), real \\(J\\) and \\(\\hbar\\ne0\\), hamiltonian_eq_spinSum relates the spin product to…",
-  "R004": "Equilibrium. At \\(\\mu=0\\), \\(\\beta>0\\), nonnegative energies give a bounded free heat operator. By completedFreeHeatOperator_isTraceClass_iff and eigenbasisGibbsSummable_freeEigenvalue_iff, it…",
+  "R004": "Equilibrium. Derive the thermal magnetization change for gapped magnons. Check the zero-mode divergence separately from the many-magnon approximation.",
   "R005": "This note records the stable density-state, measurement, entropy, and bounded Gibbs-state architecture. Lean declarations determine the implemented statements. Their mathematical and physical…",
   "R006": "DensityOperator.expectation is the normalized, positive, contractive functional A ↦ Tr(ρ A), real on self-adjoint A. Spectral and diagonal sums use summability, not countability of the ambient…",
   "R007": "DensityOperator.expectation is the normalized, positive, contractive functional A ↦ Tr(ρ A), real on self-adjoint A. Spectral and diagonal sums use summability, not countability of the ambient…",
@@ -43,8 +43,8 @@
   "R042": "For linearly ordered modes, Fermionic.CompletedSpace.SmearedField extends creation from finitely supported coefficients to all one-particle ℓ² vectors. The CAR bound gives continuity; the vacuum…",
   "R043": "Identify the free-boson partition sum with the infinite product of geometric factors.",
   "R044": "For finite configurations, real diagonal H₀, fixed operators A, B and nonnegative intervals, the insertion theorems expand the unnormalized traces for H(λ) = H₀ + λV:",
-  "R045": "Classify the symmetries of a full lattice in the plane, not the shape of each unit cell or the symmetries of a species-labeled motif.",
-  "R046": "cellFourier_comp_orbitalHopping intertwines finite-range hopping and the cell-periodic Bloch matrix on finite-support states. A ket moved from x to x − R contributes exp(+i k·R) with Fourier…",
+  "R045": "For a periodic atomic configuration the point group acts faithfully on the translation lattice. In two dimensions each element has order 1, 2, 3, 4 or 6. These are not the five Bravais types: a…",
+  "R046": "Separate the cell Fourier transform from the choice of orbital positions inside a cell. Neither construction selects the local orbitals.",
   "R047": "extend SCBA and dressed-ladder control beyond contraction and justify continuum matching. The finite-dimensional trace bound requires only the right regulator to be nonzero; it leaves both…",
   "R048": "ChargeSymmetry requires H₀ Q = Q H₀, C₂(X) Q = C₂(X Q) and Q C₂(X) = C₂(Q X). Pointwise commutation of every Vω with Q suffices for the last two conditions.",
   "R049": "For unitary free evolution and V_I(s) uniformly bounded on [0,t], t ≥ 0, the Dyson amplitude has derivative a₁ = −(i/ℏ) ⟨f,(∫₀ᵗ V_I(s) ds)i⟩ at zero real coupling. Orthogonality gives lim_(λ→0,…",
@@ -57,7 +57,7 @@
   "R056": "A theorem with no recorded consumer can still be a useful result. Show the evidence for keeping, generalizing or replacing a declaration in one catalog.",
   "R057": "ConductivityTensor splits an ordered component into symmetric and antisymmetric (Hall) parts. Unsigned IsOnsagerReciprocal makes the symmetric part even and the Hall part odd under control…",
   "R058": "With the source fixed, a local balance determines the flux on test-function differentials, not a unique current density. A localizer may commute with an internal moment but not with continuum…",
-  "R059": "Use lattice models to test Chern quantization and time-reversal cancellation. Treat an isolated Weyl node and a Rashba–exchange pole at fixed momentum as separate regulated calculations.",
+  "R059": "Use a gapped lattice model to test Hall quantization. An isolated Weyl node or a single energy pole requires a different benchmark.",
   "R060": "Reduce the finite Fock trace before averaging disorder. Derive the weak-disorder Hall coefficient separately, including crossed diagrams.",
-  "R061": "Match the surface and sea conductivities for a fixed longitudinal momentum. Test scaling in the extended-state regime and treat localized hopping separately."
+  "R061": "The pure Dirac cone has a normalized Born–ladder surface response, not a full scaling law. At a fixed cutoff enclosing the metallic shell, take broadening to zero at fixed positive disorder with…"
 }

@@ -5,65 +5,80 @@ identities separate from weak-scattering approximations and scaling predictions.
 
 ## Band benchmarks
 
-Use lattice models to test Chern quantization and time-reversal cancellation.
-Treat an isolated Weyl node and a Rashba–exchange pole at fixed momentum as
-separate regulated calculations.
+Use a gapped lattice model to test Hall quantization. An isolated Weyl node
+or a single energy pole requires a different benchmark.
 
-- **Qi–Wu–Zhang.** The [square-lattice Hamiltonian](../../LeanCondensedMatter/Models/QWZ.lean)
-  is gapped at zero exactly for `m ∉ {−2,0,2}`. Construct the smooth lower-band
-  projector and evaluate its oriented Chern integral in each mass interval.
-  Match the clean Hall response with cell measure `d²k/(2π)²`; a finite grid sum
-  need not yield an integer. For two time-reversed BHZ blocks, show why
-  the charge Hall terms cancel even when their difference is nonzero.
-- **Weyl node.** For `H = ∑ᵢ vᵢ(kᵢ − k₀ᵢ)σᵢ` with nonzero slopes,
-  use `sign(vₓvᵧv_z)` for chirality in right-handed coordinates. Derive the
-  bands, charge currents and Berry curvature off the node. Fix the chemical
-  potential and positive broadening; integrate the Green-function response
-  with `d³k/(2π)³` over a bounded region including the \(k_z\) direction.
+- **Qi–Wu–Zhang.** In [the square-lattice model](../../LeanCondensedMatter/Models/QWZ.lean)
+  the Pauli vector is `(sin kₓ, sin kᵧ, m + cos kₓ + cos kᵧ)`.
+  After a [Pauli-axis rotation](https://arxiv.org/pdf/cond-mat/0505308#page=2)
+  and removal of the scalar dispersion, `isFermiGapped_iff` gives a gap at
+  zero exactly for
+  `m ∉ {−2,0,2}`. Construct the lower-band projector and compute its oriented
+  Chern integral on each mass interval, using the [clean Hall convention](transport.md#clean-tknn-target).
+  A finite grid sum need not be integral. For two decoupled time-reversed
+  BHZ blocks with equal filling, show that their charge Hall terms cancel
+  even if their difference is nonzero.
+- **Weyl node.** For `H = ∑ᵢ aᵢ(kᵢ − k₀ᵢ)σᵢ` with nonzero slopes, fix
+  right-handed axes and chirality `sign(aₓaᵧa_z)`. With wave vector `k`, use
+  `vᵢ = ∂ᵢH/ℏ`. Derive the bands, charge currents and Berry curvature off the
+  node. At fixed chemical potential and positive broadening, integrate the
+  Green-function response over a bounded region with measure `d³k/(2π)³`.
   A single regulated node is not a periodic lattice model.
-- **Rashba–exchange charge Hall response.** At fixed momentum take a window
-  centered on one band with radius below the band separation. For smooth
-  real occupations, justify diagonal cancellation under the integral. Weight
-  the [isolated pole](../../LeanCondensedMatter/Models/RashbaExchange/Bastin/Pole.lean)
-  by the occupation at that energy and show the reversed pair vanishes
-  after Hall projection and integration as broadening tends to zero. Its
-  source double pole is resonant. Treat two-band windows, Fermi steps and
-  endpoint poles separately.
+- **Rashba–exchange.** At fixed nondegenerate momentum the [diagonal pairs](../../LeanCondensedMatter/Models/RashbaExchange/Bastin/Bands.lean)
+  cancel pointwise under current antisymmetrization. For a window of positive
+  radius smaller than the band separation and centered on band `b`, the real
+  [unweighted ordered pair](../../LeanCondensedMatter/Models/RashbaExchange/Bastin/Pole.lean)
+  with target `b` tends to `−2π q² Ω_b` as broadening tends to zero from above
+  (`q` is charge and \(\Omega_b\) the band curvature). This is not a conductivity.
+  For smooth real occupation `f`, justify combining the two weighted integrals,
+  extract `f(E_b)` at the target pole and prove that the reversed pair's resonant
+  double pole contributes zero in the integrated Hall limit. Treat Fermi
+  steps, endpoint poles and windows containing both bands separately.
 
 ## Massive Dirac response
 
 Reduce the finite Fock trace before averaging disorder. Derive the
 weak-disorder Hall coefficient separately, including crossed diagrams.
 
-- **Finite free fermions.** Extend the [clean two-mode result](../../LeanCondensedMatter/Models/MassiveDirac/ManyBody/PointwiseHall.lean)
-  to a finite momentum grid with two orbitals per point and static one-body
-  disorder. For each configuration reduce the grand-canonical Fock response
-  to one-particle transitions weighted by Fermi occupation differences.
+- **Finite free fermions.** At nonzero band separation and positive ℏ the
+  [clean two-mode calculation](../../LeanCondensedMatter/Models/MassiveDirac/ManyBody/PointwiseHall.lean)
+  gives the real static Hall response as the switching rate tends to zero
+  from above at one momentum. The grand-canonical weights are Fermi occupations,
+  not a normalized one-particle distribution.
+  Extend to a finite momentum grid with two orbitals per point and static
+  one-body disorder. For each configuration reduce the Fock response to
+  one-particle transitions weighted by Fermi occupation differences.
   Retain distinct source and measured currents, frequency, positive switching
   rate and contact terms. Average only after this reduction. Matching a
   static Středa integral requires its own hypotheses; Born self-energies and
   ladder vertices are approximations, not consequences of the average.
-- **Gaussian white noise.** For `ε_F > |m| > 0`, combine the moving-shell
-  and tail estimates for the traceless second harmonic of the dressed
-  current. Justify the Fourier–Bessel reduction of all channels, including
+- **Gaussian white noise.** At nonzero broadening, nonnegative disorder
+  strength and nonnegative momentum cutoff, the [X and Ψ diagrams](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossed.lean)
+  reduce to radial integrals for positive ℏ. For `ε_F > |m| > 0`, combine the
+  moving-shell and tail estimates for the traceless second harmonic of the
+  dressed current. Justify the Fourier–Bessel reduction of all channels, including
   ultraviolet subtraction and the order of broadening, weak-disorder,
-  radial and cutoff limits. From the [regulated crossed diagrams](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossed.lean),
-  not the reference integral alone, derive [the X correction and Ψ cancellation](https://arxiv.org/pdf/1504.03658#page=5).
+  radial and cutoff limits. From these diagrams, not the reference integral
+  alone, derive [the X correction and Ψ cancellation](https://arxiv.org/pdf/1504.03658#page=5).
   Adding the non-crossing term should give
   `σₓᵧ = −(8e²/h) ε_F m³/(ε_F² + 3m²)²` at leading order.
 
 ## Anomalous Hall scaling
 
-Match the surface and sea conductivities for a fixed longitudinal momentum.
-Test scaling in the extended-state regime and treat localized hopping separately.
+The pure Dirac cone has a [normalized Born–ladder surface response](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/AnomalousHallScaling.lean),
+not a full scaling law. At a fixed cutoff enclosing the metallic shell, take
+broadening to zero at fixed positive disorder with real renormalization less
+than one and nonzero ladder determinant. Then the weak-disorder Hall limit is
+the non-crossing value. This is neither a joint limit nor the crossed result.
 
 [Onoda, Sugimoto and Nagaosa](https://arxiv.org/pdf/cond-mat/0605580)
-consider a slice at fixed \(p_z\). To compare it with the pure Dirac cone:
+consider a slice at fixed \(p_z\). The comparison requires the following steps:
 
-1. **Dispersion.** Rotate the cone’s in-plane Pauli axes to match
-   `v(pₓσᵧ − pᵧσₓ) − Δ₀(p_z)σ_z` in Eq. (2). Adding `|p|² I/(2m_eff)`
+1. **Dispersion.** Set the Dirac mass to `−Δ₀` and rotate the in-plane Pauli
+   axes to match `v(pₓσᵧ − pᵧσₓ) − Δ₀σ_z` in Eq. (2). Adding `|p|² I/(2m_eff)`
    preserves projectors and curvature but shifts energies and velocities.
-   Derive the new Fermi contours and resonance energy.
+   Derive the Fermi contours and measure the upper-band minimum relative
+   to the lower-band minimum; the latter need not occur at zero momentum.
 2. **Impurities.** The [scalar T-matrix self-energy](../../LeanCondensedMatter/Transport/Disorder/TMatrix.lean)
    separates the mean potential `n u I` for impurity density `n` and strength
    `u`. Check the scalar and \(\sigma_z\) channels of `Σ = n u (I − u G_loc)⁻¹`

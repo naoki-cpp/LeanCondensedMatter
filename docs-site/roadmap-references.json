@@ -2,7 +2,6 @@
   "docs/roadmaps/atomic-orbitals.md": [
     "cartesianOrbitalFunction",
     "cartesianAngularMomentum",
-    "cellFourier_comp_orbitalHopping",
     "t2gHamiltonian",
     "MvPolynomial.homogeneousSubmodule",
     "mem_homogeneousSubmodule",
@@ -12,7 +11,6 @@
     "Algebra.MvPolynomial.PDeriv",
     "Analysis.InnerProductSpace.Laplacian",
     "QuantumTheory.AngularMomentum",
-    "Crystal.OrbitalBloch",
     "Models.OrbitalRelaxation.Finite"
   ],
   "docs/roadmaps/quantum-theory-foundations.md#minimal-bounded-theory": [
@@ -518,6 +516,7 @@
     "SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal"
   ],
   "docs/roadmaps/research-dependencies.md#planar-bravais-types": [
+    "Crystal.Classification",
     "Crystal.LatticePointGroup.PlanarReduction",
     "Math.LinearAlgebra.Matrix.PlanarGram",
     "Crystal.LatticePointGroup.Gram"
@@ -685,7 +684,9 @@
     "Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra"
   ],
   "docs/roadmaps/model-transport.md#band-benchmarks": [
+    "isFermiGapped_iff",
     "Models.QWZ",
+    "Models.RashbaExchange.Bastin.Bands",
     "Models.RashbaExchange.Bastin.Pole"
   ],
   "docs/roadmaps/model-transport.md#massive-dirac-response": [
@@ -693,6 +694,7 @@
     "Models.MassiveDirac.Conductivity.Hall.GaussianCrossed"
   ],
   "docs/roadmaps/model-transport.md#anomalous-hall-scaling": [
+    "Models.MassiveDirac.Conductivity.AnomalousHallScaling",
     "Transport.Disorder.TMatrix"
   ]
 }
