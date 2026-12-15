@@ -125,11 +125,11 @@ SecondQuantization.Fermionic.
   partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDysonSeries
 ```
 
-The first theorem is purely formal/coefficientwise. The second identifies derivatives of the genuine
-finite-dimensional normalized log partition function with the same connected quartic Wick-diagram
-amplitudes. The third is the two-external-leg analogue after division by the zero-external-leg Dyson
-partition series. This is a formal partition-function quotient, not a claim that the
-thermal state is the vacuum.
+The first two allow finite families of even-width vertices. At positive orders
+the formal log coefficients apply for any real `β`; the matching derivatives
+at zero coupling require `β ≥ 0`. The third uses number-conserving quartic
+vertices and `β ≥ 0`. It divides the two-field series by the normalized
+zero-field series; this does not put the thermal state in the vacuum.
 
 The statistics-independent moment boundary compares `PowerSeries.egfCoeff Z S.card` directly
 with `W.objectMoment S` for a `Combinatorics.MultiplicativeWeight` and a unit-constant formal

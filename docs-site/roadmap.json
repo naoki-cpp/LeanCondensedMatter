@@ -471,8 +471,8 @@
         }
       ],
       "details": {
-        "label": "linked-cluster theorem",
-        "path": "docs/roadmaps/linked-cluster-theorem.md#open-work"
+        "label": "analytic sources",
+        "path": "docs/roadmaps/linked-cluster-theorem.md#analytic-source-functional"
       }
     },
     {
@@ -784,8 +784,8 @@
         }
       ],
       "details": {
-        "label": "second-quantization status",
-        "path": "docs/roadmaps/second-quantization-status.md"
+        "label": "algebraic evolution",
+        "path": "docs/roadmaps/second-quantization-status.md#algebraic-imaginary-time-evolution"
       }
     },
     {
@@ -829,7 +829,7 @@
       ],
       "details": {
         "label": "two-point and 1PI boundary",
-        "path": "docs/roadmaps/linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants"
+        "path": "docs/roadmaps/linked-cluster-theorem.md#two-point-series-and-self-energy"
       }
     },
     {
@@ -850,7 +850,8 @@
       ],
       "details": {
         "label": "thermal expectation architecture",
-        "path": "docs/roadmaps/thermal-expectation-architecture.md"
+        "path": "docs/roadmaps/thermal-expectation-architecture.md",
+        "summaryAnchor": "generic-pairing-recursion"
       }
     },
     {
@@ -869,8 +870,8 @@
         }
       ],
       "details": {
-        "label": "second-quantization status",
-        "path": "docs/roadmaps/second-quantization-status.md"
+        "label": "bosonic fields",
+        "path": "docs/roadmaps/second-quantization-status.md#bosonic-fields-and-wick-factorization"
       }
     },
     {
@@ -952,12 +953,12 @@
         },
         {
           "status": "idea",
-          "scope": "Hamiltonian and product domains, completed Dyson evolution, analytic Gibbs expansion under stability hypotheses and infinite-mode or thermodynamic limits"
+          "scope": "Control interacting domains, Dyson products and thermodynamic limits; distinguish analytic convergence from fixed-order remainder bounds"
         }
       ],
       "details": {
-        "label": "completed-space boundary",
-        "path": "docs/roadmaps/completed-space-and-infinite-mode.md#open-work"
+        "label": "interacting domains",
+        "path": "docs/roadmaps/completed-space-and-infinite-mode.md#interacting-fock-domains-and-convergence"
       }
     },
     {
@@ -972,11 +973,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Finite configurations and nonnegative intervals: entire unnormalized one- and two-insertion traces, cut factorization and stable two-insertion order. Measurable, locally bounded integrands matching the ordered trace at strictly decreasing interaction times give the two-insertion coefficient convolution"
+          "scope": "Finite configurations and nonnegative intervals: entire unnormalized one- and two-insertion traces. The two-cut convolution assumes measurable, locally bounded integrands matching the trace at strictly decreasing interaction times, including insertion ties. Formal bilinears use stable order"
         },
         {
           "status": "idea",
-          "scope": "Check the trace identity and signs for fermionic fields, normalize near zero coupling and extend to arbitrary insertion counts"
+          "scope": "Match fermionic insertion coefficients to interacting traces with the correct signs and free normalization, divide by the partition ratio near zero coupling and extend to arbitrary insertion counts"
         }
       ],
       "details": {
