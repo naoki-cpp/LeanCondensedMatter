@@ -161,7 +161,9 @@ theorem existsUnique_planarBravaisType [FiniteDimensional ℝ V]
     (LinearMap.isUnit_toMatrix_iff e).mpr ((Module.End.isUnit_iff _).mpr f.bijective)
   obtain ⟨e₀, e₀₁, e₁⟩ := Matrix.reduced_gram_entries_eq_of_congruent
     (hsymm e) (hpos e) he he' (hsymm d) (hpos d) hd hd' hu.unit
-    (by simpa only [LinearEquiv.coe_coe, hf] using (gram_integral_image L e f.toLinearMap).symm)
+    (by
+      rw [show hu.unit.val = LinearMap.toMatrix e e f.toLinearMap from hu.unit_spec]
+      simpa only [G, LinearEquiv.coe_coe, hf] using (gram_integral_image L e f.toLinearMap).symm)
   apply huniq
   change l.Matches (G e) at hl
   simpa only [PlanarBravaisType.Matches, e₀, e₀₁, e₁] using hl
@@ -174,7 +176,8 @@ example :
   intro v
   have hg : Matrix.gram ℝ v = !![4, 2; 2, 5] := by
     ext i j
-    fin_cases i <;> fin_cases j <;> norm_num [v, PiLp.inner_apply, Fin.sum_univ_two, Real.inner_apply]
+    fin_cases i <;> fin_cases j <;>
+      norm_num [v, PiLp.inner_apply, Fin.sum_univ_two, Real.inner_apply, EuclideanSpace.real_norm_sq_eq]
   have hv : LinearIndependent ℝ v :=
     Matrix.linearIndependent_of_det_gram_ne_zero (by rw [hg]; norm_num [Matrix.det_fin_two])
   let b := basisOfLinearIndependentOfCardEqFinrank hv (by simp)
