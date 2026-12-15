@@ -224,8 +224,8 @@ For [Massive Dirac scalar disorder](../../LeanCondensedMatter/Models/MassiveDira
 `r_tr = [(ε_F² + 3m²)/(2(ε_F² + m²))] r_sp` at `ε_F ≠ 0`.
 Both rates vanish at zero disorder, so the identity does not allow division by the rate.
 For strength `W > 0`, `v ≠ 0`, `ℏ > 0`, `|m| < ε_F`,
-[`stationaryBornFermiCircle_current_eq`](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Longitudinal/BornRelaxationTime.lean)
-uses the upper-band Born transport lifetime. The zero-temperature benchmark
+[`stationaryBornFermiCircle_current_eq`](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Longitudinal/Drude.lean)
+uses the upper-band Born transport lifetime. The zero-temperature Drude benchmark
 `disorderStrength_mul_zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifetime_eq`
 gives `W σₓₓ = e² ℏ v²(ε_F²−m²) / [π(ε_F²+3m²)]`; for `e ≠ 0` the
 unscaled conductivity grows as `1/W`.

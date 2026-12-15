@@ -6,8 +6,7 @@ import LeanCondensedMatter.Models.MassiveDirac.Bastin
 import LeanCondensedMatter.Models.MassiveDirac.Disorder
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall
-import LeanCondensedMatter.Models.MassiveDirac.Scaling.Longitudinal
-import LeanCondensedMatter.Models.MassiveDirac.Scaling.Pair
+import LeanCondensedMatter.Models.MassiveDirac.Conductivity.AnomalousHallScaling
 
 set_option linter.style.header false
 

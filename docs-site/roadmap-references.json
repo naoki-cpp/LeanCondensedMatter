@@ -662,7 +662,7 @@
     "Math.LinearAlgebra.FiniteCollision",
     "Transport.Analysis.FermiSurface",
     "Models.MassiveDirac.Disorder.TransportRate",
-    "Models.MassiveDirac.Conductivity.Longitudinal.BornRelaxationTime"
+    "Models.MassiveDirac.Conductivity.Longitudinal.Drude"
   ],
   "docs/roadmaps/operator-algebra.md#domain-aware-and-completed-space-analysis": [
     "LinearPMap.compOnNaturalDomain",
