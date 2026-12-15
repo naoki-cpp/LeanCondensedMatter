@@ -58,8 +58,12 @@ theorem analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation
   let Y := finiteHilbertOperatorAlgEquiv B
   have he : Continuous e := e.toLinearMap.continuous_of_finiteDimensional
   have hK : e K = H.1 := by
-    rw [hH, continuousInteractingHamiltonian, continuousDiagonalHamiltonian]
+    dsimp only [K, continuousInteractingHamiltonian, continuousDiagonalHamiltonian]
+    rw [hH]
     simp [e]
+  letI : NormedAlgebra ℚ (FiniteContinuousOperator Config) := NormedAlgebra.restrictScalars ℚ ℂ _
+  letI : NormedAlgebra ℚ (FiniteHilbertFock Config →L[ℂ] FiniteHilbertFock Config) :=
+    NormedAlgebra.restrictScalars ℚ ℂ _
   have hheat (t : ℝ) : e (NormedSpace.exp ((-t) • K)) = gibbsOp H t := by
     rw [NormedSpace.map_exp e he, gibbsOp_eq_exp]
     simp only [RCLike.real_smul_eq_coe_smul (K := ℂ), map_smul, hK]
@@ -90,7 +94,7 @@ theorem analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation
   simp only [gibbsState_expectation_eq_trace_mul_inv]
   have hcompose : gibbsOp H β * gibbsOp H (-τ) = gibbsOp H (β - τ) := by
     rw [gibbsOp_mul, sub_eq_add_neg]
-  simp only [← mul_assoc, hcompose]
+  simp only [← mul_assoc, hcompose, X, Y]
 
 /-- At positive bosonic Matsubara index the Fourier transform of the
 interacting connected trace plus the explicit channel contact is the
@@ -98,7 +102,7 @@ fixed-rate channel response. The supplied eigenbasis and Gibbs weights
 must describe the same interacting Hamiltonian. No zero-mode or
 real-frequency boundary limit is inferred. -/
 theorem integral_analyticConnectedTwoInsertionTrace_eq_channelResponse
-    [Nonempty Config] {ι : Type*} [Fintype ι] [Nonempty ι]
+    [Nonempty Config] {ι : Type*} [Finite ι] [Nonempty ι]
     (energy : Config → ℝ) (V A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (β : ℝ) (hβ : 0 < β) (n : ℤ) (hn : 0 < n) (lam : ℂ)
     (system : BoundedFreeSystem (FiniteHilbertFock Config))
