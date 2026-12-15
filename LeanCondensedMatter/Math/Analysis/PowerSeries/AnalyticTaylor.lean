@@ -71,12 +71,15 @@ theorem taylorSeries_sub {f g : ℂ → ℂ}
   apply ext_of_egfCoeff
   intro n
   rw [egfCoeff_taylorSeries, iteratedDeriv_sub hf.contDiffAt hg.contDiffAt]
-  simp only [egfCoeff, map_sub, mul_sub, ← egfCoeff, egfCoeff_taylorSeries]
+  rw [← egfCoeff_taylorSeries f n, ← egfCoeff_taylorSeries g n]
+  simp only [egfCoeff, map_sub, mul_sub]
 
 theorem taylorSeries_inv {f : ℂ → ℂ}
     (hf : AnalyticAt ℂ f 0) (h0 : f 0 ≠ 0) :
     taylorSeries f⁻¹ = (taylorSeries f)⁻¹ := by
-  apply (eq_inv_iff_mul_eq_one (by simpa only [constantCoeff_taylorSeries] using h0)).2
+  have hZ : constantCoeff (taylorSeries f) ≠ 0 := by
+    simpa only [constantCoeff_taylorSeries] using h0
+  apply (eq_inv_iff_mul_eq_one hZ).2
   rw [← taylorSeries_mul (hf.inv h0) hf]
   have heq : (f⁻¹ * f) =ᶠ[𝓝 (0 : ℂ)] (fun _ => (1 : ℂ)) := by
     filter_upwards [hf.continuousAt.eventually_ne h0] with z hz
