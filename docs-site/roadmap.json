@@ -177,7 +177,7 @@
     },
     {
       "id": "R008",
-      "title": "Countable discrete POVMs and Born normalization",
+      "title": "Discrete and general measurable POVMs, Born measures and bounded spectral PVMs",
       "tracks": [
         "A"
       ],
@@ -187,7 +187,12 @@
       ],
       "milestones": [
         {
-          "status": "proved"
+          "status": "proved",
+          "scope": "Countable singleton normalization and PMF; general measurable Born measure; bounded spectral PVM"
+        },
+        {
+          "status": "idea",
+          "scope": "Measurement instruments, state updates and unbounded spectral resolutions"
         }
       ],
       "details": {
@@ -278,7 +283,7 @@
     },
     {
       "id": "R013",
-      "title": "General Gibbs theory for non-pure-point unbounded Hamiltonians",
+      "title": "Domain-aware heat operators and Gibbs theory for general unbounded Hamiltonians",
       "tracks": [
         "A",
         "C"
@@ -289,7 +294,8 @@
       ],
       "milestones": [
         {
-          "status": "idea"
+          "status": "idea",
+          "scope": "Construct the heat operator and establish trace-class normalization under explicit hypotheses; do not assume a normal Gibbs state for continuous spectrum"
         }
       ],
       "details": {
@@ -646,7 +652,12 @@
       ],
       "milestones": [
         {
-          "status": "stated"
+          "status": "proved",
+          "scope": "Finite-volume causal conductivity normalization and representation-level Středa prefactors"
+        },
+        {
+          "status": "idea",
+          "scope": "Identify the regularized traced response with physical conductivity under justified spectral, normalization and limit hypotheses"
         }
       ],
       "details": {
@@ -686,7 +697,12 @@
       ],
       "milestones": [
         {
-          "status": "stated"
+          "status": "proved",
+          "scope": "Finite Rashba momentum-grid response; real-space spin-displacement current, contact and fixed-positive-rate Lehmann conductivity"
+        },
+        {
+          "status": "idea",
+          "scope": "Exact nonzero model benchmark, local torque-divergence identification, microscopic disorder cancellation, model-specific inverse reciprocity and bulk/device limits"
         }
       ],
       "details": {
@@ -846,7 +862,7 @@
     },
     {
       "id": "R041",
-      "title": "Bosonic finite-order quartic Dyson formal linked-cluster theorem",
+      "title": "Bosonic finite-order even-leg Dyson formal linked-cluster theorem",
       "tracks": [
         "D"
       ],
@@ -856,7 +872,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "for finite mode sets with positive effective mode gaps; not an analytic interacting partition-function theorem"
+          "scope": "Finite modes and label-dependent even widths with β(εᵢ − μ) > 0 for every mode; not an analytic interacting partition function"
         }
       ],
       "details": {
@@ -907,7 +923,7 @@
     },
     {
       "id": "R044",
-      "title": "Analytic higher time-ordered correlation functions and source derivatives beyond the finite-mode formal external-insertion theory",
+      "title": "Analytic higher time-ordered correlation functions from finite-mode Dyson insertions",
       "tracks": [
         "D"
       ],
@@ -916,12 +932,202 @@
       ],
       "milestones": [
         {
-          "status": "idea"
+          "status": "idea",
+          "scope": "Identify the formal coefficients with derivatives of analytic interacting operator correlations; source-functional realization is tracked in R021"
         }
       ],
       "details": {
         "label": "second quantization",
         "path": "docs/roadmaps/second-quantization.md#research-directions"
+      }
+    },
+    {
+      "id": "R045",
+      "title": "Crystal symmetry, full translation lattices and crystallographic restriction",
+      "tracks": [
+        "A",
+        "C"
+      ],
+      "areas": [
+        "Crystal",
+        "Math"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Space-symmetry quotient by translations, faithful lattice representation and finite point group for full periodic configurations in finite dimension; planar element orders; Gram characterization and Gauss reduction"
+        },
+        {
+          "status": "idea",
+          "scope": "Complete planar and three-dimensional Bravais/space-group classification"
+        }
+      ],
+      "details": {
+        "label": "crystal architecture",
+        "path": "docs/adr/0017-crystal-from-atomic-configurations.md"
+      }
+    },
+    {
+      "id": "R046",
+      "title": "Reciprocal lattices and orbital Bloch decomposition",
+      "tracks": [
+        "A",
+        "C",
+        "E"
+      ],
+      "areas": [
+        "Crystal",
+        "Math",
+        "Models"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Reciprocal membership and phase periodicity, full-lattice double reciprocity, finite-support Fourier intertwining and embedded entry shift"
+        },
+        {
+          "status": "idea",
+          "scope": "Unitary completed Fourier/direct-integral decomposition, Brillouin-cell geometry and embedded-matrix covariance"
+        }
+      ],
+      "details": {
+        "label": "orbital-to-band bridge",
+        "path": "docs/roadmaps/orbital-relaxation.md#missing-orbital-to-band-bridge"
+      }
+    },
+    {
+      "id": "R047",
+      "title": "Dissipative SCBA and retarded-advanced impurity ladder",
+      "tracks": [
+        "C",
+        "E"
+      ],
+      "areas": [
+        "Transport"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Unique dissipative SCBA for positive width and ‖C₂‖η⁻² < 1; centered fixed-regulator error; conditional invertible ladder and clean contraction bound"
+        },
+        {
+          "status": "idea",
+          "scope": "Beyond-contraction SCBA, general dressed ladder convergence and controlled continuum/disorder matching"
+        }
+      ],
+      "details": {
+        "label": "impurity vertex correction",
+        "path": "docs/roadmaps/impurity-vertex-correction.md"
+      }
+    },
+    {
+      "id": "R048",
+      "title": "Conserving charge vertex and diffuson/DC bridge",
+      "tracks": [
+        "C",
+        "E"
+      ],
+      "areas": [
+        "Transport"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Conditional bounded Ward identity for supplied SCBA solutions and invertible ladder; homogeneous insertion divergence with positive jump lower bound"
+        },
+        {
+          "status": "idea",
+          "scope": "Microscopic limiting family, finite-momentum diffusion pole, transport lifetime and full vertex-corrected conductivity"
+        }
+      ],
+      "details": {
+        "label": "conservation bridge",
+        "path": "docs/roadmaps/impurity-vertex-correction.md#conservation-bridge"
+      }
+    },
+    {
+      "id": "R049",
+      "title": "Scattering from finite-time transitions to the golden rule",
+      "tracks": [
+        "A",
+        "C",
+        "E"
+      ],
+      "areas": [
+        "QuantumTheory",
+        "Math",
+        "Transport"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Bounded Dyson transition-weight weak-coupling coefficient, static sinc² kernel and scalar pole-width lifetime convention"
+        },
+        {
+          "status": "idea",
+          "scope": "Unit-mass spectral kernel, continuum long-time rate and on-shell self-energy bridge"
+        }
+      ],
+      "details": {
+        "label": "scattering theory",
+        "path": "docs/roadmaps/scattering-theory.md"
+      }
+    },
+    {
+      "id": "R050",
+      "title": "Continuum exchange-driven spin pumping and interface transport",
+      "tracks": [
+        "A",
+        "D",
+        "E"
+      ],
+      "areas": [
+        "Models",
+        "QuantumTheory",
+        "SecondQuantization",
+        "Transport"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Algebraic exchange and localized spin transport, bounded step potential and nonreal interface resolvent equation; separate regularized RA reduction and fixed-width thermal localization"
+        },
+        {
+          "status": "idea",
+          "scope": "Completed interacting dynamics, interface kernel and matching, transverse integration, microscopic metallic RA reduction and physical pumped current"
+        }
+      ],
+      "details": {
+        "label": "spin-pumping architecture",
+        "path": "docs/architecture/linear-response.md"
+      }
+    },
+    {
+      "id": "R051",
+      "title": "Periodic Bloch projector geometry and topological transport",
+      "tracks": [
+        "A",
+        "C",
+        "E"
+      ],
+      "areas": [
+        "Transport",
+        "Crystal",
+        "Models"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Berry curvature periodicity for supplied smooth periodic orthogonal projectors and local rank-one curvature identity with supplied derivatives"
+        },
+        {
+          "status": "idea",
+          "scope": "Construct occupied projector from gapped Hamiltonian; Chern integrality and transport identification"
+        }
+      ],
+      "details": {
+        "label": "model checkpoints",
+        "path": "docs/roadmaps/transport.md#proved-model-specific-checkpoints"
       }
     }
   ]
