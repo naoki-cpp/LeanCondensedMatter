@@ -1,4 +1,3 @@
-import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeFirstPair
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
 
@@ -45,11 +44,12 @@ private theorem grandCanonicalGibbsExpectation_firstPair_recursion
             (orderedProduct
               (List.ofFn fun i : Fin (2 * n) => C ((j.succAbove i).succ))) := by
   have hne : (C 0).kmsFactor (fun i => ε i - μ) β ≠ 1 := by
-    have exp_ne_one {z : ℂ} (hz : z.re ≠ 0) : Complex.exp z ≠ 1 := fun heq =>
-      hz (by simpa using Complex.re_eq_re_of_cexp_eq_cexp (heq.trans Complex.exp_zero.symm))
-    cases C 0 with
-    | annihilation i => exact exp_ne_one (by simpa using (hpos i).ne')
-    | creation i => exact exp_ne_one (by simpa using neg_ne_zero.mpr (hpos i).ne')
+    have h := (FieldLabel.kmsFactor_ne_zetaInt_iff .boson (fun i => ε i - μ) β (C 0)).mpr
+      (fun _ => by
+        cases C 0 with
+        | creation i => exact (hpos i).ne'
+        | annihilation i => simpa only [FieldLabel.energyShift, mul_neg, neg_ne_zero] using (hpos i).ne')
+    simpa using h
   rw [List.ofFn_succ, grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
     ε β μ _ _ hne (hsum _) (fun _ => hsum _),
     grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum ε β μ _ _ (fun _ => hsum _)]
