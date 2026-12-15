@@ -268,6 +268,69 @@ theorem singleObservableVertexDysonSeries_mul_partition_eq_traceSeries
   rw [mul_left_comm, externalInsertionVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
     ε β μ τ h0 hβ g i j n]
 
+/-- Free normalization cancels from the single-observable Dyson series.
+The denominator is the full interacting partition trace series. -/
+theorem normalizedSingleObservableDysonSeries_eq_traceSeries_mul_inv
+    (ε : Mode → ℝ) (β μ τ : ℝ) (h0 : 0 ≤ τ) (hβ : τ ≤ β)
+    (g : Common.QuarticVertexLabel Mode → ℂ) (kernel : Mode → Mode → ℂ) :
+    normalizedSingleObservableDysonSeries ε β μ τ g kernel =
+      PowerSeries.mk (Common.dysonOneInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
+        (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)
+        (Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 kernel))
+        (β - τ) τ) *
+      (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
+        (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))⁻¹ := by
+  rw [← normalizedSingleObservableDysonSeries_eq_normalizedVertexSeries ε β μ τ (h0.trans hβ)]
+  apply PowerSeries.mul_inv_normalizeByConstantCoeff
+    (Common.constantCoeff_dysonTraceSeries_ne_zero _ _ _)
+  rw [Common.constantCoeff_dysonTraceSeries]
+  exact singleObservableVertexDysonSeries_mul_partition_eq_traceSeries ε β μ τ h0 hβ g kernel
+
+/-- The vacuum-normalized two-observable Dyson series equals the ratio
+of the unnormalized interacting insertion and partition trace series. -/
+theorem partitionFunctionNormalizedBilinearObservableDysonSeries_eq_traceSeries_mul_inv
+    (ε : Mode → ℝ) (β μ τ τ' : ℝ) (h0 : 0 ≤ τ') (horder : τ' ≤ τ) (hβ : τ ≤ β)
+    (g : Common.QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    partitionFunctionNormalizedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel =
+      PowerSeries.mk (Common.dysonTwoInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
+        (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)
+        (Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 leftKernel))
+        (Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 rightKernel))
+        (β - τ) (τ - τ') τ') *
+      (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
+        (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))⁻¹ := by
+  unfold partitionFunctionNormalizedBilinearObservableDysonSeries
+  apply PowerSeries.mul_inv_normalizeByConstantCoeff
+    (Common.constantCoeff_dysonTraceSeries_ne_zero _ _ _)
+  ext n
+  simp only [PowerSeries.coeff_C_mul, Common.constantCoeff_dysonTraceSeries,
+    bilinearObservableDysonSeries, PowerSeries.coeff_mk]
+  exact bilinearObservableDysonCoefficient_mul_partition_eq_trace ε β μ τ τ'
+    h0 horder hβ g leftKernel rightKernel n
+
+/-- The formal series of the connected bilinear thermal correlation is
+the normalized two-insertion trace minus the product of the two
+normalized single-insertion traces, with a common partition denominator.
+The operator ordering remains stable at coincident imaginary times. -/
+theorem connectedBilinearObservableDysonSeries_eq_traceSeries
+    (ε : Mode → ℝ) (β μ τ τ' : ℝ) (h0 : 0 ≤ τ') (horder : τ' ≤ τ) (hβ : τ ≤ β)
+    (g : Common.QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    let energy := fermionEnergy (fun k => ε k - μ)
+    let V := Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g
+    let A := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 leftKernel)
+    let B := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 rightKernel)
+    let Z := Common.dysonTraceSeries energy β V
+    connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel =
+      PowerSeries.mk (Common.dysonTwoInsertionTraceCoeff energy V A B (β - τ) (τ - τ') τ') * Z⁻¹ -
+        (PowerSeries.mk (Common.dysonOneInsertionTraceCoeff energy V A (β - τ) τ) * Z⁻¹) *
+          (PowerSeries.mk (Common.dysonOneInsertionTraceCoeff energy V B (β - τ') τ') * Z⁻¹) := by
+  dsimp only
+  rw [connectedBilinearObservableDysonSeries,
+    partitionFunctionNormalizedBilinearObservableDysonSeries_eq_traceSeries_mul_inv
+      ε β μ τ τ' h0 horder hβ,
+    normalizedSingleObservableDysonSeries_eq_traceSeries_mul_inv ε β μ τ (h0.trans horder) hβ,
+    normalizedSingleObservableDysonSeries_eq_traceSeries_mul_inv ε β μ τ' h0 (horder.trans hβ)]
+
 private theorem constantCoeff_bilinearObservableDysonSeries
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
     (g : Common.QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
