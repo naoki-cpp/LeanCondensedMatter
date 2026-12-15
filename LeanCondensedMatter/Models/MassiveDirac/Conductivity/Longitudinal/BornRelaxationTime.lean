@@ -3,6 +3,7 @@ import LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate
 import LeanCondensedMatter.Transport.Analysis.FermiSurface
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
 
 set_option linter.style.header false
 
@@ -20,9 +21,10 @@ For fixed positive disorder strength `W`, the resulting benchmark is
 σxx^(Born-RTA) = e² ℏ v² (εF² - m²) / [π W (εF² + 3 m²)].
 ```
 
-This is the white-noise specialization of Ado et al., arXiv:1710.09354, Eqs. (2), (20), (22):
-in their units ℏ = v = 1, set W = 2π α₀ and α₁ = α₂ = 0. The equality here is exact for
-the shell model; the paper gives the leading longitudinal term for weak disorder.
+For [Ado et al., Eqs. (17)–(22)](https://arxiv.org/pdf/1710.09354#page=4), take ℏ = v = 1
+and white noise in Eq. (2): W = 2π α₀ and α₁ = α₂ = 0. The `1/2` angular mean and
+Eq. (20) give the `e²/(2π²)` prefactor of the last line in Eq. (22). The shell identity is
+exact; the paper gives the leading longitudinal term at weak disorder.
 
 Thus the raw weak-disorder conductivity has the expected `1/W` Drude scaling.  The finite quantity
 for comparison with a later controlled Středa weak-disorder theorem is `W * σxx`, not a finite
@@ -61,22 +63,18 @@ theorem stationaryBornFermiCircle_current_eq
   intro τ speed response
   constructor
   · intro φ
-    have h := continuumBornUpperBandCollision_firstHarmonic
-      v m fermiEnergy disorderStrength hbar (e * field * speed * τ.lifetime) 0 φ
-    simp only [zero_mul, add_zero] at h
-    have hτ : continuumBornUpperBandTransportScatteringRate v m fermiEnergy disorderStrength hbar *
-        τ.lifetime = 1 :=
-      mul_inv_cancel₀ (continuumBornUpperBandTransportScatteringRate_pos
-        v m fermiEnergy disorderStrength hbar hvelocity hhbar hdisorder hmF).ne'
-    dsimp only [response]
-    rw [h, neg_mul, mul_assoc, mul_left_comm _ (e * field * speed), ← mul_assoc _ τ.lifetime,
-      hτ, one_mul]
+    refine circleCollision_stationary_electricField _
+      (by unfold upperBandFermiSurfaceScalarOverlapWeight; fun_prop)
+      (fun θ => by simp only [upperBandFermiSurfaceScalarOverlapWeight, Real.cos_two_pi_sub])
+      _ e field speed τ ?_ φ
+    exact mul_inv_cancel₀ (continuumBornUpperBandTransportScatteringRate_pos
+      v m fermiEnergy disorderStrength hbar hvelocity hhbar hdisorder hmF).ne'
   · change e * upperBandFermiSurfaceDensityOfStates hbar v m fermiEnergy *
         AngularHarmonics.circleMean (fun θ => (speed * Real.cos θ) *
           ((e * field * speed * τ.lifetime) * Real.cos θ)) = _
     rw [circle_electricField_current_eq]
     unfold zeroTemperatureRelaxationTimeLongitudinalConductivity
-    rw [isotropicFermiSurfaceMeanSquareVelocityX, isotropicMeanSquareRadialGroupVelocityX_eq]
+    rw [isotropicFermiSurfaceMeanSquareVelocityX, AngularHarmonics.circleMean_mul_cos_sq]
 
 /-- Totalized Drude benchmark. Only positive disorder has a transport interpretation;
 the value at zero is not the clean limit. -/
