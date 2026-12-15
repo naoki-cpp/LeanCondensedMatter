@@ -604,6 +604,8 @@
   ],
   "docs/roadmaps/model-transport.md#band-benchmarks": [
     "isFermiGapped_iff",
+    "QWZ.gappedBlochSystem",
+    "QWZ.chernIntegral",
     "Models.QWZ",
     "Models.RashbaExchange.Bastin.Bands",
     "Models.RashbaExchange.Bastin.Pole"
