@@ -625,6 +625,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Section 9.2, Eqs. (9.18)–(9.22), (9.28), gives −(i/ℏ)∫exp(i(Ef−Ei)t/ℏ)Vfi(t)dt and its squared norm as leading transition probability.
   - **Scope and assumptions:** The first coefficient is not exact evolution; a rate requires an additional spectral/time limit.
 
+- **Hubbard.** [Electron correlations in narrow energy bands](https://doi.org/10.1098/rspa.1963.0204).
+  - **Basis and significance:** [Eqs. (6), (10)](https://www.huy.dev/Hubbard-ProcRSocA-1963.pdf#page=7) separate the general four-index interaction from the on-site opposite-spin density product. In Eq. (10) the two spin orders each carry half the coefficient.
+  - **Scope and assumptions:** Equal modes give a one-body term, not on-site opposite-spin repulsion. The term proportional to total number can be dropped as a constant in a fixed-number sector, not in a grand-canonical mixture.
+
 - **Fresta, Porta and Schlein.** [Effective Dynamics of Extended Fermi Gases in the High-Density Regime](https://doi.org/10.1007/s00220-023-04677-x).
   - **Basis and significance:** [Section 3.1, before Lemma 3.1](https://arxiv.org/pdf/2204.07222#page=10), gives dΓ(J) as a sum over particles and, for an integral kernel, as the bilinear with creation at x and annihilation at y. Taking J=I counts particles.
   - **Scope and assumptions:** The finite matrix formula needs no continuum operator distributions. The algebraic lift alone supplies neither completed operator domains nor a high-density limit.

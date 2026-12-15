@@ -115,29 +115,18 @@ theorem freeHamiltonian_basisState (ε : Mode → ℝ) (n : Occupation Mode) :
     freeHamiltonian ε (basisState n) = (fermionEnergy ε n : ℂ) • basisState n :=
   Finsupp.diagonalOperator_single _ n
 
-/-- **A density-density interaction Hamiltonian** for a coupling `V : Mode → Mode → ℝ`,
-`H_int := Σᵢⱼ V(i,j) Nᵢ Nⱼ` — the `Finsupp.diagonalOperator` with eigenvalue `Σᵢ∈n Σⱼ∈n V(i,j)` at
-each occupation state `n`, matching `Nᵢ Nⱼ`'s eigenvalue `[i ∈ n] · [j ∈ n]` on occupation numbers.
-
-**Summation convention, fixed explicitly since it is not forced by the physics alone:** the sum
-runs over *every* ordered pair `(i, j) : Mode × Mode`, including `i = j` (contributing `V(i,i) Nᵢ`,
-since `Nᵢ² = Nᵢ` on occupation numbers), with **no `1/2` prefactor** and **no assumption that `V`
-is symmetric**. Consequently, for symmetric `V` this double-counts each unordered pair `{i, j}`
-with `i ≠ j` (contributing `V(i,j) + V(j,i) = 2V(i,j)`) relative to the more common physics
-convention `H_int = ½ Σᵢⱼ V(i,j) Nᵢ Nⱼ` (summed the same way) or `Σ_{i<j} V(i,j) Nᵢ Nⱼ`. Callers
-building a specific physical model must choose `V` (and, if matching a `½ Σ` convention, halve it)
-accordingly — this file makes no claim about which convention `V` follows.
-
-This interaction is diagonal in the occupation-number basis (as `interactionHamiltonian_basisState`
-shows) and hence commutes with `freeHamiltonian` and `numberOperator`. It therefore represents a
-restricted density-density interaction rather than a general quartic operator
-`Σᵢⱼₖₗ V(i,j,k,l) cᵢ† cⱼ† cₖ cₗ`. -/
-noncomputable def interactionHamiltonian (V : Mode → Mode → ℝ) :
+/-- Occupation-diagonal density-density term `∑ᵢⱼ Vᵢⱼ Nᵢ Nⱼ` over ordered mode pairs,
+including equal modes, with no factor of one half. Off-diagonal pairs contribute
+`Vᵢⱼ + Vⱼᵢ`; `Vᵢᵢ Nᵢ` is a one-body term because `Nᵢ² = Nᵢ`. For the on-site term of
+Hubbard (1963), Eq. (10), use different spin modes at the same site with
+`V↑↓ = V↓↑ = U/2`, not an equal-mode entry. This is diagonal in occupations;
+it does not model the general four-index interaction of Eq. (6). -/
+noncomputable def densityDensityInteractionHamiltonian (V : Mode → Mode → ℝ) :
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
   Finsupp.diagonalOperator fun n : Occupation Mode => (∑ i ∈ n, ∑ j ∈ n, (V i j : ℂ))
 
-theorem interactionHamiltonian_basisState (V : Mode → Mode → ℝ) (n : Occupation Mode) :
-    interactionHamiltonian V (basisState n) =
+theorem densityDensityInteractionHamiltonian_basisState (V : Mode → Mode → ℝ) (n : Occupation Mode) :
+    densityDensityInteractionHamiltonian V (basisState n) =
       (∑ i ∈ n, ∑ j ∈ n, (V i j : ℂ)) • basisState n :=
   Finsupp.diagonalOperator_single _ n
 
