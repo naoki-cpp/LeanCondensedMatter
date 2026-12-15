@@ -508,32 +508,43 @@
     "d_zx"
   ],
   "docs/roadmaps/impurity-vertex-correction.md": [
-    "Transport.Disorder.Moments",
-    "Transport.Disorder.SCBA",
+    "FiniteSCBASolution",
     "existsUnique_dissipative_scbaSolution_of_contracting",
-    "ContractingWith.fixedPoint_unique'",
     "norm_averagedGreen_sub_green_le_of_centered",
-    "ensemble.impurityThirdNormMoment",
+    "ChargeSymmetry",
+    "resummedLadderVertex_charge_ward_consistency",
+    "tendsto_norm_charge_insertion_atTop_of_green_jump",
+    "Transport.Disorder.Finite",
+    "Transport.Disorder.Moments",
+    "Transport.Disorder.Born",
+    "Transport.Disorder.SCBA",
     "Transport.Disorder.Ladder",
-    "Disorder.LadderNormBound",
-    "ContractingWith.dist_le_of_fixedPoint",
-    "LipschitzWith.dist_iterate_succ_le_geometric",
-    "ContinuousLinearMap.opNorm_mulLeftRight_apply_apply_le",
-    "isUnit_one_sub_freeGreenLadder_of_smallPotential",
-    "Disorder.ConnectedLadderNormBound.norm_connectedTwoGreen_sub_resummedFreeLadder_le",
+    "Transport.Disorder.LadderNormBound",
+    "Transport.Disorder.ConnectedLadderNormBound",
     "Transport.Disorder.Ward",
-    "FiniteSCBASolution.tendsto_norm_charge_insertion_atTop_of_green_jump"
+    "Transport.Disorder.DressedTraceNormBound",
+    "Transport.Disorder.GaussianCrossed",
+    "Models.MassiveDirac.Conductivity.Hall.GaussianCrossed",
+    "Models.MassiveDirac.Conductivity.Hall.GaussianCrossedBenchmark"
   ],
   "docs/roadmaps/impurity-vertex-correction.md#conservation-bridge": [
-    "Transport.Disorder.Ward",
-    "FiniteSCBASolution.tendsto_norm_charge_insertion_atTop_of_green_jump"
+    "ChargeSymmetry",
+    "resummedLadderVertex_charge_ward_consistency",
+    "tendsto_norm_charge_insertion_atTop_of_green_jump",
+    "Transport.Disorder.Ward"
   ],
   "docs/roadmaps/scattering-theory.md": [
-    "inner_timeDependentPropagatorFirstVariation_of_eigenvectors",
-    "OscillatoryIntegral.norm_timeIntegral_sq",
-    "Real.sinc",
     "norm_staticTransitionFirstVariation_sq",
-    "tendsto_scaled_spectralProfile_of_mass"
+    "tendsto_scaled_spectralProfile_of_mass",
+    "tendsto_integral_regularizedBornRate",
+    "tendsto_radial_integral_regularizedBornRate",
+    "QuantumTheory.LinearResponse.Perturbation.TransitionProbability",
+    "QuantumTheory.LinearResponse.Perturbation.Unitary",
+    "QuantumTheory.LinearResponse.Perturbation.StaticTransition",
+    "Math.Analysis.Fourier.OscillatoryIntegral",
+    "Transport.Disorder.Dynamics",
+    "QuantumTheory.ScatteringRate",
+    "Models.MassiveDirac.Disorder.SingleParticleRate"
   ],
   "docs/architecture/linear-response.md": [
     "QuantumTheory.LinearResponse",
