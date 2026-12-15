@@ -491,6 +491,14 @@ theorem projectorCurvatureComplex_swap (P X Y : H →L[ℂ] H) :
     projectorCurvatureComplex P Y X = -projectorCurvatureComplex P X Y := by
   rw [projectorCurvatureComplex, projectorCurvatureComplex, ← neg_sub, mul_neg, map_neg, mul_neg]
 
+omit [CompleteSpace H] in
+/-- The complement reverses the traced curvature: both derivative signs cancel
+and the trace of the unweighted commutator vanishes. -/
+theorem projectorCurvatureComplex_one_sub (P X Y : H →L[ℂ] H) :
+    projectorCurvatureComplex (1 - P) (-X) (-Y) = -projectorCurvatureComplex P X Y := by
+  simp only [projectorCurvatureComplex, neg_mul_neg, sub_mul, one_mul, map_sub]
+  rw [ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm X Y, sub_self, zero_sub, mul_neg]
+
 /-- The trace expression is real for self-adjoint arguments. Idempotence is not
 required for this algebraic identity. -/
 theorem projectorCurvatureComplex_isSelfAdjoint (P X Y : H →L[ℂ] H)

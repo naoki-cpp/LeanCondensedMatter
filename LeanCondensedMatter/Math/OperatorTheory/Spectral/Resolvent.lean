@@ -250,3 +250,28 @@ theorem im_inner_self_resolvent_apply
 end
 
 end QuantumTheory
+
+namespace spectrum
+
+/-- A continuous Banach-algebra family sharing one resolvent point on a compact
+set shares an open ball around that point. No self-adjointness, eigenvectors,
+or finite-dimensionality are required. -/
+theorem exists_ball_subset_resolventSet_of_isCompact
+    {𝕜 A X : Type*} [NontriviallyNormedField 𝕜] [NormedRing A]
+    [NormedAlgebra 𝕜 A] [CompleteSpace A] [TopologicalSpace X]
+    {S : Set X} {f : X → A} (hS : IsCompact S) (hf : Continuous f)
+    (z : 𝕜) (hz : ∀ x ∈ S, z ∉ spectrum 𝕜 (f x)) :
+    ∃ δ > 0, ∀ x ∈ S, Metric.ball z δ ⊆ resolventSet 𝕜 (f x) := by
+  have hU : IsOpen {p : X × 𝕜 | IsUnit (algebraMap 𝕜 A p.2 - f p.1)} :=
+    Units.isOpen.preimage (((continuous_algebraMap 𝕜 A).comp continuous_snd).sub
+      (hf.comp continuous_fst))
+  have hprod : S ×ˢ ({z} : Set 𝕜) ⊆ {p : X × 𝕜 | IsUnit (algebraMap 𝕜 A p.2 - f p.1)} := by
+    rintro ⟨x, w⟩ ⟨hx, hw⟩
+    change w = z at hw
+    subst w
+    exact spectrum.notMem_iff.mp (hz x hx)
+  obtain ⟨u, v, _, hv, hSu, hzv, huv⟩ := generalized_tube_lemma hS isCompact_singleton hU hprod
+  obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp hv z (hzv rfl)
+  exact ⟨δ, hδ, fun x hx _ hw => huv ⟨hSu hx, hball hw⟩⟩
+
+end spectrum

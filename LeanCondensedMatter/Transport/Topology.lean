@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naoki Yano
 -/
 import LeanCondensedMatter.Math.Geometry.Berry.Pointwise
+import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import Mathlib.Algebra.Star.StarProjection
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Star
@@ -56,6 +57,18 @@ def IsFermiGapped {Lstar : Submodule ℤ K}
     (data : PeriodicBlochHamiltonian (H := H) Lstar) (fermiLevel : ℝ) : Prop :=
   ∀ k, (fermiLevel : ℂ) ∉ spectrum ℂ (data.hamiltonian k)
 
+/-- A compact momentum cell admits a uniform gap around a common Fermi level.
+Unlike the pointwise predicate alone, this gives a shared disk in the resolvent
+sets; compare the separation used for spectral projectors in
+[Monaco et al., Eq. (3.10)](https://arxiv.org/pdf/1612.09552#page=16). -/
+theorem exists_uniform_fermi_gap {Lstar : Submodule ℤ K}
+    (data : PeriodicBlochHamiltonian (H := H) Lstar) {fermiLevel : ℝ}
+    (hgap : data.IsFermiGapped fermiLevel) {S : Set K} (hS : IsCompact S) :
+    ∃ δ > 0, ∀ k ∈ S, Metric.ball (fermiLevel : ℂ) δ ⊆
+      spectrum.resolventSet ℂ (data.hamiltonian k) :=
+  spectrum.exists_ball_subset_resolventSet_of_isCompact hS data.smooth.continuous _
+    (fun k _ => hgap k)
+
 end PeriodicBlochHamiltonian
 
 /-- A smooth periodic family of orthogonal projectors on the covering momentum space.
@@ -95,6 +108,14 @@ structure GappedBlochSystem (Lstar : Submodule ℤ K) [FiniteDimensional ℂ H] 
           if energy < fermiLevel then x else 0
 
 namespace PeriodicBlochProjector
+
+/-- The unoccupied projector of a supplied occupied projector. -/
+def complement {Lstar : Submodule ℤ K}
+    (data : PeriodicBlochProjector (H := H) Lstar) : PeriodicBlochProjector (H := H) Lstar where
+  projector k := 1 - data.projector k
+  isStarProjection k := (data.isStarProjection k).one_sub
+  periodic G k := by rw [data.periodic G k]
+  smooth := contDiff_const.sub data.smooth
 
 /-- Directional derivative of a smooth projector family on the covering momentum space. -/
 noncomputable def directionalDerivative {Lstar : Submodule ℤ K}
@@ -148,6 +169,19 @@ theorem berryCurvature_swap {Lstar : Submodule ℤ K}
   apply Complex.ofReal_injective
   rw [Complex.ofReal_neg, coe_berryCurvature, coe_berryCurvature]
   exact BerryGeometry.projectorCurvatureComplex_swap _ _ _
+
+/-- The traced Berry curvature of the complementary subspace is the negative
+of the occupied curvature, pointwise and without a global frame. This does
+not assert that either curvature vanishes or that its integral is quantized. -/
+theorem berryCurvature_complement {Lstar : Submodule ℤ K}
+    (data : PeriodicBlochProjector (H := H) Lstar) (k u v : K) :
+    data.complement.berryCurvature k u v = -data.berryCurvature k u v := by
+  have h (w : K) :
+      data.complement.directionalDerivative k w = -data.directionalDerivative k w := by
+    simp only [directionalDerivative, complement, fderiv_const_sub, ContinuousLinearMap.neg_apply]
+  apply Complex.ofReal_injective
+  rw [Complex.ofReal_neg, coe_berryCurvature, coe_berryCurvature, h u, h v]
+  exact BerryGeometry.projectorCurvatureComplex_one_sub _ _ _
 
 /-- Real projector Berry curvature is reciprocal-lattice periodic in momentum. -/
 theorem berryCurvature_periodic {Lstar : Submodule ℤ K}
