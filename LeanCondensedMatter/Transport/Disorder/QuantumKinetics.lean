@@ -710,19 +710,17 @@ theorem inner_regularizedBornCollisionIntegral
   simp only [smul_eq_mul]
   rw [← mul_assoc, ← neg_mul, hc]
 
-/-- The regularized Born collision integral on a diagonal density matrix,
-evaluated at arbitrary output indices. This is the finite-energy-basis form
-of the collision-induced coherence source in Culcer, Sekine and MacDonald
-(2017), Sec. IV B, Eqs. (24), (27), (28), before removing the regulator.
-No momentum-diagonal disorder law or continuum principal-value limit is
-assumed. In particular, a diagonal input need not have diagonal output. -/
+/-- Matrix elements of the regularized Born collision integral on real diagonal input.
+The occupation differences follow from the inner commutator; no separate
+self-adjointness proof is needed. The off-diagonal output is the finite-width
+counterpart of Culcer, Sekine and MacDonald (2017), Eq. (48), not a secular projection. -/
 theorem inner_regularizedBornCollisionIntegral_of_diagonal
     {ι : Type*} [Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar)
     (η : ℝ) (hη : 0 < η) (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
     (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i)
-    (A : Observable H) (occupation : ι → ℝ)
-    (hdiag : ∀ i, A.1 (b i) = (occupation i : ℂ) • b i) (m l : ι) :
-    inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A.1 (b l)) =
+    (A : Op) (occupation : ι → ℝ)
+    (hdiag : ∀ i, A (b i) = (occupation i : ℂ) • b i) (m l : ι) :
+    inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b l)) =
       ∑ n : ι, ((1 / hbar ^ 2 : ℝ) : ℂ) *
         ensemble.average (fun ω =>
           inner ℂ (b m) ((ensemble.impurityPotential ω).1 (b n)) *
@@ -733,37 +731,19 @@ theorem inner_regularizedBornCollisionIntegral_of_diagonal
           ((η : ℂ) + Complex.I * (((energy m - energy n) / hbar : ℝ) : ℂ))⁻¹)) := by
   classical
   let v := fun (ω : Ω) (i j : ι) => inner ℂ (b i) ((ensemble.impurityPotential ω).1 (b j))
-  let a := fun (i j : ι) => inner ℂ (b i) (A.1 (b j))
+  let a := fun (i j : ι) => inner ℂ (b i) (A (b j))
   let r := fun (i j : ι) => ((η : ℂ) + Complex.I * (((energy i - energy j) / hbar : ℝ) : ℂ))⁻¹
   let k := fun (ω : Ω) (i j : ι) => ∑ n : ι,
     (r i n * v ω i n * a n j - a i n * (r n j * v ω n j))
   have ha (i j : ι) : a i j = if i = j then (occupation j : ℂ) else 0 := by
-    change inner ℂ (b i) (A.1 (b j)) = _
-    rw [hdiag j, inner_smul_right, (orthonormal_iff_ite.mp b.orthonormal) i j]
+    simp only [a, hdiag j, inner_smul_right, (orthonormal_iff_ite.mp b.orthonormal) i j]
     split <;> simp
   have hk (ω : Ω) (i j : ι) :
       k ω i j = ((occupation j : ℂ) - (occupation i : ℂ)) * (r i j * v ω i j) := by
-    dsimp only [k]
-    rw [Finset.sum_sub_distrib]
-    have h₁ : (∑ n : ι, r i n * v ω i n * a n j) =
-        r i j * v ω i j * (occupation j : ℂ) := by
-      rw [Finset.sum_eq_single j]
-      · simp [ha]
-      · intro n _ hn
-        simp [ha, hn]
-      · simp
-    have h₂ : (∑ n : ι, a i n * (r n j * v ω n j)) =
-        (occupation i : ℂ) * (r i j * v ω i j) := by
-      rw [Finset.sum_eq_single i]
-      · simp [ha]
-      · intro n _ hn
-        simp [ha, Ne.symm hn]
-      · simp
-    rw [h₁, h₂]
-    ring
+    simp [k, ha, Finset.sum_sub_distrib, mul_ite, ite_mul] <;> ring
   have h := ensemble.inner_regularizedBornCollisionIntegral hbar hbar_pos η hη
-    b energy heigen A.1 m l
-  change inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A.1 (b l)) =
+    b energy heigen A m l
+  change inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b l)) =
     ((1 / hbar ^ 2 : ℝ) : ℂ) * ensemble.average (fun ω =>
       ∑ n : ι, (v ω m n * k ω n l - k ω m n * v ω n l)) at h
   rw [h]
@@ -798,9 +778,9 @@ theorem inner_regularizedBornCollisionIntegral_diag
     {ι : Type*} [Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar)
     (η : ℝ) (hη : 0 < η) (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
     (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i)
-    (A : Observable H) (occupation : ι → ℝ)
-    (hdiag : ∀ i, A.1 (b i) = (occupation i : ℂ) • b i) (m : ι) :
-    inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A.1 (b m)) =
+    (A : Op) (occupation : ι → ℝ)
+    (hdiag : ∀ i, A (b i) = (occupation i : ℂ) • b i) (m : ι) :
+    inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b m)) =
       -((finiteCollision (ensemble.regularizedBornTransitionRate hbar η b energy)
         occupation m : ℝ) : ℂ) := by
   rw [ensemble.inner_regularizedBornCollisionIntegral_of_diagonal hbar hbar_pos η hη
@@ -846,22 +826,20 @@ theorem inner_regularizedBornCollisionIntegral_diag
   push_cast
   ring
 
-/-- Error in the finite gain–loss equation when replacing an input `X` by a
-diagonal observable `A`. For the diagonal part of `X`, the error is controlled
-by the coherence norm. This compares the regulated versions of Culcer, Sekine
-and MacDonald (2017), Eqs. (24) and (27); it neither assumes small coherences
-nor provides uniform control as the switching rate goes to zero. -/
+/-- Error from replacing `X` by a real diagonal `A` in the diagonal Born output.
+The norm `‖X - A‖` measures the coherence alone only if `A` is the diagonal part of `X`.
+The estimate at fixed switching rate is not uniform as that rate tends to zero. -/
 theorem norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le
     {ι : Type*} [Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar)
     (η : ℝ) (hη : 0 < η) (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
     (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i)
-    (A : Observable H) (occupation : ι → ℝ)
-    (hdiag : ∀ i, A.1 (b i) = (occupation i : ℂ) • b i)
+    (A : Op) (occupation : ι → ℝ)
+    (hdiag : ∀ i, A (b i) = (occupation i : ℂ) • b i)
     (M : ℝ) (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
     (X : Op) (m : ι) :
     ‖inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η X (b m)) +
       ((finiteCollision (ensemble.regularizedBornTransitionRate hbar η b energy)
-        occupation m : ℝ) : ℂ)‖ ≤ 4 * M ^ 2 / (hbar ^ 2 * η) * ‖X - A.1‖ := by
+        occupation m : ℝ) : ℂ)‖ ≤ 4 * M ^ 2 / (hbar ^ 2 * η) * ‖X - A‖ := by
   let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
   let V := fun ω => (ensemble.impurityPotential ω).1
   let W := fun ω => backwardHeisenbergLaplaceTransform system η (V ω)
@@ -874,24 +852,24 @@ theorem norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le
       simp [Complex.norm_exp, -neg_mul,
         integral_mul_const, integral_exp_mul_Ioi (neg_lt_zero.mpr hη)]
     exact he.le.trans (mul_le_mul_of_nonneg_left (hpotential ω) (by positivity))
-  have havg : ‖ensemble.average (fun ω => ⁅V ω, ⁅W ω, X - A.1⁆⁆)‖ ≤
-      2 * M * (2 * ((1 / η) * M) * ‖X - A.1‖) :=
+  have havg : ‖ensemble.average (fun ω => ⁅V ω, ⁅W ω, X - A⁆⁆)‖ ≤
+      2 * M * (2 * ((1 / η) * M) * ‖X - A‖) :=
     LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
       ensemble.probability_nonneg ensemble.probability_sum _ _ (fun ω =>
         norm_op_lie_le _ _ _ _ (hpotential ω) (norm_op_lie_le _ _ _ _ (hw ω) le_rfl))
   let K := ensemble.regularizedBornCollisionIntegral hbar hbar_pos η
   rw [← sub_neg_eq_add, ← ensemble.inner_regularizedBornCollisionIntegral_diag
     hbar hbar_pos η hη b energy heigen A occupation hdiag m, ← inner_sub_right]
-  change ‖inner ℂ (b m) ((K X - K A.1) (b m))‖ ≤ _
+  change ‖inner ℂ (b m) ((K X - K A) (b m))‖ ≤ _
   refine (norm_inner_le_norm _ _).trans ?_
   rw [b.orthonormal.norm_eq_one, one_mul]
-  refine ((K X - K A.1).le_opNorm (b m)).trans ?_
+  refine ((K X - K A).le_opNorm (b m)).trans ?_
   rw [b.orthonormal.norm_eq_one, mul_one]
   simp only [K, ensemble.regularizedBornCollisionIntegral_eq_laplaceTransform
     hbar hbar_pos η hη]
   rw [neg_sub_neg, ← neg_sub, ← smul_sub, ← smul_sub, ← map_sub]
   change ‖-(-(Complex.I / (hbar : ℂ)) • (-(Complex.I / (hbar : ℂ)) •
-    ensemble.average (fun ω => ⁅V ω, ⁅W ω, X⁆⁆ - ⁅V ω, ⁅W ω, A.1⁆⁆)))‖ ≤ _
+    ensemble.average (fun ω => ⁅V ω, ⁅W ω, X⁆⁆ - ⁅V ω, ⁅W ω, A⁆⁆)))‖ ≤ _
   simp only [← lie_sub, norm_neg, norm_smul, norm_div, Complex.norm_I, Complex.norm_real,
     Real.norm_eq_abs, abs_of_pos hbar_pos]
   exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left havg
@@ -905,10 +883,10 @@ theorem sum_inner_regularizedBornCollisionIntegral_diag_eq_zero
     {ι : Type*} [Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar)
     (η : ℝ) (hη : 0 < η) (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
     (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i)
-    (A : Observable H) (occupation : ι → ℝ)
-    (hdiag : ∀ i, A.1 (b i) = (occupation i : ℂ) • b i) :
+    (A : Op) (occupation : ι → ℝ)
+    (hdiag : ∀ i, A (b i) = (occupation i : ℂ) • b i) :
     ∑ m : ι, inner ℂ (b m)
-      (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A.1 (b m)) = 0 := by
+      (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b m)) = 0 := by
   simp_rw [ensemble.inner_regularizedBornCollisionIntegral_diag hbar hbar_pos η hη
     b energy heigen A occupation hdiag]
   rw [Finset.sum_neg_distrib, ← Complex.ofReal_sum,
