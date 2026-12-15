@@ -205,11 +205,10 @@ theorem bilinearObservableTimedEventProduct_sum_eq_interaction {n : ℕ}
       -Common.interactionPicture (fermionEnergy ε)
           (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)
           (σ i) = ∑ q : Common.QuarticVertexLabel Mode, (-g q) • vertex i q := by
-    change -(Common.heisenbergEvolve (fermionEnergy ε) (σ i))
-      (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g) = _
+    change -(Common.heisenbergEvolve (fermionEnergy ε) (σ i)
+      (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)) = _
     simp only [Common.fieldInteractionOn, map_sum, map_smul, vertex, neg_smul,
-      ← Finset.sum_neg_distrib]
-    rfl
+      ← Finset.sum_neg_distrib, Common.interactionPicture]
   have hfixed (q : Fin n → Common.QuarticVertexLabel Mode) :
       Sum.elim ext (fun i => vertex i (q i)) =
         bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ := by
@@ -217,8 +216,10 @@ theorem bilinearObservableTimedEventProduct_sum_eq_interaction {n : ℕ}
     cases e <;> rfl
   have hweight (q : Fin n → Common.QuarticVertexLabel Mode) :
       (∏ i, -g (q i)) = (-1 : ℂ) ^ n * ∏ i, g (q i) := by
-    simp only [← neg_one_mul, Finset.prod_mul_distrib, Finset.prod_const,
-      Finset.card_univ, Fintype.card_fin]
+    calc
+      _ = ∏ i : Fin n, (-1 : ℂ) * g (q i) := by simp only [neg_one_mul]
+      _ = _ := by simp only [Finset.prod_mul_distrib, Finset.prod_const,
+        Finset.card_univ, Fintype.card_fin]
   change _ =
     ((Common.orderedExternalInsertionTimedEvents (E := 1)
         (Common.twoPointExternalTimes τ τ') σ).map
