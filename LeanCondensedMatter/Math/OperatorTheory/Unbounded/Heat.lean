@@ -34,7 +34,7 @@ private theorem continuous_heatResolventFunction (a β : ℝ) :
 
 private theorem heatResolventFunction_of_pos (a : ℝ) (hβ : 0 < β) {r : ℝ} (hr : 0 < r) :
     heatResolventFunction a β r = Real.exp (-β * (a + r⁻¹)) := by
-  rw [heatResolventFunction, expNegInvGlue, if_neg (div_pos hr hβ).not_ge,
+  rw [heatResolventFunction, expNegInvGlue, ite_eq_right (div_pos hr hβ).not_ge,
     ← Real.exp_add, inv_div, div_eq_mul_inv]
   congr 1
   ring
@@ -94,19 +94,20 @@ theorem heatOperator_apply_of_eigenvector
     (x : A.domain) (E : ℝ) (hx : A x = (E : ℂ) • (x : H)) :
     heatOperator A hA hm hβ (x : H) = (Real.exp (-β * E) : ℂ) • (x : H) := by
   by_cases hzero : (x : H) = 0
-  · rw [hzero, map_zero, smul_zero]
+  · rw [hzero, (heatOperator A hA hm hβ).map_zero, smul_zero]
   have hE : m ≤ E := by
     have h := hm x
     rw [hx, inner_smul_right, inner_self_eq_norm_sq_to_K] at h
-    simp only [← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.ofReal_re] at h
-    exact (mul_le_mul_iff_right₀ (sq_pos_of_pos (norm_pos_iff.mpr hzero))).mp h
+    change m * ‖(x : H)‖ ^ 2 ≤ ((E : ℂ) * (‖(x : H)‖ : ℂ) ^ 2).re at h
+    rw [← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.ofReal_re] at h
+    exact (mul_le_mul_iff_of_pos_right (sq_pos_of_pos (norm_pos_iff.mpr hzero))).mp h
   let a := m - 1
   have ha : a < m := sub_one_lt m
   have hEa : 0 < E - a := sub_pos.mpr (ha.trans_le hE)
   let R := lowerResolvent A hA ha hm
   have hRx : R (x : H) = (((E - a)⁻¹ : ℝ) : ℂ) • (x : H) := by
     have he := lowerResolvent_apply_shift hA ha hm x
-    rw [hx, ← sub_smul, map_smul, ← Complex.ofReal_sub] at he
+    rw [hx, ← sub_smul, (lowerResolvent A hA ha hm).map_smul, ← Complex.ofReal_sub] at he
     calc
       R (x : H) = (((E - a)⁻¹ : ℝ) : ℂ) • ((↑(E - a) : ℂ) • R (x : H)) := by
         rw [smul_smul, ← Complex.ofReal_mul, inv_mul_cancel₀ hEa.ne',
@@ -154,7 +155,7 @@ theorem heatOperator_ne_zero [Nontrivial H]
     apply hi
     change R x = R 0
     simp [h]
-  have hr := norm_mem_spectrum_of_nonneg R
+  have hr := CStarAlgebra.norm_mem_spectrum_of_nonneg R
     (ContinuousLinearMap.nonneg_iff_isPositive.mpr (lowerResolvent_isPositive hA (sub_one_lt m) hm))
   have h := norm_apply_le_norm_cfc (heatResolventFunction (m - 1) β) R hr
     (continuous_heatResolventFunction _ _).continuousOn

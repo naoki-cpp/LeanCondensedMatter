@@ -29,9 +29,10 @@ variable {A : H →ₗ.[ℂ] H} {a m : ℝ}
 private theorem lowerShift_inner_bound (hm : HasFormLowerBound A m) (x : A.domain) :
     (m - a) * ‖(x : H)‖ ^ 2 ≤
       (inner ℂ (x : H) (A x - (a : ℂ) • (x : H))).re := by
-  rw [inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K]
-  simp only [Complex.sub_re, Complex.mul_re, ← Complex.ofReal_pow,
-    Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
+  rw [inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K, Complex.sub_re]
+  change (m - a) * ‖(x : H)‖ ^ 2 ≤
+    (inner ℂ (x : H) (A x)).re - (((a : ℂ) * (‖(x : H)‖ : ℂ) ^ 2).re)
+  rw [← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.ofReal_re]
   have h := hm x
   nlinarith only [h]
 
@@ -39,14 +40,13 @@ private theorem lowerShift_norm_bound (hm : HasFormLowerBound A m) (x : A.domain
     (m - a) * ‖(x : H)‖ ≤ ‖A x - (a : ℂ) • (x : H)‖ := by
   obtain hz | hp := eq_or_lt_of_le (norm_nonneg (x : H))
   · simp only [← hz, mul_zero, norm_nonneg]
-  · apply (mul_le_mul_iff_right₀ hp).mp
+  · apply (mul_le_mul_iff_of_pos_left hp).mp
     calc
-      (m - a) * ‖(x : H)‖ * ‖(x : H)‖ = (m - a) * ‖(x : H)‖ ^ 2 := by ring
+      ‖(x : H)‖ * ((m - a) * ‖(x : H)‖) = (m - a) * ‖(x : H)‖ ^ 2 := by ring
       _ ≤ (inner ℂ (x : H) (A x - (a : ℂ) • (x : H))).re :=
         lowerShift_inner_bound hm x
-      _ ≤ ‖A x - (a : ℂ) • (x : H)‖ * ‖(x : H)‖ := by
-        simpa only [mul_comm] using re_inner_le_norm (𝕜 := ℂ) (x : H)
-          (A x - (a : ℂ) • (x : H))
+      _ ≤ ‖(x : H)‖ * ‖A x - (a : ℂ) • (x : H)‖ :=
+        re_inner_le_norm (𝕜 := ℂ) (x : H) (A x - (a : ℂ) • (x : H))
 
 variable [CompleteSpace H]
 
@@ -112,8 +112,8 @@ theorem apply_sub_smul_lowerResolvent
     (hA : IsSelfAdjoint A) (ha : a < m) (hm : HasFormLowerBound A m) (y : H) :
     A ⟨lowerResolvent A hA ha hm y, lowerResolvent_mem_domain hA ha hm y⟩ -
       (a : ℂ) • lowerResolvent A hA ha hm y = y := by
-  rw [← lowerShiftEquiv_apply hA ha hm ((lowerShiftEquiv hA ha hm).symm y)]
-  exact (lowerShiftEquiv hA ha hm).apply_symm_apply y
+  exact (lowerShiftEquiv_apply hA ha hm _).symm.trans
+    ((lowerShiftEquiv hA ha hm).apply_symm_apply y)
 
 theorem lowerResolvent_injective
     (hA : IsSelfAdjoint A) (ha : a < m) (hm : HasFormLowerBound A m) :

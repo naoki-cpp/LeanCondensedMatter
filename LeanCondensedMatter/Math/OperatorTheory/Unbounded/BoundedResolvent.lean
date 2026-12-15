@@ -210,7 +210,7 @@ private theorem isSelfAdjoint_shiftDomainMap_range_orthogonal_eq_bot
   have hshift : shiftDomainMap A (star z) wdom = 0 := by
     change star z • w - A wdom = 0
     rw [hAw, sub_self]
-  have hwzero : wdom = 0 := hconj (hshift.trans (map_zero _).symm)
+  have hwzero : wdom = 0 := hconj (hshift.trans ((shiftDomainMap A (star z)).map_zero).symm)
   change w = 0
   simpa [wdom] using congrArg Subtype.val hwzero
 
