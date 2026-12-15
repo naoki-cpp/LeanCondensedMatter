@@ -261,7 +261,7 @@ theorem cartesianOrbitalQuadrupole_eq_angularMomentum (i j : Fin 3) :
         (Pi.single v (1 : ℂ) : Fin 3 → ℂ) a =
       (if a = v ∧ b = u then 1 else 0) := by
     by_cases ha : a = v <;> by_cases hb : b = u <;>
-      simp [Pi.single_apply, ha, hb]
+      simp [ha, hb]
   ext a b
   simp only [cartesianOrbitalQuadrupole, cartesianQuadrupoleDirection,
     Complex.ofReal_one, mul_one, Matrix.smul_apply, smul_eq_mul,
