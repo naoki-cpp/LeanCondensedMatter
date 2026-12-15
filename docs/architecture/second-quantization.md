@@ -466,9 +466,14 @@ negative time-ordered Green-function convention. This is the finite-mode counter
 Chen and Zhang, [Phys. Rev. Lett. 114, 126602 (2015)](https://doi.org/10.1103/PhysRevLett.114.126602),
 Supplemental Eqs. (S5)–(S6). For positive imaginary-time difference, the diagonal free
 propagators reduce the bubble to the one-particle transition sum with weight
-`fᵢ (1-fⱼ) exp((εᵢ-εⱼ)τ)`. Its actual positive bosonic Matsubara Fourier integral equals the
-existing complex-energy Lehmann sum with the Fermi occupations, by
-`fᵢ (1-fⱼ) (exp(β(εᵢ-εⱼ))-1) = fⱼ-fᵢ`.
+`fᵢ (1-fⱼ) exp((εᵢ-εⱼ)τ)`. For any periodic bosonic frequency the regular
+part of its Fourier integral is the complex-energy Lehmann sum with Fermi occupations,
+by `fᵢ (1-fⱼ) (exp(β(εᵢ-εⱼ))-1) = fⱼ-fᵢ`. Only at zero frequency, the integral
+also contains `β ∑_{εᵢ=εⱼ} Aᵢⱼ Bⱼᵢ fᵢ(1-fⱼ)`, including degenerate off-diagonal
+matrix elements. This is the free connected bubble specialization of
+[Watzenböck et al., Eqs. (30)–(31)](https://arxiv.org/pdf/2112.02903#page=9).
+The disconnected part has already been removed; the occupation weights are not
+a normalized one-particle Gibbs state to which a second mean subtraction applies.
 `SecondQuantization.Common.Thermal.Occupation` owns `thermalOccupation` and the
 statistics-indexed `freeThermalPairValue`, with weights `f = 1/(exp(βξ)-ζ)` and
 `1+ζf`. The fermionic `Thermal.TimedFieldContraction` identifies the `.fermion`
@@ -479,7 +484,7 @@ finite second-quantized observable expectation, and entropy use the same occupat
 The bosonic Bloch–de Dominicis recursion uses the `.boson` specialization under its
 existing positive-exponent and summability hypotheses. Differentiation away from the
 zero denominator is also shared; the normalized Fermi derivative peak limit remains
-fermionic. The Fourier calculation reuses the Matsubara phase and exponential
+fermionic. The Fourier calculation reuses the periodic exponential
 integral in `LinearResponse.Lehmann.Matsubara`; it ignores equal-time endpoints only by
 interval-integral congruence. The one-particle occupations are not normalized Gibbs
 probabilities. This establishes the frequency response after evaluating the free bubble,
