@@ -130,7 +130,7 @@ Annotated reference list. One entry per source: full citation, what it is used f
   [10.1103/PhysRev.124.287](https://doi.org/10.1103/PhysRev.124.287).
   - **Project use:** Architectural basis for deriving compatible self-energy and response-vertex
     approximations, relevant to `Transport/Disorder/SCBA.lean`, `Transport/Disorder/Ladder.lean`,
-    and the planned finite charge-vertex Ward bridge.
+    and the [finite charge-vertex Ward bridge](roadmaps/impurity-vertex-correction.md#conservation-bridge).
   - **Caveat:** Sharing a covariance or disorder moment does not by itself prove that the current
     SCBA and ladder constructions form a conserving approximation. Conservation requires an
     explicit compatibility theorem.

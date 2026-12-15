@@ -262,7 +262,12 @@ not public APIs. For the clean finite-ensemble ladder, `Disorder.LadderNormBound
 Neumann invertibility under `q = M²/(|γL||γR|) < 1` and bounds the resummed tail;
 `Disorder.ConnectedLadderNormBound` controls the exact covariance comparison for centered disorder.
 General dressed-ladder convergence and SCBA well-posedness outside the contraction regime remain open.
-A **bounded, conditional charge-vertex Ward-consistency identity** is proved in `Disorder.Ward` from supplied SCBA inverse/fixed-point data, a charge symmetry of the common second-moment action, and `IsUnit (1 - L_RA)`. Its identity-charge specialization proves divergence of the insertion norm as positive widths tend to zero if the Green-jump norm tends to a strictly positive value and ladder invertibility holds at each width. See the [impurity vertex-correction roadmap](impurity-vertex-correction.md#conservation-bridge). These results do not prove a full electromagnetic Ward–Takahashi identity, existence of a family with the required limiting behavior, a momentum-dependent diffuson, or a conductivity/DC limit.
+The [conditional charge-vertex Ward identity](impurity-vertex-correction.md#conservation-bridge)
+in `Disorder.Ward` uses two supplied SCBA solutions for the same ensemble, a charge symmetry,
+and an invertible RA ladder shift. The homogeneous insertion norm diverges as the complex
+spectral separation vanishes if the charge-weighted Green jump stays bounded away from zero.
+This does not establish such a family, a full electromagnetic Ward–Takahashi identity,
+a momentum-dependent diffuson, or a conductivity/DC limit.
 
 ## Proved model-specific checkpoints
 

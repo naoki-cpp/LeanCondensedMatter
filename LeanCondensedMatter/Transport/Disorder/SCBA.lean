@@ -262,15 +262,14 @@ theorem isSelfEnergy (side : SpectralSide) :
   · exact solution.green_mul_shift side
   · exact (sub_add_cancel _ _).symm
 
-/-- Finite SCBA Ward-consistency identity. The retarded and advanced self-energy difference is the
-canonical exact second-moment action applied to the Green-operator difference. -/
-theorem selfEnergy_sub_eq_secondMoment_green_sub :
-    solution.selfEnergy .retarded - solution.selfEnergy .advanced =
-      ensemble.secondMoment
-        (solution.green .retarded - solution.green .advanced) := by
-  rw [solution.selfEnergy_eq_secondMoment .retarded,
-    solution.selfEnergy_eq_secondMoment .advanced]
-  exact (ensemble.secondMoment.map_sub _ _).symm
+/-- With the same ensemble at two spectral points, the self-energy jump is the common
+second-moment map applied to the Green jump. This is an SCBA identity. -/
+theorem selfEnergy_sub_eq_secondMoment_green_sub
+    {eA ηA : ℝ} (sA : FiniteSCBASolution ensemble eA ηA) :
+    solution.selfEnergy .retarded - sA.selfEnergy .advanced =
+      ensemble.secondMoment (solution.green .retarded - sA.green .advanced) := by
+  rw [solution.selfEnergy_eq_secondMoment .retarded, sA.selfEnergy_eq_secondMoment .advanced,
+    map_sub]
 
 /-- The side-indexed SCBA Green operator is a unit whose inverse is its side-indexed shift. -/
 theorem green_isUnit (side : SpectralSide) :
