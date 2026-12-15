@@ -8,6 +8,7 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.Hermitian
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Data.Matrix.Mul
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Reindex
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
@@ -223,10 +224,15 @@ at site zero, not a product of two many-body operators. -/
 theorem orbitalDisplacement_eq :
     LinearMap.symmetrizedProduct (K := ℂ) chargeProjectorZero ((localOrbitalMoment 0) + (localOrbitalMoment 1)) =
       (localOrbitalMoment 0) := by
+  have hP : chargeProjectorZero = Matrix.diagonal (![1, 1, 0, 0] : Fin 4 → ℂ) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [chargeProjectorZero, Matrix.diagonal]
+  rw [LinearMap.symmetrizedProduct_eq, hP]
   simp only [localOrbitalMoment_entries, show (1 : Fin 2) ≠ 0 by decide, ite_false]
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [LinearMap.symmetrizedProduct_eq, chargeProjectorZero] <;> ring
+  simp only [Matrix.smul_apply, Matrix.add_apply, Matrix.diagonal_mul,
+    Matrix.mul_diagonal, smul_eq_mul]
+  fin_cases i <;> fin_cases j <;> simp <;> ring
 
 /-- Because hopping conserves the total internal moment, the outgoing
 orbital flux is the symmetric product of the charge flux and that moment.
