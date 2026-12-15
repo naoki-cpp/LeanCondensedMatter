@@ -166,7 +166,7 @@ function showReferences(container, tokens) {
     const content = element("div", "Finding declarations…");
     container.append(content);
     try {
-      catalog ??= catalogData.search().then((entries) => entries ?? catalogData.load())
+      catalog ??= catalogData.search()
         .catch((error) => { catalog = undefined; throw error; });
       const { declarations, regions } = resolveReferences(await catalog, { notes: tokens }).byTarget.get("notes");
       if (!container.isConnected) return;

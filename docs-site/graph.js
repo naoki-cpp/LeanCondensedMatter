@@ -763,16 +763,10 @@ function loadRegionRows(group) {
   return regionRows.get(group.path);
 }
 
-function graphDirectoryPath() {
-  return moduleSummary?.length && moduleSummary.every((group) => group.path)
-    ? moduleSummary[0].directoryPath : null;
-}
-
 function ensureGraphDirectory() {
   if (moduleOverview) return Promise.resolve();
-  if (!graphDirectoryPath()) return ensureDeclarations();
   if (!directoryRequest) {
-    directoryRequest = catalogData.directory(graphDirectoryPath()).then((entries) => {
+    directoryRequest = catalogData.directory(moduleSummary[0].directoryPath).then((entries) => {
       graphDirectory = new Map(entries.map((entry) => [entry.name, entry]));
       populateControls(entries);
     }).catch((error) => { directoryRequest = undefined; throw error; });
@@ -982,8 +976,6 @@ async function renderSearchResults() {
     state.searchIndex = -1;
     try {
       const searchEntries = await catalogData.search();
-      // The site can be published before the new data snapshot.
-      if (searchEntries === null) await ensureDeclarations();
       if (revision !== searchRevision || state.graphKind === "modules" ||
           ui.search.value.trim() !== query) return;
       if (!moduleOverview) entries = searchEntries.filter((entry) =>
@@ -1333,7 +1325,7 @@ async function loadModuleImports() {
 
 async function main() {
   const [summary] = await Promise.all([
-    catalogData.overview().catch((error) => { console.error(error); return null; }),
+    catalogData.overview(),
     loadModuleImports(),
   ]);
   moduleSummary = summary;
@@ -1345,5 +1337,9 @@ main().catch((error) => {
   console.error(error);
   ui.graphStatus.textContent = "Failed to load declaration graph.";
   const message = element("p", "error-message", error instanceof Error ? error.message : String(error));
-  ui.detail.replaceChildren(message);
+  composition.show("overview");
+  const retry = element("button", "focus-button", "Reload Explorer");
+  retry.type = "button";
+  retry.addEventListener("click", () => location.reload());
+  composition.replaceOverview(message, retry);
 });
