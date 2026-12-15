@@ -356,6 +356,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Section II, Eq. (5), uses the Fourier weight exp(iωt−ηt), fixing the retarded regulator sign and the generalized Drude convention.
   - **Scope and assumptions:** A finite observation window is not the infinite-time boundary value; a frequency-dependent memory function is not a constant relaxation time.
 
+- **Habib Rostami, Mikhail I. Katsnelson, Giovanni Vignale and Marco Polini.** [Gauge invariance and Ward identities in nonlinear response theory](https://doi.org/10.1016/j.aop.2021.168523). *Annals of Physics* **431**, 168523 (2021).
+  - **Basis and significance:** [Eqs. (5), (7)](https://arxiv.org/pdf/2102.04425#page=4) and [Eqs. (39)–(41)](https://arxiv.org/pdf/2102.04425#page=12) fix the coupling sign and the order of the Lehmann matrix elements. Changing the linear perturbation from `+F B` to `−F B` gives the project's numerator `(pₙ − pₘ) Aₘₙ Bₙₘ` over `z + Eₘ − Eₙ`.
+  - **Scope and assumptions:** The stationarity argument [after Eq. (B.1)](https://arxiv.org/pdf/2102.04425#page=32) uses `[ρ,H] = 0`. A common eigenbasis suffices for this step; stationarity alone implies neither Gibbs weights nor equal populations within a degenerate energy level.
+
 - **Watzenböck et al.** [Long-term memory magnetic correlations in the Hubbard model: A dynamical mean-field theory analysis](https://doi.org/10.21468/SciPostPhys.12.6.184).
   - **Basis and significance:** Eqs. (9), (25), (27), (30)–(32) distinguish equal-energy contributions to the zero Matsubara mode from the continued dynamical susceptibility. The connected correction subtracts β⟨A⟩⟨B⟩.
   - **Scope and assumptions:** The whole degenerate energy block matters, not only diagonal entries. Continuation of the regular part cannot recover the static term.
@@ -368,6 +372,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Eqs. (3), (12), (37), (39) give transformation laws for response tensors, with each observable carrying its own representation. Selection rules follow from covariance.
   - **Scope and assumptions:** Antiunitary operations require conjugation and time-reversal parity, not just the unitary formula.
 
+- **Michel Panhans and Frank Ortmann.** [Efficient Time-Domain Approach for Linear Response Functions](https://doi.org/10.1103/PhysRevLett.127.016601). *Physical Review Letters* **127**, 016601 (2021).
+  - **Basis and significance:** For a perturbation `−F(t)B`, [Eqs. (1)–(3)](https://arxiv.org/pdf/2104.08608#page=1) give the response as `−(i/ℏ)⟨[B(0), A(t)]⟩`. Putting the measured observable first reverses the commutator, giving the project's `+(i/ℏ)⟨[A(t), B(0)]⟩`.
+  - **Scope and assumptions:** The finite switch-on time and regularity conditions belong to the bounded Kubo derivation. An explicit field dependence of the observable contributes separately from this commutator.
+
 - **Shimizu and Yuge.** [Sum Rules and Asymptotic Behaviors for Optical Conductivity of Nonequilibrium Many-Electron Systems](https://arxiv.org/abs/1101.1585).
   - **Basis and significance:** Eqs. (16)–(18) separate instantaneous variation of the measured observable from its delayed response. A current response can therefore contain more than the retarded commutator.
   - **Scope and assumptions:** The nonequilibrium response construction does not establish every equilibrium or finite-window specialization.
@@ -375,6 +383,10 @@ The sources below identify mathematical results, physical modeling choices and n
 - **Benfatto et al.** [Ward identity and optical-conductivity sum rule in the d-density wave state](https://arxiv.org/abs/cond-mat/0407443).
   - **Basis and significance:** Eqs. (2.8)–(2.11), (2.20) relate electromagnetic contact and paramagnetic response through gauge consistency, motivating Ward cancellation.
   - **Scope and assumptions:** The static residual is not identically zero for an arbitrary finite kernel without gauge and limit hypotheses.
+
+- **H. Geng, G. Y. Qi, L. Sheng, W. Chen and D. Y. Xing.** [Theoretical study of the three-dimensional quantum Hall effect in a periodic electron system](https://doi.org/10.1103/PhysRevB.104.205305). *Physical Review B* **104**, 205305 (2021).
+  - **Basis and significance:** The definitions following [Eq. (14)](https://arxiv.org/pdf/2105.12461#page=4) use `G(z) = (z − H)⁻¹` and `ΔG = G⁺ − G⁻`. For a single level with detuning `x` and width `η > 0`, this fixes the sign of the Lorentzian difference `−2iη/(x² + η²)`.
+  - **Scope and assumptions:** At resonance the resolvents are finite for nonzero width. This algebraic identity does not justify taking the zero-width limit under an energy integral.
 
 - **Calderín et al.** [Kubo-Greenwood Electrical Conductivity Formulation and Implementation for Projector Augmented Wave Datasets](https://arxiv.org/abs/1707.08437).
   - **Basis and significance:** Eq. (2) and §2.2.1 distinguish transition denominators before and after frequency shifting, motivating separate spectral weights and broadening.
@@ -438,6 +450,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Section III orders the SCBA equations G=G₀+G₀ΣG and Σ=⟨VGV⟩, distinguishing noncommuting Dyson products and covariance closure.
   - **Scope and assumptions:** Replacing the exact disorder-dependent propagator by an averaged effective propagator is an approximation, not a consequence of centering.
 
+- **N. A. Sinitsyn, J. E. Hill, Hongki Min, Jairo Sinova and A. H. MacDonald.** [Charge and Spin Hall Conductivity in Metallic Graphene](https://doi.org/10.1103/PhysRevLett.97.106804). *Physical Review Letters* **97**, 106804 (2006).
+  - **Basis and significance:** [Fig. 2 and Eq. (11)](https://arxiv.org/pdf/cond-mat/0602598#page=2) place the vertex between retarded and advanced propagators in the order `Gᴿ Υ Gᴬ`. With bare source `J` and ladder map `L`, the dressed vertex is `Υ = J + L(Υ)`; the connected comparison uses only the correction `Υ − J`.
+  - **Scope and assumptions:** The finite-ensemble norm and covariance bounds are derived in the project. They do not establish convergence of the paper's continuum ladder integral or identify clean propagators with disorder-dressed ones.
+
 - **Pokorný and Janiš.** [Vertex corrections to the mean-field electrical conductivity in strongly disordered electron systems](https://arxiv.org/abs/1209.6128).
   - **Basis and significance:** Eq. (3) separates uncorrelated two-particle propagation from the full vertex contribution; the bare source differs from the dressed vertex.
   - **Scope and assumptions:** Irreducible and full vertices are distinct. Finite ladder sums alone do not prove convergence or a diffusion pole.
@@ -462,6 +478,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Section III, Eq. (5), subtracts one-point products inside each disorder realization before averaging, distinguishing two possible connected correlators.
   - **Scope and assumptions:** Their difference is the disorder covariance of the one-point functions, which need not vanish.
 
+- **Václav Špička, Pavel Lipavský and Klaus Morawetz.** [Quasiparticle transport equation with collision delay. II. Microscopic theory](https://doi.org/10.1103/PhysRevB.55.5095). *Physical Review B* **55**, 5095 (1997).
+  - **Basis and significance:** [Eq. (41)](https://arxiv.org/pdf/cond-mat/9803076#page=8) gives the single-site amplitude `T = v(1 − vG)⁻¹`. For two loops at the same strength, the project derives `T₁ − T₂ = T₁(G₁ − G₂)T₂` without commuting the loops.
+  - **Scope and assumptions:** Both inverses must exist. For real strength and conjugate scalar retarded and advanced loops, division by `2i` recovers the optical theorem [after Eq. (59)](https://arxiv.org/pdf/cond-mat/9803076#page=9). The ordered identity alone does not determine a scattering rate.
+
 - **Onoda, Sugimoto and Nagaosa.** [Intrinsic vs. extrinsic anomalous Hall effect in ferromagnets](https://arxiv.org/abs/cond-mat/0605580).
   - **Basis and significance:** The intrinsic/extrinsic Hall classification depends on disorder and spin-orbit energy scales, motivating explicit transport regimes.
   - **Scope and assumptions:** A finite algebraic kernel decomposition alone does not prove clean/dirty mechanism scaling.
@@ -484,9 +504,9 @@ The sources below identify mathematical results, physical modeling choices and n
 
 ### Quantum statistics, Fock spaces and quantum information
 
-- **van Dongen.** [1976 dissertation, Ch. I §8](https://www.ilorentz.org/IL-publications/dissertations/sources/vanDongen_1976.pdf#page=53).
-  - **Basis and significance:** Ch. I §8, Eqs. (8.10)–(8.12), contracts the first fermionic operator with a later partner, with CAR signs from intervening operators.
-  - **Scope and assumptions:** The equilibrium contraction recursion is not a Gaussian factorization for an arbitrary interacting state. The dissertation title remains unverified.
+- **Eduard Johan van Dongen.** [On the theory of one-dimensional spin 1/2 systems](https://www.ilorentz.org/IL-publications/dissertations/sources/vanDongen_1976.pdf#page=53). PhD thesis, [Leiden University](https://ilorentz.org/history/proefschriften/Leiden_recent_theses.html) (1976).
+  - **Basis and significance:** Chapter I, §8, Eqs. (8.10)–(8.12) contract the first fermionic operator with a later partner. A partner at position `j + 2` in the one-based list passes `j` intervening operators, giving `(−1)^j` without reordering the remaining slots.
+  - **Scope and assumptions:** The combinatorial proof assumes the first-pair recurrence and that the remaining list is admissible after deletion. It does not establish Wick factorization for arbitrary interacting thermal states.
 
 - **Marcos Kruczenski.** [Quantum Mechanics II lecture notes, §9.2](https://web.ics.purdue.edu/~markru/courses/QMII/qmii_lecv0c.pdf#page=65).
   - **Basis and significance:** Section 9.2, Eqs. (9.18)–(9.22), (9.28), gives −(i/ℏ)∫exp(i(Ef−Ei)t/ℏ)Vfi(t)dt and its squared norm as leading transition probability.
