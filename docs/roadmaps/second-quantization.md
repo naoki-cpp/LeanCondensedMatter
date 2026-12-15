@@ -1,50 +1,47 @@
 # Second Quantization roadmap
 
-See [current status](second-quantization-status.md) for proved endpoints and
-[architecture](../architecture/second-quantization.md) for module ownership.
+See [current status](second-quantization-status.md) and [module ownership](../architecture/second-quantization.md).
 
 ## Mathematical scope
 
-`Common.particleNumber` sums occupations over the finite support of each configuration.
-This does not require finitely many modes or imply finitely many configurations.
-Fermionic configurations are finite subsets; the concrete CAR signs use a linear
-order on modes. Bosonic configurations are finitely supported natural multiplicities:
-even one mode gives infinitely many configurations, while no modes give only the vacuum.
+For diagonal `H₀`, `Common.matrixCoeff_heisenbergEvolve` multiplies entry `(m,n)`
+by `exp(τ(Eₘ − Eₙ))`. For an algebraic interaction,
+`Common.support_dysonCoeff_basisState_subset_reachableSupport` bounds the support
+of each column at fixed order, not the operator norm on the completion.
+
+Fermionic configurations are finite subsets; concrete CAR signs use a linear order.
+`Bosonic.comm_annihilate_create` holds on finite-support states for arbitrary modes.
+Bosonic occupations are finitely supported. One mode gives infinitely many
+configurations; the empty mode set gives only the vacuum.
 
 ## Fermionic line
 
-For finite modes, distinguish two [linked-cluster results](linked-cluster-theorem.md):
+For finite modes, the [vacuum theorem](linked-cluster-theorem.md#formal-log-partition-theorem)
+allows a finite family of even-width vertices. The connected sum equals
+`n! [λⁿ] log Z` for normalized `Z`, `n > 0` and real `β`. The same sum gives
+[log-partition derivatives at zero coupling](linked-cluster-theorem.md#analytic-log-partition-theorem)
+for `β ≥ 0`. Even width implies neither number conservation nor Hermiticity.
 
-- **Vacuum.** A finite label family of even, possibly different vertex widths gives the
-  scaled coefficients `n! [λⁿ]` of the formal normalized logarithm (`n > 0`, real `β`),
-  and its local analytic derivatives at zero coupling for `β ≥ 0`. Even width alone
-  implies neither number conservation nor Hermiticity.
-- **External fields.** The formal signed subset moments and connected source cumulants use
-  **number-conserving quartic vertices**, arbitrary real `μ`, `β ≥ 0`, and subsets of
-  `2E` external positions, including odd and empty subsets. Vacuum normalization removes
-  vacuum bubbles, not all disconnected diagrams. The normalized two-point quotient uses
-  `β ≥ 0`; the direct two-label source cumulant identity holds for any real `β`.
-
-For finite configurations, the [one- and two-insertion trace expansions](linked-cluster-theorem.md#analytic-thermal-insertion-traces)
-are entire in the coupling for nonnegative interval lengths. These are **unnormalized**
-traces, not an analytic source functional. For strictly decreasing interaction times,
-`orderedExternalInsertionTimedEvents_two_eq_cut` gives the stable event order at two
-ordered cuts, including ties with an external event.
+The [finite-mode formal source theorem](linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants)
+uses number-conserving **quartic** vertices, real `μ` and `β ≥ 0`. Signed moments
+and cumulants cover all subsets of `2E` fields; the operator normalization identity
+requires a nonempty even subset. The direct two-label cumulant comparison
+holds for any real `β`, unlike the theorem for the partition-normalized quotient.
 
 ## Bosonic line
 
-For finite modes with `β(εᵢ − μ) > 0` for every mode, each fixed-order Dyson coefficient
-of a finite sum of field vertices has a summable Gibbs numerator. The
-[formal connected logarithm](linked-cluster-theorem.md#statistics-independent-moment-boundary)
-additionally takes a finite label type with even, label-dependent widths. Neither result
-proves convergence in the coupling or constructs an interacting Hamiltonian.
+For finite modes with `β(εᵢ − μ) > 0` at every mode, [fixed-order Gibbs summability](../../LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/DysonDiagramExpansion/Pairing.lean)
+allows finite label support, arbitrary widths and any imaginary-time endpoint `τ ∈ ℝ`. The [connected logarithm](../../LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/LinkedCluster.lean)
+uses a finite label type, even widths and `τ = β`. For the normalized formal
+series `Z`, the connected sum equals `n! [λⁿ] log Z` even at order zero.
+This does not prove convergence in the coupling.
 
 ## Research directions
 
-- [Analytic insertions](linked-cluster-theorem.md#analytic-thermal-insertion-traces): turn the
-  event order into a signed fermionic trace identity, justify division by the partition
-  function, and extend to arbitrary insertion counts and a connected analytic source functional.
+- [Analytic insertions](linked-cluster-theorem.md#analytic-thermal-insertion-traces): match signed products
+  to finite traces with the correct [equal-time convention](thermal-expectation-architecture.md#imaginary-time-and-response)
+  before normalization and the analytic source construction.
 - [Two-point chains](linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants):
-  factor through bridge components and amputate the external propagators to identify the self-energy.
+  factor through bridge components and amputate external lines to identify the self-energy.
 - [Completed Fock theory](completed-space-and-infinite-mode.md#open-work): control interacting
-  domains and Dyson convergence, then address thermodynamic limits with uniform estimates.
+  domains and Dyson convergence; thermodynamic limits need separate estimates.

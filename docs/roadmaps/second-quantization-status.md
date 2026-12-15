@@ -1,12 +1,12 @@
 # Second quantization — current status
 
-| Area | Proved boundary | Details |
-|---|---|---|
-| Algebraic and thermal | Finite-support occupation algebra, CAR/CCR and pairing for admissible even lists, not arbitrary states | [Architecture](../architecture/second-quantization.md) · [Thermal hypotheses](thermal-expectation-architecture.md) |
-| Finite fermionic modes | Positive-order even-width vacuum log coefficients (real `β`), local analytic derivatives (`β ≥ 0`); formal normalized two-point and signed source series for number-conserving quartic vertices (`β ≥ 0`, real `μ`) | [Fermionic line](second-quantization.md#fermionic-line) |
-| Finite configurations | Entire unnormalized one- and two-insertion traces for nonnegative intervals; two-cut identity for `0 ≤ c ≤ d ≤ β` and measurable locally bounded integrands matching the ordered trace on the strict chamber | [Analytic insertions](linked-cluster-theorem.md#analytic-thermal-insertion-traces) |
-| Completed fermionic Fock space | Bounded CAR fields, diagonal domains, restricted lifted generator, summable free Gibbs expectations and their finite-mode approximations | [Completed representation](completed-space-and-infinite-mode.md#completed-fermionic-representation) |
-| Completed bosonic Fock space | Closed mutually adjoint ladders, self-adjoint single-mode numbers and free Hamiltonian; Gibbs summability requires positive scaled gaps **and** summable one-particle weights | [Completed representation](completed-space-and-infinite-mode.md#completed-bosonic-free-thermal-representation) |
-| Finite bosonic modes | Formal even-width connected logarithm at each order for `β(εᵢ − μ) > 0` at every mode | [Bosonic line](second-quantization.md#bosonic-line) |
+| Result | Proved scope |
+|---|---|
+| [Algebraic evolution](second-quantization.md#mathematical-scope) | Diagonal free generator, arbitrary configuration set. Finite reachable support per Dyson order and input column is not a spatial locality bound. |
+| Field products | Ladder eigenoperator laws give the total energy shift of an ordered finite product; the factors need not commute. |
+| [Bosonic fields](thermal-expectation-architecture.md#bosonic-boundary) | Algebraic CCR need no state. The even-list Wick theorem assumes positive scaled gaps, summable Gibbs numerators for all finite field lists and a nonzero partition trace. |
+| [Completed operators](completed-space-and-infinite-mode.md) | Fermionic mode fields are bounded. The bosonic equal-mode CCR holds on the single-mode number domain, not the whole Hilbert space. |
 
-See [research directions](second-quantization.md#research-directions) for open problems.
+See [fermionic](second-quantization.md#fermionic-line) and [bosonic](second-quantization.md#bosonic-line)
+linked-cluster results, [insertion traces](linked-cluster-theorem.md#analytic-thermal-insertion-traces)
+and [open problems](second-quantization.md#research-directions).
