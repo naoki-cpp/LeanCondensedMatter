@@ -1,6 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Basic
-import Mathlib.Analysis.Normed.Group.Tannery
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.Gibbs
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
+import Mathlib.Order.Filter.AtTopBot.Finset
 
 set_option linter.style.header false
 
@@ -8,7 +9,7 @@ set_option linter.style.header false
 # Finite-mode truncation of the completed grand-canonical free-fermion Gibbs state
 
 This module owns finite-mode truncations of the completed free-Gibbs state together with their
-partition-function, probability, and bounded-expectation convergence to the full
+partition-function, probability, and expectation-functional norm convergence to the full
 `Common.grandCanonicalGibbsDensityOperator` at explicit chemical potential `μ`.
 -/
 
@@ -81,34 +82,23 @@ theorem tendsto_completedFreeModeTruncatedWeight (ε : Mode → ℝ) (β μ : �
   have hsub : n ⊆ S := hS
   simp [completedFreeModeTruncatedWeight, hsub]
 
+/-- Finite occupation powersets are cofinal: any finite family of configurations fits in
+the union of its modes. This also applies to absolutely summable families of functionals. -/
+private theorem tendsto_modeRestriction {E : Type*} [NormedAddCommGroup E]
+    (v : Occupation Mode → E) (hv : Summable v) :
+    Tendsto (fun S : Finset Mode => ∑' n, if n ⊆ S then v n else 0) atTop (𝓝 (∑' n, v n)) := by
+  refine (hv.hasSum.comp tendsto_finset_powerset_atTop_atTop).congr' ?_
+  filter_upwards [] with S
+  rw [tsum_eq_sum (s := S.powerset) (fun n hn => ite_eq_right (mt Finset.mem_powerset.mpr hn))]
+  exact Finset.sum_congr rfl fun n hn => (ite_eq_left (Finset.mem_powerset.mp hn)).symm
+
 /-- Finite-mode partition functions converge to the full pure-point partition function. -/
 theorem tendsto_completedFreeModeTruncatedPartitionFunction
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β) :
     Tendsto (fun S : Finset Mode => completedFreeModeTruncatedPartitionFunction ε β μ S)
       atTop (𝓝 (eigenbasisPartitionFunction (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)) := by
-  let weight : Occupation Mode → ℝ :=
-    eigenbasisBoltzmannWeight
-      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
-  have hpoint (n : Occupation Mode) :
-      Tendsto (fun S : Finset Mode => if n ⊆ S then weight n else 0)
-        atTop (𝓝 (weight n)) := by
-    apply tendsto_const_nhds.congr'
-    filter_upwards [eventually_ge_atTop n] with S hS
-    simp [hS]
-  have hbound :
-      ∀ᶠ S in (atTop : Filter (Finset Mode)),
-        ∀ n : Occupation Mode, ‖if n ⊆ S then weight n else 0‖ ≤ ‖weight n‖ := by
-    filter_upwards [] with S
-    intro n
-    by_cases h : n ⊆ S <;> simp [h]
-  have hlimit := tendsto_tsum_of_dominated_convergence
-    (f := fun (S : Finset Mode) (n : Occupation Mode) =>
-      if n ⊆ S then weight n else 0)
-    (g := weight) (bound := fun n => ‖weight n‖)
-    hsum hpoint hbound
-  simpa only [completedFreeModeTruncatedPartitionFunction,
-    completedFreeModeTruncatedWeight, eigenbasisPartitionFunction, weight] using hlimit
+  exact tendsto_modeRestriction _ (Summable.of_norm hsum)
 
 /-- Normalized Gibbs probability in the finite-mode truncated state. -/
 noncomputable def completedFreeModeTruncatedGibbsProbability (ε : Mode → ℝ) (β μ : ℝ)
@@ -159,154 +149,49 @@ theorem tendsto_completedFreeModeTruncatedGibbsProbability
   simpa [completedFreeModeTruncatedGibbsProbability, eigenbasisGibbsProbability] using
     (hZ.inv₀ hZne).mul hw
 
-end
-end Fermionic
-end SecondQuantization
-
-namespace SecondQuantization
-namespace Fermionic
-
-open Filter Topology QuantumTheory
-
-noncomputable section
-
-variable {Mode : Type*}
-
-/-- Classical decidable equality used consistently by finite-mode Gibbs expectation truncations. -/
-local instance completedGibbsExpectationTruncationDecidableEq : DecidableEq Mode := Classical.decEq Mode
-
-/-- Ratio converting a retained full-state Gibbs probability into the normalized truncated-state
-probability. -/
-private noncomputable def completedFreeModeTruncationNormalizationRatio
-    (ε : Mode → ℝ) (β μ : ℝ) (S : Finset Mode) : ℝ :=
-  eigenbasisPartitionFunction (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β /
-    completedFreeModeTruncatedPartitionFunction ε β μ S
-
-/-- The finite-mode normalization correction tends to one. -/
-private theorem tendsto_completedFreeModeTruncationNormalizationRatio
-    (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
-      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β) :
-    Tendsto (completedFreeModeTruncationNormalizationRatio ε β μ) atTop (𝓝 1) := by
-  have hZ := tendsto_completedFreeModeTruncatedPartitionFunction ε β μ hsum
-  have hZne : eigenbasisPartitionFunction
-      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β ≠ 0 :=
-    ne_of_gt (eigenbasisPartitionFunction_pos
-      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β hsum)
-  have hconst :
-      Tendsto (fun _ : Finset Mode =>
-        eigenbasisPartitionFunction
-          (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β) atTop
-        (𝓝 (eigenbasisPartitionFunction
-          (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)) :=
-    tendsto_const_nhds
-  change Tendsto
-    ((fun _ : Finset Mode =>
-      eigenbasisPartitionFunction
-        (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β) /
-      completedFreeModeTruncatedPartitionFunction ε β μ) atTop (𝓝 (1 : ℝ))
-  simpa only [div_self hZne] using hconst.div hZ hZne
-
-/-- The part of the full Gibbs expectation retained by a finite mode set, before finite-volume
-renormalization. -/
-private noncomputable def completedFreeModeRetainedExpectation
-    (ε : Mode → ℝ) (β μ : ℝ) (S : Finset Mode)
-    (A : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode) : ℂ :=
-  ∑' n : Occupation Mode,
-    if n ⊆ S then
-      (eigenbasisGibbsProbability (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β n : ℂ) *
-        inner ℂ (completedBasisState n) (A (completedBasisState n))
-    else 0
-
-/-- The retained, unrenormalized finite-mode expectation converges to the full Gibbs expectation for
-every bounded operator. -/
-private theorem tendsto_completedFreeModeRetainedExpectation
-    (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
-      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (A : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode) :
-    Tendsto (fun S : Finset Mode => completedFreeModeRetainedExpectation ε β μ S A) atTop
-      (𝓝 ((Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation A)) := by
-  let term : Occupation Mode → ℂ := fun n =>
-    (eigenbasisGibbsProbability (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β n : ℂ) *
-      inner ℂ (completedBasisState n) (A (completedBasisState n))
-  have hsumDiag :
-      HasSum term ((Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation A) := by
-    simpa only [term, completedOccupationHilbertBasis_apply] using
-      (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).hasSum_expectation_diagonal
-        A completedOccupationHilbertBasis (eigenbasisGibbsProbability (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-        (fun n => by
-          simpa only [completedOccupationHilbertBasis_apply, completedBasisState] using
-            (Common.grandCanonicalGibbsDensityOperator_apply_basis
-              (Config := Occupation Mode) ε β μ hsum n))
-  have hpoint (n : Occupation Mode) :
-      Tendsto (fun S : Finset Mode => if n ⊆ S then term n else 0)
-        atTop (𝓝 (term n)) := by
-    apply tendsto_const_nhds.congr'
-    filter_upwards [eventually_ge_atTop n] with S hS
-    simp [hS]
-  have hbound :
-      ∀ᶠ S in (atTop : Filter (Finset Mode)),
-        ∀ n : Occupation Mode, ‖if n ⊆ S then term n else 0‖ ≤ ‖term n‖ := by
-    filter_upwards [] with S
-    intro n
-    by_cases h : n ⊆ S <;> simp [h]
-  have h := tendsto_tsum_of_dominated_convergence
-    (f := fun (S : Finset Mode) (n : Occupation Mode) =>
-      if n ⊆ S then term n else 0)
-    (g := term) (bound := fun n => ‖term n‖)
-    hsumDiag.summable.norm hpoint hbound
-  rw [hsumDiag.tsum_eq] at h
-  simpa [completedFreeModeRetainedExpectation, term] using h
-
-/-- The expectation in a normalized finite-mode Gibbs state is its retained full-state expectation
-times the normalization correction. -/
-private theorem completedFreeModeTruncatedGibbsDensityOperator_expectation_eq_ratio_mul
-    (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
-      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (S : Finset Mode)
-    (A : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode) :
-    (completedFreeModeTruncatedGibbsDensityOperator ε β μ S).expectation A =
-      (completedFreeModeTruncationNormalizationRatio ε β μ S : ℂ) *
-        completedFreeModeRetainedExpectation ε β μ S A := by
-  rw [(completedFreeModeTruncatedGibbsDensityOperator ε β μ S).expectation_eq_tsum_diagonal
-    A completedOccupationHilbertBasis (completedFreeModeTruncatedGibbsProbability ε β μ S)
-    (fun n => by
-      simpa using completedFreeModeTruncatedGibbsDensityOperator_apply_basis ε β μ S n)]
-  simp only [completedOccupationHilbertBasis_apply]
-  unfold completedFreeModeRetainedExpectation
-  rw [← tsum_mul_left]
-  apply tsum_congr
-  intro n
-  by_cases h : n ⊆ S
-  · have hZne := ne_of_gt (eigenbasisPartitionFunction_pos
-      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β hsum)
-    have hZSne := ne_of_gt (completedFreeModeTruncatedPartitionFunction_pos ε β μ S)
-    have hp : completedFreeModeTruncatedGibbsProbability ε β μ S n =
-        completedFreeModeTruncationNormalizationRatio ε β μ S *
-          eigenbasisGibbsProbability (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β n := by
-      simp [completedFreeModeTruncatedGibbsProbability, completedFreeModeTruncatedWeight,
-        completedFreeModeTruncationNormalizationRatio, eigenbasisGibbsProbability, h]
-      field_simp [hZne, hZSne]
-    simp [h, hp, mul_assoc]
-  · simp [h, completedFreeModeTruncatedGibbsProbability, completedFreeModeTruncatedWeight]
-
-/-- Finite-mode completed Gibbs states converge weakly against every bounded operator. -/
+/-- Finite-mode Gibbs expectations converge in dual norm, uniformly over the entire operator
+unit ball. The ambient Fock space stays fixed; this is not a thermodynamic limit. -/
 theorem tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
-      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (A : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode) :
-    Tendsto
-      (fun S : Finset Mode =>
-        (completedFreeModeTruncatedGibbsDensityOperator ε β μ S).expectation A)
-      atTop (𝓝 ((Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation A)) := by
-  have hratio :
-      Tendsto (fun S : Finset Mode => (completedFreeModeTruncationNormalizationRatio ε β μ S : ℂ))
-        atTop (𝓝 (1 : ℂ)) :=
-    (tendsto_completedFreeModeTruncationNormalizationRatio ε β μ hsum).ofReal
-  have hretained := tendsto_completedFreeModeRetainedExpectation ε β μ hsum A
-  simpa using (hratio.mul hretained).congr'
-    (Eventually.of_forall fun S =>
-      (completedFreeModeTruncatedGibbsDensityOperator_expectation_eq_ratio_mul
-        ε β μ hsum S A).symm)
+      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β) :
+    Tendsto (fun S : Finset Mode =>
+      (completedFreeModeTruncatedGibbsDensityOperator ε β μ S).expectation) atTop
+      (𝓝 (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation) := by
+  let b := completedOccupationHilbertBasis (Mode := Mode)
+  let v (n : Occupation Mode) := (QuantumTheory.pure (H := CompletedFockSpace Mode)
+    ⟨b n, by rw [Metric.mem_sphere, dist_zero_right]; exact b.orthonormal.1 n⟩).expectation
+  have hs (w : Occupation Mode → ℝ) (hw : Summable fun n => ‖w n‖) :
+      Summable (fun n => w n • v n) := by
+    refine hw.of_norm_bounded fun n => ?_
+    rw [norm_smul]
+    refine mul_le_of_le_one_right (norm_nonneg _) ?_
+    apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+    intro A
+    rw [one_mul]
+    exact DensityOperator.norm_expectation_le _ _
+  have repr (ρ : DensityOperator (CompletedFockSpace Mode)) (w : Occupation Mode → ℝ)
+      (hw : Summable fun n => ‖w n‖)
+      (hd : ∀ n, ρ.op (b n) = (Real.normalizedWeight w n : ℂ) • b n) :
+      ρ.expectation = (∑' n, w n)⁻¹ • (∑' n, w n • v n) := by
+    ext A
+    have h := ((hs w hw).hasSum.const_smul (∑' n, w n)⁻¹).mapL
+      (ContinuousLinearMap.apply ℂ ℂ A)
+    apply (ρ.hasSum_expectation_diagonal A b _ hd).unique
+    simpa only [ContinuousLinearMap.apply_apply, smul_apply,
+      v, DensityOperator.expectation_pure, Complex.real_smul, Real.normalizedWeight,
+      Complex.ofReal_mul, mul_assoc] using h
+  let E := Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ
+  let w := eigenbasisBoltzmannWeight E β
+  rw [repr _ w hsum (Common.grandCanonicalGibbsDensityOperator_apply_basis
+    (Config := Occupation Mode) ε β μ hsum)]
+  have hZ := tendsto_completedFreeModeTruncatedPartitionFunction ε β μ hsum
+  refine ((hZ.inv₀ (eigenbasisPartitionFunction_pos E β hsum).ne').smul
+    (tendsto_modeRestriction _ (hs w hsum))).congr' ?_
+  filter_upwards [] with S
+  rw [repr _ _ (completedFreeModeTruncatedWeight_norm_summable ε β μ S)
+    (completedFreeModeTruncatedGibbsDensityOperator_apply_basis ε β μ S)]
+  simp only [completedFreeModeTruncatedPartitionFunction,
+    completedFreeModeTruncatedWeight, ite_smul, zero_smul, w, E]
 
 end
 end Fermionic

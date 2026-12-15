@@ -108,11 +108,11 @@ The completed free-fermion route includes:
   `exp(±β(εᵢ - μ))`, CAR peel, and the completed Bloch--de Dominicis recursion;
 - finite mode-supported sums of bounded creation-annihilation bilinears with their
   Fermi-weighted diagonal Gibbs means, owned by `Fermionic.Thermal.OneBodyExpectation`;
-- finite-mode Gibbs truncations at explicit `μ` and convergence of bounded-observable expectations
-  to the completed grand-canonical Gibbs expectation.
+- finite-mode Gibbs truncations at explicit `μ` and dual-norm convergence of expectation
+  functionals to the completed grand-canonical Gibbs expectation.
 
-The last item is weak convergence against bounded observables, not a thermodynamic limit or a general
-trace-norm convergence theorem. For finite fermionic mode sets, the completed grand-canonical density
+This convergence is uniform over the operator unit ball on one fixed Fock space. It is not a
+thermodynamic limit or a general trace-norm convergence theorem. For finite fermionic mode sets, the completed grand-canonical density
 is intertwined with the finite Gibbs density under `Common.completedFiniteHilbertEquiv`;
 the finite density expectation is the `Finsupp.summableDiagonalTraceRatioLinear`.
 This finite bridge does not extend to a trace-ratio identification for arbitrary completed operators.
