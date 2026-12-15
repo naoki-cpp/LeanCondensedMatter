@@ -76,7 +76,8 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
     }
     const declarations = index.version >= 2 ? decodeCompactIndex(index) : index.declarations;
     if (index.version === 3 && declarations.some((entry) =>
-        !Object.hasOwn(index.statementModules, entry.module))) {
+        !Object.hasOwn(index.statementModules, entry.module) ||
+        !/^declaration-statements\/[a-f0-9]{64}\.json$/u.test(index.statementModules[entry.module]))) {
       throw new Error("missing declaration statement module");
     }
     modules = index.modules;
@@ -133,8 +134,10 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
 
   async function originalStatement(entry) {
     if (!textShardPath(entry)) return entry.statement;
-    const rows = await loadShard(textShardPath(entry), "declaration-statements");
+    const path = textShardPath(entry);
+    const rows = await loadShard(path, "declaration-statements");
     if (!Object.hasOwn(rows, entry.name) || typeof rows[entry.name] !== "string") {
+      requests.delete(path);
       throw new Error("original Lean statement is missing");
     }
     return rows[entry.name];

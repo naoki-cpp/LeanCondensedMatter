@@ -168,8 +168,17 @@ export function declarationStatement(entry) {
   container.setAttribute("aria-busy", "true");
   container.append(element("p", "muted", "Loading statement…"));
   catalogData.presentation(entry).then((presentation) => {
-    const content = render({ ...entry, ...presentation });
-    if (presentation.structuredUnavailable) {
+    let content;
+    let structuredUnavailable = presentation.structuredUnavailable;
+    try {
+      content = render({ ...entry, ...presentation });
+    } catch (error) {
+      if (!presentation.structuredStatement) throw error;
+      console.error(error);
+      structuredUnavailable = true;
+      content = render({ ...entry, ...presentation, structuredStatement: null });
+    }
+    if (structuredUnavailable) {
       content.unshift(element("p", "math-fallback-note",
         "Structured statement unavailable. Showing the original Lean statement."));
     }
@@ -180,7 +189,7 @@ export function declarationStatement(entry) {
     retry.type = "button";
     retry.addEventListener("click", () => container.replaceWith(...declarationStatement(entry)));
     container.replaceChildren(element("p", "error-message",
-      "Original Lean statement could not be loaded."), retry);
+      "Lean statement could not be loaded or displayed."), retry);
   }).finally(() => container.removeAttribute("aria-busy"));
   return [container];
 }

@@ -207,7 +207,7 @@ def export_explorer_data(declarations, destination):
     directory.mkdir(parents=True, exist_ok=True)
     modules = {}
     for module, statements in sorted(details.items()):
-        payload = compact_json(statements)
+        payload = compact_json(dict(sorted(statements.items())))
         filename = sha256(payload).hexdigest() + ".json"
         (directory / filename).write_bytes(payload)
         modules[module] = "declaration-details/" + filename

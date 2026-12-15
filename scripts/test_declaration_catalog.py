@@ -184,7 +184,6 @@ class CatalogTests(unittest.TestCase):
                                                       for row in rows if row["module"] == module})
             self.assertEqual(len(data["modules"]), 1)
             export_explorer_data(list(reversed(rows)), destination)
-            # Compare the semantic snapshot; structured shard order is unchanged here.
             self.assertEqual(path.read_bytes(), original)
 
     def test_completed_catalog_checks_exact_names_and_owners(self):
