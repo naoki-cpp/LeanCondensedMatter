@@ -160,22 +160,12 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
   async function load() {
     let response = await fetchData(base + "declaration-index-v3.json", { cache: "no-cache" });
     if (response.status === 404) {
-      response = await fetchData(base + "declaration-index-v2.json", { cache: "no-cache" });
-    }
-    if (response.status === 404) {
+      // The currently published snapshot is v1 until the next successful data publication.
       response = await fetchData(base + "declaration-index.json", { cache: "no-cache" });
-    }
-    if (response.status === 404) {
-      // During deployment the previous graph-data snapshot may still be published.
-      const legacy = await fetchData(base + "declarations.json", { cache: "no-cache" });
-      if (!legacy.ok) throw new Error("failed to load declaration catalog: " + legacy.status);
-      modules = {};
-      statementModules = {};
-      return legacy.json();
     }
     if (!response.ok) throw new Error("failed to load declaration index: " + response.status);
     const index = await response.json();
-    if (![1, 2, 3].includes(index.version) || !Array.isArray(index.declarations) ||
+    if (![1, 3].includes(index.version) || !Array.isArray(index.declarations) ||
         !index.modules || typeof index.modules !== "object" || Array.isArray(index.modules)) {
       throw new Error("unsupported declaration index");
     }
@@ -183,7 +173,7 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
         typeof index.statementModules !== "object" || Array.isArray(index.statementModules))) {
       throw new Error("invalid declaration statement index");
     }
-    const declarations = index.version >= 2 ? decodeCompactIndex(index) : index.declarations;
+    const declarations = index.version === 3 ? decodeCompactIndex(index) : index.declarations;
     if (index.version === 3 && declarations.some((entry) =>
         !Object.hasOwn(index.statementModules, entry.module) ||
         !/^declaration-statements\/[a-f0-9]{64}\.json$/u.test(index.statementModules[entry.module]))) {

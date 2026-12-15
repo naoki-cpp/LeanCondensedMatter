@@ -19,21 +19,23 @@ test("loads only the index initially and shares one module request", async () =>
   const calls = [];
   const data = createCatalogData(async (url) => {
     calls.push(url);
-    return response(url.endsWith("declaration-index-v3.json") ? index : { A: structure });
+    if (url.endsWith("declaration-index-v3.json")) return response(null, 404);
+    return response(url.endsWith("declaration-index.json") ? index : { A: structure });
   }, base);
   assert.deepEqual(await data.load(), [a, b, c]);
-  assert.deepEqual(calls, [base + "declaration-index-v3.json"]);
+  assert.deepEqual(calls, [base + "declaration-index-v3.json", base + "declaration-index.json"]);
   assert.equal(data.hasDeferredStatement(c), false);
   assert.equal(await data.statement(c), null);
   assert.deepEqual(await Promise.all([data.statement(a), data.statement(b)]), [structure, null]);
   assert.deepEqual(await data.statement(a), structure);
-  assert.deepEqual(calls, [base + "declaration-index-v3.json", base + path]);
+  assert.deepEqual(calls, [base + "declaration-index-v3.json", base + "declaration-index.json", base + path]);
 });
 
 test("failed shard requests are not permanently cached", async () => {
   let attempts = 0;
   const data = createCatalogData(async (url) => {
-    if (url.endsWith("declaration-index-v3.json")) return response(index);
+    if (url.endsWith("declaration-index-v3.json")) return response(null, 404);
+    if (url.endsWith("declaration-index.json")) return response(index);
     return ++attempts === 1 ? response(null, 404) : response({ A: structure });
   }, base);
   await data.load();
@@ -42,17 +44,14 @@ test("failed shard requests are not permanently cached", async () => {
   assert.equal(attempts, 2);
 });
 
-test("uses legacy declarations only if the split index has not been published", async () => {
+test("reports missing catalog if neither current nor published rollout snapshot exists", async () => {
   const calls = [];
-  const legacy = [{ ...a, structuredStatement: structure }];
   const data = createCatalogData(async (url) => {
     calls.push(url);
-    return url.includes("declaration-index") ? response(null, 404) : response(legacy);
+    return response(null, 404);
   }, base);
-  assert.deepEqual(await data.load(), legacy);
-  assert.equal(data.hasDeferredStatement(legacy[0]), false);
-  assert.deepEqual(await data.statement(legacy[0]), structure);
-  assert.deepEqual(calls, [base + "declaration-index-v3.json", base + "declaration-index-v2.json", base + "declaration-index.json", base + "declarations.json"]);
+  await assert.rejects(data.load(), /failed to load declaration index: 404/);
+  assert.deepEqual(calls, [base + "declaration-index-v3.json", base + "declaration-index.json"]);
 });
 
 test("rejects unsupported index schemas and invalid shard paths", async () => {
@@ -65,9 +64,11 @@ test("rejects unsupported index schemas and invalid shard paths", async () => {
 
 test("decodes compact references, reconstructs reverse edges and preserves audit status", async () => {
   const compact = {
-    version: 2, modules: { M: path }, moduleNames: ["M", "N"],
+    version: 3, modules: { M: path }, moduleNames: ["M", "N"],
+    statementModules: { M: path.replace("declaration-details", "declaration-statements"),
+      N: path.replace("declaration-details", "declaration-statements") },
     declarations: [
-      { name: "A", module: 0, kind: "theorem", axioms: [], statement: "Nat",
+      { name: "A", module: 0, kind: "theorem", axioms: [],
         typeDependencies: [1], valueDependencies: [1, 2], directWrapperOf: 1,
         compiledConsumers: [2, "External.consumer"], docString: "docs" },
       { name: "B", module: 0, typeDependencies: [0] },
@@ -81,7 +82,7 @@ test("decodes compact references, reconstructs reverse edges and preserves audit
   }, base);
   const [first, second, third] = await data.load();
   assert.deepEqual(first, {
-    name: "A", module: "M", kind: "theorem", axioms: [], statement: "Nat",
+    name: "A", module: "M", kind: "theorem", axioms: [],
     typeDependencies: ["B"], valueDependencies: ["B", "C"], directWrapperOf: "B",
     compiledConsumers: ["C", "External.consumer"], docString: "docs",
     sourceFile: "M.lean", dependencies: ["B", "C"], dependents: ["B"],
@@ -101,12 +102,12 @@ test("falls back to v1 during independent data and site publication", async () =
     return url.endsWith("declaration-index.json") ? response(index) : response(null, 404);
   }, base);
   assert.deepEqual(await data.load(), [a, b, c]);
-  assert.deepEqual(calls, [base + "declaration-index-v3.json", base + "declaration-index-v2.json", base + "declaration-index.json"]);
+  assert.deepEqual(calls, [base + "declaration-index-v3.json", base + "declaration-index.json"]);
 });
 
 test("rejects out-of-range compact references", async () => {
   const data = createCatalogData(async () => response({
-    version: 2, modules: {}, moduleNames: ["M"],
+    version: 3, modules: {}, moduleNames: ["M"], statementModules: { M: textPath },
     declarations: [{ name: "A", module: 0, typeDependencies: [1] }],
   }), base);
   await assert.rejects(data.load(), /invalid declaration reference/);
@@ -161,19 +162,6 @@ test("v3 original statement failures can be retried", async () => {
   assert.deepEqual(await data.presentation(entry), {
     statement: "Nat", structuredStatement: null, structuredUnavailable: false,
   });
-});
-
-test("prefers a published v2 index to the legacy v1 during rollout", async () => {
-  const calls = [];
-  const data = createCatalogData(async (url) => {
-    calls.push(url);
-    return url.endsWith("declaration-index-v3.json") ? response(null, 404) :
-      response({ version: 2, modules: {}, moduleNames: ["M"],
-        declarations: [{ name: "A", module: 0, statement: "Nat" }] });
-  }, base);
-  const [entry] = await data.load();
-  assert.equal(entry.statement, "Nat");
-  assert.deepEqual(calls, [base + "declaration-index-v3.json", base + "declaration-index-v2.json"]);
 });
 
 test("root overview requests no declaration index", async () => {
