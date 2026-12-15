@@ -81,8 +81,9 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    to the lower-band minimum; the latter need not occur at zero momentum.
 2. **Impurities.** The [scalar T-matrix self-energy](../../LeanCondensedMatter/Transport/Disorder/TMatrix.lean)
    is `Σ = n u (I − u G_loc)⁻¹` for impurity density `n` and strength `u`.
-   At a **fixed** loop, Mathlib's `NormedRing.inverse_add_norm_diff_nth_order`
-   gives the expansion to any finite order, starting with `n u I + n u² G_loc`.
+   At a **fixed** loop, `scalarImpurityTMatrix_sub_series_isBigO` applies
+   Mathlib's `NormedRing.inverse_add_norm_diff_nth_order` to expand the
+   amplitude to any finite order. Thus `Σ = n u I + n u² G_loc + O(u³)` at fixed density.
    Still needed: check the scalar and \(\sigma_z\) channels with an invertible
    shift and a self-consistent zero-field loop at finite cutoff. A fixed-loop
    expansion does not control that feedback.
