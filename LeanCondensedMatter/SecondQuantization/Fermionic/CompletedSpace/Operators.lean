@@ -8,11 +8,9 @@ set_option linter.style.header false
 /-!
 # Bounded operators on completed fermionic Fock space
 
-This file specializes the statistics-independent completed-space coordinate isometries to fermionic
-occupation toggles and signs, then uses them to construct the bounded creation and annihilation
-operators. Both ladder maps are a unit-modulus fermionic phase times the occupation toggle,
-restricted to the appropriate output sector. They extend the algebraic ladder operators on the
-dense core and are mutual Hilbert adjoints.
+The occupation toggle carries the same preceding-mode sign as the algebraic ladders
+(Bravyi–Kitaev, §2, (1)). Creation retains occupied outputs, annihilation empty outputs.
+The bounded maps agree with the ladders on the dense core and are Hilbert adjoints.
 -/
 
 namespace SecondQuantization
@@ -29,26 +27,21 @@ private theorem algebraicToCompleted_basisState' (n : Occupation Mode) :
 
 variable [LinearOrder Mode]
 
-/-- The fermionic sign, regarded as a complex phase for completed-space operators. -/
-def fermionPhase (i : Mode) (n : Occupation Mode) : ℂ :=
-  fermionSign i n
-
-@[simp]
-theorem norm_fermionPhase (i : Mode) (n : Occupation Mode) :
-    ‖fermionPhase i n‖ = 1 := by
-  simp [fermionPhase, fermionSign]
+theorem norm_fermionSign_complex (i : Mode) (n : Occupation Mode) :
+    ‖(fermionSign i n : ℂ)‖ = 1 := by
+  simp [fermionSign]
 
 private noncomputable def completedSignedToggle (i : Mode) :
     CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode :=
   (Common.completedPhaseMultiplier
-      (fun n : Occupation Mode => fermionPhase i (toggleOccupation i n))
-      (fun n => norm_fermionPhase i (toggleOccupation i n))).toContinuousLinearMap *
+      (fun n : Occupation Mode => (fermionSign i (toggleOccupation i n) : ℂ))
+      (fun n => norm_fermionSign_complex i (toggleOccupation i n))).toContinuousLinearMap *
     (Common.completedReindex (toggleOccupationEquiv i)).toContinuousLinearMap
 
 private theorem completedSignedToggle_apply (i : Mode) (ψ : CompletedFockSpace Mode)
     (n : Occupation Mode) :
     completedSignedToggle i ψ n =
-      fermionPhase i (toggleOccupation i n) * ψ (toggleOccupation i n) := by
+      (fermionSign i (toggleOccupation i n) : ℂ) * ψ (toggleOccupation i n) := by
   simp [completedSignedToggle, ContinuousLinearMap.mul_def, toggleOccupationEquiv_apply]
 
 /-- Bounded fermionic creation on completed Fock space. -/
@@ -67,7 +60,7 @@ noncomputable def completedAnnihilate (i : Mode) :
 theorem completedCreate_apply (i : Mode) (ψ : CompletedFockSpace Mode)
     (n : Occupation Mode) :
     completedCreate i ψ n =
-      if i ∈ n then fermionPhase i (toggleOccupation i n) * ψ (toggleOccupation i n) else 0 := by
+      if i ∈ n then (fermionSign i (toggleOccupation i n) : ℂ) * ψ (toggleOccupation i n) else 0 := by
   classical
   simp [completedCreate, ContinuousLinearMap.mul_def, completedSignedToggle_apply,
     Common.completedCoordinateProjection_apply]
@@ -76,20 +69,20 @@ theorem completedCreate_apply (i : Mode) (ψ : CompletedFockSpace Mode)
 theorem completedAnnihilate_apply (i : Mode) (ψ : CompletedFockSpace Mode)
     (n : Occupation Mode) :
     completedAnnihilate i ψ n =
-      if i ∈ n then 0 else fermionPhase i (toggleOccupation i n) * ψ (toggleOccupation i n) := by
+      if i ∉ n then (fermionSign i (toggleOccupation i n) : ℂ) * ψ (toggleOccupation i n) else 0 := by
   classical
   simp [completedAnnihilate, ContinuousLinearMap.mul_def, completedSignedToggle_apply,
     Common.completedCoordinateProjection_apply]
 
 private theorem completedSignedToggle_basisState (i : Mode) (n : Occupation Mode) :
     completedSignedToggle i (completedBasisState n) =
-      fermionPhase i n • completedBasisState (toggleOccupation i n) := by
+      (fermionSign i n : ℂ) • completedBasisState (toggleOccupation i n) := by
   change
     Common.completedPhaseMultiplier
-        (fun m : Occupation Mode => fermionPhase i (toggleOccupation i m))
-        (fun m => norm_fermionPhase i (toggleOccupation i m))
+        (fun m : Occupation Mode => (fermionSign i (toggleOccupation i m) : ℂ))
+        (fun m => norm_fermionSign_complex i (toggleOccupation i m))
         (Common.completedReindex (toggleOccupationEquiv i) (completedBasisState n)) =
-      fermionPhase i n • completedBasisState (toggleOccupation i n)
+      (fermionSign i n : ℂ) • completedBasisState (toggleOccupation i n)
   simp only [completedBasisState]
   rw [Common.completedReindex_basisState, toggleOccupationEquiv_symm]
   rw [Common.completedPhaseMultiplier_basisState, toggleOccupationEquiv_apply]
@@ -105,7 +98,7 @@ theorem completedCreate_basisState_of_mem {i : Mode} {n : Occupation Mode} (hi :
 @[simp]
 theorem completedCreate_basisState_of_not_mem {i : Mode} {n : Occupation Mode} (hi : i ∉ n) :
     completedCreate i (completedBasisState n) =
-      fermionPhase i n • completedBasisState (insertOccupation i n) := by
+      (fermionSign i n : ℂ) • completedBasisState (insertOccupation i n) := by
   rw [completedCreate, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
     completedSignedToggle_basisState, map_smul]
   simp [completedBasisState, Common.completedCoordinateProjection_basisState, hi, insertOccupation]
@@ -120,7 +113,7 @@ theorem completedAnnihilate_basisState_of_not_mem {i : Mode} {n : Occupation Mod
 @[simp]
 theorem completedAnnihilate_basisState_of_mem {i : Mode} {n : Occupation Mode} (hi : i ∈ n) :
     completedAnnihilate i (completedBasisState n) =
-      fermionPhase i n • completedBasisState (removeOccupation i n) := by
+      (fermionSign i n : ℂ) • completedBasisState (removeOccupation i n) := by
   rw [completedAnnihilate, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
     completedSignedToggle_basisState, map_smul]
   simp [completedBasisState, Common.completedCoordinateProjection_basisState, hi, removeOccupation]
@@ -139,7 +132,7 @@ theorem completedCreate_comp_algebraicToCompleted (i : Mode) :
   by_cases hi : i ∈ n
   · simp [create_basisState_of_mem hi, completedCreate_basisState_of_mem hi]
   · simp only [create_basisState_of_not_mem hi, completedCreate_basisState_of_not_mem hi,
-      map_smul, fermionPhase, algebraicToCompleted_basisState']
+      map_smul, algebraicToCompleted_basisState']
 
 /-- Completed annihilation agrees with algebraic annihilation on every finite-support vector. -/
 theorem completedAnnihilate_comp_algebraicToCompleted (i : Mode) :
@@ -152,7 +145,7 @@ theorem completedAnnihilate_comp_algebraicToCompleted (i : Mode) :
   rw [algebraicToCompleted_basisState' n]
   by_cases hi : i ∈ n
   · simp only [annihilate_basisState_of_mem hi, completedAnnihilate_basisState_of_mem hi,
-      map_smul, fermionPhase, algebraicToCompleted_basisState']
+      map_smul, algebraicToCompleted_basisState']
   · simp [annihilate_basisState_of_not_mem hi, completedAnnihilate_basisState_of_not_mem hi]
 
 /-- Completed creation and annihilation are Hilbert adjoints for arbitrary mode types. -/
