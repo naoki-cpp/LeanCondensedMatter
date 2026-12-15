@@ -17,7 +17,9 @@ This is a fixed-label decomposition, not a full combinatorial species: no relabe
 is assumed. A cardinality-indexed exponential generating function requires additional hypotheses.
 
 The finite-sum factorization retains an arbitrary partition-dependent coefficient. Multiplicative
-weights specialize that coefficient to one, giving the ordinary moment identity.
+weights specialize that coefficient to one, giving the ordinary moment identity. Compare the
+ordered-to-unordered step in Scott and Sokal, https://people.maths.ox.ac.uk/~scott/Papers/expid.pdf,
+Eqs. (3.19)–(3.20): summing over partitions introduces no ordering factorial.
 
 This module stops at the moment transform and therefore only requires a commutative semiring.
 Möbius-inversion consequences live in `Inversion.lean`.
@@ -65,15 +67,13 @@ noncomputable def fintypeObject (D : ConnectedDecomposition α) (S : Finset α) 
   classical
   exact Fintype.ofEquiv _ (D.decompose S).symm
 
-attribute [local instance] ConnectedDecomposition.fintypeObject
-
 variable {R : Type*} [CommSemiring R]
 
 /-- A connected decomposition transports object weights on a fixed support to a weighted
 partition sum. The partition coefficient is arbitrary; no normalization or Möbius inversion is assumed.
-Weight factorization is required only for objects on the support being summed. -/
+Any enumeration of the objects on this support suffices; weight factorization is local to it. -/
 theorem sum_objectWeight_eq_weightedPartitionSum
-    (D : ConnectedDecomposition α) (S : Finset α)
+    (D : ConnectedDecomposition α) (S : Finset α) [Fintype (D.Object S)]
     (partitionWeight : ∀ T : Finset α, Finpartition T → R)
     (objectWeight : D.Object S → R)
     (connectedWeight : ∀ {T : Finset α}, D.ConnectedObject T → R)
@@ -91,18 +91,12 @@ theorem sum_objectWeight_eq_weightedPartitionSum
       Fintype.sum_equiv (D.decompose S) _ _ hweight
     _ = _ := by
       rw [Fintype.sum_sigma, Finpartition.weightedPartitionSum]
-      apply Finset.sum_congr rfl
-      intro π _
-      change (∑ y : ∀ B : π.parts, D.ConnectedObject (B : Finset α),
-          partitionWeight S π * ∏ B : π.parts, connectedWeight (y B)) =
-        partitionWeight S π * Finpartition.partitionProduct
-          (fun T => ∑ d : D.ConnectedObject T, connectedWeight d) π
+      refine Finset.sum_congr rfl fun π _ => ?_
+      dsimp only
       rw [← Finset.mul_sum, Finpartition.partitionProduct,
         ← Finset.prod_coe_sort π.parts
-          (fun T => ∑ d : D.ConnectedObject T, connectedWeight d)]
-      exact congrArg (fun z : R => partitionWeight S π * z)
-        (Fintype.prod_sum (fun B : π.parts => fun d : D.ConnectedObject (B : Finset α) =>
-          connectedWeight d)).symm
+          (fun T => ∑ d : D.ConnectedObject T, connectedWeight d),
+        Fintype.prod_sum]
 
 end ConnectedDecomposition
 
@@ -131,10 +125,6 @@ theorem connectedContribution_empty : W.connectedContribution ∅ = 0 := by
 /-- Object weights form the moment transform of connected-object weights. -/
 theorem objectMoment_eq_momentFromCumulant (S : Finset α) :
     W.objectMoment S = Finpartition.momentFromCumulant W.connectedContribution S := by
-  classical
-  change (∑ d : D.Object S, W.objectWeight d) =
-    Finpartition.momentFromCumulant
-      (fun T => ∑ d : D.ConnectedObject T, W.connectedWeight d) S
   exact D.sum_objectWeight_eq_weightedPartitionSum S (fun _ _ => (1 : R))
     W.objectWeight W.connectedWeight
     (fun d => by simpa only [one_mul] using W.weight_decompose d)
