@@ -244,9 +244,12 @@
   "docs/roadmaps/operator-algebra.md#bounded-dyson-series": [
     "Dyson.BoundedInteraction",
     "Dyson.ContinuousBoundedInteraction",
+    "IccExtend",
+    "Dyson.evolution_congr",
     "Math.Analysis.Dyson.Series",
     "Math.Analysis.Dyson.Volterra",
-    "Math.Analysis.Dyson.EvolutionProperties"
+    "Math.Analysis.Dyson.EvolutionProperties",
+    "QuantumTheory.LinearResponse.Perturbation.TimeDependent"
   ],
   "docs/roadmaps/transport.md#proved-clean-response-chain": [
     "infiniteTimeAdiabaticResponse_eq_lehmannResolvent",
