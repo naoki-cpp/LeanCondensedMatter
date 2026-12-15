@@ -61,10 +61,12 @@ theorem regularizedBastinTraceIntegrand_eq_band_sum
         bastinBandPairContribution μ ν source target e v m px py probeEnergy broadening := by
   by_cases hb : broadening = 0
   · subst broadening
-    simp [regularizedBastinTraceIntegrand, regularizedBastinOperatorIntegrand,
+    simp only [regularizedBastinTraceIntegrand, regularizedBastinOperatorIntegrand,
       bastinOperatorKernelFromPropagators, bastinBandPairContribution,
       scalarBastinBandPairContribution, scalarSpectralDifferenceCoefficient,
-      retardedResolvent, advancedResolvent, spectralResolvent, SpectralSide.regulator]
+      retardedResolvent, advancedResolvent, spectralResolvent,
+      spectralParameter_retarded_ofRegulator, spectralParameter_advanced_ofRegulator,
+      neg_zero, sub_self, mul_zero, zero_mul, map_zero, Finset.sum_const_zero]
   let P := fun band : TwoBand => bandProjectorOperator band v m px py
   let E := fun band : TwoBand => bandEnergy band v m px py
   have hP := bandProjectorOperator_completeOrthogonalIdempotents v m px py hE
