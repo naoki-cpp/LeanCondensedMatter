@@ -60,7 +60,12 @@ covariant operators and contact, and interval integrability give the
 `ρ_out(g) χ = χ ρ_in(g)`. For [Gibbs charge transport](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/ConductivityNormalization.lean)
 use symmetries preserving the actual finite sample and hopping, not just the
 Bravais lattice. A quarter-turn then forces `σₓₓ = σᵧᵧ` and `σᵧₓ = −σₓᵧ`, not
-zero Hall response. For spin or orbital currents, derive the transformation
+zero Hall response. A unitary symmetry reversing the orientation of that plane
+forces the charge Hall part to vanish, but can leave a symmetric off-diagonal
+component in a frame not aligned with the mirror. The distinction follows from
+the same polar transformation on both slots ([Seemann et al., Eqs. (37), (39)
+and Table V](https://arxiv.org/abs/1507.04947)); it does not apply to a mirror
+composed with time reversal. For spin or orbital currents, derive the transformation
 of the axial polarization as well as the flow direction before applying this law.
 
 **Time reversal.** [`KuboTimeReversalData`](../../LeanCondensedMatter/QuantumTheory/LinearResponse/TimeReversal.lean)

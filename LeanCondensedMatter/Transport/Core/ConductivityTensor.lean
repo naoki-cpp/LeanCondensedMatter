@@ -1,4 +1,5 @@
 import Mathlib.Basic.Complex.Basic
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -85,6 +86,40 @@ theorem component_eq_symmetricComponent_add_hallComponent
       conductivity.symmetricComponent i j + conductivity.hallComponent i j := by
   unfold symmetricComponent hallComponent
   ring
+
+/-- In two dimensions the Hall part is an alternating form: under congruence
+by the same real matrix on both slots, its single coefficient scales by the
+determinant. The two slots must use the same transformation; this is not a
+rule for arbitrary mixed measured/source representations. -/
+theorem hallComponent_congruence (σ : ConductivityTensor (Fin 2))
+    (R : Matrix (Fin 2) (Fin 2) ℝ) :
+    ({ component := fun i j => ∑ k, ∑ l, ((R i k : ℂ) * (R j l : ℂ)) * σ.component k l } :
+      ConductivityTensor (Fin 2)).hallComponent 0 1 =
+      (R.det : ℂ) * σ.hallComponent 0 1 := by
+  simp only [hallComponent, Matrix.det_fin_two, Fin.sum_univ_two, Complex.ofReal_sub,
+    Complex.ofReal_mul]
+  ring
+
+/-- A planar congruence symmetry of determinant other than one forces the
+Hall projection to vanish. In particular, an orientation-reversing unitary
+spatial symmetry of a planar sample forbids Hall response, whereas a proper
+rotation need not. Compare Seemann et al., arXiv:1507.04947, Eqs. (37), (39)
+for the identical polar actions in charge transport. -/
+theorem hallComponent_eq_zero_of_planar_congruence
+    (σ : ConductivityTensor (Fin 2)) (R : Matrix (Fin 2) (Fin 2) ℝ)
+    (hdet : R.det ≠ 1)
+    (hinv : ∀ i j, (∑ k, ∑ l, ((R i k : ℂ) * (R j l : ℂ)) * σ.component k l) =
+      σ.component i j) :
+    ∀ i j, σ.hallComponent i j = 0 := by
+  have h := σ.hallComponent_congruence R
+  simp only [hallComponent, hinv] at h
+  change σ.hallComponent 0 1 = (R.det : ℂ) * σ.hallComponent 0 1 at h
+  have hdet' : (R.det : ℂ) ≠ 1 := by exact_mod_cast hdet
+  have hz : σ.hallComponent 0 1 = 0 :=
+    (mul_eq_zero.mp (show ((R.det : ℂ) - 1) * σ.hallComponent 0 1 = 0 by
+      rw [sub_mul, one_mul, ← h, sub_self])).resolve_left (sub_ne_zero.mpr hdet')
+  have hz' : σ.hallComponent 1 0 = 0 := by rw [hallComponent_swap, hz, neg_zero]
+  simpa only [Fin.forall_fin_two, hallComponent_self, hz, hz', true_and, and_true]
 
 /-- Planar isotropy under proper rotations permits a Hall term. Compare the in-plane block
 of the 4/m class in Seemann et al., arXiv:1507.04947, Eq. (43) and Table V. Neither a
