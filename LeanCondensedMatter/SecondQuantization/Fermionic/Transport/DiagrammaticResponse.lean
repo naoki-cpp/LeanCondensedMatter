@@ -20,8 +20,7 @@ open QuantumTheory QuantumTheory.LinearResponse
 
 noncomputable section
 
-variable {Site Mode E : Type*} [LinearOrder Site] [Fintype Site]
-  [LinearOrder Mode] [Fintype Mode] [AddCommGroup E] [Module ℝ E]
+variable {Site Mode E : Type*} [LinearOrder Mode] [Fintype Mode] [AddCommGroup E] [Module ℝ E]
 
 /-- For a source-independent interaction and the one-body Peierls vertices,
 the positive Matsubara channel response is the connected two-insertion
