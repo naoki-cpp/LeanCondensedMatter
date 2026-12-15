@@ -26,6 +26,24 @@ and cumulants cover all subsets of `2E` fields; the operator normalization ident
 requires a nonempty even subset. The direct two-label cumulant comparison
 holds for any real `β`, unlike the theorem for the partition-normalized quotient.
 
+### Quadratic Gibbs response
+
+For a finite energy-mode basis the [quadratic Fock reduction](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/QuadraticGibbsResponse.lean)
+evolves with `dΓ(h)` and uses the normalized full-Fock Gibbs weights of
+`dΓ(h) − μN`. The ordered commutator has weights
+`(i/ℏ)(fᵢ−fⱼ) Aᵢⱼ Bⱼᵢ` at gaps `εᵢ−εⱼ`, where the Fermi occupations
+`fᵢ` need not sum to one. This uses the Lie property of `dΓ`, not a
+product identity or a four-field factorization.
+
+The fixed-positive-rate response is the [finite Lehmann table](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/FiniteTable.lean)
+plus the Fermi-weighted diagonal mean of the supplied contact. Compare
+[Panhans and Ortmann, Eqs. (1)–(3)](https://arxiv.org/pdf/2104.08608#page=2)
+for the source sign, and [Calderín et al., Eq. (1)](https://arxiv.org/pdf/1707.08437#page=4)
+for the occupation difference, not the electric-field normalization or Drude limit.
+A one-body realization of the physical currents and contact, a canonical
+static Kubo–Bastin identification, and any continuum disorder limit require
+separate arguments.
+
 ## Bosonic line
 
 For finite modes with `β(εᵢ − μ) > 0` at every mode, [fixed-order Gibbs summability](../../LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/DysonDiagramExpansion/Pairing.lean)
