@@ -574,16 +574,16 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Scope and assumptions:** The first coefficient is not exact evolution; a rate requires an additional spectral/time limit.
 
 - **Dereziński.** [Introduction to Representations of the CCR and CAR](https://arxiv.org/abs/math-ph/0511030).
-  - **Basis and significance:** Section 5.7, Theorems 17–18, separates CAR identities from the additive lift dΓ(T), with [dΓ(T),a†(v)]=a†(Tv). Vacuum action fixes the ordering convention.
-  - **Scope and assumptions:** The additive lift is not multiplicative Γ(T); unbounded bosonic operators need domains.
+  - **Basis and significance:** Section 5.7, Theorems 17–18, gives the CAR and [dΓ(T),a†(v)]=a†(Tv). Sections 11–11.1, (95)–(96), normalize Γ(γ) by its trace, det(1+γ) for fermions.
+  - **Scope and assumptions:** The commutator assumes bounded T; unbounded ladders need domains. Unlike dΓ, Γ is multiplicative. For γ≥0, normalizing Γ(γ) requires Tr γ<∞; only bosons also need ‖γ‖<1.
 
 - **Bravyi and Kitaev.** [Fermionic quantum computation](https://arxiv.org/abs/quant-ph/0003137).
   - **Basis and significance:** Section 2, Eqs. (1)–(2), constructs fermionic occupations in a chosen mode order. Each creation/annihilation sign counts preceding occupied modes.
   - **Scope and assumptions:** The basis order is a representation choice; the CAR survive compatible basis changes.
 
 - **Schönhammer.** [Deviations from Wick's theorem in the canonical ensemble](https://arxiv.org/abs/1707.05111).
-  - **Basis and significance:** Eqs. (25)–(28) use grand-canonical trace cyclicity and signed ladder energy shifts. With q=exp(βΔE) the fermionic denominator is 1+q.
-  - **Scope and assumptions:** Canonical fixed-N occupations are correlated; grand-canonical Wick factorization cannot be imported unchanged.
+  - **Basis and significance:** For annihilation, ΔE=−(εᵢ−μ) and q=exp(−βΔE). In (25)–(28) the fermionic coefficient is 1/(1+q) for ⟨A cᵢ⟩ and q/(1+q) for ⟨cᵢ A⟩, multiplying the mean anticommutator.
+  - **Scope and assumptions:** The rotation uses the free grand-canonical trace. At fixed N the occupations need not factorize.
 
 - **Tsutsui and Kita.** [Quantum Correlations of Ideal Bose and Fermi Gases in the Canonical Ensemble](https://arxiv.org/abs/1610.03617).
   - **Basis and significance:** Eqs. (2), (8) and the appendix weight canonical sectors by exp(βμN)Z_N/Z_G and retain normally ordered products.
