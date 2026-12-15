@@ -1,4 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Basic
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Finite
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.CStarAlgebra.Hom
@@ -8,6 +9,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.Normed.Operator.Compact.FiniteDimension
 import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 
 attribute [local instance] IsStarNormal.instContinuousFunctionalCalculus
 
@@ -28,6 +30,25 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 /-- The unnormalized Gibbs operator `e^{-βH}`. -/
 noncomputable def gibbsOp (hamiltonian : Observable H) (β : ℝ) : H →L[ℂ] H :=
   cfc (fun x : ℝ => Real.exp (-β * x)) hamiltonian.1
+
+/-- The Gibbs functional calculus agrees with the Banach-algebra exponential. -/
+theorem gibbsOp_eq_exp (hamiltonian : Observable H) (β : ℝ) :
+    gibbsOp hamiltonian β = NormedSpace.exp ((-β) • hamiltonian.1) := by
+  rw [gibbsOp, cfc_comp_const_mul (-β) Real.exp hamiltonian.1 (ha := hamiltonian.2),
+    CFC.real_exp_eq_normedSpace_exp (IsSelfAdjoint.smul (show IsSelfAdjoint (-β) from rfl) hamiltonian.2)]
+
+/-- The two heat factors of the same Hamiltonian compose by addition of
+their inverse-temperature parameters, including signed parameters. -/
+theorem gibbsOp_mul (hamiltonian : Observable H) (a b : ℝ) :
+    gibbsOp hamiltonian a * gibbsOp hamiltonian b = gibbsOp hamiltonian (a + b) := by
+  letI : NormedAlgebra ℚ (H →L[ℂ] H) := NormedAlgebra.restrictScalars ℚ ℂ _
+  simp only [gibbsOp_eq_exp, neg_add, add_smul]
+  exact (NormedSpace.exp_add_of_commute
+    (((Commute.refl hamiltonian.1).smul_left (-a)).smul_right (-b))).symm
+
+@[simp]
+theorem gibbsOp_zero (hamiltonian : Observable H) : gibbsOp hamiltonian 0 = 1 := by
+  simp [gibbsOp_eq_exp]
 
 private noncomputable def gibbsOpUnit (hamiltonian : Observable H) (β : ℝ) : (H →L[ℂ] H)ˣ :=
   cfcUnits (fun x : ℝ => Real.exp (-β * x)) hamiltonian.1
@@ -117,5 +138,32 @@ theorem gibbsState_apply_eigenvector [Nontrivial H] [FiniteDimensional ℂ H]
         (Real.exp (-β * E) : ℂ)) • v := by
   rw [gibbsState_op hamiltonian β, smul_apply, gibbsOp_apply_eigenvector hamiltonian β hv]
   exact (smul_assoc _ _ _).symm
+
+/-- The ordinary finite trace of the heat operator is the Gibbs partition
+function embedded in the complex field. -/
+theorem finiteDimensionalOperatorTrace_gibbsOp [FiniteDimensional ℂ H]
+    (hamiltonian : Observable H) (β : ℝ) :
+    finiteDimensionalOperatorTrace (gibbsOp hamiltonian β) =
+      (gibbsPartitionFunction hamiltonian β : ℂ) := by
+  rw [gibbsPartitionFunction, IsTraceClass.coe_realTrace,
+    IsTraceClass.trace_eq_linearMap_trace, finiteDimensionalOperatorTrace_apply]
+
+/-- Gibbs expectations in a finite Hilbert space are the normalized ordinary
+trace with the heat operator on the left. -/
+theorem gibbsState_expectation_eq_trace_mul_inv [Nontrivial H] [FiniteDimensional ℂ H]
+    (hamiltonian : Observable H) (β : ℝ) (A : H →L[ℂ] H) :
+    (gibbsState hamiltonian β).expectation A =
+      finiteDimensionalOperatorTrace (gibbsOp hamiltonian β * A) *
+        (finiteDimensionalOperatorTrace (gibbsOp hamiltonian β))⁻¹ := by
+  rw [DensityOperator.expectation_eq_linearMap_trace]
+  change finiteDimensionalOperatorTrace ((gibbsState hamiltonian β).op * A) = _
+  rw [gibbsState_op, RCLike.real_smul_eq_coe_smul (K := ℂ), smul_mul_assoc,
+    map_smul, smul_eq_mul, finiteDimensionalOperatorTrace_gibbsOp]
+  change ((gibbsPartitionFunction hamiltonian β)⁻¹ : ℝ) •
+      finiteDimensionalOperatorTrace (gibbsOp hamiltonian β * A) = _
+  rw [RCLike.real_smul_eq_coe_smul (K := ℂ), smul_eq_mul]
+  push_cast
+  exact mul_comm ((gibbsPartitionFunction hamiltonian β : ℂ)⁻¹)
+    (finiteDimensionalOperatorTrace (gibbsOp hamiltonian β * A))
 
 end QuantumTheory

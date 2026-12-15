@@ -6,6 +6,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExponenti
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion
+import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticLinkedCluster
 
 set_option linter.style.header false

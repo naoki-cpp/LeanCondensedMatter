@@ -489,6 +489,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Eqs. (5)–(6) order finite-system populations oppositely to energies in a passive state. This orders the signed Lehmann weights for a probe and its adjoint.
   - **Scope and assumptions:** The probe-specific inequality only tests nonzero matrix elements and does not characterize passivity with respect to all cyclic perturbations.
 
+- **Alessandro Giuliani, Vieri Mastropietro and Marcello Porta.** [Universality of the Hall conductivity in interacting electron systems](https://doi.org/10.1007/s00220-016-2714-8), *Communications in Mathematical Physics* **349**, 1107–1161 (2017). [arXiv:1511.04047](https://arxiv.org/abs/1511.04047).
+  - **Basis and significance:** The interacting Hall proof combines fermionic cluster expansion, lattice Ward identities and reconstruction from imaginary-time correlations. The grouped current cumulant and reconstruction steps motivate the separation between finite thermal diagram coefficients and real-time conductivity.
+  - **Scope and assumptions:** Weak interactions and a gapped periodic two-dimensional lattice are essential to the cited quantization result; it does not supply disorder averaging, metallic AHE, or an unrestricted DC limit.
+
 - **Nourafkan and Tremblay.** [Hall and Faraday effects in interacting multi-band systems with arbitrary band topology and spin-orbit coupling](https://doi.org/10.1103/PhysRevB.98.165130).
   - **Basis and significance:** Eqs. (11), (12), (14) relate bare current to the negative source derivative of the Hamiltonian and contact response to its second derivative. This fixes the relative signs.
   - **Scope and assumptions:** A general parameter-dependent Hamiltonian is not automatically electromagnetic minimal coupling; the source convention must be specified.
