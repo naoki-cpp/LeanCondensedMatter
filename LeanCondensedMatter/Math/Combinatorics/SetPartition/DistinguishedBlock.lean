@@ -12,7 +12,8 @@ set_option linter.style.header false
 
 A partition of a finite set with a distinguished element is equivalent to the block containing that
 element together with a partition of its complement. These results are pure set-partition
-combinatorics and support recurrence arguments such as the power-series/cumulant bridge.
+combinatorics and support the power-series/cumulant bridge. For the partial Bell recurrence
+with block weight at index `k + 1`, compare Mano, arXiv:1607.03569, Proposition 2.3.
 -/
 
 open scoped BigOperators
@@ -112,40 +113,31 @@ theorem partitionProduct_distinguishedBlockEquiv_symm
 
 end Monoid
 
-section Semiring
-
-variable {R : Type*} [CommSemiring R]
-
-/-- Reindex a cardinality-dependent sum over distinguished blocks by their size. -/
-theorem sum_blockContaining_card (s : Finset α) (a : α) (ha : a ∈ s)
+/-- Choosing the remaining elements of the distinguished block gives binomial multiplicities.
+Only repeated addition is needed, even for vector-valued weights. -/
+theorem sum_blockContaining_card {R : Type*} [AddCommMonoid R]
+    (s : Finset α) (a : α) (ha : a ∈ s)
     (f : ℕ → R) :
     (∑ B : Set.Icc ({a} : Finset α) s, f B.1.card) =
       ∑ k ∈ Finset.range s.card,
-        (Nat.choose (s.card - 1) k : R) * f (k + 1) := by
+        Nat.choose (s.card - 1) k • f (k + 1) := by
   classical
-  have hinj : Set.InjOn (insert a) (↑(s.erase a).powerset : Set (Finset α)) := by
-    intro T hT U hU h
-    have hnot (V : Finset α) (hV : V ∈ (s.erase a).powerset) : a ∉ V :=
-      fun haV => Finset.notMem_erase a s (Finset.mem_powerset.mp hV haV)
-    simpa only [Finset.erase_insert (hnot T hT), Finset.erase_insert (hnot U hU)] using
-      congrArg (fun V : Finset α => V.erase a) h
+  have hnot {T : Finset α} (hT : T ∈ (s.erase a).powerset) : a ∉ T :=
+    fun haT => Finset.notMem_erase a s (Finset.mem_powerset.mp hT haT)
   rw [← Finset.sum_subtype (p := fun B => B ∈ Set.Icc ({a} : Finset α) s)
     (Finset.Icc {a} s) (fun _ => Finset.mem_Icc) (fun B => f B.card),
     Finset.Icc_eq_image_powerset (Finset.singleton_subset_iff.mpr ha),
     Finset.sdiff_singleton_eq_erase]
   simp only [Finset.singleton_union]
-  rw [Finset.sum_image hinj]
-  calc
-    (∑ T ∈ (s.erase a).powerset, f (insert a T).card) =
-        ∑ T ∈ (s.erase a).powerset, f (T.card + 1) := by
-      apply Finset.sum_congr rfl
-      intro T hT
-      rw [Finset.card_insert_of_notMem (fun haT =>
-        Finset.notMem_erase a s ((Finset.mem_powerset.mp hT) haT))]
-    _ = _ := by
-      rw [Finset.sum_powerset_apply_card (f := fun n => f (n + 1)),
-        Finset.card_erase_add_one ha, Finset.card_erase_of_mem ha]
-      simp only [nsmul_eq_mul]
+  rw [Finset.sum_image ((Finset.insert_injOn_notMem a).mono (fun _ h => hnot h))]
+  trans ∑ T ∈ (s.erase a).powerset, f (T.card + 1)
+  · exact Finset.sum_congr rfl fun _ h => congrArg f (Finset.card_insert_of_notMem (hnot h))
+  · rw [Finset.sum_powerset_apply_card (f := fun n => f (n + 1)),
+      Finset.card_erase_add_one ha, Finset.card_erase_of_mem ha]
+
+section Semiring
+
+variable {R : Type*} [CommSemiring R]
 
 /-- A cardinality-dependent weighted sum over distinguished blocks, with the complement
 entering only through its cardinality. -/
@@ -155,15 +147,10 @@ theorem sum_blockContaining_card_mul
       ∑ j ∈ Finset.range s.card,
         (Nat.choose (s.card - 1) j : R) *
           f (j + 1) * g (s.card - (j + 1)) := by
-  classical
-  calc
-    _ = ∑ B : Set.Icc ({a} : Finset α) s, f B.1.card * g (s.card - B.1.card) := by
-      apply Fintype.sum_congr
-      intro B
-      rw [Finset.card_sdiff, Finset.inter_eq_left.mpr B.2.2]
-    _ = _ := by
-      simpa only [mul_assoc] using
-        sum_blockContaining_card s a ha (fun j => f j * g (s.card - j))
+  simp_rw [show ∀ B : Set.Icc ({a} : Finset α) s, (s \ B.1).card = s.card - B.1.card from
+    fun B => Finset.card_sdiff_of_subset B.2.2]
+  simpa only [nsmul_eq_mul, mul_assoc] using
+    sum_blockContaining_card s a ha (fun j => f j * g (s.card - j))
 
 private theorem partitionProduct_partsCardSuccEquiv_symm
     (m : Finset α → R) {s : Finset α} {a : α} (ha : a ∈ s) (k : ℕ)
