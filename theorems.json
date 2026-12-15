@@ -36740,6 +36740,7 @@
     "directWrapperOf": null,
     "dependents": [
       "LinearMap.symmetrizedProduct_eq_mul_sub_half_lie",
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDisplacement_eq",
       "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_eq"
     ],
     "dependencies": [],
@@ -36747,9 +36748,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "LinearMap.symmetrizedProduct_eq_mul_sub_half_lie",
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDisplacement_eq",
       "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_eq"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -86627,6 +86629,7 @@
       "QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_zero_eq_conventionalCurrent"
     ],
     "dependencies": [
+      "LinearMap.symmetrizedProduct_eq",
       "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_entries"
     ],
     "crossModuleDirectWrapper": false,
