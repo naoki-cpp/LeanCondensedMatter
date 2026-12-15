@@ -305,7 +305,8 @@ theorem orderedExternalInsertionTimedEvents_two_eq_cut {n : ℕ}
     rcases lt_or_eq_of_le hi with ht | ht
     · exact Or.inl ht
     · refine Or.inr ⟨ht.symm, ?_⟩
-      simp [externalInsertionTimedEventRank] <;> omega
+      simp [externalInsertionTimedEventRank]
+      omega
   have hab : R a b := by
     apply (externalInsertionTimedEventBeforeOrEqual_iff _ σ _ _).2
     rcases lt_or_eq_of_le hcd with ht | ht
