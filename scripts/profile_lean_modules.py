@@ -21,10 +21,12 @@ STATUS_FIELDS = ["module", "status", "detail"]
 
 
 def write_tsv(path, fields, rows):
-    with path.open("w", encoding="utf-8", newline="") as handle:
+    staged = path.with_name(f".{path.name}.tmp")
+    with staged.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields, delimiter="\t")
         writer.writeheader()
         writer.writerows(rows)
+    staged.replace(path)
 
 
 def read_tsv(path):
@@ -106,9 +108,9 @@ def profile(modules, threshold, output):
             )
         statuses.append({"module": module, "status": status, "detail": detail})
         print(f"{module}: {status} {detail}", flush=True)
-        # Preserve completed measurements even if a later file or job fails.
-        write_tsv(output / "coverage.tsv", STATUS_FIELDS, statuses)
+        # Commit coverage last: merge ignores rankings for modules not yet covered.
         write_tsv(output / "heartbeat-ranking.tsv", RANK_FIELDS, rows)
+        write_tsv(output / "coverage.tsv", STATUS_FIELDS, statuses)
     return all(row["status"] == "ok" for row in statuses)
 
 
