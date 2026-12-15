@@ -76,6 +76,45 @@ generic analytic/formal logarithm bridge is owned by `Analysis.PowerSeries.Analy
 finite-configuration Dyson specialization by `SecondQuantization.Common.Perturbation.AnalyticLinkedCluster`,
 and the concrete connected-diagram endpoint by `Fermionic.Diagrammatics.LinkedCluster.Analytic`.
 
+## Analytic thermal insertion traces
+
+For a finite configuration type, let `H(λ) = H₀ + λV` and let `A, B` be
+fixed bounded operators. For nonnegative real interval lengths `a, b, c`,
+`Common.Perturbation.AnalyticDysonInsertion` proves the entire coupling
+expansions of the unnormalized traces
+
+```text
+Tr(exp(-a H(λ)) A exp(-b H(λ)))
+Tr(exp(-a H(λ)) A exp(-b H(λ)) B exp(-c H(λ))).
+```
+
+The coefficients are ordered Cauchy convolutions of the propagator coefficients,
+not products of independently traced insertions.
+`hasSum_dysonOneInsertionTraceCoeff` and `hasSum_dysonTwoInsertionTraceCoeff`
+hold for every complex coupling; `hasFPowerSeriesAt_dysonOneInsertionTrace`
+and `hasFPowerSeriesAt_dysonTwoInsertionTrace` give the Taylor series at zero.
+Neither Hermiticity of the interaction nor commutation of the insertions is
+required for these identities. For two ordered times in the thermal interval,
+take `a = β - τ`, `b = τ - τ'`, `c = τ'` with `0 ≤ τ' ≤ τ ≤ β`.
+
+The statistics-independent
+[`Dyson.orderedSimplexCutIntegral_map_prod` and `Dyson.orderedSimplexTwoCutIntegral_map_prod`](../../LeanCondensedMatter/Math/Analysis/Dyson/OrderedSimplex.lean)
+factor the fixed-cardinality cut integrals of a continuous interaction into two
+or three translated interval Dyson coefficients, preserving the operator order.
+The underlying algebraic integral identities do not require ordered cuts; the
+thermal simplex interpretation and the analytic trace expansion use ordered
+nonnegative intervals.
+
+The remaining connection is from the globally time-ordered fermionic mixed
+external-insertion coefficients to these interval convolutions, with the
+appropriate field ordering, free evolution factors, and signs. Partition-function
+division requires a nonzero denominator (locally near zero coupling for a
+nonempty finite configuration space at real inverse temperature).
+Arbitrary-insertion analytic correlations and the connected signed source
+functional are further steps. The existing unnormalized expansions do not
+by themselves prove either the normalized diagram series identity as an
+analytic statement or a connected generating-functional theorem.
+
 ## Two-point theorem
 
 The two-point expansion separates the component containing the two external legs from
@@ -218,8 +257,13 @@ finite-mode higher-point cumulant identity above is proved by signed moments ins
 
 ## Open work
 
-- analytic/source generating-functional realization beyond the proved finite-mode formal
-  Dyson-series moment/cumulant identities;
+- identify the mixed external-insertion coefficients with the analytic interval expansions,
+  divide by the partition function near zero coupling, and extend the construction to arbitrary
+  insertion counts (R044);
+- construct the analytic signed source functional and identify connected coefficients with
+  the formal source cumulants after the normalized-moment bridge (R021);
+- derive the two-point bridge-component chain factorization, amputation, and Dyson self-energy
+  identification from the existing formal diagram selection (R037);
 - bosonic interacting Dyson convergence and analytic linked-cluster theory;
 - interacting completed-space perturbation theory with explicit product domains;
 - infinite-mode and thermodynamic limits under explicit analytic hypotheses.
