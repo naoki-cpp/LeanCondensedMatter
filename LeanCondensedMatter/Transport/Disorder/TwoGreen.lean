@@ -23,7 +23,8 @@ E[Aω J Bω] = E[Aω] J E[Bω]
 
 The second term is a connected disorder insertion, not a diffuson or a resummed ladder.
 At independently nonzero signed regulators it admits a quadratic uniform-potential norm bound.
-This bound is dimension independent but not uniform at vanishing regulator.
+The unit prefactor comes from bounding mean fluctuations on each vector in the Hilbert space,
+not the pointwise norm of each centered operator. This is not uniform at vanishing regulator.
 Retarded/advanced applications are obtained from the signed-regulator Green functions; neither
 an on-shell limit nor an impurity-diagrammatic closure follows from this algebra.
 -/
@@ -90,18 +91,52 @@ theorem norm_connectedTwoGreenInsertion_le_uniformPotential_sq
     (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ potentialBound) :
     ‖ensemble.connectedTwoGreenInsertionOfRegulators
         energyLeft regulatorLeft energyRight regulatorRight vertex‖ ≤
-      (2 * (|regulatorLeft|⁻¹) ^ 2 * potentialBound) * ‖vertex‖ *
-        (2 * (|regulatorRight|⁻¹) ^ 2 * potentialBound) := by
+      ((|regulatorLeft|⁻¹) ^ 2 * potentialBound) * ‖vertex‖ *
+        ((|regulatorRight|⁻¹) ^ 2 * potentialBound) := by
+  let L := ensemble.configurationGreenOfRegulator energyLeft regulatorLeft
+  let R := ensemble.configurationGreenOfRegulator energyRight regulatorRight
+  let L₀ := ensemble.freeGreenOfRegulator energyLeft regulatorLeft
+  let R₀ := ensemble.freeGreenOfRegulator energyRight regulatorRight
+  let a := (|regulatorLeft|⁻¹) ^ 2 * potentialBound
+  let b := (|regulatorRight|⁻¹) ^ 2 * potentialBound
+  have hM := ensemble.uniformPotentialBound_nonneg potentialBound hpotential
+  have ha : 0 ≤ a := mul_nonneg (sq_nonneg _) hM
+  have hb : 0 ≤ b := mul_nonneg (sq_nonneg _) hM
+  -- Recenter only the left factor at the clean propagator; the right fluctuation has zero mean.
+  have h := ensemble.averagedOperatorInsertion_eq_mean_add_connected
+    (L - fun _ => L₀) (R - fun _ => ensemble.average R) vertex
+  simp only [connectedOperatorInsertion, map_sub, ensemble.average_const, sub_self,
+    mul_zero, zero_add, Pi.sub_apply, sub_zero, sub_sub_sub_cancel_right] at h
   unfold connectedTwoGreenInsertionOfRegulators connectedOperatorInsertion
-  refine LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
-    ensemble.probability_nonneg ensemble.probability_sum _ _ fun ω => ?_
-  refine norm_mul₃_le.trans ?_
-  have hleft := ensemble.norm_configurationGreen_sub_averaged_le
-    energyLeft regulatorLeft hregLeft ω potentialBound hpotential
-  have hright := ensemble.norm_configurationGreen_sub_averaged_le
-    energyRight regulatorRight hregRight ω potentialBound hpotential
-  exact mul_le_mul (mul_le_mul_of_nonneg_right hleft (norm_nonneg vertex)) hright
-    (norm_nonneg _) (mul_nonneg ((norm_nonneg _).trans hleft) (norm_nonneg vertex))
+  rw [← h]
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x => ?_
+  let d := fun ω => (R ω - ensemble.average R) x
+  have hd : ∑ ω, ensemble.probability ω * ‖d ω‖ ≤ b * ‖x‖ := by
+    have hpoint (ω : Ω) : ‖R ω x - R₀ x‖ ≤ b * ‖x‖ :=
+      ((R ω - R₀).le_opNorm x).trans (mul_le_mul_of_nonneg_right
+        (ensemble.norm_configurationGreen_sub_free_le energyRight regulatorRight hregRight
+          ω potentialBound (hpotential ω)) (norm_nonneg _))
+    simpa only [d, sub_apply, average, LinearMap.finiteWeightedAverage,
+      LinearMap.finiteWeightedSum_apply, sum_apply, smul_apply] using
+      LinearMap.sum_norm_sub_finiteWeightedAverage_le_of_forall ensemble.probability
+        ensemble.probability_nonneg ensemble.probability_sum (fun ω => R ω x) (R₀ x)
+        (b * ‖x‖) (mul_nonneg hb (norm_nonneg _)) hpoint
+  have hpoint (ω : Ω) : ‖(L ω - L₀) (vertex (d ω))‖ ≤ a * ‖vertex‖ * ‖d ω‖ := by
+    rw [mul_assoc]
+    exact ((L ω - L₀).le_opNorm _).trans (mul_le_mul
+      (ensemble.norm_configurationGreen_sub_free_le energyLeft regulatorLeft hregLeft
+        ω potentialBound (hpotential ω)) (vertex.le_opNorm _) (norm_nonneg _) ha)
+  have havg := LinearMap.norm_finiteWeightedAverage_le_sum_of_forall ensemble.probability
+    ensemble.probability_nonneg _ _ hpoint
+  rw [show (∑ ω, ensemble.probability ω * (a * ‖vertex‖ * ‖d ω‖)) =
+    a * ‖vertex‖ * (∑ ω, ensemble.probability ω * ‖d ω‖) from by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _] at havg
+  refine le_trans ?_ (havg.trans (mul_le_mul_of_nonneg_left hd
+    (mul_nonneg ha (norm_nonneg _))) |>.trans_eq (mul_assoc _ _ _).symm)
+  simp only [d, averagedOperatorInsertion, average, LinearMap.finiteWeightedAverage,
+    LinearMap.finiteWeightedSum_apply, sum_apply, smul_apply, Pi.sub_apply,
+    mul_apply_eq_comp, le_refl]
 
 end FiniteDisorderEnsemble
 
