@@ -91,6 +91,7 @@ const ui = {
 const composition = createExplorerComposition(ui);
 let moduleOverview = null;
 let moduleSummary = null;
+const regionRequests = new Map();
 let declarationRequest;
 let locationRevision = 0;
 let searchRevision = 0;
@@ -657,11 +658,66 @@ function summaryChip(text) {
   return element("span", "summary-chip", text);
 }
 
+function regionGroup(moduleName) {
+  if (!moduleName || moduleName === "LeanCondensedMatter") return null;
+  const canonical = moduleName.startsWith("LeanCondensedMatter.")
+    ? moduleName : "LeanCondensedMatter." + moduleName;
+  return moduleSummary?.find((group) => group.module !== "LeanCondensedMatter" &&
+    (canonical === group.module || canonical.startsWith(group.module + ".")));
+}
+
+async function loadRegionOverview(group) {
+  if (!regionRequests.has(group.path)) {
+    const request = catalogData.region(group).then((entries) => {
+      const catalog = entries.map(normalizeEntry);
+      return createModuleOverview({
+        catalog,
+        modules: state.moduleCatalog.map((entry) => entry.name).filter((name) =>
+          name === group.module || name.startsWith(group.module + ".")),
+        visibleDeclarations: () => createDeclarationVisibility(catalog, state.kind, state.generated),
+        onOpenDeclaration: (name, options) => openRegionDeclaration(name, options),
+        onMapStateChange({ moduleName, selectedName }) {
+          if (state.page !== "overview") return;
+          state.browse = moduleName ?? "LeanCondensedMatter";
+          state.mapSelection = selectedName;
+          writeLocation(false);
+        },
+        onReturnToOverview: () => showOverview({ browse: "LeanCondensedMatter" }),
+      });
+    }).catch((error) => {
+      regionRequests.delete(group.path);
+      throw error;
+    });
+    regionRequests.set(group.path, request);
+  }
+  return regionRequests.get(group.path);
+}
+
+async function openRegionDeclaration(name, options) {
+  const revision = ++locationRevision;
+  ui.searchStatus.textContent = "Loading declaration graph…";
+  try {
+    await ensureDeclarations();
+    if (revision !== locationRevision || state.page !== "overview") return;
+    if (!state.theoremByName.has(name)) {
+      ui.searchStatus.textContent = "Declaration is no longer in the current graph snapshot.";
+      return;
+    }
+    focusRoot(name, options);
+  } catch (error) {
+    if (revision === locationRevision) {
+      console.error(error);
+      ui.searchStatus.textContent = "Declaration graph could not be loaded. Try again.";
+    }
+  }
+}
+
 function renderOverviewContent(focusSelection, forceFull = false) {
   const requestedBrowse = state.browse ?? "LeanCondensedMatter";
   const mapSelection = state.mapSelection;
-  const showSummary = !forceFull && !moduleOverview && moduleSummary &&
+  const showSummary = !forceFull && moduleSummary &&
     requestedBrowse === "LeanCondensedMatter" && !mapSelection;
+  const group = !moduleOverview && regionGroup(requestedBrowse);
   if (!moduleOverview && !showSummary) {
     const status = element("p", "muted", "Loading declaration map…");
     status.setAttribute("role", "status");
@@ -675,6 +731,10 @@ function renderOverviewContent(focusSelection, forceFull = false) {
           onOpen: (moduleName) => showOverview({ browse: moduleName, forceFull: true }),
         });
       }
+      if (group?.path) {
+        const overview = await loadRegionOverview(group);
+        return overview.prepare(requestedBrowse, mapSelection);
+      }
       await ensureDeclarations();
       return moduleOverview.prepare(requestedBrowse, mapSelection);
     },
@@ -682,7 +742,7 @@ function renderOverviewContent(focusSelection, forceFull = false) {
       if (focusSelection) ui.overview.querySelector(".research-map-detail-title")?.focus();
     },
     unavailable() {
-      if (requestedBrowse !== "LeanCondensedMatter" && moduleOverview?.hasModule("LeanCondensedMatter")) {
+      if (requestedBrowse !== "LeanCondensedMatter" && (moduleSummary || moduleOverview?.hasModule("LeanCondensedMatter"))) {
         state.browse = "LeanCondensedMatter";
         writeLocation(false);
         renderOverviewContent();
@@ -720,8 +780,7 @@ function showOverview({ historyEntry = true, browse = null, focusFilter = null, 
   const requestedBrowse = browse ?? "LeanCondensedMatter";
   state.browse = requestedBrowse !== "LeanCondensedMatter" &&
     (moduleOverview?.hasModule(requestedBrowse) ||
-      moduleSummary?.some((group) => group.module === requestedBrowse ||
-        shortModule(group.module) === requestedBrowse))
+      regionGroup(requestedBrowse))
     ? shortModule(requestedBrowse)
     : "LeanCondensedMatter";
   ui.search.value = "";
@@ -910,8 +969,24 @@ async function restoreLocation() {
   const revision = ++locationRevision;
   const params = new URLSearchParams(location.search);
   const imports = params.get("view") === "imports" && state.moduleCatalog.length > 0;
-  const needsDeclarations = !imports && (location.hash || params.has("browse") ||
+  const requestedBrowse = params.get("browse");
+  const scopedGroup = requestedBrowse && regionGroup(requestedBrowse);
+  const scoped = !location.hash && scopedGroup?.path;
+  const needsDeclarations = !imports && !scoped && (location.hash || params.has("browse") ||
     params.has("module") || params.has("declaration") || history.state?.mapSelection);
+  let scopedOverview;
+  if (scoped && !moduleOverview) {
+    try {
+      scopedOverview = await loadRegionOverview(scopedGroup);
+    } catch (error) {
+      if (revision === locationRevision) {
+        console.error(error);
+        showOverview({ historyEntry: false, browse: requestedBrowse });
+      }
+      return;
+    }
+    if (revision !== locationRevision) return;
+  }
   if (needsDeclarations && !moduleOverview) {
     try {
       await ensureDeclarations();
@@ -928,8 +1003,10 @@ async function restoreLocation() {
   const route = readExplorerLocation(location, history.state, {
     hasImports: state.moduleCatalog.length > 0,
     hasImport: (name) => state.moduleByName.has(name),
-    hasDeclaration: (name) => state.theoremByName.has(name),
-    hasModule: (name) => name === "LeanCondensedMatter" || moduleOverview?.hasModule(name),
+    hasDeclaration: (name) => state.theoremByName.has(name) ||
+      Boolean(scopedOverview?.hasDeclaration(name)),
+    hasModule: (name) => name === "LeanCondensedMatter" || moduleOverview?.hasModule(name) ||
+      Boolean(scopedOverview?.hasModule(name)),
     hasGraphModule: (name) => state.theoremCatalog.some((entry) => entry.module === name),
   });
   state.direction = route.direction;

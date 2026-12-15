@@ -62,6 +62,8 @@ The data and Pages workflows publish independently. The reader prefers version 3
 
 The root overview loads a separate `module-summary.json` containing aggregate counts by top-level module, declaration kind, and generated status. It does not fetch the global declaration index or build declaration point geometry until a module or the full map is opened, a search result is selected, or a deep declaration link requires it. Declaration search and roadmap declaration-reference resolution use a separate compact `declaration-search.json` with interned module names, declaration names, kinds, generated flags, and documentation. Search preserves its existing ranking and filters without loading graph edges; if the search index has not been published, the reader falls back to the global declaration index. The import graph uses its independent module data. The existing interactive declaration map and dependency graphs are available after loading the shared declaration index.
 
+The module summary also links content-addressed top-level region indexes. Opening a region loads only that region's declaration metadata and local map geometry, retaining cross-region references and snapshot-local statement paths. Returning to the root returns to the aggregate overview. Opening a dependency graph or explicitly requesting the whole map still loads the full compact index; region-local maps do not claim to display cross-region connections.
+
 ## Browser integration
 
 `docs-site/graph.js` owns browser state, data loading, navigation, DOM rendering, selection, and viewport interaction. It supplies the filter predicate and renders the results from the layout and presentation modules.

@@ -101,6 +101,48 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
     return data.groups;
   }
 
+  async function region(group) {
+    if (!group?.path) return null;
+    const index = await loadShard(group.path, "declaration-regions");
+    if (index.version !== 1 || index.region !== group.module ||
+        !Array.isArray(index.names) || !index.names.every((name) => typeof name === "string") ||
+        !Array.isArray(index.moduleNames) || !index.moduleNames.every((name) => typeof name === "string") ||
+        !Array.isArray(index.declarations) || !index.modules || !index.statementModules) {
+      throw new Error("invalid declaration region");
+    }
+    const lookup = (array, id) => {
+      if (!Number.isInteger(id) || id < 0 || id >= array.length) {
+        throw new Error("invalid region reference");
+      }
+      return array[id];
+    };
+    const reference = (id) => lookup(index.names, id);
+    const rows = index.declarations.map((row) => {
+      const module = lookup(index.moduleNames, row.module);
+      if (!(module === group.module || module.startsWith(group.module + ".")) ||
+          !/^declaration-statements\/[a-f0-9]{64}\.json$/u.test(index.statementModules[module])) {
+        throw new Error("invalid declaration region owner");
+      }
+      const typeDependencies = (row.typeDependencies ?? []).map(reference);
+      const valueDependencies = (row.valueDependencies ?? []).map(reference);
+      return { ...row, name: reference(row.name), module,
+        sourceFile: Object.hasOwn(row, "sourceFile") ? row.sourceFile : module.replaceAll(".", "/") + ".lean",
+        typeDependencies, valueDependencies,
+        dependencies: [...new Set([...typeDependencies, ...valueDependencies])].sort(),
+        dependents: (row.dependents ?? []).map(reference),
+        compiledConsumers: (row.compiledConsumers ?? []).map(reference),
+        directWrapperOf: row.directWrapperOf == null ? null : reference(row.directWrapperOf),
+        // Bind details to this snapshot even when the global catalog is loaded later.
+        detailShard: index.modules[module] ?? null,
+        originalShard: index.statementModules[module],
+      };
+    });
+    if (new Set(rows.map((row) => row.name)).size !== rows.length) {
+      throw new Error("duplicate declaration in region");
+    }
+    return rows;
+  }
+
   async function load() {
     let response = await fetchData(base + "declaration-index-v3.json", { cache: "no-cache" });
     if (response.status === 404) {
@@ -139,10 +181,12 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
   }
 
   function shardPath(entry) {
+    if (Object.hasOwn(entry, "detailShard")) return entry.detailShard;
     return Object.hasOwn(modules, entry.module) ? modules[entry.module] : null;
   }
 
   function textShardPath(entry) {
+    if (Object.hasOwn(entry, "originalShard")) return entry.originalShard;
     return Object.hasOwn(statementModules, entry.module) ? statementModules[entry.module] : null;
   }
 
@@ -206,7 +250,7 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
       structuredUnavailable: structured.unavailable };
   }
 
-  return { overview, search, load, hasDeferredStatement, statement, presentation };
+  return { overview, search, region, load, hasDeferredStatement, statement, presentation };
 }
 
 export const catalogData = createCatalogData();
