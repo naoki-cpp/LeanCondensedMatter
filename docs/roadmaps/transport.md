@@ -307,7 +307,7 @@ conserves the unweighted sum for every input iff total incoming and outgoing
 weights agree at each state (`sum_finiteCollision_eq_zero_iff`). Symmetry
 suffices but is not necessary. This kinetic statement is not the SCBA Ward identity.
 
-On the [Fermi circle](../../LeanCondensedMatter/Transport/Analysis/FermiSurface.lean),
+On the [Fermi circle](../../LeanCondensedMatter/Transport/Analysis/FermiCircle.lean),
 let `⟨·⟩` be the normalized angular mean and `w` a continuous kernel:
 
 ```text

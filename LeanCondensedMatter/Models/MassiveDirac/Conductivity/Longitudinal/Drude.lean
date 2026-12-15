@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.RelaxationTime
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate
 import LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface
-import LeanCondensedMatter.Transport.Analysis.FermiSurface
+import LeanCondensedMatter.Transport.Analysis.FermiCircle
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp

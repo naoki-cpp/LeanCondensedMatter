@@ -1,6 +1,7 @@
+import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface
 import LeanCondensedMatter.Transport.Analysis.RelaxationTime
-import LeanCondensedMatter.Transport.Analysis.FermiSurface
+import LeanCondensedMatter.Transport.Analysis.RadialDensityOfStates
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -52,7 +53,7 @@ closed form below use the strict metallic regime, where the Fermi circle and rad
 nonzero. -/
 def upperBandFermiSurfaceDensityOfStates
     (hbar v m fermiEnergy : ℝ) : ℝ :=
-  radialDensityOfStates2D hbar (metallicFermiRadius v m fermiEnergy)
+  radialDensityOfStates 2 (Real.pi * momentumMeasurePrefactor hbar) (metallicFermiRadius v m fermiEnergy)
     (radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy))
 
 /-- In the strict metallic regime `|m| < ε_F`, the Fermi-circle Jacobian gives the single-cone
@@ -67,10 +68,11 @@ theorem upperBandFermiSurfaceDensityOfStates_eq
       fermiEnergy / (2 * Real.pi * hbar ^ 2 * v ^ 2) := by
   have hF := (abs_nonneg m).trans_lt hmF
   have hp := metallicFermiRadius_pos v m fermiEnergy hv hmF
-  rw [upperBandFermiSurfaceDensityOfStates, radialDensityOfStates2D_eq,
+  rw [upperBandFermiSurfaceDensityOfStates, radialDensityOfStates,
     radialEnergyDerivative, energy_metallicFermiRadius v m fermiEnergy hv hmF.le,
     abs_of_pos (div_pos (mul_pos (sq_pos_of_ne_zero hv) hp) hF)]
   unfold momentumMeasurePrefactor
+  norm_num
   field_simp [hhbar, hv, hp.ne', hF.ne', Real.pi_ne_zero]
 
 /-- Zero-temperature Fermi-surface relaxation-time-approximation benchmark for the longitudinal
@@ -118,7 +120,8 @@ theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_pos
       e hbar v m fermiEnergy transportLifetime := by
   apply fermiSurfaceRelaxationTimeConductivity_pos
   · exact he
-  · exact radialDensityOfStates2D_pos hbar _ _ hhbar
+  · exact radialDensityOfStates_pos 2 _ _ _ (by norm_num)
+      (mul_pos Real.pi_pos (momentumMeasurePrefactor_pos hbar hhbar))
       (metallicFermiRadius_pos v m fermiEnergy hv hmF)
       (sq_pos_iff.mp (radialEnergyDerivative_sq_metallicFermiRadius_pos v m fermiEnergy hv hmF))
   · exact isotropicFermiSurfaceMeanSquareVelocityX_pos v m fermiEnergy hv hmF

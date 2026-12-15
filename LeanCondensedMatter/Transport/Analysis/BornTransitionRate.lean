@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Transport.Analysis.FermiSurface
+import LeanCondensedMatter.Transport.Analysis.RadialDensityOfStates
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Pole
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.Tactic.FieldSimp
