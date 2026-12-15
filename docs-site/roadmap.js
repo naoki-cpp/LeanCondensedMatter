@@ -143,7 +143,7 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
   count.setAttribute("role", "status");
   const search = element("input");
   search.type = "search";
-  search.placeholder = "Search by ID, topic, module or declaration…";
+  search.placeholder = "Search research targets…";
   search.setAttribute("aria-label", "Search research targets");
   const order = selector("Target ID", [["title", "Title A–Z"], ["open", "Most open milestones"]]);
   order.setAttribute("aria-label", "Sort targets");
