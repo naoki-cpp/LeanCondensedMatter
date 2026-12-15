@@ -976,11 +976,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Finite configurations and nonnegative intervals: entire unnormalized one- and two-insertion traces. The two-cut convolution assumes measurable, locally bounded integrands matching the trace at strictly decreasing interaction times, including insertion ties. Formal bilinears use stable order"
+          "scope": "Finite configurations and nonnegative intervals: entire unnormalized one- and two-insertion traces. For two neutral fermion bilinears with number-conserving quartic interaction, the free partition function times each Dyson coefficient equals the corresponding trace coefficient for 0 ≤ τ′ ≤ τ ≤ β"
         },
         {
           "status": "idea",
-          "scope": "Match fermionic insertion coefficients to interacting traces with the correct signs and free normalization, divide by the partition ratio near zero coupling and extend to arbitrary insertion counts"
+          "scope": "Identify the normalized connected series near zero coupling; extend the trace identity to charged fields and arbitrary insertion counts"
         }
       ],
       "details": {
