@@ -44,7 +44,7 @@ theorem boundedChargeResponseData_eq_properCurrent
     ({ measured := boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured
        source := boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source
        observableVariation := boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source } : ResponseChannel (Common.FiniteHilbertFock (Occupation Site))) =
-      ResponseChannel.ofDisplacement hbar (boundedHoppingHamiltonian K)
+      ResponseChannel.ofDisplacement hbar (boundedOneBodyOperator K)
         (boundedOneBodyOperator ((q : ℂ) • SiteGeometry.directionalPosition geometry measured))
         (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source) 1 := by
   let X := SiteGeometry.directionalPosition geometry measured
@@ -89,7 +89,7 @@ theorem finiteTimeGeometricConductivity_linearMixing
     (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
     (geometry : Site → E) (direction : I → E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (q β ω η T : ℝ) (hT : 0 ≤ T)
-    (hHamiltonian : system.hamiltonian.1 = boundedHoppingHamiltonian K)
+    (hHamiltonian : system.hamiltonian.1 = boundedOneBodyOperator K)
     (p : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E)
     (hposition : ∀ x, geometry (p x) = L (geometry x) + a)
     (hK : ∀ x y, K.amplitude (p x) (p y) = K.amplitude x y)
@@ -110,7 +110,7 @@ theorem finiteTimeGeometricConductivity_linearMixing
   let C := fun i j => boundedMixedDirectionalContact geometry (system.hbar : ℂ) (q : ℂ) K (direction i) (direction j)
   have hH : Φ system.hamiltonian.1 = system.hamiltonian.1 := by
     rw [hHamiltonian]
-    exact boundedHoppingHamiltonian_siteCovariance K p Φ.toAlgEquiv.toLinearMap hK hUnit
+    exact boundedOneBodyOperator_siteCovariance K p Φ.toAlgEquiv.toLinearMap hK hUnit
   have hHinv : Φ.symm system.hamiltonian.1 = system.hamiltonian.1 := by
     calc
       _ = Φ.symm (Φ system.hamiltonian.1) := congrArg Φ.symm hH.symm
@@ -165,7 +165,7 @@ theorem finiteTimeCrystalConductivity_pointGroup
     (volume : PositiveVolume)
     (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation X.Site)))
     (K : (X.Site →₀ ℂ) →ₗ[ℂ] (X.Site →₀ ℂ)) (q β ω η T : ℝ) (hT : 0 ≤ T)
-    (hHamiltonian : system.hamiltonian.1 = boundedHoppingHamiltonian K)
+    (hHamiltonian : system.hamiltonian.1 = boundedOneBodyOperator K)
     (hLift : ∃ s : X.symmetryGroup,
       X.symmetryLinearPartHom (V := V) s = (g : V ≃ₗᵢ[ℝ] V) ∧
       ∀ x y : X.Site, K.amplitude (s • x) (s • y) = K.amplitude x y) :

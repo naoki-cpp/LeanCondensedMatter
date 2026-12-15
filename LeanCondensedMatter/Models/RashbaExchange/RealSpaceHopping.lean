@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.QuantumTheory.SpinfulModes
-import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 
 set_option linter.style.header false
 
@@ -31,7 +31,7 @@ geometries nor a periodic-boundary position operator is asserted.
 namespace QuantumTheory.Models.RashbaExchange
 
 open QuantumTheory.SpinfulModes
-open SecondQuantization.Fermionic.Lattice
+open SecondQuantization.Fermionic
 
 noncomputable section
 
@@ -91,8 +91,8 @@ theorem realSpaceRashbaHamiltonian_isSelfAdjoint [Fintype Site] [LinearOrder Sit
     (geometry : Site → (ℝ × ℝ))
     (bond : Site → Site → Option (ℝ × ℝ))
     (onsite exchange : Site → ℝ) :
-    IsSelfAdjoint (boundedHoppingHamiltonian (realSpaceRashbaHopping geometry bond onsite exchange)) :=
-  isSelfAdjoint_boundedHoppingHamiltonian _
+    IsSelfAdjoint (boundedOneBodyOperator (realSpaceRashbaHopping geometry bond onsite exchange)) :=
+  isSelfAdjoint_boundedOneBodyOperator _
     (realSpaceRashbaHopping_hasHermitianAmplitudes geometry bond onsite exchange)
 
 /-! ## Open rectangular square-lattice specialization -/

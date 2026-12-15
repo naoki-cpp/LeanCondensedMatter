@@ -23,9 +23,11 @@ where `J₁ = -∂ₐ² H(0)`. The one-particle operators and their algebraic de
 bounded one-body realization. Hermitian hopping amplitudes and real physical parameters
 make the zero-source current self-adjoint.
 
-The source derivative remains complexified and algebraic. Observable-variation response
-theorems consuming the resulting current and contact operators live downstream in
-`Fermionic.Transport`.
+The sign agrees with Nourafkan and Tremblay, arXiv:1807.03852, Eqs. (12), (14).
+These are bare, complexified derivatives, not dressed vertices or conductivities.
+A physical independent link has distinct endpoints. An exact-difference source
+leaves onsite entries unchanged, even if the algebraic formula at x = y has
+nonzero contact for an independently varied parameter.
 -/
 
 noncomputable section

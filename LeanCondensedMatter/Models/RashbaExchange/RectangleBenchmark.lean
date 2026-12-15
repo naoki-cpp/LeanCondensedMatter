@@ -18,7 +18,7 @@ spin `σ_z / 2` as in the reference. No bulk or DC limit is taken.
 namespace QuantumTheory.Models.RashbaExchange
 
 open QuantumTheory.SpinfulModes QuantumTheory.LinearResponse
-open SecondQuantization SecondQuantization.Fermionic SecondQuantization.Fermionic.Lattice SecondQuantization.Fermionic.Transport
+open SecondQuantization SecondQuantization.Fermionic SecondQuantization.Fermionic.Transport
 open SecondQuantization.Fermionic.AlgebraicFock (finiteSecondQuantization
   finiteSecondQuantization_ofAlgebraic)
 
@@ -45,7 +45,7 @@ def hopping : (SpinfulMode Site →₀ ℂ) →ₗ[ℂ] (SpinfulMode Site →₀
   realSpaceRashbaHopping geometry (rectangularRashbaBonds params 1 1)
     (fun _ => 4) (fun _ => 1 / 2)
 
-theorem hopping_isSelfAdjoint : IsSelfAdjoint (boundedHoppingHamiltonian hopping) :=
+theorem hopping_isSelfAdjoint : IsSelfAdjoint (boundedOneBodyOperator hopping) :=
   realSpaceRashbaHamiltonian_isSelfAdjoint geometry (rectangularRashbaBonds params 1 1)
     (fun _ => 4) (fun _ => 1 / 2)
 

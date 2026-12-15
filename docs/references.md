@@ -497,6 +497,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Eqs. (3)–(5) motivate proper orbital current through the derivative of symmetrized orbital displacement. The torque-dipole correction arises from differentiating displacement.
   - **Scope and assumptions:** Position domains, boundaries and averaging must be controlled before identifying the derivative with measured transport.
 
+- **Berkolaiko.** [Nodal count of graph eigenfunctions via magnetic perturbation](https://doi.org/10.2140/apde.2013.6.1213).
+  - **Basis and significance:** [Section 2, Eqs. (6)–(7)](https://arxiv.org/pdf/1110.5373#page=3) uses antisymmetric edge phases and defines the cycle flux modulo 2π. Exact site differences sum to zero around a cycle.
+  - **Scope and assumptions:** A finite-site scalar conjugation cannot model a nontrivial loop flux. The physical gauge comparison assumes real phases on a graph with Hermitian hopping.
+
 - **Aase et al.** [Orbital currents in lattice multiorbital systems: Continuity equation, torques, and RKKY interaction](https://doi.org/10.1103/PhysRevB.110.104423).
   - **Basis and significance:** Eqs. (5)–(8) distinguish a gauge-derived site-centered current from local torque in multiorbital hopping.
   - **Scope and assumptions:** Site-centered and oriented-bond conventions require an explicit comparison in the continuity equation.

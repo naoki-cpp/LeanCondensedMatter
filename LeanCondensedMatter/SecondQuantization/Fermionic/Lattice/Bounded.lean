@@ -8,20 +8,11 @@ set_option linter.style.header false
 /-!
 # Bounded finite-lattice bridge for fermionic current response
 
-The foundational current is defined on the basis-independent algebraic exterior Fock space over an
-arbitrary locally finite lattice. Here the site type is explicitly finite. The canonical site basis
-identifies that exterior Fock representation with the occupation-subset representation, and the
-finite-Hilbert transport turns every algebraic endomorphism into a bounded operator.
-
-The one-body Lie homomorphism and matrix-unit identities are supplied by the
-algebraic Fock finite-Hilbert realization. This module specializes that realization
-to hopping Hamiltonians, bond currents, Peierls coupling and site relabeling.
-
-The resulting Hilbert space contains all occupation sectors of the finite site cutoff. No fixed
-particle-number sector is required for boundedness because the complete finite-lattice fermionic
-Fock space is finite-dimensional. This layer does not take a thermodynamic limit and does not claim
-that a current-current susceptibility alone is a complete conductivity formula; observable
-variation/contact terms belong to the conductivity-response layer.
+`QuantumTheory.PeierlsLattice` supplies the one-particle currents. The finite-Hilbert
+`boundedOneBodyOperator` lifts them to the full occupation Fock space
+without a fixed particle-number sector. Site relabeling uses the exterior
+unitary, including the sign of occupied modes crossing one another.
+There is no thermodynamic or conductivity limit.
 -/
 
 namespace SecondQuantization
@@ -41,11 +32,6 @@ variable {Site : Type*} [LinearOrder Site]
 section FiniteLattice
 
 variable [Fintype Site]
-
-/-- Bounded many-particle hopping Hamiltonian on the finite-lattice Hilbert Fock space. -/
-noncomputable def boundedHoppingHamiltonian (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
-    Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site) :=
-  boundedOneBodyOperator K
 
 /-- Bounded oriented bond-current observable on the finite-lattice Hilbert Fock space. -/
 noncomputable def boundedBondCurrent (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
@@ -78,34 +64,21 @@ theorem boundedBondCurrent_swap (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ]
   simp only [boundedBondCurrent, LinearMap.oneParticleBondCurrent_eq_smul_bondOperator,
     K.bondOperator_swap x y, smul_neg, map_neg]
 
-/-- The existing finite-lattice hopping Hamiltonian is self-adjoint whenever
-its one-particle hopping amplitudes are Hermitian. -/
-theorem isSelfAdjoint_boundedHoppingHamiltonian
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hK : K.HasHermitianAmplitudes) :
-    IsSelfAdjoint (boundedHoppingHamiltonian K) := by
-  rw [isSelfAdjoint_iff]
-  exact AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix _ _ _ hK
-
-/-- The finite hopping Hamiltonian is the amplitude-weighted sum of bounded
-second-quantized matrix units. -/
-theorem boundedHoppingHamiltonian_eq_sum_matrixUnit (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
-    boundedHoppingHamiltonian K =
-      ∑ x : Site, ∑ y : Site, K.amplitude x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) := by
-  change boundedOneBodyOperator K = _
-  simpa only [LinearMap.amplitude, map_sum, map_smul] using
-    congrArg (fun A => boundedOneBodyOperator (Site := Site) A) (Finsupp.eq_sum_matrixUnit K)
-
 /-- A site relabeling that preserves the hopping amplitudes fixes the full
 finite fermionic hopping Hamiltonian, not only its one-particle matrix. -/
-theorem boundedHoppingHamiltonian_siteCovariance
+theorem boundedOneBodyOperator_siteCovariance
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (p : Equiv.Perm Site)
     (Φ : (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)) →ₗ[ℂ]
       (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)))
     (hK : ∀ x y, K.amplitude (p x) (p y) = K.amplitude x y)
     (hUnit : ∀ x y, Φ (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
       boundedOneBodyOperator (Finsupp.matrixUnit (p x) (p y))) :
-    Φ (boundedHoppingHamiltonian K) = boundedHoppingHamiltonian K := by
-  rw [boundedHoppingHamiltonian_eq_sum_matrixUnit]
+    Φ (boundedOneBodyOperator K) = boundedOneBodyOperator K := by
+  have expand : boundedOneBodyOperator K =
+      ∑ x : Site, ∑ y : Site, K.amplitude x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) := by
+    simpa only [LinearMap.amplitude, map_sum, map_smul] using
+      congrArg (fun A => boundedOneBodyOperator (Site := Site) A) (Finsupp.eq_sum_matrixUnit K)
+  rw [expand]
   simp only [map_sum, map_smul, hUnit]
   refine Fintype.sum_equiv p _ _ ?_
   intro x
@@ -143,29 +116,16 @@ theorem exists_unitary_sitePermutation
     have hi : f (b₀ i) = b₀ (p i) := hket i
     rw [hj i, hi, hj (p i)]
     exact b.equiv_apply_basis b p i
-  have hmatrix (x y : Site) :
-      f.comp (Finsupp.matrixUnit x y) = (Finsupp.matrixUnit (p x) (p y)).comp f := by
-    apply b₀.ext
-    intro z
-    change f (Finsupp.matrixUnit x y (Finsupp.single z (1 : ℂ))) =
-      Finsupp.matrixUnit (p x) (p y) (f (Finsupp.single z (1 : ℂ)))
-    change f (Finsupp.single x ((Finsupp.single z (1 : ℂ)) y)) =
-      Finsupp.single (p x) (f (Finsupp.single z (1 : ℂ)) (p y))
-    rw [hket z]
-    by_cases h : z = y
-    · subst z
-      simp only [Finsupp.single_eq_same]
-      exact hket x
-    · have hyz : y ≠ z := Ne.symm h
-      have hp : p y ≠ p z := fun heq => hyz (p.injective heq)
-      simp [Finsupp.single_eq_of_ne hyz,
-        Finsupp.single_eq_of_ne hp]
   refine ⟨AlgebraicFock.finiteHilbertMap b b e, ?_⟩
   intro x y
-  exact AlgebraicFock.finiteHilbertMap_conj_dGamma_of_basis b₀ b j.toLinearMap hj
-    e f hf (Finsupp.matrixUnit x y) (Finsupp.matrixUnit (p x) (p y))
-    (fun w => DFunLike.congr_fun (hmatrix x y) w)
-
+  apply AlgebraicFock.finiteHilbertMap_conj_dGamma_of_basis b₀ b j.toLinearMap hj e f hf
+  intro w
+  change Finsupp.domLCongr (R := ℂ) p (Finsupp.single x (w y)) =
+    Finsupp.single (p x) (Finsupp.domLCongr (R := ℂ) p w (p y))
+  have hy : Finsupp.domLCongr (R := ℂ) p w (p y) = w y := by
+    change w (p.symm (p y)) = w y
+    rw [Equiv.symm_apply_apply]
+  rw [Finsupp.domLCongr_single, hy]
 
 end FiniteLattice
 
