@@ -216,7 +216,9 @@ theorem hasDerivAt_finiteLehmannTableComplexEnergyResponse
   simp only [r, Finset.sum_filter]
   apply Finset.sum_congr rfl
   intro mn _
-  by_cases hd : ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z = 0 <;> simp [hd]
+  by_cases hd : ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z = 0
+  · rw [if_neg (not_not_intro hd), hd, zero_pow (Nat.succ_ne_zero 1), div_zero]
+  · rw [if_pos hd]
 
 /-- Static derivative after cancellation of the total zero-energy residue. -/
 theorem deriv_finiteLehmannTableComplexEnergyResponse_zero
