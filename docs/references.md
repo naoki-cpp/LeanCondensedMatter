@@ -110,16 +110,14 @@ Annotated reference list. One entry per source: full citation, what it is used f
     Eqs. (6a,b)–(7)](https://arxiv.org/pdf/1511.07413#page=3), the Ψ prefactor is double
     the X prefactor and multiplies a real part: this is the same pairing as `z + conj z`
     with a common prefactor. The physical weights are model-specific.
-  - **Benchmark-only bridge:** `Hall/GaussianCrossedBenchmark.lean` checks algebraically that the
-    non-crossing skew Eq. (12c) plus the crossed Eq. (17) target gives full skew Eq. (18),
-    and that intrinsic Eq. (12a) + side-jump Eq. (12b) + skew Eq. (18) gives total Eq. (4).
-    Neither identity evaluates the finite-broadening crossed `X/Ψ` integrals or proves their
-    required sequential limits.
-  - **Eq. (18) source caveat:** The arXiv v3 PDF as displayed appears to omit the mass
-    factor `m` in the numerator of Eq. (18). The project's skew benchmark is instead
-    the mass-odd expression derived by adding the paper's Eqs. (12c) and (17). The
-    Lean theorem documents this discrepancy and proves mass-reversal parity; it does
-    not silently treat the displayed Eq. (18) as an identical formula.
+  - **White-noise benchmark:** [Eq. (18)](https://arxiv.org/pdf/1504.03658v3#page=5) displays
+    no mass factor in the numerator. Adding Eqs. (12c) and (17) instead gives an odd skew
+    contribution with that factor. This also follows by setting α₁=α₂=0 in the later
+    [Eq. (B2)](https://arxiv.org/pdf/1710.09354#page=12) and adding
+    [Eq. (47)](https://arxiv.org/pdf/1710.09354#page=8). The resulting total agrees with
+    Eq. (48) for α(φ)=α₀, not a general correlated disorder kernel.
+    The Bessel integral in Eq. (16a) is a reference limit, not a proven reduction of the
+    finite-broadening crossed conductivity.
 
 - **L. Smrčka and P. Středa.** “Transport coefficients in strong magnetic fields.” *Journal of
   Physics C: Solid State Physics* **10**(12), 2153–2161 (1977). DOI:
@@ -803,6 +801,7 @@ The sources below identify mathematical results, physical modeling choices and n
 
 - **NIST.** [Digital Library of Mathematical Functions](https://dlmf.nist.gov/).
   - **Basis and significance:** Sections 5.4, 10.4, 10.8, 10.9 give harmonic-number/Bessel series, reflection and angular integral formulas; §26.8 gives x^n=ΣS(n,k)(x)_k.
+  - [Eq. (10.5.2)](https://dlmf.nist.gov/10.5.E2) fixes the positive sign of J₁Y₀−J₀Y₁=2/(πs) for s>0 in the crossed-X moment.
   - **Scope and assumptions:** Branches, domains, factorial normalizations and analytic convergence must match.
 
 - **Teschl.** [Mathematical Methods in Quantum Mechanics](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf).

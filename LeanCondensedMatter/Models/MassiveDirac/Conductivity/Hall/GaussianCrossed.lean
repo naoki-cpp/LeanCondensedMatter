@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
-import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedBenchmark
+import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.MasslessX
 
@@ -8,19 +8,11 @@ set_option linter.style.header false
 /-!
 # Physically normalized Gaussian crossed Hall contribution
 
-This module is the conductivity-normalization boundary for the regulated massive-Dirac Gaussian
-crossed `X` / `Psi` real-space contributions. The upstream Středa layer already attaches the two
-Gaussian disorder correlators and each real-space Fourier block already carries its own physical
-momentum measure `d²p / (2πℏ)²`. Consequently this layer restores only
-
-- the two physical charge-current scales, giving `(e v)²`; and
-- the trace-only Bastin prefactor `ℏ / (2π)`.
-
-It deliberately does not attach the combined trace-and-momentum normalization, which would insert an
-additional momentum-measure factor. The result remains the regulated ordered measured-`x`,
-source-`y` crossed conductivity contribution. No real-space or momentum-cutoff removal,
-zero-broadening or weak-disorder limit, closed `X` value, or `Psi = 0` conductivity evaluation is
-claimed here.
+For the regulated counterpart of [Ado et al., Eqs. (13)–(15)](https://arxiv.org/pdf/1504.03658#page=4),
+the upstream Fourier blocks already contain `d²p/(2πℏ)²`, and the real-space integral
+already carries both disorder correlators. Restore only the two charge-current factors
+`(e v)²` and the trace prefactor `ℏ/(2π)`. Neither the leading-order current replacement
+in Eq. (14) nor the clean propagator in Eq. (15) is a finite-regulator identity.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
