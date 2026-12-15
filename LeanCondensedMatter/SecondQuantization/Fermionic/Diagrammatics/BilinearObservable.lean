@@ -320,7 +320,8 @@ theorem bilinearObservableDysonCoefficient_eq_four_fields
           (pairedObservableExternalLabels p.1.1 p.1.2 p.2.1 p.2.2)
           (Common.pairedExternalTimes τ τ')))]
   simp_rw [intervalIntegral.orderedSimplexIntegral_smul]
-  simpa only [Fintype.sum_prod_type, externalInsertionVertexDysonCoefficient]
+  simp only [Fintype.sum_prod_type, externalInsertionVertexDysonCoefficient,
+    intervalIntegral.orderedSimplexIntegral_smul]
 
 
 
@@ -344,8 +345,12 @@ theorem bilinearObservableDysonCoefficient_eq_shiftedDispersion
       bilinearObservableDysonCoefficient (fun i => ε i - μ) β 0 τ τ' g leftKernel rightKernel n := by
   rw [bilinearObservableDysonCoefficient_eq_four_fields,
     bilinearObservableDysonCoefficient_eq_four_fields]
-  simp_rw [externalInsertionVertexDysonCoefficient_eq_shiftedDispersion ε β μ,
-    externalFieldFamilyChemicalPotentialFactor_pairedObservable, one_mul]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+    Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
+  have h := externalInsertionVertexDysonCoefficient_eq_shiftedDispersion (E := 2)
+    ε β μ g (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') n
+  rw [externalFieldFamilyChemicalPotentialFactor_pairedObservable μ τ τ' i j k l, one_mul] at h
+  exact congrArg (fun z : ℂ => (leftKernel i j * rightKernel k l) * z) h
 
 /-- Formal series of the independently integrated stable two-observable coefficients. -/
 noncomputable def bilinearObservableDysonSeries
