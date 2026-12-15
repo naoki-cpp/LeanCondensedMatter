@@ -512,6 +512,14 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** [Sections IV.A–B](https://arxiv.org/pdf/1612.06865#page=5) give the Born double commutator (24) and resolve the switched integral (26) into on-shell (27) and principal-value (28) terms.
   - **Scope and assumptions:** The finite gain-minus-loss sum conserves occupation for balanced row and column sums. This does not imply detailed balance or a continuum Boltzmann limit.
 
+- **Ajanki, Erdős and Krüger.** [Stability of the matrix Dyson equation and random matrices with correlations](https://arxiv.org/abs/1604.08188).
+  - **Basis and significance:** [Eqs. (1.2)–(1.3)](https://arxiv.org/pdf/1604.08188#page=2) use one unknown `M = −G` and a fixed centered self-energy map. Its adjoint compatibility (§2.1) lets the same map act on both spectral sides.
+  - **Scope and assumptions:** The finite ensemble's raw map `C₂(X) = E[V X V]` agrees with this covariance for `E[V] = 0`. The resulting Green operator need not equal the exact finite average.
+
+- **Helton, Rashidi Far and Speicher.** [Operator-valued semicircular elements: solving a quadratic matrix equation with positivity constraints](https://arxiv.org/abs/math/0703510).
+  - **Basis and significance:** With `W = iGᴿ` and `V = −i(zI − H₀)`, [Eqs. (2.1)–(2.2) and Theorem 2.1](https://arxiv.org/pdf/math/0703510#page=4) give a Green-operator iteration and the bound `‖Gᴿ‖ ≤ 1/Im z`.
+  - **Scope and assumptions:** Their analytic map preserves the strict right half-plane. The finite ensemble can have singular `C₂(I)`; the project instead contracts the self-energy on a closed dissipative set when `‖C₂‖ < (Im z)²`.
+
 - **Alt, Erdős and Krüger.** [The Dyson equation with linear self-energy: spectral bands, edges and cusps](https://arxiv.org/abs/1804.07752).
   - **Basis and significance:** Eq. (1.1) writes −m⁻¹=zI−a+S[m]. With m=−G this becomes G⁻¹=zI−H₀−S[G], separating the linear self-energy map from the nonlinear fixed point.
   - **Scope and assumptions:** Existence, uniqueness and spectral properties need positivity and half-plane hypotheses.
