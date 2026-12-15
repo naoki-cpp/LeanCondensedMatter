@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction
+import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Moment
 import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -40,13 +40,13 @@ theorem iteratedDeriv_clog_eq_factorial_mul_coeff_logOf
       (n.factorial : ℂ) * PowerSeries.coeff n (PowerSeries.logOf Z) := by
   have hFanalytic : AnalyticAt ℂ F 0 := hseries.analyticAt
   obtain ⟨r, hseriesBall⟩ := hseries
+  have hTaylor : taylorSeries F = Z := by
+    rw [taylorSeries_eq_mk_of_hasFPowerSeriesAt hseriesBall.hasFPowerSeriesAt]
+    ext n
+    rw [coeff_mk, hcoeff n]
   have hmoment (m : ℕ) :
       iteratedDeriv m F 0 = PowerSeries.egfCoeff Z m := by
-    rw [PowerSeries.egfCoeff, ← hcoeff m]
-    have hfactor := hseriesBall.factorial_smul (1 : ℂ) m
-    rw [iteratedDeriv_eq_iteratedFDeriv, ← hfactor]
-    rw [FormalMultilinearSeries.apply_eq_pow_smul_coeff]
-    simp only [one_pow, one_smul, nsmul_eq_mul]
+    rw [← hTaylor, egfCoeff_taylorSeries]
   let G : ℂ → ℂ := fun z => Complex.log (F z)
   have hlog : HasFPowerSeriesAt Complex.log
       (FormalMultilinearSeries.ofScalars ℂ (fun m => -(-1 : ℂ) ^ m / m)) (F 0) := by
