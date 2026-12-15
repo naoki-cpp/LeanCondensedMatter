@@ -197,6 +197,12 @@ class CatalogTests(unittest.TestCase):
             export_explorer_data(rows, destination)
             summary = json.loads((destination / "module-summary.json").read_bytes())
             self.assertEqual(summary["version"], 1)
+            path = summary["directoryPath"]
+            payload = (destination / path).read_bytes()
+            self.assertEqual(Path(path).stem, sha256(payload).hexdigest())
+            directory = json.loads(payload)
+            self.assertEqual({row[0] for row in directory["entries"]}, {row["name"] for row in rows})
+            self.assertTrue(all(len(row) == 4 for row in directory["entries"]))
             for group in summary["groups"]:
                 path = group.pop("path")
                 payload = (destination / path).read_bytes()

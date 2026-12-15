@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildGraphScene } from "../graph-layout.js";
+import { buildGraphScene, loadGraphNeighborhood } from "../graph-layout.js";
 
 function catalog(edges) {
   const entries = new Map();
@@ -41,4 +41,26 @@ test("scene is deterministic and caps dense neighborhoods", () => {
   assert.equal(scene.truncated, true);
   assert.deepEqual(buildGraphScene(new Map([...entries].reverse()), { root: "root" }), scene);
   assert.equal(new Set([...scene.positions.values()].map((p) => `${p.x}:${p.y}`)).size, 80);
+});
+
+test("lazy traversal preserves full scene, including cap, cycles and filters", async () => {
+  const entries = catalog([["root", "a"], ["a", "b"], ["b", "root"],
+    ["consumer", "root"], ["root", "hidden"], ["consumer", "b"],
+    ...Array.from({ length: 12 }, (_, i) => ["a", "leaf" + i])]);
+  entries.get("a").dependencies.push("missing");
+  for (const direction of ["both", "dependencies", "consumers"]) {
+    for (const depth of [1, 2, 4]) {
+      for (const maxNodes of [3, 80]) {
+        const options = { root: "root", direction, depth, maxNodes, accepts: (name) => name !== "hidden" };
+        const calls = [];
+        const { rows, neighborhood } = await loadGraphNeighborhood(entries, async (name) => {
+          calls.push(name);
+          return entries.get(name);
+        }, options);
+        assert.deepEqual(buildGraphScene(rows, { ...options, neighborhood }), buildGraphScene(entries, options));
+        assert.equal(new Set(calls).size, calls.length);
+        assert.deepEqual(new Set(calls), new Set(neighborhood.levels.keys()));
+      }
+    }
+  }
 });
