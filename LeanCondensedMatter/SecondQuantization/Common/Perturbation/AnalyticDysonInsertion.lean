@@ -288,6 +288,46 @@ theorem orderedSimplexTwoCutIntegral_interactionPicture_trace
     one_mul]
   rw [show -β + d = -(β - d) by ring, show -d + c = -(d - c) by ring]
 
+/-- A globally measurable one-insertion integrand gives the thermal trace
+coefficient by splitting at the insertion time. -/
+theorem orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff
+    (energy : Config → ℝ)
+    (V A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (n : ℕ) {c β : ℝ} (hc : 0 ≤ c) (hcβ : c ≤ β)
+    (f : (Fin n → ℝ) → ℂ) (hf : intervalIntegral.MeasurableLocallyBounded f)
+    (h : ∀ σ : Fin n → ℝ, StrictAnti σ → (∀ i, σ i < β) →
+      let k := intervalIntegral.orderedSimplexAboveCutCount c σ
+      let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
+      f σ = ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (continuousDiagonalEvolution energy (-β) *
+          ((xs.take k).prod * continuousInteractionPicture energy A c * (xs.drop k).prod))) :
+    intervalIntegral.orderedSimplexIntegral n β f =
+      dysonOneInsertionTraceCoeff energy V (finiteContinuousOperatorAlgEquiv A) (β - c) c n := by
+  let branch (k : ℕ) (σ : Fin n → ℝ) :=
+    let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
+    ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (continuousDiagonalEvolution energy (-β) *
+        ((xs.take k).prod * continuousInteractionPicture energy A c * (xs.drop k).prod))
+  have hbranch (k : ℕ) : intervalIntegral.MeasurableLocallyBounded (branch k) := by
+    let g (i : Fin n) (σ : Fin n → ℝ) := -continuousInteractionPicture energy V (σ i)
+    have hprod (l : List (Fin n)) : Continuous (fun σ => (l.map (fun i => g i σ)).prod) := by
+      refine continuous_list_prod (f := g) l fun i _ => ?_
+      exact ((continuous_continuousInteractionPicture energy V).comp (continuous_apply i)).neg
+    apply intervalIntegral.Continuous.measurableLocallyBounded
+    unfold branch
+    simp only [List.ofFn_eq_map, ← List.map_drop, ← List.map_take]
+    let l := List.finRange n
+    exact ContinuousLinearMap.finiteDimensionalOperatorTrace.continuous.comp
+      (continuous_const.mul (((hprod (l.take k)).mul continuous_const).mul (hprod (l.drop k))))
+  rw [intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq n hc hcβ f hf
+    branch (fun k _ => hbranch k) h]
+  unfold dysonOneInsertionTraceCoeff
+  rw [map_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  exact orderedSimplexCutIntegral_interactionPicture_trace energy V A n k
+    (Nat.le_of_lt_succ (Finset.mem_range.mp hk)) c β
+
 /-- A measurable locally bounded integrand agreeing with the ordered
 two-insertion product on the strict time chamber has the full thermal
 trace coefficient. Its branch is selected by the two cumulative cut
