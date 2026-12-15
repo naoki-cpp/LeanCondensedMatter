@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core
-import LeanCondensedMatter.Models.MassiveDirac.Disorder.TMatrix.ScalarImpurity
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.Green
 
@@ -109,21 +108,20 @@ theorem matrixOperator_finiteCutoffContinuumBornDysonGreenLoopMatrix_zero_disord
 /-- Under the explicit convention `W = n_imp v_imp²`, the quadratic clean-loop coefficient of
 the scalar-impurity T-matrix self-energy is exactly the existing finite-cutoff continuum Born
 self-energy. The linear mean-potential term `n_imp v_imp I` is not included in this identity. -/
-theorem ScalarImpurityParameters.quadraticCleanLoopSelfEnergy_eq_finiteCutoffContinuumBornSelfEnergyOfRegulator
-    (params : ScalarImpurityParameters)
+theorem quadraticCleanLoopSelfEnergy_eq_finiteCutoffContinuumBornSelfEnergyOfRegulator
+    (impurityDensity impurityStrength : ℝ)
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
-    (hbroadening : broadening ≠ 0)
-    (hdisorder : disorderStrength = params.impurityDensity * params.impurityStrength ^ 2) :
-    ((((params.impurityDensity * params.impurityStrength ^ 2 : ℝ) : ℂ))) •
+    (v m probeEnergy broadening hbar pMax : ℝ)
+    (hbroadening : broadening ≠ 0) :
+    ((impurityDensity * impurityStrength ^ 2 : ℝ) : ℂ) •
         (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
           (finiteCutoffContinuumBornDysonGreenLoopMatrix
             side v m probeEnergy broadening 0 hbar pMax) =
       finiteCutoffContinuumBornSelfEnergyOfRegulator
-        v m probeEnergy (side.regulator broadening) disorderStrength hbar pMax := by
+        v m probeEnergy (side.regulator broadening) (impurityDensity * impurityStrength ^ 2) hbar pMax := by
   rw [matrixOperator_finiteCutoffContinuumBornDysonGreenLoopMatrix_zero_disorder_eq
     side v m probeEnergy broadening hbar pMax hbroadening]
-  rw [finiteCutoffContinuumBornSelfEnergyOfRegulator, hdisorder, smul_smul, ← Complex.ofReal_mul]
+  rw [finiteCutoffContinuumBornSelfEnergyOfRegulator, smul_smul, ← Complex.ofReal_mul]
 
 
 end
