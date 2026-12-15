@@ -136,7 +136,8 @@ theorem tendsto_integral_weighted_targetCenteredBastinBandPairContribution_re_be
         interbandPoleRegularFactor (target - source) (block 0 1) (block 1 0) (0, 0)))).re) =
         -2 * Real.pi * (params.signedCharge ^ 2 * berryCurvature params band px py) *
           occupation target := by
-    simp [weight, Complex.mul_re, Complex.mul_im, hfactor] <;> ring
+    simp [weight, Complex.mul_re, Complex.mul_im, hfactor]
+    ring
   rw [hpole] at hre
   simpa only [Function.comp_def, weight, block, target, source, bastinBandPairContribution] using hre
 
