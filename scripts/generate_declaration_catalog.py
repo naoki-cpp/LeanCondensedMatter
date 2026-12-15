@@ -138,14 +138,14 @@ def compact_json(value):
 
 # The Explorer is a projection of the full audit, not another audit artifact.
 EXPLORER_FIELDS = (
-    "kind", "generated", "statement", "docString", "sourceUrl",
+    "kind", "generated", "docString", "sourceUrl",
     "declarationStartLine", "sourceLine", "sourceEndLine", "axioms",
     "terminal", "compiledConsumerCount", "singleCompiledConsumer",
     "retainedMention", "completedMention",
 )
 
 
-def compact_explorer_index(declarations, shards):
+def compact_explorer_index(declarations, shards, statement_modules):
     """Encode each project declaration name once and derive reverse/union edges in the reader."""
     declarations = sorted(declarations, key=lambda row: row["name"])
     names = {row["name"]: i for i, row in enumerate(declarations)}
@@ -172,8 +172,9 @@ def compact_explorer_index(declarations, shards):
             name = declaration["directWrapperOf"]
             row["directWrapperOf"] = names.get(name, name)
         rows.append(row)
-    return {"version": 2, "moduleNames": module_names,
-            "modules": shards, "declarations": rows}
+    return {"version": 3, "moduleNames": module_names,
+            "modules": shards, "statementModules": statement_modules,
+            "declarations": rows}
 
 
 def write_statement_shards(declarations, destination):
@@ -251,8 +252,7 @@ def write_region_indexes(declarations, destination, structured_modules, statemen
         ids = {name: i for i, name in enumerate(names)}
         rows = []
         for declaration in entries:
-            row = {key: declaration[key] for key in EXPLORER_FIELDS
-                   if key != "statement" and key in declaration}
+            row = {key: declaration[key] for key in EXPLORER_FIELDS if key in declaration}
             module = declaration["module"]
             row["name"] = ids[declaration["name"]]
             row["module"] = module_ids[module]
@@ -279,13 +279,10 @@ def write_region_indexes(declarations, destination, structured_modules, statemen
 def export_explorer_data(declarations, destination):
     """Keep searchable metadata in the index and structured statements in module shards."""
     details = {}
-    index = []
-    for declaration in declarations:
-        row = dict(declaration)
-        statement = row.pop("structuredStatement", None)
+    for row in declarations:
+        statement = row.get("structuredStatement")
         if statement is not None:
             details.setdefault(row["module"], {})[row["name"]] = statement
-        index.append(row)
 
     directory = destination / "declaration-details"
     directory.mkdir(parents=True, exist_ok=True)
@@ -298,18 +295,11 @@ def export_explorer_data(declarations, destination):
 
     # Content-addressed shard names let clients detect a publication change
     # instead of accidentally combining incompatible declaration snapshots.
-    (destination / "declaration-index.json").write_bytes(compact_json({
-        "version": 1, "modules": modules, "declarations": index,
-    }))
-    compact = compact_explorer_index(index, modules)
-    (destination / "declaration-index-v2.json").write_bytes(compact_json(compact))
-    compact["version"] = 3
-    compact["statementModules"] = write_statement_shards(declarations, destination)
-    for row in compact["declarations"]:
-        row.pop("statement", None)
+    statement_modules = write_statement_shards(declarations, destination)
+    compact = compact_explorer_index(declarations, modules, statement_modules)
     (destination / "declaration-index-v3.json").write_bytes(compact_json(compact))
     summary = explorer_module_summary(declarations)
-    paths = write_region_indexes(declarations, destination, modules, compact["statementModules"])
+    paths = write_region_indexes(declarations, destination, modules, statement_modules)
     for group in summary["groups"]:
         group["path"] = paths[group["module"]]
     directory = destination / "declaration-directories"

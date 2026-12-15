@@ -119,10 +119,10 @@ class CatalogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             destination = Path(directory)
             export_explorer_data(rows, destination)
-            index_path = destination / "declaration-index.json"
+            index_path = destination / "declaration-index-v3.json"
             original = index_path.read_bytes()
             index = json.loads(original)
-            self.assertEqual(index["version"], 1)
+            self.assertEqual(index["version"], 3)
             self.assertEqual(len(index["modules"]), 2)
             self.assertTrue(all("structuredStatement" not in row
                                 for row in index["declarations"]))
@@ -131,9 +131,9 @@ class CatalogTests(unittest.TestCase):
                 payload = (destination / path).read_bytes()
                 self.assertEqual(Path(path).stem, sha256(payload).hexdigest())
                 shards[module] = json.loads(payload)
-            rebuilt = [dict(row, structuredStatement=shards.get(row["module"], {}).get(row["name"]))
-                       for row in index["declarations"]]
-            self.assertEqual(rebuilt, rows)
+            rebuilt = {row["name"]: shards.get(index["moduleNames"][row["module"]], {}).get(row["name"])
+                       for row in index["declarations"]}
+            self.assertEqual(rebuilt, {row["name"]: row["structuredStatement"] for row in rows})
             export_explorer_data(rows, destination)
             self.assertEqual(index_path.read_bytes(), original)
 
@@ -145,8 +145,8 @@ class CatalogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             destination = Path(directory)
             export_explorer_data(list(reversed(rows)), destination)
-            data = json.loads((destination / "declaration-index-v2.json").read_bytes())
-            self.assertEqual(data["version"], 2)
+            data = json.loads((destination / "declaration-index-v3.json").read_bytes())
+            self.assertEqual(data["version"], 3)
             self.assertEqual(data["moduleNames"], ["LeanCondensedMatter.Fixture"])
             first = data["declarations"][0]
             self.assertEqual(first["name"], "a")
@@ -159,7 +159,7 @@ class CatalogTests(unittest.TestCase):
             self.assertTrue(first["terminal"])
             self.assertEqual(first["docString"], "documentation")
             for key in ("dependencies", "dependents", "externalAxioms",
-                        "sourceFile", "structuredStatement", "projection"):
+                        "sourceFile", "structuredStatement", "statement", "projection"):
                 self.assertNotIn(key, first)
             self.assertIn("LeanCondensedMatter.Fixture", data["modules"])
 
