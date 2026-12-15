@@ -68,6 +68,10 @@ For `‖L‖ ≤ q < 1`, `Disorder.LadderNormBound` uses Mathlib's
 to bound the error after `n` rungs by `q^(n+1) ‖J‖/(1-q)` and prove convergence to
 the inverse-defined vertex. The bare vertex (`n = 0`) is the first update starting at zero.
 
+For arbitrary supplied propagators, `‖L‖ ≤ ‖C₂‖ ‖Gᴿ‖ ‖Gᴬ‖` and `‖C₂‖ ≤ E[‖Vω‖²]`.
+Mathlib’s `ContinuousLinearMap.opNorm_mulLeftRight_apply_apply_le` bounds each sandwich;
+the finite averaging estimate keeps the probability weights. The insertion order matches [Sinitsyn et al., Eq. (11)](https://arxiv.org/pdf/cond-mat/0602598#page=2),
+without identifying their continuum ladder with a finite ensemble.
 For clean finite-ensemble propagators at independent nonzero signed regulators,
 `‖Vω‖ ≤ M` gives `‖L‖ ≤ q = M²/(|γL||γR|)`. When `q < 1`,
 `isUnit_one_sub_freeGreenLadder_of_smallPotential` supplies the inverse.
