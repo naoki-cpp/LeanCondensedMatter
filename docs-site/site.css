@@ -690,3 +690,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Coarse declaration-map level: one accessible mark per module. */
+.aggregate-declaration-map {
+  display: block;
+  width: 100%;
+  max-width: 960px;
+  margin: 12px auto;
+  background: #182b26;
+  border-radius: 8px;
+  font-family: var(--ui-font);
+}
+.aggregate-map-module { cursor: pointer; outline: none; }
+.aggregate-map-hit { fill: transparent; stroke: transparent; }
+.aggregate-map-circle { fill: #5b9d89; stroke: #a6d3be; stroke-width: 1.5; }
+.aggregate-map-module:hover .aggregate-map-hit,
+.aggregate-map-module:focus-visible .aggregate-map-hit { stroke: #d6ebde; stroke-width: 2; }
+.aggregate-map-module:hover .aggregate-map-circle,
+.aggregate-map-module:focus-visible .aggregate-map-circle { fill: #83bfa8; }
+.aggregate-map-label, .aggregate-map-count { text-anchor: middle; fill: #edf5ee; pointer-events: none; }
+.aggregate-map-label { font-size: 16px; font-weight: 600; }
+.aggregate-map-count { font-size: 13px; fill: #c0d3c9; font-variant-numeric: tabular-nums; }
