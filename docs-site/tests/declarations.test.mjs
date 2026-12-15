@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { declarationAllowed, declarationCounts } from "../declaration-model.js";
 import { createModuleOverview } from "../module-overview.js";
-import { declarationRelations, declarationStatement } from "../declaration-details.js";
+import { declarationRelations, declarationSourceLink, declarationStatement } from "../declaration-details.js";
 import { createDeclarationVisibility } from "../declaration-visibility.js";
 
 test("definition filter and generated declarations", () => {
@@ -54,6 +54,29 @@ test("shared declaration detail counts distinct relations and keeps opaque bodie
   const structuredOnly = { kind: "def", statement: "Nat", structuredStatement: { definitionBody: { text: "1" } } };
   assert.equal(declarationStatement(structuredOnly).at(-1).tag, "details");
   assert.equal(declarationStatement({ ...structuredOnly, kind: "opaque" }).length, 1);
+});
+
+test("source links and cached definition bodies follow the catalog revision", async (t) => {
+  globalThis.document = { createElement: (tag) => new Element(tag) };
+  const requests = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    requests.push(url);
+    const body = requests.length;
+    return { ok: true, text: async () => "def example := " + body };
+  });
+  const a = "a".repeat(40), b = "b".repeat(40);
+  for (const [sourceCommit, body] of [[undefined, 1], [a, 2], [b, 3], [a, 2]]) {
+    const entry = { kind: "def", statement: "Nat", sourceFile: "A B.lean",
+      sourceLine: 1, sourceEndLine: 1, sourceCommit };
+    assert.ok(declarationSourceLink(entry).href.endsWith("/blob/" + (sourceCommit ?? "main") + "/A%20B.lean#L1"));
+    const disclosure = declarationStatement(entry).at(-1);
+    disclosure.open = true;
+    disclosure.children[1].isConnected = true;
+    await disclosure.toggle();
+    assert.equal(disclosure.find("pre")[0].textContent, String(body));
+  }
+  assert.deepEqual(requests.map((url) => url.split("/").slice(-2)),
+    ["main", a, b].map((sha) => [sha, "A%20B.lean"]));
 });
 
 test("MixedOrderData overview counts and opens both definitions", async () => {

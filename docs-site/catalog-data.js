@@ -63,7 +63,13 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
         typeof group.path === "string" && /^declaration-regions\/[a-f0-9]{64}\.json$/u.test(group.path))) {
       throw new Error("invalid declaration region paths");
     }
-    return data.groups.map((group) => ({ ...group, directoryPath: data.directoryPath }));
+    if (data.sourceCommit !== undefined &&
+        (typeof data.sourceCommit !== "string" || !/^[0-9a-f]{40}$/u.test(data.sourceCommit))) {
+      throw new Error("invalid catalog source commit");
+    }
+    return data.groups.map((group) => ({
+      ...group, directoryPath: data.directoryPath, sourceCommit: data.sourceCommit,
+    }));
   }
 
   async function directory(path) {
@@ -93,7 +99,7 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
       }
       const typeDependencies = (row.typeDependencies ?? []).map(reference);
       const valueDependencies = (row.valueDependencies ?? []).map(reference);
-      return { ...row, name: reference(row.name), module,
+      return { ...row, name: reference(row.name), module, sourceCommit: group.sourceCommit,
         sourceFile: Object.hasOwn(row, "sourceFile") ? row.sourceFile : module.replaceAll(".", "/") + ".lean",
         typeDependencies, valueDependencies,
         dependencies: [...new Set([...typeDependencies, ...valueDependencies])].sort(),
