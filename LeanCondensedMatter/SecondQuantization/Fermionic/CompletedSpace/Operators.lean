@@ -27,7 +27,6 @@ private theorem algebraicToCompleted_basisState' (n : Occupation Mode) :
 
 variable [LinearOrder Mode]
 
-@[simp]
 theorem norm_fermionSign_complex (i : Mode) (n : Occupation Mode) :
     ‖(fermionSign i n : ℂ)‖ = 1 := by
   simp [fermionSign]
