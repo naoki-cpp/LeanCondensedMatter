@@ -1,5 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.Math.Algebra.ConnectedCorrelation
 import Mathlib.LinearAlgebra.Multilinear.Basic
 
@@ -148,6 +149,19 @@ theorem bilinearObservableInsertion_zero_eq_occupationConjugate_dGamma
   simp only [bilinearObservableInsertion, externalFieldOperator_creation,
     externalFieldOperator_annihilation, imaginaryTimeEvolve_create, imaginaryTimeEvolve_annihilate,
     Complex.ofReal_zero, zero_mul, neg_zero, Complex.exp_zero, one_smul]
+
+/-- The bounded one-body lift in the chosen occupation-Hilbert coordinates
+is the zero-time bilinear insertion with the matrix elements in that basis.
+In particular this applies to measured currents, source currents and
+one-body contact operators without introducing new current definitions. -/
+theorem finiteHilbertDgamma_eq_bilinearObservableInsertion_zero
+    {H : Type*} [AddCommGroup H] [Module ℂ H]
+    (b : Module.Basis Mode ℂ H) (A : H →ₗ[ℂ] H) (ε : Mode → ℝ) :
+    AlgebraicFock.finiteHilbertDgamma b A =
+      Common.finiteHilbertOperatorAlgEquiv
+        (bilinearObservableInsertion ε 0 (fun i j => b.repr (A (b j)) i)) := by
+  rw [bilinearObservableInsertion_zero_eq_occupationConjugate_dGamma]
+  rfl
 
 end
 end SecondQuantization.Fermionic
