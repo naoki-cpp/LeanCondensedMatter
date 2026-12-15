@@ -97,6 +97,18 @@ theorem IsFormalAdjoint.abs_im_mul_norm_le_norm_sub_smul
   · have hxpos : 0 < ‖(x : H)‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hx)
     nlinarith [hcs]
 
+/-- A uniform lower norm bound on a shift makes it injective on the domain. -/
+theorem shiftDomainMap_injective_of_bound {z : ℂ} {c : ℝ} (hc : 0 < c)
+    (h : ∀ x : A.domain, c * ‖(x : H)‖ ≤ ‖shiftDomainMap A z x‖) :
+    Function.Injective (shiftDomainMap A z) := by
+  rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+  intro x hx
+  have hle := h x
+  rw [hx, norm_zero] at hle
+  have hzero : ‖(x : H)‖ = 0 := le_antisymm
+    (nonpos_of_mul_nonpos_right hle hc) (norm_nonneg _)
+  exact Subtype.ext (norm_eq_zero.mp hzero)
+
 variable [CompleteSpace H]
 
 private theorem formalAdjoint_of_selfAdjoint (hA : IsSelfAdjoint A) : A.IsFormalAdjoint A := by
@@ -104,69 +116,38 @@ private theorem formalAdjoint_of_selfAdjoint (hA : IsSelfAdjoint A) : A.IsFormal
     LinearPMap.adjoint_isFormalAdjoint hA.dense_domain
 
 
-/-- A nonreal shift of a self-adjoint operator has trivial kernel on its domain. -/
-private theorem isSelfAdjoint_sub_smul_eq_zero_iff
-    (hA : IsSelfAdjoint A) {z : ℂ} (hz : z.im ≠ 0) (x : A.domain) :
-    A x - z • (x : H) = 0 ↔ x = 0 := by
-  constructor
-  · intro hx
-    have hbound := (formalAdjoint_of_selfAdjoint hA).abs_im_mul_norm_le_norm_sub_smul z x
-    rw [hx, norm_zero] at hbound
-    have himpos : 0 < |z.im| := abs_pos.mpr hz
-    have hnorm : ‖(x : H)‖ = 0 := by nlinarith [norm_nonneg (x : H)]
-    exact Subtype.ext (norm_eq_zero.mp hnorm)
-  · rintro rfl
-    simp
+/-- A uniformly bounded-below shift of a self-adjoint operator has closed range.
 
-/-- The domain-level nonreal shift of a self-adjoint operator is injective. -/
-private theorem isSelfAdjoint_shiftDomainMap_injective
-    (hA : IsSelfAdjoint A) {z : ℂ} (hz : z.im ≠ 0) :
-    Function.Injective (shiftDomainMap A z) := by
-  rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-  intro x hx
-  apply (isSelfAdjoint_sub_smul_eq_zero_iff hA hz x).mp
-  change z • (x : H) - A x = 0 at hx
-  exact sub_eq_zero.mpr (sub_eq_zero.mp hx).symm
-
-/-- The range of a nonreal shift of a self-adjoint operator is closed.
-
-If `(z - A) xₙ` converges, the nonreal-shift lower bound makes `xₙ` a Cauchy sequence. Completeness
+If `(z - A) xₙ` converges, the shift lower bound makes `xₙ` a Cauchy sequence. Completeness
 provides a limit `x`, and the closed graph of the self-adjoint operator recovers `x ∈ D(A)` together
 with the limiting value of `A x`. -/
 private theorem isSelfAdjoint_shiftDomainMap_range_isClosed
-    (hA : IsSelfAdjoint A) {z : ℂ} (hz : z.im ≠ 0) :
+    (hA : IsSelfAdjoint A) {z : ℂ} {c : ℝ} (hc : 0 < c)
+    (hbound : ∀ x : A.domain, c * ‖(x : H)‖ ≤ ‖shiftDomainMap A z x‖) :
     _root_.IsClosed (Set.range (shiftDomainMap A z)) := by
   rw [← isSeqClosed_iff_isClosed]
   intro u y hu huy
   choose x hx using hu
   have huCauchy : CauchySeq u := huy.cauchySeq
-  have himpos : 0 < |z.im| := abs_pos.mpr hz
   have hxCauchy : CauchySeq (fun n => (x n : H)) := by
     rw [Metric.cauchySeq_iff]
     intro ε hε
     obtain ⟨N, hN⟩ :=
-      (Metric.cauchySeq_iff.mp huCauchy) (|z.im| * ε) (mul_pos himpos hε)
+      (Metric.cauchySeq_iff.mp huCauchy) (c * ε) (mul_pos hc hε)
     refine ⟨N, ?_⟩
     intro m hm n hn
-    have hbound :=
-      (formalAdjoint_of_selfAdjoint hA).abs_im_mul_norm_le_norm_sub_smul z (x m - x n)
     have hshift : shiftDomainMap A z (x m - x n) = u m - u n := by
       rw [(shiftDomainMap A z).map_sub, hx m, hx n]
     have hbound' :
-        |z.im| * dist (x m : H) (x n : H) ≤ dist (u m) (u n) := by
+        c * dist (x m : H) (x n : H) ≤ dist (u m) (u n) := by
       calc
-        |z.im| * dist (x m : H) (x n : H) =
-            |z.im| * ‖(((x m - x n : A.domain) : H))‖ := by
+        c * dist (x m : H) (x n : H) =
+            c * ‖(((x m - x n : A.domain) : H))‖ := by
               simp only [dist_eq_norm, Submodule.coe_sub]
-        _ ≤ ‖shiftDomainMap A z (x m - x n)‖ := by
-          change |z.im| * ‖(((x m - x n : A.domain) : H))‖ ≤ ‖z • (((x m - x n : A.domain) : H)) - A (x m - x n)‖
-          rwa [norm_sub_rev]
+        _ ≤ ‖shiftDomainMap A z (x m - x n)‖ := hbound _
         _ = dist (u m) (u n) := by
           rw [hshift, dist_eq_norm]
-    have hlt :
-        |z.im| * dist (x m : H) (x n : H) < |z.im| * ε :=
-      lt_of_le_of_lt hbound' (hN m hm n hn)
-    nlinarith [hlt]
+    exact (mul_lt_mul_iff_of_pos_left hc).mp (hbound'.trans_lt (hN m hm n hn))
   obtain ⟨xlim, hxlim⟩ := cauchySeq_tendsto_of_complete hxCauchy
   have hAeq : ∀ n, A (x n) = z • (x n : H) - u n := by
     intro n
@@ -191,9 +172,10 @@ private theorem isSelfAdjoint_shiftDomainMap_range_isClosed
   rw [hA_val, hxdom_val]
   abel
 
-/-- The orthogonal complement of the range of a nonreal self-adjoint shift is trivial. -/
+/-- An injective conjugate shift forces dense range by self-adjointness. -/
 private theorem isSelfAdjoint_shiftDomainMap_range_orthogonal_eq_bot
-    (hA : IsSelfAdjoint A) {z : ℂ} (hz : z.im ≠ 0) :
+    (hA : IsSelfAdjoint A) {z : ℂ}
+    (hconj : Function.Injective (shiftDomainMap A (star z))) :
     (LinearMap.range (shiftDomainMap A z))ᗮ = ⊥ := by
   rw [eq_bot_iff]
   intro w hw
@@ -225,26 +207,41 @@ private theorem isSelfAdjoint_shiftDomainMap_range_orthogonal_eq_bot
     intro v hv
     let vdom : A.domain := ⟨v, hv⟩
     exact (hformal wdom vdom).trans (hrel vdom).symm
-  have hshift : A wdom - star z • (wdom : H) = 0 := by
-    simpa [wdom] using sub_eq_zero.mpr hAw
-  have hzstar : (star z).im ≠ 0 := by
-    simpa using neg_ne_zero.mpr hz
-  have hwzero : wdom = 0 :=
-    (isSelfAdjoint_sub_smul_eq_zero_iff hA hzstar wdom).mp hshift
+  have hshift : shiftDomainMap A (star z) wdom = 0 := by
+    change star z • w - A wdom = 0
+    rw [hAw, sub_self]
+  have hwzero : wdom = 0 := hconj (hshift.trans (map_zero _).symm)
   change w = 0
   simpa [wdom] using congrArg Subtype.val hwzero
+
+/-- A bounded-below shift with injective conjugate shift is bijective on the
+domain of a self-adjoint operator. -/
+theorem isSelfAdjoint_shiftDomainMap_bijective_of_bound
+    (hA : IsSelfAdjoint A) {z : ℂ} {c : ℝ} (hc : 0 < c)
+    (hbound : ∀ x : A.domain, c * ‖(x : H)‖ ≤ ‖shiftDomainMap A z x‖)
+    (hconj : Function.Injective (shiftDomainMap A (star z))) :
+    Function.Bijective (shiftDomainMap A z) := by
+  refine ⟨shiftDomainMap_injective_of_bound hc hbound, ?_⟩
+  rw [← Set.range_eq_univ,
+    ← (isSelfAdjoint_shiftDomainMap_range_isClosed hA hc hbound).closure_eq]
+  change _root_.closure ((LinearMap.range (shiftDomainMap A z) : Submodule ℂ H) : Set H) = Set.univ
+  rw [← Submodule.topologicalClosure_coe,
+    (Submodule.topologicalClosure_eq_top_iff).2
+      (isSelfAdjoint_shiftDomainMap_range_orthogonal_eq_bot hA hconj)]
+  rfl
 
 /-- Every nonreal shift of a self-adjoint operator is bijective on its operator domain. -/
 theorem isSelfAdjoint_shiftDomainMap_bijective
     (hA : IsSelfAdjoint A) {z : ℂ} (hz : z.im ≠ 0) :
     Function.Bijective (shiftDomainMap A z) := by
-  refine ⟨isSelfAdjoint_shiftDomainMap_injective hA hz, ?_⟩
-  rw [← Set.range_eq_univ, ← (isSelfAdjoint_shiftDomainMap_range_isClosed hA hz).closure_eq]
-  change _root_.closure ((LinearMap.range (shiftDomainMap A z) : Submodule ℂ H) : Set H) = Set.univ
-  rw [← Submodule.topologicalClosure_coe,
-    (Submodule.topologicalClosure_eq_top_iff).2
-      (isSelfAdjoint_shiftDomainMap_range_orthogonal_eq_bot hA hz)]
-  rfl
+  have h (w : ℂ) (x : A.domain) :
+      |w.im| * ‖(x : H)‖ ≤ ‖shiftDomainMap A w x‖ := by
+    change |w.im| * ‖(x : H)‖ ≤ ‖w • (x : H) - A x‖
+    rw [norm_sub_rev]
+    exact (formalAdjoint_of_selfAdjoint hA).abs_im_mul_norm_le_norm_sub_smul w x
+  have hz' : (star z).im ≠ 0 := by simpa using neg_ne_zero.mpr hz
+  exact isSelfAdjoint_shiftDomainMap_bijective_of_bound hA (abs_pos.mpr hz) (h z)
+    (shiftDomainMap_injective_of_bound (abs_pos.mpr hz') (h (star z)))
 
 end
 

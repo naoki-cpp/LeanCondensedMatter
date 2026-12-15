@@ -11,7 +11,7 @@
   "R010": "For finitely many free fermionic modes the grand-canonical von Neumann entropy is the sum of the binary entropies of the mode occupations. Given one-particle energies εᵢ, inverse temperature β…",
   "R011": "For a bounded self-adjoint Hamiltonian H, exp(−βH) is invertible and can be compact only in finite dimension. On a nonzero finite-dimensional space the normalized Gibbs state is ρβ = exp(−βH)/Z…",
   "R012": "Summable Boltzmann weights exp(−β Eᵢ) on a nonempty Hilbert basis define a density, counting each basis vector once. Write Z for their sum. Absolute integrability of the energy under the…",
-  "R013": "A supplied bounded operator Kβ acting on a Hilbert basis by exp(−β Eᵢ) for real β,Eᵢ is trace class exactly when the Boltzmann weights are summable…",
+  "R013": "For a self-adjoint partial operator with Re ⟪x, Hx⟫ ≥ m ‖x‖² on its original domain, the positive resolvent R = (H − aI)⁻¹ for a < m satisfies ‖R‖ ≤ (m − a)⁻¹. Leautaud, *Introduction to…",
   "R014": "Write π ≤ σ when each block of π lies in a block of σ. The refinements of σ factor over its blocks. Incidence-algebra transport and products give Finpartition.mu_eq_prod_restrict over a…",
   "R015": "For π ≤ σ in refinement order, count the blocks of π inside each block of σ. Each count k contributes (-1)^(k-1) (k-1)! to the product for μ(π, σ) over ℤ. On empty support the product is one.",
   "R016": "Over a commutative semiring, Finpartition.momentFromCumulant sums block products. Over a commutative ring, Finpartition.cumulantFromMoment inverts this transform on nonempty supports:",

@@ -99,9 +99,10 @@ and nontrivial-space assumptions.
 A bounded Hamiltonian cannot yield a compact Gibbs exponential in infinite dimension:
 the exponential is invertible, so compactness forces finite dimensionality. This is why
 the bounded `gibbsState` API assumes finite dimension. In infinite dimension, summable
-pure-point spectral data already construct a density state without a Hamiltonian operator;
-identifying a general unbounded Hamiltonian with a heat operator requires a separate
-domain-aware functional-calculus or semigroup theorem. Infinite-volume limits remain open.
+pure-point spectral data already construct a density state without a Hamiltonian operator.
+A [lower-bounded self-adjoint partial operator](roadmaps/operator-algebra.md#heat-operators-and-gibbs-states)
+has a bounded positive heat operator at `β > 0`. Its trace class is a separate
+condition for Gibbs normalization. Infinite-volume limits remain open.
 
 ## Finite-temperature linked-cluster theory
 

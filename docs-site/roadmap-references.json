@@ -134,13 +134,16 @@
     "QuantumTheory.Gibbs.DistributionVariational"
   ],
   "docs/roadmaps/operator-algebra.md#heat-operators-and-gibbs-states": [
+    "LinearPMap.heatOperator",
+    "LinearPMap",
     "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
     "DensityOperator.normalizePositive",
     "heatTrace_eq_eigenbasisPartitionFunction_of_basis_action",
     "inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op",
     "isTraceClass_heat_of_eventually_log_le",
-    "gibbsOp",
     "EigenbasisGibbsEnergyIntegrable",
+    "Math.OperatorTheory.Unbounded.LowerResolvent",
+    "Math.OperatorTheory.Unbounded.Heat",
     "QuantumTheory.DensityOperator.Basic",
     "QuantumTheory.Gibbs.HeatOperator",
     "QuantumTheory.Gibbs.Boltzmann"
