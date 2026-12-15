@@ -5,6 +5,7 @@ The [finite ensemble](transport.md#proved-disorder-chain) supplies the [raw seco
 
 ## SCBA boundary
 
+In the self-consistent Born approximation (SCBA), `η` denotes an energy width.
 [`FiniteSCBASolution`](../../LeanCondensedMatter/Transport/Disorder/SCBA.lean) supplies
 `Σᴿ = C₂(Gᴿ)` and `Gᴿ = (E + iη − H₀ − Σᴿ)⁻¹` at `η > 0`; adjoints give the advanced
 branch at the same energy and width. Dissipativity is additional: `Im Gᴿ ≤ 0` iff `Im Σᴿ ≤ 0`.
@@ -26,7 +27,9 @@ The [ladder](../../LeanCondensedMatter/Transport/Disorder/Ladder.lean)
 [Sinitsyn et al., Eq. (11)](https://arxiv.org/pdf/cond-mat/0602598#page=2).
 
 - **Resummation:** `IsUnit (1 - L)` gives the unique solution `Γ = (I − L)⁻¹ J` of
-  `Γ = J + L(Γ)`, not convergence of its iterates.
+  `Γ = J + L(Γ)`, not convergence of its iterates. For example, for the
+  abstract map `L = −I` and `J ≠ 0` the solution is `J/2`, but iteration from zero
+  alternates between zero and `J`.
 - **Convergence:** with that inverse and `‖L‖ ≤ q < 1`, the
   [n-rung error](../../LeanCondensedMatter/Transport/Disorder/LadderNormBound.lean)
   is at most `q^(n+1) ‖J‖/(1−q)` (`n = 0`: bare vertex).
@@ -36,6 +39,13 @@ The [ladder](../../LeanCondensedMatter/Transport/Disorder/Ladder.lean)
   compares the connected insertion to `G₀,L (Γ − J) G₀,R`, not an SCBA ladder.
 
 ## Conservation bridge
+
+A homogeneous Ward identity fixes the charge insertion at zero momentum,
+not the diffusion coefficient.
+
+Use the same finite-ensemble moment
+`C₂(X) = E[Vω X Vω]` in both the self-consistent Born equation and the
+ladder `L(X) = C₂(Gᴿ X Gᴬ)`.
 
 [`ChargeSymmetry`](../../LeanCondensedMatter/Transport/Disorder/Ward.lean)
 requires `H₀ Q = Q H₀`, `C₂(X) Q = C₂(X Q)` and `Q C₂(X) = C₂(Q X)`. Pointwise
@@ -53,16 +63,22 @@ but the insertion uses SCBA, not the exact average. As `zᴬ − zᴿ → 0`, an
 (`tendsto_norm_charge_insertion_atTop_of_green_jump`). This does not fix the divergence rate:
 on a clean level with `H₀ = Vω = 0`, `Eᴿ = Eᴬ = 0`, `Q = I` and equal widths `η > 0`, substitution
 gives `L = 0`, `Gᴿ = −i/η`, `Gᴬ = i/η` and insertion `1/η²` even without scattering.
-No finite-momentum pole follows ([Janiš, Eqs. (6)–(8)](https://arxiv.org/pdf/0901.3057#page=3)).
+A [diffusion pole](https://arxiv.org/pdf/0901.3057#page=3) requires
+[finite-momentum control](#open-work).
 
 ## Open work
 
-- **R047:** extend SCBA and dressed-ladder control beyond contraction and justify
-  continuum matching. The [finite-dimensional trace bound](../../LeanCondensedMatter/Transport/Disorder/DressedTraceNormBound.lean)
-  requires only the right regulator to be nonzero; it leaves both one-particle errors and
-  the connected-vertex mismatch to control.
-- **R048:** construct the limiting family, isolate the charge mode at finite momentum
-  and derive its frequency dependence, residue and diffusion coefficient.
+- **R047:** Extend dissipative SCBA beyond contraction. For ladder iteration,
+  test `‖Lⁿ‖ < 1` for some positive `n`. Bound dressed vertices separately
+  from the one-particle approximation. Specify impurity density, strength
+  and spatial correlations before matching a continuum kernel; bound the
+  resulting [trace residuals](transport.md#dressed-traces-and-conductivity).
+- **R048:** Construct a finite-momentum density and current family satisfying
+  continuity. In an isotropic diffusive metal isolate the charge mode,
+  derive its nonzero residue in the two-particle propagator and control
+  the remainder relative to `1/(D|q|² − iω)` with `D > 0`. State the order
+  of regulator removal and the small-`q`, low-frequency scaling. A density
+  response need not have the same numerator as that propagator.
 - **Beyond ladders:** match the [regulated integrals](transport.md#proved-model-specific-checkpoints) of
   the [X and Ψ kernels](../../LeanCondensedMatter/Transport/Disorder/GaussianCrossed.lean) to their
   weak-disorder limits. Weak localization is separate.

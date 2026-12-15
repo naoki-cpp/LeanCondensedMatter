@@ -17,6 +17,27 @@ For static `V`, `norm_staticTransitionFirstVariation_sq` gives
 `|a₁|² = |V_fi|² t²/ℏ² · sinc²(ΔE t/(2ℏ))` even at resonance and without orthogonality
 ([Zhang and Liu, Eqs. (7)–(8)](https://arxiv.org/pdf/1604.06916#page=3)).
 
+## Finite-time kinetic error
+
+For a centered [finite impurity ensemble](../../LeanCondensedMatter/Transport/Disorder/QuantumKinetics.lean)
+with `‖Vω‖ ≤ M`, let `X(t)` be the mean of the von Neumann evolutions
+under `H₀ + Vω` from a common initial operator `X₀`. For `ℏ > 0` and
+`t ≥ 0`, integrate the Born kernel only up to `t` (compare
+[Culcer et al., Eqs. (23)–(24)](https://arxiv.org/pdf/1612.06865#page=5)):
+`Jₜ(A) = ℏ⁻² ∫₀ᵗ E([Vω, [Vω(−s), A]]) ds`, where
+`Vω(−s) = exp(−iH₀s/ℏ) Vω exp(iH₀s/ℏ)`.
+Then `norm_deriv_average_add_collisionIntegral_le` gives
+
+```text
+‖X′(t) + (i/ℏ)[H₀,X(t)] + Jₜ(X(t))‖
+  ≤ 48 ‖X₀‖ [(M/ℏ)³ t² + (M/ℏ)⁴ t³].
+```
+
+The cubic term bounds the Born remainder; the quartic term bounds the cost
+of replacing the history by clean backward evolution. With `M = λ M₀` and
+`t = T/λ²` for fixed positive `M₀,T`, the two powers scale as `λ⁻¹` and
+`λ⁻²`. This gives no small-error guarantee on kinetic time scales.
+
 ## Regulated and on-shell rates
 
 - **Finite time.** For `φ(x) = sinc²(x/2)/(2π)`,
@@ -25,7 +46,8 @@ For static `V`, `norm_staticTransitionFirstVariation_sq` gives
   **assuming** `∫ φ = 1`. Prove this normalization and apply it to the energy kernel
   `(2π/ℏ) a φ(a ΔE)` of `|a₁|²/t` with `a = t/ℏ > 0`. Exchanging `t → ∞` and `λ → 0`
   remains unjustified.
-- **Exponential switching.** For `η, ℏ > 0`, the [finite-ensemble Born collision integral](../../LeanCondensedMatter/Transport/Disorder/QuantumKinetics.lean)
+- **Exponential switching.** For `η, ℏ > 0`, insert `exp(−ηs)` in `Jₜ`.
+  For fixed input the [switched integral](../../LeanCondensedMatter/Transport/Disorder/QuantumKinetics.lean)
   converges in operator norm as `t → ∞` at fixed `η`. In a finite energy basis the
   Lorentzian half-width is `ℏη`. A rate is positive iff the impurity matrix element is
   nonzero on some configuration of positive probability (`regularizedBornTransitionRate_pos_iff`).
@@ -33,11 +55,16 @@ For static `V`, `norm_staticTransitionFirstVariation_sq` gives
   [`finiteCollision`](../../LeanCondensedMatter/Math/LinearAlgebra/FiniteCollision.lean)
   (compare [Culcer et al., Eq. (27)](https://arxiv.org/pdf/1612.06865#page=6) with an on-shell delta).
   For `‖Vω‖ ≤ M`, replacing `X` by `A` costs at most `4 M² ‖X − A‖/(ℏ²η)` per diagonal
-  entry. The bound is not uniform as `η → 0⁺`.
+  entry. The bound is not uniform as `η → 0⁺`. Nor does a diagonal input ensure
+  a diagonal output: set `ℏ = η = 1`, `H₀ = diag(0,1)`, `A = diag(1,0)` and take
+  the two signs of `V = ±[[1,1],[1,−1]]` with equal probability. Substituting
+  in the switched half-line integral gives upper-right entry `−1 − i`.
 - **Removing the regulator.** [`tendsto_integral_regularizedBornRate`](../../LeanCondensedMatter/Transport/Analysis/BornTransitionRate.lean) gives `(2π/ℏ) w(0)`
   as `η → 0⁺` for a supplied continuous weight on `[−R,R]`, `R, ℏ > 0`.
-  `tendsto_radial_integral_regularizedBornRate` uses an increasing branch with positive
-  continuous slope and continuous inverse. Neither derives the continuum density.
+  `tendsto_radial_integral_regularizedBornRate` derives the radial Jacobian
+  for a continuous weight on an increasing branch spanning that window, with
+  positive continuous slope and continuous inverse. Neither limit replaces
+  a discrete level sum by a continuum integral.
 
 ## Single-particle versus transport lifetime
 

@@ -1,35 +1,15 @@
 # Transport ownership
 
-Generic transport theory is upstream of concrete models. This note records stable ownership
-boundaries; implementation history belongs in Git history, not here.
-
 ## Public routes
 
-```text
-LeanCondensedMatter.Math.Analysis
-        ↓
-LeanCondensedMatter.Transport
-        ├── Core
-        ├── Resolvent
-        ├── KuboBastin
-        ├── Streda
-        ├── Scattering
-        └── Disorder
+[`Transport`](../../LeanCondensedMatter/Transport.lean) imports the response, symmetry,
+topology, resolvent and finite-disorder modules, not concrete [models](../../LeanCondensedMatter/Models.lean).
+Import [`Transport.Analysis`](../../LeanCondensedMatter/Transport/Analysis.lean) for the full
+analysis package. Individual leaves also enter through other routes: for example,
+`Disorder.QuantumKinetics` imports `Analysis.BornTransitionRate`.
 
-LeanCondensedMatter.Transport.Analysis   (opt-in analytical utilities)
-
-LeanCondensedMatter.Models
-        ├── MassiveDirac
-        ├── Parabolic2DEG
-        └── RashbaExchange
-```
-
-`LeanCondensedMatter.Transport` does not import concrete `Models` or the opt-in
-`Transport.Analysis` package. Representation-independent analysis such as finite-dimensional trace,
-generic spectral resolvent algebra, and Lorentzian analysis stays under `LeanCondensedMatter.Math.Analysis`.
-`OperatorAlgebra.FiniteTrace` owns the continuous ordinary trace, cyclicity, matrix/operator
-transport, and differentiation laws. Transport consumers attach response meaning and normalization
-separately; the trace module has no disorder or conductivity semantics.
+`Math.OperatorAlgebra.FiniteTrace` owns ordinary trace, cyclicity, matrix/operator
+transport and differentiation. Response meaning and normalization belong downstream.
 
 The opt-in mathematical `Geometry.FiniteAngularKernel` owns finite gain-minus-loss
 operators, supplied angular moments, and their mode eigenvalue identities. Physical kinetic
@@ -40,6 +20,7 @@ closures remain model-owned.
 ```text
 Transport/
 ├── Core/          physical volume, normalization, conductivity tensor
+├── Topology.lean  curvature of supplied periodic Bloch projectors
 ├── FiniteConductivityTable.lean
 │                  finite Lehmann + contact + positive-volume E-field normalization
 ├── FiniteConductivityTable/Eigenbasis.lean
@@ -316,91 +297,43 @@ between these regularizations.
 
 ## Disorder boundary
 
-```text
-Finite ──→ Resolvent ──→ AveragedSelfEnergy
-  │            │
-  └──→ Moments ├──→ Born
-               ├──→ Ladder
-               └──→ SCBA
-```
-
-`Disorder.Finite` owns the normalized finite ensemble. `Disorder.Resolvent` owns exact clean,
-configuration, and averaged Green operators at arbitrary signed regulator `γ`. Exact configuration
-Dyson expansions are owned at arbitrary nonzero `γ`; physical consumers specialize the regulator
-locally when branch semantics are required.
-
-`FiniteDisorderEnsemble.average` specializes the mathematical weighted-sum map
-`LinearMap.finiteWeightedAverage` (`Math/LinearAlgebra/FiniteAverage.lean`) to the ensemble's
-normalized real weights. Norm estimates belong to `Math/Analysis/Inequalities/FiniteAverage.lean`.
-The general map and bilinear centering laws apply to arbitrary complex
-modules; trace and fixed-operator multiplication use the same linear-map law. Real ensemble weights also
-make operator adjunction commute with averaging. Averaging does not factor products of two
-configuration-dependent observables. The ensemble-independent connected two-point subtraction belongs to
-`connectedCorrelation`. Its definition requires only a
-functional and ordered multiplication of observables, not Gibbs, KMS, or Gaussianity.
-For a normalized expectation it is the physical second cumulant; normalization makes
-identity insertions vanish.
-`Disorder.ConnectedCorrelation` takes a scalar-valued function on any multiplicative domain for each
-configuration and averages the connected subtraction **after** evaluating each configuration's function.
-Normalization and linearity are not needed for these identities; physical expectations specialize them.
-The disconnected product remains inside the average; its difference from the product of
-separately averaged one-point functions is the disorder covariance. A four-leg expansion
-must be supplied explicitly.
-The module needs neither a Fock-space realization nor spectral data or a conductivity definition;
-an eigenbasis density state can be supplied by a physical consumer.
-
-`LinearAlgebra.FiniteAverage` owns the scalar and commuting-element identities for
-weighted algebra sandwiches. `Disorder.Moments` owns the exact second-moment action `C₂(X) = E[Vω X Vω]` and centered-disorder
-data.
-
-`Disorder.AveragedSelfEnergy` is exact: at arbitrary nonzero `γ` it proves invertibility of the exact
-averaged Green operator on an arbitrary complete complex Hilbert space and defines
-`exactSelfEnergyOfRegulator = G₀⁻¹ - Ḡ⁻¹`, satisfying `IsSelfEnergy`.
-
-`Disorder.Born` owns `bornSelfEnergyOfRegulator`, the conventional first-Born self-energy obtained by
-applying the exact second-moment action to the clean Green operator at arbitrary `γ`.
-
-`Disorder.SCBA` records supplied algebraic self-consistent approximation equations and derives
-their side-indexed consequences. The second-moment map represents the centered covariance only
-for centered disorder. The retarded/advanced labels specify the regulator and adjoint convention;
-the Green and self-energy spectral-sign conditions are equivalent but not automatic.
-The exact bounded resolvent has the time-evolution representation in `Transport.Resolvent.Basic`;
-at fixed positive broadening a contractive second-moment update constructs a dissipative SCBA
-solution under `‖C₂‖ η⁻² < 1`. For centered disorder and a supplied SCBA Green operator
-with the appropriate dissipativity sign, `norm_averagedGreen_sub_green_le_of_centered`
-bounds the difference from the exact averaged resolvent by its cubic Born remainder and a
-fourth-order term. The estimate is not uniform as the regulator tends to zero. No global
-Stieltjes-transform representation or unconditional zero-broadening limit is proved for SCBA. `Disorder.Ladder` owns the RA kernel for supplied Green operators and the generic
-fixed-point/resummation algebra for bounded complex-linear endomorphisms. Conditional resummation
-and uniqueness use the canonical `IsUnit (1 - L)` hypothesis on the space where the ladder is
-represented; no geometric-series convergence is assumed. Concrete invariant subspaces, such as the
-massive-Dirac in-plane Pauli coefficient space, may therefore use the same resummation theorem after
-proving their restricted shift is a unit. The disorder layer does not expose separate inverse-data,
-one-rung, or residual routing APIs. The separate `Disorder.Ward` layer proves conditional
-charge-vertex consistency and a homogeneous charge-insertion norm divergence along supplied
-SCBA families; see the [conservation bridge](../roadmaps/impurity-vertex-correction.md#conservation-bridge). Neither result supplies a momentum-dependent diffuson or DC conductivity.
+- **Ensemble.** `Disorder.Finite` uses `LinearMap.finiteWeightedAverage` with
+  normalized nonnegative weights. It commutes with adjoints, fixed-operator
+  multiplication and finite trace, not products of varying observables.
+  `Disorder.ConnectedCorrelation` averages the ordered subtraction
+  `⟨AB⟩ω − ⟨A⟩ω ⟨B⟩ω`. Subtracting the product of averaged one-point
+  functions instead adds their disorder covariance. A four-leg expansion
+  requires additional input.
+- **Exact resolvents.** For nonzero signed regulator,
+  `Disorder.Resolvent` gives configuration Dyson identities and
+  `Disorder.AveragedSelfEnergy` constructs the inverse of the averaged Green
+  operator on a complex Hilbert space. `Disorder.TwoGreen` keeps the connected
+  insertion. Only the [trace comparison](../roadmaps/transport.md#dressed-traces-and-conductivity)
+  requires finite dimension here.
+- **Approximations.** `Disorder.Moments` supplies the raw second moment
+  `C₂(X) = E[Vω X Vω]`, a covariance for centered disorder. `Disorder.Born`
+  applies it to the clean Green operator; `Disorder.SCBA` instead solves a
+  fixed-point problem. Neither is the exact self-energy by definition.
+  See the [centered expansion](../roadmaps/transport.md#proved-disorder-chain)
+  and [dissipative branch](../roadmaps/impurity-vertex-correction.md#scba-boundary).
+- **Vertices.** `Disorder.Ladder` resums a bounded linear map on the space
+  where `I − L` is invertible. An invariant subspace such as the in-plane
+  Pauli coefficients needs its own inverse, not one on the full space.
+  `Disorder.Ward` couples a charge insertion to the same self-consistent
+  second moment; [homogeneous consistency](../roadmaps/impurity-vertex-correction.md#conservation-bridge)
+  does not establish a diffusion pole.
 
 ## Model-independent scattering foundations
 
-`Transport.Analysis.BornTransitionRate` gives the Lorentzian transition kernel and
-its on-shell limits for supplied continuous weights. `Disorder.QuantumKinetics` supplies
-finite-ensemble matrix elements, not a continuum density.
-
-`QuantumTheory.ScatteringRate` owns the scalar half-width/rate/lifetime convention and the
-squared scalar damped-pole amplitude law. These facts do not require a Dirac band or an impurity
-ensemble, and they do not identify arbitrary exact dynamics with exponential decay.
-`MassiveDirac.Disorder.SingleParticleRate` supplies the model's Born damping as its input;
-model consumers use the generic lifetime directly rather than a second model-named reciprocal.
-
-`LinearResponse.Perturbation.TransitionProbability` takes matrix elements of the existing Dyson
-first variation and proves the leading squared transition weight at fixed finite time for
-orthogonal vectors. For normalized vectors under unitary evolution this is the corresponding
-transition probability. This finite-time, weak-coupling statement is separate from a golden-rule
-rate, which needs a continuous final-state measure and an appropriately justified long-time limit.
-The static-eigenstate reduction uses individual free eigenvector phases from Dynamics.Eigenstate
-and the mathematical finite-time integral from Analysis.Fourier.OscillatoryIntegral; it yields both the
-nonresonant sine kernel and the resonant quadratic-in-time squared amplitude without a full basis.
-The remaining steps are recorded in [the scattering-theory roadmap](../roadmaps/scattering-theory.md).
+`LinearResponse.Perturbation.TransitionProbability` gives a squared Dyson
+matrix element at fixed time. `Disorder.QuantumKinetics` controls the
+finite-time mean equation and the separately switched collision integral.
+`Transport.Analysis.BornTransitionRate` takes an on-shell limit against a
+supplied weight, not a discrete spectrum. `QuantumTheory.ScatteringRate`
+translates a damped pole's half-width into a single-particle lifetime;
+`MassiveDirac.Disorder.SingleParticleRate` supplies one such Born width.
+The [scattering roadmap](../roadmaps/scattering-theory.md) separates these
+limits from current relaxation.
 
 ## Scalar-impurity T-matrix ownership
 
@@ -416,6 +349,7 @@ spatial origin, its zero-disorder clean-loop identity, and the Born self-energy 
 under W = n_imp v_imp². The physical momentum measure is attached once by the loop
 realization; the mean-potential term remains separate. The MassiveDirac.Disorder umbrella
 imports BornDysonLoop directly.
+
 ## Concrete models
 
 The `Models.RashbaExchange` family owns its clean Rashba-exchange Hamiltonian and spectral

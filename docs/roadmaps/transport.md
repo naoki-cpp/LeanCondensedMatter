@@ -125,11 +125,14 @@ a local exchange torque is not itself the transferred current.
 
 ## Proved disorder chain
 
-For a [finite normalized ensemble](../../LeanCondensedMatter/Transport/Disorder/Finite.lean)
-of bounded self-adjoint potentials on a complex Hilbert space, let
-`z = E + iγ`, `γ ≠ 0`. [`averagedGreenOfRegulator_isUnit`](../../LeanCondensedMatter/Transport/Disorder/AveragedSelfEnergy.lean)
-gives an invertible mean Green operator and exact self-energy
-`Σ = G₀⁻¹ − Ḡ⁻¹`, without a finite-dimensional assumption.
+For a finite ensemble of bounded self-adjoint Hamiltonians, the averaged
+resolvent is invertible off the real axis, even in infinite dimension.
+
+For a [normalized finite ensemble](../../LeanCondensedMatter/Transport/Disorder/Finite.lean)
+with bounded self-adjoint `H₀, Vω`, write `Gω = (z − H₀ − Vω)⁻¹`,
+`Ḡ = E[Gω]` and `G₀ = (z − H₀)⁻¹` for `z = E + iγ`, `γ ≠ 0`.
+[`averagedGreenOfRegulator_isUnit`](../../LeanCondensedMatter/Transport/Disorder/AveragedSelfEnergy.lean)
+allows the exact self-energy definition `Σ = G₀⁻¹ − Ḡ⁻¹`.
 
 [Born theory](../../LeanCondensedMatter/Transport/Disorder/Born.lean) uses the raw
 second moment `C₂(X) = E[V X V]`. Only for `V = u I` on the **whole** space
@@ -145,8 +148,8 @@ Ḡ = G₀ + G₀ C₂(G₀) G₀ + R₃,     R₃ = E[G₀ V G₀ V Gω V G₀]
 The exact configuration propagator `Gω` inside the remainder prevents
 discarding it on the basis of a vanishing signed third moment.
 
-For independent nonzero signed regulators (not necessarily RA) put
-`B_L = 1/|γ_L|`, `B_R = 1/|γ_R|`,
+Let `L,R` denote position in a product, not spectral side. Take nonzero
+signed regulators with `B_L = 1/|γ_L|`, `B_R = 1/|γ_R|`
 and assume `‖Vω‖ ≤ M`. The [connected insertion](../../LeanCondensedMatter/Transport/Disorder/TwoGreen.lean)
 `C(J) = E[Gᴸ J Gᴿ] − Ḡᴸ J Ḡᴿ` obeys `‖C(J)‖ ≤ B_L² B_R² M² ‖J‖`
 without centering. For centered disorder:
@@ -159,24 +162,45 @@ without centering. For centered disorder:
   Neither estimate is uniform as the regulators vanish.
 
 In finite dimension `d`, the [trace comparison](../../LeanCondensedMatter/Transport/Disorder/TraceNormBound.lean)
-multiplies the covariance bound by `d ‖J_meas‖`. For a [supplied dressed vertex](../../LeanCondensedMatter/Transport/Disorder/DressedTraceNormBound.lean),
-the residuals are the two mean-Green mismatches and
-`C(J) − Gᴸ_sup(Γ_sup − J)Gᴿ_sup`. The [Massive Dirac comparison](../../LeanCondensedMatter/Models/MassiveDirac/Streda/BornLadder/DisorderComparison.lean)
-has `d = 2` and retains the bare RR/AA remainder when comparing an exact
-RA trace with the dressed surface candidate. The bound is pointwise, not
-a smallness proof for the residuals or a momentum-integrated error estimate.
+multiplies the covariance bound by `d ‖J_meas‖`. It compares with the product
+of **exact means**, not with an approximate dressed vertex.
+
+## Dressed traces and conductivity
+
+A pointwise two-Green trace is one term of a conductivity calculation.
+Its error depends separately on both propagators and the dressed source.
+
+In finite dimension `d`, fix measured and source vertices `K, J`.
+Let `Gᴸ, Gᴿ` be the left and right resolvents of the same disorder
+configuration. Approximate the ensemble means `Ḡᴸ, Ḡᴿ` by `P, Q` and
+the dressed vertex by `Γ`. With `C(J) = E[Gᴸ J Gᴿ] − Ḡᴸ J Ḡᴿ`, the
+[trace estimate](../../LeanCondensedMatter/Transport/Disorder/DressedTraceNormBound.lean)
+for right regulator `γ_R ≠ 0` is
+
+```text
+|E[Tr(K Gᴸ J Gᴿ)] − Tr(K P Γ Q)|
+  ≤ d ‖K‖ (‖Ḡᴸ − P‖ ‖J‖ / |γ_R| + ‖P‖ ‖J‖ ‖Ḡᴿ − Q‖
+           + ‖C(J) − P (Γ − J) Q‖).
+```
+
+The vertex residual subtracts only the **correction** to the bare source.
+The [Massive Dirac comparison](../../LeanCondensedMatter/Models/MassiveDirac/Streda/BornLadder/DisorderComparison.lean)
+takes `d = 2`: comparing the exact retarded–advanced trace with a dressed
+surface term also leaves the bare retarded–retarded and advanced–advanced terms.
+
+**Open:** bound and integrate the residuals for a specified disorder model.
+Match the surface, sea and contact contributions to the [causal Kubo response](../architecture/transport.md#static-response-and-regularization-boundary).
+With charge included in the currents, apply the [trace prefactor](../../LeanCondensedMatter/Transport/Streda/ConductivityNormalization.lean)
+`ℏ/(2π)` and the volume or momentum normalization once. The dimension factor
+is not a volume normalization.
 
 ## SCBA and ladder boundary
 
-For `η > 0` and `‖C₂‖ < η²`, [SCBA](impurity-vertex-correction.md#scba-boundary)
-has a unique dissipative solution, not necessarily the exact mean. For
-`L(Γ) = C₂(Gᴿ Γ Gᴬ)`, [invertibility of `I − L`](impurity-vertex-correction.md#ladder-boundary)
-gives a unique `Γ = J + L(Γ)`, not convergence of the iteration.
-The [Ward identity](impurity-vertex-correction.md#conservation-bridge) needs two SCBA
-solutions for the same ensemble, a charge symmetry and an invertible ladder shift.
-As the spectral points coalesce, an eventual positive lower bound on the
-charge-weighted Green jump forces the homogeneous insertion norm to diverge.
-No finite-momentum diffusion pole follows.
+The [self-consistent Born approximation](impurity-vertex-correction.md#scba-boundary)
+selects a unique dissipative solution under contraction. Inverting the
+[ladder shift](impurity-vertex-correction.md#ladder-boundary) need not imply
+convergence of its iterates. The [homogeneous Ward identity](impurity-vertex-correction.md#conservation-bridge)
+does not determine the momentum dependence of a diffusion pole.
 
 ## Harmonic and measure boundaries
 
@@ -297,7 +321,10 @@ gives current `E q² ν v² τ/2`.
 
 For [Massive Dirac scalar disorder](../../LeanCondensedMatter/Models/MassiveDirac/Disorder/TransportRate.lean),
 `r_tr = [(ε_F² + 3m²)/(2(ε_F² + m²))] r_sp` at `ε_F ≠ 0`.
-Both rates vanish at zero disorder, so the identity does not allow division by the rate.
+The [weak-disorder longitudinal rung](../../LeanCondensedMatter/Models/MassiveDirac/Disorder/Vertex/Born/WeakDisorder.lean)
+equals the normalized gain `⟨w cos θ⟩/⟨w⟩` for the upper-band overlap `w`.
+Its complement multiplies the single-particle rate. This divides by a
+positive angular mean, not by a rate that vanishes at zero disorder.
 For strength `W > 0`, `v ≠ 0`, `ℏ > 0`, `|m| < ε_F`,
 [`stationaryBornFermiCircle_current_eq`](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Longitudinal/Drude.lean)
 uses the upper-band Born transport lifetime. The zero-temperature Drude benchmark
@@ -305,30 +332,29 @@ uses the upper-band Born transport lifetime. The zero-temperature Drude benchmar
 gives `W σₓₓ = e² ℏ v²(ε_F²−m²) / [π(ε_F²+3m²)]`; for `e ≠ 0` the
 unscaled conductivity grows as `1/W`.
 
+**Open:** derive the shell drive and collision kernel from
+[finite-time dynamics](scattering-theory.md#finite-time-kinetic-error)
+or a projected Kubo vertex. Control coherences, principal-value terms and
+the approximation error on the chosen kinetic scale. For Massive Dirac,
+show that `W(σₓₓ^Kubo − σₓₓ^Born-RTA) → 0` as `W → 0⁺` after specifying
+the other limits. The [Born–Dyson boundary](#proved-model-specific-checkpoints)
+alone does not give this for the exact disordered system.
+
 ## Open targets
 
-- **R047 — disorder approximation:** extend [SCBA](impurity-vertex-correction.md) and dressed-ladder
-  control beyond contraction. Bound the error of continuum matching under
-  stated impurity density and potential scaling.
-- **R048 — diffuson:** construct the limiting Green/vertex family and derive
-  the charge pole `(D|q|² − iω)⁻¹` with its residue, continuity law and order
-  of small-momentum and low-frequency limits.
-- **R052 — kinetic bridge:** the [finite Born bound](../../LeanCondensedMatter/Transport/Disorder/QuantumKinetics.lean)
-  for `‖Vω‖ ≤ M`, `ℏ, η > 0` limits each diagonal collision error to
-  `4 M² ‖X−A‖/(ℏ² η)` when replacing `X` by its energy-basis diagonal `A`.
-  Control coherences on kinetic time scales and account for principal-value terms.
-  Derive the driven shell equation and match the scaled longitudinal Kubo
-  conductivity to the same scaling of the Born-RTA result. In an isotropic
-  metal, test `σ = e² ν_F D` with the shell density of states and the
-  diffusion coefficient `D` from the charge mode.
-- **R031 — conductivity identification:** justify the static representation for
-  a specified physical response, controlling dressed-trace residuals, same-side,
-  sea and contact terms and normalization.
-- **R032 — limits:** identify the [covariant trace per unit volume](../references.md#analytic-foundations-and-roadmap-boundaries)
+- **R031 — conductivity:** [Control the dressed traces](#dressed-traces-and-conductivity)
+  before taking limits. A spectral width is not the switching rate of an external field.
+- **R032 — limits:** Identify the [covariant trace per unit volume](../references.md#analytic-foundations-and-roadmap-boundaries)
   with a spatial average under explicit ergodicity and integrability assumptions.
-  Justify the order of volume, frequency, switching, broadening and weak-disorder
-  limits. Gauge equivalence requires transporting the Hamiltonian, position
-  and current domains, not just the formal operators.
+  Control the volume-normalized error at fixed regulators. Specify the
+  [order of frequency and switching limits](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/LimitOrder.lean)
+  and of spectral-width removal. A weak-disorder limit is additional;
+  justify any exchange of limits. Gauge changes must transport the domains of the
+  Hamiltonian, position and current.
+- **R047–R048 — disorder and diffusion:** [Match the continuum disorder model and resolve the charge mode](impurity-vertex-correction.md#open-work).
+- **R052 — kinetic bridge:** In an isotropic metal test `σ = e² ν_F D`
+  with the [shell density of states](#collision-and-relaxation-time-boundary)
+  and the diffusion coefficient from the same charge mode.
 - Match the regulated crossed diagrams to the reference integrals and separate
   skew scattering from side jump. For weak localization, construct the
   time-reversed scattering channel (Cooperon) separately.
