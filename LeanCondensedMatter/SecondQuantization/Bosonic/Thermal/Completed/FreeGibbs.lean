@@ -3,6 +3,7 @@ import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BoltzmannSummabili
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Heat
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
 import LeanCondensedMatter.QuantumTheory.Gibbs.HeatOperator
+import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs
 
 set_option linter.style.header false
 

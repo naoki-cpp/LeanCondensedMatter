@@ -1,7 +1,7 @@
 import Mathlib.RingTheory.PowerSeries.Basic
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
 import LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.ImaginaryTimeEvolution
-import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.ConvergenceAwareGibbs
+import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs
 
 set_option linter.style.header false
 
@@ -37,8 +37,7 @@ noncomputable def grandCanonicalGibbsDysonCoeff
   grandCanonicalGibbsExpectation ε β μ
     (Common.dysonCoeff (freeEigenvalue ε) V order t)
 
-/-- Formal series whose coefficients are the convergence-aware normalized free-Gibbs Dyson
-coefficients evaluated at imaginary time `β` and explicit chemical potential `μ`. -/
+/-- Formal series of grand-canonical Dyson trace ratios at imaginary time `β`. -/
 noncomputable def grandCanonicalGibbsDysonSeries
     (ε : Mode → ℝ) (β μ : ℝ)
     (V : FockSpace Mode →ₗ[ℂ] FockSpace Mode) : PowerSeries ℂ :=
@@ -52,12 +51,9 @@ theorem coeff_grandCanonicalGibbsDysonSeries
       grandCanonicalGibbsDysonCoeff ε β μ V n β := by
   simp [grandCanonicalGibbsDysonSeries]
 
-set_option linter.unusedFintypeInType false in
-/-- Under the positive free-Gibbs hypothesis, the physical bosonic Dyson series has unit constant
-coefficient. The finite mode instance enters through the Gibbs summability theorem used at zeroth
-order. -/
+/-- Normalization of the free Gibbs expectation fixes the constant term. -/
 theorem constantCoeff_grandCanonicalGibbsDysonSeries
-    [Fintype Mode]
+    [Finite Mode]
     (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
     (V : FockSpace Mode →ₗ[ℂ] FockSpace Mode) :
     PowerSeries.constantCoeff (grandCanonicalGibbsDysonSeries ε β μ V) = 1 := by

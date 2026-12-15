@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.ConvergenceAwareGibbs
+import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BoltzmannWeightSummable
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
@@ -14,9 +14,8 @@ The free Gibbs sum converges exactly when the one-particle weights are summable 
 every mode has strictly positive scaled energy. The grand-canonical criterion uses
 energies shifted by the chemical potential.
 
-This module is representation-independent: it also identifies the convergence-aware algebraic
-`grandCanonicalAlgebraicPartition` with the shared grand partition function. Completed-space heat and
-density operators consume these results downstream.
+The algebraic trace agrees with the shared grand partition sum even as a totalized
+expression. A completed-space heat trace requires separate analytic hypotheses.
 -/
 
 namespace SecondQuantization
