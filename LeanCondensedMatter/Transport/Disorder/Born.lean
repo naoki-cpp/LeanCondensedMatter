@@ -38,6 +38,21 @@ noncomputable def bornSelfEnergyOfRegulator
     (energy regulator : ℝ) : H →L[ℂ] H :=
   ensemble.secondMoment (ensemble.freeGreenOfRegulator energy regulator)
 
+/-- For a scalar impurity on the whole state space, the Born term is
+`E[u²] G₀`. This uses the raw second moment, not a variance unless centered.
+An internal-space identity alone does not specify spatial disorder correlations
+(cf. Ado et al., arXiv:1710.09354, Eqs. (1)–(2)). -/
+theorem bornSelfEnergyOfRegulator_of_scalar
+    (amplitude : Ω → ℝ)
+    (hscalar : ∀ ω, (ensemble.impurityPotential ω).1 =
+      (amplitude ω : ℂ) • (1 : H →L[ℂ] H))
+    (energy regulator : ℝ) :
+    ensemble.bornSelfEnergyOfRegulator energy regulator =
+      ensemble.scalarSecondMomentStrength amplitude • ensemble.freeGreenOfRegulator energy regulator := by
+  rw [bornSelfEnergyOfRegulator,
+    ensemble.secondMoment_eq_scalarSecondMomentStrength_smul_id amplitude hscalar,
+    smul_apply, ContinuousLinearMap.id_apply]
+
 /-- The first-Born self-energy has the dissipative sign of the clean resolvent. -/
 theorem bornSelfEnergyOfRegulator_dissipative
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) (ψ : H) :
