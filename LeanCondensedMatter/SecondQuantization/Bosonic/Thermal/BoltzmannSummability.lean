@@ -1,4 +1,3 @@
-import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.ConvergenceAwareGibbs
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BoltzmannWeightSummable
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
@@ -37,14 +36,7 @@ theorem grandCanonicalAlgebraicPartition_eq_coe_grandCanonicalPartitionFunction
     grandCanonicalAlgebraicPartition ε β μ =
       (Common.grandCanonicalPartitionFunction
         (Config := Occupation Mode) ε β μ : ℂ) := by
-  change (∑' n, Common.matrixCoeff (imaginaryTimeEvolveFree (fun i => ε i - μ) (-β)) n n) = _
-  rw [Common.grandCanonicalPartitionFunction_eq_shifted]
-  unfold eigenbasisPartitionFunction
-  rw [Complex.ofReal_tsum]
-  apply tsum_congr
-  intro n
-  simp only [matrixCoeff_imaginaryTimeEvolveFree_self, eigenbasisBoltzmannWeight,
-    Complex.ofReal_exp]
+  rw [grandCanonicalAlgebraicPartition_eq_tsum, Common.grandCanonicalPartitionFunction_eq_shifted]
   rfl
 
 /-- The diagonal version of the confined Bose-gas criterion (Dereziński,
