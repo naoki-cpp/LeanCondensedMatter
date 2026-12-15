@@ -218,6 +218,22 @@ theorem inPlaneLadderSolvedVector_eq_resummedLadderVertex
   exact eq_resummedLadderVertex_of_fixedPoint _ hunit _ _
     (inPlaneLadderSolvedVector_fixedPoint rung ((inPlaneLadderShift_isUnit_iff rung).mp hunit))
 
+/-- Exact remainder after keeping the transverse coefficient once, as in
+Ado et al., arXiv:1504.03658, Eqs. (9)–(11). Use the signed transverse entry of
+the supplied rung: the paper uses `Gᴬ σₓ Gᴿ`. The longitudinal rung is held fixed.
+No weak-disorder scaling or convergence of the ladder series is assumed. -/
+theorem inPlaneLadderSolvedVector_sub_firstOrder
+    (rung : InPlaneCoefficientVector)
+    (hx : 1 - rung 0 ≠ 0) (hdet : inPlaneLadderDeterminant rung ≠ 0) :
+    let F := (1 - rung 0)⁻¹
+    inPlaneLadderSolvedVector rung - inPlaneCoefficientVector F (F ^ 2 * rung 1) =
+      (-(F * rung 1) ^ 2) • inPlaneLadderSolvedVector rung := by
+  intro F
+  funext i
+  fin_cases i <;>
+    simp [F, inPlaneCoefficientVector] <;>
+    field_simp [hx, hdet] <;> unfold inPlaneLadderDeterminant <;> ring
+
 /-- With no transverse rung mixing, the vector solution reduces to the scalar ladder factor in the
 longitudinal component and zero in the transverse component. -/
 theorem inPlaneLadderSolvedVector_zero_transverse
