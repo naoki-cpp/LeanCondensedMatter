@@ -221,6 +221,17 @@ test("roadmap renders progress scopes, expands results and refreshes filters", (
   section.find("button").find(item => item.textContent.startsWith("Show all")).click();
   assert.equal(section.find("li").length, 6);
   assert.equal(section.find("path").length, 7);
+  const ring = section.find("a").find(node => node.getAttribute("class") === "ring-target");
+  const preview = section.find("a").find(node => node.className === "preview-target");
+  ring.pointerenter({ pointerType: "mouse" });
+  assert.equal(preview.hidden, true);
+  ring.pointerleave({ pointerType: "mouse" });
+  ring.pointerdown({ pointerType: "touch" });
+  let intercepted = false;
+  ring.click({ preventDefault() { intercepted = true; } });
+  assert.equal(intercepted, true);
+  assert.equal(preview.hidden, false);
+  assert.equal(preview.href, ring.getAttribute("href"));
   const field = section.find("button").find(item => item.textContent === "Math");
   field.click();
   assert.equal(field.getAttribute("aria-pressed"), "true");

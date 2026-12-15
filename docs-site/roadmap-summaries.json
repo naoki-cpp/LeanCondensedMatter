@@ -1,8 +1,8 @@
 {
   "R001": "The cubic d-orbital basis and orbital-to-band bridge are targets (idea).",
   "R002": "The postulate layer models states as positive trace-class operators of trace one on a complex Hilbert space. Observables are bounded self-adjoint operators. The Born rule assigns Tr(ρ P(B)) to…",
-  "R003": "Section 2.5, pp. 46–50, (2.71)–(2.92). The zero-field ring counts each nearest-neighbor bond once. For N≥3, real J and ℏ≠0, hamiltonian_eq_spinSum relates the spin product to site exchange P:",
-  "R004": "Equilibrium. At μ=0, β>0, nonnegative energies give a bounded free heat operator. By completedFreeHeatOperator_isTraceClass_iff and eigenbasisGibbsSummable_freeEigenvalue_iff, it is trace class…",
+  "R003": "Section 2.5, pp. 46–50, (2.71)–(2.92). The zero-field ring counts each nearest-neighbor bond once. For \\(N\\ge3\\), real \\(J\\) and \\(\\hbar\\ne0\\), hamiltonian_eq_spinSum relates the spin product to…",
+  "R004": "Equilibrium. At \\(\\mu=0\\), \\(\\beta>0\\), nonnegative energies give a bounded free heat operator. By completedFreeHeatOperator_isTraceClass_iff and eigenbasisGibbsSummable_freeEigenvalue_iff, it…",
   "R005": "This note records the stable density-state, measurement, entropy, and bounded Gibbs-state architecture. Lean declarations determine the implemented statements. Their mathematical and physical…",
   "R006": "DensityOperator.expectation is the normalized, positive, contractive functional A ↦ Tr(ρ A), real on self-adjoint A. Spectral and diagonal sums use summability, not countability of the ambient…",
   "R007": "DensityOperator.expectation is the normalized, positive, contractive functional A ↦ Tr(ρ A), real on self-adjoint A. Spectral and diagonal sums use summability, not countability of the ambient…",

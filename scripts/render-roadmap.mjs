@@ -52,10 +52,14 @@ export function summaries(data) {
     const bullet = relevant.split(/\n(?=- )/).find(line => line.startsWith("- **" + id));
     const paragraph = bullet?.replace(/^- .*?\*\*.*?\*\*\s*/, "") || relevant.split(/\n\s*\n/).find(block => !/^(#|\||~~~|[-*] |[\x60]{3})/.test(block)) || relevant.split(/\n- /)[0].replace(/^- /, "");
     const plain = paragraph.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, "").replace(/\x60/g, "")
-      .replace(/\\[()]/g, "").replace(/\\(ge|ne|hbar|mu|beta)(?![A-Za-z])/g,
-        (_, symbol) => ({ ge: "≥", ne: "≠", hbar: "ℏ", mu: "μ", beta: "β" })[symbol])
       .replace(/\s+/g, " ").trim();
-    return [id, plain.length > 195 ? plain.slice(0, 195).replace(/\s+\S*$/, "") + "…" : plain];
+    const limit = 195;
+    if (plain.length <= limit) return [id, plain];
+    let excerpt = plain.slice(0, limit).replace(/\s+\S*$/, "");
+    // Keep inline math intact for the same renderer used by the detail page.
+    const start = excerpt.lastIndexOf("\\(");
+    if (start > excerpt.lastIndexOf("\\)")) excerpt = excerpt.slice(0, start).trimEnd();
+    return [id, excerpt + "…"];
   }));
 }
 

@@ -94,8 +94,17 @@ function svg(tag, attributes) {
   return node;
 }
 
+const ring = { center: 150, hole: 63, fieldEdge: 111, targetStart: 114, edge: 148 };
+const pageSize = { initial: 5, next: 10 };
+
+function fieldColor(key) {
+  let hash = 0;
+  for (const char of key) hash = (Math.imul(hash, 127) + char.codePointAt(0)) >>> 0;
+  return "hsl(" + hash % 360 + " 45% 33%)";
+}
+
 function sector(start, end, inner, outer) {
-  const xy = (r, angle) => [150 + r * Math.sin(angle), 150 - r * Math.cos(angle)].join(",");
+  const xy = (r, angle) => [ring.center + r * Math.sin(angle), ring.center - r * Math.cos(angle)].join(",");
   const arc = (r, sweep) => " A " + r + " " + r + " 0 " + Number(end - start > Math.PI) + " " + sweep + " ";
   // An SVG arc cannot end at its own starting point.
   end = Math.min(end, start + 2 * Math.PI - .0001);
@@ -104,10 +113,12 @@ function sector(start, end, inner, outer) {
 }
 
 function fieldLabel(label, angle, span) {
-  const radial = span < .55;
-  const radius = 87;
-  const x = 150 + radius * Math.sin(angle);
-  const y = 150 - radius * Math.cos(angle);
+  const radius = (ring.hole + ring.fieldEdge) / 2;
+  const depth = ring.fieldEdge - ring.hole;
+  const arc = radius * span;
+  const radial = arc < depth;
+  const x = ring.center + radius * Math.sin(angle);
+  const y = ring.center - radius * Math.cos(angle);
   // Keep the lettering upright on both halves of the ring.
   const rotation = (angle * 180 / Math.PI + (radial ? 0 : 90)) % 180 - 90;
   const text = svg("text", { class: "field-label", "text-anchor": "middle",
@@ -119,6 +130,15 @@ function fieldLabel(label, angle, span) {
     line.textContent = word;
     text.append(line);
   }
+  const width = Math.max(arc, depth) - 5;
+  const height = Math.min(arc, depth) - 4;
+  document.fonts?.ready.then(() => {
+    if (!text.isConnected) return;
+    const box = text.getBBox();
+    const scale = Math.min(1, width / box.width, height / box.height);
+    if (scale < .65) text.setAttribute("visibility", "hidden");
+    else if (scale < 1) text.setAttribute("transform", text.getAttribute("transform") + " scale(" + scale + ")");
+  });
   return text;
 }
 
@@ -127,7 +147,7 @@ function areaIndex(targets, areas, selectArea) {
   panel.className = "area-index";
   const chart = element("div");
   chart.className = "area-chart";
-  const rings = svg("svg", { viewBox: "0 0 300 300", "aria-label": "Fields and research targets" });
+  const rings = svg("svg", { viewBox: [0, 0, ring.center * 2, ring.center * 2].join(" "), "aria-label": "Fields and research targets" });
   const reset = element("button", String(targets.length));
   reset.type = "button";
   reset.append(element("small", "All targets"));
@@ -135,18 +155,48 @@ function areaIndex(targets, areas, selectArea) {
   chart.append(rings, reset);
   const fields = element("div");
   fields.append(element("h3", "Browse by field"));
-  const colors = ["#27695b", "#995427", "#3d6396", "#855178", "#48734e", "#896616"];
+  const preview = element("div");
+  preview.className = "ring-preview";
+  preview.hidden = true;
+  const go = element("a");
+  go.className = "preview-target";
+  const close = element("button", "×");
+  close.type = "button";
+  close.setAttribute("aria-label", "Close preview");
+  const caption = element("span");
+  preview.append(caption, go, close);
+  const diagram = element("div");
+  diagram.className = "field-diagram";
+  diagram.append(chart, preview);
+  let selected;
+  function hidePreview() {
+    selected?.setAttribute("aria-current", "false");
+    selected = null;
+    preview.hidden = true;
+  }
+  close.addEventListener("click", hidePreview);
+  function showPreview(link, name, interactive = false) {
+    hidePreview();
+    selected = link;
+    link.setAttribute("aria-current", "true");
+    caption.hidden = interactive;
+    caption.textContent = name;
+    go.hidden = close.hidden = !interactive;
+    go.textContent = name + " →";
+    go.href = link.getAttribute("href");
+    preview.hidden = false;
+  }
   const groups = areas.map(key => ({
     key, entries: targets.filter(target => target.areas.includes(key)),
   })).sort((a, b) => b.entries.length - a.entries.length);
   const total = groups.reduce((sum, group) => sum + group.entries.length, 0);
-  const unit = 2 * Math.PI / total;
+  const unit = total ? 2 * Math.PI / total : 0;
   let offset = 0;
-  for (const [i, group] of groups.entries()) {
-    const color = colors[i % colors.length];
+  for (const group of groups) {
+    const color = fieldColor(group.key);
     const label = group.key.replace(/([a-z])([A-Z])/g, "$1 $2");
     const segment = svg("g", { fill: color });
-    const inner = sector(offset * unit, (offset + group.entries.length) * unit, 63, 111);
+    const inner = sector(offset * unit, (offset + group.entries.length) * unit, ring.hole, ring.fieldEdge);
     const title = svg("title", {});
     title.textContent = label + " · " + group.entries.length + " targets";
     inner.append(title);
@@ -159,7 +209,20 @@ function areaIndex(targets, areas, selectArea) {
         "aria-label": name, tabindex: "-1" });
       const tip = svg("title", {});
       tip.textContent = name;
-      link.append(tip, sector(offset * unit, ++offset * unit, 114, 148));
+      link.append(tip, sector(offset * unit, ++offset * unit, ring.targetStart, ring.edge));
+      let touch = false;
+      link.addEventListener("pointerdown", event => { touch = event.pointerType === "touch"; });
+      link.addEventListener("pointerenter", event => {
+        if (event.pointerType === "mouse") showPreview(link, name);
+      });
+      link.addEventListener("pointerleave", event => {
+        if (event.pointerType === "mouse" && selected === link && go.hidden) hidePreview();
+      });
+      link.addEventListener("click", event => {
+        if (!touch && event.pointerType !== "touch") return;
+        event.preventDefault();
+        showPreview(link, name, true);
+      });
       segment.append(link);
     }
     rings.append(segment);
@@ -174,10 +237,11 @@ function areaIndex(targets, areas, selectArea) {
     group.button = item;
     group.segment = segment;
   }
-  fields.append(element("small", "Choose a field on the inner ring or open a target on the outer ring. Targets appear in every field they belong to."));
-  panel.append(chart, fields);
+  fields.append(element("small", "Select a field inside the ring. Hover or tap the outer ring to preview a target. Targets appear in every field they belong to."));
+  panel.append(diagram, fields);
   panel.hidden = !groups.length;
-  return { panel, mark(value) {
+  return { panel, fields, mark(value) {
+    hidePreview();
     for (const group of groups) {
       group.button.setAttribute("aria-pressed", String(value === group.key));
       group.segment.setAttribute("class", value && value !== group.key ? "field-muted" : "");
@@ -189,18 +253,22 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
   const filters = element("div");
   filters.className = "roadmap-filters";
   const track = selector("All tracks", Object.entries(tracks).map(([key, item]) => [key, key + " · " + item.name]));
-  const initialTrack = new URLSearchParams(section.ownerDocument?.location?.search).get("track");
+  const params = new URLSearchParams(section.ownerDocument?.location?.search);
+  const initialTrack = params.get("track");
   if (initialTrack && Object.hasOwn(tracks, initialTrack)) track.value = initialTrack;
   const areas = [...new Set(targets.flatMap(target => target.areas))].sort();
   const area = selector("All areas", areas.map(key => [key, key.replace(/([a-z])([A-Z])/g, "$1 $2")]));
-  let status = "";
+  if (areas.includes(params.get("area"))) area.value = params.get("area");
+  let status = Object.hasOwn(statuses, params.get("status")) ? params.get("status") : "";
   const count = element("span");
   count.setAttribute("role", "status");
   const search = element("input");
   search.type = "search";
+  search.value = params.get("q") ?? "";
   search.placeholder = "Search research targets…";
   search.setAttribute("aria-label", "Search research targets");
   const order = selector("Target ID", [["title", "Title A–Z"], ["open", "Most open milestones"]]);
+  if (params.has("order")) order.value = params.get("order");
   order.setAttribute("aria-label", "Sort targets");
   order.addEventListener("change", () => update());
   const heading = element("h3", "Research targets");
@@ -223,15 +291,20 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
   function reset() {
     track.value = area.value = order.value = search.value = status = "";
     more.open = false;
-    syncTrack();
   }
   const index = areaIndex(targets, areas, key => {
     if (!key) reset();
     else area.value = area.value === key ? "" : key;
     update();
+  });
+  const results = element("button");
+  results.type = "button";
+  results.className = "show-targets";
+  results.addEventListener("click", () => {
     heading.focus({ preventScroll: true });
     heading.scrollIntoView?.({ block: "start" });
   });
+  index.fields.append(results);
   const progress = element("div");
   progress.className = "roadmap-progress";
   const { steps, proved, percent } = progressOf(targets);
@@ -239,7 +312,7 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
   bar.max = steps.length || 1;
   bar.value = proved;
   bar.setAttribute("aria-label", "Proved milestones across all targets");
-  progress.append(element("strong", percent + "% proved · " + proved + " of " + steps.length + " milestones"),
+  progress.append(element("strong", proved + " of " + steps.length + " milestones proved (" + percent + "%)"),
     bar, element("small", Object.keys(statuses).map(key =>
       steps.filter(step => step.status === key).length + " " + (key === "idea" ? "ideas" : key)).join(" · ")));
   const loaded = element("p");
@@ -251,7 +324,7 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
   const expand = element("button");
   expand.type = "button";
   const Observer = section.ownerDocument?.defaultView?.IntersectionObserver;
-  const batchSize = 10;
+
   let observer;
   let matches;
   let shown;
@@ -264,12 +337,13 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
       [target.id, target.title, summaries[target.id], target.details.label, target.details.path, ...target.areas,
         ...target.tracks.map(key => tracks[key].name), ...target.milestones.flatMap(step => [step.status, step.scope]),
         ...(references[target.id] ?? [])].join(" ").toLowerCase().includes(query));
+    syncFilters();
     index.mark(area.value);
     for (const [key, button] of buttons) button.setAttribute("aria-pressed", String(status === key));
     chips.replaceChildren();
     for (const [label, clear] of [
       [area.value?.replace(/([a-z])([A-Z])/g, "$1 $2"), () => { area.value = ""; }],
-      [tracks[track.value]?.name, () => { track.value = ""; syncTrack(); }],
+      [tracks[track.value]?.name, () => { track.value = ""; }],
       [status, () => { status = ""; }],
       [query, () => { search.value = ""; }],
     ]) {
@@ -287,14 +361,17 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
       matches.sort((a, b) => open(b) - open(a));
     }
     count.textContent = matches.length + (matches.length === 1 ? " target" : " targets");
+    results.textContent = "View " + count.textContent + " ↓";
     description.textContent = [track.value && tracks[track.value].scope,
       status && statuses[status]].filter(Boolean).join(" · ");
     description.hidden = !description.textContent;
+    globalThis.window?.MathJax?.typesetClear?.([list]);
     list.replaceChildren();
-    appendRows(5);
+    appendRows(pageSize.initial);
   }
   function appendRows(amount) {
     let last;
+    const formulas = [];
     for (const target of matches.slice(shown, shown + amount)) {
       const row = element("li");
       const name = element("div");
@@ -303,12 +380,25 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
       link.href = "?view=roadmap&target=" + target.id;
       name.append(element("small", target.id), link,
         element("small", target.tracks.map(key => tracks[key].name).join(" · ")));
-      if (summaries[target.id]) name.append(element("p", summaries[target.id]));
+      const excerpt = summaries[target.id];
+      if (excerpt) {
+        const paragraph = element("p", excerpt);
+        name.append(paragraph);
+        if (excerpt.includes("\\(")) formulas.push(paragraph);
+      }
       row.append(name, milestones(target), element("span", "View details →"));
       list.append(row);
       last = row;
       shown++;
     }
+    if (formulas.length) mathJaxReady.then(async ready => {
+      if (!ready || !formulas[0].isConnected) return;
+      try {
+        await window.MathJax.typesetPromise(formulas);
+      } catch {
+        window.MathJax.typesetClear?.(formulas);
+      }
+    });
     loaded.textContent = matches.length ? shown + " of " + matches.length + " targets" : "No matches. Try removing a filter.";
     expand.hidden = Boolean(Observer) || shown >= matches.length;
     expand.textContent = "Show all " + matches.length + " targets";
@@ -317,22 +407,26 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
       if (observer !== current || !entries.some(entry => entry.isIntersecting)) return;
       current.disconnect();
       observer = null;
-      appendRows(batchSize);
+      appendRows(pageSize.next);
     }, { rootMargin: "0px 0px 240px" });
     observer = current;
     current.observe(last);
   }
   area.addEventListener("change", () => update());
-  function syncTrack() {
+  function syncFilters() {
     const view = section.ownerDocument?.defaultView;
-    if (view?.location) {
-      const url = new URL(view.location.href);
-      if (track.value) url.searchParams.set("track", track.value);
-      else url.searchParams.delete("track");
-      view.history.replaceState(view.history.state, "", url);
+    if (!view?.location) return;
+    const url = new URL(view.location.href);
+    if (url.searchParams.has("target")) return;
+    for (const [key, value] of Object.entries({
+      track: track.value, area: area.value, status, order: order.value, q: search.value.trim(),
+    })) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
     }
+    if (url.href !== view.location.href) view.history.replaceState(view.history.state, "", url);
   }
-  track.addEventListener("change", () => { syncTrack(); update(); });
+  track.addEventListener("change", () => update());
   expand.addEventListener("click", () => appendRows(matches.length));
   section.replaceChildren(progress, index.panel, heading, filters, description, list, expand, loaded);
   update();
@@ -389,6 +483,7 @@ function mountRoadmap(section, data) {
   renderRoadmap(list, data);
   section.replaceChildren(list, detail);
 
+  let origin;
   function route() {
     const id = new URLSearchParams(location.search).get("target");
     const target = data.targets.find(item => item.id === id);
@@ -399,7 +494,8 @@ function mountRoadmap(section, data) {
     if (!id) {
       const previous = history.state?.roadmap;
       if (previous) {
-        list.querySelector(`.target-link[href$="target=${previous.id}"]`)?.focus({ preventScroll: true });
+        const source = origin?.isConnected ? origin : list.querySelector(`.target-link[href$="target=${previous.id}"]`);
+        source?.focus({ preventScroll: true });
         window.scrollTo(0, previous.y);
       }
       return;
@@ -433,8 +529,9 @@ function mountRoadmap(section, data) {
     return event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0;
   }
   list.addEventListener("click", event => {
-    const link = event.target.closest(".target-link, .ring-target");
-    if (!link || modified(event)) return;
+    const link = event.target.closest(".target-link, .ring-target, .preview-target");
+    if (event.defaultPrevented || !link || modified(event)) return;
+    origin = link;
     event.preventDefault();
     const url = new URL(link.getAttribute("href"), location.href);
     const id = url.searchParams.get("target");
