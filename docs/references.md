@@ -342,495 +342,495 @@ Annotated reference list. One entry per source: full citation, what it is used f
     Bond counting, occupation restrictions, approximation errors, and the comparison
     with microscopic response require explicit hypotheses and separate Lean proofs.
 
-## Additional literature used in theorem and implementation audits
+## Further theoretical foundations and model references
 
-The following sources support specific mathematical identities, physical conventions, or scope checks. PR links provide the exact sections and equations discussed. They are provenance, not claims that every result in each source is formalized. Where the original audit supplied only an identifier and no independently confirmed title, the descriptive label is retained pending bibliographic verification.
+The sources below identify mathematical results, physical modeling choices and notation conventions relevant to the project. Each entry distinguishes the motivating construction or identity from the conditions required for a corresponding formal statement. Equation and section numbers refer to the linked source or cited edition; they are not claims that the entire work is formalized. Some bibliographic metadata for lecture notes and dissertations remains incomplete.
 
 ### Response, transport and orbital currents
 
 - **Seungyun Han, Hye-Won Ko, Jung Hyun Oh, Hyun-Woo Lee, Kyung-Jin Lee, and Kyoung-Whan Kim.** [Orbital Pumping Incorporating Both Orbital Angular Momentum and Position](https://doi.org/10.1103/PhysRevLett.134.036305). *Physical Review Letters* **134**, 036305 (2025).
-  - **Project use:** Orbital pumping and dimensionless orbital multipole conventions. ([PR #6269](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6269)).
-  - **Caveat:** The source motivates the orbital variables; it does not establish every identity for the repository's finite operators.
+  - **Basis and significance:** Orbital pumping distinguishes orbital angular momentum from orbital-position degrees of freedom. This motivates separate local orbital multipoles rather than one spin-like vector.
+  - **Scope and assumptions:** A local operator normalization alone does not establish a pumped current or device conversion coefficient.
 
 - **Allen.** [Electron Self-Energy and Generalized Drude Formula for Infrared Conductivity of Metals](https://arxiv.org/abs/cond-mat/0407777).
-  - **Project use:** Fourier and regulator convention ([PR #7123](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7123)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section II, Eq. (5), uses the Fourier weight exp(iωt−ηt), fixing the retarded regulator sign and the generalized Drude convention.
+  - **Scope and assumptions:** A finite observation window is not the infinite-time boundary value; a frequency-dependent memory function is not a constant relaxation time.
 
-- **Watzenböck et al..** [Long-term memory magnetic correlations in the Hubbard model: A dynamical mean-field theory analysis](https://doi.org/10.21468/SciPostPhys.12.6.184).
-  - **Project use:** Equal-energy and disconnected zero-frequency terms ([PR #6697](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6697), [PR #6972](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6972), [PR #7183](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7183)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+- **Watzenböck et al.** [Long-term memory magnetic correlations in the Hubbard model: A dynamical mean-field theory analysis](https://doi.org/10.21468/SciPostPhys.12.6.184).
+  - **Basis and significance:** Eqs. (9), (25), (27), (30)–(32) distinguish equal-energy contributions to the zero Matsubara mode from the continued dynamical susceptibility. The connected correction subtracts β⟨A⟩⟨B⟩.
+  - **Scope and assumptions:** The whole degenerate energy block matters, not only diagonal entries. Continuation of the regular part cannot recover the static term.
 
 - **Nourafkan and Tremblay.** [Hall and Faraday effects in interacting multi-band systems with arbitrary band topology and spin-orbit coupling](https://doi.org/10.1103/PhysRevB.98.165130).
-  - **Project use:** Source derivatives of current and contact terms ([PR #6699](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6699), [PR #7026](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7026), [PR #6539](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6539)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Eqs. (11), (12), (14) relate bare current to the negative source derivative of the Hamiltonian and contact response to its second derivative. This fixes the relative signs.
+  - **Scope and assumptions:** A general parameter-dependent Hamiltonian is not automatically electromagnetic minimal coupling; the source convention must be specified.
 
 - **Seemann, Ködderitzsch, Wimmer and Ebert.** [Symmetry-imposed shape of linear response tensors](https://arxiv.org/abs/1507.04947).
-  - **Project use:** Unitary transformation of response tensors ([PR #6960](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6960), [PR #6986](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6986), [PR #6526](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6526)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Eqs. (3), (12), (37), (39) give transformation laws for response tensors, with each observable carrying its own representation. Selection rules follow from covariance.
+  - **Scope and assumptions:** Antiunitary operations require conjugation and time-reversal parity, not just the unitary formula.
 
 - **Shimizu and Yuge.** [Sum Rules and Asymptotic Behaviors for Optical Conductivity of Nonequilibrium Many-Electron Systems](https://arxiv.org/abs/1101.1585).
-  - **Project use:** Instantaneous and delayed response separation ([PR #6986](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6986), [PR #7085](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7085)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Eqs. (16)–(18) separate instantaneous variation of the measured observable from its delayed response. A current response can therefore contain more than the retarded commutator.
+  - **Scope and assumptions:** The nonequilibrium response construction does not establish every equilibrium or finite-window specialization.
 
-- **Benfatto et al..** [Ward identity and optical-conductivity sum rule in the d-density wave state](https://arxiv.org/abs/cond-mat/0407443).
-  - **Project use:** Contact-term sign and static residual ([PR #7027](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7027)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+- **Benfatto et al.** [Ward identity and optical-conductivity sum rule in the d-density wave state](https://arxiv.org/abs/cond-mat/0407443).
+  - **Basis and significance:** Eqs. (2.8)–(2.11), (2.20) relate electromagnetic contact and paramagnetic response through gauge consistency, motivating Ward cancellation.
+  - **Scope and assumptions:** The static residual is not identically zero for an arbitrary finite kernel without gauge and limit hypotheses.
 
-- **Calderín et al..** [Kubo-Greenwood Electrical Conductivity Formulation and Implementation for Projector Augmented Wave Datasets](https://arxiv.org/abs/1707.08437).
-  - **Project use:** Shifted and unshifted energy denominators ([PR #7027](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7027)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+- **Calderín et al.** [Kubo-Greenwood Electrical Conductivity Formulation and Implementation for Projector Augmented Wave Datasets](https://arxiv.org/abs/1707.08437).
+  - **Basis and significance:** Eq. (2) and §2.2.1 distinguish transition denominators before and after frequency shifting, motivating separate spectral weights and broadening.
+  - **Scope and assumptions:** Numerical smearing is not by itself microscopic scattering or a proof of the DC limit.
 
-- **Jacquod et al..** [Onsager Relations in Coupled Electric, Thermoelectric and Spin Transport: The Ten-Fold Way](https://arxiv.org/abs/1207.1629).
-  - **Project use:** Time-reversal parities in reciprocal conductances ([PR #6509](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6509)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+- **Jacquod et al.** [Onsager Relations in Coupled Electric, Thermoelectric and Spin Transport: The Ten-Fold Way](https://arxiv.org/abs/1207.1629).
+  - **Basis and significance:** Table IV, class A, illustrates reciprocal conductance signs determined by the product of time-reversal parities and reversal of magnetic fields.
+  - **Scope and assumptions:** Conjugate forces and observables must be matched; reciprocity does not imply spin conservation.
 
-- **Go et al..** [Theory of Current-Induced Angular Momentum Transfer Dynamics in Spin-Orbit Coupled Systems](https://doi.org/10.1103/PhysRevResearch.2.033401).
-  - **Project use:** Symmetrized angular-momentum flux and balance ([PR #6180](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6180), [PR #6522](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6522)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+- **Go et al.** [Theory of Current-Induced Angular Momentum Transfer Dynamics in Spin-Orbit Coupled Systems](https://doi.org/10.1103/PhysRevResearch.2.033401).
+  - **Basis and significance:** Appendix F, Eqs. (F1)–(F6), supplies symmetrized tight-binding angular-momentum flux and separates divergence from torque. This motivates a generic internal-observable balance law.
+  - **Scope and assumptions:** Spin and orbital torques need not vanish separately; lattice projector balance is not automatically continuum bulk current.
 
-- **Go et al..** [Local and Global Reciprocity in Orbital-Charge-Coupled Transport](https://arxiv.org/abs/2407.00517).
-  - **Project use:** Orbital displacement and proper current ([PR #6695](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6695), [PR #6502](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6502), [PR #6180](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6180)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+- **Go et al.** [Local and Global Reciprocity in Orbital-Charge-Coupled Transport](https://arxiv.org/abs/2407.00517).
+  - **Basis and significance:** Eqs. (3)–(5) motivate proper orbital current through the derivative of symmetrized orbital displacement. The torque-dipole correction arises from differentiating displacement.
+  - **Scope and assumptions:** Position domains, boundaries and averaging must be controlled before identifying the derivative with measured transport.
 
-- **Aase et al..** [Orbital currents in lattice multiorbital systems: Continuity equation, torques, and RKKY interaction](https://doi.org/10.1103/PhysRevB.110.104423).
-  - **Project use:** Gauge-derived lattice currents and torque ([PR #6180](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6180)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+- **Aase et al.** [Orbital currents in lattice multiorbital systems: Continuity equation, torques, and RKKY interaction](https://doi.org/10.1103/PhysRevB.110.104423).
+  - **Basis and significance:** Eqs. (5)–(8) distinguish a gauge-derived site-centered current from local torque in multiorbital hopping.
+  - **Scope and assumptions:** Site-centered and oriented-bond conventions require an explicit comparison in the continuity equation.
 
 - **Valet and Raimondi.** [Semiclassical kinetic theory for systems with non-trivial quantum geometry and the expectation value of physical quantities](https://arxiv.org/abs/2210.09905).
-  - **Project use:** Complete-band curvature sum rule ([PR #6553](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6553)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** The sum rule following Eq. (13) uses complete band states. Interchanging paired band indices reverses the imaginary curvature contribution, so the complete finite sum cancels.
+  - **Scope and assumptions:** A subset of bands may have nonzero curvature; degeneracies require subspace projectors.
 
 - **Mitscherling, Avdoshkin and Moore.** [Gauge-invariant projector calculus for quantum state geometry and applications to observables in crystals](https://arxiv.org/abs/2412.03637).
-  - **Project use:** Projector curvature formula and sign convention ([PR #6485](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6485), [PR #6987](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6987)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Eq. (19) gives curvature i Tr(P[∂μP,∂νP]) for the connection convention A=i⟨u,du⟩, independently of eigenvector phase.
+  - **Scope and assumptions:** Smooth projector derivatives are needed; the sign depends on connection convention and higher-rank curvature needs care.
 
 - **Cayssol and Fuchs.** [Topological and geometrical aspects of band theory](https://doi.org/10.1088/2515-7639/abf0b5).
-  - **Project use:** Two-band Berry curvature ([PR #6488](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6488), [PR #6479](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6479)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** For H=d₀I+d·σ the isolated projector depends on d/|d|. With A=i⟨u,du⟩ the curvature is −s d·(∂ₓd×∂ᵧd)/(2|d|³) for band sign s.
+  - **Scope and assumptions:** Requires d≠0 and differentiability; totalizing the denominator does not extend the geometry through a touching.
 
 - [Quantum geometry in condensed matter](https://doi.org/10.1093/nsr/nwae334).
-  - **Project use:** Two-band geometry and scalar Hamiltonian shifts ([PR #6488](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6488)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** The two-band discussion separates energies from eigenprojectors: adding d₀I shifts eigenvalues without changing eigenstate curvature or metric.
+  - **Scope and assumptions:** Occupations and velocities can still change, so conductivity need not remain invariant.
 
 - **Monaco, Panati, Pisante and Teufel.** [Optimal decay of Wannier functions in Chern and Quantum Hall insulators](https://arxiv.org/abs/1612.09552).
-  - **Project use:** Periodic projector versus covariant operator ([PR #6987](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6987)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Assumption 4.3 and §7 distinguish periodic projectors on the covering space from the topology of Bloch frames, motivating separate periodicity and covariance hypotheses.
+  - **Scope and assumptions:** A smooth periodic projector need not admit a globally smooth periodic frame; Wannier localization needs additional regularity and topology.
 
 - **Zhang and Liu.** [Fermi's golden rule: its derivation and breakdown by an ideal model](https://arxiv.org/abs/1604.06916).
-  - **Project use:** Transition probability and golden-rule limit ([PR #7124](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7124)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** First-order perturbation theory gives an oscillatory time integral and a probability quadratic in the amplitude. A golden-rule rate requires a suitable long-time spectral limit.
+  - **Scope and assumptions:** A finite discrete spectrum can exhibit oscillation or resonant t² growth instead of a constant rate.
 
 ### Disorder, kinetic theory and model benchmarks
 
 - **Ado, Dmitriev, Ostrovsky and Titov.** [Sensitivity of anomalous Hall effect to disorder correlations](https://arxiv.org/abs/1710.09354).
-  - **Project use:** Fermi-circle kinematics and angular scattering moments ([PR #6985](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6985), [PR #7074](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7074), [PR #7138](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7138), [PR #6523](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6523), [PR #7045](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7045), [PR #7190](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7190)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section II.A fixes upper-band Fermi momentum p₀=√(ε²−m²) in the paper's units and separates disorder angular harmonics entering scattering and ladder rates.
+  - **Scope and assumptions:** The Fermi-circle reduction assumes metallic on-shell kinematics and a disorder approximation, not an exact finite-cutoff identity.
 
 - **Culcer, Sekine and MacDonald.** [Inter-band coherence response to electric fields in crystals](https://doi.org/10.1103/PhysRevB.96.035106).
-  - **Project use:** Collision operator and gain-loss conservation ([PR #6393](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6393), [PR #6240](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6240), [PR #6244](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6244), [PR #7155](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7155)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section IV.B, Eqs. (24), (27)–(28), separates diagonal and off-diagonal collision terms. Gain-minus-loss conserves total occupation when row and column sums balance; symmetry is stronger than necessary.
+  - **Scope and assumptions:** The finite criterion does not establish detailed balance or the continuum Born/Boltzmann limit.
 
 - **Alt, Erdős and Krüger.** [The Dyson equation with linear self-energy: spectral bands, edges and cusps](https://arxiv.org/abs/1804.07752).
-  - **Project use:** Matrix Dyson equation and retarded sign convention ([PR #6504](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6504), [PR #6991](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6991)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Eq. (1.1) writes −m⁻¹=zI−a+S[m]. With m=−G this becomes G⁻¹=zI−H₀−S[G], separating the linear self-energy map from the nonlinear fixed point.
+  - **Scope and assumptions:** Existence, uniqueness and spectral properties need positivity and half-plane hypotheses.
 
 - **Akzyanov.** [Bulk spin conductivity of three-dimensional topological insulator](https://arxiv.org/abs/2012.15109).
-  - **Project use:** Ordering of SCBA self-energy and Dyson products ([PR #6991](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6991)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section III orders the SCBA equations G=G₀+G₀ΣG and Σ=⟨VGV⟩, distinguishing noncommuting Dyson products and covariance closure.
+  - **Scope and assumptions:** Replacing the exact disorder-dependent propagator by an averaged effective propagator is an approximation, not a consequence of centering.
 
 - **Pokorný and Janiš.** [Vertex corrections to the mean-field electrical conductivity in strongly disordered electron systems](https://arxiv.org/abs/1209.6128).
-  - **Project use:** Disconnected propagation versus vertex corrections ([PR #7021](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7021), [PR #7162](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7162)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Eq. (3) separates uncorrelated two-particle propagation from the full vertex contribution; the bare source differs from the dressed vertex.
+  - **Scope and assumptions:** Irreducible and full vertices are distinct. Finite ladder sums alone do not prove convergence or a diffusion pole.
 
-- **Šipr et al..** [Transport properties of doped permalloy via ab-initio calculations: effect of the host disorder](https://arxiv.org/abs/1909.06066).
-  - **Project use:** Ordered two-Green covariance and vertex contributions ([PR #7090](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7090)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+- **Šipr et al.** [Transport properties of doped permalloy via ab-initio calculations: effect of the host disorder](https://arxiv.org/abs/1909.06066).
+  - **Basis and significance:** Section II.A, Eq. (6), motivates the connected disorder term as the average of an ordered product minus the product of averages.
+  - **Scope and assumptions:** The operator product is ordered; this is not a scalar variance or an independence assertion.
 
 - **Das Sarma and Hwang.** [Mobility versus quality in 2D semiconductor structures](https://arxiv.org/abs/1403.4256).
-  - **Project use:** Quantum lifetime distinguished from transport relaxation ([PR #7007](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7007), [PR #7062](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7062)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** The discussion of Fig. 11 distinguishes quantum lifetime τq, with pole half-width Γ=ℏ/(2τq), from momentum relaxation τtr, weighted by loss of forward momentum.
+  - **Scope and assumptions:** Identifying a regulator with Γ is a physical assumption; anisotropic scattering need not satisfy τq=τtr.
 
-- **Horsell et al..** [Mesoscopic conductance fluctuations in graphene](https://arxiv.org/abs/0902.0904).
-  - **Project use:** Thermal energy weighting by the Fermi derivative ([PR #6909](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6909)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+- **Horsell et al.** [Mesoscopic conductance fluctuations in graphene](https://arxiv.org/abs/0902.0904).
+  - **Basis and significance:** Thermal conductance averaging samples energies with −∂f/∂E rather than f. This fixes the sign and broadening convention.
+  - **Scope and assumptions:** The zero-temperature delta limit requires appropriate regularity of the sampled energy function.
 
 - **Lenz and Veselić.** [Hamiltonians on discrete structures: Jumps of the integrated density of states and uniform convergence](https://arxiv.org/abs/0709.2836).
-  - **Project use:** Right-continuous integrated density of states ([PR #7057](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7057)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 2 defines the integrated density of states N(λ)=ν((−∞,λ]), fixing the closed endpoint and right continuity.
+  - **Scope and assumptions:** Finite spectral counting can jump; thermodynamic convergence needs additional assumptions.
 
 - **Efrat and Schwartz.** [Full reduction of large finite random Ising systems by RSRG](https://arxiv.org/abs/cond-mat/0212602).
-  - **Project use:** Connected correlations before disorder averaging ([PR #6907](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6907), [PR #7052](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7052)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section III, Eq. (5), subtracts one-point products inside each disorder realization before averaging, distinguishing two possible connected correlators.
+  - **Scope and assumptions:** Their difference is the disorder covariance of the one-point functions, which need not vanish.
 
 - **Onoda, Sugimoto and Nagaosa.** [Intrinsic vs. extrinsic anomalous Hall effect in ferromagnets](https://arxiv.org/abs/cond-mat/0605580).
-  - **Project use:** Transport regime and anomalous Hall mechanisms ([PR #7141](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7141)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** The intrinsic/extrinsic Hall classification depends on disorder and spin-orbit energy scales, motivating explicit transport regimes.
+  - **Scope and assumptions:** A finite algebraic kernel decomposition alone does not prove clean/dirty mechanism scaling.
 
 - **Onoda, Sugimoto and Nagaosa.** [Quantum transport theory of anomalous electric, thermoelectric, and thermal Hall effects in ferromagnets](https://arxiv.org/abs/0712.0210).
-  - **Project use:** Transport formula and model-specific conventions ([PR #7009](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7009)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** The quantum transport formulation connects Green functions, self-energy and vertex corrections in electric, thermal and thermoelectric Hall coefficients.
+  - **Scope and assumptions:** Model-dependent disorder closures and thermal-current corrections cannot be transferred to arbitrary operators without derivation.
 
 - **Marsiglio and Pavelich.** [The tight-binding formulation of the Kronig-Penney model](https://doi.org/10.1038/s41598-017-17223-2).
-  - **Project use:** Above-barrier continuation and sign of the transfer relation ([PR #6910](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6910)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** The square-barrier relation continues κ→ik above the barrier, converting hyperbolic terms to trigonometric terms and fixing the coefficient sign.
+  - **Scope and assumptions:** At κ=0 a limiting or separate formula is necessary; division by zero wave number is invalid.
 
 - **Piraud, Pezzé and Sanchez-Palencia.** [Quantum transport of atomic matter waves in anisotropic two-dimensional and three-dimensional disorder](https://doi.org/10.1088/1367-2630/15/7/075007). *New Journal of Physics* **15**, 075007 (2013). [arXiv:1211.5872](https://arxiv.org/abs/1211.5872).
-  - **Project use:** Configuration resolvent versus disorder average ([PR #6981](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6981), [PR #7138](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7138)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Sections 2.2–2.3, Eqs. (2), (3), (5), distinguish configuration-wise resolvents from their average and introduce the averaged Dyson self-energy.
+  - **Scope and assumptions:** Averaging does not commute with inversion or products; exact finite identities do not justify Born or on-shell closure.
 
 - **Grimaldi, Cappelluti and Marsiglio.** [Off-Fermi surface cancellation effects in spin-Hall conductivity of a two-dimensional Rashba electron gas](https://doi.org/10.1103/PhysRevB.73.081303). *Physical Review B* **73**, 081303(R) (2006). [arXiv:cond-mat/0512210](https://arxiv.org/abs/cond-mat/0512210).
-  - **Project use:** Bare versus dressed current vertex ([PR #7059](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7059)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Eqs. (5)–(6) separate bare charge-current vertex evₓ from ladder dressing and motivate symmetrized spin current.
+  - **Scope and assumptions:** Vertex cancellation depends on Rashba kinematics, disorder and limits; bare and dressed operators are not interchangeable.
 
 ### Quantum statistics, Fock spaces and quantum information
 
 - **van Dongen.** [1976 dissertation, Ch. I §8](https://www.ilorentz.org/IL-publications/dissertations/sources/vanDongen_1976.pdf#page=53).
-  - **Project use:** First-pair contraction in thermodynamic fermionic Wick expansion. ([PR #7180](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7180)).
-  - **Caveat:** The bibliographic title is not independently verified; the cited equations (8.10)–(8.12) identify the relevant passage.
+  - **Basis and significance:** Ch. I §8, Eqs. (8.10)–(8.12), contracts the first fermionic operator with a later partner, with CAR signs from intervening operators.
+  - **Scope and assumptions:** The equilibrium contraction recursion is not a Gaussian factorization for an arbitrary interacting state. The dissertation title remains unverified.
 
 - **Marcos Kruczenski.** [Quantum Mechanics II lecture notes, §9.2](https://web.ics.purdue.edu/~markru/courses/QMII/qmii_lecv0c.pdf#page=65).
-  - **Project use:** First-order interaction-picture amplitude and transition probability. ([PR #7124](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7124)).
-  - **Caveat:** Finite-time perturbation coefficients do not by themselves establish an infinite-time golden-rule limit.
+  - **Basis and significance:** Section 9.2, Eqs. (9.18)–(9.22), (9.28), gives −(i/ℏ)∫exp(i(Ef−Ei)t/ℏ)Vfi(t)dt and its squared norm as leading transition probability.
+  - **Scope and assumptions:** The first coefficient is not exact evolution; a rate requires an additional spectral/time limit.
 
 - **Dereziński.** [Introduction to Representations of the CCR and CAR](https://arxiv.org/abs/math-ph/0511030).
-  - **Project use:** CAR, CCR, additive second quantization and creation commutators ([PR #7170](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7170), [PR #7139](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7139), [PR #6508](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6508), [PR #7176](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7176), [PR #7181](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7181), [PR #7182](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7182)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 5.7, Theorems 17–18, separates CAR identities from the additive lift dΓ(T), with [dΓ(T),a†(v)]=a†(Tv). Vacuum action fixes the ordering convention.
+  - **Scope and assumptions:** The additive lift is not multiplicative Γ(T); unbounded bosonic operators need domains.
 
 - **Bravyi and Kitaev.** [Fermionic quantum computation](https://arxiv.org/abs/quant-ph/0003137).
-  - **Project use:** Ordered occupation action and fermionic signs ([PR #6917](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6917)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 2, Eqs. (1)–(2), constructs fermionic occupations in a chosen mode order. Each creation/annihilation sign counts preceding occupied modes.
+  - **Scope and assumptions:** The basis order is a representation choice; the CAR survive compatible basis changes.
 
 - **Schönhammer.** [Deviations from Wick's theorem in the canonical ensemble](https://arxiv.org/abs/1707.05111).
-  - **Project use:** Grand-canonical KMS ratio and canonical Wick boundary ([PR #7186](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7186), [PR #7199](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7199), [PR #7157](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7157)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Eqs. (25)–(28) use grand-canonical trace cyclicity and signed ladder energy shifts. With q=exp(βΔE) the fermionic denominator is 1+q.
+  - **Scope and assumptions:** Canonical fixed-N occupations are correlated; grand-canonical Wick factorization cannot be imported unchanged.
 
 - **Tsutsui and Kita.** [Quantum Correlations of Ideal Bose and Fermi Gases in the Canonical Ensemble](https://arxiv.org/abs/1610.03617).
-  - **Project use:** Canonical to grand-canonical sector weighting ([PR #6704](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6704)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Eqs. (2), (8) and the appendix weight canonical sectors by exp(βμN)Z_N/Z_G and retain normally ordered products.
+  - **Scope and assumptions:** The sector series needs convergence and nonzero Z_G; ideal-gas Wick factorization is not generic for interacting states.
 
 - **Dierckx, Fannes and Pogorzelska.** [Fermionic Quasi-free States and Maps in Information Theory](https://arxiv.org/abs/0709.1061).
-  - **Project use:** One-particle symbol and creation-annihilation order ([PR #7091](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7091)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 4, k=1, identifies ⟨cᵢ†cⱼ⟩=Qⱼᵢ. Contracting a one-body observable produces Tr(AQ), fixing the transpose convention.
+  - **Scope and assumptions:** For fermionic quasi-free states 0≤Q≤I; a general higher-point state is not determined by Q.
 
 - **Lewin, Nam and Rougerie.** [Derivation of nonlinear Gibbs measures from many-body quantum mechanics](https://arxiv.org/abs/1410.0335).
-  - **Project use:** Occupation-sector bounds and falling factorials ([PR #7143](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7143), [PR #7175](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7175), [PR #7184](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7184), [PR #7181](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7181), [PR #7182](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7182)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Appendix A, Lemma 2.1, uses occupation factorials in bosonic matrix element bounds. On the N-particle sector r annihilations give a squared-norm bound N(N−1)…(N−r+1).
+  - **Scope and assumptions:** One monomial bound does not control arbitrary infinite sums without coefficient and domain estimates.
 
 - **Robinson.** [Creator-annihilator domains and the number operator](https://arxiv.org/abs/1204.0712) (2012).
-  - **Project use:** Creation norms and particle-number cutoff ([PR #7146](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7146), [PR #7175](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7175), [PR #7176](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7176), [PR #7184](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7184)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Theorem 1 and proof bound creation and annihilation on fixed-number sectors by √(N+1) and √N, motivating number-operator domains and strong cutoffs.
+  - **Scope and assumptions:** For nonempty bosonic mode space the cutoff complement has norm one even as it converges strongly to zero.
 
 - **König and Hucht.** [Newton series expansion of bosonic operator functions](https://arxiv.org/abs/2008.11139).
-  - **Project use:** Number-operator functions and falling factorials ([PR #6978](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6978)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 3.1, Eqs. (3.1)–(3.2), expresses (a†)^r a^r as a falling factorial of number. Newton coefficients expand occupation-number functions in that basis.
+  - **Scope and assumptions:** Infinite expansions of unbounded operators need convergence and domain control.
 
 - **Kugler, Lee and von Delft.** [Multipoint correlation functions: spectral representation and numerical evaluation](https://arxiv.org/abs/2101.00707).
-  - **Project use:** Imaginary-time ordering and fermionic permutation signs ([PR #7185](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7185)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Eqs. (17), (32)–(34) organize multipoint correlators by time sectors and permutation signs, motivating stable ordering and coincident-time conventions.
+  - **Scope and assumptions:** Elementary odd operators and even composite insertions have different parity rules.
 
 - **Ruskai.** [Inequalities for Quantum Entropy: A Review with Conditions for Equality](https://arxiv.org/abs/quant-ph/0205064).
-  - **Project use:** Klein inequality and equality criterion ([PR #6956](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6956)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 3.1, Theorem 3, Eq. (16), gives Klein's inequality and equality conditions, motivating strict convexity in the Gibbs entropy argument.
+  - **Scope and assumptions:** Logarithms at zero need support conventions; the matrix inequality is not automatically a scalar inequality.
 
 - **Jakšić, Ogata, Pautrat and Pillet.** [Entropic Fluctuations in Quantum Statistical Mechanics](https://web.ma.utexas.edu/mp_arc/c/11/11-99.pdf#page=43).
-  - **Project use:** Gibbs variational principle and uniqueness ([PR #6984](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6984)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 2.5, Theorem 2.8(2), Eq. (2.16), identifies the Gibbs state as the unique maximizer of entropy plus expectation of self-adjoint A. A=−βH gives canonical free-energy variation.
+  - **Scope and assumptions:** Finite Gibbs variation does not settle infinite-volume equilibrium or divergent partition sums.
 
 - **Facchi, Ferro, Marmo and Pascazio.** [Defining quantumness via the Jordan product](https://arxiv.org/abs/1309.4635).
-  - **Project use:** Jordan associator and Lie bracket conventions ([PR #6442](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6442)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 2, Eqs. (6), (13), (14), relates the associator of A∘B=(AB+BA)/2 to a double commutator, with the paper's i/2-scaled Lie bracket.
+  - **Scope and assumptions:** The product is not associative in general; the double-commutator coefficient depends on bracket normalization.
 
-- **Ciaglia et al..** [Differential Geometric Aspects of Parametric Estimation Theory for States on Finite-Dimensional C*-Algebras](https://pmc.ncbi.nlm.nih.gov/articles/PMC7712486/).
-  - **Project use:** Positive normalized states versus arbitrary functionals ([PR #6452](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6452)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+- **Ciaglia et al.** [Differential Geometric Aspects of Parametric Estimation Theory for States on Finite-Dimensional C*-Algebras](https://pmc.ncbi.nlm.nih.gov/articles/PMC7712486/).
+  - **Basis and significance:** Section 2 defines a finite-dimensional C*-algebra state as a positive normalized linear functional; density matrices realize it on matrix algebras.
+  - **Scope and assumptions:** An arbitrary linear functional, even normalized, is not a state without positivity.
 
 - **Haapasalo and Pellonpää.** [Optimal quantum observables](https://arxiv.org/abs/1705.03636).
-  - **Project use:** Coarse-graining of observables ([PR #6992](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6992)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 5, Definition 6, describes observable coarse-graining as classical postprocessing of outcome probabilities, combining positive effects using stochastic weights.
+  - **Scope and assumptions:** Normalization is essential for effects to sum to identity; arbitrary linear combinations are not observables.
 
 - **Gudder.** [Coarse-Graining of Observables](https://arxiv.org/abs/2109.07019).
-  - **Project use:** Observable coarse-graining ([PR #6992](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6992)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 1, Lemmas 1.3–1.4, describes coarse-graining and preservation of normalization by grouping outcomes.
+  - **Scope and assumptions:** Deterministic grouping is a special case of stochastic postprocessing, not every positive algebra map.
 
 - **Watrous.** [The Theory of Quantum Information](https://cs.uwaterloo.ca/~watrous/TQI/TQI.double.pdf).
-  - **Project use:** Finite quantum-information operator identities ([PR #7024](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7024)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 2.3, Proposition 2.40 and Eq. (2.238), provides finite-dimensional operator-calculus conventions for quantum information. The mathematical identities, not a transport model, are relevant.
+  - **Scope and assumptions:** Finite-dimensional operator statements need separate extensions to arbitrary trace-class operators.
 
 - **Preskill.** [Quantum Information, Chapter 2](https://www.preskill.caltech.edu/ph219/chap2_15.pdf).
-  - **Project use:** Orthogonal spectral mixtures ([PR #7063](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7063)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Chapter 2, §2.3, Eq. (2.68), expresses density operators as orthogonal spectral mixtures with nonnegative weights summing to one.
+  - **Scope and assumptions:** General ensemble decompositions are not unique; orthogonality is a spectral representation property.
 
 - **Arovas.** [Lecture Notes on Thermodynamics and Statistical Mechanics, Chapter 5](https://courses.physics.ucsd.edu/2025/Spring/physics210a/LECTURES/CH05.pdf).
-  - **Project use:** Ideal gas occupations, chemical potential and sector traces ([PR #7091](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7091), [PR #7023](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7023), [PR #6550](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6550)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Chapter 5, §5.2.1, obtains ideal Bose/Fermi occupations from H−μN. The Fermi weight is 1/(exp(β(ε−μ))+1), while Bose occupation has a minus sign and positive-gap requirement.
+  - **Scope and assumptions:** These are ideal-gas grand-canonical occupations, not arbitrary interacting distributions or particle-normalized expectations.
 
 - **Tong.** [Statistical Physics](https://www.damtp.cam.ac.uk/user/tong/statphys/sp.pdf).
-  - **Project use:** Canonical free-energy convention ([PR #7023](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7023)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Eq. (1.36) fixes F=−kBT log Z=−β⁻¹ log Z at β>0, matching Gibbs variation.
+  - **Scope and assumptions:** The grand potential uses H−μN and the grand partition sum; β=0 or divergent Z needs separate handling.
 
 - [Quantum Statistics, Chapter 4](https://www.nhn.ou.edu/~milton/p5163/chap4.pdf).
-  - **Project use:** Stationary states and Heisenberg/Liouville pictures ([PR #7116](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7116)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Chapter 4, Eqs. (4.28), (4.30), (4.32)–(4.37), distinguishes Heisenberg observable and density evolution. Their trace pairing agrees with opposite commutator signs.
+  - **Scope and assumptions:** Stationary density differs from conserved observable; invariance of a single expectation implies neither commutation relation.
 
 - [Second Quantization of Identical Bosons](https://web2.ph.utexas.edu/~vadim/Classes/2022f/bosons.pdf).
-  - **Project use:** Normal-ordered two-body interaction and coefficient conventions ([PR #7126](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7126)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Eqs. (37)–(38) order a two-body interaction as a†α a†β aδ aγ. Ordered-pair summation places a factor 1/2 in the coefficient convention.
+  - **Scope and assumptions:** An arbitrary quartic sum need not represent a symmetric potential; self-adjointness and domains are additional.
 
 ### Combinatorics, diagrams and mathematical foundations
 
 - **Louis Comtet.** *Advanced Combinatorics: The Art of Finite and Infinite Expansions*. Reidel (1974), §3.3.
-  - **Project use:** Partial exponential Bell polynomials and block-size weights. ([PR #6401](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6401)).
-  - **Caveat:** Distinguish weighted set partitions from ordered block lists.
+  - **Basis and significance:** Section 3.3 relates B(n,k) to sums over k-block partitions with products of block weights. Coefficient multiplicities count unordered blocks.
+  - **Scope and assumptions:** Ordinary and exponential Bell polynomials differ by factorial normalizations.
 
 - **Encyclopedia of Mathematics.** [Bell polynomial](https://encyclopediaofmath.org/wiki/Bell_polynomial).
-  - **Project use:** Standard partial Bell polynomial terminology. ([PR #6401](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6401)).
-  - **Caveat:** Secondary reference; the partition-sum normalization is fixed in Lean.
+  - **Basis and significance:** The partial exponential Bell polynomial organizes partitions by block number and size, supplying coefficients of exponential generating-series composition.
+  - **Scope and assumptions:** Use exponential normalization when comparing to partition-based cumulants.
 
 - **Eric W. Weisstein.** [Partial Bell Polynomial](https://mathworld.wolfram.com/PartialBellPolynomial.html), MathWorld.
-  - **Project use:** Partial Bell polynomial normalization. ([PR #6401](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6401)).
-  - **Caveat:** Secondary reference; distinguish ordinary and exponential conventions.
+  - **Basis and significance:** The multiplicity formula is n! Σ∏(x_j/j!)^m_j/m_j! over Σm_j=k and Σjm_j=n, matching the weighted set-partition sum.
+  - **Scope and assumptions:** Ordinary generating functions change the factorials; this algebraic identity needs no convergence assumption.
 
 - **Peter McCullagh and John Kolassa.** [Cumulants](https://www.scholarpedia.org/article/Cumulants), *Scholarpedia* (2009).
-  - **Project use:** Moment–cumulant relations and partition inversion. ([PR #6379](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6379)).
-  - **Caveat:** The audit addresses finite algebra, not probabilistic existence of arbitrary moments.
+  - **Basis and significance:** Moment–cumulant inversion sums products over blocks; the inverse uses the partition-lattice Möbius function.
+  - **Scope and assumptions:** Finite polynomial identities do not require probability; existence of moments is additional in applications.
 
 - **Philippe Flajolet and Robert Sedgewick.** [Analytic Combinatorics](https://ac.cs.princeton.edu/home/). Cambridge University Press (2009), Chapter II.
-  - **Project use:** Labelled SET construction and exponential formula. ([PR #6370](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6370)).
-  - **Caveat:** Formal counting does not require analytic convergence.
+  - **Basis and significance:** Chapter II gives labelled SET constructions including the empty component set, with generating series exp(C). The formal logarithm extracts connected objects.
+  - **Scope and assumptions:** Connected objects must have positive size to define the normalized formal logarithm/exponential.
 
 - **T. Kyle Petersen and Bridget Eileen Tenner.** [The depth of a permutation](https://arxiv.org/abs/1202.4765). *Journal of Combinatorics* **6** (2015).
-  - **Project use:** Reflection length and cycle count, including fixed points. ([PR #6282](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6282)).
-  - **Caveat:** Distinguish reflection length from inversion length and depth.
+  - **Basis and significance:** Section 2 gives transposition reflection length as n minus the cycle count including fixed points, supporting cycle factorization.
+  - **Scope and assumptions:** Reflection length differs from adjacent-transposition inversion length and permutation depth.
 
 - **Brian C. Hall.** [Lie Groups, Lie Algebras, and Representations: An Elementary Introduction](https://arxiv.org/abs/math-ph/0005032).
-  - **Project use:** Differential representations and exponential map. ([PR #6320](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6320)).
-  - **Caveat:** The finite-dimensional representation setting is not an unrestricted unbounded-operator theorem.
+  - **Basis and significance:** The differential of a Lie representation intertwines brackets, and exponentiation recovers the generated one-parameter subgroup.
+  - **Scope and assumptions:** Finite-dimensional Lie theory is not an unrestricted theorem about unbounded generators.
 
 - **Eric W. Weisstein.** [Graph Bridge](https://mathworld.wolfram.com/GraphBridge.html), MathWorld.
-  - **Project use:** Graph bridge and endpoint connectivity after deletion. ([PR #6361](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6361)).
-  - **Caveat:** Projected simple graphs can lose multiplicity; the pairing graph requires line-level deletion.
+  - **Basis and significance:** A bridge is an edge whose deletion disconnects its endpoints, motivating single-propagator reducibility tests.
+  - **Scope and assumptions:** Parallel propagators must be retained; deleting a projected simple edge can erase several lines.
 
 - **PlanetMath.** [(p,q)-shuffle](https://planetmath.org/pqshuffle).
-  - **Project use:** Monotone order within consecutive shuffle blocks. ([PR #6354](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6354)).
-  - **Caveat:** The sign convention is separately determined by inversion parity.
+  - **Basis and significance:** A (p,q)-shuffle preserves order within two consecutive blocks, giving a combinatorial domain for interleaving ordered insertions.
+  - **Scope and assumptions:** Inverse-permutation and sign conventions must match the chosen index transport.
 
 - **Graph theory lecture notes.** [Lemma 2.1.3](https://mathweb.ucsd.edu/~jverstra/342.pdf#page=8).
-  - **Project use:** Cut parity from the handshaking identity. ([PR #6500](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6500)).
-  - **Caveat:** The repository counts edges with their original multiplicities.
+  - **Basis and significance:** Handshaking on one side of a cut gives Σdegrees=2·internal edges+crossing edges, fixing cut parity.
+  - **Scope and assumptions:** Original incidence multiplicities, including parallel edges and loops, matter.
 
 - **Angus Alexander.** [Topological Levinson's theorem via index pairings and spectral flow](https://angusalexander.me/pdf/thesis.pdf). PhD thesis, University of Wollongong (2024), Cor. 2.2.13.
-  - **Project use:** Free resolvent Fourier-transform conventions and two-dimensional kernel. ([PR #7152](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7152)).
-  - **Caveat:** The resolvent sign and Fourier normalization must be matched; no general boundary-value theorem is imported.
+  - **Basis and significance:** Cor. 2.2.13, Eqs. (2.19)–(2.20), supplies a two-dimensional free-resolvent Fourier kernel, whose prefactor depends on sign and normalization.
+  - **Scope and assumptions:** The spectral half-plane and radial domain matter; an arbitrary physical boundary limit is not established.
 
 - **University of Chicago, STAT 244.** [Chapter 3, §3.8](https://www.stat.uchicago.edu/~stigler/Stat244/ch3withfigs.pdf#page=16).
-  - **Project use:** Scalar covariance identity as a comparison for a bilinear weighted pairing. ([PR #7090](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7090)).
-  - **Caveat:** The project's pairing need not be a positive or sesquilinear covariance.
+  - **Basis and significance:** Section 3.8, Eqs. (3.32)–(3.33), expands scalar covariance as product average minus product of averages, motivating a weighted bilinear connected term.
+  - **Scope and assumptions:** The usual centering formula needs normalized weights; positivity and sesquilinearity are separate.
 
 - **Eric W. Weisstein.** [Companion Matrix](https://mathworld.wolfram.com/CompanionMatrix.html), MathWorld.
-  - **Project use:** Companion-matrix terminology for the lattice rotation normal form. ([PR #6399](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6399)).
-  - **Caveat:** The metric-preserving property is an additional hypothesis.
+  - **Basis and significance:** The companion matrix of X²−kX+1 has trace k and determinant one, providing a coordinate normal-form candidate.
+  - **Scope and assumptions:** The polynomial alone does not settle integral conjugacy or positive metric invariance.
 
 - **Rota.** [On the Foundations of Combinatorial Theory I. Theory of Möbius Functions](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/rota1.pdf).
-  - **Project use:** Möbius inversion and interval transport ([PR #6965](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6965), [PR #6402](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6402)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 3, Proposition 1, identifies the Möbius function as the incidence-algebra inverse of zeta. Uniqueness explains transport along interval isomorphisms.
+  - **Scope and assumptions:** An arbitrary order embedding need not preserve intervals; finite inversion needs no analytic summability.
 
 - **Speed.** [Cumulants and partition lattices](https://doi.org/10.1111/j.1467-842X.1983.tb00391.x).
-  - **Project use:** Partition-lattice cumulants ([PR #6407](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6407), [PR #6447](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6447), [PR #6370](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6370), [PR #6379](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6379)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** For a partition with k blocks the Möbius coefficient to the top is (−1)^(k−1)(k−1)!, yielding the ordinary joint-cumulant formula.
+  - **Scope and assumptions:** Restricted partition families can have different incidence-algebra inverses.
 
 - **Zwiernik.** [L-cumulants, L-cumulant embeddings and algebraic statistics](https://arxiv.org/abs/1011.1722).
-  - **Project use:** Upper partition intervals ([PR #6549](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6549)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Condition (C3), pp. 21–22, identifies upper intervals with partitions of existing blocks. Inversion depends on block count, not element labels.
+  - **Scope and assumptions:** Constrained partition posets need not have ordinary upper intervals.
 
 - **Ardila.** [Algebraic and Geometric Methods in Enumerative Combinatorics](https://fardila.com/Clase/AC/algmethods.pdf).
-  - **Project use:** Product decomposition of partition intervals ([PR #6389](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6389)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 4.7 decomposes [π,σ] into a product of partition lattices on π-blocks inside each σ-block, explaining factorized counts and Möbius coefficients.
+  - **Scope and assumptions:** Requires π≤σ in ordinary refinement order, not an arbitrary product of partitions.
 
 - **Sagan.** [Combinatorics: The Art of Counting](https://users.math.msu.edu/users/bsagan/Books/Aoc/GSM210.pdf).
-  - **Project use:** Finite combinatorial counting identities ([PR #7077](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7077)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 2.2, Lemma 2.2.1 and Eq. (2.3), motivates finite counting through disjoint cases and indexed representatives.
+  - **Scope and assumptions:** Labelled and unlabelled cardinalities differ without an orbit or equivalence argument.
 
 - **Chen, Deng, Du, Stanley and Yan.** [Crossings and Nestings of Matchings and Partitions](https://arxiv.org/abs/math/0501230).
-  - **Project use:** Maximum crossing family versus pairwise crossing statistic ([PR #6356](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6356), [PR #6448](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6448), [PR #6279](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6279)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** The paper's crossing number is the largest family of mutually crossing arcs, clarifying its distinction from the pairwise crossing count for Wick signs.
+  - **Scope and assumptions:** The two statistics have different values and recursions; the pairing sign uses unordered crossing pairs.
 
 - **Eisenkölbl, Ishikawa and Zeng.** [A one-parameter generalization of Pfaffians](https://arxiv.org/abs/1311.6691).
-  - **Project use:** Pairwise crossing count ([PR #6356](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6356)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** The weighted Pfaffian uses a parameter raised to cross(M), the number of crossing pairs. At the fermionic sign choice it yields (−1)^cross(M).
+  - **Scope and assumptions:** A parameterized Pfaffian is not an arbitrary interacting correlation identity.
 
 - **K.-T. Chen.** [Iterated Integrals and Exponential Homomorphisms](https://doi.org/10.1112/plms/s3-4.1.502).
-  - **Project use:** Shuffle identities for iterated integrals ([PR #6354](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6354)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Products of iterated integrals decompose into shuffles of ordered variables, motivating canonical interleavings.
+  - **Scope and assumptions:** Noncommuting integrands retain product order and analytic identities require integrability; a finite bijection alone is combinatorial.
 
 - **Stanley.** [Some remarks on sign-balanced and maj-balanced posets](https://arxiv.org/abs/math/0211113).
-  - **Project use:** Inversion parity ([PR #6354](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6354)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Permutation sign is inversion parity. For order-preserving shuffles only cross-block inversions contribute.
+  - **Scope and assumptions:** Counting both orientations of a position pair double counts; general q-weights need their own convention.
 
 - **Polyak.** [Feynman diagrams for pedestrians and mathematicians](https://arxiv.org/abs/math/0406251).
-  - **Project use:** Half-edge pairing, loops and parallel lines ([PR #6361](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6361)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 2.4 represents diagrams by half-edges, incidence and edge pairing, retaining tadpoles and parallel lines.
+  - **Scope and assumptions:** A simple graph forgets multiplicity and loops; it cannot replace pairing data in amplitudes or symmetry factors.
 
 - **Kaufmann and Ward.** [Feynman Categories](https://arxiv.org/abs/1312.1269).
-  - **Project use:** Flags, incidence and disjoint unions ([PR #7109](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7109), [PR #7100](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7100), [PR #7187](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7187)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Appendix A.1.1 and Remark A.3 describe flags, incidence and labelled disjoint unions, motivating components that retain external labels.
+  - **Scope and assumptions:** The categorical framework is broader than finite pairing graphs; no categorical equivalence follows from the definitions.
 
 - **Lin and Lindsey.** [Bold Feynman diagrams and the Luttinger–Ward formalism, Part I](https://math.berkeley.edu/~linlin/publications/BoldDiagram_Part1.pdf).
-  - **Project use:** One-particle irreducibility under line deletion ([PR #7187](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7187)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Part I, Definition 3.16, tests one-particle irreducibility by deleting one propagator line of a truncated diagram.
+  - **Scope and assumptions:** External-leg and vacuum-component conventions depend on diagram class; edge deletion alone does not prove Dyson resummation.
 
 - **Laenen, Magnea, Stavenga and White.** [On next-to-eikonal exponentiation](https://arxiv.org/abs/1007.0624).
-  - **Project use:** Replica assignments to disconnected components ([PR #7173](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7173)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Eqs. (15)–(17) assign N^k independent replica labels to k components. Grouping assignments by nonempty fibers yields Stirling numbers and falling factorials.
+  - **Scope and assumptions:** Scalar commuting counts differ from non-Abelian replica ordering and analytic continuation in replica number.
 
 - **Effros and Popa.** [Feynman Diagrams and Wick Products Associated with q-Fock spaces](https://arxiv.org/abs/math/0303045).
-  - **Project use:** Crossing-weighted pairing ([PR #7032](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7032)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 2 and Corollary 2.2 weight pairings by crossing-dependent q in q-Fock Wick expansions. q=−1 yields the ordinary fermionic crossing sign.
+  - **Scope and assumptions:** This is a q-Gaussian construction, not an interacting-state Wick theorem.
 
 - **Stembridge.** [Nonintersecting paths, Pfaffians, and plane partitions](https://www.mat.univie.ac.at/~kratt/bedlewo/stemb-nonint.pdf).
-  - **Project use:** Matching sign from crossing edge pairs ([PR #7128](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7128)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 2, p. 102, determines matching sign by crossing edge pairs, giving the combinatorial origin of Pfaffian signs.
+  - **Scope and assumptions:** A linear endpoint order is essential; maximal crossing families are not the sign statistic.
 
 - **Etingof.** [Geometry and Quantum Field Theory, MIT 18.238, week 3](https://ocw.mit.edu/courses/18-238-geometry-and-quantum-field-theory-spring-2023/mit18_238_s23_week03.pdf).
-  - **Project use:** Connected vacuum diagrams in the formal logarithm ([PR #6694](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6694), [PR #6500](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6500)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 3.5, Theorem 3.11, obtains connected vacuum diagrams from log(Z/Z₀), using exponential organization of disconnected diagrams.
+  - **Scope and assumptions:** Formal power series need normalized constant term and factorized component weights; analytic convergence is separate.
 
 - **Nayak.** [Quantum Condensed Matter Physics](https://muellergroup.lassp.cornell.edu/Basic_Training_Spring_2013/Field_Theory_files/nayak_notes.pdf).
-  - **Project use:** Disconnected-component factorization ([PR #7127](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7127)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Eqs. (4.28)–(4.30) describe disconnected-component factorization, explaining why connected diagrams enter log Z.
+  - **Scope and assumptions:** Factorization of the specified weight is a prerequisite, not a consequence of disconnectedness for arbitrary weights.
 
 - **Diestel.** [Graph Theory, 3rd ed. (2005)](https://bpb-us-w2.wpmucdn.com/u.osu.edu/dist/0/72768/files/2020/02/Reinhard_Diestel2005III.pdf).
-  - **Project use:** Walks, components and bridges ([PR #6361](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6361), [PR #7109](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7109)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Sections 1.3–1.4 distinguish walks, paths, components and bridges, supporting component decomposition and deletion tests.
+  - **Scope and assumptions:** Physical parallel lines require multigraph or half-edge semantics.
 
 - **Spielman.** [Spectral and Algebraic Graph Theory](https://cs-www.cs.yale.edu/homes/spielman/sagt/sagt.pdf).
-  - **Project use:** Weighted edge-difference forms and cycle graph ([PR #6989](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6989)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 3.1 and Theorem 5.5.1 express graph Laplacian forms by weighted edge differences; the periodic ring is a cycle specialization.
+  - **Scope and assumptions:** Nonnegative weights give positivity; oriented hopping and complex phases require Hermiticity checks.
 
 - **Vignat and Bhatnagar.** [An extension of Wick's theorem](https://arxiv.org/abs/0709.1999).
-  - **Project use:** Uniform-sphere pairing moments ([PR #7070](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7070)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 3 gives even uniform-sphere moments as pairings with prefactor 1/[n(n+2)…(n+2m−2)]. In 3D the fourth moment is (δijδkl+δikδjl+δilδjk)/15.
+  - **Scope and assumptions:** The fixed-radius rotationally invariant measure is essential; anisotropic Fermi surfaces do not obey the same formula.
 
 - **NIST.** [Digital Library of Mathematical Functions](https://dlmf.nist.gov/).
-  - **Project use:** Bessel identities (§§5.4, 10.4, 10.8, 10.9) and Stirling numbers (§26.8) ([PR #6970](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6970), [PR #7152](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7152), [PR #6408](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6408), [PR #6382](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6382), [PR #6387](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6387), [PR #6287](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6287), [PR #7173](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7173)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Sections 5.4, 10.4, 10.8, 10.9 give harmonic-number/Bessel series, reflection and angular integral formulas; §26.8 gives x^n=ΣS(n,k)(x)_k.
+  - **Scope and assumptions:** Branches, domains, factorial normalizations and analytic convergence must match.
 
 - **Teschl.** [Mathematical Methods in Quantum Mechanics](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf).
-  - **Project use:** Unbounded operator domains and adjoints ([PR #6437](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6437), [PR #7126](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7126), [PR #7084](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7084)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 2.2 defines D(AB)={x∈D(B):Bx∈D(A)} and adjoints by Hilbert pairing, motivating explicit domain membership for compositions.
+  - **Scope and assumptions:** Products and sums may fail to be densely defined or self-adjoint; adjoint rules can be inclusions.
 
 - **Teschl.** [Ordinary Differential Equations and Dynamical Systems](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf).
-  - **Project use:** Scalar linear flow and uniqueness ([PR #7073](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7073)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 3.1 gives the exponential solution of a constant-coefficient scalar linear ODE. Lipschitz uniqueness identifies a differentiable orbit with this solution.
+  - **Scope and assumptions:** The bounded scalar argument does not establish existence/uniqueness for arbitrary unbounded generators.
 
 - **Engel and Nagel.** [One-Parameter Semigroups for Linear Evolution Equations](https://www.math.uni-tuebingen.de/de/forschung/agfa/members/engel-nagel_one-parameter-semigroups.pdf).
-  - **Project use:** Shifted semigroup bounds and Laplace resolvent ([PR #7078](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7078)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Sections II.1.9–II.1.10 give the Laplace-transform resolvent for Re z above the semigroup growth bound, with shifted generator A−zI.
+  - **Scope and assumptions:** At the spectral boundary the integral may diverge; unbounded generators need domain and strong integration control.
 
 - **Neeb.** [Operator Algebras](https://www.math.fau.de/wp-content/uploads/2024/01/opalg.pdf).
-  - **Project use:** Operator algebra identities ([PR #6977](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6977)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Appendix A.3.1, Lemma A.17 and Proposition A.19, provides operator-algebra product and adjoint identities in the appropriate algebra.
+  - **Scope and assumptions:** Bounded identities cannot be applied to unbounded products without domain checks.
 
 - **Garcia, Prodan and Putinar.** [Mathematical and physical aspects of complex symmetric operators](https://arxiv.org/abs/1404.1304).
-  - **Project use:** Conjugations and polarization ([PR #6998](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6998)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 2.1, Definition 2.1, defines conjugation as an antilinear isometric involution. Polarization gives the inner-product relation for complex-symmetric operators.
+  - **Scope and assumptions:** A general antilinear operator need not be isometric or involutive.
 
 - **Uhlmann.** [Anti- (Conjugate) Linearity](https://arxiv.org/abs/1507.06545).
-  - **Project use:** Antilinear adjoints and compositions ([PR #6998](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6998)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 4, Eqs. (112), (114)–(115), (118), distinguishes antilinear adjoints and compositions; two antilinear maps compose to a complex-linear map.
+  - **Scope and assumptions:** Inner-product linearity conventions affect adjoints; unbounded cases require domains.
 
 - **Kriegl.** [Lecture notes (2008), §1.5, Testing with functionals](https://www.mat.univie.ac.at/~kriegl/Skripten/2008SSa.pdf).
-  - **Project use:** Scalarwise testing and differentiability ([PR #6446](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6446)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 1.5 motivates scalarwise regularity through tests by continuous linear functionals, separating weak and strong differentiation.
+  - **Scope and assumptions:** A selected family may not separate points; upgrading scalarwise regularity requires further hypotheses.
 
 - [General weak topologies and duality, §VI.1](https://www.karlin.mff.cuni.cz/~kalenda/data/fa116e-6.pdf).
-  - **Project use:** Weak topology induced by a dual ([PR #6446](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6446)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section VI.1 defines weak topology through evaluations of a specified dual pairing.
+  - **Scope and assumptions:** Different duals may yield different topologies; weak convergence does not generally imply norm convergence.
 
-- **Kobayashi et al..** [Information geometry of dynamics on graphs and hypergraphs](https://doi.org/10.1007/s41884-023-00125-w).
-  - **Project use:** Graph and hypergraph dynamics ([PR #6454](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6454)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+- **Kobayashi et al.** [Information geometry of dynamics on graphs and hypergraphs](https://doi.org/10.1007/s41884-023-00125-w).
+  - **Basis and significance:** Section 3.3 distinguishes vertex and edge variables in graph/hypergraph dynamics, motivating incidence-based balance formulations.
+  - **Scope and assumptions:** Incidence identities do not determine constitutive currents, dynamics or metric.
 
 - [Calculus, Gauge Theory and Noncommutative Worlds](https://doi.org/10.3390/sym14030430).
-  - **Project use:** Commutator derivation and Leibniz rule ([PR #6268](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6268)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Eq. (17) treats commutation with a fixed element as a derivation: [A,BC]=[A,B]C+B[A,C], the product rule for commutator evolution.
+  - **Scope and assumptions:** This algebraic identity assumes no particular Hamiltonian, differentiability or bounded operator realization.
 
 ### Crystallography, lattice models and magnetism
 
 - [From symmetry operations to dimensional restrictions: a mathematical formalization of unit-cell constraints for the seven crystal systems in crystallography](https://journals.iucr.org/j/issues/2026/01/00/dv5028/). *Journal of Applied Crystallography* (2026).
-  - **Project use:** Unit-cell metric invariance and crystallographic constraints. ([PR #6399](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6399)).
-  - **Caveat:** The seven-system classification requires the relevant crystallographic setting.
+  - **Basis and significance:** Metric invariance AᵀGA=G expresses preservation of lengths and angles in lattice coordinates and motivates cell constraints.
+  - **Scope and assumptions:** An invariant metric alone does not classify space groups; integrality and dimension matter.
 
 - **Michael Baake and John A. G. Roberts.** [Reversing symmetry group of Gl(2, Z) and PGl(2, Z) matrices](https://web.maths.unsw.edu.au/~jagr/BR97.pdf). *Journal of Physics A* **30**, 1549–1573 (1997).
-  - **Project use:** Integral conjugacy of determinant-minus-one trace-zero involutions. ([PR #6455](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6455)).
-  - **Caveat:** Integral conjugacy is stronger than real diagonalization.
+  - **Basis and significance:** Lemma 4 and Eq. (17) classify integral trace-zero determinant-minus-one involutions up to conjugacy, distinguishing cases invisible to real diagonalization.
+  - **Scope and assumptions:** Eigenvalues ±1 do not determine an integral normal form.
 
 - **Magma Handbook.** [Reduction of Matrices and Lattices](https://docs.magma-maths.org/v2.30-1/LatticesQuadraticForms/Lattices/reduction.html).
-  - **Project use:** Lattice reduction and reduced Gram matrices. ([PR #6415](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6415)).
-  - **Caveat:** Algorithm documentation is not an independent proof of termination of the Lean construction.
+  - **Basis and significance:** Lattice reduction uses unimodular integer basis changes to improve a Gram matrix without changing the lattice.
+  - **Scope and assumptions:** An algorithm description does not prove termination for a chosen measure and rounding convention.
 
 - [Gauss Lattice Reduction in Two Dimensions](https://www.lattices.io/guides/gauss-reduction).
-  - **Project use:** Two-dimensional size reduction and length ordering. ([PR #6415](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6415)).
-  - **Caveat:** Secondary explanatory reference; exact inequalities and termination are separate.
+  - **Basis and significance:** Two-dimensional Gauss reduction subtracts a nearest integer multiple of the shorter vector and swaps when needed, targeting 2|G₀₁|≤G₀₀≤G₁₁.
+  - **Scope and assumptions:** Ties and equal lengths require explicit conventions for termination or uniqueness claims.
 
 - **KU Leuven COSIC.** [Lattice reduction](https://www.esat.kuleuven.be/cosic/blog/lattice-reduction/).
-  - **Project use:** Nearest-integer size reduction. ([PR #6419](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6419)).
-  - **Caveat:** Rounding conventions and integral basis changes are explicit in the project.
+  - **Basis and significance:** Nearest-integer size reduction preserves the integral span while reducing an off-diagonal Gram entry.
+  - **Scope and assumptions:** Reduced bases may be nonunique; higher-dimensional LLL guarantees differ from two-dimensional Gauss reduction.
 
 - [CP2 skyrmions and skyrmion crystals in realistic quantum magnets](https://doi.org/10.1038/s41467-023-39232-8). *Nature Communications* **14**, 3626 (2023).
-  - **Project use:** Spin-1 multipole and quadrupole conventions. ([PR #6269](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6269)).
-  - **Caveat:** The skyrmion model is not itself formalized by a local operator normalization identity.
+  - **Basis and significance:** The CP² spin-1 description includes dipolar and quadrupolar degrees of freedom, motivating traceless symmetric multipoles distinct from vector spin.
+  - **Scope and assumptions:** A local spin identity does not establish continuum skyrmion textures or material dynamics.
 
 - **Ashcroft and Mermin.** [Solid State Physics (1976), Chapter 5](https://www.eg.bucknell.edu/~phys310/experiments/xray/ASHCROFT.pdf).
-  - **Project use:** Reciprocal lattice pairing convention ([PR #6499](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6499)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Chapter 5, Eqs. (5.1)–(5.2), defines reciprocal vectors by exp(iG·R)=1, hence G·R∈2πℤ for every direct lattice vector.
+  - **Scope and assumptions:** Crystallographic unit pairing uses ℤ instead; the 2π factor must be explicit.
 
 - **IUCr.** [International Tables for Crystallography, Vol. A](https://it.iucr.org/Ac/ch1o3v0001/sec1o3o2o5/).
-  - **Project use:** Reciprocal lattices, crystallographic pairing and allowed rotation traces (§§1.3.2.5, 1.3.3) ([PR #6482](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6482), [PR #6477](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6477), [PR #6988](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6988), [PR #7011](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7011), [PR #7025](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7025)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Sections 1.3.2.5 and 1.3.3 distinguish reciprocal pairing, point-group linear parts and translations. Two-dimensional integral rotation traces are −2,−1,0,1,2.
+  - **Scope and assumptions:** These traces concern determinant-one rotations, not arbitrary matrices; site stabilizers need not recover nonsymmorphic linear parts.
 
 - **IUCr.** [Metric tensor and symmetry operations in crystallography](https://www.iucr.org/what-we-do/education/pamphlets/metric-tensor-and-symmetry-operations-in-crystallography).
-  - **Project use:** Metric and lattice symmetry conventions ([PR #6375](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6375)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** The metric-tensor pamphlet identifies the basis Gram matrix G and symmetry condition AᵀGA=G, separating coordinate actions from Euclidean isometries.
+  - **Scope and assumptions:** Integrality requires lattice preservation, not generic real orthogonality.
 
-- **Janssen et al..** [IUCr nomenclature report, Part II, Acta Cryst. A58 (2002)](https://doi.org/10.1107/S010876730201379X).
-  - **Project use:** Arithmetic holohedry and lattice symmetry terminology ([PR #6468](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6468), [PR #6980](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6980)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+- **Janssen et al.** [IUCr nomenclature report, Part II, Acta Cryst. A58 (2002)](https://doi.org/10.1107/S010876730201379X).
+  - **Basis and significance:** Section 2 distinguishes arithmetic holohedry, the integral metric-preserving automorphism group, from its geometric representation.
+  - **Scope and assumptions:** Integral conjugacy depends on basis; an abstract group isomorphism is not a crystallographic realization.
 
 - **Bright, Cooper and Kurlin.** [Geographic style maps for two-dimensional lattices](https://doi.org/10.1107/S2053273322010075).
-  - **Project use:** Reduced non-acute cells ([PR #6464](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6464)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Definition 2.1 and §3 use non-acute reduced bases and cell parameters to classify 2D lattices, motivating explicit Gram inequalities.
+  - **Scope and assumptions:** Cross-term sign and boundary identifications matter; symmetric cells can have nonunique bases.
 
 - **Kurlin.** [Mathematics of 2-dimensional lattices](https://arxiv.org/abs/2201.05150).
-  - **Project use:** Mirror symmetry of reduced lattice invariants ([PR #6950](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6950)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Lemma 3.3 and Eq. (2.7a) connect mirror symmetry with zero or repeated root products in reduced-lattice invariants.
+  - **Scope and assumptions:** The classification concerns reduced 2D lattices, not arbitrary unreduced coordinates.
 
 - [Involutions of the general linear group GL₂ over a subring of the field Q (2019)](https://geodesic.mathdoc.fr/item/VTGU_2019_62_a1/).
-  - **Project use:** Integral conjugacy of involutions ([PR #6392](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6392)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Integral involutions may share real eigenvalues but differ in integral conjugacy, motivating parity invariants and tracking the integral basis.
+  - **Scope and assumptions:** The source concerns GL₂ over subrings of Q; other rings or dimensions require separate arguments.
 
 - **Kannan.** [Algorithmic geometry of numbers (1987)](https://cs-www.cs.yale.edu/homes/kannan/Papers/annualreviews.pdf).
-  - **Project use:** Gauss lattice reduction ([PR #6419](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6419)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Section 2.5 uses unimodular basis transformations and size reduction. In 2D, subtracting nearest integer multiples reduces the inner product.
+  - **Scope and assumptions:** Complexity and termination depend on arithmetic and algorithm, not geometric improvement alone.
 
 - **TU Delft.** [Open Solid State Notes: X-ray solutions](https://solidstate.quantumtinkerer.tudelft.nl/10_xray_solutions/).
-  - **Project use:** First Brillouin zone and Wigner–Seitz cell ([PR #6477](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6477)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** The first Brillouin zone is the reciprocal-lattice Wigner–Seitz cell, defined by points no farther from the origin than any other reciprocal vector.
+  - **Scope and assumptions:** Boundary ties require an extra convention to select unique representatives.
 
 - **Liu, Xiong and Wang.** [Projected Holstein-Primakoff boson representation of quantum spins for spin wave theory](https://arxiv.org/abs/2509.26607).
-  - **Project use:** Exchange bond count, Fourier convention and projected bosons ([PR #6696](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6696), [PR #7056](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7056), [PR #6538](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6538)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Eqs. (6)–(7) count exchange bonds once and fix the Fourier convention. Projected Holstein–Primakoff distinguishes exact occupation-restricted spin products from quadratic bosons.
+  - **Scope and assumptions:** An exact one-magnon identity does not make the many-magnon truncation exact; J and bond conventions affect dispersion.
 
 - **Littlejohn.** [Physics 221A, Notes 12: Spin rotations](https://bohr.physics.berkeley.edu/classes/221/notes/spinrot.pdf).
-  - **Project use:** Determinant-one spin rotation ([PR #6995](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6995)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Notes 12, Eq. (52), gives U_z(θ)=diag(exp(−iθ/2),exp(iθ/2)), with determinant one, fixing spinor half-angle and SU(2) cover conventions.
+  - **Scope and assumptions:** A 2π rotation is −I on a spinor, but identity on spatial vectors.
 
 - **Karbach and Müller.** [Introduction to the Bethe ansatz I](https://arxiv.org/abs/cond-mat/9809162).
-  - **Project use:** Heisenberg ring conventions ([PR #7014](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7014)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** Eq. (1) and Eq. (7) fix the periodic Heisenberg Hamiltonian and one-spin-flip construction, motivating exchange and bond normalization.
+  - **Scope and assumptions:** The J sign/factor depends on convention; the one-magnon sector does not solve all interacting sectors.
 
 - **Karbach, Hu and Müller.** [Introduction to the Bethe ansatz II](https://arxiv.org/abs/cond-mat/9809163).
-  - **Project use:** Bethe ansatz continuation ([PR #7014](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7014)).
-  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+  - **Basis and significance:** The second Bethe-ansatz tutorial continues the multi-magnon construction, where scattering phases replace independent one-particle waves.
+  - **Scope and assumptions:** Periodic quantization and interactions are model-specific; quadratic free magnons do not reproduce every Bethe state.
 
 ## Lean / Mathlib resources
 
