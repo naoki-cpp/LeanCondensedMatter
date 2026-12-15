@@ -93,9 +93,21 @@ private theorem norm_green_le_of_scbaShift_mul_eq_one
       (by simpa only [spectralParameter_im] using hγ)
       (by simpa only [spectralParameter_im] using hdiss) hG)
 
+private theorem scbaShift_isUnit_of_dissipative
+    (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
+    {side : SpectralSide} {energy broadening : ℝ} (hγ : side.regulator broadening ≠ 0)
+    {selfEnergy : H →L[ℂ] H}
+    (hdiss : ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0) :
+    IsUnit (ensemble.scbaShift side energy broadening selfEnergy) :=
+  QuantumTheory.dissipativeSpectralShift_isUnit
+    ensemble.baseHamiltonian.1 selfEnergy ensemble.baseHamiltonian.2
+    (spectralParameter side energy broadening)
+    (by simpa only [spectralParameter_im] using hγ)
+    (by simpa only [spectralParameter_im] using hdiss)
+
 /-- The SCBA update has Lipschitz bound `‖C₂‖ |γ|⁻²` on dissipative inputs with
-compatible inverse Green operators. In particular it is strictly contractive when this bound
-is less than one. -/
+right inverses of their shifts. Nonzero broadening and dissipativity make the shifts units,
+so no independent left-inverse hypothesis is needed. -/
 theorem norm_scbaStep_sub_le
     (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
     (side : SpectralSide) (energy broadening : ℝ) (hbroadening : broadening ≠ 0)
@@ -103,7 +115,6 @@ theorem norm_scbaStep_sub_le
     (hdiss₁ : ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (selfEnergy₁ ψ)).im ≤ 0)
     (hdiss₂ : ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (selfEnergy₂ ψ)).im ≤ 0)
     (h₁ : ensemble.scbaShift side energy broadening selfEnergy₁ * G₁ = 1)
-    (h₁left : G₁ * ensemble.scbaShift side energy broadening selfEnergy₁ = 1)
     (h₂ : ensemble.scbaShift side energy broadening selfEnergy₂ * G₂ = 1) :
     ‖ensemble.secondMoment G₁ - ensemble.secondMoment G₂‖ ≤
       ‖ensemble.secondMoment‖ * |side.regulator broadening|⁻¹ ^ 2 *
@@ -111,6 +122,9 @@ theorem norm_scbaStep_sub_le
   have hγ := side.regulator_ne_zero hbroadening
   have hG₁ := ensemble.norm_green_le_of_scbaShift_mul_eq_one hγ hdiss₁ h₁
   have hG₂ := ensemble.norm_green_le_of_scbaShift_mul_eq_one hγ hdiss₂ h₂
+  have h₁left : G₁ * ensemble.scbaShift side energy broadening selfEnergy₁ = 1 := by
+    apply (ensemble.scbaShift_isUnit_of_dissipative (energy := energy) hγ hdiss₁).mul_right_inj.mp
+    rw [← mul_assoc, h₁, one_mul, mul_one]
   have hshift : ensemble.scbaShift side energy broadening selfEnergy₂ -
       ensemble.scbaShift side energy broadening selfEnergy₁ = selfEnergy₁ - selfEnergy₂ :=
     sub_sub_sub_cancel_left _ _ _
@@ -349,34 +363,16 @@ theorem existsUnique_dissipative_scbaSolution_of_contracting
       ∀ ψ : H, SpectralSide.retarded.regulator broadening *
         (inner ℂ ψ (solution.retardedGreen ψ)).im ≤ 0 := by
   let γ := SpectralSide.retarded.regulator broadening
-  let z := spectralParameter .retarded energy broadening
   let D : Set (H →L[ℂ] H) :=
     {sigma : H →L[ℂ] H | ∀ ψ : H, γ * (inner ℂ ψ (sigma ψ)).im ≤ 0}
-  have hzero : (0 : H →L[ℂ] H) ∈ D := by
-    change ∀ ψ : H, γ * (inner ℂ ψ ((0 : H →L[ℂ] H) ψ)).im ≤ 0
-    simp
+  have hzero : (0 : H →L[ℂ] H) ∈ D := by simp [D]
   have hclosed : IsClosed D := by
-    have hc (ψ : H) : IsClosed {sigma : H →L[ℂ] H |
-        γ * (inner ℂ ψ (sigma ψ)).im ≤ 0} := by
-      apply isClosed_le _ continuous_const
-      fun_prop
-    have heq : D = ⋂ ψ : H, {sigma : H →L[ℂ] H |
-        γ * (inner ℂ ψ (sigma ψ)).im ≤ 0} := by
-      ext sigma
-      simp [D]
-    rw [heq]
-    exact isClosed_iInter hc
+    simp only [D, Set.ofPred_forall]
+    exact isClosed_iInter fun ψ => isClosed_le (by fun_prop) continuous_const
   let _ : CompleteSpace D := hclosed.isComplete.completeSpace_coe
-  have hz : z.im ≠ 0 := by
-    simpa only [z, spectralParameter_im] using
-      SpectralSide.retarded.regulator_ne_zero (ne_of_gt hη)
-  have hu (sigma : D) : IsUnit (ensemble.scbaShift .retarded energy broadening sigma.1) := by
-    exact QuantumTheory.dissipativeSpectralShift_isUnit
-      ensemble.baseHamiltonian.1 sigma.1 ensemble.baseHamiltonian.2 z hz
-      (by
-        intro ψ
-        rw [show z.im = γ from spectralParameter_im .retarded energy broadening]
-        exact sigma.2 ψ)
+  have hu (sigma : D) : IsUnit (ensemble.scbaShift .retarded energy broadening sigma.1) :=
+    ensemble.scbaShift_isUnit_of_dissipative
+      (SpectralSide.retarded.regulator_ne_zero hη.ne') sigma.2
   let G (sigma : D) : H →L[ℂ] H := ↑((hu sigma).unit⁻¹)
   have hleft (sigma : D) : ensemble.scbaShift .retarded energy broadening sigma.1 * G sigma = 1 :=
     (hu sigma).mul_val_inv
@@ -396,7 +392,7 @@ theorem existsUnique_dissipative_scbaSolution_of_contracting
       simp only [dist_eq_norm]
       exact ensemble.norm_scbaStep_sub_le .retarded energy broadening
         (ne_of_gt hη) sigma.1 tau.1 (G sigma) (G tau) sigma.2 tau.2
-        (hleft sigma) (hright sigma) (hleft tau)
+        (hleft sigma) (hleft tau)
   let initial : D := ⟨0, hzero⟩
   obtain ⟨sigma, hfixed, _, _⟩ := hc.exists_fixedPoint initial (edist_ne_top _ _)
   have heq : sigma.1 = ensemble.secondMoment (G sigma) := by
