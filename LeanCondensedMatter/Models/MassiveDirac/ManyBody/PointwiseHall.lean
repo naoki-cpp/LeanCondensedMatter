@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.TwoModeResponse
 import LeanCondensedMatter.QuantumTheory.TwoBand
@@ -243,7 +244,7 @@ theorem cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature
   rw [dite_eq_left hE]
   cases band <;>
     (simp [twoModeFockHallCleanResponse, bandMode, modeBand,
-      bastinInterbandBlockDifference, hmat, interbandEnergyGap, bandEnergy,
+      bastinInterbandBlockDifference, bandCurrentBlockTrace, hmat, interbandEnergyGap, bandEnergy,
       Algebra.projectorBlockTrace_swap
         (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
         ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm])
