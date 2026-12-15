@@ -10,6 +10,7 @@ import Mathlib.Tactic.Module
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Topology.MetricSpace.Cauchy
@@ -605,7 +606,10 @@ theorem stoneEvolution_apply_hasDerivAt_div
     change ((hbar⁻¹ : ℝ) : ℂ) * (-Complex.I) = _
     rw [show ((hbar⁻¹ : ℝ) : ℂ) = (hbar : ℂ)⁻¹ from RCLike.ofReal_inv hbar]
     ring
-  simpa only [one_div, ← smul_assoc, hcoeff, Function.comp_def] using hU.scomp t hscale
+  have hcomp := HasDerivAt.scomp (𝕜 := ℝ) (𝕜' := ℝ) (F := H)
+    (g₁ := fun s : ℝ => stoneEvolution A hA s (x : H))
+    (h := fun s : ℝ => s / hbar) t hU hscale
+  simpa only [one_div, ← smul_assoc, hcoeff, Function.comp_def] using hcomp
 
 /-- A Stone orbit preserves vector norms under either direction of time. -/
 private theorem norm_stoneEvolution_orbit
