@@ -50,7 +50,7 @@ Transport/
 ├── Spectral/      response-neutral adapters from supplied spectral data to resolvent algebra
 ├── Analysis/      occupations, 2D continuum measure, polar Fourier, relaxation time
 ├── KuboBastin/    Lehmann-to-resolvent response algebra and finite spectral sums
-├── Streda/        static response kernels, traces, integration, response matrices
+├── Streda/        static response kernels, traces, integration, permutation decomposition
 └── Disorder/      exact finite disorder, Green operators, Born, SCBA, ladder algebra
 ```
 
@@ -99,7 +99,7 @@ The main semantic boundaries are:
 
 - finite spectral index and finite Hilbert-space dimension are separate assumptions;
 - ordinary operator trace is introduced only where an operator-valued kernel is traced;
-- traced Bastin response matrices are ordinary complex matrices, not physical conductivity tensors;
+- traced Bastin integrals do not by themselves define physical conductivities;
 - physical prefactors, volume or continuum normalization, and limiting procedures remain explicit
   before constructing a `Core.ConductivityTensor`;
 - `FiniteConductivityTable` is an electrical-conductivity adapter downstream of the generic
@@ -174,10 +174,11 @@ available.
 
 `KuboBastin` owns the finite/pure-point response algebra built on that spectral adapter. `Streda` owns the static
 conventional I operator primitive, conventional II trace kernel, and traced response representation.
-The exact trace decomposition and Bonbien–Manchon permutation projections distinguish the
-conventional I/II split from overlap-free surface/sea contributions. The complete finite-window
-response is an ordinary complex matrix, and its symmetric and antisymmetric components are
-identified with the surface and sea integrals without storing separate response invariants. The layer also owns the representation-level
+The [permutation decomposition](../../LeanCondensedMatter/Transport/Streda/PermutationDecomposition.lean)
+exchanges the two operators in the traced Bastin integral,
+not just their Cartesian labels. Its symmetric and antisymmetric projections give the overlap-free
+surface and sea terms [of Bonbien–Manchon, §III](https://arxiv.org/pdf/2005.04678#page=3),
+not conventional I and II separately. The layer also owns the representation-level
 `ℏ/(2π)` trace prefactor and its composition with an explicitly supplied continuum-measure
 normalization. `Core.ConductivityTensor` is independent of either representation.
 

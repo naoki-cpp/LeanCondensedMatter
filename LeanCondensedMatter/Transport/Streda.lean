@@ -4,7 +4,7 @@ import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 import LeanCondensedMatter.Transport.Streda.Integration
 import LeanCondensedMatter.Transport.Streda.TraceSpectral
 import LeanCondensedMatter.Transport.Streda.TraceRepresentation
-import LeanCondensedMatter.Transport.Streda.ResponseMatrixRepresentation
+import LeanCondensedMatter.Transport.Streda.PermutationDecomposition
 import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
 import LeanCondensedMatter.Transport.Streda.InterbandPole
 import LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin
