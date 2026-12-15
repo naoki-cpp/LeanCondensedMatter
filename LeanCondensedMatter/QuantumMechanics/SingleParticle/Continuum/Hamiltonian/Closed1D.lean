@@ -33,17 +33,6 @@ noncomputable section
 open MeasureTheory
 open scoped ENNReal MeasureTheory SchwartzMap Laplacian LineDeriv
 
-/-- The `H²` distributional Laplacian packaged as a partial linear map on physical `L²`. -/
-noncomputable def continuumH2LaplacianPMap1D :
-    ContinuumL2Wavefunction1D →ₗ.[ℂ] ContinuumL2Wavefunction1D where
-  domain := continuumH2Domain1D
-  toFun := continuumH2Laplacian1D
-
-@[simp]
-theorem continuumH2LaplacianPMap1D_domain :
-    continuumH2LaplacianPMap1D.domain = continuumH2Domain1D :=
-  rfl
-
 /-- The graph of the canonical Laplacian is exactly the distributional Laplacian equation. -/
 theorem mem_continuumH2LaplacianPMap1D_graph_iff
     (z : ContinuumL2Wavefunction1D × ContinuumL2Wavefunction1D) :

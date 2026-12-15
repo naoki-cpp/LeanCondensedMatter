@@ -112,7 +112,7 @@ theorem continuumH1Derivative1D_inner_eq_neg_inner
 of the Laplacian. The test state needs only one weak derivative. -/
 theorem continuumH2Laplacian1D_inner_eq_neg_inner_derivative
     (u : continuumSobolevDomain1D 1) (v : continuumH2Domain1D) :
-    inner ℂ (u : ContinuumL2Wavefunction1D) (continuumH2Laplacian1D v) =
+    inner ℂ (u : ContinuumL2Wavefunction1D) (continuumH2LaplacianPMap1D v) =
       -inner ℂ (continuumH1Derivative1D u)
         (continuumH1Derivative1D ⟨v.val, continuumH2Domain1D_le_H1 v.property⟩) := by
   exact continuumH1Derivative1D_inner_eq_neg_inner u
@@ -121,18 +121,18 @@ theorem continuumH2Laplacian1D_inner_eq_neg_inner_derivative
 /-- Symmetry is the two-domain specialization of Green's identity. -/
 theorem continuumH2Laplacian1D_symmetric
     (ψ φ : continuumH2Domain1D) :
-    inner ℂ (continuumH2Laplacian1D ψ) (φ : ContinuumL2Wavefunction1D) =
-      inner ℂ (ψ : ContinuumL2Wavefunction1D) (continuumH2Laplacian1D φ) := by
+    inner ℂ (continuumH2LaplacianPMap1D ψ) (φ : ContinuumL2Wavefunction1D) =
+      inner ℂ (ψ : ContinuumL2Wavefunction1D) (continuumH2LaplacianPMap1D φ) := by
   let ψ₁ : continuumSobolevDomain1D 1 := ⟨ψ.val, continuumH2Domain1D_le_H1 ψ.property⟩
   let φ₁ : continuumSobolevDomain1D 1 := ⟨φ.val, continuumH2Domain1D_le_H1 φ.property⟩
   have hψ := continuumH2Laplacian1D_inner_eq_neg_inner_derivative φ₁ ψ
   have hφ := continuumH2Laplacian1D_inner_eq_neg_inner_derivative ψ₁ φ
-  change inner ℂ (φ : ContinuumL2Wavefunction1D) (continuumH2Laplacian1D ψ) =
+  change inner ℂ (φ : ContinuumL2Wavefunction1D) (continuumH2LaplacianPMap1D ψ) =
     -inner ℂ (continuumH1Derivative1D φ₁) (continuumH1Derivative1D ψ₁) at hψ
-  change inner ℂ (ψ : ContinuumL2Wavefunction1D) (continuumH2Laplacian1D φ) =
+  change inner ℂ (ψ : ContinuumL2Wavefunction1D) (continuumH2LaplacianPMap1D φ) =
     -inner ℂ (continuumH1Derivative1D ψ₁) (continuumH1Derivative1D φ₁) at hφ
   calc
-    _ = star (inner ℂ (φ : ContinuumL2Wavefunction1D) (continuumH2Laplacian1D ψ)) :=
+    _ = star (inner ℂ (φ : ContinuumL2Wavefunction1D) (continuumH2LaplacianPMap1D ψ)) :=
       (inner_conj_symm _ _).symm
     _ = -inner ℂ (continuumH1Derivative1D ψ₁) (continuumH1Derivative1D φ₁) := by
       rw [hψ, star_neg]
@@ -144,8 +144,8 @@ theorem continuumH2LaplacianPMap1D_isFormalAdjoint :
     continuumH2LaplacianPMap1D.IsFormalAdjoint continuumH2LaplacianPMap1D := by
   intro ψ φ
   change
-    inner ℂ (continuumH2Laplacian1D ψ) (φ : ContinuumL2Wavefunction1D) =
-      inner ℂ (ψ : ContinuumL2Wavefunction1D) (continuumH2Laplacian1D φ)
+    inner ℂ (continuumH2LaplacianPMap1D ψ) (φ : ContinuumL2Wavefunction1D) =
+      inner ℂ (ψ : ContinuumL2Wavefunction1D) (continuumH2LaplacianPMap1D φ)
   exact continuumH2Laplacian1D_symmetric ψ φ
 
 end

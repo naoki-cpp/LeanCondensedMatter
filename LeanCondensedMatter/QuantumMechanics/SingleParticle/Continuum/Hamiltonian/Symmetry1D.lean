@@ -39,13 +39,13 @@ theorem continuumRealPotentialSchrodingerHamiltonian1D_symmetric
         (continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential φ) := by
   change
     inner ℂ
-        (-(κ : ℂ) • continuumH2Laplacian1D ψ +
+        (-(κ : ℂ) • continuumH2LaplacianPMap1D ψ +
           l2MultiplicationOperator1D (realLInfMultiplier1D potential hpotential)
             (ψ : ContinuumL2Wavefunction1D))
         (φ : ContinuumL2Wavefunction1D) =
       inner ℂ
         (ψ : ContinuumL2Wavefunction1D)
-        (-(κ : ℂ) • continuumH2Laplacian1D φ +
+        (-(κ : ℂ) • continuumH2LaplacianPMap1D φ +
           l2MultiplicationOperator1D (realLInfMultiplier1D potential hpotential)
             (φ : ContinuumL2Wavefunction1D))
   rw [inner_add_left, inner_add_right]

@@ -1,6 +1,6 @@
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Multiplication1D
 import Mathlib.Analysis.Distribution.Sobolev
-import Mathlib.LinearAlgebra.LinearPMap
+import LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FunProp
@@ -101,9 +101,11 @@ private theorem continuumH1Derivative_memSobolev_zero
 /-- The first distributional derivative on the Sobolev domain of order one, with its unique
 `L²` representative. The derivative along the unit real direction is the spatial derivative. -/
 noncomputable def continuumH1Derivative1D :
-    continuumSobolevDomain1D 1 →ₗ[ℂ] ContinuumL2Wavefunction1D :=
-  (LinearEquiv.ofInjective l2ToTemperedDistribution1D.toLinearMap
-    l2ToTemperedDistribution1D_injective).symm.toLinearMap.comp
+    ContinuumL2Wavefunction1D →ₗ.[ℂ] ContinuumL2Wavefunction1D where
+  domain := continuumSobolevDomain1D 1
+  toFun :=
+    (LinearEquiv.ofInjective l2ToTemperedDistribution1D.toLinearMap
+      l2ToTemperedDistribution1D_injective).symm.toLinearMap.comp
       (((LineDeriv.lineDerivOpCLM ℂ 𝓢'(ℝ, ℂ) (1 : ℝ)).toLinearMap.comp
         (l2ToTemperedDistribution1D.toLinearMap.comp (continuumSobolevDomain1D 1).subtype)).codRestrict
           l2ToTemperedDistribution1D.toLinearMap.range (by
@@ -212,18 +214,28 @@ theorem distribution_laplacian_eq_lineDeriv_one_twice
       _ = _ := by rw [Complex.I_mul_I]; ring
   rw [← Complex.coe_smul (-((2 * Real.pi) ^ 2)), hc]
 
-/-- In one dimension the Sobolev Laplacian is the composition of the first weak
-derivative with itself, using the order-one regularity of the first derivative. -/
-noncomputable def continuumH2Laplacian1D :
-    continuumH2Domain1D →ₗ[ℂ] ContinuumL2Wavefunction1D :=
-  continuumH1Derivative1D.comp
-    ((continuumH1Derivative1D.comp (Submodule.inclusion continuumH2Domain1D_le_H1)).codRestrict
-      (continuumSobolevDomain1D 1) continuumH1Derivative1D_mem_H1_of_H2)
+/-- The Laplacian on the explicit `H²` domain is the natural-domain product of the
+first weak derivative, restricted using first-derivative regularity.
+The reverse domain inclusion is proved in the regularity layer. -/
+noncomputable def continuumH2LaplacianPMap1D :
+    ContinuumL2Wavefunction1D →ₗ.[ℂ] ContinuumL2Wavefunction1D where
+  domain := continuumH2Domain1D
+  toFun := (continuumH1Derivative1D.compOnNaturalDomain continuumH1Derivative1D).toFun.comp
+    (Submodule.inclusion (by
+      intro ψ hψ
+      exact (LinearPMap.mem_compOnNaturalDomain_domain_iff
+        continuumH1Derivative1D continuumH1Derivative1D ψ).mpr
+        ⟨continuumH2Domain1D_le_H1 hψ, continuumH1Derivative1D_mem_H1_of_H2 ⟨ψ, hψ⟩⟩))
+
+@[simp]
+theorem continuumH2LaplacianPMap1D_domain :
+    continuumH2LaplacianPMap1D.domain = continuumH2Domain1D :=
+  rfl
 
 /-- The iterated weak derivative represents the distributional Laplacian. -/
 theorem l2ToTemperedDistribution1D_continuumH2Laplacian1D
     (ψ : continuumH2Domain1D) :
-    l2ToTemperedDistribution1D (continuumH2Laplacian1D ψ) =
+    l2ToTemperedDistribution1D (continuumH2LaplacianPMap1D ψ) =
       Δ (l2ToTemperedDistribution1D (ψ : ContinuumL2Wavefunction1D)) := by
   change l2ToTemperedDistribution1D
     (continuumH1Derivative1D
@@ -241,7 +253,7 @@ noncomputable def continuumSchrodingerHamiltonian1D
     (κ : ℝ) (potential : ContinuumLInfMultiplier1D) :
     ContinuumL2Wavefunction1D →ₗ.[ℂ] ContinuumL2Wavefunction1D where
   domain := continuumH2Domain1D
-  toFun := -(κ : ℂ) • continuumH2Laplacian1D +
+  toFun := -(κ : ℂ) • continuumH2LaplacianPMap1D.toFun +
     (l2MultiplicationOperator1D potential).toLinearMap.comp continuumH2Domain1D.subtype
 
 @[simp]
@@ -255,7 +267,7 @@ theorem continuumSchrodingerHamiltonian1D_apply
     (κ : ℝ) (potential : ContinuumLInfMultiplier1D)
     (ψ : continuumH2Domain1D) :
     continuumSchrodingerHamiltonian1D κ potential ψ =
-      -(κ : ℂ) • continuumH2Laplacian1D ψ +
+      -(κ : ℂ) • continuumH2LaplacianPMap1D ψ +
         l2MultiplicationOperator1D potential (ψ : ContinuumL2Wavefunction1D) :=
   rfl
 
