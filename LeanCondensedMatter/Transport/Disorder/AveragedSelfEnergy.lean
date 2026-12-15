@@ -164,8 +164,9 @@ theorem im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen
   let z := spectralParameterOfRegulator energy regulator
   have hG : IsUnit G := ensemble.averagedGreenOfRegulator_isUnit energy regulator hregulator
   have hshift : (algebraMap ℂ (H →L[ℂ] H) z - ensemble.baseHamiltonian.1 - Σ) * G = 1 := by
-    change (_ - (_ - (↑(hG.unit⁻¹) : H →L[ℂ] H))) * G = 1
-    rw [sub_sub_cancel, hG.val_inv_mul]
+    dsimp only [Σ, z, exactSelfEnergyOfRegulator]
+    rw [sub_sub_cancel]
+    exact hG.val_inv_mul
   have him := QuantumTheory.im_inner_self_rightInverse_apply
     ensemble.baseHamiltonian.1 Σ G ensemble.baseHamiltonian.2 z hshift v
   dsimp only [G, z] at him
@@ -181,6 +182,8 @@ theorem im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen
   change -regulator * (∑ ω, ensemble.probability ω * ‖F ω‖ ^ 2) =
     (inner ℂ (G v) (Σ (G v))).im - regulator * ‖G v‖ ^ 2 at him
   rw [← hvar, mul_add] at him
+  change (inner ℂ (G v) (Σ (G v))).im =
+    -regulator * ∑ ω, ensemble.probability ω * ‖F ω - G v‖ ^ 2
   linarith only [him]
 
 /-- The exact averaged-Dyson self-energy is dissipative in the signed half-plane. -/

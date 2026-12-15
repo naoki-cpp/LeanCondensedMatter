@@ -104,7 +104,7 @@ theorem sum_mul_norm_sub_finiteWeightedAverage_sq_add {E : Type*}
     _ = _ := by
       refine Finset.sum_congr rfl fun ω _ => ?_
       rw [show response ω - center = μ - center + d ω by unfold d; abel,
-        norm_add_sq (𝕜 := ℂ)]
+        norm_add_sq (𝕜 := ℂ), RCLike.re_eq_complex_re]
 
 /-- In a complex inner product space the mean distance from the mean is at most
 the radius of any enclosing ball. Individual centered distances can be larger. -/
