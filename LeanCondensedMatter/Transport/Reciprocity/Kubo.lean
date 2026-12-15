@@ -37,7 +37,7 @@ namespace KuboTimeReversalData
 
 variable {M d H : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-variable [CompleteSpace H] [FiniteDimensional ℂ H]
+variable [CompleteSpace H]
 variable (data : KuboTimeReversalData M d H)
 
 /-- Complex conjugation of the Schrödinger generator reverses its sign. -/
