@@ -432,7 +432,7 @@ theorem orderedExternalInsertionTimedEvents_prod_sum
   apply Finset.sum_congr rfl
   intro q _
   rw [Q.map_smul_univ (fun i => g (q i)) (fun i => vertex i (q i))]
-  simp only [RingHom.id_apply, hQ]
+  simp only [RingHom.id_apply, hQ, L]
 
 /-- The ordered product with two fixed insertions is the product of the
 three consecutive interaction blocks and the two external operators. -/
