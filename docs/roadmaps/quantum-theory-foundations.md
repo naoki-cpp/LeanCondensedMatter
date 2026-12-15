@@ -4,10 +4,13 @@ See the [roadmap](../roadmap.md) and [density-state API](../architecture/quantum
 
 ## Minimal bounded theory
 
-The [postulate layer](../../LeanCondensedMatter/QuantumTheory/Postulates.lean) models states as
-positive trace-class operators of trace one on a complex Hilbert space. Observables are
-bounded self-adjoint operators. The Born rule assigns `Tr(ρ P(B))` to each measurable
-event `B`, and unitary evolution sends `ρ` to `U ρ U†`.
+States are positive trace-class operators of trace one on a complex Hilbert
+space. Observables are bounded self-adjoint operators. The
+[postulates](../../LeanCondensedMatter/QuantumTheory/Postulates.lean)
+assign probability `Tr(ρ P(B))` to a measurable event `B` of a positive
+operator-valued measure (POVM) and evolve `ρ` to `U ρ U†` for unitary `U`.
+The construction checks that conjugation preserves the state conditions;
+the probability and evolution rules themselves are inputs.
 
 ## Bounded one-particle dynamics
 
@@ -66,13 +69,29 @@ is the normalized, positive, contractive functional `A ↦ Tr(ρ A)`, real on se
 Spectral and diagonal sums use summability, not countability of the ambient basis.
 The ordinary matrix trace is the finite-dimensional specialization.
 
-[`QuantumTheory.pure`](../../LeanCondensedMatter/QuantumTheory/DensityOperator/Pure.lean)
-maps unit vectors to rank-one densities, identifying exactly those related by a global phase.
-Unitary conjugation transports these representatives. In any dimension,
-[`purity ρ`](../../LeanCondensedMatter/QuantumTheory/DensityOperator/Purity.lean)
-is `Tr(ρ²)` in `[0,1]` and equals one exactly for `IsPureDensity ρ`.
+### Purity as a spectral sum
 
-## Discrete POVMs and Born probabilities
+For a density operator `ρ`, [purity](../../LeanCondensedMatter/QuantumTheory/DensityOperator/Purity.lean)
+is `Tr(ρ²) = ∑ᵢ pᵢ²`, counting eigenvalues with multiplicity.
+`DensityOperator.hasSum_eigenvalue_sq` gives the sum. Since `pᵢ ≥ 0` and
+`∑ᵢ pᵢ = 1`, purity lies in `[0,1]`; a unit vector's projector attains one.
+
+### Pure states and maximal purity
+
+A density operator has purity one exactly when it is a rank-one projector.
+Equality forces a single nonzero eigenvalue, equal to one, in any dimension
+([`isPureDensity_iff_purity_eq_one`](../../LeanCondensedMatter/QuantumTheory/DensityOperator/Purity.lean)).
+[`QuantumTheory.pure`](../../LeanCondensedMatter/QuantumTheory/DensityOperator/Pure.lean)
+identifies exactly the unit vectors related by a global phase. Unitary
+conjugation transports these representatives.
+
+## Measurement probabilities and state updates
+
+A positive operator-valued measure (POVM) gives event probabilities, not
+a unique state after the measurement. A projection-valued measure (PVM)
+has projections as its effects.
+
+### Discrete POVMs and Born probabilities
 
 [Strongly normalized positive effects](../../LeanCondensedMatter/Math/OperatorTheory/POVM/DiscreteMeasure.lean)
 (`∑ₘ Fₘ x = x` for every vector) define a POVM without a countability assumption.
@@ -83,7 +102,7 @@ recovers the singleton masses with sum one. For finite such outcomes,
 represents it. For a finite PVM its restriction to the range of the projection
 at `m` is `f(m) I`, even on an infinite-dimensional Hilbert space.
 
-## General measurable POVMs and PVMs
+### General measurable POVMs and PVMs
 
 Scalar vector measures encode weak countable additivity. Their density spectral
 mixture gives the [Born measure](../../LeanCondensedMatter/QuantumTheory/POVM/Measure.lean),
@@ -100,18 +119,39 @@ of bounded measurable real functions have a trace formula. In finite dimension,
 pushing the eigenbasis PVM forward by eigenvalue merges degenerate labels:
 an eigenspace projection need not have rank one.
 
+### Open measurement targets
+
+- In finite dimensions, construct a finite instrument: completely positive
+  maps `Φₘ` whose sum preserves trace. Derive effects `Fₘ` satisfying
+  `pₘ = Tr(Φₘ(ρ)) = Tr(ρ Fₘ)`. For `pₘ > 0`, prove that `Φₘ(ρ)/pₘ` is a state.
+  Compare the identity and a bit flip on a qubit: each has one outcome
+  with effect `I`, yet the outputs for `|0⟩` differ.
+  See [Watrous, Eqs. (2.258)–(2.261)](https://cs.uwaterloo.ca/~watrous/TQI/TQI.double.pdf#page=60).
+- For unbounded self-adjoint operators, construct a spectral PVM on the real
+  line. Recover the operator domain by finiteness of the vector measure's
+  second moment. This is distinct from integrability of a measurement mean.
+
 ## Von Neumann entropy
 
 [`QuantumTheory.vonNeumannEntropy`](../../LeanCondensedMatter/QuantumTheory/Entropy.lean)
-is the `ENNReal` sum of `−p log p` over eigenvalues with multiplicity, with
-`0 log 0 = 0`. Trace one alone does not imply finite entropy. When `entropyOp ρ`
-is trace class (automatic in finite dimension), `IsTraceClass.realTrace` gives the entropy.
-The conversion to thermodynamic entropy with Boltzmann's constant is a physical assumption.
+sums `−p log p` over eigenvalues with multiplicity and `0 log 0 = 0`.
+The result lies in `[0,∞]`: a trace-one density can have infinite entropy.
+
+When `entropyOp ρ` is trace class (automatic in finite dimension),
+`IsTraceClass.realTrace` gives the entropy. For a diagonal density, a summable
+entropy series suffices. Establish finiteness before using `ENNReal.toReal`;
+the mathematical entropy does not include Boltzmann's constant.
 
 ## Gibbs states and Helmholtz free energy
 
-**Bounded self-adjoint H.** The invertible `gibbsOp` (`exp(−βH)`) is compact
-only in finite dimension. On a nontrivial finite-dimensional space, [`gibbsState`](../../LeanCondensedMatter/QuantumTheory/Gibbs/State.lean)
+### Finite-dimensional Gibbs states
+
+For a bounded self-adjoint Hamiltonian `H`, `exp(−βH)` is invertible and
+can be compact only in finite dimension. On a nonzero finite-dimensional
+space the normalized Gibbs state is `ρβ = exp(−βH)/Z` with
+`Z = Tr(exp(−βH))`.
+
+[`gibbsState`](../../LeanCondensedMatter/QuantumTheory/Gibbs/State.lean)
 satisfies [`S(ρβ) = β⟨H⟩β + log Z`](../../LeanCondensedMatter/QuantumTheory/Gibbs/Variational.lean)
 for every real `β`. For `β ≠ 0`, `Fβ(ρ) = ⟨H⟩ρ − S(ρ)/β` equals `−log Z/β`
 exactly at `ρβ`. This gives a unique minimum for `β > 0`; dividing the
@@ -119,29 +159,28 @@ exactly at `ρβ`. This gives a unique minimum for `β > 0`; dividing the
 by `β < 0` reverses the inequality. The physical formula excludes `β = 0`.
 See [Jakšić et al., Theorem 2.8(2)](https://web.ma.utexas.edu/mp_arc/c/11/11-99.pdf#page=43).
 
-**Pure-point data.** [Summable Boltzmann weights](../../LeanCondensedMatter/QuantumTheory/Gibbs/Eigenbasis.lean)
-on a nonempty Hilbert basis with real energies define a density, counting each
-basis vector once. Absolute energy integrability yields the [entropy identity](../../LeanCondensedMatter/QuantumTheory/Gibbs/EigenbasisEntropy.lean).
+### Pure-point Gibbs distributions
+
+[Summable Boltzmann weights](../../LeanCondensedMatter/QuantumTheory/Gibbs/Eigenbasis.lean)
+`exp(−β Eᵢ)` on a nonempty Hilbert basis define a density, counting each
+basis vector once. Write `Z` for their sum. Absolute integrability of the
+energy under the normalized weights yields the
+[entropy identity](../../LeanCondensedMatter/QuantumTheory/Gibbs/EigenbasisEntropy.lean).
+
 At `β > 0` the [variational bound](../../LeanCondensedMatter/QuantumTheory/Gibbs/DistributionVariational.lean)
-compares energy-integrable distributions, not arbitrary quantum states.
-Equality holds exactly for the normalized Gibbs weights, if admissible.
+gives `⟨E⟩ − S/β ≥ −log Z/β` for normalized distributions with
+`∑ᵢ pᵢ |Eᵢ| < ∞`, not for arbitrary quantum states. The Shannon entropy
+`S` is then finite. The normalized Gibbs weights attain the bound uniquely
+if they have finite absolute mean energy.
 For `β = 1` and `Eₙ = log(n log² n)`, `n ≥ 2`, their mean energy diverges
 like `∑ 1/(n log n)` despite finite `Z`.
 
-**Heat operator.** Suppose `K` is bounded linear and `K bₙ = exp(−β Eₙ) bₙ`
-on a Hilbert basis indexed by `ℕ`. If `β Eₙ ≥ p log n` eventually for `p > 1`,
-then `K` is trace class by the
-[p-series test](../../LeanCondensedMatter/QuantumTheory/Gibbs/Boltzmann.lean)
-(`Real.summable_one_div_nat_rpow`). [`isTraceClass_heat_of_eventually_log_le`](../../LeanCondensedMatter/QuantumTheory/Gibbs/HeatOperator.lean)
-and `heatTrace_eq_eigenbasisPartitionFunction_of_basis_action` then give `Tr K = Z` at that `β`.
-This neither constructs `K` from a compact resolvent nor establishes
-[Winter's Gibbs hypothesis](https://arxiv.org/pdf/1507.07775#page=7) for every `β > 0`.
+See [heat operators](operator-algebra.md#heat-operators-and-gibbs-states)
+for the trace criterion when the action on a basis is given, and the separate
+problem of constructing that operator.
 
 ## Open work
 
-- Construct heat operators for lower-bounded self-adjoint Hamiltonians with explicit
-  domains; prove trace-class normalization under additional spectral hypotheses.
-- Extend measurement theory to instruments, state updates and unbounded spectral resolutions.
 - Reuse density expectations in completed Fock, KMS and response applications.
 - Add a one-dimensional-range criterion or a projective presentation only for a
   consumer that needs more than the phase and purity characterizations.

@@ -26,16 +26,21 @@ partial products `N + 1`.
 
 ## Requirements for a general Fredholm determinant
 
-For trace-class `A` (R027), prove convergence of an eigenvalue product with
-algebraic multiplicities, an exterior-power series or a trace-norm limit of
-finite-rank determinants. The last route needs finite-rank density and
-independence of approximation. Trace-class completeness is a separate target.
+For trace-class `A`, construct `D(z) = det(I + zA)` by an eigenvalue product
+with algebraic multiplicities, an exterior-power series or a trace-norm limit
+of finite-rank determinants. For the last route, take each ordinary determinant
+on a finite-dimensional subspace containing the range of the finite-rank
+approximation to `A`.
+Prove independence of both subspace and approximating sequence. This route
+needs finite-rank density; trace-class completeness is a separate target.
 
 Prove basis independence, finite-rank compatibility, trace-norm continuity,
 `det(I + A + B + AB) = det(I + A) det(I + B)` for trace-class `A,B`, and
-nonvanishing exactly when `I + A` is invertible. For trace-log formulas,
-specify the convergence region and logarithm branch. See
-[Bornemann, Eqs. (3.1)–(3.5)](https://arxiv.org/pdf/0804.2543#page=10).
+nonvanishing of `D(1)` exactly when `I + A` is invertible. For `|z| ‖A‖ < 1`,
+prove the local trace-log identity
+`log D(z) = ∑ₙ≥₁ (−1)ⁿ⁺¹ zⁿ Tr(Aⁿ)/n` on the analytic branch with
+`log D(0) = 0`. Only the determinant, not this logarithm, should extend
+through zeros. See [Bornemann, Eqs. (3.1)–(3.5)](https://arxiv.org/pdf/0804.2543#page=10).
 
 ## Open work
 

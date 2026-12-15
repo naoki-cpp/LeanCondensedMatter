@@ -353,6 +353,12 @@ Annotated reference list. One entry per source: full citation, what it is used f
   - **Caveat:** Current determinant APIs are finite or explicitly diagonal and are not claimed to
     define a determinant on arbitrary trace-class operators.
 
+- **Folkmar Bornemann.** [On the Numerical Evaluation of Fredholm Determinants](https://arxiv.org/abs/0804.2543).
+  - **Roadmap use:** [Section 3, Eqs. (3.1)–(3.5)](https://arxiv.org/pdf/0804.2543#page=10)
+    relates the eigenvalue product, finite-rank approximation and local trace-log formula.
+  - **Scope:** The ordinary determinant requires trace-class input. For Hilbert–Schmidt
+    data the regularized determinant removes the linear term in the trace-log series.
+
 - **G. Panati, H. Spohn, and S. Teufel.** “Effective Dynamics for Bloch Electrons: Peierls
   Substitution and Beyond.” *Communications in Mathematical Physics* **242**, 547–578 (2003).
   DOI: [10.1007/s00220-003-0950-1](https://doi.org/10.1007/s00220-003-0950-1).
