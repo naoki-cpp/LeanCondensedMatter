@@ -132,10 +132,10 @@
   "docs/examples/free-fermion-entropy.md": [
     "QuantumTheory.eigenbasisGibbsDensityOperator",
     "Common.finiteHilbertBasis",
-    "Fermionic.Thermal.FreeEntropy",
+    "Fermionic.Thermal.GrandCanonicalEntropy",
     "toReal",
     "k_B",
-    "SecondQuantization.Fermionic.Thermal.FreeEntropy"
+    "SecondQuantization.Fermionic.Thermal.GrandCanonicalEntropy"
   ],
   "docs/roadmaps/quantum-theory-foundations.md#gibbs-states-and-helmholtz-free-energy": [
     "gibbsOp",
@@ -441,7 +441,7 @@
     "Common.Thermal.Occupation",
     "grandCanonicalFiniteGibbsExpectation_pair",
     "finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
-    "Fermionic.Thermal.FreeEntropy",
+    "Fermionic.Thermal.GrandCanonicalEntropy",
     "Fermionic.Thermal.Completed.BlochDeDominicis",
     "Fermionic.grandCanonicalFreeGreenFunction",
     "Common.timeOrderedProduct_self_time",

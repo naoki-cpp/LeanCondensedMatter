@@ -1,25 +1,25 @@
-import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 import LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisEntropy
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 
 set_option linter.style.header false
 
 /-!
-# Entropy of the finite free-fermion Gibbs state
+# Grand-canonical entropy of finite free fermions
 
-The public entropy endpoint uses the generic finite pure-point Gibbs density state
-at the explicit grand-canonical energy `K(n) = E(n) - μ N(n)`, not a fixed-`N`
-canonical state or a new fermion-specific density constructor.
-The generic identity `S = β ⟨K⟩ + log Ξ`, together with the finite fermionic
-product factorization, reduces entropy to independent binary mode entropies.
-The mode probabilities are the diagonal number-projector means. Each occupied
-mode contributes once to the energy, without any one-body coordinate transport.
+For the full Fock-space Gibbs state of `K = H - μ N`, the dimensionless
+von Neumann entropy `S = β ⟨K⟩ + log Ξ` is a sum of binary mode entropies
+(Dierckx, Fannes and Pogorzelska, §4.1, Prop. 4, diagonal symbol).
+This is not the entropy of a fixed-`N` sector.
 -/
 
-namespace SecondQuantization
-namespace Fermionic
+namespace SecondQuantization.Fermionic
 
 open QuantumTheory
 
@@ -50,22 +50,7 @@ private theorem binaryEntropy_fermiDiracOccupation
 variable [Fintype Mode]
 
 /-- File-local classical decidable equality, kept out of public theorem signatures. -/
-local instance instDecidableEqFreeEntropy : DecidableEq Mode := Classical.decEq Mode
-
-private theorem log_eigenbasisPartitionFunction_fermionEnergy_eq_sum
-    (ε : Mode → ℝ) (β : ℝ) :
-    Real.log (eigenbasisPartitionFunction (fermionEnergy ε) β) =
-      ∑ i, Real.log (1 + Real.exp (-β * ε i)) := by
-  have h := grandCanonicalPartitionFunction_eq_prod ε β 0
-  rw [Common.grandCanonicalPartitionFunction_eq_shifted] at h
-  change eigenbasisPartitionFunction (fermionEnergy (fun i => ε i - 0)) β = _ at h
-  simp only [sub_zero] at h
-  rw [h]
-  simpa using
-    (Real.log_prod
-      (s := (Finset.univ : Finset Mode))
-      (f := fun i => 1 + Real.exp (-β * ε i))
-      (fun i _ => ne_of_gt (by positivity)))
+local instance instDecidableEqGrandCanonicalEntropy : DecidableEq Mode := Classical.decEq Mode
 
 /-- The free-fermion Gibbs mean energy is the mode-energy sum weighted by Fermi–Dirac occupations. -/
 theorem eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac
@@ -90,10 +75,7 @@ theorem eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac
   refine Finset.sum_congr rfl fun n _ => ?_
   simp [fermionEnergy_eq_sum, mul_ite, ← Finset.sum_mul, mul_comm]
 
-/-- The full-occupation-space finite fermionic grand-canonical Gibbs entropy is the
-sum of binary entropies for occupations at the effective energy `ε - μ`.
-This uses the generic pure-point Gibbs density state directly, without a second finite
-fermionic density constructor. It does not assert a fixed-particle-number canonical entropy. -/
+/-- Each binary entropy uses the Fermi–Dirac occupation at `εᵢ - μ`. -/
 theorem vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac
     (ε : Mode → ℝ) (β μ : ℝ) :
     (vonNeumannEntropy
@@ -104,23 +86,18 @@ theorem vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac
           (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β))).toReal =
       ∑ i, (Real.negMulLog (Common.thermalOccupation .fermion (fun j => ε j - μ) β i) +
         Real.negMulLog (1 - Common.thermalOccupation .fermion (fun j => ε j - μ) β i)) := by
-  let ξ : Mode → ℝ := fun i => ε i - μ
-  have hE : Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ =
-      fermionEnergy ξ := by
-    funext n
-    exact Common.grandCanonicalEnergy_eq_shifted ε μ n
-  rw [hE]
-  have hIntegrable : EigenbasisGibbsEnergyIntegrable (fermionEnergy ξ) β :=
-    Summable.of_finite
+  let K := Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ
+  have hΞ : eigenbasisPartitionFunction K β = ∏ i, (1 + Real.exp (-β * (ε i - μ))) :=
+    grandCanonicalPartitionFunction_eq_prod ε β μ
   rw [(vonNeumannEntropy_eigenbasisGibbsDensityOperator
-    (Common.finiteHilbertBasis (Config := Occupation Mode))
-    (fermionEnergy ξ) β
-    (eigenbasisGibbsSummable_of_finite (fermionEnergy ξ) β) hIntegrable).2,
-    eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac,
-    log_eigenbasisPartitionFunction_fermionEnergy_eq_sum]
-  simp only [binaryEntropy_fermiDiracOccupation, Finset.sum_add_distrib, Finset.mul_sum,
-    mul_assoc, ξ]
+    (Common.finiteHilbertBasis (Config := Occupation Mode)) K β
+    (eigenbasisGibbsSummable_of_finite K β) Summable.of_finite).2,
+    hΞ, Real.log_prod (s := Finset.univ) (f := fun i => 1 + Real.exp (-β * (ε i - μ)))
+      (fun _ _ => ne_of_gt (by positivity))]
+  have hK : K = fermionEnergy (fun i => ε i - μ) :=
+    funext (Common.grandCanonicalEnergy_eq_shifted (Config := Occupation Mode) ε μ)
+  rw [hK, eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac]
+  simp only [binaryEntropy_fermiDiracOccupation, Finset.sum_add_distrib, Finset.mul_sum, mul_assoc]
 
 end
-end Fermionic
-end SecondQuantization
+end SecondQuantization.Fermionic

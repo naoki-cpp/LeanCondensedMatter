@@ -547,8 +547,12 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Scope and assumptions:** The sector series needs convergence and nonzero Z_G; ideal-gas Wick factorization is not generic for interacting states.
 
 - **Dierckx, Fannes and Pogorzelska.** [Fermionic Quasi-free States and Maps in Information Theory](https://arxiv.org/abs/0709.1061).
-  - **Basis and significance:** Section 4, k=1, identifies ⟨cᵢ†cⱼ⟩=Qⱼᵢ. Contracting a one-body observable produces Tr(AQ), fixing the transpose convention.
+  - **Basis and significance:** Section 4, k=1, identifies ⟨cᵢ†cⱼ⟩=Qⱼᵢ. Contracting a one-body observable gives Tr(AQ). Section 4.1, Proposition 4 gives the von Neumann entropy as a sum of binary entropies over the eigenvalues of Q.
   - **Scope and assumptions:** For fermionic quasi-free states 0≤Q≤I; a general higher-point state is not determined by Q.
+
+- **Netz.** [Approach to equilibrium and nonequilibrium stationary distributions of interacting many-particle systems that are coupled to different heat baths](https://doi.org/10.1103/PhysRevE.101.022120).
+  - **Basis and significance:** [Eq. (69)](https://arxiv.org/pdf/2009.07544#page=9) defines equilibrium free entropy as the Massieu function −F/T, distinct from the entropy S of a Gibbs state.
+  - **Scope and assumptions:** This is a terminology distinction, not a derivation of fermionic mode statistics or a nonequilibrium extension of the grand-canonical entropy theorem.
 
 - **Lewin, Nam and Rougerie.** [Derivation of nonlinear Gibbs measures from many-body quantum mechanics](https://arxiv.org/abs/1410.0335).
   - **Basis and significance:** Appendix A, Lemma 2.1, uses occupation factorials in bosonic matrix element bounds. On the N-particle sector r annihilations give a squared-norm bound N(N−1)…(N−r+1).
