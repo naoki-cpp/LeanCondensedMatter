@@ -71,7 +71,7 @@
     },
     {
       "id": "R003",
-      "title": "Exact finite-spin spectrum and algebraic Holstein–Primakoff/quadratic-magnon constructions",
+      "title": "One-magnon spectrum, Holstein–Primakoff representation and quadratic magnons",
       "tracks": [
         "A",
         "C",
@@ -84,7 +84,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "SW1–SW3"
+          "scope": "SW1–SW3: exact one-flip spectrum of the spin-½ ring (N ≥ 3), algebraic spin action on capped occupations and separate quadratic ring diagonalization"
         }
       ],
       "details": {
@@ -94,7 +94,7 @@
     },
     {
       "id": "R004",
-      "title": "Free-magnon interactions, macroscopic magnetic response, and dipolar-exchange film modes",
+      "title": "Magnon equilibrium and interactions, macroscopic magnetic response and dipolar-exchange film modes",
       "tracks": [
         "A",
         "C",
@@ -222,7 +222,7 @@
     },
     {
       "id": "R010",
-      "title": "Finite free-fermion Gibbs entropy and Fermi–Dirac binary decomposition",
+      "title": "Finite-mode grand-canonical free-fermion entropy and Fermi–Dirac binary decomposition",
       "tracks": [
         "A",
         "D"
@@ -242,7 +242,7 @@
     },
     {
       "id": "R011",
-      "title": "Bounded Gibbs state, free-energy bound, Gibbs entropy identity, and minimizer uniqueness",
+      "title": "Finite-dimensional Gibbs states and Helmholtz free energy",
       "tracks": [
         "A",
         "C"
@@ -253,7 +253,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "in finite dimension"
+          "scope": "Nontrivial space: entropy identity for all real β, free-energy equality case for β ≠ 0, unique minimum for β > 0"
         }
       ],
       "details": {
@@ -263,7 +263,7 @@
     },
     {
       "id": "R012",
-      "title": "Infinite-dimensional pure-point Gibbs density under Boltzmann summability",
+      "title": "Pure-point Gibbs states and energy distributions",
       "tracks": [
         "A",
         "C"
@@ -273,7 +273,8 @@
       ],
       "milestones": [
         {
-          "status": "proved"
+          "status": "proved",
+          "scope": "Nonempty basis and summable Boltzmann weights; for β > 0 and integrable Gibbs energy, a unique free-energy minimum among energy-integrable distributions"
         }
       ],
       "details": {
@@ -428,7 +429,7 @@
     },
     {
       "id": "R020",
-      "title": "Finite-mode fermionic quartic Dyson moments and connected source cumulants with arbitrary external insertions",
+      "title": "Finite-mode fermionic quartic Dyson moments and connected source cumulants",
       "tracks": [
         "B",
         "D"
@@ -439,7 +440,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Formal series for even external field families including odd and empty subsets; physical-H grand-canonical form at 0 ≤ β and arbitrary real μ"
+          "scope": "Formal series for all subsets of an even external family at β ≥ 0, including grand-canonical weights with physical-H evolution at any real μ"
         }
       ],
       "details": {
@@ -651,7 +652,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Nonzero signed regulators: exact average invertibility and self-energy, centered second-order Born expansion with third-moment error, exact two-Green covariance and finite-dimensional trace bridge"
+          "scope": "Nonzero signed regulators: invertibility of the averaged Green operator, exact self-energy and two-Green covariance, finite-dimensional trace formula; centered Born error bounded using E[‖V‖³]"
         }
       ],
       "details": {
@@ -731,7 +732,7 @@
     },
     {
       "id": "R034",
-      "title": "Orbital relaxation: orbital-to-band bridge, perturbative spin-1 benchmark, multipolar disorder crossover, then spin-orbit extension",
+      "title": "Orbital relaxation in spin-1 models",
       "tracks": [
         "A",
         "C",
@@ -745,7 +746,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Finite matrix and continuous angular-average identities"
+          "scope": "Finite matrix identities and spherical averages"
         },
         {
           "status": "proved",
@@ -753,7 +754,7 @@
         },
         {
           "status": "idea",
-          "scope": "Crystal-to-band bridge, microscopic closure derivation, and multipolar crossover"
+          "scope": "Crystal-to-band identification, microscopic closure derivation, multipolar crossover and spin-orbit extension"
         }
       ],
       "details": {
@@ -782,7 +783,7 @@
     },
     {
       "id": "R036",
-      "title": "Finite-mode fermionic even-leg Dyson partition-function linked-cluster theorem",
+      "title": "Finite-mode fermionic linked-cluster theorem for the normalized log partition function",
       "tracks": [
         "D"
       ],
@@ -792,7 +793,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Formal normalized log at arbitrary real β; analytic local normalized log at 0 ≤ β for finite label families with label-dependent even widths"
+          "scope": "Finite families of even-leg vertices: positive-order formal coefficients for all real β and derivatives at zero coupling for β ≥ 0"
         }
       ],
       "details": {
@@ -812,7 +813,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Vacuum-normalized connected two-point formal series; unamputated 1PI diagram selection (retaining external propagators) is defined"
+          "scope": "Partition-normalized connected two-point series for β ≥ 0 and real μ (formal, quartic interaction); unamputated 1PI selection defined"
         },
         {
           "status": "idea",
@@ -826,7 +827,7 @@
     },
     {
       "id": "R038",
-      "title": "Finite-temperature Bloch–de Dominicis pairing recursion and finite Gibbs instance",
+      "title": "Bloch–de Dominicis pairing recursion and finite Gibbs realization",
       "tracks": [
         "A",
         "D"
@@ -836,7 +837,8 @@
       ],
       "milestones": [
         {
-          "status": "proved"
+          "status": "proved",
+          "scope": "Even products with thermal eigenoperator relations, scalar exchange and nonzero recursion denominators"
         }
       ],
       "details": {
@@ -877,7 +879,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Domain-aware free operators; occupation Gibbs summability iff positive β(εᵢ − μ) and summable one-particle weights; physical free heat-operator trace for β > 0 at μ = 0"
+          "scope": "Domain-aware free operators; occupation weights summable iff all β(εᵢ − μ) > 0 and one-particle weights summable. For β > 0, μ = 0 and εᵢ ≥ 0: unit heat-operator norm, trace-class criterion and trace formula when summable"
         }
       ],
       "details": {
@@ -918,7 +920,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "under explicit boundedness, domain, and summability hypotheses"
+          "scope": "Bounded CAR fields, lifted unitaries, maximal diagonal domains, generator restrictions on invariant subspaces and summable free Gibbs states"
         }
       ],
       "details": {
@@ -963,11 +965,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Finite configuration type; entire unnormalized one- and two-insertion trace expansions for nonnegative intervals; ordered one- and two-cut sector factorization"
+          "scope": "Finite configurations, nonnegative intervals: entire unnormalized traces (one or two insertions), cut factorization and stable two-insertion order. The integral equals its convolution for measurable, locally bounded integrands matching the trace at strictly ordered interaction times"
         },
         {
           "status": "idea",
-          "scope": "Identify globally time-ordered external-insertion coefficients with interval convolutions, normalize by the nonzero partition function near zero coupling, and extend to arbitrary insertion counts"
+          "scope": "Check these hypotheses and signs for fermionic fields, normalize near zero coupling and extend to arbitrary insertion counts"
         }
       ],
       "details": {
@@ -1042,11 +1044,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Positive-width dissipative SCBA contraction and centered fixed-regulator error; supplied-Green ladder norm bound by ‖C₂‖‖Gᴿ‖‖Gᴬ‖, conditional resummation and centered clean-ladder covariance error"
+          "scope": "Unique dissipative SCBA solution for η > 0 and ‖C₂‖ < η²; ladder norm ≤ ‖C₂‖‖Gᴿ‖‖Gᴬ‖ and conditional resummation; centered fixed-width SCBA and clean-ladder error bounds"
         },
         {
           "status": "idea",
-          "scope": "SCBA beyond contraction; physical dressed-ladder convergence where not covered by the norm criterion, and microscopic continuum-disorder matching"
+          "scope": "SCBA beyond contraction, dressed-ladder convergence outside the norm criterion and microscopic continuum-disorder matching"
         }
       ],
       "details": {
@@ -1067,11 +1069,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Conditional bounded Ward identity for supplied SCBA solutions and invertible ladder; homogeneous insertion divergence with a positive jump lower bound"
+          "scope": "SCBA Ward identity with charge symmetry and invertible I − L (RA ladder L); the homogeneous insertion norm diverges when spectral points coalesce and the charge-weighted jump stays bounded away from zero"
         },
         {
           "status": "idea",
-          "scope": "Construct the limiting family and derive momentum/frequency dependence and diffusion coefficient; conductivity identification (R031) and kinetic comparison (R052) are separate"
+          "scope": "Construct a finite-momentum family and derive the frequency dependence and diffusion coefficient; see R031 for conductivity and R052 for kinetic transport"
         }
       ],
       "details": {
@@ -1095,11 +1097,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Bounded Dyson transition-weight weak-coupling coefficient, static sinc² kernel and scalar pole-width lifetime convention"
+          "scope": "Bounded Dyson transition coefficient for orthogonal vectors at fixed time, static sinc² kernel and pole-width convention; Lorentzian Born limit for continuous weights on a fixed symmetric window"
         },
         {
           "status": "idea",
-          "scope": "Unit-mass spectral kernel, continuum long-time rate and on-shell self-energy bridge"
+          "scope": "Prove unit mass of the sinc² profile, derive the continuum long-time rate and relate it to the on-shell self-energy"
         }
       ],
       "details": {
@@ -1180,7 +1182,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Finite gain-loss conservation iff balanced row/column sums; continuous reflection-symmetric Fermi-circle first harmonic, stationary driven solution and current; metallic scalar-disorder Massive Dirac transport rate and Born-RTA coefficient"
+          "scope": "The unweighted finite collision sum vanishes for all inputs iff row and column sums agree. Fermi-circle first harmonic for continuous reflection-symmetric kernels, stationary current at matched positive lifetime; metallic scalar-disorder Massive Dirac transport rate and Born-RTA coefficient"
         },
         {
           "status": "idea",

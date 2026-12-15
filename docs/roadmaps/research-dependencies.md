@@ -1,88 +1,48 @@
 # Research dependencies and implementation priorities
 
-The [repository roadmap](../roadmap.md) is the status index; its target IDs
-identify the endpoints below. The topic roadmaps own exact statements,
-hypotheses and proved/open status. This note records scheduling and mathematical
-dependencies, not a second status registry or an import graph. An arrow from
-one target to another means that a **specific result** is needed for the stated
-route, not that every milestone of the predecessor must be finished.
+Use the [roadmap](../roadmap.md) for status and the [target index](../../docs-site/roadmap.json)
+for IDs. Each row lists inputs for one route, not prerequisites for every route to that target.
 
 ## Independent routes and acceptance criteria
 
-| Route | Next concrete endpoint | Required result or input | Not a prerequisite |
+| Route | Next result | Required inputs | Not required |
 | --- | --- | --- | --- |
-| Analytic thermal correlations (R044 → R021) | Identify the two-insertion time-ordered coefficient with the interval convolution and normalize locally at zero coupling | Finite-configuration analytic traces, ordered sectors, partition-function nonvanishing and correct fermionic signs (R036, R037) | Arbitrary-order source algebra or infinite-volume Gibbs theory |
-| Two-point self-energy (R037) | Factor the formal connected two-point series into its bridge chain, then amputate under stated propagator hypotheses | Existing external diagram selection and connected decomposition (R020, R037) | Full analytic higher-point source functional (R021), a disordered continuum or a DC limit |
-| Scalar scattering (R049) | Prove the unit mass of the finite-time spectral profile and its continuum rate limit | Existing oscillatory integral and approximate-identity theorem; specified final-energy density | A collision operator, SCBA or a diffusion pole |
-| Kinetic conductivity (R052) | Identify the supplied collision kernel and driven shell equation with microscopic disorder dynamics or a projected Kubo vertex equation | Matching scattering measure, kernel and current mode; a justified weak-disorder/on-shell reduction | Completion of R048 in every regime, or the entire general SCBA theory |
-| Conserving diffusion (R047 → R048) | Construct a finite-momentum/frequency family, isolate the charge mode and control its singular eigenvalue and residue | Matching self-energy and vertex kernel, Ward constraint and stated limiting estimates | An independently assumed Boltzmann equation; the general Fredholm determinant |
-| Microscopic conductivity (R031 → R032) | Control the full response including RA, same-side, sea and contact terms, then take the declared ordered limits | Appropriate regularized Kubo/Středa representation and normalization (R029); exact disorder data or controlled approximation (R030/R047) for a disorder calculation | Deriving every transport model or proving the general diffuson for a clean benchmark |
-| Exchange spin pumping (R050) | Construct the interface resolvent kernel and verify its matching conditions; connect the selected current to an explicit drive and response | Nonreal interface resolvent, local spin transport and exchange vertex; a defined equilibrium/dynamics for the chosen response | Full spin-wave theory (R004), general interacting Fock theory (R043) for the one-particle interface kernel, or a device ISHE model |
-| Orbital-to-band and relaxation (R001/R046 → R034) | Identify the physical compressed angular momentum and Bloch hopping model; derive the all-direction degree-two collision eigenvalue on a specified sphere | Local orbital basis and compression for a crystal-derived model; rotationally invariant measure and kernel for the independent collision theorem | Full Bravais/space-group classification (R045), completed Fourier decomposition for finite-support Bloch identities, or R052's two-dimensional first harmonic as a substitute for the three-dimensional theorem |
-| Topological transport (R051) | Construct the occupied projector from a gapped Hamiltonian and prove smoothness; then identify the relevant curvature/integral invariant | Spectral gap and smooth periodic family on the selected momentum space | A global smooth eigenvector, a full material-derived orbital basis, or disorder transport for the clean geometric theorem |
-| Spin waves (R004) | Prove a gapped free-magnon occupation/magnetization formula or solve the linearized macroscopic Gilbert response | SW3 for the microscopic branch; explicit macroscopic equation for SW5 and then SW6 | SW4 or a microscopic derivation of LLG for the independent SW5 model |
-| Unbounded Gibbs (R013) | Construct a positive bounded heat operator from a specified semibounded self-adjoint operator and verify trace-class hypotheses | Domain-aware spectral or semigroup construction; existing density normalization (R005/R012) | Full interacting completed Fock theory, general Fredholm determinant, or a trace-class heat operator for every self-adjoint Hamiltonian |
-| General Fredholm determinant (R025–R027) | First prove the diagonal invertibility criterion; choose an operator-level construction with explicit prerequisites | General trace ideal and its estimates; approximation or spectral/exterior-power results according to the construction | Trace-norm completeness as a universal prerequisite independent of construction |
+| [Analytic correlations](linked-cluster-theorem.md#analytic-thermal-insertion-traces) (R044) | Match the fermionic two-insertion integrand to the ordered trace and normalize near zero coupling | Measurability, local bounds, the signed trace identity for strictly ordered interaction times and a locally nonzero partition function | A connected source functional (R021) or infinite-volume Gibbs theory |
+| [Two-point self-energy](linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants) (R037) | Factor the formal connected series into a chain of 1PI components and amputate | Connected expansion (R020/R037), bridge decomposition and suitable propagator inverses | Analytic higher-point sources, continuum disorder or a DC limit |
+| [Scalar scattering](scattering-theory.md) (R049) | Prove unit mass of the sinc² profile and derive the continuum long-time rate | Conditional approximate-identity theorem and an integrable density continuous at resonance | SCBA, a collision equation or a diffusion pole |
+| [Kinetic conductivity](transport.md#collision-and-relaxation-time-boundary) (R052) | Derive the shell equation from disorder dynamics or a projected Kubo vertex | Matching measure, collision kernel and current mode; controlled on-shell reduction | A general SCBA solution or diffusion pole |
+| [Conserving diffusion](impurity-vertex-correction.md#conservation-bridge) (R047 → R048) | Isolate the charge mode at finite momentum and frequency; control its eigenvalue and residue | Matched self-energy and vertex, Ward constraint and limiting estimates | A postulated Boltzmann equation or a general Fredholm determinant |
+| [Microscopic conductivity](transport.md#open-targets) (R031 → R032) | Account for RA, same-side, sea and contact terms before taking ordered limits | Regularized response and normalization (R029); for disorder, exact data or a controlled approximation (R030/R047) | A diffuson for a clean benchmark |
+| [Exchange spin pumping](../architecture/linear-response.md#continuum-exchange-driven-spin-current-response) (R050) | Construct and match the interface kernel, then compute the driven current | Nonreal resolvent; for the response, local current, exchange drive, equilibrium and dynamics | Interacting Fock theory (R043) for the one-particle kernel, full spin waves (R004) or a device ISHE model |
+| [Orbital relaxation](orbital-relaxation.md) (R034) | Derive the Bloch model and, independently, the degree-two collision eigenvalue on the sphere | [Local orbitals](atomic-orbitals.md), compression and hopping (R001/R046) for the model; rotationally invariant measure and kernel for the collision theorem | Full crystal classification (R045) or a completed Fourier transform for finite-support identities |
+| [Topological transport](transport.md#proved-model-specific-checkpoints) (R051) | Construct a smooth occupied projector and identify the curvature integral | A smooth periodic Hamiltonian family with a spectral gap | A global smooth eigenvector, material-derived basis or disorder for the clean theorem |
+| [Spin waves](spin-waves.md) (R004) | Derive the free-magnon magnetization reduction or solve the linearized Gilbert response | Add a positive gap to the quadratic model (R003) and use free Gibbs theory (R040) at β > 0 for SW4; specify a macroscopic equation for SW5, then SW6 | A microscopic derivation of Gilbert dynamics or completion of SW4 before SW5 |
+| [Unbounded Gibbs theory](operator-algebra.md) (R013) | Construct the heat operator for β > 0 and prove a trace-class criterion | A self-adjoint Hamiltonian bounded below, spectral or semigroup calculus and separate summability estimates for normalization (R005/R012) | Interacting Fock theory or a Fredholm determinant |
+| [Fredholm determinants](fredholm-determinant.md) (R025–R027) | Prove diagonal invertibility equivalence; select a general construction | Trace ideal estimates and the approximation, spectral or exterior-power results that construction uses | Trace-norm completeness as a prerequisite for every construction |
 
 ## Ordering and priority
 
-Prioritize short bridges with an existing theorem on both sides over broad
-new abstractions. Within the present research lines, the following is a
-suggested implementation order, not a mandatory serial schedule.
+1. **Near-term targets:** two-point normalization (R044), formal chain
+   factorization (R037), sinc² normalization (R049) and interface matching (R050).
+2. **Model comparisons:** kinetic and Kubo response (R052, R031), disorder
+   and diffusion (R047/R048), orbital compression and angular scattering (R034).
+3. **Analytic extensions:** ordered bulk/DC limits (R032), unbounded heat
+   operators (R013), interacting Fock domains and convergence (R043), and
+   general determinants (R027).
 
-1. **Near-term bridges.** R044 two-point analytic normalization; R037 formal
-   chain factorization; R049 spectral-profile normalization; R050 interface
-   kernel and matching. These may proceed independently. Each has a
-   concrete endpoint and existing infrastructure to reuse.
-2. **Physical identifications.** R052 microscopic collision/vertex
-   identification; R047/R048 controlled disorder and charge-mode limits;
-   R031 full response comparison; R034 orbital compression and continuous
-   angular collision theorem. Choose the smallest physical model that
-   exposes the missing hypothesis. Do not require all these branches for
-   every model.
-3. **Broader analytic goals.** R032 ordered bulk/DC limits, R013 general
-   heat-operator construction, R043 interacting completed Fock domains and
-   convergence, and R027 general Fredholm construction. Move a prerequisite
-   ahead when a concrete selected endpoint actually needs it.
-
-R008 measurement instruments, R045 classification, the geometric part of
-R051, and the macroscopic branch of R004 are independent research directions.
-Their timing is driven by a concrete consumer or a deliberate research choice,
-not by an artificial prerequisite chain. The finite nonzero Rashba benchmark
-in R033 can be pursued before the disorder and device limits; those later
-parts reuse R031/R032/R047 rather than reimplementing them.
+This order is advisory. Measurement instruments (R008), crystal classification
+(R045), projector geometry (R051) and macroscopic magnetism (R004) can proceed
+independently. The finite [Rashba benchmark](spin-hall.md) (R033) need not wait
+for the disorder or device limits.
 
 ## Shared targets and abstraction gates
 
-- R021 owns the analytic connected source functional. R044 owns the analytic
-  moment bridge; R037 owns the two-point self-energy identity. A separate
-  multisource abstraction proposal is not a second implementation target.
-- R047 owns disorder approximation and vertex control; R048 owns the
-  diffusion pole; R052 owns kinetic transport identification; R031 and R032
-  own physical response and its limits. Spin Hall and orbital relaxation
-  specialize those results with their own currents and scattering kernels.
-  The Ward constraint at zero momentum does not itself derive a collision
-  equation, a diffusion coefficient, or a conductivity.
-- R001 owns the local orbital representation and R046 the lattice/Fourier
-  bridge. R034 owns the model-specific compression, Hamiltonian and
-  relaxation endpoint; do not repeat generic crystal proofs there.
-- The [candidate structures](unifying-structures.md) are conditional design
-  experiments, not required stages. Graded operator algebra, contour
-  ordering and projective symmetry require a concrete consumer not covered
-  by the present API. Reuse the existing exchange scalar, formal source
-  cumulants, resolvent algebra, ordered-simplex shuffle and Peierls derivative
-  theorems where they already suffice. Do not introduce a new representation
-  just to express a theorem already available.
-- A proposed generalization should state a mathematical endpoint, name its
-  actual consumers, survey the pinned Mathlib API, and identify what it
-  replaces or enables. If a current result already suffices, use it rather
-  than adding a parallel roadmap objective.
-
-See the [linked-cluster roadmap](linked-cluster-theorem.md),
-[scattering roadmap](scattering-theory.md), [transport roadmap](transport.md),
-[impurity roadmap](impurity-vertex-correction.md),
-[spin-pumping boundary](../architecture/linear-response.md#continuum-exchange-driven-spin-current-response),
-[orbital relaxation roadmap](orbital-relaxation.md),
-[atomic orbitals](atomic-orbitals.md), [spin waves](spin-waves.md),
-[spin Hall roadmap](spin-hall.md), [operator analysis](operator-algebra.md)
-and [Fredholm determinant](fredholm-determinant.md) for detailed assumptions.
+- Normalized moments of all orders (R044) are inputs to the analytic connected source
+  functional (R021), not a proof of it or of the self-energy identity (R037).
+- A homogeneous Ward identity alone gives neither a diffusion coefficient
+  nor a conductivity. Spin Hall and orbital models must identify their own
+  currents and kernels; the circle's first harmonic (R052) cannot replace
+  a degree-two spherical mode (R034).
+- Adopt a [candidate structure](unifying-structures.md) only for a named
+  result and consumer. Check pinned Mathlib and the existing exchange,
+  cumulant, resolvent, shuffle and Peierls APIs before adding a representation.
