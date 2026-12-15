@@ -8,6 +8,7 @@ import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 import Mathlib.Logic.Function.Iterate
+import Mathlib.Topology.Order.ProjIcc
 
 set_option linter.style.header false
 
@@ -99,6 +100,24 @@ theorem term_at_zero (V : ℝ → A) (lam : ℂ) (n : ℕ) :
 /-- The formal norm-topological Dyson evolution, defined as the `tsum` of weighted coefficients. -/
 noncomputable def evolution (V : ℝ → A) (lam : ℂ) (τ : ℝ) : A :=
   ∑' n : ℕ, term V lam τ n
+
+/-- Evolution on a nonnegative time interval depends only on the interaction there. -/
+theorem evolution_congr {V W : ℝ → A} {t : ℝ}
+    (h : Set.EqOn V W (Set.Icc 0 t)) (lam : ℂ) :
+    Set.EqOn (evolution V lam) (evolution W lam) (Set.Icc 0 t) := by
+  have hc (n : ℕ) : Set.EqOn (coeff V n) (coeff W n) (Set.Icc 0 t) := by
+    induction n with
+    | zero => exact fun _ _ => rfl
+    | succ n ih =>
+      intro s hs
+      rw [coeff_succ, coeff_succ]
+      apply congrArg Neg.neg
+      apply intervalIntegral.integral_congr
+      rw [Set.uIcc_of_le hs.1]
+      intro r hr
+      have hr' : r ∈ Set.Icc 0 t := ⟨hr.1, hr.2.trans hs.2⟩
+      rw [h hr', ih hr']
+  exact fun s hs => tsum_congr fun n => congrArg ((lam ^ n) • ·) (hc n hs)
 
 /-- The generic Dyson evolution starts at the algebra unit. -/
 @[simp]
@@ -208,6 +227,15 @@ theorem exists_continuousBoundedInteraction (V : ℝ → A) {β : ℝ}
           bound_nonneg := norm_nonneg _
           interaction_norm_le := fun t ht => hmax ht }
       interaction_continuous := hV }⟩
+
+/-- Extend a norm-continuous interaction by its endpoint values for use in the global Volterra
+theory. No values of the original interaction outside the interval are constrained. -/
+theorem exists_continuousBoundedInteraction_extension {V : ℝ → A} {t : ℝ}
+    (ht : 0 ≤ t) (hV : ContinuousOn V (Icc 0 t)) (hOne : ‖(1 : A)‖ ≤ 1) :
+    ∃ W M, EqOn V W (Icc 0 t) ∧ ContinuousBoundedInteraction W t M := by
+  obtain ⟨M, hM⟩ := exists_continuousBoundedInteraction _ ht
+    (Continuous.Icc_extend' (h := ht) (continuousOn_iff_continuous_restrict.mp hV)) hOne
+  exact ⟨_, M, fun _ hs => (IccExtend_of_mem ht _ hs).symm, hM⟩
 
 end Dyson
 

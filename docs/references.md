@@ -586,6 +586,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Chapter I, §8, Eqs. (8.10)–(8.12) contract the first fermionic operator with a later partner. A partner at position `j + 2` in the one-based list passes `j` intervening operators, giving `(−1)^j` without reordering the remaining slots.
   - **Scope and assumptions:** The combinatorial proof assumes the first-pair recurrence and that the remaining list is admissible after deletion. It does not establish Wick factorization for arbitrary interacting thermal states.
 
+- **Nachtergaele, Sims and Young.** [Quasi-Locality Bounds for Quantum Lattice Systems. Part I. Lieb-Robinson Bounds, Quasi-Local Maps, and Spectral Flow Automorphisms](https://doi.org/10.1063/1.5095769). [arXiv:1810.02428](https://arxiv.org/abs/1810.02428).
+  - **Basis and significance:** Eqs. (2.12)–(2.13), (2.39)–(2.40) put later interactions on the left. Proposition 2.2(v) gives unitary evolution for self-adjoint generators on the interval; Eq. (2.51) gives the coupling derivative.
+  - **Scope and assumptions:** The paper allows strong continuity for bounded interactions. The Lean Volterra and unitarity results for the interaction picture use operator-norm continuity on [0,t], not a domain theorem for the full unbounded Hamiltonian.
+
 - **Marcos Kruczenski.** [Quantum Mechanics II lecture notes, §9.2](https://web.ics.purdue.edu/~markru/courses/QMII/qmii_lecv0c.pdf#page=65).
   - **Basis and significance:** Section 9.2, Eqs. (9.18)–(9.22), (9.28), gives −(i/ℏ)∫exp(i(Ef−Ei)t/ℏ)Vfi(t)dt and its squared norm as leading transition probability.
   - **Scope and assumptions:** The first coefficient is not exact evolution; a rate requires an additional spectral/time limit.
