@@ -436,6 +436,9 @@
     "Fermionic.Thermal.FreeEntropy",
     "Fermionic.Thermal.Completed.BlochDeDominicis",
     "Fermionic.grandCanonicalFreeGreenFunction",
+    "Common.timeOrderedProduct_self_time",
+    "grandCanonicalFreeGreenFunction_self_time_self",
+    "mixedTimeOrderedVertexComp_zero_of_ne",
     "integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode",
     "Bosonic.Thermal.ConvergenceAwareGibbs",
     "grandCanonicalGibbsDomain",
@@ -443,7 +446,10 @@
     "diagonalCoeff_evolve_annihilate_comp_create",
     "grandCanonicalGibbsExpectation_eq_sum_pairing_concrete",
     "FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain",
-    "grandCanonicalAlgebraicPartition_ne_zero"
+    "grandCanonicalAlgebraicPartition_ne_zero",
+    "Common.interactionPicture_numberConservingVertex_sub_chemicalPotential",
+    "SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
+    "SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering"
   ],
   "docs/roadmaps/completed-space-and-infinite-mode.md#completed-bosonic-free-thermal-representation": [
     "eigenbasisGibbsSummable_grandCanonicalEnergy_iff",
@@ -454,7 +460,10 @@
     "tendsto_completedParticleNumberTruncation",
     "norm_one_sub_completedParticleNumberTruncation"
   ],
-  "docs/roadmaps/second-quantization.md#bosonic-line": [],
+  "docs/roadmaps/second-quantization.md#bosonic-line": [
+    "SecondQuantization.Bosonic.Diagrammatics.DysonDiagramExpansion.Pairing",
+    "SecondQuantization.Bosonic.Diagrammatics.LinkedCluster"
+  ],
   "docs/roadmaps/completed-space-and-infinite-mode.md#completed-fermionic-representation": [
     "Fermionic.CompletedSpace.SmearedField",
     "norm_completedCreateField",

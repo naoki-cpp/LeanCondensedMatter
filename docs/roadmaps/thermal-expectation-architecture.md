@@ -2,11 +2,9 @@
 
 ## Bounded observables and Gibbs states
 
-`QuantumTheory.DensityOperator.expectation` acts on bounded operators. It assumes
-neither fixed particle number nor a chemical potential. For nonempty configurations,
-`Common.gibbsExpectation` uses the pure-point density from `QuantumTheory.Gibbs.Eigenbasis`
-and requires summable Boltzmann weights. Its diagonal series specializes to the
-finite probability sum; it does not evaluate an arbitrary unbounded observable.
+`QuantumTheory.DensityOperator.expectation` acts on bounded operators without fixing
+an ensemble. `Common.gibbsExpectation` uses `QuantumTheory.Gibbs.Eigenbasis` on a
+nonempty configuration set with summable Boltzmann weights.
 
 ## Coordinate infrastructure
 
@@ -22,11 +20,8 @@ The supplied energy fixes the weights, not the trace notation. Compare
 
 ## Canonical and grand-canonical conditioning
 
-For a summable grand-canonical state, grouping occupations by particle number gives
-
-```text
-z = exp(βμ),    Ξ = ∑ₙ zⁿ Zₙ,    pₙ = zⁿ Zₙ / Ξ,    ∑ₙ pₙ = 1.
-```
+For summable grand-canonical weights, group by particle number:
+`Ξ = ∑ₙ zⁿ Zₙ`, `pₙ = zⁿ Zₙ / Ξ`, `∑ₙ pₙ = 1` with `z = exp(βμ)`.
 
 `Common.Thermal.GrandCanonicalSectorDecomposition` proves canonical summability
 on every sector. Conditioning on a **nonempty** sector gives its canonical law;
@@ -36,38 +31,31 @@ an empty sector has weight zero and needs no normalized state. See
 `Common.Thermal.CanonicalGrandCanonicalCompatibility` proves
 `Pₙ ρ Pₙ = pₙ ρₙ` on nonempty sectors, where `ρₙ` is the canonical density extended
 by zero to full Fock space. The compression has trace `pₙ`, not necessarily one.
-The operator series `ρ = ∑ₙ pₙ ρₙ` converges in operator norm. The weighted
-expectation identity for bounded observables uses an absolutely summable
-diagonal series, **not** trace continuity in operator norm. No trace-norm
-convergence is asserted here.
+`ρ = ∑ₙ pₙ ρₙ` converges in operator norm. The bounded-observable expectation
+formula uses an absolutely summable diagonal series, not trace continuity in
+operator norm.
 
-The sector-moment identity takes an integrability hypothesis. The
-[free-fermion number estimate](completed-space-and-infinite-mode.md#thermal-boundary)
-supplies it for the first moment. Neither a mean number nor number conservation
-specifies a sharp sector or implies equilibration within sectors.
+Sector moments require integrability, proved for the [free-fermion first moment](completed-space-and-infinite-mode.md#thermal-boundary).
+A mean number need not select a sector; conservation does not imply equilibration.
 
 ## Generic pairing recursion
 
 `ExpectationPairingRecursion.bloch_de_dominicis` expands admissible lists of
-`2n` operators into weighted pairings. The inputs are an ordered expectation,
-pair values, normalization on the empty list, admissibility after deleting a pair,
-and a first-pair recurrence. The induction assumes no basis, ensemble or
-finite-dimensional representation. It does **not** prove that every Gibbs
-state, or each sector of a free grand-canonical mixture, obeys Wick's theorem.
+`2n` operators into weighted pairings. Admissibility must survive pair deletion;
+the ordered expectation must equal one on the empty list and satisfy the first-pair
+recurrence for the supplied pair values. No basis or ensemble is assumed.
 
 In `Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion`,
 `finiteGibbsExpectation_prod_eq_sum_pairing` permits arbitrary energies on
 finite nonempty configurations **provided** the operators transform by scalar
 Gibbs rotation factors, have scalar exchange brackets at distinct positions,
-and have nonzero exchange denominators. Finiteness ensures summability,
-not the rotation or exchange conditions.
+and have nonzero exchange denominators.
 
 ## Scalar exchange expansion
 
 `ScalarExchange.peelSum` deletes one position while preserving the remaining
 order. `indexedPeel_sum_eq_firstPair` converts the weighted exchange terms to
-contractions at the actual tail positions. The concrete representation must
-supply exchange, rotation and convergence; see [Gaudin (1960), Eqs. (2)–(3)](https://doi.org/10.1016/0029-5582%2860%2990285-6).
+contractions at the actual tail positions. See [Gaudin (1960), Eqs. (2)–(3)](https://doi.org/10.1016/0029-5582%2860%2990285-6).
 
 For a field with real energy shift `Δ` and rotation factor `r = exp(−βΔ)`, the
 scalar multiplier is `r/(r − ζ) = 1/(1 − ζ exp(βΔ))`. In
@@ -83,8 +71,7 @@ the denominator is nonzero but the Bose sum diverges. The shared pair kernel is
 
 ## Fermionic implementations
 
-For linearly ordered modes, distinguish the following free grand-canonical results
-with `ξᵢ = εᵢ − μ` and `fᵢ = 1/(exp(βξᵢ) + 1)`.
+For linearly ordered modes put `ξᵢ = εᵢ − μ` and `fᵢ = 1/(exp(βξᵢ) + 1)`.
 
 - **Finite modes.** `grandCanonicalFiniteGibbsExpectation_pair` applies the
   finite trace exchange identity directly. The contraction
@@ -96,8 +83,7 @@ with `ξᵢ = εᵢ − μ` and `fᵢ = 1/(exp(βξᵢ) + 1)`.
 - **Arbitrary modes.** Under [occupation summability](completed-space-and-infinite-mode.md#thermal-boundary),
   `Fermionic.Thermal.Completed.BlochDeDominicis` derives the first-pair recurrence
   for bounded mode fields via CAR and KMS rotation. The occupation projection
-  has mean `fᵢ`. The sector-mixture pairing formula applies to the weighted
-  expectation, not to every canonical term separately.
+  has mean `fᵢ`. Pairing holds for the mixture, not necessarily for each sector.
 
 ### Imaginary time and response
 
@@ -107,6 +93,15 @@ with `ξᵢ = εᵢ − μ` and `fᵢ = 1/(exp(βξᵢ) + 1)`.
 `G₀ᴴ(Δτ + β) = −exp(−βμ) G₀ᴴ(Δτ)`. Compare
 [Sasagawa and Tanaka, Eqs. (4), (14)–(15), (25)](https://arxiv.org/pdf/1105.1423#page=3)
 with `τ = it`. The factors cancel in a neutral bubble, not a single charged line.
+
+**Equal times.** `Common.timeOrderedProduct_self_time` takes `(AB + ζBA)/2`.
+For two odd fields `ζ = −1`; the Green function includes an overall minus sign,
+so `G₀ᴴ,ᵢᵢ(τ,τ) = fᵢ − 1/2` (`grandCanonicalFreeGreenFunction_self_time_self`).
+Two [even bilinears](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/BilinearObservable.lean)
+use the positive sign. The [mixed Dyson product](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/MixedTimeOrdering.lean)
+instead keeps tied external fields in slot order. Even with no interaction
+vertices, `mixedTimeOrderedVertexComp_zero_of_ne` compares the two field
+products only for distinct times.
 
 For `β > 0` and `exp(iνβ) = 1`,
 `integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode`
@@ -118,11 +113,9 @@ not a retarded boundary limit.
 
 ## Bosonic boundary
 
-A single mode already admits arbitrarily many particles. Only the empty mode
-set has just the vacuum. `Bosonic.Thermal.ConvergenceAwareGibbs` defines the
-algebraic trace ratio on endomorphisms; linearity is used on the submodule
-`grandCanonicalGibbsDomain` of summable numerators. Products and integrals
-need their own witnesses. The [completed heat trace](completed-space-and-infinite-mode.md#completed-bosonic-free-thermal-representation)
+`Bosonic.Thermal.ConvergenceAwareGibbs` uses linearity on `grandCanonicalGibbsDomain`,
+the submodule of summable numerators. Products and integrals need their own
+witnesses. The [completed heat trace](completed-space-and-infinite-mode.md#completed-bosonic-free-thermal-representation)
 has separate trace-class hypotheses.
 
 `Bosonic.Thermal.FreeThermalField` realizes common field labels as ordered
@@ -130,26 +123,22 @@ algebraic ladder products. The diagonal coefficient in
 `diagonalCoeff_evolve_annihilate_comp_create` vanishes for distinct modes,
 even at equal energies, without any Gibbs assumption.
 
-`grandCanonicalGibbsExpectation_eq_sum_pairing_concrete` takes **all three**
-of the following for arbitrary mode types and an even number of ordered positions:
-
-1. `β(εᵢ − μ) > 0` for every mode;
-2. a summable Gibbs numerator for every finite ordered field product;
-3. a nonzero algebraic partition trace.
-
-For **finite** modes, the first condition gives the other two via
+For arbitrary modes, `grandCanonicalGibbsExpectation_eq_sum_pairing_concrete`
+factors even lists given `β(εᵢ − μ) > 0` at every mode, summable numerators for
+**all** finite field products and a nonzero partition trace. For finite modes
+the gap condition supplies the latter two via
 `FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain` and
-`grandCanonicalAlgebraicPartition_ne_zero`. For infinite modes a positive
-scaled gap at each mode does not even guarantee a finite partition sum.
+`grandCanonicalAlgebraicPartition_ne_zero`. Infinitely many identical positive
+gaps already give a divergent one-particle sum.
 
 ## Ensemble-parameter dependencies
 
-Algebraic Dyson coefficients and cumulant inversion take no ensemble. The
-[physical external-field series](linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants)
-uses the shift to `ξ` because its quartic interaction conserves number; the
-external fields retain their chemical-potential factors. This argument does
-not follow from even vertex width alone. Setting `μ = 0` does not project onto
-a fixed particle number.
+Given the ladder evolution laws for every dispersion,
+`Common.interactionPicture_numberConservingVertex_sub_chemicalPotential`
+applies to a normal-ordered monomial with `k` creations and `k`
+annihilations: the uniform shifts cancel. The [external-field series](linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants)
+uses `k = 2`; its external fields retain their chemical-potential factors.
+Setting `μ = 0` does not project onto a fixed particle number.
 
 ## Open work
 
