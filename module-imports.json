@@ -176,6 +176,12 @@
       "externalImportCount": 2
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/MidpointRule.lean",
+      "imports": [],
+      "externalImportCount": 4
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus.lean",
       "imports": [
@@ -183,7 +189,8 @@
         "LeanCondensedMatter.Math.Analysis.Calculus.CompactSupportInterval",
         "LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral",
         "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
-        "LeanCondensedMatter.Math.Analysis.Calculus.FinsuppIntegral"
+        "LeanCondensedMatter.Math.Analysis.Calculus.FinsuppIntegral",
+        "LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule"
       ],
       "externalImportCount": 0
     },
@@ -228,6 +235,15 @@
       "externalImportCount": 4
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.Dyson.OrderedSimplex",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Dyson/OrderedSimplex.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Dyson.Series",
+        "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.Dyson.Series",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Dyson/Series.lean",
       "imports": [],
@@ -246,6 +262,7 @@
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Dyson.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Dyson.EvolutionProperties",
+        "LeanCondensedMatter.Math.Analysis.Dyson.OrderedSimplex",
         "LeanCondensedMatter.Math.Analysis.Dyson.Series",
         "LeanCondensedMatter.Math.Analysis.Dyson.Volterra"
       ],
@@ -255,7 +272,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/AngularHarmonics.lean",
       "imports": [],
-      "externalImportCount": 5
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
@@ -268,6 +285,15 @@
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/OscillatoryIntegral.lean",
       "imports": [],
       "externalImportCount": 8
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/PauliHarmonics.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation"
+      ],
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
@@ -314,13 +340,96 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Basic",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/RadialResolvent/Basic.lean",
+      "imports": [],
+      "externalImportCount": 10
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.BesselJ",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/RadialResolvent/BesselJ.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.CutoffLimit"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.CutoffLimit",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/RadialResolvent/CutoffLimit.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Basic",
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.IntegrationByParts",
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.TailEstimates"
+      ],
+      "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Difference",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/RadialResolvent/Difference.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative",
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Basic",
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.CutoffLimit"
+      ],
+      "externalImportCount": 4
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelReduction",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/RadialResolvent/HankelReduction.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.CutoffLimit",
+        "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.Series"
+      ],
+      "externalImportCount": 1
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelScaling",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/RadialResolvent/HankelScaling.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelReduction"
+      ],
+      "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.IntegrationByParts",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/RadialResolvent/IntegrationByParts.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.IntegrationByParts",
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Basic"
+      ],
+      "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.TailEstimates",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/RadialResolvent/TailEstimates.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative"
+      ],
+      "externalImportCount": 7
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/RadialResolvent.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Basic",
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.BesselJ",
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Difference",
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelScaling"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
         "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
         "LeanCondensedMatter.Math.Analysis.Fourier.OscillatoryIntegral",
-        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels"
+        "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
+        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels",
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent"
       ],
       "externalImportCount": 0
     },
@@ -330,7 +439,7 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs",
@@ -403,6 +512,14 @@
       "externalImportCount": 6
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.Lorentzian.Radial",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Lorentzian/Radial.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.Lorentzian.Threshold",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Lorentzian/Threshold.lean",
       "imports": [
@@ -417,6 +534,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
+        "LeanCondensedMatter.Math.Analysis.Lorentzian.Radial",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Threshold"
       ],
       "externalImportCount": 0
@@ -1163,7 +1281,7 @@
       "name": "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/FiniteCollision.lean",
       "imports": [],
-      "externalImportCount": 5
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.FiniteComponents",
@@ -1254,7 +1372,7 @@
       "sourceFile": "LeanCondensedMatter/Math/OperatorAlgebra/Conjugation/Antiunitary.lean",
       "imports": [
         "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.Antiunitary",
-        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace"
+        "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace"
       ],
       "externalImportCount": 2
     },
@@ -1304,6 +1422,15 @@
         "LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt"
       ],
       "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
+      "sourceFile": "LeanCondensedMatter/Math/OperatorAlgebra/Pauli.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace"
+      ],
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorAlgebra.Polar",
@@ -1377,6 +1504,7 @@
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Math.OperatorAlgebra.Fredholm",
         "LeanCondensedMatter.Math.OperatorAlgebra.Ideals",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
         "LeanCondensedMatter.Math.OperatorAlgebra.Polar",
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass"
       ],
@@ -1414,7 +1542,7 @@
       "name": "LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.L2Multiplication",
       "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/FunctionSpace/L2Multiplication.lean",
       "imports": [],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.Schwartz1D",
@@ -1560,7 +1688,7 @@
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation",
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator"
       ],
-      "externalImportCount": 19
+      "externalImportCount": 20
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
@@ -1951,7 +2079,8 @@
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedBenchmark",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments",
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.MasslessX"
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.MasslessX",
+        "LeanCondensedMatter.Transport.Disorder.GaussianCrossed"
       ],
       "externalImportCount": 0
     },
@@ -2043,7 +2172,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
         "LeanCondensedMatter.Transport.Analysis.FermiSurface"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.RelaxationTime",
@@ -2088,8 +2217,8 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.Denominator",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Born/Denominator.lean",
       "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.SelfEnergy.DenominatorIntegral",
-        "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.LogIntegral"
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Basic",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.SelfEnergy.DenominatorIntegral"
       ],
       "externalImportCount": 9
     },
@@ -2150,6 +2279,7 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.SelfEnergy.Core"
       ],
       "externalImportCount": 2
@@ -2166,17 +2296,19 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Propagator/BornDyson/Invertibility.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Basic",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.Denominator",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.DysonShift",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RadialMoments",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Propagator/BornDyson/RadialMoments.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Basic",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility"
       ],
       "externalImportCount": 2
@@ -2195,9 +2327,10 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.FrozenCutoffUV",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Propagator/BornDyson/RealSpace/FrozenCutoffUV.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.BesselJ",
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.CutoffLimit",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
-        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator",
-        "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.BesselJ"
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator"
       ],
       "externalImportCount": 0
     },
@@ -2239,16 +2372,17 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGrid",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Propagator/BornDyson/RealSpace/ScalarGrid.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarTail",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Propagator/BornDyson/RealSpace/ScalarTail.lean",
       "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator",
-        "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.QuadraticKernel"
+        "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.IntegrationByParts",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator"
       ],
       "externalImportCount": 0
     },
@@ -2261,15 +2395,6 @@
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
       ],
       "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.ScalarCovariance",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/ScalarCovariance.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Model.Operator",
-        "LeanCondensedMatter.Transport.Disorder.Born"
-      ],
-      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.SingleParticleRate",
@@ -2286,19 +2411,9 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.Green",
-        "LeanCondensedMatter.Models.MassiveDirac.Disorder.TMatrix.ScalarImpurity",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
       ],
       "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TMatrix.ScalarImpurity",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/TMatrix/ScalarImpurity.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Model.Basic",
-        "LeanCondensedMatter.Transport.Disorder.TMatrix"
-      ],
-      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
@@ -2327,11 +2442,13 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.Rung",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Vertex/Born/Rung.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.Born.WeakDisorder",
-        "LeanCondensedMatter.Models.MassiveDirac.Vertex.PauliRung",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
+        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
+        "LeanCondensedMatter.Transport.Disorder.PauliRung"
       ],
       "externalImportCount": 4
     },
@@ -2352,10 +2469,12 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.CurrentVertex",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Vertex/BornDyson/CurrentVertex.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
-        "LeanCondensedMatter.Models.MassiveDirac.Vertex.PauliRung",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
+        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
+        "LeanCondensedMatter.Transport.Disorder.PauliRung"
       ],
       "externalImportCount": 1
     },
@@ -2373,9 +2492,9 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundary",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Vertex/BornDyson/RegulatorBoundary.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RegulatorBoundary",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.CurrentVertex",
-        "LeanCondensedMatter.Models.MassiveDirac.Vertex.PauliRung",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
       ],
@@ -2396,8 +2515,8 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryTransverseWeakDisorder",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Vertex/BornDyson/RegulatorBoundaryTransverseWeakDisorder.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder",
-        "LeanCondensedMatter.Models.MassiveDirac.Vertex.PauliRung",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
       ],
       "externalImportCount": 4
@@ -2406,10 +2525,10 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Vertex/BornDyson/RegulatorBoundaryWeakDisorder.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.Rung",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryIntegral",
-        "LeanCondensedMatter.Models.MassiveDirac.Vertex.PauliRung",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
       ],
@@ -2450,18 +2569,13 @@
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGrid",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarTail",
-        "LeanCondensedMatter.Models.MassiveDirac.Disorder.ScalarCovariance",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.SingleParticleRate",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.TMatrix.BornDysonLoop",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.InfiniteCutoff",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.WeakDisorder",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent",
-        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder",
-        "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.FinitePart",
-        "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.HankelReduction",
-        "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.HankelScaling",
-        "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.ResolventDifference"
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder"
       ],
       "externalImportCount": 0
     },
@@ -2523,6 +2637,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Model/FermiSurface.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Kinematics",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Spectral",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
@@ -2533,7 +2648,6 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Model.Kinematics",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Model/Kinematics.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Basic"
       ],
       "externalImportCount": 7
@@ -2553,8 +2667,8 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Model/Operator.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Basic"
       ],
       "externalImportCount": 2
@@ -2626,76 +2740,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.BesselJ",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Propagator/RadialFourier/BesselJ.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.FinitePart"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.FinitePart",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Propagator/RadialFourier/FinitePart.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
-        "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.QuadraticKernel",
-        "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.UVEstimates"
-      ],
-      "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.HankelReduction",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Propagator/RadialFourier/HankelReduction.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.Series",
-        "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.FinitePart"
-      ],
-      "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.HankelScaling",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Propagator/RadialFourier/HankelScaling.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.BesselJ",
-        "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.HankelReduction"
-      ],
-      "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.LogIntegral",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Propagator/RadialFourier/LogIntegral.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic"
-      ],
-      "externalImportCount": 9
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.QuadraticKernel",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Propagator/RadialFourier/QuadraticKernel.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.IntegrationByParts",
-        "LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic"
-      ],
-      "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.ResolventDifference",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Propagator/RadialFourier/ResolventDifference.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative",
-        "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.FinitePart"
-      ],
-      "externalImportCount": 3
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.UVEstimates",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Propagator/RadialFourier/UVEstimates.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative"
-      ],
-      "externalImportCount": 7
-    },
-    {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Propagator.Symmetry",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Propagator/Symmetry.lean",
       "imports": [
@@ -2709,8 +2753,6 @@
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Propagator.AngularReduction",
         "LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic",
-        "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.HankelScaling",
-        "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.ResolventDifference",
         "LeanCondensedMatter.Models.MassiveDirac.Propagator.Symmetry"
       ],
       "externalImportCount": 0
@@ -2736,7 +2778,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossing",
         "LeanCondensedMatter.Models.MassiveDirac.Scaling.Domain",
         "LeanCondensedMatter.Models.MassiveDirac.TransportDomain",
-        "LeanCondensedMatter.QuantumTheory.PlanckConstant"
+        "LeanCondensedMatter.Transport.Core.ConductivityScaling"
       ],
       "externalImportCount": 0
     },
@@ -2784,9 +2826,9 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/BornLadder/LongitudinalZeroBroadeningIntegral.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialDenominator",
-        "LeanCondensedMatter.Models.MassiveDirac.Vertex.PauliRung",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
       ],
@@ -2797,9 +2839,10 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/BornLadder/Radial.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialIntegrand",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
+        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
+        "LeanCondensedMatter.Transport.Disorder.PauliRung"
       ],
       "externalImportCount": 2
     },
@@ -2807,10 +2850,11 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialDenominator",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/BornLadder/RadialDenominator.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial",
-        "LeanCondensedMatter.Models.MassiveDirac.Vertex.PauliRung",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
+        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
+        "LeanCondensedMatter.Transport.Disorder.PauliRung"
       ],
       "externalImportCount": 1
     },
@@ -2850,7 +2894,6 @@
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator",
-        "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.ResolventDifference",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace"
       ],
       "externalImportCount": 3
@@ -2862,12 +2905,14 @@
         "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
+        "LeanCondensedMatter.Math.Analysis.Lorentzian.Radial",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.DysonShift",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics"
       ],
-      "externalImportCount": 7
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments",
@@ -2902,6 +2947,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Green.RadialPauli",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RadialMoments",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
@@ -2914,7 +2960,8 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
         "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics"
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics",
+        "LeanCondensedMatter.Transport.Disorder.GaussianCrossed"
       ],
       "externalImportCount": 1
     },
@@ -2924,12 +2971,13 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral",
         "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+        "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
         "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.Green",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent",
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.Trace",
+        "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
       ],
       "externalImportCount": 0
@@ -2942,17 +2990,10 @@
         "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation",
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialTrace"
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialTrace",
+        "LeanCondensedMatter.Transport.Disorder.GaussianCrossed"
       ],
       "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.Trace",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/Trace.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Model.Basic"
-      ],
-      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda",
@@ -2974,8 +3015,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace",
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral",
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.Trace"
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral"
       ],
       "externalImportCount": 0
     },
@@ -2983,18 +3023,6 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.TransportDomain",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/TransportDomain.lean",
       "imports": [],
-      "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Vertex.PauliRung",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Vertex/PauliRung.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation",
-        "LeanCondensedMatter.Models.MassiveDirac.Model.Operator",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
-      ],
       "externalImportCount": 1
     },
     {
@@ -3297,7 +3325,7 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
         "LeanCondensedMatter.QuantumTheory.SpinHalf"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Models.RashbaExchange.VelocityPositionObstruction",
@@ -3390,10 +3418,9 @@
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Continuity/CurrentRepresentation1D.lean",
       "imports": [
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Schwartz1D",
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D",
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D"
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D"
       ],
-      "externalImportCount": 7
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Electromagnetic1D",
@@ -3517,9 +3544,11 @@
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Evolution/Probability1D.lean",
       "imports": [
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Interface1D",
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.LaplacianSymmetry1D",
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Regularity1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Probability1D"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Stone1D",
@@ -3546,7 +3575,7 @@
       "imports": [
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Multiplication1D"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Closed1D",
@@ -3597,7 +3626,7 @@
       "imports": [
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.MaximalLaplacian1D"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.SelfAdjoint1D",
@@ -4525,6 +4554,7 @@
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Occupation",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.OneParticle",
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.ParticleNumberCharge",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel"
       ],
       "externalImportCount": 0
@@ -4719,7 +4749,7 @@
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeKMSRotation",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OperatorPeel"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeKMSRotation",
@@ -4738,7 +4768,8 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BlochDeDominicis/OperatorPeel.lean",
       "imports": [
         "LeanCondensedMatter.Math.Algebra.QCommutator",
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable"
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR",
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField"
       ],
       "externalImportCount": 0
     },
@@ -4772,8 +4803,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BoltzmannSummability",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BoltzmannSummability.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BoltzmannWeightSummable",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.ConvergenceAwareGibbs",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical"
       ],
@@ -5295,9 +5326,11 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation/AnalyticDysonInsertion.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Dyson.OrderedSimplex",
+        "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction",
@@ -5833,7 +5866,7 @@
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.UnitaryLift",
@@ -6292,7 +6325,6 @@
       "imports": [
         "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops",
-        "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalGrandCanonicalCompatibility",
@@ -6300,7 +6332,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.Gibbs"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.Gibbs",
@@ -6316,8 +6348,9 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.ModeTruncation",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/Completed/ModeTruncation.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Basic",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.Gibbs"
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Basic"
       ],
       "externalImportCount": 1
     },
@@ -6327,6 +6360,7 @@
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonicalSectorDecomposition",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Diagonal",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.Gibbs"
       ],
       "externalImportCount": 0
@@ -6397,7 +6431,7 @@
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal",
@@ -6629,10 +6663,19 @@
       "externalImportCount": 3
     },
     {
+      "name": "LeanCondensedMatter.Transport.Core.ConductivityScaling",
+      "sourceFile": "LeanCondensedMatter/Transport/Core/ConductivityScaling.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumTheory.PlanckConstant",
+        "LeanCondensedMatter.Transport.Core.ConductivityTensor"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Transport.Core.ConductivityTensor",
       "sourceFile": "LeanCondensedMatter/Transport/Core/ConductivityTensor.lean",
       "imports": [],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Transport.Core.FiniteResponseParameters",
@@ -6645,6 +6688,7 @@
       "sourceFile": "LeanCondensedMatter/Transport/Core.lean",
       "imports": [
         "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
+        "LeanCondensedMatter.Transport.Core.ConductivityScaling",
         "LeanCondensedMatter.Transport.Core.ConductivityTensor",
         "LeanCondensedMatter.Transport.Core.FiniteResponseParameters"
       ],
@@ -6744,7 +6788,13 @@
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.TwoGreen"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
+      "sourceFile": "LeanCondensedMatter/Transport/Disorder/GaussianCrossed.lean",
+      "imports": [],
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
@@ -6770,7 +6820,7 @@
         "LeanCondensedMatter.Transport.Disorder.Ladder",
         "LeanCondensedMatter.Transport.Disorder.Resolvent"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.LinearizedFluctuation",
@@ -6790,6 +6840,16 @@
         "LeanCondensedMatter.Transport.Disorder.Finite"
       ],
       "externalImportCount": 3
+    },
+    {
+      "name": "LeanCondensedMatter.Transport.Disorder.PauliRung",
+      "sourceFile": "LeanCondensedMatter/Transport/Disorder/PauliRung.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
+        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
+      ],
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.Resolvent",
@@ -6817,7 +6877,7 @@
       "name": "LeanCondensedMatter.Transport.Disorder.TMatrix",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/TMatrix.lean",
       "imports": [],
-      "externalImportCount": 6
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.TraceBridge",
@@ -6856,7 +6916,7 @@
         "LeanCondensedMatter.Transport.Disorder.Ladder",
         "LeanCondensedMatter.Transport.Disorder.SCBA"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder",
@@ -6871,13 +6931,16 @@
         "LeanCondensedMatter.Transport.Disorder.Dynamics",
         "LeanCondensedMatter.Transport.Disorder.Finite",
         "LeanCondensedMatter.Transport.Disorder.FirstRungNormBound",
+        "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
         "LeanCondensedMatter.Transport.Disorder.LadderNormBound",
         "LeanCondensedMatter.Transport.Disorder.LinearizedFluctuation",
         "LeanCondensedMatter.Transport.Disorder.Moments",
+        "LeanCondensedMatter.Transport.Disorder.PauliRung",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.SCBA",
+        "LeanCondensedMatter.Transport.Disorder.TMatrix",
         "LeanCondensedMatter.Transport.Disorder.TraceBridge",
         "LeanCondensedMatter.Transport.Disorder.TraceNormBound",
         "LeanCondensedMatter.Transport.Disorder.TwoGreen",
@@ -6894,6 +6957,7 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.TimeDomain",
         "LeanCondensedMatter.Transport.FiniteConductivityTable"
       ],
       "externalImportCount": 0
@@ -6975,8 +7039,7 @@
       "sourceFile": "LeanCondensedMatter/Transport/Reciprocity/Data.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Antiunitary",
-        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.Finite",
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws"
       ],
       "externalImportCount": 0
