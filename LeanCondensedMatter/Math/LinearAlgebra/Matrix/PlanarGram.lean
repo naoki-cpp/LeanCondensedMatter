@@ -181,10 +181,10 @@ theorem gram_reduced_fixedFirst_reflection_bound
     exact hOff
   exact_mod_cast (abs_le.mp hAbs)
 
-private theorem reduced_norm_sq_gt_of_snd_ne_zero {a b c : ℝ}
-    (ha : 0 < a) (hac : a < c) (hb : 2 * |b| ≤ a) (x y : ℤ) (hy : y ≠ 0) :
-    a < a * (x : ℝ) ^ 2 + 2 * b * x * y + c * (y : ℝ) ^ 2 := by
-  -- Integrality upgrades positivity to a unit lower bound; strictness comes from c > a.
+private theorem le_reduced_norm_sq_of_snd_ne_zero {a b c : ℝ}
+    (ha : 0 < a) (hac : a ≤ c) (hb : 2 * |b| ≤ a) (x y : ℤ) (hy : y ≠ 0) :
+    c ≤ a * (x : ℝ) ^ 2 + 2 * b * x * y + c * (y : ℝ) ^ 2 := by
+  -- x² + y² - |xy| and y² are positive integers, hence both at least one.
   have hi : 0 < x ^ 2 + y ^ 2 - |x * y| := by
     rw [abs_mul]
     nlinarith only [sq_nonneg (|x| - |y|), sq_abs x, sq_abs y,
@@ -193,10 +193,70 @@ private theorem reduced_norm_sq_gt_of_snd_ne_zero {a b c : ℝ}
     exact_mod_cast Int.add_one_le_of_lt hi
   have hxy := neg_abs_le (2 * b * ((x : ℝ) * y))
   rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)] at hxy
-  have hy' : (y : ℝ) ≠ 0 := by exact_mod_cast hy
+  have hy' : 1 ≤ (y : ℝ) ^ 2 := by exact_mod_cast Int.add_one_le_of_lt (sq_pos_of_ne_zero hy)
   linarith only [mul_le_mul_of_nonneg_left h ha.le, hxy,
     mul_le_mul_of_nonneg_right hb (abs_nonneg ((x : ℝ) * y)),
-    mul_lt_mul_of_pos_right hac (sq_pos_of_ne_zero hy')]
+    mul_le_mul_of_nonneg_left hy' (sub_nonneg.mpr hac)]
+
+private theorem reduced_gram_diagonal_le {G H : Matrix (Fin 2) (Fin 2) ℝ}
+    (hSymm : G 0 1 = G 1 0) (hPos : 0 < G 0 0)
+    (hDiag : G 0 0 ≤ G 1 1) (hOff : 2 * |G 0 1| ≤ G 0 0)
+    (hOrder : H 0 0 ≤ H 1 1)
+    (P : (Matrix (Fin 2) (Fin 2) ℤ)ˣ)
+    (h : (P.val.map (Int.cast : ℤ → ℝ)).transpose * G * P.val.map (Int.cast : ℤ → ℝ) = H) :
+    G 0 0 ≤ H 0 0 ∧ G 1 1 ≤ H 1 1 := by
+  have hcol (j : Fin 2) : H j j = G 0 0 * (P.val 0 j : ℝ) ^ 2 +
+      2 * G 0 1 * P.val 0 j * P.val 1 j + G 1 1 * (P.val 1 j : ℝ) ^ 2 := by
+    rw [← h]
+    simp [Matrix.mul_apply, Fin.sum_univ_two, ← hSymm]
+    ring
+  have hbound (j : Fin 2) (hy : P.val 1 j ≠ 0) : G 1 1 ≤ H j j := by
+    rw [hcol]
+    exact le_reduced_norm_sq_of_snd_ne_zero hPos hDiag hOff _ _ hy
+  by_cases h10 : P.val 1 0 = 0
+  · have hu : IsUnit (P.val 0 0 * P.val 1 1) := by
+      simpa [det_fin_two, h10] using (show IsUnit P.val.det from P.isUnit.map detMonoidHom)
+    refine ⟨?_, hbound 1 (isUnit_of_mul_isUnit_right hu).ne_zero⟩
+    rcases Int.isUnit_iff.mp (isUnit_of_mul_isUnit_left hu) with hx | hx <;>
+      simp [hcol, h10, hx]
+  · exact ⟨hDiag.trans (hbound 0 h10), (hbound 0 h10).trans hOrder⟩
+
+/-- Unimodularly congruent Gauss-reduced metrics have the same squared successive
+minima and absolute cross term. Compare Kurlin, *Mathematics of 2-dimensional
+lattices*, [Proposition 3.10(a)](https://arxiv.org/abs/2201.05150): here we
+allow either sign of the second vector instead of choosing a non-acute basis. -/
+theorem reduced_gram_entries_eq_of_congruent {G H : Matrix (Fin 2) (Fin 2) ℝ}
+    (hG : G 0 1 = G 1 0) (ha : 0 < G 0 0)
+    (hac : G 0 0 ≤ G 1 1) (hb : 2 * |G 0 1| ≤ G 0 0)
+    (hH : H 0 1 = H 1 0) (ha' : 0 < H 0 0)
+    (hac' : H 0 0 ≤ H 1 1) (hb' : 2 * |H 0 1| ≤ H 0 0)
+    (P : (Matrix (Fin 2) (Fin 2) ℤ)ˣ)
+    (h : (P.val.map (Int.cast : ℤ → ℝ)).transpose * G * P.val.map (Int.cast : ℤ → ℝ) = H) :
+    G 0 0 = H 0 0 ∧ |G 0 1| = |H 0 1| ∧ G 1 1 = H 1 1 := by
+  let A := P.val.map (Int.cast : ℤ → ℝ)
+  let B := (P⁻¹).val.map (Int.cast : ℤ → ℝ)
+  have hAB : A * B = 1 := by
+    change (Int.castRingHom ℝ).mapMatrix P.val * (Int.castRingHom ℝ).mapMatrix (P⁻¹).val = 1
+    rw [← _root_.map_mul, Units.mul_inv, _root_.map_one]
+  have hi : B.transpose * H * B = G := by
+    rw [← h]
+    change B.transpose * (A.transpose * G * A) * B = G
+    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.transpose_mul, hAB,
+      transpose_one, Matrix.one_mul, Matrix.mul_assoc, hAB, Matrix.mul_one]
+  obtain ⟨h₀, h₁⟩ := reduced_gram_diagonal_le hG ha hac hb hac' P h
+  obtain ⟨h₀', h₁'⟩ := reduced_gram_diagonal_le hH ha' hac' hb' hac P⁻¹ hi
+  have e₀ := h₀.antisymm h₀'
+  have e₁ := h₁.antisymm h₁'
+  refine ⟨e₀, (sq_eq_sq_iff_abs_eq_abs _ _).mp ?_, e₁⟩
+  have hd : G.det = H.det := by
+    rw [← h, det_mul, det_mul, det_transpose]
+    change G.det = ((Int.castRingHom ℝ).mapMatrix P.val).det * G.det *
+      ((Int.castRingHom ℝ).mapMatrix P.val).det
+    rw [← RingHom.map_det]
+    rcases Int.isUnit_iff.mp (show IsUnit P.val.det from P.isUnit.map detMonoidHom) with hP | hP <;>
+      simp [hP]
+  rw [det_fin_two, det_fin_two, e₀, e₁, ← hG, ← hH] at hd
+  linarith only [hd]
 
 /-- A Gauss-reduced planar Gram matrix admits an integral reflection exactly
 when the basis is orthogonal, its lengths agree, or size reduction is tight.
@@ -218,7 +278,7 @@ theorem exists_gram_reduced_reflection_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
       by_contra hy
       have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) hInv
       simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.map_apply, ← hSymm] at h00
-      linarith only [h00, reduced_norm_sq_gt_of_snd_ne_zero hPos h hOff (A 0 0) (A 1 0) hy]
+      linarith only [h00, h, le_reduced_norm_sq_of_snd_ne_zero hPos hDiag hOff (A 0 0) (A 1 0) hy]
     have hu : IsUnit (A 0 0 * A 1 1) := by
       simpa [det_fin_two, h10] using (show IsUnit A.det by rw [hDet]; simp)
     obtain ⟨k, ⟨hk₁, hk₂⟩, he⟩ : ∃ k : ℤ, (-1 ≤ k ∧ k ≤ 1) ∧

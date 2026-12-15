@@ -49,7 +49,7 @@ noncomputable section
 
 /-- The Gram matrix of the images of basis vectors transforms by congruence.
 The integral map need not be invertible or preserve the metric. -/
-private theorem gram_integral_image
+theorem gram_integral_image
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     (L : Submodule ℤ V) (b : Module.Basis ι ℤ L) (f : L →ₗ[ℤ] L) :
     let A := (LinearMap.toMatrix b b f).map (Int.cast : ℤ → ℝ)
