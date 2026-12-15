@@ -138,9 +138,14 @@ for independently supplied signed regulators and an arbitrary bounded insertion 
 The connected term is a disorder covariance, not a diffuson, non-crossing vertex correction,
 or an assertion that a supplied Born/SCBA ladder equals the exact connected response.
 The same module derives a fixed-regulator uniform-amplitude estimate
-`‖C(Gᴸ,J,Gᴿ)‖ ≤ 4 M² ‖J‖ / (|γᴸ|² |γᴿ|²)` from the exact Dyson identity and
-self-adjoint resolvent norm bounds, where `‖Vω‖ ≤ M` for all configurations. It needs no
-centering or Gaussian statistics, but is **not** a proof of equality or closeness to a ladder
+`‖C(Gᴸ,J,Gᴿ)‖ ≤ M² ‖J‖ / (|γᴸ|² |γᴿ|²)` from the exact Dyson identity and
+self-adjoint resolvent norm bounds, where `‖Vω‖ ≤ M` for all configurations.
+The left factor can be recentered at its clean value because the right fluctuation has
+zero mean. Applied to each test vector, the right fluctuation has mean norm at most
+the radius of its clean-centered ball by the variance identity and Mathlib’s finite
+Cauchy–Schwarz inequality (`Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul`).
+This argument uses Hilbert-space vectors, not a Hilbert norm on bounded operators.
+It needs no centering of the disorder or Gaussian statistics, but is **not** a proof of equality or closeness to a ladder
 resummation and is not uniform at vanishing broadening.
 
 `Disorder.TraceBridge` now proves that finite-ensemble averaging commutes with the ordinary
@@ -152,7 +157,7 @@ and controlled limits remain separate.
 The `OperatorAlgebra.FiniteTrace` estimate `‖Tr(A)‖ ≤ (finrank ℂ H) ‖A‖`
 propagates the exact connected two-Green operator-norm bound into a finite-dimensional
 scalar trace comparison:
-`|E[Tr(Jx Gᴸ Jy Gᴿ)] - Tr(Jx E[Gᴸ] Jy E[Gᴿ])| ≤ 4 d M² ‖Jx‖ ‖Jy‖ / (|γᴸ|² |γᴿ|²)`.
+`|E[Tr(Jx Gᴸ Jy Gᴿ)] - Tr(Jx E[Gᴸ] Jy E[Gᴿ])| ≤ d M² ‖Jx‖ ‖Jy‖ / (|γᴸ|² |γᴿ|²)`.
 The two-component massive-Dirac x/y-current specialization proves this with `d = 2`.
 This pointwise RA trace comparison is not a dressed-vertex or DC conductivity approximation,
 and does not establish momentum integration, same-side/sea/contact contributions, or an

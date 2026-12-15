@@ -14,7 +14,7 @@ At two arbitrary nonzero signed regulators and a uniform potential bound `‖Vω
 the difference is at most
 
 ```text
-4 · dim(H) · ‖J_measured‖ · ‖J_source‖ · M² / (|γ_left|² |γ_right|²).
+dim(H) · ‖J_measured‖ · ‖J_source‖ · M² / (|γ_left|² |γ_right|²).
 ```
 
 This is a fixed-regulator pointwise scalar trace estimate, NOT a bound against a supplied
@@ -50,8 +50,8 @@ theorem norm_averagedTwoGreenTrace_sub_meanProduct_le_uniformPotential_sq
         (ensemble.averagedGreenOfRegulator energyLeft regulatorLeft)
         sourceVertex (ensemble.averagedGreenOfRegulator energyRight regulatorRight)‖ ≤
       ((Module.finrank ℂ H : ℝ) * ‖measuredVertex‖) *
-        ((2 * (|regulatorLeft|⁻¹) ^ 2 * potentialBound) * ‖sourceVertex‖ *
-          (2 * (|regulatorRight|⁻¹) ^ 2 * potentialBound)) := by
+        (((|regulatorLeft|⁻¹) ^ 2 * potentialBound) * ‖sourceVertex‖ *
+          ((|regulatorRight|⁻¹) ^ 2 * potentialBound)) := by
   rw [ensemble.averagedTwoGreenVertexTraceKernelOfRegulators_eq_mean_add_connected,
     add_sub_cancel_left]
   exact (ContinuousLinearMap.norm_finiteDimensionalOperatorTrace_mul_le _ _).trans

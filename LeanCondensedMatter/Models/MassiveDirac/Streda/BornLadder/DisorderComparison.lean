@@ -118,9 +118,9 @@ theorem norm_averagedHallCurrentTrace_sub_meanProduct_le_uniformPotential_sq
         (currentOperator 1 e v)
         (ensemble.averagedGreenOfRegulator energy (-broadening))‖ ≤
       (2 * ‖currentOperator 0 e v‖) *
-        ((2 * (|broadening|⁻¹) ^ 2 * potentialBound) *
+        (((|broadening|⁻¹) ^ 2 * potentialBound) *
           ‖currentOperator 1 e v‖ *
-          (2 * (|broadening|⁻¹) ^ 2 * potentialBound)) := by
+          ((|broadening|⁻¹) ^ 2 * potentialBound)) := by
   have hrank : Module.finrank ℂ DiracHilbert = 2 := by
     simp [DiracHilbert]
   have hboundTrace :=
