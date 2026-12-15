@@ -18,7 +18,7 @@ spin `σ_z / 2` as in the reference. No bulk or DC limit is taken.
 namespace QuantumTheory.Models.RashbaExchange
 
 open QuantumTheory.SpinfulModes QuantumTheory.LinearResponse
-open SecondQuantization SecondQuantization.Fermionic SecondQuantization.Fermionic.Lattice SecondQuantization.Fermionic.Transport
+open SecondQuantization SecondQuantization.Fermionic SecondQuantization.Fermionic.Transport
 open SecondQuantization.Fermionic.AlgebraicFock (finiteSecondQuantization
   finiteSecondQuantization_ofAlgebraic)
 

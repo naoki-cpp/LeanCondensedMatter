@@ -120,9 +120,9 @@ theorem exists_unitary_sitePermutation
   intro x y
   apply AlgebraicFock.finiteHilbertMap_conj_dGamma_of_basis b₀ b j.toLinearMap hj e f hf
   intro w
-  change Finsupp.domLCongr p (Finsupp.single x (w y)) =
-    Finsupp.single (p x) (Finsupp.domLCongr p w (p y))
-  have hy : Finsupp.domLCongr p w (p y) = w y := by
+  change Finsupp.domLCongr (R := ℂ) p (Finsupp.single x (w y)) =
+    Finsupp.single (p x) (Finsupp.domLCongr (R := ℂ) p w (p y))
+  have hy : Finsupp.domLCongr (R := ℂ) p w (p y) = w y := by
     change w (p.symm (p y)) = w y
     rw [Equiv.symm_apply_apply]
   rw [Finsupp.domLCongr_single, hy]
