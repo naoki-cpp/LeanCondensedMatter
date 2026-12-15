@@ -87,7 +87,7 @@ private def uniformVector : ↥(Metric.sphere (0 : Space) 1) :=
       inv_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]⟩
 
 private theorem uniform_op :
-    (QuantumTheory.pure uniformVector).op = op (fun _ _ => (1 / 3 : ℂ)) := by
+    (QuantumTheory.pure uniformVector).op = op (Matrix.of fun _ _ => (1 / 3 : ℂ)) := by
   apply ContinuousLinearMap.ext
   intro x
   apply PiLp.ext
