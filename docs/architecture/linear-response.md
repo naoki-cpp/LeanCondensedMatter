@@ -133,9 +133,10 @@ derive a regional balance including exchange torque and boundary terms.
 ### Spin-pumping Fermi-surface reduction
 
 For a source `exp((η − iω)t)`, [static subtraction](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/FiniteTable.lean)
-factors out `iω − η` when `ℏ,η > 0` and **each** zero-gap numerator vanishes.
-The regular complex-energy derivative gives the finite source-velocity
-coefficient `iℏ χ′(0)`. In the [free bilinear Matsubara bubble](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/GrandCanonicalFreeGreenFunction.lean)
+at `ℏ,η > 0` separates a pole `R / [ℏ(ω + iη)]`, with `R` the sum of all
+zero-gap numerators. The remaining difference factors out `iω − η`.
+When each zero-gap numerator vanishes, the complex-energy derivative gives
+the finite source-velocity coefficient `iℏ χ′(0)`. In the [free bilinear Matsubara bubble](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/GrandCanonicalFreeGreenFunction.lean)
 the zero frequency also carries `β` times the equal-energy covariance.
 Neither statement supplies a metallic retarded–advanced (RA) approximation.
 

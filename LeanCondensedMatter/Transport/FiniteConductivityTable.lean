@@ -54,20 +54,16 @@ noncomputable def finiteConductivityTableValue
   (finiteLehmannTableResponse hbar omega eta table.lehmann + table.contact) *
     finiteVolumeConductivityNormalization volume omega eta
 
-/-- Static subtraction gives a Kubo–Greenwood-type term plus a static residual.
-The sum pairs an unshifted gap with a causal shifted gap, not two independently
-broadened Green functions. Equal occupations at equal energies remove zero-gap
-transitions; no intraband derivative is taken (compare Calderín et al.,
-arXiv:1707.08437, Eq. (2) and §2.2.1).
-
-Cancellation of the static Lehmann response against the contact requires a separate
-argument for the chosen coupling. No thermodynamic or DC limit is taken. -/
+/-- Separate the regular Kubo–Greenwood-type sum, the zero-gap pole and the
+static residual. The first term has an unshifted gap and a shifted gap.
+The pole uses the sum of *all* equal-energy numerators, not an intraband
+occupation derivative (compare Calderín et al., arXiv:1707.08437, Eq. (2)
+and §2.2.1). Cancellation of the contact against the static response is an
+independent coupling condition. No thermodynamic or DC limit is taken. -/
 theorem finiteConductivityTableValue_eq_subtractedLehmann
     {ι : Type*} [Fintype ι]
     (volume : PositiveVolume) (hbar ω η : ℝ) (table : FiniteConductivityTable ι)
-    (hhbar : 0 < hbar) (hη : 0 < η)
-    (hdeg : ∀ m n, table.lehmann.energy m = table.lehmann.energy n →
-      table.lehmann.probability m = table.lehmann.probability n) :
+    (hhbar : 0 < hbar) (hη : 0 < η) :
     finiteConductivityTableValue volume hbar ω η table =
       (∑ mn : ι × ι,
         Complex.I * (hbar : ℂ) *
@@ -77,14 +73,16 @@ theorem finiteConductivityTableValue_eq_subtractedLehmann
             (((table.lehmann.energy mn.1 - table.lehmann.energy mn.2 : ℝ) : ℂ) +
               (hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))))) /
         (volume.volume : ℂ) +
-      (finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact) *
+      (table.lehmann.zeroGapResidue /
+          ((hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) +
+        (finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact)) *
         finiteVolumeConductivityNormalization volume ω η := by
   have hq := (mul_ne_zero_iff.mp
     (finiteVolumeConductivityDenominator_ne_zero volume ω η (Or.inr hη.ne'))).2
   have hsub := finiteLehmannTableResponse_sub_static hbar ω η table.lehmann hhbar hη
-    (fun m n e => by simp [FiniteLehmannTable.transitionNumerator, hdeg m n e])
   rw [finiteConductivityTableValue, sub_eq_iff_eq_add.mp hsub,
-    ← adiabaticElectricFieldFactor, add_assoc, add_mul, finiteVolumeConductivityNormalization,
+    ← adiabaticElectricFieldFactor, add_assoc, add_assoc, add_mul,
+    finiteVolumeConductivityNormalization,
     ← div_eq_mul_inv, mul_comm (adiabaticElectricFieldFactor ω η), mul_div_mul_right _ _ hq]
   simp only [FiniteLehmannTable.transitionNumerator, mul_assoc]
 

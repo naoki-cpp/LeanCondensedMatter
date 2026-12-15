@@ -275,15 +275,16 @@ imposes no constraint, and no proper rotation excludes Hall response.
 
 ## Static response and regularization boundary
 
-`FiniteConductivityTable.finiteConductivityTableValue_eq_subtractedLehmann` proves the
-exact finite spectral subtraction at positive switching rate. The normalized physical
-channel theorem in `FiniteConductivityTable.Eigenbasis` uses the existing Lehmann response
-and its actual contact. This subtraction assumes equal occupations within degenerate
-eigenspaces, a stronger condition than cancellation of the total zero-gap weight. The static
-residual is `χ(0,0) + ⟨C⟩`, where the zero-rate value is the algebraic Lehmann evaluation,
-not an unsubtracted time integral. The conventional subtracted Kubo–Greenwood term has
-one unshifted energy gap and one shifted gap. A static contact cancellation requires
-an independently proved physical identity (for example from a consistent gauge coupling).
+`finiteConductivityTableValue_eq_subtractedLehmann` and its eigenbasis
+specialization separate three contributions for `η > 0`. The regular
+Kubo–Greenwood term pairs an unshifted gap with a shifted gap. Before
+electric-field normalization, the other two terms are:
+
+- `R / [ℏ(ω + iη)]`, where `R` sums `(pₙ − pₘ) Aₘₙ Bₙₘ` over **all** equal-energy pairs.
+  Equal occupations suffice for `R = 0`; cancellation across pairs also suffices.
+- `χ(0,0) + ⟨C⟩`, with the algebraic zero-rate evaluation, not an unsubtracted
+  time integral. Vanishing of this residual requires an independent identity
+  for the chosen coupling.
 
 Do not equate this exact finite-rate response to the separately regularized traced
 Bastin kernel merely by identifying its single-particle broadening with `ℏη`.

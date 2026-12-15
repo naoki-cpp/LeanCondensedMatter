@@ -1,4 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Transition
+import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.Analytic.Constructions
 import Mathlib.Analysis.Analytic.Linear
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -165,36 +166,44 @@ theorem deriv_finiteLehmannTableComplexEnergyResponse_zero
   simpa only [add_zero] using
     (hasDerivAt_finiteLehmannTableComplexEnergyResponse table 0 hregular).deriv
 
+/-- Residue at zero complex energy. Distinct transitions inside degenerate
+eigenspaces can cancel even when their individual numerators are nonzero. -/
+def FiniteLehmannTable.zeroGapResidue {ι : Type*} [Fintype ι]
+    (table : FiniteLehmannTable ι) : ℂ :=
+  ∑ mn : ι × ι with table.energy mn.1 = table.energy mn.2, table.transitionNumerator mn.1 mn.2
+
 /-- Exact static subtraction for any finite measured/source Lehmann table.
 For a source with time profile `exp ((η - iω)t)`, the factor `iω - η`
-is minus the source's time-derivative rate. Thus the negative of the
-displayed spectral sum is the regulated response coefficient to the
-source velocity after subtracting the algebraic static response.
-Zero-gap numerators must vanish, e.g. by equal populations or a selection rule.
-This is a finite spectral identity, not a zero-regulator or DC limit.
+is minus the source's time-derivative rate. Its coefficient comes only
+from transitions with a nonzero energy gap.
+The algebraic zero-rate evaluation omits the pole at zero energy. Its residue
+vanishes for Gibbs weights (Watzenböck et al., arXiv:2112.02903, Eqs. (9)–(11)),
+but need not vanish for an arbitrary diagonal ensemble. No DC limit is taken.
 -/
 theorem finiteLehmannTableResponse_sub_static
     {ι : Type*} [Fintype ι]
     (hbar ω η : ℝ) (table : FiniteLehmannTable ι)
-    (hhbar : 0 < hbar) (hη : 0 < η)
-    (hdeg : ∀ m n, table.energy m = table.energy n → table.transitionNumerator m n = 0) :
+    (hhbar : 0 < hbar) (hη : 0 < η) :
     finiteLehmannTableResponse hbar ω η table -
       finiteLehmannTableResponse hbar 0 0 table =
       (-(η : ℂ) + Complex.I * (ω : ℂ)) *
-        ∑ mn : ι × ι,
+        (∑ mn : ι × ι,
           Complex.I * (hbar : ℂ) * table.transitionNumerator mn.1 mn.2 /
             ((((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)) *
               (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) +
-                (hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)))) := by
+                (hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))))) +
+        table.zeroGapResidue / ((hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) := by
   rw [finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hhbar.ne',
     finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hhbar.ne']
   unfold finiteLehmannTableComplexEnergyResponse
-  rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+  rw [← Finset.sum_sub_distrib, Finset.mul_sum, FiniteLehmannTable.zeroGapResidue,
+    Finset.sum_filter, Finset.sum_div, ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro mn _
   by_cases h : table.energy mn.1 = table.energy mn.2
-  · simp [hdeg _ _ h]
-  · let d : ℂ := ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)
+  · simp [h]
+  · rw [if_neg h, zero_div, add_zero]
+    let d : ℂ := ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)
     let z : ℂ := (hbar : ℂ) * ω + Complex.I * ((hbar : ℂ) * η)
     have hd : d ≠ 0 := by simpa [d, sub_eq_zero] using h
     have hz : d + z ≠ 0 := by
