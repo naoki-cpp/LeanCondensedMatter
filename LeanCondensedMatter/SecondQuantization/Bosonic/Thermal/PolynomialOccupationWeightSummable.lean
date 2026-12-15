@@ -7,8 +7,8 @@ set_option linter.style.header false
 
 Fixed finite products of bosonic ladder operators have occupation-basis coefficients with polynomial
 growth.  This module owns the reusable finite-mode polynomial majorants for the genuinely infinite
-bosonic occupation space.  The quadratic total-particle-number estimate at the end of this module specializes these
-polynomial majorants; it adds no analytic input to their proof.
+bosonic occupation space.  The shifted total-particle-number moments
+follow from the same modewise majorants.
 
 On a finite mode type, each mode contributes a one-dimensional series `k^p r^k`, which is summable
 for `|r| < 1`; `Finsupp.hasSum_prod` then reconstructs the infinite occupation-space sum.
@@ -47,70 +47,44 @@ theorem summable_shiftedOccupationPowerProduct_boltzmannWeight
     (ε : Mode → ℝ) (β : ℝ) (hpos : ∀ i, 0 < β * ε i) (shift power : Mode → ℕ) :
     Summable (fun n : Occupation Mode =>
       (∏ i, ((n i + shift i : ℕ) : ℝ) ^ power i) * boltzmannWeight ε β n) := by
-  set g : Mode → ℕ → ℝ := fun i k =>
-    ((k + shift i : ℕ) : ℝ) ^ power i * oneModeBoltzmannWeight β (ε i) k with hgdef
-  have hg : ∀ i, Summable (g i) := by
-    intro i
-    rw [hgdef]
-    exact summable_shiftedPow_oneModeBoltzmannWeight β (ε i) (hpos i) (shift i) (power i)
-  have hnonneg : ∀ i k, 0 ≤ g i k := by
-    intro i k
-    rw [hgdef]
-    exact mul_nonneg (pow_nonneg (Nat.cast_nonneg _) _) (Real.exp_nonneg _)
-  have H := Finsupp.hasSum_prod g (fun i => ∑' k, g i k)
-    (fun i => (hg i).hasSum)
-    (fun i => (hg i).congr (fun k => (Real.norm_of_nonneg (hnonneg i k)).symm))
-  exact (HasSum.congr_fun H fun n => by
-    symm
-    rw [boltzmannWeight_eq_prod]
-    simp only [hgdef]
-    exact Finset.prod_mul_distrib).summable
-
-/-!
-## Quadratic total-particle-number moment
-
-The following bound is a direct finite-mode specialization of the general polynomial majorant.
--/
+  let g (i : Mode) (k : ℕ) :=
+    ((k + shift i : ℕ) : ℝ) ^ power i * oneModeBoltzmannWeight β (ε i) k
+  have hg (i : Mode) : Summable (g i) :=
+    summable_shiftedPow_oneModeBoltzmannWeight β (ε i) (hpos i) (shift i) (power i)
+  refine (Finsupp.hasSum_prod g _ (fun i => (hg i).hasSum)
+    (fun i => (hg i).norm)).summable.congr fun n => ?_
+  simp only [g, Finset.prod_mul_distrib, boltzmannWeight_eq_prod]
 
 set_option linter.unusedFintypeInType false
 
-/-! ## Total particle number -/
-
-/-- The square of the total particle number remains summable against the free bosonic
-Boltzmann weight, providing a degree-two moment bound for quartic ladder amplitudes. -/
-theorem summable_particleNumber_total_sq_boltzmannWeight (ε : Mode → ℝ) (β : ℝ)
-    (hpos : ∀ i, 0 < β * ε i) :
+/-- Every fixed polynomial moment of the shifted total occupation is finite.
+No uniformity in the number of modes, temperature or order is claimed. -/
+theorem summable_shiftedParticleNumberPow_boltzmannWeight (ε : Mode → ℝ) (β : ℝ)
+    (hpos : ∀ i, 0 < β * ε i) (shift power : ℕ) :
     Summable (fun n : Occupation Mode =>
-      (particleNumber n : ℝ) ^ 2 * boltzmannWeight ε β n) := by
-  have hpair (i j : Mode) :
-      Summable (fun n : Occupation Mode =>
-        (n i : ℝ) * (n j : ℝ) * boltzmannWeight ε β n) := by
-    classical
-    have h := summable_shiftedOccupationPowerProduct_boltzmannWeight ε β hpos (fun _ => 0)
-      (fun k => (if k = i then 1 else 0) + (if k = j then 1 else 0))
-    refine h.congr fun n => ?_
-    simp only [Nat.add_zero, pow_add, Finset.prod_mul_distrib]
-    congr 1
-    have hprod (k : Mode) :
-        (∏ l : Mode, (n l : ℝ) ^ (if l = k then 1 else 0 : ℕ)) = (n k : ℝ) := by
-      rw [Fintype.prod_eq_single k]
-      · simp
-      · intro l hl
-        simp [hl]
-    rw [hprod i, hprod j]
-  have hinner : ∀ i : Mode, Summable (fun n : Occupation Mode =>
-      ∑ j, (n i : ℝ) * (n j : ℝ) * boltzmannWeight ε β n) := by
-    intro i
-    exact summable_sum fun j (_ : j ∈ Finset.univ) =>
-      hpair i j
-  have hdouble : Summable (fun n : Occupation Mode =>
-      ∑ i, ∑ j, (n i : ℝ) * (n j : ℝ) * boltzmannWeight ε β n) := by
-    exact summable_sum fun i (_ : i ∈ Finset.univ) => hinner i
-  refine hdouble.congr fun n => ?_
+      ((particleNumber n + shift : ℕ) : ℝ) ^ power * boltzmannWeight ε β n) := by
+  classical
+  have hs := summable_shiftedOccupationPowerProduct_boltzmannWeight ε β hpos
+    (fun _ => 1) (fun _ => power)
+  refine (hs.mul_left (((shift + 1 : ℕ) : ℝ) ^ power)).of_nonneg_of_le
+    (fun n => mul_nonneg (by positivity) (Real.exp_nonneg _)) fun n => ?_
+  rw [← mul_assoc, Finset.prod_pow, ← mul_pow]
+  refine mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) ?_ _) (Real.exp_nonneg _)
+  have h (s : Finset Mode) : (∑ i ∈ s, n i) + 1 ≤ ∏ i ∈ s, (n i + 1) := by
+    induction s using Finset.induction_on with
+    | empty => simp
+    | @insert i s hi ih =>
+      rw [Finset.sum_insert hi, Finset.prod_insert hi]
+      refine le_trans ?_ (Nat.mul_le_mul_left (n i + 1) ih)
+      rw [Nat.add_mul, Nat.one_mul, Nat.mul_add, Nat.mul_one]
+      omega
   rw [particleNumber_eq_sum_univ]
-  push_cast
-  rw [pow_two, Finset.sum_mul_sum, Finset.sum_mul]
-  simp_rw [Finset.sum_mul]
+  have hle := Nat.mul_le_mul_left (shift + 1) (h Finset.univ)
+  have hfinal : (∑ i, n i) + shift ≤ (shift + 1) * ∏ i, (n i + 1) := by
+    refine le_trans ?_ hle
+    rw [Nat.add_mul, Nat.one_mul, Nat.mul_add, Nat.mul_one]
+    omega
+  exact_mod_cast hfinal
 
 end
 end Bosonic
