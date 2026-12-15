@@ -5,11 +5,11 @@ diagrammatic layers without postulating a quantum state.
 
 ## Partition-lattice Möbius theory
 
-[Refinements](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/Refinement.lean)
-partition each block independently; [coarsenings](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/Coarsening.lean)
-partition the set of blocks. These order isomorphisms give
-[`Finpartition.mu_eq_prod_restrict`](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/Mobius.lean)
-over a commutative ring, using the [incidence-algebra transport and product rules](../../LeanCondensedMatter/Math/Combinatorics/IncidenceAlgebra/Mobius.lean).
+For `π ≤ σ`, [refinements of σ](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/Refinement.lean)
+factor over its blocks. [Incidence-algebra transport and products](../../LeanCondensedMatter/Math/Combinatorics/IncidenceAlgebra/Mobius.lean)
+give [`Finpartition.mu_eq_prod_restrict`](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/Mobius.lean)
+over a commutative ring. In contrast, [coarsenings of π](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/Coarsening.lean)
+partition its block set, giving `mu_to_top_eq_mu_bot_top_parts`.
 
 For a nonempty `n`-element set, [`Finpartition.mu_bot_top_eq_factorial`](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/MobiusFormula.lean)
 proves `μ(⊥, ⊤) = (-1)^(n-1) (n-1)!` over ℤ. The proof groups coarsenings
@@ -48,15 +48,15 @@ assigns each partition a coefficient `w S π`. Two hypotheses serve different pu
 
 ## Cumulants and independence
 
-For a fixed partition `σ`, [`partitionProduct_inf_eq_iff_cumulant_support`](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/Independence.lean)
+Over a commutative ring, [`partitionProduct_inf_eq_iff_cumulant_support`](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/Independence.lean)
 equates invariance of moment products under `π ↦ π ⊓ σ` with vanishing of cumulant
 products for `π ≰ σ`. Compare [Zwiernik, Theorem 5.2 (i) ↔ (iii)](https://arxiv.org/pdf/1011.1722#page=17):
-the Lean statement uses the full partition lattice and also allows `σ = ⊤`.
+Lean uses the full partition lattice and allows `σ = ⊤`.
 
-`Finpartition.IsIndependentAcross` requires disjoint regions, `m(∅) = 1` and
-factorization on every subset of their union. Over a commutative ring,
-`cumulantFromMoment_eq_zero_of_straddles` proves that a cumulant vanishes if its
-support lies in the union and meets both regions. Physical independence is a separate input.
+`Finpartition.IsIndependentAcross` needs only a commutative monoid: disjoint regions,
+`m(∅) = 1` and factorization on every subset of their union. Given this input over a
+commutative ring, `cumulantFromMoment_eq_zero_of_straddles` gives zero for any
+cumulant supported in the union and meeting both regions.
 
 ## Connected decompositions
 
@@ -92,39 +92,29 @@ Mathlib's `Nat.stirlingSecond` recurrence ([NIST DLMF §26.8(i)](https://dlmf.ni
 
 ## Ordered-simplex shuffle identities
 
-Status: `proved` at the complex scalar finite-family boundary (R054).
+The [binary](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/BinarySlotShuffle.lean)
+and [finite-family](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/FamilyShuffle.lean)
+shuffle identities (R054) hold for real `β`. For `β < 0`,
+[`orderedSimplexIntegral`](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/Integral.lean)
+uses oriented intervals: integrating one over one slot gives `β`, not zero.
 
-[FamilyShuffle](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/FamilyShuffle.lean)
-proves `FamilySlotShuffleTo.sum_integral_eq_mul_prod`: the sum over
-order-preserving finite-family shuffles of a factored global integrand is
-the scalar constant times the product of the local ordered-simplex integrals.
-The local integrands are complex-valued and measurable locally bounded;
-the total slot count agrees with the sum of the local sizes. The same file
-provides fixed-size owner and family-order forms. These are general
-integration results, not fermionic sign or diagram-amplitude theorems.
-The existing slot-shuffle and Mathlib integration infrastructure are the
-canonical owners; no additional shuffle-algebra type is needed for this
-product identity. Weaker integrability or noncommutative ordered-product
-extensions require distinct proofs and a concrete consumer.
+`FamilySlotShuffleTo.sum_integral_eq_mul_prod` assumes **pointwise** factorization:
+each order-preserving shuffle gives the same scalar times the product of measurable,
+locally bounded complex factors on their assigned slots. Summing the integrals
+gives that scalar times the product of local integrals. The slot counts must
+add up; zero-size blocks are allowed. Fixed-size owner and family-order forms
+reindex this identity. Fermionic signs and [noncommuting extensions](unifying-structures.md#4-ordered-simplex-shuffle-extensions)
+require separate arguments.
 
 ## Ownership boundary
 
-Within `Math/Combinatorics/`:
+In `Math/Combinatorics/`, `FiniteSetDecomposition` handles fibers and complements,
+`FintypeProduct` counting and cancellation, and `Order/` increasing enumerations.
+`Shuffle/` owns shuffle signs and partition order, `Permutation/SigmaPermutationSign`
+fiberwise signs and `FiniteSumModEq` the modular sums for pairing crossings.
+`SetPartition/GraphComponents` builds component partitions from Mathlib's
+`SimpleGraph.reachableSetoid` and `Finpartition.ofSetoid`.
 
-- `FiniteSetDecomposition` handles fibers and complements; `FintypeProduct` gives
-  counting and cancellation identities. `Order/Finite` and `Order/ListFlatMap` handle increasing
-  enumeration and flattened-list order.
-- `Shuffle/` owns binary and family shuffles, signs, inversion counts and partition
-  order adapters. `Permutation/SigmaPermutationSign` owns fiberwise signs.
-  `FiniteSumModEq` supplies the modular sums used in pairing-crossing proofs.
-- `SetPartition/GraphComponents` combines Mathlib's `SimpleGraph.reachableSetoid`
-  with `Finpartition.ofSetoid` for component partitions, including ambient finite sets.
-
-Keep power-series algebra in `Math/RingTheory/PowerSeries`. Imaginary-time
-precedence and shared Fock or diagram semantics belong in `SecondQuantization.Common`;
-statistics-specific amplitudes belong downstream.
-
-## Open work
-
-Add combinatorial infrastructure when a downstream proof exposes a reusable
-statement that the partition, pairing, shuffle and indexing APIs do not cover.
+Keep power series in `Math/RingTheory/PowerSeries`, shared imaginary-time order
+and diagram semantics in `SecondQuantization.Common`, and statistics-specific
+amplitudes downstream.

@@ -350,6 +350,16 @@ Annotated reference list. One entry per source: full citation, what it is used f
     Bond counting, occupation restrictions, approximation errors, and the comparison
     with microscopic response require explicit hypotheses and separate Lean proofs.
 
+- **F. S. M. Guimarães, J. R. Suckert, J. Chico, J. Bouaziz, M. dos Santos Dias and S. Lounis.**
+  [Comparative study of methodologies to compute the intrinsic Gilbert damping: interrelations, validity and physical consequences](https://doi.org/10.1088/1361-648X/ab1239) (2019).
+  - **Basis and significance:** [Eq. (1)](https://arxiv.org/pdf/1807.11808v3#page=1) fixes the negative precession sign and the Landau–Lifshitz rescaling `γ/(1+α²)` for scalar Gilbert damping.
+  - **Scope and assumptions:** This conversion at fixed nonzero moment magnitude takes `α` as input; it does not predict microscopic damping.
+
+- **Y. Zhang, X. S. Wang, H. Y. Yuan, S. S. Kang, H. W. Zhang and X. R. Wang.**
+  [Dynamic magnetic susceptibility and electrical detection of ferromagnetic resonance](https://doi.org/10.1088/1361-648X/aa547e) (2017).
+  - **Basis and significance:** [Eqs. (25)–(30)](https://arxiv.org/pdf/1512.01913v1#page=5) give `m = χ_P (h + D m)` for the linearized anisotropy field `D m`. The applied-field tensor solves `(I − χ_P D) χ = χ_P`.
+  - **Scope and assumptions:** [Eqs. (31)–(33)](https://arxiv.org/pdf/1512.01913v1#page=6) show why uniform saturation alone does not imply `χ_xy = −χ_yx` or `χ_xx = χ_yy` in fixed transverse axes.
+
 ## Further theoretical foundations and model references
 
 The sources below identify mathematical results, physical modeling choices and notation conventions relevant to the project. Each entry distinguishes the motivating construction or identity from the conditions required for a corresponding formal statement. Equation and section numbers refer to the linked source or cited edition; they are not claims that the entire work is formalized. Some bibliographic metadata for lecture notes and dissertations remains incomplete.

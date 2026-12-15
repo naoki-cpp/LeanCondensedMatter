@@ -209,15 +209,16 @@
   ],
   "docs/roadmaps/combinatorics.md#partition-lattice-möbius-theory": [
     "Finpartition.mu_eq_prod_restrict",
+    "mu_to_top_eq_mu_bot_top_parts",
     "Finpartition.mu_bot_top_eq_factorial",
     "IncidenceAlgebra.moebius_inversion_top",
     "mu_bot_top_eq_factorial_ite",
     "mu_to_top_eq_factorial",
     "mu_eq_prod_factorial",
     "Math.Combinatorics.SetPartition.Refinement",
-    "Math.Combinatorics.SetPartition.Coarsening",
-    "Math.Combinatorics.SetPartition.Mobius",
     "Math.Combinatorics.IncidenceAlgebra.Mobius",
+    "Math.Combinatorics.SetPartition.Mobius",
+    "Math.Combinatorics.SetPartition.Coarsening",
     "Math.Combinatorics.SetPartition.MobiusFormula",
     "Math.Combinatorics.StirlingPolynomial"
   ],
@@ -253,6 +254,7 @@
     "Math.Combinatorics.Cumulant.Replica"
   ],
   "docs/roadmaps/linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants": [
+    "fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock",
     "externalSubsetMomentSeries_eq_signedConnected",
     "externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
     "grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
@@ -263,6 +265,7 @@
     "unamputatedOneParticleIrreducibleTwoPointDysonSeries",
     "PairingOn.preconnected_withoutPair_iff_marked_connected",
     "SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment",
+    "SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetCoefficient",
     "SecondQuantization.Fermionic.ImaginaryTime.ExternalField",
     "SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram",
     "Math.Combinatorics.PerfectPairing.VertexGraph"
@@ -499,11 +502,14 @@
     "orderedSimplexTwoCutIntegral_interactionPicture_trace",
     "orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
     "orderedExternalInsertionTimedEvents_two_eq_cut",
+    "measurableLocallyBounded_externalInsertionVertexDysonIntegrand",
     "connectedBilinearObservableDysonSeries_eq_partitionSum",
     "constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs",
     "SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
     "Math.Analysis.Dyson.OrderedSimplex",
     "SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson",
+    "SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
     "SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
     "SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal"
   ],
@@ -685,7 +691,10 @@
     "QuantumTheory.Gibbs.HeatOperator"
   ],
   "docs/roadmaps/combinatorics.md#ordered-simplex-shuffle-identities": [
+    "orderedSimplexIntegral",
     "FamilySlotShuffleTo.sum_integral_eq_mul_prod",
-    "Math.Analysis.OrderedSimplex.FamilyShuffle"
+    "Math.Analysis.OrderedSimplex.BinarySlotShuffle",
+    "Math.Analysis.OrderedSimplex.FamilyShuffle",
+    "Math.Analysis.OrderedSimplex.Integral"
   ]
 }

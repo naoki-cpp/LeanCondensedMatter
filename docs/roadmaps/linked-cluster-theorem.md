@@ -1,8 +1,7 @@
 # Linked-cluster theorems
 
-Finite-mode fermions have both a formal and a local analytic **vacuum** log-partition
-theorem. The external-field cumulant and bosonic vacuum theorems are **formal**:
-identifying coefficients does not establish convergence in the coupling.
+The finite-mode fermionic **vacuum** logarithm has formal and local analytic diagram
+formulas. The external source cumulants and bosonic logarithm are formal in the coupling.
 
 ## Formal log-partition theorem
 
@@ -32,20 +31,18 @@ analytic logarithm. Hermiticity of `V` is a separate physical requirement at rea
 
 ## Analytic thermal insertion traces
 
-On a finite configuration space, let `H(λ) = H₀ + λV` with real diagonal `H₀`.
-For fixed operators `A, B` and nonnegative intervals, the [insertion theorems](../../LeanCondensedMatter/SecondQuantization/Common/Perturbation/AnalyticDysonInsertion.lean)
-expand the **unnormalized** traces
+For finite configurations, real diagonal `H₀`, fixed operators `A, B` and nonnegative
+intervals, the [insertion theorems](../../LeanCondensedMatter/SecondQuantization/Common/Perturbation/AnalyticDysonInsertion.lean)
+expand the **unnormalized** traces for `H(λ) = H₀ + λV`:
 
 ```text
 Tr(exp(-a H(λ)) A exp(-b H(λ)))
 Tr(exp(-a H(λ)) A exp(-b H(λ)) B exp(-c H(λ))).
 ```
 
-`hasSum_dysonOneInsertionTraceCoeff` and `hasSum_dysonTwoInsertionTraceCoeff`
-hold for every complex coupling. `hasFPowerSeriesAt_dysonOneInsertionTrace` and
-`hasFPowerSeriesAt_dysonTwoInsertionTrace` give the Taylor series at zero.
-The coefficients are ordered Cauchy convolutions inside a single trace; the
-operators need not commute.
+`hasSum_dysonOneInsertionTraceCoeff` and `hasSum_dysonTwoInsertionTraceCoeff` sum the
+ordered Cauchy convolutions for all complex couplings; `hasFPowerSeriesAt_dysonOneInsertionTrace`
+and `hasFPowerSeriesAt_dysonTwoInsertionTrace` give the Taylor series at zero.
 
 - **Fixed sectors.** The [one- and two-cut product identities](../../LeanCondensedMatter/Math/Analysis/Dyson/OrderedSimplex.lean)
   factor continuous interactions at fixed vertex counts.
@@ -54,22 +51,22 @@ operators need not commute.
   operator products inside the trace without requiring ordered cuts.
 - **Full two-insertion integral.** For `0 ≤ c ≤ d ≤ β`,
   `orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff` sums the sectors for
-  intervals `β - d, d - c, c`. It assumes a measurable, locally bounded integrand
-  agreeing with the free-weighted ordered product for every strictly decreasing
-  list of interaction times below `β`, including ties with the insertions.
-- **Stable event order.** For `c ≤ d` and strictly decreasing interaction times,
-  [`orderedExternalInsertionTimedEvents_two_eq_cut`](../../LeanCondensedMatter/SecondQuantization/Common/ImaginaryTime/ExternalInsertionImaginaryTimeOrder.lean)
-  splits the list into three segments separated by the external events at `d`
-  and `c`. External events precede tied interactions and keep their slot order
-  when `c = d`. This identifies the event list, not its weighted operator product.
+  intervals `β - d, d - c, c`. A measurable, locally bounded integrand must equal
+  the free-weighted ordered trace for **all** strictly decreasing interaction times
+  below `β`, even negative times and ties with insertions.
+- **Stable order.** [`orderedExternalInsertionTimedEvents_two_eq_cut`](../../LeanCondensedMatter/SecondQuantization/Common/ImaginaryTime/ExternalInsertionImaginaryTimeOrder.lean)
+  splits strictly decreasing interaction times at `d ≥ c`. Insertions precede
+  tied interactions and keep their slot order at `d = c`.
+- **Quartic fermions.** For number-conserving vertices, [`measurableLocallyBounded_externalInsertionVertexDysonIntegrand`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/InteractionPictureVertexDyson.lean)
+  gives regularity even at nonzero `μ`. The [atomic sign and dispersion shift](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/MixedTimeOrdering.lean)
+  are known; matching the signed Gibbs expectation to the trace above remains open.
 
-For two **bilinear observables** in the finite-mode quartic fermion model,
+For two **number-conserving bilinears** in this model, the connected series subtracts the product
+of normalized single-observable moments by definition. At `0 ≤ β`,
 [`connectedBilinearObservableDysonSeries_eq_partitionSum`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservable.lean)
-subtracts the product of the two normalized single-observable moments for `0 ≤ β`.
-It removes only the partition separating those observables, not every disconnected
-four-field partition. [`constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservableThermal.lean)
-identifies the free Gibbs cumulant at order zero, not the interacting correlation
-at every order.
+removes only `{0,1} | {2,3}` from the four-field partition sum, not all disconnected
+partitions. [`constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservableThermal.lean)
+identifies the free Gibbs cumulant at order zero.
 
 ## Statistics-independent moment boundary
 
@@ -80,14 +77,11 @@ Writing `n = |S|`, the moment is `n! [Xⁿ] Z` and the connected contribution is
 `Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution` works over
 commutative ℚ-algebras, including empty support, via classical cumulants over all
 set partitions ([Arizmendi et al., (2.3), (2.10) and item (1) after (2.12)](https://arxiv.org/pdf/1408.2977#page=6)).
-[`Finpartition.IsIndependentAcross`](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/Independence.lean)
-needs only a commutative monoid; mixed-cumulant vanishing uses a commutative ring.
-A physical state must supply the factorization.
+A state must separately supply any [independence hypothesis](combinatorics.md#cumulants-and-independence).
 
-For either choice of statistics, [vacuum component factorization](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VertexDysonAmplitude.lean)
+[Vacuum component factorization](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VertexDysonAmplitude.lean)
 uses even widths, continuous vertex time factors and measurable locally bounded
-ordered pairing evaluations. For **finite bosonic modes**, assume
-`0 < β * (ε i - μ)` for every mode. At positive `β` this requires `μ < ε i` for all `i`.
+pairing evaluations. For **finite bosonic modes** assume `β(εᵢ − μ) > 0` for every mode:
 
 - [`dysonCoeff_fieldInteractionOn_mem_grandCanonicalGibbsDomain`](../../LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/DysonDiagramExpansion/Pairing.lean)
   allows any finite label support and arbitrary widths at each fixed order and time.
@@ -121,48 +115,45 @@ keep the replica and inversion proof imports independent.
 ## Arbitrary finite external insertions and source cumulants
 
 Unlike the even-width vacuum theorem, [the finite-mode fermionic external-field results](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetMoment.lean)
-use **number-conserving quartic** vertices. For `0 ≤ β`, `externalSubsetMomentSeries_eq_signedConnected`
-writes vacuum-free moments on subsets of `2E` fields as Koszul-signed partition sums.
-The empty moment is one, the empty cumulant is zero, and odd subsets vanish.
-`externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries` inverts the signed
-sum to select a single external component. Vacuum normalization alone removes
-only components without external fields.
+use **number-conserving quartic** vertices. For `2E` fields the empty subset has
+moment one and cumulant zero. Odd subsets have zero moment and connected series
+**by definition**. In contrast, [`fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetCoefficient.lean)
+proves the integrated contribution vanishes for any partition with an odd block:
+no vacuum-free diagram realizes it, for any real `β`.
 
-At arbitrary real `μ`, `grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries`
-assumes `0 ≤ β` and uses dispersion `ε − μ` with a product of [external-field factors](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/ExternalField.lean).
-The separate operator identity
+For `0 ≤ β`, `externalSubsetMomentSeries_eq_signedConnected` expands vacuum-free
+moments into Koszul-signed partition sums. `externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries`
+inverts them to select one external component; vacuum normalization alone does not.
+
+At real `μ`, `grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries`
+uses `0 ≤ β`, dispersion `ε − μ` and [external-field factors](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/ExternalField.lean).
 `grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries`
-assumes a **nonempty even** subset and `0 ≤ β`.
+also requires a **nonempty even** subset.
 
-**Two fields.** For any real `β`, `vacuumFreeExternalInsertionDysonSeries_eq_connected_two`
-and `connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant` identify the
-vacuum-free and source-cumulant descriptions. For annihilation at `τ` and creation
-at `τ'`, the physical-H factor is `exp(μ(τ' − τ))`. The operator quotient
+**Two fields.** `vacuumFreeExternalInsertionDysonSeries_eq_connected_two` and
+`connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant` hold for any real `β`.
+Annihilation at `τ` and creation at `τ'` give the physical-H factor `exp(μ(τ' − τ))`.
 `partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDysonSeries`
-requires `0 ≤ β`: the operator series factors into the connected series times the
-free-state-normalized vacuum series, whose constant coefficient is one.
+requires `0 ≤ β` and divides out a vacuum series of constant coefficient one.
 
 **One-particle irreducibility.** `unamputatedOneParticleIrreducibleTwoPointDysonSeries`
-selects [connected diagrams with nonempty internal support](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/Core/Diagram.lean)
-that stay connected when any one internal pair is removed.
-For a preconnected pairing with finite legs and even unmarked arities,
-[`PairingOn.preconnected_withoutPair_iff_marked_connected`](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VertexGraph.lean)
-tests a cut by reachability among marked vertices. Both external propagators
-remain in the selected amplitudes.
+takes a single dispersion with no separate `μ` factor. It retains both external
+propagators and [requires a nonempty interaction sector](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/Core/Diagram.lean).
+The **full** graph must be connected before and after removal of any single
+internal pair, keeping other parallel pairs. For a preconnected finite-leg pairing with even
+unmarked arities, [`PairingOn.preconnected_withoutPair_iff_marked_connected`](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VertexGraph.lean)
+reduces this test to reachability among marked vertices.
 
 ## Higher-point diagram-selection boundary
 
-For a nonempty external family,
-[`vacuumFreeExternalComponentPolynomial_coeff_one`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/DysonSeries.lean)
-selects one externally supported component at fixed order. The input diagrams are
-already vacuum-free; this selection is not a source-functional identity.
+For `2E > 0` fields, [`vacuumFreeExternalComponentPolynomial_coeff_one`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/DysonSeries.lean)
+selects diagrams with a single component at fixed order, assuming no vacuum bubbles.
 
 ## Open work
 
-- **R044:** Prove chamber agreement for the weighted fermionic vertex products,
-  accounting for signs and chemical-potential factors. Match the free Gibbs
-  normalization, divide by the nonvanishing partition function near zero coupling
-  on nonempty configuration spaces, and extend to arbitrary insertion counts.
+- **R044:** Match the weighted two-insertion products on each chamber, including
+  free Gibbs normalization. Justify division by the partition function near zero
+  coupling on nonempty configuration spaces; extend to arbitrary insertion counts.
 - **R021:** Construct the analytic signed source functional and identify its
   connected coefficients with the formal source cumulants.
 - **R037:** Derive two-point bridge-component chains, amputate the external
