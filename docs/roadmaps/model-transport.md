@@ -76,11 +76,17 @@ the non-crossing value. This is neither a joint limit nor the crossed result.
 [Onoda, Sugimoto and Nagaosa](https://arxiv.org/pdf/cond-mat/0605580)
 consider a slice at fixed \(p_z\). The comparison requires the following steps:
 
-1. **Dispersion.** Set the Dirac mass to `−Δ₀` and rotate the in-plane Pauli
-   axes to match `v(pₓσᵧ − pᵧσₓ) − Δ₀σ_z` in Eq. (2). Adding `|p|² I/(2m_eff)`
-   preserves projectors and curvature but shifts energies and velocities.
-   Derive the Fermi contours and measure the upper-band minimum relative
-   to the lower-band minimum; the latter need not occur at zero momentum.
+1. **Dispersion.** The [clean slice](../../LeanCondensedMatter/Models/MassiveDirac/Model/Onoda.lean)
+   in [Eq. (2), Fig. 1](https://arxiv.org/pdf/cond-mat/0605580#page=2) has mass parameter
+   \(-\Delta_0\) and Pauli coefficients rotated by \(+\pi/2\). The scalar term
+   \(p^2/(2m_\mathrm{eff})\) shifts the band energies but not the projectors or
+   interband curvature. In the [shared dispersion](../../LeanCondensedMatter/Models/RashbaExchange/Model/Dispersion.lean),
+   the Fermi contour is quadratic in \(p^2\) with a branch sign condition. Writing \(L=m_\mathrm{eff} v^2\), the exact lower continuum
+   edge is \(-\Delta_0\) for \(L\le\Delta_0\) and
+   \(-(L^2+\Delta_0^2)/(2L)\) otherwise. The upper edge is \(\Delta_0\);
+   \(E_\mathrm{res}\) is the difference. The paper labels the upper branch
+   \(\varepsilon_-\), opposite to the sign of its Pauli contribution.
+   When applying a local cutoff, check that it includes the relevant Fermi radii.
 2. **Impurities.** The [scalar T-matrix self-energy](../../LeanCondensedMatter/Transport/Disorder/TMatrix.lean)
    is `Σ = n u (I − u G_loc)⁻¹` for impurity density `n` and strength `u`.
    At a **fixed** loop, `scalarImpurityTMatrix_sub_series_isBigO` applies

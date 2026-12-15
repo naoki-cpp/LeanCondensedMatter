@@ -624,6 +624,8 @@
     "scalarImpurityTMatrix_sub_series_isBigO",
     "NormedRing.inverse_add_norm_diff_nth_order",
     "Models.MassiveDirac.Conductivity.AnomalousHallScaling",
+    "Models.MassiveDirac.Model.Onoda",
+    "Models.RashbaExchange.Model.Dispersion",
     "Transport.Disorder.TMatrix"
   ]
 }
