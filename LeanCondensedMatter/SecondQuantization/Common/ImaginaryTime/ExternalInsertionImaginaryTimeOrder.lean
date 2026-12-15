@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
+import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import Mathlib.Order.Prod.Lex.Basic
@@ -239,6 +240,153 @@ private theorem orderedExternalInsertionTimedEvents_zero_eq_canonical_of_strictA
       simp only [externalInsertionTimedEventBeforeOrEqual_iff]
       left
       simpa only [ha, hb, externalInsertionTimedEventTime] using hσ hij
+
+/-- On the strictly decreasing interaction-time chamber, the stable
+two-insertion order consists of the three successive interaction segments
+separated by the two external events. Equal-time interactions are placed
+after the corresponding external event, and the first external event
+precedes the second when their times coincide. -/
+theorem orderedExternalInsertionTimedEvents_two_eq_cut {n : ℕ}
+    (c d : ℝ) (hcd : c ≤ d) (σ : Fin n → ℝ) (hσ : StrictAnti σ) :
+    orderedExternalInsertionTimedEvents (E := 1) (twoPointExternalTimes d c) σ =
+      let l := List.ofFn (fun i : Fin n => (Sum.inr i : ExternalInsertionTimedEvent 1 n))
+      let k := intervalIntegral.orderedSimplexAboveCutCount d σ
+      let m := intervalIntegral.orderedSimplexAboveCutCount c σ - k
+      l.take k ++ Sum.inl 0 ::
+        ((l.drop k).take m ++ Sum.inl 1 :: l.drop (k + m)) := by
+  classical
+  let l := List.ofFn (fun i : Fin n => (Sum.inr i : ExternalInsertionTimedEvent 1 n))
+  let k := intervalIntegral.orderedSimplexAboveCutCount d σ
+  let m := intervalIntegral.orderedSimplexAboveCutCount c σ - k
+  let a : ExternalInsertionTimedEvent 1 n := Sum.inl 0
+  let b : ExternalInsertionTimedEvent 1 n := Sum.inl 1
+  let mid := (l.drop k).take m
+  let rest := (l.drop k).drop m
+  let R := externalInsertionTimedEventBeforeOrEqual (E := 1) (twoPointExternalTimes d c) σ
+  let target := l.take k ++ a :: (mid ++ b :: rest)
+  have hsum : k + m = intervalIntegral.orderedSimplexAboveCutCount c σ := by
+    dsimp [k, m]
+    have h := intervalIntegral.orderedSimplexAboveCutCount_antitone hcd σ
+    omega
+  have htake (x : ExternalInsertionTimedEvent 1 n) (hx : x ∈ l.take k) :
+      ∃ i : Fin n, x = Sum.inr i ∧ i.val < k := by
+    obtain ⟨p, hp, he⟩ := List.mem_iff_getElem.mp hx
+    have hp' : p < k ∧ p < n := by simpa [l, Nat.lt_min] using hp
+    refine ⟨⟨p, hp'.2⟩, ?_, hp'.1⟩
+    simpa only [l, List.getElem_take, List.getElem_ofFn] using he.symm
+  have hmid (x : ExternalInsertionTimedEvent 1 n) (hx : x ∈ mid) :
+      ∃ i : Fin n, x = Sum.inr i ∧ k ≤ i.val ∧ i.val < k + m := by
+    obtain ⟨p, hp, he⟩ := List.mem_iff_getElem.mp hx
+    have hp' : p < m ∧ p < n - k := by simpa [mid, l, Nat.lt_min] using hp
+    refine ⟨⟨k + p, by omega⟩, ?_, by omega, by omega⟩
+    simpa only [mid, l, List.getElem_take, List.getElem_drop, List.getElem_ofFn] using he.symm
+  have hrest (x : ExternalInsertionTimedEvent 1 n) (hx : x ∈ rest) :
+      ∃ i : Fin n, x = Sum.inr i ∧ k + m ≤ i.val := by
+    have hx' : x ∈ l.drop (k + m) := by simpa [rest] using hx
+    obtain ⟨p, hp, he⟩ := List.mem_iff_getElem.mp hx'
+    have hp' : p < n - (k + m) := by simpa [l] using hp
+    refine ⟨⟨k + m + p, by omega⟩, ?_, by omega⟩
+    simpa only [l, List.getElem_drop, List.getElem_ofFn] using he.symm
+  have hrel (i j : Fin n) (hij : i.val < j.val) : R (Sum.inr i) (Sum.inr j) := by
+    apply (externalInsertionTimedEventBeforeOrEqual_iff _ σ _ _).2
+    exact Or.inl (hσ (Fin.lt_def.mpr hij))
+  have hbefore (i : Fin n) (e : Fin 2) (hi : twoPointExternalTimes d c e < σ i) :
+      R (Sum.inr i) (Sum.inl e) :=
+    (externalInsertionTimedEventBeforeOrEqual_iff _ σ _ _).2 (Or.inl hi)
+  have hafter (i : Fin n) (e : Fin 2) (hi : σ i ≤ twoPointExternalTimes d c e) :
+      R (Sum.inl e) (Sum.inr i) := by
+    apply (externalInsertionTimedEventBeforeOrEqual_iff _ σ _ _).2
+    rcases lt_or_eq_of_le hi with ht | ht
+    · exact Or.inl ht
+    · refine Or.inr ⟨ht.symm, ?_⟩
+      simp [externalInsertionTimedEventRank] <;> omega
+  have hab : R a b := by
+    apply (externalInsertionTimedEventBeforeOrEqual_iff _ σ _ _).2
+    rcases lt_or_eq_of_le hcd with ht | ht
+    · exact Or.inl (by simpa [a, b, externalInsertionTimedEventTime] using ht)
+    · refine Or.inr ⟨?_, ?_⟩
+      · simpa [a, b, externalInsertionTimedEventTime] using ht.symm
+      · simp [a, b, externalInsertionTimedEventRank]
+  have hupper (i : Fin n) : i.val < k ↔ d < σ i :=
+    intervalIntegral.lt_orderedSimplexAboveCutCount_iff d σ hσ i
+  have hlower (i : Fin n) : i.val < k + m ↔ c < σ i := by
+    rw [hsum]
+    exact intervalIntegral.lt_orderedSimplexAboveCutCount_iff c σ hσ i
+  have hl : l.Pairwise R := by
+    rw [l, List.pairwise_ofFn]
+    intro i j hij
+    exact hrel i j hij
+  have htail : (mid ++ b :: rest).Pairwise R := by
+    rw [List.pairwise_append, List.pairwise_cons]
+    refine ⟨hl.drop.take, ⟨?_, hl.drop.drop⟩, ?_⟩
+    · intro x hx
+      obtain ⟨i, rfl, hi⟩ := hrest x hx
+      apply hafter
+      simpa using le_of_not_gt (fun ht => (not_lt_of_ge hi) ((hlower i).2 ht))
+    · intro x hx y hy
+      obtain ⟨i, rfl, _, hi⟩ := hmid x hx
+      rcases List.mem_cons.mp hy with rfl | hy
+      · apply hbefore
+        simpa using (hlower i).1 hi
+      · obtain ⟨j, rfl, hj⟩ := hrest y hy
+        exact hrel i j (hi.trans_le hj)
+  have hsorted : target.Pairwise R := by
+    dsimp [target]
+    rw [List.pairwise_append, List.pairwise_cons]
+    refine ⟨hl.take, ⟨?_, htail⟩, ?_⟩
+    · intro x hx
+      rcases List.mem_append.mp hx with hx | hx
+      · obtain ⟨i, rfl, hi, _⟩ := hmid x hx
+        apply hafter
+        simpa using le_of_not_gt (fun ht => (not_lt_of_ge hi) ((hupper i).2 ht))
+      · rcases List.mem_cons.mp hx with rfl | hx
+        · exact hab
+        · obtain ⟨i, rfl, hi⟩ := hrest x hx
+          have hik : k ≤ i.val := by omega
+          apply hafter
+          simpa using le_of_not_gt (fun ht => (not_lt_of_ge hik) ((hupper i).2 ht))
+    · intro x hx y hy
+      obtain ⟨i, rfl, hi⟩ := htake x hx
+      rcases List.mem_cons.mp hy with rfl | hy
+      · apply hbefore
+        simpa using (hupper i).1 hi
+      · rcases List.mem_append.mp hy with hy | hy
+        · obtain ⟨j, rfl, hj, _⟩ := hmid y hy
+          exact hrel i j (hi.trans_le hj)
+        · rcases List.mem_cons.mp hy with rfl | hy
+          · apply hbefore
+            simpa using hcd.trans_lt ((hupper i).1 hi)
+          · obtain ⟨j, rfl, hj⟩ := hrest y hy
+            exact hrel i j (by omega)
+  have htailperm : List.Perm (mid ++ b :: rest) (b :: l.drop k) := by
+    simpa [mid, rest] using
+      (List.perm_middle (a := b) (l₁ := mid) (l₂ := rest))
+  have hperm : List.Perm target (a :: b :: l) := by
+    have h₁ := (htailperm.cons a).append_left (l.take k)
+    have h₂ := List.perm_middle (a := a) (l₁ := l.take k) (l₂ := b :: l.drop k)
+    have h₃ : List.Perm (l.take k ++ b :: l.drop k) (b :: l) := by
+      simpa using (List.perm_middle (a := b) (l₁ := l.take k) (l₂ := l.drop k))
+    exact h₁.trans (h₂.trans (h₃.cons a))
+  have hln : l.Nodup :=
+    List.nodup_ofFn_ofInjective (fun _ _ h => Sum.inr.inj h)
+  have ha : a ∉ l := by simp [a, l, List.mem_ofFn]
+  have hb : b ∉ l := by simp [b, l, List.mem_ofFn]
+  have hab' : a ≠ b := by decide
+  have hbaseN : (a :: b :: l).Nodup := by simp [hab', ha, hb, hln]
+  have htargetN := hperm.nodup_iff.mpr hbaseN
+  have hall (x : ExternalInsertionTimedEvent 1 n) : x ∈ target := by
+    apply hperm.mem_iff.mpr
+    cases x with
+    | inl e => fin_cases e <;> simp [a, b]
+    | inr i => simp [l, List.mem_ofFn]
+  have hsub := (orderedExternalInsertionTimedEvents_nodup (E := 1)
+    (twoPointExternalTimes d c) σ).subperm (fun x _ => hall x)
+  have hrev := htargetN.subperm (fun x _ =>
+    orderedExternalInsertionTimedEvents_all_mem (E := 1) (twoPointExternalTimes d c) σ x)
+  have heq := List.Perm.eq_of_pairwise'
+    (orderedExternalInsertionTimedEvents_pairwise (E := 1) (twoPointExternalTimes d c) σ)
+    hsorted (hsub.antisymm hrev)
+  simpa [target, mid, rest, a, b, l, k, m] using heq
 
 variable {E₁ E₂ m n : ℕ}
 
