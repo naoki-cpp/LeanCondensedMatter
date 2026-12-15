@@ -87,7 +87,7 @@ theorem continuous_green (s : SpectralSide) : Continuous (p.green s) := by
     spectrum.notMem_iff.mp (not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero _ hs z hz)
   have hc : Continuous (fun q => algebraMap ℂ Op z - p.hamiltonianOperator q) :=
     continuous_const.sub hH
-  exact (NormedRing.inverse_continuousAt hu.unit).comp hc.continuousAt
+  exact (NormedRing.inverse_continuousAt hu.unit).comp_of_eq hc.continuousAt rfl
 
 /-- Conventional I weight multiplying −f′ at μ: RA minus the RR/AA half-sum,
 [Bonbien and Manchon, Eq. (6)](https://arxiv.org/pdf/2005.04678#page=2).
