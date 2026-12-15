@@ -311,11 +311,12 @@ test("the root uses the shared map slots and opens only the requested region", (
   assert.deepEqual(opened, []);
   root.find("button").find(button => button.className === "research-map-region").click();
   assert.deepEqual(opened, [groups[0].module]);
-  const zoom = frame.zoomIn;
+  const home = frame.home;
+  assert.ok(!root.find("button").some(node => ["+", "−"].includes(node.text())));
   const search = root.find("div").find(node => node.className === "map-search-slot");
   const [empty] = renderModuleSummary(groups, { ...options, frame, kind: "definition" }).nodes;
   assert.equal(empty, root);
-  assert.ok(empty.find("button").includes(zoom));
+  assert.ok(empty.find("button").includes(home));
   assert.ok(empty.find("div").includes(search));
   assert.match(empty.text(), /No matching declarations/);
   assert.ok(empty.find("div").some(node => node.className?.includes("research-map-stage") && node.hidden));

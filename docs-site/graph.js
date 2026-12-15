@@ -1,3 +1,4 @@
+import { bindPinchZoom } from "./pinch-zoom.js";
 import { searchCatalog } from "./catalog-search.js";
 import { buildGraphScene, loadGraphNeighborhood } from "./graph-layout.js";
 import { catalogData } from "./catalog-data.js";
@@ -5,7 +6,7 @@ import { createGraphPresentation } from "./graph-presentation.js";
 import { readExplorerLocation, writeExplorerLocation } from "./explorer-location.js";
 import { createExplorerComposition } from "./explorer-composition.js";
 import { addMapSearchSlot, createMapHeader } from "./map-header.js";
-import { ZOOM_STEP, cameraProgress, canAnimateCamera, createCameraFrames, zoomFactorForKey, zoomFactorForWheel } from "./map-zoom.js";
+import { cameraProgress, canAnimateCamera, createCameraFrames, zoomFactorForKey, zoomFactorForWheel } from "./map-zoom.js";
 import { createModuleOverview } from "./module-overview.js";
 import { createDeclarationVisibility } from "./declaration-visibility.js";
 import { declarationAllowed } from "./declaration-model.js";
@@ -1114,8 +1115,6 @@ function bindGraphNavigation() {
   new ResizeObserver(() => {
     if (state.viewBox && !ui.viewport.hidden) setGraphViewBox({ ...state.viewBox });
   }).observe(ui.viewport);
-  document.getElementById("graph-zoom-in").addEventListener("click", () => zoomGraph(ZOOM_STEP));
-  document.getElementById("graph-zoom-out").addEventListener("click", () => zoomGraph(1 / ZOOM_STEP));
   document.getElementById("graph-fit").addEventListener("click", resetGraphCamera);
   ui.viewport.addEventListener("keydown", (event) => {
     if (event.target !== ui.viewport || !state.viewBox) return;
@@ -1142,7 +1141,12 @@ function bindGraphNavigation() {
     zoomGraph(factor, event.clientX, event.clientY);
   }, { passive: false });
 
+  bindPinchZoom(ui.viewport, () => {
+    state.drag = null;
+    ui.viewport.classList.remove("dragging");
+  }, zoomGraph);
   ui.viewport.addEventListener("pointerdown", (event) => {
+    if (event.isPrimary === false) return;
     if (!state.viewBox || event.target.closest?.(".node")) return;
     stopGraphCamera();
     ui.viewport.setPointerCapture(event.pointerId);

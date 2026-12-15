@@ -1,3 +1,4 @@
+import { bindPinchZoom } from "./pinch-zoom.js";
 import { beginModuleTransition } from "./map-transition.js";
 import { catalogData } from "./catalog-data.js";
 import { appendRoadmapLinks } from "./roadmap-links.js";
@@ -6,7 +7,7 @@ import { MAP_NODE_COLORS } from "./graph-style.js";
 import { createMapNavigation } from "./map-navigation.js";
 import { createMapScene } from "./map-scene.js";
 import { addMapSearchSlot, createMapHeader } from "./map-header.js";
-import { ZOOM_STEP, canAnimateCamera, createCameraFrames, zoomFactorForKey, zoomFactorForWheel } from "./map-zoom.js";
+import { canAnimateCamera, createCameraFrames, zoomFactorForKey, zoomFactorForWheel } from "./map-zoom.js";
 import { declarationRelations, declarationSourceLink, declarationStatement } from "./declaration-details.js";
 
 const defaultWidth = 960;
@@ -52,19 +53,15 @@ function createMapFrame() {
   controls.setAttribute("role", "group");
   controls.setAttribute("aria-label", "Map view");
   const actions = {};
-  const parentControl = button("↶", () => actions.back(), "map-zoom-button");
-  const zoomOut = button("−", () => actions.zoom(1 / ZOOM_STEP), "map-zoom-button");
-  zoomOut.setAttribute("aria-label", "Zoom out");
-  const zoomIn = button("+", () => actions.zoom(ZOOM_STEP), "map-zoom-button");
-  zoomIn.setAttribute("aria-label", "Zoom in");
-  const home = button("⌂", () => actions.home(), "map-zoom-button");
-  controls.append(parentControl, zoomOut, zoomIn, home);
+  const parentControl = button("↶", () => actions.back(), "map-navigation-button");
+  const home = button("⌂", () => actions.home(), "map-navigation-button");
+  controls.append(parentControl, home);
   toolbar.append(controls);
   const surface = element("div", "map-surface");
   const footer = element("div", "map-footer");
   section.append(header, toolbar, surface, controlsSlot, legend, footer);
   return { section, heading, declarationCount, legend, surface, footer,
-    actions, parentControl, zoomOut, zoomIn, home };
+    actions, parentControl, home };
 }
 
 export function renderResearchMap(hierarchy, {
@@ -76,7 +73,7 @@ export function renderResearchMap(hierarchy, {
   const rootName = hierarchy.root.name;
   let width = defaultWidth;
   const { section, heading, declarationCount, legend, surface, footer,
-    actions, parentControl, zoomOut, zoomIn, home } = frame;
+    actions, parentControl, home } = frame;
   const stage = element("div", "research-map-stage explorer-map-stage");
   const canvas = element("canvas", "");
   canvas.tabIndex = 0;
@@ -462,7 +459,7 @@ export function renderResearchMap(hierarchy, {
 
   function setCompact(compact) {
     section.classList.toggle("is-compact", compact);
-    for (const node of [stage, zoomIn, zoomOut, legend, preview, picker]) node.hidden = compact;
+    for (const node of [stage, legend, preview, picker]) node.hidden = compact;
   }
 
   function publishSelection() {
@@ -613,6 +610,11 @@ export function renderResearchMap(hierarchy, {
     return [(event.clientX - rect.left) * width / rect.width, (event.clientY - rect.top) * height / rect.height];
   }
 
+  bindPinchZoom(stage, () => {
+    drag = null;
+    canvas.classList.remove("is-dragging");
+  }, (factor, clientX, clientY) => zoomBy(factor, ...coords({ clientX, clientY })));
+
   let touch = false;
   canvas.addEventListener("pointerdown", (event) => {
     touch = event.pointerType === "touch";
@@ -732,7 +734,6 @@ export function renderResearchMap(hierarchy, {
     event.preventDefault();
   });
   select.addEventListener("change", () => openPoint(scene.point(select.value), true));
-  actions.zoom = zoomBy;
   actions.home = returnToWholeMap;
   home.title = onReturnToOverview ? "Module overview" : "Whole map";
   home.setAttribute("aria-label", home.title);
