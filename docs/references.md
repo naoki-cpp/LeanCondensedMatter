@@ -342,6 +342,408 @@ Annotated reference list. One entry per source: full citation, what it is used f
     Bond counting, occupation restrictions, approximation errors, and the comparison
     with microscopic response require explicit hypotheses and separate Lean proofs.
 
+## Additional literature used in theorem and implementation audits
+
+The following sources support specific mathematical identities, physical conventions, or scope checks. PR links provide the exact sections and equations discussed. They are provenance, not claims that every result in each source is formalized. Where the original audit supplied only an identifier and no independently confirmed title, the descriptive label is retained pending bibliographic verification.
+
+### Response, transport and orbital currents
+
+- **Allen.** [Electron Self-Energy and Generalized Drude Formula for Infrared Conductivity of Metals](https://arxiv.org/abs/cond-mat/0407777).
+  - **Project use:** Fourier and regulator convention ([PR #7123](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7123)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Watzenböck et al..** [Long-term memory magnetic correlations in the Hubbard model: A dynamical mean-field theory analysis](https://doi.org/10.21468/SciPostPhys.12.6.184).
+  - **Project use:** Equal-energy and disconnected zero-frequency terms ([PR #6697](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6697), [PR #6972](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6972), [PR #7183](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7183)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Nourafkan and Tremblay.** [Hall and Faraday effects in interacting multi-band systems with arbitrary band topology and spin-orbit coupling](https://doi.org/10.1103/PhysRevB.98.165130).
+  - **Project use:** Source derivatives of current and contact terms ([PR #6699](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6699), [PR #7026](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7026), [PR #6539](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6539)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Seemann, Ködderitzsch, Wimmer and Ebert.** [Symmetry-imposed shape of linear response tensors](https://arxiv.org/abs/1507.04947).
+  - **Project use:** Unitary transformation of response tensors ([PR #6960](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6960), [PR #6986](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6986), [PR #6526](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6526)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Shimizu and Yuge.** [Sum Rules and Asymptotic Behaviors for Optical Conductivity of Nonequilibrium Many-Electron Systems](https://arxiv.org/abs/1101.1585).
+  - **Project use:** Instantaneous and delayed response separation ([PR #6986](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6986), [PR #7085](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7085)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Benfatto et al..** [Ward identity and optical-conductivity sum rule in the d-density wave state](https://arxiv.org/abs/cond-mat/0407443).
+  - **Project use:** Contact-term sign and static residual ([PR #7027](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7027)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Calderín et al..** [Kubo-Greenwood Electrical Conductivity Formulation and Implementation for Projector Augmented Wave Datasets](https://arxiv.org/abs/1707.08437).
+  - **Project use:** Shifted and unshifted energy denominators ([PR #7027](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7027)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Jacquod et al..** [Onsager Relations in Coupled Electric, Thermoelectric and Spin Transport: The Ten-Fold Way](https://arxiv.org/abs/1207.1629).
+  - **Project use:** Time-reversal parities in reciprocal conductances ([PR #6509](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6509)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Go et al..** [Theory of Current-Induced Angular Momentum Transfer Dynamics in Spin-Orbit Coupled Systems](https://doi.org/10.1103/PhysRevResearch.2.033401).
+  - **Project use:** Symmetrized angular-momentum flux and balance ([PR #6180](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6180), [PR #6522](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6522)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Go et al..** [Local and Global Reciprocity in Orbital-Charge-Coupled Transport](https://arxiv.org/abs/2407.00517).
+  - **Project use:** Orbital displacement and proper current ([PR #6695](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6695), [PR #6502](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6502), [PR #6180](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6180)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Aase et al..** [Orbital currents in lattice multiorbital systems: Continuity equation, torques, and RKKY interaction](https://doi.org/10.1103/PhysRevB.110.104423).
+  - **Project use:** Gauge-derived lattice currents and torque ([PR #6180](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6180)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Valet and Raimondi.** [Semiclassical kinetic theory for systems with non-trivial quantum geometry and the expectation value of physical quantities](https://arxiv.org/abs/2210.09905).
+  - **Project use:** Complete-band curvature sum rule ([PR #6553](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6553)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Mitscherling, Avdoshkin and Moore.** [Gauge-invariant projector calculus for quantum state geometry and applications to observables in crystals](https://arxiv.org/abs/2412.03637).
+  - **Project use:** Projector curvature formula and sign convention ([PR #6485](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6485), [PR #6987](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6987)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Cayssol and Fuchs.** [Topological and geometrical aspects of band theory](https://doi.org/10.1088/2515-7639/abf0b5).
+  - **Project use:** Two-band Berry curvature ([PR #6488](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6488), [PR #6479](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6479)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- [Quantum geometry in condensed matter](https://doi.org/10.1093/nsr/nwae334).
+  - **Project use:** Two-band geometry and scalar Hamiltonian shifts ([PR #6488](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6488)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Monaco, Panati, Pisante and Teufel.** [Optimal decay of Wannier functions in Chern and Quantum Hall insulators](https://arxiv.org/abs/1612.09552).
+  - **Project use:** Periodic projector versus covariant operator ([PR #6987](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6987)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Zhang and Liu.** [Fermi's golden rule: its derivation and breakdown by an ideal model](https://arxiv.org/abs/1604.06916).
+  - **Project use:** Transition probability and golden-rule limit ([PR #7124](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7124)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+### Disorder, kinetic theory and model benchmarks
+
+- **Ado, Dmitriev, Ostrovsky and Titov.** [Sensitivity of anomalous Hall effect to disorder correlations](https://arxiv.org/abs/1710.09354).
+  - **Project use:** Fermi-circle kinematics and angular scattering moments ([PR #6985](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6985), [PR #7074](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7074), [PR #7138](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7138), [PR #6523](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6523), [PR #7045](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7045), [PR #7190](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7190)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Culcer, Sekine and MacDonald.** [Inter-band coherence response to electric fields in crystals](https://doi.org/10.1103/PhysRevB.96.035106).
+  - **Project use:** Collision operator and gain-loss conservation ([PR #6393](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6393), [PR #6240](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6240), [PR #6244](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6244), [PR #7155](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7155)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Alt, Erdős and Krüger.** [The Dyson equation with linear self-energy: spectral bands, edges and cusps](https://arxiv.org/abs/1804.07752).
+  - **Project use:** Matrix Dyson equation and retarded sign convention ([PR #6504](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6504), [PR #6991](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6991)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Akzyanov.** [Bulk spin conductivity of three-dimensional topological insulator](https://arxiv.org/abs/2012.15109).
+  - **Project use:** Ordering of SCBA self-energy and Dyson products ([PR #6991](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6991)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Pokorný and Janiš.** [Vertex corrections to the mean-field electrical conductivity in strongly disordered electron systems](https://arxiv.org/abs/1209.6128).
+  - **Project use:** Disconnected propagation versus vertex corrections ([PR #7021](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7021), [PR #7162](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7162)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Šipr et al..** [Transport properties of doped permalloy via ab-initio calculations: effect of the host disorder](https://arxiv.org/abs/1909.06066).
+  - **Project use:** Ordered two-Green covariance and vertex contributions ([PR #7090](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7090)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Das Sarma and Hwang.** [Mobility versus quality in 2D semiconductor structures](https://arxiv.org/abs/1403.4256).
+  - **Project use:** Quantum lifetime distinguished from transport relaxation ([PR #7007](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7007), [PR #7062](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7062)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Horsell et al..** [Mesoscopic conductance fluctuations in graphene](https://arxiv.org/abs/0902.0904).
+  - **Project use:** Thermal energy weighting by the Fermi derivative ([PR #6909](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6909)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Lenz and Veselić.** [Hamiltonians on discrete structures: Jumps of the integrated density of states and uniform convergence](https://arxiv.org/abs/0709.2836).
+  - **Project use:** Right-continuous integrated density of states ([PR #7057](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7057)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Efrat and Schwartz.** [Full reduction of large finite random Ising systems by RSRG](https://arxiv.org/abs/cond-mat/0212602).
+  - **Project use:** Connected correlations before disorder averaging ([PR #6907](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6907), [PR #7052](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7052)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Onoda, Sugimoto and Nagaosa.** [Intrinsic vs. extrinsic anomalous Hall effect in ferromagnets](https://arxiv.org/abs/cond-mat/0605580).
+  - **Project use:** Transport regime and anomalous Hall mechanisms ([PR #7141](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7141)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Onoda, Sugimoto and Nagaosa.** [Quantum transport theory of anomalous electric, thermoelectric, and thermal Hall effects in ferromagnets](https://arxiv.org/abs/0712.0210).
+  - **Project use:** Transport formula and model-specific conventions ([PR #7009](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7009)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Marsiglio and Pavelich.** [The tight-binding formulation of the Kronig-Penney model](https://doi.org/10.1038/s41598-017-17223-2).
+  - **Project use:** Above-barrier continuation and sign of the transfer relation ([PR #6910](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6910)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Piraud, Pezzé and Sanchez-Palencia.** [Disorder transport reference (arXiv:1211.5872)](https://arxiv.org/abs/1211.5872).
+  - **Project use:** Configuration resolvent versus disorder average ([PR #6981](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6981), [PR #7138](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7138)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Grimaldi, Cappelluti and Marsiglio.** [Rashba transport reference (arXiv:cond-mat/0512210)](https://arxiv.org/abs/cond-mat/0512210).
+  - **Project use:** Bare versus dressed current vertex ([PR #7059](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7059)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+### Quantum statistics, Fock spaces and quantum information
+
+- **Dereziński.** [Introduction to Representations of the CCR and CAR](https://arxiv.org/abs/math-ph/0511030).
+  - **Project use:** CAR, CCR, additive second quantization and creation commutators ([PR #7170](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7170), [PR #7139](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7139), [PR #6508](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6508), [PR #7176](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7176), [PR #7181](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7181), [PR #7182](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7182)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Bravyi and Kitaev.** [Fermionic quantum computation](https://arxiv.org/abs/quant-ph/0003137).
+  - **Project use:** Ordered occupation action and fermionic signs ([PR #6917](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6917)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Schönhammer.** [Deviations from Wick's theorem in the canonical ensemble](https://arxiv.org/abs/1707.05111).
+  - **Project use:** Grand-canonical KMS ratio and canonical Wick boundary ([PR #7186](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7186), [PR #7199](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7199), [PR #7157](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7157)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Tsutsui and Kita.** [Quantum Correlations of Ideal Bose and Fermi Gases in the Canonical Ensemble](https://arxiv.org/abs/1610.03617).
+  - **Project use:** Canonical to grand-canonical sector weighting ([PR #6704](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6704)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Dierckx, Fannes and Pogorzelska.** [Fermionic Quasi-free States and Maps in Information Theory](https://arxiv.org/abs/0709.1061).
+  - **Project use:** One-particle symbol and creation-annihilation order ([PR #7091](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7091)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Lewin, Nam and Rougerie.** [Derivation of nonlinear Gibbs measures from many-body quantum mechanics](https://arxiv.org/abs/1410.0335).
+  - **Project use:** Occupation-sector bounds and falling factorials ([PR #7143](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7143), [PR #7175](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7175), [PR #7184](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7184), [PR #7181](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7181), [PR #7182](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7182)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Robinson.** [Bosonic Fock-space reference (arXiv:1204.0712)](https://arxiv.org/abs/1204.0712).
+  - **Project use:** Creation norms and particle-number cutoff ([PR #7146](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7146), [PR #7175](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7175), [PR #7176](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7176), [PR #7184](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7184)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **König and Hucht.** [Newton series expansion of bosonic operator functions](https://arxiv.org/abs/2008.11139).
+  - **Project use:** Number-operator functions and falling factorials ([PR #6978](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6978)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Kugler, Lee and von Delft.** [Multipoint correlation functions: spectral representation and numerical evaluation](https://arxiv.org/abs/2101.00707).
+  - **Project use:** Imaginary-time ordering and fermionic permutation signs ([PR #7185](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7185)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Ruskai.** [Inequalities for Quantum Entropy: A Review with Conditions for Equality](https://arxiv.org/abs/quant-ph/0205064).
+  - **Project use:** Klein inequality and equality criterion ([PR #6956](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6956)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Jakšić, Ogata, Pautrat and Pillet.** [Entropic Fluctuations in Quantum Statistical Mechanics](https://web.ma.utexas.edu/mp_arc/c/11/11-99.pdf#page=43).
+  - **Project use:** Gibbs variational principle and uniqueness ([PR #6984](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6984)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Facchi, Ferro, Marmo and Pascazio.** [Defining quantumness via the Jordan product](https://arxiv.org/abs/1309.4635).
+  - **Project use:** Jordan associator and Lie bracket conventions ([PR #6442](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6442)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Ciaglia et al..** [Differential Geometric Aspects of Parametric Estimation Theory for States on Finite-Dimensional C*-Algebras](https://pmc.ncbi.nlm.nih.gov/articles/PMC7712486/).
+  - **Project use:** Positive normalized states versus arbitrary functionals ([PR #6452](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6452)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Haapasalo and Pellonpää.** [Optimal quantum observables](https://arxiv.org/abs/1705.03636).
+  - **Project use:** Coarse-graining of observables ([PR #6992](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6992)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Gudder.** [Coarse-Graining of Observables](https://arxiv.org/abs/2109.07019).
+  - **Project use:** Observable coarse-graining ([PR #6992](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6992)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Watrous.** [The Theory of Quantum Information](https://cs.uwaterloo.ca/~watrous/TQI/TQI.double.pdf).
+  - **Project use:** Finite quantum-information operator identities ([PR #7024](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7024)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Preskill.** [Quantum Information, Chapter 2](https://www.preskill.caltech.edu/ph219/chap2_15.pdf).
+  - **Project use:** Orthogonal spectral mixtures ([PR #7063](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7063)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Arovas.** [Lecture Notes on Thermodynamics and Statistical Mechanics, Chapter 5](https://courses.physics.ucsd.edu/2025/Spring/physics210a/LECTURES/CH05.pdf).
+  - **Project use:** Ideal gas occupations, chemical potential and sector traces ([PR #7091](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7091), [PR #7023](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7023), [PR #6550](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6550)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Tong.** [Statistical Physics](https://www.damtp.cam.ac.uk/user/tong/statphys/sp.pdf).
+  - **Project use:** Canonical free-energy convention ([PR #7023](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7023)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- [Quantum Statistics, Chapter 4](https://www.nhn.ou.edu/~milton/p5163/chap4.pdf).
+  - **Project use:** Stationary states and Heisenberg/Liouville pictures ([PR #7116](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7116)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- [Second Quantization of Identical Bosons](https://web2.ph.utexas.edu/~vadim/Classes/2022f/bosons.pdf).
+  - **Project use:** Normal-ordered two-body interaction and coefficient conventions ([PR #7126](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7126)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+### Combinatorics, diagrams and mathematical foundations
+
+- **Rota.** [On the Foundations of Combinatorial Theory I. Theory of Möbius Functions](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/rota1.pdf).
+  - **Project use:** Möbius inversion and interval transport ([PR #6965](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6965), [PR #6402](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6402)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Speed.** [Cumulants and partition lattices](https://doi.org/10.1111/j.1467-842X.1983.tb00391.x).
+  - **Project use:** Partition-lattice cumulants ([PR #6407](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6407), [PR #6447](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6447), [PR #6370](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6370), [PR #6379](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6379)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Zwiernik.** [L-cumulants, L-cumulant embeddings and algebraic statistics](https://arxiv.org/abs/1011.1722).
+  - **Project use:** Upper partition intervals ([PR #6549](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6549)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Ardila.** [Algebraic and Geometric Methods in Enumerative Combinatorics](https://fardila.com/Clase/AC/algmethods.pdf).
+  - **Project use:** Product decomposition of partition intervals ([PR #6389](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6389)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Sagan.** [Combinatorics: The Art of Counting](https://users.math.msu.edu/users/bsagan/Books/Aoc/GSM210.pdf).
+  - **Project use:** Finite combinatorial counting identities ([PR #7077](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7077)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Chen, Deng, Du, Stanley and Yan.** [Crossings and Nestings of Matchings and Partitions](https://arxiv.org/abs/math/0501230).
+  - **Project use:** Maximum crossing family versus pairwise crossing statistic ([PR #6356](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6356), [PR #6448](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6448), [PR #6279](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6279)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Eisenkölbl, Ishikawa and Zeng.** [A one-parameter generalization of Pfaffians](https://arxiv.org/abs/1311.6691).
+  - **Project use:** Pairwise crossing count ([PR #6356](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6356)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **K.-T. Chen.** [Iterated Integrals and Exponential Homomorphisms](https://doi.org/10.1112/plms/s3-4.1.502).
+  - **Project use:** Shuffle identities for iterated integrals ([PR #6354](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6354)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Stanley.** [Some remarks on sign-balanced and maj-balanced posets](https://arxiv.org/abs/math/0211113).
+  - **Project use:** Inversion parity ([PR #6354](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6354)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Polyak.** [Feynman diagrams for pedestrians and mathematicians](https://arxiv.org/abs/math/0406251).
+  - **Project use:** Half-edge pairing, loops and parallel lines ([PR #6361](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6361)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Kaufmann and Ward.** [Feynman Categories](https://arxiv.org/abs/1312.1269).
+  - **Project use:** Flags, incidence and disjoint unions ([PR #7109](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7109), [PR #7100](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7100), [PR #7187](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7187)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Lin and Lindsey.** [Bold Feynman diagrams and the Luttinger–Ward formalism, Part I](https://math.berkeley.edu/~linlin/publications/BoldDiagram_Part1.pdf).
+  - **Project use:** One-particle irreducibility under line deletion ([PR #7187](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7187)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Laenen, Magnea, Stavenga and White.** [On next-to-eikonal exponentiation](https://arxiv.org/abs/1007.0624).
+  - **Project use:** Replica assignments to disconnected components ([PR #7173](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7173)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Effros and Popa.** [Feynman Diagrams and Wick Products Associated with q-Fock spaces](https://arxiv.org/abs/math/0303045).
+  - **Project use:** Crossing-weighted pairing ([PR #7032](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7032)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Stembridge.** [Nonintersecting paths, Pfaffians, and plane partitions](https://www.mat.univie.ac.at/~kratt/bedlewo/stemb-nonint.pdf).
+  - **Project use:** Matching sign from crossing edge pairs ([PR #7128](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7128)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Etingof.** [Geometry and Quantum Field Theory, MIT 18.238, week 3](https://ocw.mit.edu/courses/18-238-geometry-and-quantum-field-theory-spring-2023/mit18_238_s23_week03.pdf).
+  - **Project use:** Connected vacuum diagrams in the formal logarithm ([PR #6694](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6694), [PR #6500](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6500)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Nayak.** [Quantum Condensed Matter Physics](https://muellergroup.lassp.cornell.edu/Basic_Training_Spring_2013/Field_Theory_files/nayak_notes.pdf).
+  - **Project use:** Disconnected-component factorization ([PR #7127](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7127)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Diestel.** [Graph Theory, 3rd ed. (2005)](https://bpb-us-w2.wpmucdn.com/u.osu.edu/dist/0/72768/files/2020/02/Reinhard_Diestel2005III.pdf).
+  - **Project use:** Walks, components and bridges ([PR #6361](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6361), [PR #7109](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7109)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Spielman.** [Spectral and Algebraic Graph Theory](https://cs-www.cs.yale.edu/homes/spielman/sagt/sagt.pdf).
+  - **Project use:** Weighted edge-difference forms and cycle graph ([PR #6989](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6989)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Vignat and Bhatnagar.** [An extension of Wick's theorem](https://arxiv.org/abs/0709.1999).
+  - **Project use:** Uniform-sphere pairing moments ([PR #7070](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7070)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **NIST.** [Digital Library of Mathematical Functions](https://dlmf.nist.gov/).
+  - **Project use:** Bessel identities (§§5.4, 10.4, 10.8, 10.9) and Stirling numbers (§26.8) ([PR #6970](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6970), [PR #7152](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7152), [PR #6408](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6408), [PR #6382](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6382), [PR #6387](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6387), [PR #6287](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6287), [PR #7173](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7173)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Teschl.** [Mathematical Methods in Quantum Mechanics](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf).
+  - **Project use:** Unbounded operator domains and adjoints ([PR #6437](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6437), [PR #7126](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7126), [PR #7084](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7084)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Teschl.** [Ordinary Differential Equations and Dynamical Systems](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf).
+  - **Project use:** Scalar linear flow and uniqueness ([PR #7073](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7073)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Engel and Nagel.** [One-Parameter Semigroups for Linear Evolution Equations](https://www.math.uni-tuebingen.de/de/forschung/agfa/members/engel-nagel_one-parameter-semigroups.pdf).
+  - **Project use:** Shifted semigroup bounds and Laplace resolvent ([PR #7078](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7078)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Neeb.** [Operator Algebras](https://www.math.fau.de/wp-content/uploads/2024/01/opalg.pdf).
+  - **Project use:** Operator algebra identities ([PR #6977](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6977)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Garcia, Prodan and Putinar.** [Mathematical and physical aspects of complex symmetric operators](https://arxiv.org/abs/1404.1304).
+  - **Project use:** Conjugations and polarization ([PR #6998](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6998)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Uhlmann.** [Anti- (Conjugate) Linearity](https://arxiv.org/abs/1507.06545).
+  - **Project use:** Antilinear adjoints and compositions ([PR #6998](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6998)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Kriegl.** [Lecture notes (2008), §1.5, Testing with functionals](https://www.mat.univie.ac.at/~kriegl/Skripten/2008SSa.pdf).
+  - **Project use:** Scalarwise testing and differentiability ([PR #6446](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6446)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- [General weak topologies and duality, §VI.1](https://www.karlin.mff.cuni.cz/~kalenda/data/fa116e-6.pdf).
+  - **Project use:** Weak topology induced by a dual ([PR #6446](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6446)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Kobayashi et al..** [Information geometry of dynamics on graphs and hypergraphs](https://doi.org/10.1007/s41884-023-00125-w).
+  - **Project use:** Graph and hypergraph dynamics ([PR #6454](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6454)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- [Calculus, Gauge Theory and Noncommutative Worlds](https://doi.org/10.3390/sym14030430).
+  - **Project use:** Commutator derivation and Leibniz rule ([PR #6268](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6268)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+### Crystallography, lattice models and magnetism
+
+- **Ashcroft and Mermin.** [Solid State Physics (1976), Chapter 5](https://www.eg.bucknell.edu/~phys310/experiments/xray/ASHCROFT.pdf).
+  - **Project use:** Reciprocal lattice pairing convention ([PR #6499](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6499)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **IUCr.** [International Tables for Crystallography, Vol. A](https://it.iucr.org/Ac/ch1o3v0001/sec1o3o2o5/).
+  - **Project use:** Reciprocal lattices, crystallographic pairing and allowed rotation traces (§§1.3.2.5, 1.3.3) ([PR #6482](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6482), [PR #6477](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6477), [PR #6988](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6988), [PR #7011](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7011), [PR #7025](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7025)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **IUCr.** [Metric tensor and symmetry operations in crystallography](https://www.iucr.org/what-we-do/education/pamphlets/metric-tensor-and-symmetry-operations-in-crystallography).
+  - **Project use:** Metric and lattice symmetry conventions ([PR #6375](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6375)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Janssen et al..** [IUCr nomenclature report, Part II, Acta Cryst. A58 (2002)](https://doi.org/10.1107/S010876730201379X).
+  - **Project use:** Arithmetic holohedry and lattice symmetry terminology ([PR #6468](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6468), [PR #6980](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6980)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Bright, Cooper and Kurlin.** [Geographic style maps for two-dimensional lattices](https://doi.org/10.1107/S2053273322010075).
+  - **Project use:** Reduced non-acute cells ([PR #6464](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6464)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Kurlin.** [Mathematics of 2-dimensional lattices](https://arxiv.org/abs/2201.05150).
+  - **Project use:** Mirror symmetry of reduced lattice invariants ([PR #6950](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6950)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- [Involutions of the general linear group GL₂ over a subring of the field Q (2019)](https://geodesic.mathdoc.fr/item/VTGU_2019_62_a1/).
+  - **Project use:** Integral conjugacy of involutions ([PR #6392](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6392)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Kannan.** [Algorithmic geometry of numbers (1987)](https://cs-www.cs.yale.edu/homes/kannan/Papers/annualreviews.pdf).
+  - **Project use:** Gauss lattice reduction ([PR #6419](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6419)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **TU Delft.** [Open Solid State Notes: X-ray solutions](https://solidstate.quantumtinkerer.tudelft.nl/10_xray_solutions/).
+  - **Project use:** First Brillouin zone and Wigner–Seitz cell ([PR #6477](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6477)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Liu, Xiong and Wang.** [Projected Holstein-Primakoff boson representation of quantum spins for spin wave theory](https://arxiv.org/abs/2509.26607).
+  - **Project use:** Exchange bond count, Fourier convention and projected bosons ([PR #6696](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6696), [PR #7056](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7056), [PR #6538](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6538)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Littlejohn.** [Physics 221A, Notes 12: Spin rotations](https://bohr.physics.berkeley.edu/classes/221/notes/spinrot.pdf).
+  - **Project use:** Determinant-one spin rotation ([PR #6995](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6995)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Karbach and Müller.** [Introduction to the Bethe ansatz I](https://arxiv.org/abs/cond-mat/9809162).
+  - **Project use:** Heisenberg ring conventions ([PR #7014](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7014)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
+- **Karbach, Hu and Müller.** [Introduction to the Bethe ansatz II](https://arxiv.org/abs/cond-mat/9809163).
+  - **Project use:** Bethe ansatz continuation ([PR #7014](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7014)).
+  - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
+
 ## Lean / Mathlib resources
 
 (To be filled)
