@@ -218,8 +218,13 @@ test("roadmap renders progress scopes, expands results and refreshes filters", (
   renderRoadmap(section, { tracks: { A: { name: "Alpha" }, B: { name: "Beta" } },
     statuses: { idea: "Planned", proved: "Done" }, targets });
   assert.equal(section.find("li").length, 5);
-  section.find("button")[0].click();
+  section.find("button").find(item => item.textContent.startsWith("Show all")).click();
   assert.equal(section.find("li").length, 6);
+  const field = section.find("button").find(item => item.textContent === "Math");
+  field.click();
+  assert.equal(field.getAttribute("aria-pressed"), "true");
+  field.click();
+  assert.equal(field.getAttribute("aria-pressed"), "false");
   const search = section.find("input")[0];
   search.value = "r4";
   search.input();
@@ -252,7 +257,7 @@ test("roadmap appends near the last row and ignores obsolete filter callbacks", 
   }));
   renderRoadmap(section, { tracks: {}, statuses: {}, targets });
   const first = section.find("li")[0];
-  assert.equal(section.find("button")[0].hidden, true);
+  assert.equal(section.find("button").find(item => item.textContent.startsWith("Show all")).hidden, true);
   notify([{ isIntersecting: false }]);
   assert.equal(section.find("li").length, 5);
   notify([{ isIntersecting: true }]);

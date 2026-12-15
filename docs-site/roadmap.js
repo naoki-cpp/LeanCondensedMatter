@@ -81,6 +81,55 @@ function selector(label, options) {
   return select;
 }
 
+function areaIndex(targets, areas, selectArea) {
+  const panel = element("div");
+  panel.className = "area-index";
+  const chart = element("div");
+  chart.className = "area-chart";
+  const reset = element("button", String(targets.length));
+  reset.type = "button";
+  reset.append(element("small", "All targets"));
+  reset.addEventListener("click", () => selectArea(""));
+  chart.append(reset);
+  const fields = element("div");
+  fields.append(element("h3", "Browse by field"));
+  const colors = ["#337768", "#bc743f", "#557cb3", "#98658e", "#77a78a", "#cba14b"];
+  const groups = areas.map(key => ({
+    key, count: targets.filter(target => target.areas.includes(key)).length,
+  })).sort((a, b) => b.count - a.count);
+  const total = groups.reduce((sum, group) => sum + group.count, 0);
+  const stops = [];
+  let angle = 0;
+  for (const [i, group] of groups.entries()) {
+    const color = colors[i % colors.length];
+    group.end = angle + group.count / total * 360;
+    stops.push(color + " " + angle + "deg " + group.end + "deg");
+    angle = group.end;
+    const item = element("button", group.key.replace(/([a-z])([A-Z])/g, "$1 $2"));
+    item.type = "button";
+    item.style.borderLeftColor = color;
+    item.append(element("strong", String(group.count)));
+    item.addEventListener("click", () => selectArea(group.key));
+    fields.append(item);
+    group.button = item;
+  }
+  chart.style.background = "conic-gradient(" + stops.join(",") + ")";
+  chart.addEventListener("click", event => {
+    if (event.target !== chart) return;
+    const box = chart.getBoundingClientRect();
+    const x = event.clientX - box.left - box.width / 2;
+    const y = event.clientY - box.top - box.height / 2;
+    const degrees = (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;
+    selectArea(groups.find(group => degrees < group.end).key);
+  });
+  fields.append(element("small", "A target can belong to several fields."));
+  panel.append(chart, fields);
+  panel.hidden = !groups.length;
+  return { panel, mark(value) {
+    for (const group of groups) group.button.setAttribute("aria-pressed", String(value === group.key));
+  } };
+}
+
 export function renderRoadmap(section, { tracks, statuses, targets, references = {} }) {
   const filters = element("div");
   filters.className = "roadmap-filters";
@@ -96,7 +145,21 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
   search.type = "search";
   search.placeholder = "Search by ID, topic, module or declaration…";
   search.setAttribute("aria-label", "Search research targets");
-  filters.append(search, track, status, area, count);
+  const order = selector("Target ID", [["title", "Title A–Z"], ["open", "Most open milestones"]]);
+  order.setAttribute("aria-label", "Sort targets");
+  order.addEventListener("change", () => update());
+  const index = areaIndex(targets, areas, key => {
+    area.value = key && area.value === key ? "" : key;
+    update();
+    search.focus({ preventScroll: true });
+    filters.scrollIntoView?.({ block: "start" });
+  });
+  const progress = element("p");
+  progress.className = "roadmap-progress";
+  const steps = targets.flatMap(target => target.milestones);
+  progress.textContent = steps.length + " milestones · " + Object.keys(statuses).map(key =>
+    steps.filter(step => step.status === key).length + " " + (key === "idea" ? "ideas" : key)).join(" · ");
+  filters.append(search, track, status, area, order, count);
   search.addEventListener("input", () => update());
   const description = element("p");
   const list = element("ul");
@@ -116,6 +179,12 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
       [target.id, target.title, target.details.label, target.details.path, ...target.areas,
         ...target.tracks.map(key => tracks[key].name), ...target.milestones.flatMap(step => [step.status, step.scope]),
         ...(references[target.id] ?? [])].join(" ").toLowerCase().includes(query));
+    index.mark(area.value);
+    if (order.value === "title") matches.sort((a, b) => a.title.localeCompare(b.title));
+    if (order.value === "open") {
+      const open = target => target.milestones.filter(step => step.status !== "proved").length;
+      matches.sort((a, b) => open(b) - open(a));
+    }
     count.textContent = matches.length + (matches.length === 1 ? " target" : " targets");
     description.textContent = [track.value && tracks[track.value].scope,
       status.value && statuses[status.value]].filter(Boolean).join(" · ");
@@ -163,7 +232,7 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
   });
   status.addEventListener("change", () => update());
   expand.addEventListener("click", () => appendRows(matches.length));
-  section.replaceChildren(filters, description, list, expand);
+  section.replaceChildren(index.panel, progress, filters, description, list, expand);
   update();
 }
 
