@@ -629,7 +629,7 @@
     },
     {
       "id": "R029",
-      "title": "Finite-volume Kubo–Bastin response and regularized Středa identity",
+      "title": "Finite-volume Lehmann response and static Bastin–Středa identity",
       "tracks": [
         "A",
         "C",

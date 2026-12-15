@@ -249,15 +249,14 @@
     "Math.Analysis.Dyson.EvolutionProperties"
   ],
   "docs/roadmaps/transport.md#proved-clean-response-chain": [
-    "infiniteTimeAdiabaticResponse_eq_bastinSpectral",
+    "infiniteTimeAdiabaticResponse_eq_lehmannResolvent",
     "infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable",
     "TracedStredaAnalyticData",
     "RegularizedStredaRepresentation.response_eq_energyIntegral",
     "QuantumTheory.LinearResponse.Response.KuboFormula",
     "QuantumTheory.LinearResponse.Frequency.InfiniteTime",
-    "Transport.KuboBastin.Finite",
-    "Transport.KuboBastin.CommonEnergy",
-    "Transport.KuboBastin.Occupation",
+    "Transport.LehmannResolvent.Finite",
+    "Transport.LehmannResolvent.Occupation",
     "Transport.FiniteConductivityTable.Eigenbasis",
     "QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Limits",
     "Transport.Streda.Integration",
