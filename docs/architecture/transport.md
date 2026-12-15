@@ -44,7 +44,7 @@ Transport/
 │                  finite Lehmann + contact + positive-volume E-field normalization
 ├── FiniteConductivityTable/Eigenbasis.lean
 │                  statistics-independent eigenbasis/channel-to-scalar adapter
-├── Reciprocity/   operator time-reversal covariance and finite-time Kubo conductivity
+├── OnsagerCasimir.lean   signed reciprocity of normalized transport coefficients
 ├── Scattering/    physical angular scattering weights
 ├── Resolvent/     signed spectral regulator, physical spectral sides, self-energy algebra
 ├── Spectral/      response-neutral adapters from supplied spectral data to resolvent algebra
@@ -54,10 +54,10 @@ Transport/
 └── Disorder/      exact finite disorder, Green operators, Born, SCBA, ladder algebra
 ```
 
-`Transport.Reciprocity.Data` owns transport-specific microscopic time-reversal hypotheses;
-`Transport.Reciprocity.Kubo` derives signed finite-time mixed-observable reciprocity from the canonical
-Kubo susceptibility and finite-time adiabatic transform. Independent contacts must
-satisfy the signed exchange law. Unsigned reciprocity holds exactly when nonzero
+`QuantumTheory.LinearResponse.TimeReversal` derives signed exchange of the Kubo
+susceptibility from antiunitary covariance and stationarity, without a transport model.
+`Transport.OnsagerCasimir` applies it to normalized finite-time conductivities. The finite-time proof
+assumes signed covariance of the independent contacts. Unsigned reciprocity holds exactly when nonzero
 coefficients connect equal parities, including the all-odd charge-current case.
 For displacement-conjugate forces, `displacementForceResponse_reverse` instead derives
 the contact from the measured displacement and source using `ResponseChannel.ofDisplacement`.
@@ -146,7 +146,7 @@ and conditional improper limits without a physical momentum measure.
 
 ## Resolvent and response boundary
 
-`QuantumTheory.LinearResponse.RetardedSusceptibility` owns the commutator and causal kernels,
+`QuantumTheory.LinearResponse.Response.RetardedSusceptibility` owns the commutator and causal kernels,
 their stationarity laws, and linearity in the measured observable. It depends on the expectation
 and free-dynamics interface rather than perturbative derivation. `ResponseChannel` consumes this
 kernel directly. `KuboFormula` derives the contact from an arbitrary differentiable observable

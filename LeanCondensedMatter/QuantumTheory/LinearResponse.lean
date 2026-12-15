@@ -20,6 +20,7 @@ import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.FiniteTime
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Integrability
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.LimitOrder
+import LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal
 
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann
 
