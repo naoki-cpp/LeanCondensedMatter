@@ -100,7 +100,10 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
       const typeDependencies = (row.typeDependencies ?? []).map(reference);
       const valueDependencies = (row.valueDependencies ?? []).map(reference);
       return { ...row, name: reference(row.name), module, sourceCommit: group.sourceCommit,
-        sourceFile: Object.hasOwn(row, "sourceFile") ? row.sourceFile : module.replaceAll(".", "/") + ".lean",
+        sourceFile: module.replaceAll(".", "/") + ".lean",
+        sourceLine: Number.isInteger(row.sourceLine) ? row.sourceLine : null,
+        declarationStartLine: Number.isInteger(row.declarationStartLine) ? row.declarationStartLine : null,
+        sourceEndLine: Number.isInteger(row.sourceEndLine) ? row.sourceEndLine : null,
         typeDependencies, valueDependencies,
         dependencies: [...new Set([...typeDependencies, ...valueDependencies])].sort(),
         dependents: (row.dependents ?? []).map(reference),
@@ -117,17 +120,8 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
     return rows;
   }
 
-  function shardPath(entry) {
-    return entry.detailShard ?? null;
-  }
-
-  function textShardPath(entry) {
-    return entry.originalShard ?? null;
-  }
-
   function hasDeferredStatement(entry) {
-    return Boolean(textShardPath(entry)) ||
-      (!Object.hasOwn(entry, "structuredStatement") && Boolean(shardPath(entry)));
+    return Boolean(entry.originalShard);
   }
 
   async function loadShard(path, directory) {
@@ -156,23 +150,19 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
     return requests.get(path);
   }
 
-  async function statement(entry) {
-    if (Object.hasOwn(entry, "structuredStatement") || !shardPath(entry)) {
-      return entry.structuredStatement ?? null;
-    }
-    const rows = await loadShard(shardPath(entry), "declaration-details");
-    return Object.hasOwn(rows, entry.name) ? rows[entry.name] : null;
+  async function statement({ name, detailShard }) {
+    if (!detailShard) return null;
+    const rows = await loadShard(detailShard, "declaration-details");
+    return Object.hasOwn(rows, name) ? rows[name] : null;
   }
 
-  async function originalStatement(entry) {
-    if (!textShardPath(entry)) return entry.statement;
-    const path = textShardPath(entry);
-    const rows = await loadShard(path, "declaration-statements");
-    if (!Object.hasOwn(rows, entry.name) || typeof rows[entry.name] !== "string") {
-      requests.delete(path);
+  async function originalStatement({ name, originalShard }) {
+    const rows = await loadShard(originalShard, "declaration-statements");
+    if (!Object.hasOwn(rows, name) || typeof rows[name] !== "string") {
+      requests.delete(originalShard);
       throw new Error("original Lean statement is missing");
     }
-    return rows[entry.name];
+    return rows[name];
   }
 
   async function presentation(entry) {

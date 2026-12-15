@@ -139,7 +139,7 @@ def compact_json(value):
 
 # The Explorer is a projection of the full audit, not another audit artifact.
 EXPLORER_FIELDS = (
-    "kind", "generated", "docString", "sourceUrl",
+    "kind", "generated", "docString",
     "declarationStartLine", "sourceLine", "sourceEndLine", "axioms",
     "terminal", "compiledConsumerCount", "singleCompiledConsumer",
     "retainedMention", "completedMention",
@@ -225,8 +225,6 @@ def write_region_indexes(declarations, destination, structured_modules, statemen
             module = declaration["module"]
             row["name"] = ids[declaration["name"]]
             row["module"] = module_ids[module]
-            if declaration.get("sourceFile") != module.replace(".", "/") + ".lean":
-                row["sourceFile"] = declaration.get("sourceFile")
             for key in ("typeDependencies", "valueDependencies", "dependents", "compiledConsumers"):
                 if declaration.get(key):
                     row[key] = [ids[name] for name in declaration[key]]

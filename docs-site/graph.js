@@ -126,21 +126,6 @@ function element(tag, className = "", text = "") {
   return node;
 }
 
-function normalizeEntry(entry) {
-  return {
-    ...entry,
-    directWrapperOf: entry.directWrapperOf ?? null,
-    dependencies: Array.isArray(entry.dependencies) ? entry.dependencies : [],
-    dependents: Array.isArray(entry.dependents) ? entry.dependents : [],
-    compiledConsumers: Array.isArray(entry.compiledConsumers) ? entry.compiledConsumers : [],
-    sourceUrl: typeof entry.sourceUrl === "string" ? entry.sourceUrl : null,
-    sourceFile: typeof entry.sourceFile === "string" ? entry.sourceFile : null,
-    sourceLine: Number.isInteger(entry.sourceLine) ? entry.sourceLine : null,
-    declarationStartLine: Number.isInteger(entry.declarationStartLine) ? entry.declarationStartLine : null,
-    sourceEndLine: Number.isInteger(entry.sourceEndLine) ? entry.sourceEndLine : null,
-  };
-}
-
 function shortModule(moduleName) {
   const prefix = "LeanCondensedMatter.";
   return moduleName.startsWith(prefix) ? moduleName.slice(prefix.length) : moduleName;
@@ -757,7 +742,7 @@ function regionGroup(moduleName) {
 function loadRegionRows(group) {
   if (!regionRows.has(group.path)) {
     const request = catalogData.region(group).then((entries) =>
-      new Map(entries.map((entry) => [entry.name, normalizeEntry(entry)])))
+      new Map(entries.map((entry) => [entry.name, entry])))
       .catch((error) => { regionRows.delete(group.path); throw error; });
     regionRows.set(group.path, request);
   }
