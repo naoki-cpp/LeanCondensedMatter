@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic
 import LeanCondensedMatter.Math.Analysis.Fourier.OscillatoryIntegral
+import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels
 import LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent
 

@@ -1,4 +1,5 @@
-import LeanCondensedMatter.Models.MassiveDirac.Vertex.PauliRung
+import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
+import LeanCondensedMatter.Transport.Disorder.PauliRung
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent
@@ -61,7 +62,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
     inPlaneIsotropicMatrix_apply_x_x, inPlaneIsotropicMatrix_apply_y_x,
     inPlaneLadderBareXSource, inPlaneCoefficientVector,
     Matrix.cons_val_zero, Matrix.cons_val_one]
-  unfold pauliRungAngularCoefficient pauliSandwichInPlaneCoefficients
+  unfold pauliRungAngularCoefficient InternalSpace.pauliSandwichInPlaneCoefficients
     finiteCutoffContinuumBornDysonScalarCoefficient
     finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.pauliAxisComponent
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, mul_one, sub_zero]
@@ -116,7 +117,7 @@ theorem finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIn
         inPlaneIsotropicMatrix_apply_y_x, inPlaneIsotropicMatrix_apply_y_y,
         inPlaneLadderBareXSource, inPlaneCoefficientVector,
         Matrix.cons_val_zero, Matrix.cons_val_one,
-        mul_zero, pauliRungAngularCoefficient, pauliSandwichInPlaneCoefficients, sub_self]
+        mul_zero, pauliRungAngularCoefficient, InternalSpace.pauliSandwichInPlaneCoefficients, sub_self]
       ring
     _ = _ := by
       dsimp only

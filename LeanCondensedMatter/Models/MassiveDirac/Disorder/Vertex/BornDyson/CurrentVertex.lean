@@ -1,7 +1,9 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
+import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
-import LeanCondensedMatter.Models.MassiveDirac.Vertex.PauliRung
+import LeanCondensedMatter.Transport.Disorder.PauliRung
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -36,7 +38,7 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
+open InternalSpace QuantumTheory.Transport
 open MeasureTheory
 open scoped Interval
 
@@ -71,7 +73,7 @@ noncomputable def finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRu
     finiteCutoffContinuumBornDysonGreenOperator
         .retarded v m (p * Real.cos θ) (p * Real.sin θ)
         probeEnergy broadening disorderStrength hbar pMax *
-      inPlanePauliVertexOperator coefficients *
+      inPlanePauliOperator coefficients *
       finiteCutoffContinuumBornDysonGreenOperator
         .advanced v m (p * Real.cos θ) (p * Real.sin θ)
         probeEnergy broadening disorderStrength hbar pMax
@@ -82,7 +84,7 @@ theorem finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRungAction_e
     (coefficients : InPlaneCoefficientVector) :
     finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRungAction
         v m p probeEnergy broadening disorderStrength hbar pMax coefficients =
-      inPlanePauliVertexOperator
+      inPlanePauliOperator
         (inPlaneLadderAction
           (finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector
             v m p probeEnergy broadening disorderStrength hbar pMax)
@@ -90,7 +92,7 @@ theorem finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRungAction_e
   unfold finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRungAction
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector
   simp_rw [finiteCutoffContinuumBornDysonGreenOperator_polar_eq]
-  rw [integral_polarPauliOperator_inPlane_eq]
+  rw [integral_inPlanePauliRung]
 
 /-! ## Common denominator form -/
 

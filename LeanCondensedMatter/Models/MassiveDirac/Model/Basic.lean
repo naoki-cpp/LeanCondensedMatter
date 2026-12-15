@@ -62,13 +62,6 @@ abbrev sigmaZ : Matrix2 := InternalSpace.pauliZ
 /-- Massive-Dirac notation for the model-independent Pauli-basis axis. -/
 abbrev PauliAxis := InternalSpace.PauliAxis
 
-/-- Embed an in-plane Cartesian direction into the model-independent Pauli axes. -/
-def inPlanePauliAxis : Fin 2 → PauliAxis := ![.x, .y]
-
-/-- Pauli matrix associated with an in-plane Cartesian direction. -/
-def directionPauli (direction : Fin 2) : Matrix2 :=
-  InternalSpace.pauliBasis (inPlanePauliAxis direction)
-
 /-- Axis-indexed coefficient vector `d(p) = (v pₓ, v pᵧ, m)` of the clean Dirac Hamiltonian. -/
 def diracPauliCoefficients (v m px py : ℝ) : PauliAxis → ℂ
   | .x => ((v * px : ℝ) : ℂ)
@@ -91,7 +84,7 @@ def hamiltonian (v m px py : ℝ) : Matrix2 :=
 
 /-- Velocity operator `v_μ = ∂H₀/∂p_μ = v σ_μ`. -/
 def velocity (direction : Fin 2) (v : ℝ) : Matrix2 :=
-  ((v : ℝ) : ℂ) • directionPauli direction
+  ((v : ℝ) : ℂ) • InternalSpace.inPlanePauli direction
 
 /-- Concrete massive-Dirac realization `j_μ = -e v_μ` of the canonical charge-like current
 representative. The parameter `e > 0` denotes the elementary-charge magnitude, so the electron

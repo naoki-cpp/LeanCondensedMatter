@@ -1,8 +1,10 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
+import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.Born.WeakDisorder
-import LeanCondensedMatter.Models.MassiveDirac.Vertex.PauliRung
+import LeanCondensedMatter.Transport.Disorder.PauliRung
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -35,7 +37,7 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open MeasureTheory
+open InternalSpace MeasureTheory
 open QuantumTheory.Transport
 open scoped Interval
 
@@ -81,7 +83,7 @@ private theorem continuumBornPauliGreenOperator_polar_eq
   simpa [continuumBornPauliGreenOperator,
     continuumBornPauliGreenScalarCoefficient,
     continuumBornPauliGreenPauliCoefficient, InternalSpace.pauliAxisComponent, hden] using
-    (commonDenominatorPauliOperator_polar_eq
+    (toEuclideanCLM_eq_polarPauliOperator
       (continuumBornPauliGreenDenominator
         side v m p 0 probeEnergy disorderStrength hbar)
       (continuumBornEffectiveEnergy side v probeEnergy disorderStrength hbar)
@@ -119,16 +121,16 @@ theorem continuumBornAngularRetardedAdvancedPauliXIntegral_eq
     (v m p probeEnergy disorderStrength hbar : ℝ) :
     continuumBornAngularRetardedAdvancedPauliXIntegral
         v m p probeEnergy disorderStrength hbar =
-      inPlanePauliVertexOperator
+      inPlanePauliOperator
         (continuumBornRetardedAdvancedPauliXAngularCoefficient
           v m p probeEnergy disorderStrength hbar) := by
-  have hbare : (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX = inPlanePauliVertexOperator inPlaneLadderBareXSource := by
-    simp [inPlanePauliVertexOperator, inPlaneLadderBareXSource, inPlaneCoefficientVector]
+  have hbare : (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX = inPlanePauliOperator inPlaneLadderBareXSource := by
+    simp [inPlaneLadderBareXSource, inPlaneCoefficientVector]
   unfold continuumBornAngularRetardedAdvancedPauliXIntegral
   simp_rw [continuumBornPauliGreenOperator_polar_eq, hbare]
-  rw [integral_polarPauliOperator_inPlane_eq]
+  rw [integral_inPlanePauliRung]
   simp [continuumBornRetardedAdvancedPauliXAngularCoefficient,
-    inPlanePauliVertexOperator, inPlaneLadderBareXSource, inPlaneCoefficientVector]
+    inPlanePauliOperator_apply, inPlaneLadderBareXSource, inPlaneCoefficientVector]
 
 /-- Real numerator multiplying the common retarded-advanced denominator product in the selected
 output direction. -/

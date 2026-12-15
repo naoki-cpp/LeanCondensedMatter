@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Models.MassiveDirac.Vertex.PauliRung
+import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RegulatorBoundary
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
@@ -31,7 +31,7 @@ open QuantumTheory.Transport
 def finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
     (i j : Fin 2)
     (v m probeEnergy disorderStrength hbar pMax : ℝ) : ℂ :=
-  inPlaneIsotropicMatrix (pauliSandwichInPlaneCoefficients
+  inPlaneIsotropicMatrix (InternalSpace.pauliSandwichInPlaneCoefficients
     (finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
       .retarded v m probeEnergy disorderStrength hbar pMax)
     (finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
@@ -60,7 +60,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroade
       finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_retarded_sub_advanced
         v m probeEnergy pMax hvelocity
   unfold finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
-  simp only [inPlaneIsotropicMatrix_apply_y_x, pauliSandwichInPlaneCoefficients]
+  simp only [inPlaneIsotropicMatrix_apply_y_x, InternalSpace.pauliSandwichInPlaneCoefficients]
   unfold finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
     finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
   change Complex.I *
@@ -110,16 +110,16 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator_b
   fin_cases i <;> fin_cases j
   · simpa [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-      inPlaneIsotropicMatrix, pauliSandwichInPlaneCoefficients] using hX
+      inPlaneIsotropicMatrix, InternalSpace.pauliSandwichInPlaneCoefficients] using hX
   · simpa [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-      inPlaneIsotropicMatrix, pauliSandwichInPlaneCoefficients] using hY.neg
+      inPlaneIsotropicMatrix, InternalSpace.pauliSandwichInPlaneCoefficients] using hY.neg
   · simpa [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-      inPlaneIsotropicMatrix, pauliSandwichInPlaneCoefficients] using hY
+      inPlaneIsotropicMatrix, InternalSpace.pauliSandwichInPlaneCoefficients] using hY
   · simpa [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-      inPlaneIsotropicMatrix, pauliSandwichInPlaneCoefficients] using hX
+      inPlaneIsotropicMatrix, InternalSpace.pauliSandwichInPlaneCoefficients] using hX
 
 /-- Fixed-`p` zero-broadening boundary of normalized output/input current-rung entry `(i,j)`. -/
 def finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary

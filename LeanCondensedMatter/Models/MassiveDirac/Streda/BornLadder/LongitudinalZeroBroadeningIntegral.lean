@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Models.MassiveDirac.Vertex.PauliRung
+import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
@@ -101,7 +101,7 @@ private theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMome
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm]
     simp only [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
       inPlaneIsotropicMatrix_apply_x_x, inPlaneIsotropicMatrix_apply_y_x,
-      pauliSandwichInPlaneCoefficients]
+      InternalSpace.pauliSandwichInPlaneCoefficients]
     rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul, mul_inv_rev]
     dsimp only [pref] at hpref ⊢
     set dRinv : ℂ :=

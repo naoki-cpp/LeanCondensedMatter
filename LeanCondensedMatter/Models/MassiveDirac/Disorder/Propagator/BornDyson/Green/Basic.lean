@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.SelfEnergy.Core
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation
@@ -188,7 +189,7 @@ theorem finiteCutoffContinuumBornDysonGreenOperator_polar_eq
     finiteCutoffContinuumBornDysonGreenMatrix,
     finiteCutoffContinuumBornDysonScalarCoefficient,
     finiteCutoffContinuumBornDysonPauliCoefficient, InternalSpace.pauliAxisComponent, hden] using
-    (commonDenominatorPauliOperator_polar_eq
+    (toEuclideanCLM_eq_polarPauliOperator
       (finiteCutoffContinuumBornDysonDenominator
         side v m p 0 probeEnergy broadening disorderStrength hbar pMax)
       (finiteCutoffContinuumBornEffectiveEnergy

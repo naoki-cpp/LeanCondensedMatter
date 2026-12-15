@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
@@ -65,9 +66,9 @@ private theorem gaussianCrossedCurrentCoefficientVector_vertex
     (source : Fin 2) (factor : ℂ) :
     gaussianCrossedCurrentCoefficientVector source factor 0 • sigmaX +
         gaussianCrossedCurrentCoefficientVector source factor 1 • sigmaY =
-      factor • directionPauli source := by
+      factor • inPlanePauli source := by
   fin_cases source <;>
-    simp [gaussianCrossedCurrentCoefficientVector, directionPauli,
+    simp [gaussianCrossedCurrentCoefficientVector, inPlanePauli,
       inPlanePauliAxis, InternalSpace.pauliBasis]
 
 /-- Matrix-valued radial momentum kernel of the Gaussian-crossed current block, with
@@ -191,7 +192,7 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentB
     (r : Fin 2 → ℝ) : Matrix2 :=
   let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
     v m probeEnergy broadening disorderStrength hbar pMax
-  let vertex : Matrix2 := factor • directionPauli source
+  let vertex : Matrix2 := factor • inPlanePauli source
   fun i j =>
     finiteCutoffMomentumPolarInverseFourier hbar pMax
       (fun p θ =>
@@ -345,7 +346,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pa
     simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarKernel,
       gaussianCrossedCurrentCoefficientVector, polarPauliInPlaneHarmonics,
-      sigmaX, sigmaY, sigmaZ, InternalSpace.pauliX, InternalSpace.pauliY,
+      InternalSpace.pauliX, InternalSpace.pauliY,
       InternalSpace.pauliZ, Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]
   all_goals ring
 
@@ -363,16 +364,16 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pa
   change InternalSpace.pauliVectorCoefficient
     (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
       source v m probeEnergy broadening disorderStrength hbar pMax radius p) axis = _
-  have hx : sigmaX = InternalSpace.pauliBasis .x := rfl
-  have hy : sigmaY = InternalSpace.pauliBasis .y := rfl
-  have hz : sigmaZ = InternalSpace.pauliBasis .z := rfl
+  have hx : pauliX = InternalSpace.pauliBasis .x := rfl
+  have hy : pauliY = InternalSpace.pauliBasis .y := rfl
+  have hz : pauliZ = InternalSpace.pauliBasis .z := rfl
   simp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
     polarPauliInPlaneHarmonics, map_add, map_sub, map_smul,
     Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hx, hy, hz,
     InternalSpace.pauliVectorCoefficient_one, InternalSpace.pauliVectorCoefficient_pauliBasis]
   fin_cases source <;> cases axis <;>
     simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
-      gaussianCrossedCurrentCoefficientVector]
+      gaussianCrossedCurrentCoefficientVector, pauliSandwichInPlaneCoefficients]
   ring_nf
   simp
 
@@ -527,7 +528,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
     (harmonics p).map (Matrix.entryLinearMap ℂ ℂ i j)
   have hvertex :
       coefficients 0 • sigmaX + coefficients 1 • sigmaY =
-        factor • directionPauli source := by
+        factor • inPlanePauli source := by
     simpa [coefficients] using
       (gaussianCrossedCurrentCoefficientVector_vertex source factor)
   change
@@ -536,7 +537,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
         (finiteCutoffContinuumBornDysonGreenMatrix
             .advanced v m (p * Real.cos θ) (p * Real.sin θ)
             probeEnergy broadening disorderStrength hbar pMax *
-          (factor • directionPauli source) *
+          (factor • inPlanePauli source) *
           finiteCutoffContinuumBornDysonGreenMatrix
             .retarded v m (p * Real.cos θ) (p * Real.sin θ)
             probeEnergy broadening disorderStrength hbar pMax) i j)
@@ -546,7 +547,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
         (finiteCutoffContinuumBornDysonGreenMatrix
             .advanced v m (p * Real.cos θ) (p * Real.sin θ)
             probeEnergy broadening disorderStrength hbar pMax *
-          (factor • directionPauli source) *
+          (factor • inPlanePauli source) *
           finiteCutoffContinuumBornDysonGreenMatrix
             .retarded v m (p * Real.cos θ) (p * Real.sin θ)
             probeEnergy broadening disorderStrength hbar pMax) i j) =
@@ -710,7 +711,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
     fin_cases i <;> fin_cases j <;>
       simp only [sigmaZ, InternalSpace.pauliZ, Matrix.mul_apply, Fin.sum_univ_two,
         Matrix.neg_apply, Matrix.smul_apply, Matrix.add_apply, smul_eq_mul] <;>
-      simp [polarPauliInPlaneHarmonics, sigmaX, sigmaY, sigmaZ, InternalSpace.pauliX,
+      simp [polarPauliInPlaneHarmonics, InternalSpace.pauliX,
         InternalSpace.pauliY, InternalSpace.pauliZ]
   ext i j
   simp only [Matrix.neg_apply, sigmaZ, InternalSpace.pauliZ, Matrix.mul_apply,

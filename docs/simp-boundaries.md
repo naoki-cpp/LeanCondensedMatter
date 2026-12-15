@@ -210,7 +210,7 @@ The following current simp boundaries are Green:
 - all current simp parity rules in `Math/Analysis/PolarFourier`
 - `trace_bandProjector`
 - `bandSign_sq`
-- `inPlanePauliVertexCLM_apply`
+- `InternalSpace.inPlanePauliOperator_apply`
 - `interbandEnergyGap_oppositeBand`
 - `gaussianCrossedTraceKernel_psi_im`
 - `finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_zero_disorder`
