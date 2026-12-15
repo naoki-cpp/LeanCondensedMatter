@@ -29,7 +29,7 @@ theorem canonicalPartitionFunction_zero (ε : Mode → ℝ) (β : ℝ) :
     canonicalPartitionFunction (Config := Config) ε β 0 = 1 := by
   classical
   let vacuum : ParticleNumberSector Mode Config 0 :=
-    ⟨OccupationBasis.vacuum, particleNumber_vacuum⟩
+    ⟨OccupationBasis.vacuum (Mode := Mode) (Config := Config), particleNumber_vacuum⟩
   unfold canonicalPartitionFunction eigenbasisPartitionFunction
   rw [tsum_eq_single vacuum]
   · simp [vacuum, eigenbasisBoltzmannWeight]
