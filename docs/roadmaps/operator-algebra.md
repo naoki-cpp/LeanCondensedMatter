@@ -21,40 +21,51 @@ uses `Statistics.zetaInt` over ℂ to select the commutator or anticommutator.
 
 ## Infinite sums and spectral analysis
 
+A [compact self-adjoint operator](../../LeanCondensedMatter/Math/OperatorTheory/Spectral/EigenvectorFamily.lean)
+has at most countably many nonzero eigenvalues, each of finite multiplicity.
+The corresponding eigenvectors span the kernel's orthogonal complement after
+closure. `exists_diagonal_hilbertBasis` adds a basis of the kernel, which need
+not be countable.
+
 [Finite-support product sums](../../LeanCondensedMatter/Math/Analysis/InfiniteSum/FinsuppProduct.lean)
 and [normalization of real weights](../../LeanCondensedMatter/Math/Analysis/InfiniteSum/Normalization.lean)
-supplement Mathlib's reindexing and summable-family tools.
-For a [compact self-adjoint operator](../../LeanCondensedMatter/Math/OperatorTheory/Spectral/EigenvectorFamily.lean),
-the nonzero eigenvalues are at most countable with finite multiplicities.
-Their eigenvectors span the kernel's orthogonal complement after closure.
-Completing with the kernel gives a Hilbert basis, not necessarily countable.
+supplement Mathlib's summable-family tools.
 
 ## Trace class
 
-For bounded `T`, let `|T| = (T†T)^(1/2)`. [Polar decomposition](../../LeanCondensedMatter/Math/OperatorAlgebra/Polar.lean)
-(`ContinuousLinearMap.exists_polarPartialIsometry`) gives a contraction `U` with
-`UU†U = U`, `U|T| = T` and `U†T = |T|`. These identities do not fix the
-initial and final projections as in [Nayak, Corollary 2.2](https://arxiv.org/pdf/1707.04378#page=5):
-on a nonzero space, both `U = 0` and `U = I` work for `T = 0`.
+A bounded operator `T` is [trace class](../../LeanCondensedMatter/Math/OperatorAlgebra/TraceClass/General.lean)
+exactly when the square root of `|T| = (T†T)^(1/2)` is Hilbert–Schmidt.
+The trace norm is the squared Hilbert–Schmidt norm of that square root.
 
-[`ContinuousLinearMap.IsTraceClass`](../../LeanCondensedMatter/Math/OperatorAlgebra/TraceClass/General.lean)
-requires `CFC.sqrt (CFC.abs T)` to be Hilbert–Schmidt. Its squared Hilbert–Schmidt norm is
-`‖T‖₁ = ∑ᵢ ⟨eᵢ, |T| eᵢ⟩` in any Hilbert basis. The trace sums the diagonal
-of `T` absolutely; it equals `‖T‖₁` for positive `T`.
-
-For [compact self-adjoint T](../../LeanCondensedMatter/Math/OperatorAlgebra/TraceClass/Spectral.lean),
-trace class is equivalent to absolute eigenvalue summability with multiplicity.
-`IsTraceClass.hasSum_eigenvalues_realTrace` sums the eigenvalues; their absolute
-values sum to `‖T‖₁`. This criterion fails for nonnormal operators: on a Hilbert basis
-of pairs `(eₙ,fₙ)`, `n ≥ 1`, the Hilbert–Schmidt map `T eₙ = fₙ/n`, `T fₙ = 0`
-satisfies `T² = 0` yet `|T| eₙ = eₙ/n` gives a divergent harmonic sum.
+For `ContinuousLinearMap.IsTraceClass` operators,
+`‖T‖₁ = ∑ᵢ ⟨eᵢ, |T| eᵢ⟩` in any Hilbert basis. The [trace](../../LeanCondensedMatter/Math/OperatorAlgebra/TraceClass/Trace.lean)
+sums the diagonal of `T` absolutely and equals `‖T‖₁` for positive `T`.
+All trace-class operators are compact.
 
 [`traceClassSubmodule`](../../LeanCondensedMatter/Math/OperatorAlgebra/TraceClass/Ops.lean)
 is a two-sided ideal with linear trace. The trace norm is adjoint-invariant
 and subadditive. `traceNorm_comp_right_le` gives `‖TW‖₁ ≤ ‖W‖ ‖T‖₁`, hence
 the left bound by adjunction. Cyclicity gives `Tr(UTU†) = Tr T` for `U†U = I`.
-Trace-norm topology, finite-rank density, completeness (R026) and the broader
-Schatten hierarchy remain open.
+
+[Polar decomposition](../../LeanCondensedMatter/Math/OperatorAlgebra/Polar.lean)
+(`ContinuousLinearMap.exists_polarPartialIsometry`) gives a contraction `U` with
+`UU†U = U`, `U|T| = T` and `U†T = |T|`. These identities do not fix the
+initial and final projections as in [Nayak, Corollary 2.2](https://arxiv.org/pdf/1707.04378#page=5):
+on a nonzero space, both `U = 0` and `U = I` work for `T = 0`.
+
+**Open work.** Equip the ideal with the trace norm rather than the inherited
+operator norm. Approximate each `T` in trace norm by finite-rank maps, for
+example by truncating the eigenbasis expansion of `|T|` before applying `U`.
+Prove completeness separately. The broader Schatten hierarchy remains open.
+
+### Compact self-adjoint trace criterion
+
+For [compact self-adjoint `T`](../../LeanCondensedMatter/Math/OperatorAlgebra/TraceClass/Spectral.lean),
+trace class is equivalent to absolute eigenvalue summability with multiplicity.
+`IsTraceClass.hasSum_eigenvalues_realTrace` sums the eigenvalues; their absolute
+values sum to `‖T‖₁`. This criterion fails for nonnormal operators: on a Hilbert basis
+of pairs `(eₙ,fₙ)`, `n ≥ 1`, the Hilbert–Schmidt map `T eₙ = fₙ/n`, `T fₙ = 0`
+satisfies `T² = 0` yet `|T| eₙ = eₙ/n` gives a divergent harmonic sum.
 
 ## Hilbert--Schmidt operators
 
@@ -104,27 +115,46 @@ intersect vertex domains, including intermediate ladder conditions. Finite suppo
 gives density and agreement with algebraic actions, not a graph-core
 or self-adjointness result for the sum.
 
-**Real time (R053).** The [unbounded package](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded.lean)
-uses [nonreal resolvents and the Cayley transform](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/BoundedResolvent.lean)
-and [bounded resolvent approximations](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/ResolventApproximation.lean).
-[`unitaryGroupGenerator_isSelfAdjoint`](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/UnitaryGenerator.lean)
-takes a strongly continuous unitary group. The [Stone evolution](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/ResolventEvolution.lean)
-is inverse to this construction, including the generator domain
-(`unitaryGroupGenerator_stoneEvolutionUnitaryGroup` and
-`stoneEvolutionUnitaryGroup_unitaryGroupGenerator`). The vector Laplace formulas
-for `(z − A)⁻¹` use positive time above the real axis and negative time below
-(`nonrealResolvent_apply_eq_laplace_integral` and
-`nonrealResolvent_apply_eq_laplace_integral_neg_time`).
+**Open work on Fock space.** Characterize mixed-mode and quartic product
+domains by explicit weights. Control interacting Hamiltonians beyond finite
+sums and justify completed Dyson expansions and thermodynamic limits.
 
-**Equilibrium (R013).** [`DensityOperator.normalizePositive`](../../LeanCondensedMatter/QuantumTheory/DensityOperator/Basic.lean)
-normalizes any nonzero positive trace-class operator. For bounded `Kβ` acting
-on a Hilbert basis by `exp(−β Eᵢ)` with real `β,Eᵢ`,
-`ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights` equates trace
-class with Boltzmann summability. Under that hypothesis,
+## Stone evolution and nonreal resolvents
+
+For a self-adjoint operator `A`, [Stone evolution](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/ResolventEvolution.lean)
+gives a strongly continuous unitary group `U(t) = exp(−itA)`.
+The generator domain consists exactly of the vectors whose orbits are
+differentiable at zero, with `Ax = i (d/dt) U(t)x|ₜ₌₀` on that domain.
+[`unitaryGroupGenerator_isSelfAdjoint`](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/UnitaryGenerator.lean)
+and the inverse identities `unitaryGroupGenerator_stoneEvolutionUnitaryGroup`
+and `stoneEvolutionUnitaryGroup_unitaryGroupGenerator` identify the two
+constructions. The [bounded resolvent approximations](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/ResolventApproximation.lean)
+use [nonreal resolvents](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/BoundedResolvent.lean).
+
+For `R(z) = (zI − A)⁻¹`, the vectorwise Laplace formulas are
+
+- `Im z > 0`: `R(z)x = −i ∫₀^∞ exp(izt) U(t)x dt`
+  (`nonrealResolvent_apply_eq_laplace_integral`);
+- `Im z < 0`: `R(z)x = i ∫₀^∞ exp(−izt) U(−t)x dt`
+  (`nonrealResolvent_apply_eq_laplace_integral_neg_time`).
+
+## Heat operators and Gibbs states
+
+A supplied bounded operator `Kβ` acting on a Hilbert basis by `exp(−β Eᵢ)`
+for real `β,Eᵢ` is trace class exactly when the Boltzmann weights are summable
+(`ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights`).
+[`DensityOperator.normalizePositive`](../../LeanCondensedMatter/QuantumTheory/DensityOperator/Basic.lean)
+normalizes any nonzero positive trace-class operator. Under summability,
 [`heatTrace_eq_eigenbasisPartitionFunction_of_basis_action`](../../LeanCondensedMatter/QuantumTheory/Gibbs/HeatOperator.lean)
-gives `Tr Kβ = Z`; on a nonempty basis
+gives `Tr Kβ = Z = ∑ᵢ exp(−β Eᵢ)`; on a nonempty basis
 `inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op` identifies
-`Kβ/Z` with the [pure-point Gibbs density](quantum-theory-foundations.md#gibbs-states-and-helmholtz-free-energy).
+`Kβ/Z` with the [pure-point Gibbs density](quantum-theory-foundations.md#pure-point-gibbs-distributions).
+
+For an `ℕ`-indexed basis, [`isTraceClass_heat_of_eventually_log_le`](../../LeanCondensedMatter/QuantumTheory/Gibbs/HeatOperator.lean)
+applies the [p-series criterion](../../LeanCondensedMatter/QuantumTheory/Gibbs/Boltzmann.lean)
+if `β Eₙ ≥ p log n` eventually for some `p > 1`. This fixes one temperature;
+[Winter's Gibbs hypothesis](https://arxiv.org/pdf/1507.07775#page=7) requires
+a finite partition sum for every `β > 0`.
 
 **Open work.**
 
@@ -138,11 +168,9 @@ gives `Tr Kβ = Z`; on a nonempty basis
 - **Heat trace.** If `(H − aI)⁻¹` is compact for `a < m`, use its zero kernel
   and self-adjointness to obtain a Hilbert eigenbasis of `H`. Each eigenvalue
   `r` of the inverse gives energy `a + 1/r` with the same finite multiplicity.
-  Counting repetitions, apply the existing trace criterion when `β Eₙ ≥ p log n`
-  eventually for some `p > 1`. Compact resolvent alone does not suffice:
+  Count repetitions in the growth estimate. Compact resolvent alone does not suffice:
   `Eₙ = log(n+1)`, `n ≥ 1`, gives a divergent partition sum at `β = 1`.
-- Develop the required form-domain and finite-energy assumptions for noncommuting
-  competitors. `EigenbasisGibbsEnergyIntegrable` controls only the Gibbs weights.
-- Characterize mixed-mode and quartic product domains by explicit weights,
-  control interacting Hamiltonians beyond finite sums, and justify completed
-  interacting Dyson expansions and infinite-volume or thermodynamic limits.
+- **Variational principle.** At `β > 0`, specify finite energy via the quadratic
+  form of `H − m I`. Prove the free-energy bound for noncommuting density
+  operators and characterize equality when the Gibbs state is admissible.
+  `EigenbasisGibbsEnergyIntegrable` controls only the Gibbs weights.
