@@ -240,8 +240,9 @@ theorem orderedSimplexCutIntegral_interactionPicture_trace
       L ((xs.take k).prod * continuousInteractionPicture energy A c * (xs.drop k).prod)) = _
   rw [Dyson.orderedSimplexCutIntegral_map_prod _
     (continuous_continuousInteractionPicture energy V) L _ n k hk c β]
+  simp only [dysonCoeff_continuousInteractionPicture_add]
   simp only [L, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply',
-    dysonCoeff_continuousInteractionPicture_add, continuousInteractionPicture_eq_conj,
+    continuousInteractionPicture_eq_conj,
     dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff, mul_assoc,
     continuousDiagonalEvolution_mul_assoc, neg_add_cancel, continuousDiagonalEvolution_zero,
     one_mul]
@@ -276,8 +277,9 @@ theorem orderedSimplexTwoCutIntegral_interactionPicture_trace
           (xs.drop (k + m)).prod))) = _
   rw [Dyson.orderedSimplexTwoCutIntegral_map_prod _
     (continuous_continuousInteractionPicture energy V) L _ _ n k m hkm c d β]
+  simp only [dysonCoeff_continuousInteractionPicture_add]
   simp only [L, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply',
-    dysonCoeff_continuousInteractionPicture_add, continuousInteractionPicture_eq_conj,
+    continuousInteractionPicture_eq_conj,
     dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff, mul_assoc,
     continuousDiagonalEvolution_mul_assoc, neg_add_cancel, continuousDiagonalEvolution_zero,
     one_mul]
