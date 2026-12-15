@@ -564,7 +564,7 @@ select:disabled {
   border: 1px solid var(--line);
   border-radius: 5px;
 }
-.math-presentation, .definition-body-content { min-width: 0; }
+.math-presentation, .definition-body-content, .declaration-statement { min-width: 0; max-width: 100%; }
 .statement-row { display: flex; align-items: baseline; gap: 10px; margin: 8px 0; min-width: 0; }
 .statement-variable { flex: 0 0 auto; color: var(--cyan); overflow-wrap: anywhere; max-width: 35%; }
 .statement-expression { flex: 1; min-width: 0; }
@@ -581,7 +581,7 @@ select:disabled {
   font: 600 .875rem/1.4 var(--ui-font);
 }
 .math-presentation .statement-result-title { color: var(--cyan); margin-block-start: 20px; }
-.research-map-detail .lean-source pre {
+.math-presentation pre, .research-map-detail .lean-source pre {
   padding: 10px;
   overflow: auto;
   white-space: pre-wrap;

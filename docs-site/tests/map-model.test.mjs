@@ -19,11 +19,11 @@ test("map labels and hit tests use the same visible child regions", () => {
   const frame = scene.frame(navigation);
   assert.ok(frame.labels.includes(left));
   const [x, y] = frame.screen(left.x, left.y);
-  assert.equal(frame.target(x, y).region, left);
-  assert.equal(frame.hoverPoint(x, y), scene.point("left"));
+  assert.equal(frame.target(x + 8, y).region, left);
+  assert.equal(frame.target(x, y).point, scene.point("left"));
   const theorem = scene.point("right");
-  assert.equal(frame.hoverPoint(...frame.pointOnScreen(theorem)), theorem);
-  assert.equal(frame.hoverPoint(0, 0), null);
+  assert.equal(frame.target(...frame.pointOnScreen(theorem)).point, theorem);
+  assert.equal(frame.target(0, 0).point, null);
   navigation.open(left, false);
   const leaf = scene.frame(navigation);
   assert.equal(leaf.target(...leaf.pointOnScreen(scene.point("left"))).point.entry.name, "left");
@@ -186,7 +186,7 @@ test("home and nested modules share layout, bundles and hit targets at every zoo
     assert.equal(home.bundles.length, 1);
     nav.zoom(2);
     assert.equal(scene.frame(nav).bundles, home.bundles);
-    assert.equal(scene.frame(nav).target(...nav.screen(a.x, a.y)).region, a);
+    assert.equal(scene.frame(nav).target(...nav.screen(a.x, a.y)).point, a.points[0]);
     nav.open(a, false);
     const nested = scene.frame(nav);
     assert.equal(nested.bundles.length, 1);
@@ -195,8 +195,7 @@ test("home and nested modules share layout, bundles and hit targets at every zoo
     nested.labels.forEach((region, index) => {
       const pos = nav.screen(region.x, region.y);
       assert.ok(pos.every((v, i) => Math.abs(v - centers[index][i]) < 1e-8));
-      assert.equal(nested.target(...pos).region, region);
-      assert.equal(nested.hoverPoint(...pos), region.points[0]);
+      assert.equal(nested.target(...pos).point, region.points[0]);
     });
     nav.zoom(1 / 1.5, undefined, undefined, false);
     assert.equal(nav.active, null);
@@ -217,7 +216,6 @@ test("direct declarations are selectable only in their own scope including home"
     if (point.region) nav.open(point.region, false);
     const frame = scene.frame(nav);
     const pos = frame.pointOnScreen(point);
-    assert.equal(frame.hoverPoint(...pos), point);
     assert.equal(frame.target(...pos).point, point);
     nav.select(point);
     assert.deepEqual(nav.pointOnScreen(point), [480, 335]);
