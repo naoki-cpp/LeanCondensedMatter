@@ -103,6 +103,25 @@ function sector(start, end, inner, outer) {
     " L" + xy(inner, end) + arc(inner, 0) + xy(inner, start) + "Z" });
 }
 
+function fieldLabel(label, angle, span) {
+  const radial = span < .55;
+  const radius = 87;
+  const x = 150 + radius * Math.sin(angle);
+  const y = 150 - radius * Math.cos(angle);
+  // Keep the lettering upright on both halves of the ring.
+  const rotation = (angle * 180 / Math.PI + (radial ? 0 : 90)) % 180 - 90;
+  const text = svg("text", { class: "field-label", "text-anchor": "middle",
+    transform: "translate(" + x + " " + y + ") rotate(" + rotation + ")",
+    "aria-hidden": "true" });
+  const words = label.split(" ");
+  for (const [i, word] of words.entries()) {
+    const line = svg("tspan", { x: 0, y: 4 + (i - (words.length - 1) / 2) * 14 });
+    line.textContent = word;
+    text.append(line);
+  }
+  return text;
+}
+
 function areaIndex(targets, areas, selectArea) {
   const panel = element("div");
   panel.className = "area-index";
@@ -116,7 +135,7 @@ function areaIndex(targets, areas, selectArea) {
   chart.append(rings, reset);
   const fields = element("div");
   fields.append(element("h3", "Browse by field"));
-  const colors = ["#337768", "#bc743f", "#557cb3", "#98658e", "#67946c", "#bf9438"];
+  const colors = ["#27695b", "#995427", "#3d6396", "#855178", "#48734e", "#896616"];
   const groups = areas.map(key => ({
     key, entries: targets.filter(target => target.areas.includes(key)),
   })).sort((a, b) => b.entries.length - a.entries.length);
@@ -132,7 +151,8 @@ function areaIndex(targets, areas, selectArea) {
     title.textContent = label + " · " + group.entries.length + " targets";
     inner.append(title);
     inner.addEventListener("click", () => selectArea(group.key));
-    segment.append(inner);
+    const span = group.entries.length * unit;
+    segment.append(inner, fieldLabel(label, offset * unit + span / 2, span));
     for (const target of group.entries) {
       const name = target.id + " · " + target.title;
       const link = svg("a", { href: "?view=roadmap&target=" + target.id, class: "ring-target",
@@ -160,7 +180,7 @@ function areaIndex(targets, areas, selectArea) {
   return { panel, mark(value) {
     for (const group of groups) {
       group.button.setAttribute("aria-pressed", String(value === group.key));
-      group.segment.setAttribute("opacity", value && value !== group.key ? ".28" : "1");
+      group.segment.setAttribute("class", value && value !== group.key ? "field-muted" : "");
     }
   } };
 }
