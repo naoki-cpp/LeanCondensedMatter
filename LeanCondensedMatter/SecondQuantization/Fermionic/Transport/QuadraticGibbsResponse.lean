@@ -72,12 +72,11 @@ private theorem finiteQuadraticGibbsState_mean
     finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization]
   refine Finset.sum_congr rfl fun i _ => ?_
   congr 1
-  let P := Common.finiteHilbertOperatorAlgEquiv.symm A
-  have h := Common.finiteHilbertOperator_basis_apply P i i
-  rw [show Common.finiteHilbertOperatorAlgEquiv P = A from
-    AlgEquiv.apply_symm_apply _ _] at h
-  simpa only [P, Common.finiteHilbertOrthonormalBasis_apply, Common.finiteHilbertBasisState,
-    EuclideanSpace.basisFun_apply, EuclideanSpace.inner_single_left, map_one, one_mul] using h.symm
+  change ((Common.finiteHilbertOperatorAlgEquiv.symm A) (Finsupp.single i 1)) i =
+    inner ℂ (EuclideanSpace.single i 1) (A (Common.finiteHilbertBasisState i))
+  rw [EuclideanSpace.inner_single_left, map_one, one_mul]
+  simpa only [AlgEquiv.apply_symm_apply, Common.matrixCoeff, Common.basisState] using
+    (Common.finiteHilbertOperator_basis_apply (Common.finiteHilbertOperatorAlgEquiv.symm A) i i).symm
 
 /-- The full-Fock grand-canonical state is stationary under the unshifted
 quadratic Hamiltonian in the same energy mode basis. -/
@@ -150,27 +149,31 @@ theorem commutatorSusceptibility_finiteQuadraticGibbs_eq_lehmann
   let f (i : Mode) := (Common.thermalOccupation .fermion (fun j => ε j - μ) β i : ℂ)
   have hmul (X Y : OneBody →L[ℂ] OneBody) (i : Mode) :
       c (X * Y) i i = ∑ j, c X i j * c Y j i := by
-    have h := basis.sum_inner_mul_inner (X.adjoint (basis i)) (Y (basis i))
+    have h := OrthonormalBasis.sum_inner_mul_inner basis (X.adjoint (basis i)) (Y (basis i))
     simpa only [c, ContinuousLinearMap.adjoint_inner_left, mul_apply_eq_comp] using h.symm
   have hphase (i j : Mode) :
       c C i j = Complex.exp (Complex.I * ((((ε i - ε j) * t) / one.hbar : ℝ) : ℂ)) * c A i j :=
     inner_heisenbergEvolution_of_eigenvectors one (basis j) (basis i) (ε j) (ε i)
       (heigen j) (heigen i) A t
-  simp only [commutatorSusceptibility, heisenbergEvolution_zero, hhbar,
-    ← finiteSecondQuantization_heisenbergEvolution one many hH hhbar,
-    ← finiteSecondQuantization_lie,
-    finiteQuadraticGibbsState_mean, LieRing.of_associative_ring_bracket]
-  change (Complex.I / (one.hbar : ℂ)) * ∑ i, c (C * B - B * C) i i * f i = _
+  rw [commutatorSusceptibility, heisenbergEvolution_zero, hhbar,
+    ← finiteSecondQuantization_heisenbergEvolution one many hH hhbar A t,
+    ← finiteSecondQuantization_lie (b := basis)]
+  change (Complex.I / (one.hbar : ℂ)) *
+    (finiteQuadraticGibbsState ε β μ).toNormalizedFunctional (finiteSecondQuantization ⁅C, B⁆) = _
+  rw [finiteQuadraticGibbsState_mean, LieRing.of_associative_ring_bracket]
+  change (Complex.I / (one.hbar : ℂ)) * (∑ i, c (C * B - B * C) i i * f i) = _
   have hsub (i : Mode) : c (C * B - B * C) i i = c (C * B) i i - c (B * C) i i := by
     simp only [c, sub_apply, inner_sub_right]
   simp only [hsub, hmul, sub_mul, Finset.sum_sub_distrib, Finset.sum_mul]
   rw [Finset.sum_comm (f := fun i j => c B i j * c C j i * f i)]
-  simp only [← Finset.sum_sub_distrib, Finset.mul_sum, Fintype.sum_prod_type]
+  rw [← Finset.sum_sub_distrib]
+  simp only [Finset.mul_sum, Fintype.sum_prod_type]
+  simp_rw [← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   simp only [hphase, finiteLehmannTableTransitionData, finiteQuadraticGibbsLehmannTable,
     LehmannTransitionData.timeTerm, orderedLehmannTransitionData_weight,
     orderedLehmannTransitionData_energyGap, orderedLehmannTransitionWeight,
-    orderedLehmannEnergyGap, Complex.ofReal_sub, ← c, ← f]
+    orderedLehmannEnergyGap, Complex.ofReal_sub, c, f]
   ring
 
 /-- At fixed positive switching rate the full-Fock response channel, including
@@ -201,7 +204,7 @@ theorem infiniteTimeAdiabaticResponse_finiteQuadraticGibbs_eq_finiteLehmannTable
     ∑ p : Mode × Mode, (T p).frequencyTerm ω η
   simpa only [tsum_fintype] using
     LehmannTransitionData.integral_tsum_adiabaticTimeTerm_Ioi_zero T ω η hη
-      (Summable.of_finite _)
+      Summable.of_finite
 
 /-- The finite electrical normalization can be applied to the same reduced
 one-particle table and explicit contact, for a supplied vector-potential
