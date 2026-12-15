@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
-import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeKMSRotation
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OperatorPeel
 import Mathlib.Algebra.Module.LinearMap.End
@@ -15,7 +14,8 @@ This module proves the finite position-indexed bosonic peel formulas in the free
 then combines the bosonic CCR peel with the free-Gibbs KMS rotation.  Since the bosonic
 exchange sign is `+1`, the wrapped term is solved with denominator `kmsFactor - 1`.  Under the
 standard positivity hypothesis this denominator is nonzero for both annihilation and creation
-fields.
+fields. A single rotation needs only the wrapped product and the terms of the peel in the
+Gibbs domain, not summability of every field word. The scalar step needs only `q ≠ 1`.
 
 The resulting scalar multiplying a bare CCR contraction is identified directly with the
 closed-form normalized two-field kernel `freeThermalPairValue`.
@@ -44,9 +44,8 @@ namespace FreeThermalField
 /-- Expectation of the bosonic CCR peel as a finite sum over the removed tail position. -/
 theorem grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum
     (ε : Mode → ℝ) (β μ : ℝ)
-    (hsum : ∀ fields : List (FreeThermalField Mode),
-      orderedProduct fields ∈ grandCanonicalGibbsDomain ε β μ)
-    (C₁ : FreeThermalField Mode) (l : List (FreeThermalField Mode)) :
+    (C₁ : FreeThermalField Mode) (l : List (FreeThermalField Mode))
+    (herase : ∀ j : Fin l.length, orderedProduct (l.eraseIdx j) ∈ grandCanonicalGibbsDomain ε β μ) :
     grandCanonicalGibbsExpectation ε β μ (C₁.operatorPeelSum l) =
       ∑ j : Fin l.length,
         FieldLabel.exchangeValue .boson C₁ (l[(j : ℕ)]'j.isLt) *
@@ -55,16 +54,16 @@ theorem grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum
   erw [grandCanonicalGibbsExpectation_sum_of_summable ε β μ
     (fun j : Fin l.length =>
       FieldLabel.exchangeValue .boson C₁ (l[(j : ℕ)]'j.isLt) • orderedProduct (l.eraseIdx j))
-    (fun j => (grandCanonicalGibbsDomain ε β μ).smul_mem _ (hsum (l.eraseIdx j)))]
+    (fun j => (grandCanonicalGibbsDomain ε β μ).smul_mem _ (herase j))]
   simp only [grandCanonicalGibbsExpectation, LinearMap.comp_smul,
     Finsupp.tsumTrace_smul, mul_div_assoc]
 
 /-- Bosonic CCR exchange plus KMS rotation solves the wrapped term with factor `q / (q - 1)`. -/
 theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
-    (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
-    (hsum : ∀ fields : List (FreeThermalField Mode),
-      orderedProduct fields ∈ grandCanonicalGibbsDomain ε β μ)
-    (C : FreeThermalField Mode) (l : List (FreeThermalField Mode)) :
+    (ε : Mode → ℝ) (β μ : ℝ) (C : FreeThermalField Mode) (l : List (FreeThermalField Mode))
+    (hne : C.kmsFactor (fun i => ε i - μ) β ≠ 1)
+    (hrotate : orderedProduct (l ++ [C]) ∈ grandCanonicalGibbsDomain ε β μ)
+    (herase : ∀ j : Fin l.length, orderedProduct (l.eraseIdx j) ∈ grandCanonicalGibbsDomain ε β μ) :
     grandCanonicalGibbsExpectation ε β μ (orderedProduct (C :: l)) =
       (C.kmsFactor (fun i => ε i - μ) β / (C.kmsFactor (fun i => ε i - μ) β - 1)) *
         grandCanonicalGibbsExpectation ε β μ (C.operatorPeelSum l) := by
@@ -73,11 +72,11 @@ theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
   set R : ℂ := grandCanonicalGibbsExpectation ε β μ ((orderedProduct l).comp C.operator)
   have hRmem : (orderedProduct l).comp C.operator ∈ grandCanonicalGibbsDomain ε β μ := by
     simpa [orderedProduct, List.map_append, List.prod_append, Module.End.mul_eq_comp]
-      using (hsum (l ++ [C]))
+      using hrotate
   have hPmem : C.operatorPeelSum l ∈ grandCanonicalGibbsDomain ε β μ := by
     simp only [operatorPeelSum, ScalarExchange.peelSum, one_pow, one_mul]
     exact Submodule.sum_mem _ fun j _ =>
-      (grandCanonicalGibbsDomain ε β μ).smul_mem _ (hsum (l.eraseIdx j))
+      (grandCanonicalGibbsDomain ε β μ).smul_mem _ (herase j)
   have hpeel : E = P + R := by
     have htrace := Finsupp.tsumTrace_add hPmem hRmem
     simp only [Module.End.mul_eq_comp] at htrace
@@ -86,15 +85,8 @@ theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
       LinearMap.comp_add, htrace, add_div]
   have hkms : E = C.kmsFactor (fun i => ε i - μ) β * R := by
     exact C.grandCanonicalGibbsExpectation_operator_comp_rotate ε β μ (orderedProduct l)
-  have hden : C.kmsFactor (fun i => ε i - μ) β - 1 ≠ 0 := by
-    apply sub_ne_zero.mpr
-    have exp_ne_one {z : ℂ} (hz : z.re ≠ 0) : Complex.exp z ≠ 1 := fun heq =>
-      hz (by simpa using Complex.re_eq_re_of_cexp_eq_cexp (heq.trans Complex.exp_zero.symm))
-    cases C with
-    | annihilation i => exact exp_ne_one (by simpa using (hpos i).ne')
-    | creation i => exact exp_ne_one (by simpa using neg_ne_zero.mpr (hpos i).ne')
   exact ScalarExchange.eq_ratio_mul_of_exchange_rotation
-    (by simpa only [one_mul] using hpeel) hkms hden
+    (by simpa only [one_mul] using hpeel) hkms (sub_ne_zero.mpr hne)
 
 end FreeThermalField
 
