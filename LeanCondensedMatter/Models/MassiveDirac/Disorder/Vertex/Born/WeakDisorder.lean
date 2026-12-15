@@ -137,7 +137,6 @@ theorem continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq
   unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient diracFactor
   rw [hmean, AngularHarmonics.circleMean_affineCosine]
   field_simp
-  <;> ring
 
 /-- Solving the scalar ladder equation gives the transport-over-single-particle lifetime factor. -/
 theorem inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient

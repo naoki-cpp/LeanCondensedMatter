@@ -141,7 +141,6 @@ theorem continuumBornUpperBandTransportScatteringRate_eq
   unfold continuumBornUpperBandFermiCircleRatePrefactor
   simp only [div_eq_mul_inv, mul_inv]
   field_simp [hfermiEnergy]
-  <;> ring
 
 /-- The Born transport scattering rate is positive for positive disorder strength and positive
 `ℏ` in the strict metallic regime `|m| < εF`. -/
