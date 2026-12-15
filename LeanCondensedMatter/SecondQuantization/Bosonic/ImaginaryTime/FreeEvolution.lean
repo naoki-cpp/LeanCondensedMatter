@@ -1,81 +1,22 @@
-import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR
+import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FreeHamiltonian
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 set_option linter.style.header false
 
 /-!
-# Bosonic imaginary-time theory
+# Free bosonic imaginary-time evolution
 
-This module contains the bosonic imaginary-time layer:
-
-- the diagonal free Hamiltonian and its occupation eigenvalues;
-- algebraic free and Heisenberg imaginary-time evolution;
-- fixed energy shifts, evolved creation/annihilation operators, and their two-field diagonal coefficients;
-- the algebraic interaction-picture operator.
-
-All constructions are algebraic. No operator exponential, Hilbert-space completion, positivity
-assumption on the dispersion, or convergence theorem is used.
-
-The algebraic evolution and energy-shift laws are defined in
-`SecondQuantization.Common.ImaginaryTime.DiagonalEvolution`.
+Conjugating a creator or annihilator gives opposite energy exponents
+(Fröhlich et al., arXiv:1605.07095, (2.12)–(2.13), with mode energy λₖ/τ).
+These are algebraic maps, not bounded exponentials on Hilbert space.
 -/
 
-namespace SecondQuantization
-namespace Bosonic
-
-noncomputable section
+namespace SecondQuantization.Bosonic
 
 variable {Mode : Type*}
-
-/-- File-local classical decidable equality, kept out of public theorem signatures. -/
-local instance instDecidableEqImaginaryTimeEvolution : DecidableEq Mode := Classical.decEq Mode
-
-/-- The free-Hamiltonian eigenvalue `E(n) = Σᵢ n(i) ε(i)`. -/
-noncomputable def freeEigenvalue (ε : Mode → ℝ) (n : Occupation Mode) : ℝ :=
-  Common.occupationEnergy ε n
-
-/-- The bosonic configuration energy as a finitely supported sum. -/
-theorem freeEigenvalue_eq_finsupp_sum (ε : Mode → ℝ) (n : Occupation Mode) :
-    freeEigenvalue ε n = n.sum fun i k => (k : ℝ) * ε i := by
-  rfl
-
-/-- Nonnegative one-particle energies give nonnegative configuration energies. -/
-theorem freeEigenvalue_nonneg (ε : Mode → ℝ) (hε : ∀ i, 0 ≤ ε i)
-    (n : Occupation Mode) :
-    0 ≤ freeEigenvalue ε n := by
-  rw [freeEigenvalue_eq_finsupp_sum]
-  exact Finset.sum_nonneg fun i _ => mul_nonneg (Nat.cast_nonneg _) (hε i)
-
-theorem freeEigenvalue_add (ε : Mode → ℝ) (m n : Occupation Mode) :
-    freeEigenvalue ε (m + n) = freeEigenvalue ε m + freeEigenvalue ε n := by
-  simp only [freeEigenvalue_eq_finsupp_sum]
-  exact Finsupp.sum_add_index' (fun i => by simp)
-    (fun _ _ _ => by rw [Nat.cast_add, add_mul])
-
-theorem freeEigenvalue_singleOccupation (ε : Mode → ℝ) (i : Mode) :
-    freeEigenvalue ε (singleOccupation i) = ε i := by
-  simp [freeEigenvalue_eq_finsupp_sum, singleOccupation]
-
-theorem freeEigenvalue_createOccupation (ε : Mode → ℝ) (i : Mode) (n : Occupation Mode) :
-    freeEigenvalue ε (createOccupation i n) = freeEigenvalue ε n + ε i := by
-  rw [createOccupation, freeEigenvalue_add, freeEigenvalue_singleOccupation]
-
-theorem freeEigenvalue_removeOccupation_of_pos {ε : Mode → ℝ} {i : Mode} {n : Occupation Mode}
-    (h : n i ≠ 0) :
-    freeEigenvalue ε (removeOccupation i n) = freeEigenvalue ε n - ε i := by
-  rw [eq_sub_iff_add_eq, ← freeEigenvalue_createOccupation, createOccupation_removeOccupation_of_pos h]
-
-/-- The free bosonic Hamiltonian, diagonal in the occupation basis. -/
-noncomputable def freeHamiltonian (ε : Mode → ℝ) :
-    FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
-  Finsupp.diagonalOperator fun n : Occupation Mode => (freeEigenvalue ε n : ℂ)
-
-theorem freeHamiltonian_basisState (ε : Mode → ℝ) (n : Occupation Mode) :
-    freeHamiltonian ε (basisState n) = (freeEigenvalue ε n : ℂ) • basisState n :=
-  Finsupp.diagonalOperator_single _ n
 
 /-- The diagonal algebraic realization of `e^{τH₀}`. -/
 noncomputable def imaginaryTimeEvolveFree (ε : Mode → ℝ) (τ : ℝ) :
@@ -124,6 +65,7 @@ theorem imaginaryTimeEvolve_create (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
   Common.heisenbergEvolve_eq_smul_of_carriesShift
     (freeEigenvalue ε) (ε i) τ (create i) (carriesEnergyShift_create ε i)
 
+open scoped Classical in
 /-- The occupation-diagonal coefficient of an evolved annihilator followed by a creator.
 This is an algebraic coordinate evaluation, not a thermal expectation or operator trace. -/
 theorem diagonalCoeff_evolve_annihilate_comp_create
@@ -159,13 +101,4 @@ theorem imaginaryTimeEvolveFree_comp_create (ε : Mode → ℝ) (τ : ℝ) (i : 
   Common.diagonalEvolution_comp_of_carriesShift
     (freeEigenvalue ε) (ε i) τ (create i) (carriesEnergyShift_create ε i)
 
-/-- The interaction-picture operator `V_I(τ) = e^{τH₀} V e^{-τH₀}`. -/
-noncomputable def interactionPicture (ε : Mode → ℝ)
-    (V : FockSpace Mode →ₗ[ℂ] FockSpace Mode) (τ : ℝ) :
-    FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
-  Common.interactionPicture (freeEigenvalue ε) V τ
-
-end
-
-end Bosonic
-end SecondQuantization
+end SecondQuantization.Bosonic

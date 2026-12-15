@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.PolynomialOccupationWeightSummable
+import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.OccupationMoments
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
@@ -15,7 +15,7 @@ factors. During a list of length `L`, no mode occupation can rise by more than `
 
 The sector estimate `‖aᵢ† ψₙ‖ ≤ √(N+1) ‖ψₙ‖` (Robinson, arXiv:1204.0712, p. 4)
 bounds each factor by `√(N+L)` independently of the number of modes. The shifted
-polynomial Gibbs moments proved in `PolynomialOccupationWeightSummable` then make the diagonal Gibbs
+polynomial Gibbs moments proved in `OccupationMoments` then make the diagonal Gibbs
 numerator summable for every fixed finite list. This discharges the product-domain part of the
 multi-point free-boson Wick/KMS boundary without any finite occupation-basis assumption.
 -/

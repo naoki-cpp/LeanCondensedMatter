@@ -626,9 +626,17 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** [Eq. (69)](https://arxiv.org/pdf/2009.07544#page=9) defines equilibrium free entropy as the Massieu function −F/T, distinct from the entropy S of a Gibbs state.
   - **Scope and assumptions:** This is a terminology distinction, not a derivation of fermionic mode statistics or a nonequilibrium extension of the grand-canonical entropy theorem.
 
+- **I. Klich.** [An Elementary Derivation of Levitov’s Formula](https://doi.org/10.1007/978-94-010-0089-5_19) (2003).
+  - **Basis and significance:** [§2, Eqs. (8), (11)](https://arxiv.org/pdf/cond-mat/0209642#page=3) with ξ=1 give the bosonic reciprocal determinant. For a diagonal free kernel it is the product of the mode partition sums.
+  - **Scope and assumptions:** Finite one-particle dimension, not a finite Fock cutoff. The diagonal specialization requires each exp(−βεᵢ)<1; it does not prove a general transport counting formula.
+
 - **Lewin, Nam and Rougerie.** [Derivation of nonlinear Gibbs measures from many-body quantum mechanics](https://arxiv.org/abs/1410.0335).
-  - **Basis and significance:** Appendix A, Lemma 2.1, uses occupation factorials in bosonic matrix element bounds. On the N-particle sector r annihilations give a squared-norm bound N(N−1)…(N−r+1).
-  - **Scope and assumptions:** One monomial bound does not control arbitrary infinite sums without coefficient and domain estimates.
+  - **Basis and significance:** Eq. (2.7) controls reduced densities by total-number moments. Lemma 2.1, (2.9)–(2.10), and Appendix A factor the free Gibbs state by mode; the one-mode factorial moments come from ladder matrix elements.
+  - **Scope and assumptions:** The free-state formula assumes positive one-particle energies and a trace-class heat operator. Finite ladder words need polynomial bounds; these do not justify summing an infinite interaction series.
+
+- **Fröhlich, Knowles, Schlein and Sohinger.** [Gibbs Measures of Nonlinear Schrödinger Equations as Limits of Many-Body Quantum States in Dimensions d ≤ 3](https://doi.org/10.1007/s00220-017-2994-7).
+  - **Basis and significance:** [Eqs. (2.10)–(2.13)](https://arxiv.org/pdf/1605.07095#page=22) give nested time integrals with sign (−1)ᵐ and opposite free-evolution exponents for creators and annihilators, with mode energy λₖ/τ.
+  - **Scope and assumptions:** Only the order and conjugation conventions are compared. Algebraic evolution and fixed-order trace ratios do not imply the paper’s continuum limit or control the interacting remainder.
 
 - **Robinson.** [Creator-annihilator domains and the number operator](https://arxiv.org/abs/1204.0712) (2012).
   - **Basis and significance:** Theorem 1 and proof bound creation and annihilation on fixed-number sectors by √(N+1) and √N, motivating number-operator domains and strong cutoffs.

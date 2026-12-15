@@ -1,6 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator
 import LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Basic
-import LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.ImaginaryTimeEvolution
+import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FreeHamiltonian
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal
 
 set_option linter.style.header false

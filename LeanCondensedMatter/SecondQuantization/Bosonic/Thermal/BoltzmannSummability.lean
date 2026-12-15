@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs
-import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BoltzmannWeightSummable
+import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.PartitionFunction
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
