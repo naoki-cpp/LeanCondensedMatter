@@ -37,8 +37,8 @@
       ]
     },
     {
-      "id": "localizedCurrentQuantumTheoryUmbrella",
-      "path": "LeanCondensedMatter/QuantumTheory.lean",
+      "id": "localizedCurrentDynamicsUmbrella",
+      "path": "LeanCondensedMatter/QuantumTheory/Dynamics.lean",
       "modules": [
         "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw"
       ]
