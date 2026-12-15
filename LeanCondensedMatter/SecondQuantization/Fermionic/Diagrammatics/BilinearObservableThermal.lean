@@ -218,7 +218,7 @@ theorem externalInsertionVertexDysonCoefficient_mul_partition_eq_oneInsertionTra
         ite_eq_right (show (1 : Fin 2) ≠ 0 by decide), externalFieldOperator_creation,
         externalFieldOperator_annihilation, imaginaryTimeEvolve, energy, A, map_mul]
     simp only [Nat.sub_self, List.take_zero, List.prod_nil, one_mul, add_zero]
-    rw [← mul_assoc (ext 0), hA]
+    rw [mul_assoc _ (ext 0), ← mul_assoc (ext 0), hA]
     simp only [map_mul, map_list_prod, List.map_take, List.map_drop, List.map_ofFn,
       Function.comp_def, vertex, map_neg, Common.continuousInteractionPicture, mul_assoc]
 
