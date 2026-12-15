@@ -229,15 +229,19 @@ The [periodic Bloch model](../../LeanCondensedMatter/Transport/Topology.lean)
 takes a smooth occupied projector `P` as input. In finite dimension
 `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_periodic`
 gives reciprocal periodicity of `Ω = i Tr(P [∂ₓP, ∂ᵧP])`.
+`QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_complement`
+gives `Ω(1−P) = −Ω(P)` for the traced curvature.
 `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne`
 uses local eigenvector derivative identities.
 
 The [gapped system](../../LeanCondensedMatter/Transport/Topology.lean) requires the
 Fermi energy to avoid the spectrum at each momentum and **supplies** the
-projector with its action on eigenvectors. For a smooth, strictly periodic
-finite-band Hamiltonian on a compact Brillouin torus, derive a uniform gap
-and construct the smooth projector by spectral calculus. Internal degeneracies
-within the occupied subspace need not close the gap. Then:
+projector with its action on eigenvectors.
+`QuantumTheory.Transport.Topology.PeriodicBlochHamiltonian.exists_uniform_fermi_gap`
+gives a uniform resolvent disk on a supplied compact momentum cell. A pointwise
+gap by itself on noncompact momentum space does not give that disk.
+Construct the smooth occupied projector by spectral calculus; internal
+degeneracies within the occupied subspace need not close its Fermi gap. Then:
 
 1. For fixed oriented axes and a reciprocal fundamental cell `F`, prove that
    `C = −∫_F Ω d²k / (2π)` is cell-independent and integer-valued, for example
