@@ -74,16 +74,17 @@ noncomputable def finiteLehmannTableResponse
   ∑ mn : ι × ι,
     (finiteLehmannTableTransitionData hbar table mn).frequencyTerm omega eta
 
-/-- Finite Lehmann response at complex energy `z`. Compare Rostami et al.,
-arXiv:2102.04425, Eqs. (5), (7), (39)–(41): our source couples as `−F B`, not
-`+F B`, hence `pₙ − pₘ` over `z + Eₘ − Eₙ`. Division is totalized; evaluation
-at a pole is not a boundary limit. -/
+/-- Ordered Lehmann numerator in energy units. Relative to Rostami et al.,
+arXiv:2102.04425, Eqs. (5), (7), (39)–(41), the source `−F B` reverses the sign. -/
+def FiniteLehmannTable.transitionNumerator {ι : Type*} (table : FiniteLehmannTable ι)
+    (m n : ι) : ℂ :=
+  ((table.probability n - table.probability m : ℝ) : ℂ) * table.matrixA m n * table.matrixB n m
+
+/-- Finite complex-energy response. Totalized division at a pole is not a boundary limit. -/
 noncomputable def finiteLehmannTableComplexEnergyResponse
     {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) (z : ℂ) : ℂ :=
-  ∑ mn : ι × ι,
-    ((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
-      table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 /
-      (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z)
+  ∑ mn : ι × ι, table.transitionNumerator mn.1 mn.2 /
+    (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z)
 
 /-- The fixed-rate evaluation is the complex-energy response at
 `z = ℏω + iℏη`. No positive-rate assumption is needed for this algebraic identity. -/
@@ -98,22 +99,21 @@ theorem finiteLehmannTableResponse_eq_complexEnergyResponse
   intro mn _
   rw [finiteLehmannTableTransitionData,
     orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _ hhbar,
-    add_assoc]
+    add_assoc, FiniteLehmannTable.transitionNumerator]
 
-/-- The finite response is analytic wherever each transition either has
-equal occupations (hence vanishes identically) or a nonzero denominator.
-In particular, the static point can be included if all degenerate energies
-have equal occupations. -/
+/-- Only transitions with nonzero numerator need a regular denominator.
+A selection rule suffices even for unequal populations. Cancellation between
+different transitions at a common pole is not required or tested here. -/
 theorem analyticAt_finiteLehmannTableComplexEnergyResponse
     {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) (z : ℂ)
-    (hregular : ∀ m n, table.probability m = table.probability n ∨
+    (hregular : ∀ m n, table.transitionNumerator m n = 0 ∨
       ((table.energy m - table.energy n : ℝ) : ℂ) + z ≠ 0) :
     AnalyticAt ℂ (finiteLehmannTableComplexEnergyResponse table) z := by
   unfold finiteLehmannTableComplexEnergyResponse
   apply Finset.analyticAt_fun_sum Finset.univ
   intro mn _
   rcases hregular mn.1 mn.2 with hp | hd
-  · simp only [hp, sub_self, Complex.ofReal_zero, zero_mul, zero_div]
+  · simp only [hp, zero_div]
     exact analyticAt_const
   · exact analyticAt_const.fun_div (analyticAt_const.fun_add analyticAt_id) hd
 
@@ -124,52 +124,41 @@ theorem analyticOnNhd_finiteLehmannTableComplexEnergyResponse
     AnalyticOnNhd ℂ (finiteLehmannTableComplexEnergyResponse table)
       {z : ℂ | 0 < z.im} := by
   intro z hz
-  apply analyticAt_finiteLehmannTableComplexEnergyResponse
-  intro m n
-  right
-  intro heq
-  have him : z.im = 0 := by simpa using congrArg Complex.im heq
-  exact (ne_of_gt hz) him
+  exact analyticAt_finiteLehmannTableComplexEnergyResponse table z fun _ _ =>
+    .inr fun e => (ne_of_gt hz) (by simpa using congrArg Complex.im e)
 
-/-- Complex derivative of the finite Lehmann response at a regular point.
-A transition with equal occupations is the constant zero function, even
-when its denominator vanishes. The hypothesis is the same as for analyticity. -/
+/-- The same active transitions determine the complex derivative. -/
 theorem hasDerivAt_finiteLehmannTableComplexEnergyResponse
     {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) (z : ℂ)
-    (hregular : ∀ m n, table.probability m = table.probability n ∨
+    (hregular : ∀ m n, table.transitionNumerator m n = 0 ∨
       ((table.energy m - table.energy n : ℝ) : ℂ) + z ≠ 0) :
     HasDerivAt (finiteLehmannTableComplexEnergyResponse table)
       (∑ mn : ι × ι,
-        -(((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
-          table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1) /
+        -table.transitionNumerator mn.1 mn.2 /
           ((((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z) ^ 2)) z := by
   unfold finiteLehmannTableComplexEnergyResponse
   apply HasDerivAt.fun_sum
   intro mn _
   rcases hregular mn.1 mn.2 with hp | hd
-  · simp only [hp, sub_self, Complex.ofReal_zero, zero_mul, neg_zero, zero_div]
+  · simp only [hp, neg_zero, zero_div]
     exact hasDerivAt_const z 0
-  · let N : ℂ := ((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
-      table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1
-    let d : ℂ := ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)
-    simpa only [zero_mul, mul_one, zero_sub] using
-      (hasDerivAt_const z N).fun_div ((hasDerivAt_id' z).const_add d) hd
+  · simpa only [zero_mul, mul_one, zero_sub] using
+      (hasDerivAt_const z (table.transitionNumerator mn.1 mn.2)).fun_div
+        ((hasDerivAt_id' z).const_add ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)) hd
 
-/-- Static derivative in a finite diagonal ensemble with equal occupations
-at degenerate energies. With time dependence `exp ((η - iω)t)`, the
+/-- Static derivative in a finite diagonal ensemble without active zero-gap
+transitions. With time dependence `exp ((η - iω)t)`, the
 adiabatic coefficient of the source velocity is `iℏ` times this derivative.
 No continuum, infinite-system dissipation, or Fermi-surface approximation
 is used. -/
 theorem deriv_finiteLehmannTableComplexEnergyResponse_zero
     {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι)
-    (hdeg : ∀ m n, table.energy m = table.energy n →
-      table.probability m = table.probability n) :
+    (hdeg : ∀ m n, table.energy m = table.energy n → table.transitionNumerator m n = 0) :
     deriv (finiteLehmannTableComplexEnergyResponse table) 0 =
       ∑ mn : ι × ι,
-        -(((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
-          table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1) /
+        -table.transitionNumerator mn.1 mn.2 /
           ((((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)) ^ 2) := by
-  have hregular : ∀ m n, table.probability m = table.probability n ∨
+  have hregular : ∀ m n, table.transitionNumerator m n = 0 ∨
       ((table.energy m - table.energy n : ℝ) : ℂ) + (0 : ℂ) ≠ 0 := by
     simp only [add_zero, ne_eq, Complex.ofReal_eq_zero, sub_eq_zero]
     exact fun m n => or_not_of_imp (hdeg m n)
@@ -181,22 +170,19 @@ For a source with time profile `exp ((η - iω)t)`, the factor `iω - η`
 is minus the source's time-derivative rate. Thus the negative of the
 displayed spectral sum is the regulated response coefficient to the
 source velocity after subtracting the algebraic static response.
-Equal occupation on degenerate energies removes zero-gap transitions.
+Zero-gap numerators must vanish, e.g. by equal populations or a selection rule.
 This is a finite spectral identity, not a zero-regulator or DC limit.
 -/
 theorem finiteLehmannTableResponse_sub_static
     {ι : Type*} [Fintype ι]
     (hbar ω η : ℝ) (table : FiniteLehmannTable ι)
     (hhbar : 0 < hbar) (hη : 0 < η)
-    (hdeg : ∀ m n, table.energy m = table.energy n →
-      table.probability m = table.probability n) :
+    (hdeg : ∀ m n, table.energy m = table.energy n → table.transitionNumerator m n = 0) :
     finiteLehmannTableResponse hbar ω η table -
       finiteLehmannTableResponse hbar 0 0 table =
       (-(η : ℂ) + Complex.I * (ω : ℂ)) *
         ∑ mn : ι × ι,
-          Complex.I * (hbar : ℂ) *
-            ((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
-            table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 /
+          Complex.I * (hbar : ℂ) * table.transitionNumerator mn.1 mn.2 /
             ((((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)) *
               (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) +
                 (hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)))) := by
@@ -210,9 +196,7 @@ theorem finiteLehmannTableResponse_sub_static
   · simp [hdeg _ _ h]
   · let d : ℂ := ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)
     let z : ℂ := (hbar : ℂ) * ω + Complex.I * ((hbar : ℂ) * η)
-    have hd : d ≠ 0 := by
-      dsimp only [d]
-      exact_mod_cast sub_ne_zero.mpr h
+    have hd : d ≠ 0 := by simpa [d, sub_eq_zero] using h
     have hz : d + z ≠ 0 := by
       intro heq
       apply mul_ne_zero hhbar.ne' hη.ne'
