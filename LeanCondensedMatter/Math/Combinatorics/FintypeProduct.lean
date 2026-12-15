@@ -80,8 +80,8 @@ theorem sum_range_sum_range_sub_eq_sum_range_sum_range_total
       have hrow (s : ℕ) :
           (∑ k ∈ Finset.range (s + 1 + 1), f k (s + 1 - k)) =
             (∑ k ∈ Finset.range (s + 1), f (k + 1) (s - k)) + f 0 (s + 1) := by
-        rw [Finset.sum_range_succ']
-        simp only [Nat.succ_sub_succ_eq_sub, Nat.sub_zero]
+        simp only [Finset.sum_range_succ' (fun k => f k (s + 1 - k)) (s + 1),
+          Nat.succ_sub_succ_eq_sub, Nat.sub_zero]
       simp_rw [hrow]
       rw [Finset.sum_add_distrib, Finset.sum_range_succ' (f 0) (n + 1)]
       ac_rfl
