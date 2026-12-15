@@ -732,7 +732,7 @@
         },
         {
           "status": "idea",
-          "scope": "Derive nonzero finite-grid response and a local torque-divergence law; test inverse reciprocity and distinguish skew, side-jump, bulk and edge responses"
+          "scope": "Certify nonzero rectangle and momentum-grid responses separately; derive local torque balance and inverse reciprocity; distinguish skew, side jump and edge accumulation"
         }
       ],
       "details": {
@@ -1137,7 +1137,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "1D algebraic exchange and localized transport; step-potential resolvent equation for nonreal energy and L² sources. Separate RA split with remainders and fixed-width thermal localization for integrable kernels"
+          "scope": "Exchange-drive harmonics and localized 1D spin flux on algebraic Fock space; separate step resolvent for nonreal energy and L² sources. Finite-window RA split and fixed-width thermal localization"
         },
         {
           "status": "idea",
@@ -1146,7 +1146,7 @@
       ],
       "details": {
         "label": "spin-pumping architecture",
-        "path": "docs/architecture/linear-response.md"
+        "path": "docs/architecture/linear-response.md#exchange-driven-spin-pumping"
       }
     },
     {
@@ -1312,7 +1312,7 @@
         },
         {
           "status": "idea",
-          "scope": "Realize a nonzero magnetic Hall signal that is odd under reversal"
+          "scope": "Prove a nonzero reversal-odd Hall response in a magnetic triangle at short observation times"
         }
       ],
       "details": {
@@ -1335,11 +1335,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Two-site internal orbital balance, conventional bond flux and displacement reciprocity"
+          "scope": "Two-site orbital balance and conventional bond flux; negative transpose for one-particle Gibbs displacement responses"
         },
         {
           "status": "idea",
-          "scope": "Derive an orbital flux response identity and test when continuum orbital localization admits the conventional current"
+          "scope": "Prove a symmetry selection rule for the fixed bond-flux response on Fock space and test the conventional continuum current against local balance"
         }
       ],
       "details": {
