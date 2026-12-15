@@ -536,6 +536,7 @@
     "orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
     "orderedExternalInsertionTimedEvents_two_eq_cut",
     "measurableLocallyBounded_externalInsertionVertexDysonIntegrand",
+    "bilinearObservableDysonCoefficient_mul_partition_eq_trace",
     "bilinearObservableDysonSeries_eq_four_fields",
     "connectedBilinearObservableDysonSeries_eq_partitionSum",
     "constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs",
@@ -544,8 +545,8 @@
     "SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
     "SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson",
     "SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
-    "SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
-    "SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal"
+    "SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal",
+    "SecondQuantization.Fermionic.Diagrammatics.BilinearObservable"
   ],
   "docs/roadmaps/research-dependencies.md#planar-bravais-types": [
     "Crystal.LatticePointGroup.PlanarReduction",
