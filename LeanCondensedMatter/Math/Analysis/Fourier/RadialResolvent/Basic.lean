@@ -110,18 +110,20 @@ theorem tendsto_integral_re_atBot (v : ℝ) (s : ℂ) (hv : v ≠ 0) (hs : s.im 
   have hnorm : Tendsto (fun p : ℝ => ‖s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)‖) atTop atTop := by
     refine tendsto_atTop_mono (fun p => ?_) (tendsto_atTop_add_const_right atTop (-s.re) hsq)
     rw [norm_sub_rev]
-    simpa only [Complex.sub_re, Complex.ofReal_re, sub_eq_add_neg] using
-      Complex.re_le_norm (((v ^ 2 * p ^ 2 : ℝ) : ℂ) - s)
+    have h := Complex.re_le_norm (((v ^ 2 * p ^ 2 : ℝ) : ℂ) - s)
+    rw [Complex.sub_re, Complex.ofReal_re] at h
+    simpa only [sub_eq_add_neg] using h
   have hlog := tendsto_atTop_add_const_right atTop (-Real.log ‖s‖)
     (Real.tendsto_log_atTop.comp hnorm)
   have hcoeff : -(((2 : ℝ) * v ^ 2)⁻¹) < 0 :=
     neg_lt_zero.mpr (inv_pos.mpr (mul_pos (by norm_num) (sq_pos_of_ne_zero hv)))
   refine ((tendsto_const_mul_atBot_of_neg hcoeff).2 hlog).congr' (Eventually.of_forall ?_)
   intro R
+  dsimp only [Function.comp_apply]
   rw [integral_eq_log v R s hv hs,
     show -(((2 : ℂ) * (v : ℂ) ^ 2)⁻¹) = ((-(((2 : ℝ) * v ^ 2)⁻¹) : ℝ) : ℂ)
-      from by push_cast; rfl, Complex.re_ofReal_mul]
-  simp [Function.comp_def, Complex.log_re, sub_eq_add_neg]
+      from by push_cast; rfl, Complex.re_ofReal_mul, Complex.sub_re, Complex.log_re, Complex.log_re]
+  simp [sub_eq_add_neg]
 
 /-- A pole-free quadratic radial denominator with positive real spectral
 parameter has nonzero imaginary part. This uses only the radial pole
