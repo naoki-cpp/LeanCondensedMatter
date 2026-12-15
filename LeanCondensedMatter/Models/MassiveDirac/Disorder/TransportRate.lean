@@ -42,50 +42,37 @@ open MeasureTheory
 open QuantumTheory.Transport
 open scoped Interval
 
-/-- Write the model-specific projector overlap as an affine first cosine harmonic. -/
-private theorem upperBandFermiSurfaceScalarOverlapWeight_eq_affineCosine
-    (v m fermiEnergy : ℝ) :
-    upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy =
-      (fun θ : ℝ =>
-        (1 + m ^ 2 / fermiEnergy ^ 2) / 2 +
-          ((1 - m ^ 2 / fermiEnergy ^ 2) / 2) * Real.cos θ) := by
-  funext θ
-  unfold upperBandFermiSurfaceScalarOverlapWeight
-  ring
-
 /-- Upper-band overlap factor in the single-particle Born rate. -/
 def isotropicUpperBandSingleParticleAngularWeight
-    (v m fermiEnergy : ℝ) : ℝ :=
-  AngularHarmonics.circleMean
-    (upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy)
+    (m fermiEnergy : ℝ) : ℝ :=
+  AngularHarmonics.circleMean (diracFactor m fermiEnergy)
 
 /-- The unweighted scalar-disorder overlap average is `(1 + m²/ε_F²)/2`. -/
 theorem isotropicUpperBandSingleParticleAngularWeight_eq
-    (v m fermiEnergy : ℝ) :
-    isotropicUpperBandSingleParticleAngularWeight v m fermiEnergy =
+    (m fermiEnergy : ℝ) :
+    isotropicUpperBandSingleParticleAngularWeight m fermiEnergy =
       (1 + m ^ 2 / fermiEnergy ^ 2) / 2 := by
   unfold isotropicUpperBandSingleParticleAngularWeight
-  rw [upperBandFermiSurfaceScalarOverlapWeight_eq_affineCosine,
-    AngularHarmonics.circleMean_affineCosine]
+  exact AngularHarmonics.circleMean_affineCosine _ _
 
 /-- The dimensionless loss weight stays positive even when the common rate vanishes. -/
-theorem isotropicUpperBandSingleParticleAngularWeight_pos (v m fermiEnergy : ℝ) :
-    0 < isotropicUpperBandSingleParticleAngularWeight v m fermiEnergy := by
+theorem isotropicUpperBandSingleParticleAngularWeight_pos (m fermiEnergy : ℝ) :
+    0 < isotropicUpperBandSingleParticleAngularWeight m fermiEnergy := by
   rw [isotropicUpperBandSingleParticleAngularWeight_eq]
   positivity
 
 /-- Upper-band transport mean, weighted by `1 - cos θ`. -/
 def isotropicUpperBandTransportAngularWeight
-    (v m fermiEnergy : ℝ) : ℝ :=
-  circleTransportRate (upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy)
+    (m fermiEnergy : ℝ) : ℝ :=
+  circleTransportRate (diracFactor m fermiEnergy)
 
 /-- The scalar-disorder transport angular weight is `(1 + 3 m²/ε_F²)/4`. -/
 theorem isotropicUpperBandTransportAngularWeight_eq
-    (v m fermiEnergy : ℝ) :
-    isotropicUpperBandTransportAngularWeight v m fermiEnergy =
+    (m fermiEnergy : ℝ) :
+    isotropicUpperBandTransportAngularWeight m fermiEnergy =
       (1 + 3 * (m ^ 2 / fermiEnergy ^ 2)) / 4 := by
   unfold isotropicUpperBandTransportAngularWeight circleTransportRate
-  rw [upperBandFermiSurfaceScalarOverlapWeight_eq_affineCosine]
+  unfold diracFactor
   have h (θ : ℝ) : 1 - Real.cos θ = 1 + (-1) * Real.cos θ := by ring
   simp_rw [h]
   rw [AngularHarmonics.circleMean_mul_affineCosine]
@@ -106,7 +93,7 @@ theorem continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angu
         v m fermiEnergy disorderStrength hbar =
       continuumBornUpperBandFermiCircleRatePrefactor
           v fermiEnergy disorderStrength hbar *
-        isotropicUpperBandSingleParticleAngularWeight v m fermiEnergy := by
+        isotropicUpperBandSingleParticleAngularWeight m fermiEnergy := by
   rw [continuumBornUpperBandSingleParticleScatteringRate_eq,
     isotropicUpperBandSingleParticleAngularWeight_eq]
   unfold continuumBornUpperBandFermiCircleRatePrefactor
@@ -119,7 +106,7 @@ def continuumBornUpperBandTransportScatteringRate
     (v m fermiEnergy disorderStrength hbar : ℝ) : ℝ :=
   continuumBornUpperBandFermiCircleRatePrefactor
       v fermiEnergy disorderStrength hbar *
-    isotropicUpperBandTransportAngularWeight v m fermiEnergy
+    isotropicUpperBandTransportAngularWeight m fermiEnergy
 
 /-- The microscopic Fermi-circle collision acts on every first angular
 harmonic with the negative transport scattering rate. The prefactor is the
@@ -127,17 +114,16 @@ same one checked against single-particle Born damping above. -/
 theorem continuumBornUpperBandCollision_firstHarmonic
     (v m fermiEnergy disorderStrength hbar a b φ : ℝ) :
     continuumBornUpperBandFermiCircleRatePrefactor v fermiEnergy disorderStrength hbar *
-      circleCollision (upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy)
+      circleCollision (diracFactor m fermiEnergy)
         (fun θ => a * Real.cos θ + b * Real.sin θ) φ =
       -continuumBornUpperBandTransportScatteringRate v m fermiEnergy disorderStrength hbar *
         (a * Real.cos φ + b * Real.sin φ) := by
-  have hW : Continuous (upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy) := by
-    rw [upperBandFermiSurfaceScalarOverlapWeight_eq_affineCosine]
+  have hW : Continuous (diracFactor m fermiEnergy) := by
     exact continuous_const.add (continuous_const.mul Real.continuous_cos)
-  have hsym : ∀ θ, upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy (2 * Real.pi - θ) =
-      upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy θ := by
+  have hsym : ∀ θ, diracFactor m fermiEnergy (2 * Real.pi - θ) =
+      diracFactor m fermiEnergy θ := by
     intro θ
-    simp only [upperBandFermiSurfaceScalarOverlapWeight, Real.cos_two_pi_sub]
+    simp only [diracFactor, Real.cos_two_pi_sub]
   rw [circleCollision_firstHarmonic _ hW hsym]
   unfold continuumBornUpperBandTransportScatteringRate isotropicUpperBandTransportAngularWeight
   ring
@@ -145,15 +131,17 @@ theorem continuumBornUpperBandCollision_firstHarmonic
 /-- Closed physical-momentum expression for the upper-band Born transport scattering rate. -/
 theorem continuumBornUpperBandTransportScatteringRate_eq
     (v m fermiEnergy disorderStrength hbar : ℝ)
-    (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) (hfermiEnergy : fermiEnergy ≠ 0) :
+    (hfermiEnergy : fermiEnergy ≠ 0) :
     continuumBornUpperBandTransportScatteringRate
         v m fermiEnergy disorderStrength hbar =
       disorderStrength / (4 * hbar ^ 3 * v ^ 2) *
         (fermiEnergy + 3 * m ^ 2 / fermiEnergy) := by
   rw [continuumBornUpperBandTransportScatteringRate,
-    isotropicUpperBandTransportAngularWeight_eq v m fermiEnergy]
+    isotropicUpperBandTransportAngularWeight_eq m fermiEnergy]
   unfold continuumBornUpperBandFermiCircleRatePrefactor
-  field_simp [hvelocity, hhbar, hfermiEnergy]
+  simp only [div_eq_mul_inv, mul_inv]
+  field_simp [hfermiEnergy]
+  <;> ring
 
 /-- The Born transport scattering rate is positive for positive disorder strength and positive
 `ℏ` in the strict metallic regime `|m| < εF`. -/
@@ -165,16 +153,15 @@ theorem continuumBornUpperBandTransportScatteringRate_pos
       v m fermiEnergy disorderStrength hbar := by
   have hfermiPos : 0 < fermiEnergy := lt_of_le_of_lt (abs_nonneg m) hmF
   rw [continuumBornUpperBandTransportScatteringRate_eq
-    v m fermiEnergy disorderStrength hbar hvelocity (ne_of_gt hhbar)
-    (ne_of_gt hfermiPos)]
+    v m fermiEnergy disorderStrength hbar hfermiPos.ne']
   positivity
 
 /-- The ratio of the two dimensionless collision weights, independent of the common
 rate prefactor. Its reciprocal dresses the projected current in the metallic regime. -/
 theorem isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight
-    (v m fermiEnergy : ℝ) (hfermiEnergy : fermiEnergy ≠ 0) :
-    isotropicUpperBandTransportAngularWeight v m fermiEnergy /
-      isotropicUpperBandSingleParticleAngularWeight v m fermiEnergy =
+    (m fermiEnergy : ℝ) (hfermiEnergy : fermiEnergy ≠ 0) :
+    isotropicUpperBandTransportAngularWeight m fermiEnergy /
+      isotropicUpperBandSingleParticleAngularWeight m fermiEnergy =
       (fermiEnergy ^ 2 + 3 * m ^ 2) / (2 * (fermiEnergy ^ 2 + m ^ 2)) := by
   rw [isotropicUpperBandTransportAngularWeight_eq, isotropicUpperBandSingleParticleAngularWeight_eq]
   field_simp
@@ -188,9 +175,9 @@ theorem continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate
         continuumBornUpperBandSingleParticleScatteringRate v m fermiEnergy disorderStrength hbar := by
   rw [continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight
         _ _ _ _ _ hfermiEnergy,
-    ← isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight v _ _ hfermiEnergy,
+    ← isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight m fermiEnergy hfermiEnergy,
     continuumBornUpperBandTransportScatteringRate, mul_left_comm,
-    div_mul_cancel₀ _ (isotropicUpperBandSingleParticleAngularWeight_pos v m fermiEnergy).ne']
+    div_mul_cancel₀ _ (isotropicUpperBandSingleParticleAngularWeight_pos m fermiEnergy).ne']
 
 /-- Upper-band Born transport lifetime, defined as the reciprocal of the derived transport rate. -/
 def continuumBornUpperBandTransportLifetime
