@@ -6775,12 +6775,13 @@
       "name": "LeanCondensedMatter.Transport.Disorder.AveragedSelfEnergy",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/AveragedSelfEnergy.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Resolvent.Basic",
         "LeanCondensedMatter.Transport.Resolvent.SelfEnergy"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.Born",
