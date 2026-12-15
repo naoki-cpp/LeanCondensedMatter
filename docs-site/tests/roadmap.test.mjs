@@ -33,6 +33,14 @@ test("roadmap previews use the matching scope of shared notes", () => {
   assert.deepEqual(excerpts, JSON.parse(readFileSync(new URL("../roadmap-summaries.json", import.meta.url), "utf8")));
 });
 
+test("summary anchors are independent of milestone wording and reject stale headings", () => {
+  const target = data.targets.find(t => t.details.summaryAnchor);
+  const targets = [{ ...target, milestones: [] }];
+  assert.deepEqual(summaries({ targets }), summaries({ targets: [target] }));
+  targets[0].details = { ...target.details, summaryAnchor: "missing-section" };
+  assert.throws(() => summaries({ targets }), /Missing roadmap summary/);
+});
+
 test("Markdown roadmap is generated from the same records as the HTML page", () => {
   const current = readFileSync(new URL("../../docs/roadmap.md", import.meta.url), "utf8");
   assert.equal(current.replaceAll("\r\n", "\n"), markdown(data), "Run node scripts/render-roadmap.mjs");

@@ -42,13 +42,14 @@ export function references(data) {
 }
 
 export function summaries(data) {
-  return Object.fromEntries(data.targets.map(({ id, details, milestones }) => {
+  return Object.fromEntries(data.targets.map(({ id, details }) => {
     const source = readFileSync(new URL("../" + documentPath(details.path), import.meta.url), "utf8");
-    const text = readSection(source, details.path)?.text ?? "";
-    const section = milestones[0]?.scope?.match(/^SW\d+/)?.[0];
-    const bullet = text.split(/\n(?=- )/).find(line => line.startsWith("- **" + id));
-    const relevant = section && text.includes("### " + section + ":")
-      ? text.slice(text.indexOf("### " + section + ":")) : text;
+    const path = details.summaryAnchor
+      ? documentPath(details.path) + "#" + details.summaryAnchor
+      : details.path;
+    const relevant = readSection(source, path)?.text;
+    if (!relevant) throw new Error("Missing roadmap summary for " + id + " at " + path);
+    const bullet = relevant.split(/\n(?=- )/).find(line => line.startsWith("- **" + id));
     const paragraph = bullet?.replace(/^- .*?\*\*.*?\*\*\s*/, "") || relevant.split(/\n\s*\n/).find(block => !/^(#|\||~~~|[-*] |[\x60]{3})/.test(block)) || relevant.split(/\n- /)[0].replace(/^- /, "");
     const plain = paragraph.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, "").replace(/\x60/g, "")
       .replace(/\\[()]/g, "").replace(/\\(ge|ne|hbar|mu|beta)(?![A-Za-z])/g,
