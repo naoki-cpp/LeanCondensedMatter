@@ -285,9 +285,11 @@ The finite-dimensional Gibbs covariance theorem
 from Hamiltonian invariance under a unitary conjugation, and derives finite-time
 integrability for nonnegative observation time. Its lattice specialization
 `finiteTimeCrystalConductivity_pointGroup` supplies the microscopic operator
-covariance from a hopping-preserving configuration symmetry. For a planar
-quarter-turn, apply `ConductivityTensor.isQuarterTurnInvariant_iff_isPlanarIsotropic`
-to the resulting tensor constraint. A proper rotation does not forbid Hall response.
+covariance from a hopping-preserving configuration symmetry. For a planar rotation
+with nonzero sine, `ConductivityTensor.planarRotationInvariant_iff_isPlanarIsotropic`
+identifies that constraint with equal longitudinal and opposite off-diagonal
+components. This covers three-, four- and sixfold rotations. A half-turn alone
+imposes no constraint, and no proper rotation excludes Hall response.
 
 ## Static response and regularization boundary
 

@@ -1,5 +1,6 @@
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -92,40 +93,34 @@ def IsPlanarIsotropic (conductivity : ConductivityTensor (Fin 2)) : Prop :=
   conductivity.component 1 1 = conductivity.component 0 0 ∧
     conductivity.component 1 0 = -conductivity.component 0 1
 
-/-- The completed planar conductivity is invariant under the quarter-turn
-`R = [[0,-1],[1,0]]` acting on both its measured and source directions.
-This is `R σ Rᵀ = σ`; the inverse rotation in the index convention of Eq. (43)
-gives the same constraint because `Rᵀ = -R` for this planar quarter-turn. -/
-def IsQuarterTurnInvariant (conductivity : ConductivityTensor (Fin 2)) : Prop :=
-  let R : Matrix (Fin 2) (Fin 2) ℂ := !![0, -1; 1, 0]
-  ∀ i j : Fin 2,
-    (∑ k : Fin 2, ∑ l : Fin 2,
-      R i k * conductivity.component k l * R j l) = conductivity.component i j
-
-/-- Quarter-turn invariance is exactly the planar isotropy condition:
-equal longitudinal components and antisymmetric off-diagonal components.
-The antisymmetric Hall response is permitted by this proper rotation. -/
-theorem isQuarterTurnInvariant_iff_isPlanarIsotropic
-    (conductivity : ConductivityTensor (Fin 2)) :
-    conductivity.IsQuarterTurnInvariant ↔ conductivity.IsPlanarIsotropic := by
-  simp +contextual [IsQuarterTurnInvariant, IsPlanarIsotropic, Fin.sum_univ_two, neg_eq_iff_eq_neg]
-
-/-- Quarter-turn symmetry forces the symmetric xy conductivity to vanish,
-even though it does not force the full xy (Hall) component to vanish. -/
-theorem symmetricComponent_zero_one_eq_zero_of_isQuarterTurnInvariant
-    (conductivity : ConductivityTensor (Fin 2))
-    (h : conductivity.IsQuarterTurnInvariant) :
-    conductivity.symmetricComponent 0 1 = 0 := by
-  have hiso := (isQuarterTurnInvariant_iff_isPlanarIsotropic conductivity).mp h
-  simp [symmetricComponent, hiso.2]
-
-/-- Quarter-turn symmetry makes the two in-plane longitudinal
-conductivities equal, independently of the Hall part. -/
-theorem longitudinal_zero_eq_one_of_isQuarterTurnInvariant
-    (conductivity : ConductivityTensor (Fin 2))
-    (h : conductivity.IsQuarterTurnInvariant) :
-    conductivity.longitudinal 0 = conductivity.longitudinal 1 := by
-  exact ((isQuarterTurnInvariant_iff_isPlanarIsotropic conductivity).mp h).1.symm
+/-- A single proper rotation other than the identity or a half-turn forces
+planar isotropy, but permits Hall response. The index order of `R σ Rᵀ = σ`
+is that of the two-direction conductivity covariance law. Compare Seemann
+et al., arXiv:1507.04947, Eq. (43) with the inverse rotation. -/
+theorem planarRotationInvariant_iff_isPlanarIsotropic
+    (σ : ConductivityTensor (Fin 2)) (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) (hs : s ≠ 0) :
+    let R : Matrix (Fin 2) (Fin 2) ℝ := !![c, -s; s, c]
+    (∀ i j, (∑ k, ∑ l, ((R i k : ℂ) * (R j l : ℂ)) * σ.component k l) =
+      σ.component i j) ↔ σ.IsPlanarIsotropic := by
+  have hn : (c : ℂ) ^ 2 + (s : ℂ) ^ 2 = 1 := by exact_mod_cast h
+  have hs' := Complex.ofReal_ne_zero.mpr hs
+  simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_fin_one, Fin.sum_univ_two,
+    Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.forall_fin_two,
+    Complex.ofReal_neg, mul_neg, neg_mul, neg_neg]
+  constructor
+  · rintro ⟨⟨h₀, h₁⟩, _⟩
+    constructor <;> apply mul_left_cancel₀ hs'
+    · linear_combination (s : ℂ) * h₀ - (c : ℂ) * h₁ -
+        (s * σ.component 1 1 - c * σ.component 0 1) * hn
+    · linear_combination -(c : ℂ) * h₀ - (s : ℂ) * h₁ -
+        (s * σ.component 1 0 - c * σ.component 0 0) * hn
+  · rintro ⟨hd, ha⟩
+    rw [hd, ha]
+    refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
+    · linear_combination σ.component 0 0 * hn
+    · linear_combination σ.component 0 1 * hn
+    · linear_combination -σ.component 0 1 * hn
+    · linear_combination σ.component 0 0 * hn
 
 /-- For a planar-isotropic tensor, the Hall projection equals the ordered xy component. -/
 theorem hallComponent_zero_one_eq_of_isPlanarIsotropic
