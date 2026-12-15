@@ -12,9 +12,10 @@ or a single energy pole requires a different benchmark.
   the Pauli vector is `(sin kₓ, sin kᵧ, m + cos kₓ + cos kᵧ)`.
   After a [Pauli-axis rotation](https://arxiv.org/pdf/cond-mat/0505308#page=2)
   and removal of the scalar dispersion, `isFermiGapped_iff` gives a gap at
-  zero exactly for
-  `m ∉ {−2,0,2}`. Construct the lower-band projector and compute its oriented
-  Chern integral on each mass interval, using the [clean Hall convention](transport.md#clean-tknn-target).
+  zero exactly for `m ∉ {−2,0,2}`. There `QWZ.gappedBlochSystem` selects the
+  [lower band](https://arxiv.org/pdf/cond-mat/0505308#page=7) with `P₋ = (1 − H/|d|)/2`.
+  The two bands have opposite `QWZ.chernIntegral` values. Evaluate the occupied
+  integral on each mass interval and derive the [clean Hall response](transport.md#clean-tknn-target).
   A finite grid sum need not be integral. For two decoupled time-reversed
   BHZ blocks with equal filling, show that their charge Hall terms cancel
   even if their difference is nonzero.

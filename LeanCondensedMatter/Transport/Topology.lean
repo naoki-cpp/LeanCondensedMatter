@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naoki Yano
 -/
 import LeanCondensedMatter.Math.Geometry.Berry.Pointwise
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import Mathlib.Algebra.Star.StarProjection
 import Mathlib.Analysis.Calculus.ContDiff.Basic
@@ -161,6 +162,18 @@ theorem coe_berryCurvature {Lstar : Submodule ℤ K}
       BerryGeometry.projectorCurvatureComplex (data.projector k)
         (data.directionalDerivative k u) (data.directionalDerivative k v) := by
   exact Complex.coe_selfAdjointEquiv _
+
+/-- A smooth periodic projector has continuous curvature in any fixed pair of
+directions, without a choice of Bloch frame. -/
+theorem continuous_berryCurvature {Lstar : Submodule ℤ K}
+    (data : PeriodicBlochProjector (H := H) Lstar) (u v : K) :
+    Continuous fun k => data.berryCurvature k u v := by
+  have hd (w : K) : Continuous fun k => data.directionalDerivative k w :=
+    (data.smooth.continuous_fderiv (by simp)).clm_apply continuous_const
+  apply Complex.isometry_ofReal.isEmbedding.continuous_iff.mpr
+  simp only [Function.comp_def, coe_berryCurvature, BerryGeometry.projectorCurvatureComplex]
+  exact continuous_const.mul (ContinuousLinearMap.finiteDimensionalOperatorTrace.continuous.comp
+    (data.smooth.continuous.mul (((hd u).mul (hd v)).sub ((hd v).mul (hd u)))))
 
 /-- Real projector Berry curvature is antisymmetric in its momentum directions. -/
 theorem berryCurvature_swap {Lstar : Submodule ℤ K}

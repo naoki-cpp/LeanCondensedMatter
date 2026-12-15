@@ -1,7 +1,14 @@
 import LeanCondensedMatter.Transport.Topology
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
+import LeanCondensedMatter.QuantumTheory.TwoBand
+import LeanCondensedMatter.Math.RingTheory.Idempotents.Involution
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.MeasureTheory.Function.LocallyIntegrable
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -15,7 +22,8 @@ Use dimensionless angles in the ordered (x,y) plane, with fundamental cell [0,2�
 [arXiv:cond-mat/0505308](https://arxiv.org/abs/cond-mat/0505308), Eqs. (1), (7),
 drop the scalar dispersion, set V = 1, c = −1, eₛ = m + 2 and rotate the Pauli
 coefficient vector by +π/2 about z. This changes (sin kᵧ, −sin kₓ) to (sin kₓ, sin kᵧ).
-The result concerns the clean spectrum at zero Fermi energy, not Hall quantization.
+The clean system at zero Fermi energy admits smooth band projectors away from
+the critical masses. This is not a Hall quantization result.
 -/
 
 namespace QuantumTheory.Models.QWZ
@@ -66,14 +74,21 @@ theorem hamiltonian_sq (m : ℝ) (k : ℝ × ℝ) :
     dotProduct_pauliAxis, map_smul, map_one, coefficients, pauliAxisComponent,
     energySq, Complex.ofReal_add, Complex.ofReal_mul]
 
+private theorem energySq_nonneg (m : ℝ) (k : ℝ × ℝ) : 0 ≤ energySq m k :=
+  add_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) (sq_nonneg _)
+
+private theorem zero_mem_spectrum_iff_energySq_eq_zero (m : ℝ) (k : ℝ × ℝ) :
+    0 ∈ spectrum ℂ ((blochHamiltonian m).hamiltonian k) ↔ energySq m k = 0 := by
+  rw [spectrum.zero_mem_iff, ← isUnit_pow_iff (by decide : 2 ≠ 0),
+    hamiltonian_sq, ← Algebra.algebraMap_eq_smul_one, isUnit_map_iff, isUnit_iff_ne_zero,
+    not_not, Complex.ofReal_eq_zero]
+
 /-- At a given momentum zero energy occurs exactly where all three Pauli
 components vanish. At zero mass both X and Y are nodes. -/
 theorem zero_mem_spectrum_iff (m : ℝ) (k : ℝ × ℝ) :
     0 ∈ spectrum ℂ ((blochHamiltonian m).hamiltonian k) ↔
       sin k.1 = 0 ∧ sin k.2 = 0 ∧ m + cos k.1 + cos k.2 = 0 := by
-  rw [spectrum.zero_mem_iff, ← isUnit_pow_iff (by decide : 2 ≠ 0),
-    hamiltonian_sq, ← Algebra.algebraMap_eq_smul_one, isUnit_map_iff, isUnit_iff_ne_zero,
-    not_not, Complex.ofReal_eq_zero, energySq,
+  rw [zero_mem_spectrum_iff_energySq_eq_zero, energySq,
     add_eq_zero_iff_of_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) (sq_nonneg _),
     sq_add_sq_eq_zero, sq_eq_zero_iff, and_assoc]
 
@@ -93,6 +108,119 @@ theorem isFermiGapped_iff (m : ℝ) :
     · exact h₂ (by linarith)
     · exact h₂ (by linarith)
     · exact h₃ (by linarith)
+
+variable {m : ℝ}
+
+/-- The band splitting is twice this strictly positive energy. -/
+theorem energy_pos (hgap : (blochHamiltonian m).IsFermiGapped 0) (k : ℝ × ℝ) : 0 < √(energySq m k) := by
+  apply sqrt_pos.mpr
+  refine (energySq_nonneg m k).lt_of_ne fun h => hgap k ?_
+  rw [Complex.ofReal_zero, zero_mem_spectrum_iff_energySq_eq_zero]
+  exact h.symm
+
+/-- The two smooth spectral projectors `P± = (1 ± H / |d|) / 2`, without a choice
+of eigenvector gauge. See [Qi–Wu–Zhang, Eq. (A1)](https://arxiv.org/pdf/cond-mat/0505308#page=7). -/
+def bandProjector (hgap : (blochHamiltonian m).IsFermiGapped 0) (band : TwoBand) :
+    PeriodicBlochProjector (H := EuclideanSpace ℂ (Fin 2)) reciprocalLattice where
+  projector k := (1 / 2 : ℂ) • (1 + ((band.bandSign / √(energySq m k) : ℝ) : ℂ) •
+    (blochHamiltonian m).hamiltonian k)
+  isStarProjection k := by
+    refine ⟨(TwoBand.quadraticProjector_completeOrthogonalIdempotents
+      ((blochHamiltonian m).hamiltonian k) _ (energy_pos hgap k).ne' ?_).idem band, ?_⟩
+    · rw [Real.sq_sqrt (energySq_nonneg m k), ← sq, hamiltonian_sq]
+    · simp [isSelfAdjoint_iff, star_smul, ((blochHamiltonian m).selfAdjoint k).star_eq]
+  periodic G k := by
+    have h := hamiltonian_sq m (G +ᵥ k)
+    rw [(blochHamiltonian m).periodic G k, hamiltonian_sq] at h
+    rw [(blochHamiltonian m).periodic G k,
+      Complex.ofReal_injective (smul_left_injective ℂ one_ne_zero h.symm)]
+  smooth := by
+    have hs : ContDiff ℝ ⊤ (energySq m) := by unfold energySq; fun_prop
+    have he := hs.sqrt fun k => (sqrt_pos.mp (energy_pos hgap k)).ne'
+    simp only [Complex.coe_smul]
+    exact contDiff_const.smul (contDiff_const.add
+      ((contDiff_const.div he fun k => (energy_pos hgap k).ne').smul (blochHamiltonian m).smooth))
+
+variable (hgap : (blochHamiltonian m).IsFermiGapped 0)
+
+/-- Both spectral branches occur: neither trace-one projector can vanish. -/
+theorem trace_bandProjector (band : TwoBand) (k : ℝ × ℝ) :
+    ContinuousLinearMap.finiteDimensionalOperatorTrace ((bandProjector hgap band).projector k) = 1 := by
+  simp only [bandProjector, blochHamiltonian]
+  rw [← map_one (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)), ← map_smul, ← map_add,
+    ← map_smul, ContinuousLinearMap.finiteDimensionalOperatorTrace_toEuclideanCLM, ← map_smul]
+  exact trace_half_one_add_pauliCombination _
+
+/-- The two projectors resolve the bands of energy `±|d|` pointwise. -/
+theorem hamiltonian_mul_bandProjector (band : TwoBand) (k : ℝ × ℝ) :
+    (blochHamiltonian m).hamiltonian k * (bandProjector hgap band).projector k =
+      ((band.bandSign * √(energySq m k) : ℝ) : ℂ) • (bandProjector hgap band).projector k := by
+  have h := Algebra.quadratic_shift_mul_signed_half_sum ((blochHamiltonian m).hamiltonian k)
+    (√(energySq m k) : ℂ) 0 (band.bandSign : ℂ) (by exact_mod_cast (energy_pos hgap k).ne')
+    (by rw [← Complex.ofReal_pow, Real.sq_sqrt (energySq_nonneg m k), ← sq, hamiltonian_sq])
+    (by exact_mod_cast band.bandSign_sq)
+  simpa [bandProjector] using h
+
+/-- Clean half-filled QWZ system. For zero in the gap, the lower projector
+selects precisely the negative-energy states (Qi–Wu–Zhang, Eqs. (5)–(6)). -/
+def gappedBlochSystem : GappedBlochSystem (H := EuclideanSpace ℂ (Fin 2)) reciprocalLattice where
+  blochHamiltonian := blochHamiltonian m
+  fermiLevel := 0
+  fermiGap := hgap
+  occupiedProjector := bandProjector hgap .lower
+  occupiedProjector_apply_eigenvector k E x hx := by
+    by_cases hx0 : x = 0
+    · simp [hx0]
+    have h := DFunLike.congr_fun (hamiltonian_sq m k) x
+    rw [sq, ContinuousLinearMap.mul_apply, hx, map_smul, hx, smul_smul,
+      ContinuousLinearMap.smul_apply, ContinuousLinearMap.one_apply, ← Complex.ofReal_mul] at h
+    have he : E ^ 2 = energySq m k := by
+      rw [sq]
+      exact Complex.ofReal_injective (smul_left_injective ℂ hx0 h)
+    simp only [bandProjector, TwoBand.bandSign_lower, ContinuousLinearMap.smul_apply,
+      ContinuousLinearMap.add_apply, ContinuousLinearMap.one_apply, hx, smul_smul,
+      ← Complex.ofReal_mul, ← he, Real.sqrt_sq_eq_abs]
+    by_cases hneg : E < 0
+    · rw [if_pos hneg, abs_of_neg hneg, neg_div_neg_eq, div_mul_cancel₀ _ hneg.ne,
+        Complex.ofReal_one, one_smul, ← two_smul ℂ x, smul_smul]
+      norm_num
+    · have hpos := energy_pos hgap k
+      rw [← he, Real.sqrt_sq_eq_abs, abs_of_nonneg (not_lt.mp hneg)] at hpos
+      rw [if_neg hneg, abs_of_nonneg hpos.le, div_mul_cancel₀ _ hpos.ne']
+      simp
+
+open MeasureTheory
+
+/-- The curvature is integrable on the half-open angle cell; the cover need
+not admit a global periodic eigenvector. -/
+theorem integrableOn_berryCurvature (band : TwoBand) :
+    IntegrableOn (fun k => (bandProjector hgap band).berryCurvature k (1, 0) (0, 1))
+      (Set.Ico 0 (2 * π) ×ˢ Set.Ico 0 (2 * π)) := by
+  have h := (bandProjector hgap band).continuous_berryCurvature (1, 0) (0, 1)
+  exact (h.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
+    (Set.prod_mono Set.Ico_subset_Icc_self Set.Ico_subset_Icc_self)
+
+/-- Oriented Chern integral on `[0,2π)²` with Lebesgue area, not a finite grid sum.
+With `Ω = i Tr(P [∂ₓP, ∂ᵧP])`, [Monaco et al., Eq. (2.2)](https://arxiv.org/pdf/1612.09552#page=7)
+gives the sign `−Ω/(2π)`. No integrality or transport limit is asserted. -/
+def chernIntegral (band : TwoBand) : ℝ :=
+  -(∫ k in Set.Ico 0 (2 * π) ×ˢ Set.Ico 0 (2 * π),
+    (bandProjector hgap band).berryCurvature k (1, 0) (0, 1)) / (2 * π)
+
+/-- Complementary bands of this single Hamiltonian have opposite Chern integrals.
+This is not cancellation between time-reversed blocks. -/
+theorem chernIntegral_oppositeBand (band : TwoBand) :
+    chernIntegral hgap band.oppositeBand = -chernIntegral hgap band := by
+  have hc : bandProjector hgap band.oppositeBand = (bandProjector hgap band).complement := by
+    unfold PeriodicBlochProjector.complement bandProjector
+    congr 1
+    funext k
+    have h := TwoBand.sum_quadraticProjector_eq_one ((blochHamiltonian m).hamiltonian k)
+      √(energySq m k)
+    rw [TwoBand.sum_band_eq_add_oppositeBand _ band] at h
+    exact eq_sub_of_add_eq' h
+  simp only [chernIntegral, hc, PeriodicBlochProjector.berryCurvature_complement,
+    integral_neg, neg_div, neg_neg]
 
 end
 
