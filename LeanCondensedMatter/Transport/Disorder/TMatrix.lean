@@ -1,7 +1,8 @@
 import Mathlib.Algebra.Algebra.Basic
-import Mathlib.Basic.Complex.Basic
 import Mathlib.Analysis.Asymptotics.Lemmas
-import Mathlib.Analysis.Normed.Algebra.Exponential
+import Mathlib.Analysis.Asymptotics.Ring
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Normed.Module.Basic
 import Mathlib.Analysis.Normed.Ring.Units
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Topology.Instances.Matrix
@@ -112,33 +113,27 @@ theorem norm_scalarImpurityTMatrix_sub_bare_le
       rw [scalarImpurityTMatrix, norm_smul]
       ring
 
-/-- For a fixed Green loop, the scalar-impurity T-matrix in a normed complex algebra has a genuine quadratic
-remainder at zero impurity strength:
-`T(v_imp) - v_imp I = O(v_imp²)`.
-The use of `Ring.inverse` only totalizes the family away from the unit neighborhood; locally it is
-the ordinary inverse in a neighborhood of zero. -/
-theorem scalarImpurityTMatrix_sub_bare_isBigO_sq [HasSummableGeomSeries R]
-    (greenLoop : R) :
-    (fun impurityStrength : ℝ =>
-      (((impurityStrength : ℝ) : ℂ)) •
-          Ring.inverse
-            ((1 : R) -
-              (((impurityStrength : ℝ) : ℂ)) • greenLoop) -
-        (((impurityStrength : ℝ) : ℂ)) •
-          (1 : R))
-      =O[𝓝 0] (fun impurityStrength : ℝ => impurityStrength ^ 2) := by
+/-- Weak-scattering expansion of the single-impurity T-matrix (Špička, Lipavský and
+Morawetz, Eq. (41)) for a fixed Green loop. Keeping `n` powers of the strength gives a
+remainder of order `n + 1`. In particular, `n = 2` retains the quadratic scattering term.
+The inverse is ordinary near zero; this estimate is not uniform in the loop. -/
+theorem scalarImpurityTMatrix_sub_series_isBigO [HasSummableGeomSeries R]
+    (greenLoop : R) (n : ℕ) :
+    (fun v : ℝ => (v : ℂ) • Ring.inverse (1 - (v : ℂ) • greenLoop) -
+      ∑ k ∈ Finset.range n, (v : ℂ) ^ (k + 1) • greenLoop ^ k)
+      =O[𝓝 0] (fun v : ℝ => v ^ (n + 1)) := by
   have hzero :
       Tendsto (fun strength : ℝ => -((strength : ℂ) • greenLoop)) (𝓝 0) (𝓝 0) := by
     simpa using ((Complex.continuous_ofReal.tendsto 0).smul_const greenLoop).neg
   have hinverse :=
-    (NormedRing.inverse_add_norm_diff_first_order
-      (R := R) (1 : Rˣ)).comp_tendsto hzero
+    (NormedRing.inverse_add_norm_diff_nth_order (1 : Rˣ) n).comp_tendsto hzero
   have hloop : (fun v : ℝ => ‖-((v : ℂ) • greenLoop)‖) =O[𝓝 0] (fun v => v) := by
     refine isBigO_of_le' (c := ‖greenLoop‖) _ fun v => ?_
     simp [norm_smul, mul_comm]
   have hcast : (fun v : ℝ => (v : ℂ)) =O[𝓝 0] (fun v => v) :=
     isBigO_of_le _ fun v => by simp
-  simpa [Function.comp_def, sub_eq_add_neg, smul_add, smul_neg, smul_eq_mul, pow_two] using
-    hcast.smul (hinverse.trans hloop)
+  simpa [Function.comp_def, sub_eq_add_neg, smul_add, smul_neg, smul_eq_mul,
+    smul_pow, Finset.smul_sum, smul_smul, pow_succ', -Complex.coe_smul] using
+    hcast.smul (hinverse.trans (hloop.pow n))
 
 end QuantumTheory.Transport
