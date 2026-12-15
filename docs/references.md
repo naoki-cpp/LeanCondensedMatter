@@ -572,6 +572,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** [Sections IV.A–B](https://arxiv.org/pdf/1612.06865#page=5) give the Born double commutator (24) and resolve the switched integral (26) into on-shell (27) and principal-value (28) terms.
   - **Scope and assumptions:** The finite gain-minus-loss sum conserves occupation for balanced row and column sums. This does not imply detailed balance or a continuum Boltzmann limit.
 
+- **Belinschi, Mai and Speicher.** [Analytic subordination theory of operator-valued free additive convolution and the solution of a general random matrix problem](https://arxiv.org/abs/1303.3196).
+  - **Basis and significance:** [Eqs. (2)–(4)](https://arxiv.org/pdf/1303.3196#page=6) compare the imaginary part of the reciprocal averaged resolvent to that of its argument. With `b = zI − H₀`, their `F_V(b) − b` is minus the exact self-energy.
+  - **Scope and assumptions:** The finite-disorder proof uses normalized nonnegative weights and expresses the sign through the variance of resolvent vectors at fixed nonzero width. It does not use freeness or analytic subordination.
+
 - **Ajanki, Erdős and Krüger.** [Stability of the matrix Dyson equation and random matrices with correlations](https://arxiv.org/abs/1604.08188).
   - **Basis and significance:** [Eqs. (1.2)–(1.3)](https://arxiv.org/pdf/1604.08188#page=2) use one unknown `M = −G` and a fixed centered self-energy map. Its adjoint compatibility (§2.1) lets the same map act on both spectral sides.
   - **Scope and assumptions:** The finite ensemble's raw map `C₂(X) = E[V X V]` agrees with this covariance for `E[V] = 0`. The resulting Green operator need not equal the exact finite average.
@@ -639,6 +643,10 @@ The sources below identify mathematical results, physical modeling choices and n
 - **Marsiglio and Pavelich.** [The tight-binding formulation of the Kronig-Penney model](https://doi.org/10.1038/s41598-017-17223-2).
   - **Basis and significance:** The square-barrier relation continues κ→ik above the barrier, converting hyperbolic terms to trigonometric terms and fixing the coefficient sign.
   - **Scope and assumptions:** At κ=0 a limiting or separate formula is necessary; division by zero wave number is invalid.
+
+- **Pasek, Zhao, Delande and Orso.** [Phase diagram of the 3D Anderson model for uncorrelated speckle potentials](https://arxiv.org/abs/1509.05650).
+  - **Basis and significance:** [Eq. (9)](https://arxiv.org/pdf/1509.05650#page=3) retains momentum in the exact self-energy. Eqs. (10)–(12) contrast the momentum-independent Born and self-consistent Born approximations with the coherent potential approximation.
+  - **Scope and assumptions:** Translation invariance of the average makes it diagonal in momentum, not momentum-independent. The vanishing mean single-site T-matrix in Eq. (12) is an effective-medium closure, not general finite-ensemble Dyson algebra.
 
 - **Piraud, Pezzé and Sanchez-Palencia.** [Quantum transport of atomic matter waves in anisotropic two-dimensional and three-dimensional disorder](https://doi.org/10.1088/1367-2630/15/7/075007). *New Journal of Physics* **15**, 075007 (2013). [arXiv:1211.5872](https://arxiv.org/abs/1211.5872).
   - **Basis and significance:** Sections 2.2–2.3, Eqs. (2), (3), (5), distinguish configuration-wise resolvents from their average and introduce the averaged Dyson self-energy.
