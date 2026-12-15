@@ -387,7 +387,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
     omega
   rw [sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct
     π heven ε β hβ g labels times, ← Finset.mul_sum, PowerSeries.coeff_prod]
-  congr 1
+  apply congrArg (fun z : ℂ => externalPartitionSourceSign π * z)
   have hs : (Finset.univ : Finset π.parts).piAntidiag n =
       ((Finset.univ : Finset π.parts).finsuppAntidiag n).map
         (Finsupp.equivFunOnFinite : (π.parts →₀ ℕ) ≃ (π.parts → ℕ)).toEmbedding := by
