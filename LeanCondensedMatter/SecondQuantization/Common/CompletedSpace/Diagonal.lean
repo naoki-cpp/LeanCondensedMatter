@@ -54,20 +54,6 @@ theorem norm_completedBoundedDiagonalOperator_apply_le
   (completedBoundedDiagonalOperator w hC hw).le_of_opNorm_le
     (norm_completedBoundedDiagonalOperator_le w hC hw) ψ
 
-/-- A canonical basis state is an eigenvector of bounded diagonal multiplication. -/
-@[simp]
-theorem completedBoundedDiagonalOperator_basisState
-    (w : Config → ℂ) {C : ℝ} (hC : 0 ≤ C) (hw : ∀ c, ‖w c‖ ≤ C) (c : Config) :
-    completedBoundedDiagonalOperator w hC hw (completedBasisState c) =
-      w c • completedBasisState c := by
-  classical
-  ext d
-  rw [completedBoundedDiagonalOperator_apply]
-  by_cases h : d = c
-  · subst d
-    simp
-  · simp [completedBasisState_apply_of_ne h]
-
 /-- A uniformly bounded diagonal algebraic Fock operator acts on the dense core as its
 canonical continuous extension. No finite configuration hypothesis is needed. -/
 theorem completedBoundedDiagonalOperator_comp_algebraicToCompleted
@@ -75,6 +61,23 @@ theorem completedBoundedDiagonalOperator_comp_algebraicToCompleted
     (completedBoundedDiagonalOperator w hC hw).toLinearMap.comp algebraicToCompleted =
       algebraicToCompleted.comp (Finsupp.diagonalOperator w) :=
   rfl
+
+private theorem diagonal_apply_basisState_of_core {D : Type*} [AddCommGroup D] [Module ℂ D]
+    {A : D →ₗ[ℂ] CompletedFock Config} {ι : AlgebraicFock Config →ₗ[ℂ] D}
+    {w : Config → ℂ} (h : A.comp ι = algebraicToCompleted.comp (Finsupp.diagonalOperator w))
+    (c : Config) : A (ι (basisState c)) = w c • completedBasisState c := by
+  simpa only [LinearMap.comp_apply, Finsupp.diagonalOperator_single, map_smul,
+    algebraicToCompleted_basisState] using LinearMap.congr_fun h (basisState c)
+
+/-- A canonical basis state is an eigenvector of bounded diagonal multiplication. -/
+@[simp]
+theorem completedBoundedDiagonalOperator_basisState
+    (w : Config → ℂ) {C : ℝ} (hC : 0 ≤ C) (hw : ∀ c, ‖w c‖ ≤ C) (c : Config) :
+    completedBoundedDiagonalOperator w hC hw (completedBasisState c) =
+      w c • completedBasisState c := by
+  simpa only [ContinuousLinearMap.coe_coe, algebraicToCompleted_basisState] using
+    diagonal_apply_basisState_of_core
+      (completedBoundedDiagonalOperator_comp_algebraicToCompleted w hC hw) c
 
 /-- An algebraic diagonal operator extends continuously to the completed Fock space if and
 only if its weights are uniformly bounded. This condition replaces finite dimensionality
@@ -88,13 +91,10 @@ theorem exists_bounded_diagonal_extension_iff (w : Config → ℂ) :
   · rintro ⟨A, hA⟩
     refine ⟨‖A‖, norm_nonneg _, ?_⟩
     intro c
-    have hvec : A (completedBasisState c) = w c • completedBasisState c := by
-      simpa only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
-        algebraicToCompleted_basisState, Finsupp.diagonalOperator_single, map_smul] using
-        LinearMap.congr_fun hA (basisState c)
-    have hn : ‖completedBasisState c‖ = 1 := by
-      rw [← completedHilbertBasis_apply (Config := Config) c]
-      exact (completedHilbertBasis (Config := Config)).orthonormal.1 c
+    have hvec := diagonal_apply_basisState_of_core hA c
+    simp only [ContinuousLinearMap.coe_coe, algebraicToCompleted_basisState] at hvec
+    have hn := (completedHilbertBasis (Config := Config)).orthonormal.1 c
+    rw [completedHilbertBasis_apply] at hn
     simpa only [hvec, norm_smul, hn, mul_one] using A.le_opNorm (completedBasisState c)
   · rintro ⟨C, hC, hw⟩
     exact ⟨completedBoundedDiagonalOperator w hC hw,
@@ -135,18 +135,14 @@ theorem mem_completedDiagonalDomain_add_const
     (w : Config → ℂ) (c : ℂ) {ψ : CompletedFock Config}
     (hψ : ψ ∈ completedDiagonalDomain w) :
     ψ ∈ completedDiagonalDomain (fun n => w n + c) := by
-  rw [mem_completedDiagonalDomain_iff]
-  let x : (completedDiagonalOperator w).domain := ⟨ψ, hψ⟩
-  convert lp.memℓp (completedDiagonalOperator w x + c • ψ) using 1
-  exact funext fun n => add_mul (w n) c (ψ n)
+  simp only [mem_completedDiagonalDomain_iff, add_mul] at hψ ⊢
+  exact hψ.add ((lp.memℓp ψ).const_smul c)
 
 /-- Every finite-support algebraic Fock vector belongs to every weighted diagonal domain. -/
 theorem algebraicToCompleted_mem_completedDiagonalDomain (w : Config → ℂ)
     (x : AlgebraicFock Config) :
-    algebraicToCompleted x ∈ completedDiagonalDomain w := by
-  rw [mem_completedDiagonalDomain_iff]
-  apply (memℓp_zero ?_).of_exponent_ge zero_le
-  exact x.hasFiniteSupport.subset fun c hc hx => hc (by simp [hx])
+    algebraicToCompleted x ∈ completedDiagonalDomain w :=
+  lp.memℓp (algebraicToCompleted (Finsupp.diagonalOperator w x))
 
 /-- Algebraic Fock space regarded as a linear map into a weighted diagonal domain. -/
 noncomputable def algebraicToCompletedDiagonalDomain (w : Config → ℂ) :
@@ -159,26 +155,23 @@ theorem completedBasisState_mem_completedDiagonalDomain (w : Config → ℂ) (c 
   rw [← algebraicToCompleted_basisState]
   exact algebraicToCompleted_mem_completedDiagonalDomain w (basisState c)
 
-/-- A canonical basis state is an eigenvector of the maximal diagonal operator. -/
-@[simp]
-theorem completedDiagonalOperator_basisState (w : Config → ℂ) (c : Config) :
-    completedDiagonalOperator w
-        ⟨completedBasisState c, completedBasisState_mem_completedDiagonalDomain w c⟩ =
-      w c • completedBasisState c := by
-  classical
-  ext d
-  rw [completedDiagonalOperator_apply]
-  by_cases h : d = c
-  · subst d
-    simp
-  · simp [completedBasisState_apply_of_ne h]
-
 /-- On the finite-support core, the maximal completed diagonal operator agrees with the algebraic
 configuration-diagonal operator. -/
 theorem completedDiagonalOperator_comp_algebraicCore (w : Config → ℂ) :
     (completedDiagonalOperator w).toFun.comp (algebraicToCompletedDiagonalDomain w) =
       algebraicToCompleted.comp (Finsupp.diagonalOperator w) :=
   rfl
+
+/-- A canonical basis state is an eigenvector of the maximal diagonal operator. -/
+@[simp]
+theorem completedDiagonalOperator_basisState (w : Config → ℂ) (c : Config) :
+    completedDiagonalOperator w
+        ⟨completedBasisState c, completedBasisState_mem_completedDiagonalDomain w c⟩ =
+      w c • completedBasisState c := by
+  refine Eq.trans ?_
+    (diagonal_apply_basisState_of_core (completedDiagonalOperator_comp_algebraicCore w) c)
+  exact congrArg (completedDiagonalOperator w).toFun
+    (Subtype.ext (algebraicToCompleted_basisState c).symm)
 
 section WeightedComposition
 
