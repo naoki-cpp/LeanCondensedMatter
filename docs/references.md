@@ -951,8 +951,8 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Scope and assumptions:** Counting both orientations of a position pair double counts; general q-weights need their own convention.
 
 - **Polyak.** [Feynman diagrams for pedestrians and mathematicians](https://arxiv.org/abs/math/0406251).
-  - **Basis and significance:** Section 2.4 represents diagrams by half-edges, incidence and edge pairing, retaining tadpoles and parallel lines.
-  - **Scope and assumptions:** A simple graph forgets multiplicity and loops; it cannot replace pairing data in amplitudes or symmetry factors.
+  - **Basis and significance:** Sections 2.6–2.8 distinguish pairing from incidence, retain tadpoles and parallel lines (Fig. 1b), and characterize non-vacuum diagrams by the presence of an ordered leg in each component.
+  - **Scope and assumptions:** The examples in §§2.6–2.7 are cubic and §2.8 permits other internal valences. A simple graph records connectivity, not the paired legs needed for amplitudes and symmetry factors.
 
 - **Kaufmann and Ward.** [Feynman Categories](https://arxiv.org/abs/1312.1269).
   - **Basis and significance:** Appendix A.1.1 and Remark A.3 describe flags, incidence and labelled disjoint unions, motivating components that retain external labels.
