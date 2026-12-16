@@ -748,6 +748,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** [Eq. (18)](https://arxiv.org/pdf/2008.11005#page=3) cycles a rightmost annihilator to the front with factor `exp(−βℏω₀)`. Eqs. (19)–(22) use the commutator to reduce normally ordered moments.
   - **Scope and assumptions:** This single-oscillator calculation illustrates the sign of the thermal shift. It does not justify trace interchange without summability or supply the general finite Gibbs pairing criterion.
 
+- **B. Andrei Bernevig.** [Statistical Mechanics, Week 5, Lecture 10: The Grand Canonical Ensemble and Occupation Sums](https://bernevig.lab.princeton.edu/teaching/phy511-week05.pdf#page=15). Princeton University, PHY 511.
+  - **Basis and significance:** Eqs. (2), (9)–(12) give the fugacity, sector weights `pₙ = zⁿ Zₙ / Ξ` and the conditional canonical distribution.
+  - **Scope and assumptions:** A divergent grand partition sum cannot normalize the state. The notes supply scalar weights; Lean separately proves operator-norm and bounded-expectation convergence, not trace-norm convergence.
+
 - **Schönhammer.** [Deviations from Wick's theorem in the canonical ensemble](https://arxiv.org/abs/1707.05111).
   - **Basis and significance:** For annihilation, ΔE=−(εᵢ−μ) and q=exp(−βΔE). In (25)–(28) the fermionic coefficient is 1/(1+q) for ⟨A cᵢ⟩ and q/(1+q) for ⟨cᵢ A⟩, multiplying the mean anticommutator.
   - **Scope and assumptions:** The rotation uses the free grand-canonical trace. At fixed N the occupations need not factorize.

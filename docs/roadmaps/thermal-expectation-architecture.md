@@ -30,12 +30,12 @@ an empty sector has weight zero and needs no normalized state. See
 
 `Common.Thermal.CanonicalFullFock` constructs `ρₙ` from sector weights extended
 by zero and proves convergence of its diagonal expectation series, even for
-bounded operators that mix sectors. `CanonicalCompatibility` identifies `ρₙ`
-with the embedded sector density.
+bounded operators that mix sectors.
+`Common.Thermal.CanonicalCompatibility` identifies `ρₙ` with the embedded sector density.
 
 `Common.Thermal.CanonicalGrandCanonicalCompatibility` proves
 `Pₙ ρ Pₙ = pₙ ρₙ` on nonempty sectors. The compression has trace `pₙ`, not necessarily one.
-The two `HasSum` statements distinguish operator-norm convergence of `∑ₙ pₙ ρₙ`
+Separate convergence proofs distinguish operator-norm convergence of `∑ₙ pₙ ρₙ`
 to `ρ` from convergence of the expectation series. The latter follows by
 regrouping the absolutely summable diagonal, not by trace continuity in operator norm.
 
