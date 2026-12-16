@@ -338,9 +338,10 @@ The mixed atomic sign depends only on external times.
 
 `Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData` owns the consecutive
 interaction-slot representation of each component (`componentOrderedDiagram`), its local times,
-and the mixed-position equivalence and order-preserving component shuffle for arbitrary labels.
-`Pairing.ComponentMixedPairEquiv` owns the normalized-pair equivalence and its ordered-endpoint
-evaluation, using the generic `PairingOn.normalizedPairSigmaEquiv` construction.
+and the order-preserving `componentMixedPositionShuffle`. Its slot equivalence undoes each
+component's time ordering, applies the fixed leg shuffle, then orders the ambient legs in time.
+`Pairing.ComponentMixedPairEquiv` uses this same equivalence and its strict monotonicity to
+specialize `PairingOn.normalizedPairSigmaEquiv` and preserve normalized endpoint order.
 `Pairing.MixedOrder` owns full-slot labels, leg-partner coordinates and mixed-time
 partner coherence. The Fermionic `Amplitude` module supplies the concrete
 `ExternalInsertionWickDiagram` label specialization, while thermal kernels, amplitudes, and exchange

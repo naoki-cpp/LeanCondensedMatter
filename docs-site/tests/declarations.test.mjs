@@ -96,7 +96,7 @@ test("MixedOrderData overview counts and opens both definitions", async () => {
   globalThis.window = { devicePixelRatio: 1 };
   globalThis.fetch = async () => ({ ok: true, text: async () => "/-! # Mixed order data -/" });
   const overview = new Element("div");
-  const names = ["componentMixedPosition", "componentMixedPositionEquiv"];
+  const names = ["componentMixedPosition", "componentMixedPositionShuffle"];
   let opened;
   const explorer = createModuleOverview({
     catalog: names.map((name) => ({ name, module: "LeanCondensedMatter.MixedOrderData",

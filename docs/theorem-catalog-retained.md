@@ -237,7 +237,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.VertexDiagram.restrictComponent_reassemble` — round-trip law for component restriction after
   reassembly for arbitrary dependent leg types; the quartic equivalence is transported from the general
   component decomposition.
-- `SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner` — Component-local pairing partners intertwine with ambient partners through the canonical leg inclusion.
 - `SecondQuantization.Common.support_dysonCoeff_basisState_subset_reachableSupport` — finite-order
   support/reachability theorem for Dyson coefficients, independently useful beyond the continuity
   proof that currently retains it.
@@ -338,7 +337,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.support_interactionPicture_apply_subset_reachableSupport_succ` —
   Applying an interaction-picture insertion to a vector supported at one reachable order produces
   only configurations reachable at the next order.
-- `SecondQuantization.Common.externalInsertionLegCongr_symm` — The inverse relabeling of legs is the relabeling along the inverse for arbitrary external arity.
 - `SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum` —
   At arbitrary time assignments, if all external vertices are in one component, the signed
   amplitude factors into the standalone external component amplitude and the standalone vacuum
@@ -363,7 +361,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `ContinuousLinearMap.IsTraceClass.traceNorm_nonneg` — Canonical nonnegativity of the trace norm of a general trace-class operator. Although its proof reuses Hilbert–Schmidt norm-square, the trace-norm invariant deserves its own operator-facing API.
 - `ContinuousLinearMap.innerHS_eq_of_isHilbertSchmidt` — Hilbert-basis independence of the Hilbert–Schmidt inner product, independently meaningful even when its current consumer is the private basis-independence proof for trace.
 - `LinearPMap.mem_compOnNaturalDomain_domain_iff` — Canonical operator-product domain-membership statement. It exposes the standard product domain directly through the composition, without an independent domain definition.
-- `SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPositionShuffle_slotEquiv_apply` — Canonical `[simp]` evaluation of the component mixed-position shuffle. Its proof connects the family shuffle to the component-position API and fixes the normal form used by crossing parity.
+- `SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_slotEquiv_apply` — Canonical `[simp]` evaluation of the fixed component shuffle on a tagged leg. It exposes the ambient leg embedding independently of time ordering.
 - `ContinuousLinearMap.IsTraceClass.norm_trace_le_traceNorm` — Fundamental trace-ideal inequality `‖Tr T‖ ≤ ‖T‖₁`, valid for general trace-class bounded operators; retain as an independently useful analytic bound.
 - `ContinuousLinearMap.IsTraceClass.traceNorm_comp_right_le` — The trace norm is bounded under composition with an arbitrary bounded right factor; this is the trace-ideal inequality rather than a consumer-specific estimate.
 - `LinearPMap.compOnNaturalDomain_apply` — Canonical evaluation rule for partial-map composition on its natural domain. The equation expresses the public composition API even when its proof is definitional.
@@ -509,8 +507,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.occupationEnergy_add_const` — energy-shift identity relating a uniform one-particle offset to total occupation number; the existing subtraction theorem supplies its proof but not its directly usable physical statement.
 - `SecondQuantization.Common.finiteContinuousOperator_dysonCoeff_eq_coeff` — finite-configuration bridge between algebraic Fock Dyson coefficients and the generic continuous-operator Dyson coefficients; retain the comparison rather than conflating the two constructions.
 - `SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_create` — orthonormal-basis adjointness of the finite-Hilbert realizations of creation and annihilation, a substantive operator-theoretic endpoint used by the isometry construction.
-- `SecondQuantization.Common.externalInsertionLegCongr_externalLeg` — Interaction-slot relabeling fixes each external leg.
-- `SecondQuantization.Common.externalInsertionLegCongr_interactionLeg` — Interaction-slot relabeling preserves the local leg number.
 
 - `SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPairEquiv_apply` — Canonical evaluation of the general component-local normalized-pair equivalence into the ambient mixed pairing.
 
