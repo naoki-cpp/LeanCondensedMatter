@@ -1,7 +1,9 @@
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction
+import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExponential
 import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor
 import LeanCondensedMatter.Math.Analysis.Dyson.OrderedSimplex
 import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Data.List.FinRange
 import Mathlib.Topology.Algebra.Monoid
@@ -12,12 +14,11 @@ set_option linter.style.header false
 /-!
 # Analytic Dyson expansion of thermal insertion traces
 
-Each nonnegative imaginary-time interval carries the interacting Gibbs
-propagator. Its coefficients are the existing algebraic Dyson coefficients
-left-multiplied by the inverse free evolution. Multiplying three such
-intervals with fixed observables between them gives the unnormalized
-thermal insertion traces and their Taylor series at zero coupling. The ordered interval lengths are arbitrary;
-for two times in `[0, β]` they are `β - τ, τ - τ', τ'`.
+The interacting Gibbs propagators on nonnegative imaginary-time intervals
+are convolved in operator order with fixed observables between them. This
+gives the unnormalized thermal insertion traces and their Taylor series
+at zero coupling. For two ordered times in `[0, β]` the interval lengths
+are `β - τ, τ - τ', τ'`.
 
 The convolution is independent of particle statistics. Fixed-time sectors
 of the unnormalized interaction-picture trace factor into these propagator
@@ -31,66 +32,31 @@ open scoped BigOperators
 
 noncomputable section
 
-variable {Config : Type*} [Fintype Config]
-
-/-- Coefficient of the interacting imaginary-time propagator, obtained by
-undoing the free evolution of the canonical Dyson coefficient. -/
-def dysonPropagatorCoeff (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (t : ℝ) (n : ℕ) :
-    FiniteContinuousOperator Config :=
-  continuousDiagonalEvolution energy (-t) *
-    finiteContinuousOperatorAlgEquiv (dysonCoeff energy V n t)
-
-/-- The interacting imaginary-time propagator is the sum of its Dyson
-coefficients, absolutely convergent at every complex coupling. -/
-theorem hasSum_dysonPropagatorCoeff (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    {t : ℝ} (ht : 0 ≤ t) (lam : ℂ) :
-    HasSum (fun n => lam ^ n • dysonPropagatorCoeff energy V t n)
-      (NormedSpace.exp ((-t) • continuousInteractingHamiltonian energy V lam)) := by
-  obtain ⟨M, hBound⟩ := Dyson.exists_continuousBoundedInteraction
-    (continuousInteractionPicture energy V) ht
-    (continuous_continuousInteractionPicture energy V)
-    ContinuousLinearMap.norm_id_le
-  have hs := (Dyson.hasSum_evolution_of_bound hBound.toBoundedInteraction lam
-    ⟨ht, le_rfl⟩).mul_left (continuousDiagonalEvolution energy (-t))
-  rw [continuousDiagonalEvolution_neg_mul_dysonEvolution_eq_exp energy V ht lam] at hs
-  simpa only [Dyson.term, dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff,
-    mul_smul_comm] using hs
-
-/-- The propagator coefficients are absolutely summable with the coupling
-weights, including at the zero-length interval. -/
-theorem summable_norm_dysonPropagatorCoeff (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    {t : ℝ} (ht : 0 ≤ t) (lam : ℂ) :
-    Summable (fun n => ‖lam ^ n • dysonPropagatorCoeff energy V t n‖) :=
-  (hasSum_dysonPropagatorCoeff energy V ht lam).summable.norm
-
-private theorem hasSum_weightedCauchy
+private theorem hasSum_weightedCauchy {Config : Type*} [Finite Config]
     {f g : ℕ → FiniteContinuousOperator Config} {F G : FiniteContinuousOperator Config}
     (lam : ℂ)
     (hf : HasSum (fun n => lam ^ n • f n) F)
-    (hg : HasSum (fun n => lam ^ n • g n) G)
-    (hfNorm : Summable (fun n => ‖lam ^ n • f n‖))
-    (hgNorm : Summable (fun n => ‖lam ^ n • g n‖)) :
-    HasSum (fun n => lam ^ n • ∑ k ∈ Finset.range (n + 1), f k * g (n - k)) (F * G) ∧
-      Summable (fun n => ‖lam ^ n •
-        ∑ k ∈ Finset.range (n + 1), f k * g (n - k)‖) := by
-  have hpoint (n : ℕ) :
-      (∑ k ∈ Finset.range (n + 1), (lam ^ k • f k) *
-          (lam ^ (n - k) • g (n - k))) =
-        lam ^ n • ∑ k ∈ Finset.range (n + 1), f k * g (n - k) := by
-    rw [Finset.smul_sum]
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-    rw [smul_mul_assoc, mul_smul_comm, smul_smul, ← pow_add, Nat.add_sub_of_le hkn]
-  constructor
-  · have hs := hasSum_sum_range_mul_of_summable_norm hfNorm hgNorm
-    rw [hf.tsum_eq, hg.tsum_eq] at hs
-    simpa only [hpoint] using hs
-  · simpa only [hpoint] using
-      summable_norm_sum_mul_range_of_summable_norm hfNorm hgNorm
+    (hg : HasSum (fun n => lam ^ n • g n) G) :
+    HasSum (fun n => lam ^ n • ∑ k ∈ Finset.range (n + 1), f k * g (n - k)) (F * G) := by
+  -- In this finite-dimensional operator space both series are absolutely summable.
+  letI := Fintype.ofFinite Config
+  have hs := hasSum_sum_range_mul_of_summable_norm hf.summable.norm hg.summable.norm
+  rw [hf.tsum_eq, hg.tsum_eq] at hs
+  refine hs.congr_fun fun n => ?_
+  rw [Finset.smul_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
+  rw [smul_mul_assoc, mul_smul_comm, smul_smul, ← pow_add, Nat.add_sub_of_le hkn]
+
+variable {Config : Type*} [Fintype Config]
+
+private theorem hasSum_dysonPropagatorCoeff_mul (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (A : FiniteContinuousOperator Config) {t : ℝ} (ht : 0 ≤ t) (lam : ℂ) :
+    HasSum (fun n => lam ^ n • (dysonPropagatorCoeff energy V t n * A))
+      (NormedSpace.exp ((-t) • continuousInteractingHamiltonian energy V lam) * A) := by
+  simpa only [smul_mul_assoc] using (hasSum_dysonPropagatorCoeff energy V ht lam).mul_right A
 
 /-- The coefficient of the unnormalized thermal trace with one fixed
 operator between two propagation intervals. -/
@@ -111,17 +77,11 @@ theorem hasSum_dysonOneInsertionTraceCoeff (energy : Config → ℝ)
       (ContinuousLinearMap.finiteDimensionalOperatorTrace
         (NormedSpace.exp ((-a) • continuousInteractingHamiltonian energy V lam) * A *
           NormedSpace.exp ((-b) • continuousInteractingHamiltonian energy V lam))) := by
-  let f := fun n => dysonPropagatorCoeff energy V a n * A
-  have hf : HasSum (fun n => lam ^ n • f n)
-      (NormedSpace.exp ((-a) • continuousInteractingHamiltonian energy V lam) * A) := by
-    simpa only [f, smul_mul_assoc] using
-      (hasSum_dysonPropagatorCoeff energy V ha lam).mul_right A
-  have hAll := (hasSum_weightedCauchy lam hf
-    (hasSum_dysonPropagatorCoeff energy V hb lam) hf.summable.norm
-    (summable_norm_dysonPropagatorCoeff energy V hb lam)).1
+  have hAll := hasSum_weightedCauchy lam (hasSum_dysonPropagatorCoeff_mul energy V A ha lam)
+    (hasSum_dysonPropagatorCoeff energy V hb lam)
   let trace : FiniteContinuousOperator Config →L[ℂ] ℂ :=
     ContinuousLinearMap.finiteDimensionalOperatorTrace
-  simpa only [trace, f, dysonOneInsertionTraceCoeff, Function.comp_def,
+  simpa only [trace, dysonOneInsertionTraceCoeff, Function.comp_def,
     map_smul, smul_eq_mul] using hAll.map trace trace.continuous
 
 /-- The coefficient of the unnormalized thermal trace with two fixed
@@ -148,25 +108,13 @@ theorem hasSum_dysonTwoInsertionTraceCoeff (energy : Config → ℝ)
         (NormedSpace.exp ((-a) • continuousInteractingHamiltonian energy V lam) * A *
           (NormedSpace.exp ((-b) • continuousInteractingHamiltonian energy V lam) * B) *
           NormedSpace.exp ((-c) • continuousInteractingHamiltonian energy V lam))) := by
-  let f := fun n => dysonPropagatorCoeff energy V a n * A
-  let g := fun n => dysonPropagatorCoeff energy V b n * B
-  have hf : HasSum (fun n => lam ^ n • f n)
-      (NormedSpace.exp ((-a) • continuousInteractingHamiltonian energy V lam) * A) := by
-    simpa only [f, smul_mul_assoc] using
-      (hasSum_dysonPropagatorCoeff energy V ha lam).mul_right A
-  have hg : HasSum (fun n => lam ^ n • g n)
-      (NormedSpace.exp ((-b) • continuousInteractingHamiltonian energy V lam) * B) := by
-    simpa only [g, smul_mul_assoc] using
-      (hasSum_dysonPropagatorCoeff energy V hb lam).mul_right B
-  obtain ⟨hfg, hfgNorm⟩ :=
-    hasSum_weightedCauchy lam hf hg hf.summable.norm hg.summable.norm
-  have hAll := (hasSum_weightedCauchy lam hfg (hasSum_dysonPropagatorCoeff energy V hc lam)
-    hfgNorm (summable_norm_dysonPropagatorCoeff energy V hc lam)).1
+  have hAB := hasSum_weightedCauchy lam (hasSum_dysonPropagatorCoeff_mul energy V A ha lam)
+    (hasSum_dysonPropagatorCoeff_mul energy V B hb lam)
+  have hAll := hasSum_weightedCauchy lam hAB (hasSum_dysonPropagatorCoeff energy V hc lam)
   let trace : FiniteContinuousOperator Config →L[ℂ] ℂ :=
     ContinuousLinearMap.finiteDimensionalOperatorTrace
-  simpa only [trace, f, g, dysonTwoInsertionTraceCoeff, Function.comp_def, map_smul,
-    smul_eq_mul] using
-    hAll.map trace trace.continuous
+  simpa only [trace, dysonTwoInsertionTraceCoeff, Function.comp_def,
+    map_smul, smul_eq_mul] using hAll.map trace trace.continuous
 
 /-- The actual one-insertion thermal trace has the Dyson convolution as
 its Taylor series at zero coupling. -/
