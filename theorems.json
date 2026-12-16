@@ -126746,14 +126746,14 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertion.familyVertexEquiv_vertexOfLeg",
-      "SecondQuantization.Common.ExternalInsertion.legEquiv_externalLeg"
+      "SecondQuantization.Common.ExternalInsertion.legEquiv_symm_externalLeg"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertion.familyVertexEquiv_vertexOfLeg",
-      "SecondQuantization.Common.ExternalInsertion.legEquiv_externalLeg"
+      "SecondQuantization.Common.ExternalInsertion.legEquiv_symm_externalLeg"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -126790,14 +126790,14 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertion.familyVertexEquiv_vertexOfLeg",
-      "SecondQuantization.Common.ExternalInsertion.legEquiv_interactionLeg"
+      "SecondQuantization.Common.ExternalInsertion.legEquiv_symm_interactionLeg"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertion.familyVertexEquiv_vertexOfLeg",
-      "SecondQuantization.Common.ExternalInsertion.legEquiv_interactionLeg"
+      "SecondQuantization.Common.ExternalInsertion.legEquiv_symm_interactionLeg"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -126906,94 +126906,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) (S : Finset (Fin N)) (e : Fin (2 * E)),\n  (SecondQuantization.Common.ExternalInsertion.legEquiv π heven σ S)\n      (SecondQuantization.Common.externalInsertionExternalLeg E S e) =\n    ⟨((SecondQuantization.Common.ExternalInsertion.sourceEquiv π heven) e).fst,\n      SecondQuantization.Common.externalInsertionExternalLeg\n        ((↑((SecondQuantization.Common.ExternalInsertion.sourceEquiv π heven) e).fst).card / 2)\n        (SecondQuantization.Common.ExternalInsertion.interactionBlock σ S\n          ((SecondQuantization.Common.ExternalInsertion.sourceEquiv π heven) e).fst)\n        ((SecondQuantization.Common.ExternalInsertion.sourceEquiv π heven) e).snd⟩",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertion.legEquiv_externalLeg",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentCoordinates",
-    "externalAxioms": [],
-    "docString": "The leg equivalence assigns each external insertion to its exact\nsource-partition block, retaining its increasing local external slot.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertion.legEquiv_symm_externalLeg"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.ExternalInsertion.familyLegEquiv_externalLeg"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertion.legEquiv_symm_externalLeg"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) (S : Finset (Fin N)) (v : ↥S) (i : Fin 4),\n  (SecondQuantization.Common.ExternalInsertion.legEquiv π heven σ S)\n      (SecondQuantization.Common.externalInsertionInteractionLeg v i) =\n    ⟨((SecondQuantization.Common.ExternalInsertion.interactionEquiv σ S) v).fst,\n      SecondQuantization.Common.externalInsertionInteractionLeg\n        ((SecondQuantization.Common.ExternalInsertion.interactionEquiv σ S) v).snd i⟩",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertion.legEquiv_interactionLeg",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentCoordinates",
-    "externalAxioms": [],
-    "docString": "The leg equivalence assigns each quartic leg to its vertex's block,\nwithout changing the quartic local leg index.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertion.legEquiv_symm_interactionLeg"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.ExternalInsertion.familyLegEquiv_interactionLeg"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertion.legEquiv_symm_interactionLeg"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) (S : Finset (Fin N)) (B : ↥π.parts) (i : Fin (2 * ((↑B).card / 2))),\n  (SecondQuantization.Common.ExternalInsertion.legEquiv π heven σ S).symm\n      ⟨B,\n        SecondQuantization.Common.externalInsertionExternalLeg ((↑B).card / 2)\n          (SecondQuantization.Common.ExternalInsertion.interactionBlock σ S B) i⟩ =\n    SecondQuantization.Common.externalInsertionExternalLeg E S\n      ((SecondQuantization.Common.ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩)",
     "standardAxioms": [
       "Classical.choice",
@@ -127016,7 +126928,7 @@
       "SecondQuantization.Common.ExternalInsertion.blockLegEmbedding_strictMono"
     ],
     "dependencies": [
-      "SecondQuantization.Common.ExternalInsertion.legEquiv_externalLeg"
+      "SecondQuantization.Common.ExternalInsertion.familyLegEquiv_externalLeg"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -127060,7 +126972,7 @@
       "SecondQuantization.Common.ExternalInsertion.blockLegEmbedding_strictMono"
     ],
     "dependencies": [
-      "SecondQuantization.Common.ExternalInsertion.legEquiv_interactionLeg"
+      "SecondQuantization.Common.ExternalInsertion.familyLegEquiv_interactionLeg"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -131343,7 +131255,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.canonicalPartitionFunction_pos",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalPartition",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
     "externalAxioms": [],
     "docString": "Summable canonical Boltzmann weights give a strictly positive partition function\nwhenever the fixed-number sector is nonempty.",
     "directWrapperTargetModule": null,
@@ -131391,7 +131303,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.canonicalPartitionFunction_zero",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalPartition",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
     "externalAxioms": [],
     "docString": "The zero-particle canonical partition function is one, even for an empty mode set.",
     "directWrapperTargetModule": null,
@@ -133087,7 +132999,6 @@
       "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation",
       "SecondQuantization.Common.exists_bounded_diagonal_extension_iff",
       "SecondQuantization.Common.finiteGibbsExpectation_eq_completed_of_algebraicCore",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_apply_basis",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical",
       "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator",
       "SecondQuantization.Fermionic.completedOccupationHilbertBasis_apply",
@@ -133101,13 +133012,12 @@
       "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation",
       "SecondQuantization.Common.exists_bounded_diagonal_extension_iff",
       "SecondQuantization.Common.finiteGibbsExpectation_eq_completed_of_algebraicCore",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_apply_basis",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical",
       "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator",
       "SecondQuantization.Fermionic.completedOccupationHilbertBasis_apply",
       "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_comp_create"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -138447,7 +138357,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.grandCanonicalEnergy_eq_shifted",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
     "externalAxioms": [],
     "docString": "Shifting each one-particle energy by `-μ` is exactly the\ngrand-canonical energy correction.",
     "directWrapperTargetModule": null,
@@ -138509,7 +138419,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.grandCanonicalEnergy_shift_eq",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
     "externalAxioms": [],
     "docString": "Simultaneous energy-reference and chemical-potential shifts leave the\ngrand-canonical generator unchanged as a function on all occupations.",
     "directWrapperTargetModule": null,
@@ -138557,7 +138467,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.grandCanonicalEnergy_vacuum",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
     "externalAxioms": [],
     "docString": "The grand-canonical energy of the occupation vacuum is zero.",
     "directWrapperTargetModule": null,
@@ -138612,8 +138522,7 @@
       "SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation"
     ],
     "dependencies": [
-      "QuantumTheory.eigenbasisGibbsDensityOperator_apply_basis",
-      "SecondQuantization.Common.completedHilbertBasis_apply"
+      "QuantumTheory.eigenbasisGibbsDensityOperator_apply_basis"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -138886,7 +138795,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.grandCanonicalGibbsSummable_iff_shifted",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
     "externalAxioms": [],
     "docString": "Grand-canonical Boltzmann summability is equivalent to summability\nfor shifted one-particle energies.",
     "directWrapperTargetModule": null,
@@ -138934,7 +138843,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.grandCanonicalGibbsSummable_shift_iff",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
     "externalAxioms": [],
     "docString": "Existence of the full-Fock grand-canonical Gibbs state is independent of\nthe common energy origin for the spectrum and chemical potential.",
     "directWrapperTargetModule": null,
@@ -139059,7 +138968,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.grandCanonicalPartitionFunction_eq_shifted",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
     "externalAxioms": [],
     "docString": "The grand partition sum equals the generic occupation partition sum\nevaluated at shifted one-particle energies.",
     "directWrapperTargetModule": null,
@@ -139148,7 +139057,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.grandCanonicalPartitionFunction_pos",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
     "externalAxioms": [],
     "docString": "Summable grand-canonical Boltzmann weights have a strictly positive\npartition function. The vacuum ensures the occupation type is nonempty.",
     "directWrapperTargetModule": null,
@@ -139192,7 +139101,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.grandCanonicalPartitionFunction_shift_invariant",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
     "externalAxioms": [],
     "docString": "Shifting one-particle energies and chemical potential by the same\nconstant leaves the grand partition function invariant.",
     "directWrapperTargetModule": null,
@@ -143409,7 +143318,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {External : Type u_1} {Internal : Type u_2} {L : Type u_3} {R : Type u_4} {A : Type u_5} [inst : Fintype External]\n  [inst_1 : DecidableEq External] [inst_2 : Fintype Internal] [inst_3 : DecidableEq Internal]\n  (P : Combinatorics.PairingOn A) (vertex : A → External ⊕ Internal) (split : L ⊕ R ≃ A),\n  (∀ (leg : A),\n      (∃ i, split (Sum.inl i) = leg) ↔\n        SecondQuantization.Common.ComponentMeetsExternal ((P.vertexGraph vertex).componentBlock (vertex leg))) →\n    Combinatorics.PairingOn.IsSplit split P",
+    "statement": "∀ {External : Type u_3} {Internal : Type u_4} {L : Type u_5} {R : Type u_6} {A : Type u_7} [inst : Fintype External]\n  [inst_1 : DecidableEq External] [inst_2 : Fintype Internal] [inst_3 : DecidableEq Internal]\n  (P : Combinatorics.PairingOn A) (vertex : A → External ⊕ Internal) (split : L ⊕ R ≃ A),\n  (∀ (leg : A),\n      (∃ i, split (Sum.inl i) = leg) ↔\n        SecondQuantization.Common.ComponentMeetsExternal ((P.vertexGraph vertex).componentBlock (vertex leg))) →\n    Combinatorics.PairingOn.IsSplit split P",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -143422,7 +143331,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.pairing_isSplit_of_externalComponent",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber",
     "externalAxioms": [],
     "docString": "A split whose left legs are precisely those incident to externally\nsupported components is respected by the pairing. No local leg count enters\nthe argument: partners always lie in the same graph component.",
     "directWrapperTargetModule": null,
