@@ -1,6 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BoltzmannSummability
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Heat
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
 import LeanCondensedMatter.QuantumTheory.Gibbs.HeatOperator
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs

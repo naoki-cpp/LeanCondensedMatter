@@ -1,7 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.PartitionFunction
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
-import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 
 set_option linter.style.header false
 

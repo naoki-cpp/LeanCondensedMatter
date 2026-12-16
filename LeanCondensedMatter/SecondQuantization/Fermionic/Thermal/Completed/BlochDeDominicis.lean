@@ -1,4 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GibbsExpectation
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
