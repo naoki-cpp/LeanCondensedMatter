@@ -5,6 +5,7 @@ import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Data.List.FinRange
 import Mathlib.Topology.Algebra.Monoid
+import Mathlib.Topology.ContinuousMap.Compact
 
 set_option linter.style.header false
 
@@ -379,6 +380,79 @@ theorem taylorSeries_analyticConnectedTwoInsertionTrace [Nonempty Config]
     ext n
     simp only [PowerSeries.coeff_mk, FormalMultilinearSeries.coeff_ofScalars]
   rw [hTF, hTA, hTB, hTAB]
+
+
+/-- At a fixed nonnegative inverse temperature the connected thermal trace
+has a Taylor expansion in coupling that can be integrated against any
+continuous imaginary-time weight. Analyticity is established in the
+supremum norm, so the coefficient exchange is uniform on the full interval.
+In particular the weight may be a bosonic Matsubara phase. -/
+theorem coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace [Nonempty Config]
+    (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (A B : FiniteContinuousOperator Config) {β : ℝ} (hβ : 0 ≤ β)
+    (w : ℝ → ℂ) (hw : Continuous w) (n : ℕ) :
+    PowerSeries.coeff n (PowerSeries.taylorSeries (fun z =>
+      ∫ t in (0 : ℝ)..β, w t * analyticConnectedTwoInsertionTrace energy V A B β t 0 z)) =
+      ∫ t in (0 : ℝ)..β, w t * PowerSeries.coeff n
+        (PowerSeries.taylorSeries (analyticConnectedTwoInsertionTrace energy V A B β t 0)) := by
+  let T := Set.Icc (0 : ℝ) β
+  let Op := FiniteContinuousOperator Config
+  let H₀ := continuousDiagonalHamiltonian energy
+  let Vc := finiteContinuousOperatorAlgEquiv V
+  let Q (s : C(T, ℝ)) (X : Op) : C(T, Op) :=
+    ⟨fun t => s t • X, s.continuous.smul continuous_const⟩
+  let E (s : C(T, ℝ)) (z : ℂ) : C(T, Op) :=
+    NormedSpace.exp (Q s H₀ + z • Q s Vc)
+  have hE (s : C(T, ℝ)) : AnalyticAt ℂ (E s) 0 := by
+    have hAff : AnalyticAt ℂ (fun z : ℂ => Q s H₀ + z • Q s Vc) 0 :=
+      analyticAt_const.add (analyticAt_id.smul analyticAt_const)
+    exact (NormedSpace.exp_analytic _).comp hAff
+  have hEval (s : C(T, ℝ)) (z : ℂ) (t : T) :
+      E s z t = NormedSpace.exp (s t • continuousInteractingHamiltonian energy V z) := by
+    let ev : C(T, Op) →+* Op :=
+      (Pi.evalRingHom (fun _ : T => Op) t).comp ContinuousMap.coeFnRingHom
+    have hev : Continuous ev := (ContinuousMap.evalCLM ℂ t).continuous
+    change ev (NormedSpace.exp (Q s H₀ + z • Q s Vc)) = _
+    rw [NormedSpace.map_exp ev hev]
+    congr 1
+    change s t • H₀ + z • (s t • Vc) = s t • continuousInteractingHamiltonian energy V z
+    rw [continuousInteractingHamiltonian, smul_add, smul_comm (s t) z]
+  let s : C(T, ℝ) := ⟨fun t => -(β - (t : ℝ)), by fun_prop⟩
+  let u : C(T, ℝ) := ⟨fun t => -(t : ℝ), by fun_prop⟩
+  let v : C(T, ℝ) := ContinuousMap.const T (-β)
+  let AC := ContinuousMap.const T A
+  let BC := ContinuousMap.const T B
+  let trace : Op →L[ℂ] ℂ := ContinuousLinearMap.finiteDimensionalOperatorTrace
+  let tr := trace.compLeftContinuous T
+  let FA (z : ℂ) := tr (E s z * AC * E u z)
+  let FB (z : ℂ) := tr (E v z * BC)
+  let FAB (z : ℂ) := tr (E s z * AC * (E u z * BC))
+  have hPA : AnalyticAt ℂ (fun z => E s z * AC) 0 := (hE s).mul analyticAt_const
+  have hQB : AnalyticAt ℂ (fun z => E u z * BC) 0 := (hE u).mul analyticAt_const
+  have ha : AnalyticAt ℂ FA 0 := (tr.analyticAt _).comp (hPA.mul (hE u))
+  have hb : AnalyticAt ℂ FB 0 :=
+    (tr.analyticAt _).comp ((hE v).mul analyticAt_const)
+  have hab : AnalyticAt ℂ FAB 0 := (tr.analyticAt _).comp (hPA.mul hQB)
+  let Z := analyticDysonPartitionFunction energy β V
+  have hz : AnalyticAt ℂ Z 0 :=
+    (hasFPowerSeriesAt_analyticDysonPartitionFunction energy hβ V).analyticAt
+  have hz0 : Z 0 ≠ 0 := by
+    change analyticDysonPartitionFunction energy β V 0 ≠ 0
+    rw [analyticDysonPartitionFunction_zero, ← constantCoeff_dysonTraceSeries energy β V]
+    exact constantCoeff_dysonTraceSeries_ne_zero energy β V
+  have hi := hz.inv hz0
+  let F (z : ℂ) := (Z z)⁻¹ • FAB z - ((Z z)⁻¹ • FA z) * ((Z z)⁻¹ • FB z)
+  have hF : AnalyticAt ℂ F 0 := (hi.smul hab).sub ((hi.smul ha).mul (hi.smul hb))
+  apply PowerSeries.coeff_taylorSeries_intervalIntegral hβ w hw _ F hF _ n
+  intro z t
+  change (Z z)⁻¹ * trace (E s z t * A * (E u z t * B)) -
+    ((Z z)⁻¹ * trace (E s z t * A * E u z t)) *
+    ((Z z)⁻¹ * trace (E v z t * B)) = _
+  simp only [hEval, s, u, v, ContinuousMap.coe_mk, ContinuousMap.const_apply,
+    analyticConnectedTwoInsertionTrace, sub_zero, neg_zero, zero_smul,
+    NormedSpace.exp_zero, mul_one, Z, trace]
+  ring
 
 private theorem continuousDiagonalEvolution_mul_assoc (energy : Config → ℝ)
     (s t : ℝ) (X : FiniteContinuousOperator Config) :
