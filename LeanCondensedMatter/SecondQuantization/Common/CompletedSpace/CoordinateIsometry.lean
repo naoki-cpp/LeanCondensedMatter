@@ -1,6 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal
 import Mathlib.Analysis.InnerProductSpace.Adjoint
+import Mathlib.LinearAlgebra.Pi
 
 set_option linter.style.header false
 
@@ -39,17 +40,10 @@ private theorem hasSum_norm_extend (f : Config → Config') (hf : Function.Injec
 noncomputable def completedCoordinateEmbedding
     (f : Config → Config') (hf : Function.Injective f) :
     CompletedFock Config →ₗᵢ[ℂ] CompletedFock Config' where
-  toFun ψ := ⟨Function.extend f ψ 0, memℓp_gen (hasSum_norm_extend f hf ψ).summable⟩
-  map_add' ψ φ := by
-    apply Subtype.ext
-    have h := Function.extend_add f ψ φ (0 : Config' → ℂ) 0
-    rw [zero_add] at h
-    exact h
-  map_smul' a ψ := by
-    apply Subtype.ext
-    have h := Function.extend_smul a f ψ (0 : Config' → ℂ)
-    rw [smul_zero] at h
-    exact h
+  __ := (Function.ExtendByZero.linearMap ℂ ℂ f).restrict
+    (p := lpSubmodule ℂ (fun _ : Config => ℂ) 2)
+    (q := lpSubmodule ℂ (fun _ : Config' => ℂ) 2)
+    (fun ψ h => memℓp_gen (hasSum_norm_extend f hf ⟨ψ, h⟩).summable)
   norm_map' ψ := by
     have hp : 0 < (2 : ℝ≥0∞).toReal := by norm_num
     apply (Real.rpow_left_inj (norm_nonneg _) (norm_nonneg _) hp.ne').mp
