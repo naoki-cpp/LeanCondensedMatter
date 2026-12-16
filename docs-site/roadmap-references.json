@@ -135,6 +135,7 @@
   "docs/roadmaps/operator-algebra.md#heat-operators-and-gibbs-states": [
     "LinearPMap.heatOperator",
     "LinearPMap",
+    "ContinuousLinearMap.EigenvectorIndex",
     "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
     "DensityOperator.normalizePositive",
     "heatTrace_eq_eigenbasisPartitionFunction_of_basis_action",
@@ -143,6 +144,8 @@
     "EigenbasisGibbsEnergyIntegrable",
     "Math.OperatorTheory.Unbounded.LowerResolvent",
     "Math.OperatorTheory.Unbounded.Heat",
+    "Math.OperatorTheory.Unbounded.CompactResolvent",
+    "Math.OperatorAlgebra.TraceClass.Heat",
     "QuantumTheory.DensityOperator.Basic",
     "QuantumTheory.Gibbs.HeatOperator",
     "QuantumTheory.Gibbs.Boltzmann"

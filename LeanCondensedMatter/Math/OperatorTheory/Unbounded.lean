@@ -4,6 +4,7 @@ import LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat
+import LeanCondensedMatter.Math.OperatorTheory.Unbounded.CompactResolvent
 
 set_option linter.style.header false
 

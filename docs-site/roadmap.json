@@ -303,11 +303,11 @@
         },
         {
           "status": "proved",
-          "scope": "Positive bounded heat for lower-bounded self-adjoint partial operators via the real resolvent; domain eigenvectors and positive-time composition"
+          "scope": "Positive bounded heat and positive-time composition for lower-bounded self-adjoint operators; compact resolvent gives an eigenbasis and a trace criterion, Hilbert–Schmidt resolvent suffices"
         },
         {
           "status": "idea",
-          "scope": "Prove shift independence and the bounded overlap; establish further trace criteria and finite-energy Gibbs minimization"
+          "scope": "Prove shift independence, agreement with the bounded exponential and finite-energy Gibbs minimization"
         }
       ],
       "details": {

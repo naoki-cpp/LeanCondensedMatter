@@ -1,0 +1,82 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt
+import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.General
+import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral
+import LeanCondensedMatter.Math.OperatorTheory.Spectral.EigenvectorFamily
+import LeanCondensedMatter.Math.OperatorTheory.Unbounded.CompactResolvent
+import LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat
+import LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolvent
+
+set_option linter.style.header false
+
+/-!
+# Heat trace from a compact lower resolvent
+
+For a self-adjoint partial operator bounded below, the energy sum counts
+each dimension of each nonzero resolvent eigenspace. Compactness gives the
+basis, not summability. A Hilbert–Schmidt resolvent suffices at every positive time.
+-/
+
+namespace LinearPMap
+
+open ContinuousLinearMap
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable {A : H →ₗ.[ℂ] H} {a m β : ℝ}
+variable (hA : IsSelfAdjoint A) (ha : a < m) (hm : HasFormLowerBound A m)
+    (hβ : 0 < β)
+
+private theorem exists_diagonal_heatOperator_of_compact
+    (hR : IsCompactOperator (lowerResolvent A hA ha hm)) :
+    ∃ b : HilbertBasis (EigenvectorIndex (lowerResolvent A hA ha hm)) ℂ H,
+      ∀ i, heatOperator A hA hm hβ (b i) =
+        (Real.exp (-β * (a + i.1.1⁻¹)) : ℂ) • b i := by
+  obtain ⟨b, hb⟩ := exists_eigenbasis_of_isCompactOperator_lowerResolvent hA ha hm hR
+  refine ⟨b, fun i => ?_⟩
+  obtain ⟨x, hx, he⟩ := (hb i).2
+  rw [← hx] at he ⊢
+  exact heatOperator_apply_of_eigenvector hA hm hβ x _ he
+
+/-- Exact Boltzmann summability criterion at a fixed positive time. -/
+theorem isTraceClass_heatOperator_iff_of_compact_lowerResolvent
+    (hR : IsCompactOperator (lowerResolvent A hA ha hm)) :
+    IsTraceClass (heatOperator A hA hm hβ) ↔
+      Summable (fun i : EigenvectorIndex (lowerResolvent A hA ha hm) =>
+        Real.exp (-β * (a + i.1.1⁻¹))) := by
+  obtain ⟨b, hb⟩ := exists_diagonal_heatOperator_of_compact hA ha hm hβ hR
+  simpa only [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)] using
+    isTraceClass_iff_summable_diagonal_weights b
+      (fun i => (Real.exp (-β * (a + i.1.1⁻¹)) : ℂ)) hb
+
+/-- The multiplicity-counted energy sum converges to the canonical real trace. -/
+theorem hasSum_heatOperator_trace_of_compact_lowerResolvent
+    (hR : IsCompactOperator (lowerResolvent A hA ha hm))
+    (hK : IsTraceClass (heatOperator A hA hm hβ)) :
+    HasSum (fun i : EigenvectorIndex (lowerResolvent A hA ha hm) =>
+      Real.exp (-β * (a + i.1.1⁻¹))) (hK.realTrace (heatOperator_isSelfAdjoint hA hm hβ)) := by
+  obtain ⟨b, hb⟩ := exists_diagonal_heatOperator_of_compact hA ha hm hβ hR
+  exact hK.hasSum_diagonal_weights (heatOperator_isSelfAdjoint hA hm hβ) b _ hb
+
+/-- A Hilbert–Schmidt lower resolvent is sufficient for trace-class heat at
+every positive time, without a separate hypothesis on the eigenvalue growth. -/
+theorem isTraceClass_heatOperator_of_isHilbertSchmidt_lowerResolvent
+    (hR : IsHilbertSchmidt (lowerResolvent A hA ha hm)) :
+    IsTraceClass (heatOperator A hA hm hβ) := by
+  obtain ⟨b, hb⟩ := exists_eigenbasis_of_isCompactOperator_lowerResolvent hA ha hm hR.isCompact
+  apply (isTraceClass_heatOperator_iff_of_compact_lowerResolvent hA ha hm hβ hR.isCompact).2
+  refine Summable.of_nonneg_of_le (fun _ => Real.exp_nonneg _) ?_
+    ((hR.hasSum_norm_sq_apply b).summable.mul_left (Real.exp (-β * a) * (2 / β ^ 2)))
+  intro i
+  have hr := lt_of_le_of_ne
+    (eigenvalue_nonneg_of_isPositive (lowerResolvent_isPositive hA ha hm) i) i.1.2.symm
+  rw [(hb i).1, norm_smul, b.orthonormal.1 i, mul_one, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_pos hr, mul_add, Real.exp_add, mul_assoc]
+  apply mul_le_mul_of_nonneg_left _ (Real.exp_nonneg _)
+  rw [neg_mul, ← div_eq_mul_inv, Real.exp_neg]
+  have hx := div_pos hβ hr
+  have h : (β / i.1.1) ^ 2 / 2 ≤ Real.exp (β / i.1.1) := by
+    linarith only [hx, Real.quadratic_le_exp_of_nonneg hx.le]
+  refine le_trans ((inv_le_inv₀ (Real.exp_pos _) (div_pos (sq_pos_of_pos hx) zero_lt_two)).mpr h) ?_
+  apply le_of_eq
+  rw [inv_div, div_pow, div_div_eq_mul_div, div_mul_eq_mul_div]
+
+end LinearPMap
