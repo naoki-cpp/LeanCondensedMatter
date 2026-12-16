@@ -1,5 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertSelfAdjoint
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain
 import Mathlib.Tactic.NormNum
@@ -87,17 +88,6 @@ private theorem twoModeFockLehmannTableResponse_eq_kubo
         (Common.finiteHilbertOperatorAlgEquiv (twoModeVertex A))
         (Common.finiteHilbertOperatorAlgEquiv (twoModeVertex B)) omega eta := by
   dsimp only
-  have hcoeff (V : OccupationFock (Fin 2) →ₗ[ℂ] OccupationFock (Fin 2))
-      (m n : Occupation (Fin 2)) :
-      inner ℂ (Common.finiteHilbertBasis m)
-        (Common.finiteHilbertOperatorAlgEquiv V (Common.finiteHilbertBasis n)) =
-          Common.matrixCoeff V m n := by
-    simp only [Common.finiteHilbertBasis_apply, Common.finiteHilbertBasisState,
-      EuclideanSpace.basisFun_apply]
-    rw [EuclideanSpace.inner_single_left]
-    simp only [map_one, one_mul]
-    simpa only [Common.finiteHilbertBasisState, EuclideanSpace.basisFun_apply] using
-      Common.finiteHilbertOperator_basis_apply V m n
   calc
     _ = ∑ mn : Occupation (Fin 2) × Occupation (Fin 2),
         (eigenbasisTransitionData (twoModeFockSystem energy hbar hhbar)
@@ -105,8 +95,8 @@ private theorem twoModeFockLehmannTableResponse_eq_kubo
           (Common.finiteHilbertOperatorAlgEquiv (twoModeVertex A))
           (Common.finiteHilbertOperatorAlgEquiv (twoModeVertex B)) mn).frequencyTerm omega eta := by
       simp only [finiteLehmannTableResponse, finiteLehmannTableTransitionData,
-        twoModeFockLehmannTable, eigenbasisTransitionData, twoModeFockEigenbasisData, hcoeff,
-        twoModeFockSystem]
+        twoModeFockLehmannTable, eigenbasisTransitionData, twoModeFockEigenbasisData,
+        Common.finiteHilbertBasis_apply, Common.inner_finiteHilbertOperator_basisState, twoModeFockSystem]
     _ = _ := (adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_finite_sum
       (twoModeFockSystem energy hbar hhbar)
       (twoModeFockEigenbasisData energy probability hbar hhbar hpos hsum)
