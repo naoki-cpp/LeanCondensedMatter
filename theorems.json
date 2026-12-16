@@ -758,7 +758,8 @@
       "AngularHarmonics.AngularHarmonicCoefficients.intervalIntegral_weighted_integral_eval",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
       "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
-      "QuantumTheory.Transport.integral_inPlanePauliRung"
+      "QuantumTheory.Transport.integral_inPlanePauliRung",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -767,9 +768,10 @@
       "AngularHarmonics.AngularHarmonicCoefficients.intervalIntegral_weighted_integral_eval",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
       "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
-      "QuantumTheory.Transport.integral_inPlanePauliRung"
+      "QuantumTheory.Transport.integral_inPlanePauliRung",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31293,7 +31295,8 @@
       "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_eq",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
-      "QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector"
+      "QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli.0.InternalSpace.sum_pauliAxis"
@@ -31312,9 +31315,10 @@
       "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_eq",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
-      "QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector"
+      "QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
     ],
-    "compiledConsumerCount": 12,
+    "compiledConsumerCount": 13,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31632,16 +31636,20 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic.0.QuantumTheory.Models.MassiveDirac.spectralShift_mul_pauliGreenOperatorOfRegulator"
+      "QuantumTheory.Transport.scalarImpuritySelfEnergy_pauliZ_iff",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic.0.QuantumTheory.Models.MassiveDirac.spectralShift_mul_pauliGreenOperatorOfRegulator",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic.0.QuantumTheory.Models.MassiveDirac.spectralShift_mul_pauliGreenOperatorOfRegulator"
+      "QuantumTheory.Transport.scalarImpuritySelfEnergy_pauliZ_iff",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic.0.QuantumTheory.Models.MassiveDirac.spectralShift_mul_pauliGreenOperatorOfRegulator",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -91585,6 +91593,47 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ (H : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (n u hbar cutoff : ℝ) (z s₀ sz : ℂ),\n  have S := s₀ • 1 + sz • InternalSpace.pauliZ;\n  have G := QuantumTheory.Models.RashbaExchange.localGreenMatrix H z S hbar cutoff;\n  have a := fun p => z - ↑(p ^ 2 / (2 * H.effectiveMass)) - s₀;\n  have b := ↑H.exchangeSplitting + sz;\n  have d := fun p => a p ^ 2 - ↑(H.rashbaVelocity * p) ^ 2 - b ^ 2;\n  have w := fun p => ↑p * (d p)⁻¹;\n  have g₀ := ↑(QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) * ∫ (p : ℝ) in 0..cutoff, w p * a p;\n  have gz := ↑(QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) * ∫ (p : ℝ) in 0..cutoff, w p * b;\n  have D := (1 - ↑u * g₀) ^ 2 - (↑u * gz) ^ 2;\n  (∀ p ∈ Set.uIcc 0 cutoff, d p ≠ 0) →\n    ((∃ (h : IsUnit (1 - ↑u • G)), S = QuantumTheory.Transport.scalarImpuritySelfEnergy n u G h) ↔\n      D ≠ 0 ∧ s₀ = ↑n * ↑u * (1 - ↑u * g₀) / D ∧ sz = ↑n * ↑u * (↑u * gz) / D)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
+    "externalAxioms": [],
+    "docString": "For the axial trial Σ = s₀ I + sz σ_z, the full matrix fixed-point problem\nis equivalent to two scalar integral equations and a nonzero impurity determinant.\nThe same trial coefficients enter the dressed resolvent and the left-hand side.\nThe channel numerators are those of (B1a,b), with b = −Δ₀ + sz on the Onoda slice.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Transport.scalarImpuritySelfEnergy_pauliZ_iff",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinHamiltonian params px py *\n      QuantumTheory.Models.RashbaExchange.spinHamiltonian params px py =\n    ↑(QuantumTheory.Models.RashbaExchange.spinOrbitEnergySq params px py) • 1",
     "standardAxioms": [
@@ -104335,6 +104384,50 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (n u : ℝ) (g₀ gz s₀ sz : ℂ),\n  have G := g₀ • 1 + gz • InternalSpace.pauliZ;\n  have a := 1 - ↑u * g₀;\n  have b := ↑u * gz;\n  have D := a ^ 2 - b ^ 2;\n  (∃ (h : IsUnit (1 - ↑u • G)),\n      s₀ • 1 + sz • InternalSpace.pauliZ = QuantumTheory.Transport.scalarImpuritySelfEnergy n u G h) ↔\n    D ≠ 0 ∧ s₀ = ↑n * ↑u * a / D ∧ sz = ↑n * ↑u * b / D",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.scalarImpuritySelfEnergy_pauliZ_iff",
+    "module": "LeanCondensedMatter.Transport.Disorder.PauliTMatrix",
+    "externalAxioms": [],
+    "docString": "The guarded matrix equation Σ = n T in scalar and axial Pauli coordinates.\nThis is the algebra of Onoda, Sugimoto and Nagaosa, arXiv:0712.0210, (B1a–c);\nboth loop coefficients can be complex and no small-strength expansion is used.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff"
+    ],
+    "dependencies": [
+      "InternalSpace.pauliShiftMatrix_mul_closedInverse"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -177359,6 +177452,52 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.RashbaExchange.isLeast_lowerBandEnergy"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (H : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (z s₀ sz : ℂ) (p : ℝ) (i j : Fin 2),\n  have a := z - ↑(p ^ 2 / (2 * H.effectiveMass)) - s₀;\n  have b := ↑H.exchangeSplitting + sz;\n  have c := ↑(H.rashbaVelocity * p);\n  have d := a ^ 2 - c ^ 2 - b ^ 2;\n  d ≠ 0 →\n    ∫ (θ : ℝ) in 0..2 * Real.pi,\n        (z • 1 - QuantumTheory.Models.RashbaExchange.hamiltonian H (p * Real.cos θ) (p * Real.sin θ) -\n              (s₀ • 1 + sz • InternalSpace.pauliZ))⁻¹\n          i j =\n      ↑(2 * Real.pi) * (d⁻¹ * a * 1 i j + d⁻¹ * b * InternalSpace.pauliZ i j)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff"
+    ],
+    "dependencies": [
+      "AngularHarmonics.AngularHarmonicCoefficients.integral_eval",
+      "InternalSpace.pauliCombination_eq_components",
+      "InternalSpace.pauliShiftMatrix_mul_closedInverse"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
