@@ -10,6 +10,7 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.List.NodupEquivFin
+import Mathlib.Data.List.Sort
 import Mathlib.LinearAlgebra.Multilinear.Curry
 import Mathlib.Order.Prod.Lex.Basic
 import Mathlib.Tactic.FinCases
@@ -223,136 +224,64 @@ theorem orderedExternalInsertionTimedEvents_two_eq_cut {n : ℕ}
   let m := intervalIntegral.orderedSimplexAboveCutCount c σ - k
   let a : ExternalInsertionTimedEvent 1 n := Sum.inl 0
   let b : ExternalInsertionTimedEvent 1 n := Sum.inl 1
-  let mid := (l.drop k).take m
-  let rest := (l.drop k).drop m
   let R := externalInsertionTimedEventBeforeOrEqual (E := 1) (twoPointExternalTimes d c) σ
-  let target := l.take k ++ a :: (mid ++ b :: rest)
-  have hsum : k + m = intervalIntegral.orderedSimplexAboveCutCount c σ := by
-    dsimp [k, m]
-    have h := intervalIntegral.orderedSimplexAboveCutCount_antitone hcd σ
-    omega
-  have htake (x : ExternalInsertionTimedEvent 1 n) (hx : x ∈ l.take k) :
-      ∃ i : Fin n, x = Sum.inr i ∧ i.val < k := by
-    obtain ⟨p, hp, he⟩ := List.mem_iff_getElem.mp hx
-    have hp' : p < k ∧ p < n := by simpa [l, Nat.lt_min] using hp
-    refine ⟨⟨p, hp'.2⟩, ?_, hp'.1⟩
-    simpa only [l, List.getElem_take, List.getElem_ofFn] using he.symm
-  have hmid (x : ExternalInsertionTimedEvent 1 n) (hx : x ∈ mid) :
-      ∃ i : Fin n, x = Sum.inr i ∧ k ≤ i.val ∧ i.val < k + m := by
-    obtain ⟨p, hp, he⟩ := List.mem_iff_getElem.mp hx
-    have hp' : p < m ∧ p < n - k := by simpa [mid, l, Nat.lt_min] using hp
-    refine ⟨⟨k + p, by omega⟩, ?_, ?_, ?_⟩
-    · simpa only [mid, l, List.getElem_take, List.getElem_drop, List.getElem_ofFn] using he.symm
-    · change k ≤ k + p
-      omega
-    · change k + p < k + m
-      exact Nat.add_lt_add_left hp'.1 k
-  have hrest (x : ExternalInsertionTimedEvent 1 n) (hx : x ∈ rest) :
-      ∃ i : Fin n, x = Sum.inr i ∧ k + m ≤ i.val := by
-    have hx' : x ∈ l.drop (k + m) := by simpa [rest] using hx
-    obtain ⟨p, hp, he⟩ := List.mem_iff_getElem.mp hx'
-    have hp' : p < n - (k + m) := by simpa [l] using hp
-    refine ⟨⟨k + m + p, by omega⟩, ?_, ?_⟩
-    · simpa only [l, List.getElem_drop, List.getElem_ofFn] using he.symm
-    · change k + m ≤ k + m + p
-      omega
-  have hrel (i j : Fin n) (hij : i.val < j.val) : R (Sum.inr i) (Sum.inr j) := by
-    apply (externalInsertionTimedEventBeforeOrEqual_iff _ σ _ _).2
-    exact Or.inl (hσ (Fin.lt_def.mpr hij))
-  have hbefore (i : Fin n) (e : Fin 2) (hi : twoPointExternalTimes d c e < σ i) :
-      R (Sum.inr i) (Sum.inl e) :=
-    (externalInsertionTimedEventBeforeOrEqual_iff _ σ _ _).2 (Or.inl hi)
-  have hafter (i : Fin n) (e : Fin 2) (hi : σ i ≤ twoPointExternalTimes d c e) :
-      R (Sum.inl e) (Sum.inr i) := by
-    apply (externalInsertionTimedEventBeforeOrEqual_iff _ σ _ _).2
-    rcases lt_or_eq_of_le hi with ht | ht
-    · exact Or.inl ht
-    · refine Or.inr ⟨ht.symm, ?_⟩
-      simp [externalInsertionTimedEventRank]
-      omega
+  let count (e : Fin 2) := intervalIntegral.orderedSimplexAboveCutCount (twoPointExternalTimes d c e) σ
+  have hsum : k + m = count 1 :=
+    Nat.add_sub_of_le (intervalIntegral.orderedSimplexAboveCutCount_antitone hcd σ)
+  -- An external event precedes exactly the suffix at or below its cut, including ties.
+  have hcut (e : Fin 2) (i : Fin n) : R (Sum.inl e) (Sum.inr i) ↔ count e ≤ i.val := by
+    have hrank : externalInsertionTimedEventRank (E := 1) (n := n) (Sum.inl e) ≤
+        externalInsertionTimedEventRank (E := 1) (Sum.inr i) := by
+      exact e.isLt.le.trans (Nat.le_add_right _ i.val)
+    unfold R count
+    rw [externalInsertionTimedEventBeforeOrEqual_iff, and_iff_left hrank, ← not_lt,
+      intervalIntegral.lt_orderedSimplexAboveCutCount_iff _ σ hσ i, not_lt, le_iff_lt_or_eq]
+    exact or_congr Iff.rfl eq_comm
+  have hsplit (e : Fin 2) :
+      (∀ x ∈ l.take (count e), ¬ R (Sum.inl e) x) ∧
+      (∀ x ∈ l.drop (count e), R (Sum.inl e) x) := by
+    constructor
+    · intro x hx
+      obtain ⟨j, hj, rfl⟩ := List.mem_take_iff_getElem.mp hx
+      simp only [l, List.getElem_ofFn, hcut]
+      exact not_le_of_gt (lt_min_iff.mp hj).1
+    · intro x hx
+      obtain ⟨j, _, rfl⟩ := List.mem_drop_iff_getElem.mp hx
+      simp only [l, List.getElem_ofFn, hcut]
+      exact Nat.le_add_right _ _
+  have hinsert (x : ExternalInsertionTimedEvent 1 n) (u v : List (ExternalInsertionTimedEvent 1 n))
+      (hu : ∀ y ∈ u, ¬ R x y) (hv : ∀ y ∈ v, R x y) :
+      List.orderedInsert R x (u ++ v) = u ++ x :: v := by
+    induction u with
+    | nil =>
+        cases v with
+        | nil => rfl
+        | cons y ys => exact List.orderedInsert_cons_of_le R ys (hv y (by simp))
+    | cons y ys ih =>
+        obtain ⟨hy, hys⟩ := List.forall_mem_cons.mp hu
+        rw [List.cons_append, List.orderedInsert_of_not_le R _ hy, ih hys, List.cons_append]
+  have hl : l.Pairwise R :=
+    List.pairwise_ofFn.mpr fun _ _ hij =>
+      (externalInsertionTimedEventBeforeOrEqual_iff _ σ _ _).2 (.inl (hσ hij))
+  have hcanonical : canonicalExternalInsertionTimedEvents 1 n = a :: b :: l := by
+    rw [canonicalExternalInsertionTimedEvents, List.ofFn_add]
+    change (List.ofFn fun e : Fin 2 => finSumFinEquiv.symm (Fin.castAdd n e)) ++ _ = _
+    simp only [finSumFinEquiv_symm_apply_castAdd, finSumFinEquiv_symm_apply_natAdd]
+    rfl
   have hab : R a b := by
-    apply (externalInsertionTimedEventBeforeOrEqual_iff _ σ _ _).2
-    rcases lt_or_eq_of_le hcd with ht | ht
-    · exact Or.inl (by simpa [a, b, externalInsertionTimedEventTime] using ht)
-    · refine Or.inr ⟨?_, ?_⟩
-      · simpa [a, b, externalInsertionTimedEventTime] using ht.symm
-      · simp [a, b, externalInsertionTimedEventRank]
-  have hupper (i : Fin n) : i.val < k ↔ d < σ i :=
-    intervalIntegral.lt_orderedSimplexAboveCutCount_iff d σ hσ i
-  have hlower (i : Fin n) : i.val < k + m ↔ c < σ i := by
-    rw [hsum]
-    exact intervalIntegral.lt_orderedSimplexAboveCutCount_iff c σ hσ i
-  have hl : l.Pairwise R := by
-    change (List.ofFn (fun i : Fin n => (Sum.inr i : ExternalInsertionTimedEvent 1 n))).Pairwise R
-    rw [List.pairwise_ofFn]
-    intro i j hij
-    exact hrel i j hij
-  have htail : (mid ++ b :: rest).Pairwise R := by
-    rw [List.pairwise_append, List.pairwise_cons]
-    refine ⟨hl.drop.take, ⟨?_, hl.drop.drop⟩, ?_⟩
-    · intro x hx
-      obtain ⟨i, rfl, hi⟩ := hrest x hx
-      have ht : σ i ≤ c := le_of_not_gt (fun ht => (not_lt_of_ge hi) ((hlower i).2 ht))
-      exact hafter i 1 (by simpa using ht)
-    · intro x hx y hy
-      obtain ⟨i, rfl, _, hi⟩ := hmid x hx
-      rcases List.mem_cons.mp hy with rfl | hy
-      · exact hbefore i 1 (by simpa using (hlower i).1 hi)
-      · obtain ⟨j, rfl, hj⟩ := hrest y hy
-        exact hrel i j (hi.trans_le hj)
-  have hsorted : target.Pairwise R := by
-    dsimp [target]
-    rw [List.pairwise_append, List.pairwise_cons]
-    refine ⟨hl.take, ⟨?_, htail⟩, ?_⟩
-    · intro x hx
-      rcases List.mem_append.mp hx with hx | hx
-      · obtain ⟨i, rfl, hi, _⟩ := hmid x hx
-        have ht : σ i ≤ d := le_of_not_gt (fun ht => (not_lt_of_ge hi) ((hupper i).2 ht))
-        exact hafter i 0 (by simpa using ht)
-      · rcases List.mem_cons.mp hx with rfl | hx
-        · exact hab
-        · obtain ⟨i, rfl, hi⟩ := hrest x hx
-          have hik : k ≤ i.val := by omega
-          have ht : σ i ≤ d := le_of_not_gt (fun ht => (not_lt_of_ge hik) ((hupper i).2 ht))
-          exact hafter i 0 (by simpa using ht)
-    · intro x hx y hy
-      obtain ⟨i, rfl, hi⟩ := htake x hx
-      rcases List.mem_cons.mp hy with rfl | hy
-      · exact hbefore i 0 (by simpa using (hupper i).1 hi)
-      · rcases List.mem_append.mp hy with hy | hy
-        · obtain ⟨j, rfl, hj, _⟩ := hmid y hy
-          exact hrel i j (hi.trans_le hj)
-        · rcases List.mem_cons.mp hy with rfl | hy
-          · exact hbefore i 1 (by simpa using hcd.trans_lt ((hupper i).1 hi))
-          · obtain ⟨j, rfl, hj⟩ := hrest y hy
-            exact hrel i j (by omega)
-  have htailperm : List.Perm (mid ++ b :: rest) (b :: l.drop k) := by
-    simpa [mid, rest] using
-      (List.perm_middle (a := b) (l₁ := mid) (l₂ := rest))
-  have hperm : List.Perm target (a :: b :: l) := by
-    have h₁ := (htailperm.cons a).append_left (l.take k)
-    have h₂ := List.perm_middle (a := a) (l₁ := l.take k) (l₂ := b :: l.drop k)
-    have h₃ : List.Perm (l.take k ++ b :: l.drop k) (b :: l) := by
-      simpa using (List.perm_middle (a := b) (l₁ := l.take k) (l₂ := l.drop k))
-    exact h₁.trans (h₂.trans (h₃.cons a))
-  have hln : l.Nodup :=
-    List.nodup_ofFn_ofInjective (fun _ _ h => Sum.inr.inj h)
-  have ha : a ∉ l := by simp [a, l, List.mem_ofFn]
-  have hb : b ∉ l := by simp [b, l, List.mem_ofFn]
-  have hab' : a ≠ b := by
-    intro h
-    have h' : (0 : Fin 2) = 1 := Sum.inl.inj h
-    exact (by decide : (0 : Fin 2) ≠ 1) h'
-  have hbaseN : (a :: b :: l).Nodup := by simp [hab', ha, hb, hln]
-  have htargetN := hperm.nodup_iff.mpr hbaseN
-  have hall (x : ExternalInsertionTimedEvent 1 n) : x ∈ target := by
-    apply hperm.mem_iff.mpr
-    cases x with
-    | inl e => fin_cases e <;> simp [a, b]
-    | inr i => simp [l, List.mem_ofFn]
-  have heq := orderedExternalInsertionTimedEvents_eq_of_pairwise (E := 1)
-    (twoPointExternalTimes d c) σ htargetN hall hsorted
-  simpa [target, mid, rest, a, b, l, k, m] using heq
+    unfold R
+    rw [externalInsertionTimedEventBeforeOrEqual_iff]
+    change c < d ∨ d = c ∧ _
+    exact (lt_or_eq_of_le hcd).imp_right fun h => ⟨h.symm, Nat.zero_le _⟩
+  -- Insert event 1 first. Event 0 still cuts at k, even when c = d.
+  have hb := hinsert b _ _ (hsplit 1).1 (hsplit 1).2
+  rw [List.take_append_drop, ← hsum, List.take_add, List.append_assoc] at hb
+  rw [orderedExternalInsertionTimedEvents, hcanonical, List.insertionSort_cons,
+    List.insertionSort_cons, hl.insertionSort_eq, hb]
+  apply hinsert a _ _ (hsplit 0).1
+  rw [List.forall_mem_append, List.forall_mem_cons, ← List.drop_drop]
+  exact ⟨fun x hx => (hsplit 0).2 x (List.mem_of_mem_take hx), hab,
+    fun x hx => (hsplit 0).2 x (List.mem_of_mem_drop hx)⟩
 
 /-- Expanding a finite weighted interaction at every vertex of a stable
 mixed-event product gives a sum over independent vertex labels. The
