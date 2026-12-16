@@ -4,12 +4,10 @@ import LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs
 /-!
 # Gibbs variational principle and uniqueness for energy-level distributions
 
-This file proves the diagonal/classical variational principle directly from countable probability
-weights. A competing distribution carries normalization and absolute energy integrability; finite
-entropy is derived from the countable Gibbs bound rather than assumed separately. No bounded
-observable is introduced for potentially unbounded energy data. The normalized Gibbs probabilities
-are admissible under the explicit energy-integrability hypothesis, and equality holds exactly
-for this equilibrium distribution.
+For diagonal competitors with finite absolute mean energy, the Helmholtz free energy
+at β > 0 is bounded below exactly when the partition sum converges. In that case
+all competitors have finite entropy. The Gibbs law is the unique minimizer if
+admissible; otherwise the infimum is not attained.
 -/
 
 noncomputable section
@@ -19,7 +17,7 @@ namespace QuantumTheory
 variable {ι : Type*}
 
 /-- A normalized countable probability family with absolutely integrable energy against the
-supplied energy-level family. Finite Shannon entropy follows from the Gibbs bound. -/
+supplied energy-level family. A convergent partition sum ensures finite Shannon entropy. -/
 structure GibbsVariationalDistribution (E : ι → ℝ) where
   /-- Probability assigned to each energy level. -/
   probability : ι → ℝ
@@ -32,7 +30,7 @@ structure GibbsVariationalDistribution (E : ι → ℝ) where
 
 namespace GibbsVariationalDistribution
 
-/-- Shannon entropy of a countable energy-level competitor. -/
+/-- Shannon entropy when the entropy series converges. -/
 noncomputable def entropy (p : GibbsVariationalDistribution E) : ℝ :=
   ∑' i, Real.negMulLog (p.probability i)
 
@@ -142,5 +140,101 @@ theorem gibbsVariational_helmholtzFreeEnergy_eq_iff_eq_equilibrium
     rfl
   · rintro rfl
     exact gibbsEquilibriumDistribution_helmholtzFreeEnergy_eq E β hβ hsum hint
+
+/-! ## Sharpness and attainment
+
+The finite-support construction parallels Shirokov, arXiv:quant-ph/0510073,
+Proposition 1a, (8)–(10). Here β stays fixed: we minimize free energy rather
+than maximize entropy at a prescribed energy. -/
+
+private theorem sum_boltzmannWeight_le_of_lowerBound (E : ι → ℝ) (β : ℝ) (hβ : 0 < β)
+    {c : ℝ} (hc : c ∈ lowerBounds (Set.range fun p : GibbsVariationalDistribution E =>
+      p.helmholtzFreeEnergy β)) (s : Finset ι) :
+    ∑ i ∈ s, eigenbasisBoltzmannWeight E β i ≤ Real.exp (-β * c) := by
+  classical
+  by_cases hs : s.Nonempty
+  · letI := hs.to_subtype
+    let e : s → ℝ := fun i => E i
+    let g := gibbsEquilibriumDistribution e β (eigenbasisGibbsSummable_of_finite e β)
+      (by exact Summable.of_finite)
+    let p : ι → ℝ := fun i => if h : i ∈ s then g.probability ⟨i, h⟩ else 0
+    have pin (i : s) : p i = g.probability i := dite_eq_left i.property
+    have pout (i : ι) (hi : i ∉ s) : p i = 0 := dite_eq_right hi
+    let q : GibbsVariationalDistribution E := {
+      probability := p
+      nonneg := fun i => by
+        unfold p
+        split
+        · exact g.nonneg _
+        · exact le_rfl
+      hasSum_one := (hasSum_subtype_iff_of_support_subset (s := (s : Set ι))
+        (f := p) (fun i hi => by_contra fun h => hi (pout i h))).mp
+          (g.hasSum_one.congr_fun pin)
+      energyIntegrable := summable_of_ne_finset_zero (s := s) fun i hi => by simp [pout i hi] }
+    have heq : q.helmholtzFreeEnergy β = g.helmholtzFreeEnergy β := by
+      unfold GibbsVariationalDistribution.helmholtzFreeEnergy
+        GibbsVariationalDistribution.energy GibbsVariationalDistribution.entropy
+      simp only [q, e]
+      rw [tsum_eq_sum (s := s) (fun i hi => by simp [pout i hi]),
+        tsum_eq_sum (s := s) (fun i hi => by simp [pout i hi]),
+        ← s.tsum_subtype (fun i => p i * E i), ← s.tsum_subtype (fun i => Real.negMulLog (p i))]
+      simp only [pin]
+    have h : c ≤ g.helmholtzFreeEnergy β := hc ⟨q, heq⟩
+    rw [show g.helmholtzFreeEnergy β = -(1 / β) * Real.log
+      (eigenbasisPartitionFunction e β) from
+      gibbsEquilibriumDistribution_helmholtzFreeEnergy_eq e β hβ _ _] at h
+    rw [← s.tsum_subtype (eigenbasisBoltzmannWeight E β)]
+    change eigenbasisPartitionFunction e β ≤ _
+    apply (Real.log_le_iff_le_exp (eigenbasisPartitionFunction_pos e β
+      (eigenbasisGibbsSummable_of_finite e β))).mp
+    field_simp at h
+    linarith
+  · rw [Finset.not_nonempty_iff_eq_empty.mp hs, Finset.sum_empty]
+    exact (Real.exp_pos _).le
+
+/-- The Gibbs value is the sharp lower bound even when its Gibbs distribution
+has infinite mean energy and so is not an admissible competitor. -/
+theorem isGLB_range_helmholtzFreeEnergy [Nonempty ι] (E : ι → ℝ) (β : ℝ) (hβ : 0 < β)
+    (hsum : EigenbasisGibbsSummable E β) :
+    IsGLB (Set.range fun p : GibbsVariationalDistribution E => p.helmholtzFreeEnergy β)
+      (-(1 / β) * Real.log (eigenbasisPartitionFunction E β)) := by
+  constructor
+  · rintro _ ⟨p, rfl⟩
+    exact gibbsVariational_helmholtzFreeEnergy_le E β hβ hsum p
+  · intro c hc
+    have h := (Real.log_le_iff_le_exp (eigenbasisPartitionFunction_pos E β hsum)).mpr
+      ((eigenbasisBoltzmannWeight_summable E β hsum).tsum_le_of_sum_le
+        (sum_boltzmannWeight_le_of_lowerBound E β hβ hc))
+    field_simp
+    linarith
+
+/-- A divergent partition sum precludes a lower bound already on finite supports,
+where no convention for an infinite entropy enters the comparison. -/
+theorem bddBelow_range_helmholtzFreeEnergy_iff [Nonempty ι] (E : ι → ℝ) (β : ℝ) (hβ : 0 < β) :
+    BddBelow (Set.range fun p : GibbsVariationalDistribution E => p.helmholtzFreeEnergy β) ↔
+      EigenbasisGibbsSummable E β := by
+  constructor
+  · rintro ⟨c, hc⟩
+    exact (summable_of_sum_le (eigenbasisBoltzmannWeight_nonneg E β)
+      (sum_boltzmannWeight_le_of_lowerBound E β hβ hc)).norm
+  · exact fun h => (isGLB_range_helmholtzFreeEnergy E β hβ h).bddBelow
+
+/-- There is a minimum exactly when the Gibbs law exists and has finite absolute
+mean energy. The first condition alone guarantees only a finite infimum. -/
+theorem exists_isLeast_range_helmholtzFreeEnergy_iff [Nonempty ι]
+    (E : ι → ℝ) (β : ℝ) (hβ : 0 < β) :
+    (∃ m, IsLeast (Set.range fun p : GibbsVariationalDistribution E =>
+      p.helmholtzFreeEnergy β) m) ↔
+      EigenbasisGibbsSummable E β ∧ EigenbasisGibbsEnergyIntegrable E β := by
+  constructor
+  · rintro ⟨m, hm⟩
+    have hs := (bddBelow_range_helmholtzFreeEnergy_iff E β hβ).mp hm.bddBelow
+    obtain ⟨p, hp⟩ := hm.1
+    have heq := hp.trans (hm.isGLB.unique (isGLB_range_helmholtzFreeEnergy E β hβ hs))
+    have hw := (gibbsVariational_helmholtzFreeEnergy_eq_iff_probability_eq E β hβ hs p).mp heq
+    exact ⟨hs, p.energyIntegrable.congr fun i => by rw [hw]⟩
+  · rintro ⟨hs, hi⟩
+    exact ⟨_, (isGLB_range_helmholtzFreeEnergy E β hβ hs).isLeast
+      ⟨_, gibbsEquilibriumDistribution_helmholtzFreeEnergy_eq E β hβ hs hi⟩⟩
 
 end QuantumTheory

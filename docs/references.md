@@ -775,6 +775,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Section 2.5, Theorem 2.8(2), Eq. (2.16), identifies the Gibbs state as the unique maximizer of entropy plus expectation of self-adjoint A. A=−βH gives canonical free-energy variation.
   - **Scope and assumptions:** Finite Gibbs variation does not settle infinite-volume equilibrium or divergent partition sums.
 
+- **M. E. Shirokov.** [Entropic characteristics of subsets of states](https://arxiv.org/abs/quant-ph/0510073) (2005).
+  - **Basis and significance:** The proof of [Proposition 1a, Eqs. (8)–(10)](https://arxiv.org/pdf/quant-ph/0510073#page=9) uses finite spectral truncations and their normalized Gibbs weights.
+  - **Scope and assumptions:** Shirokov varies the multiplier to match an energy constraint. Our diagonal free-energy argument instead fixes β > 0: summability gives a sharp lower bound, while attainment also requires finite absolute mean energy.
+
 - **Facchi, Ferro, Marmo and Pascazio.** [Defining quantumness via the Jordan product](https://arxiv.org/abs/1309.4635).
   - **Basis and significance:** Section 2, Eqs. (6), (13), (14), relates the associator of A∘B=(AB+BA)/2 to a double commutator, with the paper's i/2-scaled Lie bracket.
   - **Scope and assumptions:** The product is not associative in general; the double-commutator coefficient depends on bracket normalization.
