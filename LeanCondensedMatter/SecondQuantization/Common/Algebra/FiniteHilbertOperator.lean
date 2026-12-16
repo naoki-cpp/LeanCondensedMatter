@@ -6,7 +6,6 @@ import Mathlib.LinearAlgebra.Finsupp.Pi
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 set_option linter.style.header false
-set_option linter.unusedFintypeInType false
 
 /-!
 # Finite Hilbert realization of algebraic Fock operators
