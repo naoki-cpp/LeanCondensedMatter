@@ -11,9 +11,11 @@ analysis package. Individual leaves also enter through other routes: for example
 `Math.OperatorAlgebra.FiniteTrace` owns ordinary trace, cyclicity, matrix/operator
 transport and differentiation. Response meaning and normalization belong downstream.
 
-The opt-in mathematical `Geometry.FiniteAngularKernel` owns finite gain-minus-loss
-operators, supplied angular moments, and their mode eigenvalue identities. Physical kinetic
-closures remain model-owned.
+`LinearAlgebra.FiniteCollision` owns finite gain minus loss. The opt-in
+`Geometry.AngularKernel` owns the shared dipole and quadrupole modes, their
+loss ratio and the finite moment identities. Mathlib’s shifted Legendre
+polynomial uses a different argument; here `P₂` acts on the scattering cosine.
+The continuous chart, six-axis benchmark and kinetic closure are separate models.
 
 ## Generic owners
 

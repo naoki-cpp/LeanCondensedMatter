@@ -27,6 +27,14 @@ Annotated reference list. One entry per source: full citation, what it is used f
     Born/ladder kinetic approximation. It neither proves a universal disorder law nor
     identifies its scattering lifetime with the angular collision times of the Sohn model.
 
+- **Li Chen, Yunbo Zhang, and Han Pu.** [Spin-Nematic Vortex States in Cold Atoms](https://doi.org/10.1103/PhysRevLett.125.195303). *Physical Review Letters* **125**, 195303 (2020).
+  - **Basis and significance:** [Supplemental Eqs. (S13)–(S14)](https://arxiv.org/pdf/2005.08498v2#page=4) fix the Cartesian spin-1 and traceless quadrupole matrix signs and normalization.
+  - **Scope and assumptions:** This representation identifies the local matrices, not a crystal-field projection or a cold-atom mechanism for orbital relaxation in solids.
+
+- **R. H. Hardin and N. J. A. Sloane.** [Spherical Designs](https://neilsloane.com/sphdesigns/), three-dimensional table, six points.
+  - **Basis and significance:** The signed coordinate axes form an octahedral spherical 3-design, motivating the finite angular grid.
+  - **Scope and assumptions:** Equal weights integrate cubics, not general quartics: the grid mean of `x²y²` is zero rather than `1/15`. Weighted collision moments are proved separately.
+
 ### Linear response and Kubo–Bastin–Středa transport
 
 - **Ryogo Kubo.** “Statistical-Mechanical Theory of Irreversible Processes. I. General Theory and

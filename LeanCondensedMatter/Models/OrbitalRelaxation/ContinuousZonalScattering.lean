@@ -1,7 +1,5 @@
-import LeanCondensedMatter.Math.Geometry.FiniteAngularKernel
+import LeanCondensedMatter.Math.Geometry.AngularKernel
 import LeanCondensedMatter.Math.Geometry.SphericalMoments
-import LeanCondensedMatter.Models.OrbitalRelaxation.SphereMoments
-import LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
@@ -26,7 +24,7 @@ integrable nonnegative angular density.
 
 namespace QuantumTheory.Models.OrbitalRelaxation
 
-open SphericalMoments
+open SphericalMoments AngularKernel
 
 open MeasureTheory
 open scoped Interval
@@ -99,7 +97,7 @@ theorem continuousDegreeTwoRate_eq_sphericalAverage (W : ℝ → ℝ) :
       sphericalAverage 1 (fun q => W (q 2) * (1 - legendreP2 (q 2))) := by
   exact (sphericalAverage_zonal (fun μ => W μ * (1 - legendreP2 μ))).symm
 
-open Matrix FiniteAngularKernel
+open Matrix
 
 /-- Elastic, isotropic gain minus loss (Sohn, Lee & Lee, PRL 132, 246301 (2024),
 Eq. (3), supplemental Sec. I). The orthogonal frame `R` sends the pole to the

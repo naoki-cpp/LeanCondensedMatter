@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.ODE
 import LeanCondensedMatter.Models.OrbitalRelaxation.Finite
-import LeanCondensedMatter.Math.Geometry.FiniteAngularKernel
+import LeanCondensedMatter.Math.Geometry.AngularKernel
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Tactic.Linarith
 
@@ -27,57 +27,9 @@ supplemental Sec. I.A.
 
 namespace QuantumTheory.Models.OrbitalRelaxation
 
-open FiniteAngularKernel
+open AngularKernel
 
 variable {Ω : Type*} [Fintype Ω]
-
-/-- Positive quadrupole loss forces strict transport loss and strict
-`I₂ < 3 I₁` already at the level of angular moments. Equality would require
-exclusively forward scattering at the chosen incoming direction. -/
-theorem momentumRate_pos_and_angularRateRatio_mem_Ioo (data : AngularKernelMoments Ω)
-    (p : Ω) (h₂pos : 0 < data.degreeTwoRate) :
-    0 < data.momentumRate ∧ angularRateRatio data.momentumRate data.degreeTwoRate ∈ Set.Ioo 0 3 := by
-  let μ (q : Ω) := ∑ k, data.direction p k * data.direction q k
-  have proj (f : Ω → ℝ) :
-      ∑ q, data.kernel p q * (f q * μ q) =
-        ∑ k, data.direction p k * ∑ q, data.kernel p q * (f q * data.direction q k) := by
-    simp only [μ, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-  have unit (a : ℝ) : ∑ k, data.direction p k * (a * data.direction p k) = a := by
-    simp_rw [mul_left_comm (data.direction p _) a, ← sq, ← Finset.mul_sum, data.unit_direction, mul_one]
-  have h₁ := proj (fun _ => 1)
-  simp only [one_mul, data.first_moment, unit] at h₁
-  have cross (k : Fin 3) :
-      ∑ q, data.kernel p q * (μ q * data.direction q k) =
-        (data.degreeTwoRate / 3 + data.secondCoefficient) * data.direction p k := by
-    simp_rw [mul_comm (μ _) (data.direction _ k)]
-    rw [proj (fun q => data.direction q k)]
-    simp only [data.second_moment, mul_add, Finset.sum_add_distrib, mul_ite, mul_zero,
-      mul_one, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-    simp_rw [← mul_assoc data.secondCoefficient, unit]
-    unfold AngularKernelMoments.degreeTwoRate
-    ring
-  have h₂ := proj μ
-  simp_rw [cross, unit] at h₂
-  have h : 0 < ∑ q, data.kernel p q * (1 - μ q) ^ 2 := by
-    have hn (q : Ω) (_ : q ∈ Finset.univ) := mul_nonneg (data.kernel_nonneg p q) (sq_nonneg (1 - μ q))
-    refine lt_of_le_of_ne (Finset.sum_nonneg hn) fun hz => ?_
-    have he : ∑ q, data.kernel p q * (μ q * μ q) = data.totalRate := by
-      rw [← data.total_moment p]
-      refine Finset.sum_congr rfl fun q hq => ?_
-      rcases mul_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg hn).mp hz.symm q hq) with h | h
-      · rw [h, zero_mul]
-      · rw [← sub_eq_zero.mp (sq_eq_zero_iff.mp h), one_mul, mul_one]
-    unfold AngularKernelMoments.degreeTwoRate at h₂ h₂pos
-    linarith
-  simp only [sq, mul_sub, mul_one, one_mul, sub_mul, Finset.sum_sub_distrib] at h
-  have bound : data.degreeTwoRate < 3 * data.momentumRate := by
-    unfold AngularKernelMoments.degreeTwoRate at h₂ ⊢
-    unfold AngularKernelMoments.momentumRate
-    linarith [data.total_moment p]
-  have hpos : 0 < data.momentumRate := by linarith
-  exact ⟨hpos, div_pos h₂pos hpos, (div_lt_iff₀ hpos).mpr bound⟩
 
 /-- A finite, quasistationary degree-two kinetic closure for one orbital
 polarization component. The quadrupole is assumed to occupy the specified
@@ -167,7 +119,7 @@ theorem polarization_eq_exp_momentumScatteringTime (t : ℝ) :
         angularRateRatio data.momentumRate data.degreeTwoRate *
           data.momentumRate⁻¹ * t)) := by
   obtain ⟨p, _⟩ := closure.mode_nonzero
-  have h := (momentumRate_pos_and_angularRateRatio_mem_Ioo data p closure.degreeTwoRate_pos).1
+  have h := (data.momentumRate_pos_and_angularRateRatio_mem_Ioo p closure.degreeTwoRate_pos).1
   rw [closure.polarization_eq_exp, orbitalRate_eq, angularRateRatio,
     ← inv_div_inv data.momentumRate data.degreeTwoRate, div_div_eq_mul_div,
     div_mul_cancel₀ _ (inv_ne_zero h.ne')]
