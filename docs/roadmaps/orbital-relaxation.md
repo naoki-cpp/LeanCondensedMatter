@@ -109,6 +109,26 @@ Mathlib's `spectrum.resolvent_eq` requires resolvent-set membership;
 the [scaled-idempotent identity](../../LeanCondensedMatter/Math/RingTheory/Idempotents/WeightedSum.lean)
 proves it directly from `X² = rq X` for `X = r N⊥`, without dividing by `rq`.
 
+**Finite-width source.** For real energy `ε`, nonzero scalar width `Γ`, and
+fixed `k ≠ 0`, [the orbital source](../../LeanCondensedMatter/Models/OrbitalRelaxation/FiniteWidthSource.lean)
+follows directly from the resolvents at `ε ± iΓ`. Write `P = N⊥/q`,
+`gⱼᴿ/ᴬ = (ε ± iΓ − Eⱼ)⁻¹`, `Eₜ = tq`, `Eᵣ = (t+r)q`:
+
+```text
+XGᴬ − GᴿX = 2i LΓ(ε−Eₜ) X + (gᵣᴬ−gₜᴬ) XP − (gᵣᴿ−gₜᴿ) PX.
+```
+
+Here `LΓ(x) = Γ/(Γ²+x²)` uses the
+[scalar Lorentzian API](../../LeanCondensedMatter/Math/Analysis/Lorentzian/Kernel.lean).
+If `XP = PX = 0`, only the longitudinal term survives; replacing its
+weight by the transverse one agrees only at equal band energies or their
+midpoint. At fixed nonzero splitting on the longitudinal shell, the
+longitudinal weight is `1/Γ` while the transverse weight is
+`Γ/(Γ²+(Eᵣ−Eₜ)²)`. Taking an on-shell limit does not justify exchanging
+the poles. The separate frequency replacement `ω+2iΓ → 2iΓ` concerns
+`|ω| ≪ 2Γ`; it is not part of the source identity. Neither the shell
+integration nor the low-frequency closure is established here.
+
 **DOS convention (not formalized).** Eq. (5) of v1 prints the advanced
 trace without an explicit imaginary part. For `t, t+r > 0` and scalar
 `z = ε − iη` with `η > 0`, use `+Im Tr G(z)/π` as the broadened DOS

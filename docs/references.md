@@ -17,9 +17,11 @@ Annotated reference list. One entry per source: full citation, what it is used f
     the ratio obtained from the stated definitions of `τₘ` and `τ*`; the roadmap fixes
     the convention algebraically before any Lean statement.
 
-- **Aurélien Manchon, Xiaobai Ning, Chi Sun, Tetsuya Sato, Takeo Kato, and Tatiana G.
-  Rappoport.** “Multipolar orbital relaxation of the t2g states.”
-  [arXiv:2512.06355v1](https://arxiv.org/abs/2512.06355) (2025).
+- **Aurélien Manchon, Chi Sun, Xiaobai Ning, Tetsuya Sato, Takeo Kato, and Tatiana G.
+  Rappoport.** “Multipolar Orbital Relaxation of the t2g States.”
+  *Physical Review Letters* **136**, 226801 (2026).
+  DOI: [10.1103/h17x-qg4y](https://doi.org/10.1103/h17x-qg4y);
+  [arXiv preprint v1](https://arxiv.org/abs/2512.06355v1).
   - **Project use:** Second orbital-relaxation benchmark: radial/tangential spectral projectors,
     dipolar and quadrupolar modes, the short-range-disorder crossover between DP-like and
     EY-like scaling, and cylindrical-symmetry dipole–quadrupole coupling.
