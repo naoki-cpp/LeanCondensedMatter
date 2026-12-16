@@ -244,9 +244,8 @@ using a zero-consumer signal as grounds for changing its retention.
   upper-energy eigenvector theorem for the public two-site gapped validation benchmark.
 - `SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmark_ground_eigenvector` — explicit
   lower-energy eigenvector theorem for the public two-site gapped validation benchmark.
-- `SecondQuantization.Fermionic.continuous_matrixCoeff_interactionPicture_comp_dysonCoeff` — general
-  finite-mode continuity theorem for matrix coefficients of an interaction-picture operator composed
-  with a Dyson coefficient, stated for arbitrary interaction `V` rather than the quartic consumer.
+- `SecondQuantization.Common.continuous_matrixCoeff_interactionPicture_mul_dysonCoeff` — continuity of
+  the coefficientwise Dyson integrand on arbitrary configuration types via finite reachable support.
 - `Combinatorics.Pairing.insertFirstPair_eraseZeroPair` — canonical erase/insert round-trip law:
   erasing the pair containing position zero and reinserting it recovers the original pairing. It is
   the left-inverse law underlying `Pairing.equivSigma`, not merely one-use proof routing.
