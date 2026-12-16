@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator
 import LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FreeHamiltonian
@@ -49,11 +50,9 @@ theorem completedNumberOperator_comp_algebraicCore (i : Mode) :
     (completedNumberOperator i).toFun.comp
         (Common.algebraicToCompletedDiagonalDomain
           (fun n : Occupation Mode => (n i : ℂ))) =
-      algebraicToCompleted.comp (numberOperator i) := by
+      Common.algebraicToCompleted.comp (numberOperator i) := by
   rw [numberOperator_eq_diagonalOperator]
-  simpa [completedNumberOperator, algebraicToCompleted] using
-    (Common.completedDiagonalOperator_comp_algebraicCore
-      (fun n : Occupation Mode => (n i : ℂ)))
+  exact Common.completedDiagonalOperator_comp_algebraicCore (fun n : Occupation Mode => (n i : ℂ))
 
 end
 end Bosonic

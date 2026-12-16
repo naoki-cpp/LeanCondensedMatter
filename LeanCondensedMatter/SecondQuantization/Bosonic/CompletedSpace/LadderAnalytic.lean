@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.DiagonalAnalytic
 import Mathlib.Analysis.InnerProductSpace.LinearPMap
@@ -67,10 +68,10 @@ private theorem completedCreate_adjoint_apply
       (Real.sqrt (n i + 1 : ℝ) : ℂ) *
         (y : CompletedFockSpace Mode) (createOccupation i n) := by
   have h := ((completedCreate i).adjoint_isFormalAdjoint (completedCreate_denseDomain i)).symm
-    (⟨completedBasisState n, completedBasisState_mem_completedCreateDomain i n⟩ :
+    (⟨Common.completedBasisState n, completedBasisState_mem_completedCreateDomain i n⟩ :
       (completedCreate i).domain) y
   rw [completedCreate_basisState i n (completedBasisState_mem_completedCreateDomain i n)] at h
-  simpa only [inner_smul_left, completedBasisState, Common.inner_completedBasisState_left,
+  simpa only [inner_smul_left, Common.inner_completedBasisState_left,
     Complex.conj_ofReal] using h.symm
 
 private theorem completedCreate_adjoint_domain_le_annihilateDomain (i : Mode) :
@@ -122,10 +123,10 @@ theorem completedAnnihilate_adjoint_eq_completedCreate (i : Mode) :
   rw [Common.completedCoordinatePullback_apply]
   have hm := completedBasisState_mem_completedAnnihilateDomain i (createOccupation i n)
   have ha := ((completedAnnihilate i).adjoint_isFormalAdjoint (completedAnnihilate_denseDomain i)).symm
-    (⟨completedBasisState (createOccupation i n), hm⟩ : (completedAnnihilate i).domain) z
+    (⟨Common.completedBasisState (createOccupation i n), hm⟩ : (completedAnnihilate i).domain) z
   rw [completedAnnihilate_basisState i _ hm, createOccupation_apply_same,
     removeOccupation_createOccupation] at ha
-  simpa only [inner_smul_left, completedBasisState, Common.inner_completedBasisState_left,
+  simpa only [inner_smul_left, Common.inner_completedBasisState_left,
     Complex.conj_ofReal, Nat.cast_add_one] using ha
 
 end

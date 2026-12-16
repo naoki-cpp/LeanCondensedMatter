@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
@@ -20,6 +21,8 @@ square-summable coefficients without a Fock-space lift of one-particle unitaries
 namespace SecondQuantization.Fermionic
 
 open scoped BigOperators
+
+open Common (completedBasisState)
 
 noncomputable section
 
@@ -138,8 +141,7 @@ theorem inner_completedCreateField_vacuum (v w : Common.CompletedFock Mode) :
     adjoint_completedCreateField_vacuum, map_zero, add_zero] at h
   rw [← ContinuousLinearMap.adjoint_inner_right (completedCreateField v),
     ← ContinuousLinearMap.star_eq_adjoint, h, inner_smul_right,
-    inner_completedBasisState_left]
-  simp [completedBasisState]
+    Common.inner_completedBasisState_left, Common.completedBasisState_apply_self, mul_one]
 
 /-- The fermionic creation field attains its operator norm on the unit vacuum. -/
 theorem norm_completedCreateField (v : Common.CompletedFock Mode) :
@@ -147,10 +149,8 @@ theorem norm_completedCreateField (v : Common.CompletedFock Mode) :
   apply le_antisymm
   · exact norm_le_of_mixed_car (completedAnticomm_adjoint_createField v v)
   · have hv := (completedCreateField v).le_opNorm (completedBasisState vacuum)
-    have hunit := completedOccupationHilbertBasis.orthonormal.1 (vacuum : Occupation Mode)
-    rw [completedOccupationHilbertBasis_apply] at hunit
-    rw [hunit, mul_one, @norm_eq_sqrt_re_inner ℂ, inner_completedCreateField_vacuum,
-      ← @norm_eq_sqrt_re_inner ℂ] at hv
+    rw [Common.norm_completedBasisState, mul_one, @norm_eq_sqrt_re_inner ℂ,
+      inner_completedCreateField_vacuum, ← @norm_eq_sqrt_re_inner ℂ] at hv
     exact hv
 
 end

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators
 
@@ -17,6 +18,8 @@ operators; it makes no assertion about products of unbounded bosonic ladders.
 
 namespace SecondQuantization
 namespace Fermionic
+
+open Common (algebraicToCompleted)
 
 noncomputable section
 
@@ -80,19 +83,15 @@ theorem completedCreate_comp_completedAnnihilate_eq_numberOperator (i : Mode) :
     completedCreate i * completedAnnihilate i = completedNumberOperator i := by
   apply Common.continuousLinearMap_ext_completedBasis
   intro n
-  have hb : Common.algebraicToCompleted (basisState n) = completedBasisState n :=
-    Common.algebraicToCompleted_basisState n
   have hprod := Common.completedProduct_comp_algebraicToCompleted_of_core
     (create i) (annihilate i) (completedCreate i) (completedAnnihilate i)
     (completedCreate_comp_algebraicToCompleted i)
     (completedAnnihilate_comp_algebraicToCompleted i)
-  change (completedCreate i * completedAnnihilate i) (completedBasisState n) =
-    completedNumberOperator i (completedBasisState n)
-  rw [← hb]
+  rw [← Common.algebraicToCompleted_basisState]
   refine (LinearMap.congr_fun hprod (basisState n)).trans ?_
-  rw [LinearMap.comp_apply, create_comp_annihilate_eq_numberOperator, numberOperator_basisState, hb,
-    completedNumberOperator_basisState]
-  split <;> simp [hb]
+  rw [LinearMap.comp_apply, create_comp_annihilate_eq_numberOperator, numberOperator_basisState,
+    Common.algebraicToCompleted_basisState, completedNumberOperator_basisState]
+  split <;> simp
 
 end
 end Fermionic

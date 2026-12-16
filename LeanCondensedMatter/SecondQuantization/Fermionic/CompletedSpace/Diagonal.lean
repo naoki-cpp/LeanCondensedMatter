@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Basic
 
@@ -45,7 +46,7 @@ noncomputable def completedTotalNumberOperator :
 
 /-- Every occupation-basis vector lies in the domain of the completed total-number operator. -/
 theorem completedBasisState_mem_completedTotalNumberDomain (n : Occupation Mode) :
-    completedBasisState n ∈ completedTotalNumberDomain := by
+    Common.completedBasisState n ∈ completedTotalNumberDomain := by
   exact Common.completedBasisState_mem_completedDiagonalDomain
     (fun m : Occupation Mode => (particleNumber m : ℂ)) n
 
@@ -54,8 +55,8 @@ theorem completedBasisState_mem_completedTotalNumberDomain (n : Occupation Mode)
 @[simp]
 theorem completedTotalNumberOperator_basisState (n : Occupation Mode) :
     completedTotalNumberOperator
-        ⟨completedBasisState n, completedBasisState_mem_completedTotalNumberDomain n⟩ =
-      (particleNumber n : ℂ) • completedBasisState n := by
+        ⟨Common.completedBasisState n, completedBasisState_mem_completedTotalNumberDomain n⟩ =
+      (particleNumber n : ℂ) • Common.completedBasisState n := by
   exact Common.completedDiagonalOperator_basisState
     (fun m : Occupation Mode => (particleNumber m : ℂ)) n
 

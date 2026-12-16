@@ -45,6 +45,11 @@ theorem completedHilbertBasis_apply (c : Config) :
   simpa [completedHilbertBasis, completedBasisState] using
     (completedHilbertBasis (Config := Config)).repr_self c
 
+@[simp]
+theorem norm_completedBasisState (c : Config) : ‖completedBasisState c‖ = 1 := by
+  rw [← completedHilbertBasis_apply]
+  exact completedHilbertBasis.orthonormal.norm_eq_one c
+
 /-- Inner product with a completed basis vector in the first slot evaluates the corresponding
 coordinate. -/
 @[simp]
