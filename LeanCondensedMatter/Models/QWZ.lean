@@ -1,4 +1,6 @@
 import LeanCondensedMatter.Transport.Topology
+import LeanCondensedMatter.Transport.Topology.TimeReversal
+import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Math.RingTheory.Idempotents.Involution
@@ -9,8 +11,11 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.MeasureTheory.Measure.Prod
+import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -216,6 +221,40 @@ theorem chernIntegral_oppositeBand (band : TwoBand) :
     exact eq_sub_of_add_eq' h
   simp only [PeriodicBlochProjector.chernIntegral, hc, PeriodicBlochProjector.berryCurvature_complement,
     integral_neg, neg_div, neg_neg]
+
+/-- The two decoupled, half-filled blocks of the Bernevig–Hughes–Zhang
+lattice model, [Eq. (2)](https://arxiv.org/pdf/cond-mat/0611399#page=4) and
+[Eq. (5)](https://arxiv.org/pdf/cond-mat/0611399#page=6),
+with `A = 1`, `B = 1/2`, `M = m + 2` and vanishing scalar dispersion.
+The second block is the entrywise conjugate at reversed momentum. -/
+def bhzBlocks :
+    GappedBlochSystem (H := EuclideanSpace ℂ (Fin 2)) reciprocalLattice ×
+    GappedBlochSystem (H := EuclideanSpace ℂ (Fin 2)) reciprocalLattice :=
+  (gappedBlochSystem hgap,
+    (gappedBlochSystem hgap).timeReversed (EuclideanSpace.coordinateConjugation (Fin 2)))
+
+/-- At the common Fermi level zero, the charge combination of occupied
+Chern integrals cancels while the block difference doubles the first one.
+This neither computes its value nor identifies it with a spin current. -/
+theorem bhz_chernIntegrals :
+    let F := Set.Ico 0 (2 * π) ×ˢ Set.Ico 0 (2 * π)
+    let C := (bhzBlocks hgap).1.occupiedProjector.chernIntegral F
+    let C' := (bhzBlocks hgap).2.occupiedProjector.chernIntegral F
+    C + C' = 0 ∧ C - C' = 2 * C := by
+  let G : reciprocalLattice := ⟨(2 * π, 2 * π), Submodule.mem_prod.mpr
+    ⟨Submodule.mem_span_singleton_self _, Submodule.mem_span_singleton_self _⟩⟩
+  intro F C C'
+  have hF : (fun k => (G : ℝ × ℝ) - k) ⁻¹' F = Set.Ioc 0 (2 * π) ×ˢ Set.Ioc 0 (2 * π) := by
+    ext ⟨x, y⟩
+    simp [F, G, Set.mem_Ico, Set.mem_Ioc, sub_nonneg, sub_lt_self_iff, and_comm]
+  have he : Set.Ioc 0 (2 * π) =ᵐ[volume] Set.Ico 0 (2 * π) :=
+    Ioc_ae_eq_Icc.trans Ico_ae_eq_Icc.symm
+  have h : C' = -C := (gappedBlochSystem hgap).chernIntegral_timeReversed
+    (EuclideanSpace.coordinateConjugation (Fin 2)) G (F := F) (by
+      rw [hF]
+      exact Measure.set_prod_ae_eq he he)
+  rw [h]
+  constructor <;> ring
 
 end
 

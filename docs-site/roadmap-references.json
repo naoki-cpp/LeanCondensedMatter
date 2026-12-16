@@ -646,6 +646,8 @@
   "docs/roadmaps/model-transport.md#band-benchmarks": [
     "isFermiGapped_iff",
     "QWZ.gappedBlochSystem",
+    "QWZ.bhzBlocks",
+    "QWZ.bhz_chernIntegrals",
     "Models.QWZ",
     "Models.Weyl",
     "Models.RashbaExchange.Bastin.ResponseBridge",

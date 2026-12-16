@@ -578,6 +578,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** [Eqs. (1), (7)](https://arxiv.org/pdf/cond-mat/0505308#page=2) give the two-band lattice model. Drop the scalar dispersion, set V = 1, c = −1, eₛ = m + 2 and rotate the Pauli vector by +π/2 about z.
   - **Scope and assumptions:** The gap at zero refers to the traceless Hamiltonian. Its gap criterion alone does not compute the occupied Chern number.
 
+- **Bernevig, Hughes and Zhang.** [Quantum Spin Hall Effect and Topological Phase Transition in HgTe Quantum Wells](https://arxiv.org/abs/cond-mat/0611399).
+  - **Basis and significance:** [Eq. (2)](https://arxiv.org/pdf/cond-mat/0611399#page=4) pairs H(k) with the entrywise conjugate of H(−k). In [Eq. (5)](https://arxiv.org/pdf/cond-mat/0611399#page=6), A = 1, B = 1/2, M = m + 2 and C = D = 0 give the project's QWZ coefficients.
+  - **Scope and assumptions:** For uncoupled blocks at the same filling, compare the sum and difference [after Eq. (6)](https://arxiv.org/pdf/cond-mat/0611399#page=8). The projector calculation concerns Chern integrals, not a derivation of the physical spin Hall response.
+
 - **Fuchs and Piéchon.** [Orbital embedding and topology of one-dimensional two-band insulators](https://doi.org/10.1103/PhysRevB.104.235428).
   - **Basis and significance:** [Appendix A](https://arxiv.org/pdf/2106.03595#page=8) distinguishes Fourier phases based on cell positions from phases based on the full orbital positions.
   - **Scope and assumptions:** The embedded matrix changes by diagonal conjugation under a reciprocal shift. The one-dimensional example does not provide a general unitary Bloch decomposition.

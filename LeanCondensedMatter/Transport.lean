@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Transport.Core
 import LeanCondensedMatter.Transport.Topology
+import LeanCondensedMatter.Transport.Topology.TimeReversal
 import LeanCondensedMatter.Transport.FiniteConductivityTable
 import LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis
 import LeanCondensedMatter.Transport.OnsagerCasimir
