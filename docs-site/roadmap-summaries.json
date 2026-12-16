@@ -43,7 +43,7 @@
   "R042": "For linearly ordered modes, Fermionic.CompletedSpace.SmearedField extends creation from finitely supported coefficients to all one-particle ℓ² vectors. The CAR bound gives continuity; the vacuum…",
   "R043": "A finite sum of bosonic quartic vertices acts on the dense intersection of their iterated composition domains. completedQuarticInteractionOn_algebraicCore identifies its action on finite…",
   "R044": "For finite configurations, real diagonal H₀, fixed operators A, B and nonnegative intervals, the insertion theorems expand the unnormalized traces for H(λ) = H₀ + λV:",
-  "R045": "For a periodic atomic configuration the point group acts faithfully on the translation lattice. In two dimensions each element has order 1, 2, 3, 4 or 6. These are not the five Bravais types: a…",
+  "R045": "Two full planar lattices have the same Bravais type exactly when their intrinsic point groups are conjugate over the integers in any primitive bases. This classification concerns the action on…",
   "R046": "Separate the cell Fourier transform from the choice of orbital positions inside a cell. Neither construction selects the local orbitals.",
   "R047": "Extend dissipative SCBA beyond contraction. For ladder iteration, test ‖Lⁿ‖ < 1 for some positive n. Bound dressed vertices separately from the one-particle approximation. Specify impurity…",
   "R048": "A homogeneous Ward identity fixes the charge insertion at zero momentum, not the diffusion coefficient.",

@@ -1093,15 +1093,15 @@ The sources below identify mathematical results, physical modeling choices and n
 
 - **Janssen et al.** [IUCr nomenclature report, Part II, Acta Cryst. A58 (2002)](https://doi.org/10.1107/S010876730201379X).
   - **Basis and significance:** Section 2 distinguishes arithmetic holohedry, the integral metric-preserving automorphism group, from its geometric representation.
-  - **Scope and assumptions:** Integral conjugacy depends on basis; an abstract group isomorphism is not a crystallographic realization.
+  - **Scope and assumptions:** A primitive basis change conjugates the matrix group over the integers. Abstract isomorphism does not determine its integral conjugacy class.
 
 - **Bright, Cooper and Kurlin.** [Geographic style maps for two-dimensional lattices](https://doi.org/10.1107/S2053273322010075).
   - **Basis and significance:** Definition 2.1 and §3 use non-acute reduced bases and cell parameters to classify 2D lattices, motivating explicit Gram inequalities.
   - **Scope and assumptions:** Cross-term sign and boundary identifications matter; symmetric cells can have nonunique bases.
 
 - **Kurlin.** [Mathematics of 2-dimensional lattices](https://arxiv.org/abs/2201.05150).
-  - **Basis and significance:** Lemma 3.3 and Eq. (2.7a) connect mirror symmetry with zero or repeated root products in reduced-lattice invariants.
-  - **Scope and assumptions:** The classification concerns reduced 2D lattices, not arbitrary unreduced coordinates.
+  - **Basis and significance:** Example 3.2 and Lemma 3.3 connect mirror symmetry with zero or repeated root products. Section 6 (p. 32) distinguishes the two rectangular lattice types within one point-group family.
+  - **Scope and assumptions:** The metric criteria use reduced bases. The integral conjugacy test via reduction modulo two is a separate argument.
 
 - [Involutions of the general linear group GL₂ over a subring of the field Q (2019)](https://geodesic.mathdoc.fr/item/VTGU_2019_62_a1/).
   - **Basis and significance:** Integral involutions may share real eigenvalues but differ in integral conjugacy, motivating parity invariants and tracking the integral basis.

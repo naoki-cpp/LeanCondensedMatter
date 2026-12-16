@@ -954,14 +954,12 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Lorentzian.norm_width_mul_integral_offShell_le` — Quantifies suppression away from the resonance at arbitrary signed width without assuming integrability of the weight.
 - `Lorentzian.tendsto_arctan_neg_div_broadening` — Fixes the negative half-mass boundary when the offset lies below the center and broadening approaches zero from above.
 - `Lorentzian.tendsto_width_mul_integral_offShell_zero` — Gives off-shell vanishing for parameter-dependent weights and offsets under eventual uniform separation.
-- `Matrix.gram_basisSwap_iff` — Equates basis-swap symmetry with equal squared lengths without claiming a complete Bravais classification.
 - `Matrix.gram_companion_iff` — Characterizes congruence invariance for the full companion family without requiring a reduced lattice or metric positivity.
 - `Matrix.gram_fixedFirst_reflection_relation` — Extracts the shear coefficient of an integral reflection fixing the first vector without assuming a symmetric or reduced form.
-- `Matrix.gram_reduced_fixedFirst_reflection_bound` — Uses Gauss size reduction to bound the integral shear of a fixed-first reflection between minus one and one.
 - `Matrix.gram_shearReflection_either_iff` — Characterizes the sign-independent Gauss edge using the two unit shear reflections.
-- `Matrix.gram_shearReflection_iff` — Identifies the metric constraint of a specified shear reflection for arbitrary real shear.
 - `Matrix.gram_shiftedConventionalCell_diagonal_iff` — Provides the exact index-two conventional-cell squared lengths on the positive size-reduction edge and the converse.
 - `Matrix.gram_sixthTurn_either_iff` — Characterizes the sign-independent hexagonal metric condition by the two sixth-turn witnesses.
+- `Matrix.reduced_gram_shortest_direction` — Classifies possible shortest lines for nonnegative reduced cross term, for any integral vector rather than only columns of a lattice symmetry.
 - `NormedSpace.exp_complex_smul_of_mul_cube_eq_neg` — The cubic relation gives the Rodrigues exponential in any complex Banach algebra, independently of a matrix realization.
 - `NormedSpace.integral_exp_smul_eq_initial_of_hasDerivAt` — The exponentially weighted orbit integral recovers initial data without assuming a semigroup or an invertible generator shift.
 - `POVM.effect_empty` — The empty event canonically normalizes to the zero operator, including in products of disjoint sharp effects.

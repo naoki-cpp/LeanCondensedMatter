@@ -198,6 +198,42 @@ private theorem le_reduced_norm_sq_of_snd_ne_zero {a b c : ℝ}
     mul_le_mul_of_nonneg_right hb (abs_nonneg ((x : ℝ) * y)),
     mul_le_mul_of_nonneg_left hy' (sub_nonneg.mpr hac)]
 
+/-- For a Gauss-reduced metric with nonnegative cross term, the shortest
+directions are the first axis, also the second axis for equal lengths, and
+also the difference of the axes at the hexagonal corner. -/
+theorem reduced_gram_shortest_direction {a b c : ℝ}
+    (ha : 0 < a) (hac : a ≤ c) (hb : 0 ≤ b) (ht : 2 * b ≤ a)
+    (x y : ℤ) (h : a * (x : ℝ) ^ 2 + 2 * b * x * y + c * (y : ℝ) ^ 2 = a) :
+    y = 0 ∨ a = c ∧ (x = 0 ∨ 2 * b = a ∧ x + y = 0) := by
+  by_cases hy : y = 0
+  · exact Or.inl hy
+  have hc : a = c := hac.antisymm (h ▸ le_reduced_norm_sq_of_snd_ne_zero ha hac
+    (by rwa [abs_of_nonneg hb]) x y hy)
+  refine Or.inr ⟨hc, ?_⟩
+  by_cases hx : x = 0
+  · exact Or.inl hx
+  subst c
+  have hneg : (x : ℝ) * y < 0 := by
+    by_contra! hp
+    have hsq : (1 : ℝ) ≤ (x : ℝ) ^ 2 := by
+      exact_mod_cast Int.add_one_le_of_lt (sq_pos_of_ne_zero hx)
+    have hy' : (y : ℝ) ≠ 0 := by exact_mod_cast hy
+    linarith only [h, mul_nonneg hb hp, mul_le_mul_of_nonneg_left hsq ha.le,
+      mul_pos ha (sq_pos_of_ne_zero hy')]
+  have hone : (x : ℝ) * y ≤ -1 := by
+    have : x * y < 0 := by exact_mod_cast hneg
+    exact_mod_cast Int.le_sub_one_of_lt this
+  have hs := mul_nonneg ha.le (sq_nonneg ((x : ℝ) + y))
+  have hu := mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr ht) hneg.le
+  have he := mul_le_mul_of_nonneg_left hone ha.le
+  right
+  constructor
+  · refine ht.eq_or_lt.resolve_right fun hlt => ?_
+    linarith only [h, hs, he, mul_neg_of_pos_of_neg (sub_pos.mpr hlt) hneg]
+  · by_contra hn
+    have hn' : (x : ℝ) + y ≠ 0 := by exact_mod_cast hn
+    linarith only [h, hu, he, mul_pos ha (sq_pos_of_ne_zero hn')]
+
 private theorem reduced_gram_diagonal_le {G H : Matrix (Fin 2) (Fin 2) ℝ}
     (hSymm : G 0 1 = G 1 0) (hPos : 0 < G 0 0)
     (hDiag : G 0 0 ≤ G 1 1) (hOff : 2 * |G 0 1| ≤ G 0 0)

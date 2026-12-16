@@ -1007,11 +1007,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Point group as symmetries modulo translations, faithful lattice action under full periodicity and finiteness in finite dimension. Planar element orders, Gram criterion, Gauss reduction and reflection test"
+          "scope": "Point group as symmetries modulo translations, faithful lattice action under full periodicity and finiteness in finite dimension. Planar element orders, Gram criterion, Gauss reduction, reflection test and five Bravais types by integral conjugacy of intrinsic point groups"
         },
         {
           "status": "idea",
-          "scope": "Classify the five planar Bravais types by integral conjugacy; treat space groups and three-dimensional classification separately"
+          "scope": "Classify space groups and three-dimensional lattices separately"
         }
       ],
       "details": {

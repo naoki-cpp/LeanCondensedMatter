@@ -6,6 +6,7 @@ import LeanCondensedMatter.Crystal.Lattice
 import LeanCondensedMatter.Crystal.PointGroup
 import LeanCondensedMatter.Crystal.LatticePointGroup.Gram
 import LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction
+import LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram
 import LeanCondensedMatter.Crystal.Classification
 import LeanCondensedMatter.Crystal.Brillouin
