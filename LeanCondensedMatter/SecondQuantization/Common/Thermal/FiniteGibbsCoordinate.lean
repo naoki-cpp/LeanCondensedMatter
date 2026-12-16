@@ -1,8 +1,8 @@
 import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteOperatorIntegral
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteTrace
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
-import LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteOperatorIntegral
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 
 set_option linter.style.header false
