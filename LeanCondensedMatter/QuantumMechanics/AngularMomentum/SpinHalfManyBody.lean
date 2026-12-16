@@ -1,6 +1,7 @@
 import LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Tactic.Ring
+import Mathlib.Logic.Equiv.Fintype
 
 set_option linter.style.header false
 
@@ -82,6 +83,60 @@ theorem spinDot_eq_exchange (hbar : ℝ) (i j : Site) (hij : i ≠ j) :
     ring_nf
     simp only [Complex.I_sq]
     ring
+
+/-- Completely symmetric spin states: invariant under every permutation of the sites.
+This allows superpositions across different total z-spin sectors. -/
+def symmetricSubspace (Site : Type*) :
+    Submodule ℂ (EuclideanSpace ℂ (Site → Fin 2)) where
+  carrier := {ψ | ∀ (σ : Equiv.Perm Site) c, ψ (c ∘ σ) = ψ c}
+  zero_mem' _ _ := rfl
+  add_mem' hx hy σ c := congrArg₂ (· + ·) (hx σ c) (hy σ c)
+  smul_mem' a _ hx σ c := congrArg (a • ·) (hx σ c)
+
+omit [DecidableEq Site] in
+/-- The symmetric sector has one free amplitude per down-spin count.
+Compare Pratt, arXiv:quant-ph/0411125, Eq. (3), with up and down interchanged. -/
+theorem finrank_symmetricSubspace :
+    Module.finrank ℂ (symmetricSubspace Site) = Fintype.card Site + 1 := by
+  classical
+  let count : (Site → Fin 2) → Fin (Fintype.card Site + 1) := fun c =>
+    ⟨Fintype.card {i // c i = 1}, Nat.lt_succ_of_le (Fintype.card_subtype_le _)⟩
+  have hsurj : Function.Surjective count := by
+    intro n
+    obtain ⟨s, _, hs⟩ := Finset.exists_subset_card_eq
+      (s := Finset.univ (α := Site)) (n := n.val) (by simpa using Nat.le_of_lt_succ n.isLt)
+    refine ⟨fun i => if i ∈ s then 1 else 0, Fin.ext ?_⟩
+    exact (Fintype.card_of_subtype s (by intro i; simp)).trans hs
+  let A : (Fin (Fintype.card Site + 1) → ℂ) →ₗ[ℂ] EuclideanSpace ℂ (Site → Fin 2) :=
+    { toFun := fun v => WithLp.toLp 2 (v ∘ count)
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl }
+  have hinj : Function.Injective A := by
+    intro v w h
+    funext n
+    obtain ⟨c, rfl⟩ := hsurj n
+    exact congrArg (fun ψ : EuclideanSpace ℂ (Site → Fin 2) => ψ c) h
+  have hr : LinearMap.range A = symmetricSubspace Site := by
+    apply le_antisymm
+    · rintro _ ⟨v, rfl⟩ σ c
+      exact congrArg v (Fin.ext (Fintype.card_congr (σ.subtypeEquiv fun _ => Iff.rfl)))
+    · intro ψ hψ
+      obtain ⟨r, hr⟩ := hsurj.hasRightInverse
+      refine ⟨fun n => ψ (r n), ?_⟩
+      ext c
+      let d := r (count c)
+      let e : {i // d i = 1} ≃ {i // c i = 1} :=
+        Fintype.equivOfCardEq (congrArg Fin.val (hr (count c)))
+      have hd : d = c ∘ e.extendSubtype := by
+        funext i
+        by_cases hi : d i = 1
+        · exact hi.trans (e.extendSubtype_mem i hi).symm
+        · have hc := e.extendSubtype_not_mem i hi
+          exact (show d i = 0 by omega).trans (show c (e.extendSubtype i) = 0 by omega).symm
+      change ψ d = ψ c
+      rw [hd]
+      exact hψ _ _
+  rw [← hr, LinearMap.finrank_range_of_inj hinj, Module.finrank_pi, Fintype.card_fin]
 
 /-- A normalized fully polarized state. -/
 def polarized : EuclideanSpace ℂ (Site → Fin 2) := EuclideanSpace.single (fun _ => 0) 1

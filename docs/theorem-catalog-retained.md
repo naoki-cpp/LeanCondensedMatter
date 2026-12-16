@@ -418,7 +418,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Models.Heisenberg.hamiltonian_eq_spinSum` — equivalence between the exchange representation and the dimensionful spin-product Hamiltonian under nonzero ℏ; retain the modeling bridge even without a compiled consumer.
 - `Models.Heisenberg.hamiltonian_isSelfAdjoint` — self-adjointness of the finite spin-ring Hamiltonian; this is the canonical operator statement, with its one-use symmetry proof inlined rather than published separately.
 - `Models.Heisenberg.hamiltonian_polarized` — the fully polarized state is an eigenvector for either sign of the exchange; its energy is a ground-state energy for nonnegative J.
-- `Models.Heisenberg.hamiltonian_eq_excitation_add_polarizedEnergy` — the exact decomposition into excitation Hamiltonian and polarized reference energy; this is an independent normalization identity, not merely a proof helper.
+- `Models.Heisenberg.eigenspace_hamiltonian_polarizedEnergy` — Nonzero exchange selects exactly the permutation-symmetric sector at the polarized energy; the subspace identification carries more information than its dimension.
+- `Models.Heisenberg.finrank_eigenspace_hamiltonian_polarizedEnergy` — The full spin-½ ring has multiplicity N + 1 at the polarized energy for nonzero exchange, independently of the one-magnon spectrum.
 - `Models.Heisenberg.excitationHamiltonian_oneMagnonKet` — the concrete nearest-neighbor one-magnon action of the excitation Hamiltonian; retain this lattice dynamics statement independently of its embedding consumer.
 - `Models.Heisenberg.excitationHamiltonian_comp_oneMagnonEmbedding` — the exact intertwining of the excitation Hamiltonian with the one-magnon discrete Laplacian; retain the invariant-subspace statement despite a single Fourier-mode consumer.
 - `Models.Heisenberg.excitationHamiltonian_fourierMode` — Exact one-magnon Fourier eigenstate of the full spin-1/2 ferromagnetic ring for N ≥ 3, obtained through the isometric one-magnon embedding; retain the physical dispersion endpoint, not just the lattice intertwinement.
@@ -1050,7 +1051,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.SpinHalf.exchange_involutive` — Exchanging the same pair of sites twice acts identically on arbitrary superpositions.
 - `QuantumTheory.SpinHalf.exchange_oneMagnonKet` — On the exact one-magnon basis, site exchange permutes the reversed site without a boson approximation.
 - `QuantumTheory.SpinHalf.exchange_polarized` — The fully polarized reference is invariant under every site exchange.
-- `QuantumTheory.SpinHalf.id_sub_exchange_isPositive` — Positivity of the exchange deficit supplies the local energy bound independently of the Hamiltonian couplings.
+- `QuantumTheory.SpinHalf.finrank_symmetricSubspace` — The symmetric spin-½ sector has one amplitude per down-spin count on any finite site set, irrespective of lattice or Hamiltonian.
 - `QuantumTheory.SpinHalf.norm_polarized` — The polarized product state has unit norm for every finite site set, including the empty set.
 - `QuantumTheory.SpinHalf.oneDown_injective` — Distinct reversed sites give distinct configurations without requiring the site set to be finite.
 - `QuantumTheory.SpinHalf.spinDot_eq_exchange` — The exchange identity fixes the dimensionful Cartesian spin product for distinct sites and arbitrary Planck scale.

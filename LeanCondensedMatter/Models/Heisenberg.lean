@@ -1,5 +1,7 @@
 import LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalfManyBody
 import LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic
+import Mathlib.GroupTheory.Perm.Sign
+import Mathlib.LinearAlgebra.Eigenspace.Basic
 
 set_option linter.style.header false
 
@@ -59,6 +61,63 @@ theorem hamiltonian_polarized (J : ℝ) :
     hamiltonian (N := N) J polarized = (polarizedEnergy N J : ℂ) • polarized := by
   rw [hamiltonian_eq_excitation_add_polarizedEnergy]
   simp [excitationHamiltonian, exchange_polarized, -Finset.sum_sub_distrib]
+
+/-- The polarized energy eigenspace is precisely the symmetric sector for nonzero
+exchange. For positive exchange this is the ground space, for negative exchange
+the top eigenspace. See Pratt, arXiv:quant-ph/0411125, Eq. (3) and Appendix;
+the physical bond-once interpretation uses N ≥ 3 and Jᵢⱼ = -2J. -/
+theorem eigenspace_hamiltonian_polarizedEnergy {J : ℝ} (hJ : J ≠ 0) :
+    Module.End.eigenspace (hamiltonian (N := N) J) (polarizedEnergy N J : ℂ) =
+      symmetricSubspace (ZMod N) := by
+  ext ψ
+  rw [Module.End.mem_eigenspace_iff, hamiltonian_eq_excitation_add_polarizedEnergy,
+    LinearMap.add_apply, LinearMap.smul_apply, LinearMap.id_apply, add_eq_right,
+    excitationHamiltonian, LinearMap.smul_apply, smul_eq_zero, Complex.ofReal_eq_zero,
+    or_iff_right hJ, LinearMap.sum_apply]
+  simp only [LinearMap.sub_apply, LinearMap.id_apply]
+  constructor
+  · intro h
+    have hfix (i : ZMod N) : exchange i (i + 1) ψ = ψ := by
+      have hz := congrArg (fun v => RCLike.re (inner ℂ v ψ)) h
+      simp only [sum_inner, map_sum, inner_zero_left, map_zero] at hz
+      have hzero := (Finset.sum_eq_zero_iff_of_nonneg
+        (fun j _ => (id_sub_exchange_isPositive j (j + 1)).re_inner_nonneg_left ψ)).mp hz
+        i (Finset.mem_univ i)
+      change RCLike.re (inner ℂ (ψ - exchange i (i + 1) ψ) ψ) = 0 at hzero
+      rw [inner_sub_left, map_sub, inner_self_eq_norm_sq, sub_eq_zero] at hzero
+      rw [← sub_eq_zero, ← norm_eq_zero, ← sq_eq_zero_iff, norm_sub_sq (𝕜 := ℂ),
+        (exchange i (i + 1)).norm_map, ← hzero]
+      ring
+    -- Swaps along the open chain already generate every site permutation.
+    let M : Submonoid (Equiv.Perm (ZMod N)) :=
+      { carrier := {σ | ∀ c, ψ (c ∘ σ) = ψ c}
+        one_mem' := fun _ => rfl
+        mul_mem' := fun {σ τ} hσ hτ c => (hτ (c ∘ σ)).trans (hσ c) }
+    suffices htop : ⊤ ≤ M from fun σ => htop (show σ ∈ ⊤ from trivial)
+    cases N with
+    | zero => exact (NeZero.ne 0 rfl).elim
+    | succ n =>
+      let S : Submonoid (Equiv.Perm (Fin (n + 1))) := M
+      suffices hs : ⊤ ≤ S from hs
+      rw [← Equiv.Perm.mclosure_swap_castSucc_succ, Submonoid.closure_le]
+      rintro _ ⟨i, rfl⟩
+      change Equiv.swap i.castSucc i.succ ∈ S
+      rw [← Fin.coeSucc_eq_succ]
+      intro c
+      exact congrArg (fun v : EuclideanSpace ℂ (ZMod (n + 1) → Fin 2) => v c) (hfix i.castSucc)
+  · intro h
+    apply Finset.sum_eq_zero
+    intro i _
+    apply sub_eq_zero.mpr
+    ext c
+    exact (h (Equiv.swap i (i + 1)) c).symm
+
+/-- For J > 0 the full ground-state multiplicity is N + 1, not just the
+degeneracy visible among zero- and one-flip states. -/
+theorem finrank_eigenspace_hamiltonian_polarizedEnergy {J : ℝ} (hJ : J ≠ 0) :
+    Module.finrank ℂ (Module.End.eigenspace (hamiltonian (N := N) J)
+      (polarizedEnergy N J : ℂ)) = N + 1 := by
+  rw [eigenspace_hamiltonian_polarizedEnergy hJ, finrank_symmetricSubspace, ZMod.card]
 
 variable (hN : 2 < N)
 
