@@ -7,42 +7,23 @@ set_option linter.style.header false
 /-!
 # Imaginary-time ordering `T_τ`, generic over the occupation-state type
 
-Imaginary-time ordering of a pair of operators at (generally distinct) imaginary times is generic
-over the occupation-state type. It does not depend on `imaginaryTimeEvolve`, or on which concrete
-occupation-state type the operators act on — it orders whatever two already-time-labelled
-`AlgebraicFock Config` endomorphisms it is given, using only operator multiplication and scalar actions.
+`timeOrderedProduct` orders two time-labelled endomorphisms of `AlgebraicFock Config`.
+It does not evolve the operators. With `ζ = s.zetaInt`, the convention is
 
-`timeOrderedProduct s A B τA τB` takes the exchange sign from the quantum statistics
-`s : Statistics` directly. This keeps the public API on the physically meaningful statistics
-boundary rather than exposing a second raw-sign implementation layer.
+`T_τ[A(τ_A) B(τ_B)] = θ(τ_A - τ_B) A(τ_A) B(τ_B) + ζ · θ(τ_B - τ_A) B(τ_B) A(τ_A)`.
 
-`T_τ[A(τ_A) B(τ_B)] := θ(τ_A - τ_B) A(τ_A) B(τ_B) + ζ · θ(τ_B - τ_A) B(τ_B) A(τ_A)`: later time to
-the left, picking up a sign `ζ = s.zetaInt` when the times must be swapped from their given
-argument order — the standard finite-temperature time-ordering convention. **`θ(0) := 1/2`**: at
-equal times `τ_A = τ_B` this symmetrizes the two branches,
-`T_τ[A(τ)B(τ)] = ½(A(τ)B(τ) + ζ B(τ)A(τ))`, rather than picking either one.
+Here `θ(0) = 1/2`, so equal times give `½(AB + ζ BA)`.
 
-**Scope of the exchange-sign convention.** `timeOrderedProduct_swap` is an algebraic identity that
-holds for *arbitrary* `A`, `B` — it follows directly from the definition, with no restriction on
-the operators. What is restricted is a *physical interpretation*: reading
-`timeOrderedProduct Statistics.fermion A B τA τB` as *the* fermionic time-ordered product of `A`
-and `B` is appropriate only when `A`, `B`'s exchange parity matches the chosen sign — i.e. for
-elementary creation/annihilation operators, or more generally operators that are each
-individually "odd"/"even" consistently with `s`. A composite operator built from an even number of
-fermionic creation/annihilation operators (e.g. the number operator `N_i`) does not physically
-pick up a `-1` when exchanged past another such operator, even though the *theorem*
-`timeOrderedProduct_swap` still applies to it and correctly computes what this file's `-1`
-convention assigns; nothing in this file's types enforces the parity-matching condition, so
-callers are responsible for only relying on the *physical* fermionic-time-ordering reading when
-that condition holds.
+**Scope of the exchange sign.** `timeOrderedProduct_swap` holds for arbitrary endomorphisms.
+For graded time ordering, choose `ζ = -1` when both operators have odd fermion parity and
+`ζ = +1` when either is even (for example, a number operator). The types do not enforce parity.
 -/
 
 namespace SecondQuantization
 namespace Common
 
-/-- **The statistics-indexed imaginary-time-ordered product** of two operators `A`, `B` at
-imaginary times `τ_A`, `τ_B`: the later time acts first (leftmost), with exchange sign
-`Statistics.zetaInt s`, and the two orderings are symmetrized at equal times. -/
+/-- The later operator stands on the left and acts last: for `τB < τA`, `(A * B) v = A (B v)`.
+Swapping contributes `s.zetaInt`; equal times give the signed average. -/
 noncomputable def timeOrderedProduct {Config : Type*} (s : Statistics)
     (A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (τA τB : ℝ) :
     AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
