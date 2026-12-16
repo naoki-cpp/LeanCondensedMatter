@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField
@@ -38,23 +39,25 @@ theorem FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate
     (A : FockSpace Mode →ₗ[ℂ] FockSpace Mode) :
     grandCanonicalGibbsExpectation ε β μ (C.operator.comp A) =
       C.kmsFactor (fun i => ε i - μ) β * grandCanonicalGibbsExpectation ε β μ (A.comp C.operator) := by
-  have hmove :
-      (imaginaryTimeEvolveFree (fun i => ε i - μ) (-β)).comp C.operator =
-        C.kmsFactor (fun i => ε i - μ) β • (C.operator.comp (imaginaryTimeEvolveFree (fun i => ε i - μ) (-β))) := by
+  let ξ : Mode → ℝ := fun i => ε i - μ
+  let W := imaginaryTimeEvolveFree ξ (-β)
+  have hs : Finsupp.CarriesShift (freeEigenvalue ξ) C.operator (C.energyShift ξ) := by
     cases C with
-    | annihilation i =>
-        simpa only [FreeThermalField.operator, Common.FieldLabel.ladderOperator, FieldLabel.kmsFactor,
-          Complex.ofReal_neg, neg_neg, Module.End.mul_eq_comp] using imaginaryTimeEvolveFree_comp_annihilate (fun i => ε i - μ) (-β) i
-    | creation i =>
-        simpa only [FreeThermalField.operator, Common.FieldLabel.ladderOperator, FieldLabel.kmsFactor,
-          Complex.ofReal_neg, Module.End.mul_eq_comp] using imaginaryTimeEvolveFree_comp_create (fun i => ε i - μ) (-β) i
-  have hcyclic :
-      Finsupp.tsumTrace (C.operator.comp ((imaginaryTimeEvolveFree (fun i => ε i - μ) (-β)).comp A)) =
-        Finsupp.tsumTrace (((imaginaryTimeEvolveFree (fun i => ε i - μ) (-β)).comp A).comp C.operator) := by
+    | annihilation i => exact carriesEnergyShift_annihilate ξ i
+    | creation i => exact carriesEnergyShift_create ξ i
+  have hmove : W.comp C.operator = C.kmsFactor ξ β • C.operator.comp W := by
+    simpa only [W, imaginaryTimeEvolveFree, Module.End.mul_eq_comp, FieldLabel.kmsFactor,
+      neg_mul, Complex.ofReal_mul, Complex.ofReal_neg] using
+      Common.diagonalEvolution_comp_of_carriesShift (freeEigenvalue ξ) (C.energyShift ξ) (-β)
+        C.operator hs
+  have hcyclic : Finsupp.tsumTrace (C.operator.comp (W.comp A)) =
+      Finsupp.tsumTrace ((W.comp A).comp C.operator) := by
     cases C with
     | annihilation i => exact tsumTrace_annihilate_comp i _
     | creation i => exact tsumTrace_create_comp i _
   unfold grandCanonicalGibbsExpectation
+  change Finsupp.tsumTrace (W.comp (C.operator.comp A)) / _ =
+    C.kmsFactor ξ β * (Finsupp.tsumTrace (W.comp (A.comp C.operator)) / _)
   rw [← LinearMap.comp_assoc, hmove, LinearMap.smul_comp,
     Finsupp.tsumTrace_smul, LinearMap.comp_assoc, hcyclic,
     LinearMap.comp_assoc, mul_div_assoc]

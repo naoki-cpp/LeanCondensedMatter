@@ -32,10 +32,8 @@ theorem grandCanonicalFiniteGibbsExpectation_pair
         ((bareExternalFieldOperator C).comp (bareExternalFieldOperator D)) =
       Common.freeThermalPairValue .fermion (fun i => ε i - μ) β C D := by
   let ξ : Mode → ℝ := fun i => ε i - μ
-  have hE : Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ =
-      fermionEnergy ξ := by
-    funext n
-    exact Common.grandCanonicalEnergy_eq_shifted ε μ n
+  have hE : Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ = fermionEnergy ξ :=
+    funext (Common.grandCanonicalEnergy_eq_shifted ε μ)
   rw [hE]
   have hC :
       Common.heisenbergEvolve (fermionEnergy ξ) (-β) (bareExternalFieldOperator C) =
@@ -59,13 +57,12 @@ theorem grandCanonicalFiniteGibbsExpectation_pair
     (bareExternalFieldOperator C) (bareExternalFieldOperator D) hC
     (by simpa only [Module.End.one_eq_id] using hcomm) hne
   simp only [neg_one_mul, sub_neg_eq_add, Module.End.mul_eq_comp] at hp
-  rw [hp]
-  rw [← Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .fermion ξ β C D
+  rw [hp, ← Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .fermion ξ β C D
     (by rw [FieldLabel.kmsFactor_ne_zetaInt_iff]; simp)]
   let q := Complex.exp (((C.energyShift ξ * β : ℝ) : ℂ))
   have hq : q ≠ 0 := Complex.exp_ne_zero _
   have hki : C.kmsFactor ξ β = q⁻¹ := by
-    cases C <;> simp [Common.FieldLabel.kmsFactor, q, mul_comm, ← Complex.exp_neg]
+    simp [FieldLabel.kmsFactor, q, mul_comm, ← Complex.exp_neg]
   rw [hki]
   simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, sub_neg_eq_add]
   change Common.FieldLabel.exchangeValue .fermion C D / (1 + q) =
