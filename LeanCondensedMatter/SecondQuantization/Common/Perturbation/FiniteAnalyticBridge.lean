@@ -1,10 +1,11 @@
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteTrace
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteOperatorIntegral
 import Mathlib.Algebra.Algebra.Equiv
 import Mathlib.LinearAlgebra.Finsupp.Pi
 import Mathlib.LinearAlgebra.StdBasis
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Analysis.Normed.Operator.Bilinear
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
@@ -59,11 +60,8 @@ theorem finiteContinuousOperator_equiv_apply
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (x : AlgebraicFock Config) :
     finiteContinuousOperatorAlgEquiv A (finiteAnalyticFockEquiv x) =
       finiteAnalyticFockEquiv (A x) := by
-  change
-    ((finiteAnalyticFockEquiv (Config := Config)).toLinearMap.comp
-      (A.comp (finiteAnalyticFockEquiv (Config := Config)).symm.toLinearMap))
-        (finiteAnalyticFockEquiv x) = finiteAnalyticFockEquiv (A x)
-  simp
+  exact congrArg (fun y => finiteAnalyticFockEquiv (A y))
+    (finiteAnalyticFockEquiv.symm_apply_apply x)
 
 /-- The standard coordinate basis vector in the analytic realization. -/
 noncomputable def finiteAnalyticBasis (n : Config) : FiniteAnalyticFock Config :=
@@ -96,9 +94,6 @@ theorem finiteDimensionalOperatorTrace_finiteContinuousOperator
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     ContinuousLinearMap.finiteDimensionalOperatorTrace (finiteContinuousOperatorAlgEquiv A) =
       LinearMap.trace ℂ (AlgebraicFock Config) A := by
-  change LinearMap.trace ℂ (FiniteAnalyticFock Config)
-      ((finiteAnalyticFockEquiv (Config := Config)).conjAlgEquiv ℂ A) =
-    LinearMap.trace ℂ (AlgebraicFock Config) A
   exact LinearMap.trace_map
     ((finiteAnalyticFockEquiv (Config := Config)).conjAlgEquiv ℂ) A
 
@@ -107,14 +102,8 @@ set_option linter.unusedFintypeInType false in
 theorem finiteContinuousOperator_ext_basis
     {A B : FiniteContinuousOperator Config}
     (h : ∀ n : Config, A (finiteAnalyticBasis n) = B (finiteAnalyticBasis n)) : A = B := by
-  classical
-  apply ContinuousLinearMap.ext
-  intro x
-  have hlinear : A.toLinearMap = B.toLinearMap := by
-    apply (Pi.basisFun ℂ Config).ext
-    intro n
-    simpa [finiteAnalyticBasis] using h n
-  exact LinearMap.congr_fun hlinear x
+  apply ContinuousLinearMap.coe_injective
+  exact (Pi.basisFun ℂ Config).ext h
 
 /-- Matrix-coefficient continuity implies continuity of the transported operator-valued family. -/
 theorem continuous_finiteContinuousOperator
@@ -145,27 +134,18 @@ theorem continuousOperatorIntervalIntegral_eq
       ∫ τ in a..b, finiteContinuousOperatorAlgEquiv (F τ) := by
   apply finiteContinuousOperator_ext_basis
   intro n
-  classical
-  have hop : Continuous (fun τ : ℝ => finiteContinuousOperatorAlgEquiv (F τ)) :=
-    continuous_finiteContinuousOperator F hF
-  have hopInt : IntervalIntegrable (fun τ : ℝ => finiteContinuousOperatorAlgEquiv (F τ))
-      MeasureTheory.volume a b := hop.intervalIntegrable a b
-  rw [ContinuousLinearMap.intervalIntegral_apply hopInt]
   funext m
+  let coeff : FiniteContinuousOperator Config →L[ℂ] ℂ :=
+    (ContinuousLinearMap.proj m : FiniteAnalyticFock Config →L[ℂ] ℂ).comp
+      (ContinuousLinearMap.apply ℂ (FiniteAnalyticFock Config) (finiteAnalyticBasis n))
+  have hInt := (continuous_finiteContinuousOperator F hF).intervalIntegrable
+    (μ := MeasureTheory.volume) a b
   rw [finiteContinuousOperator_basis_apply, matrixCoeff_operatorIntervalIntegral]
-  have hvecCont : Continuous
-      (fun τ : ℝ => finiteContinuousOperatorAlgEquiv (F τ) (finiteAnalyticBasis n)) :=
-    hop.clm_apply continuous_const
-  have hvecInt : IntervalIntegrable
-      (fun τ : ℝ => finiteContinuousOperatorAlgEquiv (F τ) (finiteAnalyticBasis n))
-      MeasureTheory.volume a b := hvecCont.intervalIntegrable a b
   change (∫ τ in a..b, matrixCoeff (F τ) m n) =
-    (ContinuousLinearMap.proj m : FiniteAnalyticFock Config →L[ℂ] ℂ)
-      (∫ τ in a..b, finiteContinuousOperatorAlgEquiv (F τ) (finiteAnalyticBasis n))
-  rw [← (ContinuousLinearMap.proj m : FiniteAnalyticFock Config →L[ℂ] ℂ).intervalIntegral_comp_comm
-    hvecInt]
-  exact intervalIntegral.integral_congr fun τ _ => by
-    simpa using (finiteContinuousOperator_basis_apply (F τ) m n).symm
+    coeff (∫ τ in a..b, finiteContinuousOperatorAlgEquiv (F τ))
+  rw [← coeff.intervalIntegral_comp_comm hInt]
+  exact intervalIntegral.integral_congr fun τ _ =>
+    (finiteContinuousOperator_basis_apply (F τ) m n).symm
 
 end
 end Common
