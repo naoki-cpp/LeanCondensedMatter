@@ -19495,6 +19495,7 @@
     "dependents": [
       "QuantumTheory.DensityOperator.expectation_eq_linearMap_trace",
       "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
       "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp"
     ],
     "dependencies": [
@@ -19505,9 +19506,10 @@
     "compiledConsumers": [
       "QuantumTheory.DensityOperator.expectation_eq_linearMap_trace",
       "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
       "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20274,6 +20276,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "LinearPMap.forall_isTraceClass_heatOperator_iff_card_le",
       "LinearPMap.isTraceClass_heatOperator_of_isHilbertSchmidt_lowerResolvent",
       "QuantumTheory.bornMeasure_isProbabilityMeasure",
       "QuantumTheory.isPureDensity_iff_purity_eq_one",
@@ -20287,6 +20290,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "LinearPMap.forall_isTraceClass_heatOperator_iff_card_le",
       "LinearPMap.isTraceClass_heatOperator_of_isHilbertSchmidt_lowerResolvent",
       "QuantumTheory.bornMeasure_isProbabilityMeasure",
       "QuantumTheory.isPureDensity_iff_purity_eq_one",
@@ -20296,7 +20300,7 @@
       "QuantumTheory.vonNeumannEntropy_ne_top_and_toReal_eq_tsum",
       "_private.LeanCondensedMatter.QuantumTheory.Entropy.0.QuantumTheory.vonNeumannEntropy_eq_ofReal_tsum"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20533,6 +20537,7 @@
       "ContinuousLinearMap.norm_finiteDimensionalOperatorTrace_le_finrank_mul",
       "QuantumTheory.Models.MassiveDirac.cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_eq_hamiltonianDerivativeMatrixElements",
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq",
       "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp",
@@ -20549,12 +20554,13 @@
       "ContinuousLinearMap.norm_finiteDimensionalOperatorTrace_le_finrank_mul",
       "QuantumTheory.Models.MassiveDirac.cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_eq_hamiltonianDerivativeMatrixElements",
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq",
       "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.trace_hilbert_transport"
     ],
-    "compiledConsumerCount": 11,
+    "compiledConsumerCount": 12,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -21570,6 +21576,7 @@
     "dependents": [
       "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top",
       "QuantumTheory.DensityOperator.vonNeumannEntropy_toReal_eq_tsum",
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
       "QuantumTheory.gibbsPartitionFunction_eq_eigenbasisPartitionFunction",
       "QuantumTheory.gibbsPartitionFunction_pos",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
@@ -21584,12 +21591,13 @@
       "QuantumTheory.DensityOperator.ofFiniteDimensional",
       "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top",
       "QuantumTheory.DensityOperator.vonNeumannEntropy_toReal_eq_tsum",
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
       "QuantumTheory.gibbsPartitionFunction_eq_eigenbasisPartitionFunction",
       "QuantumTheory.gibbsPartitionFunction_pos",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28420,6 +28428,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : CommSemiring R] {Block : Type u_3} {Internal : Type u_4}\n  [inst_1 : Fintype Block] [inst_2 : Fintype Internal] (label : Block × Internal ≃ ι) (A : Matrix Block Block R)\n  (B : Matrix Internal Internal R),\n  Commute ((Finsupp.blockDiagonalLinear ((Equiv.prodComm Internal Block).trans label)) fun x => A)\n    ((Finsupp.blockDiagonalLinear label) fun x => B)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "Finsupp.blockDiagonalLinear_commute_swap",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
+    "externalAxioms": [],
+    "docString": "Operators acting on separate factors of a finite product commute.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrent_eq_zero_of_stationarySpin"
+    ],
+    "dependencies": [
+      "Finsupp.blockDiagonalLinear_single"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrent_eq_zero_of_stationarySpin"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : CommSemiring R] {Block : Type u_3} {Internal : Type u_4}\n  [inst_1 : Fintype Internal] [inst_2 : DecidableEq Block] (label : Block × Internal ≃ ι)\n  (S : Block → Matrix Internal Internal R) (x y : Block) (a b : Internal),\n  (((Finsupp.blockDiagonalLinear label) S) (Finsupp.single (label (y, b)) 1)) (label (x, a)) =\n    if x = y then S y a b else 0",
     "standardAxioms": [
       "Classical.choice",
@@ -28464,14 +28516,58 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : CommSemiring R] {Block : Type u_3} {Internal : Type u_4}\n  [inst_1 : Fintype Internal] (label : Block × Internal ≃ ι) (S : Block → Matrix Internal Internal R) (x : Block)\n  (b : Internal),\n  ((Finsupp.blockDiagonalLinear label) S) (Finsupp.single (label (x, b)) 1) =\n    ∑ a, Finsupp.single (label (x, a)) (S x a b)",
+    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : CommSemiring R] {Block : Type u_3} {Internal : Type u_4}\n  [inst_1 : Fintype Internal] (label : Block × Internal ≃ ι) (A B : Block → Matrix Internal Internal R),\n  (Finsupp.blockDiagonalLinear label) (A * B) =\n    (Finsupp.blockDiagonalLinear label) A * (Finsupp.blockDiagonalLinear label) B",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "Finsupp.blockDiagonalLinear_mul",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
+    "externalAxioms": [],
+    "docString": "The block action preserves composition, without any finiteness condition\non the block labels.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_finiteRashbaMomentumHamiltonian_inPlaneSpin"
+    ],
+    "dependencies": [
+      "Finsupp.blockDiagonalLinear_single"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_finiteRashbaMomentumHamiltonian_inPlaneSpin"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : CommSemiring R] {Block : Type u_3} {Internal : Type u_4}\n  [inst_1 : Fintype Internal] (label : Block × Internal ≃ ι) (S : Block → Matrix Internal Internal R) (x : Block)\n  (b : Internal) (r : R),\n  ((Finsupp.blockDiagonalLinear label) S) (Finsupp.single (label (x, b)) r) =\n    ∑ a, Finsupp.single (label (x, a)) (S x a b * r)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -28483,15 +28579,19 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finsupp.blockDiagonalLinear_entry"
+      "Finsupp.blockDiagonalLinear_commute_swap",
+      "Finsupp.blockDiagonalLinear_entry",
+      "Finsupp.blockDiagonalLinear_mul"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finsupp.blockDiagonalLinear_entry"
+      "Finsupp.blockDiagonalLinear_commute_swap",
+      "Finsupp.blockDiagonalLinear_entry",
+      "Finsupp.blockDiagonalLinear_mul"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31599,6 +31699,7 @@
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
       "QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin",
       "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
     ],
     "dependencies": [
@@ -31619,9 +31720,10 @@
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
       "QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin",
       "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
     ],
-    "compiledConsumerCount": 13,
+    "compiledConsumerCount": 14,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -34466,11 +34568,11 @@
     "dependencies": [
       "LeanCondensedMatter.Crystal.PlanarBravaisType.existsUnique_of_reduced",
       "LeanCondensedMatter.Crystal.latticePointGroup.exists_gauss_reduced_basis",
-      "LeanCondensedMatter.Crystal.latticePointGroup.gram_integral_image",
+      "LeanCondensedMatter.Crystal.latticePointGroup.exists_gram_congruence_of_bases",
       "Matrix.reduced_gram_entries_eq_of_congruent"
     ],
     "crossModuleDirectWrapper": false,
-    "completedMention": false,
+    "completedMention": true,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
     "axioms": [
@@ -34562,6 +34664,52 @@
       "LeanCondensedMatter.Crystal.latticePointGroup.existsUnique_planarBravaisType"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] {ι : Type u_2} [inst_2 : Fintype ι]\n  [inst_3 : DecidableEq ι] {L : Submodule ℤ V} (b d : Module.Basis ι ℤ ↥L),\n  ∃ P,\n    have A := (↑P).map Int.cast;\n    (A.transpose * Matrix.gram ℝ fun i => ↑(b i)) * A = Matrix.gram ℝ fun i => ↑(d i)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LeanCondensedMatter.Crystal.latticePointGroup.exists_gram_congruence_of_bases",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.Gram",
+    "externalAxioms": [],
+    "docString": "Integral bases of the same lattice have unimodularly congruent Gram\nmatrices. No discreteness, ambient spanning or reduction is required.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LeanCondensedMatter.Crystal.latticePointGroup.existsUnique_planarBravaisType",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.latticePointGroup.conjugate_normal"
+    ],
+    "dependencies": [
+      "LeanCondensedMatter.Crystal.latticePointGroup.gram_integral_image"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LeanCondensedMatter.Crystal.latticePointGroup.existsUnique_planarBravaisType",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.latticePointGroup.conjugate_normal"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -34807,7 +34955,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LeanCondensedMatter.Crystal.latticePointGroup.existsUnique_planarBravaisType",
+      "LeanCondensedMatter.Crystal.latticePointGroup.exists_gram_congruence_of_bases",
       "LeanCondensedMatter.Crystal.latticePointGroup.gram_congruence",
       "LeanCondensedMatter.Crystal.latticePointGroup.mem_representation_range_toLin_iff_gram_congruence"
     ],
@@ -34815,7 +34963,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.latticePointGroup.existsUnique_planarBravaisType",
+      "LeanCondensedMatter.Crystal.latticePointGroup.exists_gram_congruence_of_bases",
       "LeanCondensedMatter.Crystal.latticePointGroup.gram_congruence",
       "LeanCondensedMatter.Crystal.latticePointGroup.mem_representation_range_toLin_iff_gram_congruence"
     ],
@@ -34924,15 +35072,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] [FiniteDimensional ℝ V] {ι : Type u_2}\n  [inst_3 : Fintype ι] [inst_4 : DecidableEq ι] (L : Submodule ℤ V) [inst_5 : DiscreteTopology ↥L] [IsZLattice ℝ L]\n  (b : Module.Basis ι ℤ ↥L) (A : GL ι ℤ),\n  ((Matrix.GeneralLinearGroup.toLin' b) A).toLinearEquiv ∈ (Crystal.latticePointGroup.representation L).range ↔\n    have G := Matrix.gram ℝ fun i => ↑(b i);\n    ((↑A).map Int.cast).transpose * G * (↑A).map Int.cast = G",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -34943,15 +35091,19 @@
     "docString": "In a primitive integral basis, the arithmetic holohedry of a full lattice\nconsists of the invertible integer matrices preserving its metric tensor.\nUse Mathlib's general linear group equivalence to test membership in the\nexisting integral representation range, without a separate lifting API.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.latticePointGroup.conjugate_normal"
+    ],
     "dependencies": [
       "LeanCondensedMatter.Crystal.latticePointGroup.gram_integral_image",
       "LeanCondensedMatter.Crystal.latticePointGroup.mem_representation_range_iff_gram"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.latticePointGroup.conjugate_normal"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -34992,6 +35144,49 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {V : Type u_1} {W : Type u_2} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] [FiniteDimensional ℝ V]\n  [inst_3 : NormedAddCommGroup W] [inst_4 : InnerProductSpace ℝ W] [FiniteDimensional ℝ W] {L : Submodule ℤ V}\n  [inst_6 : DiscreteTopology ↥L] [IsZLattice ℝ L] {M : Submodule ℤ W} [inst_8 : DiscreteTopology ↥M] [IsZLattice ℝ M]\n  {k l : Crystal.PlanarBravaisType} (b : Module.Basis (Fin 2) ℤ ↥L) (c : Module.Basis (Fin 2) ℤ ↥M),\n  Crystal.HasPlanarBravaisType L k →\n    Crystal.HasPlanarBravaisType M l →\n      (k = l ↔\n        ∃ P,\n          ∀ (A : GL (Fin 2) ℤ),\n            ((Matrix.GeneralLinearGroup.toLin' b) A).toLinearEquiv ∈\n                (Crystal.latticePointGroup.representation L).range ↔\n              ((Matrix.GeneralLinearGroup.toLin' c) (P * A * P⁻¹)).toLinearEquiv ∈\n                (Crystal.latticePointGroup.representation M).range)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LeanCondensedMatter.Crystal.latticePointGroup.planarBravaisType_eq_iff_integral_conjugacy",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": "Two full planar lattices have the same Bravais type exactly when their\nintrinsic point groups are integrally conjugate in arbitrary primitive bases.\nThis compares the actions on the lattices, not abstract groups, Gram isometry\nclasses or symmetries of a decorated motif.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate.symm",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate.trans",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.normal_injective",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.latticePointGroup.conjugate_normal"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": true,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
     "axioms": [
@@ -35569,6 +35764,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] (Θ : H ≃ₗᵢ⋆[ℂ] H) (A : H →L[ℂ] H)\n  (x : H), (Θ.conjugateOperator A) (Θ x) = Θ (A x)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearIsometryEquiv.conjugateOperator_apply",
+    "module": "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Antiunitary",
+    "externalAxioms": [],
+    "docString": "The conjugated operator intertwines the antiunitary actions on the two states.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearIsometryEquiv.conjugateOperator_isSelfAdjoint",
+      "LinearIsometryEquiv.conjugateOperator_trace"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearIsometryEquiv.conjugateOperator_isSelfAdjoint",
+      "LinearIsometryEquiv.conjugateOperator_trace"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] (Θ : H ≃ₗᵢ⋆[ℂ] H)\n  [inst_2 : CompleteSpace H] (A : H →L[ℂ] H),\n  Θ.conjugateOperator (NormedSpace.exp A) = NormedSpace.exp (Θ.conjugateOperator A)",
     "standardAxioms": [
       "Classical.choice",
@@ -35591,9 +35830,7 @@
       "QuantumTheory.LinearResponse.KuboTimeReversalData.transform_freePropagator",
       "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.gibbsState_invariant"
     ],
-    "dependencies": [
-      "LinearIsometryEquiv.conjugateOperator_mul"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -35601,6 +35838,47 @@
       "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.gibbsState_invariant"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] (Θ : H ≃ₗᵢ⋆[ℂ] H)\n  [inst_2 : CompleteSpace H] {A : H →L[ℂ] H}, IsSelfAdjoint A → IsSelfAdjoint (Θ.conjugateOperator A)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearIsometryEquiv.conjugateOperator_isSelfAdjoint",
+    "module": "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Antiunitary",
+    "externalAxioms": [],
+    "docString": "Antiunitary conjugation preserves self-adjointness.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "LinearIsometryEquiv.conjugateOperator_apply",
+      "SemilinearIsometryClass.inner_map_map_eq_star"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -35634,21 +35912,22 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearIsometryEquiv.conjugateOperator_exp",
       "QuantumTheory.LinearResponse.KuboTimeReversalData.correlation_reverse",
       "QuantumTheory.LinearResponse.KuboTimeReversalData.expectation_reverse",
-      "QuantumTheory.LinearResponse.KuboTimeReversalData.transform_heisenbergEvolution"
+      "QuantumTheory.LinearResponse.KuboTimeReversalData.transform_heisenbergEvolution",
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearIsometryEquiv.conjugateOperator_exp",
+      "LinearIsometryEquiv.conjugateOperatorRingHom",
       "QuantumTheory.LinearResponse.KuboTimeReversalData.correlation_reverse",
       "QuantumTheory.LinearResponse.KuboTimeReversalData.expectation_reverse",
-      "QuantumTheory.LinearResponse.KuboTimeReversalData.transform_heisenbergEvolution"
+      "QuantumTheory.LinearResponse.KuboTimeReversalData.transform_heisenbergEvolution",
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -35670,7 +35949,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -35682,18 +35961,21 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.KuboTimeReversalData.expectation_reverse"
+      "QuantumTheory.LinearResponse.KuboTimeReversalData.expectation_reverse",
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.hasSum_trace",
+      "LinearIsometryEquiv.conjugateOperator_apply",
       "SemilinearIsometryClass.inner_map_map_eq_star"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.KuboTimeReversalData.expectation_reverse"
+      "QuantumTheory.LinearResponse.KuboTimeReversalData.expectation_reverse",
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38540,6 +38822,49 @@
   },
   {
     "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m : ℝ} (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m),\n  IsCompactOperator ⇑(A.lowerResolvent hA ha hm) →\n    ∀ {b : ℝ} (hb : 0 ≤ b),\n      (∀ (β : ℝ) (h : b < β), (A.heatOperator hA hm ⋯).IsTraceClass) ↔\n        ∀ (α : ℝ),\n          b < α →\n            ∃ C,\n              ∀ (R : ℝ) (s : Finset (A.lowerResolvent hA ha hm).EigenvectorIndex),\n                (∀ i ∈ s, a + (↑i.fst)⁻¹ ≤ R) → ↑s.card ≤ C * Real.exp (α * R)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "LinearPMap.forall_isTraceClass_heatOperator_iff_card_le",
+    "module": "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Heat",
+    "externalAxioms": [],
+    "docString": "Heat is trace class at every inverse temperature above a nonnegative\nthreshold iff the multiplicity-counted spectrum obeys every exponential\ncounting bound above that threshold. At zero this is subexponential growth.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "ContinuousLinearMap.eigenvalue_nonneg_of_isPositive",
+      "LinearPMap.isTraceClass_heatOperator_iff_of_compact_lowerResolvent",
+      "LinearPMap.lowerResolvent_isPositive",
+      "Real.forall_summable_exp_neg_mul_iff_card_le"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m β : ℝ} (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m) (hβ : 0 < β),\n  IsCompactOperator ⇑(A.lowerResolvent hA ha hm) →\n    ∀ (hK : (A.heatOperator hA hm hβ).IsTraceClass), HasSum (fun i => Real.exp (-β * (a + (↑i.fst)⁻¹))) (hK.realTrace ⋯)",
     "standardAxioms": [
       "Classical.choice",
@@ -39254,7 +39579,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -39266,6 +39591,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "LinearPMap.forall_isTraceClass_heatOperator_iff_card_le",
       "LinearPMap.isTraceClass_heatOperator_of_isHilbertSchmidt_lowerResolvent"
     ],
     "dependencies": [
@@ -39275,9 +39601,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "LinearPMap.forall_isTraceClass_heatOperator_iff_card_le",
       "LinearPMap.isTraceClass_heatOperator_of_isHilbertSchmidt_lowerResolvent"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -39490,6 +39817,7 @@
     "directWrapperOf": null,
     "dependents": [
       "LinearPMap.exists_eigenbasis_of_isCompactOperator_lowerResolvent",
+      "LinearPMap.forall_isTraceClass_heatOperator_iff_card_le",
       "LinearPMap.heatOperator_apply_of_eigenvector",
       "LinearPMap.heatOperator_injective",
       "LinearPMap.heatOperator_le",
@@ -39504,12 +39832,13 @@
     "completedMention": false,
     "compiledConsumers": [
       "LinearPMap.exists_eigenbasis_of_isCompactOperator_lowerResolvent",
+      "LinearPMap.forall_isTraceClass_heatOperator_iff_card_le",
       "LinearPMap.heatOperator_apply_of_eigenvector",
       "LinearPMap.heatOperator_injective",
       "LinearPMap.heatOperator_le",
       "LinearPMap.isTraceClass_heatOperator_of_isHilbertSchmidt_lowerResolvent"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43836,10 +44165,10 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
     "projectAxioms": [],
     "name": "Matrix.gram_basisSwap_iff",
     "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram",
@@ -43848,15 +44177,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Matrix.exists_gram_reduced_reflection_iff"
+      "Matrix.exists_gram_reduced_reflection_iff",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_swap"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Matrix.exists_gram_reduced_reflection_iff"
+      "Matrix.exists_gram_reduced_reflection_iff",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_swap"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43962,10 +44293,10 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
     "projectAxioms": [],
     "name": "Matrix.gram_reduced_fixedFirst_reflection_bound",
     "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram",
@@ -43974,7 +44305,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Matrix.exists_gram_reduced_reflection_iff"
+      "Matrix.exists_gram_reduced_reflection_iff",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.fixed_first"
     ],
     "dependencies": [
       "Matrix.gram_fixedFirst_reflection_relation"
@@ -43982,9 +44314,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Matrix.exists_gram_reduced_reflection_iff"
+      "Matrix.exists_gram_reduced_reflection_iff",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.fixed_first"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -44053,7 +44386,7 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
-    "retainedMention": true,
+    "retainedMention": false,
     "projectAxioms": [],
     "name": "Matrix.gram_shearReflection_iff",
     "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram",
@@ -44063,16 +44396,18 @@
     "directWrapperOf": null,
     "dependents": [
       "Matrix.exists_gram_reduced_reflection_iff",
-      "Matrix.gram_shearReflection_either_iff"
+      "Matrix.gram_shearReflection_either_iff",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_axis"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Matrix.exists_gram_reduced_reflection_iff",
-      "Matrix.gram_shearReflection_either_iff"
+      "Matrix.gram_shearReflection_either_iff",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_axis"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -44363,6 +44698,50 @@
     "completedMention": false,
     "compiledConsumers": [
       "LeanCondensedMatter.Crystal.latticePointGroup.existsUnique_planarBravaisType"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {a b c : ℝ},\n  0 < a →\n    a ≤ c →\n      0 ≤ b →\n        2 * b ≤ a →\n          ∀ (x y : ℤ), a * ↑x ^ 2 + 2 * b * ↑x * ↑y + c * ↑y ^ 2 = a → y = 0 ∨ a = c ∧ (x = 0 ∨ 2 * b = a ∧ x + y = 0)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "Matrix.reduced_gram_shortest_direction",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram",
+    "externalAxioms": [],
+    "docString": "For a Gauss-reduced metric with nonnegative cross term, the shortest\ndirections are the first axis, also the second axis for equal lengths, and\nalso the difference of the axes at the hexagonal corner.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_iff"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram.0.Matrix.le_reduced_norm_sq_of_snd_ne_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_iff"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -57191,16 +57570,18 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_reverse",
-      "QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_zero_eq_conventionalCurrent"
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_zero_eq_conventionalCurrent",
+      "QuantumTheory.Models.RashbaExchange.hasDerivAt_inPlaneSpin"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_reverse",
-      "QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_zero_eq_conventionalCurrent"
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_zero_eq_conventionalCurrent",
+      "QuantumTheory.Models.RashbaExchange.hasDerivAt_inPlaneSpin"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -64483,7 +64864,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -64495,7 +64876,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.hasDerivAt_commutatorSusceptibility_lag"
+      "QuantumTheory.LinearResponse.hasDerivAt_commutatorSusceptibility_lag",
+      "QuantumTheory.Models.RashbaExchange.hasDerivAt_inPlaneSpin"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.heisenbergEquation",
@@ -64504,9 +64886,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.hasDerivAt_commutatorSusceptibility_lag"
+      "QuantumTheory.LinearResponse.hasDerivAt_commutatorSusceptibility_lag",
+      "QuantumTheory.Models.RashbaExchange.hasDerivAt_inPlaneSpin"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -64763,6 +65146,7 @@
       "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.LinearResponse.hasDerivAt_commutatorSusceptibility_lag",
       "QuantumTheory.LinearResponse.retardedSusceptibility_sameTime_eq_commutatorVariation",
+      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrent_eq_zero_of_stationarySpin",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.bornScatteringTerm_free_backward_eq_neg_collisionIntegral",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_average_eq_born_add_remainder",
       "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
@@ -64782,11 +65166,12 @@
       "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.LinearResponse.hasDerivAt_commutatorSusceptibility_lag",
       "QuantumTheory.LinearResponse.retardedSusceptibility_sameTime_eq_commutatorVariation",
+      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrent_eq_zero_of_stationarySpin",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.bornScatteringTerm_free_backward_eq_neg_collisionIntegral",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_average_eq_born_add_remainder",
       "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
     ],
-    "compiledConsumerCount": 14,
+    "compiledConsumerCount": 15,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89104,6 +89489,175 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ (X : Matrix (Fin 3) (Fin 3) ℝ) (i j : Fin 3),\n  (SphericalMoments.sphericalAverage 1 fun n => (Matrix.vecMulVec n n * X * Matrix.vecMulVec n n) i j) =\n    ((X.trace * if i = j then 1 else 0) + X i j + X j i) / 15",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_longitudinal_mul_mul_longitudinal",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.AngularBlocks",
+    "externalAxioms": [],
+    "docString": "Longitudinal sandwich average. The three fourth-moment pairings\nproduce the trace, transpose, and unchanged matrix contributions.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SphericalMoments.sphericalAverage_fourthMoment",
+      "SphericalMoments.sphericalAverage_sum_fourth"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (X : Matrix (Fin 3) (Fin 3) ℝ) (i j : Fin 3),\n  (SphericalMoments.sphericalAverage 1 fun n => (Matrix.vecMulVec n n * X * CartesianProjectors.transverse n) i j) =\n    (4 * X i j - X j i - X.trace * if i = j then 1 else 0) / 15",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_longitudinal_mul_mul_transverse",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.AngularBlocks",
+    "externalAxioms": [],
+    "docString": "Transposing the mixed block exchanges the two projectors.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_mixedBlocks_antisymmetric",
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_mixedBlocks_symmetric_trace_zero"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_transverse_mul_mul_longitudinal"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_mixedBlocks_antisymmetric",
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_mixedBlocks_symmetric_trace_zero"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (X : Matrix (Fin 3) (Fin 3) ℝ),\n  X.transpose = -X →\n    ∀ (i j : Fin 3),\n      (SphericalMoments.sphericalAverage 1 fun n => (CartesianProjectors.transverse n * X * Matrix.vecMulVec n n) i j) =\n          X i j / 3 ∧\n        (SphericalMoments.sphericalAverage 1 fun n =>\n            (Matrix.vecMulVec n n * X * CartesianProjectors.transverse n) i j) =\n          X i j / 3",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_mixedBlocks_antisymmetric",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.AngularBlocks",
+    "externalAxioms": [],
+    "docString": "Both mixed blocks have the same angular weight for a dipole. Real\nantisymmetric matrices represent the generators before multiplication by i.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_longitudinal_mul_mul_transverse",
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_transverse_mul_mul_longitudinal"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (X : Matrix (Fin 3) (Fin 3) ℝ),\n  X.transpose = X →\n    X.trace = 0 →\n      ∀ (i j : Fin 3),\n        (SphericalMoments.sphericalAverage 1 fun n =>\n              (CartesianProjectors.transverse n * X * Matrix.vecMulVec n n) i j) =\n            X i j / 5 ∧\n          (SphericalMoments.sphericalAverage 1 fun n =>\n              (Matrix.vecMulVec n n * X * CartesianProjectors.transverse n) i j) =\n            X i j / 5",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_mixedBlocks_symmetric_trace_zero",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.AngularBlocks",
+    "externalAxioms": [],
+    "docString": "Both mixed blocks have weight 1/5 for a symmetric traceless\nquadrupole. The 3/5 comparison concerns these angular factors, not a\nratio of fully normalized rates.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_longitudinal_mul_mul_transverse",
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_transverse_mul_mul_longitudinal"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ (axis : Fin 3) (c₁ c₂ r : ℝ),\n  SphericalMoments.sphericalAverage r (QuantumTheory.Models.OrbitalRelaxation.orbitalDoubleCommutator axis c₁ c₂) =\n    2 * r ^ 4 / 15 * (2 * c₁ ^ 2 + 3 * c₂ ^ 2)",
     "standardAxioms": [
@@ -89136,6 +89690,55 @@
       "QuantumTheory.Models.OrbitalRelaxation.orbitalRate_eq_sphericalAverage"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (X : Matrix (Fin 3) (Fin 3) ℝ) (i j : Fin 3),\n  (SphericalMoments.sphericalAverage 1 fun n => (CartesianProjectors.transverse n * X * Matrix.vecMulVec n n) i j) =\n    (4 * X i j - X j i - X.trace * if i = j then 1 else 0) / 15",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_transverse_mul_mul_longitudinal",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.AngularBlocks",
+    "externalAxioms": [],
+    "docString": "The transverse-longitudinal block average is the longitudinal\none-sided moment minus the longitudinal sandwich.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_longitudinal_mul_mul_transverse",
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_mixedBlocks_antisymmetric",
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_mixedBlocks_symmetric_trace_zero"
+    ],
+    "dependencies": [
+      "SphericalMoments.sphericalAverage_fourthMoment",
+      "SphericalMoments.sphericalAverage_sum_fourth"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_longitudinal_mul_mul_transverse",
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_mixedBlocks_antisymmetric",
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_mixedBlocks_symmetric_trace_zero"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90737,6 +91340,46 @@
   },
   {
     "terminal": true,
+    "statement": "∀ {m : ℝ} (hgap : (QuantumTheory.Models.QWZ.blochHamiltonian m).IsFermiGapped 0),\n  have F := Set.Ico 0 (2 * Real.pi) ×ˢ Set.Ico 0 (2 * Real.pi);\n  have C := (QuantumTheory.Models.QWZ.bhzBlocks hgap).1.occupiedProjector.chernIntegral F;\n  have C' := (QuantumTheory.Models.QWZ.bhzBlocks hgap).2.occupiedProjector.chernIntegral F;\n  C + C' = 0 ∧ C - C' = 2 * C",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.QWZ.bhz_chernIntegrals",
+    "module": "LeanCondensedMatter.Models.QWZ",
+    "externalAxioms": [],
+    "docString": "At the common Fermi level zero, the charge combination of occupied\nChern integrals cancels while the block difference doubles the first one.\nThis neither computes its value nor identifies it with a spin current.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.chernIntegral_timeReversed"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
     "statement": "∀ {m : ℝ} (hgap : (QuantumTheory.Models.QWZ.blochHamiltonian m).IsFermiGapped 0) (band : QuantumTheory.TwoBand),\n  (QuantumTheory.Models.QWZ.bandProjector hgap band.oppositeBand).chernIntegral\n      (Set.Ico 0 (2 * Real.pi) ×ˢ Set.Ico 0 (2 * Real.pi)) =\n    -(QuantumTheory.Models.QWZ.bandProjector hgap band).chernIntegral\n        (Set.Ico 0 (2 * Real.pi) ×ˢ Set.Ico 0 (2 * Real.pi))",
     "standardAxioms": [
       "Classical.choice",
@@ -92006,10 +92649,10 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_eq",
     "module": "LeanCondensedMatter.Models.RashbaExchange.SpinCurrent",
@@ -92018,7 +92661,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel_retardedKernel_eq"
+      "QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel_retardedKernel_eq",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin"
     ],
     "dependencies": [
       "InternalSpace.dotProduct_pauliAxis",
@@ -92031,9 +92675,52 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel_retardedKernel_eq"
+      "QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel_retardedKernel_eq",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Grid : Type u_1} [inst : LinearOrder Grid] [inst_1 : Fintype Grid]\n  (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters),\n  params.effectiveMass ≠ 0 →\n    params.exchangeSplitting = 0 →\n      ∀ (momentum : Grid → ℝ × ℝ) (direction : Fin 2)\n        (system :\n          QuantumTheory.LinearResponse.BoundedFreeSystem\n            (SecondQuantization.Common.FiniteHilbertFock\n              (SecondQuantization.Fermionic.Occupation (QuantumTheory.SpinfulModes.SpinfulMode Grid))))\n        (expectation :\n          NormalizedFunctional\n            (SecondQuantization.Common.FiniteHilbertFock\n                (SecondQuantization.Fermionic.Occupation (QuantumTheory.SpinfulModes.SpinfulMode Grid)) →L[ℂ]\n              SecondQuantization.Common.FiniteHilbertFock\n                (SecondQuantization.Fermionic.Occupation (QuantumTheory.SpinfulModes.SpinfulMode Grid)))),\n        params.rashbaVelocity ≠ 0 →\n          ∀ (V : Matrix Grid Grid ℂ),\n            ↑system.hamiltonian -\n                  QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumFockHamiltonian params momentum =\n                SecondQuantization.Fermionic.boundedOneBodyOperator\n                  ((Finsupp.blockDiagonalLinear ((Equiv.prodComm (Fin 2) Grid).trans toLex)) fun x => V) →\n              (have S :=\n                  SecondQuantization.Fermionic.boundedOneBodyOperator\n                    ((QuantumTheory.SpinfulModes.spinOneBodyLinear system.hbar)\n                      (QuantumTheory.SpinHalf.cartesianBasisVector (InternalSpace.inPlanePauliAxis direction)));\n                ∀ (t : ℝ),\n                  expectation.toContinuousLinearMap\n                      ((QuantumTheory.LinearResponse.heisenbergEvolution\n                          (QuantumTheory.LinearResponse.freePropagatorGroup system) t)\n                        S) =\n                    expectation.toContinuousLinearMap S) →\n                expectation.toContinuousLinearMap\n                    (SecondQuantization.Fermionic.boundedOneBodyOperator\n                      ((QuantumTheory.ConservationLaw.conventionalCurrent\n                          (QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumVelocity params momentum direction))\n                        ((QuantumTheory.SpinfulModes.spinOneBodyLinear system.hbar)\n                          (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z)))) =\n                  0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrent_eq_zero_of_stationarySpin",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.SpinTorque",
+    "externalAxioms": [],
+    "docString": "For spin-independent scattering `V ⊗ I`, stationarity of the corresponding\nin-plane spin alone forces the uniform conventional z-spin current to vanish.\nThe momentum matrix may mix any two grid points: no isotropy or averaging\nover the potential is required.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Finsupp.blockDiagonalLinear_commute_swap",
+      "QuantumTheory.LinearResponse.heisenbergEvolution_zero",
+      "QuantumTheory.Models.RashbaExchange.hasDerivAt_inPlaneSpin"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -92763,6 +93450,52 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.RashbaExchange.hamiltonianOperator_mul_bandProjectorOperator"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Grid : Type u_1} [inst : LinearOrder Grid] [inst_1 : Fintype Grid]\n  (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters),\n  params.effectiveMass ≠ 0 →\n    params.exchangeSplitting = 0 →\n      ∀ (momentum : Grid → ℝ × ℝ) (direction : Fin 2)\n        (system :\n          QuantumTheory.LinearResponse.BoundedFreeSystem\n            (SecondQuantization.Common.FiniteHilbertFock\n              (SecondQuantization.Fermionic.Occupation (QuantumTheory.SpinfulModes.SpinfulMode Grid))))\n        (expectation :\n          NormalizedFunctional\n            (SecondQuantization.Common.FiniteHilbertFock\n                (SecondQuantization.Fermionic.Occupation (QuantumTheory.SpinfulModes.SpinfulMode Grid)) →L[ℂ]\n              SecondQuantization.Common.FiniteHilbertFock\n                (SecondQuantization.Fermionic.Occupation (QuantumTheory.SpinfulModes.SpinfulMode Grid)))),\n        Commute\n            (↑system.hamiltonian -\n              QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumFockHamiltonian params momentum)\n            (SecondQuantization.Fermionic.boundedOneBodyOperator\n              ((QuantumTheory.SpinfulModes.spinOneBodyLinear system.hbar)\n                (QuantumTheory.SpinHalf.cartesianBasisVector (InternalSpace.inPlanePauliAxis direction)))) →\n          ∀ (t : ℝ),\n            HasDerivAt\n              (fun s =>\n                expectation.toContinuousLinearMap\n                  ((QuantumTheory.LinearResponse.heisenbergEvolution\n                      (QuantumTheory.LinearResponse.freePropagatorGroup system) s)\n                    (SecondQuantization.Fermionic.boundedOneBodyOperator\n                      ((QuantumTheory.SpinfulModes.spinOneBodyLinear system.hbar)\n                        (QuantumTheory.SpinHalf.cartesianBasisVector (InternalSpace.inPlanePauliAxis direction))))))\n              (-(2 * ↑params.effectiveMass * ↑params.rashbaVelocity) / ↑system.hbar *\n                expectation.toContinuousLinearMap\n                  ((QuantumTheory.LinearResponse.heisenbergEvolution\n                      (QuantumTheory.LinearResponse.freePropagatorGroup system) t)\n                    (SecondQuantization.Fermionic.boundedOneBodyOperator\n                      ((QuantumTheory.ConservationLaw.conventionalCurrent\n                          (QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumVelocity params momentum direction))\n                        ((QuantumTheory.SpinfulModes.spinOneBodyLinear system.hbar)\n                          (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z))))))\n              t",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.RashbaExchange.hasDerivAt_inPlaneSpin",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.SpinTorque",
+    "externalAxioms": [],
+    "docString": "A perturbation conserving the chosen spin component contributes no direct torque.\nThe Heisenberg derivative is evaluated at every time, with no state-invariance assumption.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrent_eq_zero_of_stationarySpin"
+    ],
+    "dependencies": [
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_apply",
+      "QuantumTheory.LinearResponse.heisenbergEquation_initial",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_finiteRashbaMomentumHamiltonian_inPlaneSpin"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrent_eq_zero_of_stationarySpin"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -95176,15 +95909,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ (ℏ : ℝ) (axis : InternalSpace.PauliAxis),\n  (QuantumTheory.SpinHalf.spinMatrix ℏ) (QuantumTheory.SpinHalf.cartesianBasisVector axis) =\n    ↑(ℏ / 2) • InternalSpace.pauliBasis axis",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -95195,14 +95928,18 @@
     "docString": "The standard Cartesian spin-space basis is represented by the corresponding Pauli matrix.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin"
+    ],
     "dependencies": [
       "InternalSpace.pauliCombination_eq_components"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -97826,7 +98563,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -97838,7 +98575,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_of_diagonal"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_of_diagonal",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_decouples_iff"
     ],
     "dependencies": [
       "LinearMap.map_finiteWeightedSum",
@@ -97848,9 +98586,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_of_diagonal"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_of_diagonal",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_decouples_iff"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -97885,6 +98624,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_decouples_iff",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_inner_regularizedBornCollisionIntegral_diag_eq_zero"
     ],
     "dependencies": [
@@ -97895,9 +98635,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_decouples_iff",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_inner_regularizedBornCollisionIntegral_diag_eq_zero"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -97919,10 +98660,10 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_of_diagonal",
     "module": "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
@@ -97931,7 +98672,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_decouples_iff"
     ],
     "dependencies": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral"
@@ -97939,9 +98681,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_decouples_iff"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -99238,6 +99981,50 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_freeGreenLadder_le_uniformPotential_sq"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  {ι : Type u_3} [inst_4 : Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ),\n  0 < η →\n    ∀ (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ),\n      (∀ (i : ι), ↑ensemble.baseHamiltonian (b i) = ↑(energy i) • b i) →\n        (((∀ (A : H →L[ℂ] H) (f : ι → ℝ),\n              (∀ (i : ι), A (b i) = ↑(f i) • b i) →\n                ∀ (l : ι),\n                  (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A) (b l) =\n                    -↑(finiteCollision (ensemble.regularizedBornTransitionRate hbar η b energy) f l) • b l) ∧\n            ∀ (A : H →L[ℂ] H),\n              (∀ (i : ι), inner ℂ (b i) (A (b i)) = 0) →\n                ∀ (l : ι), inner ℂ (b l) ((ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A) (b l)) = 0) ↔\n          ∀ (m l : ι),\n            m ≠ l →\n              have c := fun n =>\n                ensemble.average fun ω =>\n                  inner ℂ (b m) (↑(ensemble.impurityPotential ω) (b n)) *\n                    inner ℂ (b n) (↑(ensemble.impurityPotential ω) (b l));\n              (∀ (n : ι), n ≠ m → n ≠ l → c n = 0) ∧ c m = c l)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_decouples_iff",
+    "module": "LeanCondensedMatter.Transport.Disorder.BornCoherence",
+    "externalAxioms": [],
+    "docString": "In a fixed clean energy basis the regulated Born collision operator separates\nreal populations from coherences iff each intermediate impurity moment vanishes\nand the two endpoint moments agree. The diagonal collision term is loss minus gain\nand any input with zero diagonal gives zero diagonal output.\nThe criterion requires no spectral gap or nondegeneracy.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_of_diagonal",
+      "_private.LeanCondensedMatter.Transport.Disorder.BornCoherence.0.QuantumTheory.Transport.FiniteDisorderEnsemble.collision_paths_iff",
+      "_private.LeanCondensedMatter.Transport.Disorder.BornCoherence.0.QuantumTheory.Transport.FiniteDisorderEnsemble.diagonal_of_coherence_eq_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -100612,6 +101399,100 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": false,
+    "statement": "∀ {K : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup K] [inst_1 : NormedSpace ℝ K] [inst_2 : NormedAddCommGroup H]\n  [inst_3 : InnerProductSpace ℂ H] [inst_4 : CompleteSpace H] [inst_5 : FiniteDimensional ℂ H] {Lstar : Submodule ℤ K}\n  (S : QuantumTheory.Transport.Topology.GappedBlochSystem Lstar) (Θ : H ≃ₗᵢ⋆[ℂ] H) (k u v : K),\n  (S.timeReversed Θ).occupiedProjector.berryCurvature k u v = -S.occupiedProjector.berryCurvature (-k) u v",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
+    "module": "LeanCondensedMatter.Transport.Topology.TimeReversal",
+    "externalAxioms": [],
+    "docString": "The two momentum derivative signs cancel; conjugation of the imaginary\ntrace reverses the real Berry curvature.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.chernIntegral_timeReversed"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.trace_eq_linearMap_trace",
+      "ContinuousLinearMap.finiteDimensionalOperatorTrace_apply",
+      "ContinuousLinearMap.isTraceClass_of_finiteDimensional",
+      "LinearIsometryEquiv.conjugateOperator_mul",
+      "LinearIsometryEquiv.conjugateOperator_trace",
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.coe_berryCurvature"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.chernIntegral_timeReversed"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : FiniteDimensional ℂ H] (Θ : H ≃ₗᵢ⋆[ℂ] H) {L : Submodule ℤ (ℝ × ℝ)}\n  (B : QuantumTheory.Transport.Topology.GappedBlochSystem L) (G : ↥L) {F : Set (ℝ × ℝ)},\n  (fun k => ↑G - k) ⁻¹' F =ᵐ[MeasureTheory.volume] F →\n    (B.timeReversed Θ).occupiedProjector.chernIntegral F = -B.occupiedProjector.chernIntegral F",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.Topology.GappedBlochSystem.chernIntegral_timeReversed",
+    "module": "LeanCondensedMatter.Transport.Topology.TimeReversal",
+    "externalAxioms": [],
+    "docString": "On a cell preserved almost everywhere by `k ↦ G − k` for a reciprocal\nvector `G`, the partner has the opposite Chern integral.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.QWZ.bhz_chernIntegrals"
+    ],
+    "dependencies": [
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_periodic"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.QWZ.bhz_chernIntegrals"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": true,
     "statement": "∀ {K : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup K] [inst_1 : NormedSpace ℝ K] [inst_2 : NormedAddCommGroup H]\n  [inst_3 : InnerProductSpace ℂ H] [inst_4 : CompleteSpace H] {Lstar : Submodule ℤ K}\n  (data : QuantumTheory.Transport.Topology.PeriodicBlochHamiltonian Lstar) {fermiLevel : ℝ},\n  data.IsFermiGapped fermiLevel →\n    ∀ {S : Set K}, IsCompact S → ∃ δ > 0, ∀ k ∈ S, Metric.ball (↑fermiLevel) δ ⊆ resolventSet ℂ (data.hamiltonian k)",
     "standardAxioms": [
@@ -100792,10 +101673,10 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_periodic",
     "module": "LeanCondensedMatter.Transport.Topology",
@@ -100804,6 +101685,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.chernIntegral_timeReversed",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_eq_of_isAddFundamentalDomain"
     ],
     "dependencies": [
@@ -100813,9 +101695,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.chernIntegral_timeReversed",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_eq_of_isAddFundamentalDomain"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -100970,6 +101853,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_complement",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_orthogonalSum",
@@ -100981,6 +101865,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_complement",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_orthogonalSum",
@@ -100988,7 +101873,7 @@
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_swap",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.continuous_berryCurvature"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -116523,6 +117408,48 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.isPureDensity_iff_purity_eq_one"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} {E : ι → ℝ} {m b : ℝ},\n  (∀ (i : ι), m ≤ E i) →\n    0 ≤ b →\n      ((∀ (β : ℝ), b < β → Summable fun i => Real.exp (-β * E i)) ↔\n        ∀ (α : ℝ), b < α → ∃ C, ∀ (R : ℝ) (s : Finset ι), (∀ i ∈ s, E i ≤ R) → ↑s.card ≤ C * Real.exp (α * R))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "Real.forall_summable_exp_neg_mul_iff_card_le",
+    "module": "LeanCondensedMatter.Math.Analysis.InfiniteSum.Exponential",
+    "externalAxioms": [],
+    "docString": "Summability above a nonnegative threshold is equivalent to exponential\nsublevel bounds at every rate above it. Neither condition settles the endpoint.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.forall_isTraceClass_heatOperator_iff_card_le"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.forall_isTraceClass_heatOperator_iff_card_le"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -164798,7 +165725,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -164810,15 +165737,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "LinearIsometryEquiv.conjugateOperator_isSelfAdjoint",
       "LinearIsometryEquiv.conjugateOperator_trace"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "LinearIsometryEquiv.conjugateOperator_isSelfAdjoint",
       "LinearIsometryEquiv.conjugateOperator_trace"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -165736,6 +166665,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (r θ : ℝ) (a b c : ℕ),\n  ∫ (φ : ℝ) in 0..2 * Real.pi, SphericalMoments.coordinateMonomial a b c (SphericalMoments.sphericalMomentum r θ φ) =\n    (r * Real.sin θ) ^ a * (r * Real.sin θ) ^ b * (r * Real.cos θ) ^ c *\n      ∫ (φ : ℝ) in 0..2 * Real.pi, Real.sin φ ^ b * Real.cos φ ^ a",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SphericalMoments.integral_coordinateMonomial_sphericalMomentum",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": "Factor every latitude integral into its polar monomial and an azimuthal\nconstant. This also gives the integrability needed for finite sums.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_x",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_y"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_x",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_y"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (x : Fin 3 → ℝ) (r θ : ℝ),\n  ∫ (φ : ℝ) in 0..2 * Real.pi, x ⬝ᵥ SphericalMoments.sphericalMomentum r θ φ = 2 * Real.pi * r * Real.cos θ * x 2",
     "standardAxioms": [
       "Classical.choice",
@@ -165819,7 +166792,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ (i : Fin 3) (r : ℝ), (SphericalMoments.sphericalAverage r fun k => k i ^ 4) = r ^ 4 / 5",
     "standardAxioms": [
       "Classical.choice",
@@ -165829,7 +166802,7 @@
     "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SphericalMoments.sphericalAverage_coordinate_four",
@@ -165838,14 +166811,22 @@
     "docString": "The normalized spherical fourth moment of any Cartesian coordinate is `r⁴/5`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_004",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_040",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_400"
+    ],
     "dependencies": [
       "SphericalMoments.sphericalAverage_coordinate_sq_mul_coordinate_sq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_004",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_040",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_400"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -165867,9 +166848,9 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SphericalMoments.sphericalAverage_coordinate_sq_mul_coordinate_sq",
@@ -165879,7 +166860,10 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SphericalMoments.sphericalAverage_coordinate_four"
+      "SphericalMoments.sphericalAverage_coordinate_four",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_022",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_202",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_220"
     ],
     "dependencies": [
       "SphericalMoments.sphericalAverage_evenQuarticPolynomial"
@@ -165887,9 +166871,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SphericalMoments.sphericalAverage_coordinate_four"
+      "SphericalMoments.sphericalAverage_coordinate_four",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_022",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_202",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_220"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -165939,6 +166926,98 @@
     "compiledConsumers": [
       "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_orbitalDoubleCommutator",
       "SphericalMoments.sphericalAverage_coordinate_sq_mul_coordinate_sq"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : ℝ) (i j a b : Fin 3),\n  (SphericalMoments.sphericalAverage r fun k => k i * k j * k a * k b) =\n    r ^ 4 / 15 * (((if i = j ∧ a = b then 1 else 0) + if i = a ∧ j = b then 1 else 0) + if i = b ∧ j = a then 1 else 0)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SphericalMoments.sphericalAverage_fourthMoment",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": "A Cartesian fourth moment is the sum of the three Kronecker-delta\npairings, each weighted by r⁴/15 in the continuous spherical chart.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_longitudinal_mul_mul_longitudinal",
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_transverse_mul_mul_longitudinal"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_longitudinal_mul_mul_longitudinal",
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_transverse_mul_mul_longitudinal"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (r : ℝ) (w : ι → ℝ) (i j a b : ι → Fin 3),\n  (SphericalMoments.sphericalAverage r fun k => ∑ l, w l * (k (i l) * k (j l) * k (a l) * k (b l))) =\n    ∑ l, w l * SphericalMoments.sphericalAverage r fun k => k (i l) * k (j l) * k (a l) * k (b l)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SphericalMoments.sphericalAverage_sum_fourth",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": "A finite linear combination of degree-four coordinate products may\nbe integrated term by term. The latitude factors prove integrability\nwithout a boundedness assumption on arbitrary test functions.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_longitudinal_mul_mul_longitudinal",
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_transverse_mul_mul_longitudinal"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_longitudinal_mul_mul_longitudinal",
+      "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_transverse_mul_mul_longitudinal"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -166511,6 +167590,952 @@
       "LeanCondensedMatter.Crystal.latticePointGroup.exists_gauss_reduced_basis"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {f g : GL (Fin 2) ℤ → Prop},\n  (∀ (A : GL (Fin 2) ℤ), f A ↔ g A) → LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate✝ f g",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate.of_iff",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_reduced_of_nonneg",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.latticePointGroup.conjugate_normal"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_reduced_of_nonneg",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.latticePointGroup.conjugate_normal"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {f g : GL (Fin 2) ℤ → Prop},\n  LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate✝ f g →\n    LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate✝ g f",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate.symm",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LeanCondensedMatter.Crystal.latticePointGroup.planarBravaisType_eq_iff_integral_conjugacy",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.normal_injective"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LeanCondensedMatter.Crystal.latticePointGroup.planarBravaisType_eq_iff_integral_conjugacy",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.normal_injective"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {f g h : GL (Fin 2) ℤ → Prop},\n  LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate✝ f g →\n    LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate✝ g h →\n      LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate✝ f h",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate.trans",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LeanCondensedMatter.Crystal.latticePointGroup.planarBravaisType_eq_iff_integral_conjugacy",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_reduced",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_reduced_of_nonneg",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.latticePointGroup.conjugate_normal"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LeanCondensedMatter.Crystal.latticePointGroup.planarBravaisType_eq_iff_integral_conjugacy",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_reduced",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_reduced_of_nonneg",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.latticePointGroup.conjugate_normal"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate✝\n  (fun A =>\n    A ∈ LeanCondensedMatter.Crystal.PlanarBravaisType.paired✝ (LeanCondensedMatter.Crystal.PlanarBravaisType.axis✝ 1))\n  fun A => A ∈ LeanCondensedMatter.Crystal.PlanarBravaisType.paired✝ LeanCondensedMatter.Crystal.PlanarBravaisType.swap✝",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_centered",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_reduced_of_nonneg"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_reduced_of_nonneg"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (G : Matrix (Fin 2) (Fin 2) ℝ) (P : GL (Fin 2) ℤ),\n  LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate✝\n    (fun A => LeanCondensedMatter.Crystal.PlanarBravaisType.pull✝ G A = G) fun A =>\n    LeanCondensedMatter.Crystal.PlanarBravaisType.pull✝ (LeanCondensedMatter.Crystal.PlanarBravaisType.pull✝ G P) A =\n      LeanCondensedMatter.Crystal.PlanarBravaisType.pull✝ G P",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_pull",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_reduced",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.latticePointGroup.conjugate_normal"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_mul",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_one"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_reduced",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.latticePointGroup.conjugate_normal"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {G : Matrix (Fin 2) (Fin 2) ℝ} {k : Crystal.PlanarBravaisType},\n  G 0 1 = G 1 0 →\n    0 < G 0 0 →\n      G 0 0 ≤ G 1 1 →\n        2 * |G 0 1| ≤ G 0 0 →\n          k.Matches G →\n            LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate✝\n              (fun A => LeanCondensedMatter.Crystal.PlanarBravaisType.pull✝ G A = G) fun A =>\n              A ∈ LeanCondensedMatter.Crystal.PlanarBravaisType.normal✝ k",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_reduced",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.latticePointGroup.conjugate_normal"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate.trans",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_pull",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_reduced_of_nonneg"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.latticePointGroup.conjugate_normal"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {G : Matrix (Fin 2) (Fin 2) ℝ} {k : Crystal.PlanarBravaisType},\n  G 0 1 = G 1 0 →\n    0 < G 0 0 →\n      G 0 0 ≤ G 1 1 →\n        0 ≤ G 0 1 →\n          2 * G 0 1 ≤ G 0 0 →\n            k.Matches G →\n              LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate✝\n                (fun A => LeanCondensedMatter.Crystal.PlanarBravaisType.pull✝ G A = G) fun A =>\n                A ∈ LeanCondensedMatter.Crystal.PlanarBravaisType.normal✝ k",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_reduced_of_nonneg",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_reduced"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate.of_iff",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate.trans",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_centered",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_iff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_reduced"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {G : Matrix (Fin 2) (Fin 2) ℝ},\n  0 < G 0 0 →\n    0 ≤ G 0 1 →\n      2 * G 0 1 ≤ G 0 0 →\n        ∀ {A : GL (Fin 2) ℤ},\n          LeanCondensedMatter.Crystal.PlanarBravaisType.pull✝ G A = G →\n            ↑A 1 0 = 0 → A ∈ LeanCondensedMatter.Crystal.PlanarBravaisType.firstLine✝ G",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.first_mem",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_iff"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.fixed_first",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_neg"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_iff"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {G : Matrix (Fin 2) (Fin 2) ℝ},\n  0 < G 0 0 →\n    0 ≤ G 0 1 →\n      2 * G 0 1 ≤ G 0 0 →\n        ∀ {A : GL (Fin 2) ℤ},\n          LeanCondensedMatter.Crystal.PlanarBravaisType.pull✝ G A = G →\n            ↑A 0 0 = 1 → ↑A 1 0 = 0 → A ∈ LeanCondensedMatter.Crystal.PlanarBravaisType.firstLine✝ G",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.fixed_first",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.first_mem"
+    ],
+    "dependencies": [
+      "Matrix.gram_reduced_fixedFirst_reflection_bound"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.first_mem"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {G : Matrix (Fin 2) (Fin 2) ℝ} {A : GL (Fin 2) ℤ},\n  A ∈ LeanCondensedMatter.Crystal.PlanarBravaisType.stabilizer✝ G ↔\n    A ∈ LeanCondensedMatter.Crystal.PlanarBravaisType.firstLine✝ G ∨\n      G 0 0 = G 1 1 ∧\n        (A ∈\n            LeanCondensedMatter.Crystal.PlanarBravaisType.leftCoset✝ LeanCondensedMatter.Crystal.PlanarBravaisType.swap✝\n              (LeanCondensedMatter.Crystal.PlanarBravaisType.firstLine✝ G) ∨\n          2 * G 0 1 = G 0 0 ∧\n            A ∈\n              LeanCondensedMatter.Crystal.PlanarBravaisType.leftCoset✝\n                (LeanCondensedMatter.Crystal.PlanarBravaisType.axis✝ 1 *\n                  LeanCondensedMatter.Crystal.PlanarBravaisType.swap✝)\n                (LeanCondensedMatter.Crystal.PlanarBravaisType.firstLine✝ G))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.mem_stabilizer",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_iff"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_iff"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (k : Crystal.PlanarBravaisType),\n  (LeanCondensedMatter.Crystal.PlanarBravaisType.normal✝ k).card =\n    match k with\n    | Crystal.PlanarBravaisType.oblique => 2\n    | Crystal.PlanarBravaisType.primitiveRectangular => 4\n    | Crystal.PlanarBravaisType.centeredRectangular => 4\n    | Crystal.PlanarBravaisType.square => 8\n    | Crystal.PlanarBravaisType.hexagonal => 12",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.normal_card",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.normal_injective"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.normal_injective"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {k l : Crystal.PlanarBravaisType},\n  (LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate✝\n      (fun A => A ∈ LeanCondensedMatter.Crystal.PlanarBravaisType.normal✝ k) fun A =>\n      A ∈ LeanCondensedMatter.Crystal.PlanarBravaisType.normal✝ l) →\n    k = l",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.normal_injective",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LeanCondensedMatter.Crystal.latticePointGroup.planarBravaisType_eq_iff_integral_conjugacy"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate.symm",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.normal_card",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.not_conjugate_rectangular"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LeanCondensedMatter.Crystal.latticePointGroup.planarBravaisType_eq_iff_integral_conjugacy"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "¬LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate✝\n    (fun A =>\n      A ∈ LeanCondensedMatter.Crystal.PlanarBravaisType.paired✝ LeanCondensedMatter.Crystal.PlanarBravaisType.swap✝)\n    fun A =>\n    A ∈ LeanCondensedMatter.Crystal.PlanarBravaisType.paired✝ (LeanCondensedMatter.Crystal.PlanarBravaisType.axis✝ 0)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.not_conjugate_rectangular",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.normal_injective"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.normal_injective"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {G : Matrix (Fin 2) (Fin 2) ℝ},\n  G 0 1 = G 1 0 →\n    ∀ (s : ℤ),\n      2 * G 0 1 = ↑s * G 0 0 →\n        LeanCondensedMatter.Crystal.PlanarBravaisType.pull✝ G (LeanCondensedMatter.Crystal.PlanarBravaisType.axis✝ s) =\n          G",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_axis",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_iff",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_of_first_mem"
+    ],
+    "dependencies": [
+      "Matrix.gram_shearReflection_iff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_iff",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_of_first_mem"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {G : Matrix (Fin 2) (Fin 2) ℝ},\n  G 0 1 = G 1 0 →\n    0 < G 0 0 →\n      G 0 0 ≤ G 1 1 →\n        0 ≤ G 0 1 →\n          2 * G 0 1 ≤ G 0 0 →\n            ∀ (A : GL (Fin 2) ℤ),\n              LeanCondensedMatter.Crystal.PlanarBravaisType.pull✝ G A = G ↔\n                A ∈ LeanCondensedMatter.Crystal.PlanarBravaisType.stabilizer✝ G",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_iff",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_reduced_of_nonneg"
+    ],
+    "dependencies": [
+      "Matrix.reduced_gram_shortest_direction",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.first_mem",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.mem_stabilizer",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_axis",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_mul",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_of_first_mem",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_swap"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_reduced_of_nonneg"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (G : Matrix (Fin 2) (Fin 2) ℝ) (A B : GL (Fin 2) ℤ),\n  LeanCondensedMatter.Crystal.PlanarBravaisType.pull✝ G (A * B) =\n    LeanCondensedMatter.Crystal.PlanarBravaisType.pull✝ (LeanCondensedMatter.Crystal.PlanarBravaisType.pull✝ G A) B",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_mul",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_pull",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_iff"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_pull",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_iff"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (G : Matrix (Fin 2) (Fin 2) ℝ) (A : GL (Fin 2) ℤ),\n  LeanCondensedMatter.Crystal.PlanarBravaisType.pull✝ G (-A) = LeanCondensedMatter.Crystal.PlanarBravaisType.pull✝ G A",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_neg",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.first_mem",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_of_first_mem"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.first_mem",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_of_first_mem"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {G : Matrix (Fin 2) (Fin 2) ℝ},\n  G 0 1 = G 1 0 →\n    ∀ {A : GL (Fin 2) ℤ},\n      A ∈ LeanCondensedMatter.Crystal.PlanarBravaisType.firstLine✝ G →\n        LeanCondensedMatter.Crystal.PlanarBravaisType.pull✝ G A = G",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_of_first_mem",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_iff"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_axis",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_neg",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_one"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_iff"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (G : Matrix (Fin 2) (Fin 2) ℝ), LeanCondensedMatter.Crystal.PlanarBravaisType.pull✝ G 1 = G",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_one",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_pull",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_of_first_mem"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_pull",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_of_first_mem"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {G : Matrix (Fin 2) (Fin 2) ℝ},\n  G 0 1 = G 1 0 →\n    G 0 0 = G 1 1 →\n      LeanCondensedMatter.Crystal.PlanarBravaisType.pull✝ G LeanCondensedMatter.Crystal.PlanarBravaisType.swap✝ = G",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_swap",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_iff"
+    ],
+    "dependencies": [
+      "Matrix.gram_basisSwap_iff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.pull_iff"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] [FiniteDimensional ℝ V]\n  {L : Submodule ℤ V} [inst_3 : DiscreteTopology ↥L] [IsZLattice ℝ L] {k : Crystal.PlanarBravaisType}\n  (b : Module.Basis (Fin 2) ℤ ↥L),\n  Crystal.HasPlanarBravaisType L k →\n    LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate✝\n      (fun A =>\n        ((Matrix.GeneralLinearGroup.toLin' b) A).toLinearEquiv ∈ (Crystal.latticePointGroup.representation L).range)\n      fun A => A ∈ LeanCondensedMatter.Crystal.PlanarBravaisType.normal✝ k",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.latticePointGroup.conjugate_normal",
+    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LeanCondensedMatter.Crystal.latticePointGroup.planarBravaisType_eq_iff_integral_conjugacy"
+    ],
+    "dependencies": [
+      "LeanCondensedMatter.Crystal.latticePointGroup.exists_gram_congruence_of_bases",
+      "LeanCondensedMatter.Crystal.latticePointGroup.mem_representation_range_toLin_iff_gram_congruence",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate.of_iff",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.Conjugate.trans",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_pull",
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer.0.LeanCondensedMatter.Crystal.PlanarBravaisType.conjugate_reduced"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LeanCondensedMatter.Crystal.latticePointGroup.planarBravaisType_eq_iff_integral_conjugacy"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -172178,6 +174203,696 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 0 0 4) = r ^ 4 / 5",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_004",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "dependencies": [
+      "SphericalMoments.sphericalAverage_coordinate_four"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 0 1 3) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_013",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_y"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 0 2 2) = r ^ 4 / 15",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_022",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "dependencies": [
+      "SphericalMoments.sphericalAverage_coordinate_sq_mul_coordinate_sq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 0 3 1) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_031",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_y"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 0 4 0) = r ^ 4 / 5",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_040",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1"
+    ],
+    "dependencies": [
+      "SphericalMoments.sphericalAverage_coordinate_four"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 1 0 3) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_103",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_x"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 1 1 2) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_112",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_x"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 1 2 1) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_121",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_x"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 1 3 0) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_130",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_x"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 2 0 2) = r ^ 4 / 15",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_202",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "dependencies": [
+      "SphericalMoments.sphericalAverage_coordinate_sq_mul_coordinate_sq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 2 1 1) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_211",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_y"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 2 2 0) = r ^ 4 / 15",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_220",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1"
+    ],
+    "dependencies": [
+      "SphericalMoments.sphericalAverage_coordinate_sq_mul_coordinate_sq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 3 0 1) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_301",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_x"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 3 1 0) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_310",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_x"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 4 0 0) = r ^ 4 / 5",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_400",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0"
+    ],
+    "dependencies": [
+      "SphericalMoments.sphericalAverage_coordinate_four"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∫ (φ : ℝ) in 0..2 * Real.pi, Real.cos φ ^ 4 = 3 * Real.pi / 4",
     "standardAxioms": [
       "Classical.choice",
@@ -172430,6 +175145,267 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (r : ℝ) (a b c : ℕ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial (2 * a + 1) b c) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_x",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_103",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_112",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_121",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_130",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_301",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_310"
+    ],
+    "dependencies": [
+      "SphericalMoments.integral_coordinateMonomial_sphericalMomentum"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_103",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_112",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_121",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_130",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_301",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_310"
+    ],
+    "compiledConsumerCount": 6,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : ℝ) (a b c : ℕ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial a (2 * b + 1) c) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_y",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_013",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_031",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_211"
+    ],
+    "dependencies": [
+      "SphericalMoments.integral_coordinateMonomial_sphericalMomentum"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_013",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_031",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_211"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : ℝ) (j a b : Fin 3),\n  (SphericalMoments.sphericalAverage r fun k => k 0 * k j * k a * k b) =\n    r ^ 4 / 15 * (((if 0 = j ∧ a = b then 1 else 0) + if 0 = a ∧ j = b then 1 else 0) + if 0 = b ∧ j = a then 1 else 0)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SphericalMoments.sphericalAverage_fourthMoment"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_103",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_112",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_121",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_130",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_202",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_211",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_220",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_301",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_310",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_400"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SphericalMoments.sphericalAverage_fourthMoment"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : ℝ) (j a b : Fin 3),\n  (SphericalMoments.sphericalAverage r fun k => k 1 * k j * k a * k b) =\n    r ^ 4 / 15 * (((if 1 = j ∧ a = b then 1 else 0) + if 1 = a ∧ j = b then 1 else 0) + if 1 = b ∧ j = a then 1 else 0)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SphericalMoments.sphericalAverage_fourthMoment"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_013",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_022",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_031",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_040",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_112",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_121",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_130",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_211",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_220",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_310"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SphericalMoments.sphericalAverage_fourthMoment"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : ℝ) (j a b : Fin 3),\n  (SphericalMoments.sphericalAverage r fun k => k 2 * k j * k a * k b) =\n    r ^ 4 / 15 * (((if 2 = j ∧ a = b then 1 else 0) + if 2 = a ∧ j = b then 1 else 0) + if 2 = b ∧ j = a then 1 else 0)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2",
+    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SphericalMoments.sphericalAverage_fourthMoment"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_004",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_013",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_022",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_031",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_103",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_112",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_121",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_202",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_211",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_301"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SphericalMoments.sphericalAverage_fourthMoment"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {R : Type u_1} [inst : CommRing R] {n : Type u_2} [inst_1 : Fintype n] [inst_2 : DecidableEq n] (M : Matrix n n R)\n  (k : ℕ), M.charpoly ∣ Polynomial.X ^ k - 1 → M ^ k = 1",
     "standardAxioms": [
       "Classical.choice",
@@ -172540,6 +175516,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Matrix.exists_gram_reduced_reflection_iff",
+      "Matrix.reduced_gram_shortest_direction",
       "_private.LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram.0.Matrix.reduced_gram_diagonal_le"
     ],
     "dependencies": [],
@@ -172547,9 +175524,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Matrix.exists_gram_reduced_reflection_iff",
+      "Matrix.reduced_gram_shortest_direction",
       "_private.LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram.0.Matrix.reduced_gram_diagonal_le"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -179900,6 +182878,140 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Grid : Type u_1} (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters),\n  params.effectiveMass ≠ 0 →\n    params.exchangeSplitting = 0 →\n      ∀ (momentum : Grid → ℝ × ℝ) (direction : Fin 2) (ℏ : ℝ),\n        ⁅QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumHamiltonian params momentum,\n            (QuantumTheory.SpinfulModes.spinOneBodyLinear ℏ)\n              (QuantumTheory.SpinHalf.cartesianBasisVector (InternalSpace.inPlanePauliAxis direction))⁆ =\n          (2 * Complex.I * ↑params.effectiveMass * ↑params.rashbaVelocity) •\n            (QuantumTheory.ConservationLaw.conventionalCurrent\n                (QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumVelocity params momentum direction))\n              ((QuantumTheory.SpinfulModes.spinOneBodyLinear ℏ)\n                (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_finiteRashbaMomentumHamiltonian_inPlaneSpin",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.SpinTorque",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.hasDerivAt_inPlaneSpin"
+    ],
+    "dependencies": [
+      "Finsupp.blockDiagonalLinear_mul",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.hasDerivAt_inPlaneSpin"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters),\n  params.effectiveMass ≠ 0 →\n    params.exchangeSplitting = 0 →\n      ∀ (direction : Fin 2) (px py ℏ : ℝ),\n        ⁅QuantumTheory.Models.RashbaExchange.hamiltonian params px py,\n            (QuantumTheory.SpinHalf.spinMatrix ℏ)\n              (QuantumTheory.SpinHalf.cartesianBasisVector (InternalSpace.inPlanePauliAxis direction))⁆ =\n          (2 * Complex.I * ↑params.effectiveMass * ↑params.rashbaVelocity) •\n            (QuantumTheory.ConservationLaw.conventionalCurrent\n                (QuantumTheory.Models.RashbaExchange.velocityOperator params direction px py))\n              ((QuantumTheory.SpinHalf.spinMatrix ℏ)\n                (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.SpinTorque",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_finiteRashbaMomentumHamiltonian_inPlaneSpin"
+    ],
+    "dependencies": [
+      "InternalSpace.pauliCombination_eq_components",
+      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_eq",
+      "QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_pauliX_pauliY"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_finiteRashbaMomentumHamiltonian_inPlaneSpin"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "⁅InternalSpace.pauliX, InternalSpace.pauliY⁆ = (2 * Complex.I) • InternalSpace.pauliZ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_pauliX_pauliY",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.SpinTorque",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (H : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (z s₀ sz : ℂ) (p : ℝ) (i j : Fin 2),\n  have a := z - ↑(p ^ 2 / (2 * H.effectiveMass)) - s₀;\n  have b := ↑H.exchangeSplitting + sz;\n  have c := ↑(H.rashbaVelocity * p);\n  have d := a ^ 2 - c ^ 2 - b ^ 2;\n  d ≠ 0 →\n    ∫ (θ : ℝ) in 0..2 * Real.pi,\n        (z • 1 - QuantumTheory.Models.RashbaExchange.hamiltonian H (p * Real.cos θ) (p * Real.sin θ) -\n              (s₀ • 1 + sz • InternalSpace.pauliZ))⁻¹\n          i j =\n      ↑(2 * Real.pi) * (d⁻¹ * a * 1 i j + d⁻¹ * b * InternalSpace.pauliZ i j)",
     "standardAxioms": [
       "Classical.choice",
@@ -186968,6 +190080,90 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_isUnit"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_3} [inst : Fintype ι] (m l : ι),\n  m ≠ l →\n    ∀ (c : ι → ℂ) (d : ι → ι → ℂ),\n      (∀ (i j : ι), 0 < (d i j).re) →\n        ((∀ (f : ι → ℝ), ∑ n, c n * ((↑(f l) - ↑(f n)) * (d n l)⁻¹ - (↑(f n) - ↑(f m)) * (d m n)⁻¹) = 0) ↔\n          (∀ (n : ι), n ≠ m → n ≠ l → c n = 0) ∧ c m = c l)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.BornCoherence.0.QuantumTheory.Transport.FiniteDisorderEnsemble.collision_paths_iff",
+    "module": "LeanCondensedMatter.Transport.Disorder.BornCoherence",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_decouples_iff"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_decouples_iff"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  {ι : Type u_3} [inst_4 : Fintype ι] (v : Ω → ι → ι → ℂ) (r a : ι → ι → ℂ),\n  (∀ (i j : ι), r i i = r j j) →\n    (∀ (i : ι), a i i = 0) →\n      (∀ (m l : ι),\n          m ≠ l →\n            have c := fun n => ensemble.average fun ω => v ω m n * v ω n l;\n            (∀ (n : ι), n ≠ m → n ≠ l → c n = 0) ∧ c m = c l) →\n        ∀ (m : ι),\n          have k := fun ω i j => ∑ n, (r i n * v ω i n * a n j - a i n * (r n j * v ω n j));\n          (ensemble.average fun ω => ∑ n, (v ω m n * k ω n m - k ω m n * v ω n m)) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.BornCoherence.0.QuantumTheory.Transport.FiniteDisorderEnsemble.diagonal_of_coherence_eq_zero",
+    "module": "LeanCondensedMatter.Transport.Disorder.BornCoherence",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_decouples_iff"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_decouples_iff"
     ],
     "compiledConsumerCount": 1,
     "axioms": [

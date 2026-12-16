@@ -1,0 +1,1 @@
+{"Real.forall_summable_exp_neg_mul_iff_card_le":"∀ {ι : Type u_1} {E : ι → ℝ} {m b : ℝ},\n  (∀ (i : ι), m ≤ E i) →\n    0 ≤ b →\n      ((∀ (β : ℝ), b < β → Summable fun i => Real.exp (-β * E i)) ↔\n        ∀ (α : ℝ), b < α → ∃ C, ∀ (R : ℝ) (s : Finset ι), (∀ i ∈ s, E i ≤ R) → ↑s.card ≤ C * Real.exp (α * R))"}

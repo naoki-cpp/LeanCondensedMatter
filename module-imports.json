@@ -36,7 +36,7 @@
       "imports": [
         "LeanCondensedMatter.Crystal.PointGroup"
       ],
-      "externalImportCount": 7
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction",
@@ -46,7 +46,17 @@
         "LeanCondensedMatter.Crystal.PointGroup",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram"
       ],
-      "externalImportCount": 7
+      "externalImportCount": 6
+    },
+    {
+      "name": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
+      "sourceFile": "LeanCondensedMatter/Crystal/LatticePointGroup/PlanarStabilizer.lean",
+      "imports": [
+        "LeanCondensedMatter.Crystal.LatticePointGroup.Gram",
+        "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram"
+      ],
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Crystal.OrbitalBloch",
@@ -99,6 +109,7 @@
         "LeanCondensedMatter.Crystal.Lattice",
         "LeanCondensedMatter.Crystal.LatticePointGroup.Gram",
         "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction",
+        "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarStabilizer",
         "LeanCondensedMatter.Crystal.OrbitalBloch",
         "LeanCondensedMatter.Crystal.Periodicity",
         "LeanCondensedMatter.Crystal.PointGroup",
@@ -469,6 +480,12 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.InfiniteSum.Exponential",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/InfiniteSum/Exponential.lean",
+      "imports": [],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppProduct",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/InfiniteSum/FinsuppProduct.lean",
       "imports": [],
@@ -493,6 +510,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.InfiniteSum",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/InfiniteSum.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.InfiniteSum.Exponential",
         "LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppProduct",
         "LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace",
         "LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization"
@@ -1485,6 +1503,7 @@
       "name": "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Heat",
       "sourceFile": "LeanCondensedMatter/Math/OperatorAlgebra/TraceClass/Heat.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.InfiniteSum.Exponential",
         "LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt",
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.General",
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral",
@@ -3127,6 +3146,15 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Models.OrbitalRelaxation.AngularBlocks",
+      "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/AngularBlocks.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Geometry.SphericalMoments",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors"
+      ],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.CommutatorEquation",
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/CommutatorEquation.lean",
       "imports": [
@@ -3269,12 +3297,14 @@
       "sourceFile": "LeanCondensedMatter/Models/QWZ.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Math.RingTheory.Idempotents.Involution",
         "LeanCondensedMatter.QuantumTheory.TwoBand",
-        "LeanCondensedMatter.Transport.Topology"
+        "LeanCondensedMatter.Transport.Topology",
+        "LeanCondensedMatter.Transport.Topology.TimeReversal"
       ],
-      "externalImportCount": 8
+      "externalImportCount": 11
     },
     {
       "name": "LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands",
@@ -3463,6 +3493,23 @@
       "externalImportCount": 2
     },
     {
+      "name": "LeanCondensedMatter.Models.RashbaExchange.SpinTorque",
+      "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/SpinTorque.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.Models.RashbaExchange.FiniteMomentumSpinResponse",
+        "LeanCondensedMatter.Models.RashbaExchange.Model",
+        "LeanCondensedMatter.Models.RashbaExchange.SpinCurrent",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.SpinfulModes",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization"
+      ],
+      "externalImportCount": 1
+    },
+    {
       "name": "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/TMatrix.lean",
       "imports": [
@@ -3503,6 +3550,7 @@
         "LeanCondensedMatter.Models.RashbaExchange.RectangleBenchmark",
         "LeanCondensedMatter.Models.RashbaExchange.Response",
         "LeanCondensedMatter.Models.RashbaExchange.SpinCurrent",
+        "LeanCondensedMatter.Models.RashbaExchange.SpinTorque",
         "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
         "LeanCondensedMatter.Models.RashbaExchange.VelocityPositionObstruction"
       ],
@@ -3567,6 +3615,7 @@
         "LeanCondensedMatter.Models.KronigPenney",
         "LeanCondensedMatter.Models.MagneticTriangle",
         "LeanCondensedMatter.Models.MassiveDirac",
+        "LeanCondensedMatter.Models.OrbitalRelaxation.AngularBlocks",
         "LeanCondensedMatter.Models.OrbitalRelaxation.CommutatorEquation",
         "LeanCondensedMatter.Models.OrbitalRelaxation.ContinuousZonalScattering",
         "LeanCondensedMatter.Models.OrbitalRelaxation.Finite",
@@ -7066,6 +7115,17 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.Transport.Disorder.BornCoherence",
+      "sourceFile": "LeanCondensedMatter/Transport/Disorder/BornCoherence.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
+        "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
+        "LeanCondensedMatter.Transport.Disorder.Finite",
+        "LeanCondensedMatter.Transport.Disorder.QuantumKinetics"
+      ],
+      "externalImportCount": 5
+    },
+    {
       "name": "LeanCondensedMatter.Transport.Disorder.BornLadder",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/BornLadder.lean",
       "imports": [
@@ -7265,6 +7325,7 @@
       "imports": [
         "LeanCondensedMatter.Transport.Disorder.AveragedSelfEnergy",
         "LeanCondensedMatter.Transport.Disorder.Born",
+        "LeanCondensedMatter.Transport.Disorder.BornCoherence",
         "LeanCondensedMatter.Transport.Disorder.BornLadder",
         "LeanCondensedMatter.Transport.Disorder.BornNormBound",
         "LeanCondensedMatter.Transport.Disorder.ConnectedCorrelation",
@@ -7535,6 +7596,18 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Transport.Topology.TimeReversal",
+      "sourceFile": "LeanCondensedMatter/Transport/Topology/TimeReversal.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Antiunitary",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace",
+        "LeanCondensedMatter.Transport.Topology"
+      ],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.Transport.Topology",
       "sourceFile": "LeanCondensedMatter/Transport/Topology.lean",
       "imports": [
@@ -7557,7 +7630,8 @@
         "LeanCondensedMatter.Transport.OnsagerCasimir",
         "LeanCondensedMatter.Transport.Resolvent",
         "LeanCondensedMatter.Transport.Streda",
-        "LeanCondensedMatter.Transport.Topology"
+        "LeanCondensedMatter.Transport.Topology",
+        "LeanCondensedMatter.Transport.Topology.TimeReversal"
       ],
       "externalImportCount": 0
     },
