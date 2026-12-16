@@ -18,22 +18,20 @@ noncomputable section
 
 variable {Mode : Type*}
 
-/-- File-local classical decidable equality, kept out of public theorem signatures. -/
-local instance instDecidableEqNumberOperator : DecidableEq Mode := Classical.decEq Mode
-
-noncomputable instance exchangeAlgebra :
+noncomputable instance exchangeAlgebra [DecidableEq Mode] :
     Common.ExchangeAlgebra Common.Statistics.boson Mode (Occupation Mode) where
   annihilate := annihilate
   create := create
   annihilate_create i j := by
-    simpa [Common.exchangeCommutator, Common.Statistics.zetaInt_boson] using
-      comm_annihilate_create i j
+    by_cases h : i = j <;> simpa [Common.exchangeCommutator, h] using comm_annihilate_create i j
   annihilate_annihilate i j := by
     simpa [Common.exchangeCommutator, Common.Statistics.zetaInt_boson] using
       comm_annihilate_annihilate i j
   create_create i j := by
     simpa [Common.exchangeCommutator, Common.Statistics.zetaInt_boson] using
       comm_create_create i j
+
+example : Common.ExchangeAlgebra .boson (Fin 2) (Occupation (Fin 2)) := inferInstance
 
 /-- The single-mode number operator `N_i = a_i† a_i`. -/
 noncomputable def numberOperator (i : Mode) : FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
