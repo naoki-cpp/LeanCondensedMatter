@@ -39,17 +39,11 @@ noncomputable def finiteGibbsExpectation (energy : Config → ℝ) (β : ℝ)
 theorem finiteGibbsExpectation_id (energy : Config → ℝ) (β : ℝ) :
     finiteGibbsExpectation energy β
       (LinearMap.id : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) = 1 := by
-  rw [finiteGibbsExpectation, finiteGibbsExpectationLinearMap, LinearMap.comp_apply]
-  change
-    (eigenbasisGibbsDensityOperator
-      (finiteHilbertBasis (Config := Config)) energy β
-        (eigenbasisGibbsSummable_of_finite energy β)).expectation
-        (finiteHilbertOperatorAlgEquiv
-          (LinearMap.id : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)) = 1
+  let ρ := eigenbasisGibbsDensityOperator (finiteHilbertBasis (Config := Config))
+    energy β (eigenbasisGibbsSummable_of_finite energy β)
+  change ρ.expectation (finiteHilbertOperatorAlgEquiv LinearMap.id) = 1
   rw [← Module.End.one_eq_id, map_one]
-  exact (eigenbasisGibbsDensityOperator
-    (finiteHilbertBasis (Config := Config)) energy β
-        (eigenbasisGibbsSummable_of_finite energy β)).expectation_id
+  exact ρ.expectation_id
 
 /-- The density-state Gibbs expectation is the normalized pure-point probability weighted diagonal
 sum. -/
@@ -58,21 +52,11 @@ theorem finiteGibbsExpectation_eq_sum (energy : Config → ℝ) (β : ℝ)
     finiteGibbsExpectation energy β A =
       ∑ n : Config, (eigenbasisGibbsProbability energy β n : ℂ) * matrixCoeff A n n := by
   classical
-  change (eigenbasisGibbsDensityOperator
-      (finiteHilbertBasis (Config := Config)) energy β
-      (eigenbasisGibbsSummable_of_finite energy β)).expectation
-        (finiteHilbertOperatorAlgEquiv A) =
-      ∑ n : Config, (eigenbasisGibbsProbability energy β n : ℂ) * matrixCoeff A n n
-  rw [(eigenbasisGibbsDensityOperator
-      (finiteHilbertBasis (Config := Config)) energy β
-      (eigenbasisGibbsSummable_of_finite energy β)).expectation_eq_tsum_diagonal
-        (finiteHilbertOperatorAlgEquiv A)
-        (finiteHilbertBasis (Config := Config))
-        (eigenbasisGibbsProbability energy β)
-        (eigenbasisGibbsDensityOperator_apply_basis
-          (finiteHilbertBasis (Config := Config)) energy β
-          (eigenbasisGibbsSummable_of_finite energy β))]
-  rw [tsum_fintype]
+  let hsum := eigenbasisGibbsSummable_of_finite energy β
+  let ρ := eigenbasisGibbsDensityOperator (finiteHilbertBasis (Config := Config)) energy β hsum
+  change ρ.expectation (finiteHilbertOperatorAlgEquiv A) = _
+  rw [ρ.expectation_eq_tsum_diagonal _ finiteHilbertBasis (eigenbasisGibbsProbability energy β)
+    (eigenbasisGibbsDensityOperator_apply_basis finiteHilbertBasis energy β hsum), tsum_fintype]
   apply Finset.sum_congr rfl
   intro n _
   simp only [finiteHilbertBasis_apply]

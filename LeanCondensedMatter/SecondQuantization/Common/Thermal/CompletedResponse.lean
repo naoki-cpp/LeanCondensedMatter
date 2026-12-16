@@ -43,10 +43,7 @@ theorem isStationary_grandCanonicalGibbsDensityOperator
   intro t B
   let ρ := grandCanonicalGibbsDensityOperator (Config := Config) ε β μ hsum
   let p := eigenbasisGibbsProbability (grandCanonicalEnergy (Config := Config) ε μ) β
-  have hρ (n : Config) : ρ.op (completedHilbertBasis n) =
-      (p n : ℂ) • completedHilbertBasis n := by
-    simpa only [completedHilbertBasis_apply] using
-      grandCanonicalGibbsDensityOperator_apply_basis ε β μ hsum n
+  have hρ := grandCanonicalGibbsDensityOperator_apply_basis ε β μ hsum
   change ρ.expectation _ = ρ.expectation B
   rw [ρ.expectation_eq_tsum_diagonal _ completedHilbertBasis p hρ,
     ρ.expectation_eq_tsum_diagonal _ completedHilbertBasis p hρ]
@@ -78,9 +75,7 @@ theorem adiabaticIntegrable_grandCanonicalGibbsDensityOperator
   apply continuous_commutatorSusceptibility_of_diagonal_density _ _ _
     (completedHilbertBasis (Config := Config))
     (eigenbasisGibbsProbability (grandCanonicalEnergy (Config := Config) ε μ) β)
-  · intro n
-    simpa only [completedHilbertBasis_apply] using
-      grandCanonicalGibbsDensityOperator_apply_basis ε β μ hsum n
+  · exact grandCanonicalGibbsDensityOperator_apply_basis ε β μ hsum
   · intro x
     exact LinearPMap.stoneEvolution_apply_continuous _ _ x
 

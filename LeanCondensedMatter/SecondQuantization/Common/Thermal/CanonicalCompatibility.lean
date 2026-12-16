@@ -104,12 +104,9 @@ theorem canonicalFullGibbsDensityOperator_expectation_eq_tsum_sector
   let w : Config → ℝ := Real.normalizedWeight (canonicalFullGibbsWeight ε β N)
   let g : Config → ℂ := fun c =>
     (w c : ℂ) * inner ℂ (completedBasisState c) (A (completedBasisState c))
-  have hfull : HasSum g (ρ.expectation A) := by
-    simpa only [g, completedHilbertBasis_apply] using
-      (ρ.hasSum_expectation_diagonal A
-        (completedHilbertBasis (Config := Config)) w (fun c => by
-          simpa only [ρ, w, completedHilbertBasis_apply] using
-            (canonicalFullGibbsDensityOperator_apply_basis ε β N hsum c)))
+  have hfull : HasSum g (ρ.expectation A) :=
+    ρ.hasSum_expectation_diagonal A completedHilbertBasis w
+      (canonicalFullGibbsDensityOperator_apply_basis ε β N hsum)
   have hindicator :
       HasSum
         (({c : Config | particleNumber (Mode := Mode) c = N} : Set Config).indicator g)
@@ -162,24 +159,14 @@ theorem canonicalFullGibbsDensityOperator_expectation_eq_sector
   let E : ParticleNumberSector Mode Config N → ℝ := fun n => occupationEnergy ε n.val
   rw [canonicalFullGibbsDensityOperator_expectation_eq_tsum_sector ε β N hsum A]
   change _ = ρ.expectation B
-  rw [ρ.expectation_eq_tsum_diagonal B
-    (completedHilbertBasis (Config := ParticleNumberSector Mode Config N))
-    (eigenbasisGibbsProbability E β) (by
-      intro n
-      simpa only [ρ, E, completedHilbertBasis_apply] using
-        (canonicalGibbsDensityOperator_apply_basis ε β N hsum n))]
+  rw [ρ.expectation_eq_tsum_diagonal B completedHilbertBasis
+    (eigenbasisGibbsProbability E β) (canonicalGibbsDensityOperator_apply_basis ε β N hsum)]
   apply tsum_congr
   intro n
-  change
-    (eigenbasisGibbsProbability E β n : ℂ) *
-      inner ℂ (completedBasisState n.val) (A (completedBasisState n.val)) =
-    (eigenbasisGibbsProbability E β n : ℂ) *
-      inner ℂ (completedBasisState n) (B (completedBasisState n))
   exact congrArg (fun z : ℂ => (eigenbasisGibbsProbability E β n : ℂ) * z)
-    (by simpa only [B] using
-      (inner_completedBasisState_coordinatePullback_comp
-        (Subtype.val : ParticleNumberSector Mode Config N → Config)
-        Subtype.val_injective A n).symm)
+    (inner_completedBasisState_coordinatePullback_comp
+      (Subtype.val : ParticleNumberSector Mode Config N → Config)
+      Subtype.val_injective A n).symm
 
 end
 
