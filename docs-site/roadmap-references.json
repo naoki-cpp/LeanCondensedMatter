@@ -336,6 +336,9 @@
     "continuousRates_pos_and_angularRateRatio_mem_Ioo",
     "transverse_eq_orbitalHamiltonian",
     "t2gHamiltonian_spectral_decomposition",
+    "resolvent_t2gHamiltonian_eq_projectors",
+    "trace_resolvent_t2gHamiltonian",
+    "spectrum.resolvent_eq",
     "cellFourier_comp_orbitalHopping",
     "embeddedBlochEntry_add",
     "Models.OrbitalRelaxation.Finite",
@@ -346,6 +349,8 @@
     "Models.OrbitalRelaxation.ContinuousZonalScattering",
     "Math.Geometry.SphericalMoments",
     "Math.LinearAlgebra.Matrix.CartesianProjectors",
+    "Models.OrbitalRelaxation.Resolvent",
+    "Math.RingTheory.Idempotents.WeightedSum",
     "Crystal.OrbitalBloch"
   ],
   "docs/roadmaps/second-quantization-status.md#algebraic-imaginary-time-evolution": [

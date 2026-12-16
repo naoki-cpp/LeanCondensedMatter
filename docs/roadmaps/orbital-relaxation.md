@@ -94,8 +94,20 @@ N∥ = k kᵀ,    N⊥ = |k|² I − N∥,
 give scaled idempotence and mutual annihilation, including at zero momentum.
 `transverse_eq_orbitalHamiltonian` matches `N⊥` to the Cartesian matrix
 with `c₁ = c₂ = 1`; `t2gHamiltonian_spectral_decomposition` is the **scaled**
-identity above. Normalizing by `|k|²` for `k ≠ 0` and proving the two-pole
-resolvent formula off the spectrum remain separate targets.
+identity above. For `q = |k|² ≠ 0` and `z` away from both energies,
+[`resolvent_t2gHamiltonian_eq_projectors`](../../LeanCondensedMatter/Models/OrbitalRelaxation/Resolvent.lean)
+gives [Manchon et al., Eq. (4)](https://arxiv.org/pdf/2512.06355v1#page=2):
+
+```text
+G(z) = (N∥/q)/(z − tq) + (N⊥/q)/(z − (t+r)q).
+```
+
+The unnormalized inverse and `trace_resolvent_t2gHamiltonian` also hold
+at `k = 0`. The trace weights are one and two; if `rq = 0`, both terms
+share a single pole. This is a fixed-momentum identity, not a DOS integral.
+Mathlib's `spectrum.resolvent_eq` requires resolvent-set membership;
+the [scaled-idempotent identity](../../LeanCondensedMatter/Math/RingTheory/Idempotents/WeightedSum.lean)
+proves it directly from `X² = rq X` for `X = r N⊥`, without dividing by `rq`.
 
 [Manchon et al., Eqs. (5), (9)–(11)](https://arxiv.org/pdf/2512.06355v1#page=2)
 use short-range scalar impurities and Born/ladder kinetics. For positive
