@@ -91,7 +91,7 @@ function togglePicker(overview, open = true) {
   return disclosure.find("select")[0];
 }
 
-test("a phone tap near clustered theorems offers all nearby names before entering the module", async () => {
+test("a phone tap near clustered theorems offers nearby names inside the module", async () => {
   globalThis.document = { createDocumentFragment: () => new Element("fragment"),
     createElement: tag => new Element(tag), createTextNode: text => text };
   globalThis.window = { devicePixelRatio: 1 };
@@ -101,7 +101,7 @@ test("a phone tap near clustered theorems offers all nearby names before enterin
     kind: "theorem", generated: false, statement: "True", dependencies: [], dependents: [],
   }));
   const explorer = createModuleOverview({ catalog });
-  const [root] = (await explorer.prepare("LeanCondensedMatter"))().nodes;
+  const [root] = (await explorer.prepare("Example"))().nodes;
   const [canvas] = root.find("canvas");
   canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 320, height: 224 });
   const tap = { clientX: 164, clientY: 99, pointerType: "touch", pointerId: 1, isPrimary: true, button: 0 };

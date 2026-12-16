@@ -323,6 +323,13 @@ function appendNodeLabel(nodes, name, position, root, selected, showLeafLabel) {
   nodes.append(label);
 }
 
+const compactSearch = window.matchMedia("(max-width: 760px)");
+function updateSearchHint() {
+  ui.search.placeholder = compactSearch.matches ? "Search…"
+    : state.graphKind === "modules" ? "Module name…" : "Declaration, module, or documentation…";
+}
+compactSearch.addEventListener("change", updateSearchHint);
+
 function setGraphModeChrome(focusTarget) {
   const modules = state.graphKind === "modules";
   const overview = state.page === "overview";
@@ -331,7 +338,7 @@ function setGraphModeChrome(focusTarget) {
   ui.kindFilter.closest("label").hidden = modules;
   ui.generatedFilter.closest("label").hidden = modules;
   ui.searchLabel.textContent = modules ? "Module" : "Declaration";
-  ui.search.placeholder = modules ? "Module name…" : "Declaration, module, or documentation…";
+  updateSearchHint();
   ui.direction.closest(".control-grid").hidden = overview;
   ui.moduleFilterLabel.hidden = modules || overview;
   ui.highlightInputs[0].closest(".highlight-controls").hidden = overview;

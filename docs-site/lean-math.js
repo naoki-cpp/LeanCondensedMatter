@@ -215,6 +215,19 @@ export function renderLeanMath(container, source) {
   renderTexMath(container, tex, source);
 }
 
+// MathJax computes display line breaks at typeset time. Only revisit mounted
+// formulas whose available width changed after rotation or a window resize.
+const formulaLayouts = new WeakMap();
+let resizeTimer;
+globalThis.window?.addEventListener?.("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    for (const formula of document.querySelectorAll(".math-formula")) {
+      formulaLayouts.get(formula)?.();
+    }
+  }, 150);
+});
+
 export function renderTexMath(container, tex, source, { includeSource = true } = {}) {
   if (tex === null) {
     renderLeanSourceFallback(container, source, "Formula rendering is not available for this Lean syntax.");
@@ -245,12 +258,28 @@ export function renderTexMath(container, tex, source, { includeSource = true } =
       renderLeanSourceFallback(container, source, "Formula rendering is unavailable; showing Lean notation.");
       return;
     }
-    try {
-      formula.textContent = "\\[" + tex + "\\]";
-      await window.MathJax.typesetPromise([formula]);
-    } catch {
-      if (typeof window.MathJax.typesetClear === "function") window.MathJax.typesetClear([formula]);
-      renderLeanSourceFallback(container, source, "Formula rendering failed; showing Lean notation.");
+    let width;
+    let pending = false;
+    async function typeset() {
+      if (!formula.isConnected || (width !== undefined && (!formula.clientWidth || formula.clientWidth === width))) return;
+      if (pending) {
+        return pending.then(typeset, () => {});
+      }
+      try {
+        if (width !== undefined) window.MathJax.typesetClear?.([formula]);
+        width = formula.clientWidth;
+        formula.textContent = "\\[" + tex + "\\]";
+        pending = window.MathJax.typesetPromise([formula]);
+        await pending;
+      } catch {
+        window.MathJax.typesetClear?.([formula]);
+        renderLeanSourceFallback(container, source, "Formula rendering failed; showing Lean notation.");
+        return;
+      } finally {
+        pending = false;
+      }
     }
+    formulaLayouts.set(formula, typeset);
+    await typeset();
   });
 }

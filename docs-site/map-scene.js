@@ -115,14 +115,21 @@ export function createMapScene(hierarchy, width, height) {
           return Math.hypot(x - px, y - py) <= hitRadius;
         });
       }
+      // A cluster represents its module until zoom exposes its individual dots.
+      function clusterAt(x, y) {
+        const region = regionAt(x, y);
+        return !navigation.canPanTouch && region?.points.length > 1 ? region : undefined;
+      }
       // Measure finger targets in CSS pixels, independently of the canvas resolution.
       function touchTarget(x, y, scaleX, scaleY) {
+        const cluster = clusterAt(x, y);
+        if (cluster) return { region: cluster, choices: [] };
         const matches = [];
         for (const point of visiblePoints) {
           const [px, py] = pointOnScreen(point);
           if (px < 0 || py < 0 || px > width || py > height) continue;
           const distance = Math.hypot((px - x) * scaleX, (py - y) * scaleY);
-          if (distance <= 24) matches.push({ point, distance });
+          if (distance <= 24 && !clusterAt(px, py)) matches.push({ point, distance });
         }
         matches.sort((a, b) => a.distance - b.distance);
         const [first, second] = matches;
@@ -133,6 +140,7 @@ export function createMapScene(hierarchy, width, height) {
       }
       function target(x, y) {
         const region = regionAt(x, y);
+        if (clusterAt(x, y)) return { region };
         // Reserve the gaps between clustered dots for opening the region.
         if (region) {
           const point = pointAt(x, y, pointOnScreen, region.points, undefined, 4);

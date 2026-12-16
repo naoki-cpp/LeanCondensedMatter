@@ -34,6 +34,15 @@ function button(text, action, className = "") {
 
 const narrowMap = () => Boolean(window.matchMedia?.("(max-width: 760px)").matches);
 
+function identifier(tag, className, name) {
+  const node = element(tag, className);
+  for (const [index, part] of name.split(/(?<=[._])/u).entries()) {
+    if (index) node.append(element("wbr"));
+    node.append(part);
+  }
+  return node;
+}
+
 function sheetHeader(panel, label, close) {
   const header = element("div", "map-sheet-header");
   let swiped = false;
@@ -658,19 +667,21 @@ export function renderResearchMap(hierarchy, {
     const { name, kind } = point.entry;
     const parts = name.split(".");
     const shortName = parts.pop();
-    const title = element("h3", "research-map-detail-title", shortName);
+    const title = identifier("h3", "research-map-detail-title", shortName);
     title.title = name;
     title.setAttribute("aria-label", name);
     title.tabIndex = -1;
     const graph = button("View dependency graph", () => onOpenDeclaration(point.entry.name, { fromMap: true }),
       "focus-button research-map-open-graph");
-    head.append(element("small", "", [kind, parts.join(".")].filter(Boolean).join(" · ")), title);
+    head.append(title);
+    const meta = element("div", "research-map-meta");
+    meta.append(identifier("small", "", [kind, parts.join(".")].filter(Boolean).join(" · ")));
     const actions = element("div", "declaration-detail-actions");
     actions.append(graph);
     appendRoadmapLinks(actions, name, catalog, Boolean(onReturnToOverview));
     const source = declarationSourceLink(point.entry);
-    if (source) head.prepend(source);
-    detail.replaceChildren(sheetHeader(detail, "Declaration", closeDetail), head, ...declarationStatement(point.entry), actions,
+    if (source) meta.append(source);
+    detail.replaceChildren(sheetHeader(detail, "Declaration", closeDetail), head, ...declarationStatement(point.entry), meta, actions,
       relation("Depends on", point.entry.dependencies),
       relation("Used by", point.entry.dependents));
     detail.hidden = false;
