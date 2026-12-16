@@ -70,6 +70,15 @@ theorem taylorSeries_mul {f g : ℂ → ℂ}
   rw [egfCoeff_taylorSeries, iteratedDeriv_mul hf.contDiffAt hg.contDiffAt, egfCoeff_mul]
   simp only [egfCoeff_taylorSeries]
 
+theorem taylorSeries_add {f g : ℂ → ℂ}
+    (hf : AnalyticAt ℂ f 0) (hg : AnalyticAt ℂ g 0) :
+    taylorSeries (f + g) = taylorSeries f + taylorSeries g := by
+  apply ext_of_egfCoeff
+  intro n
+  rw [egfCoeff_taylorSeries, iteratedDeriv_add hf.contDiffAt hg.contDiffAt]
+  rw [← egfCoeff_taylorSeries f n, ← egfCoeff_taylorSeries g n]
+  simp only [egfCoeff, map_add, mul_add]
+
 theorem taylorSeries_sub {f g : ℂ → ℂ}
     (hf : AnalyticAt ℂ f 0) (hg : AnalyticAt ℂ g 0) :
     taylorSeries (f - g) = taylorSeries f - taylorSeries g := by
@@ -123,10 +132,11 @@ theorem taylorSeries_finiteWeightedSum {Ω : Type*} [Fintype Ω]
 with Taylor coefficient extraction when the integrand is analytic in the
 supremum-norm space of continuous functions on that interval. Pointwise
 analyticity alone is not the hypothesis. -/
-theorem coeff_taylorSeries_intervalIntegral {a b : ℝ} (hab : a ≤ b)
+theorem analyticAt_and_coeff_taylorSeries_intervalIntegral {a b : ℝ} (hab : a ≤ b)
     (w : ℝ → ℂ) (hw : Continuous w) (f : ℂ → ℝ → ℂ)
     (F : ℂ → C(Set.Icc a b, ℂ)) (hF : AnalyticAt ℂ F 0)
     (heq : ∀ z (t : Set.Icc a b), F z t = f z t) (n : ℕ) :
+    AnalyticAt ℂ (fun z => ∫ t in a..b, w t * f z t) 0 ∧
     coeff n (taylorSeries (fun z => ∫ t in a..b, w t * f z t)) =
       ∫ t in a..b, w t * coeff n (taylorSeries (fun z => f z t)) := by
   classical
@@ -159,6 +169,9 @@ theorem coeff_taylorSeries_intervalIntegral {a b : ℝ} (hab : a ≤ b)
   obtain ⟨p, r, hp⟩ := hF
   have hI : HasFPowerSeriesAt (Iw ∘ F) (Iw.compFormalMultilinearSeries p) 0 :=
     ⟨r, Iw.comp_hasFPowerSeriesOnBall hp⟩
+  refine ⟨?_, ?_⟩
+  · rw [show (fun z => ∫ t in a..b, w t * f z t) = Iw ∘ F from funext hInt]
+    exact hI.analyticAt
   rw [show (fun z => ∫ t in a..b, w t * f z t) = Iw ∘ F from funext hInt,
     taylorSeries_eq_mk_of_hasFPowerSeriesAt hI, coeff_mk,
     intervalIntegral.integral_of_le hab, ← MeasureTheory.integral_Icc_eq_integral_Ioc,

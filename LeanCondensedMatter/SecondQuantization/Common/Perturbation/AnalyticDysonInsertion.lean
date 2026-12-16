@@ -224,6 +224,27 @@ def analyticNormalizedOneInsertionTrace (energy : Config → ℝ)
       (NormedSpace.exp ((-β) • continuousInteractingHamiltonian energy V lam) * A) *
     (analyticDysonPartitionFunction energy β V lam)⁻¹
 
+/-- The normalized one-insertion trace is analytic near zero coupling. -/
+theorem analyticAt_analyticNormalizedOneInsertionTrace [Nonempty Config]
+    (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (A : FiniteContinuousOperator Config) {β : ℝ} (hβ : 0 ≤ β) :
+    AnalyticAt ℂ (analyticNormalizedOneInsertionTrace energy V A β) 0 := by
+  let F := analyticDysonPartitionFunction energy β V
+  let FA (lam : ℂ) := ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (NormedSpace.exp ((-β) • continuousInteractingHamiltonian energy V lam) * A)
+  have hF := hasFPowerSeriesAt_analyticDysonPartitionFunction energy hβ V
+  have hA : HasFPowerSeriesAt FA
+      (FormalMultilinearSeries.ofScalars ℂ (dysonOneInsertionTraceCoeff energy V A β 0)) 0 := by
+    simpa only [FA, neg_zero, zero_smul, NormedSpace.exp_zero, mul_one] using
+      (hasFPowerSeriesAt_dysonOneInsertionTrace energy V A hβ (le_refl (0 : ℝ)))
+  have hF0 : F 0 ≠ 0 := by
+    change analyticDysonPartitionFunction energy β V 0 ≠ 0
+    rw [analyticDysonPartitionFunction_zero, ← constantCoeff_dysonTraceSeries energy β V]
+    exact constantCoeff_dysonTraceSeries_ne_zero energy β V
+  change AnalyticAt ℂ (FA * F⁻¹) 0
+  exact hA.analyticAt.mul (hF.analyticAt.inv hF0)
+
 /-- The normalized one-point expectation is analytic at zero coupling and
 its Taylor coefficients are given by the insertion trace divided by the
 interacting partition trace series. -/
@@ -386,11 +407,13 @@ has a Taylor expansion in coupling that can be integrated against any
 continuous imaginary-time weight. Analyticity is established in the
 supremum norm, so the coefficient exchange is uniform on the full interval.
 In particular the weight may be a bosonic Matsubara phase. -/
-theorem coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace [Nonempty Config]
+theorem analyticAt_and_coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace [Nonempty Config]
     (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (A B : FiniteContinuousOperator Config) {β : ℝ} (hβ : 0 ≤ β)
     (w : ℝ → ℂ) (hw : Continuous w) (n : ℕ) :
+    AnalyticAt ℂ (fun z => ∫ t in (0 : ℝ)..β,
+      w t * analyticConnectedTwoInsertionTrace energy V A B β t 0 z) 0 ∧
     PowerSeries.coeff n (PowerSeries.taylorSeries (fun z =>
       ∫ t in (0 : ℝ)..β, w t * analyticConnectedTwoInsertionTrace energy V A B β t 0 z)) =
       ∫ t in (0 : ℝ)..β, w t * PowerSeries.coeff n
@@ -447,7 +470,7 @@ theorem coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace [Nonempty
   have hi := hz.inv hz0
   let F (z : ℂ) := (Z z)⁻¹ • FAB z - ((Z z)⁻¹ • FA z) * ((Z z)⁻¹ • FB z)
   have hF : AnalyticAt ℂ F 0 := (hi.smul hab).sub ((hi.smul ha).mul (hi.smul hb))
-  apply PowerSeries.coeff_taylorSeries_intervalIntegral hβ w hw _ F hF _ n
+  apply PowerSeries.analyticAt_and_coeff_taylorSeries_intervalIntegral hβ w hw _ F hF _ n
   intro z t
   change (Z z)⁻¹ * trace (E s z t * A * (E u z t * B)) -
     ((Z z)⁻¹ * trace (E s z t * A * E u z t)) *
