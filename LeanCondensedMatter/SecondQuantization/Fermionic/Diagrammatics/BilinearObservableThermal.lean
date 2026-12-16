@@ -352,7 +352,6 @@ theorem taylorSeries_analyticConnectedTwoInsertionTrace_eq_connectedBilinearObse
   rw [Common.taylorSeries_analyticConnectedTwoInsertionTrace _ _ _ _ h0 horder hβ,
     connectedBilinearObservableDysonSeries_eq_traceSeries ε β μ τ τ' h0 horder hβ]
 
-
 /-- The imaginary-time weighted response coefficient is obtained by
 integrating the connected linked-cluster diagram coefficient. This
 includes the positive bosonic Matsubara phase as a continuous weight. -/
@@ -374,8 +373,9 @@ theorem coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries
   apply intervalIntegral.integral_congr
   intro t ht
   rw [Set.uIcc_of_le hβ] at ht
-  rw [taylorSeries_analyticConnectedTwoInsertionTrace_eq_connectedBilinearObservableDysonSeries
-    ε β μ t 0 le_rfl ht.1 ht.2 g leftKernel rightKernel]
+  exact congrArg (fun S : PowerSeries ℂ => w t * PowerSeries.coeff n S)
+    (taylorSeries_analyticConnectedTwoInsertionTrace_eq_connectedBilinearObservableDysonSeries
+      ε β μ t 0 le_rfl ht.1 ht.2 g leftKernel rightKernel)
 
 /-- The normalized single-observable diagram series is the Taylor series
 of its actual thermal expectation at zero insertion time. In particular
