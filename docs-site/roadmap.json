@@ -1367,11 +1367,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Square-lattice gap criterion; Weyl curvature and integrability of the regulated Středa I kernel; pointwise Rashba–exchange diagonal Hall cancellation and isolated unweighted interband limit"
+          "scope": "Square-lattice gap criterion; Weyl curvature and integrability of the regulated Středa I kernel; Rashba–exchange diagonal Hall cancellation and isolated target-pole limit for a continuous occupation"
         },
         {
           "status": "idea",
-          "scope": "Derive square-lattice Chern responses and time-reversed block cancellation; compute the Weyl-node II term and the weighted Rashba–exchange pole limit"
+          "scope": "Derive square-lattice Chern responses and time-reversed block cancellation; compute the Weyl-node II term and control the reversed Rashba–exchange pair"
         }
       ],
       "details": {

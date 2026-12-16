@@ -1,4 +1,7 @@
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband
+import LeanCondensedMatter.Models.MassiveDirac.Bastin.Bands
+import LeanCondensedMatter.Models.MassiveDirac.Model.Spectral
+import LeanCondensedMatter.Transport.Streda.InterbandPole
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.CleanLimit
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound
@@ -35,31 +38,29 @@ factor `p` is the two-dimensional radial Jacobian; the angular factor remains ou
 def radialInterbandBastinPairDensity
     (band : TwoBand) (e v m radius p broadening : ℝ) : ℝ :=
   p * (targetCenteredInterbandBastinPairIntegral
-    band e v m p 0 radius broadening).re
+    band e v m p 0 radius broadening (fun _ => 1)).re
 
 /-- Radial momentum density of the already-extracted clean interband Bastin-pair limit. -/
 def radialCleanInterbandBastinPairLimitDensity
     (band : TwoBand) (e v m p : ℝ) : ℝ :=
   p * cleanInterbandBastinPairLimitDensity band e v m p 0
 
-/-- Nonzero mass makes the fixed-window pointwise Bastin-pair limit uniform whenever one radius
-satisfies `radius < 2|m|` at every radial momentum. -/
+/-- Nonzero mass gives one admissible radius for all momenta. The limit is pointwise. -/
 private theorem tendsto_radialInterbandBastinPairDensity
     (band : TwoBand) (e v m radius p : ℝ)
-    (hm : m ≠ 0) (hradiusPos : 0 < radius) (hradius : radius < 2 * |m|) :
+    (hradiusPos : 0 < radius) (hradius : radius < 2 * |m|) :
     Tendsto
       (fun broadening : ℝ =>
         radialInterbandBastinPairDensity band e v m radius p broadening)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (radialCleanInterbandBastinPairLimitDensity band e v m p)) := by
-  have hE : energy v m p 0 ≠ 0 :=
-    ne_of_gt (energy_pos_of_mass_ne_zero v m p 0 hm)
   have hgap : radius < |interbandEnergyGap band v m p 0| :=
     radius_lt_abs_interbandEnergyGap_of_lt_two_mul_abs_mass
       band v m p 0 radius hradius
   have hpair :=
     tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature
-      band e v m p 0 radius hE hradiusPos hgap
+      band e v m p 0 radius (fun _ => 1) hradiusPos hgap continuousOn_const
+  rw [mul_one] at hpair
   unfold radialInterbandBastinPairDensity radialCleanInterbandBastinPairLimitDensity
   unfold cleanInterbandBastinPairLimitDensity
   exact tendsto_const_nhds.mul hpair
@@ -105,7 +106,7 @@ private theorem stronglyMeasurable_targetCenteredInterbandBastinPairIntegral_rad
     StronglyMeasurable
       (fun p : ℝ =>
         targetCenteredInterbandBastinPairIntegral
-          band e v m p 0 radius broadening) := by
+          band e v m p 0 radius broadening (fun _ => 1)) := by
   have hab : -radius ≤ radius := by linarith
   have hIntegral : StronglyMeasurable
       (fun p : ℝ =>
@@ -116,25 +117,28 @@ private theorem stronglyMeasurable_targetCenteredInterbandBastinPairIntegral_rad
             ∂(volume.restrict (Set.Ioc (-radius) radius))) :=
     (stronglyMeasurable_radialInterbandPoleIntegrand
       band e v m broadening hm).integral_prod_right'
-  simp_rw [targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral]
-  simpa only [interbandBastinPoleIntegral, interbandPoleRegularFactorIntegral,
-    targetCenteredInterbandSpectatorCurrentFactor, intervalIntegral.integral_of_le hab] using
+  simp_rw [targetCenteredInterbandBastinPairIntegral, Complex.ofReal_one, one_mul,
+    bastinBandPairContribution,
+    scalarBastinBandPairContribution_targetCentered, mul_assoc, intervalIntegral.integral_const_mul]
+  simpa only [targetCenteredInterbandSpectatorCurrentFactor, interbandEnergyGap, mul_assoc,
+    intervalIntegral.integral_of_le hab] using
     hIntegral.const_mul (-2 * Complex.I : ℂ)
 
 /-- The explicit radial constant dominates the finite-broadening radial Bastin density pointwise on
 `0 ≤ p ≤ pMax`. -/
 private theorem norm_radialInterbandBastinPairDensity_le_dominatingConstant
     (band : TwoBand) (e v m radius pMax p broadening : ℝ)
-    (hm : m ≠ 0) (hradiusPos : 0 < radius) (hradius : radius < 2 * |m|)
+    (hradiusPos : 0 < radius) (hradius : radius < 2 * |m|)
     (hp : p ∈ Set.Icc (0 : ℝ) pMax) (hbroadening : 0 < broadening) :
     ‖radialInterbandBastinPairDensity
         band e v m radius p broadening‖ ≤
       radialInterbandBastinDominatingConstant e v m radius pMax := by
   have hpair := norm_targetCenteredInterbandBastinPairIntegral_radial_le
-    band e v m p radius broadening hm hradiusPos hradius hbroadening
+    band e v m p radius broadening (fun _ => 1) hradiusPos.le hradius hbroadening
+    (fun _ _ => by simp)
   have hre := Complex.abs_re_le_norm
     (targetCenteredInterbandBastinPairIntegral
-      band e v m p 0 radius broadening)
+      band e v m p 0 radius broadening (fun _ => 1))
   unfold radialInterbandBastinPairDensity radialInterbandBastinDominatingConstant
   rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hp.1]
   exact mul_le_mul hp.2 (hre.trans hpair) (abs_nonneg _) (hp.1.trans hp.2)
@@ -144,7 +148,6 @@ convergence. Thus the finite-broadening radial momentum integral converges to th
 clean local limit profile as `η → 0⁺`. -/
 theorem tendsto_finiteRadialInterbandBastinPairIntegral
     (band : TwoBand) (e v m radius pMax : ℝ)
-    (hm : m ≠ 0)
     (hradiusPos : 0 < radius) (hradius : radius < 2 * |m|) :
     Tendsto
       (fun broadening : ℝ =>
@@ -156,6 +159,10 @@ theorem tendsto_finiteRadialInterbandBastinPairIntegral
   apply tendsto_integral_filter_of_dominated_convergence
     (fun _ : ℝ => radialInterbandBastinDominatingConstant e v m radius pMax)
   · filter_upwards with broadening
+    have hm : m ≠ 0 := by
+      rintro rfl
+      simp at hradius
+      exact hradiusPos.not_ge hradius.le
     have hpair := stronglyMeasurable_targetCenteredInterbandBastinPairIntegral_radial
       band e v m radius broadening hm hradiusPos
     exact (stronglyMeasurable_id.mul
@@ -163,11 +170,11 @@ theorem tendsto_finiteRadialInterbandBastinPairIntegral
   · filter_upwards [self_mem_nhdsWithin] with broadening hbroadening
     exact MeasureTheory.ae_restrict_of_forall_mem measurableSet_Icc (fun p hp =>
       norm_radialInterbandBastinPairDensity_le_dominatingConstant
-        band e v m radius pMax p broadening hm hradiusPos hradius hp hbroadening)
+        band e v m radius pMax p broadening hradiusPos hradius hp hbroadening)
   · exact integrableOn_const isCompact_Icc.measure_lt_top.ne
   · exact ae_of_all _ fun p =>
       tendsto_radialInterbandBastinPairDensity
-        band e v m radius p hm hradiusPos hradius
+        band e v m radius p hradiusPos hradius
 
 open QuantumTheory.TwoBand
 open scoped Interval

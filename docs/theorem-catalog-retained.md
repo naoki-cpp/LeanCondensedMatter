@@ -296,7 +296,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm` —
   The ordered `xx` finite-`η` dressed Středa angular coefficient in explicit denominator form.
 - `QuantumTheory.Models.MassiveDirac.norm_targetCenteredInterbandBastinPairIntegral_radial_le` —
-  Uniform norm bound for the complete target-centered interband Bastin pair on the radial axis.
+  Uniform radial bound for any occupation bounded by one on the energy window, including a strict Fermi step.
 - `QuantumTheory.Models.MassiveDirac.radius_lt_abs_interbandEnergyGap_of_lt_two_mul_abs_mass` —
   A pole window narrower than the mass gap is valid simultaneously at every momentum.
 - `QuantumTheory.Models.MassiveDirac.star_pauliGreenOperatorOfRegulator` — Adjointing the
@@ -540,7 +540,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `ContinuousLinearMap.vectorSpectralMeasure_univ` — Normalization of the scalar spectral measure of a bounded self-adjoint operator at an arbitrary vector; no eigenbasis or unit-vector assumption is needed.
 - `MidpointRule.node_mem_Ioo` — The nodes of the composite midpoint rule avoid both endpoints on any nondegenerate increasing interval.
 - `PolarRadialKernels.integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second` — Integrated first-harmonic recurrence for arbitrary radial weights, retaining the zero-argument case and finite cutoff without dividing by the Fourier argument.
-- `QuantumTheory.Models.MassiveDirac.tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature` — Model-level identification of the isolated, unweighted ordered interband pole integral limit with the Berry-curvature coefficient under the explicit nondegeneracy and window hypotheses; not a full conductivity limit.
+- `QuantumTheory.Models.MassiveDirac.tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature` — Isolated target-pole limit for a continuous occupation and a positive radius below the absolute gap, which implies nondegeneracy; not a full conductivity limit.
 - `QuantumTheory.im_inner_self_resolvent_apply` — Imaginary-part identity for the resolvent quadratic form of a bounded self-adjoint operator at any nonreal spectral parameter; the signed regulator and finite disorder ensemble are downstream applications.
 
 - `Algebra.mul_sum_inv_smul_eq_one_of_diagonal_action` — Constructs a right inverse from a complete diagonal action in a semiring without requiring subtraction or spectral theory.

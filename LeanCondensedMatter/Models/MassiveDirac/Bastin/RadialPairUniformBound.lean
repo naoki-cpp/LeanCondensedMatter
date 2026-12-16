@@ -1,4 +1,6 @@
-import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
+import LeanCondensedMatter.Models.MassiveDirac.Bastin.Bands
+import LeanCondensedMatter.Models.MassiveDirac.Model.Spectral
+import LeanCondensedMatter.Transport.Streda.InterbandPole
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.MassiveDirac.Model.Kinematics
@@ -144,10 +146,14 @@ theorem radialInterbandSpectatorUniformBound_nonneg
 window, independently of momentum and broadening. -/
 theorem norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le
     (band : TwoBand) (e v m p offset radius broadening : ℝ)
-    (hm : m ≠ 0) (hradius : radius < 2 * |m|) (hoffset : |offset| ≤ radius) :
+    (hradius : radius < 2 * |m|) (hoffset : |offset| ≤ radius) :
     ‖targetCenteredInterbandSpectatorCurrentFactor
         band e v m p 0 (offset, broadening)‖ ≤
       radialInterbandSpectatorUniformBound e v m radius := by
+  have hm : m ≠ 0 := by
+    rintro rfl
+    simp at hradius
+    linarith [abs_nonneg offset]
   have hE : energy v m p 0 ≠ 0 := ne_of_gt (energy_pos_of_mass_ne_zero v m p 0 hm)
   rw [targetCenteredInterbandSpectatorCurrentFactor_radial_eq
     band e v m p offset broadening hE]
@@ -169,27 +175,28 @@ def radialInterbandBastinPairUniformBound
     (e v m radius : ℝ) : ℝ :=
   2 * (radialInterbandSpectatorUniformBound e v m radius * Real.pi)
 
-/-- Uniform norm bound for the complete target-centered interband Bastin pair on the radial axis. -/
+/-- Radial domination needs only a bounded occupation on the integration window.
+This includes the strict zero-temperature Fermi step, even at the target. Unlike the
+continuous-weight pole limit, this estimate alone does not identify its edge value. -/
 theorem norm_targetCenteredInterbandBastinPairIntegral_radial_le
-    (band : TwoBand) (e v m p radius broadening : ℝ)
-    (hm : m ≠ 0) (hradiusPos : 0 < radius) (hradius : radius < 2 * |m|)
-    (hbroadening : 0 < broadening) :
+    (band : TwoBand) (e v m p radius broadening : ℝ) (occupation : ℝ → ℝ)
+    (hradiusNonneg : 0 ≤ radius) (hradius : radius < 2 * |m|) (hbroadening : 0 < broadening)
+    (hoccupation : ∀ offset ∈ Set.Ioc (-radius) radius,
+      ‖(occupation (bandEnergy band v m p 0 + offset) : ℂ)‖ ≤ 1) :
     ‖targetCenteredInterbandBastinPairIntegral
-        band e v m p 0 radius broadening‖ ≤
+        band e v m p 0 radius broadening occupation‖ ≤
       radialInterbandBastinPairUniformBound e v m radius := by
-  simpa only [targetCenteredInterbandBastinPairIntegral, bastinBandPairContribution,
-    radialInterbandBastinPairUniformBound, one_mul] using
-    (norm_integral_weighted_scalarBastinBandPairContribution_targetCentered_le
-      (bandEnergy (oppositeBand band) v m p 0) (bandEnergy band v m p 0)
-      radius broadening (radialInterbandSpectatorUniformBound e v m radius)
-      (bandCurrentBlockTrace 0 1 band (oppositeBand band) e v m p 0)
-      (bandCurrentBlockTrace 1 0 band (oppositeBand band) e v m p 0)
-      (fun _ => 1) hradiusPos.le hbroadening (radialInterbandSpectatorUniformBound_nonneg e v m radius)
-      (fun _ _ => by simp)
-      (fun offset hoffset =>
-        norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le
-          band e v m p offset radius broadening hm hradius
-          (abs_le.mpr ⟨le_of_lt hoffset.1, hoffset.2⟩)))
+  exact norm_integral_weighted_scalarBastinBandPairContribution_targetCentered_le
+    (bandEnergy (oppositeBand band) v m p 0) (bandEnergy band v m p 0)
+    radius broadening (radialInterbandSpectatorUniformBound e v m radius)
+    (bandCurrentBlockTrace 0 1 band (oppositeBand band) e v m p 0)
+    (bandCurrentBlockTrace 1 0 band (oppositeBand band) e v m p 0)
+    (fun offset => (occupation (bandEnergy band v m p 0 + offset) : ℂ))
+    hradiusNonneg hbroadening (radialInterbandSpectatorUniformBound_nonneg e v m radius)
+    hoccupation (fun offset hoffset =>
+      norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le
+        band e v m p offset radius broadening hradius
+        (abs_le.mpr ⟨le_of_lt hoffset.1, hoffset.2⟩))
 
 end
 

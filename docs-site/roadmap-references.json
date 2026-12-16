@@ -43,7 +43,6 @@
     "simultaneousSubspace",
     "twiceSpin",
     "spinStateEquiv",
-    "QuantumTheory.SpinHalf.oneMagnonEmbedding",
     "spinAlgebra",
     "spinRepresentation",
     "spinRepresentation_intertwines",
