@@ -212,15 +212,9 @@ private theorem supportVertex_of_left_leg (h : T ⊆ S)
     externalInsertionVertexOfLeg
         (externalInsertionSupportLegEquiv (E := E) h (Sum.inl i)) =
       supportVertexEquiv h (Sum.inl (externalInsertionVertexOfLeg i)) := by
-  obtain ⟨x, rfl⟩ := (externalInsertionLegEquiv E T).symm.surjective i
-  cases x with
-  | inl e =>
-      rw [externalInsertionSupportLegEquiv_external]
-      simp [externalInsertionVertexOfLeg, supportVertexEquiv]
-  | inr p =>
-      obtain ⟨v, l⟩ := p
-      rw [externalInsertionSupportLegEquiv_left_interaction]
-      simp [externalInsertionVertexOfLeg, supportVertexEquiv]
+  cases i using externalInsertionLeg_cases (S := T) (E := E) <;>
+    simp [externalInsertionExternalLeg, externalInsertionInteractionLeg,
+      externalInsertionVertexOfLeg, supportVertexEquiv]
 
 /-- Right legs retain their incident vertices under the dependent splitting. -/
 private theorem supportVertex_of_right_leg (h : T ⊆ S)
