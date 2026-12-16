@@ -235,23 +235,47 @@ theorem continuumH2LaplacianPMap1D_domain :
   rfl
 
 /-- The Laplacian acts by two successive first weak derivatives on its `H²` domain. -/
-theorem continuumH2LaplacianPMap1D_apply (ψ : continuumH2Domain1D) :
-    continuumH2LaplacianPMap1D ψ =
-      continuumH1Derivative1D
-        ⟨continuumH1Derivative1D ⟨ψ.val, continuumH2Domain1D_le_H1 ψ.property⟩,
-          continuumH1Derivative1D_mem_H1_of_H2 ψ⟩ :=
-  rfl
+theorem continuumH2LaplacianPMap1D_apply (ψ : continuumH2Domain1D)
+    (χ : continuumSobolevDomain1D 1)
+    (hχ : χ.val = continuumH1Derivative1D ⟨ψ.val, continuumH2Domain1D_le_H1 ψ.property⟩) :
+    continuumH2LaplacianPMap1D ψ = continuumH1Derivative1D χ := by
+  let d : continuumSobolevDomain1D 1 →ₗ[ℂ] ContinuumL2Wavefunction1D :=
+    continuumH1DerivativeAction1D
+  let i : continuumH2Domain1D →ₗ[ℂ] continuumSobolevDomain1D 1 :=
+    Submodule.inclusion continuumH2Domain1D_le_H1
+  let r : continuumH2Domain1D →ₗ[ℂ] continuumSobolevDomain1D 1 :=
+    (d ∘ₗ i).codRestrict (continuumSobolevDomain1D 1)
+      continuumH1Derivative1D_mem_H1_of_H2
+  have hr : r ψ = χ := by
+    apply Subtype.ext
+    calc
+      (r ψ : ContinuumL2Wavefunction1D) = (d ∘ₗ i) ψ :=
+        LinearMap.codRestrict_apply _ (d ∘ₗ i)
+          (h := continuumH1Derivative1D_mem_H1_of_H2) ψ
+      _ = d (i ψ) := LinearMap.comp_apply d i ψ
+      _ = continuumH1Derivative1D ⟨ψ.val, continuumH2Domain1D_le_H1 ψ.property⟩ :=
+        congrArg (fun x : continuumSobolevDomain1D 1 => d x)
+          (Submodule.inclusion_apply continuumH2Domain1D_le_H1 ψ)
+      _ = χ.val := hχ.symm
+  calc
+    continuumH2LaplacianPMap1D ψ = (d ∘ₗ r) ψ :=
+      LinearPMap.mk_apply continuumH2Domain1D (d ∘ₗ r) ψ
+    _ = d (r ψ) := LinearMap.comp_apply d r ψ
+    _ = continuumH1Derivative1D χ :=
+      congrArg (fun x : continuumSobolevDomain1D 1 => d x) hr
 
 /-- The iterated weak derivative represents the distributional Laplacian. -/
 theorem l2ToTemperedDistribution1D_continuumH2Laplacian1D
     (ψ : continuumH2Domain1D) :
     l2ToTemperedDistribution1D (continuumH2LaplacianPMap1D ψ) =
       Δ (l2ToTemperedDistribution1D (ψ : ContinuumL2Wavefunction1D)) := by
-  rw [continuumH2LaplacianPMap1D_apply,
-    l2ToTemperedDistribution1D_continuumH1Derivative1D]
-  change ∂_{(1 : ℝ)} (l2ToTemperedDistribution1D
-    (continuumH1Derivative1D ⟨ψ.val, continuumH2Domain1D_le_H1 ψ.property⟩)) = _
-  rw [l2ToTemperedDistribution1D_continuumH1Derivative1D,
+  let u : continuumSobolevDomain1D 1 := ⟨ψ.val, continuumH2Domain1D_le_H1 ψ.property⟩
+  let v : continuumSobolevDomain1D 1 :=
+    ⟨continuumH1Derivative1D u, continuumH1Derivative1D_mem_H1_of_H2 ψ⟩
+  rw [continuumH2LaplacianPMap1D_apply ψ v rfl,
+    l2ToTemperedDistribution1D_continuumH1Derivative1D v]
+  change ∂_{(1 : ℝ)} (l2ToTemperedDistribution1D (continuumH1Derivative1D u)) = _
+  rw [l2ToTemperedDistribution1D_continuumH1Derivative1D u,
     distribution_laplacian_eq_lineDeriv_one_twice]
 
 /-- The one-dimensional Schrödinger Hamiltonian as a partial linear map on `L²`, with domain

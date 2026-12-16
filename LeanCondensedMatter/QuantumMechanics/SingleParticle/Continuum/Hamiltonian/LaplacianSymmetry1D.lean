@@ -115,9 +115,11 @@ theorem continuumH2Laplacian1D_inner_eq_neg_inner_derivative
     inner ℂ (u : ContinuumL2Wavefunction1D) (continuumH2LaplacianPMap1D v) =
       -inner ℂ (continuumH1Derivative1D u)
         (continuumH1Derivative1D ⟨v.val, continuumH2Domain1D_le_H1 v.property⟩) := by
-  rw [continuumH2LaplacianPMap1D_apply]
-  exact continuumH1Derivative1D_inner_eq_neg_inner u
-    ⟨_, continuumH1Derivative1D_mem_H1_of_H2 v⟩
+  let w : continuumSobolevDomain1D 1 :=
+    ⟨continuumH1Derivative1D ⟨v.val, continuumH2Domain1D_le_H1 v.property⟩,
+      continuumH1Derivative1D_mem_H1_of_H2 v⟩
+  rw [continuumH2LaplacianPMap1D_apply v w rfl]
+  exact continuumH1Derivative1D_inner_eq_neg_inner u w
 
 /-- Symmetry is the two-domain specialization of Green's identity. -/
 theorem continuumH2Laplacian1D_symmetric
