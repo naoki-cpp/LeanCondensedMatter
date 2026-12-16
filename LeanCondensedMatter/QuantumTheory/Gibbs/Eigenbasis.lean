@@ -31,13 +31,20 @@ theorem eigenbasisGibbsDensityOperator_apply_basis [Nonempty ι]
     (b : HilbertBasis ι ℂ H) (E : ι → ℝ) (β : ℝ)
     (hsum : EigenbasisGibbsSummable E β) (i : ι) :
     (eigenbasisGibbsDensityOperator b E β hsum).op (b i) =
-      (eigenbasisGibbsProbability E β i : ℂ) • b i := by
-  have hZ : 0 < ∑' j, eigenbasisBoltzmannWeight E β j := by
-    simpa [eigenbasisPartitionFunction] using eigenbasisPartitionFunction_pos E β hsum
-  simpa [eigenbasisGibbsDensityOperator, eigenbasisGibbsProbability,
-    eigenbasisPartitionFunction, Real.normalizedWeight] using
-    diagonalDensityOperator_apply_basis b (eigenbasisBoltzmannWeight E β) hsum
-      (eigenbasisBoltzmannWeight_nonneg E β) hZ i
+      (eigenbasisGibbsProbability E β i : ℂ) • b i :=
+  diagonalDensityOperator_apply_basis b (eigenbasisBoltzmannWeight E β) hsum
+    (eigenbasisBoltzmannWeight_nonneg E β) (eigenbasisPartitionFunction_pos E β hsum) i
+
+/-- In any energy eigenbasis the Boltzmann-weighted diagonal series converges
+to the Gibbs expectation of a bounded operator. No bounded Hamiltonian or finite
+basis is required. -/
+theorem hasSum_eigenbasisGibbsDensityOperator_expectation [Nonempty ι]
+    (b : HilbertBasis ι ℂ H) (E : ι → ℝ) (β : ℝ)
+    (hsum : EigenbasisGibbsSummable E β) (A : H →L[ℂ] H) :
+    HasSum (fun i => (eigenbasisGibbsProbability E β i : ℂ) * inner ℂ (b i) (A (b i)))
+      ((eigenbasisGibbsDensityOperator b E β hsum).expectation A) :=
+  (eigenbasisGibbsDensityOperator b E β hsum).hasSum_expectation_diagonal A b _
+    (eigenbasisGibbsDensityOperator_apply_basis b E β hsum)
 
 /-- A bounded operator that sends each energy basis vector to zero or a
 scalar multiple of a basis vector at a fixed energy shift intertwines the
@@ -88,14 +95,8 @@ theorem eigenbasisGibbsDensityOperator_expectation_transport [Nonempty ι]
       (eigenbasisGibbsDensityOperator b E β hsum).expectation
         (e.symm.toContinuousLinearEquiv.toContinuousLinearMap.comp
           (A.comp e.toContinuousLinearEquiv.toContinuousLinearMap)) := by
-  rw [(eigenbasisGibbsDensityOperator c E β hsum).expectation_eq_tsum_diagonal
-    A c (eigenbasisGibbsProbability E β)
-    (eigenbasisGibbsDensityOperator_apply_basis c E β hsum)]
-  rw [(eigenbasisGibbsDensityOperator b E β hsum).expectation_eq_tsum_diagonal
-    _ b (eigenbasisGibbsProbability E β)
-    (eigenbasisGibbsDensityOperator_apply_basis b E β hsum)]
-  apply tsum_congr
-  intro i
+  apply (hasSum_eigenbasisGibbsDensityOperator_expectation c E β hsum A).unique
+  refine (hasSum_eigenbasisGibbsDensityOperator_expectation b E β hsum _).congr_fun fun i => ?_
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
     LinearIsometryEquiv.coe_toContinuousLinearEquiv]
   rw [← hbasis i]

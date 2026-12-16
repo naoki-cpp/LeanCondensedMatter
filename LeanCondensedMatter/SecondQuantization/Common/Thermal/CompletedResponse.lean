@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.DiagonalAnalytic
@@ -42,15 +43,12 @@ theorem isStationary_grandCanonicalGibbsDensityOperator
         (completedDiagonalOperator_isSelfAdjoint_of_star _ (fun n => by simp)))
       (grandCanonicalGibbsDensityOperator (Config := Config) ε β μ hsum).toNormalizedFunctional := by
   intro t B
-  let ρ := grandCanonicalGibbsDensityOperator (Config := Config) ε β μ hsum
-  let p := eigenbasisGibbsProbability (grandCanonicalEnergy (Config := Config) ε μ) β
-  have hρ := grandCanonicalGibbsDensityOperator_apply_basis ε β μ hsum
-  change ρ.expectation _ = ρ.expectation B
-  rw [ρ.expectation_eq_tsum_diagonal _ completedHilbertBasis p hρ,
-    ρ.expectation_eq_tsum_diagonal _ completedHilbertBasis p hρ]
-  apply tsum_congr
-  intro n
-  apply congrArg (fun z : ℂ => (p n : ℂ) * z)
+  letI : Nonempty Config := ⟨OccupationBasis.vacuum Mode⟩
+  let E := grandCanonicalEnergy (Config := Config) ε μ
+  have h := hasSum_eigenbasisGibbsDensityOperator_expectation completedHilbertBasis E β hsum
+  apply (h _).unique
+  refine (h B).congr_fun fun n => ?_
+  apply congrArg (fun z : ℂ => (eigenbasisGibbsProbability E β n : ℂ) * z)
   simp only [Unitary.conjStarAlgAut_star_apply, LinearPMap.stoneEvolutionUnitaryGroup_apply,
     mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint,
     ContinuousLinearMap.adjoint_inner_right, completedHilbertBasis_apply]

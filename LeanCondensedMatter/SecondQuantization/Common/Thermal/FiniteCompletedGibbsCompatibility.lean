@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.FiniteCompatibility
-import LeanCondensedMatter.SecondQuantization.Common.Thermal.GibbsExpectation
+import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 
 set_option linter.style.header false
@@ -31,7 +31,8 @@ theorem finiteGibbsExpectation_eq_completed_of_algebraicCore
     (hcore : T.toLinearMap.comp algebraicToCompleted =
       algebraicToCompleted.comp A) :
     finiteGibbsExpectation energy β A =
-      gibbsExpectation energy β (eigenbasisGibbsSummable_of_finite energy β) T := by
+      (eigenbasisGibbsDensityOperator completedHilbertBasis energy β
+        (eigenbasisGibbsSummable_of_finite energy β)).expectation T := by
   rw [← completedOperator_eq_transport_of_algebraicCore A T hcore]
   refine eigenbasisGibbsDensityOperator_expectation_transport
     completedHilbertBasis finiteHilbertBasis energy β (eigenbasisGibbsSummable_of_finite energy β)
