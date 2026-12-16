@@ -9,9 +9,16 @@ import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import Mathlib.Algebra.Star.StarProjection
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Star
+import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.CStarAlgebra.Spectrum
 import Mathlib.LinearAlgebra.Complex.Module
+import Mathlib.MeasureTheory.Group.FundamentalDomain
+import Mathlib.MeasureTheory.Group.Measure
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -144,6 +151,60 @@ theorem fderiv_projector_periodic {Lstar : Submodule ℤ K}
   rw [← fderiv_comp_add_left]
   exact congrArg (fun f : K → H →L[ℂ] H => fderiv ℝ f k) (funext (data.periodic G))
 
+section OrthogonalSum
+
+variable {Lstar : Submodule ℤ K} (P Q : PeriodicBlochProjector (H := H) Lstar)
+
+/-- Combine two smoothly varying orthogonal groups of bands in one ambient space. -/
+def orthogonalSum (hPQ : ∀ k, P.projector k * Q.projector k = 0) :
+    PeriodicBlochProjector (H := H) Lstar where
+  projector k := P.projector k + Q.projector k
+  isStarProjection k := (P.isStarProjection k).add (Q.isStarProjection k) (hPQ k)
+  periodic G k := by rw [P.periodic G k, Q.periodic G k]
+  smooth := P.smooth.add Q.smooth
+
+private theorem mul_directionalDerivative_of_orthogonal
+    (hPQ : ∀ k, P.projector k * Q.projector k = 0) (k u : K) :
+    P.projector k * Q.directionalDerivative k u = -(P.directionalDerivative k u * Q.projector k) := by
+  have h := fderiv_fun_mul' (P.smooth.differentiable (by simp) k)
+    (Q.smooth.differentiable (by simp) k)
+  rw [funext hPQ, fderiv_const_apply] at h
+  exact eq_neg_of_add_eq_zero_left (DFunLike.congr_fun h.symm u)
+
+variable [FiniteDimensional ℂ H]
+
+omit [CompleteSpace H] in
+open ContinuousLinearMap in
+-- With A, B the derivatives of P and C, D those of Q, the inter-group
+-- term survives in the ordered tensor. Only its antisymmetrization cancels.
+private theorem trace_orthogonal_block (p q A B C D : H →L[ℂ] H)
+    (hp : p * p = p) (hq : q * q = q) (hC : p * C = -(A * q)) (hD : D * p = -(q * B)) :
+    finiteDimensionalOperatorTrace (p * ((A + C) * (B + D))) =
+      finiteDimensionalOperatorTrace (p * (A * B)) - finiteDimensionalOperatorTrace (q * (B * A)) ∧
+    finiteDimensionalOperatorTrace (p * ((A + C) * (B + D))) =
+      finiteDimensionalOperatorTrace (p * (A * B)) - finiteDimensionalOperatorTrace (p * (C * D)) := by
+  have h₁ : finiteDimensionalOperatorTrace (p * (A * D)) =
+      -finiteDimensionalOperatorTrace (q * (B * A)) := by
+    rw [← mul_assoc, finiteDimensionalOperatorTrace_mul_comm _ D, ← mul_assoc,
+      hD, neg_mul, map_neg, mul_assoc]
+  have h₂ : finiteDimensionalOperatorTrace (p * (C * B)) =
+      -finiteDimensionalOperatorTrace (q * (B * A)) := by
+    rw [← mul_assoc, hC, neg_mul, map_neg, mul_assoc,
+      finiteDimensionalOperatorTrace_mul_comm A _, mul_assoc]
+  have h₃ : finiteDimensionalOperatorTrace (p * (C * D)) =
+      finiteDimensionalOperatorTrace (q * (B * A)) := by
+    calc
+      _ = finiteDimensionalOperatorTrace ((p * C) * (D * p)) := by
+        rw [← mul_assoc (p * C) D p, finiteDimensionalOperatorTrace_mul_comm _ p,
+          ← mul_assoc p (p * C) D, ← mul_assoc p p C, hp, mul_assoc]
+      _ = _ := by
+        rw [hC, hD, neg_mul_neg, ← mul_assoc (A * q) q B, mul_assoc A q q,
+          hq, mul_assoc, finiteDimensionalOperatorTrace_mul_comm A _, mul_assoc]
+  simp only [add_mul, mul_add, map_add, h₁, h₂, h₃]
+  constructor <;> abel
+
+end OrthogonalSum
+
 variable [FiniteDimensional ℂ H]
 
 /-- Real-valued gauge-invariant Berry curvature, with the convention
@@ -174,6 +235,50 @@ theorem continuous_berryCurvature {Lstar : Submodule ℤ K}
   simp only [Function.comp_def, coe_berryCurvature, BerryGeometry.projectorCurvatureComplex]
   exact continuous_const.mul (ContinuousLinearMap.finiteDimensionalOperatorTrace.continuous.comp
     (data.smooth.continuous.mul (((hd u).mul (hd v)).sub ((hd v).mul (hd u)))))
+
+/-- Traced Berry curvature adds across smooth orthogonal subspaces even when both
+move with momentum. No choice of eigenvectors or internal nondegeneracy is needed.
+See [Mera and Mitscherling, text following Eq. (11)](https://doi.org/10.1103/PhysRevB.106.165133)
+and the ordered tensor in
+[Mitscherling et al., Eqs. (16)–(19)](https://arxiv.org/pdf/2412.03637#page=5). -/
+theorem berryCurvature_orthogonalSum {Lstar : Submodule ℤ K}
+    (P Q : PeriodicBlochProjector (H := H) Lstar)
+    (hPQ : ∀ k, P.projector k * Q.projector k = 0) (k u v : K) :
+    (P.orthogonalSum Q hPQ).berryCurvature k u v = P.berryCurvature k u v + Q.berryCurvature k u v := by
+  have hQP (x : K) : Q.projector x * P.projector x = 0 := by
+    simpa [(P.isStarProjection x).isSelfAdjoint.star_eq, (Q.isStarProjection x).isSelfAdjoint.star_eq]
+      using congrArg star (hPQ x)
+  have h (w : K) : (P.orthogonalSum Q hPQ).directionalDerivative k w =
+      P.directionalDerivative k w + Q.directionalDerivative k w := by
+    exact DFunLike.congr_fun (fderiv_fun_add (P.smooth.differentiable (by simp) k)
+      (Q.smooth.differentiable (by simp) k)) w
+  have block (R S : PeriodicBlochProjector (H := H) Lstar)
+      (hrs : ∀ x, R.projector x * S.projector x = 0)
+      (hsr : ∀ x, S.projector x * R.projector x = 0) (x y : K) :=
+    trace_orthogonal_block (R.projector k) (S.projector k)
+      (R.directionalDerivative k x) (R.directionalDerivative k y)
+      (S.directionalDerivative k x) (S.directionalDerivative k y)
+      (R.isStarProjection k).isIdempotentElem (S.isStarProjection k).isIdempotentElem
+      (R.mul_directionalDerivative_of_orthogonal S hrs k x)
+      (by rw [S.mul_directionalDerivative_of_orthogonal R hsr k y, neg_neg])
+  let T := ContinuousLinearMap.finiteDimensionalOperatorTrace (H := H)
+  let R := P.orthogonalSum Q hPQ
+  have total (x y : K) :
+      T (R.projector k * (R.directionalDerivative k x * R.directionalDerivative k y)) =
+        (T (P.projector k * (P.directionalDerivative k x * P.directionalDerivative k y)) -
+          T (Q.projector k * (P.directionalDerivative k y * P.directionalDerivative k x))) +
+        (T (Q.projector k * (Q.directionalDerivative k x * Q.directionalDerivative k y)) -
+          T (Q.projector k * (P.directionalDerivative k x * P.directionalDerivative k y))) := by
+    dsimp only [R, T]
+    rw [h x, h y, show (P.orthogonalSum Q hPQ).projector k = P.projector k + Q.projector k from rfl,
+      add_mul, map_add, (block P Q hPQ hQP x y).1, add_comm (P.directionalDerivative k x) (Q.directionalDerivative k x),
+      add_comm (P.directionalDerivative k y) (Q.directionalDerivative k y), (block Q P hQP hPQ x y).2]
+  apply Complex.ofReal_injective
+  simp only [Complex.ofReal_add, coe_berryCurvature, BerryGeometry.projectorCurvatureComplex,
+    mul_sub, map_sub]
+  dsimp only [R, T] at total
+  rw [total u v, total v u]
+  ring
 
 /-- Real projector Berry curvature is antisymmetric in its momentum directions. -/
 theorem berryCurvature_swap {Lstar : Submodule ℤ K}
@@ -241,6 +346,43 @@ theorem berryCurvature_eq_pointwiseBerryCurvature_of_rankOne
     (spectralData.eigenbasis.norm_eq_one n)
     (spectralData.differentiatedOrthonormality u n n)
     (spectralData.differentiatedOrthonormality v n n)
+
+section ChernIntegral
+
+open MeasureTheory Real
+
+variable {Lstar : Submodule ℤ (ℝ × ℝ)}
+    (P Q : PeriodicBlochProjector (H := H) Lstar)
+
+/-- Signed projector integral in ordered Cartesian wave-vector coordinates.
+With `Ω = i Tr(P [∂ₓP, ∂ᵧP])`, the normalization of
+[Monaco et al., Eq. (2.2)](https://arxiv.org/pdf/1612.09552#page=7)
+is `−Ω/(2π)`. The physical cell is a reciprocal fundamental domain; this
+real-valued integral alone does not assert integrability or quantization. -/
+def chernIntegral (F : Set (ℝ × ℝ)) : ℝ :=
+  -(∫ k in F, P.berryCurvature k (1, 0) (0, 1)) / (2 * π)
+
+/-- Changing the reciprocal cell does not change the integral. -/
+theorem chernIntegral_eq_of_isAddFundamentalDomain [Countable Lstar]
+    {F G : Set (ℝ × ℝ)} (hF : IsAddFundamentalDomain Lstar F volume)
+    (hG : IsAddFundamentalDomain Lstar G volume) : P.chernIntegral F = P.chernIntegral G := by
+  unfold chernIntegral
+  have : VAddInvariantMeasure Lstar (ℝ × ℝ) volume :=
+    ⟨fun g s _ => measure_preimage_add ((volume : Measure ℝ).prod (volume : Measure ℝ)) (g : ℝ × ℝ) s⟩
+  rw [hF.setIntegral_eq hG (f := fun k => P.berryCurvature k (1, 0) (0, 1))
+    (fun g k => P.berryCurvature_periodic g k (1, 0) (0, 1))]
+
+/-- Two orthogonal band groups contribute additively on any common cell
+where their separate curvatures are integrable. -/
+theorem chernIntegral_orthogonalSum (hPQ : ∀ k, P.projector k * Q.projector k = 0)
+    {F : Set (ℝ × ℝ)} (hP : IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1)) F)
+    (hQ : IntegrableOn (fun k => Q.berryCurvature k (1, 0) (0, 1)) F) :
+    (P.orthogonalSum Q hPQ).chernIntegral F = P.chernIntegral F + Q.chernIntegral F := by
+  simp only [chernIntegral, berryCurvature_orthogonalSum]
+  rw [integral_add hP hQ]
+  ring
+
+end ChernIntegral
 
 end PeriodicBlochProjector
 

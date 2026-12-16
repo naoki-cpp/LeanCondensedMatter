@@ -240,6 +240,9 @@ takes a smooth occupied projector `P` as input. In finite dimension
 gives reciprocal periodicity of `Ω = i Tr(P [∂ₓP, ∂ᵧP])`.
 `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_complement`
 gives `Ω(1−P) = −Ω(P)` for the traced curvature.
+For smooth families with `PQ = 0`, `berryCurvature_orthogonalSum` gives
+`Ω(P+Q) = Ω(P) + Ω(Q)`. Transitions between the two groups cancel in the
+antisymmetric part, not in the full quantum geometric tensor.
 `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne`
 uses local eigenvector derivative identities.
 
@@ -252,9 +255,12 @@ gap by itself on noncompact momentum space does not give that disk.
 Construct the smooth occupied projector by spectral calculus; internal
 degeneracies within the occupied subspace need not close its Fermi gap. Then:
 
-1. For fixed oriented axes and a reciprocal fundamental cell `F`, prove that
-   `C = −∫_F Ω d²k / (2π)` is cell-independent and integer-valued, for example
-   by winding of the transition determinant. The sign follows
+1. Prove integrality, for example by winding of the transition determinant.
+   In ordered Cartesian coordinates `PeriodicBlochProjector.chernIntegral`
+   is the real integral `C = −∫_F Ω d²k / (2π)`. It is independent of the
+   reciprocal fundamental cell for a countable translation group by Mathlib’s
+   `IsAddFundamentalDomain.setIntegral_eq`, and additive for orthogonal groups
+   with separately integrable curvatures. The sign follows
    [Monaco et al., Eq. (2.2)](https://arxiv.org/pdf/1612.09552#page=7).
 2. Derive `(σₓᵧ − σᵧₓ)/2 = (e²/h) C` from the zero-temperature Kubo response
    with measured index first. For wave vector `k`, use `vᵢ = ∂ᵢH/ℏ`,
