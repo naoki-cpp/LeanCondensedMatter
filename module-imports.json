@@ -5044,7 +5044,8 @@
       "imports": [
         "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR",
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField"
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel"
       ],
       "externalImportCount": 0
     },
@@ -5579,7 +5580,7 @@
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct"
       ],
-      "externalImportCount": 7
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct",
@@ -5648,9 +5649,10 @@
         "LeanCondensedMatter.Math.Analysis.Dyson.OrderedSimplex",
         "LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor",
         "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
-        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction"
+        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction",
+        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExponential"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction",
@@ -5706,7 +5708,7 @@
         "LeanCondensedMatter.Math.OperatorTheory.Exponential",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries",
