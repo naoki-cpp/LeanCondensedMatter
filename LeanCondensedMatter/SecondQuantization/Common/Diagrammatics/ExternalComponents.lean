@@ -63,6 +63,12 @@ theorem hasNoVacuumComponent_of_preconnected [Nonempty External]
   let e : External := Classical.choice inferInstance
   exact ⟨e, h _ _⟩
 
+private theorem HasNoVacuumComponent.exists_external_reachable
+    {G : SimpleGraph (External ⊕ Internal)} (h : HasNoVacuumComponent G) :
+    ∀ x : External ⊕ Internal, ∃ a : External, G.Reachable (Sum.inl a) x
+  | .inl a => ⟨a, .refl _⟩
+  | .inr v => h v
+
 /-- Full connectivity factors into two logically independent conditions:
 no vacuum component, and mutual connectivity of all external vertices.
 
@@ -76,12 +82,9 @@ theorem preconnected_iff_hasNoVacuumComponent_and_allExternalVerticesConnected
   · intro h
     exact ⟨hasNoVacuumComponent_of_preconnected G h, fun _ _ => h _ _⟩
   · rintro ⟨hVacuum, hExternal⟩
-    have cover : ∀ x : External ⊕ Internal, ∃ a : External, G.Reachable (Sum.inl a) x
-      | .inl a => ⟨a, .refl _⟩
-      | .inr v => hVacuum v
     intro x y
-    obtain ⟨a, ha⟩ := cover x
-    obtain ⟨b, hb⟩ := cover y
+    obtain ⟨a, ha⟩ := hVacuum.exists_external_reachable x
+    obtain ⟨b, hb⟩ := hVacuum.exists_external_reachable y
     exact ha.symm.trans ((hExternal a b).trans hb)
 
 /-- External connectivity alone can be expressed using any distinguished
@@ -119,8 +122,7 @@ theorem externallySupportedInteractionPart_subset
     (G : SimpleGraph (External ⊕ ↥S)) :
     externallySupportedInteractionPart G ⊆ S := by
   classical
-  intro v hv
-  exact (Finset.mem_filter.1 hv).1
+  exact Finset.filter_subset _ _
 
 /-- An interaction vertex belongs to the canonical external-support slot set exactly when its
 connected component meets the external sector. -/
@@ -133,17 +135,8 @@ theorem mem_externallySupportedInteractionPart
       ComponentMeetsExternal
         (G.componentBlock (Sum.inr v)) := by
   classical
-  constructor
-  · intro hv
-    obtain ⟨-, ⟨hS, hmeet⟩⟩ :=
-      Finset.mem_filter.1 hv
-    have hsub : (⟨v.1, hS⟩ : ↥S) = v := by
-      apply Subtype.ext
-      rfl
-    simpa only [hsub] using hmeet
-  · intro hmeet
-    refine Finset.mem_filter.2 ⟨v.2, ?_⟩
-    exact ⟨v.2, hmeet⟩
+  rw [externallySupportedInteractionPart, Finset.mem_filter]
+  exact ⟨fun ⟨_, _, h⟩ => h, fun h => ⟨v.2, v.2, h⟩⟩
 
 /-- Vacuum-freeness means precisely that every ambient interaction slot belongs to the canonical
 externally supported slot set. -/
@@ -153,23 +146,12 @@ theorem hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq
     HasNoVacuumComponent G ↔
       externallySupportedInteractionPart G = S := by
   classical
-  constructor
-  · intro h
-    apply Finset.Subset.antisymm (externallySupportedInteractionPart_subset G)
-    intro v hv
-    let vS : ↥S := ⟨v, hv⟩
-    obtain ⟨e, he⟩ := h vS
-    apply (mem_externallySupportedInteractionPart G vS).2
-    refine ⟨e, ?_⟩
-    exact (G.mem_componentBlock (Sum.inr vS) (Sum.inl e)).2 he
-  · intro h v
-    have hv :
-        v.1 ∈ externallySupportedInteractionPart G := by
-      rw [h]
-      exact v.2
-    obtain ⟨e, he⟩ := (mem_externallySupportedInteractionPart G v).1 hv
-    refine ⟨e, ?_⟩
-    exact (G.mem_componentBlock (Sum.inr v) (Sum.inl e)).1 he
+  rw [externallySupportedInteractionPart, Finset.filter_eq_self]
+  simp only [ComponentMeetsExternal, SimpleGraph.mem_componentBlock]
+  refine ⟨fun h v hv => ⟨hv, h ⟨v, hv⟩⟩, ?_⟩
+  intro h v
+  obtain ⟨_, he⟩ := h v.1 v.2
+  exact he
 
 end SupportedInteraction
 
@@ -184,12 +166,7 @@ external vertices belong to the same block. -/
 noncomputable def externalComponentPartition
     (G : SimpleGraph (External ⊕ Internal)) :
     Finpartition (Finset.univ : Finset External) :=
-  Finpartition.ofSetoid {
-    r := fun a b => G.Reachable (Sum.inl a) (Sum.inl b)
-    iseqv := ⟨fun _ => SimpleGraph.Reachable.refl _,
-      fun h => h.symm,
-      fun hab hbc => hab.trans hbc⟩
-  }
+  Finpartition.ofSetoid (G.reachableSetoid.comap Sum.inl)
 
 /-- An external vertex lies in the block of another exactly when they are
 connected through the full graph, including its internal vertices. -/
@@ -235,21 +212,16 @@ theorem allExternalVerticesConnected_iff_externalComponentPartition_parts_eq_sin
       (externalComponentPartition G).parts =
         {(Finset.univ : Finset External)} := by
   classical
-  have hmem (a : External) := (externalComponentPartition G).part_mem.2 (Finset.mem_univ a)
+  let π := externalComponentPartition G
   constructor
   · intro h
-    have hpart (a : External) : (externalComponentPartition G).part a = Finset.univ := by
-      ext b
-      simp only [mem_externalComponentPartition_part, Finset.mem_univ, iff_true]
-      exact h a b
-    apply Finset.eq_singleton_iff_unique_mem.2
-    refine ⟨?_, fun B hB => ?_⟩
-    · let a : External := Classical.choice inferInstance
-      simpa only [hpart] using hmem a
-    · obtain ⟨b, -, rfl⟩ := (externalComponentPartition G).part_surjOn hB
-      exact hpart b
+    apply (π.parts_nonempty Finset.univ_nonempty.ne_empty).subset_singleton_iff.mp
+    intro B hB
+    obtain ⟨a, -, rfl⟩ := π.part_surjOn hB
+    exact Finset.mem_singleton.mpr (Finset.eq_univ_iff_forall.mpr fun b =>
+      (mem_externalComponentPartition_part G a b).2 (h a b))
   · intro h a b
-    have ha := hmem a
+    have ha := (externalComponentPartition G).part_mem.2 (Finset.mem_univ a)
     rw [h, Finset.mem_singleton] at ha
     exact (mem_externalComponentPartition_part G a b).1 (ha.symm ▸ Finset.mem_univ b)
 
@@ -271,18 +243,11 @@ theorem allExternalVerticesConnected_iff_externalComponentPartition_eq_top
   classical
   let : Nonempty External := ⟨anchor⟩
   have htop : (⊤ : Finpartition (Finset.univ : Finset External)).parts =
-      {(Finset.univ : Finset External)} := by
-    apply Finset.eq_singleton_iff_unique_mem.2
-    refine ⟨?_, fun B hB => Finset.mem_singleton.mp (Finpartition.parts_top_subset _ hB)⟩
-    have hmem := (⊤ : Finpartition (Finset.univ : Finset External)).part_mem.2
-      (Finset.mem_univ anchor)
-    rwa [Finset.mem_singleton.mp (Finpartition.parts_top_subset _ hmem)] at hmem
-  rw [allExternalVerticesConnected_iff_externalComponentPartition_parts_eq_singleton]
-  constructor
-  · intro h
-    exact Finpartition.ext (h.trans htop.symm)
-  · intro h
-    rw [h, htop]
+      {(Finset.univ : Finset External)} :=
+    (Finpartition.parts_nonempty _ Finset.univ_nonempty.ne_empty).subset_singleton_iff.mp
+      (Finpartition.parts_top_subset _)
+  rw [allExternalVerticesConnected_iff_externalComponentPartition_parts_eq_singleton,
+    Finpartition.ext_iff, htop]
 
 end ExternalPartition
 
@@ -298,15 +263,8 @@ theorem componentMeetsExternal_iff_exists_eq_componentBlock
     (B : G.componentPartition.parts) :
     ComponentMeetsExternal (B : Finset (External ⊕ Internal)) ↔
       ∃ e : External,
-        (B : Finset (External ⊕ Internal)) = G.componentBlock (Sum.inl e) := by
-  constructor
-  · rintro ⟨e, he⟩
-    refine ⟨e, ?_⟩
-    exact ((G.componentBlock_eq_iff_mem B.2 (Sum.inl e)).2 he).symm
-  · rintro ⟨e, hB⟩
-    refine ⟨e, ?_⟩
-    rw [hB]
-    exact G.self_mem_componentBlock (Sum.inl e)
+        (B : Finset (External ⊕ Internal)) = G.componentBlock (Sum.inl e) :=
+  exists_congr fun e => (G.componentBlock_eq_iff_mem B.2 (Sum.inl e)).symm.trans eq_comm
 
 /-- Vacuum-freeness is equivalent to every connected component meeting the external sector. -/
 theorem hasNoVacuumComponent_iff_forall_component_meetsExternal
@@ -317,25 +275,13 @@ theorem hasNoVacuumComponent_iff_forall_component_meetsExternal
   constructor
   · intro h B
     obtain ⟨v, -, hv⟩ := G.componentPartition.part_surjOn B.2
-    cases v with
-    | inl e =>
-        refine ⟨e, ?_⟩
-        rw [← hv]
-        exact G.self_mem_componentBlock (Sum.inl e)
-    | inr v =>
-        obtain ⟨e, he⟩ := h v
-        refine ⟨e, ?_⟩
-        rw [← hv]
-        exact (G.mem_componentBlock (Sum.inr v) (Sum.inl e)).2 he
-  · intro h v
-    let B : G.componentPartition.parts :=
-      ⟨G.componentBlock (Sum.inr v),
-        G.componentBlock_mem_componentPartition (Sum.inr v)⟩
-    obtain ⟨e, he⟩ := h B
+    obtain ⟨e, he⟩ := h.exists_external_reachable v
     refine ⟨e, ?_⟩
-    change (Sum.inl e : External ⊕ Internal) ∈
-      G.componentBlock (Sum.inr v) at he
-    exact (G.mem_componentBlock (Sum.inr v) (Sum.inl e)).1 he
+    rw [← hv]
+    exact (G.mem_componentBlock v (Sum.inl e)).2 he
+  · intro h v
+    obtain ⟨e, he⟩ := h ⟨_, G.componentBlock_mem_componentPartition (Sum.inr v)⟩
+    exact ⟨e, (G.mem_componentBlock (Sum.inr v) (Sum.inl e)).1 he⟩
 
 open Classical in
 /-- The finite set of component parts meeting the external sector. -/
@@ -395,20 +341,10 @@ noncomputable def supportedComponentsEquivExternalBlocks
       congrArg Subtype.val h
     obtain ⟨e, heB⟩ :=
       (mem_externallySupportedComponentParts G B.1).mp B.2
-    have heC : (Sum.inl e : External ⊕ Internal) ∈
-        (C.1.1 : Finset (External ⊕ Internal)) := by
-      apply Finset.mem_toLeft.mp
-      rw [← hLeft]
-      exact Finset.mem_toLeft.mpr heB
-    have hBeq : (B.1.1 : Finset (External ⊕ Internal)) =
-        G.componentBlock (Sum.inl e) :=
-      ((G.componentBlock_eq_iff_mem B.1.2 (Sum.inl e)).2 heB).symm
-    have hCeq : (C.1.1 : Finset (External ⊕ Internal)) =
-        G.componentBlock (Sum.inl e) :=
-      ((G.componentBlock_eq_iff_mem C.1.2 (Sum.inl e)).2 heC).symm
     apply Subtype.ext
     apply Subtype.ext
-    exact hBeq.trans hCeq.symm
+    apply G.componentPartition.eq_of_mem_parts B.1.2 C.1.2 heB
+    exact Finset.mem_toLeft.mp (hLeft ▸ Finset.mem_toLeft.mpr heB)
   · intro P
     obtain ⟨e, -, he⟩ := π.part_surjOn P.2
     let B : G.componentPartition.parts :=
@@ -483,49 +419,23 @@ theorem allExternalVerticesConnected_iff_supportedComponentParts_eq_singleton
             G.componentBlock_mem_componentPartition (Sum.inl anchor)⟩ :
               G.componentPartition.parts) } := by
   classical
-  rw [allExternalVerticesConnected_iff_reachable_anchor G anchor]
+  let : Nonempty External := ⟨anchor⟩
+  let A : G.componentPartition.parts :=
+    ⟨_, G.componentBlock_mem_componentPartition (Sum.inl anchor)⟩
+  have ha : A ∈ externallySupportedComponentParts G :=
+    (mem_externallySupportedComponentParts G A).2
+      ⟨anchor, G.self_mem_componentBlock (Sum.inl anchor)⟩
+  have hcard : (externallySupportedComponentParts G).card =
+      (externalComponentPartition G).parts.card := by
+    simpa only [Fintype.card_coe] using
+      Fintype.card_congr (supportedComponentsEquivExternalBlocks G)
+  rw [allExternalVerticesConnected_iff_externalComponentPartition_parts_card_eq_one, ← hcard]
   constructor
   · intro h
-    ext B
-    constructor
-    · intro hB
-      obtain ⟨e, he⟩ :=
-        (componentMeetsExternal_iff_exists_eq_componentBlock G B).mp
-          ((mem_externallySupportedComponentParts G B).mp hB)
-      apply Finset.mem_singleton.mpr
-      apply Subtype.ext
-      change (B : Finset (External ⊕ Internal)) =
-        G.componentBlock (Sum.inl anchor)
-      rw [he]
-      exact (G.componentBlock_eq_iff_mem
-        (G.componentBlock_mem_componentPartition (Sum.inl anchor))
-        (Sum.inl e)).2
-          ((G.mem_componentBlock (Sum.inl anchor) (Sum.inl e)).2 (h e).symm)
-    · intro hB
-      have heq : B =
-          (⟨G.componentBlock (Sum.inl anchor),
-              G.componentBlock_mem_componentPartition (Sum.inl anchor)⟩ :
-                G.componentPartition.parts) :=
-        Finset.mem_singleton.mp hB
-      subst B
-      exact (mem_externallySupportedComponentParts G _).2
-        ⟨anchor, G.self_mem_componentBlock (Sum.inl anchor)⟩
-  · intro h e
-    let B : G.componentPartition.parts :=
-      ⟨G.componentBlock (Sum.inl e),
-        G.componentBlock_mem_componentPartition (Sum.inl e)⟩
-    have hB : B ∈ externallySupportedComponentParts G :=
-      (mem_externallySupportedComponentParts G B).2
-        ⟨e, G.self_mem_componentBlock (Sum.inl e)⟩
-    rw [h] at hB
-    have heq : G.componentBlock (Sum.inl e) =
-        G.componentBlock (Sum.inl anchor) :=
-      congrArg Subtype.val (Finset.mem_singleton.mp hB)
-    have hreach : G.Reachable (Sum.inl e) (Sum.inl anchor) := by
-      apply (G.mem_componentBlock (Sum.inl anchor) (Sum.inl e)).1
-      rw [← heq]
-      exact G.self_mem_componentBlock (Sum.inl e)
-    exact hreach.symm
+    exact Finset.eq_of_superset_of_card_ge (Finset.singleton_subset_iff.mpr ha)
+      (by rw [h, Finset.card_singleton])
+  · intro h
+    rw [h, Finset.card_singleton]
 
 open Classical in
 /-- The finite set of component parts containing no external vertex. -/
