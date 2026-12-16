@@ -169,17 +169,14 @@ def spectralPoint (A : { T : H →L[ℂ] H // IsSelfAdjoint T })
     rw [ContinuousLinearMap.spectrum_eq]
     exact (A.2.isSymmetric.hasEigenvalue_eigenvalues rfl m).mem_spectrum⟩
 
-/-- The relabeled finite PVM has exactly the canonical spectral event operators,
-including when distinct eigenvectors share an eigenvalue. -/
-theorem eigenbasisPVM_map_effect (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) (s : Set (spectrum ℝ A.1)) :
-    ((eigenbasisPVM A).map (spectralPoint A) Measurable.of_discrete).effect s =
-      (spectralPVM A).effect s := by
-  apply POVM.effect_eq_of_vectorMeasure_eq
-  intro x
-  refine POVM.vectorMeasure_eq_of_common_firstMoments _ _ (fun _ => inferInstance)
+/-- Relabeling the eigenbasis by eigenvalue gives the spectral PVM, even with degeneracies. -/
+theorem eigenbasisPVM_map_spectralPoint (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) :
+    (eigenbasisPVM A).map (spectralPoint A) Measurable.of_discrete = spectralPVM A := by
+  apply PVM.ext
+  refine POVM.eq_of_common_firstMoments _ _ (fun _ => inferInstance)
     (fun _ => inferInstance)
     (fun f => ⟨cfcHom A.2 f.toContinuousMap, cfcHom_predicate A.2 f.toContinuousMap⟩)
-    ?_ ?_ x
+    ?_ ?_
   · intro f x
     let B : { T : H →L[ℂ] H // IsSelfAdjoint T } := ⟨cfcHom A.2 f.toContinuousMap,
       cfcHom_predicate A.2 f.toContinuousMap⟩

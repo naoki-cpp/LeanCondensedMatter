@@ -95,6 +95,15 @@ of `ρ` with weights `wᵢ`, any bounded `A` has expectation
 nonzero weights is at most countable; the basis need not be. If `A` is an observable with
 eigenvalues `Eᵢ` in the same basis, the sum is `∑ᵢ wᵢ Eᵢ`.
 
+## Identifying measurements
+
+`POVM.ext_effect` compares measurable events; `POVM.ext` recovers the same
+operators from the scalar vector measures by Mathlib's complex polarization
+identity `ext_inner_map`. In the [Born API](../../LeanCondensedMatter/QuantumTheory/POVM/Measure.lean),
+`povm_eq_of_bornMeasure_pure_eq` needs only the distributions on unit vectors,
+not equality on all mixed inputs. This identifies a measurement, not its
+post-measurement state update or an unknown input state.
+
 ## Discrete measurements
 
 [`POVM.ofEffects`](../../LeanCondensedMatter/Math/OperatorTheory/POVM/DiscreteMeasure.lean)

@@ -811,8 +811,8 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Scope and assumptions:** Normalization is essential for effects to sum to identity; arbitrary linear combinations are not observables.
 
 - **Gudder.** [Coarse-Graining of Observables](https://arxiv.org/abs/2109.07019).
-  - **Basis and significance:** Section 1, Lemmas 1.3–1.4, describes coarse-graining and preservation of normalization by grouping outcomes.
-  - **Scope and assumptions:** Deterministic grouping is a special case of stochastic postprocessing, not every positive algebra map.
+  - **Basis and significance:** Lemmas 1.3–1.4 describe deterministic relabeling by preimages. [Lemma 2.1](https://arxiv.org/pdf/2109.07019#page=10) uses uniqueness of a POVM from its distributions in all states.
+  - **Scope and assumptions:** The [Lean proof](architecture/quantum-density-theory.md#identifying-measurements) shows that pure inputs suffice. This determines event effects, not an instrument.
 
 - **Watrous.** [The Theory of Quantum Information](https://cs.uwaterloo.ca/~watrous/TQI/TQI.double.pdf).
   - **Basis and significance:** Section 2.3, Proposition 2.40 and Eq. (2.238), provides finite-dimensional operator-calculus conventions for quantum information. The mathematical identities, not a transport model, are relevant.

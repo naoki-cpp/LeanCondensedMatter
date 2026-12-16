@@ -11,7 +11,7 @@ import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 
 A single normalized POVM is defined on an arbitrary measurable outcome space. Scalar
 diagonal measures express weak countable additivity. Discrete effects are singleton
-effects; the countable strongly normalized family constructor lives in `DiscreteMeasure`.
+effects; strongly normalized families need not have a countable index (see `DiscreteMeasure`).
 A PVM is a POVM whose measurable event operators multiply by intersection.
 -/
 
@@ -141,21 +141,36 @@ theorem hasSum_inner_apply [Countable M] [MeasurableSingletonClass M] (P : POVM 
     coe_diagonalExpectationValue_right]
   rfl
 
-/-- All effects are determined by the scalar vector measures. -/
-theorem effect_eq_of_vectorMeasure_eq (P Q : POVM H M)
-    (h : ∀ x, P.vectorMeasure x = Q.vectorMeasure x) (s : Set M) :
-    P.effect s = Q.effect s := by
-  by_cases hs : MeasurableSet s
-  · refine ContinuousLinearMap.coe_injective ((ext_inner_map _ _).mp fun x => ?_)
-    change inner ℂ (P.effect s x) x = inner ℂ (Q.effect s x) x
-    rw [P.effect_diagonal x s hs, Q.effect_diagonal x s hs, h x]
-  · rw [P.effect_nonmeasurable s hs, Q.effect_nonmeasurable s hs]
+/-- Scalar vector measures determine the entire POVM by complex polarization. -/
+@[ext]
+theorem ext {P Q : POVM H M} (h : ∀ x, P.vectorMeasure x = Q.vectorMeasure x) : P = Q := by
+  have he : P.eventLinear = Q.eventLinear := by
+    funext s hs
+    apply (ext_inner_map _ _).mp
+    intro x
+    rw [P.eventLinear_diagonal, Q.eventLinear_diagonal, h x]
+  cases P
+  cases Q
+  congr
+  exact funext h
+
+/-- It suffices to compare event effects on measurable sets. -/
+theorem ext_effect {P Q : POVM H M}
+    (h : ∀ s, MeasurableSet s → P.effect s = Q.effect s) : P = Q := by
+  apply POVM.ext
+  intro x
+  ext s hs
+  rw [P.vectorMeasure_apply x s hs, Q.vectorMeasure_apply x s hs]
+  apply congrArg ENNReal.ofReal
+  apply Complex.ofReal_injective
+  rw [coe_diagonalExpectationValue_right, coe_diagonalExpectationValue_right, h s hs]
 
 end POVM
 
 /-! ## Projection-valued measures -/
 
 /-- A normalized projection-valued measure on an arbitrary measurable space. -/
+@[ext (flat := false)]
 structure PVM (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (M : Type*) [MeasurableSpace M] extends POVM H M where
   effect_inter : ∀ s t, MeasurableSet s → MeasurableSet t →
