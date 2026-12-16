@@ -25,9 +25,10 @@ The supplied energy fixes the weights, not the trace notation. Compare
 For summable grand-canonical weights, group by particle number:
 `Ξ = ∑ₙ zⁿ Zₙ`, `pₙ = zⁿ Zₙ / Ξ`, `∑ₙ pₙ = 1` with `z = exp(βμ)`.
 
-`SecondQuantization.Common.Thermal.GrandCanonicalSectorDecomposition` proves canonical summability
-on every sector. Conditioning on a **nonempty** sector gives its canonical law;
-an empty sector has weight zero and needs no normalized state. See
+`SecondQuantization.Common.Thermal.GrandCanonicalSectorDecomposition` proves
+convergence of both sector series and canonical summability on every sector.
+Conditioning on a **nonempty** sector gives its canonical law; an empty sector
+has weight zero and needs no normalized state. See
 [Princeton PHY 511, Lecture 10, Eqs. (2), (9)–(12)](https://bernevig.lab.princeton.edu/teaching/phy511-week05.pdf#page=15).
 
 `SecondQuantization.Common.Thermal.CanonicalFullFock` constructs `ρₙ` from sector weights extended
@@ -41,8 +42,11 @@ Separate convergence proofs distinguish operator-norm convergence of `∑ₙ p�
 to `ρ` from convergence of the expectation series. The latter follows by
 regrouping the absolutely summable diagonal, not by trace continuity in operator norm.
 
-Sector moments require integrability, proved for the [free-fermion first moment](completed-space-and-infinite-mode.md#thermal-boundary).
-A mean number need not select a sector; conservation does not imply equilibration.
+The first-moment identity `⟨N⟩ = ∑ₙ n pₙ` requires both a normalizable state
+and summable number-weighted probabilities. Outside that domain, Lean's total
+sums can return zero without any normalized law. The [free-fermion first moment](completed-space-and-infinite-mode.md#thermal-boundary)
+follows from its partition-sum condition. A mean number need not select a
+sector; conservation does not imply equilibration.
 
 ## Generic pairing recursion
 

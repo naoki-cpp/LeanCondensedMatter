@@ -51,13 +51,11 @@ theorem grandCanonicalParticleNumberIntegrable_of_gibbsSummable
     rw [mul_comm]
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast n.card.lt_two_pow_self.le)
       (Finset.prod_nonneg fun _ _ => eigenbasisBoltzmannWeight_nonneg _ _ _)
-  have hE : Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ = fermionEnergy ξ :=
-    funext (Common.grandCanonicalEnergy_eq_shifted ε μ)
-  unfold Common.GrandCanonicalParticleNumberIntegrable
-  simp only [eigenbasisGibbsProbability, hE, mul_assoc]
-  refine ((hN.mul_left (eigenbasisPartitionFunction (fermionEnergy ξ) β)⁻¹).norm).congr ?_
-  intro n
-  rw [← particleNumber_eq_card n]
+  refine ⟨hsum, ?_⟩
+  simp only [eigenbasisGibbsProbability, funext (Common.grandCanonicalEnergy_eq_shifted ε μ),
+    mul_assoc]
+  exact (hN.mul_left (eigenbasisPartitionFunction (fermionEnergy ξ) β)⁻¹).congr
+    fun n => by rw [← particleNumber_eq_card n]; rfl
 
 /-- The diagonal matrix elements of the actual completed Gibbs density operator composed with the
 completed total-number operator sum to the real spectral expectation. -/

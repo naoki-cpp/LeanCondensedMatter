@@ -676,6 +676,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.grandCanonicalGibbsSummable_shift_iff` — The equivalence transports the existence hypothesis required to construct the shifted Gibbs state.
 - `SecondQuantization.Common.grandCanonicalPartitionFunction_shift_invariant` — The grand partition function is independent of the common energy origin without a summability premise.
 - `SecondQuantization.Common.hasSum_dysonTwoInsertionTraceCoeff` — Identifies the ordered three-interval Dyson convolution with the unnormalized thermal trace for two noncommuting insertions.
+- `SecondQuantization.Common.hasSum_grandCanonicalParticleNumber_sector` — Regroups the finite mean particle number of a normalizable grand-canonical Gibbs law into the number-weighted sector series.
+- `SecondQuantization.Common.hasSum_grandCanonicalPartitionFunction_sector` — Convergent decomposition of the grand partition function into fugacity-weighted canonical sums, including empty sectors.
+- `SecondQuantization.Common.hasSum_grandCanonicalSectorProbability` — Certifies a unit-mass distribution over particle-number sectors under an explicitly summable Gibbs weight.
 - `SecondQuantization.Common.interactionSectorComponentEquiv_fst` — Identifies the first projection of the sector decomposition with the actual graph component of the ambient interaction vertex.
 - `SecondQuantization.Common.interactionSector_eq_filter` — Converts right-summand membership into the ambient filter used by external insertion block connectivity.
 - `SecondQuantization.Common.prod_eq_prod_interactionSectors` — Factors vertex weights by connected component while preserving their ambient subtype for mixed-order diagrams.

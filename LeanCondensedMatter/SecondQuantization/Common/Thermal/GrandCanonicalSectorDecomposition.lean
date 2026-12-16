@@ -8,9 +8,9 @@ set_option linter.style.header false
 For fugacity `z = exp (β μ)`, the grand partition function is `Ξ = ∑' N, z^N Z_N`.
 The probability of particle number `N` is `z^N Z_N / Ξ`; conditional on a nonempty
 sector the distribution is canonical. See Princeton PHY 511, Week 5, Lecture 10,
-Eqs. (2), (9)–(12). Here summability justifies grouping the occupation basis by
-particle number. Empty sectors contribute zero; no finite-mode or CCR/CAR
-hypothesis is required.
+Eqs. (2), (9)–(12), and the first sum in (35). Summability justifies grouping
+by particle number; empty sectors contribute zero. No finite-mode or CCR/CAR
+hypothesis or fugacity differentiation is needed.
 -/
 
 namespace SecondQuantization
@@ -104,24 +104,20 @@ private theorem grandCanonicalBoltzmannWeight_tsum_sector
   rw [tsum_mul_left]
   rfl
 
-/-- The grand-canonical partition function is the sum of canonical sector
-partition functions weighted by powers of the fugacity, including empty sectors. -/
-theorem grandCanonicalPartitionFunction_eq_tsum_sector
-    (ε : Mode → ℝ) (β μ : ℝ)
-    (hsum : EigenbasisGibbsSummable
+/-- The fugacity-weighted canonical partition functions sum to the grand
+partition function, including empty sectors. -/
+theorem hasSum_grandCanonicalPartitionFunction_sector
+    (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (grandCanonicalEnergy (Config := Config) ε μ) β) :
-    grandCanonicalPartitionFunction (Config := Config) ε β μ =
-      ∑' N : ℕ, Real.exp (β * μ) ^ N *
-        canonicalPartitionFunction (Config := Config) ε β N := by
-  exact ((eigenbasisBoltzmannWeight_summable _ _ hsum).hasSum.tsum_fiberwise
-    (particleNumber (Mode := Mode) (Config := Config))).tsum_eq.symm.trans
-      (tsum_congr (grandCanonicalBoltzmannWeight_tsum_sector (Config := Config) ε β μ))
+    HasSum (fun N : ℕ => Real.exp (β * μ) ^ N *
+      canonicalPartitionFunction (Config := Config) ε β N)
+      (grandCanonicalPartitionFunction (Config := Config) ε β μ) :=
+  ((eigenbasisBoltzmannWeight_summable _ _ hsum).hasSum.tsum_fiberwise
+    (particleNumber (Mode := Mode) (Config := Config))).congr_fun
+      fun N => (grandCanonicalBoltzmannWeight_tsum_sector ε β μ N).symm
 
-/-- The probability of a sharp-number sector is the sum of grand-canonical
-occupation probabilities in that sector, including when it is empty.
-This identifies the scalar sector distribution without constructing a
-normalized canonical density operator. -/
-theorem grandCanonicalSectorProbability_eq_tsum
+/-- Scalar regrouping identity, independent of normalizability. -/
+private theorem grandCanonicalSectorProbability_eq_tsum
     (ε : Mode → ℝ) (β μ : ℝ) (N : ℕ) :
     grandCanonicalSectorProbability (Config := Config) ε β μ N =
       ∑' n : ParticleNumberSector Mode Config N,
@@ -130,13 +126,15 @@ theorem grandCanonicalSectorProbability_eq_tsum
     div_eq_inv_mul, ← tsum_mul_left]
   rfl
 
-/-- Absolute integrability of the grand-canonical particle-number spectral series.
-Normalizability of the Gibbs state alone does not guarantee a finite first moment. -/
+/-- A normalizable state with an integrable particle number. The number-weighted
+terms are nonnegative. Summability of those terms alone would allow a divergent
+partition sum, since Lean totalizes the partition sum and its inverse to zero. -/
 def GrandCanonicalParticleNumberIntegrable
     (ε : Mode → ℝ) (β μ : ℝ) : Prop :=
-  Summable fun c : Config =>
-    ‖eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β c *
-      (particleNumber (Mode := Mode) c : ℝ)‖
+  EigenbasisGibbsSummable (grandCanonicalEnergy (Config := Config) ε μ) β ∧
+    Summable fun c : Config =>
+      eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β c *
+        (particleNumber (Mode := Mode) c : ℝ)
 
 /-- Mean particle number as an occupation-basis spectral sum; valid for bosonic and
 fermionic configurations alike when the explicit first-moment condition holds. -/
@@ -155,7 +153,7 @@ theorem hasSum_grandCanonicalParticleNumberExpectation
         eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β c *
           (particleNumber (Mode := Mode) c : ℝ))
       (grandCanonicalParticleNumberExpectation (Config := Config) ε β μ) :=
-  (Summable.of_norm hint).hasSum
+  hint.2.hasSum
 
 /-- The grand-canonical mean particle number is nonnegative, including when its
 spectral `tsum` is interpreted by Lean outside the integrable domain. -/
@@ -187,31 +185,25 @@ theorem hasSum_grandCanonicalObservable_mul_sectorProbability
   intro n
   simp only [n.property, mul_comm]
 
-/-- The first moment of a grand-canonical particle-number distribution is
-the particle-number-weighted occupation-basis sum. The nonnegative count is
-unbounded; absolute integrability is therefore required independently of
-the existence of a normalized Gibbs state. This is statistics-independent. -/
-theorem grandCanonicalParticleNumber_tsum_eq_sector_moment
+/-- Summing the number-weighted sector probabilities gives the mean particle number.
+The unbounded count requires integrability as well as normalization. -/
+theorem hasSum_grandCanonicalParticleNumber_sector
     (ε : Mode → ℝ) (β μ : ℝ)
     (hint : GrandCanonicalParticleNumberIntegrable (Config := Config) ε β μ) :
-    grandCanonicalParticleNumberExpectation (Config := Config) ε β μ =
-      ∑' N : ℕ, (N : ℝ) *
-        grandCanonicalSectorProbability (Config := Config) ε β μ N := by
-  exact (hasSum_grandCanonicalObservable_mul_sectorProbability ε β μ (fun N => (N : ℝ))
-    (hasSum_grandCanonicalParticleNumberExpectation ε β μ hint)).tsum_eq.symm
+    HasSum (fun N : ℕ => (N : ℝ) * grandCanonicalSectorProbability (Config := Config) ε β μ N)
+      (grandCanonicalParticleNumberExpectation (Config := Config) ε β μ) :=
+  hasSum_grandCanonicalObservable_mul_sectorProbability ε β μ (fun N => (N : ℝ))
+    (hasSum_grandCanonicalParticleNumberExpectation ε β μ hint)
 
-/-- The grand-canonical sector probabilities form a normalized distribution
-over all natural particle numbers, with empty sectors assigned probability zero. -/
-theorem grandCanonicalSectorProbability_tsum_eq_one
-    (ε : Mode → ℝ) (β μ : ℝ)
-    (hsum : EigenbasisGibbsSummable
+/-- The grand-canonical sector probabilities sum to one, including empty sectors. -/
+theorem hasSum_grandCanonicalSectorProbability
+    (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (grandCanonicalEnergy (Config := Config) ε μ) β) :
-    (∑' N : ℕ, grandCanonicalSectorProbability (Config := Config) ε β μ N) = 1 := by
-  let : Nonempty Config := ⟨OccupationBasis.vacuum (Mode := Mode) (Config := Config)⟩
-  have h := hasSum_eigenbasisGibbsProbability _ _ hsum
-  simpa only [one_mul] using
-    (hasSum_grandCanonicalObservable_mul_sectorProbability (Config := Config)
-      ε β μ (fun _ => 1) (s := 1) (by simpa only [mul_one] using h)).tsum_eq
+    HasSum (grandCanonicalSectorProbability (Config := Config) ε β μ) 1 := by
+  simpa only [grandCanonicalSectorProbability,
+    div_self (grandCanonicalPartitionFunction_pos ε β μ hsum).ne'] using!
+      (hasSum_grandCanonicalPartitionFunction_sector ε β μ hsum).div_const
+        (grandCanonicalPartitionFunction (Config := Config) ε β μ)
 
 end
 
