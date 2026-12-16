@@ -23,56 +23,23 @@ open scoped ENNReal
 
 noncomputable section
 
-variable {Config : Type*}
+variable {Config Config' : Type*}
 
-private noncomputable def completedReindexLinear (e : Config ≃ Config) :
-    CompletedFock Config →ₗ[ℂ] CompletedFock Config where
-  toFun ψ := by
-    refine ⟨fun c => ψ (e c), ?_⟩
-    apply memℓp_gen
-    have hψ := (lp.memℓp ψ).summable (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
-    simpa [Function.comp_def] using hψ.comp_injective e.injective
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
-/-- Reindex completed Fock amplitudes along a configuration equivalence. -/
-noncomputable def completedReindex (e : Config ≃ Config) :
-    CompletedFock Config →ₗᵢ[ℂ] CompletedFock Config :=
-  { completedReindexLinear e with
-    norm_map' := by
-      intro ψ
-      have hp : 0 < (2 : ℝ≥0∞).toReal := by norm_num
-      rw [lp.norm_eq_tsum_rpow hp, lp.norm_eq_tsum_rpow hp ψ]
-      congr 1
-      exact e.tsum_eq (fun c => ‖ψ c‖ ^ (2 : ℝ≥0∞).toReal) }
-
-@[simp]
-theorem completedReindex_apply (e : Config ≃ Config) (ψ : CompletedFock Config)
-    (c : Config) :
-    completedReindex e ψ c = ψ (e c) :=
+private theorem hasSum_norm_extend (f : Config → Config') (hf : Function.Injective f)
+    (ψ : CompletedFock Config) :
+    HasSum (fun d => ‖Function.extend f ψ 0 d‖ ^ (2 : ℝ≥0∞).toReal)
+      (‖ψ‖ ^ (2 : ℝ≥0∞).toReal) := by
+  convert (hasSum_extend_zero hf).mpr (lp.hasSum_norm (by norm_num) ψ) using 1
+  funext d
+  rw [Function.apply_extend (fun z : ℂ => ‖z‖ ^ (2 : ℝ≥0∞).toReal)]
+  simp [Function.comp_def]
   rfl
 
-@[simp]
-theorem completedReindex_basisState (e : Config ≃ Config) (c : Config) :
-    completedReindex e (completedBasisState c) = completedBasisState (e.symm c) := by
-  classical
-  ext d
-  simp [completedBasisState, lp.single_apply, Pi.single_apply, e.eq_symm_apply]
-
-variable {Config' : Type*}
-
-/-- Zero-extension of completed amplitudes along an injective configuration map. -/
-private noncomputable def completedCoordinateEmbeddingLinear
+/-- Embed completed amplitudes isometrically by zero-extension along an injective configuration map. -/
+noncomputable def completedCoordinateEmbedding
     (f : Config → Config') (hf : Function.Injective f) :
-    CompletedFock Config →ₗ[ℂ] CompletedFock Config' where
-  toFun ψ := by
-    refine ⟨Function.extend f (fun c => ψ c) 0, ?_⟩
-    apply memℓp_gen
-    refine (hf.summable_iff ?_).mp ?_
-    · intro c hc
-      simp [Function.extend_apply' _ _ _ hc]
-    · exact ((lp.memℓp ψ).summable (by norm_num : 0 < (2 : ℝ≥0∞).toReal)).congr
-        fun c => by simp only [Function.comp_apply, hf.extend_apply]
+    CompletedFock Config →ₗᵢ[ℂ] CompletedFock Config' where
+  toFun ψ := ⟨Function.extend f ψ 0, memℓp_gen (hasSum_norm_extend f hf ψ).summable⟩
   map_add' ψ φ := by
     apply Subtype.ext
     have h := Function.extend_add f ψ φ (0 : Config' → ℂ) 0
@@ -83,28 +50,10 @@ private noncomputable def completedCoordinateEmbeddingLinear
     have h := Function.extend_smul a f ψ (0 : Config' → ℂ)
     rw [smul_zero] at h
     exact h
-
-/-- Embed completed amplitudes isometrically by zero-extension along an injective configuration map. -/
-noncomputable def completedCoordinateEmbedding
-    (f : Config → Config') (hf : Function.Injective f) :
-    CompletedFock Config →ₗᵢ[ℂ] CompletedFock Config' :=
-  { completedCoordinateEmbeddingLinear f hf with
-    norm_map' := by
-      intro ψ
-      have hp : 0 < (2 : ℝ≥0∞).toReal := by norm_num
-      rw [lp.norm_eq_tsum_rpow hp, lp.norm_eq_tsum_rpow hp ψ]
-      congr 1
-      rw [← hf.tsum_eq]
-      · apply tsum_congr
-        intro c
-        change ‖Function.extend f (fun d => ψ d) 0 (f c)‖ ^ _ = _
-        rw [hf.extend_apply]
-      · intro c hc
-        by_contra h
-        apply hc
-        change ‖Function.extend f (fun d => ψ d) 0 c‖ ^ (2 : ℝ≥0∞).toReal = 0
-        rw [Function.extend_apply' _ _ _ h]
-        simp }
+  norm_map' ψ := by
+    have hp : 0 < (2 : ℝ≥0∞).toReal := by norm_num
+    apply (Real.rpow_left_inj (norm_nonneg _) (norm_nonneg _) hp.ne').mp
+    exact (lp.hasSum_norm hp _).unique (hasSum_norm_extend f hf ψ)
 
 @[simp]
 theorem completedCoordinateEmbedding_apply
@@ -120,15 +69,23 @@ theorem completedCoordinateEmbedding_basisState
     completedCoordinateEmbedding f hf (completedBasisState c) =
       completedBasisState (f c) := by
   classical
-  ext d
-  rw [completedCoordinateEmbedding_apply]
-  by_cases hd : d ∈ Set.range f
-  · rcases hd with ⟨q, rfl⟩
-    rw [hf.extend_apply]
-    simp [completedBasisState, lp.single_apply, Pi.single_apply, hf.eq_iff]
-  · have hne : d ≠ f c := fun h => hd ⟨c, h.symm⟩
-    rw [Function.extend_apply' _ _ _ hd]
-    simp [completedBasisState_apply_of_ne hne]
+  exact Subtype.ext (hf.extend_single c (1 : ℂ))
+
+/-- Reindex amplitudes by `e`. Basis states move along its inverse. -/
+noncomputable def completedReindex (e : Config ≃ Config) :
+    CompletedFock Config →ₗᵢ[ℂ] CompletedFock Config :=
+  completedCoordinateEmbedding e.symm e.symm.injective
+
+@[simp]
+theorem completedReindex_apply (e : Config ≃ Config) (ψ : CompletedFock Config)
+    (c : Config) :
+    completedReindex e ψ c = ψ (e c) :=
+  Equiv.extend_apply (f := e.symm) ψ 0 c
+
+@[simp]
+theorem completedReindex_basisState (e : Config ≃ Config) (c : Config) :
+    completedReindex e (completedBasisState c) = completedBasisState (e.symm c) :=
+  completedCoordinateEmbedding_basisState e.symm e.symm.injective c
 
 /-- Pull completed amplitudes back along an injective configuration map.
 
@@ -169,9 +126,9 @@ theorem completedCoordinatePullback_basisState_of_image
     (f : Config → Config') (hf : Function.Injective f) (c : Config) :
     completedCoordinatePullback f hf (completedBasisState (f c)) =
       completedBasisState c := by
-  classical
-  ext d
-  simp [completedBasisState, lp.single_apply, Pi.single_apply, hf.eq_iff]
+  rw [← completedCoordinateEmbedding_basisState f hf c]
+  exact DFunLike.congr_fun (completedCoordinateEmbedding f hf).adjoint_comp_self
+    (completedBasisState c)
 
 /-- Pulling back a basis state outside the image of an injective configuration map
 gives zero. -/
@@ -180,11 +137,10 @@ theorem completedCoordinatePullback_basisState_of_not_mem
     (f : Config → Config') (hf : Function.Injective f)
     (d : Config') (hd : d ∉ Set.range f) :
     completedCoordinatePullback f hf (completedBasisState d) = 0 := by
-  classical
   ext c
   rw [completedCoordinatePullback_apply]
   have hne : f c ≠ d := fun h => hd ⟨c, h⟩
-  simp [completedBasisState_apply_of_ne hne]
+  exact completedBasisState_apply_of_ne hne
 
 @[simp]
 theorem completedCoordinateEmbedding_adjoint
