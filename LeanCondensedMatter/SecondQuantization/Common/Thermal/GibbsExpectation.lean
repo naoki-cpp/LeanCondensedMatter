@@ -51,15 +51,9 @@ theorem gibbsExpectation_eq_tsum
     gibbsExpectation energy β hsum A =
       ∑' c : Config, (eigenbasisGibbsProbability energy β c : ℂ) *
         inner ℂ (completedBasisState c) (A (completedBasisState c)) := by
-  change (eigenbasisGibbsDensityOperator
-    (completedHilbertBasis (Config := Config)) energy β hsum).expectation A = _
-  rw [(eigenbasisGibbsDensityOperator
-    (completedHilbertBasis (Config := Config)) energy β hsum).expectation_eq_tsum_diagonal
-      A (completedHilbertBasis (Config := Config))
-      (eigenbasisGibbsProbability energy β)
-      (eigenbasisGibbsDensityOperator_apply_basis
-        (completedHilbertBasis (Config := Config)) energy β hsum)]
-  simp only [completedHilbertBasis_apply]
+  let ρ := eigenbasisGibbsDensityOperator completedHilbertBasis energy β hsum
+  exact ρ.expectation_eq_tsum_diagonal A completedHilbertBasis (eigenbasisGibbsProbability energy β)
+    (eigenbasisGibbsDensityOperator_apply_basis completedHilbertBasis energy β hsum)
 
 end
 end Common

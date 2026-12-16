@@ -88,16 +88,8 @@ theorem grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical
       (Real.summable_norm_normalizedWeight
         (eigenbasisBoltzmannWeight (grandCanonicalEnergy (Config := Config) ε μ) β)
         hsum)
-  have hop : b.diagonalOp a = ρ.op := by
-    apply ContinuousLinearMap.ext_on
-      (Submodule.dense_iff_topologicalClosure_eq_top.mpr b.dense_span)
-    rintro _ ⟨i, rfl⟩
-    rw [HilbertBasis.diagonalOp_apply_basis b a ha]
-    simpa only [ρ, a, b, completedHilbertBasis_apply] using
-      (grandCanonicalGibbsDensityOperator_apply_basis ε β μ hsum i).symm
-  have hfull : HasSum (fun c : Config => b.diagonalTerm a c) ρ.op :=
-    hop ▸ (show HasSum (b.diagonalTerm a) (b.diagonalOp a) from
-      (HilbertBasis.summable_diagonalTerm b a ha).hasSum)
+  have hfull : HasSum (b.diagonalTerm a) ρ.op :=
+    (HilbertBasis.summable_diagonalTerm b a ha).hasSum
   calc
     ρ.op = ∑' N : ℕ, ∑' n : ParticleNumberSector Mode Config N,
         b.diagonalTerm a n.val :=
@@ -143,12 +135,10 @@ theorem grandCanonicalGibbsDensityOperator_expectation_eq_tsum_canonical
   let f : Config → ℂ := fun c =>
     (eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β c : ℂ) *
       inner ℂ (completedBasisState c) (A (completedBasisState c))
-  have hfull : HasSum f (ρ.expectation A) := by
-    simpa only [f, completedHilbertBasis_apply] using
-      ρ.hasSum_expectation_diagonal A (completedHilbertBasis (Config := Config))
-        (eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β) (fun c => by
-          simpa only [ρ, completedHilbertBasis_apply] using
-            grandCanonicalGibbsDensityOperator_apply_basis ε β μ hsum c)
+  have hfull : HasSum f (ρ.expectation A) :=
+    ρ.hasSum_expectation_diagonal A completedHilbertBasis
+      (eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β)
+      (grandCanonicalGibbsDensityOperator_apply_basis ε β μ hsum)
   calc
     ρ.expectation A = ∑' N : ℕ, ∑' n : ParticleNumberSector Mode Config N,
         f n.val :=

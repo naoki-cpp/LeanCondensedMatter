@@ -52,11 +52,8 @@ theorem canonicalGibbsDensityOperator_apply_basis
       (eigenbasisGibbsProbability
         (fun m : ParticleNumberSector Mode Config N => occupationEnergy ε m.val) β n : ℂ) •
         completedBasisState n := by
-  simpa [canonicalGibbsDensityOperator, completedHilbertBasis_apply] using
-    (eigenbasisGibbsDensityOperator_apply_basis
-      (completedHilbertBasis (Config := ParticleNumberSector Mode Config N))
-      (fun m : ParticleNumberSector Mode Config N => occupationEnergy ε m.val) β hsum n)
-
+  exact eigenbasisGibbsDensityOperator_apply_basis completedHilbertBasis
+    (fun m : ParticleNumberSector Mode Config N => occupationEnergy ε m.val) β hsum n
 
 /-- A uniform one-particle energy shift is constant on a fixed-number sector. -/
 private theorem canonicalSectorEnergy_shift_eq (ε : Mode → ℝ) (N : ℕ) (C : ℝ) :
@@ -97,8 +94,6 @@ theorem canonicalGibbsDensityOperator_shift_invariant
   rw [canonicalGibbsDensityOperator_apply_basis,
     canonicalGibbsDensityOperator_apply_basis]
   rw [canonicalSectorEnergy_shift_eq, eigenbasisGibbsProbability_add_const]
-
-
 
 end
 

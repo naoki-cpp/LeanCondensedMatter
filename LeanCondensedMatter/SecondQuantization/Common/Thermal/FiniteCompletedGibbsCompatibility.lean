@@ -32,27 +32,12 @@ theorem finiteGibbsExpectation_eq_completed_of_algebraicCore
       algebraicToCompleted.comp A) :
     finiteGibbsExpectation energy β A =
       gibbsExpectation energy β (eigenbasisGibbsSummable_of_finite energy β) T := by
-  change
-    (eigenbasisGibbsDensityOperator (finiteHilbertBasis (Config := Config))
-      energy β (eigenbasisGibbsSummable_of_finite energy β)).expectation
-        (finiteHilbertOperatorAlgEquiv A) =
-    (eigenbasisGibbsDensityOperator (completedHilbertBasis (Config := Config))
-      energy β (eigenbasisGibbsSummable_of_finite energy β)).expectation T
-  let e := completedFiniteHilbertEquiv (Config := Config)
-  have hbasis : ∀ n : Config,
-      e (completedHilbertBasis (Config := Config) n) =
-        finiteHilbertBasis (Config := Config) n := by
-    intro n
-    simpa only [completedHilbertBasis_apply, finiteHilbertBasis_apply] using
-      (completedFiniteHilbertEquiv_basisState (Config := Config) n)
-  have htransport :=
-    eigenbasisGibbsDensityOperator_expectation_transport
-      (completedHilbertBasis (Config := Config))
-      (finiteHilbertBasis (Config := Config))
-      energy β (eigenbasisGibbsSummable_of_finite energy β) e hbasis
-      (finiteHilbertOperatorAlgEquiv A)
-  rw [completedOperator_eq_transport_of_algebraicCore A T hcore] at htransport
-  exact htransport
+  rw [← completedOperator_eq_transport_of_algebraicCore A T hcore]
+  refine eigenbasisGibbsDensityOperator_expectation_transport
+    completedHilbertBasis finiteHilbertBasis energy β (eigenbasisGibbsSummable_of_finite energy β)
+    completedFiniteHilbertEquiv ?_ (finiteHilbertOperatorAlgEquiv A)
+  intro n
+  rw [completedHilbertBasis_apply, finiteHilbertBasis_apply, completedFiniteHilbertEquiv_basisState]
 
 end
 end Common
