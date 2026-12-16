@@ -55,10 +55,19 @@ of replacing the history by clean backward evolution. With `M = λ M₀` and
   [`finiteCollision`](../../LeanCondensedMatter/Math/LinearAlgebra/FiniteCollision.lean)
   (compare [Culcer et al., Eq. (27)](https://arxiv.org/pdf/1612.06865#page=6) with an on-shell delta).
   For `‖Vω‖ ≤ M`, replacing `X` by `A` costs at most `4 M² ‖X − A‖/(ℏ²η)` per diagonal
-  entry. The bound is not uniform as `η → 0⁺`. Nor does a diagonal input ensure
-  a diagonal output: set `ℏ = η = 1`, `H₀ = diag(0,1)`, `A = diag(1,0)` and take
-  the two signs of `V = ±[[1,1],[1,−1]]` with equal probability. Substituting
-  in the switched half-line integral gives upper-right entry `−1 − i`.
+  entry. The bound is not uniform as `η → 0⁺`.
+- **Population–coherence decoupling.** Fix the clean energy basis. For each
+  `m ≠ l`, set `c(n) = E[Vₘₙ Vₙₗ]`. The real diagonal and zero-diagonal subspaces
+  are both invariant under the switched Born collision integral **iff**
+  `c(n) = 0` for `n ∉ {m,l}` and `c(m) = c(l)` for every such pair
+  ([`regularizedBornCollisionIntegral_decouples_iff`](../../LeanCondensedMatter/Transport/Disorder/BornCoherence.lean)).
+  This test is independent of the positive switching rate, even at degeneracy.
+  Mathlib’s rank-one projections and orthonormal basis expansion suffice to test
+  individual occupations and reconstruct the output. The criterion concerns the
+  regulated collision term, not the exact disorder-averaged evolution.
+  Centering alone fails: for `ℏ = η = 1`, `H₀ = diag(0,1)`, `A = diag(1,0)`
+  and equiprobable `V = ±[[1,1],[1,−1]]`, the endpoint moments are `1` and
+  `−1`, and the upper-right output is `−1 − i`.
 - **Removing the regulator.** [`tendsto_integral_regularizedBornRate`](../../LeanCondensedMatter/Transport/Analysis/BornTransitionRate.lean) gives `(2π/ℏ) w(0)`
   as `η → 0⁺` for a supplied continuous weight on `[−R,R]`, `R, ℏ > 0`.
   `tendsto_radial_integral_regularizedBornRate` derives the radial Jacobian
@@ -95,7 +104,7 @@ Compare [Piraud et al., Eq. (11)](https://arxiv.org/pdf/1211.5872#page=8),
 [Eqs. (48)–(49)](https://arxiv.org/pdf/1211.5872#page=18), not the continuum diffusion pole.
 The total includes `m = n`, which cancels in loss minus gain. For `f ≡ 1`
 the two sums coincide, even for a single level with a nonzero total.
-This is not a transport rate or a proof that diagonal inputs stay diagonal.
+Neither diagonal identity tests population–coherence decoupling or gives a transport rate.
 
 **Open:** match the continuum on-shell rate to the self-energy using the
 same limiting spectral measure. The [kinetic and DC limits](transport.md#open-targets)

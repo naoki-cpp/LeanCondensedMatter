@@ -616,7 +616,7 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Sign convention:** In arXiv v1, Eq. (9) prints only +i/(2τ) under both labels. Use the retarded plus and advanced minus signs of Eq. (7), consistent with the adjoint relation after [Eq. (8) of the earlier paper](https://arxiv.org/pdf/1504.03658#page=3).
 
 - **Culcer, Sekine and MacDonald.** [Inter-band coherence response to electric fields in crystals](https://doi.org/10.1103/PhysRevB.96.035106).
-  - **Basis and significance:** [Sections IV.A–B](https://arxiv.org/pdf/1612.06865#page=5) give the Born double commutator (24) and resolve the switched integral (26) into on-shell (27) and principal-value (28) terms.
+  - **Basis and significance:** [Sections IV.A–B](https://arxiv.org/pdf/1612.06865#page=5) give the Born double commutator (24) and resolve the switched integral (26) into on-shell (27) and principal-value (28) terms. [Eq. (48)](https://arxiv.org/pdf/1612.06865#page=8) gives the on-shell interband source, not the finite-width decoupling criterion.
   - **Scope and assumptions:** The finite gain-minus-loss sum conserves occupation for balanced row and column sums. This does not imply detailed balance or a continuum Boltzmann limit.
 
 - **Belinschi, Mai and Speicher.** [Analytic subordination theory of operator-valued free additive convolution and the solution of a general random matrix problem](https://arxiv.org/abs/1303.3196).
