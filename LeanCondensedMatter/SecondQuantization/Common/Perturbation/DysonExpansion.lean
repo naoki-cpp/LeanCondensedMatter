@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
 import LeanCondensedMatter.Math.Analysis.Calculus.FinsuppIntegral
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
