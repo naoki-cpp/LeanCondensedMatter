@@ -18,8 +18,15 @@ The shared `Common.exists_bounded_diagonal_extension_iff` characterizes bounded
 extension by uniform boundedness of the **configuration** weights, not just the
 one-particle weights. For general weights `Common.completedDiagonalOperator` acts on the
 maximal domain `{ψ ∈ ℓ² : w ψ ∈ ℓ²}` (pointwise multiplication). It is closed and densely
-defined, and self-adjoint for real weights. Fermionic mode ladders preserve the
-free Hamiltonian domain; their commutators with the Hamiltonian hold there.
+defined, and self-adjoint for real weights.
+
+For this diagonal operator `D`, let `A` be a bounded [weighted composition operator](../../LeanCondensedMatter/SecondQuantization/Common/CompletedSpace/Diagonal.lean):
+`(Aψ)ₙ = aₙ ψ(σ(n))` on a mask and zero elsewhere. If `w(n) = w(σ(n)) + c` on the mask,
+then for `ψ ∈ Dom(D)` the sequence `(w(n) (Aψ)ₙ)ₙ` equals `A D ψ + c A ψ ∈ ℓ²`.
+Thus `A` preserves `Dom(D)` and `[D,A] = c A` there, without requiring a permutation or
+unit-modulus coefficients.
+For [fermionic creation and annihilation](../../LeanCondensedMatter/SecondQuantization/Fermionic/CompletedSpace/ProductDomain.lean)
+the shifts are respectively `+εᵢ` and `−εᵢ` on the free Hamiltonian domain.
 
 ### Unitary lift and generator
 

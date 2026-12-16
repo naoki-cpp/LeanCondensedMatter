@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Diagonal
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators
@@ -8,7 +9,7 @@ set_option linter.style.header false
 # Product domains for completed fermionic operators
 
 The bounded ladder operators preserve the free Hamiltonian's maximal weighted domain.
-The general masked-coordinate shift theorem in Common supplies both domain invariance
+The weighted composition theorem in Common supplies both domain invariance
 and the commutator on that domain; only the fermionic occupation-energy shifts are specialized here.
 -/
 
@@ -47,22 +48,18 @@ theorem completedCreate_mem_completedFreeHamiltonianDomain
     (ε : Mode → ℝ) (i : Mode) {ψ : CompletedFockSpace Mode}
     (hψ : ψ ∈ completedFreeHamiltonianDomain ε) :
     completedCreate i ψ ∈ completedFreeHamiltonianDomain ε :=
-  Common.mem_completedDiagonalDomain_of_maskedReindex
-    (freeHamiltonianWeight ε) (toggleOccupationEquiv i) (fun n => i ∈ n)
-    (fun n => (fermionSign i (toggleOccupation i n) : ℂ)) (ε i : ℂ) (completedCreate i)
-    (completedCreate_apply i) (fun _ h => freeHamiltonianWeight_toggle_of_mem ε h)
-    (fun n => norm_fermionSign_complex i (toggleOccupation i n)) hψ
+  Common.mem_completedDiagonalDomain_of_weightedComposition
+    (freeHamiltonianWeight ε) (ε i : ℂ) (completedCreate i)
+    (completedCreate_apply i) (fun _ h => freeHamiltonianWeight_toggle_of_mem ε h) hψ
 
 /-- Bounded fermionic annihilation preserves the maximal domain of the completed free Hamiltonian. -/
 theorem completedAnnihilate_mem_completedFreeHamiltonianDomain
     (ε : Mode → ℝ) (i : Mode) {ψ : CompletedFockSpace Mode}
     (hψ : ψ ∈ completedFreeHamiltonianDomain ε) :
     completedAnnihilate i ψ ∈ completedFreeHamiltonianDomain ε :=
-  Common.mem_completedDiagonalDomain_of_maskedReindex
-    (freeHamiltonianWeight ε) (toggleOccupationEquiv i) (fun n => i ∉ n)
-    (fun n => (fermionSign i (toggleOccupation i n) : ℂ)) (-(ε i : ℂ)) (completedAnnihilate i)
-    (completedAnnihilate_apply i) (fun _ h => freeHamiltonianWeight_toggle_of_not_mem ε h)
-    (fun n => norm_fermionSign_complex i (toggleOccupation i n)) hψ
+  Common.mem_completedDiagonalDomain_of_weightedComposition
+    (freeHamiltonianWeight ε) (-(ε i : ℂ)) (completedAnnihilate i)
+    (completedAnnihilate_apply i) (fun _ h => freeHamiltonianWeight_toggle_of_not_mem ε h) hψ
 
 /-- The completed free-Hamiltonian creation commutator on its invariant domain. -/
 theorem completedFreeHamiltonian_create_commutator (ε : Mode → ℝ) (i : Mode) :
@@ -72,11 +69,9 @@ theorem completedFreeHamiltonian_create_commutator (ε : Mode → ℝ) (i : Mode
           (fun _ hψ => completedCreate_mem_completedFreeHamiltonianDomain ε i hψ)) -
       (completedCreate i).toLinearMap.comp (completedFreeHamiltonian ε).toFun =
       (ε i : ℂ) • ((completedCreate i).toLinearMap.comp ((completedFreeHamiltonian ε).domain).subtype) :=
-  Common.completedDiagonalOperator_commutator_of_maskedReindex
-    (freeHamiltonianWeight ε) (toggleOccupationEquiv i) (fun n => i ∈ n)
-    (fun n => (fermionSign i (toggleOccupation i n) : ℂ)) (ε i : ℂ) (completedCreate i)
+  Common.completedDiagonalOperator_commutator_of_weightedComposition
+    (freeHamiltonianWeight ε) (ε i : ℂ) (completedCreate i)
     (completedCreate_apply i) (fun _ h => freeHamiltonianWeight_toggle_of_mem ε h)
-    (fun _ hψ => completedCreate_mem_completedFreeHamiltonianDomain ε i hψ)
 
 /-- The completed free-Hamiltonian annihilation commutator on its invariant domain. -/
 theorem completedFreeHamiltonian_annihilate_commutator (ε : Mode → ℝ) (i : Mode) :
@@ -87,11 +82,9 @@ theorem completedFreeHamiltonian_annihilate_commutator (ε : Mode → ℝ) (i : 
       (completedAnnihilate i).toLinearMap.comp (completedFreeHamiltonian ε).toFun =
       (-(ε i : ℂ)) •
         ((completedAnnihilate i).toLinearMap.comp ((completedFreeHamiltonian ε).domain).subtype) :=
-  Common.completedDiagonalOperator_commutator_of_maskedReindex
-    (freeHamiltonianWeight ε) (toggleOccupationEquiv i) (fun n => i ∉ n)
-    (fun n => (fermionSign i (toggleOccupation i n) : ℂ)) (-(ε i : ℂ)) (completedAnnihilate i)
+  Common.completedDiagonalOperator_commutator_of_weightedComposition
+    (freeHamiltonianWeight ε) (-(ε i : ℂ)) (completedAnnihilate i)
     (completedAnnihilate_apply i) (fun _ h => freeHamiltonianWeight_toggle_of_not_mem ε h)
-    (fun _ hψ => completedAnnihilate_mem_completedFreeHamiltonianDomain ε i hψ)
 
 end
 end Fermionic

@@ -180,6 +180,48 @@ theorem completedDiagonalOperator_comp_algebraicCore (w : Config → ℂ) :
       algebraicToCompleted.comp (Finsupp.diagonalOperator w) :=
   rfl
 
+section WeightedComposition
+
+variable (w : Config → ℂ) {σ : Config → Config} {p : Config → Prop} [DecidablePred p]
+    {a : Config → ℂ} (c : ℂ) (A : CompletedFock Config →L[ℂ] CompletedFock Config)
+    (hA : ∀ ψ n, A ψ n = if p n then a n * ψ (σ n) else 0)
+    (hshift : ∀ n, p n → w n = w (σ n) + c)
+
+include hA hshift
+
+private theorem weightedComposition_shift_apply (ψ : (completedDiagonalOperator w).domain)
+    (n : Config) :
+    w n * A ψ n = A (completedDiagonalOperator w ψ) n + c * A ψ n := by
+  by_cases hn : p n
+  · simp only [hA, ite_eq_left hn, completedDiagonalOperator_apply, hshift n hn]
+    ring
+  · simp [hA, hn]
+
+/-- A bounded weighted composition operator preserves the maximal diagonal domain if the
+diagonal weight shifts by a constant on the mask. Neither bijectivity of `σ` nor
+unit modulus of the coefficients is needed: the shifted vector is already in `ℓ²`. -/
+theorem mem_completedDiagonalDomain_of_weightedComposition {ψ : CompletedFock Config}
+    (hψ : ψ ∈ completedDiagonalDomain w) :
+    A ψ ∈ completedDiagonalDomain w := by
+  rw [mem_completedDiagonalDomain_iff]
+  let x : (completedDiagonalOperator w).domain := ⟨ψ, hψ⟩
+  convert lp.memℓp (A (completedDiagonalOperator w x) + c • A ψ) using 1
+  exact funext (weightedComposition_shift_apply w c A hA hshift x)
+
+/-- The commutator with a weighted composition operator equals its constant weight shift
+times the operator, as an identity of maps on the maximal diagonal domain. -/
+theorem completedDiagonalOperator_commutator_of_weightedComposition :
+    (completedDiagonalOperator w).toFun.comp
+        (A.toLinearMap.restrict (p := (completedDiagonalOperator w).domain)
+          (q := (completedDiagonalOperator w).domain)
+          (fun _ h => mem_completedDiagonalDomain_of_weightedComposition w c A hA hshift h)) -
+      A.toLinearMap.comp (completedDiagonalOperator w).toFun =
+      c • (A.toLinearMap.comp ((completedDiagonalOperator w).domain).subtype) := by
+  ext ψ n
+  exact sub_eq_iff_eq_add'.2 (weightedComposition_shift_apply w c A hA hshift ψ n)
+
+end WeightedComposition
+
 end
 end Common
 end SecondQuantization
