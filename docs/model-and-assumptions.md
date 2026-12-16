@@ -172,8 +172,9 @@ weights. It does not cover sharp particle-number states.
 - `FiniteHilbertFock Config` is the Euclidean Hilbert realization used when `Config` is finite.
 - `Fermionic.CompletedFockSpace Mode` is the completed Hilbert representation
   `ℓ²(Fermionic.Occupation Mode, ℂ)` and does not require a finite mode type.
-- `Fermionic.algebraicToCompleted` embeds the finite-support fermionic core injectively with dense
-  range while preserving occupation coordinates.
+- For either occupation type, `Common.completedHilbertBasis` consists of the vectors
+  `Common.completedBasisState`. The dense injection `Common.algebraicToCompleted`
+  preserves each finite-support vector's occupation coordinates.
 - `Fermionic.completedNumberOperator` is a bounded occupation-coordinate projection and agrees with
   the algebraic number operator on the full finite-support core.
 - Matrix coefficients in the algebraic layer are coordinate evaluations, not automatically
@@ -239,7 +240,7 @@ and later thermodynamic limits is documented in
 | Energy expectation | `Observable.measurementExpectation` | `QuantumTheory/POVM/SpectralResolution.lean` |
 | Algebraic Fock core | `SecondQuantization.Common.AlgebraicFock` | `SecondQuantization/Common/Algebra/AlgebraicFock.lean` |
 | Completed fermionic Fock space | `SecondQuantization.Fermionic.CompletedFockSpace` | `SecondQuantization/Fermionic/CompletedSpace/Basic.lean` |
-| Algebraic-to-completed Fock inclusion | `SecondQuantization.Fermionic.algebraicToCompleted` | `SecondQuantization/Fermionic/CompletedSpace/Basic.lean` |
+| Algebraic-to-completed Fock inclusion | `SecondQuantization.Common.algebraicToCompleted` | `SecondQuantization/Common/CompletedSpace/Basic.lean` |
 | Completed single-mode number projection | `SecondQuantization.Fermionic.completedNumberOperator` | `SecondQuantization/Fermionic/CompletedSpace/Basic.lean` |
 | Finite Hilbert Fock realization | `SecondQuantization.Common.FiniteHilbertFock` | `SecondQuantization/Common/Algebra/FiniteHilbertOperator.lean` |
 | Finite Gibbs expectation | `SecondQuantization.Common.finiteGibbsExpectation` | `SecondQuantization/Common/Thermal/FiniteGibbsExpectationBridge.lean` |

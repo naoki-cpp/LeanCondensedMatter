@@ -85,9 +85,7 @@ theorem exists_bounded_diagonal_extension_iff (w : Config → ℂ) :
     intro c
     have hvec := diagonal_apply_basisState_of_core hA c
     simp only [ContinuousLinearMap.coe_coe, algebraicToCompleted_basisState] at hvec
-    have hn := (completedHilbertBasis (Config := Config)).orthonormal.1 c
-    rw [completedHilbertBasis_apply] at hn
-    simpa only [hvec, norm_smul, hn, mul_one] using A.le_opNorm (completedBasisState c)
+    simpa only [hvec, norm_smul, norm_completedBasisState, mul_one] using A.le_opNorm (completedBasisState c)
   · rintro ⟨C, hC, hw⟩
     exact ⟨completedBoundedDiagonalOperator w hC hw,
       completedBoundedDiagonalOperator_comp_algebraicToCompleted w hC hw⟩

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
@@ -103,7 +104,7 @@ Its existence is unconditional: the truncated weight is supported on the finite 
 noncomputable def completedFreeModeTruncatedGibbsDensityOperator
     (ε : Mode → ℝ) (β μ : ℝ) (S : Finset Mode) :
     DensityOperator (CompletedFockSpace Mode) :=
-  diagonalDensityOperator completedOccupationHilbertBasis
+  diagonalDensityOperator Common.completedHilbertBasis
     (completedFreeModeTruncatedWeight ε β μ S)
     (completedFreeModeTruncatedWeight_norm_summable ε β μ S)
     (completedFreeModeTruncatedWeight_nonneg ε β μ S)
@@ -112,10 +113,10 @@ noncomputable def completedFreeModeTruncatedGibbsDensityOperator
 /-- The truncated density operator is diagonal with the normalized truncated Gibbs probability. -/
 theorem completedFreeModeTruncatedGibbsDensityOperator_apply_basis
     (ε : Mode → ℝ) (β μ : ℝ) (S : Finset Mode) (n : Occupation Mode) :
-    (completedFreeModeTruncatedGibbsDensityOperator ε β μ S).op (completedBasisState n) =
-      (completedFreeModeTruncatedGibbsProbability ε β μ S n : ℂ) • completedBasisState n := by
-  rw [← completedOccupationHilbertBasis_apply]
-  exact diagonalDensityOperator_apply_basis completedOccupationHilbertBasis
+    (completedFreeModeTruncatedGibbsDensityOperator ε β μ S).op (Common.completedBasisState n) =
+      (completedFreeModeTruncatedGibbsProbability ε β μ S n : ℂ) • Common.completedBasisState n := by
+  rw [← Common.completedHilbertBasis_apply]
+  exact diagonalDensityOperator_apply_basis Common.completedHilbertBasis
     (completedFreeModeTruncatedWeight ε β μ S)
     (completedFreeModeTruncatedWeight_norm_summable ε β μ S)
     (completedFreeModeTruncatedWeight_nonneg ε β μ S)
@@ -141,7 +142,7 @@ theorem tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation
     Tendsto (fun S : Finset Mode =>
       (completedFreeModeTruncatedGibbsDensityOperator ε β μ S).expectation) atTop
       (𝓝 (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation) := by
-  let b := completedOccupationHilbertBasis (Mode := Mode)
+  let b := Common.completedHilbertBasis (Config := Occupation Mode)
   let v (n : Occupation Mode) := (QuantumTheory.pure (H := CompletedFockSpace Mode)
     ⟨b n, by rw [Metric.mem_sphere, dist_zero_right]; exact b.orthonormal.1 n⟩).expectation
   have hs (w : Occupation Mode → ℝ) (hw : Summable fun n => ‖w n‖) :

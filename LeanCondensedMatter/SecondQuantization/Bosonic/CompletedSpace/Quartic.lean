@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition
 import LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
@@ -24,6 +25,8 @@ description of the quartic operators is asserted.
 
 namespace SecondQuantization
 namespace Bosonic
+
+open Common (algebraicToCompleted)
 
 noncomputable section
 

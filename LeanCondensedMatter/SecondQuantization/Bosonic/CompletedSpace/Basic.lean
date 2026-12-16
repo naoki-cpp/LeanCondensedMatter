@@ -11,42 +11,14 @@ bosonic occupation configurations:
 
 `ℓ²(Bosonic.Occupation Mode, ℂ)`.
 
-Only the canonical completed basis and the dense algebraic inclusion are exposed here. Bosonic
-creation and annihilation operators remain unbounded in this representation and are therefore not
-packaged as continuous linear maps.
+The canonical basis and dense inclusion come from `Common.CompletedSpace.Basic`.
+The unbounded bosonic ladders use their own maximal domains.
 -/
 
-namespace SecondQuantization
-namespace Bosonic
-
-noncomputable section
+namespace SecondQuantization.Bosonic
 
 /-- The completed bosonic Fock space. -/
-abbrev CompletedFockSpace (Mode : Type*) :=
+noncomputable abbrev CompletedFockSpace (Mode : Type*) :=
   Common.CompletedFock (Occupation Mode)
 
-variable {Mode : Type*}
-
-/-- The canonical occupation-basis vector in completed bosonic Fock space. -/
-noncomputable def completedBasisState (n : Occupation Mode) : CompletedFockSpace Mode :=
-  Common.completedBasisState n
-
-/-- The canonical occupation Hilbert basis of completed bosonic Fock space. -/
-noncomputable def completedOccupationHilbertBasis :
-    HilbertBasis (Occupation Mode) ℂ (CompletedFockSpace Mode) :=
-  Common.completedHilbertBasis
-
-@[simp]
-theorem completedOccupationHilbertBasis_apply (n : Occupation Mode) :
-    completedOccupationHilbertBasis (Mode := Mode) n = completedBasisState n := by
-  simpa [completedOccupationHilbertBasis, completedBasisState] using
-    (Common.completedHilbertBasis_apply (Config := Occupation Mode) n)
-
-/-- The coordinate-preserving inclusion of algebraic bosonic Fock space into its `ℓ²` completion. -/
-noncomputable def algebraicToCompleted :
-    FockSpace Mode →ₗ[ℂ] CompletedFockSpace Mode :=
-  Common.algebraicToCompleted
-
-end
-end Bosonic
-end SecondQuantization
+end SecondQuantization.Bosonic

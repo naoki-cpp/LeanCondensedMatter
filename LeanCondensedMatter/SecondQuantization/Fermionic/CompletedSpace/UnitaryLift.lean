@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.SmearedField
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Annihilation
@@ -19,6 +20,8 @@ their completed Fock spaces (Dereziński, §5.2). The ordered mode types may dif
 -/
 
 namespace SecondQuantization.Fermionic
+
+open Common (completedBasisState)
 
 noncomputable section
 
@@ -99,10 +102,10 @@ private theorem completedExterior_denseRange :
   classical
   change Dense (LinearMap.range (completedExterior (Mode := Mode)) : Set (CompletedFockSpace Mode))
   apply Submodule.dense_iff_topologicalClosure_eq_top.mpr
-  refine top_unique ((completedOccupationHilbertBasis (Mode := Mode)).dense_span.ge.trans
+  refine top_unique ((Common.completedHilbertBasis (Config := Occupation Mode)).dense_span.ge.trans
     (Submodule.topologicalClosure_mono (Submodule.span_le.mpr ?_)))
   rintro _ ⟨n, rfl⟩
-  rw [completedOccupationHilbertBasis_apply]
+  rw [Common.completedHilbertBasis_apply]
   change ∃ x, completedExterior x = completedBasisState n
   induction n using Finset.induction_on with
   | empty =>
@@ -128,8 +131,7 @@ private def exteriorUnitary (e : Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common
 
 private theorem norm_completedExterior_one : ‖completedExterior (Mode := Mode) 1‖ = 1 := by
   rw [← (algebraMap ℂ (AlgebraicFock (Common.CompletedFock Mode))).map_one,
-    completedExterior_algebraMap, one_smul, ← completedOccupationHilbertBasis_apply]
-  exact completedOccupationHilbertBasis.orthonormal.1 _
+    completedExterior_algebraMap, one_smul, Common.norm_completedBasisState]
 
 private theorem norm_completedExterior_map
     (e : Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Target)

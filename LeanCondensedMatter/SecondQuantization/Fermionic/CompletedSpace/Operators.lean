@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateIsometry
@@ -16,16 +17,11 @@ The bounded maps agree with the ladders on the dense core and are Hilbert adjoin
 namespace SecondQuantization
 namespace Fermionic
 
+open Common (algebraicToCompleted completedBasisState)
+
 noncomputable section
 
-variable {Mode : Type*}
-
-private theorem algebraicToCompleted_basisState' (n : Occupation Mode) :
-    algebraicToCompleted (basisState n) = completedBasisState n := by
-  simpa [algebraicToCompleted, basisState, completedBasisState] using
-    (Common.algebraicToCompleted_basisState (Config := Occupation Mode) n)
-
-variable [LinearOrder Mode]
+variable {Mode : Type*} [LinearOrder Mode]
 
 theorem norm_fermionSign_complex (i : Mode) (n : Occupation Mode) :
     ‖(fermionSign i n : ℂ)‖ = 1 := by
@@ -77,23 +73,17 @@ theorem completedAnnihilate_apply (i : Mode) (ψ : CompletedFockSpace Mode)
 private theorem completedSignedToggle_basisState (i : Mode) (n : Occupation Mode) :
     completedSignedToggle i (completedBasisState n) =
       (fermionSign i n : ℂ) • completedBasisState (toggleOccupation i n) := by
-  change
-    Common.completedPhaseMultiplier
-        (fun m : Occupation Mode => (fermionSign i (toggleOccupation i m) : ℂ))
-        (fun m => norm_fermionSign_complex i (toggleOccupation i m))
-        (Common.completedReindex (toggleOccupationEquiv i) (completedBasisState n)) =
-      (fermionSign i n : ℂ) • completedBasisState (toggleOccupation i n)
-  simp only [completedBasisState]
-  rw [Common.completedReindex_basisState, toggleOccupationEquiv_symm]
-  rw [Common.completedPhaseMultiplier_basisState, toggleOccupationEquiv_apply]
-  rw [toggleOccupation_involutive]
+  simp only [completedSignedToggle, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
+    LinearIsometry.coe_toContinuousLinearMap, Common.completedReindex_basisState,
+    toggleOccupationEquiv_symm, Common.completedPhaseMultiplier_basisState,
+    toggleOccupationEquiv_apply, toggleOccupation_involutive i n]
 
 @[simp]
 theorem completedCreate_basisState_of_mem {i : Mode} {n : Occupation Mode} (hi : i ∈ n) :
     completedCreate i (completedBasisState n) = 0 := by
   rw [completedCreate, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
     completedSignedToggle_basisState, map_smul]
-  simp [completedBasisState, Common.completedCoordinateProjection_basisState, hi, removeOccupation]
+  simp [hi, removeOccupation]
 
 @[simp]
 theorem completedCreate_basisState_of_not_mem {i : Mode} {n : Occupation Mode} (hi : i ∉ n) :
@@ -101,14 +91,14 @@ theorem completedCreate_basisState_of_not_mem {i : Mode} {n : Occupation Mode} (
       (fermionSign i n : ℂ) • completedBasisState (insertOccupation i n) := by
   rw [completedCreate, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
     completedSignedToggle_basisState, map_smul]
-  simp [completedBasisState, Common.completedCoordinateProjection_basisState, hi, insertOccupation]
+  simp [hi, insertOccupation]
 
 @[simp]
 theorem completedAnnihilate_basisState_of_not_mem {i : Mode} {n : Occupation Mode} (hi : i ∉ n) :
     completedAnnihilate i (completedBasisState n) = 0 := by
   rw [completedAnnihilate, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
     completedSignedToggle_basisState, map_smul]
-  simp [completedBasisState, Common.completedCoordinateProjection_basisState, hi, insertOccupation]
+  simp [hi, insertOccupation]
 
 @[simp]
 theorem completedAnnihilate_basisState_of_mem {i : Mode} {n : Occupation Mode} (hi : i ∈ n) :
@@ -116,7 +106,7 @@ theorem completedAnnihilate_basisState_of_mem {i : Mode} {n : Occupation Mode} (
       (fermionSign i n : ℂ) • completedBasisState (removeOccupation i n) := by
   rw [completedAnnihilate, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
     completedSignedToggle_basisState, map_smul]
-  simp [completedBasisState, Common.completedCoordinateProjection_basisState, hi, removeOccupation]
+  simp [hi, removeOccupation]
 
 /-! ## Compatibility with the algebraic core and adjoints -/
 
@@ -126,13 +116,9 @@ theorem completedCreate_comp_algebraicToCompleted (i : Mode) :
       algebraicToCompleted.comp (create i) := by
   apply Common.linearMap_ext_basisState
   intro n
-  change completedCreate i (algebraicToCompleted (basisState n)) =
-    algebraicToCompleted (create i (basisState n))
-  rw [algebraicToCompleted_basisState' n]
-  by_cases hi : i ∈ n
-  · simp [create_basisState_of_mem hi, completedCreate_basisState_of_mem hi]
-  · simp only [create_basisState_of_not_mem hi, completedCreate_basisState_of_not_mem hi,
-      map_smul, algebraicToCompleted_basisState']
+  simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe, create_basisState_eq,
+    map_smul, Common.algebraicToCompleted_basisState]
+  by_cases hi : i ∈ n <;> simp [hi]
 
 /-- Completed annihilation agrees with algebraic annihilation on every finite-support vector. -/
 theorem completedAnnihilate_comp_algebraicToCompleted (i : Mode) :
@@ -140,13 +126,9 @@ theorem completedAnnihilate_comp_algebraicToCompleted (i : Mode) :
       algebraicToCompleted.comp (annihilate i) := by
   apply Common.linearMap_ext_basisState
   intro n
-  change completedAnnihilate i (algebraicToCompleted (basisState n)) =
-    algebraicToCompleted (annihilate i (basisState n))
-  rw [algebraicToCompleted_basisState' n]
-  by_cases hi : i ∈ n
-  · simp only [annihilate_basisState_of_mem hi, completedAnnihilate_basisState_of_mem hi,
-      map_smul, algebraicToCompleted_basisState']
-  · simp [annihilate_basisState_of_not_mem hi, completedAnnihilate_basisState_of_not_mem hi]
+  simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe, annihilate_basisState_eq,
+    map_smul, Common.algebraicToCompleted_basisState]
+  by_cases hi : i ∈ n <;> simp [hi]
 
 /-- Completed creation and annihilation are Hilbert adjoints for arbitrary mode types. -/
 @[simp]
@@ -156,7 +138,7 @@ theorem star_completedCreate (i : Mode) : star (completedCreate i) = completedAn
   ext m
   change (star (completedCreate i) (completedBasisState n)) m =
     (completedAnnihilate i (completedBasisState n)) m
-  rw [← inner_completedBasisState_left, ← inner_completedBasisState_left,
+  rw [← Common.inner_completedBasisState_left, ← Common.inner_completedBasisState_left,
     ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right,
     ← inner_conj_symm]
   have hcore (T : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode)
@@ -165,12 +147,9 @@ theorem star_completedCreate (i : Mode) : star (completedCreate i) = completedAn
       (p q : Occupation Mode) :
       inner ℂ (completedBasisState p) (T (completedBasisState q)) =
         Common.matrixCoeff A p q := by
-    have hq := congrArg (fun f : OccupationFock Mode →ₗ[ℂ] CompletedFockSpace Mode =>
-      f (basisState q)) h
-    simp only [LinearMap.comp_apply, algebraicToCompleted_basisState'] at hq
-    change T (completedBasisState q) = algebraicToCompleted (A (basisState q)) at hq
-    rw [hq, inner_completedBasisState_left]
-    rfl
+    rw [Common.inner_completedBasisState_left, ← Common.algebraicToCompleted_basisState]
+    exact congrArg (fun v : CompletedFockSpace Mode => v p)
+      (LinearMap.congr_fun h (basisState q))
   rw [hcore _ _ (completedCreate_comp_algebraicToCompleted i),
     hcore _ _ (completedAnnihilate_comp_algebraicToCompleted i)]
   exact star_matrixCoeff_create_eq_matrixCoeff_annihilate i m n

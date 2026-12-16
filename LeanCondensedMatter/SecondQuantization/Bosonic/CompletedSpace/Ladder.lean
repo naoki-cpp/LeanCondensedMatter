@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation
 import LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateIsometry
@@ -25,6 +26,8 @@ namespace SecondQuantization
 namespace Bosonic
 
 open scoped ENNReal
+
+open Common (algebraicToCompleted completedBasisState)
 
 noncomputable section
 
@@ -164,7 +167,7 @@ theorem completedCreate_basisState (i : Mode) (n : Occupation Mode)
           (fun m : Occupation Mode => (Real.sqrt (m i + 1 : ℝ) : ℂ))
           ⟨completedBasisState n, h⟩) =
       _
-  simp only [completedBasisState, Common.completedDiagonalOperator_basisState, map_smul]
+  simp only [Common.completedDiagonalOperator_basisState, map_smul]
   exact congrArg
     (fun z : CompletedFockSpace Mode =>
       (Real.sqrt (n i + 1 : ℝ) : ℂ) • z)
@@ -185,10 +188,10 @@ theorem completedAnnihilate_basisState (i : Mode) (n : Occupation Mode)
           (fun m : Occupation Mode => (Real.sqrt (m i : ℝ) : ℂ))
           ⟨completedBasisState n, h⟩) =
       _
-  simp only [completedBasisState, Common.completedDiagonalOperator_basisState, map_smul]
+  simp only [Common.completedDiagonalOperator_basisState, map_smul]
   by_cases hni : n i = 0
   · simp [hni]
-  · simpa only [completedBasisState, createOccupation_removeOccupation_of_pos hni] using
+  · simpa only [createOccupation_removeOccupation_of_pos hni] using
       congrArg
         (fun z : CompletedFockSpace Mode => (Real.sqrt (n i : ℝ) : ℂ) • z)
         (Common.completedCoordinatePullback_basisState_of_image
@@ -209,7 +212,7 @@ theorem completedCreate_comp_algebraicCore (i : Mode) :
   apply Common.linearMap_ext_basisState
   intro n
   rw [LinearMap.comp_apply algebraicToCompleted, create_basisState_eq, map_smul]
-  erw [algebraicToCompleted, Common.algebraicToCompleted_basisState, LinearMap.comp_apply, core_basis]
+  erw [Common.algebraicToCompleted_basisState, LinearMap.comp_apply, core_basis]
   exact completedCreate_basisState i n (completedBasisState_mem_completedCreateDomain i n)
 
 /-- On the finite-support core, completed bosonic annihilation agrees with the algebraic
@@ -222,7 +225,7 @@ theorem completedAnnihilate_comp_algebraicCore (i : Mode) :
   apply Common.linearMap_ext_basisState
   intro n
   rw [LinearMap.comp_apply algebraicToCompleted, annihilate_basisState_eq, map_smul]
-  erw [algebraicToCompleted, Common.algebraicToCompleted_basisState, LinearMap.comp_apply, core_basis]
+  erw [Common.algebraicToCompleted_basisState, LinearMap.comp_apply, core_basis]
   exact completedAnnihilate_basisState i n (completedBasisState_mem_completedAnnihilateDomain i n)
 
 end

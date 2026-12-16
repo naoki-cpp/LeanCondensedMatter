@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Occupation
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateProjection
 
@@ -10,8 +11,8 @@ The completed fermionic occupation representation is
 `ℓ²(Fermionic.Occupation Mode, ℂ)`, obtained by specializing the generic completed Fock
 construction to fermionic occupation configurations.
 
-This module exposes the canonical Hilbert basis, dense algebraic inclusion, coordinate projections,
-the fermionic single-mode occupation predicate, and strongly convergent finite-mode projections.
+The common basis and dense inclusion are indexed by `Occupation Mode`.
+The single-mode number operator and finite-mode projections use fermionic membership.
 Finite-mode truncation converges as a net indexed by inclusion of finite mode sets.
 -/
 
@@ -27,34 +28,6 @@ abbrev CompletedFockSpace (Mode : Type*) :=
   Common.CompletedFock (Occupation Mode)
 
 variable {Mode : Type*}
-
-/-- The canonical occupation-basis vector in completed fermionic Fock space. -/
-noncomputable def completedBasisState (n : Occupation Mode) : CompletedFockSpace Mode :=
-  Common.completedBasisState n
-
-/-- The canonical occupation Hilbert basis of completed fermionic Fock space. -/
-noncomputable def completedOccupationHilbertBasis :
-    HilbertBasis (Occupation Mode) ℂ (CompletedFockSpace Mode) :=
-  Common.completedHilbertBasis
-
-@[simp]
-theorem completedOccupationHilbertBasis_apply (n : Occupation Mode) :
-    completedOccupationHilbertBasis (Mode := Mode) n = completedBasisState n := by
-  simpa [completedOccupationHilbertBasis, completedBasisState] using
-    (Common.completedHilbertBasis_apply (Config := Occupation Mode) n)
-
-/-- Inner product with a completed occupation basis vector in the first slot evaluates the
-corresponding coordinate. -/
-@[simp]
-theorem inner_completedBasisState_left (n : Occupation Mode) (ψ : CompletedFockSpace Mode) :
-    inner ℂ (completedBasisState n) ψ = ψ n := by
-  simpa [completedBasisState] using
-    (Common.inner_completedBasisState_left (Config := Occupation Mode) n ψ)
-
-/-- The coordinate-preserving inclusion of algebraic fermionic Fock space into its `ℓ²` completion. -/
-noncomputable def algebraicToCompleted :
-    OccupationFock Mode →ₗ[ℂ] CompletedFockSpace Mode :=
-  Common.algebraicToCompleted
 
 /-! ## Finite-mode projections -/
 
@@ -110,9 +83,9 @@ theorem completedNumberOperator_apply (i : Mode) (ψ : CompletedFockSpace Mode)
 /-- The completed number operator acts diagonally on occupation-basis states. -/
 @[simp]
 theorem completedNumberOperator_basisState (i : Mode) (n : Occupation Mode) :
-    completedNumberOperator i (completedBasisState n) =
-      if i ∈ n then completedBasisState n else 0 := by
-  simpa [completedNumberOperator, completedBasisState] using
+    completedNumberOperator i (Common.completedBasisState n) =
+      if i ∈ n then Common.completedBasisState n else 0 := by
+  simpa [completedNumberOperator] using
     (Common.completedCoordinateProjection_basisState
       (Config := Occupation Mode) (fun m : Occupation Mode => i ∈ m) n)
 

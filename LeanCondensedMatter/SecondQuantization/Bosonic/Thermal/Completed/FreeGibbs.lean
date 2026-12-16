@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BoltzmannSummability
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Heat
@@ -23,6 +24,8 @@ namespace Bosonic
 open QuantumTheory
 open ContinuousLinearMap
 
+open Common (completedBasisState)
+
 noncomputable section
 
 variable {Mode : Type*}
@@ -39,10 +42,9 @@ theorem completedFreeHeatOperator_basisState
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 < β) (hε : ∀ i, 0 ≤ ε i)
     (n : Occupation Mode) :
     completedFreeHeatOperator ε β hβ hε (completedBasisState n) =
-      (Real.exp (-β * freeEigenvalue ε n) : ℂ) • completedBasisState n := by
-  simpa [completedFreeHeatOperator, completedBasisState] using
-    (Common.completedDiagonalHeatOperator_basisState
-      (freeEigenvalue ε) β 0 hβ (freeEigenvalue_nonneg ε hε) n)
+      (Real.exp (-β * freeEigenvalue ε n) : ℂ) • completedBasisState n :=
+  Common.completedDiagonalHeatOperator_basisState (freeEigenvalue ε) β 0 hβ
+    (freeEigenvalue_nonneg ε hε) n
 
 /-- The vacuum saturates the heat-operator contraction bound, even for an empty mode type. -/
 theorem norm_completedFreeHeatOperator
@@ -52,9 +54,7 @@ theorem norm_completedFreeHeatOperator
   · simpa [completedFreeHeatOperator] using
       (Common.norm_completedDiagonalHeatOperator_le
         (freeEigenvalue ε) β 0 hβ (freeEigenvalue_nonneg ε hε))
-  · have hv := completedOccupationHilbertBasis.orthonormal.1 (0 : Occupation Mode)
-    rw [completedOccupationHilbertBasis_apply] at hv
-    simpa [freeEigenvalue_eq_finsupp_sum, hv] using
+  · simpa [freeEigenvalue_eq_finsupp_sum] using
       (completedFreeHeatOperator ε β hβ hε).le_opNorm (completedBasisState 0)
 
 /-- Trace class is equivalent to occupation summability, not merely boundedness.
@@ -65,10 +65,10 @@ theorem completedFreeHeatOperator_isTraceClass_iff
     IsTraceClass (completedFreeHeatOperator ε β hβ hε) ↔
       EigenbasisGibbsSummable (freeEigenvalue ε) β := by
   rw [isTraceClass_iff_summable_diagonal_weights
-    completedOccupationHilbertBasis
+    Common.completedHilbertBasis
     (fun n => (eigenbasisBoltzmannWeight (freeEigenvalue ε) β n : ℂ)) (by
       intro n
-      rw [completedOccupationHilbertBasis_apply, completedFreeHeatOperator_basisState]
+      rw [Common.completedHilbertBasis_apply, completedFreeHeatOperator_basisState]
       rfl)]
   simp [EigenbasisGibbsSummable]
 
@@ -91,9 +91,9 @@ theorem grandCanonicalAlgebraicPartition_eq_completedFreeHeatOperator_trace
   exact (heatTrace_eq_eigenbasisPartitionFunction_of_basis_action
     (completedFreeHeatOperator (fun i => ε i - μ) β hβ hg)
     ((completedFreeHeatOperator_isTraceClass_iff _ β hβ hg).2 hs)
-    completedOccupationHilbertBasis (freeEigenvalue (fun i => ε i - μ)) β
+    Common.completedHilbertBasis (freeEigenvalue (fun i => ε i - μ)) β
     (fun n => by
-      rw [completedOccupationHilbertBasis_apply, completedFreeHeatOperator_basisState]
+      rw [Common.completedHilbertBasis_apply, completedFreeHeatOperator_basisState]
       rfl)).symm
 
 end

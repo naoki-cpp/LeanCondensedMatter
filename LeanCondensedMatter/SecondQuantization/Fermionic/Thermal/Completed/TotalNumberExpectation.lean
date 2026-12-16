@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonicalSectorDecomposition
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
@@ -64,10 +65,10 @@ theorem hasSum_grandCanonicalGibbsDensityOperator_totalNumber_diagonal
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β) :
     HasSum
       (fun n : Occupation Mode =>
-        inner ℂ (completedBasisState n)
+        inner ℂ (Common.completedBasisState n)
           ((Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).op
             (completedTotalNumberOperator
-              ⟨completedBasisState n, completedBasisState_mem_completedTotalNumberDomain n⟩)))
+              ⟨Common.completedBasisState n, completedBasisState_mem_completedTotalNumberDomain n⟩)))
       (Common.grandCanonicalParticleNumberExpectation (Config := Occupation Mode) ε β μ : ℂ) := by
   have hcast :=
     (Common.hasSum_grandCanonicalParticleNumberExpectation
@@ -76,13 +77,10 @@ theorem hasSum_grandCanonicalGibbsDensityOperator_totalNumber_diagonal
   simp only [Complex.ofRealCLM_apply] at hcast
   exact HasSum.congr_fun hcast fun n => by
     symm
-    have hnorm : ‖completedBasisState n‖ = 1 := by
-      rw [← completedOccupationHilbertBasis_apply]
-      exact (completedOccupationHilbertBasis (Mode := Mode)).orthonormal.norm_eq_one n
     rw [completedTotalNumberOperator_basisState, map_smul]
-    simp only [completedBasisState] at hnorm ⊢
     rw [Common.grandCanonicalGibbsDensityOperator_apply_basis,
-      inner_smul_right, inner_smul_right, inner_self_eq_norm_sq_to_K, hnorm]
+      inner_smul_right, inner_smul_right, Common.inner_completedBasisState_left,
+      Common.completedBasisState_apply_self]
     norm_num
     ring
 

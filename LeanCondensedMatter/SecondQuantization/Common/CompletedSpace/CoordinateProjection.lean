@@ -72,9 +72,7 @@ theorem norm_completedCoordinateProjection (P : Config → Prop) :
     apply le_antisymm
     · exact norm_completedBoundedDiagonalOperator_le (fun i => if P i then 1 else 0)
         zero_le_one (fun i => by by_cases hi : P i <;> simp [hi])
-    · have hu := (completedHilbertBasis (Config := Config)).orthonormal.1 c
-      rw [completedHilbertBasis_apply] at hu
-      simpa [hc, hu] using (completedCoordinateProjection P).le_opNorm (completedBasisState c)
+    · simpa [hc] using (completedCoordinateProjection P).le_opNorm (completedBasisState c)
   next h =>
     rw [norm_eq_zero]
     exact continuousLinearMap_ext_completedBasis fun c => by simp [not_exists.mp h c]
