@@ -26,22 +26,7 @@ variable {Mode : Type*}
 inductive FieldLabel (Mode : Type*) where
   | annihilation (mode : Mode)
   | creation (mode : Mode)
-  deriving DecidableEq
-
-/-- Field labels are equivalent to two tagged copies of the mode type. -/
-def FieldLabel.equivSum : FieldLabel Mode ≃ Mode ⊕ Mode where
-  toFun
-    | .annihilation i => Sum.inl i
-    | .creation i => Sum.inr i
-  invFun
-    | Sum.inl i => .annihilation i
-    | Sum.inr i => .creation i
-  left_inv x := by cases x <;> rfl
-  right_inv x := by cases x <;> rfl
-
-noncomputable instance FieldLabel.instFintype [Fintype Mode] :
-    Fintype (FieldLabel Mode) :=
-  Fintype.ofEquiv (Mode ⊕ Mode) FieldLabel.equivSum.symm
+  deriving DecidableEq, Fintype
 
 variable {Config : Type*}
 
