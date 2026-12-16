@@ -84,51 +84,6 @@ theorem canonicalFullGibbsDensityOperator_shift_invariant
     canonicalFullGibbsDensityOperator_eq_sector_embedding,
     canonicalGibbsDensityOperator_shift_invariant]
 
-
-/-- A full-Fock canonical Gibbs expectation is its absolutely convergent
-occupation-diagonal series over the fixed-particle-number sector, even when
-the bounded observable does not preserve that sector. -/
-theorem canonicalFullGibbsDensityOperator_expectation_eq_tsum_sector
-    (ε : Mode → ℝ) (β : ℝ) (N : ℕ)
-    [Nonempty (ParticleNumberSector Mode Config N)]
-    (hsum : EigenbasisGibbsSummable
-      (fun n : ParticleNumberSector Mode Config N => occupationEnergy ε n.val) β)
-    (A : CompletedFock Config →L[ℂ] CompletedFock Config) :
-    (canonicalFullGibbsDensityOperator (Config := Config) ε β N hsum).expectation A =
-      ∑' n : ParticleNumberSector Mode Config N,
-        (eigenbasisGibbsProbability
-          (fun m : ParticleNumberSector Mode Config N => occupationEnergy ε m.val) β n : ℂ) *
-          inner ℂ (completedBasisState n.val) (A (completedBasisState n.val)) := by
-  classical
-  let ρ := canonicalFullGibbsDensityOperator (Config := Config) ε β N hsum
-  let w : Config → ℝ := Real.normalizedWeight (canonicalFullGibbsWeight ε β N)
-  let g : Config → ℂ := fun c =>
-    (w c : ℂ) * inner ℂ (completedBasisState c) (A (completedBasisState c))
-  have hfull : HasSum g (ρ.expectation A) :=
-    ρ.hasSum_expectation_diagonal A completedHilbertBasis w
-      (canonicalFullGibbsDensityOperator_apply_basis ε β N hsum)
-  have hindicator :
-      HasSum
-        (({c : Config | particleNumber (Mode := Mode) c = N} : Set Config).indicator g)
-        (ρ.expectation A) := by
-    apply hfull.congr_fun
-    intro c
-    by_cases hc : particleNumber (Mode := Mode) c = N
-    · simp [Set.indicator, hc]
-    · simp [Set.indicator, hc, g, w, Real.normalizedWeight,
-        canonicalFullGibbsWeight_apply_of_ne ε β N c hc]
-  have hsector :
-      HasSum (fun n : ParticleNumberSector Mode Config N => g n.val) (ρ.expectation A) :=
-    (hasSum_subtype_iff_indicator
-      (s := {c : Config | particleNumber (Mode := Mode) c = N}) (f := g)).2 hindicator
-  calc
-    ρ.expectation A = ∑' n : ParticleNumberSector Mode Config N, g n.val :=
-      hsector.tsum_eq.symm
-    _ = _ := by
-      apply tsum_congr
-      intro n
-      simp only [g, w, normalizedWeight_canonicalFullGibbsWeight_apply_sector ε β N hsum n]
-
 /-- A bounded full-Fock observable has the same canonical expectation as its
 compression to the fixed-number sector. The observable need not preserve
 particle number; the density is zero outside its sector. -/
@@ -157,12 +112,10 @@ theorem canonicalFullGibbsDensityOperator_expectation_eq_sector
         (Subtype.val : ParticleNumberSector Mode Config N → Config)
         Subtype.val_injective).toContinuousLinearMap)
   let E : ParticleNumberSector Mode Config N → ℝ := fun n => occupationEnergy ε n.val
-  rw [canonicalFullGibbsDensityOperator_expectation_eq_tsum_sector ε β N hsum A]
-  change _ = ρ.expectation B
-  rw [ρ.expectation_eq_tsum_diagonal B completedHilbertBasis
-    (eigenbasisGibbsProbability E β) (canonicalGibbsDensityOperator_apply_basis ε β N hsum)]
-  apply tsum_congr
-  intro n
+  apply (hasSum_canonicalFullGibbsDensityOperator_expectation_sector ε β N hsum A).unique
+  refine (ρ.hasSum_expectation_diagonal B completedHilbertBasis
+    (eigenbasisGibbsProbability E β)
+    (canonicalGibbsDensityOperator_apply_basis ε β N hsum)).congr_fun fun n => ?_
   exact congrArg (fun z : ℂ => (eigenbasisGibbsProbability E β n : ℂ) * z)
     (inner_completedBasisState_coordinatePullback_comp
       (Subtype.val : ParticleNumberSector Mode Config N → Config)

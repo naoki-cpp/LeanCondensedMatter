@@ -258,8 +258,8 @@ theorem grandCanonicalGibbsExpectation_tsum_canonical_eq_sum_pairing
         pairing.weight Common.Statistics.fermion *
           ∏ pr ∈ pairing.pairs,
             grandCanonicalGibbsExpectation ε β μ hsum [C pr.1, C pr.2] := by
-  rw [← Common.grandCanonicalGibbsDensityOperator_expectation_eq_tsum_canonical
-    (Config := Occupation Mode) ε β μ hsum (operatorProduct (List.ofFn C))]
+  rw [(Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical
+    (Config := Occupation Mode) ε β μ hsum (operatorProduct (List.ofFn C))).tsum_eq]
   exact grandCanonicalGibbsExpectation_eq_sum_pairing ε β μ hsum n C
 
 end CompletedThermalLadder
