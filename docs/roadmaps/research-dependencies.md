@@ -6,7 +6,7 @@ See [status](../roadmap.md) and [target IDs](../../docs-site/roadmap.json). Each
 
 | Route | Next result | Required inputs | Not required |
 | --- | --- | --- | --- |
-| [Analytic correlations](linked-cluster-theorem.md#analytic-thermal-insertion-traces) (R044) | Identify the normalized connected correlation of two neutral fermion bilinears near zero coupling | Free-partition-weighted trace identity for ordered times, one-observable moments and a nonvanishing interacting partition function | General charged-field insertions, connected sources (R021) or infinite volume |
+| [Analytic correlations](linked-cluster-theorem.md#analytic-thermal-insertion-traces) (R044) | Identify normalized moments of charged fermion fields near zero coupling | Ordered trace identity with the chemical-potential factors and a nonzero free partition function | Connected sources (R021) or infinite volume |
 | [Two-point self-energy](linked-cluster-theorem.md#two-point-series-and-self-energy) (R037) | Derive the bridge-component chain, factor its amplitudes and amputate | Formal connected expansion (R020), internal cut criterion (R037), propagator inverses | Analytic higher-point sources, continuum disorder or DC limit |
 | [Scalar scattering](scattering-theory.md) (R049) | Normalize sinc² and derive the long-time continuum rate | Conditional approximate identity; integrable density continuous at resonance | SCBA, collision equation or diffusion pole |
 | [Kinetic conductivity](transport.md#collision-and-relaxation-time-boundary) (R052) | Derive the shell equation from disorder dynamics or a projected Kubo vertex | Controlled on-shell reduction matching the measure, kernel and current mode | General SCBA or a diffusion pole |
@@ -61,7 +61,7 @@ three-dimensional lattices are separate classification problems.
 
 ## Ordering and priority
 
-1. **Near term:** normalization (R044/R049), chains (R037), interface matching (R050).
+1. **Near term:** charged insertions (R044), scattering normalization (R049), chains (R037), interface matching (R050).
 2. **Model comparisons:** kinetic/Kubo (R052/R031), diffusion (R047/R048), orbital relaxation (R034).
 3. **Analysis:** bulk/DC (R032), heat operators (R013), interacting Fock theory (R043), determinants (R027).
 

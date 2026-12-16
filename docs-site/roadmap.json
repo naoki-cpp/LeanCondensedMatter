@@ -981,11 +981,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Finite configurations and nonnegative intervals: entire unnormalized one- and two-insertion traces. For two neutral fermion bilinears with number-conserving quartic interaction, the free partition function times each Dyson coefficient equals the corresponding trace coefficient for 0 ≤ τ′ ≤ τ ≤ β"
+          "scope": "Finite configurations, nonnegative intervals: entire unnormalized one- and two-insertion traces. For finite fermionic modes and number-conserving quartic interactions, normalized one-point (time zero) and connected bilinear series (0 ≤ τ′ ≤ τ ≤ β) converge near zero coupling"
         },
         {
           "status": "idea",
-          "scope": "Identify the normalized connected series near zero coupling; extend the trace identity to charged fields and arbitrary insertion counts"
+          "scope": "Extend the trace identity to charged fields and arbitrary insertion counts"
         }
       ],
       "details": {

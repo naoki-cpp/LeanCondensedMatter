@@ -58,9 +58,9 @@ follows from the formal logarithm.
 
 ## Research directions
 
-- [Analytic insertions](linked-cluster-theorem.md#analytic-thermal-insertion-traces): match signed products
-  to finite traces with the correct [equal-time convention](thermal-expectation-architecture.md#imaginary-time-and-response)
-  before normalization and the analytic source construction.
+- [Analytic insertions](linked-cluster-theorem.md#analytic-thermal-insertion-traces): extend the finite neutral bilinear
+  calculation to charged fields, keeping the chemical-potential factors and
+  [equal-time convention](thermal-expectation-architecture.md#imaginary-time-and-response).
 - [Two-point chains](linked-cluster-theorem.md#two-point-series-and-self-energy):
   factor through bridge components and amputate external lines to identify the self-energy.
 - [Completed Fock theory](completed-space-and-infinite-mode.md#open-work): control interacting
