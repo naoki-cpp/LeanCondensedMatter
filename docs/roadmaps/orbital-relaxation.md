@@ -25,14 +25,16 @@ equates the finite cubature and normalized continuous spherical average.
 The cubature is not a probability measure on that sphere: its weights sum
 to `7/15` and one node is `(k,k,k)`, off the radius-`k` sphere for `k > 0`.
 
-**Conditional dynamics.** On a finite grid, [`AngularKernelMoments`](../../LeanCondensedMatter/Math/Geometry/FiniteAngularKernel.lean)
+**Conditional dynamics.** On a finite grid, [`AngularKernelMoments`](../../LeanCondensedMatter/Math/Geometry/AngularKernel.lean)
 assumes unit directions, nonnegative weights and specific zeroth, first and
 second gain moments. The coordinate and traceless quadratic modes then have
-collision eigenvalues `−I₁` and `−I₂` when nonzero.
-[`momentumRate_pos_and_angularRateRatio_mem_Ioo`](../../LeanCondensedMatter/Models/OrbitalRelaxation/KineticClosure.lean)
-gives `I₁ > 0` and `0 < I₂/I₁ < 3` for a nonempty grid with `I₂ > 0`.
+collision eigenvalues `−I₁` and `−I₂` when nonzero. For each incoming `p`,
+`lossRates_eq_legendre` gives `Iₗ = ∑q K(p,q)(1 − Pₗ(p·q))` for `l = 1,2`,
+even if `K` is not zonal. The gap `3 I₁ − I₂ = (3/2) ∑q K(p,q)(1 − p·q)²`
+implies `I₁ > 0` and `0 < I₂/I₁ < 3` when `I₂ > 0` and the grid is nonempty
+(`momentumRate_pos_and_angularRateRatio_mem_Ioo`).
 
-`QuasistationaryOrbitalKineticClosure` additionally requires
+[`QuasistationaryOrbitalKineticClosure`](../../LeanCondensedMatter/Models/OrbitalRelaxation/KineticClosure.lean) additionally requires
 `ℏ > 0`, positive degree-two loss and a nonzero selected quadrupole.
 It **assumes** both quasistationary quadrupole balance and the coupling to
 polarization at every time. Under these hypotheses `polarization_eq_exp`

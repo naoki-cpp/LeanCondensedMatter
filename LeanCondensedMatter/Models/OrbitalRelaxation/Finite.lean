@@ -132,12 +132,6 @@ theorem orbitalRate_nonneg (axis : Fin 3) (ℏ τ₂ c₁ c₂ r : ℝ)
   rw [orbitalRate_eq]
   positivity
 
-/-- Angular loss-rate ratio `I₂ / I₁` for the degree-two and momentum modes.
-For positive rates this model represents the dimensionless `γₒ` of Sohn,
-Lee & Lee, Eq. (4), by `τₘ / τ₂`, not by an orbital relaxation rate.
-Zero rates use total division and do not define finite scattering times. -/
-noncomputable def angularRateRatio (I₁ I₂ : ℝ) : ℝ := I₂ / I₁
-
 /-! ## Assumed spherical t₂g realization -/
 
 open CartesianProjectors

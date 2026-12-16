@@ -9,5 +9,5 @@ set_option linter.style.header false
 
 Site coordinates and diagonal position operators,
 spherical-coordinate moments, and pointwise finite-band Berry geometry.
-For finite angular kernels, import `Geometry.FiniteAngularKernel` directly.
+Import `Geometry.AngularKernel` directly for angular collision modes.
 -/

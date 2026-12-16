@@ -83,7 +83,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.RashbaExchange.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature` — At nonzero spin-orbit splitting, the squared-gap-normalized interband imaginary current block equals signed-charge-squared Rashba–exchange Berry curvature; gauge-independent finite-band physics.
 - `QuantumTheory.Models.RashbaExchange.interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature` — Antisymmetric interband current-block difference reproduces minus charge-squared Rashba–exchange Berry curvature away from the two-band degeneracy; a finite-model Bastin/Berry bridge.
 - `QuantumTheory.Models.OrbitalRelaxation.octahedral_momentumRate` — Exact degree-one collision rate for the six-direction octahedral scattering kernel, I₁ = 2W(-1) + 4W(0); the single transport-sum consumer does not make the rate disposable.
-- `QuantumTheory.Models.OrbitalRelaxation.octahedral_degreeTwoRate_eq_legendre` — Six-direction Legendre-weighted degree-two scattering loss identity; retains the finite-angular benchmark without claiming equality to an SO(3) integral.
+- `AngularKernel.AngularKernelMoments.lossRates_eq_legendre` — The dipole and quadrupole loss sums hold for any supplied finite moment data, not only for a zonal profile or six axes.
 - `QuantumTheory.Models.OrbitalRelaxation.octahedral_polarization_eq_exp` — Exponential orbital-polarization decay at the six-direction quadrupole rate, conditional on an explicitly supplied quasistationary kinetic closure.
 - `QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_orbitalDoubleCommutator` — Exact continuous spherical average of the finite spin-1 orbital double commutator, with the physical quartic crystal-field coefficient; not an arbitrary Fermi-surface average.
 - `QuantumTheory.Models.OrbitalRelaxation.continuousZonalCollisionAtNorth_P2` — Continuous degree-two Legendre collision-loss identity at the reference incoming pole; independent of a full all-directions Funk–Hecke theorem.
@@ -525,7 +525,7 @@ using a zero-consumer signal as grounds for changing its retention.
 
 - `HilbertBasis.hasSum_weighted_norm_sq_inner` — Weighted Parseval identity for an arbitrary vector family, preserving the total squared-norm sum; shared by weighted coefficient summability and Hilbert–Schmidt estimates.
 - `InternalSpace.inPlaneSpinRotation_conjugate_diagonal` — Diagonal matrix entries are invariant under the concrete spinor conjugation, independently of the off-diagonal phase factors.
-- `FiniteAngularKernel.signedAxis_total_moment` — Dimension-independent total angular gain moment for a signed-axis kernel; the octahedral model is only its three-dimensional specialization.
+- `AngularKernel.signedAxis_total_moment` — Dimension-independent total angular gain moment for a signed-axis kernel; the octahedral model is only its three-dimensional specialization.
 - `Finset.orderEmbOfFin_comp_image` — Coherence of increasing finite-set enumerations under restriction to a subset of indices, independently of its diagrammatic consumer.
 - `SecondQuantization.Fermionic.completedFreeModeTruncatedGibbsDensityOperator_apply_basis` — Spectral action of the finite-mode truncated Gibbs density operator in the occupation basis, with the normalized truncated probability as eigenvalue.
 - `Finpartition.weightedPartitionSum_mul_elementWeights` — Covariance of the weighted partition sum under multiplicative element weights, with arbitrary partition weights and no nonvanishing assumption.

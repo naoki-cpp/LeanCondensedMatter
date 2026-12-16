@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Geometry.FiniteAngularKernel
+import LeanCondensedMatter.Math.Geometry.AngularKernel
 import LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -26,12 +26,9 @@ The stationary kinetic closure remains a separate physical hypothesis.
 
 namespace QuantumTheory.Models.OrbitalRelaxation
 
-open FiniteAngularKernel
+open AngularKernel
 
 open scoped BigOperators
-
-/-- Degree-two Legendre polynomial on the cosine of the scattering angle. -/
-noncomputable def legendreP2 (μ : ℝ) : ℝ := (3 * μ ^ 2 - 1) / 2
 
 private theorem octahedral_sum_kernel (W : ℝ → ℝ) (p : Fin 3 × Fin 2) :
     ∑ q, W (signedAxisCosine p q) = W 1 + W (-1) + 4 * W 0 := by
@@ -77,29 +74,6 @@ theorem octahedral_degreeTwoRate (W : ℝ → ℝ)
     (octahedralMoments W hplus hminus horth).degreeTwoRate =
       6 * W 0 := by
   simp [AngularKernelMoments.degreeTwoRate, octahedralMoments]
-  ring
-
-/-- The quadrupole loss rate is exactly the Legendre-weighted
-angular loss sum. This does not identify the finite sum with a continuous
-angular integral over the sphere. -/
-theorem octahedral_degreeTwoRate_eq_legendre (W : ℝ → ℝ)
-    (hplus : 0 ≤ W 1) (hminus : 0 ≤ W (-1)) (horth : 0 ≤ W 0)
-    (p : Fin 3 × Fin 2) :
-    (octahedralMoments W hplus hminus horth).degreeTwoRate =
-      ∑ q : Fin 3 × Fin 2, W (signedAxisCosine p q) *
-        (1 - legendreP2 (signedAxisCosine p q)) := by
-  rw [octahedral_degreeTwoRate, octahedral_sum_kernel (fun μ => W μ * (1 - legendreP2 μ)) p]
-  norm_num [legendreP2]
-  ring
-
-/-- The finite transport-weighted sum equals the momentum loss rate `I₁`. -/
-theorem octahedral_momentumRate_eq_transport (W : ℝ → ℝ)
-    (hplus : 0 ≤ W 1) (hminus : 0 ≤ W (-1)) (horth : 0 ≤ W 0)
-    (p : Fin 3 × Fin 2) :
-    (octahedralMoments W hplus hminus horth).momentumRate =
-      ∑ q : Fin 3 × Fin 2, W (signedAxisCosine p q) * (1 - signedAxisCosine p q) := by
-  rw [octahedral_momentumRate, octahedral_sum_kernel (fun μ => W μ * (1 - μ)) p]
-  norm_num
   ring
 
 /-- On the signed axes, precisely the diagonal Cartesian quadrupoles are visible. -/

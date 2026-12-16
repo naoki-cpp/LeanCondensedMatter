@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Basic.Real.Basic
@@ -7,11 +8,12 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Linarith
 
 set_option linter.style.header false
 
 /-!
-# Finite angular kernels and their moments
+# Angular kernels and their moments
 
 A finite family of directions carries a weighted kernel. Its zeroth,
 first, and traceless second coordinate moments determine the action of the
@@ -22,9 +24,16 @@ For signed coordinate axes, the dot product takes only three values, and
 these weighted moments can be computed exactly in arbitrary finite dimension.
 -/
 
-namespace FiniteAngularKernel
+namespace AngularKernel
 
 open scoped BigOperators
+
+/-- Second Legendre polynomial, with the scattering cosine in `[-1,1]`. -/
+noncomputable def legendreP2 (μ : ℝ) : ℝ := (3 * μ ^ 2 - 1) / 2
+
+/-- Quadrupole-to-dipole loss ratio. For positive rates this is the ratio of
+momentum to quadrupole relaxation times; zero denominators use total division. -/
+noncomputable def angularRateRatio (I₁ I₂ : ℝ) : ℝ := I₂ / I₁
 
 variable {Ω : Type*} [Fintype Ω]
 
@@ -87,15 +96,71 @@ theorem collision_quadrupole (p : Ω) (i j : Fin 3) :
   rw [← Finset.sum_mul, data.second_moment p i j, data.total_moment p]
   split_ifs <;> ring
 
+/-- Legendre losses for any grid satisfying the moment equations. In particular
+the weights need not be a function of the scattering cosine. -/
+theorem lossRates_eq_legendre (p : Ω) :
+    data.momentumRate = ∑ q, data.kernel p q *
+      (1 - ∑ k, data.direction p k * data.direction q k) ∧
+    data.degreeTwoRate = ∑ q, data.kernel p q *
+      (1 - legendreP2 (∑ k, data.direction p k * data.direction q k)) := by
+  let μ (q : Ω) := ∑ k, data.direction p k * data.direction q k
+  have proj (f : Ω → ℝ) :
+      ∑ q, data.kernel p q * (f q * μ q) =
+        ∑ k, data.direction p k * ∑ q, data.kernel p q * (f q * data.direction q k) := by
+    simp only [μ, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+  have unit (a : ℝ) : ∑ k, data.direction p k * (a * data.direction p k) = a := by
+    simp_rw [mul_left_comm (data.direction p _) a, ← sq, ← Finset.mul_sum, data.unit_direction, mul_one]
+  have h₁ := proj (fun _ => 1)
+  simp only [one_mul, data.first_moment, unit] at h₁
+  have cross (k : Fin 3) :
+      ∑ q, data.kernel p q * (μ q * data.direction q k) =
+        (data.degreeTwoRate / 3 + data.secondCoefficient) * data.direction p k := by
+    simp_rw [mul_comm (μ _) (data.direction _ k)]
+    rw [proj (fun q => data.direction q k)]
+    simp only [data.second_moment, mul_add, Finset.sum_add_distrib, mul_ite, mul_zero,
+      mul_one, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    simp_rw [← mul_assoc data.secondCoefficient, unit]
+    unfold AngularKernelMoments.degreeTwoRate
+    ring
+  have h₂ := proj μ
+  simp_rw [cross, unit] at h₂
+  constructor
+  · simp only [momentumRate, mul_sub, mul_one, Finset.sum_sub_distrib, data.total_moment]
+    exact congrArg (data.totalRate - ·) h₁.symm
+  · have h (q : Ω) : data.kernel p q * (1 - legendreP2 (μ q)) =
+        3 / 2 * (data.kernel p q - data.kernel p q * (μ q * μ q)) := by unfold legendreP2; ring
+    change _ = ∑ q, data.kernel p q * (1 - legendreP2 (μ q))
+    simp_rw [h, ← Finset.mul_sum, Finset.sum_sub_distrib, h₂, data.total_moment]
+    unfold degreeTwoRate
+    ring
+
+/-- The strict upper bound follows from the squared forward-scattering gap. -/
+theorem momentumRate_pos_and_angularRateRatio_mem_Ioo (p : Ω) (h₂pos : 0 < data.degreeTwoRate) :
+    0 < data.momentumRate ∧ angularRateRatio data.momentumRate data.degreeTwoRate ∈ Set.Ioo 0 3 := by
+  let μ (q : Ω) := ∑ k, data.direction p k * data.direction q k
+  obtain ⟨h₁, h₂⟩ := data.lossRates_eq_legendre p
+  have gap : 0 < ∑ q, data.kernel p q * (1 - μ q) ^ 2 := by
+    have hn (q : Ω) (_ : q ∈ Finset.univ) := mul_nonneg (data.kernel_nonneg p q) (sq_nonneg (1 - μ q))
+    refine lt_of_le_of_ne (Finset.sum_nonneg hn) fun hz => h₂pos.ne (h₂.trans ?_).symm
+    refine Finset.sum_eq_zero fun q hq => ?_
+    change data.kernel p q * (1 - legendreP2 (μ q)) = 0
+    rcases mul_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg hn).mp hz.symm q hq) with h | h
+    · rw [h, zero_mul]
+    · rw [← sub_eq_zero.mp (sq_eq_zero_iff.mp h)]
+      norm_num [legendreP2]
+  have bound : data.degreeTwoRate < 3 * data.momentumRate := by
+    rw [h₁, h₂, ← sub_pos, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    convert mul_pos (by norm_num : (0 : ℝ) < 3 / 2) gap using 1
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun _ _ => by dsimp [μ, legendreP2]; ring
+  have hpos : 0 < data.momentumRate := by linarith
+  exact ⟨hpos, div_pos h₂pos hpos, (div_lt_iff₀ hpos).mpr bound⟩
+
 end AngularKernelMoments
 
-end FiniteAngularKernel
-
 /-! ## Signed coordinate-axis kernels -/
-
-namespace FiniteAngularKernel
-
-open scoped BigOperators
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
@@ -197,4 +262,4 @@ theorem signedAxis_second_moment (W : ℝ → ℝ) (p : ι × Fin 2) (i j : ι) 
     signedAxis_sum_direction_mul, signedAxisDirection_rev, signedAxisDirection_rev]
   split_ifs <;> ring
 
-end FiniteAngularKernel
+end AngularKernel
