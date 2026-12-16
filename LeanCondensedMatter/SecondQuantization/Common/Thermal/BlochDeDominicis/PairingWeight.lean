@@ -1,6 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
 import Mathlib.GroupTheory.OrderOfElement
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Examples.Four
 import Mathlib.Basic.Complex.Basic
 

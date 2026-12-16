@@ -1,5 +1,4 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.Gibbs
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonicalSectorDecomposition
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Diagonal
 
