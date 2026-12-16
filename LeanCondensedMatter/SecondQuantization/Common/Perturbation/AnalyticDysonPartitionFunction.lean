@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExponential
@@ -50,34 +51,14 @@ theorem hasSum_dysonTraceCoeff_analyticDysonPartitionFunction
     continuousDiagonalEvolution, ← map_mul]
   rw [dysonTraceCoeff_eq_trace, ← finiteDimensionalOperatorTrace_finiteContinuousOperator]
 
-/-- The one-variable formal multilinear series of Common Dyson trace coefficients. -/
-noncomputable def dysonTraceFPowerSeries (energy : Config → ℝ) (β : ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
-    FormalMultilinearSeries ℂ ℂ ℂ :=
-  FormalMultilinearSeries.ofScalars ℂ (dysonTraceCoeff energy β V)
-
-@[simp]
-theorem coeff_dysonTraceFPowerSeries (energy : Config → ℝ) (β : ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (n : ℕ) :
-    (dysonTraceFPowerSeries energy β V).coeff n = dysonTraceCoeff energy β V n := by
-  simp [dysonTraceFPowerSeries]
-
 /-- Taylor-series packaging at zero for downstream analytic logarithms. -/
 theorem hasFPowerSeriesAt_analyticDysonPartitionFunction
     (energy : Config → ℝ) {β : ℝ} (hβ : 0 ≤ β)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     HasFPowerSeriesAt (analyticDysonPartitionFunction energy β V)
-      (dysonTraceFPowerSeries energy β V) 0 := by
-  refine ⟨⊤, ?_, by simp, ?_⟩
-  · apply ge_of_eq
-    apply FormalMultilinearSeries.radius_eq_top_of_summable_norm
-    intro r
-    simpa [dysonTraceFPowerSeries, norm_mul, norm_pow, mul_comm] using
-      (hasSum_dysonTraceCoeff_analyticDysonPartitionFunction energy hβ V (r : ℂ)).summable.norm
-  · intro lam _
-    simpa [dysonTraceFPowerSeries,
-      FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, mul_comm] using
-      hasSum_dysonTraceCoeff_analyticDysonPartitionFunction energy hβ V lam
+      (.ofScalars ℂ (dysonTraceCoeff energy β V)) 0 :=
+  (HasFPowerSeriesOnBall.of_hasSum_pow_mul
+    (hasSum_dysonTraceCoeff_analyticDysonPartitionFunction energy hβ V)).hasFPowerSeriesAt
 
 /-- At zero coupling, the analytic partition function is the free partition function `Z₀`
 for any real inverse temperature. -/
