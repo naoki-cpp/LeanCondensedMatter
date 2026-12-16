@@ -628,7 +628,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction"
       ],
-      "externalImportCount": 8
+      "externalImportCount": 11
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.PowerSeries.CoefficientSum",
@@ -5662,6 +5662,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation/AnalyticDysonPartitionFunction.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExponential",
@@ -6873,6 +6874,7 @@
       "imports": [
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertSelfAdjoint",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations"
       ],
