@@ -303,7 +303,7 @@
         },
         {
           "status": "proved",
-          "scope": "Positive bounded heat and positive-time composition for lower-bounded self-adjoint operators; compact resolvent gives an eigenbasis and a trace criterion, Hilbert–Schmidt resolvent suffices"
+          "scope": "Positive bounded heat with positive-time composition for lower-bounded self-adjoint operators; with compact resolvent, trace class for all β > 0 iff eigenvalue counts grow subexponentially"
         },
         {
           "status": "idea",

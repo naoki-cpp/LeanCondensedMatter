@@ -196,6 +196,19 @@ if `β Eₙ ≥ p log n` eventually for some `p > 1`. This fixes one temperature
 [Winter's Gibbs hypothesis](https://arxiv.org/pdf/1507.07775#page=7) requires
 a finite partition sum for every `β > 0`.
 
+With compact resolvent, this all-temperature condition is equivalent to
+subexponential growth of the eigenvalue count with multiplicities.
+More generally, `LinearPMap.forall_isTraceClass_heatOperator_iff_card_le`
+characterizes trace-class heat for every `β > b ≥ 0`: for each `α > b`, some
+constant `Cα` bounds every finite selection of levels below or at `R` by
+`Cα exp(αR)` in cardinality. No ordering of the basis or model-specific
+Weyl law is assumed. The forward bound takes `Cα = Z(α)`; conversely, for
+`b < α < β` the sums over unit energy intervals have a geometric majorant
+with ratio `exp(α − β)`. This does not decide convergence at `β = b`.
+The [scalar proof](../../LeanCondensedMatter/Math/Analysis/InfiniteSum/Exponential.lean)
+uses Mathlib’s finite fiber sums and geometric series; its ordinary
+L-series API fixes natural indices and does not supply this arbitrary-family criterion.
+
 **Open work.**
 
 - **Functional calculus.** Prove independence of the lower shift, agreement

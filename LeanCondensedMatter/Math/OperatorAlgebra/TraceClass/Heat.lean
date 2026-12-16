@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.InfiniteSum.Exponential
 import LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.General
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral
@@ -46,6 +47,21 @@ theorem isTraceClass_heatOperator_iff_of_compact_lowerResolvent
   simpa only [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)] using
     isTraceClass_iff_summable_diagonal_weights b
       (fun i => (Real.exp (-β * (a + i.1.1⁻¹)) : ℂ)) hb
+
+/-- Heat is trace class at every inverse temperature above a nonnegative
+threshold iff the multiplicity-counted spectrum obeys every exponential
+counting bound above that threshold. At zero this is subexponential growth. -/
+theorem forall_isTraceClass_heatOperator_iff_card_le
+    (hR : IsCompactOperator (lowerResolvent A hA ha hm)) {b : ℝ} (hb : 0 ≤ b) :
+    (∀ (β : ℝ) (h : b < β), IsTraceClass (heatOperator A hA hm (hb.trans_lt h))) ↔
+      ∀ α : ℝ, b < α → ∃ C : ℝ, ∀ R : ℝ, ∀ s : Finset (EigenvectorIndex (lowerResolvent A hA ha hm)),
+        (∀ i ∈ s, a + i.1.1⁻¹ ≤ R) → (s.card : ℝ) ≤ C * Real.exp (α * R) := by
+  have hE (i : EigenvectorIndex (lowerResolvent A hA ha hm)) : a ≤ a + i.1.1⁻¹ :=
+    le_add_of_nonneg_right (inv_nonneg.mpr
+      (eigenvalue_nonneg_of_isPositive (lowerResolvent_isPositive hA ha hm) i))
+  refine Iff.trans ?_ (Real.forall_summable_exp_neg_mul_iff_card_le hE hb)
+  exact forall_congr' fun _ => forall_congr' fun h =>
+    isTraceClass_heatOperator_iff_of_compact_lowerResolvent hA ha hm (hb.trans_lt h) hR
 
 /-- The multiplicity-counted energy sum converges to the canonical real trace. -/
 theorem hasSum_heatOperator_trace_of_compact_lowerResolvent

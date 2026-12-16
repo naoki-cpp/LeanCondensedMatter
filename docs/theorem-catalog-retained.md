@@ -220,6 +220,8 @@ using a zero-consumer signal as grounds for changing its retention.
   oriented `intervalIntegral`. This representation is the reusable bridge that lets downstream
   energy-kernel constructions place transition-localized contributions on one common integration
   domain.
+- `Real.forall_summable_exp_neg_mul_iff_card_le` — Counts sublevels of a lower-bounded family without assuming a spectral ordering or even an operator.
+- `LinearPMap.forall_isTraceClass_heatOperator_iff_card_le` — Characterizes the heat trace convergence threshold by spectral counts with multiplicities for a compact lower resolvent.
 - `LinearPMap.nonrealResolvent_commute` — canonical `Commute`-packaged form of pairwise nonreal
   resolvent commutation; downstream proofs use the `Commute` combinator API directly.
 - `LinearPMap.resolventApproximationEvolution_zero` — standard zero-time normalization of the named

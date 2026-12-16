@@ -145,6 +145,7 @@
     "heatTrace_eq_eigenbasisPartitionFunction_of_basis_action",
     "inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op",
     "isTraceClass_heat_of_eventually_log_le",
+    "LinearPMap.forall_isTraceClass_heatOperator_iff_card_le",
     "EigenbasisGibbsEnergyIntegrable",
     "Math.OperatorTheory.Unbounded.LowerResolvent",
     "Math.OperatorTheory.Unbounded.Heat",
@@ -152,7 +153,8 @@
     "Math.OperatorAlgebra.TraceClass.Heat",
     "QuantumTheory.DensityOperator.Basic",
     "QuantumTheory.Gibbs.HeatOperator",
-    "QuantumTheory.Gibbs.Boltzmann"
+    "QuantumTheory.Gibbs.Boltzmann",
+    "Math.Analysis.InfiniteSum.Exponential"
   ],
   "docs/roadmaps/combinatorics.md#partition-lattice-möbius-theory": [
     "Finpartition.mu_eq_prod_restrict",
