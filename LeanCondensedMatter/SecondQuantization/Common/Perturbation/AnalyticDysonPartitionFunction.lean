@@ -70,8 +70,7 @@ theorem hasSum_dysonTraceCoeff_analyticDysonPartitionFunction
     change ContinuousLinearMap.finiteDimensionalOperatorTrace
       (finiteContinuousOperatorAlgEquiv (diagonalEvolution energy (-β)) *
         finiteContinuousOperatorAlgEquiv (dysonCoeff energy V n β)) = _
-    rw [← map_mul, finiteDimensionalOperatorTrace_finiteContinuousOperator]
-    rfl
+    rw [← map_mul, finiteDimensionalOperatorTrace_finiteContinuousOperator, dysonTraceCoeff_eq_trace]
   have h := (Dyson.hasSum_evolution_of_bound
     hBound.toBoundedInteraction lam ⟨hβ, le_rfl⟩).map
       traceLeft traceLeft.continuous
