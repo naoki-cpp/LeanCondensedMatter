@@ -43,12 +43,11 @@ noncomputable def kmsFactor (ε : Mode → ℝ) (β : ℝ) : FieldLabel Mode →
   | .annihilation i => Complex.exp ((β : ℂ) * (ε i : ℂ))
   | .creation i => Complex.exp (-(β : ℂ) * (ε i : ℂ))
 
-/-- Scalar coefficient of the exchange bracket of two ladder fields. -/
+/-- The mixed ζ-brackets have coefficients δᵢⱼ for `[aᵢ, aⱼ†]ζ` and −ζδᵢⱼ for `[aᵢ†, aⱼ]ζ`. -/
 noncomputable def exchangeValue [DecidableEq Mode] (s : Statistics) :
     FieldLabel Mode → FieldLabel Mode → ℂ
   | .annihilation i, .creation j => if i = j then 1 else 0
-  | .creation i, .annihilation j => if i = j then
-      (match s with | .boson => -1 | .fermion => 1) else 0
+  | .creation i, .annihilation j => if i = j then -(s.zetaInt : ℂ) else 0
   | .annihilation _, .annihilation _ => 0
   | .creation _, .creation _ => 0
 

@@ -75,6 +75,7 @@ theorem completedAnticomm_operator_operator
     simp only [operator_create, operator_annihilate, completedAnticomm_create_create,
       completedAnticomm_create_annihilate, completedAnticomm_annihilate_create,
       completedAnticomm_annihilate_annihilate, Common.FieldLabel.exchangeValue,
+      Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, neg_neg,
       ite_smul, one_smul, zero_smul]
 
 
