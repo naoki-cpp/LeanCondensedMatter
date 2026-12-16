@@ -109,6 +109,12 @@ Mathlib's `spectrum.resolvent_eq` requires resolvent-set membership;
 the [scaled-idempotent identity](../../LeanCondensedMatter/Math/RingTheory/Idempotents/WeightedSum.lean)
 proves it directly from `X² = rq X` for `X = r N⊥`, without dividing by `rq`.
 
+**DOS convention (not formalized).** Eq. (5) of v1 prints the advanced
+trace without an explicit imaginary part. For `t, t+r > 0` and scalar
+`z = ε − iη` with `η > 0`, use `+Im Tr G(z)/π` as the broadened DOS
+integrand. In the unbounded continuum, `|k|² Re Tr G(z)` tends to
+`−1/t − 2/(t+r)`, so the full complex trace is not radially integrable.
+
 [Manchon et al., Eqs. (5), (9)–(11)](https://arxiv.org/pdf/2512.06355v1#page=2)
 use short-range scalar impurities and Born/ladder kinetics. For positive
 `ℏ, ε, Γ, t, t+r`, the 3D **target**, not a projector identity, is
