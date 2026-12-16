@@ -47,10 +47,46 @@ noncomputable def blockDiagonalLinear
 theorem blockDiagonalLinear_single
     {Block Internal : Type*} [Fintype Internal]
     (label : Block × Internal ≃ ι) (S : Block → Matrix Internal Internal R)
-    (x : Block) (b : Internal) :
-    blockDiagonalLinear label S (Finsupp.single (label (x, b)) 1) =
-      ∑ a : Internal, Finsupp.single (label (x, a)) (S x a b) := by
-  simp [blockDiagonalLinear, Finsupp.sum_single_index, LinearMap.sum_apply]
+    (x : Block) (b : Internal) (r : R) :
+    blockDiagonalLinear label S (Finsupp.single (label (x, b)) r) =
+      ∑ a : Internal, Finsupp.single (label (x, a)) (S x a b * r) := by
+  simp [blockDiagonalLinear, Finsupp.sum_single_index, LinearMap.sum_apply,
+    Finset.smul_sum, smul_single, -single_mul, mul_comm r]
+
+/-- The block action preserves composition, without any finiteness condition
+on the block labels. -/
+theorem blockDiagonalLinear_mul
+    {Block Internal : Type*} [Fintype Internal]
+    (label : Block × Internal ≃ ι) (A B : Block → Matrix Internal Internal R) :
+    blockDiagonalLinear label (A * B) =
+      blockDiagonalLinear label A * blockDiagonalLinear label B := by
+  apply Finsupp.basisSingleOne.ext
+  intro i
+  obtain ⟨⟨x, b⟩, rfl⟩ := label.surjective i
+  simp only [coe_basisSingleOne, mul_apply_eq_comp, blockDiagonalLinear_single,
+    map_sum, mul_one, Pi.mul_apply, Matrix.mul_apply, single_finsetSum]
+  rw [Finset.sum_comm]
+
+/-- Operators acting on separate factors of a finite product commute. -/
+theorem blockDiagonalLinear_commute_swap
+    {Block Internal : Type*} [Fintype Block] [Fintype Internal]
+    (label : Block × Internal ≃ ι) (A : Matrix Block Block R) (B : Matrix Internal Internal R) :
+    Commute (blockDiagonalLinear ((Equiv.prodComm _ _).trans label) (fun _ => A))
+      (blockDiagonalLinear label (fun _ => B)) := by
+  let swap := (Equiv.prodComm _ _).trans label
+  let T := blockDiagonalLinear swap (fun _ => A)
+  let S := blockDiagonalLinear label (fun _ => B)
+  change T * S = S * T
+  apply Finsupp.basisSingleOne.ext
+  intro i
+  obtain ⟨⟨x, b⟩, rfl⟩ := label.surjective i
+  change T (S (single (label (x, b)) 1)) = S (T (single (label (x, b)) 1))
+  have ht (a : Internal) (r : R) :
+      T (single (label (x, a)) r) = ∑ y, single (label (y, a)) (A y x * r) :=
+    blockDiagonalLinear_single swap (fun _ => A) a x r
+  simp only [S, blockDiagonalLinear_single, map_sum, ht, mul_one]
+  rw [Finset.sum_comm]
+  simp only [mul_comm (A _ x)]
 
 /-- Matrix entries of the block-diagonal action, also for infinitely many blocks. -/
 theorem blockDiagonalLinear_entry
@@ -60,7 +96,7 @@ theorem blockDiagonalLinear_entry
     blockDiagonalLinear label S (Finsupp.single (label (y, b)) 1) (label (x, a)) =
       if x = y then S y a b else 0 := by
   classical
-  rw [blockDiagonalLinear_single, Finsupp.finsetSum_apply]
+  simp only [blockDiagonalLinear_single, mul_one, Finsupp.finsetSum_apply]
   by_cases h : x = y
   · subst y
     rw [ite_eq_left rfl, Finset.sum_eq_single a]
