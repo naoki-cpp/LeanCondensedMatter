@@ -61,7 +61,7 @@ theorem interfaceResolvent_eq_solution
     let hA := continuumRealPotentialSchrodingerHamiltonian1D_isSelfAdjoint κ
       (interfacePotential V₀ Jex s) (interfacePotential_memLp V₀ Jex s) hκ
     z • (u : ContinuumL2Wavefunction1D) -
-        (-(κ : ℂ) • continuumH2Laplacian1D u +
+        (-(κ : ℂ) • continuumH2LaplacianPMap1D u +
           l2MultiplicationOperator1D
             (realLInfMultiplier1D (interfacePotential V₀ Jex s)
               (interfacePotential_memLp V₀ Jex s))

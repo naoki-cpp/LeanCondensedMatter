@@ -47,7 +47,7 @@ private theorem laplacian_schwartzConj1D (f : SchwartzMap ℝ ℂ) :
 /-- On a Schwartz core vector, the explicit `H²` Laplacian is represented by the classical
 Schwartz Laplacian. -/
 theorem continuumH2Laplacian1D_schwartz_toLp (f : SchwartzMap ℝ ℂ) :
-    continuumH2Laplacian1D
+    continuumH2LaplacianPMap1D
         ⟨f.toLp 2 (volume : Measure ℝ), schwartz_toLp_mem_continuumH2Domain1D f⟩ =
       (Δ f).toLp 2 (volume : Measure ℝ) := by
   apply l2ToTemperedDistribution1D_injective

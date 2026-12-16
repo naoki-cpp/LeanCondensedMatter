@@ -163,7 +163,7 @@ theorem localizedSchrodingerHamiltonian_im
   let v : continuumSobolevDomain1D 1 := ⟨F ψ.val, hm⟩
   change continuumH1Derivative1D v = F' ψ.val + F d at hv
   have hgreen := continuumH2Laplacian1D_inner_eq_neg_inner_derivative v ψ
-  change inner ℂ (F ψ.val) (continuumH2Laplacian1D ψ) =
+  change inner ℂ (F ψ.val) (continuumH2LaplacianPMap1D ψ) =
     -inner ℂ (continuumH1Derivative1D v) d at hgreen
   have hdiag : (inner ℂ (F d) d).im = 0 := by
     have h := realL2MultiplicationOperator1D_symmetric f hfLp d d
@@ -173,7 +173,7 @@ theorem localizedSchrodingerHamiltonian_im
   have hpot := realMultiplier_inner_im f potential hfLp hV ψ.val
   change (inner ℂ (F ψ.val) (V ψ.val)).im = 0 at hpot
   change (inner ℂ (F ψ.val)
-    (-(κ : ℂ) • continuumH2Laplacian1D ψ + V ψ.val)).im =
+    (-(κ : ℂ) • continuumH2LaplacianPMap1D ψ + V ψ.val)).im =
       κ * (inner ℂ (F' ψ.val) d).im
   rw [inner_add_right, inner_smul_right, hgreen, hv, inner_add_left]
   simp [Complex.mul_im, hdiag, hpot]

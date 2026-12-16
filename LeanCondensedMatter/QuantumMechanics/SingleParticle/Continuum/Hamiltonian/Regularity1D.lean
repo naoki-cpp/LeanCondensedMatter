@@ -1,4 +1,5 @@
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D
+import LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.NormNum
@@ -117,7 +118,7 @@ theorem mem_continuumH2Domain1D_iff_exists_laplacian (ψ : ContinuumL2Wavefuncti
         l2ToTemperedDistribution1D φ = Δ (l2ToTemperedDistribution1D ψ) := by
   constructor
   · intro hψ
-    exact ⟨continuumH2Laplacian1D ⟨ψ, hψ⟩,
+    exact ⟨continuumH2LaplacianPMap1D ⟨ψ, hψ⟩,
       l2ToTemperedDistribution1D_continuumH2Laplacian1D ⟨ψ, hψ⟩⟩
   · rintro ⟨φ, hφ⟩
     rw [mem_continuumH2Domain1D_iff, TemperedDistribution.MemSobolev]
@@ -128,6 +129,39 @@ theorem mem_continuumH2Domain1D_iff_exists_laplacian (ψ : ContinuumL2Wavefuncti
       l2ToTemperedDistribution1D (ψ - c • φ)
     rw [besselPotential_two_eq_sub_laplacian, ← hφ, map_sub,
       l2ToTemperedDistribution1D.map_smul_of_tower]
+
+/-- The natural domain of the square of the first weak derivative is exactly `H²`.
+Consequently the canonical Laplacian is the full operator product, not a proper restriction. -/
+theorem continuumH2LaplacianPMap1D_eq_compOnNaturalDomain :
+    continuumH2LaplacianPMap1D =
+      continuumH1Derivative1D.compOnNaturalDomain continuumH1Derivative1D := by
+  have hdomain : continuumH2LaplacianPMap1D.domain =
+      (continuumH1Derivative1D.compOnNaturalDomain continuumH1Derivative1D).domain := by
+    ext x
+    rw [continuumH2LaplacianPMap1D_domain, LinearPMap.mem_compOnNaturalDomain_domain_iff]
+    constructor
+    · intro hx
+      exact ⟨continuumH2Domain1D_le_H1 hx, continuumH1Derivative1D_mem_H1_of_H2 ⟨x, hx⟩⟩
+    · rintro ⟨hx, hd⟩
+      let u : continuumSobolevDomain1D 1 := ⟨x, hx⟩
+      let v : continuumSobolevDomain1D 1 := ⟨continuumH1Derivative1D u, hd⟩
+      refine (mem_continuumH2Domain1D_iff_exists_laplacian x).mpr
+        ⟨continuumH1Derivative1D v, ?_⟩
+      rw [l2ToTemperedDistribution1D_continuumH1Derivative1D]
+      change ∂_{(1 : ℝ)} (l2ToTemperedDistribution1D (continuumH1Derivative1D u)) =
+        Δ (l2ToTemperedDistribution1D x)
+      rw [l2ToTemperedDistribution1D_continuumH1Derivative1D,
+        distribution_laplacian_eq_lineDeriv_one_twice]
+  apply LinearPMap.ext hdomain
+  intro x hx hy
+  have h₁ : x ∈ continuumSobolevDomain1D 1 := continuumH2Domain1D_le_H1 hx
+  have h₂ := continuumH1Derivative1D_mem_H1_of_H2 ⟨x, hx⟩
+  let v : continuumSobolevDomain1D 1 := ⟨continuumH1Derivative1D ⟨x, h₁⟩, h₂⟩
+  calc
+    continuumH2LaplacianPMap1D ⟨x, hx⟩ =
+        continuumH1Derivative1D v := continuumH2LaplacianPMap1D_apply ⟨x, hx⟩ v rfl
+    _ = _ := (LinearPMap.compOnNaturalDomain_apply continuumH1Derivative1D
+      continuumH1Derivative1D hy h₁ h₂).symm
 
 end
 end Continuum

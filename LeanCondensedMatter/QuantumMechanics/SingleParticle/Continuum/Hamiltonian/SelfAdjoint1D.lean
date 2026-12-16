@@ -57,7 +57,7 @@ theorem continuumRealPotentialSchrodingerHamiltonian1D_adjoint_domain_le
   change
     inner ℂ wH (ψ : ContinuumL2Wavefunction1D) =
       inner ℂ u
-        (-(κ : ℂ) • continuumH2Laplacian1D ψ +
+        (-(κ : ℂ) • continuumH2LaplacianPMap1D ψ +
           M (ψ : ContinuumL2Wavefunction1D)) at hadj
   have hM :
       inner ℂ (M u) (ψ : ContinuumL2Wavefunction1D) =
@@ -67,7 +67,7 @@ theorem continuumRealPotentialSchrodingerHamiltonian1D_adjoint_domain_le
         (ψ : ContinuumL2Wavefunction1D)
   change
     inner ℂ (-((κ : ℂ)⁻¹) • (wH - M u)) (ψ : ContinuumL2Wavefunction1D) =
-      inner ℂ u (continuumH2Laplacian1D ψ)
+      inner ℂ u (continuumH2LaplacianPMap1D ψ)
   rw [inner_smul_left, inner_sub_left]
   simp only [map_neg, map_inv₀, Complex.conj_ofReal,
     continuumH2LaplacianPMap1D_domain, neg_mul]
