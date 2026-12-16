@@ -147,6 +147,26 @@ the poles. The separate frequency replacement `ω+2iΓ → 2iΓ` concerns
 `|ω| ≪ 2Γ`; it is not part of the source identity. Neither the shell
 integration nor the low-frequency closure is established here.
 
+**Angular block weights.** At unit radius let `Q=nnᵀ` and `P=I−Q`.
+The [Cartesian fourth moment](../../LeanCondensedMatter/Math/Geometry/SphericalMoments.lean)
+is the sum of the three Kronecker-delta pairings divided by 15. Thus
+the [entrywise block averages](../../LeanCondensedMatter/Models/OrbitalRelaxation/AngularBlocks.lean)
+are
+
+```text
+⟨QXQ⟩ = (Tr(X) I + X + Xᵀ)/15,
+⟨PXQ⟩ = ⟨QXP⟩ = (4X − Xᵀ − Tr(X) I)/15.
+```
+
+For an antisymmetric real dipole generator the mixed blocks each give
+`X/3`; for a symmetric traceless quadrupole they give `X/5`. This
+explains an angular factor of `3/5` in the spherical calculation of
+[Manchon et al., Appendix A](https://arxiv.org/pdf/2512.06355v1#page=6).
+The formal average is the normalized spherical-coordinate chart,
+not a radial or finite-temperature average. A relation between physical
+relaxation rates also requires radial integration and self-consistent
+kinetics.
+
 **DOS convention (not formalized).** Eq. (5) of v1 prints the advanced
 trace without an explicit imaginary part. For `t, t+r > 0` and scalar
 `z = ε − iη` with `η > 0`, use `+Im Tr G(z)/π` as the broadened DOS

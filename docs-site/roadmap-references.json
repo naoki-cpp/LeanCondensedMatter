@@ -363,6 +363,7 @@
     "Math.RingTheory.Idempotents.WeightedSum",
     "Models.OrbitalRelaxation.FiniteWidthSource",
     "Math.Analysis.Lorentzian.Kernel",
+    "Models.OrbitalRelaxation.AngularBlocks",
     "Crystal.OrbitalBloch"
   ],
   "docs/roadmaps/second-quantization-status.md#algebraic-imaginary-time-evolution": [
