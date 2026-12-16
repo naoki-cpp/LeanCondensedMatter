@@ -4,6 +4,24 @@ States, expectation values and measurement probabilities use one density
 operator type on any complex Hilbert space. Finite-dimensional formulas
 specialize that type.
 
+## Physical postulate boundary
+
+[`QuantumTheory/Postulates.lean`](../../LeanCondensedMatter/QuantumTheory/Postulates.lean)
+is the boundary between general operator mathematics and its physical interpretation
+in this project. It specifies the admissible states (`DensityOperator`), bounded
+observables (`Observable`), Born event probabilities (`bornProbability`), and
+closed-system unitary state updates (`DensityOperator.unitaryConjugate`).
+Keep these primitive choices together as the minimal bounded quantum theory,
+upstream of feature-specific results and representations.
+
+These are physical inputs encoded by Lean structures and definitions, not new
+Lean `axiom` declarations. Lean checks the nonnegativity of Born probabilities
+and preservation of positivity, trace-class membership, and trace one under
+unitary conjugation; it does not establish the physical validity of either rule.
+The density, measurement, and dynamics packages develop mathematical consequences
+of these inputs. This boundary does not specify measurement-induced state updates,
+composite systems, or the dynamics of unbounded observables.
+
 ## Canonical state model
 
 A [`QuantumTheory.DensityOperator`](../../LeanCondensedMatter/QuantumTheory/Postulates.lean)
@@ -15,8 +33,8 @@ holds without a finite-dimensional assumption.
 
 Canonical ownership is feature-based:
 
-- `QuantumTheory/Postulates.lean` defines density states, bounded observables, the Born trace probability,
-  and unitary conjugation of states; it imports only mathematical foundations;
+- `QuantumTheory/Postulates.lean` owns the physical postulate boundary described above;
+  it imports only mathematical foundations;
 - `QuantumTheory/DensityOperator/` owns derived density-state properties, rank-one projectors, expectation, purity predicates and formulas,
   diagonal formulas, and finite-dimensional specializations;
 - `Math/OperatorTheory/Spectral/` owns scalar spectral measures, cyclic L² integration, and spectral

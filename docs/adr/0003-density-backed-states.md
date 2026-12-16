@@ -10,7 +10,7 @@ Equality of physical pure states is then equality of density operators; unit-mod
 
 Keep the state type dimension-independent and introduce finite-dimensional assumptions only at results that need them. The density-state model describes positive trace-class states and expectations of bounded operators. Unbounded-observable expectations require separate domain and integrability arguments. Finite matrix formulas specialize the same state type.
 
-Evidence: [density-state definition](../../LeanCondensedMatter/QuantumTheory/DensityOperator/Basic.lean), [pure states and phase equivalence](../../LeanCondensedMatter/QuantumTheory/DensityOperator/Pure.lean), and [density architecture](../architecture/quantum-density-theory.md).
+Evidence: [density-state definition](../../LeanCondensedMatter/QuantumTheory/Postulates.lean), [pure states and phase equivalence](../../LeanCondensedMatter/QuantumTheory/DensityOperator/Pure.lean), and [density architecture](../architecture/quantum-density-theory.md).
 
 ## Analytic and physical boundaries
 
