@@ -6,6 +6,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeri
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate
 import Mathlib.Analysis.Analytic.Basic
 import Mathlib.Analysis.Normed.Operator.Mul
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 
 set_option linter.style.header false
 
@@ -33,6 +34,18 @@ noncomputable def analyticDysonPartitionFunction (energy : Config → ℝ) (β :
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (lam : ℂ) : ℂ :=
   ContinuousLinearMap.finiteDimensionalOperatorTrace
     (NormedSpace.exp ((-β) • continuousInteractingHamiltonian energy V lam))
+
+/-- Multiplying a finite Gibbs expectation by the free partition function recovers
+the unnormalized insertion trace in the continuous operator algebra. -/
+theorem eigenbasisPartitionFunction_mul_finiteGibbsExpectation [Nonempty Config]
+    (energy : Config → ℝ) (β : ℝ) (A : Module.End ℂ (AlgebraicFock Config)) :
+    (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) * finiteGibbsExpectation energy β A =
+      ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (continuousDiagonalEvolution energy (-β) * finiteContinuousOperatorAlgEquiv A) := by
+  rw [finiteGibbsExpectation_eq_trace_div,
+    ← traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction, mul_comm,
+    div_mul_cancel₀ _ (traceFock_diagonalEvolution_ne_zero energy β),
+    continuousDiagonalEvolution, ← map_mul, finiteDimensionalOperatorTrace_finiteContinuousOperator]
 
 /-! ## Partition-function series and analyticity -/
 

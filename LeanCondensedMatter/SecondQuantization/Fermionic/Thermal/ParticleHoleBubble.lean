@@ -7,6 +7,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 
 set_option linter.style.header false
 
@@ -88,7 +89,7 @@ private theorem connected_four_fields_eq_green_product
     rw [grandCanonicalFreeGreenFunction, timeOrderedExternalFields,
       Common.timeOrderedProduct_of_lt _ _ _ h, hE]
     simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
-      Common.finiteGibbsExpectation, map_smul, smul_eq_mul, neg_one_mul, neg_neg]
+      map_smul, smul_eq_mul, neg_one_mul, neg_neg]
     rfl
   change w ((op a * op b) * (op c * op d)) -
     w (op a * op b) * w (op c * op d) = _
@@ -114,7 +115,7 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt
     (ε : Mode → ℝ) (β μ : ℝ) (leftKernel rightKernel : Mode → Mode → ℂ)
     {τ τ' : ℝ} (h : τ' < τ) :
     connectedCorrelation
-        (Common.finiteGibbsExpectationLinearMap (fermionEnergy (fun x => ε x - μ)) β)
+        (Common.finiteGibbsExpectation (fermionEnergy (fun x => ε x - μ)) β)
         (bilinearObservableInsertion ε τ leftKernel)
         (bilinearObservableInsertion ε τ' rightKernel) =
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
@@ -162,7 +163,7 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
     (ε : Mode → ℝ) (β μ : ℝ) (leftKernel rightKernel : Mode → Mode → ℂ)
     {τ : ℝ} (hτ : 0 < τ) :
     connectedCorrelation
-        (Common.finiteGibbsExpectationLinearMap (fermionEnergy (fun x => ε x - μ)) β)
+        (Common.finiteGibbsExpectation (fermionEnergy (fun x => ε x - μ)) β)
         (bilinearObservableInsertion ε τ leftKernel)
         (bilinearObservableInsertion ε 0 rightKernel) =
       ∑ i : Mode, ∑ j : Mode, (leftKernel i j * rightKernel j i) *
@@ -303,7 +304,7 @@ theorem integral_connectedCorrelation_bilinearObservableInsertion_eq_response_ad
     (leftKernel rightKernel : Mode → Mode → ℂ) :
     (∫ τ in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
       connectedCorrelation
-        (Common.finiteGibbsExpectationLinearMap (fermionEnergy (fun x => ε x - μ)) β)
+        (Common.finiteGibbsExpectation (fermionEnergy (fun x => ε x - μ)) β)
         (bilinearObservableInsertion ε τ leftKernel)
         (bilinearObservableInsertion ε 0 rightKernel)) =
       QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse

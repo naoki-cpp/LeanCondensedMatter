@@ -59,14 +59,7 @@ theorem finiteGibbsExpectation_dysonCoeff_fieldInteraction
       (Common.continuous_vertexTimeFactor ε legs)
       (fun τ a => Common.heisenbergEvolve_fieldProduct (fermionEnergy ε) ε
         create annihilate legs a τ (hcreate τ) (hannihilate τ)) n t
-  rw [hdyson]
-  change
-    (Common.finiteGibbsExpectationLinearMap energy β)
-        (∑ q : Fin n → Label,
-          Common.dysonSequenceCoeff (Common.vertexTimeFactor ε legs) g q t •
-            Common.orderedOperatorProduct (Common.fieldVertexOperator create annihilate legs) q) =
-      _
-  rw [map_sum]
+  rw [hdyson, map_sum]
   simp only [map_smul, smul_eq_mul]
   have hintegral : ∀ q : Fin n → Label,
       intervalIntegral.orderedSimplexIntegral n t
@@ -85,13 +78,13 @@ theorem finiteGibbsExpectation_dysonCoeff_fieldInteraction
       (Common.fieldVertexOperator create annihilate legs) (Common.vertexTimeFactor ε legs)
       (fun τ a => Common.heisenbergEvolve_fieldProduct (fermionEnergy ε) ε
         create annihilate legs a τ (hcreate τ) (hannihilate τ)) q τ,
-      Common.finiteGibbsExpectation, map_smul, smul_eq_mul]
+      map_smul, smul_eq_mul]
     exact mul_comm _ _
   simp_rw [hintegral]
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro q _
-  simp only [Common.dysonSequenceCoeff, Common.finiteGibbsExpectation]
+  simp only [Common.dysonSequenceCoeff]
   ring
 
 end Fermionic

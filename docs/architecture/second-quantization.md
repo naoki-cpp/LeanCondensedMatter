@@ -216,8 +216,9 @@ rather than being turned into an aggregator that would create an import cycle.
 `QuantumTheory.Gibbs.Eigenbasis`. For completed Fock space, use
 `eigenbasisGibbsDensityOperator` with `Common.completedHilbertBasis` from
 `SecondQuantization.Common.CompletedSpace.Basic`. The state's `expectation`
-acts on bounded operators. Finite algebraic operators require the adapter
-in `SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge`;
+acts on bounded operators. For finite nonempty configurations, `Common.finiteGibbsExpectation`
+in `SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge` is a complex linear map
+on algebraic endomorphisms. Use it directly for both evaluation and linearity.
 `SecondQuantization.Common.Thermal.FiniteCompletedGibbsCompatibility` identifies
 the two expectations for operators that agree on the algebraic core.
 `SecondQuantization.Common.Thermal.PartitionFunction` supplies both ensembles'

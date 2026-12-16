@@ -5,6 +5,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.Ex
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.NormalizedTwoPointTrace
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.Unnormalized.PeelFirstTrace
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 
 set_option linter.style.header false
 
@@ -66,7 +67,7 @@ theorem finiteGibbsExpectation_peel_indexed (energy : Config → ℝ) (β q1 : �
   apply (eq_div_iff hne).2
   rw [mul_comm, finiteGibbsExpectation_eq_trace_div, ← mul_div_assoc, h,
     ← finiteGibbsExpectation_eq_trace_div]
-  simp only [finiteGibbsExpectation, ScalarExchange.peelSum, map_sum, map_smul, smul_eq_mul]
+  simp only [ScalarExchange.peelSum, map_sum, map_smul, smul_eq_mul]
 
 /-- Four-point Wick expansion assuming exchange relations only with the first operator. -/
 theorem finiteGibbsExpectation_four_point (energy : Config → ℝ) (β q1 : ℝ)

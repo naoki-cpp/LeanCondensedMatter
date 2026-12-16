@@ -4,6 +4,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeO
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import Mathlib.LinearAlgebra.Multilinear.Basic
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 
 set_option linter.style.header false
 
@@ -288,9 +289,8 @@ private theorem bilinearObservableDysonIntegrand_eq_four_fields
                     (Common.pairedExternalTimes τ τ') q σ)) := by
   classical
   unfold bilinearObservableDysonIntegrand Common.twoPointExternalTimes
-  simp only [Common.finiteGibbsExpectation,
-    bilinearObservableTimedEventProduct_eq_four_fields, map_sum, map_smul, smul_eq_mul,
-    Fintype.sum_prod_type]
+  simp only [bilinearObservableTimedEventProduct_eq_four_fields, map_sum, map_smul,
+    smul_eq_mul, Fintype.sum_prod_type]
   simp_rw [Finset.mul_sum]
   iterate 4
     rw [Finset.sum_comm]

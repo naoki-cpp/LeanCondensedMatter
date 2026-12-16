@@ -1,5 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.FreeGibbsWickExpansion
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 
 set_option linter.style.header false
 
@@ -164,7 +165,7 @@ theorem measurableLocallyBounded_externalInsertionVertexDysonIntegrand
     change _ * Common.finiteGibbsExpectation (fermionEnergy δ) β
         (c • externalInsertionMixedTimeOrderedVertexComp δ externalLabel externalTime q σ) = _
     rw [externalInsertionMixedTimeOrderedVertexComp_eq_atomicProduct]
-    simp only [Common.finiteGibbsExpectation, map_smul, smul_eq_mul]
+    simp only [map_smul, smul_eq_mul]
     ring
   rw [funext hpoint]
   exact (intervalIntegral.measurableLocallyBounded_const c).mul
@@ -197,7 +198,7 @@ theorem externalInsertionVertexDysonCoefficient_eq_externalInsertionDysonCoeffic
       apply Finset.sum_congr rfl
       intro q _
       rw [externalInsertionMixedTimeOrderedVertexComp_eq_atomicProduct]
-      simp only [sub_zero, Common.finiteGibbsExpectation, map_smul, smul_eq_mul]
+      simp only [sub_zero, map_smul, smul_eq_mul]
       ring
     _ = externalInsertionDysonCoefficient
           ε β g externalLabel externalTime n :=

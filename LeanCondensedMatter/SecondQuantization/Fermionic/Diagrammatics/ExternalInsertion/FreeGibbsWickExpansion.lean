@@ -3,6 +3,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContra
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 
 set_option linter.style.header false
 
@@ -258,7 +259,7 @@ theorem externalInsertionVertexDysonCoefficient_eq_shiftedDispersion {E : ℕ}
   apply Finset.sum_congr rfl
   intro q _
   rw [externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion ε μ]
-  simp only [Common.finiteGibbsExpectation, map_smul, smul_eq_mul]
+  simp only [map_smul, smul_eq_mul]
   ring
 
 /-- Order-n Dyson coefficient of the explicitly mixed-time-ordered atomic

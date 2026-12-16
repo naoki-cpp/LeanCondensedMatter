@@ -54,7 +54,6 @@ theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantiz
       (AlgebraicFock.dGamma (Mode →₀ ℂ) B)) = _
   rw [AlgebraicFock.occupationConjugate_dGamma_eq_sum]
   have h := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ
-  unfold Common.finiteGibbsExpectation at h ⊢
   simp only [map_sum, map_smul, Module.End.mul_eq_comp, h, smul_eq_mul, mul_ite,
     mul_zero, Fintype.sum_ite_eq']
   rfl

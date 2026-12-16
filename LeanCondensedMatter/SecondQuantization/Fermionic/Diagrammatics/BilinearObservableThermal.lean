@@ -1,6 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
-import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
+import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion
 import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
@@ -88,27 +89,13 @@ theorem bilinearObservableDysonCoefficient_mul_partition_eq_trace
       (Common.twoPointExternalTimes τ τ') σ).map (Sum.elim ext vertex)).prod
     have hG : bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel σ =
         Common.finiteGibbsExpectation energy β X := by
-      have h := congrArg (Common.finiteGibbsExpectationLinearMap energy β)
+      have h := congrArg (Common.finiteGibbsExpectation energy β)
         (bilinearObservableTimedEventProduct_sum_eq_interaction δ τ τ'
           leftKernel rightKernel g σ)
-      simpa only [bilinearObservableDysonIntegrand, sub_zero, Common.finiteGibbsExpectation,
-        map_sum, map_smul, smul_eq_mul, energy, X, ext, vertex, V] using h
-    have hZ : Z ≠ 0 := by
-      change (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) ≠ 0
-      rw [← Common.traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction]
-      exact Common.traceFock_diagonalEvolution_ne_zero energy β
-    have htrace : Z * Common.finiteGibbsExpectation energy β X =
-        ContinuousLinearMap.finiteDimensionalOperatorTrace
-          (Common.continuousDiagonalEvolution energy (-β) *
-            Common.finiteContinuousOperatorAlgEquiv X) := by
-      rw [Common.finiteGibbsExpectation_eq_trace_div,
-        Common.traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction,
-        Common.continuousDiagonalEvolution, ← map_mul,
-        Common.finiteDimensionalOperatorTrace_finiteContinuousOperator]
-      change Z * (_ / Z) = _
-      rw [mul_comm Z, div_mul_cancel₀ _ hZ]
+      simpa only [bilinearObservableDysonIntegrand, sub_zero, map_sum, map_smul,
+        smul_eq_mul, energy, X, ext, vertex, V] using h
     change Z * bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel σ = _
-    rw [hG, htrace]
+    rw [hG, Common.eigenbasisPartitionFunction_mul_finiteGibbsExpectation]
     have hcut := Common.orderedExternalInsertionTimedEvents_prod_two_eq_cut τ' τ horder σ hσ ext vertex
     change X = _ at hcut
     rw [hcut]
@@ -191,27 +178,12 @@ theorem externalInsertionVertexDysonCoefficient_mul_partition_eq_oneInsertionTra
       | inl e => simp [externalInsertionTimedEventOperator, ext, Common.twoPointExternalTimes]
       | inr v => rfl
     have hG : f σ = Common.finiteGibbsExpectation energy β X := by
-      have h := congrArg (Common.finiteGibbsExpectationLinearMap energy β)
+      have h := congrArg (Common.finiteGibbsExpectation energy β)
         (externalInsertionTimedEvents_prod_sum_eq_interaction (E := 1)
           δ (Common.twoPointExternalTimes τ τ) ext g σ)
-      simpa only [f, hfixed, Common.finiteGibbsExpectation, map_sum, map_smul,
-        smul_eq_mul, X, L, vertex, energy, V] using h
-    have hZ : Z ≠ 0 := by
-      change (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) ≠ 0
-      rw [← Common.traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction]
-      exact Common.traceFock_diagonalEvolution_ne_zero energy β
-    have htrace : Z * Common.finiteGibbsExpectation energy β X =
-        ContinuousLinearMap.finiteDimensionalOperatorTrace
-          (Common.continuousDiagonalEvolution energy (-β) *
-            Common.finiteContinuousOperatorAlgEquiv X) := by
-      rw [Common.finiteGibbsExpectation_eq_trace_div,
-        Common.traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction,
-        Common.continuousDiagonalEvolution, ← map_mul,
-        Common.finiteDimensionalOperatorTrace_finiteContinuousOperator]
-      change Z * (_ / Z) = _
-      rw [mul_comm Z, div_mul_cancel₀ _ hZ]
+      simpa only [f, hfixed, map_sum, map_smul, smul_eq_mul, X, L, vertex, energy, V] using h
     change Z * f σ = _
-    rw [hG, htrace]
+    rw [hG, Common.eigenbasisPartitionFunction_mul_finiteGibbsExpectation]
     have hcut := Common.orderedExternalInsertionTimedEvents_prod_two_eq_cut τ τ le_rfl σ hσ ext vertex
     change X = _ at hcut
     rw [hcut]
@@ -512,7 +484,7 @@ private theorem constantCoeff_normalizedSingleObservableDysonSeries
   simp only [map_sum, map_mul, PowerSeries.constantCoeff_C,
     constantCoeff_externalInsertionVertexDysonSeries_observablePair]
   exact (bilinearObservable_expectation_eq_two_fields ε τ
-    (Common.finiteGibbsExpectationLinearMap (fermionEnergy (fun i => ε i - μ)) β) j).symm
+    (Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β) j).symm
 
 /-- At zero perturbative order the normalized connected two-observable series
 is the stable time-ordered free grand-canonical Gibbs cumulant. This uses
