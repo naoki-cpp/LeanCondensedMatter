@@ -9,7 +9,6 @@ import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram
 import Mathlib.Algebra.Module.ZLattice.Basic
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Analysis.InnerProductSpace.GramMatrix
 import Mathlib.LinearAlgebra.Transvection.Basic
 import Mathlib.Data.Set.Finite.Lemmas
@@ -155,15 +154,9 @@ theorem existsUnique_planarBravaisType [FiniteDimensional ℝ V]
   obtain ⟨k, hk, huniq⟩ := PlanarBravaisType.existsUnique_of_reduced (hpos d) hd hd'
   refine ⟨k, ⟨d, hd, hd', hk⟩, ?_⟩
   rintro l ⟨e, he, he', hl⟩
-  let f := e.equiv d (Equiv.refl _)
-  have hf (i) : f (e i) = d i := e.equiv_apply i d (Equiv.refl _)
-  have hu : IsUnit (LinearMap.toMatrix e e f.toLinearMap) :=
-    (LinearMap.isUnit_toMatrix_iff e).mpr ((Module.End.isUnit_iff _).mpr f.bijective)
+  obtain ⟨P, hP⟩ := exists_gram_congruence_of_bases e d
   obtain ⟨e₀, e₀₁, e₁⟩ := Matrix.reduced_gram_entries_eq_of_congruent
-    (hsymm e) (hpos e) he he' (hsymm d) (hpos d) hd hd' hu.unit
-    (by
-      rw [show hu.unit.val = LinearMap.toMatrix e e f.toLinearMap from hu.unit_spec]
-      simpa only [G, LinearEquiv.coe_coe, hf] using (gram_integral_image L e f.toLinearMap).symm)
+    (hsymm e) (hpos e) he he' (hsymm d) (hpos d) hd hd' P hP
   apply huniq
   change l.Matches (G e) at hl
   simpa only [PlanarBravaisType.Matches, e₀, e₀₁, e₁] using hl

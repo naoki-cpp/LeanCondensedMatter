@@ -8,6 +8,7 @@ import Mathlib.Algebra.Module.ZLattice.Basic
 import Mathlib.Algebra.Module.Submodule.Map
 import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Analysis.InnerProductSpace.GramMatrix
 import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 import Mathlib.Analysis.Normed.Module.FiniteDimension
@@ -66,6 +67,22 @@ theorem gram_integral_image
   simpa [v, Matrix.gram_apply, Matrix.mul_apply, Matrix.transpose_apply,
     Matrix.mulVec, dotProduct] using
     (Matrix.star_dotProduct_gram_mulVec v (fun k => A k i) (fun k => A k j)).symm
+
+/-- Integral bases of the same lattice have unimodularly congruent Gram
+matrices. No discreteness, ambient spanning or reduction is required. -/
+theorem exists_gram_congruence_of_bases
+    {ι : Type*} [Fintype ι] [DecidableEq ι] {L : Submodule ℤ V}
+    (b d : Module.Basis ι ℤ L) :
+    ∃ P : Matrix.GeneralLinearGroup ι ℤ,
+      let A := P.val.map (Int.cast : ℤ → ℝ)
+      A.transpose * Matrix.gram ℝ (fun i => (b i : V)) * A = Matrix.gram ℝ (fun i => (d i : V)) := by
+  let f := b.equiv d (Equiv.refl _)
+  have hf (i) : f (b i) = d i := b.equiv_apply i d (Equiv.refl _)
+  have hu : IsUnit (LinearMap.toMatrix b b f.toLinearMap) :=
+    (LinearMap.isUnit_toMatrix_iff b).mpr ((Module.End.isUnit_iff _).mpr f.bijective)
+  refine ⟨hu.unit, ?_⟩
+  rw [show hu.unit.val = LinearMap.toMatrix b b f.toLinearMap from hu.unit_spec]
+  simpa only [LinearEquiv.coe_coe, hf] using (gram_integral_image L b f.toLinearMap).symm
 
 /-- Restricting an intrinsic lattice isometry preserves the Gram matrix of any
 integral lattice basis. This statement needs neither periodicity nor a choice

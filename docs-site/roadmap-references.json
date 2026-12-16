@@ -506,6 +506,7 @@
     "SecondQuantization.Fermionic.Diagrammatics.BilinearObservable"
   ],
   "docs/roadmaps/research-dependencies.md#planar-bravais-types": [
+    "Crystal.LatticePointGroup.PlanarStabilizer",
     "Crystal.Classification",
     "Crystal.LatticePointGroup.PlanarReduction",
     "Math.LinearAlgebra.Matrix.PlanarGram",
