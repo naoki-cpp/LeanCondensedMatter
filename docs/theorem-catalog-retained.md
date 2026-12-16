@@ -706,6 +706,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.FamilySlotShuffleTo.castTotalEquiv_ambientRelabel` — Describes the relative permutation under a change of ambient cardinality by conjugation.
 - `Combinatorics.FamilySlotShuffleTo.castTotalEquiv_owner` — Computes the owner of a slot after the ambient finite ordinal is recast.
 - `Combinatorics.FamilySlotShuffleTo.legEquiv_strictMono` — Lifts blockwise slot and fiber order to lexicographic order on dependent legs.
+- `Combinatorics.FamilySlotShuffleTo.ofBlockOrder_lt_iff` — Distinct contiguous blocks compare by their order alone, independent of local slot indices and allowing empty blocks.
 - `Combinatorics.FamilySlotShuffleTo.reindexEquiv_ambientRelabel` — Shows that renaming blocks leaves the relative ambient permutation unchanged.
 - `Combinatorics.FiniteIndex.blockEquiv_symm_lt_symm_iff_fst_lt_of_ne` — Compares distinct blocks independently of the local coordinates when counting sign inversions.
 - `Combinatorics.FiniteIndex.evenBlockLexEquiv_strictMono` — Transports flattened even-width row order to the lexicographic sigma order used by external insertions.
@@ -837,7 +838,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Bosonic.completedQuarticVertexOperator_algebraicCore` — Identifies the ordered product of four unbounded ladder maps on the finite-support core with its algebraic vertex.
 - `SecondQuantization.Bosonic.completedQuarticVertexOperator_denseDomain` — Establishes density on the exact iterated composition domain of an individual quartic vertex without assuming bounded ladders.
 - `SecondQuantization.Common.dysonEvolution_eq_ordered_exp` — Identifies interaction-picture evolution with the ordered free and interacting exponentials for every nonnegative imaginary time, before thermal cancellation.
-- `SecondQuantization.Common.externalInsertionEventShuffleOfOrder_lt_iff` — For arbitrary event sizes and order, comparing slots of distinct events is equivalent to comparing their event indices, independently of their within-block positions.
 - `SecondQuantization.Fermionic.Validation.twoSiteDimerBondContact_zero_charge` — The zero-charge simp rule eliminates the Peierls contact on the dimer even with nonzero hopping.
 - `SecondQuantization.Fermionic.Validation.twoSiteDimerBondCurrent_zero_charge` — The zero-charge simp rule eliminates dimer current independently of hopping strength.
 - `SecondQuantization.Fermionic.Validation.twoSiteDimerContact_zero_hopping` — With hopping absent the dimer contact normalizes to zero without taking a frequency limit.

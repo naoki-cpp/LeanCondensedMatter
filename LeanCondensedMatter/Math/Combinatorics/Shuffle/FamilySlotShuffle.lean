@@ -191,6 +191,27 @@ noncomputable def FamilySlotShuffleTo.reindexEquiv
     ext v
     simp only [Equiv.trans_apply, Equiv.symm_apply_apply]
 
+/-- Concatenate the blocks in the given order, keeping each block's local order.
+The enumeration of the lexicographic sum fixes the ambient size and allows empty blocks. -/
+noncomputable def FamilySlotShuffleTo.ofBlockOrder {κ : Type*} [Preorder κ] {total : ℕ}
+    (size : ι → ℕ) (order : κ ≃ ι)
+    (slots : Fin total ≃o Lex (Σ i : κ, Fin (size (order i)))) :
+    FamilySlotShuffleTo size total :=
+  (reindexEquiv order size).symm
+    ⟨toLex.trans slots.symm.toEquiv, fun _ _ _ hpq => slots.symm.strictMono (Sigma.Lex.right _ _ hpq)⟩
+
+/-- Slots from distinct contiguous blocks compare by block order alone. -/
+theorem FamilySlotShuffleTo.ofBlockOrder_lt_iff {κ : Type*} [Preorder κ] {total : ℕ}
+    (size : ι → ℕ) (order : κ ≃ ι)
+    (slots : Fin total ≃o Lex (Σ i : κ, Fin (size (order i))))
+    (a b : ι) (hab : a ≠ b) (p : Fin (size a)) (q : Fin (size b)) :
+    (ofBlockOrder size order slots).slotEquiv ⟨a, p⟩ <
+      (ofBlockOrder size order slots).slotEquiv ⟨b, q⟩ ↔ order.symm a < order.symm b := by
+  let e := order.sigmaCongrLeft (β := fun i => Fin (size i))
+  change slots.symm (toLex (e.symm ⟨a, p⟩)) < slots.symm (toLex (e.symm ⟨b, q⟩)) ↔ _
+  rw [slots.symm.lt_iff_lt, Sigma.Lex.lt_def]
+  exact or_iff_left (fun ⟨h, _⟩ => hab (order.symm.injective h))
+
 /-- Renaming the block-index type of both shuffles leaves their ambient
 slot relabeling literally unchanged. Thus all ordered integrals are
 transported by the same permutation, independently of block names. -/

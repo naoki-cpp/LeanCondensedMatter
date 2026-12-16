@@ -98,6 +98,9 @@ tracks casts and lexicographic order with `blockEquiv_lt_iff`.
 `blockMap_strictMono` assumes a strictly increasing block map.
 For variable widths, `dependentBlockOrderIso` permits empty blocks and
 `prod_ofFn_dependentBlockOrderIso` preserves product order in any monoid.
+[`FamilySlotShuffleTo.ofBlockOrder`](../../LeanCondensedMatter/Math/Combinatorics/Shuffle/FamilySlotShuffle.lean)
+turns a lexicographic enumeration into a shuffle of contiguous blocks. Slots in
+distinct blocks compare by block order alone; a general interleaving need not satisfy this.
 
 [`Finpartition.card_partitions_with_card_parts_eq_stirlingSecond`](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/Stirling.lean)
 counts partitions into `k` blocks via distinguished-block decomposition and
