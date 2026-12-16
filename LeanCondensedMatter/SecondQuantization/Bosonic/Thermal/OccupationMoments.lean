@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.PartitionFunction
 import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppProduct
 import Mathlib.Analysis.SpecificLimits.Normed
@@ -8,20 +9,20 @@ set_option linter.unusedFintypeInType false
 /-!
 # Occupation moments of the free bosonic Gibbs weight
 
-For finitely many modes, one-mode geometric series give both the exact first moment
-of a fixed occupation and polynomial bounds for finite ladder products. The total
-particle number is the sum of all occupations (Lewin–Nam–Rougerie, arXiv:1410.0335,
-(2.7), (2.10) and Appendix A).
+For finitely many modes geometric series give the exact mode mean. For arbitrary
+modes, a summable free Gibbs weight controls every fixed polynomial moment of total
+particle number. Compare Lewin–Nam–Rougerie, arXiv:1410.0335, (2.7), Lemma 2.1 and
+Appendix A. Here we lower all scaled energies slightly to absorb a polynomial.
 -/
 
 namespace SecondQuantization.Bosonic
 
-variable {Mode : Type*} [Fintype Mode]
+variable {Mode : Type*}
 
 open scoped Classical in
 /-- The unnormalized first moment of mode `j`, not the total particle number.
 Only the geometric series at `j` acquires a factor of the occupation. -/
-theorem hasSum_modeOccupation_boltzmannWeight (ε : Mode → ℝ) (β : ℝ)
+theorem hasSum_modeOccupation_boltzmannWeight [Fintype Mode] (ε : Mode → ℝ) (β : ℝ)
     (hpos : ∀ i, 0 < β * ε i) (j : Mode) :
     HasSum (fun n : Occupation Mode => (n j : ℝ) * boltzmannWeight ε β n)
       (Real.exp (-β * ε j) / (1 - Real.exp (-β * ε j)) ^ 2 *
@@ -68,8 +69,8 @@ theorem summable_shiftedPow_oneModeBoltzmannWeight
 /-- Mode-dependent shifted occupation powers are summable against the free bosonic Gibbs weight.
 
 Each mode has its own natural-number shift and power. Zero shifts give occupation monomials;
-constant shifts and powers give the majorants needed by fixed-length ladder products. -/
-theorem summable_shiftedOccupationPowerProduct_boltzmannWeight
+constant shifts and powers give product estimates for all modes at once. -/
+theorem summable_shiftedOccupationPowerProduct_boltzmannWeight [Fintype Mode]
     (ε : Mode → ℝ) (β : ℝ) (hpos : ∀ i, 0 < β * ε i) (shift power : Mode → ℕ) :
     Summable (fun n : Occupation Mode =>
       (∏ i, ((n i + shift i : ℕ) : ℝ) ^ power i) * boltzmannWeight ε β n) := by
@@ -81,33 +82,48 @@ theorem summable_shiftedOccupationPowerProduct_boltzmannWeight
     (fun i => (hg i).norm)).summable.congr fun n => ?_
   simp only [g, Finset.prod_mul_distrib, boltzmannWeight_eq_prod]
 
-/-- Every fixed polynomial moment of the shifted total occupation is finite.
-No uniformity in the number of modes, temperature or order is claimed. -/
+open QuantumTheory
+
+/-- A summable free-boson partition sum controls every shifted polynomial moment
+of particle number, even with infinitely many modes. The bound is not uniform in
+the spectrum, temperature or order. -/
 theorem summable_shiftedParticleNumberPow_boltzmannWeight (ε : Mode → ℝ) (β : ℝ)
-    (hpos : ∀ i, 0 < β * ε i) (shift power : ℕ) :
+    (hs : EigenbasisGibbsSummable (freeEigenvalue ε) β) (shift power : ℕ) :
     Summable (fun n : Occupation Mode =>
       ((particleNumber n + shift : ℕ) : ℝ) ^ power * boltzmannWeight ε β n) := by
-  classical
-  have hs := summable_shiftedOccupationPowerProduct_boltzmannWeight ε β hpos
-    (fun _ => 1) (fun _ => power)
-  refine (hs.mul_left (((shift + 1 : ℕ) : ℝ) ^ power)).of_nonneg_of_le
+  obtain ⟨hpos, hmode⟩ := (eigenbasisGibbsSummable_freeEigenvalue_iff ε β).mp hs
+  rcases isEmpty_or_nonempty Mode with hempty | hne
+  · haveI : Subsingleton (Occupation Mode) := ⟨fun _ _ => Finsupp.ext fun i => isEmptyElim i⟩
+    exact Summable.of_finite
+  have htop : Filter.Tendsto (fun i => β * ε i) Filter.cofinite Filter.atTop := by
+    refine Filter.tendsto_atTop.mpr fun b => ?_
+    filter_upwards [(eigenbasisBoltzmannWeight_summable ε β hmode).tendsto_cofinite_zero.eventually_le_const
+      (Real.exp_pos (-b))] with i hi
+    rwa [eigenbasisBoltzmannWeight, Real.exp_le_exp, neg_mul, neg_le_neg_iff] at hi
+  obtain ⟨j, hj⟩ := htop.exists_forall_le
+  let c := ε j / 2
+  have hc : 0 < β * c := by
+    unfold c
+    rw [← mul_div_assoc]
+    exact half_pos (hpos j)
+  have hshift : EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - c)) β := by
+    apply (eigenbasisGibbsSummable_freeEigenvalue_iff _ _).mpr
+    refine ⟨fun i => ?_, ?_⟩
+    · rw [mul_sub, sub_pos]
+      exact lt_of_lt_of_le (by unfold c; rw [← mul_div_assoc]; exact half_lt_self (hpos j)) (hj i)
+    · simpa only [sub_eq_add_neg] using eigenbasisGibbsSummable_add_const ε β (-c) hmode
+  have hs₁ := summable_shiftedPow_oneModeBoltzmannWeight β c hc shift power
+  refine ((eigenbasisBoltzmannWeight_summable _ _ hshift).mul_left
+    (∑' k, ((k + shift : ℕ) : ℝ) ^ power * oneModeBoltzmannWeight β c k)).of_nonneg_of_le
     (fun n => mul_nonneg (by positivity) (Real.exp_nonneg _)) fun n => ?_
-  rw [← mul_assoc, Finset.prod_pow, ← mul_pow]
-  refine mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) ?_ _) (Real.exp_nonneg _)
-  have h (s : Finset Mode) : (∑ i ∈ s, n i) + 1 ≤ ∏ i ∈ s, (n i + 1) := by
-    induction s using Finset.induction_on with
-    | empty => simp
-    | @insert i s hi ih =>
-      rw [Finset.sum_insert hi, Finset.prod_insert hi]
-      refine le_trans ?_ (Nat.mul_le_mul_left (n i + 1) ih)
-      rw [Nat.add_mul, Nat.one_mul, Nat.mul_add, Nat.mul_one]
-      omega
-  rw [particleNumber_eq_sum_univ]
-  have hle := Nat.mul_le_mul_left (shift + 1) (h Finset.univ)
-  have hfinal : (∑ i, n i) + shift ≤ (shift + 1) * ∏ i, (n i + 1) := by
-    refine le_trans ?_ hle
-    rw [Nat.add_mul, Nat.one_mul, Nat.mul_add, Nat.mul_one]
-    omega
-  exact_mod_cast hfinal
+  refine le_trans ?_ (mul_le_mul_of_nonneg_right
+    (hs₁.le_tsum (particleNumber n) (fun _ _ => mul_nonneg (by positivity) (Real.exp_nonneg _)))
+    (eigenbasisBoltzmannWeight_nonneg _ _ _))
+  apply le_of_eq
+  rw [mul_assoc, boltzmannWeight, oneModeBoltzmannWeight, eigenbasisBoltzmannWeight,
+    ← Real.exp_add, freeEigenvalue, freeEigenvalue, Common.occupationEnergy_sub_const]
+  congr 2
+  unfold particleNumber
+  ring
 
 end SecondQuantization.Bosonic

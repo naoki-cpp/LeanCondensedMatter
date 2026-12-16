@@ -199,7 +199,7 @@ Annotated reference list. One entry per source: full citation, what it is used f
   [10.1016/0029-5582(60)90285-6](https://doi.org/10.1016/0029-5582(60)90285-6).
   - **Project use:** Thermal Wick induction by cyclicity and exchange. The finite-configuration
     theorem is `finiteGibbsExpectation_prod_eq_sum_pairing`; free bosons use
-    `grandCanonicalGibbsExpectation_eq_sum_pairing_concrete` with summable ordered products.
+    `grandCanonicalGibbsExpectation_eq_sum_pairing_concrete` under free partition summability.
   - **Scope:** Cyclicity must be justified for unbounded fields. Neither an arbitrary interacting
     Gibbs state nor projection to fixed particle number preserves this factorization in general.
 

@@ -1,3 +1,5 @@
+import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable
+import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
@@ -12,7 +14,6 @@ import LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.FieldDysonExp
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcreteExpectationRecursion
 
 set_option linter.style.header false
-set_option linter.unusedFintypeInType false
 
 /-!
 # Bosonic Dyson-to-Wick pairing and diagram expansion
@@ -48,12 +49,6 @@ private theorem freeThermalOrderedProduct_eq_orderedOperatorProduct
   simp only [Function.comp_def, List.map_ofFn, FreeThermalField.operator,
     Common.fieldVertexOperator, Common.orderedOperatorProduct]
 
-section
-
-variable {N : ℕ}
-
-/-! ## Time-integrated Dyson amplitudes -/
-
 /-- Physical bosonic vacuum amplitude using the shared Dyson integral with static thermal fields. -/
 noncomputable def dysonThermalAmplitude
     {Label : Type*} {width : Label → ℕ}
@@ -65,10 +60,6 @@ noncomputable def dysonThermalAmplitude
     .boson (fun q l (_ : ℝ) => legs q l)
     (Common.freeThermalPairValue .boson (fun i => ε i - μ) β) d t
 
-end
-
-variable [Finite Mode]
-
 /-- Every finite Dyson coefficient of a finitely supported field-vertex interaction belongs to the
 free-Gibbs domain. This is proved coefficientwise from the finite vertex-sequence expansion and does
 not exchange the infinite Gibbs sum with the recursive Dyson integral. -/
@@ -76,17 +67,17 @@ theorem dysonCoeff_fieldInteractionOn_mem_grandCanonicalGibbsDomain
     {Label : Type*} {width : Label → ℕ}
     (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
     (support : Finset (Label))
-    (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
+    (ε : Mode → ℝ) (β μ : ℝ)
+    (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
     (g : Label → ℂ) (n : ℕ) (t : ℝ) :
     Common.dysonCoeff (freeEigenvalue ε) (Common.fieldInteractionOn support create annihilate legs g) n t ∈
       grandCanonicalGibbsDomain ε β μ := by
-  letI := Fintype.ofFinite Mode
   classical
   rw [dysonCoeff_fieldInteractionOn_eq_sum legs support ε g n t]
   exact Submodule.sum_mem (grandCanonicalGibbsDomain ε β μ) fun q _ =>
     (grandCanonicalGibbsDomain ε β μ).smul_mem _ (by
       rw [← freeThermalOrderedProduct_eq_orderedOperatorProduct legs]
-      exact FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hpos _)
+      exact FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs _)
 
 /-- The convergence-aware Gibbs expectation of a finite-order field-vertex Dyson coefficient is a finite
 sum over support-valued vertex sequences and bosonic pairings. The scalar
@@ -96,7 +87,8 @@ theorem grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluatio
     {Label : Type*} {width : Label → ℕ} (heven : ∀ a, 2 ∣ width a)
     (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
     (support : Finset Label)
-    (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
+    (ε : Mode → ℝ) (β μ : ℝ)
+    (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
     (g : Label → ℂ) (n : ℕ) (t : ℝ) :
     grandCanonicalGibbsDysonCoeff ε β μ (Common.fieldInteractionOn support create annihilate legs g) n t =
       ∑ q : Fin n → ↥support,
@@ -107,7 +99,6 @@ theorem grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluatio
               (fun a b => Common.freeThermalPairValue .boson (fun i => ε i - μ) β
                 (legs (q (ofLex a).1 : Label) (ofLex a).2)
                 (legs (q (ofLex b).1 : Label) (ofLex b).2)) := by
-  letI := Fintype.ofFinite Mode
   classical
   rw [grandCanonicalGibbsDysonCoeff, dysonCoeff_fieldInteractionOn_eq_sum legs support ε g n t]
   have hsumm : ∀ q : Fin n → ↥support,
@@ -119,7 +110,7 @@ theorem grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluatio
     intro q
     refine (grandCanonicalGibbsDomain ε β μ).smul_mem _ ?_
     rw [← freeThermalOrderedProduct_eq_orderedOperatorProduct legs]
-    exact FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hpos _
+    exact FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs _
   rw [grandCanonicalGibbsExpectation_sum_of_summable ε β μ _ hsumm]
   refine Finset.sum_congr rfl fun q _ => ?_
   simp only [grandCanonicalGibbsExpectation, LinearMap.comp_smul,
@@ -129,8 +120,7 @@ theorem grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluatio
     Finset.dvd_sum fun i _ => heven (q i)
   let e := FiniteIndex.dependentBlockOrderIso (fun i => width (q i : Label)) hm
   rw [← FiniteIndex.ofFn_dependentBlockOrderIso e (fun i => legs (q i : Label))]
-  have hwick := grandCanonicalGibbsExpectation_eq_sum_pairing_concrete ε β μ
-    (FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hpos) e
+  have hwick := grandCanonicalGibbsExpectation_eq_sum_pairing_concrete ε β μ hs e
     (fun a => legs (q (ofLex a).1 : Label) (ofLex a).2)
   change Common.dysonSequenceCoeff (Common.vertexTimeFactor ε legs) g
       (fun i => (q i : Label)) t *
@@ -142,16 +132,16 @@ theorem grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluatio
       (fun i => (q i : Label)) t * z) hwick
 
 
-omit [Finite Mode] in
 /-- The total physical field-vertex-diagram weight is the canonical vertex moment:
 `|S|!` times the convergence-aware bosonic Dyson coefficient. The factorial counts the global
 vertex orders; summing over them retains the ordered-simplex regions needed for subsequent
 connected-component factorization. -/
 theorem factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dysonThermalAmplitude
-    [Fintype Mode] {Label : Type*} [Fintype Label] {width : Label → ℕ}
+    {Label : Type*} [Fintype Label] {width : Label → ℕ}
     (heven : ∀ a, 2 ∣ width a)
     (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
-    (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
+    (ε : Mode → ℝ) (β μ : ℝ)
+    (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
     (g : Label → ℂ) {N : ℕ} (S : Finset (Fin N)) (t : ℝ) :
     (S.card.factorial : ℂ) *
         grandCanonicalGibbsDysonCoeff ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g) S.card t =
@@ -179,7 +169,7 @@ theorem factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dyso
               (legs (q (ofLex a).1 : Label) (ofLex a).2)
               (legs (q (ofLex b).1 : Label) (ofLex b).2))
     exact grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluation
-      heven legs (Finset.univ : Finset Label) ε β μ hpos g S.card t
+      heven legs (Finset.univ : Finset Label) ε β μ hs g S.card t
   unfold dysonThermalAmplitude
   rw [Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData, hcoeff,
     Fintype.sum_sigma]

@@ -1,17 +1,17 @@
+import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable
+import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeFirstPair
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
-import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BoltzmannSummability
+import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.PartitionFunction
 
 set_option linter.style.header false
-set_option linter.unusedFintypeInType false
 
 /-!
 # Concrete free-boson Gibbs pairing recursion
 
 The free grand-canonical Wick expansion uses CCR and KMS rotation (Schönhammer,
-arXiv:1707.05111, (25)–(28), lower sign). On arbitrary mode sets assume summability
-for every finite ordered word. The empty word then gives partition summability;
-the one-mode occupation rays force the gaps used by the KMS step.
+arXiv:1707.05111, (25)–(28), lower sign). Partition summability forces the scaled
+gaps used by KMS rotation and controls each finite ordered word.
 -/
 
 namespace SecondQuantization
@@ -68,8 +68,7 @@ end FreeThermalField
 ordered positions. The contraction uses the effective thermal dispersion ε - μ. -/
 theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
     (ε : Mode → ℝ) (β μ : ℝ)
-    (hsum : ∀ fields : List (FreeThermalField Mode),
-      FreeThermalField.orderedProduct fields ∈ grandCanonicalGibbsDomain ε β μ)
+    (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
     {α : Type*} [Fintype α] [LinearOrder α] {n : ℕ}
     (e : Fin (2 * n) ≃o α) (C : α → FreeThermalField Mode) :
     grandCanonicalGibbsExpectation ε β μ
@@ -77,14 +76,7 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
       ∑ pairing : PairingOn α,
         pairing.evaluation (pairing.weight .boson)
           (fun a b => Common.freeThermalPairValue .boson (fun i => ε i - μ) β (C a) (C b)) := by
-  have hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β := by
-    have h := hsum []
-    rw [FreeThermalField.orderedProduct_nil] at h
-    change Summable (fun n => Common.matrixCoeff
-      (imaginaryTimeEvolveFree (fun i => ε i - μ) (-β)) n n) at h
-    simpa only [imaginaryTimeEvolveFree, Common.matrixCoeff_diagonalEvolution_eq_ite, ite_true,
-      ← Complex.ofReal_exp, Complex.norm_real, QuantumTheory.EigenbasisGibbsSummable,
-      QuantumTheory.eigenbasisBoltzmannWeight] using h.norm
+  have hsum := FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs
   have hpos := ((eigenbasisGibbsSummable_freeEigenvalue_iff _ _).mp hs).1
   let R : Common.BlochDeDominicis.ExpectationPairingRecursion (FreeThermalField Mode) .boson :=
     { expectation := fun fields =>
@@ -92,11 +84,8 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
       pairValue := Common.freeThermalPairValue .boson (fun i => ε i - μ) β
       admissible := fun _ _ => True
       expectation_nil := by
-        rw [FreeThermalField.orderedProduct_nil, grandCanonicalGibbsExpectation, LinearMap.comp_id]
-        apply div_self
-        change grandCanonicalAlgebraicPartition ε β μ ≠ 0
-        rw [grandCanonicalAlgebraicPartition_eq_tsum]
-        exact Complex.ofReal_ne_zero.2 (QuantumTheory.eigenbasisPartitionFunction_pos _ _ hs).ne'
+        rw [FreeThermalField.orderedProduct_nil]
+        exact grandCanonicalGibbsExpectation_id ε β μ hs
       admissible_erase := fun _ _ _ _ => trivial
       expectation_succ := by
         intro k D _

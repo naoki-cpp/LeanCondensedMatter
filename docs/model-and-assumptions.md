@@ -162,9 +162,9 @@ SecondQuantization.Common.BlochDeDominicis.finiteGibbsExpectation_prod_eq_sum_pa
 The generic pairing recursion is independent of occupation bases and finite-dimensional traces.
 Concrete specializations include the finite-configuration Hilbert/Gibbs route and the
 free-boson grand-canonical route. For arbitrary modes,
-`grandCanonicalGibbsExpectation_eq_sum_pairing_concrete` assumes summable Gibbs numerators
-for every finite field word, including the identity. For finite modes, `β(εᵢ − μ) > 0`
-suffices despite unbounded occupations. This does not cover sharp particle-number states.
+`grandCanonicalGibbsExpectation_eq_sum_pairing_concrete` requires only convergence of the
+free grand partition sum: positive scaled gaps `β(εᵢ − μ)` and summable one-particle
+weights. It does not cover sharp particle-number states.
 
 ## Second-quantization representations
 

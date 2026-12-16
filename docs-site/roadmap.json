@@ -874,7 +874,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Algebraic CCR for arbitrary modes; free grand-canonical Wick factorization of even products when Gibbs numerators are summable for every finite field word"
+          "scope": "Algebraic CCR for arbitrary modes; a convergent free grand partition sum yields Wick factorization for finite even products"
         }
       ],
       "details": {
@@ -915,7 +915,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Finite modes, finite vertex family of even, label-dependent widths and β(εᵢ − μ) > 0 per mode; all orders including zero"
+          "scope": "Arbitrary modes with a convergent free grand partition sum; finite family of even-width vertices, all orders including zero"
         }
       ],
       "details": {

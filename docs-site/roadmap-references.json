@@ -43,7 +43,6 @@
     "simultaneousSubspace",
     "twiceSpin",
     "spinStateEquiv",
-    "QuantumTheory.SpinHalf.oneMagnonEmbedding",
     "spinAlgebra",
     "spinRepresentation",
     "spinRepresentation_intertwines",
@@ -73,7 +72,7 @@
     "Models.Heisenberg.QuadraticMagnonFourier",
     "SecondQuantization.Bosonic.Algebra.OneParticle",
     "SecondQuantization.Bosonic.Thermal.Completed.FreeGibbs",
-    "SecondQuantization.Bosonic.Thermal.BoltzmannSummability",
+    "SecondQuantization.Bosonic.Thermal.PartitionFunction",
     "QuantumTheory.LinearResponse.Response.RetardedSusceptibility"
   ],
   "docs/architecture/quantum-density-theory.md#density-state-expectations": [
@@ -412,7 +411,8 @@
     "SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion",
     "SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
     "SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
-    "SecondQuantization.Bosonic.Thermal.CanonicalOccupation"
+    "SecondQuantization.Bosonic.Thermal.CanonicalOccupation",
+    "SecondQuantization.Bosonic.Thermal.OccupationMoments"
   ],
   "docs/roadmaps/second-quantization-status.md#bosonic-fields-and-wick-factorization": [
     "Bosonic.comm_annihilate_create",

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import Mathlib.RingTheory.PowerSeries.Basic
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FreeHamiltonian
@@ -54,13 +55,13 @@ theorem coeff_grandCanonicalGibbsDysonSeries
 
 /-- Normalization of the free Gibbs expectation fixes the constant term. -/
 theorem constantCoeff_grandCanonicalGibbsDysonSeries
-    [Finite Mode]
-    (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
+    (ε : Mode → ℝ) (β μ : ℝ)
+    (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
     (V : FockSpace Mode →ₗ[ℂ] FockSpace Mode) :
     PowerSeries.constantCoeff (grandCanonicalGibbsDysonSeries ε β μ V) = 1 := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff, coeff_grandCanonicalGibbsDysonSeries,
     grandCanonicalGibbsDysonCoeff, Common.dysonCoeff_zero]
-  exact grandCanonicalGibbsExpectation_id ε β μ hpos
+  exact grandCanonicalGibbsExpectation_id ε β μ hs
 
 end
 end Bosonic
