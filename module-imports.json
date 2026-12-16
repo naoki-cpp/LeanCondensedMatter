@@ -5751,14 +5751,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/BlochDeDominicis/GibbsExpectation.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.NormalizedTwoPointTrace",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/BlochDeDominicis/NormalizedTwoPointTrace.lean",
       "imports": [
@@ -5771,7 +5763,6 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/BlochDeDominicis/PairingWeight.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Examples.Four",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics"
       ],
@@ -5792,7 +5783,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/BlochDeDominicis.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion",
-        "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation",
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.NormalizedTwoPointTrace",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.Unnormalized.PeelFirstTrace"
@@ -5943,6 +5934,7 @@
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalPartition",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalSector",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.CompletedResponse",
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteCompletedGibbsCompatibility",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GibbsExpectation",
@@ -6544,7 +6536,6 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/ImaginaryTimeEvolution.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations"
@@ -6669,8 +6660,7 @@
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonicalSectorDecomposition",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Diagonal",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.Gibbs"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability"
       ],
       "externalImportCount": 0
     },
@@ -6912,7 +6902,6 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerLehmann",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteDimerLehmann.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimer",
         "LeanCondensedMatter.Transport.FiniteConductivityTable"
       ],
       "externalImportCount": 0
@@ -6922,6 +6911,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteDimerOperatorBridge.lean",
       "imports": [
         "LeanCondensedMatter.QuantumTheory.Postulates",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimer",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerLehmann"
       ],
       "externalImportCount": 0
