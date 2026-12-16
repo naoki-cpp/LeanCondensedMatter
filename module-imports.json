@@ -5831,7 +5831,9 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalFullFock",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/CanonicalFullFock.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
+        "LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization",
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal",
+        "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction"
       ],
@@ -5842,8 +5844,9 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/CanonicalGrandCanonicalCompatibility.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.Diagonal",
+        "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateProjection",
-        "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalCompatibility",
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalFullFock",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonicalSectorDecomposition",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction"

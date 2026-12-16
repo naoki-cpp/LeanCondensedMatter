@@ -30540,13 +30540,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical"
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical"
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -30717,7 +30717,7 @@
     "dependents": [
       "HilbertBasis.diagonalOp_apply_basis",
       "HilbertBasis.diagonalOp_isPositive",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical"
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -30725,7 +30725,7 @@
     "compiledConsumers": [
       "HilbertBasis.diagonalOp_apply_basis",
       "HilbertBasis.diagonalOp_isPositive",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical"
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -58497,7 +58497,6 @@
     "dependents": [
       "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_apply",
       "QuantumTheory.eigenbasisGibbsDensityOperator_expectation_transport",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_sector",
       "SecondQuantization.Common.finiteGibbsExpectation_eq_sum",
       "SecondQuantization.Common.gibbsExpectation_eq_tsum",
       "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator"
@@ -58510,12 +58509,11 @@
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_apply",
       "QuantumTheory.eigenbasisGibbsDensityOperator_expectation_transport",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_sector",
       "SecondQuantization.Common.finiteGibbsExpectation_eq_sum",
       "SecondQuantization.Common.gibbsExpectation_eq_tsum",
       "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -59124,8 +59122,9 @@
     "dependents": [
       "QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal",
       "QuantumTheory.DensityOperator.hasSum_real_expectation_diagonal",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_tsum_sector",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_expectation_eq_tsum_canonical",
+      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_sector",
+      "SecondQuantization.Common.hasSum_canonicalFullGibbsDensityOperator_expectation_sector",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical",
       "SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation"
     ],
     "dependencies": [
@@ -59138,11 +59137,12 @@
     "compiledConsumers": [
       "QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal",
       "QuantumTheory.DensityOperator.hasSum_real_expectation_diagonal",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_tsum_sector",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_expectation_eq_tsum_canonical",
+      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_sector",
+      "SecondQuantization.Common.hasSum_canonicalFullGibbsDensityOperator_expectation_sector",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical",
       "SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -111329,7 +111329,6 @@
       "QuantumTheory.eigenbasisGibbsSummable_of_eventually_log_le",
       "QuantumTheory.eigenbasisPartitionFunction_pos",
       "SecondQuantization.Bosonic.summable_shiftedParticleNumberPow_boltzmannWeight",
-      "SecondQuantization.Common.canonicalFullGibbsWeight_nonneg",
       "SecondQuantization.Fermionic.grandCanonicalParticleNumberIntegrable_of_gibbsSummable",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.ModeTruncation.0.SecondQuantization.Fermionic.completedFreeModeTruncatedWeight_nonneg"
     ],
@@ -111346,11 +111345,10 @@
       "QuantumTheory.eigenbasisGibbsSummable_of_eventually_log_le",
       "QuantumTheory.eigenbasisPartitionFunction_pos",
       "SecondQuantization.Bosonic.summable_shiftedParticleNumberPow_boltzmannWeight",
-      "SecondQuantization.Common.canonicalFullGibbsWeight_nonneg",
       "SecondQuantization.Fermionic.grandCanonicalParticleNumberIntegrable_of_gibbsSummable",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.ModeTruncation.0.SecondQuantization.Fermionic.completedFreeModeTruncatedWeight_nonneg"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -113417,7 +113415,8 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseGrandCanonicalFockHallResponse_re",
       "QuantumTheory.hasSum_negMulLog_eigenbasisGibbsProbability",
-      "SecondQuantization.Common.grandCanonicalSectorProbability_tsum_eq_one"
+      "SecondQuantization.Common.grandCanonicalSectorProbability_tsum_eq_one",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical"
     ],
     "dependencies": [
       "QuantumTheory.eigenbasisBoltzmannWeight_summable",
@@ -113430,9 +113429,10 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseGrandCanonicalFockHallResponse_re",
       "QuantumTheory.gibbsEquilibriumDistribution",
       "QuantumTheory.hasSum_negMulLog_eigenbasisGibbsProbability",
-      "SecondQuantization.Common.grandCanonicalSectorProbability_tsum_eq_one"
+      "SecondQuantization.Common.grandCanonicalSectorProbability_tsum_eq_one",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -118276,18 +118276,16 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.diagonalDensityOperator_apply_basis",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical"
+      "QuantumTheory.diagonalDensityOperator_apply_basis"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.diagonalDensityOperator",
-      "QuantumTheory.diagonalDensityOperator_apply_basis",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical"
+      "QuantumTheory.diagonalDensityOperator_apply_basis"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -130443,20 +130441,17 @@
     "dependents": [
       "SecondQuantization.Common.canonicalFullGibbsDensityOperator_apply_basis_of_ne",
       "SecondQuantization.Common.canonicalFullGibbsDensityOperator_apply_basis_of_sector",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_tsum_sector"
+      "SecondQuantization.Common.hasSum_canonicalFullGibbsDensityOperator_expectation_sector"
     ],
     "dependencies": [
-      "QuantumTheory.diagonalDensityOperator_apply_basis",
-      "SecondQuantization.Common.canonicalFullGibbsWeight_nonneg",
-      "SecondQuantization.Common.canonicalFullGibbsWeight_norm_summable",
-      "SecondQuantization.Common.canonicalFullGibbsWeight_tsum_pos"
+      "QuantumTheory.diagonalDensityOperator_apply_basis"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.canonicalFullGibbsDensityOperator_apply_basis_of_ne",
       "SecondQuantization.Common.canonicalFullGibbsDensityOperator_apply_basis_of_sector",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_tsum_sector"
+      "SecondQuantization.Common.hasSum_canonicalFullGibbsDensityOperator_expectation_sector"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -130637,65 +130632,15 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_tsum_sector",
+      "QuantumTheory.DensityOperator.hasSum_expectation_diagonal",
       "SecondQuantization.Common.canonicalGibbsDensityOperator_apply_basis",
+      "SecondQuantization.Common.hasSum_canonicalFullGibbsDensityOperator_expectation_sector",
       "SecondQuantization.Common.inner_completedBasisState_coordinatePullback_comp"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} {Config : Type u_2} [inst : SecondQuantization.Common.OccupationBasis Mode Config] (ε : Mode → ℝ)\n  (β : ℝ) (N : ℕ) [inst_1 : Nonempty (SecondQuantization.Common.ParticleNumberSector Mode Config N)]\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (fun n => SecondQuantization.Common.occupationEnergy ε ↑n) β)\n  (A : ↥(SecondQuantization.Common.CompletedFock Config) →L[ℂ] ↥(SecondQuantization.Common.CompletedFock Config)),\n  (SecondQuantization.Common.canonicalFullGibbsDensityOperator ε β N hsum).expectation A =\n    ∑' (n : SecondQuantization.Common.ParticleNumberSector Mode Config N),\n      ↑(QuantumTheory.eigenbasisGibbsProbability (fun m => SecondQuantization.Common.occupationEnergy ε ↑m) β n) *\n        inner ℂ (SecondQuantization.Common.completedBasisState ↑n)\n          (A (SecondQuantization.Common.completedBasisState ↑n))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_tsum_sector",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalCompatibility",
-    "externalAxioms": [],
-    "docString": "A full-Fock canonical Gibbs expectation is its absolutely convergent\noccupation-diagonal series over the fixed-particle-number sector, even when\nthe bounded observable does not preserve that sector.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_sector",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_expectation_eq_tsum_canonical"
-    ],
-    "dependencies": [
-      "QuantumTheory.DensityOperator.hasSum_expectation_diagonal",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_apply_basis",
-      "SecondQuantization.Common.canonicalFullGibbsWeight_apply_of_ne",
-      "SecondQuantization.Common.inner_completedBasisState_left",
-      "SecondQuantization.Common.normalizedWeight_canonicalFullGibbsWeight_apply_sector"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_sector",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_expectation_eq_tsum_canonical"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -130773,14 +130718,14 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.canonicalFullGibbsDensityOperator_apply_basis_of_ne",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_tsum_sector"
+      "SecondQuantization.Common.hasSum_canonicalFullGibbsDensityOperator_expectation_sector"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.canonicalFullGibbsDensityOperator_apply_basis_of_ne",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_tsum_sector"
+      "SecondQuantization.Common.hasSum_canonicalFullGibbsDensityOperator_expectation_sector"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -130838,7 +130783,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {Mode : Type u_1} {Config : Type u_2} [inst : SecondQuantization.Common.OccupationBasis Mode Config] (ε : Mode → ℝ)\n  (β : ℝ) (N : ℕ),\n  QuantumTheory.EigenbasisGibbsSummable (fun n => SecondQuantization.Common.occupationEnergy ε ↑n) β →\n    HasSum (SecondQuantization.Common.canonicalFullGibbsWeight ε β N)\n      (SecondQuantization.Common.canonicalPartitionFunction ε β N)",
     "standardAxioms": [
       "Classical.choice",
@@ -130846,7 +130791,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -130857,158 +130802,16 @@
     "docString": "Extending the restricted weights by zero preserves their partition sum.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.canonicalFullGibbsWeight_norm_summable",
-      "SecondQuantization.Common.canonicalFullGibbsWeight_tsum_pos",
-      "SecondQuantization.Common.normalizedWeight_canonicalFullGibbsWeight_apply_sector"
-    ],
+    "dependents": [],
     "dependencies": [
       "QuantumTheory.eigenbasisBoltzmannWeight_summable"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.canonicalFullGibbsWeight_norm_summable",
-      "SecondQuantization.Common.canonicalFullGibbsWeight_tsum_pos",
-      "SecondQuantization.Common.normalizedWeight_canonicalFullGibbsWeight_apply_sector"
+      "SecondQuantization.Common.canonicalFullGibbsDensityOperator"
     ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} {Config : Type u_2} [inst : SecondQuantization.Common.OccupationBasis Mode Config] (ε : Mode → ℝ)\n  (β : ℝ) (N : ℕ) (c : Config), 0 ≤ SecondQuantization.Common.canonicalFullGibbsWeight ε β N c",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.canonicalFullGibbsWeight_nonneg",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalFullFock",
-    "externalAxioms": [],
-    "docString": "The full-space canonical Boltzmann weights are nonnegative.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_apply_basis"
-    ],
-    "dependencies": [
-      "QuantumTheory.eigenbasisBoltzmannWeight_nonneg"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_apply_basis"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} {Config : Type u_2} [inst : SecondQuantization.Common.OccupationBasis Mode Config] (ε : Mode → ℝ)\n  (β : ℝ) (N : ℕ),\n  QuantumTheory.EigenbasisGibbsSummable (fun n => SecondQuantization.Common.occupationEnergy ε ↑n) β →\n    Summable fun c => ‖SecondQuantization.Common.canonicalFullGibbsWeight ε β N c‖",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.canonicalFullGibbsWeight_norm_summable",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalFullFock",
-    "externalAxioms": [],
-    "docString": "Sector Boltzmann summability implies absolute summability of its zero extension.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_apply_basis"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.canonicalFullGibbsWeight_hasSum"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_apply_basis"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} {Config : Type u_2} [inst : SecondQuantization.Common.OccupationBasis Mode Config] (ε : Mode → ℝ)\n  (β : ℝ) (N : ℕ) [Nonempty (SecondQuantization.Common.ParticleNumberSector Mode Config N)],\n  QuantumTheory.EigenbasisGibbsSummable (fun n => SecondQuantization.Common.occupationEnergy ε ↑n) β →\n    0 < ∑' (c : Config), SecondQuantization.Common.canonicalFullGibbsWeight ε β N c",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.canonicalFullGibbsWeight_tsum_pos",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalFullFock",
-    "externalAxioms": [],
-    "docString": "A nonempty sharp-number sector gives positive full-space partition normalization.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_apply_basis"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.canonicalFullGibbsWeight_hasSum",
-      "SecondQuantization.Common.canonicalPartitionFunction_pos"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_apply_basis"
-    ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -131140,10 +130943,10 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_compress_sector",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_expectation_eq_tsum_canonical",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical",
       "SecondQuantization.Common.grandCanonicalGibbsProbability_of_sector",
       "SecondQuantization.Common.grandCanonicalSectorProbability_pos",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical",
       "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_tsum_canonical_eq_sum_pairing"
     ],
     "dependencies": [
@@ -131154,10 +130957,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_compress_sector",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_expectation_eq_tsum_canonical",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical",
       "SecondQuantization.Common.grandCanonicalGibbsProbability_of_sector",
       "SecondQuantization.Common.grandCanonicalSectorProbability_pos",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical",
       "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_tsum_canonical_eq_sum_pairing"
     ],
     "compiledConsumerCount": 6,
@@ -131241,7 +131044,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.canonicalFullGibbsWeight_tsum_pos",
       "SecondQuantization.Common.grandCanonicalGibbsProbability_of_sector",
       "SecondQuantization.Common.grandCanonicalSectorProbability_pos"
     ],
@@ -131251,11 +131053,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.canonicalFullGibbsWeight_tsum_pos",
       "SecondQuantization.Common.grandCanonicalGibbsProbability_of_sector",
       "SecondQuantization.Common.grandCanonicalSectorProbability_pos"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -131988,7 +131789,7 @@
     "dependents": [
       "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_compress_sector",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical",
       "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_mem",
       "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_not_mem",
       "SecondQuantization.Fermionic.completedCreate_basisState_of_mem",
@@ -132003,7 +131804,7 @@
     "compiledConsumers": [
       "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_compress_sector",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical",
       "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_mem",
       "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_not_mem",
       "SecondQuantization.Fermionic.completedCreate_basisState_of_mem",
@@ -132924,7 +132725,7 @@
       "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation",
       "SecondQuantization.Common.exists_bounded_diagonal_extension_iff",
       "SecondQuantization.Common.finiteGibbsExpectation_eq_completed_of_algebraicCore",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical",
       "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator",
       "SecondQuantization.Fermionic.completedOccupationHilbertBasis_apply",
       "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_comp_create"
@@ -132937,7 +132738,7 @@
       "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation",
       "SecondQuantization.Common.exists_bounded_diagonal_extension_iff",
       "SecondQuantization.Common.finiteGibbsExpectation_eq_completed_of_algebraicCore",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical",
       "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator",
       "SecondQuantization.Fermionic.completedOccupationHilbertBasis_apply",
       "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_comp_create"
@@ -138477,7 +138278,7 @@
     "dependents": [
       "SecondQuantization.Common.adiabaticIntegrable_grandCanonicalGibbsDensityOperator",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_compress_sector",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_expectation_eq_tsum_canonical",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical",
       "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator",
       "SecondQuantization.Fermionic.hasSum_grandCanonicalGibbsDensityOperator_totalNumber_diagonal",
       "SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation"
@@ -138490,7 +138291,7 @@
     "compiledConsumers": [
       "SecondQuantization.Common.adiabaticIntegrable_grandCanonicalGibbsDensityOperator",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_compress_sector",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_expectation_eq_tsum_canonical",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical",
       "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator",
       "SecondQuantization.Fermionic.hasSum_grandCanonicalGibbsDensityOperator_totalNumber_diagonal",
       "SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation"
@@ -138529,7 +138330,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical"
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical"
     ],
     "dependencies": [
       "SecondQuantization.Common.canonicalFullGibbsDensityOperator_apply_basis_of_ne",
@@ -138543,103 +138344,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical"
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} {Config : Type u_2} [inst : SecondQuantization.Common.OccupationBasis Mode Config] (ε : Mode → ℝ)\n  (β μ : ℝ) (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (A : ↥(SecondQuantization.Common.CompletedFock Config) →L[ℂ] ↥(SecondQuantization.Common.CompletedFock Config)),\n  (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation A =\n    ∑' (N : ℕ),\n      if hN : Nonempty (SecondQuantization.Common.ParticleNumberSector Mode Config N) then\n        ↑(SecondQuantization.Common.grandCanonicalSectorProbability ε β μ N) *\n          (SecondQuantization.Common.canonicalFullGibbsDensityOperator ε β N ⋯).expectation A\n      else 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_expectation_eq_tsum_canonical",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalGrandCanonicalCompatibility",
-    "externalAxioms": [],
-    "docString": "Every bounded grand-canonical expectation is a probability-weighted mixture\nof full-Fock canonical expectations. Trace-class summability of the diagonal\nexpectation series justifies regrouping by particle number; operator-norm\nconvergence of the density-sector series alone would not justify this exchange.\nNo particle-number conservation assumption on the bounded observable is needed.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_tsum_canonical_eq_sum_pairing"
-    ],
-    "dependencies": [
-      "QuantumTheory.DensityOperator.hasSum_expectation_diagonal",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_tsum_sector",
-      "SecondQuantization.Common.canonicalGibbsSummable_of_grandCanonical",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_apply_basis",
-      "SecondQuantization.Common.grandCanonicalGibbsProbability_of_sector"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_tsum_canonical_eq_sum_pairing"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Mode : Type u_1} {Config : Type u_2} [inst : SecondQuantization.Common.OccupationBasis Mode Config] (ε : Mode → ℝ)\n  (β μ : ℝ) (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β),\n  (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).op =\n    ∑' (N : ℕ),\n      if hN : Nonempty (SecondQuantization.Common.ParticleNumberSector Mode Config N) then\n        ↑(SecondQuantization.Common.grandCanonicalSectorProbability ε β μ N) •\n          (SecondQuantization.Common.canonicalFullGibbsDensityOperator ε β N ⋯).op\n      else 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalGrandCanonicalCompatibility",
-    "externalAxioms": [],
-    "docString": "The grand-canonical density is the operator-norm convergent sum of its\nsharp-number blocks. Every nonempty block is the sector probability times the\nzero-extended canonical density, while empty sectors contribute zero.\nThe total operator is trace class; the asserted convergence is in operator norm.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "HilbertBasis.hasSum_diagonalTerm_compression",
-      "HilbertBasis.summable_diagonalTerm",
-      "Real.summable_norm_normalizedWeight",
-      "SecondQuantization.Common.canonicalGibbsSummable_of_grandCanonical",
-      "SecondQuantization.Common.completedCoordinateProjection_basisState",
-      "SecondQuantization.Common.completedHilbertBasis_apply",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_compress_sector"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -138715,7 +138422,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_compress_sector",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_expectation_eq_tsum_canonical"
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical"
     ],
     "dependencies": [
       "SecondQuantization.Common.canonicalGibbsSummable_of_grandCanonical",
@@ -138726,7 +138433,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_compress_sector",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_expectation_eq_tsum_canonical"
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -139611,6 +139318,56 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Mode : Type u_1} {Config : Type u_2} [inst : SecondQuantization.Common.OccupationBasis Mode Config] (ε : Mode → ℝ)\n  (β : ℝ) (N : ℕ) [inst_1 : Nonempty (SecondQuantization.Common.ParticleNumberSector Mode Config N)]\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (fun n => SecondQuantization.Common.occupationEnergy ε ↑n) β)\n  (A : ↥(SecondQuantization.Common.CompletedFock Config) →L[ℂ] ↥(SecondQuantization.Common.CompletedFock Config)),\n  HasSum\n    (fun n =>\n      ↑(QuantumTheory.eigenbasisGibbsProbability (fun m => SecondQuantization.Common.occupationEnergy ε ↑m) β n) *\n        inner ℂ (SecondQuantization.Common.completedBasisState ↑n)\n          (A (SecondQuantization.Common.completedBasisState ↑n)))\n    ((SecondQuantization.Common.canonicalFullGibbsDensityOperator ε β N hsum).expectation A)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.hasSum_canonicalFullGibbsDensityOperator_expectation_sector",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalFullFock",
+    "externalAxioms": [],
+    "docString": "The full-Fock canonical expectation is the sum of the diagonal series\non the fixed-number sector, even if the bounded operator mixes sectors.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_sector",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical"
+    ],
+    "dependencies": [
+      "QuantumTheory.DensityOperator.hasSum_expectation_diagonal",
+      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_apply_basis",
+      "SecondQuantization.Common.canonicalFullGibbsWeight_apply_of_ne",
+      "SecondQuantization.Common.inner_completedBasisState_left",
+      "SecondQuantization.Common.normalizedWeight_canonicalFullGibbsWeight_apply_sector"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_sector",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (β q : ℝ)\n  (A C : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C = Complex.exp ↑(q * -β) • C →\n    Summable\n        (Function.uncurry fun n k =>\n          SecondQuantization.Common.matrixCoeff (SecondQuantization.Common.diagonalEvolution energy (-β) * A) n k *\n            SecondQuantization.Common.matrixCoeff C k n) →\n      HasSum\n          (fun n =>\n            SecondQuantization.Common.matrixCoeff (SecondQuantization.Common.diagonalEvolution energy (-β) * (A * C)) n\n              n)\n          (Complex.exp ↑(q * β) *\n            Finsupp.tsumTrace (SecondQuantization.Common.diagonalEvolution energy (-β) * (C * A))) ∧\n        Summable fun n =>\n          SecondQuantization.Common.matrixCoeff (SecondQuantization.Common.diagonalEvolution energy (-β) * (C * A)) n n",
     "standardAxioms": [
       "Classical.choice",
@@ -139835,6 +139592,102 @@
       "SecondQuantization.Common.hasFPowerSeriesAt_dysonTwoInsertionTrace"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} {Config : Type u_2} [inst : SecondQuantization.Common.OccupationBasis Mode Config] (ε : Mode → ℝ)\n  (β μ : ℝ) (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (A : ↥(SecondQuantization.Common.CompletedFock Config) →L[ℂ] ↥(SecondQuantization.Common.CompletedFock Config)),\n  HasSum\n    (fun N =>\n      if hN : Nonempty (SecondQuantization.Common.ParticleNumberSector Mode Config N) then\n        ↑(SecondQuantization.Common.grandCanonicalSectorProbability ε β μ N) *\n          (SecondQuantization.Common.canonicalFullGibbsDensityOperator ε β N ⋯).expectation A\n      else 0)\n    ((SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation A)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalGrandCanonicalCompatibility",
+    "externalAxioms": [],
+    "docString": "Every bounded grand-canonical expectation is a probability-weighted mixture\nof full-Fock canonical expectations. Trace-class summability of the diagonal\nexpectation series justifies regrouping by particle number; operator-norm\nconvergence of the density-sector series alone would not justify this exchange.\nNo particle-number conservation assumption on the bounded observable is needed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_tsum_canonical_eq_sum_pairing"
+    ],
+    "dependencies": [
+      "QuantumTheory.DensityOperator.hasSum_expectation_diagonal",
+      "SecondQuantization.Common.canonicalGibbsSummable_of_grandCanonical",
+      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_apply_basis",
+      "SecondQuantization.Common.grandCanonicalGibbsProbability_of_sector",
+      "SecondQuantization.Common.hasSum_canonicalFullGibbsDensityOperator_expectation_sector",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalGrandCanonicalCompatibility.0.SecondQuantization.Common.hasSum_particleNumberSectors"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_tsum_canonical_eq_sum_pairing"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Mode : Type u_1} {Config : Type u_2} [inst : SecondQuantization.Common.OccupationBasis Mode Config] (ε : Mode → ℝ)\n  (β μ : ℝ) (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β),\n  HasSum\n    (fun N =>\n      if hN : Nonempty (SecondQuantization.Common.ParticleNumberSector Mode Config N) then\n        ↑(SecondQuantization.Common.grandCanonicalSectorProbability ε β μ N) •\n          (SecondQuantization.Common.canonicalFullGibbsDensityOperator ε β N ⋯).op\n      else 0)\n    (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).op",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalGrandCanonicalCompatibility",
+    "externalAxioms": [],
+    "docString": "The grand-canonical density is the operator-norm convergent sum of its\nsharp-number blocks. Every nonempty block is the sector probability times the\nzero-extended canonical density, while empty sectors contribute zero.\nThe total operator is trace class; the asserted convergence is in operator norm.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "HilbertBasis.hasSum_diagonalTerm_compression",
+      "HilbertBasis.summable_diagonalTerm",
+      "QuantumTheory.hasSum_eigenbasisGibbsProbability",
+      "SecondQuantization.Common.canonicalGibbsSummable_of_grandCanonical",
+      "SecondQuantization.Common.completedCoordinateProjection_basisState",
+      "SecondQuantization.Common.completedHilbertBasis_apply",
+      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_compress_sector",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalGrandCanonicalCompatibility.0.SecondQuantization.Common.hasSum_particleNumberSectors"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -140276,9 +140129,9 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_tsum_sector",
       "SecondQuantization.Common.completedCoordinatePullback_apply",
       "SecondQuantization.Common.completedDiagonalOperator_adjoint_eq",
+      "SecondQuantization.Common.hasSum_canonicalFullGibbsDensityOperator_expectation_sector",
       "SecondQuantization.Common.inner_completedBasisState_coordinatePullback_comp",
       "SecondQuantization.Fermionic.inner_completedBasisState_left",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_apply"
@@ -140288,9 +140141,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_tsum_sector",
       "SecondQuantization.Common.completedCoordinatePullback_apply",
       "SecondQuantization.Common.completedDiagonalOperator_adjoint_eq",
+      "SecondQuantization.Common.hasSum_canonicalFullGibbsDensityOperator_expectation_sector",
       "SecondQuantization.Common.inner_completedBasisState_coordinatePullback_comp",
       "SecondQuantization.Fermionic.inner_completedBasisState_left",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_apply"
@@ -142290,7 +142143,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} {Config : Type u_2} [inst : SecondQuantization.Common.OccupationBasis Mode Config] (ε : Mode → ℝ)\n  (β : ℝ) (N : ℕ),\n  QuantumTheory.EigenbasisGibbsSummable (fun n => SecondQuantization.Common.occupationEnergy ε ↑n) β →\n    ∀ (n : SecondQuantization.Common.ParticleNumberSector Mode Config N),\n      Real.normalizedWeight (SecondQuantization.Common.canonicalFullGibbsWeight ε β N) ↑n =\n        QuantumTheory.eigenbasisGibbsProbability (fun m => SecondQuantization.Common.occupationEnergy ε ↑m) β n",
+    "statement": "∀ {Mode : Type u_1} {Config : Type u_2} [inst : SecondQuantization.Common.OccupationBasis Mode Config] (ε : Mode → ℝ)\n  (β : ℝ) (N : ℕ) (n : SecondQuantization.Common.ParticleNumberSector Mode Config N),\n  Real.normalizedWeight (SecondQuantization.Common.canonicalFullGibbsWeight ε β N) ↑n =\n    QuantumTheory.eigenbasisGibbsProbability (fun m => SecondQuantization.Common.occupationEnergy ε ↑m) β n",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142305,22 +142158,21 @@
     "name": "SecondQuantization.Common.normalizedWeight_canonicalFullGibbsWeight_apply_sector",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalFullFock",
     "externalAxioms": [],
-    "docString": "Normalizing the zero-extended fixed-number Boltzmann weights agrees\nwith the Gibbs probability computed directly on the sector.",
+    "docString": "Normalizing the zero-extended fixed-number Boltzmann weights agrees\nwith the sector formula. The scalar identity alone does not imply convergence.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.canonicalFullGibbsDensityOperator_apply_basis_of_sector",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_tsum_sector"
+      "SecondQuantization.Common.hasSum_canonicalFullGibbsDensityOperator_expectation_sector"
     ],
     "dependencies": [
-      "SecondQuantization.Common.canonicalFullGibbsWeight_apply_sector",
-      "SecondQuantization.Common.canonicalFullGibbsWeight_hasSum"
+      "SecondQuantization.Common.canonicalFullGibbsWeight_apply_sector"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.canonicalFullGibbsDensityOperator_apply_basis_of_sector",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_tsum_sector"
+      "SecondQuantization.Common.hasSum_canonicalFullGibbsDensityOperator_expectation_sector"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -148332,7 +148184,7 @@
     "dependents": [],
     "dependencies": [
       "SecondQuantization.Common.canonicalGibbsSummable_of_grandCanonical",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_expectation_eq_tsum_canonical",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical",
       "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_eq_sum_pairing"
     ],
     "crossModuleDirectWrapper": false,
@@ -187093,6 +186945,50 @@
       "SecondQuantization.Common.dysonEvolution_eq_ordered_exp"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} {Config : Type u_2} [inst : SecondQuantization.Common.OccupationBasis Mode Config] {E : Type u_3}\n  [inst_1 : NormedAddCommGroup E] [CompleteSpace E] {f : Config → E} {s : E},\n  HasSum f s →\n    ∀ {g : (N : ℕ) → Nonempty (SecondQuantization.Common.ParticleNumberSector Mode Config N) → E},\n      (∀ (N : ℕ) (hN : Nonempty (SecondQuantization.Common.ParticleNumberSector Mode Config N)),\n          HasSum (fun n => f ↑n) (g N hN)) →\n        HasSum\n          (fun N => if hN : Nonempty (SecondQuantization.Common.ParticleNumberSector Mode Config N) then g N hN else 0)\n          s",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalGrandCanonicalCompatibility.0.SecondQuantization.Common.hasSum_particleNumberSectors",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalGrandCanonicalCompatibility",
+    "externalAxioms": [],
+    "docString": "Regroup a convergent occupation sum using the sums on nonempty sectors.\nAn empty sector contributes zero without requiring a canonical state.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
