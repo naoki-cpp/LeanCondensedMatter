@@ -2,6 +2,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import Mathlib.Tactic.Ring
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 
 set_option linter.style.header false
 
@@ -39,7 +40,6 @@ theorem grandCanonicalFreeGreenFunction_eq
       else 0 := by
   have hAC := grandCanonicalFiniteGibbsExpectation_annihilate_comp_create ε β μ i j
   have hCA := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ i j
-  simp only [Common.finiteGibbsExpectation] at hAC hCA
   have hphase : Complex.exp (-(τ - τ' : ℝ) * (ε i : ℂ)) =
       Complex.exp (-(τ : ℂ) * (ε i : ℂ)) * Complex.exp ((τ' : ℂ) * (ε i : ℂ)) := by
     rw [← Complex.exp_add]
@@ -50,7 +50,7 @@ theorem grandCanonicalFreeGreenFunction_eq
     externalFieldOperator_annihilation, externalFieldOperator_creation,
     imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create,
     Common.timeOrderedProduct, hphase]
-  split_ifs <;> simp_all only [Common.finiteGibbsExpectation, Common.Statistics.zetaInt_fermion,
+  split_ifs <;> simp_all only [Common.Statistics.zetaInt_fermion,
     Int.cast_neg, Int.cast_one, Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul,
     map_smul, map_add, smul_eq_mul, ite_true, ite_false] <;> ring
 

@@ -3,6 +3,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalFi
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 
 set_option linter.style.header false
 
@@ -109,8 +110,7 @@ theorem grandCanonicalTimedFieldPairContraction_eq
   simp only [grandCanonicalTimedFieldPairContraction]
   rw [timedFieldOperator_eq_smul, timedFieldOperator_eq_smul,
     LinearMap.smul_comp, LinearMap.comp_smul, smul_smul,
-    Common.finiteGibbsExpectation, map_smul, smul_eq_mul]
-  rfl
+    map_smul, smul_eq_mul]
 
 /-- Pairing evaluation is continuous for fixed field labels and continuously varying times.
 This applies to arbitrary finite families of timed fields, not just quartic vertices. -/

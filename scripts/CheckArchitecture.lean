@@ -346,7 +346,6 @@ private def semanticOwnerRequirements : Array OwnerRequirement :=
     { declaration := `QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_apply, moduleName := eigenbasisDynamicsModule },
     { declaration := `QuantumTheory.LinearResponse.isStationary_eigenbasisNormalizedFunctional, moduleName := eigenbasisDynamicsModule },
     { declaration := `QuantumTheory.eigenbasisGibbsDensityOperator, moduleName := gibbsEigenbasisModule },
-    { declaration := `SecondQuantization.Common.finiteGibbsExpectationLinearMap, moduleName := finiteGibbsModule },
     { declaration := `SecondQuantization.Common.finiteGibbsExpectation, moduleName := finiteGibbsModule },
     { declaration := `SecondQuantization.Common.finiteGibbsExpectation_eq_sum, moduleName := finiteGibbsModule },
     { declaration := `SecondQuantization.Fermionic.vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac,

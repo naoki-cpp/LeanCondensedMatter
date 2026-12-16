@@ -23,17 +23,12 @@ variable {Config : Type*} [Fintype Config] [Nonempty Config]
 
 /-- The canonical finite Gibbs expectation, bundled as a complex linear map on algebraic Fock
 endomorphisms.  The state itself is the generic finite pure-point Gibbs density operator. -/
-noncomputable def finiteGibbsExpectationLinearMap (energy : Config → ℝ) (β : ℝ) :
+noncomputable def finiteGibbsExpectation (energy : Config → ℝ) (β : ℝ) :
     (AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) →ₗ[ℂ] ℂ :=
   (eigenbasisGibbsDensityOperator
       (finiteHilbertBasis (Config := Config)) energy β
         (eigenbasisGibbsSummable_of_finite energy β)).expectation.toLinearMap.comp
     (finiteHilbertOperatorAlgEquiv (Config := Config)).toLinearMap
-
-/-- The canonical finite Gibbs expectation of an algebraic Fock operator. -/
-noncomputable def finiteGibbsExpectation (energy : Config → ℝ) (β : ℝ)
-    (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) : ℂ :=
-  finiteGibbsExpectationLinearMap energy β A
 
 @[simp]
 theorem finiteGibbsExpectation_id (energy : Config → ℝ) (β : ℝ) :
