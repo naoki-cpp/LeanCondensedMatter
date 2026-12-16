@@ -23,17 +23,17 @@ The supplied energy fixes the weights, not the trace notation. Compare
 For summable grand-canonical weights, group by particle number:
 `Ξ = ∑ₙ zⁿ Zₙ`, `pₙ = zⁿ Zₙ / Ξ`, `∑ₙ pₙ = 1` with `z = exp(βμ)`.
 
-`Common.Thermal.GrandCanonicalSectorDecomposition` proves canonical summability
+`SecondQuantization.Common.Thermal.GrandCanonicalSectorDecomposition` proves canonical summability
 on every sector. Conditioning on a **nonempty** sector gives its canonical law;
 an empty sector has weight zero and needs no normalized state. See
 [Princeton PHY 511, Lecture 10, Eqs. (2), (9)–(12)](https://bernevig.lab.princeton.edu/teaching/phy511-week05.pdf#page=15).
 
-`Common.Thermal.CanonicalFullFock` constructs `ρₙ` from sector weights extended
+`SecondQuantization.Common.Thermal.CanonicalFullFock` constructs `ρₙ` from sector weights extended
 by zero and proves convergence of its diagonal expectation series, even for
 bounded operators that mix sectors.
-`Common.Thermal.CanonicalCompatibility` identifies `ρₙ` with the embedded sector density.
+`SecondQuantization.Common.Thermal.CanonicalCompatibility` identifies `ρₙ` with the embedded sector density.
 
-`Common.Thermal.CanonicalGrandCanonicalCompatibility` proves
+`SecondQuantization.Common.Thermal.CanonicalGrandCanonicalCompatibility` proves
 `Pₙ ρ Pₙ = pₙ ρₙ` on nonempty sectors. The compression has trace `pₙ`, not necessarily one.
 Separate convergence proofs distinguish operator-norm convergence of `∑ₙ pₙ ρₙ`
 to `ρ` from convergence of the expectation series. The latter follows by
