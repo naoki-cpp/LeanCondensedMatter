@@ -3,6 +3,7 @@ import LeanCondensedMatter.Math.Analysis.Dyson.Volterra
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson
 import LeanCondensedMatter.Math.OperatorTheory.Exponential
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Topology.Algebra.InfiniteSum.Ring
 
 set_option linter.style.header false
 
@@ -11,8 +12,8 @@ set_option linter.style.header false
 
 For finite configuration spaces, the generic Dyson evolution driven by the transported
 interaction-picture family is identified with the ordered product of the free and interacting
-operator exponentials. Proof-only exponential candidates and their differential/Volterra
-identities are kept private in this module.
+operator exponentials. Undoing the free evolution gives the Gibbs propagator series
+shared by the partition function and thermal insertion traces.
 -/
 
 namespace SecondQuantization
@@ -126,6 +127,30 @@ theorem continuousDiagonalEvolution_neg_mul_dysonEvolution_eq_exp
   congr 1
   simp [smul_neg, neg_smul]
 
+/-- Coefficient of the interacting imaginary-time propagator, obtained by
+undoing the free evolution of the canonical Dyson coefficient. -/
+def dysonPropagatorCoeff (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (t : ℝ) (n : ℕ) :
+    FiniteContinuousOperator Config :=
+  continuousDiagonalEvolution energy (-t) *
+    finiteContinuousOperatorAlgEquiv (dysonCoeff energy V n t)
+
+/-- The interacting imaginary-time propagator is the sum of its Dyson
+coefficients, absolutely convergent at every complex coupling. -/
+theorem hasSum_dysonPropagatorCoeff (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    {t : ℝ} (ht : 0 ≤ t) (lam : ℂ) :
+    HasSum (fun n => lam ^ n • dysonPropagatorCoeff energy V t n)
+      (NormedSpace.exp ((-t) • continuousInteractingHamiltonian energy V lam)) := by
+  obtain ⟨M, hBound⟩ := Dyson.exists_continuousBoundedInteraction
+    (continuousInteractionPicture energy V) ht
+    (continuous_continuousInteractionPicture energy V)
+    ContinuousLinearMap.norm_id_le
+  have hs := (Dyson.hasSum_evolution_of_bound hBound.toBoundedInteraction lam
+    ⟨ht, le_rfl⟩).mul_left (continuousDiagonalEvolution energy (-t))
+  rw [continuousDiagonalEvolution_neg_mul_dysonEvolution_eq_exp energy V ht lam] at hs
+  simpa only [Dyson.term, dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff,
+    mul_smul_comm] using hs
 
 end
 end Common
