@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FreeHamiltonian
@@ -8,7 +9,6 @@ import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.O
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs
 
 set_option linter.style.header false
-set_option linter.unusedFintypeInType false
 
 /-!
 # Field-vertex bosonic Dyson expansion
@@ -57,10 +57,11 @@ theorem dysonCoeff_fieldInteractionOn_eq_sum
 
 /-- Every finitely supported bosonic field interaction belongs to the free-Gibbs domain. -/
 theorem fieldInteractionOn_mem_grandCanonicalGibbsDomain
-    [Fintype Mode] {Label : Type*} {width : Label → ℕ}
+    {Label : Type*} {width : Label → ℕ}
     (legs : ∀ q : Label, Fin (width q) → Common.FieldLabel Mode)
     (support : Finset Label)
-    (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
+    (ε : Mode → ℝ) (β μ : ℝ)
+    (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
     (g : Label → ℂ) :
     Common.fieldInteractionOn support create annihilate legs g ∈ grandCanonicalGibbsDomain ε β μ := by
   classical
@@ -70,7 +71,7 @@ theorem fieldInteractionOn_mem_grandCanonicalGibbsDomain
       simpa only [FreeThermalField.orderedProduct, List.map_ofFn, Function.comp_def,
         FreeThermalField.operator, Common.fieldVertexOperator,
         Common.orderedOperatorProduct] using
-        (FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hpos
+        (FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs
           (List.ofFn (legs q))))
 
 end

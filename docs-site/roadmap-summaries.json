@@ -39,7 +39,7 @@
   "R038": "ExpectationPairingRecursion.bloch_de_dominicis expands admissible lists of 2n operators into weighted pairings. Admissibility must survive pair deletion; the ordered expectation must equal one…",
   "R039": "The canonical commutation relations include Bosonic.comm_annihilate_create on finite-support vectors for any mode set, independently of a state. On the completion, the equal-mode products have…",
   "R040": "Write ξᵢ = εᵢ − μ. By eigenbasisGibbsSummable_grandCanonicalEnergy_iff, occupation weights are summable iff βξᵢ > 0 for every mode and the one-particle weights exp(−βξᵢ) are summable. A zero gap…",
-  "R041": "For finite modes with β(εᵢ − μ) > 0 at every mode, fixed-order Gibbs summability allows finite label support, arbitrary widths and any imaginary-time endpoint τ ∈ ℝ. The connected logarithm uses…",
+  "R041": "For arbitrary modes with a convergent free grand partition sum, fixed-order Gibbs summability allows finite label support, arbitrary widths and any imaginary-time endpoint τ ∈ ℝ. The connected…",
   "R042": "For linearly ordered modes, Fermionic.CompletedSpace.SmearedField extends creation from finitely supported coefficients to all one-particle ℓ² vectors. The CAR bound gives continuity; the vacuum…",
   "R043": "A finite sum of bosonic quartic vertices acts on the dense intersection of their iterated composition domains. completedQuarticInteractionOn_algebraicCore identifies its action on finite…",
   "R044": "For finite configurations, real diagonal H₀, fixed operators A, B and nonnegative intervals, the insertion theorems expand the unnormalized traces for H(λ) = H₀ + λV:",

@@ -134,7 +134,7 @@ Check the zero-mode divergence separately from the many-magnon approximation.
 At \(\mu=0\), \(\beta>0\), nonnegative energies give a bounded
 [free heat operator](../../LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/Completed/FreeGibbs.lean).
 By `completedFreeHeatOperator_isTraceClass_iff` and
-[`eigenbasisGibbsSummable_freeEigenvalue_iff`](../../LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BoltzmannSummability.lean),
+[`eigenbasisGibbsSummable_freeEigenvalue_iff`](../../LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/PartitionFunction.lean),
 it is trace class iff all energies are strictly positive and the one-particle
 Boltzmann weights are summable. Only the latter is automatic for finite modes.
 

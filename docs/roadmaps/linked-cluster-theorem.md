@@ -98,7 +98,7 @@ A state must separately supply any [independence hypothesis](combinatorics.md#cu
 
 [Vacuum component factorization](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VertexDysonAmplitude.lean)
 uses even widths, continuous vertex time factors and measurable locally bounded
-pairing evaluations. For **finite bosonic modes** assume `β(εᵢ − μ) > 0` for every mode:
+pairing evaluations. For bosons assume [free partition summability](thermal-expectation-architecture.md#bosonic-boundary), not finitely many modes:
 
 - [`dysonCoeff_fieldInteractionOn_mem_grandCanonicalGibbsDomain`](../../LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/DysonDiagramExpansion/Pairing.lean)
   allows any finite label support and arbitrary widths at each fixed order and time.

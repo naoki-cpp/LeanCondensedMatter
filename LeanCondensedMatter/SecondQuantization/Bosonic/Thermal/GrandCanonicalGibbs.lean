@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 import LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.FreeEvolution
@@ -64,24 +65,20 @@ theorem grandCanonicalAlgebraicPartition_eq_tsum (ε : Mode → ℝ) (β μ : �
   simp only [imaginaryTimeEvolveFree, Common.matrixCoeff_diagonalEvolution_eq_ite, ite_true,
     boltzmannWeight, Complex.ofReal_exp]
 
-variable [Finite Mode]
-
-/-- For finitely many modes, positive scaled gaps give a nonzero grand partition sum. -/
+/-- A convergent grand partition sum is nonzero since it includes the vacuum. -/
 theorem grandCanonicalAlgebraicPartition_ne_zero
     (ε : Mode → ℝ) (β μ : ℝ)
-    (hpos : ∀ i, 0 < β * (ε i - μ)) :
+    (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β) :
     grandCanonicalAlgebraicPartition ε β μ ≠ 0 := by
-  letI := Fintype.ofFinite Mode
   rw [grandCanonicalAlgebraicPartition_eq_tsum ε β μ]
-  exact Complex.ofReal_ne_zero.2
-    (ne_of_gt (tsum_boltzmannWeight_pos (fun i => ε i - μ) β hpos))
+  exact Complex.ofReal_ne_zero.2 (QuantumTheory.eigenbasisPartitionFunction_pos _ _ hs).ne'
 
 /-- The free bosonic Gibbs expectation is normalized on the identity endomorphism. -/
 theorem grandCanonicalGibbsExpectation_id (ε : Mode → ℝ) (β μ : ℝ)
-    (hpos : ∀ i, 0 < β * (ε i - μ)) :
+    (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β) :
     grandCanonicalGibbsExpectation ε β μ
       (LinearMap.id : FockSpace Mode →ₗ[ℂ] FockSpace Mode) = 1 := by
   rw [grandCanonicalGibbsExpectation, LinearMap.comp_id]
-  exact div_self (grandCanonicalAlgebraicPartition_ne_zero ε β μ hpos)
+  exact div_self (grandCanonicalAlgebraicPartition_ne_zero ε β μ hs)
 
 end SecondQuantization.Bosonic

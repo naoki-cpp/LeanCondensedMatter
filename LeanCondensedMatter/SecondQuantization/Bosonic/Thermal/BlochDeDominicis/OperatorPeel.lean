@@ -18,10 +18,7 @@ open Common
 
 noncomputable section
 
-variable {Mode : Type*}
-
-/-- File-local classical decidable equality for free-thermal field mode comparisons. -/
-local instance instDecidableEqFreeThermalOperatorPeel : DecidableEq Mode := Classical.decEq Mode
+variable {Mode : Type*} [DecidableEq Mode]
 
 /-- Concrete free bosonic fields satisfy the scalar relation used by the generic exchange peel. -/
 theorem FreeThermalField.operator_comp_operator_eq_exchangeValue

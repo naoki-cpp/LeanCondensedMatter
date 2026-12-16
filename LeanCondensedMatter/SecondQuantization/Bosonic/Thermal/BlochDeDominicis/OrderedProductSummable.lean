@@ -1,10 +1,10 @@
+import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.OccupationMoments
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 
 set_option linter.style.header false
-set_option linter.unusedFintypeInType false
 
 /-!
 # Free-Gibbs summability of arbitrary fixed-length free thermal products
@@ -83,12 +83,11 @@ theorem FreeThermalField.norm_matrixCoeff_orderedProduct_le
   · rw [norm_zero]
     positivity
 
-variable [Fintype Mode]
-
 /-- Every finite ordered product of free bosonic thermal fields has a summable
-grand-canonical Gibbs numerator under positive effective one-mode Boltzmann exponents. -/
+grand-canonical Gibbs numerator whenever the free partition function converges. -/
 theorem FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain
-    (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
+    (ε : Mode → ℝ) (β μ : ℝ)
+    (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
     (fields : List (FreeThermalField Mode)) :
     FreeThermalField.orderedProduct fields ∈ grandCanonicalGibbsDomain ε β μ := by
   let ξ : Mode → ℝ := fun i => ε i - μ
@@ -96,7 +95,7 @@ theorem FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain
     Common.matrixCoeff ((imaginaryTimeEvolveFree ξ (-β)).comp
       (FreeThermalField.orderedProduct fields)) n n)
   have hmajorant := summable_shiftedParticleNumberPow_boltzmannWeight
-    ξ β hpos fields.length fields.length
+    ξ β hs fields.length fields.length
   apply hmajorant.of_norm_bounded
   intro n
   rw [show imaginaryTimeEvolveFree ξ (-β) =

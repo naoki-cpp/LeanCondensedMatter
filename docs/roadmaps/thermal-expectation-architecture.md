@@ -132,13 +132,13 @@ algebraic ladder products. The diagonal coefficient in
 `diagonalCoeff_evolve_annihilate_comp_create` vanishes for distinct modes,
 even at equal energies, without any Gibbs assumption.
 
-For arbitrary modes, `grandCanonicalGibbsExpectation_eq_sum_pairing_concrete`
-factors even lists given summable Gibbs numerators for **all** finite field words.
-The empty word gives a summable partition trace, positive by the vacuum. Restriction to
-each occupation ray forces `β(εᵢ − μ) > 0`, so the KMS denominators cannot vanish.
-For finite modes these gaps suffice by
-`FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain`; infinitely many
-identical positive gaps already violate one-particle summability.
+On any mode set, `grandCanonicalGibbsExpectation_eq_sum_pairing_concrete`
+factors even lists under [free partition summability](completed-space-and-infinite-mode.md#completed-bosonic-free-thermal-representation).
+For nonempty modes, summable one-particle weights force the positive scaled gaps
+to attain a positive minimum. Lowering them by half this minimum preserves
+summability and absorbs [every fixed power of particle number](../../LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/OccupationMoments.lean).
+Thus `FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain` covers
+each finite ladder word, not arbitrary unbounded observables.
 
 ## Ensemble-parameter dependencies
 
