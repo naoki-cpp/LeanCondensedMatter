@@ -107,18 +107,38 @@ theorem coeff_taylorSeries_peierlsThermalResponse
         (connectedBilinearObservableDysonSeries ε β μ t 0 g a c)) +
       PowerSeries.coeff n (normalizedSingleObservableDysonSeries ε β μ 0 g d) := by
   dsimp only
-  have hw : Continuous (fun t : ℝ =>
-      Complex.exp (Complex.I * ((2 * Real.pi * (m : ℝ) / β : ℝ) : ℂ) * (t : ℂ))) := by
+  let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
+  let a := fun i j => b.repr (J K measured (b j)) i
+  let c := fun i j => b.repr (J K source (b j)) i
+  let d := fun i j => b.repr (J (-(J K source)) measured (b j)) i
+  let energy := fermionEnergy (fun k => ε k - μ)
+  let V := Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g
+  let A := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 a)
+  let B := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 c)
+  let D := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 d)
+  let w := fun t : ℝ => Complex.exp (Complex.I * ((2 * Real.pi * (m : ℝ) / β : ℝ) : ℂ) * (t : ℂ))
+  have hw : Continuous w := by
+    dsimp [w]
     fun_prop
-  rw [PowerSeries.taylorSeries_add
+  let f := fun z : ℂ => ∫ t in (0 : ℝ)..β, w t *
+    Common.analyticConnectedTwoInsertionTrace energy V A B β t 0 z
+  let h := Common.analyticNormalizedOneInsertionTrace energy V D β
+  change PowerSeries.coeff n (PowerSeries.taylorSeries (f + h)) =
+    (∫ t in (0 : ℝ)..β, w t * PowerSeries.coeff n
+      (connectedBilinearObservableDysonSeries ε β μ t 0 g a c)) +
+    PowerSeries.coeff n (normalizedSingleObservableDysonSeries ε β μ 0 g d)
+  have hf : AnalyticAt ℂ f 0 :=
     (Common.analyticAt_and_coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace
-      _ _ _ _ hβ.le _ hw n).1
-    (Common.analyticAt_analyticNormalizedOneInsertionTrace _ _ _ hβ.le),
-    map_add,
-    coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries
-      ε β μ hβ.le g _ _ _ hw n,
-    taylorSeries_analyticNormalizedOneInsertionTrace_eq_normalizedSingleObservableDysonSeries
-      ε β μ hβ.le g]
+      energy V A B hβ.le w hw n).1
+  have hh : AnalyticAt ℂ h 0 :=
+    Common.analyticAt_analyticNormalizedOneInsertionTrace energy V D hβ.le
+  rw [PowerSeries.taylorSeries_add hf hh, map_add]
+  exact congrArg₂ (· + ·)
+    (coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries
+      ε β μ hβ.le g a c w hw n)
+    (congrArg (fun S : PowerSeries ℂ => PowerSeries.coeff n S)
+      (taylorSeries_analyticNormalizedOneInsertionTrace_eq_normalizedSingleObservableDysonSeries
+        ε β μ hβ.le g d))
 
 end
 
