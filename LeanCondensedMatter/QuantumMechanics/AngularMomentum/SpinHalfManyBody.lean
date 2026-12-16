@@ -86,7 +86,7 @@ theorem spinDot_eq_exchange (hbar : ℝ) (i j : Site) (hij : i ≠ j) :
 
 /-- Completely symmetric spin states: invariant under every permutation of the sites.
 This allows superpositions across different total z-spin sectors. -/
-def symmetricSubspace (Site : Type*) [Fintype Site] :
+def symmetricSubspace (Site : Type*) :
     Submodule ℂ (EuclideanSpace ℂ (Site → Fin 2)) where
   carrier := {ψ | ∀ (σ : Equiv.Perm Site) c, ψ (c ∘ σ) = ψ c}
   zero_mem' _ _ := rfl
