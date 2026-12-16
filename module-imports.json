@@ -1328,6 +1328,14 @@
       "externalImportCount": 2
     },
     {
+      "name": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation",
+      "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Matrix/CartesianRotation.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.ODE"
+      ],
+      "externalImportCount": 8
+    },
+    {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Matrix/FinTwoCharpoly.lean",
       "imports": [],
@@ -1366,6 +1374,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
         "LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation",
@@ -1909,7 +1918,7 @@
       "sourceFile": "LeanCondensedMatter/Models/Heisenberg.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
-        "LeanCondensedMatter.QuantumTheory.SpinHalf.Finite"
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalfManyBody"
       ],
       "externalImportCount": 0
     },
@@ -1919,11 +1928,10 @@
       "imports": [
         "LeanCondensedMatter.Math.Algebra.SubalgebraRestriction",
         "LeanCondensedMatter.Models.HolsteinPrimakoff",
-        "LeanCondensedMatter.QuantumTheory.LocalizedSpin",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Occupation",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Models.HolsteinPrimakoff",
@@ -1948,8 +1956,8 @@
       "imports": [
         "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
-        "LeanCondensedMatter.QuantumTheory.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal",
         "LeanCondensedMatter.Transport.OnsagerCasimir"
       ],
@@ -2453,7 +2461,7 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/SingleParticleRate.lean",
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.Damping",
-        "LeanCondensedMatter.QuantumTheory.ScatteringRate"
+        "LeanCondensedMatter.Transport.Core.ScatteringRate"
       ],
       "externalImportCount": 1
     },
@@ -2474,9 +2482,9 @@
         "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.SingleParticleRate",
         "LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface",
-        "LeanCondensedMatter.QuantumTheory.ScatteringRate",
         "LeanCondensedMatter.Transport.Analysis.FermiCircle",
-        "LeanCondensedMatter.Transport.Analysis.RelaxationTime"
+        "LeanCondensedMatter.Transport.Analysis.RelaxationTime",
+        "LeanCondensedMatter.Transport.Core.ScatteringRate"
       ],
       "externalImportCount": 4
     },
@@ -2513,7 +2521,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.Rung",
         "LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface",
-        "LeanCondensedMatter.QuantumTheory.ScatteringRate"
+        "LeanCondensedMatter.Transport.Core.ScatteringRate"
       ],
       "externalImportCount": 6
     },
@@ -3102,7 +3110,7 @@
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/Finite.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors",
-        "LeanCondensedMatter.QuantumTheory.AngularMomentum"
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital"
       ],
       "externalImportCount": 7
     },
@@ -3139,7 +3147,7 @@
       "sourceFile": "LeanCondensedMatter/Models/OrbitalTransport/Finite.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
-        "LeanCondensedMatter.QuantumTheory.AngularMomentum"
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital"
       ],
       "externalImportCount": 3
     },
@@ -3149,8 +3157,8 @@
       "imports": [
         "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
         "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean",
-        "LeanCondensedMatter.QuantumTheory.AngularMomentum",
-        "LeanCondensedMatter.QuantumTheory.ConservationLaw",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.Gibbs.State",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal",
         "LeanCondensedMatter.Transport.OnsagerCasimir"
@@ -3276,10 +3284,10 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.Models.RashbaExchange.Operator",
-        "LeanCondensedMatter.QuantumTheory.ConservationLaw",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.SpinfulModes",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Free",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
-        "LeanCondensedMatter.QuantumTheory.SpinfulModes",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization"
       ],
       "externalImportCount": 0
@@ -3348,7 +3356,7 @@
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/RealSpaceHopping.lean",
       "imports": [
         "LeanCondensedMatter.Models.RashbaExchange.Model",
-        "LeanCondensedMatter.QuantumTheory.SpinfulModes",
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.SpinfulModes",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization"
       ],
       "externalImportCount": 0
@@ -3360,7 +3368,7 @@
         "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
         "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
         "LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping",
-        "LeanCondensedMatter.QuantumTheory.ConservationLaw",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse"
       ],
       "externalImportCount": 0
@@ -3384,10 +3392,10 @@
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/SpinCurrent.lean",
       "imports": [
         "LeanCondensedMatter.Models.RashbaExchange.Current",
-        "LeanCondensedMatter.QuantumTheory.ConservationLaw",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
-        "LeanCondensedMatter.QuantumTheory.SpinHalf"
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Free",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel"
       ],
       "externalImportCount": 2
     },
@@ -3451,8 +3459,8 @@
       "sourceFile": "LeanCondensedMatter/Models/SpinPumping.lean",
       "imports": [
         "LeanCondensedMatter.Models.SpinPumping.Interface",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.SchwartzCurrent1D",
-        "LeanCondensedMatter.QuantumTheory.SpinHalf",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization"
       ],
       "externalImportCount": 3
@@ -3507,6 +3515,54 @@
         "LeanCondensedMatter.Models.RashbaExchange",
         "LeanCondensedMatter.Models.SpinPumping",
         "LeanCondensedMatter.Models.Weyl"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+      "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/CartesianOrbital.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.ODE",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator"
+      ],
+      "externalImportCount": 7
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
+      "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/Orbital.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator"
+      ],
+      "externalImportCount": 11
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
+      "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/SpinHalf.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator"
+      ],
+      "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalfManyBody",
+      "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/SpinHalfManyBody.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf"
+      ],
+      "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum",
+      "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalfManyBody"
       ],
       "externalImportCount": 0
     },
@@ -3580,7 +3636,7 @@
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.Schwartz1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D",
-        "LeanCondensedMatter.QuantumTheory.ConservationLaw"
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw"
       ],
       "externalImportCount": 1
     },
@@ -3643,7 +3699,7 @@
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Evolution/Interface1D.lean",
       "imports": [
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D",
-        "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator"
+        "LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator"
       ],
       "externalImportCount": 1
     },
@@ -3801,20 +3857,32 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum",
-      "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/OrbitalAngularMomentum.lean",
+      "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.PositionGenerator",
+      "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/PositionGenerator.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
-        "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator"
+        "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator"
       ],
-      "externalImportCount": 11
+      "externalImportCount": 3
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.SpinfulModes",
+      "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/SpinfulModes.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf"
+      ],
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle.lean",
       "imports": [
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum",
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum"
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.PositionGenerator",
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.SpinfulModes"
       ],
       "externalImportCount": 0
     },
@@ -3822,26 +3890,8 @@
       "name": "LeanCondensedMatter.QuantumMechanics",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics.lean",
       "imports": [
+        "LeanCondensedMatter.QuantumMechanics.AngularMomentum",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/AngularMomentum.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.ODE",
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
-        "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator"
-      ],
-      "externalImportCount": 8
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumTheory.ConservationLaw",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/ConservationLaw.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw",
-        "LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra"
       ],
       "externalImportCount": 0
     },
@@ -3918,6 +3968,121 @@
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Pure",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Purity",
         "LeanCondensedMatter.QuantumTheory.POVM"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics/ConservationLaw.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw",
+        "LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.HeisenbergDerivation"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics/ConservationLaws.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Free",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Stationarity"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics/Eigenstate.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.Exponential",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Free"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics/EquationsOfMotion.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.HeisenbergDerivation"
+      ],
+      "externalImportCount": 4
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumTheory.Dynamics.Free",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics/Free.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Unitary",
+        "LeanCondensedMatter.QuantumTheory.Postulates"
+      ],
+      "externalImportCount": 4
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumTheory.Dynamics.HeisenbergDerivation",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics/HeisenbergDerivation.lean",
+      "imports": [],
+      "externalImportCount": 5
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics/InfinitesimalGenerator.lean",
+      "imports": [],
+      "externalImportCount": 6
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumTheory.Dynamics.Peierls",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics/Peierls.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative",
+        "LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw",
+        "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
+        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.PeierlsPhase"
+      ],
+      "externalImportCount": 1
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumTheory.Dynamics.PeierlsPhase",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics/PeierlsPhase.lean",
+      "imports": [],
+      "externalImportCount": 1
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumTheory.Dynamics.Stationarity",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics/Stationarity.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Unitary"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumTheory.Dynamics.Unitary",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics/Unitary.lean",
+      "imports": [],
+      "externalImportCount": 5
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumTheory.Dynamics",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Free",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.HeisenbergDerivation",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Peierls",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.PeierlsPhase",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Stationarity",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Unitary"
       ],
       "externalImportCount": 0
     },
@@ -4029,67 +4194,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/InfinitesimalGenerator.lean",
-      "imports": [],
-      "externalImportCount": 6
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/ConservationLaws.lean",
-      "imports": [
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/Eigenstate.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.OperatorTheory.Exponential",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/EquationsOfMotion.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws"
-      ],
-      "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/Free.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
-        "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary",
-        "LeanCondensedMatter.QuantumTheory.Postulates"
-      ],
-      "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/Stationarity.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/Unitary.lean",
-      "imports": [],
-      "externalImportCount": 5
-    },
-    {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.AdiabaticSwitching",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/AdiabaticSwitching.lean",
       "imports": [
@@ -4101,7 +4205,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.FiniteTime",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/FiniteTime.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.AdiabaticSwitching",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.LimitOrder",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Symmetry"
@@ -4137,7 +4241,7 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/Eigenbasis/Data.lean",
       "imports": [
         "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Free",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Transition"
       ],
       "externalImportCount": 3
@@ -4147,8 +4251,8 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/Eigenbasis/Dynamics.lean",
       "imports": [
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Data"
       ],
       "externalImportCount": 1
@@ -4186,7 +4290,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.TimeDomain",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/Eigenbasis/TimeDomain.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility"
       ],
@@ -4262,7 +4366,7 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Perturbation/StaticTransition.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.OscillatoryIntegral",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TransitionProbability"
       ],
       "externalImportCount": 3
@@ -4273,7 +4377,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Dyson.Series",
         "LeanCondensedMatter.Math.Analysis.Dyson.Volterra",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary"
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Unitary"
       ],
       "externalImportCount": 5
     },
@@ -4298,7 +4402,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Response/Channel.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.ConservationLaw",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility"
       ],
       "externalImportCount": 0
@@ -4307,7 +4411,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.CorrectedCurrent",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Response/CorrectedCurrent.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.ConservationLaw",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility"
       ],
       "externalImportCount": 0
@@ -4328,7 +4432,7 @@
       "imports": [
         "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Stationarity",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TimeDependent"
       ],
       "externalImportCount": 6
@@ -4337,7 +4441,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Response/RetardedSusceptibility.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity"
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Stationarity"
       ],
       "externalImportCount": 4
     },
@@ -4378,7 +4482,7 @@
       "imports": [
         "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Antiunitary",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.AdiabaticSwitching",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility"
       ],
@@ -4389,11 +4493,6 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse.lean",
       "imports": [
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.AdiabaticSwitching",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.FiniteTime",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
@@ -4409,12 +4508,6 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal"
       ],
       "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumTheory.LocalizedSpin",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/LocalizedSpin.lean",
-      "imports": [],
-      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.Occupation.StateMeasure",
@@ -4477,38 +4570,10 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.QuantumTheory.PeierlsLattice",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/PeierlsLattice.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative",
-        "LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw",
-        "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
-        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
-        "LeanCondensedMatter.QuantumTheory.ConservationLaw",
-        "LeanCondensedMatter.QuantumTheory.PeierlsPhase"
-      ],
-      "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumTheory.PeierlsPhase",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/PeierlsPhase.lean",
-      "imports": [],
-      "externalImportCount": 1
-    },
-    {
       "name": "LeanCondensedMatter.QuantumTheory.PlanckConstant",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/PlanckConstant.lean",
       "imports": [],
       "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumTheory.PositionGenerator",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/PositionGenerator.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
-        "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator"
-      ],
-      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.Postulates",
@@ -4517,40 +4582,6 @@
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops",
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace",
         "LeanCondensedMatter.Math.OperatorTheory.POVM.Basic"
-      ],
-      "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumTheory.ScatteringRate",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/ScatteringRate.lean",
-      "imports": [],
-      "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumTheory.SpinHalf.Finite",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/SpinHalf/Finite.lean",
-      "imports": [
-        "LeanCondensedMatter.QuantumTheory.LocalizedSpin",
-        "LeanCondensedMatter.QuantumTheory.SpinHalf"
-      ],
-      "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumTheory.SpinHalf",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/SpinHalf.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
-        "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator"
-      ],
-      "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumTheory.SpinfulModes",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/SpinfulModes.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
-        "LeanCondensedMatter.QuantumTheory.SpinHalf"
       ],
       "externalImportCount": 1
     },
@@ -4566,26 +4597,16 @@
       "name": "LeanCondensedMatter.QuantumTheory",
       "sourceFile": "LeanCondensedMatter/QuantumTheory.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.AngularMomentum",
-        "LeanCondensedMatter.QuantumTheory.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.DensityOperator",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal",
+        "LeanCondensedMatter.QuantumTheory.Dynamics",
         "LeanCondensedMatter.QuantumTheory.Entropy",
         "LeanCondensedMatter.QuantumTheory.Gibbs",
-        "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
         "LeanCondensedMatter.QuantumTheory.LinearResponse",
-        "LeanCondensedMatter.QuantumTheory.LocalizedSpin",
         "LeanCondensedMatter.QuantumTheory.Occupation",
         "LeanCondensedMatter.QuantumTheory.POVM",
-        "LeanCondensedMatter.QuantumTheory.PeierlsLattice",
-        "LeanCondensedMatter.QuantumTheory.PeierlsPhase",
         "LeanCondensedMatter.QuantumTheory.PlanckConstant",
-        "LeanCondensedMatter.QuantumTheory.PositionGenerator",
         "LeanCondensedMatter.QuantumTheory.Postulates",
-        "LeanCondensedMatter.QuantumTheory.ScatteringRate",
-        "LeanCondensedMatter.QuantumTheory.SpinHalf",
-        "LeanCondensedMatter.QuantumTheory.SpinHalf.Finite",
-        "LeanCondensedMatter.QuantumTheory.SpinfulModes",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
       ],
       "externalImportCount": 0
@@ -6430,7 +6451,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/Bounded.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
-        "LeanCondensedMatter.QuantumTheory.PeierlsLattice",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Peierls",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization"
       ],
@@ -6635,6 +6656,16 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticResponse.lean",
+      "imports": [
+        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.FermiSurface",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/FermiSurface.lean",
       "imports": [
@@ -6657,9 +6688,9 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticGibbsResponse",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/QuadraticGibbsResponse.lean",
       "imports": [
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator",
@@ -6691,6 +6722,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.FermiSurface",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticGibbsResponse"
@@ -6729,7 +6761,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimer",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteDimer.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Free",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoLevelExplicit"
       ],
@@ -6767,7 +6799,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteOrbitalResponse.lean",
       "imports": [
         "LeanCondensedMatter.Models.OrbitalTransport.TwoSite",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Free",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization"
       ],
@@ -6909,13 +6941,20 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.Transport.Core.ScatteringRate",
+      "sourceFile": "LeanCondensedMatter/Transport/Core/ScatteringRate.lean",
+      "imports": [],
+      "externalImportCount": 2
+    },
+    {
       "name": "LeanCondensedMatter.Transport.Core",
       "sourceFile": "LeanCondensedMatter/Transport/Core.lean",
       "imports": [
         "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
         "LeanCondensedMatter.Transport.Core.ConductivityScaling",
         "LeanCondensedMatter.Transport.Core.ConductivityTensor",
-        "LeanCondensedMatter.Transport.Core.FiniteResponseParameters"
+        "LeanCondensedMatter.Transport.Core.FiniteResponseParameters",
+        "LeanCondensedMatter.Transport.Core.ScatteringRate"
       ],
       "externalImportCount": 0
     },
@@ -6980,7 +7019,7 @@
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/Finite.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free"
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Free"
       ],
       "externalImportCount": 0
     },
@@ -7062,8 +7101,8 @@
         "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion",
         "LeanCondensedMatter.Transport.Analysis.BornTransitionRate",
         "LeanCondensedMatter.Transport.Disorder.Born",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
@@ -7169,7 +7208,7 @@
       "name": "LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis",
       "sourceFile": "LeanCondensedMatter/Transport/FiniteConductivityTable/Eigenbasis.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.ConservationLaw",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain",
@@ -7194,8 +7233,8 @@
       "imports": [
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Finite",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Free",
         "LeanCondensedMatter.QuantumTheory.Gibbs.State",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.FiniteTime",
         "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
         "LeanCondensedMatter.Transport.Core.ConductivityTensor"
@@ -7310,7 +7349,7 @@
       "name": "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
       "sourceFile": "LeanCondensedMatter/Transport/Streda/ConductivityNormalization.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.ScatteringRate"
+        "LeanCondensedMatter.Transport.Core.ScatteringRate"
       ],
       "externalImportCount": 1
     },
