@@ -80,10 +80,19 @@ only `{0,1} | {2,3}` from the four-field partition sum
 `constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs`
 identifies the free Gibbs cumulant at order zero.
 
-**Normalization target.** Near zero coupling, justify analytic division of
-`T(λ)/Q(0)` by `Q(λ)/Q(0)` and identify the normalized connected series
-after the one-observable subtraction. Extend the trace comparison to
-arbitrary insertion counts, retaining charged-field factors and tie order.
+**Normalization and imaginary-time response.**
+`taylorSeries_analyticConnectedTwoInsertionTrace_eq_connectedBilinearObservableDysonSeries`
+identifies the analytic quotient and connected subtraction near zero coupling.
+The interval coefficient-exchange API uses Mathlib's analytic composition with continuous
+linear maps and the Banach algebra of continuous functions on a compact interval.
+`coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace` applies it to the
+finite thermal trace with the second insertion fixed at zero; the partition trace
+is nonzero at zero coupling independently of the integration time.
+`coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries` expresses the
+coefficient as an integral of the connected bilinear diagram coefficient with a
+continuous weight, including the bosonic Matsubara phase. The order of limits for
+real-frequency continuation, DC response, and the extension to arbitrary
+insertion counts with charged-field factors remain separate targets.
 
 ## Statistics-independent moment boundary
 
