@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.RingTheory.FrobeniusWronskian
 import LeanCondensedMatter.Math.RingTheory.Idempotents.Involution
 import LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum
+import LeanCondensedMatter.Math.RingTheory.Idempotents.Commutator
 import LeanCondensedMatter.Math.RingTheory.PowerSeries
 
 set_option linter.style.header false

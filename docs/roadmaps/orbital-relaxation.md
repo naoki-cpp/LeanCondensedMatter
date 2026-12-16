@@ -90,6 +90,24 @@ N∥ = k kᵀ,    N⊥ = |k|² I − N∥,
 |k|² H(k) = t |k|² N∥ + (t+r) |k|² N⊥.
 ```
 
+**Fixed-momentum commutator equation.** For nonzero momentum let `P = N⊥/|k|²`, `Q = I−P`,
+`δ = r|k|²` and `Ω = ω + 2iΓ` with real `ω, Γ` and `Γ ≠ 0`.
+[`t2g_commutator_equation_solution`](../../LeanCondensedMatter/Models/OrbitalRelaxation/CommutatorEquation.lean)
+solves `ΩY−[H,Y]=X` uniquely for any supplied source matrix `X`:
+
+```text
+Y = (PXP + QXQ)/Ω + PXQ/(Ω−δ) + QXP/(Ω+δ).
+```
+
+The scalar kinetic energy in `H` cancels in the commutator. Mathlib's
+associative-ring identities and the
+[idempotent block calculation](../../LeanCondensedMatter/Math/RingTheory/Idempotents/Commutator.lean)
+give the solution directly, without requiring `|δ/Ω| < 1`.
+Nonzero width makes all three denominators nonzero. At `δ = 0` they
+coincide; the formula does not divide by the splitting.
+No self-consistency, on-shell integral, low-frequency replacement, or
+relaxation rate follows from this fixed-momentum solve alone.
+
 [Cartesian projectors](../../LeanCondensedMatter/Math/LinearAlgebra/Matrix/CartesianProjectors.lean)
 give scaled idempotence and mutual annihilation, including at zero momentum.
 `transverse_eq_orbitalHamiltonian` matches `N⊥` to the Cartesian matrix
