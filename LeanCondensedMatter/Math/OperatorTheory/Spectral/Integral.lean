@@ -80,6 +80,20 @@ theorem spectralL2_toLp (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) (x : H) (
   LinearMap.extendOfIsometry_eq (spectralEval A x) (spectralDense A x)
     (spectralEval_norm A x) f
 
+/-- A real continuous spectral multiplier kills a vector exactly when it
+vanishes almost everywhere for that vector's scalar spectral measure. -/
+theorem cfc_apply_eq_zero_iff {T : H →L[ℂ] H} (hT : IsSelfAdjoint T) (x : H)
+    {f : ℝ → ℝ} (hf : ContinuousOn f (spectrum ℝ T)) :
+    cfc f T x = 0 ↔ ∀ᵐ t : spectrum ℝ T ∂vectorSpectralMeasure ⟨T, hT⟩ x, f t = 0 := by
+  let A : { S : H →L[ℂ] H // IsSelfAdjoint S } := ⟨T, hT⟩
+  letI : IsFiniteMeasure (vectorSpectralMeasure A x) := vectorSpectralMeasure_isFiniteMeasure A x
+  let g : C(spectrum ℝ A.1, ℝ) := ⟨_, continuousOn_iff_continuous_domRestrict.mp hf⟩
+  rw [cfc_apply f T hT hf]
+  change cfcHom A.2 g x = 0 ↔ _
+  rw [← spectralL2_toLp A x g, map_eq_zero_iff _ (spectralL2 A x).injective, Lp.ext_iff]
+  exact (ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℝ) (vectorSpectralMeasure A x) g).congr_left.trans
+    (Lp.coeFn_zero ℝ 2 (vectorSpectralMeasure A x)).congr_right
+
 /-- The complex inner product of two real cyclic spectral vectors is their real L² pairing. -/
 theorem spectralL2_inner (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) (x : H)
     (u v : Lp ℝ 2 (vectorSpectralMeasure A x)) :
