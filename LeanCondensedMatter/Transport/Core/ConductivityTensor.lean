@@ -100,26 +100,64 @@ theorem hallComponent_congruence (σ : ConductivityTensor (Fin 2))
     Complex.ofReal_mul]
   ring
 
-/-- A planar congruence symmetry of determinant other than one forces the
-Hall projection to vanish. In particular, an orientation-reversing unitary
-spatial symmetry of a planar sample forbids Hall response, whereas a proper
-rotation need not. Compare Seemann et al., arXiv:1507.04947, Eqs. (37), (39)
-for the identical polar actions in charge transport. -/
-theorem hallComponent_eq_zero_of_planar_congruence
-    (σ : ConductivityTensor (Fin 2)) (R : Matrix (Fin 2) (Fin 2) ℝ)
-    (hdet : R.det ≠ 1)
-    (hinv : ∀ i j, (∑ k, ∑ l, ((R i k : ℂ) * (R j l : ℂ)) * σ.component k l) =
-      σ.component i j) :
+/-- Fixed-control symmetry of a planar charge tensor, with the same polar
+action on both slots. An antiunitary operation exchanges the slots, without
+conjugating the response. See Seemann et al., arXiv:1507.04947, Eqs. (37)–(40),
+with the transposed coordinate matrix. This is a constraint on the tensor,
+not a construction of a microscopic symmetry. -/
+def IsPlanarSymmetry (σ : ConductivityTensor (Fin 2))
+    (R : Matrix (Fin 2) (Fin 2) ℝ) (antiunitary : Bool) : Prop :=
+  ∀ i j, (∑ k, ∑ l, ((R i k : ℂ) * (R j l : ℂ)) * σ.component k l) =
+    if antiunitary then σ.component j i else σ.component i j
+
+/-- A unitary mirror or an antiunitary proper rotation of the plane forbids
+charge Hall response. The determinant is that of the planar action, not that
+of a three-dimensional extension. -/
+theorem hallComponent_eq_zero_of_planar_symmetry
+    (σ : ConductivityTensor (Fin 2)) (R : Matrix (Fin 2) (Fin 2) ℝ) (antiunitary : Bool)
+    (hdet : R.det ≠ if antiunitary then -1 else 1)
+    (hinv : σ.IsPlanarSymmetry R antiunitary) :
     ∀ i j, σ.hallComponent i j = 0 := by
-  have h := σ.hallComponent_congruence R
-  simp only [hallComponent, hinv] at h
-  change σ.hallComponent 0 1 = (R.det : ℂ) * σ.hallComponent 0 1 at h
-  have hdet' : (R.det : ℂ) ≠ 1 := by exact_mod_cast hdet
-  have hz : σ.hallComponent 0 1 = 0 :=
-    (mul_eq_zero.mp (show ((R.det : ℂ) - 1) * σ.hallComponent 0 1 = 0 by
-      rw [sub_mul, one_mul, ← h, sub_self])).resolve_left (sub_ne_zero.mpr hdet')
+  have hz : σ.hallComponent 0 1 = 0 := by
+    by_contra hne
+    apply hdet
+    apply Complex.ofReal_injective
+    apply mul_right_cancel₀ hne
+    rw [← σ.hallComponent_congruence R]
+    unfold IsPlanarSymmetry at hinv
+    simp only [hallComponent, hinv]
+    cases antiunitary <;> simp [← neg_div, neg_sub]
   have hz' : σ.hallComponent 1 0 = 0 := by rw [hallComponent_swap, hz, neg_zero]
   simpa only [Fin.forall_fin_two, hallComponent_self, hz, hz', true_and, and_true]
+
+/-- A family of planar magnetic symmetries allows a nonzero Hall component
+exactly when each unitary action has planar determinant +1 and each antiunitary
+action has −1. The alternating tensor witnesses simultaneous compatibility;
+no nonzero response of any particular material is implied. -/
+theorem exists_nonzero_planar_hall_iff {G : Type*}
+    (R : G → Matrix (Fin 2) (Fin 2) ℝ) (antiunitary : G → Bool) :
+    (∃ σ : ConductivityTensor (Fin 2), σ.hallComponent 0 1 ≠ 0 ∧
+      ∀ g, σ.IsPlanarSymmetry (R g) (antiunitary g)) ↔
+    ∀ g, (R g).det = if antiunitary g then -1 else 1 := by
+  constructor
+  · rintro ⟨σ, hne, hinv⟩ g
+    by_contra h
+    exact hne (σ.hallComponent_eq_zero_of_planar_symmetry _ _ h (hinv g) 0 1)
+  · intro h
+    refine ⟨⟨!![0, 1; -1, 0]⟩, by norm_num [hallComponent], ?_⟩
+    intro g
+    have hd := congrArg Complex.ofReal (h g)
+    cases ha : antiunitary g <;>
+      simp only [Matrix.det_fin_two, Complex.ofReal_sub, Complex.ofReal_mul, ha, Bool.false_eq_true,
+        ↓reduceIte, Complex.ofReal_one, Complex.ofReal_neg, IsPlanarSymmetry, Matrix.of_apply,
+        Matrix.cons_val', Matrix.cons_val_fin_one, Fin.sum_univ_two, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Fin.forall_fin_two] at hd ⊢
+    all_goals
+      refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
+      · ring
+      · linear_combination hd
+      · linear_combination -hd
+      · ring
 
 /-- Planar isotropy under proper rotations permits a Hall term. Compare the in-plane block
 of the 4/m class in Seemann et al., arXiv:1507.04947, Eq. (43) and Table V. Neither a
@@ -135,13 +173,13 @@ et al., arXiv:1507.04947, Eq. (43) with the inverse rotation. -/
 theorem planarRotationInvariant_iff_isPlanarIsotropic
     (σ : ConductivityTensor (Fin 2)) (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) (hs : s ≠ 0) :
     let R : Matrix (Fin 2) (Fin 2) ℝ := !![c, -s; s, c]
-    (∀ i j, (∑ k, ∑ l, ((R i k : ℂ) * (R j l : ℂ)) * σ.component k l) =
-      σ.component i j) ↔ σ.IsPlanarIsotropic := by
+    σ.IsPlanarSymmetry R false ↔ σ.IsPlanarIsotropic := by
+  unfold IsPlanarSymmetry
   have hn : (c : ℂ) ^ 2 + (s : ℂ) ^ 2 = 1 := by exact_mod_cast h
   have hs' := Complex.ofReal_ne_zero.mpr hs
   simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_fin_one, Fin.sum_univ_two,
     Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.forall_fin_two,
-    Complex.ofReal_neg, mul_neg, neg_mul, neg_neg]
+    Complex.ofReal_neg, mul_neg, neg_mul, neg_neg, Bool.false_eq_true, ite_false]
   constructor
   · rintro ⟨⟨h₀, h₁⟩, _⟩
     constructor <;> apply mul_left_cancel₀ hs'
