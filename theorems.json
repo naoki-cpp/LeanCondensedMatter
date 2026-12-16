@@ -20541,7 +20541,7 @@
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq",
       "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.trace_hilbert_transport"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.trace_eq_trace_hilbertTransport"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -20558,7 +20558,7 @@
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq",
       "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.trace_hilbert_transport"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.trace_eq_trace_hilbertTransport"
     ],
     "compiledConsumerCount": 12,
     "axioms": [
@@ -25595,6 +25595,7 @@
     "dependents": [
       "SecondQuantization.Common.ExternalInsertion.componentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertion.externalComponentPartition_eq",
+      "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_eq_top",
       "SecondQuantization.Common.externalComponentPartition_congr_of_external_fixed",
       "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitFinpartitionOn_assemble"
@@ -25605,11 +25606,12 @@
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertion.componentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertion.externalComponentPartition_eq",
+      "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_eq_top",
       "SecondQuantization.Common.externalComponentPartition_congr_of_external_fixed",
       "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitFinpartitionOn_assemble"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29360,7 +29362,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.linearMap_apply_eq_finsetSum_of_support_subset",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
     "externalAxioms": [],
     "docString": "A linear operator acts coordinatewise by its matrix coefficients on any finite set\ncontaining the input vector's support.",
     "directWrapperTargetModule": null,
@@ -58496,10 +58498,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_apply",
-      "QuantumTheory.eigenbasisGibbsDensityOperator_expectation_transport",
-      "SecondQuantization.Common.finiteGibbsExpectation_eq_sum",
-      "SecondQuantization.Common.gibbsExpectation_eq_tsum",
-      "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator"
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse"
     ],
     "dependencies": [
       "QuantumTheory.DensityOperator.hasSum_expectation_diagonal"
@@ -58508,12 +58507,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_apply",
-      "QuantumTheory.eigenbasisGibbsDensityOperator_expectation_transport",
-      "SecondQuantization.Common.finiteGibbsExpectation_eq_sum",
-      "SecondQuantization.Common.gibbsExpectation_eq_tsum",
-      "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator"
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58548,7 +58544,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.finiteGibbsExpectation_id",
-      "SecondQuantization.Common.gibbsExpectation_id",
       "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_nil",
       "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_pair_eq_freeThermalPairValue"
     ],
@@ -58561,11 +58556,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.finiteGibbsExpectation_id",
-      "SecondQuantization.Common.gibbsExpectation_id",
       "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_nil",
       "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_pair_eq_freeThermalPairValue"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58917,8 +58911,7 @@
       "QuantumTheory.pure_smul_of_norm_eq_one",
       "QuantumTheory.unitaryConjugate_pure",
       "SecondQuantization.Common.canonicalFullGibbsDensityOperator_shift_invariant",
-      "SecondQuantization.Common.canonicalGibbsDensityOperator_shift_invariant",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse"
+      "SecondQuantization.Common.canonicalGibbsDensityOperator_shift_invariant"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -58934,10 +58927,9 @@
       "QuantumTheory.pure_smul_of_norm_eq_one",
       "QuantumTheory.unitaryConjugate_pure",
       "SecondQuantization.Common.canonicalFullGibbsDensityOperator_shift_invariant",
-      "SecondQuantization.Common.canonicalGibbsDensityOperator_shift_invariant",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse"
+      "SecondQuantization.Common.canonicalGibbsDensityOperator_shift_invariant"
     ],
-    "compiledConsumerCount": 12,
+    "compiledConsumerCount": 11,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -59122,9 +59114,8 @@
     "dependents": [
       "QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal",
       "QuantumTheory.DensityOperator.hasSum_real_expectation_diagonal",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_sector",
+      "QuantumTheory.hasSum_eigenbasisGibbsDensityOperator_expectation",
       "SecondQuantization.Common.hasSum_canonicalFullGibbsDensityOperator_expectation_sector",
-      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical",
       "SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation"
     ],
     "dependencies": [
@@ -59137,12 +59128,11 @@
     "compiledConsumers": [
       "QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal",
       "QuantumTheory.DensityOperator.hasSum_real_expectation_diagonal",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_sector",
+      "QuantumTheory.hasSum_eigenbasisGibbsDensityOperator_expectation",
       "SecondQuantization.Common.hasSum_canonicalFullGibbsDensityOperator_expectation_sector",
-      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical",
       "SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -62863,8 +62853,7 @@
     "dependents": [
       "QuantumTheory.LinearResponse.commute_hamiltonian_eigenbasisDensityOperator",
       "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_apply",
-      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse"
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode"
     ],
     "dependencies": [
       "QuantumTheory.diagonalDensityOperator_apply_basis"
@@ -62874,10 +62863,9 @@
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.commute_hamiltonian_eigenbasisDensityOperator",
       "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_apply",
-      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse"
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63004,7 +62992,8 @@
     "dependents": [
       "QuantumTheory.LinearResponse.connectedCorrelation_imaginaryTime_eq_finiteLehmannTable",
       "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_eq_tsum",
-      "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_eq_pure_of_single"
+      "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_eq_pure_of_single",
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse"
     ],
     "dependencies": [
       "QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal",
@@ -63016,9 +63005,10 @@
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.connectedCorrelation_imaginaryTime_eq_finiteLehmannTable",
       "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_eq_tsum",
-      "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_eq_pure_of_single"
+      "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_eq_pure_of_single",
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -111496,14 +111486,12 @@
     "dependents": [
       "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode",
       "QuantumTheory.eigenbasisGibbsDensityOperator_comp_eq_smul_comp_of_basis_shift",
-      "QuantumTheory.eigenbasisGibbsDensityOperator_expectation_transport",
       "QuantumTheory.eigenbasisGibbsDensityOperator_intertwines",
+      "QuantumTheory.hasSum_eigenbasisGibbsDensityOperator_expectation",
       "QuantumTheory.inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op",
       "QuantumTheory.vonNeumannEntropy_eigenbasisGibbsDensityOperator",
       "QuantumTheory.vonNeumannEntropy_gibbsState",
       "SecondQuantization.Common.canonicalGibbsDensityOperator_apply_basis",
-      "SecondQuantization.Common.finiteGibbsExpectation_eq_sum",
-      "SecondQuantization.Common.gibbsExpectation_eq_tsum",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_apply_basis",
       "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse",
       "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator"
@@ -111518,19 +111506,17 @@
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode",
       "QuantumTheory.eigenbasisGibbsDensityOperator_comp_eq_smul_comp_of_basis_shift",
-      "QuantumTheory.eigenbasisGibbsDensityOperator_expectation_transport",
       "QuantumTheory.eigenbasisGibbsDensityOperator_intertwines",
+      "QuantumTheory.hasSum_eigenbasisGibbsDensityOperator_expectation",
       "QuantumTheory.inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op",
       "QuantumTheory.vonNeumannEntropy_eigenbasisGibbsDensityOperator",
       "QuantumTheory.vonNeumannEntropy_gibbsState",
       "SecondQuantization.Common.canonicalGibbsDensityOperator_apply_basis",
-      "SecondQuantization.Common.finiteGibbsExpectation_eq_sum",
-      "SecondQuantization.Common.gibbsExpectation_eq_tsum",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_apply_basis",
       "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse",
       "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator"
     ],
-    "compiledConsumerCount": 13,
+    "compiledConsumerCount": 11,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -111612,8 +111598,7 @@
       "SecondQuantization.Common.finiteGibbsExpectation_eq_completed_of_algebraicCore"
     ],
     "dependencies": [
-      "QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal",
-      "QuantumTheory.eigenbasisGibbsDensityOperator_apply_basis"
+      "QuantumTheory.hasSum_eigenbasisGibbsDensityOperator_expectation"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -112542,8 +112527,7 @@
     "dependents": [
       "QuantumTheory.gibbsOp_mul",
       "QuantumTheory.gibbsOp_zero",
-      "SecondQuantization.Common.analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation",
-      "SecondQuantization.Common.analyticNormalizedOneInsertionTrace_eq_gibbs_expectation"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.hilbertTransport_exp"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -112551,10 +112535,9 @@
     "compiledConsumers": [
       "QuantumTheory.gibbsOp_mul",
       "QuantumTheory.gibbsOp_zero",
-      "SecondQuantization.Common.analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation",
-      "SecondQuantization.Common.analyticNormalizedOneInsertionTrace_eq_gibbs_expectation"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.hilbertTransport_exp"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -113380,6 +113363,59 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Nonempty ι] (b : HilbertBasis ι ℂ H) (E : ι → ℝ) (β : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable E β) (A : H →L[ℂ] H),\n  HasSum (fun i => ↑(QuantumTheory.eigenbasisGibbsProbability E β i) * inner ℂ (b i) (A (b i)))\n    ((QuantumTheory.eigenbasisGibbsDensityOperator b E β hsum).expectation A)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.hasSum_eigenbasisGibbsDensityOperator_expectation",
+    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
+    "externalAxioms": [],
+    "docString": "In any energy eigenbasis the Boltzmann-weighted diagonal series converges\nto the Gibbs expectation of a bounded operator. No bounded Hamiltonian or finite\nbasis is required.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.eigenbasisGibbsDensityOperator_expectation_transport",
+      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_sector",
+      "SecondQuantization.Common.finiteGibbsExpectation_eq_sum",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical",
+      "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator"
+    ],
+    "dependencies": [
+      "QuantumTheory.DensityOperator.hasSum_expectation_diagonal",
+      "QuantumTheory.eigenbasisGibbsDensityOperator_apply_basis"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.eigenbasisGibbsDensityOperator_expectation_transport",
+      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_sector",
+      "SecondQuantization.Common.finiteGibbsExpectation_eq_sum",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical",
+      "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator"
+    ],
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -121478,7 +121514,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {Mode : Type u_1} (N : ℕ) (ψ : ↥(SecondQuantization.Bosonic.CompletedFockSpace Mode))\n  (n : SecondQuantization.Bosonic.Occupation Mode),\n  ↑((SecondQuantization.Bosonic.completedParticleNumberTruncation N) ψ) n =\n    if SecondQuantization.Bosonic.particleNumber n ≤ N then ↑ψ n else 0",
     "standardAxioms": [
       "Classical.choice",
@@ -121486,7 +121522,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -121497,18 +121533,14 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation"
-    ],
+    "dependents": [],
     "dependencies": [
       "SecondQuantization.Common.completedCoordinateProjection_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -124464,12 +124496,9 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "SecondQuantization.Bosonic.completedParticleNumberTruncation_apply",
       "SecondQuantization.Bosonic.nonemptyParticleNumberSector",
-      "SecondQuantization.Common.completedCoordinateProjection_apply",
-      "SecondQuantization.Common.completedCoordinateProjection_basisState",
-      "SecondQuantization.Common.completedHilbertBasis_apply",
-      "SecondQuantization.Common.norm_completedCoordinateProjection_le"
+      "SecondQuantization.Common.norm_completedCoordinateProjection",
+      "SecondQuantization.Common.one_sub_completedCoordinateProjection"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -129880,7 +129909,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {External : Type u_1} {Internal : Type u_2} [inst : Fintype External] [inst_1 : DecidableEq External]\n  (G : SimpleGraph (External ⊕ Internal)) (anchor : External),\n  SecondQuantization.Common.AllExternalVerticesConnected G ↔ SecondQuantization.Common.externalComponentPartition G = ⊤",
+    "statement": "∀ {External : Type u_1} {Internal : Type u_2} [inst : Fintype External] [inst_1 : DecidableEq External]\n  (G : SimpleGraph (External ⊕ Internal)),\n  SecondQuantization.Common.AllExternalVerticesConnected G ↔ SecondQuantization.Common.externalComponentPartition G = ⊤",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -129889,25 +129918,26 @@
     "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": true,
     "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_eq_top",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents",
     "externalAxioms": [],
-    "docString": "For a nonempty external sector, mutual external connectivity is equivalent\nto the indiscrete external-component partition, independently of vacuum components.",
+    "docString": "Mutual external connectivity is equivalent to the top external partition.\nFor an empty external sector this holds vacuously and the top partition has no blocks.\nPurely internal components are unrestricted.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.connectedExternalInsertionDysonCoefficient_eq_topPartitionFiber"
+      "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_parts_card_eq_one"
     ],
     "dependencies": [
-      "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_parts_eq_singleton"
+      "Finpartition.eq_of_part_eq_on",
+      "SecondQuantization.Common.mem_externalComponentPartition_part"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.connectedExternalInsertionDysonCoefficient_eq_topPartitionFiber"
+      "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_parts_card_eq_one"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -129948,59 +129978,13 @@
     ],
     "dependencies": [
       "Finpartition.parts_card_eq_one_iff_parts_eq_singleton",
-      "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_parts_eq_singleton"
+      "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_eq_top"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.allExternalVerticesConnected_iff_supportedComponentParts_eq_singleton",
       "SecondQuantization.Fermionic.vacuumFreeExternalComponentPolynomial_coeff_one"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {External : Type u_1} {Internal : Type u_2} [inst : Fintype External] [inst_1 : DecidableEq External]\n  [Nonempty External] (G : SimpleGraph (External ⊕ Internal)),\n  SecondQuantization.Common.AllExternalVerticesConnected G ↔\n    (SecondQuantization.Common.externalComponentPartition G).parts = {Finset.univ}",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_parts_eq_singleton",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents",
-    "externalAxioms": [],
-    "docString": "For a nonempty external sector, mutual external connectivity means that\nthe external-component partition consists of exactly the full external set.\n\nInternal (vacuum) components do not appear in this partition.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_eq_top",
-      "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_parts_card_eq_one"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.mem_externalComponentPartition_part"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_eq_top",
-      "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_parts_card_eq_one"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -130263,10 +130247,11 @@
       "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_eq_channelResponse"
     ],
     "dependencies": [
-      "QuantumTheory.gibbsOp_eq_exp",
       "QuantumTheory.gibbsOp_mul",
       "QuantumTheory.gibbsState_expectation_eq_trace_mul_inv",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.trace_hilbert_transport"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.hilbertTransport_apply",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.hilbertTransport_exp",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.trace_eq_trace_hilbertTransport"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -130358,9 +130343,10 @@
       "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse"
     ],
     "dependencies": [
-      "QuantumTheory.gibbsOp_eq_exp",
       "QuantumTheory.gibbsState_expectation_eq_trace_mul_inv",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.trace_hilbert_transport"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.hilbertTransport_apply",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.hilbertTransport_exp",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.trace_eq_trace_hilbertTransport"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -130632,8 +130618,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.DensityOperator.hasSum_expectation_diagonal",
-      "SecondQuantization.Common.canonicalGibbsDensityOperator_apply_basis",
+      "QuantumTheory.hasSum_eigenbasisGibbsDensityOperator_expectation",
       "SecondQuantization.Common.hasSum_canonicalFullGibbsDensityOperator_expectation_sector",
       "SecondQuantization.Common.inner_completedBasisState_coordinatePullback_comp"
     ],
@@ -130846,7 +130831,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.canonicalFullGibbsDensityOperator_eq_sector_embedding",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_sector",
       "SecondQuantization.Common.canonicalGibbsDensityOperator_shift_invariant"
     ],
     "dependencies": [
@@ -130856,10 +130840,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.canonicalFullGibbsDensityOperator_eq_sector_embedding",
-      "SecondQuantization.Common.canonicalFullGibbsDensityOperator_expectation_eq_sector",
       "SecondQuantization.Common.canonicalGibbsDensityOperator_shift_invariant"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -131668,50 +131651,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} (P : Config → Prop) (x : SecondQuantization.Common.AlgebraicFock Config),\n  (∀ c ∈ x.support, P c) →\n    (SecondQuantization.Common.completedCoordinateProjection P) (SecondQuantization.Common.algebraicToCompleted x) =\n      SecondQuantization.Common.algebraicToCompleted x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.completedCoordinateProjection_algebraicToCompleted_of_support",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateProjection",
-    "externalAxioms": [],
-    "docString": "A coordinate projection fixes an algebraic vector whenever its mask retains every\nconfiguration in that vector's finite support.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.tendsto_completedCoordinateProjection_of_eventually"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.completedCoordinateProjection_apply"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.tendsto_completedCoordinateProjection_of_eventually"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Config : Type u_1} (P : Config → Prop) (ψ : ↥(SecondQuantization.Common.CompletedFock Config)) (c : Config),\n  ↑((SecondQuantization.Common.completedCoordinateProjection P) ψ) c = if P c then ↑ψ c else 0",
     "standardAxioms": [
       "Classical.choice",
@@ -131732,8 +131671,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Bosonic.completedParticleNumberTruncation_apply",
-      "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation",
-      "SecondQuantization.Common.completedCoordinateProjection_algebraicToCompleted_of_support",
+      "SecondQuantization.Common.tendsto_completedCoordinateProjection_of_eventually",
       "SecondQuantization.Fermionic.completedAnnihilate_apply",
       "SecondQuantization.Fermionic.completedCreate_apply",
       "SecondQuantization.Fermionic.completedModeTruncation_apply",
@@ -131746,14 +131684,13 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Bosonic.completedParticleNumberTruncation_apply",
-      "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation",
-      "SecondQuantization.Common.completedCoordinateProjection_algebraicToCompleted_of_support",
+      "SecondQuantization.Common.tendsto_completedCoordinateProjection_of_eventually",
       "SecondQuantization.Fermionic.completedAnnihilate_apply",
       "SecondQuantization.Fermionic.completedCreate_apply",
       "SecondQuantization.Fermionic.completedModeTruncation_apply",
       "SecondQuantization.Fermionic.completedNumberOperator_apply"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -131787,9 +131724,10 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_compress_sector",
       "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical",
+      "SecondQuantization.Common.norm_completedCoordinateProjection",
+      "SecondQuantization.Common.one_sub_completedCoordinateProjection",
       "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_mem",
       "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_not_mem",
       "SecondQuantization.Fermionic.completedCreate_basisState_of_mem",
@@ -131802,16 +131740,17 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_compress_sector",
       "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical",
+      "SecondQuantization.Common.norm_completedCoordinateProjection",
+      "SecondQuantization.Common.one_sub_completedCoordinateProjection",
       "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_mem",
       "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_not_mem",
       "SecondQuantization.Fermionic.completedCreate_basisState_of_mem",
       "SecondQuantization.Fermionic.completedCreate_basisState_of_not_mem",
       "SecondQuantization.Fermionic.completedNumberOperator_basisState"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -132722,11 +132661,12 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Bosonic.completedOccupationHilbertBasis_apply",
-      "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation",
       "SecondQuantization.Common.exists_bounded_diagonal_extension_iff",
       "SecondQuantization.Common.finiteGibbsExpectation_eq_completed_of_algebraicCore",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical",
       "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical",
       "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator",
+      "SecondQuantization.Common.norm_completedCoordinateProjection",
       "SecondQuantization.Fermionic.completedOccupationHilbertBasis_apply",
       "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_comp_create"
     ],
@@ -132735,15 +132675,16 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Bosonic.completedOccupationHilbertBasis_apply",
-      "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation",
       "SecondQuantization.Common.exists_bounded_diagonal_extension_iff",
       "SecondQuantization.Common.finiteGibbsExpectation_eq_completed_of_algebraicCore",
+      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical",
       "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical",
       "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator",
+      "SecondQuantization.Common.norm_completedCoordinateProjection",
       "SecondQuantization.Fermionic.completedOccupationHilbertBasis_apply",
       "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_comp_create"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -133681,6 +133622,8 @@
       "SecondQuantization.Common.canonicalFullGibbsDensityOperator_eq_sector_embedding",
       "SecondQuantization.Common.canonicalGibbsDensityOperator_shift_invariant",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_compress_sector",
+      "SecondQuantization.Common.norm_completedCoordinateProjection",
+      "SecondQuantization.Common.one_sub_completedCoordinateProjection",
       "SecondQuantization.Common.stoneEvolution_completedDiagonalOperator_apply",
       "SecondQuantization.Fermionic.completedCreate_comp_completedAnnihilate_eq_numberOperator",
       "SecondQuantization.Fermionic.star_completedCreate"
@@ -133692,11 +133635,13 @@
       "SecondQuantization.Common.canonicalFullGibbsDensityOperator_eq_sector_embedding",
       "SecondQuantization.Common.canonicalGibbsDensityOperator_shift_invariant",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_compress_sector",
+      "SecondQuantization.Common.norm_completedCoordinateProjection",
+      "SecondQuantization.Common.one_sub_completedCoordinateProjection",
       "SecondQuantization.Common.stoneEvolution_completedDiagonalOperator_apply",
       "SecondQuantization.Fermionic.completedCreate_comp_completedAnnihilate_eq_numberOperator",
       "SecondQuantization.Fermionic.star_completedCreate"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -134355,50 +134300,6 @@
       "SecondQuantization.Common.interactionPicture_zero"
     ],
     "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Config : Type u_1} (P : Config → Prop) (ψ φ : ↥(SecondQuantization.Common.CompletedFock Config)),\n  dist ((SecondQuantization.Common.completedCoordinateProjection P) ψ)\n      ((SecondQuantization.Common.completedCoordinateProjection P) φ) ≤\n    dist ψ φ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.dist_completedCoordinateProjection_le",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateProjection",
-    "externalAxioms": [],
-    "docString": "Coordinate projections are nonexpansive.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.tendsto_completedCoordinateProjection_of_eventually"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.norm_completedCoordinateProjection_le"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.tendsto_completedCoordinateProjection_of_eventually"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -135753,10 +135654,7 @@
       "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_eq_of_orderSignature_eq",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative_eq_of_sameChamber"
     ],
-    "dependencies": [
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_all_mem",
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_nodup"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -135846,8 +135744,6 @@
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_legPosition",
       "SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv_legPosition",
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono",
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_strictAnti",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
       "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_map",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_eq_mul"
@@ -135858,13 +135754,11 @@
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_legPosition",
       "SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv_legPosition",
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono",
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_strictAnti",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
       "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_map",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_eq_mul"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -135947,9 +135841,9 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_eq_mul"
     ],
     "dependencies": [
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_position",
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_length",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_map_sublist"
+      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_map_sublist",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -135994,9 +135888,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.orderedQuarticVacuumMixedPositionEquiv_strictMono"
     ],
     "dependencies": [
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_position",
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_all_mem",
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_nodup",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position",
       "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti"
     ],
     "crossModuleDirectWrapper": false,
@@ -136038,8 +135930,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_eq_of_comparisons",
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_strictAnti",
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_length"
     ],
     "dependencies": [
@@ -136049,11 +135939,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv",
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_eq_of_comparisons",
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_strictAnti",
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_length"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -136088,7 +135976,9 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_perm_slots",
+      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono",
       "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedEventShuffle_slotEquiv",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson.0.SecondQuantization.Fermionic.externalInsertionMixedAtomicOperators_eq_ofFn"
     ],
     "dependencies": [
@@ -136098,10 +135988,12 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_perm_slots",
+      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono",
       "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedEventShuffle_slotEquiv",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson.0.SecondQuantization.Fermionic.externalInsertionMixedAtomicOperators_eq_ofFn"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -136123,7 +136015,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -136135,7 +136027,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono",
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn"
     ],
     "dependencies": [
@@ -136145,10 +136036,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono",
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -136182,8 +136072,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_eq_of_comparisons",
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_strictAnti",
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_length"
     ],
     "dependencies": [
@@ -136195,11 +136083,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv",
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_eq_of_comparisons",
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_strictAnti",
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_length"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -137287,7 +137173,7 @@
       "SecondQuantization.Common.hasSum_dysonTraceCoeff_analyticDysonPartitionFunction",
       "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_mul_partition_eq_trace",
       "SecondQuantization.Fermionic.externalInsertionVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.trace_hilbert_transport"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.trace_eq_trace_hilbertTransport"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -137297,7 +137183,7 @@
       "SecondQuantization.Common.hasSum_dysonTraceCoeff_analyticDysonPartitionFunction",
       "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_mul_partition_eq_trace",
       "SecondQuantization.Fermionic.externalInsertionVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.trace_hilbert_transport"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.trace_eq_trace_hilbertTransport"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -137363,7 +137249,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (energy : Config → ℝ) (β : ℝ)\n  (A : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (T : ↥(SecondQuantization.Common.CompletedFock Config) →L[ℂ] ↥(SecondQuantization.Common.CompletedFock Config)),\n  ↑T ∘ₗ SecondQuantization.Common.algebraicToCompleted = SecondQuantization.Common.algebraicToCompleted ∘ₗ A →\n    SecondQuantization.Common.finiteGibbsExpectation energy β A =\n      (SecondQuantization.Common.gibbsExpectation energy β ⋯) T",
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (energy : Config → ℝ) (β : ℝ)\n  (A : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (T : ↥(SecondQuantization.Common.CompletedFock Config) →L[ℂ] ↥(SecondQuantization.Common.CompletedFock Config)),\n  ↑T ∘ₗ SecondQuantization.Common.algebraicToCompleted = SecondQuantization.Common.algebraicToCompleted ∘ₗ A →\n    SecondQuantization.Common.finiteGibbsExpectation energy β A =\n      (QuantumTheory.eigenbasisGibbsDensityOperator SecondQuantization.Common.completedHilbertBasis energy β\n            ⋯).expectation\n        T",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -137432,9 +137318,8 @@
       "SecondQuantization.Fermionic.eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac"
     ],
     "dependencies": [
-      "QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal",
-      "QuantumTheory.eigenbasisGibbsDensityOperator_apply_basis",
       "QuantumTheory.eigenbasisGibbsSummable_of_finite",
+      "QuantumTheory.hasSum_eigenbasisGibbsDensityOperator_expectation",
       "SecondQuantization.Common.finiteHilbertBasis_apply",
       "SecondQuantization.Common.inner_finiteHilbertOperator_basisState"
     ],
@@ -137978,87 +137863,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {Config : Type u_1} [inst : Nonempty Config] (energy : Config → ℝ) (β : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable energy β)\n  (A : ↥(SecondQuantization.Common.CompletedFock Config) →L[ℂ] ↥(SecondQuantization.Common.CompletedFock Config)),\n  (SecondQuantization.Common.gibbsExpectation energy β hsum) A =\n    ∑' (c : Config),\n      ↑(QuantumTheory.eigenbasisGibbsProbability energy β c) *\n        inner ℂ (SecondQuantization.Common.completedBasisState c) (A (SecondQuantization.Common.completedBasisState c))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.gibbsExpectation_eq_tsum",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.GibbsExpectation",
-    "externalAxioms": [],
-    "docString": "The completed Gibbs expectation is the summable normalized diagonal series.\nFinite sums are a specialization of this representation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal",
-      "QuantumTheory.eigenbasisGibbsDensityOperator_apply_basis"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Config : Type u_1} [inst : Nonempty Config] (energy : Config → ℝ) (β : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable energy β),\n  (SecondQuantization.Common.gibbsExpectation energy β hsum)\n      (ContinuousLinearMap.id ℂ ↥(SecondQuantization.Common.CompletedFock Config)) =\n    1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.gibbsExpectation_id",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.GibbsExpectation",
-    "externalAxioms": [],
-    "docString": "Gibbs expectations are normalized, also for infinite configuration types.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.DensityOperator.expectation_id"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {Mode : Type u_1} {Config : Type u_2} [inst : SecondQuantization.Common.OccupationBasis Mode Config] (ε : Mode → ℝ)\n  (β μ : ℝ) (N : ℕ) (n : SecondQuantization.Common.ParticleNumberSector Mode Config N),\n  QuantumTheory.eigenbasisBoltzmannWeight (SecondQuantization.Common.grandCanonicalEnergy ε μ) β ↑n =\n    Real.exp (β * μ) ^ N *\n      QuantumTheory.eigenbasisBoltzmannWeight (fun m => SecondQuantization.Common.occupationEnergy ε ↑m) β n",
     "standardAxioms": [
@@ -138278,8 +138082,6 @@
     "dependents": [
       "SecondQuantization.Common.adiabaticIntegrable_grandCanonicalGibbsDensityOperator",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_compress_sector",
-      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical",
-      "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator",
       "SecondQuantization.Fermionic.hasSum_grandCanonicalGibbsDensityOperator_totalNumber_diagonal",
       "SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation"
     ],
@@ -138291,12 +138093,10 @@
     "compiledConsumers": [
       "SecondQuantization.Common.adiabaticIntegrable_grandCanonicalGibbsDensityOperator",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_compress_sector",
-      "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical",
-      "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator",
       "SecondQuantization.Fermionic.hasSum_grandCanonicalGibbsDensityOperator_totalNumber_diagonal",
       "SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -139628,9 +139428,9 @@
       "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_tsum_canonical_eq_sum_pairing"
     ],
     "dependencies": [
-      "QuantumTheory.DensityOperator.hasSum_expectation_diagonal",
+      "QuantumTheory.hasSum_eigenbasisGibbsDensityOperator_expectation",
       "SecondQuantization.Common.canonicalGibbsSummable_of_grandCanonical",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_apply_basis",
+      "SecondQuantization.Common.completedHilbertBasis_apply",
       "SecondQuantization.Common.grandCanonicalGibbsProbability_of_sector",
       "SecondQuantization.Common.hasSum_canonicalFullGibbsDensityOperator_expectation_sector",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalGrandCanonicalCompatibility.0.SecondQuantization.Common.hasSum_particleNumberSectors"
@@ -140363,8 +140163,8 @@
       "SecondQuantization.Fermionic.Transport.integral_peierlsThermalTrace_eq_channelResponse"
     ],
     "dependencies": [
-      "QuantumTheory.DensityOperator.ext",
-      "QuantumTheory.LinearResponse.eigenbasisDensityOperator_apply_basis",
+      "QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal",
+      "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_apply",
       "QuantumTheory.eigenbasisGibbsDensityOperator_apply_basis",
       "QuantumTheory.eigenbasisGibbsSummable_of_finite",
       "QuantumTheory.gibbsState_eq_eigenbasisGibbsDensityOperator",
@@ -140772,12 +140572,11 @@
     "dependents": [],
     "dependencies": [
       "LinearPMap.inner_stoneEvolution_eigenvector",
-      "QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal",
+      "QuantumTheory.hasSum_eigenbasisGibbsDensityOperator_expectation",
       "SecondQuantization.Common.completedBasisState_mem_completedDiagonalDomain",
       "SecondQuantization.Common.completedDiagonalOperator_basisState",
       "SecondQuantization.Common.completedDiagonalOperator_isSelfAdjoint_of_star",
-      "SecondQuantization.Common.completedHilbertBasis_apply",
-      "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_apply_basis"
+      "SecondQuantization.Common.completedHilbertBasis_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -141622,7 +141421,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_parts_eq_singleton",
+      "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_eq_top",
       "SecondQuantization.Common.externalComponentPartition_congr_of_external_fixed",
       "SecondQuantization.Common.externalComponentPartition_part_eq_toLeft_componentBlock"
     ],
@@ -141630,7 +141429,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_parts_eq_singleton",
+      "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_eq_top",
       "SecondQuantization.Common.externalComponentPartition_congr_of_external_fixed",
       "SecondQuantization.Common.externalComponentPartition_part_eq_toLeft_componentBlock"
     ],
@@ -141873,50 +141672,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} (w : Config → ℂ) {C : ℝ} (hC : 0 ≤ C) (hw : ∀ (c : Config), ‖w c‖ ≤ C)\n  (ψ : ↥(SecondQuantization.Common.CompletedFock Config)),\n  ‖(SecondQuantization.Common.completedBoundedDiagonalOperator w hC hw) ψ‖ ≤ C * ‖ψ‖",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.norm_completedBoundedDiagonalOperator_apply_le",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal",
-    "externalAxioms": [],
-    "docString": "Uniformly bounded diagonal multiplication satisfies the corresponding pointwise norm bound.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.norm_completedCoordinateProjection_le"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.norm_completedBoundedDiagonalOperator_le"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.norm_completedCoordinateProjection_le"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Config : Type u_1} (w : Config → ℂ) {C : ℝ} (hC : 0 ≤ C) (hw : ∀ (c : Config), ‖w c‖ ≤ C),\n  ‖SecondQuantization.Common.completedBoundedDiagonalOperator w hC hw‖ ≤ C",
     "standardAxioms": [
       "Classical.choice",
@@ -141936,14 +141691,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.norm_completedBoundedDiagonalOperator_apply_le",
+      "SecondQuantization.Common.norm_completedCoordinateProjection",
       "SecondQuantization.Common.norm_completedDiagonalHeatOperator_le"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.norm_completedBoundedDiagonalOperator_apply_le",
+      "SecondQuantization.Common.norm_completedCoordinateProjection",
       "SecondQuantization.Common.norm_completedDiagonalHeatOperator_le"
     ],
     "compiledConsumerCount": 2,
@@ -141961,38 +141716,39 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} (P : Config → Prop) (ψ : ↥(SecondQuantization.Common.CompletedFock Config)),\n  ‖(SecondQuantization.Common.completedCoordinateProjection P) ψ‖ ≤ ‖ψ‖",
+    "statement": "∀ {Config : Type u_1} (P : Config → Prop),\n  ‖SecondQuantization.Common.completedCoordinateProjection P‖ = if ∃ c, P c then 1 else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Common.norm_completedCoordinateProjection_le",
+    "name": "SecondQuantization.Common.norm_completedCoordinateProjection",
     "module": "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateProjection",
     "externalAxioms": [],
-    "docString": "Coordinate projections are contractive.",
+    "docString": "A coordinate projection has operator norm one exactly when it retains a configuration.\nAn empty mask gives the zero operator, including on the empty configuration space.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation",
-      "SecondQuantization.Common.dist_completedCoordinateProjection_le"
+      "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation"
     ],
     "dependencies": [
-      "SecondQuantization.Common.norm_completedBoundedDiagonalOperator_apply_le"
+      "SecondQuantization.Common.completedCoordinateProjection_basisState",
+      "SecondQuantization.Common.completedHilbertBasis_apply",
+      "SecondQuantization.Common.continuousLinearMap_ext_completedBasis",
+      "SecondQuantization.Common.norm_completedBoundedDiagonalOperator_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation",
-      "SecondQuantization.Common.dist_completedCoordinateProjection_le"
+      "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142309,6 +142065,51 @@
       "SecondQuantization.Common.grandCanonicalEnergy_vacuum"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Config : Type u_1} (P : Config → Prop),\n  1 - SecondQuantization.Common.completedCoordinateProjection P =\n    SecondQuantization.Common.completedCoordinateProjection fun c => ¬P c",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.one_sub_completedCoordinateProjection",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateProjection",
+    "externalAxioms": [],
+    "docString": "The discarded coordinates form the projection for the complementary predicate.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.completedCoordinateProjection_basisState",
+      "SecondQuantization.Common.continuousLinearMap_ext_completedBasis"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Bosonic.norm_one_sub_completedParticleNumberTruncation"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -143960,8 +143761,7 @@
     ],
     "dependencies": [
       "SecondQuantization.Common.algebraicToCompleted_denseRange",
-      "SecondQuantization.Common.completedCoordinateProjection_algebraicToCompleted_of_support",
-      "SecondQuantization.Common.dist_completedCoordinateProjection_le"
+      "SecondQuantization.Common.completedCoordinateProjection_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -157066,7 +156866,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n  (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ) (n : ℕ)\n  (anchor : Fin (2 * K)),\n  SecondQuantization.Fermionic.connectedExternalInsertionDysonCoefficient ε β g labels times n =\n    ∑ d,\n      if\n          SecondQuantization.Common.externalComponentPartition\n              (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph ↑↑d) =\n            ⊤ then\n        (↑↑d).dysonAmplitude ε β g times\n      else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n  (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ) (n : ℕ),\n  SecondQuantization.Fermionic.connectedExternalInsertionDysonCoefficient ε β g labels times n =\n    ∑ d,\n      if\n          SecondQuantization.Common.externalComponentPartition\n              (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph ↑↑d) =\n            ⊤ then\n        (↑↑d).dysonAmplitude ε β g times\n      else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -157075,19 +156875,17 @@
     "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.connectedExternalInsertionDysonCoefficient_eq_topPartitionFiber",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetCoefficient",
     "externalAxioms": [],
-    "docString": "For any nonempty family of external insertions, the **actual**\nfixed-label connected Dyson coefficient is exactly the top external-partition\nfiber of the vacuum-free diagram sum.\n\nNo quotient by vacuum diagrams or formal cumulant inversion is used here:\nconnectivity is identified with the genuine graph-induced external partition\nof each Wick pairing.",
+    "docString": "The fixed-label connected Dyson coefficient is the top external-partition\nfiber of the vacuum-free diagram sum. For `K = 0` this is the empty partition,\nnot a one-block cumulant.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_eq_top"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -161565,7 +161363,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (s : Finset Mode) (a : Mode → Mode → ℂ),\n  (SecondQuantization.Common.gibbsExpectation (SecondQuantization.Common.grandCanonicalEnergy ε μ) β hsum)\n      (∑ i ∈ s,\n        ∑ j ∈ s,\n          a i j •\n            (SecondQuantization.Fermionic.completedCreate i * SecondQuantization.Fermionic.completedAnnihilate j)) =\n    ∑ i ∈ s,\n      a i i *\n        ↑(SecondQuantization.Common.thermalOccupation SecondQuantization.Common.Statistics.fermion (fun k => ε k - μ) β\n            i)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (s : Finset Mode) (a : Mode → Mode → ℂ),\n  (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation\n      (∑ i ∈ s,\n        ∑ j ∈ s,\n          a i j •\n            (SecondQuantization.Fermionic.completedCreate i * SecondQuantization.Fermionic.completedAnnihilate j)) =\n    ∑ i ∈ s,\n      a i i *\n        ↑(SecondQuantization.Common.thermalOccupation SecondQuantization.Common.Statistics.fermion (fun k => ε k - μ) β\n            i)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -161580,7 +161378,7 @@
     "name": "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_sum_create_comp_annihilate",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis",
     "externalAxioms": [],
-    "docString": "The general, summability-aware completed Gibbs expectation of a one-body observable\nsupported on finitely many specified modes has the Fermi-weighted diagonal mean.\nNeither the mode type nor the completed Fock space needs to be finite. The observable\nmust be a finite sum of bounded mode bilinears, not an arbitrary unbounded operator.",
+    "docString": "The completed grand-canonical expectation of a one-body observable\nsupported on finitely many specified modes has the Fermi-weighted diagonal mean.\nNeither the mode type nor the completed Fock space needs to be finite. The observable\nmust be a finite sum of bounded mode bilinears, not an arbitrary unbounded operator.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -186082,6 +185880,52 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  List.Pairwise\n    (fun a b =>\n      SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ a <\n        SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ b)\n    (SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs externalTime σ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "externalAxioms": [],
+    "docString": "Reading off the mixed positions along the atomic list gives a strictly\nincreasing sequence. This order restricts to every sublist.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono",
+      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_strictAnti"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono",
+      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_strictAnti"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {n : ℕ} (σ : Fin n → ℝ),\n  StrictAnti σ →\n    SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs Fin.elim0 σ =\n      List.ofFn fun q =>\n        Sum.inr\n          (⟨((Combinatorics.FiniteIndex.evenBlockEquiv 2 n) q).1, ⋯⟩,\n            ((Combinatorics.FiniteIndex.evenBlockEquiv 2 n) q).2)",
     "standardAxioms": [
       "Classical.choice",
@@ -186498,7 +186342,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (X : SecondQuantization.Common.FiniteContinuousOperator Config),\n  ContinuousLinearMap.finiteDimensionalOperatorTrace\n      (SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n        (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv.symm X)) =\n    ContinuousLinearMap.finiteDimensionalOperatorTrace X",
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config]\n  (A : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  SecondQuantization.Common.hilbertTransport✝ (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv A) =\n    SecondQuantization.Common.finiteHilbertOperatorAlgEquiv A",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -186510,7 +186354,102 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.trace_hilbert_transport",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.hilbertTransport_apply",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation",
+      "SecondQuantization.Common.analyticNormalizedOneInsertionTrace_eq_gibbs_expectation",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.hilbertTransport_exp",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.trace_eq_trace_hilbertTransport"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation",
+      "SecondQuantization.Common.analyticNormalizedOneInsertionTrace_eq_gibbs_expectation",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.hilbertTransport_exp",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.trace_eq_trace_hilbertTransport"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ)\n  (V : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) (lam : ℂ)\n  (H : QuantumTheory.Observable (SecondQuantization.Common.FiniteHilbertFock Config)),\n  ↑H =\n      SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n        ((Finsupp.diagonalOperator fun c => ↑(energy c)) + lam • V) →\n    ∀ (t : ℝ),\n      SecondQuantization.Common.hilbertTransport✝\n          (NormedSpace.exp (-t • SecondQuantization.Common.continuousInteractingHamiltonian energy V lam)) =\n        QuantumTheory.gibbsOp H t",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.hilbertTransport_exp",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation",
+      "SecondQuantization.Common.analyticNormalizedOneInsertionTrace_eq_gibbs_expectation"
+    ],
+    "dependencies": [
+      "QuantumTheory.gibbsOp_eq_exp",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.hilbertTransport_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation",
+      "SecondQuantization.Common.analyticNormalizedOneInsertionTrace_eq_gibbs_expectation"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (X : SecondQuantization.Common.FiniteContinuousOperator Config),\n  ContinuousLinearMap.finiteDimensionalOperatorTrace X =\n    ContinuousLinearMap.finiteDimensionalOperatorTrace (SecondQuantization.Common.hilbertTransport✝ X)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.trace_eq_trace_hilbertTransport",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs",
     "externalAxioms": [],
     "docString": null,
@@ -186522,7 +186461,8 @@
     ],
     "dependencies": [
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_apply",
-      "SecondQuantization.Common.finiteDimensionalOperatorTrace_finiteContinuousOperator"
+      "SecondQuantization.Common.finiteDimensionalOperatorTrace_finiteContinuousOperator",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.hilbertTransport_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,

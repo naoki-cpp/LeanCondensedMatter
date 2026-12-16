@@ -1323,7 +1323,7 @@
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Finsupp/Operator.lean",
       "imports": [],
-      "externalImportCount": 10
+      "externalImportCount": 11
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
@@ -1331,7 +1331,7 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition",
@@ -5182,8 +5182,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Algebra/AlgebraicFock.lean",
       "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
-        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift"
+        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator"
       ],
       "externalImportCount": 5
     },
@@ -5284,11 +5283,10 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateProjection",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/CompletedSpace/CoordinateProjection.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal",
@@ -5638,8 +5636,11 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation/AnalyticDysonGibbs.lean",
       "imports": [
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal",
+        "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
         "LeanCondensedMatter.QuantumTheory.Gibbs.HeatOperator",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion"
@@ -5699,6 +5700,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Calculus.FinsuppIntegral",
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
+        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution"
       ],
@@ -5821,6 +5823,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalCompatibility",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/CanonicalCompatibility.lean",
       "imports": [
+        "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateIsometry",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalFullFock",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalSector"
@@ -5845,6 +5848,7 @@
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.Diagonal",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
+        "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateProjection",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalFullFock",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
@@ -5868,6 +5872,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/CompletedResponse.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
+        "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Integrability",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.DensitySusceptibility",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.DiagonalAnalytic",
@@ -5880,9 +5885,9 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteCompletedGibbsCompatibility",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/FiniteCompletedGibbsCompatibility.lean",
       "imports": [
+        "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.FiniteCompatibility",
-        "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge",
-        "LeanCondensedMatter.SecondQuantization.Common.Thermal.GibbsExpectation"
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge"
       ],
       "externalImportCount": 0
     },
@@ -5905,15 +5910,6 @@
       "imports": [
         "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Thermal.GibbsExpectation",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/GibbsExpectation.lean",
-      "imports": [
-        "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
-        "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic"
       ],
       "externalImportCount": 0
     },
@@ -5970,7 +5966,6 @@
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteCompletedGibbsCompatibility",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge",
-        "LeanCondensedMatter.SecondQuantization.Common.Thermal.GibbsExpectation",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonicalSectorDecomposition",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation",
@@ -6415,6 +6410,7 @@
         "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentSign",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly"
@@ -6658,7 +6654,6 @@
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalGrandCanonicalCompatibility",
-        "LeanCondensedMatter.SecondQuantization.Common.Thermal.GibbsExpectation",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
