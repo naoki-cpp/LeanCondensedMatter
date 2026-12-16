@@ -54,7 +54,7 @@
       "imports": [
         "LeanCondensedMatter.Crystal.Brillouin"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Crystal.Periodicity",
@@ -610,7 +610,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.PowerSeries.CoefficientSum",
@@ -1230,6 +1230,14 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Math.Geometry.AngularKernel",
+      "sourceFile": "LeanCondensedMatter/Math/Geometry/AngularKernel.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision"
+      ],
+      "externalImportCount": 10
+    },
+    {
       "name": "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
       "sourceFile": "LeanCondensedMatter/Math/Geometry/Berry/Pointwise.lean",
       "imports": [
@@ -1238,14 +1246,6 @@
         "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation"
       ],
       "externalImportCount": 6
-    },
-    {
-      "name": "LeanCondensedMatter.Math.Geometry.FiniteAngularKernel",
-      "sourceFile": "LeanCondensedMatter/Math/Geometry/FiniteAngularKernel.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision"
-      ],
-      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
@@ -1482,6 +1482,20 @@
       "externalImportCount": 2
     },
     {
+      "name": "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Heat",
+      "sourceFile": "LeanCondensedMatter/Math/OperatorAlgebra/TraceClass/Heat.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt",
+        "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.General",
+        "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral",
+        "LeanCondensedMatter.Math.OperatorTheory.Spectral.EigenvectorFamily",
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.CompactResolvent",
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat",
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolvent"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops",
       "sourceFile": "LeanCondensedMatter/Math/OperatorAlgebra/TraceClass/Ops.lean",
       "imports": [
@@ -1520,6 +1534,7 @@
       "sourceFile": "LeanCondensedMatter/Math/OperatorAlgebra/TraceClass.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.General",
+        "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Heat",
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops",
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral",
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace"
@@ -1701,6 +1716,15 @@
       "externalImportCount": 15
     },
     {
+      "name": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.CompactResolvent",
+      "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Unbounded/CompactResolvent.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.Spectral.EigenvectorFamily",
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolvent"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat",
       "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Unbounded/Heat.lean",
       "imports": [
@@ -1752,6 +1776,7 @@
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Adjoint",
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.CompactResolvent",
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat",
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation",
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
@@ -1921,7 +1946,7 @@
         "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalfManyBody"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Models.HolsteinPrimakoff.MultiSite",
@@ -1941,6 +1966,12 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator"
       ],
+      "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.Models.Hopping.Scaling",
+      "sourceFile": "LeanCondensedMatter/Models/Hopping/Scaling.lean",
+      "imports": [],
       "externalImportCount": 2
     },
     {
@@ -3092,10 +3123,8 @@
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.ContinuousZonalScattering",
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/ContinuousZonalScattering.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Geometry.FiniteAngularKernel",
-        "LeanCondensedMatter.Math.Geometry.SphericalMoments",
-        "LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering",
-        "LeanCondensedMatter.Models.OrbitalRelaxation.SphereMoments"
+        "LeanCondensedMatter.Math.Geometry.AngularKernel",
+        "LeanCondensedMatter.Math.Geometry.SphericalMoments"
       ],
       "externalImportCount": 7
     },
@@ -3113,7 +3142,7 @@
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/KineticClosure.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.ODE",
-        "LeanCondensedMatter.Math.Geometry.FiniteAngularKernel",
+        "LeanCondensedMatter.Math.Geometry.AngularKernel",
         "LeanCondensedMatter.Models.OrbitalRelaxation.Finite"
       ],
       "externalImportCount": 2
@@ -3122,10 +3151,20 @@
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering",
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/OctahedralScattering.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Geometry.FiniteAngularKernel",
+        "LeanCondensedMatter.Math.Geometry.AngularKernel",
         "LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure"
       ],
       "externalImportCount": 3
+    },
+    {
+      "name": "LeanCondensedMatter.Models.OrbitalRelaxation.Resolvent",
+      "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/Resolvent.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors",
+        "LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum",
+        "LeanCondensedMatter.Models.OrbitalRelaxation.Finite"
+      ],
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.SphereMoments",
@@ -3497,6 +3536,7 @@
         "LeanCondensedMatter.Models.Heisenberg.QuadraticMagnonFourier",
         "LeanCondensedMatter.Models.Heisenberg.SpinWaveSpectrum",
         "LeanCondensedMatter.Models.HolsteinPrimakoff.MultiSite",
+        "LeanCondensedMatter.Models.Hopping.Scaling",
         "LeanCondensedMatter.Models.KronigPenney",
         "LeanCondensedMatter.Models.MagneticTriangle",
         "LeanCondensedMatter.Models.MassiveDirac",
@@ -3504,6 +3544,7 @@
         "LeanCondensedMatter.Models.OrbitalRelaxation.Finite",
         "LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure",
         "LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering",
+        "LeanCondensedMatter.Models.OrbitalRelaxation.Resolvent",
         "LeanCondensedMatter.Models.OrbitalRelaxation.SphereMoments",
         "LeanCondensedMatter.Models.OrbitalTransport.Finite",
         "LeanCondensedMatter.Models.OrbitalTransport.TwoSite",
@@ -3550,7 +3591,7 @@
       "imports": [
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalf"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum",
@@ -5505,7 +5546,7 @@
         "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction",
@@ -6107,7 +6148,7 @@
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Core",
@@ -6670,7 +6711,9 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticResponse.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent"
       ],
@@ -7470,7 +7513,7 @@
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 13
     },
     {
       "name": "LeanCondensedMatter.Transport",
