@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderExchange
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
@@ -41,12 +42,6 @@ theorem grandCanonicalFiniteGibbsExpectation_pair
     simpa only [externalFieldOperator, imaginaryTimeEvolve, bareExternalFieldOperator,
       mul_comm (-β) (C.energyShift ξ)] using
       (externalFieldOperator_eq_smul_bare ξ (-β) C)
-  have hcomm : ScalarExchange.qCommutator (-1 : ℂ)
-      (bareExternalFieldOperator C) (bareExternalFieldOperator D) =
-        Common.FieldLabel.exchangeValue .fermion C D •
-          (LinearMap.id : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) := by
-    simpa only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one] using
-      qCommutator_bareExternalFieldOperator C D
   have hne : (1 : ℂ) - (-1 : ℂ) *
       Complex.exp (((C.energyShift ξ * β : ℝ) : ℂ)) ≠ 0 := by
     simpa only [neg_one_mul, sub_neg_eq_add] using
@@ -55,7 +50,10 @@ theorem grandCanonicalFiniteGibbsExpectation_pair
     (fermionEnergy ξ) β (C.energyShift ξ) (-1)
     (Common.FieldLabel.exchangeValue .fermion C D)
     (bareExternalFieldOperator C) (bareExternalFieldOperator D) hC
-    (by simpa only [Module.End.one_eq_id] using hcomm) hne
+    (by
+      simpa only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
+        Module.End.one_eq_id] using!
+        Common.ExchangeAlgebra.qCommutator_ladderOperator .fermion (Occupation Mode) C D) hne
   simp only [neg_one_mul, sub_neg_eq_add, Module.End.mul_eq_comp] at hp
   rw [hp, ← Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .fermion ξ β C D
     (by rw [FieldLabel.kmsFactor_ne_zetaInt_iff]; simp)]

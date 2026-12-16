@@ -1,18 +1,17 @@
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation
-import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
+import LeanCondensedMatter.Math.Algebra.QCommutator
+import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderExchange
 import Mathlib.Algebra.Module.LinearMap.End
-import Mathlib.Analysis.Complex.Exponential
 
 set_option linter.style.header false
-set_option linter.unusedFintypeInType false
 
 /-!
 # Free-boson thermal field data
 
-Free thermal field labels and their ordered algebraic-Fock products. The shared normalized free
-pair kernel is identified with the KMS ratio times the CCR coefficient in
-`Thermal/BlochDeDominicis/FreeFirstPair`. These data are independent of the pairing-recursion
-construction and its convergence-aware Gibbs functional.
+Ordered products and their CCR peel use only algebraic Fock operators. The KMS rotation,
+Gibbs convergence and normalized contractions are separate thermal steps.
 -/
 
 namespace SecondQuantization
@@ -47,6 +46,29 @@ def orderedProduct (fields : List (FreeThermalField Mode)) :
     orderedProduct (field :: fields) =
       field.operator.comp (orderedProduct fields) := by
   simp [orderedProduct, Module.End.mul_eq_comp]
+
+variable [DecidableEq Mode]
+
+/-- Bare bosonic CCR peel sum, before Gibbs/KMS rotation. -/
+noncomputable def operatorPeelSum (C : FreeThermalField Mode)
+    (fields : List (FreeThermalField Mode)) : FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
+  ScalarExchange.peelSum operator
+    (FieldLabel.exchangeValue .boson C) 1 fields
+
+/-- Repeated CCR exchange of the first free thermal field through an arbitrary finite tail. -/
+theorem operator_comp_orderedProduct_eq_operatorPeelSum
+    (C : FreeThermalField Mode) (fields : List (FreeThermalField Mode)) :
+    (C.operator).comp (orderedProduct fields) =
+      C.operatorPeelSum fields +
+        (orderedProduct fields).comp C.operator := by
+  have h := ScalarExchange.mul_prod_eq_peelSum
+    operator (FieldLabel.exchangeValue .boson C) (1 : ℂ)
+    C.operator fields (fun D _ => by
+      simpa only [Statistics.zetaInt_boson, Int.cast_one] using!
+        sub_eq_iff_eq_add.mp
+          (ExchangeAlgebra.qCommutator_ladderOperator .boson (Occupation Mode) C D))
+  simpa [orderedProduct, operatorPeelSum,
+    Module.End.mul_eq_comp] using h
 
 end FreeThermalField
 

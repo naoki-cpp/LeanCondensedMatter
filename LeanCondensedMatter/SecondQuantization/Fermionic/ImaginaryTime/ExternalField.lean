@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderExchange
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TimeOrdering
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import LeanCondensedMatter.Math.Algebra.QCommutator
@@ -97,18 +98,6 @@ theorem externalFieldOperator_eq_smul_bare (ε : Mode → ℝ) (τ : ℝ)
     Common.heisenbergEvolve_ladderOperator (fermionEnergy ε) ε create annihilate τ label
       (imaginaryTimeEvolve_create ε τ) (imaginaryTimeEvolve_annihilate ε τ)
 
-/-- The bare fermionic zeta-commutator of two labelled fields is a scalar identity operator. -/
-theorem qCommutator_bareExternalFieldOperator
-    (A B : Common.FieldLabel Mode) :
-    ScalarExchange.qCommutator ((Common.Statistics.fermion.zetaInt : ℤ) : ℂ)
-        (bareExternalFieldOperator A) (bareExternalFieldOperator B) =
-      (Common.FieldLabel.exchangeValue Common.Statistics.fermion A B) •
-        (LinearMap.id : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) := by
-  cases A <;> cases B <;>
-    simp [bareExternalFieldOperator, Common.FieldLabel.exchangeValue,
-      Common.Statistics.zetaInt_fermion, anticomm_annihilate_annihilate,
-      anticomm_annihilate_create, anticomm_create_annihilate, anticomm_create_create]
-
 /-- The scalar coefficient in the zeta-commutator of two evolved fields. -/
 noncomputable def timedFieldCommutatorCoeff (ε : Mode → ℝ)
     (A B : Common.TimedField Mode) : ℂ :=
@@ -131,8 +120,9 @@ theorem qCommutator_timedFieldOperator (ε : Mode → ℝ)
       timedFieldCommutatorCoeff ε A B •
         (LinearMap.id : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) := by
   rw [timedFieldOperator_eq_smul, timedFieldOperator_eq_smul,
-    LinearMap.map_smul₂, map_smul, smul_smul, qCommutator_bareExternalFieldOperator, smul_smul,
-    timedFieldCommutatorCoeff]
+    LinearMap.map_smul₂, map_smul, smul_smul]
+  erw [Common.ExchangeAlgebra.qCommutator_ladderOperator .fermion (Occupation Mode) A.label B.label,
+    smul_smul, timedFieldCommutatorCoeff]
 
 /-- A field evolved with physical dispersion `ε` remains an eigenoperator of the
 Gibbs/KMS evolution at thermal dispersion `ξ`. The physical time coordinate is unchanged;
