@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.Analysis.Dyson.Series
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteOperatorIntegral
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteAnalyticBridge
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
 

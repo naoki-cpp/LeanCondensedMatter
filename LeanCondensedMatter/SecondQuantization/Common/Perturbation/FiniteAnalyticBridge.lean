@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
-import LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteOperatorIntegral
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteOperatorIntegral
 import Mathlib.Algebra.Algebra.Equiv
 import Mathlib.LinearAlgebra.Finsupp.Pi
 import Mathlib.LinearAlgebra.StdBasis
