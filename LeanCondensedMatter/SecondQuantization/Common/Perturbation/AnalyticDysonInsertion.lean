@@ -213,6 +213,52 @@ theorem hasFPowerSeriesAt_dysonTwoInsertionTrace
     simpa [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, mul_comm] using
       hasSum_dysonTwoInsertionTraceCoeff energy V A B ha hb hc lam
 
+/-- Normalized one-insertion trace at zero imaginary time. This is the
+thermal expectation of a fixed observable, including a source-variation
+contact operator. Complex coupling is allowed for local Taylor expansion. -/
+def analyticNormalizedOneInsertionTrace (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (A : FiniteContinuousOperator Config) (β : ℝ) (lam : ℂ) : ℂ :=
+  ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (NormedSpace.exp ((-β) • continuousInteractingHamiltonian energy V lam) * A) *
+    (analyticDysonPartitionFunction energy β V lam)⁻¹
+
+/-- The normalized one-point expectation is analytic at zero coupling and
+its Taylor coefficients are given by the insertion trace divided by the
+interacting partition trace series. -/
+theorem taylorSeries_analyticNormalizedOneInsertionTrace [Nonempty Config]
+    (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (A : FiniteContinuousOperator Config) {β : ℝ} (hβ : 0 ≤ β) :
+    PowerSeries.taylorSeries (analyticNormalizedOneInsertionTrace energy V A β) =
+      PowerSeries.mk (dysonOneInsertionTraceCoeff energy V A β 0) *
+        (dysonTraceSeries energy β V)⁻¹ := by
+  let F := analyticDysonPartitionFunction energy β V
+  let FA (lam : ℂ) := ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (NormedSpace.exp ((-β) • continuousInteractingHamiltonian energy V lam) * A)
+  have hF := hasFPowerSeriesAt_analyticDysonPartitionFunction energy hβ V
+  have hA : HasFPowerSeriesAt FA
+      (FormalMultilinearSeries.ofScalars ℂ (dysonOneInsertionTraceCoeff energy V A β 0)) 0 := by
+    simpa only [FA, neg_zero, zero_smul, NormedSpace.exp_zero, mul_one] using
+      (hasFPowerSeriesAt_dysonOneInsertionTrace energy V A hβ (le_refl (0 : ℝ)))
+  have hF0 : F 0 ≠ 0 := by
+    change analyticDysonPartitionFunction energy β V 0 ≠ 0
+    rw [analyticDysonPartitionFunction_zero, ← constantCoeff_dysonTraceSeries energy β V]
+    exact constantCoeff_dysonTraceSeries_ne_zero energy β V
+  change PowerSeries.taylorSeries (FA * F⁻¹) = _
+  have hTA : PowerSeries.taylorSeries FA =
+      PowerSeries.mk (dysonOneInsertionTraceCoeff energy V A β 0) := by
+    rw [PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt hA]
+    ext n
+    simp only [PowerSeries.coeff_mk, FormalMultilinearSeries.coeff_ofScalars]
+  have hTF : PowerSeries.taylorSeries F = dysonTraceSeries energy β V := by
+    rw [PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt hF]
+    ext n
+    simp only [PowerSeries.coeff_mk, dysonTraceSeries, dysonTraceFPowerSeries,
+      FormalMultilinearSeries.coeff_ofScalars]
+  rw [PowerSeries.taylorSeries_mul hA.analyticAt (hF.analyticAt.inv hF0),
+    PowerSeries.taylorSeries_inv hF.analyticAt hF0, hTA, hTF]
+
 /-- The connected thermal correlation of two operators at ordered imaginary
 times, normalized by the interacting partition function. At complex
 coupling this expression is analytic locally wherever the denominator

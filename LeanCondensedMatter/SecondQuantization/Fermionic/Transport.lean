@@ -2,6 +2,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleRes
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticGibbsResponse
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.FermiSurface
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization
+import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse
 
 set_option linter.style.header false
 

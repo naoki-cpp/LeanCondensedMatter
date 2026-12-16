@@ -351,6 +351,22 @@ theorem taylorSeries_analyticConnectedTwoInsertionTrace_eq_connectedBilinearObse
   rw [Common.taylorSeries_analyticConnectedTwoInsertionTrace _ _ _ _ h0 horder hβ,
     connectedBilinearObservableDysonSeries_eq_traceSeries ε β μ τ τ' h0 horder hβ]
 
+/-- The normalized single-observable diagram series is the Taylor series
+of its actual thermal expectation at zero insertion time. In particular
+this includes a one-body Peierls contact, independently of the connected
+two-observable series. -/
+theorem taylorSeries_analyticNormalizedOneInsertionTrace_eq_normalizedSingleObservableDysonSeries
+    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
+    (g : Common.QuarticVertexLabel Mode → ℂ) (kernel : Mode → Mode → ℂ) :
+    PowerSeries.taylorSeries (Common.analyticNormalizedOneInsertionTrace
+      (fermionEnergy (fun k => ε k - μ))
+      (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)
+      (Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 kernel)) β) =
+      normalizedSingleObservableDysonSeries ε β μ 0 g kernel := by
+  rw [Common.taylorSeries_analyticNormalizedOneInsertionTrace _ _ _ hβ,
+    normalizedSingleObservableDysonSeries_eq_traceSeries_mul_inv ε β μ 0 le_rfl hβ]
+  simp only [sub_zero]
+
 /-- Finite configuration averaging commutes with the Taylor series of the
 actual connected thermal correlation. Both the partition denominator and
 the disconnected subtraction are evaluated at each configuration before
