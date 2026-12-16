@@ -70,8 +70,7 @@ theorem hasSum_dysonTraceCoeff_analyticDysonPartitionFunction
     change ContinuousLinearMap.finiteDimensionalOperatorTrace
       (finiteContinuousOperatorAlgEquiv (diagonalEvolution energy (-β)) *
         finiteContinuousOperatorAlgEquiv (dysonCoeff energy V n β)) = _
-    rw [← map_mul, finiteDimensionalOperatorTrace_finiteContinuousOperator]
-    rfl
+    rw [← map_mul, finiteDimensionalOperatorTrace_finiteContinuousOperator, dysonTraceCoeff_eq_trace]
   have h := (Dyson.hasSum_evolution_of_bound
     hBound.toBoundedInteraction lam ⟨hβ, le_rfl⟩).map
       traceLeft traceLeft.continuous
@@ -92,7 +91,6 @@ noncomputable def dysonTraceFPowerSeries (energy : Config → ℝ) (β : ℝ)
     FormalMultilinearSeries ℂ ℂ ℂ :=
   FormalMultilinearSeries.ofScalars ℂ (dysonTraceCoeff energy β V)
 
-omit [Fintype Config] in
 @[simp]
 theorem coeff_dysonTraceFPowerSeries (energy : Config → ℝ) (β : ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (n : ℕ) :

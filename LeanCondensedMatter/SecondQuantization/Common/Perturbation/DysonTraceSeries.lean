@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteTrace
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate
 import Mathlib.RingTheory.PowerSeries.Basic
@@ -9,16 +10,9 @@ set_option linter.style.header false
 /-!
 # Finite-configuration Dyson trace series
 
-For a finite configuration type, a diagonal unperturbed Hamiltonian, and an arbitrary interaction
-operator, this file packages the algebraic Dyson coefficients into the statistics-independent
-trace coefficients
-
-`Tr[diagonalEvolution energy (-β) Dₙ(β)]`
-
-and the corresponding formal power series. The trace can equivalently be written as the finite
-Boltzmann-weighted diagonal functional of `Dₙ(β)`. The normalized series coefficients identify
-with finite Gibbs expectations of those Dyson coefficients. No convergence or identification with
-an analytic partition function is asserted here.
+For finite configurations, the Boltzmann-weighted diagonal sum of an algebraic Dyson coefficient
+is its thermal trace. Normalizing by the free partition function gives the corresponding Gibbs
+expectations. This formal series makes no convergence claim.
 -/
 
 namespace SecondQuantization
@@ -28,15 +22,21 @@ open PowerSeries
 
 variable {Config : Type*}
 
-/-- The `n`-th finite Dyson trace coefficient,
-`Tr[diagonalEvolution energy (-β) Dₙ(β)]`. -/
-noncomputable def dysonTraceCoeff (energy : Config → ℝ) (β : ℝ)
+/-- The finite Boltzmann-weighted diagonal sum of the `n`-th Dyson coefficient. -/
+noncomputable def dysonTraceCoeff [Finite Config] (energy : Config → ℝ) (β : ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (n : ℕ) : ℂ :=
-  LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β) * dysonCoeff energy V n β)
+  letI := Fintype.ofFinite Config
+  ∑ c : Config, matrixCoeff (diagonalEvolution energy (-β) * dysonCoeff energy V n β) c c
 
+/-- The finite sum is the ordinary trace `Tr[e^(−βH₀) Dₙ(β)]`. -/
+theorem dysonTraceCoeff_eq_trace [Finite Config] (energy : Config → ℝ) (β : ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (n : ℕ) :
+    dysonTraceCoeff energy β V n = LinearMap.trace ℂ (AlgebraicFock Config)
+      (diagonalEvolution energy (-β) * dysonCoeff energy V n β) :=
+  (@traceFock_eq_sum_matrixCoeff Config (Fintype.ofFinite Config) _).symm
 
 /-- The formal power series whose coefficients are the finite Dyson trace coefficients. -/
-noncomputable def dysonTraceSeries (energy : Config → ℝ) (β : ℝ)
+noncomputable def dysonTraceSeries [Finite Config] (energy : Config → ℝ) (β : ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) : PowerSeries ℂ :=
   PowerSeries.mk (dysonTraceCoeff energy β V)
 
@@ -46,7 +46,7 @@ theorem constantCoeff_dysonTraceSeries [Finite Config] (energy : Config → ℝ)
     PowerSeries.constantCoeff (dysonTraceSeries energy β V) =
       (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff, dysonTraceSeries, PowerSeries.coeff_mk,
-    dysonTraceCoeff, dysonCoeff_zero, ← Module.End.one_eq_id, mul_one,
+    dysonTraceCoeff_eq_trace, dysonCoeff_zero, ← Module.End.one_eq_id, mul_one,
     traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction]
 
 variable [Nonempty Config]
@@ -70,7 +70,7 @@ theorem coeff_normalizeByConstantCoeff_dysonTraceSeries_eq_finiteGibbsExpectatio
       finiteGibbsExpectation energy β (dysonCoeff energy V n β) := by
   rw [PowerSeries.normalizeByConstantCoeff, PowerSeries.coeff_C_mul,
     constantCoeff_dysonTraceSeries, dysonTraceSeries, PowerSeries.coeff_mk,
-    dysonTraceCoeff, finiteGibbsExpectation_eq_trace_div,
+    dysonTraceCoeff_eq_trace, finiteGibbsExpectation_eq_trace_div,
     traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction, div_eq_inv_mul]
 
 end Common
