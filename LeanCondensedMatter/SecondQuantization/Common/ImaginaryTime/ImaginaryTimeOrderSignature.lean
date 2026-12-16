@@ -8,9 +8,9 @@ set_option linter.style.header false
 # Finite signatures of imaginary-time event orders
 
 A signature records all strict comparisons among `2 * E` external and `n` interaction events.
-Its Borel fibers partition interaction-time space, including ties: neither direction of a tied
-pair is present. The fixed rank gives a constant mixed-leg order on each fiber, independent
-of particle statistics. This lets the Dyson integrand use a fixed permutation on each chamber.
+Its nonempty fibers partition interaction-time space into Borel sets. A tie contributes neither
+comparison. The fixed rank gives a constant mixed-leg order on each fiber, independent of
+particle statistics. This lets the Dyson integrand use a fixed permutation on each chamber.
 -/
 
 namespace SecondQuantization
@@ -78,8 +78,8 @@ theorem measurableSet_externalInsertionOrderSignatureFiber {E n : ℕ}
     | inr v => exact measurable_pi_apply v
   rw [measurable_finset_iff]
   rintro ⟨a, b⟩
-  apply measurable_to_prop
-  simpa [externalInsertionOrderSignature] using measurableSet_lt (htime a) (htime b)
+  simp only [externalInsertionOrderSignature, Finset.mem_filter, Finset.mem_univ, true_and]
+  exact (htime a).lt (htime b)
 
 end Common
 end SecondQuantization
