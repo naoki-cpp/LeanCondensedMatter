@@ -9,7 +9,7 @@ set_option linter.style.header false
 /-!
 # Statistics-independent second-quantization algebra
 
-Particle statistics, occupation-basis interfaces, field labels, algebraic Fock spaces, fixed support shifts, and
+Particle statistics, occupation-basis interfaces, field labels, algebraic Fock spaces, and
 the common CAR/CCR exchange-algebra interface.
 
 Mode labels are represented by an arbitrary type. The common algebra imposes no project-wide

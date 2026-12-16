@@ -1,3 +1,4 @@
+import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.LinearAlgebra.Finsupp.VectorSpace
 import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.Algebra.Lie.OfAssociative
@@ -12,7 +13,7 @@ import Mathlib.Tactic.Module
 set_option linter.style.header false
 
 /-!
-# Coordinate endomorphisms of free modules
+# Coordinate operators on free modules
 
 Matrix units are coordinate insertion composed with coordinate evaluation; diagonal
 endomorphisms act by pointwise multiplication. Both constructions apply to arbitrary
@@ -22,6 +23,19 @@ indices requires a finite incident set only at the selected site.
 -/
 
 namespace Finsupp
+
+/-- A linear operator acts coordinatewise by its matrix coefficients on any finite set
+containing the input vector's support. -/
+theorem linearMap_apply_eq_finsetSum_of_support_subset
+    {R ι κ : Type*} [CommSemiring R]
+    (A : (ι →₀ R) →ₗ[R] (κ →₀ R))
+    (x : ι →₀ R) (S : Finset ι) (hx : x.support ⊆ S) (m : κ) :
+    A x m = ∑ k ∈ S, A (Finsupp.single k 1) m * x k := by
+  have h : x = ∑ k ∈ S, x k • Finsupp.single k (1 : R) :=
+    (Finsupp.basisSingleOne.linearCombination_repr x).symm.trans
+      (linearCombination_apply_of_mem_supported R (s := S) (l := x) hx)
+  conv_lhs => rw [h]
+  simp only [map_sum, map_smul, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul, mul_comm]
 
 variable {R ι : Type*} [CommSemiring R]
 

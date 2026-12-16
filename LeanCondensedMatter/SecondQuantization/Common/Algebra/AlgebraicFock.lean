@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
-import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
 import Mathlib.Algebra.Algebra.Pi
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Data.Finsupp.Basic
@@ -43,10 +42,8 @@ noncomputable abbrev basisState {Config : Type*} (c : Config) : AlgebraicFock Co
 state are equal. -/
 theorem linearMap_ext_basisState {Config W : Type*} [AddCommGroup W] [Module ℂ W]
     {f g : AlgebraicFock Config →ₗ[ℂ] W}
-    (h : ∀ c, f (basisState c) = g (basisState c)) : f = g := by
-  apply Finsupp.basisSingleOne.ext
-  intro c
-  simpa only [Finsupp.coe_basisSingleOne, basisState] using h c
+    (h : ∀ c, f (basisState c) = g (basisState c)) : f = g :=
+  Finsupp.basisSingleOne.ext h
 
 /-- **The `m`-coefficient of `A (basisState n)`** — a coordinate evaluation, not an inner product.
 -/
@@ -73,28 +70,20 @@ theorem matrixCoeff_eq_ite_of_basisState_smul {Config : Type*}
     {m n k : Config} {c : ℂ}
     (hA : A (basisState n) = c • basisState k) :
     matrixCoeff A m n = if m = k then c else 0 := by
-  rw [matrixCoeff, hA]
-  by_cases h : m = k
-  · subst m
-    simp [basisState]
-  · simp [basisState, h]
+  simp [matrixCoeff, hA, basisState, Finsupp.single_apply, eq_comm]
 
 /-- **Two operators agreeing on every matrix coefficient are equal.** -/
 theorem matrixCoeff_ext {Config : Type*}
     {A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config}
-    (h : ∀ m n, matrixCoeff A m n = matrixCoeff B m n) : A = B := by
-  apply linearMap_ext_basisState
-  intro n
-  apply Finsupp.ext
-  intro m
-  exact h m n
+    (h : ∀ m n, matrixCoeff A m n = matrixCoeff B m n) : A = B :=
+  linearMap_ext_basisState fun n => Finsupp.ext fun m => h m n
 
 /-- **`matrixCoeff` under composition is ordinary matrix multiplication** on a finite
 configuration type: `(AB)_{mn} = Σₖ A_{mk} B_{kn}`. -/
 theorem matrixCoeff_comp {Config : Type*} [Fintype Config]
     (A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (m n : Config) :
-    matrixCoeff (A * B) m n = ∑ k : Config, matrixCoeff A m k * matrixCoeff B k n := by
-  exact Finsupp.linearMap_apply_eq_finsetSum_of_support_subset A (B (basisState n))
+    matrixCoeff (A * B) m n = ∑ k : Config, matrixCoeff A m k * matrixCoeff B k n :=
+  Finsupp.linearMap_apply_eq_finsetSum_of_support_subset A (B (basisState n))
     Finset.univ (Finset.subset_univ _) m
 
 open scoped Classical in
