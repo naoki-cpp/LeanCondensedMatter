@@ -629,6 +629,7 @@
     "Models.MassiveDirac.Conductivity.AnomalousHallScaling",
     "Models.MassiveDirac.Model.Onoda",
     "Models.RashbaExchange.Model.Dispersion",
+    "Models.RashbaExchange.TMatrix",
     "Transport.Disorder.TMatrix"
   ]
 }
