@@ -433,6 +433,10 @@ Annotated reference list. One entry per source: full citation, what it is used f
     Bond counting, occupation restrictions, approximation errors, and the comparison
     with microscopic response require explicit hypotheses and separate Lean proofs.
 
+- **J. S. Pratt.** [Universality in the entanglement structure of ferromagnets](https://doi.org/10.1103/PhysRevLett.93.237205) (2004).
+  - **Basis and significance:** [Eq. (3) and the Appendix](https://arxiv.org/pdf/quant-ph/0411125#page=2) identify the symmetric ground space of a connected spin-1/2 ferromagnet, with one amplitude for each spin count.
+  - **Scope and assumptions:** On the zero-field ring, nonzero nearest-neighbor bonds connect all sites. The paper's ferromagnetic coupling is `Jᵢⱼ = −2J` for our `J > 0`. This does not determine a thermal state or a spectral gap.
+
 - **F. S. M. Guimarães, J. R. Suckert, J. Chico, J. Bouaziz, M. dos Santos Dias and S. Lounis.**
   [Comparative study of methodologies to compute the intrinsic Gilbert damping: interrelations, validity and physical consequences](https://doi.org/10.1088/1361-648X/ab1239) (2019).
   - **Basis and significance:** [Eq. (1)](https://arxiv.org/pdf/1807.11808v3#page=1) fixes the negative precession sign and the Landau–Lifshitz rescaling `γ/(1+α²)` for scalar Gilbert damping.

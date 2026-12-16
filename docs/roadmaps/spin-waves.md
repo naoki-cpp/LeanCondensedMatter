@@ -37,7 +37,15 @@ E_0=-JN/2,\qquad H-E_0 I=J\sum_j(I-P_{j,j+1}).
 
 `hamiltonian_isSelfAdjoint`, `hamiltonian_eq_excitation_add_polarizedEnergy` and
 `hamiltonian_polarized` hold for either sign of \(J\). For \(J\ge0\),
-`excitationHamiltonian_isPositive` gives a ground-state energy, not uniqueness.
+`excitationHamiltonian_isPositive` gives a ground-state energy.
+For \(J\ne0\), `eigenspace_hamiltonian_polarizedEnergy` identifies the full
+eigenspace at \(E_0\) with `symmetricSubspace`: the amplitude depends only on
+the number of down spins. The bond penalties vanish separately, and Mathlib's
+`Equiv.Perm.mclosure_swap_castSucc_succ` turns adjacent swaps into all permutations.
+Thus `finrank_eigenspace_hamiltonian_polarizedEnergy` gives multiplicity \(N+1\)
+([Pratt, (3) and Appendix](https://arxiv.org/pdf/quant-ph/0411125)).
+This is the ground multiplet for \(J>0\); at \(J=0\) the entire space is degenerate.
+
 For the isometric one-spin-flip embedding \(U\),
 `Models.Heisenberg.excitationHamiltonian_comp_oneMagnonEmbedding` proves
 
