@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
@@ -319,35 +320,27 @@ theorem sum_preconnectedDyson_eq_connectedCoefficient
     _ = ∑ d : X, if V d then (if L d then (if C d then w d else 0) else 0) else 0 := by
       apply Finset.sum_congr rfl
       intro d _
-      by_cases hv : V d <;> by_cases hc : C d <;> by_cases hl : L d <;>
-        simp only [hpre d, hv, hc, hl, true_and, false_and, and_false, ↓reduceIte]
+      simp only [← ite_and, hpre d, and_assoc, and_left_comm, and_comm]
     _ = ∑ d : {d : X // V d}, if L d.1 then (if C d.1 then w d.1 else 0) else 0 := by
       rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
     _ = _ :=
       (sum_vacuumFreeFixedExternalInsertionWickDiagram_eq_sum_if
         labels (fun d : X => if C d then w d else 0)).symm
 
-/-- For any nonempty family of external insertions, the **actual**
-fixed-label connected Dyson coefficient is exactly the top external-partition
-fiber of the vacuum-free diagram sum.
-
-No quotient by vacuum diagrams or formal cumulant inversion is used here:
-connectivity is identified with the genuine graph-induced external partition
-of each Wick pairing. -/
+/-- The fixed-label connected Dyson coefficient is the top external-partition
+fiber of the vacuum-free diagram sum. For `K = 0` this is the empty partition,
+not a one-block cumulant. -/
 theorem connectedExternalInsertionDysonCoefficient_eq_topPartitionFiber
     {K : ℕ} (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (labels : Fin (2 * K) → Common.FieldLabel Mode)
-    (times : Fin (2 * K) → ℝ) (n : ℕ)
-    (anchor : Fin (2 * K)) :
+    (times : Fin (2 * K) → ℝ) (n : ℕ) :
     connectedExternalInsertionDysonCoefficient ε β g labels times n =
       ∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
         if externalComponentPartition d.1.1.vertexGraph = ⊤ then
           d.1.1.dysonAmplitude ε β g times else 0 := by
   classical
-  unfold connectedExternalInsertionDysonCoefficient
-  apply Finset.sum_congr (by ext d; simp)
-  intro d _
-  simp only [← (allExternalVerticesConnected_iff_externalComponentPartition_eq_top d.1.1.vertexGraph anchor)]
+  simp only [connectedExternalInsertionDysonCoefficient,
+    ← allExternalVerticesConnected_iff_externalComponentPartition_eq_top]
 
 /-- The formal Dyson series of the fully externally connected diagram sector,
 defined from its physical connected-diagram coefficients. -/

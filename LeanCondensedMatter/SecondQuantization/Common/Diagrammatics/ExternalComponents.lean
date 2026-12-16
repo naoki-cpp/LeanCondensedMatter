@@ -192,38 +192,30 @@ theorem externalComponentPartition_congr_of_external_fixed
     (hext : ∀ x : External, φ (Sum.inl x) = Sum.inl x) :
     externalComponentPartition H = externalComponentPartition G := by
   classical
-  have hpart (x : External) :
-      (externalComponentPartition H).part x =
-        (externalComponentPartition G).part x := by
-    ext y
-    rw [mem_externalComponentPartition_part, mem_externalComponentPartition_part]
-    simpa only [hext] using
-      (SimpleGraph.Iso.reachable_iff
-        (φ := φ) (u := Sum.inl x) (v := Sum.inl y))
-  exact Finpartition.eq_of_part_eq_on _ _ (fun x _ => hpart x)
+  refine Finpartition.eq_of_part_eq_on _ _ fun x _ => ?_
+  ext y
+  rw [mem_externalComponentPartition_part, mem_externalComponentPartition_part]
+  simpa only [hext] using
+    (SimpleGraph.Iso.reachable_iff (φ := φ) (u := Sum.inl x) (v := Sum.inl y))
 
-/-- For a nonempty external sector, mutual external connectivity means that
-the external-component partition consists of exactly the full external set.
-
-Internal (vacuum) components do not appear in this partition. -/
-theorem allExternalVerticesConnected_iff_externalComponentPartition_parts_eq_singleton
-    [Nonempty External] (G : SimpleGraph (External ⊕ Internal)) :
-    AllExternalVerticesConnected G ↔
-      (externalComponentPartition G).parts =
-        {(Finset.univ : Finset External)} := by
-  classical
-  let π := externalComponentPartition G
+/-- Mutual external connectivity is equivalent to the top external partition.
+For an empty external sector this holds vacuously and the top partition has no blocks.
+Purely internal components are unrestricted. -/
+theorem allExternalVerticesConnected_iff_externalComponentPartition_eq_top
+    (G : SimpleGraph (External ⊕ Internal)) :
+    AllExternalVerticesConnected G ↔ externalComponentPartition G = ⊤ := by
+  have htop (a : External) :
+      (⊤ : Finpartition (Finset.univ : Finset External)).part a = Finset.univ :=
+    Finset.mem_singleton.mp (Finpartition.parts_top_subset _
+      (Finpartition.part_mem _ |>.2 (Finset.mem_univ a)))
   constructor
   · intro h
-    apply (π.parts_nonempty Finset.univ_nonempty.ne_empty).subset_singleton_iff.mp
-    intro B hB
-    obtain ⟨a, -, rfl⟩ := π.part_surjOn hB
-    exact Finset.mem_singleton.mpr (Finset.eq_univ_iff_forall.mpr fun b =>
-      (mem_externalComponentPartition_part G a b).2 (h a b))
+    refine Finpartition.eq_of_part_eq_on _ _ fun a _ => ?_
+    rw [htop, Finset.eq_univ_iff_forall]
+    exact fun b => (mem_externalComponentPartition_part G a b).2 (h a b)
   · intro h a b
-    have ha := (externalComponentPartition G).part_mem.2 (Finset.mem_univ a)
-    rw [h, Finset.mem_singleton] at ha
-    exact (mem_externalComponentPartition_part G a b).1 (ha.symm ▸ Finset.mem_univ b)
+    rw [← mem_externalComponentPartition_part, h, htop]
+    exact Finset.mem_univ _
 
 /-- A nonempty external sector is mutually connected precisely when its
 external-component partition has one block. This is the graph-level
@@ -232,22 +224,11 @@ theorem allExternalVerticesConnected_iff_externalComponentPartition_parts_card_e
     [Nonempty External] (G : SimpleGraph (External ⊕ Internal)) :
     AllExternalVerticesConnected G ↔
       (externalComponentPartition G).parts.card = 1 := by
-  rw [allExternalVerticesConnected_iff_externalComponentPartition_parts_eq_singleton]
-  exact (externalComponentPartition G).parts_card_eq_one_iff_parts_eq_singleton.symm
-
-/-- For a nonempty external sector, mutual external connectivity is equivalent
-to the indiscrete external-component partition, independently of vacuum components. -/
-theorem allExternalVerticesConnected_iff_externalComponentPartition_eq_top
-    (G : SimpleGraph (External ⊕ Internal)) (anchor : External) :
-    AllExternalVerticesConnected G ↔ externalComponentPartition G = ⊤ := by
-  classical
-  let : Nonempty External := ⟨anchor⟩
-  have htop : (⊤ : Finpartition (Finset.univ : Finset External)).parts =
-      {(Finset.univ : Finset External)} :=
+  rw [allExternalVerticesConnected_iff_externalComponentPartition_eq_top,
+    (externalComponentPartition G).parts_card_eq_one_iff_parts_eq_singleton,
+    Finpartition.ext_iff,
     (Finpartition.parts_nonempty _ Finset.univ_nonempty.ne_empty).subset_singleton_iff.mp
-      (Finpartition.parts_top_subset _)
-  rw [allExternalVerticesConnected_iff_externalComponentPartition_parts_eq_singleton,
-    Finpartition.ext_iff, htop]
+      (Finpartition.parts_top_subset _)]
 
 end ExternalPartition
 
