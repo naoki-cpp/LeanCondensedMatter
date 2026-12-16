@@ -71,6 +71,20 @@ export function createMapNavigation(width, height) {
     open,
     stop,
     reset,
+    restoreView({ x, y, zoom }) {
+      stop();
+      view = { x, y, zoom };
+    },
+    deselect() { selected = null; },
+    magnify(x, y, factor, animate) {
+      stop();
+      previousScope = active;
+      moveTo({
+        x: view.x + (x - home.x) / view.zoom,
+        y: view.y + (y - home.y) / view.zoom,
+        zoom: Math.min(view.zoom * factor, 24 * (active?.zoom ?? 1)),
+      }, animate);
+    },
     select(point) {
       stop();
       setRegion(point.region);

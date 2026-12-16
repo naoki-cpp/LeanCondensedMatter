@@ -40,7 +40,7 @@ function summaryChip(text) {
   return element("span", "summary-chip", text);
 }
 
-export function createModuleOverview({ catalog, modules = [], onOpenDeclaration, onMapStateChange,
+export function createModuleOverview({ catalog, modules = [], onOpenDeclaration, onMapStateChange, onMapBack,
   visibleDeclarations = () => createDeclarationVisibility(catalog), onReturnToOverview }) {
   const moduleDescriptionPromises = new Map();
 
@@ -129,7 +129,7 @@ export function createModuleOverview({ catalog, modules = [], onOpenDeclaration,
     }
     const map = renderResearchMap(visibleTree, {
       frame, onOpenDeclaration, onRegionChange: updateMapHeader, breadcrumb, header, catalog,
-      onReturnToOverview, selectedName, initialModule: moduleName, onMapStateChange,
+      onReturnToOverview, selectedName, initialModule: moduleName, onMapStateChange, onMapBack,
     });
     return {
       frame: map.frame,

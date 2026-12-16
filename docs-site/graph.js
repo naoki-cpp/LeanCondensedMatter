@@ -659,10 +659,10 @@ function renderDetails(name) {
   }
 }
 
-function writeLocation(push) {
+function writeLocation(push, mapBack = false) {
   locationRevision += 1;
   const { path, navigation } = writeExplorerLocation(location.href, state, state.mapSelection);
-  if (push) history.pushState(navigation, "", path);
+  if (push) history.pushState(mapBack ? { ...navigation, mapBack } : navigation, "", path);
   else history.replaceState(navigation, "", path);
 }
 
@@ -776,6 +776,25 @@ async function getRegionalEntry(name) {
   return row;
 }
 
+function recordMapChange({ moduleName, selectedName, push, previousView }) {
+  if (state.page !== "overview") return;
+  const browse = moduleName ?? "LeanCondensedMatter";
+  if (state.browse === browse && state.mapSelection === selectedName) return;
+  if (push && previousView) {
+    history.replaceState({ ...history.state, previousView }, "", location.href);
+  }
+  const fromMap = selectedName && !state.mapSelection;
+  state.browse = browse;
+  state.mapSelection = selectedName;
+  writeLocation(push, fromMap ? 'map' : true);
+}
+
+function backWithinMap() {
+  if (!history.state?.mapBack) return false;
+  history.back();
+  return true;
+}
+
 async function loadRegionOverview(group) {
   if (!regionRequests.has(group.path)) {
     const request = loadRegionRows(group).then((entries) => {
@@ -786,12 +805,8 @@ async function loadRegionOverview(group) {
           name === group.module || name.startsWith(group.module + ".")),
         visibleDeclarations: () => createDeclarationVisibility(catalog, state.kind, state.generated),
         onOpenDeclaration: (name, options) => openRegionDeclaration(name, options),
-        onMapStateChange({ moduleName, selectedName }) {
-          if (state.page !== "overview") return;
-          state.browse = moduleName ?? "LeanCondensedMatter";
-          state.mapSelection = selectedName;
-          writeLocation(false);
-        },
+        onMapStateChange: recordMapChange,
+        onMapBack: backWithinMap,
         onReturnToOverview: () => showOverview({ preserveSearch: true }),
       });
     }).catch((error) => {
@@ -837,7 +852,7 @@ function renderOverviewContent(focusSelection, forceFull = false, transition) {
       return moduleOverview.prepare(requestedBrowse, mapSelection);
     },
     mounted() {
-      if (focusSelection) ui.overview.querySelector(".research-map-detail-title")?.focus();
+      if (focusSelection) ui.overview.querySelector(".research-map-detail-title")?.focus({ preventScroll: window.matchMedia("(max-width: 760px)").matches });
     },
     unavailable() {
       if (requestedBrowse !== "LeanCondensedMatter" && (moduleSummary || moduleOverview?.hasModule("LeanCondensedMatter"))) {
@@ -892,7 +907,7 @@ function showOverview({ historyEntry = true, browse = null, focusFilter = null, 
   ui.graphStatus.textContent = "";
   ui.detail.replaceChildren();
   renderOverviewContent(mapSelection && !focusFilter, forceFull, transition);
-  if (historyEntry) writeLocation(true);
+  if (historyEntry) writeLocation(true, forceFull);
 }
 
 function showModuleImports({ historyEntry = true, moduleName = null, depth = state.depth } = {}) {
@@ -1295,12 +1310,8 @@ function ensureDeclarations() {
         visibleDeclarations,
         modules: ["LeanCondensedMatter", ...state.moduleCatalog.map((entry) => entry.name)],
         onOpenDeclaration: (name, options) => focusRoot(name, options),
-        onMapStateChange({ moduleName, selectedName }) {
-          if (state.page !== "overview") return;
-          state.browse = moduleName ?? "LeanCondensedMatter";
-          state.mapSelection = selectedName;
-          writeLocation(false);
-        },
+        onMapStateChange: recordMapChange,
+        onMapBack: backWithinMap,
       });
       populateControls();
     }).catch((error) => {

@@ -114,6 +114,14 @@ test("a phone tap near clustered theorems offers all nearby names before enterin
   options[12].click();
   assert.equal(choices.hidden, true);
   assert.ok(root.find("h3").some(title => title.title === "Example." + options[12].textContent));
+  const detail = root.find("section").find(item => item.className === "research-map-detail");
+  const toggle = detail.find("button").find(item => item.className === "map-sheet-handle");
+  toggle.click();
+  assert.equal(toggle.getAttribute("aria-expanded"), "true");
+  toggle.click();
+  assert.equal(toggle.getAttribute("aria-expanded"), "false");
+  detail.find("button").find(item => item.className === "map-sheet-dismiss").click();
+  assert.equal(detail.hidden, true);
 });
 
 test("MixedOrderData overview counts and opens both definitions", async () => {

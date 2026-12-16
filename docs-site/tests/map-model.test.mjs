@@ -37,10 +37,11 @@ test("touch uses a 24 CSS pixel radius and ranks nearby declarations by distance
   nav.open(scene.region("Example"), false);
   const frame = scene.frame(nav);
   const [x, y] = frame.pointOnScreen(scene.point("a"));
-  assert.equal(frame.nearby(x + 60, y, .4, .4)[0], scene.point("a"));
-  assert.ok(!frame.nearby(x + 61, y, .4, .4).includes(scene.point("a")));
+  assert.equal(frame.touchTarget(x + 60, y, .4, .4).point, scene.point("a"));
+  assert.ok(frame.touchTarget(x + 61, y, .4, .4).point !== scene.point("a"));
   const [bx, by] = frame.pointOnScreen(scene.point("b"));
-  const dense = frame.nearby(bx, by, .05, .05);
+  assert.equal(frame.touchTarget(bx, by, .05, .05).point, scene.point("b"));
+  const dense = frame.touchTarget(bx, by, .01, .01).choices;
   assert.equal(dense.length, 3);
   assert.equal(dense[0], scene.point("b"));
 });
