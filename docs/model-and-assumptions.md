@@ -151,9 +151,9 @@ completed-space and unbounded-operator program, not a second density-state API.
 
 ## Bloch–de Dominicis theory
 
-The pairing theorem applies to free or quasifree Gaussian thermal states. It does not state that an
-arbitrary interacting Gibbs state has a pairing-only moment expansion. The canonical finite-Gibbs
-endpoint is
+The finite-Gibbs pairing theorem constrains an ordered operator family, not every
+moment of the state. Only fields with at least three successors need thermal rotation,
+nonzero denominators and scalar exchange brackets with all later fields:
 
 ```lean
 SecondQuantization.Common.BlochDeDominicis.finiteGibbsExpectation_prod_eq_sum_pairing

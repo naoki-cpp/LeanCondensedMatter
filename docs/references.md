@@ -230,8 +230,8 @@ Annotated reference list. One entry per source: full citation, what it is used f
   - **Project use:** Original linked-diagram and finite-temperature pairing provenance for
     `finiteGibbsExpectation_prod_eq_sum_pairing` in
     `SecondQuantization/Common/Thermal/BlochDeDominicis/GibbsExpectation/Recursion.lean`.
-  - **Caveat:** The theorem is a finite noninteracting Gibbs recursion specialization; it does not
-    assert the original paper's interacting or infinite-volume analytic generality.
+  - **Caveat:** The finite Gibbs theorem assumes thermal rotation and scalar exchange at the
+    positions used for recursion. It does not give Wick factorization for arbitrary interacting states.
 
 ### Current definitions and Berry geometry
 
@@ -743,6 +743,10 @@ The sources below identify mathematical results, physical modeling choices and n
 - **Bravyi and Kitaev.** [Fermionic quantum computation](https://arxiv.org/abs/quant-ph/0003137).
   - **Basis and significance:** Section 2, Eqs. (1)–(2), constructs fermionic occupations in a chosen mode order. Each creation/annihilation sign counts preceding occupied modes.
   - **Scope and assumptions:** The basis order is a representation choice; the CAR survive compatible basis changes.
+
+- **K. Schönhammer.** [Quantum versus thermal fluctuations in the harmonic chain and experimental implications](https://doi.org/10.1119/1.4880096).
+  - **Basis and significance:** [Eq. (18)](https://arxiv.org/pdf/2008.11005#page=3) cycles a rightmost annihilator to the front with factor `exp(−βℏω₀)`. Eqs. (19)–(22) use the commutator to reduce normally ordered moments.
+  - **Scope and assumptions:** This single-oscillator calculation illustrates the sign of the thermal shift. It does not justify trace interchange without summability or supply the general finite Gibbs pairing criterion.
 
 - **Schönhammer.** [Deviations from Wick's theorem in the canonical ensemble](https://arxiv.org/abs/1707.05111).
   - **Basis and significance:** For annihilation, ΔE=−(εᵢ−μ) and q=exp(−βΔE). In (25)–(28) the fermionic coefficient is 1/(1+q) for ⟨A cᵢ⟩ and q/(1+q) for ⟨cᵢ A⟩, multiplying the mean anticommutator.
