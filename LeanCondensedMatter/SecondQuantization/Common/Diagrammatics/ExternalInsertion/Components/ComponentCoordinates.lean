@@ -1,9 +1,9 @@
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
 import Mathlib.Logic.Equiv.Sum
 import Mathlib.Order.Partition.Finpartition
 import Mathlib.Data.Finset.Sort
@@ -124,33 +124,6 @@ theorem ExternalInsertion.vertexEquiv_interaction (S : Finset (Fin N))
         Sum.inr ((ExternalInsertion.interactionEquiv σ) S v).2⟩ := by
   rfl
 
-/-- The leg equivalence assigns each external insertion to its exact
-source-partition block, retaining its increasing local external slot. -/
-@[simp]
-theorem ExternalInsertion.legEquiv_externalLeg (S : Finset (Fin N))
-    (e : Fin (2 * E)) :
-    (ExternalInsertion.legEquiv π heven σ) S (externalInsertionExternalLeg E S e) =
-      ⟨((ExternalInsertion.sourceEquiv π heven) e).1,
-        externalInsertionExternalLeg
-          (((ExternalInsertion.sourceEquiv π heven) e).1.1.card / 2)
-          ((ExternalInsertion.interactionBlock σ) S ((ExternalInsertion.sourceEquiv π heven) e).1)
-          ((ExternalInsertion.sourceEquiv π heven) e).2⟩ := by
-  exact ExternalInsertion.familyLegEquiv_externalLeg
-    (ExternalInsertion.sourceEquiv π heven) (ExternalInsertion.interactionEquiv σ S) e
-
-/-- The leg equivalence assigns each quartic leg to its vertex's block,
-without changing the quartic local leg index. -/
-@[simp]
-theorem ExternalInsertion.legEquiv_interactionLeg (S : Finset (Fin N))
-    (v : ↥S) (i : Fin 4) :
-    (ExternalInsertion.legEquiv π heven σ) S (externalInsertionInteractionLeg (E := E) v i) =
-      ⟨((ExternalInsertion.interactionEquiv σ) S v).1,
-        externalInsertionInteractionLeg
-          (E := (((ExternalInsertion.interactionEquiv σ) S v).1.1.card / 2))
-          ((ExternalInsertion.interactionEquiv σ) S v).2 i⟩ := by
-  exact ExternalInsertion.familyLegEquiv_interactionLeg
-    (ExternalInsertion.sourceEquiv π heven) (ExternalInsertion.interactionEquiv σ S) v i
-
 /-- An independently assigned local external leg is embedded at its
 original ambient source slot, in increasing source-partition order. -/
 theorem ExternalInsertion.legEquiv_symm_externalLeg (S : Finset (Fin N))
@@ -162,8 +135,8 @@ theorem ExternalInsertion.legEquiv_symm_externalLeg (S : Finset (Fin N))
         ((ExternalInsertion.interactionBlock σ) S B) i⟩ =
       externalInsertionExternalLeg E S ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩) := by
   apply ((ExternalInsertion.legEquiv π heven σ) S).injective
-  rw [Equiv.apply_symm_apply, (ExternalInsertion.legEquiv_externalLeg π heven σ),
-    Equiv.apply_symm_apply]
+  rw [Equiv.apply_symm_apply, ExternalInsertion.legEquiv,
+    ExternalInsertion.familyLegEquiv_externalLeg, Equiv.apply_symm_apply]
 
 /-- An independently assigned local quartic leg is embedded at the
 same physical interaction vertex and with the same four-leg index. -/
@@ -176,8 +149,8 @@ theorem ExternalInsertion.legEquiv_symm_interactionLeg (S : Finset (Fin N))
       externalInsertionInteractionLeg (E := E)
         (((ExternalInsertion.interactionEquiv σ) S).symm ⟨B, v⟩) i := by
   apply ((ExternalInsertion.legEquiv π heven σ) S).injective
-  rw [Equiv.apply_symm_apply, (ExternalInsertion.legEquiv_interactionLeg π heven σ),
-    Equiv.apply_symm_apply]
+  rw [Equiv.apply_symm_apply, ExternalInsertion.legEquiv,
+    ExternalInsertion.familyLegEquiv_interactionLeg, Equiv.apply_symm_apply]
 
 /-- Every independent local Wick block embeds its **entire** flattened
 fermion-leg sequence in strictly increasing ambient order. This is

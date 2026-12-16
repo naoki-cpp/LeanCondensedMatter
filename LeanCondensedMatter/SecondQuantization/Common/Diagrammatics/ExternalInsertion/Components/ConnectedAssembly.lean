@@ -1,5 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.InteractionOrder
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
 
 set_option linter.style.header false
 

@@ -272,7 +272,8 @@ amplitude directly.
 Fermionic modules should call those results directly instead of exposing parameter-substitution or
 proof-routing wrappers.
 
-`Math.Combinatorics.VertexDiagram` is the general finite labelled pairing diagram.
+`Math.Combinatorics.PerfectPairing.VertexDiagram` defines the general finite labelled
+pairing diagram `Combinatorics.VertexDiagram`.
 `Common.ExternalVertexDiagram` is its sector-compatible subtype with one leg per external
 vertex and arbitrary internal leg types. `Common.ExternalInsertionDiagram` is its quartic
 specialization, with `E` denoting `2 * E` external insertions. The only stored pairing is
@@ -341,8 +342,8 @@ interaction-slot representation of each component (`componentOrderedDiagram`), i
 and the mixed-position equivalence and order-preserving component shuffle for arbitrary labels.
 `Pairing.ComponentMixedPairEquiv` owns the normalized-pair equivalence and its ordered-endpoint
 evaluation, using the generic `PairingOn.normalizedPairSigmaEquiv` construction.
-Full-slot label and leg-partner coordinates live in `Core.Ordered`; mixed-time partner coherence
-lives in `Pairing.MixedOrder`. The Fermionic `Amplitude` module supplies the concrete
+`Pairing.MixedOrder` owns full-slot labels, leg-partner coordinates and mixed-time
+partner coherence. The Fermionic `Amplitude` module supplies the concrete
 `ExternalInsertionWickDiagram` label specialization, while thermal kernels, amplitudes, and exchange
 signs remain Fermionic consumers.
 The generic `PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions`

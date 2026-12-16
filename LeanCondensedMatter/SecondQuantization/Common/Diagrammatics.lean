@@ -6,7 +6,7 @@ set_option linter.style.header false
 /-!
 # Statistics-independent diagrammatics
 
-Quartic vacuum and arbitrary even-external-insertion diagrams (including two-point diagrams),
-with component restriction and reassembly, pairing transport, crossing parity, and component
-factorization. Explicit transports and equivalences connect compatible diagram representations.
+Component factorization of vacuum Dyson amplitudes for even vertex valences.
+For quartic interactions with any even number of external insertions (including two):
+component restriction and reassembly, pairing transport, and crossing parity.
 -/
