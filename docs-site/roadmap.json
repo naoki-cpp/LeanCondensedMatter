@@ -1035,11 +1035,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Reciprocal phase criterion; double reciprocity for full discrete lattices in finite dimension. Finite-range hopping: periodic cell matrix, embedded phase shifts and Fourier intertwining on finite-support states"
+          "scope": "Reciprocal phase criterion; double reciprocity for full discrete lattices in finite dimension. Finite-support Fourier intertwining for finite-range hopping. Unitary orbital embedding and a strict-periodicity criterion on nonzero entries"
         },
         {
           "status": "idea",
-          "scope": "Extend the cell transform unitarily, derive the embedded basis change for observables and construct the reciprocal Wigner–Seitz cell"
+          "scope": "Extend the cell transform unitarily, compare Berry connections and construct the reciprocal Wigner–Seitz cell"
         }
       ],
       "details": {

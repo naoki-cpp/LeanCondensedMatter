@@ -128,17 +128,25 @@ inside a cell. Neither construction selects the local orbitals.
 intertwines hopping and the periodic matrix on finite-support states.
 Moving a ket from `x` to `x − R` gives a factor `exp(+i k·R)` with Fourier
 phase `exp(−i k·x)`. A permutation matching reversed displacements to adjoint
-blocks suffices for Hermiticity. For [embedded orbitals](https://arxiv.org/pdf/2106.03595#page=8),
-`embeddedBlochEntry_add` multiplies entry `ab` by `exp(i G·(δ_b − δ_a))`
-under a reciprocal shift `G`.
+blocks suffices for Hermiticity.
+
+For any finite cell matrix `H(k)`, `orbitalEmbeddingUnitary` is
+`D(k) = diag(exp(i k·δ_a))`; `embeddedBlochMatrix_eq_conjTranspose_mul_mul`
+gives `D(k)† H(k) D(k)`. If `H(k+G) = H(k)`,
+`embeddedBlochEntry_add` multiplies entry `ab` by `exp(i G·(δ_b − δ_a))`.
+The shift uses **G**, as in [Fuchs and Piéchon, Appendix A](https://arxiv.org/pdf/2106.03595#page=8),
+not the k printed immediately after [Eq. (60) in the Cayssol–Fuchs preprint](https://arxiv.org/pdf/2012.11941v4#page=19).
+For a full discrete lattice in finite dimension, `embeddedBlochMatrix_periodic_iff`
+and double reciprocity give strict periodicity at k exactly when `δ_b − δ_a`
+is a lattice vector for every nonzero `H_ab(k)`, assuming cell periodicity.
+An identically zero coupling imposes no condition on the two positions.
 
 **Fourier target.** For a full lattice in finite dimension, normalize Haar
 measure on the reciprocal torus to mass one. Extend the cell transform to
 a unitary from square-summable lattice states onto square-integrable orbital
 amplitudes and prove that hopping becomes matrix multiplication in each fiber.
-For `D(k) = diag(exp(i k·δ_a))`, recover the embedded matrix `D(k)† H(k) D(k)`
-from the periodic matrix `H(k)`. Include derivatives of `D` when comparing
-Berry connections; entrywise covariance does not make them equal.
+Include derivatives of `D` when comparing Berry connections; entrywise
+covariance does not make them equal.
 A reciprocal fundamental cell need not be the first Brillouin zone.
 
 **Model target.** In the [atomic construction](atomic-orbitals.md), use the

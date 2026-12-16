@@ -41,6 +41,9 @@ noncomputable def blochPhase : K →+ AddChar K ℂ :=
 theorem blochPhase_apply (k R : K) :
     blochPhase k R = Complex.exp ((inner ℝ k R : ℂ) * Complex.I) := rfl
 
+theorem star_blochPhase (k R : K) : star (blochPhase k R) = blochPhase k (-R) := by
+  simp [blochPhase_apply, ← Complex.exp_conj]
+
 /-- The canonical Bloch phase and its inverse sum to twice the cosine of the phase angle. This is
 the real-discriminant bridge used by periodic-potential models. -/
 theorem blochPhase_add_inv_eq_two_cos (k R : K) :
