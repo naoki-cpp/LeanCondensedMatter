@@ -542,15 +542,8 @@ theorem externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn {E n : ℕ}
     externalInsertionMixedTimeOrderedAtomicLegs externalTime σ =
       List.ofFn (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ) := by
   let legs := externalInsertionMixedTimeOrderedAtomicLegs externalTime σ
-  have h : legs.length = 2 * (2 * n + E) :=
-    externalInsertionMixedTimeOrderedAtomicLegs_length externalTime σ
-  have hlist :
-      List.ofFn (fun p : Fin (2 * (2 * n + E)) =>
-        legs.get (Fin.cast h.symm p)) = legs := by
-    exact (List.ofFn_congr h legs.get).symm.trans (List.ofFn_get legs)
-  change legs = List.ofFn (fun p : Fin (2 * (2 * n + E)) =>
-    legs.get (Fin.cast h.symm p))
-  exact hlist.symm
+  exact (List.ofFn_get legs).symm.trans
+    (List.ofFn_congr (externalInsertionMixedTimeOrderedAtomicLegs_length externalTime σ) legs.get)
 
 /-- The mixed position occupied by a canonical external-insertion leg identity. -/
 noncomputable def externalInsertionMixedTimeOrderedAtomicLegPosition {E n : ℕ}
@@ -566,6 +559,18 @@ theorem externalInsertionMixedTimeOrderedAtomicLegEquiv_position {E n : ℕ}
         (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ leg) = leg :=
   (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ).apply_symm_apply leg
 
+/-- Reading off the mixed positions along the atomic list gives a strictly
+increasing sequence. This order restricts to every sublist. -/
+private theorem externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position
+    {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    (externalInsertionMixedTimeOrderedAtomicLegs externalTime σ).Pairwise (fun a b =>
+      externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ a <
+      externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ b) := by
+  rw [externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn, List.pairwise_ofFn]
+  intro i j hij
+  simpa only [externalInsertionMixedTimeOrderedAtomicLegPosition,
+    Equiv.symm_apply_apply] using hij
+
 /-- Increasing reindexings of the external and interaction slots embed the local mixed atomic
 positions strictly monotonically into the ambient mixed atomic order. -/
 theorem externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono
@@ -578,58 +583,10 @@ theorem externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono
         (orderedExternalInsertionLegMap fExternal fInteraction
           (externalInsertionMixedTimeOrderedAtomicLegEquiv
             (externalTime ∘ fExternal) (σ ∘ fInteraction) p))) := by
-  let localLegs :=
-    externalInsertionMixedTimeOrderedAtomicLegs
-      (externalTime ∘ fExternal) (σ ∘ fInteraction)
-  let ambientLegs := externalInsertionMixedTimeOrderedAtomicLegs externalTime σ
-  let legMap := orderedExternalInsertionLegMap fExternal fInteraction
-  have hSub : (localLegs.map legMap).Sublist ambientLegs := by
-    simpa [localLegs, ambientLegs, legMap] using
-      (externalInsertionMixedTimeOrderedAtomicLegs_map_sublist
-        hExternal hInteraction externalTime σ)
-  obtain ⟨positionEmbedding, hget⟩ :=
-    List.sublist_iff_exists_fin_orderEmbedding_get_eq.mp hSub
-  have hLocalLength :
-      (localLegs.map legMap).length = 2 * (2 * m + E₁) := by
-    simpa [localLegs] using
-      (externalInsertionMixedTimeOrderedAtomicLegs_length
-        (externalTime ∘ fExternal) (σ ∘ fInteraction))
-  have hAmbientLength :
-      ambientLegs.length = 2 * (2 * n + E₂) := by
-    simpa [ambientLegs] using
-      (externalInsertionMixedTimeOrderedAtomicLegs_length externalTime σ)
-  have hLocalGet (p : Fin (2 * (2 * m + E₁))) :
-      (localLegs.map legMap).get ((Fin.castOrderIso hLocalLength.symm) p) =
-        legMap (externalInsertionMixedTimeOrderedAtomicLegEquiv
-          (externalTime ∘ fExternal) (σ ∘ fInteraction) p) := by
-    simp only [List.get_eq_getElem, List.getElem_map]
-    apply congrArg legMap
-    change localLegs.get _ = localLegs.get _
-    apply congrArg localLegs.get
-    apply Fin.ext
-    rfl
-  have hAmbientGet (p : Fin ambientLegs.length) :
-      externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ
-          ((Fin.castOrderIso hAmbientLength) p) =
-        ambientLegs.get p := by
-    change ambientLegs.get _ = ambientLegs.get p
-    congr
-  have hPosition (p : Fin (2 * (2 * m + E₁))) :
-      externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-          (legMap (externalInsertionMixedTimeOrderedAtomicLegEquiv
-            (externalTime ∘ fExternal) (σ ∘ fInteraction) p)) =
-        (Fin.castOrderIso hAmbientLength)
-          (positionEmbedding ((Fin.castOrderIso hLocalLength.symm) p)) := by
-    apply (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ).injective
-    rw [externalInsertionMixedTimeOrderedAtomicLegEquiv_position, hAmbientGet]
-    rw [← hget]
-    exact (hLocalGet p).symm
-  intro p q hpq
-  dsimp only [legMap] at hPosition ⊢
-  rw [hPosition p, hPosition q]
-  exact (Fin.castOrderIso hAmbientLength).strictMono
-    (positionEmbedding.strictMono
-      ((Fin.castOrderIso hLocalLength.symm).strictMono hpq))
+  have h := (externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position externalTime σ).sublist
+    (externalInsertionMixedTimeOrderedAtomicLegs_map_sublist hExternal hInteraction externalTime σ)
+  rw [externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn, List.map_ofFn, List.pairwise_ofFn] at h
+  exact h
 
 /-- On an ordered vacuum-only time chamber, the canonical quartic leg order
 agrees with mixed-time atomic positions. -/
@@ -641,31 +598,11 @@ theorem externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_st
         (Sum.inr
           (⟨(Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).1, Finset.mem_univ _⟩,
             (Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).2))) := by
-  let leg (q : Fin (2 * (2 * n))) : OrderedExternalInsertionLeg 0 n :=
-    Sum.inr (⟨(Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).1, Finset.mem_univ _⟩,
-      (Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).2)
-  let position (q : Fin (2 * (2 * n))) : Fin (2 * (2 * n + 0)) :=
-    externalInsertionMixedTimeOrderedAtomicLegPosition (E := 0)
-      (Fin.elim0 : Fin 0 → ℝ) σ (leg q)
-  have hlist :=
-    externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti σ hσ
-  have hcard : 2 * (2 * n) = 2 * (2 * n + 0) := by omega
-  have hforward (q : Fin (2 * (2 * n))) :
-      externalInsertionMixedTimeOrderedAtomicLegEquiv (E := 0)
-          (Fin.elim0 : Fin 0 → ℝ) σ (Fin.cast hcard q) = leg q := by
-    unfold externalInsertionMixedTimeOrderedAtomicLegEquiv
-    simp only [Equiv.trans_apply, List.Nodup.getEquivOfForallMemList_apply,
-      finCongr_apply]
-    simp [hlist, leg]
-  have hposition (q : Fin (2 * (2 * n))) :
-      position q = Fin.cast hcard q := by
-    apply (externalInsertionMixedTimeOrderedAtomicLegEquiv (E := 0)
-      (Fin.elim0 : Fin 0 → ℝ) σ).injective
-    rw [externalInsertionMixedTimeOrderedAtomicLegEquiv_position]
-    exact (hforward q).symm
-  intro p q hpq
-  change position p < position q
-  simpa only [hposition, Fin.lt_def, Fin.val_cast] using hpq
+  have h := externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position
+    (E := 0) (Fin.elim0 : Fin 0 → ℝ) σ
+  rw [externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti σ hσ,
+    List.pairwise_ofFn] at h
+  exact h
 
 /-- Permutation from the fixed flattened diagram-leg order to mixed-time atomic positions. -/
 noncomputable def externalInsertionStandardToMixedAtomicPositionEquiv {E n : ℕ}
@@ -1093,22 +1030,13 @@ theorem externalInsertionMixedTimeOrderedAtomicLegEquiv_eq_of_comparisons
     have heq := eq_iff_eq_of_lt_iff_lt_of_gt_iff_gt (h a b) (h b a)
     simp only [externalInsertionTimedEventBeforeOrEqual_iff]
     rw [h b a, heq]
-  have hordered :
-      orderedExternalInsertionTimedEvents externalTime σ =
-        orderedExternalInsertionTimedEvents externalTime υ := by
-    unfold orderedExternalInsertionTimedEvents
-    rw [hrel]
-  have hlegs :
-      externalInsertionMixedTimeOrderedAtomicLegs externalTime σ =
-        externalInsertionMixedTimeOrderedAtomicLegs externalTime υ :=
-    congrArg (List.flatMap (externalInsertionTimedEventAtomicLegs (E := E) (n := n))) hordered
   apply Equiv.ext
-  intro i
-  unfold externalInsertionMixedTimeOrderedAtomicLegEquiv
-  simp only [Equiv.trans_apply, List.Nodup.getEquivOfForallMemList_apply,
-    List.get_eq_getElem, hlegs]
-  rfl
-
+  have hlegs : List.ofFn (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ) =
+      List.ofFn (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime υ) := by
+    simp only [← externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn,
+      externalInsertionMixedTimeOrderedAtomicLegs, orderedExternalInsertionTimedEvents]
+    rw [hrel]
+  exact congrFun (List.ofFn_injective hlegs)
 
 /-- Relabeling interaction events by an arbitrary permutation preserves the
 *stable* mixed-time comparison whenever distinct interaction vertices have
@@ -1194,16 +1122,9 @@ theorem externalInsertionMixedTimeOrderedAtomicLegEquiv_perm_slots
     externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime (σ ∘ p.symm) i =
       orderedExternalInsertionLegMap id p
         (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ i) := by
-  have hlist :
-      List.ofFn (fun i : Fin (2 * (2 * n + E)) =>
-        orderedExternalInsertionLegMap id p
-          (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ i)) =
-      List.ofFn (externalInsertionMixedTimeOrderedAtomicLegEquiv
-        externalTime (σ ∘ p.symm)) := by
-    simpa only [externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn,
-      List.map_ofFn, Function.comp_def] using
-        (externalInsertionMixedTimeOrderedAtomicLegs_perm_slots externalTime σ hσ p)
-  exact (congrFun (List.ofFn_injective hlist) i).symm
+  have h := externalInsertionMixedTimeOrderedAtomicLegs_perm_slots externalTime σ hσ p
+  simp only [externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn, List.map_ofFn] at h
+  exact congrFun (List.ofFn_injective h.symm) i
 
 /-! ## Two even bilinear insertions
 
