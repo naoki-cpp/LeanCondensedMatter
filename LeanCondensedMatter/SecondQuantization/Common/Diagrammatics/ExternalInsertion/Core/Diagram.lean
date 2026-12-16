@@ -61,6 +61,17 @@ noncomputable def externalInsertionInteractionLeg {E : ℕ} {S : Finset (Fin N)}
     (v : ↥S) (l : Fin 4) : Fin (2 * (2 * S.card + E)) :=
   (externalInsertionLegEquiv E S).symm (Sum.inr (v, l))
 
+/-- Reason about a flattened leg by its external index or its interaction vertex
+and local quartic index. Neither sector needs to be nonempty. -/
+theorem externalInsertionLeg_cases {S : Finset (Fin N)}
+    {motive : Fin (2 * (2 * S.card + E)) → Prop} (p : Fin (2 * (2 * S.card + E)))
+    (external : ∀ e, motive (externalInsertionExternalLeg E S e))
+    (interaction : ∀ (v : ↥S) (l : Fin 4), motive (externalInsertionInteractionLeg (E := E) v l)) :
+    motive p := by
+  obtain ⟨e | ⟨v, l⟩, rfl⟩ := (externalInsertionLegEquiv E S).symm.surjective p
+  · exact external e
+  · exact interaction v l
+
 @[simp]
 theorem externalInsertionExternalLeg_val (E : ℕ) (S : Finset (Fin N))
     (e : Fin (2 * E)) :
@@ -126,32 +137,17 @@ theorem externalInsertionLegMap_strictMono
     (hint : ∀ (v : ↥T) (l : Fin 4), f (externalInsertionInteractionLeg (E := E) v l) =
       externalInsertionInteractionLeg (E := E') (⟨v.1, hTS v.2⟩ : ↥S) l) :
     StrictMono f := by
-  let localEquiv := externalInsertionLegEquiv E T
   intro a b hab
-  obtain ⟨la, rfl⟩ := localEquiv.symm.surjective a
-  obtain ⟨lb, rfl⟩ := localEquiv.symm.surjective b
-  rcases la with e | ⟨v, l⟩ <;> rcases lb with e' | ⟨w, k⟩
-  · change (externalInsertionExternalLeg E T e).val <
-      (externalInsertionExternalLeg E T e').val at hab
-    change f (externalInsertionExternalLeg E T e) <
-      f (externalInsertionExternalLeg E T e')
-    rw [hext, hext]
-    change (externalInsertionExternalLeg E' S (g e)).val <
-      (externalInsertionExternalLeg E' S (g e')).val
-    have hef : e < e' := by simpa using hab
-    simpa using hg hef
-  · change f (externalInsertionExternalLeg E T e) <
-      f (externalInsertionInteractionLeg (E := E) w k)
-    rw [hext, hint]
-    exact externalInsertionExternalLeg_lt_interactionLeg (g e) _ k
-  · change externalInsertionInteractionLeg (E := E) v l <
-      externalInsertionExternalLeg E T e' at hab
-    exact (not_lt_of_ge (le_of_lt
-      (externalInsertionExternalLeg_lt_interactionLeg e' v l)) hab).elim
-  · change f (externalInsertionInteractionLeg (E := E) v l) <
-      f (externalInsertionInteractionLeg (E := E) w k)
-    rw [hint, hint]
-    exact externalInsertionInteractionLeg_lt_of_subset hTS v w l k hab
+  cases a using externalInsertionLeg_cases (S := T) (E := E) <;>
+    cases b using externalInsertionLeg_cases (S := T) (E := E)
+  · rw [hext, hext]
+    simp only [Fin.lt_def, externalInsertionExternalLeg_val] at hab ⊢
+    exact hg hab
+  · rw [hext, hint]
+    exact externalInsertionExternalLeg_lt_interactionLeg _ _ _
+  · exact (not_lt_of_ge (externalInsertionExternalLeg_lt_interactionLeg _ _ _).le hab).elim
+  · rw [hint, hint]
+    exact externalInsertionInteractionLeg_lt_of_subset hTS _ _ _ _ hab
 
 /-- The vertex incident to a flattened external-insertion diagram leg. -/
 noncomputable def externalInsertionVertexOfLeg {E : ℕ} {S : Finset (Fin N)}
@@ -436,20 +432,11 @@ theorem ExternalInsertion.familyVertexEquiv_vertexOfLeg (leg : Fin (2 * (2 * S.c
     ExternalInsertion.familyVertexEquiv source interaction (externalInsertionVertexOfLeg leg) =
       ⟨(ExternalInsertion.familyLegEquiv source interaction leg).1,
         externalInsertionVertexOfLeg (ExternalInsertion.familyLegEquiv source interaction leg).2⟩ := by
-  classical
-  obtain ⟨x, rfl⟩ := (externalInsertionLegEquiv E S).symm.surjective leg
-  cases x with
-  | inl e =>
-      rw [show (externalInsertionLegEquiv E S).symm (Sum.inl e) =
-        externalInsertionExternalLeg E S e from rfl]
-      rw [ExternalInsertion.familyLegEquiv_externalLeg]
-      simp [ExternalInsertion.familyVertexEquiv, Equiv.sigmaSumDistrib, Sigma.map]
-  | inr p =>
-      obtain ⟨v, i⟩ := p
-      rw [show (externalInsertionLegEquiv E S).symm (Sum.inr (v, i)) =
-        externalInsertionInteractionLeg (E := E) v i from rfl]
-      rw [ExternalInsertion.familyLegEquiv_interactionLeg]
-      simp [ExternalInsertion.familyVertexEquiv, Equiv.sigmaSumDistrib, Sigma.map]
+  cases leg using externalInsertionLeg_cases (S := S) (E := E)
+  · rw [ExternalInsertion.familyLegEquiv_externalLeg]
+    simp [ExternalInsertion.familyVertexEquiv, Equiv.sigmaSumDistrib, Sigma.map]
+  · rw [ExternalInsertion.familyLegEquiv_interactionLeg]
+    simp [ExternalInsertion.familyVertexEquiv, Equiv.sigmaSumDistrib, Sigma.map]
 
 end Family
 

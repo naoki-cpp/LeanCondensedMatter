@@ -421,20 +421,11 @@ theorem ExternalInsertionDiagram.restrictComponent_preconnected
   have hv (p : Fin (2 * (2 * T.card + d.externalPairCount B))) :
       (vEquiv (externalInsertionVertexOfLeg p)).1 =
         externalInsertionVertexOfLeg (d.componentDiagramLeg B p) := by
-    obtain ⟨l, rfl⟩ := (externalInsertionLegEquiv (d.externalPairCount B) T).symm.surjective p
-    rcases l with a | ⟨v, k⟩
-    · change (vEquiv (externalInsertionVertexOfLeg
-          (externalInsertionExternalLeg (d.externalPairCount B) T a))).1 =
-        externalInsertionVertexOfLeg
-          (d.componentDiagramLeg B (externalInsertionExternalLeg (d.externalPairCount B) T a))
-      rw [d.componentDiagramLeg_external, externalInsertionVertexOfLeg_externalLeg,
+    cases p using externalInsertionLeg_cases (S := T) (E := d.externalPairCount B)
+    · rw [d.componentDiagramLeg_external, externalInsertionVertexOfLeg_externalLeg,
         externalInsertionVertexOfLeg_externalLeg]
       rfl
-    · change (vEquiv (externalInsertionVertexOfLeg
-          (externalInsertionInteractionLeg (E := d.externalPairCount B) v k))).1 =
-        externalInsertionVertexOfLeg
-          (d.componentDiagramLeg B (externalInsertionInteractionLeg (E := d.externalPairCount B) v k))
-      rw [d.componentDiagramLeg_interaction, externalInsertionVertexOfLeg_interactionLeg,
+    · rw [d.componentDiagramLeg_interaction, externalInsertionVertexOfLeg_interactionLeg,
         externalInsertionVertexOfLeg_interactionLeg]
       rfl
   let e := (d.componentBlockLegEquiv B).symm.trans (d.nativeComponentLegEquiv B)

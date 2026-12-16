@@ -57,26 +57,16 @@ theorem externalInsertionLegCongr_interactionLeg
 
 /-- The inverse relabeling of legs is the relabeling along the inverse. -/
 theorem externalInsertionLegCongr_symm (e : ↥T ≃ ↥U) :
-    externalInsertionLegCongr (E := E) e.symm = (externalInsertionLegCongr (E := E) e).symm := by
-  refine Equiv.ext fun leg => ?_
-  obtain ⟨x, rfl⟩ := (externalInsertionLegEquiv E U).symm.surjective leg
-  cases x with
-  | inl a => simp [externalInsertionLegCongr]
-  | inr p =>
-      obtain ⟨v, l⟩ := p
-      simp [externalInsertionLegCongr]
+    externalInsertionLegCongr (E := E) e.symm = (externalInsertionLegCongr (E := E) e).symm :=
+  rfl
 
 /-- The relabeled leg carries the relabeled vertex. -/
 theorem externalInsertionVertexOfLeg_externalInsertionLegCongr (e : ↥T ≃ ↥U)
     (leg : Fin (2 * (2 * T.card + E))) :
     externalInsertionVertexOfLeg (externalInsertionLegCongr (E := E) e leg) =
       externalInsertionVertexCongr (E := E) e (externalInsertionVertexOfLeg leg) := by
-  obtain ⟨x, rfl⟩ := (externalInsertionLegEquiv E T).symm.surjective leg
-  cases x with
-  | inl a => simp [externalInsertionLegCongr, externalInsertionVertexOfLeg, externalInsertionVertexCongr]
-  | inr p =>
-      obtain ⟨v, l⟩ := p
-      simp [externalInsertionLegCongr, externalInsertionVertexOfLeg, externalInsertionVertexCongr]
+  cases leg using externalInsertionLeg_cases (S := T) (E := E) <;>
+    simp [externalInsertionVertexCongr]
 
 /-- **Transport an external-insertion diagram along a relabeling of its interaction vertices.** -/
 noncomputable def ExternalInsertionDiagram.slotCongr (e : ↥T ≃ ↥U)
@@ -223,33 +213,14 @@ theorem externalInsertionLegCongr_standardize
     externalInsertionLegCongr (E := E)
       (standardSlotEquiv T) =
       finCongr (by simp) := by
-  classical
-  apply Equiv.ext
-  intro p
-  obtain ⟨x, rfl⟩ := (externalInsertionLegEquiv E T).symm.surjective p
-  cases x with
-  | inl e =>
-      change externalInsertionLegCongr (E := E) (standardSlotEquiv T)
-        (externalInsertionExternalLeg E T e) = _
-      rw [externalInsertionLegCongr_externalLeg]
-      apply Fin.ext
-      change (externalInsertionExternalLeg E
-          (Finset.univ : Finset (Fin T.card)) e).val =
-        (Fin.cast rfl (externalInsertionExternalLeg E T e)).val
-      simp only [Fin.val_cast, externalInsertionExternalLeg_val]
-  | inr vl =>
-      rcases vl with ⟨v, l⟩
-      change externalInsertionLegCongr (E := E) (standardSlotEquiv T)
-        (externalInsertionInteractionLeg (E := E) v l) = _
-      rw [externalInsertionLegCongr_interactionLeg]
-      let vFin : Fin T.card := (T.orderIsoOfFin rfl).symm v
-      apply Fin.ext
-      change (externalInsertionInteractionLeg (E := E)
-          (⟨vFin, Finset.mem_univ vFin⟩ :
-            ↥(Finset.univ : Finset (Fin T.card))) l).val =
-        (Fin.cast rfl (externalInsertionInteractionLeg (E := E) v l)).val
-      simp only [Fin.val_cast, externalInsertionInteractionLeg_val]
-      rw [Combinatorics.univ_orderIsoOfFin_symm_val]
+  refine Equiv.ext fun p => Fin.ext ?_
+  cases p using externalInsertionLeg_cases (S := T) (E := E)
+  · rw [externalInsertionLegCongr_externalLeg, finCongr_apply_coe,
+      externalInsertionExternalLeg_val, externalInsertionExternalLeg_val]
+  · rw [externalInsertionLegCongr_interactionLeg, finCongr_apply_coe,
+      externalInsertionInteractionLeg_val, externalInsertionInteractionLeg_val,
+      univ_orderIsoOfFin_symm_val]
+    rfl
 
 end Common
 end SecondQuantization
