@@ -4,7 +4,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 set_option linter.style.header false
 
 /-!
-# Coefficientwise interval integration of a finite-mode operator-valued function
+# Coefficientwise interval integration on a finite configuration space
 
 `AlgebraicFock Config` is an algebraic vector space with no operator norm or Hilbert completion.
 For finite `Config`, an operator-valued function can nevertheless be integrated coefficientwise:
@@ -22,31 +22,20 @@ namespace Common
 
 variable {Config : Type*} [Fintype Config]
 
-/-- The image of a basis vector under the coefficientwise interval integral. -/
-private noncomputable def operatorIntervalIntegralBasis
-    (F : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (a b : ℝ) (n : Config) :
-    AlgebraicFock Config :=
-  Finsupp.equivFunOnFinite.symm fun m => ∫ τ in a..b, matrixCoeff (F τ) m n
-
-/-- **The coefficientwise interval integral** of an operator-valued function `F`, `∫ τ in a..b, F
-τ`: the linear map sending `basisState n` to `operatorIntervalIntegralBasis F a b n`. -/
+/-- The coefficientwise interval integral sends each `basisState n` to the vector of
+integrated matrix coefficients in column `n`. -/
 noncomputable def operatorIntervalIntegral
     (F : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (a b : ℝ) :
     AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
-  Finsupp.lift (AlgebraicFock Config) ℂ Config (operatorIntervalIntegralBasis F a b)
+  Finsupp.lift (AlgebraicFock Config) ℂ Config fun n =>
+    Finsupp.equivFunOnFinite.symm fun m => ∫ τ in a..b, matrixCoeff (F τ) m n
 
 /-- **The matrix-coefficient formula**: `operatorIntervalIntegral`'s own matrix coefficients are
 exactly the scalar interval integrals of `F`'s matrix coefficients. -/
 theorem matrixCoeff_operatorIntervalIntegral
     (F : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (a b : ℝ) (m n : Config) :
     matrixCoeff (operatorIntervalIntegral F a b) m n = ∫ τ in a..b, matrixCoeff (F τ) m n := by
-  have hbasis :
-      operatorIntervalIntegral F a b (basisState n) = operatorIntervalIntegralBasis F a b n := by
-    change Finsupp.lift _ ℂ _ (operatorIntervalIntegralBasis F a b) (Finsupp.single n 1) =
-      operatorIntervalIntegralBasis F a b n
-    simp [Finsupp.lift_apply, Finsupp.sum_single_index]
-  rw [matrixCoeff, hbasis, operatorIntervalIntegralBasis]
-  rfl
+  simp [matrixCoeff, operatorIntervalIntegral, basisState, Finsupp.lift_apply]
 
 theorem operatorIntervalIntegral_add
     (F G : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (a b : ℝ)
