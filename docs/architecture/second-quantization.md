@@ -287,15 +287,14 @@ followed by interaction vertices in increasing ambient index and local legs in `
 This fixed enumeration, rather than an arbitrary finite-type equivalence, is the ordering boundary
 used by later fermionic crossing/sign transport.
 
-External-component semantics are shared at the Common diagrammatics boundary for any finite
-vertex graph of the form `External ⊕ Internal`. `ComponentMeetsExternal`,
-`ComponentIsVacuum`, and `HasNoVacuumComponent` are graph-level notions;
-`externallySupportedComponentParts` and `vacuumComponentParts` classify the parts of
-`SimpleGraph.componentPartition` directly. Diagram families use the generic `SimpleGraph` component APIs directly: `componentPartition` and
-`componentBlock` for full finite vertex types, and `componentPartitionOn` and `componentBlockOn` for
-graphs whose vertex type is an ambient-finset subtype. No family-specific forwarding API is kept. For two-point diagrams, the parity of the two one-legged external vertices proves that their
-component blocks always coincide.
-
+For a finite graph on `External ⊕ Internal`, `externalComponentPartition` pulls back full-graph
+reachability along `Sum.inl`; internal paths still count. Its blocks correspond bijectively
+to `externallySupportedComponentParts` via `supportedComponentsEquivExternalBlocks`.
+With an external anchor, a single block is equivalent to mutual external connectivity.
+`HasNoVacuumComponent` is independent: the partition omits purely internal components.
+For two-point diagrams, parity places both external vertices in the same block.
+Diagram families use `SimpleGraph.componentPartition` and `componentBlock` for full finite
+vertex types, or `componentPartitionOn` and `componentBlockOn` for ambient-finset subtypes.
 
 `PairingOn.IsBridgeFreeOn` owns the mathematical cut-connectivity predicate for any vertex
 domain. It removes a selected *pair*, not the simple-graph edge representing potentially parallel
