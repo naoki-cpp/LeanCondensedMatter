@@ -26,23 +26,23 @@ and cumulants cover all subsets of `2E` fields; the operator normalization ident
 requires a nonempty even subset. The direct two-label cumulant comparison
 holds for any real `β`, unlike the theorem for the partition-normalized quotient.
 
-### Quadratic Gibbs response
+### Quadratic Fock response
 
-For a finite energy-mode basis the [quadratic Fock reduction](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/QuadraticGibbsResponse.lean)
-evolves with `dΓ(h)` and uses the normalized full-Fock Gibbs weights of
-`dΓ(h) − μN`. The ordered commutator has weights
-`(i/ℏ)(fᵢ−fⱼ) Aᵢⱼ Bⱼᵢ` at gaps `εᵢ−εⱼ`, where the Fermi occupations
-`fᵢ` need not sum to one. This uses the Lie property of `dΓ`, not a
-product identity or a four-field factorization.
+For finite modes, the [two-time commutator](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/QuadraticResponse.lean)
+of one-body observables under `dΓ(h)` depends only on the time lag if the
+one-particle density is diagonal in the energy basis. The Lie property of
+`dΓ` gives weights `(i/ℏ)(nᵢ−nⱼ) Aᵢⱼ Bⱼᵢ` at gaps `εᵢ−εⱼ` without full-state
+stationarity or Wick factorization. At positive switching rate, add the
+occupation-weighted mean of the supplied contact.
 
-The fixed-positive-rate response is the [finite Lehmann table](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/FiniteTable.lean)
-plus the Fermi-weighted diagonal mean of the supplied contact. Compare
-[Panhans and Ortmann, Eqs. (1)–(3)](https://arxiv.org/pdf/2104.08608#page=2)
-for the source sign, and [Calderín et al., Eq. (1)](https://arxiv.org/pdf/1707.08437#page=4)
-for the occupation difference, not the electric-field normalization or Drude limit.
-A one-body realization of the physical currents and contact, a canonical
-static Kubo–Bastin identification, and any continuum disorder limit require
-separate arguments.
+For the [grand-canonical state](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/OneBodyExpectation.lean)
+of `dΓ(h) − μN`, the `nᵢ` are Fermi occupations, not normalized one-particle
+probabilities. Fixed-number occupations need not be Fermi functions
+([Schönhammer, Eqs. (5)–(8), (12)–(15)](https://arxiv.org/pdf/1707.05111#page=2)).
+Compare [Panhans and Ortmann, Eqs. (1)–(3)](https://arxiv.org/pdf/2104.08608#page=1)
+for the source sign and [Calderín et al., Eqs. (1)–(3)](https://arxiv.org/pdf/1707.08437#page=4)
+for the occupation difference. Neither the physical current and contact
+nor a static Kubo–Bastin identification or disorder limit follows.
 
 ## Bosonic line
 

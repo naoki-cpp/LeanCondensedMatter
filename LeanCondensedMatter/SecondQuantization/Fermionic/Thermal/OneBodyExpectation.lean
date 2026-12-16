@@ -1,26 +1,21 @@
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
+import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
-import LeanCondensedMatter.SecondQuantization.Common.Thermal.GibbsExpectation
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 
 set_option linter.style.header false
 
 /-!
-# Free thermal expectation of one-body observables
+# Finite grand-canonical expectation of one-body observables
 
-Finite sums of completed creation-annihilation bilinears are bounded even when the mode type is
-infinite. Their mean is stated through the general summability-aware completed Gibbs
-expectation; the proof uses the existing grand-canonical CAR/KMS two-point theorem.
-The finite second-quantization formula follows directly from the algebraic finite Gibbs
-number-operator mean, without passing through the completed-space expectation.
-
-The energies `ε` are diagonal in the specified mode basis. For the finite full-Fock
-state with grand-canonical energy `E - μ N`, the expectation of `dΓ(A)` is the sum
-of the diagonal entries of `A` weighted by Fermi–Dirac occupations at `ε - μ`.
-These occupations are not normalized one-particle Gibbs probabilities.
-No self-adjointness of the observable or positivity of `β` is required.
+The normalized full-Fock Gibbs state has Fermi–Dirac mode occupations,
+not normalized one-particle probabilities (Schönhammer, arXiv:1707.05111,
+Eqs. (5)–(8)). No self-adjointness of the observable or positivity of
+`β` is required for this finite identity.
 -/
 
 namespace SecondQuantization.Fermionic
@@ -30,48 +25,35 @@ open AlgebraicFock (finiteSecondQuantization finiteSecondQuantization_ofAlgebrai
 
 noncomputable section
 
-variable {Mode : Type*} [LinearOrder Mode]
+variable {Mode : Type*} [Fintype Mode]
 
-/-- The general, summability-aware completed Gibbs expectation of a one-body observable
-supported on finitely many specified modes has the Fermi-weighted diagonal mean.
-Neither the mode type nor the completed Fock space needs to be finite. The observable
-must be a finite sum of bounded mode bilinears, not an arbitrary unbounded operator. -/
-theorem grandCanonicalGibbsExpectation_sum_create_comp_annihilate
-    (ε : Mode → ℝ) (β μ : ℝ) (hsum : QuantumTheory.EigenbasisGibbsSummable
-      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (s : Finset Mode) (a : Mode → Mode → ℂ) :
-    Common.gibbsExpectation
-        (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β hsum
-        (∑ i ∈ s, ∑ j ∈ s, a i j • (completedCreate i * completedAnnihilate j)) =
-      ∑ i ∈ s, a i i * (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) := by
-  classical
-  change (Common.grandCanonicalGibbsDensityOperator
-      (Config := Occupation Mode) ε β μ hsum).expectation _ = _
-  simp only [map_sum, map_smul,
-    grandCanonicalGibbsDensityOperator_expectation_create_comp_annihilate, smul_eq_mul]
-  apply Finset.sum_congr rfl
-  intro i hi
-  simp [mul_ite, hi]
+/-- The finite grand-canonical state on all occupation sectors, with Gibbs
+energy `E − μN` (Dereziński, arXiv:math-ph/0511030, Eq. (96)). -/
+def finiteGrandCanonicalGibbsDensityOperator (ε : Mode → ℝ) (β μ : ℝ) :
+    QuantumTheory.DensityOperator (Common.FiniteHilbertFock (Occupation Mode)) :=
+  QuantumTheory.eigenbasisGibbsDensityOperator Common.finiteHilbertBasis
+    (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
+    (QuantumTheory.eigenbasisGibbsSummable_of_finite _ _)
 
-variable [Fintype Mode]
-
-/-- In an energy mode basis, the free Gibbs mean of a second-quantized observable is its
-one-particle diagonal weighted by the Fermi–Dirac occupations. The inverse coordinate
-equivalence extracts the matrix entries of the bounded one-particle operator. -/
+/-- The diagonal of the lifted observable's one-particle input is weighted by
+the Fermi–Dirac occupations in the energy basis. -/
 theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization
-    (ε : Mode → ℝ) (β μ : ℝ)
+    [LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)
     (A : EuclideanSpace ℂ Mode →L[ℂ] EuclideanSpace ℂ Mode) :
-    (QuantumTheory.eigenbasisGibbsDensityOperator
-      (Common.finiteHilbertBasis (Config := Occupation Mode))
-      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
-      (QuantumTheory.eigenbasisGibbsSummable_of_finite
-        (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)).expectation
-        (finiteSecondQuantization A) =
-      ∑ i, ((Common.finiteHilbertOperatorAlgEquiv.symm A) (Finsupp.single i 1)) i *
+    (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation (finiteSecondQuantization A) =
+      ∑ i, inner ℂ (Common.finiteHilbertOrthonormalBasis i)
+        (A (Common.finiteHilbertOrthonormalBasis i)) *
         (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) := by
   classical
   obtain ⟨B, rfl⟩ := Common.finiteHilbertOperatorAlgEquiv.surjective A
-  rw [finiteSecondQuantization_ofAlgebraic, AlgEquiv.symm_apply_apply]
+  rw [finiteSecondQuantization_ofAlgebraic]
+  have coeff (i : Mode) : inner ℂ (Common.finiteHilbertOrthonormalBasis i)
+      (Common.finiteHilbertOperatorAlgEquiv B (Common.finiteHilbertOrthonormalBasis i)) =
+        B (Finsupp.single i 1) i := by
+    simpa only [Common.matrixCoeff, Common.basisState, Common.finiteHilbertOrthonormalBasis_apply,
+      Common.finiteHilbertBasisState, EuclideanSpace.basisFun_apply, EuclideanSpace.inner_single_left,
+      map_one, one_mul] using Common.finiteHilbertOperator_basis_apply B i i
+  simp only [coeff]
   change Common.finiteGibbsExpectation
     (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
     (AlgebraicFock.occupationConjugate

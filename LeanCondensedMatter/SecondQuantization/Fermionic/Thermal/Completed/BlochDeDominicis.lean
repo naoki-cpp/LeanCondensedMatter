@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.GibbsExpectation
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
@@ -274,6 +275,27 @@ theorem grandCanonicalGibbsDensityOperator_expectation_create_comp_annihilate
     Common.freeThermalPairValue, eq_comm] using
     CompletedThermalLadder.grandCanonicalGibbsExpectation_pair_eq_freeThermalPairValue
       ε β μ hsum (.creation j) (.annihilation i)
+
+/-- The general, summability-aware completed Gibbs expectation of a one-body observable
+supported on finitely many specified modes has the Fermi-weighted diagonal mean.
+Neither the mode type nor the completed Fock space needs to be finite. The observable
+must be a finite sum of bounded mode bilinears, not an arbitrary unbounded operator. -/
+theorem grandCanonicalGibbsExpectation_sum_create_comp_annihilate
+    (ε : Mode → ℝ) (β μ : ℝ) (hsum : QuantumTheory.EigenbasisGibbsSummable
+      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
+    (s : Finset Mode) (a : Mode → Mode → ℂ) :
+    Common.gibbsExpectation
+        (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β hsum
+        (∑ i ∈ s, ∑ j ∈ s, a i j • (completedCreate i * completedAnnihilate j)) =
+      ∑ i ∈ s, a i i * (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) := by
+  classical
+  change (Common.grandCanonicalGibbsDensityOperator
+      (Config := Occupation Mode) ε β μ hsum).expectation _ = _
+  simp only [map_sum, map_smul,
+    grandCanonicalGibbsDensityOperator_expectation_create_comp_annihilate, smul_eq_mul]
+  apply Finset.sum_congr rfl
+  intro i hi
+  simp [mul_ite, hi]
 
 /-- Fermi--Dirac occupation of one mode in the completed grand-canonical free
 Gibbs state, for an arbitrary (possibly infinite) ordered mode type.
