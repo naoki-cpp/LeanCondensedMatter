@@ -19,8 +19,6 @@ the final Dyson-to-Wick-diagram reindexing is proved in `DysonDiagramExpansion/R
 namespace SecondQuantization
 namespace Fermionic
 
-open Combinatorics
-
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 /-! ## Expanding `dysonCoeff` of a finite field interaction into a vertex-label sum -/

@@ -1,4 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerLehmann
+import LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimer
 import LeanCondensedMatter.QuantumTheory.Postulates
 
 set_option linter.style.header false

@@ -147,7 +147,6 @@ SecondQuantization
 │   ├── CompletedSpace
 │   ├── Diagrammatics
 │   ├── ImaginaryTime
-│   ├── Interaction.Quartic (leaf)
 │   ├── Perturbation
 │   └── Thermal
 ├── Fermionic
@@ -168,8 +167,7 @@ SecondQuantization
     └── Thermal
 ```
 
-The two leaf entries above have no corresponding intermediate
-`Common.Interaction` or `Bosonic.ImaginaryTime` umbrella. There is no
+`Bosonic.ImaginaryTime.FreeEvolution` has no intermediate umbrella. There is no
 `Fermionic.Perturbation` umbrella; its perturbative endpoints are available
 through the diagrammatics modules and the shared Common layer.
 
@@ -224,7 +222,9 @@ Consumers that need only the generic Gibbs density should import
 `QuantumTheory.Gibbs.Eigenbasis`; consumers of completed-Fock Gibbs
 expectations should import `SecondQuantization.Common.Thermal.GibbsExpectation`,
 and finite algebraic-Fock adapters should import
-`SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge`.
+`SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge`. The
+finite/completed expectation identity is in
+`SecondQuantization.Common.Thermal.FiniteCompletedGibbsCompatibility`.
 A future genuinely narrower public thermal package should be driven by
 a documented consumer need, not by an import-count target.
 
