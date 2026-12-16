@@ -2,6 +2,7 @@ import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.O
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeFirstPair
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.PartitionFunction
 
 set_option linter.style.header false
@@ -56,7 +57,7 @@ private theorem grandCanonicalGibbsExpectation_firstPair_recursion
       (fun rest => grandCanonicalGibbsExpectation ε β μ (orderedProduct rest))
       (fun i : Fin (2 * n + 1) => C i.succ)
       (fun j => Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .boson
-        (fun i => ε i - μ) β (fun _ => hpos) (C 0) (C j.succ)))
+        (fun i => ε i - μ) β (C 0) (C j.succ) (by simpa using hne)))
 
 end FreeThermalField
 

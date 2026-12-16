@@ -185,7 +185,7 @@ theorem grandCanonicalGibbsExpectation_pair_eq_freeThermalPairValue
       ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := rfl
   simpa [ScalarExchange.peelSum, hone] using
     Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .fermion
-      (fun i => ε i - μ) β (by simp) C D
+      (fun i => ε i - μ) β C D (by rw [Common.FieldLabel.kmsFactor_ne_zetaInt_iff]; simp)
 
 open Combinatorics
 
@@ -217,7 +217,8 @@ noncomputable def grandCanonicalGibbsExpectationRecursion
         (grandCanonicalGibbsExpectation ε β μ hsum)
         (fun i : Fin (2 * n + 1) => C i.succ)
         (fun j => Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .fermion
-          (fun i => ε i - μ) β (by simp) (C 0) (C j.succ)))
+          (fun i => ε i - μ) β (C 0) (C j.succ)
+          (by rw [Common.FieldLabel.kmsFactor_ne_zetaInt_iff]; simp)))
 
 /-- Completed free-fermion Bloch--de Dominicis expansion obtained by feeding the completed Gibbs
 recursion data into the common pairing induction. -/

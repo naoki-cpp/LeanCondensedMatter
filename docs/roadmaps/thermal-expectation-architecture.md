@@ -67,8 +67,9 @@ denominator nonzero. No countability assumption on the configurations is needed.
 `Common.FieldLabel.kmsFactor_ne_zetaInt_iff` separates the denominator test
 from normalization: `r ≠ ζ` always for fermions (`ζ = −1`), and exactly when
 `βΔ ≠ 0` for bosons (`ζ = 1`). For a single mode with `β(ε − μ) < 0`,
-the denominator is nonzero but the Bose sum diverges. The shared pair kernel is
-`Common.freeThermalPairValue` in `Common.Thermal.Occupation`.
+the denominator is nonzero but the Bose sum diverges. In `Common.Thermal.Occupation`,
+`kmsRatio_mul_exchangeValue_eq_freeThermalPairValue` needs only `r ≠ ζ` for the
+rotated field to recover `Common.freeThermalPairValue`, not a gap for every mode.
 
 ## Fermionic implementations
 

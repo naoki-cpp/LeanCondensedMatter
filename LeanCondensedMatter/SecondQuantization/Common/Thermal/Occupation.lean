@@ -3,8 +3,6 @@ import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -70,56 +68,30 @@ theorem FieldLabel.kmsFactor_ne_zetaInt_iff {Mode : Type*} (s : Statistics) (ε 
     refine not_congr ⟨fun h => ?_, fun h => by rw [h]; simp⟩
     simpa using Complex.re_eq_re_of_cexp_eq_cexp (h.trans Complex.exp_zero.symm)
 
-/-- The common KMS ratio gives the same occupation kernel in either statistics.
-The denominator condition excludes the singular Bose factor. -/
+/-- KMS exchange gives the free pair kernel when the rotated field's denominator
+is nonzero. This algebraic identity does not require a normalizable Gibbs state. -/
 theorem kmsRatio_mul_exchangeValue_eq_freeThermalPairValue
     {Mode : Type*} [DecidableEq Mode] (s : Statistics) (ε : Mode → ℝ)
-    (β : ℝ) (hpos : s = .boson → ∀ i, 0 < β * ε i) (C D : FieldLabel Mode) :
+    (β : ℝ) (C D : FieldLabel Mode) (hne : C.kmsFactor ε β ≠ (s.zetaInt : ℂ)) :
     (C.kmsFactor ε β / (C.kmsFactor ε β - (s.zetaInt : ℂ))) *
       FieldLabel.exchangeValue s C D = freeThermalPairValue s ε β C D := by
-  have hden (i : Mode) : Complex.exp ((β : ℂ) * (ε i : ℂ)) -
-      (s.zetaInt : ℂ) ≠ 0 := by
-    exact sub_ne_zero.mpr ((FieldLabel.kmsFactor_ne_zetaInt_iff s ε β (.annihilation i)).mpr
-      fun h => by simpa using (hpos h i).ne')
-  cases C with
-  | annihilation i =>
-    cases D with
-    | annihilation j => simp [FieldLabel.exchangeValue, freeThermalPairValue]
-    | creation j =>
-      by_cases hij : i = j
-      · subst j
-        let q := Complex.exp ((β : ℂ) * (ε i : ℂ))
-        have hd : q - (s.zetaInt : ℂ) ≠ 0 := hden i
-        simp only [FieldLabel.kmsFactor, FieldLabel.exchangeValue, freeThermalPairValue,
-          ite_true, mul_one, thermalOccupation, Complex.ofReal_inv,
-          Complex.ofReal_sub, Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_intCast]
-        change q / (q - (s.zetaInt : ℂ)) =
-          1 + (s.zetaInt : ℂ) * (q - (s.zetaInt : ℂ))⁻¹
-        symm
-        apply (eq_div_iff hd).2
-        rw [add_mul, one_mul, mul_assoc, inv_mul_cancel₀ hd, mul_one]
-        ring
-      · simp [FieldLabel.exchangeValue, freeThermalPairValue, hij]
-  | creation i =>
-    cases D with
-    | creation j => simp [FieldLabel.exchangeValue, freeThermalPairValue]
-    | annihilation j =>
-      by_cases hij : i = j
-      · subst j
-        let q := Complex.exp ((β : ℂ) * (ε i : ℂ))
-        have hq : q ≠ 0 := Complex.exp_ne_zero _
-        simp only [FieldLabel.kmsFactor, FieldLabel.exchangeValue, freeThermalPairValue,
-          ite_true, thermalOccupation, Complex.ofReal_inv, Complex.ofReal_sub,
-          Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_intCast]
-        rw [neg_mul, Complex.exp_neg]
-        change q⁻¹ / (q⁻¹ - (s.zetaInt : ℂ)) * _ =
-          (q - (s.zetaInt : ℂ))⁻¹
-        rw [← mul_div_mul_right _ _ hq, sub_mul, inv_mul_cancel₀ hq, one_div]
-        cases s with
-        | boson => simp only [Statistics.zetaInt_boson, Int.cast_one, one_mul, mul_neg,
-            mul_one, ← inv_neg, neg_sub]
-        | fermion => simp [add_comm]
-      · simp [FieldLabel.exchangeValue, freeThermalPairValue, hij]
+  cases C <;> cases D <;> simp only [FieldLabel.exchangeValue, freeThermalPairValue, mul_zero]
+  all_goals
+    split
+    case isFalse => exact mul_zero _
+    subst_vars
+    simp only [FieldLabel.kmsFactor, thermalOccupation, Complex.ofReal_inv, Complex.ofReal_sub,
+      Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_intCast]
+  · rw [mul_one, div_eq_mul_inv, ← sub_eq_iff_eq_add, ← sub_mul]
+    exact mul_inv_cancel₀ (sub_ne_zero.mpr hne)
+  · rename_i i
+    have hq := Complex.exp_ne_zero ((β : ℂ) * (ε i : ℂ))
+    rw [neg_mul, Complex.exp_neg, ← mul_div_mul_right _ _ hq, sub_mul, inv_mul_cancel₀ hq,
+      one_div]
+    cases s with
+    | boson => simp only [Statistics.zetaInt_boson, Int.cast_one, one_mul, mul_neg,
+        mul_one, ← inv_neg, neg_sub]
+    | fermion => simp [add_comm]
 
 end
 end SecondQuantization.Common
