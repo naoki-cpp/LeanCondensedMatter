@@ -366,14 +366,15 @@ consumes these amplitudes for the component interaction-order shuffle factorizat
 and the binary shuffle-integral module consume `Integral` directly, without importing component
 factorization.
 
-Higher-point imaginary-time ordering is owned by
-`Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder`. It orders the `2 * E` external events
-together with interaction events using the fixed external-first rank at equal times, expands that
-order to atomic legs, and exposes the permutation from fixed flattened legs to mixed-time positions.
-Transport and locality lemmas are added only when a concrete higher-point amplitude proof needs them.
-The fermionic layer attaches `TimedField` semantics directly to canonical external-insertion legs
-and pulls that family to mixed positions through the Common-owned equivalence, avoiding a parallel
-mixed-field-list representation. Two-point amplitudes use the same external-insertion ordering.
+`Common.timeOrderedProduct` averages equal-time products as `½(AB + ζ BA)` with exchange sign `ζ`.
+`Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder` instead sorts the `2 * E` external
+events and `n` interactions by descending time. Ties use ascending external-first rank, even for
+two-point amplitudes (`E = 1`).
+
+Common expands events into atomic legs. `orderedExternalInsertionLegField` assigns a `TimedField`
+to each canonical leg. `externalInsertionMixedTimeOrderedAtomicFieldFamily` reads these fields
+by mapping each mixed-time position back to its canonical leg. The fermionic layer supplies the
+exchange signs and thermal contractions.
 
 `componentDiagramLeg` embeds its local flattened legs back into the ambient fixed enumeration, and
 its partner-transport theorem states that this embedding intertwines the restricted and ambient
