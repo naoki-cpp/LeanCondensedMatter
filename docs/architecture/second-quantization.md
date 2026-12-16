@@ -290,7 +290,8 @@ used by later fermionic crossing/sign transport.
 For a finite graph on `External ⊕ Internal`, `externalComponentPartition` pulls back full-graph
 reachability along `Sum.inl`; internal paths still count. Its blocks correspond bijectively
 to `externallySupportedComponentParts` via `supportedComponentsEquivExternalBlocks`.
-With an external anchor, a single block is equivalent to mutual external connectivity.
+Mutual external connectivity means the partition is top. The top partition has one block
+for a nonempty external sector and no blocks for an empty sector.
 `HasNoVacuumComponent` is independent: the partition omits purely internal components.
 For two-point diagrams, parity places both external vertices in the same block.
 Diagram families use `SimpleGraph.componentPartition` and `componentBlock` for full finite
