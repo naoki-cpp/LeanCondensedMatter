@@ -482,7 +482,11 @@
     "grandCanonicalGibbsExpectation_sum_create_comp_annihilate",
     "Common.completedFiniteHilbertEquiv",
     "Common.finiteGibbsExpectation_eq_completed_of_algebraicCore",
-    "tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation"
+    "Common.one_sub_completedCoordinateProjection",
+    "Common.norm_completedCoordinateProjection",
+    "tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation",
+    "SecondQuantization.Common.CompletedSpace.Diagonal",
+    "SecondQuantization.Fermionic.CompletedSpace.ProductDomain"
   ],
   "docs/roadmaps/completed-space-and-infinite-mode.md#interacting-fock-domains-and-convergence": [
     "completedQuarticInteractionOn_algebraicCore",

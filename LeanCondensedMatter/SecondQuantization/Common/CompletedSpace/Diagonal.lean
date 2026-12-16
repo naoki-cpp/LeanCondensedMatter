@@ -46,14 +46,6 @@ theorem norm_completedBoundedDiagonalOperator_le
     ‖completedBoundedDiagonalOperator w hC hw‖ ≤ C :=
   lp.norm_mapCLM_le 2 _ hC _
 
-/-- Uniformly bounded diagonal multiplication satisfies the corresponding pointwise norm bound. -/
-theorem norm_completedBoundedDiagonalOperator_apply_le
-    (w : Config → ℂ) {C : ℝ} (hC : 0 ≤ C) (hw : ∀ c, ‖w c‖ ≤ C)
-    (ψ : CompletedFock Config) :
-    ‖completedBoundedDiagonalOperator w hC hw ψ‖ ≤ C * ‖ψ‖ :=
-  (completedBoundedDiagonalOperator w hC hw).le_of_opNorm_le
-    (norm_completedBoundedDiagonalOperator_le w hC hw) ψ
-
 /-- A uniformly bounded diagonal algebraic Fock operator acts on the dense core as its
 canonical continuous extension. No finite configuration hypothesis is needed. -/
 theorem completedBoundedDiagonalOperator_comp_algebraicToCompleted

@@ -1,6 +1,7 @@
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal
+import Mathlib.Analysis.Normed.Lp.lpSpace
+import Mathlib.Data.Finsupp.Defs
 import Mathlib.Order.Filter.Finite
 
 set_option linter.style.header false
@@ -41,21 +42,6 @@ theorem completedCoordinateProjection_apply (P : Config → Prop)
   rw [completedCoordinateProjection, completedBoundedDiagonalOperator_apply]
   by_cases h : P c <;> simp [h]
 
-/-- Coordinate projections are contractive. -/
-theorem norm_completedCoordinateProjection_le (P : Config → Prop) (ψ : CompletedFock Config) :
-    ‖completedCoordinateProjection P ψ‖ ≤ ‖ψ‖ := by
-  classical
-  simpa only [completedCoordinateProjection, one_mul] using
-    norm_completedBoundedDiagonalOperator_apply_le
-      (w := fun c : Config => if P c then 1 else 0) zero_le_one
-      (fun c => by by_cases h : P c <;> simp [h]) ψ
-
-/-- Coordinate projections are nonexpansive. -/
-theorem dist_completedCoordinateProjection_le (P : Config → Prop)
-    (ψ φ : CompletedFock Config) :
-    dist (completedCoordinateProjection P ψ) (completedCoordinateProjection P φ) ≤ dist ψ φ := by
-  simpa [dist_eq_norm, map_sub] using norm_completedCoordinateProjection_le P (ψ - φ)
-
 open scoped Classical in
 /-- A canonical basis state survives a coordinate projection exactly when its configuration
 satisfies the predicate. -/
@@ -67,19 +53,31 @@ theorem completedCoordinateProjection_basisState (P : Config → Prop)
   classical
   by_cases hc : P c <;> simp [completedCoordinateProjection, hc]
 
-/-- A coordinate projection fixes an algebraic vector whenever its mask retains every
-configuration in that vector's finite support. -/
-theorem completedCoordinateProjection_algebraicToCompleted_of_support
-    (P : Config → Prop) (x : AlgebraicFock Config)
-    (hP : ∀ c ∈ x.support, P c) :
-    completedCoordinateProjection P (algebraicToCompleted x) = algebraicToCompleted x := by
+/-- The discarded coordinates form the projection for the complementary predicate. -/
+theorem one_sub_completedCoordinateProjection (P : Config → Prop) :
+    1 - completedCoordinateProjection P = completedCoordinateProjection (fun c => ¬ P c) := by
+  apply continuousLinearMap_ext_completedBasis
+  intro c
+  by_cases h : P c <;> simp [h]
+
+open scoped Classical in
+/-- A coordinate projection has operator norm one exactly when it retains a configuration.
+An empty mask gives the zero operator, including on the empty configuration space. -/
+theorem norm_completedCoordinateProjection (P : Config → Prop) :
+    ‖completedCoordinateProjection P‖ = if ∃ c, P c then 1 else 0 := by
   classical
-  ext c
-  rw [completedCoordinateProjection_apply]
-  by_cases hc : x c = 0
-  · simp [algebraicToCompleted_apply, hc]
-  · have hpc : P c := hP c (Finsupp.mem_support_iff.mpr hc)
-    simp [algebraicToCompleted_apply, hpc]
+  split
+  next h =>
+    obtain ⟨c, hc⟩ := h
+    apply le_antisymm
+    · exact norm_completedBoundedDiagonalOperator_le (fun i => if P i then 1 else 0)
+        zero_le_one (fun i => by by_cases hi : P i <;> simp [hi])
+    · have hu := (completedHilbertBasis (Config := Config)).orthonormal.1 c
+      rw [completedHilbertBasis_apply] at hu
+      simpa [hc, hu] using (completedCoordinateProjection P).le_opNorm (completedBasisState c)
+  next h =>
+    rw [norm_eq_zero]
+    exact continuousLinearMap_ext_completedBasis fun c => by simp [not_exists.mp h c]
 
 /-- Coordinate projections converge strongly to the identity along any filter of masks
 eventually retaining each fixed configuration. The configuration type and filter index
@@ -91,13 +89,16 @@ theorem tendsto_completedCoordinateProjection_of_eventually
   classical
   apply Metric.tendsto_nhds.2
   intro ε hε
-  obtain ⟨x, hx⟩ := algebraicToCompleted_denseRange.exists_dist_lt ψ (half_pos hε)
+  obtain ⟨x, hx⟩ := algebraicToCompleted_denseRange.exists_dist_lt ψ hε
   filter_upwards [(Finset.eventually_all x.support).2 (fun c _ => hP c)] with i hi
-  have hcontract := dist_completedCoordinateProjection_le (P i) ψ (algebraicToCompleted x)
-  rw [completedCoordinateProjection_algebraicToCompleted_of_support (P i) x hi] at hcontract
-  refine (dist_triangle _ (algebraicToCompleted x) _).trans_lt ?_
-  rw [dist_comm (algebraicToCompleted x) ψ]
-  exact (add_lt_add (hcontract.trans_lt hx) hx).trans_eq (add_halves ε)
+  rw [dist_eq_norm] at hx ⊢
+  refine lt_of_le_of_lt (lp.norm_mono (by norm_num) ?_) hx
+  intro c
+  change ‖completedCoordinateProjection (P i) ψ c - ψ c‖ ≤ ‖ψ c - x c‖
+  by_cases hc : P i c
+  · simp [hc]
+  · have hz : x c = 0 := Finsupp.notMem_support_iff.mp (mt (hi c) hc)
+    simp [hc, hz]
 
 end
 end Common

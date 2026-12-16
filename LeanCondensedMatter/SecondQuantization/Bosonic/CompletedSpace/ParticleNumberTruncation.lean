@@ -54,25 +54,11 @@ arXiv:1410.0335, (2.5). -/
 theorem norm_one_sub_completedParticleNumberTruncation [Nonempty Mode] (N : ℕ) :
     ‖1 - completedParticleNumberTruncation (Mode := Mode) N‖ = 1 := by
   classical
-  have htail : 1 - completedParticleNumberTruncation (Mode := Mode) N =
-      Common.completedCoordinateProjection (fun n : Occupation Mode => N < particleNumber n) := by
-    refine ContinuousLinearMap.ext fun ψ => lp.ext (funext fun n => ?_)
-    by_cases hn : particleNumber n ≤ N
-    · simp [hn, not_lt_of_ge hn]
-    · simp [hn, lt_of_not_ge hn]
-  rw [htail]
-  apply le_antisymm
-  · exact ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun ψ => by
-      simpa using Common.norm_completedCoordinateProjection_le
-        (fun n : Occupation Mode => N < particleNumber n) ψ
-  · obtain ⟨n, hn⟩ := Classical.choice
-      (inferInstance : Nonempty (Common.ParticleNumberSector Mode (Occupation Mode) (N + 1)))
-    have hN : N < particleNumber n := Nat.lt_of_succ_le (le_of_eq hn.symm)
-    have hu := Common.completedHilbertBasis.orthonormal.1 n
-    rw [Common.completedHilbertBasis_apply] at hu
-    simpa [hN, hu] using
-      (Common.completedCoordinateProjection (fun m : Occupation Mode => N < particleNumber m)).le_opNorm
-        (Common.completedBasisState n)
+  obtain ⟨n, hn⟩ := Classical.choice
+    (inferInstance : Nonempty (Common.ParticleNumberSector Mode (Occupation Mode) (N + 1)))
+  rw [completedParticleNumberTruncation, Common.one_sub_completedCoordinateProjection,
+    Common.norm_completedCoordinateProjection]
+  exact ite_eq_left ⟨n, not_le.mpr (Nat.lt_of_succ_le (le_of_eq hn.symm))⟩
 
 end
 end Bosonic
