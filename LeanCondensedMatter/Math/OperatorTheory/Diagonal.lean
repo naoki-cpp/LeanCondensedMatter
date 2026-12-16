@@ -37,6 +37,30 @@ theorem summable_diagonalTerm (b : HilbertBasis ι ℂ H) (a : ι → ℂ)
   refine Summable.of_norm_bounded ha fun i => ?_
   simp [diagonalTerm, norm_smul, b.orthonormal.1 i]
 
+open scoped Classical in
+/-- If a bounded operator retains exactly the basis vectors selected by `P` and kills the
+rest, the selected terms of a norm-convergent diagonal series sum to its compression.
+No absolute summability of the coefficients is required. -/
+theorem hasSum_diagonalTerm_compression (b : HilbertBasis ι ℂ H)
+    {a : ι → ℂ} {A : H →L[ℂ] H} (hA : HasSum (b.diagonalTerm a) A)
+    (P : ι → Prop) (Q : H →L[ℂ] H) (hQ : ∀ i, Q (b i) = if P i then b i else 0) :
+    HasSum (fun i : {i // P i} => b.diagonalTerm a i.val) (Q * (A * Q)) := by
+  classical
+  let L := ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H) Q Q
+  apply (hasSum_subtype_iff_indicator (s := {i | P i}) (f := b.diagonalTerm a)).2
+  apply (hA.mapL L).congr_fun
+  intro i
+  apply ContinuousLinearMap.ext_on
+    (Submodule.dense_iff_topologicalClosure_eq_top.mpr b.dense_span)
+  rintro _ ⟨j, rfl⟩
+  change (if P i then b.diagonalTerm a i else 0) (b j) =
+    Q (b.diagonalTerm a i (Q (b j)))
+  by_cases hij : i = j
+  · subst j
+    by_cases hi : P i <;> simp [diagonalTerm, InnerProductSpace.rankOne_apply, hQ, hi]
+  · by_cases hi : P i <;> by_cases hj : P j <;>
+      simp [diagonalTerm, InnerProductSpace.rankOne_apply, hQ, hi, hj, b.orthonormal.2 hij]
+
 /-- The totalized diagonal operator series with coefficients `a` in the Hilbert basis `b`.
 Analytic results about its action and compactness state absolute summability explicitly. -/
 def diagonalOp (b : HilbertBasis ι ℂ H) (a : ι → ℂ) : H →L[ℂ] H :=

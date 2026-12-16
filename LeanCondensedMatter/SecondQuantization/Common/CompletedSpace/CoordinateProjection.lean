@@ -1,5 +1,6 @@
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal
-import LeanCondensedMatter.Math.OperatorTheory.Diagonal
 import Mathlib.Order.Filter.Finite
 
 set_option linter.style.header false
@@ -18,7 +19,6 @@ namespace SecondQuantization
 namespace Common
 
 open Filter Topology
-open ContinuousLinearMap
 
 noncomputable section
 
@@ -66,47 +66,6 @@ theorem completedCoordinateProjection_basisState (P : Config → Prop)
       if P c then completedBasisState c else 0 := by
   classical
   by_cases hc : P c <;> simp [completedCoordinateProjection, hc]
-
-/-- Compressing a summable diagonal series to a coordinate subset keeps exactly the
-diagonal terms indexed by that subset. This holds for any configuration predicate,
-independently of the origin of the diagonal weights. -/
-theorem completedCoordinateProjection_tsum_diagonalTerm
-    (P : Config → Prop) (a : Config → ℂ)
-    (A : CompletedFock Config →L[ℂ] CompletedFock Config)
-    (hA : HasSum
-      (fun c : Config =>
-        (completedHilbertBasis (Config := Config)).diagonalTerm a c) A) :
-    (∑' c : {c : Config // P c},
-      (completedHilbertBasis (Config := Config)).diagonalTerm a c.val) =
-      completedCoordinateProjection P * (A * completedCoordinateProjection P) := by
-  classical
-  let b := completedHilbertBasis (Config := Config)
-  let Q := completedCoordinateProjection P
-  let L : (CompletedFock Config →L[ℂ] CompletedFock Config) →L[ℂ]
-      (CompletedFock Config →L[ℂ] CompletedFock Config) :=
-    (ContinuousLinearMap.mulLeftRight ℂ
-      (CompletedFock Config →L[ℂ] CompletedFock Config)) Q Q
-  have hterm (c : Config) :
-      L (b.diagonalTerm a c) =
-        if P c then b.diagonalTerm a c else 0 := by
-    apply ContinuousLinearMap.ext
-    intro ψ
-    change Q ((b.diagonalTerm a c) (Q ψ)) =
-      (if P c then b.diagonalTerm a c else 0) ψ
-    by_cases hc : P c <;>
-      simp [HilbertBasis.diagonalTerm, InnerProductSpace.rankOne_apply, b, Q, hc,
-        inner_completedBasisState_left]
-  have hindicator :
-      HasSum (({c : Config | P c} : Set Config).indicator (b.diagonalTerm a)) (L A) := by
-    apply (hA.mapL L).congr_fun
-    intro c
-    change (if P c then b.diagonalTerm a c else 0) = L (b.diagonalTerm a c)
-    exact (hterm c).symm
-  have hsubset :
-      HasSum (fun c : {c : Config // P c} => b.diagonalTerm a c.val) (L A) :=
-    (hasSum_subtype_iff_indicator (s := {c : Config | P c})
-      (f := b.diagonalTerm a)).2 hindicator
-  exact hsubset.tsum_eq
 
 /-- A coordinate projection fixes an algebraic vector whenever its mask retains every
 configuration in that vector's finite support. -/

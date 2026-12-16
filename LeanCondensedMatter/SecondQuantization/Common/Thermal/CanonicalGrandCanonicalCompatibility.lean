@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorTheory.Diagonal
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateProjection
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalCompatibility
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonicalSectorDecomposition
@@ -101,11 +102,10 @@ theorem grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical
       by_cases hN : Nonempty (ParticleNumberSector Mode Config N)
       · let : Nonempty (ParticleNumberSector Mode Config N) := hN
         simp only [dite_eq_left hN]
-        rw [completedCoordinateProjection_tsum_diagonalTerm
-          (Config := Config)
-          (P := fun c : Config => particleNumber (Mode := Mode) c = N)
-          a ρ.op hfull]
-        exact grandCanonicalGibbsDensityOperator_compress_sector ε β μ N hsum
+        let P := fun c : Config => particleNumber (Mode := Mode) c = N
+        exact (b.hasSum_diagonalTerm_compression hfull P (completedCoordinateProjection P)
+          (fun c => by simp [b])).tsum_eq.trans
+          (grandCanonicalGibbsDensityOperator_compress_sector ε β μ N hsum)
       · let : IsEmpty (ParticleNumberSector Mode Config N) :=
           ⟨fun n => hN ⟨n⟩⟩
         simp only [dite_eq_right hN]
