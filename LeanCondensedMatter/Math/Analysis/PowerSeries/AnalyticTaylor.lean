@@ -5,6 +5,9 @@ import Mathlib.Analysis.Analytic.OfScalars
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.RingTheory.PowerSeries.Inverse
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Topology.ContinuousMap.Compact
+import Mathlib.Analysis.Normed.Operator.Mul
 
 set_option linter.style.header false
 
@@ -18,6 +21,7 @@ convergence of a quotient is assumed.
 -/
 
 open scoped BigOperators Topology
+open MeasureTheory
 
 namespace PowerSeries
 
@@ -114,6 +118,62 @@ theorem taylorSeries_finiteWeightedSum {Ω : Type*} [Fintype Ω]
   rw [← egfCoeff_taylorSeries (f ω) n]
   unfold egfCoeff
   ring
+
+/-- Integration against a continuous weight on a compact interval commutes
+with Taylor coefficient extraction when the integrand is analytic in the
+supremum-norm space of continuous functions on that interval. Pointwise
+analyticity alone is not the hypothesis. -/
+theorem coeff_taylorSeries_intervalIntegral {a b : ℝ} (hab : a ≤ b)
+    (w : ℝ → ℂ) (hw : Continuous w) (f : ℂ → ℝ → ℂ)
+    (F : ℂ → C(Set.Icc a b, ℂ)) (hF : AnalyticAt ℂ F 0)
+    (heq : ∀ z (t : Set.Icc a b), F z t = f z t) (n : ℕ) :
+    coeff n (taylorSeries (fun z => ∫ t in a..b, w t * f z t)) =
+      ∫ t in a..b, w t * coeff n (taylorSeries (fun z => f z t)) := by
+  classical
+  let T := Set.Icc a b
+  let μ : MeasureTheory.Measure T := MeasureTheory.Measure.comap Subtype.val MeasureTheory.volume
+  letI : MeasureTheory.IsFiniteMeasureOnCompacts μ :=
+    MeasureTheory.IsFiniteMeasureOnCompacts.comap' MeasureTheory.volume continuous_subtype_val
+      (MeasurableEmbedding.subtype_coe measurableSet_Icc)
+  have hint (g : C(T, ℂ)) : MeasureTheory.Integrable (fun t => g t) μ := by
+    apply (MeasureTheory.integrable_const ‖g‖).mono' g.continuous.aestronglyMeasurable
+    exact Filter.Eventually.of_forall (ContinuousMap.norm_coe_le_norm g)
+  let L : C(T, ℂ) →ₗ[ℂ] ℂ :=
+    { toFun := fun g => ∫ t, g t ∂μ
+      map_add' := fun g h => MeasureTheory.integral_add (hint g) (hint h)
+      map_smul' := fun c g => MeasureTheory.integral_smul c (fun t => g t) }
+  let I := L.mkContinuous (μ.real Set.univ) (fun g => by
+    change ‖∫ t, g t ∂μ‖ ≤ μ.real Set.univ * ‖g‖
+    rw [mul_comm]
+    exact MeasureTheory.norm_integral_le_of_norm_le_const
+      (Filter.Eventually.of_forall (ContinuousMap.norm_coe_le_norm g)))
+  let W : C(T, ℂ) := ⟨fun t => w t, hw.comp continuous_subtype_val⟩
+  let Iw := I.comp ((ContinuousLinearMap.mul ℂ C(T, ℂ)) W)
+  have hInt (z : ℂ) : (∫ t in a..b, w t * f z t) = Iw (F z) := by
+    rw [intervalIntegral.integral_of_le hab, ← MeasureTheory.integral_Icc_eq_integral_Ioc,
+      ← MeasureTheory.integral_subtype_comap measurableSet_Icc]
+    change (∫ t : T, w t * f z t ∂μ) = ∫ t : T, w t * F z t ∂μ
+    apply MeasureTheory.integral_congr_ae
+    filter_upwards [] with t
+    rw [heq z t]
+  obtain ⟨p, r, hp⟩ := hF
+  have hI : HasFPowerSeriesAt (Iw ∘ F) (Iw.compFormalMultilinearSeries p) 0 :=
+    ⟨r, Iw.comp_hasFPowerSeriesOnBall hp⟩
+  rw [show (fun z => ∫ t in a..b, w t * f z t) = Iw ∘ F from funext hInt,
+    taylorSeries_eq_mk_of_hasFPowerSeriesAt hI, coeff_mk,
+    intervalIntegral.integral_of_le hab, ← MeasureTheory.integral_Icc_eq_integral_Ioc,
+    ← MeasureTheory.integral_subtype_comap measurableSet_Icc]
+  change (∫ t : T, w t * p.coeff n t ∂μ) =
+    ∫ t : T, w t * coeff n (taylorSeries (fun z => f z t)) ∂μ
+  apply MeasureTheory.integral_congr_ae
+  filter_upwards [] with t
+  apply congrArg (fun c : ℂ => w t * c)
+  let e : C(T, ℂ) →L[ℂ] ℂ := ContinuousMap.evalCLM ℂ t
+  have hEval : HasFPowerSeriesAt (fun z => f z t) (e.compFormalMultilinearSeries p) 0 := by
+    rw [show (fun z => f z t) = e ∘ F from funext fun z => (heq z t).symm]
+    exact ⟨r, e.comp_hasFPowerSeriesOnBall hp⟩
+  rw [taylorSeries_eq_mk_of_hasFPowerSeriesAt hEval, coeff_mk]
+  rfl
 
 end
 
