@@ -6,7 +6,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryT
 set_option linter.style.header false
 
 /-!
-# Field-vertex Dyson coefficient expansion and continuity
+# Field-vertex Dyson coefficient expansion
 
 This module evaluates the Common field-vertex Dyson coefficient expansion against an arbitrary
 finite occupation-basis Gibbs energy. The physical interaction-picture evolution retains
@@ -22,25 +22,6 @@ namespace Fermionic
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 /-! ## Expanding `dysonCoeff` of a finite field interaction into a vertex-label sum -/
-
-omit [LinearOrder Mode] [Fintype Mode] in
-/-- **Continuity in `σ`, at fixed `k n'`, of a matrix coefficient of
-`Common.interactionPicture (fermionEnergy ε) V σ * Common.dysonCoeff (fermionEnergy ε) V n σ`.**
-This is the general finite-mode continuity interface obtained from
-`Common.continuous_matrixCoeff_interactionPicture`,
-`Common.continuous_matrixCoeff_dysonCoeff`, and `Common.matrixCoeff_comp`; it is retained
-for downstream arguments that need continuity
-of an interaction-picture operator composed with a Dyson coefficient. -/
-theorem continuous_matrixCoeff_interactionPicture_comp_dysonCoeff [Finite Mode] (ε : Mode → ℝ)
-    (V : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) (n : ℕ)
-    (k n' : Occupation Mode) :
-    Continuous (fun σ : ℝ => Common.matrixCoeff
-      (Common.interactionPicture (fermionEnergy ε) V σ * Common.dysonCoeff (fermionEnergy ε) V n σ) k n') := by
-  letI := Fintype.ofFinite Mode
-  simp_rw [Common.matrixCoeff_comp]
-  exact continuous_finsetSum _ fun j _ =>
-    (Common.continuous_matrixCoeff_interactionPicture (fermionEnergy ε) V k j).mul
-      (Common.continuous_matrixCoeff_dysonCoeff (fermionEnergy ε) V n j n')
 
 /-- The field-vertex Dyson coefficient expansion against a finite Gibbs expectation with arbitrary
 configuration energy. Dyson evolution continues to use the physical `fermionEnergy ε`;
