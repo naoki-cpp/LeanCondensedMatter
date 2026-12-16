@@ -53,7 +53,7 @@ theorem finiteGibbsExpectation_eq_sum (energy : Config → ℝ) (β : ℝ)
       ∑ n : Config, (eigenbasisGibbsProbability energy β n : ℂ) * matrixCoeff A n n := by
   have h := hasSum_eigenbasisGibbsDensityOperator_expectation finiteHilbertBasis energy β
     (eigenbasisGibbsSummable_of_finite energy β) (finiteHilbertOperatorAlgEquiv A)
-  simpa only [finiteHilbertBasis_apply, inner_finiteHilbertOperator_basisState, tsum_fintype] using
+  simpa only [finiteHilbertBasis_apply, inner_finiteHilbertOperator_basisState, tsum_fintype] using!
     h.tsum_eq.symm
 
 end
