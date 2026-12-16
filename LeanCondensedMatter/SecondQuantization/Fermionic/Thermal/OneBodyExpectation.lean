@@ -44,16 +44,9 @@ theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantiz
       ∑ i, inner ℂ (Common.finiteHilbertOrthonormalBasis i)
         (A (Common.finiteHilbertOrthonormalBasis i)) *
         (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) := by
-  classical
   obtain ⟨B, rfl⟩ := Common.finiteHilbertOperatorAlgEquiv.surjective A
   rw [finiteSecondQuantization_ofAlgebraic]
-  have coeff (i : Mode) : inner ℂ (Common.finiteHilbertOrthonormalBasis i)
-      (Common.finiteHilbertOperatorAlgEquiv B (Common.finiteHilbertOrthonormalBasis i)) =
-        B (Finsupp.single i 1) i := by
-    simpa only [Common.matrixCoeff, Common.basisState, Common.finiteHilbertOrthonormalBasis_apply,
-      Common.finiteHilbertBasisState, EuclideanSpace.basisFun_apply, EuclideanSpace.inner_single_left,
-      map_one, one_mul] using Common.finiteHilbertOperator_basis_apply B i i
-  simp only [coeff]
+  simp only [Common.finiteHilbertOrthonormalBasis_apply, Common.inner_finiteHilbertOperator_basisState]
   change Common.finiteGibbsExpectation
     (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
     (AlgebraicFock.occupationConjugate

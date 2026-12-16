@@ -47,11 +47,8 @@ theorem finiteHilbertOrthonormalBasis_apply (n : Config) :
 
 @[simp]
 theorem finiteHilbertBasis_apply (n : Config) :
-    finiteHilbertBasis (Config := Config) n = finiteHilbertBasisState n := by
-  have h := congrFun
-    (OrthonormalBasis.coe_toHilbertBasis
-      (finiteHilbertOrthonormalBasis (Config := Config))) n
-  simpa [finiteHilbertBasis, finiteHilbertOrthonormalBasis_apply] using h
+    finiteHilbertBasis (Config := Config) n = finiteHilbertBasisState n :=
+  congrFun (OrthonormalBasis.coe_toHilbertBasis (finiteHilbertOrthonormalBasis (Config := Config))) n
 
 /-- The canonical linear equivalence from algebraic Fock vectors to the finite Hilbert realization. -/
 noncomputable def finiteHilbertFockEquiv :
@@ -94,6 +91,14 @@ theorem finiteHilbertOperator_basis_apply
     finiteHilbertOperatorAlgEquiv A (finiteHilbertBasisState n) m = matrixCoeff A m n := by
   rw [finiteHilbertOperator_basisState]
   rfl
+
+/-- The matrix element of a transported operator in the canonical Hilbert basis is its
+algebraic Fock coefficient. -/
+theorem inner_finiteHilbertOperator_basisState
+    (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (m n : Config) :
+    inner ℂ (finiteHilbertBasisState m) (finiteHilbertOperatorAlgEquiv A (finiteHilbertBasisState n)) =
+      matrixCoeff A m n :=
+  (EuclideanSpace.basisFun_inner Config ℂ _ m).trans (finiteHilbertOperator_basis_apply A m n)
 
 end
 end Common
