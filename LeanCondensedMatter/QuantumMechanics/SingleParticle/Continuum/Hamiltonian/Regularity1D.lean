@@ -156,6 +156,7 @@ theorem continuumH2LaplacianPMap1D_eq_compOnNaturalDomain :
   intro x hx hy
   have h₁ : x ∈ continuumSobolevDomain1D 1 := continuumH2Domain1D_le_H1 hx
   have h₂ := continuumH1Derivative1D_mem_H1_of_H2 ⟨x, hx⟩
+  rw [continuumH2LaplacianPMap1D_apply]
   exact (LinearPMap.compOnNaturalDomain_apply continuumH1Derivative1D
     continuumH1Derivative1D hy h₁ h₂).symm
 

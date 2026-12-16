@@ -98,25 +98,29 @@ private theorem continuumH1Derivative_memSobolev_zero
       (l2ToTemperedDistribution1D (ψ : ContinuumL2Wavefunction1D)) := ψ.property
   simpa using hψ.lineDerivOp (m := (1 : ℝ))
 
+-- Keep the construction of the linear action behind a semireducible definition.
+private noncomputable def continuumH1DerivativeAction1D :
+    continuumSobolevDomain1D 1 →ₗ[ℂ] ContinuumL2Wavefunction1D :=
+  (LinearEquiv.ofInjective l2ToTemperedDistribution1D.toLinearMap
+    l2ToTemperedDistribution1D_injective).symm.toLinearMap.comp
+    (((LineDeriv.lineDerivOpCLM ℂ 𝓢'(ℝ, ℂ) (1 : ℝ)).toLinearMap.comp
+      (l2ToTemperedDistribution1D.toLinearMap.comp (continuumSobolevDomain1D 1).subtype)).codRestrict
+        l2ToTemperedDistribution1D.toLinearMap.range (by
+          intro ψ
+          obtain ⟨φ, hφ⟩ := TemperedDistribution.memSobolev_zero_iff.mp
+            (continuumH1Derivative_memSobolev_zero ψ)
+          apply LinearMap.mem_range.mpr
+          refine ⟨φ, ?_⟩
+          change l2ToTemperedDistribution1D φ =
+            ∂_{(1 : ℝ)} (l2ToTemperedDistribution1D (ψ : ContinuumL2Wavefunction1D))
+          simpa [l2ToTemperedDistribution1D] using hφ.symm))
+
 /-- The first distributional derivative on the Sobolev domain of order one, with its unique
 `L²` representative. The derivative along the unit real direction is the spatial derivative. -/
 noncomputable abbrev continuumH1Derivative1D :
     ContinuumL2Wavefunction1D →ₗ.[ℂ] ContinuumL2Wavefunction1D where
   domain := continuumSobolevDomain1D 1
-  toFun :=
-    (LinearEquiv.ofInjective l2ToTemperedDistribution1D.toLinearMap
-      l2ToTemperedDistribution1D_injective).symm.toLinearMap.comp
-      (((LineDeriv.lineDerivOpCLM ℂ 𝓢'(ℝ, ℂ) (1 : ℝ)).toLinearMap.comp
-        (l2ToTemperedDistribution1D.toLinearMap.comp (continuumSobolevDomain1D 1).subtype)).codRestrict
-          l2ToTemperedDistribution1D.toLinearMap.range (by
-            intro ψ
-            obtain ⟨φ, hφ⟩ := TemperedDistribution.memSobolev_zero_iff.mp
-              (continuumH1Derivative_memSobolev_zero ψ)
-            apply LinearMap.mem_range.mpr
-            refine ⟨φ, ?_⟩
-            change l2ToTemperedDistribution1D φ =
-              ∂_{(1 : ℝ)} (l2ToTemperedDistribution1D (ψ : ContinuumL2Wavefunction1D))
-            simpa [l2ToTemperedDistribution1D] using hφ.symm))
+  toFun := continuumH1DerivativeAction1D
 
 /-- The derivative represents the distributional derivative, not a selected classical derivative. -/
 theorem l2ToTemperedDistribution1D_continuumH1Derivative1D
@@ -220,8 +224,8 @@ The reducible structure exposes the domain without unfolding the derivative cons
 noncomputable abbrev continuumH2LaplacianPMap1D :
     ContinuumL2Wavefunction1D →ₗ.[ℂ] ContinuumL2Wavefunction1D where
   domain := continuumH2Domain1D
-  toFun := continuumH1Derivative1D.toFun.comp
-    ((continuumH1Derivative1D.toFun.comp
+  toFun := continuumH1DerivativeAction1D.comp
+    ((continuumH1DerivativeAction1D.comp
       (Submodule.inclusion continuumH2Domain1D_le_H1)).codRestrict
         (continuumSobolevDomain1D 1) continuumH1Derivative1D_mem_H1_of_H2)
 
@@ -230,16 +234,21 @@ theorem continuumH2LaplacianPMap1D_domain :
     continuumH2LaplacianPMap1D.domain = continuumH2Domain1D :=
   rfl
 
+/-- The Laplacian acts by two successive first weak derivatives on its `H²` domain. -/
+theorem continuumH2LaplacianPMap1D_apply (ψ : continuumH2Domain1D) :
+    continuumH2LaplacianPMap1D ψ =
+      continuumH1Derivative1D
+        ⟨continuumH1Derivative1D ⟨ψ.val, continuumH2Domain1D_le_H1 ψ.property⟩,
+          continuumH1Derivative1D_mem_H1_of_H2 ψ⟩ :=
+  rfl
+
 /-- The iterated weak derivative represents the distributional Laplacian. -/
 theorem l2ToTemperedDistribution1D_continuumH2Laplacian1D
     (ψ : continuumH2Domain1D) :
     l2ToTemperedDistribution1D (continuumH2LaplacianPMap1D ψ) =
       Δ (l2ToTemperedDistribution1D (ψ : ContinuumL2Wavefunction1D)) := by
-  change l2ToTemperedDistribution1D
-    (continuumH1Derivative1D
-      ⟨continuumH1Derivative1D ⟨ψ.val, continuumH2Domain1D_le_H1 ψ.property⟩,
-        continuumH1Derivative1D_mem_H1_of_H2 ψ⟩) = _
-  rw [l2ToTemperedDistribution1D_continuumH1Derivative1D]
+  rw [continuumH2LaplacianPMap1D_apply,
+    l2ToTemperedDistribution1D_continuumH1Derivative1D]
   change ∂_{(1 : ℝ)} (l2ToTemperedDistribution1D
     (continuumH1Derivative1D ⟨ψ.val, continuumH2Domain1D_le_H1 ψ.property⟩)) = _
   rw [l2ToTemperedDistribution1D_continuumH1Derivative1D,
