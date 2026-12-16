@@ -274,12 +274,20 @@ covariance from a hopping-preserving configuration symmetry. For a planar rotati
 with nonzero sine, `ConductivityTensor.planarRotationInvariant_iff_isPlanarIsotropic`
 identifies that constraint with equal longitudinal and opposite off-diagonal
 components. This covers three-, four- and sixfold rotations. A half-turn alone
-imposes no constraint, and no proper rotation excludes Hall response. For two
-polar slots in the same planar frame, the Hall part is an alternating form and
-congruence scales its single coefficient by the determinant. A hopping-preserving
-unitary reflection therefore forces it to vanish at finite observation time,
-including the mixed contact. This is not a rule for different representations
-or for antiunitary symmetries.
+imposes no constraint. A hopping-preserving unitary reflection in the plane
+forces the finite-time Hall component to vanish, including the mixed contact.
+
+At fixed external controls, [Seemann et al., Eqs. (37)–(40)](https://arxiv.org/pdf/1507.04947#page=6)
+give the same polar action on both charge-current slots, with a slot exchange
+for an antiunitary symmetry. With `R` the transpose of their coordinate matrix,
+`IsPlanarSymmetry` requires `R σ Rᵀ = σ` or `R σ Rᵀ = σᵀ`, respectively, not a
+complex adjoint. By Mathlib's `Matrix.det_fin_two`, congruence multiplies the
+alternating part by the **planar** determinant. Hence a family admits a tensor
+with nonzero Hall part iff every unitary action has determinant +1 and every
+antiunitary action has determinant −1 (`exists_nonzero_planar_hall_iff`).
+A mirror combined with time reversal can therefore allow Hall response.
+This is compatibility, not a microscopic realization of antiunitary covariance
+or a rule for unequal slot representations.
 
 ## Static response and regularization boundary
 

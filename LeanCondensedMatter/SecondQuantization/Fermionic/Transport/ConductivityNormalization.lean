@@ -251,7 +251,7 @@ theorem finiteTimeCrystalConductivity_hallComponent_eq_zero_of_reflection
   have hdet : R.det = -1 := by
     rw [hR, LinearMap.det_toMatrix]
     exact hReflection
-  exact σ.hallComponent_eq_zero_of_planar_congruence R
+  exact σ.hallComponent_eq_zero_of_planar_symmetry R false
     (by rw [hdet]; norm_num)
     (finiteTimeCrystalConductivity_pointGroup X g b volume system K q β ω η T hT hHamiltonian hLift)
 
