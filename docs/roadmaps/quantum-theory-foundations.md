@@ -169,12 +169,13 @@ basis vector once. Write `Z` for their sum. Absolute integrability of the
 energy under the normalized weights yields the
 [entropy identity](../../LeanCondensedMatter/QuantumTheory/Gibbs/EigenbasisEntropy.lean).
 
-At `β > 0` the [variational bound](../../LeanCondensedMatter/QuantumTheory/Gibbs/DistributionVariational.lean)
-gives `⟨E⟩ − S/β ≥ −log Z/β` for normalized distributions with
-`∑ᵢ pᵢ |Eᵢ| < ∞`, not for arbitrary quantum states. The Shannon entropy
-`S` is then finite. The normalized Gibbs weights attain the bound uniquely
-if they have finite absolute mean energy.
-For `β = 1` and `Eₙ = log(n log² n)`, `n ≥ 2`, their mean energy diverges
+For `β > 0` consider [diagonal distributions](../../LeanCondensedMatter/QuantumTheory/Gibbs/DistributionVariational.lean)
+with `∑ᵢ pᵢ |Eᵢ| < ∞`, not arbitrary quantum states. Their Helmholtz free
+energy is bounded below **iff** `Z` converges: finite-support Gibbs laws
+test every finite partial sum. In that case all competitors have finite
+Shannon entropy, and the infimum is `−log Z/β`. It is attained **iff**
+the Gibbs law itself has finite absolute mean energy, and then uniquely.
+For `β = 1` and `Eₙ = log(n log² n)`, `n ≥ 2`, the Gibbs mean energy diverges
 like `∑ 1/(n log n)` despite finite `Z`.
 
 See [heat operators](operator-algebra.md#heat-operators-and-gibbs-states)
