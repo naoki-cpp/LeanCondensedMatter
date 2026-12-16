@@ -71,12 +71,8 @@ noncomputable def algebraicToCompleted :
     AlgebraicFock Config →ₗ[ℂ] CompletedFock Config where
   toFun x :=
     ⟨fun c => x c, (memℓp_zero x.hasFiniteSupport).of_exponent_ge zero_le⟩
-  map_add' x y := by
-    ext c
-    rfl
-  map_smul' a x := by
-    ext c
-    rfl
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
 
 @[simp]
 theorem algebraicToCompleted_apply (x : AlgebraicFock Config) (c : Config) :
@@ -88,22 +84,15 @@ theorem algebraicToCompleted_basisState (c : Config) :
     algebraicToCompleted (basisState c) = completedBasisState c := by
   classical
   ext d
-  by_cases h : d = c
-  · subst d
-    simp [algebraicToCompleted, basisState, completedBasisState,
-      Finsupp.single_apply, lp.single_apply]
-  · have hcd : c ≠ d := Ne.symm h
-    simp [algebraicToCompleted, basisState, completedBasisState,
-      Finsupp.single_apply, lp.single_apply, h, hcd, Pi.single_eq_of_ne]
+  simp [basisState, completedBasisState, Finsupp.single_apply, lp.single_apply,
+    Pi.single_apply, eq_comm]
 
 /-- The algebraic-to-completed inclusion loses no finite-support vector. -/
 theorem algebraicToCompleted_injective :
     Function.Injective
       (algebraicToCompleted : AlgebraicFock Config → CompletedFock Config) := by
   intro x y hxy
-  apply Finsupp.ext
-  intro c
-  exact congrArg (fun z : CompletedFock Config => z c) hxy
+  exact Finsupp.ext fun c => congrArg (fun z : CompletedFock Config => z c) hxy
 
 /-- Finite-support algebraic Fock vectors are dense in the completed `ℓ²` space. -/
 theorem algebraicToCompleted_denseRange :
@@ -117,12 +106,8 @@ theorem algebraicToCompleted_denseRange :
   rw [map_sum]
   apply Finset.sum_congr rfl
   intro c _hc
-  rw [map_smul, algebraicToCompleted_basisState]
-  ext d
-  by_cases h : d = c
-  · subst d
-    simp [completedBasisState, lp.single_apply]
-  · simp [completedBasisState, lp.single_apply, h, Pi.single_eq_of_ne]
+  rw [map_smul, algebraicToCompleted_basisState, completedBasisState, ← lp.single_smul,
+    smul_eq_mul, mul_one]
 
 /-- Continuous linear maps out of completed Fock space are determined by their values on the dense
 finite-support algebraic core. -/
@@ -143,18 +128,10 @@ theorem continuousLinearMap_ext_completedBasis
     {A B : CompletedFock Config →L[ℂ] E}
     (h : ∀ c : Config, A (completedBasisState c) = B (completedBasisState c)) :
     A = B := by
-  apply continuousLinearMap_ext_algebraicCore
-  intro x
-  have hcore :
-      A.toLinearMap.comp algebraicToCompleted =
-        B.toLinearMap.comp algebraicToCompleted := by
-    apply linearMap_ext_basisState
-    intro c
-    change A (algebraicToCompleted (basisState c)) =
-      B (algebraicToCompleted (basisState c))
-    rw [algebraicToCompleted_basisState]
-    exact h c
-  exact congrArg (fun f : AlgebraicFock Config →ₗ[ℂ] E => f x) hcore
+  apply ContinuousLinearMap.ext_on
+    (Submodule.dense_iff_topologicalClosure_eq_top.mpr completedHilbertBasis.dense_span)
+  rintro _ ⟨c, rfl⟩
+  exact h c
 
 /-- Intertwining of bounded completed products with algebraic products on the dense
 Fock core. The configuration set is arbitrary; no thermal or particle-statistics data is required. -/
@@ -165,14 +142,9 @@ theorem completedProduct_comp_algebraicToCompleted_of_core
     (hU : U.toLinearMap.comp algebraicToCompleted = algebraicToCompleted.comp B) :
     (T * U).toLinearMap.comp algebraicToCompleted =
       algebraicToCompleted.comp (A * B) := by
-  apply LinearMap.ext
-  intro x
-  change T (U (algebraicToCompleted x)) = algebraicToCompleted (A (B x))
-  exact (congrArg T (congrArg
-    (fun f : AlgebraicFock Config →ₗ[ℂ] CompletedFock Config => f x) hU)).trans
-    (congrArg (fun f : AlgebraicFock Config →ₗ[ℂ] CompletedFock Config =>
-      f (B x)) hT)
-
+  change T.toLinearMap.comp (U.toLinearMap.comp algebraicToCompleted) = _
+  rw [hU, ← LinearMap.comp_assoc, hT]
+  rfl
 
 end
 end Common

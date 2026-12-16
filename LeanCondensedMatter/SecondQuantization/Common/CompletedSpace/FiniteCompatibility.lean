@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator
 import Mathlib.Analysis.Normed.Lp.LpEquiv
@@ -34,8 +35,7 @@ algebraic-to-finite-Hilbert equivalence. -/
 theorem completedFiniteHilbertEquiv_algebraicToCompleted
     (x : AlgebraicFock Config) :
     completedFiniteHilbertEquiv (Config := Config) (algebraicToCompleted x) =
-      finiteHilbertFockEquiv x := by
-  ext c
+      finiteHilbertFockEquiv x :=
   rfl
 
 /-- The completed configuration basis is exactly the finite Hilbert basis after transport through
@@ -47,7 +47,6 @@ theorem completedFiniteHilbertEquiv_basisState (c : Config) :
   rw [← algebraicToCompleted_basisState,
     completedFiniteHilbertEquiv_algebraicToCompleted]
   exact finiteHilbertFockEquiv_basisState c
-
 
 /-- A bounded completed operator agreeing with an algebraic endomorphism on the
 finite-support core is the finite-Hilbert realization transported back to completed space. -/
@@ -70,10 +69,7 @@ theorem completedOperator_eq_transport_of_algebraicCore
       (finiteHilbertFockEquiv x)))) = T (algebraicToCompleted x)
   rw [LinearEquiv.symm_apply_apply]
   rw [← completedFiniteHilbertEquiv_algebraicToCompleted, e.symm_apply_apply]
-  have h := congrArg
-    (fun f : AlgebraicFock Config →ₗ[ℂ] CompletedFock Config => f x) hcore
-  change T (algebraicToCompleted x) = algebraicToCompleted (A x) at h
-  exact h.symm
+  exact (LinearMap.congr_fun hcore x).symm
 
 end
 end Common

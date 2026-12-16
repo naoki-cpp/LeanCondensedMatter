@@ -1,3 +1,5 @@
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.DiagonalAnalytic
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution
 
