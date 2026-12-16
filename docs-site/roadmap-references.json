@@ -596,13 +596,13 @@
     "conductivityFamily_reverse_iff",
     "conductivityFamily_isOnsagerReciprocal_iff",
     "displacementForceResponse_reverse",
-    "eventually_hallComponent_ne_zero",
     "Transport.Core.ConductivityTensor",
     "QuantumTheory.LinearResponse.Frequency.FiniteTime",
     "SecondQuantization.Fermionic.Transport.ConductivityNormalization",
     "QuantumTheory.LinearResponse.TimeReversal",
     "Transport.OnsagerCasimir",
-    "Models.OrbitalTransport.TwoSite"
+    "Models.OrbitalTransport.TwoSite",
+    "Models.MagneticTriangle"
   ],
   "docs/roadmaps/transport.md#orbital-currents-and-local-balance": [
     "Models.OrbitalTransport.TwoSite",

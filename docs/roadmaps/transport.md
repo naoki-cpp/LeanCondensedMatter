@@ -90,16 +90,17 @@ distinguish two source conventions:
   The [two-site orbital example](../../LeanCondensedMatter/Models/OrbitalTransport/TwoSite.lean)
   realizes that parity product, not a transverse Hall coefficient.
 
-**Open magnetic benchmark.** Use a spinless triangle at `(0,0),(1,0),(0,1)`,
-with cyclic shift `U|j⟩ = |j+1 mod 3⟩`. In units `q = ℏ = 1` take
-`H = −(exp(iφ)U + exp(−iφ)U†)` at `φ = ±π/6`. Complex conjugation reverses
-the loop phase `3φ`. With diagonal coordinates `Xᵢ`, derive `Jᵢ = i[H,Xᵢ]`
-and the Peierls contacts `i[−Jⱼ,Xᵢ]`; verify their reversal laws. In the
-normalized uniform state prove `⟨[Jₓ,Jᵧ]⟩ = ±i√3` with the sign of `φ`.
-Then apply `eventually_hallComponent_ne_zero` and signed exchange to obtain
-a nonzero, reversal-odd Hall component for short positive observation times
-with `(ω,η) ≠ (0,0)`, not a DC coefficient. A spin-½ extension must implement
-`Θ² = −I`; planar Hall resistivity needs a magnetization model and tensor inversion.
+**Magnetic triangle.** The [spinless three-site model](../../LeanCondensedMatter/Models/MagneticTriangle.lean)
+uses positions (0,0), (1,0), (0,1) and cyclic hopping −z. In units q = ℏ = 1,
+the currents are i[H,Xᵢ] and the contacts i[−Jⱼ,Xᵢ]. In the stationary pure
+state (1,1,1)/√3, the mean current commutator is z² − conj(z)², hence
+±i√3 at z = (√3 ± i)/2. The same commutator has zero expectation in
+the maximally mixed state. The Hall component is odd under conjugation of z
+and nonzero for all sufficiently short positive windows at these two phases
+when (ω,η) ≠ (0,0).
+This is not a DC limit. Mathlib's matrix/Euclidean equivalence realizes
+operators; antiunitary conjugation here acts entrywise, without transposition.
+A spin-½ example with Θ² = −I and a resistivity model remain open.
 
 ## Orbital currents and local balance
 

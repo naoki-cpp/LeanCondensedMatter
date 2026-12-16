@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
+import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean
 import LeanCondensedMatter.QuantumTheory.AngularMomentum
 import LeanCondensedMatter.QuantumTheory.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.Gibbs.State
@@ -262,32 +263,6 @@ theorem orbitalDipoleDerivative_eq (Δ t : ℝ) :
 /-- The one-particle Hilbert realization of the two real orbitals at two sites. -/
 abbrev OneParticleSpace := EuclideanSpace ℂ (Fin 4)
 
-/-- Spinless time reversal is coordinatewise complex conjugation in the
-real-orbital basis. -/
-private noncomputable def timeReversal : OneParticleSpace ≃ₗᵢ⋆[ℂ] OneParticleSpace where
-  toLinearEquiv :=
-    let e := WithLp.linearEquiv 2 ℂ (Fin 4 → ℂ)
-    (e.trans (starLinearEquiv ℂ)).trans e.symm
-  norm_map' := by
-    intro x
-    change ‖(WithLp.toLp 2 (fun i => star (x i)) : OneParticleSpace)‖ = ‖x‖
-    simp [EuclideanSpace.norm_eq]
-
-/-- Coordinate conjugation acts on the matrix realization by entrywise
-conjugation (not adjunction). -/
-private theorem conjugate_matrixOperator (A B : OrbitalMatrix)
-    (h : ∀ i j, star (A i j) = B i j) :
-    timeReversal.conjugateOperator ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) A) = (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) B := by
-  apply ContinuousLinearMap.ext
-  intro x
-  apply PiLp.ext
-  intro i
-  change star (∑ j, A i j * star (x j)) = ∑ j, B i j * x j
-  rw [star_sum]
-  apply Finset.sum_congr rfl
-  intro j hj
-  rw [star_mul, star_star, h i j, mul_comm]
-
 private noncomputable def system (Δ t : ℝ) : BoundedFreeSystem OneParticleSpace where
   hamiltonian := ⟨(Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (hamiltonian Δ t), by
     apply IsSelfAdjoint.map (Matrix.toEuclideanCLM :
@@ -297,10 +272,10 @@ private noncomputable def system (Δ t : ℝ) : BoundedFreeSystem OneParticleSpa
   hbar_pos := by norm_num
 
 private theorem hamiltonian_reverse (Δ t : ℝ) :
-    timeReversal.conjugateOperator (system Δ t).hamiltonian.1 =
+    (EuclideanSpace.coordinateConjugation (Fin 4)).conjugateOperator (system Δ t).hamiltonian.1 =
       (system Δ t).hamiltonian.1 := by
-  change timeReversal.conjugateOperator ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (hamiltonian Δ t)) = _
-  apply conjugate_matrixOperator
+  change (EuclideanSpace.coordinateConjugation (Fin 4)).conjugateOperator ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (hamiltonian Δ t)) = _
+  apply EuclideanSpace.coordinateConjugation_toEuclideanCLM
   intro i j
   fin_cases i <;> fin_cases j <;> simp [hamiltonian, crystalField, hopping]
 
@@ -318,11 +293,11 @@ private noncomputable def displacement (i : Fin 2) : Observable OneParticleSpace
       simp [displacementMatrix, chargeProjectorZero, localOrbitalMoment_entries]⟩
 
 private theorem displacement_reverse (i : Fin 2) :
-    timeReversal.conjugateOperator (displacement i).1 =
+    (EuclideanSpace.coordinateConjugation (Fin 4)).conjugateOperator (displacement i).1 =
       Complex.ofReal (if i = 0 then (1 : ℝ) else -1) • (displacement i).1 := by
   unfold displacement
   rw [← map_smul]
-  apply conjugate_matrixOperator
+  apply EuclideanSpace.coordinateConjugation_toEuclideanCLM
   intro a b
   fin_cases i <;> fin_cases a <;> fin_cases b <;>
     simp [displacementMatrix, chargeProjectorZero, localOrbitalMoment_entries]
@@ -353,11 +328,11 @@ noncomputable def reciprocityData (Δ t β : ℝ) :
   system_hbar := fun _ => rfl
   density := fun _ => gibbsState (system Δ t).hamiltonian β
   density_stationary := fun _ => (gibbsState_invariant (system Δ t).hamiltonian
-    timeReversal (hamiltonian_reverse Δ t) β).1
-  timeReversal := timeReversal
+    (EuclideanSpace.coordinateConjugation (Fin 4)) (hamiltonian_reverse Δ t) β).1
+  timeReversal := EuclideanSpace.coordinateConjugation (Fin 4)
   hamiltonian_reverse := fun _ => hamiltonian_reverse Δ t
   density_reverse := fun _ => (gibbsState_invariant (system Δ t).hamiltonian
-    timeReversal (hamiltonian_reverse Δ t) β).2
+    (EuclideanSpace.coordinateConjugation (Fin 4)) (hamiltonian_reverse Δ t) β).2
   observable := fun _ => displacement
   parity := fun i => if i = 0 then 1 else -1
   parity_sign := by intro i; split_ifs <;> simp
