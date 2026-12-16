@@ -369,7 +369,8 @@ theorem coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries
       ∫ t in (0 : ℝ)..β, w t * PowerSeries.coeff n
         (connectedBilinearObservableDysonSeries ε β μ t 0 g leftKernel rightKernel) := by
   dsimp only
-  rw [Common.coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace _ _ _ _ hβ w hw n]
+  rw [(Common.analyticAt_and_coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace
+    _ _ _ _ hβ w hw n).2]
   apply intervalIntegral.integral_congr
   intro t ht
   rw [Set.uIcc_of_le hβ] at ht
