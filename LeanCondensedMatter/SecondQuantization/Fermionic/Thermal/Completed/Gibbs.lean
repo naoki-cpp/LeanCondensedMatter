@@ -1,5 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators
 

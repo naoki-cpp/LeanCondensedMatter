@@ -1,5 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalPartition
-import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 
 set_option linter.style.header false
 

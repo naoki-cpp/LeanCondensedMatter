@@ -1,6 +1,8 @@
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateProjection
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalCompatibility
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonicalSectorDecomposition
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
 
 set_option linter.style.header false
 

@@ -225,6 +225,9 @@ and finite algebraic-Fock adapters should import
 `SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge`. The
 finite/completed expectation identity is in
 `SecondQuantization.Common.Thermal.FiniteCompletedGibbsCompatibility`.
+`SecondQuantization.Common.Thermal.PartitionFunction` supplies both ensembles'
+scalar sums to `GrandCanonicalSectorDecomposition`. Neither module imports the
+full-Fock Gibbs density in `SecondQuantization.Common.Thermal.GrandCanonical`.
 A future genuinely narrower public thermal package should be driven by
 a documented consumer need, not by an import-count target.
 
