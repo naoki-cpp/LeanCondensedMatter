@@ -4,6 +4,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordina
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion
 import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 set_option linter.style.header false
 
@@ -350,6 +351,31 @@ theorem taylorSeries_analyticConnectedTwoInsertionTrace_eq_connectedBilinearObse
       connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel := by
   rw [Common.taylorSeries_analyticConnectedTwoInsertionTrace _ _ _ _ h0 horder hβ,
     connectedBilinearObservableDysonSeries_eq_traceSeries ε β μ τ τ' h0 horder hβ]
+
+
+/-- The imaginary-time weighted response coefficient is obtained by
+integrating the connected linked-cluster diagram coefficient. This
+includes the positive bosonic Matsubara phase as a continuous weight. -/
+theorem coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries
+    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
+    (g : Common.QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ)
+    (w : ℝ → ℂ) (hw : Continuous w) (n : ℕ) :
+    let energy := fermionEnergy (fun k => ε k - μ)
+    let V := Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g
+    let A := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 leftKernel)
+    let B := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 rightKernel)
+    PowerSeries.coeff n (PowerSeries.taylorSeries (fun z =>
+      ∫ t in (0 : ℝ)..β, w t *
+        Common.analyticConnectedTwoInsertionTrace energy V A B β t 0 z)) =
+      ∫ t in (0 : ℝ)..β, w t * PowerSeries.coeff n
+        (connectedBilinearObservableDysonSeries ε β μ t 0 g leftKernel rightKernel) := by
+  dsimp only
+  rw [Common.coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace _ _ _ _ hβ w hw n]
+  apply intervalIntegral.integral_congr
+  intro t ht
+  rw [Set.uIcc_of_le hβ] at ht
+  rw [taylorSeries_analyticConnectedTwoInsertionTrace_eq_connectedBilinearObservableDysonSeries
+    ε β μ t 0 le_rfl ht.1 ht.2 g leftKernel rightKernel]
 
 /-- The normalized single-observable diagram series is the Taylor series
 of its actual thermal expectation at zero insertion time. In particular
