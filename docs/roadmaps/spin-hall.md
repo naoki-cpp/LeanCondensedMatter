@@ -31,6 +31,21 @@ not a scalar on Fock space. To drop that term from the retarded kernel,
 show that this occupation commutes with both the free Hamiltonian and the
 block-diagonal source.
 
+**Uniform spin torque.** For a parabolic band with zero exchange splitting
+and linear Rashba coupling, [`hasDerivAt_inPlaneSpin`](../../LeanCondensedMatter/Models/RashbaExchange/SpinTorque.lean)
+gives the full-Fock identity for either in-plane direction `i`:
+
+```text
+d⟨S_i⟩/dt = −(2 m_eff α/ℏ) ⟨J_i^z⟩,    J_i^z = dΓ({v_i,S_z}/2).
+```
+
+Here the left side uses total spin. The mass must be nonzero, and additional
+Hamiltonian terms must commute with this spin component. For a spin-independent potential
+`V ⊗ I`, even one mixing momenta anisotropically, `conventionalSpinCurrent_eq_zero_of_stationarySpin`
+proves that constant `⟨S_i⟩` forces zero conventional current when `α ≠ 0`.
+This finite version of [Chalaev–Loss, Eqs. (42)–(45)](https://arxiv.org/pdf/cond-mat/0407342#page=5)
+does not prove relaxation to stationarity, a DC limit or cancellation of a proper current.
+
 **Position obstruction.** At fixed momentum `Tr v_i = 2 p_i/m_eff`, whereas
 a matrix commutator is traceless.
 [`no_pointwise_rashba_position_of_nonzero_parabolic_velocity`](../../LeanCondensedMatter/Models/RashbaExchange/VelocityPositionObstruction.lean)
@@ -149,13 +164,9 @@ The entrywise Lean identification and formal certificate remain open.
    [proper-current sign rule](https://arxiv.org/pdf/cond-mat/0503505#page=2).
 3. **Disorder.** Construct the ladder from a specified impurity covariance,
    justify resummation and reproduce [short-range vertex cancellation](https://doi.org/10.1103/PhysRevB.70.041303).
-   Test any anisotropic ladder against [Chalaev–Loss, Eqs. (42)–(45)](https://arxiv.org/pdf/cond-mat/0407342#page=5).
-   For a parabolic 2DEG with only linear Rashba coupling `α ≠ 0` and a static
-   scalar potential, `d⟨S_y⟩/dt = −(2 m_eff α/ℏ) ⟨J_y^z⟩` for the uniform
-   conventional current. Stationary spin forces zero current even for forward
-   scattering. This does not cover exchange torque, AC response or the proper
-   current. Compare disorder ranges in a [cubic Rashba model](https://arxiv.org/pdf/cond-mat/0510815#page=5),
-   not as a counterexample to the linear identity.
+   Check that any anisotropic ladder respects the uniform spin-torque identity
+   above; forward scattering alone cannot evade stationary cancellation.
+   Compare disorder ranges separately in a [cubic Rashba model](https://arxiv.org/pdf/cond-mat/0510815#page=5).
 4. **Extrinsic response.** In a finite spin-dependent impurity model,
    distinguish an asymmetric scattering probability from a lateral shift
    per event. Compute [skew and side-jump currents](https://arxiv.org/pdf/cond-mat/0505535#page=3)

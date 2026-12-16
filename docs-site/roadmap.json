@@ -733,7 +733,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Finite momentum grid: conventional current with supplied variation. Finite lattice: spin-displacement current, contact and positive-rate Lehmann conductivity"
+          "scope": "Finite grid: conventional current with supplied variation; stationary-spin cancellation for nonzero pure linear Rashba coupling and spin-independent disorder. Finite lattice: spin-displacement current, contact and positive-rate Lehmann conductivity"
         },
         {
           "status": "idea",
