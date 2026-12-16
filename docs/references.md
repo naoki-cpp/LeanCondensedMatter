@@ -960,7 +960,9 @@ The sources below identify mathematical results, physical modeling choices and n
 
 - **Teschl.** [Mathematical Methods in Quantum Mechanics](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf).
   - **Basis and significance:** Section 2.2 defines D(AB)={x∈D(B):Bx∈D(A)} and adjoints by Hilbert pairing, motivating explicit domain membership for compositions.
+    Eqs. (3.18) and (3.33) identify the norm and cyclic L² representative of a spectral multiplier applied to a vector.
   - **Scope and assumptions:** Products and sums may fail to be densely defined or self-adjoint; adjoint rules can be inclusions.
+    The heat proof uses only continuous real functions of the bounded positive resolvent. Its heat multiplier vanishes only at zero on the nonnegative axis, preserving the kernel.
 
 - **Teschl.** [Ordinary Differential Equations and Dynamical Systems](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf).
   - **Basis and significance:** Section 3.1 gives the exponential solution of a constant-coefficient scalar linear ODE. Lipschitz uniqueness identifies a differentiable orbit with this solution.

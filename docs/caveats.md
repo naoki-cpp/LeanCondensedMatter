@@ -43,8 +43,12 @@ applies.
   `gibbsOp hamiltonian β = exp (-β hamiltonian)` is invertible. If it is compact, the identity is compact and the
   Hilbert space is finite-dimensional, so the public bounded `gibbsState` API states
   `FiniteDimensional ℂ H` directly. An infinite-dimensional pure-point Gibbs density
-  can instead be built from summable Boltzmann weights and a Hilbert basis; deriving
-  a heat operator from a general unbounded Hamiltonian still needs domain-aware theory.
+  can instead be built from summable Boltzmann weights and a Hilbert basis.
+  For a lower-bounded self-adjoint partial operator and `β > 0`,
+  [`LinearPMap.heatOperator_injective`](../LeanCondensedMatter/Math/OperatorTheory/Unbounded/Heat.lean)
+  needs neither an eigenbasis nor trace class. Injectivity does not imply bounded
+  invertibility: on unit eigenvectors with energies tending to infinity, the
+  output norms `exp(−βE)` tend to zero.
 
 - **Von Neumann entropy may be infinite.** A trace-one positive operator can have a summable
   eigenvalue sequence while `∑ -λ log λ` diverges. The canonical entropy is therefore `ENNReal`-

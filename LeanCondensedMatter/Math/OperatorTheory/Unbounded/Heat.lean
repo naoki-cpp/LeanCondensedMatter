@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolvent
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
+import LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Tactic.Linarith
@@ -141,28 +141,36 @@ theorem heatOperator_add
       heatResolventFunction_of_nonpos _ hβ (le_of_not_gt hp),
       heatResolventFunction_of_nonpos _ hγ (le_of_not_gt hp), mul_zero]
 
-/-- On a nontrivial Hilbert space the heat operator is nonzero,
-including when the Hamiltonian has no eigenvectors. -/
+/-- The heat operator is injective, even if zero is an accumulation point
+of the resolvent spectrum. This does not assert bounded invertibility. -/
+theorem heatOperator_injective
+    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) (hβ : 0 < β) :
+    Function.Injective (heatOperator A hA hm hβ) := by
+  let R := lowerResolvent A hA (sub_one_lt m) hm
+  have hR : 0 ≤ R := ContinuousLinearMap.nonneg_iff_isPositive.mpr
+    (lowerResolvent_isPositive hA (sub_one_lt m) hm)
+  apply (injective_iff_map_eq_zero _).mpr
+  intro x hx
+  have hz := (ContinuousLinearMap.cfc_apply_eq_zero_iff hR.isSelfAdjoint x
+    (continuous_heatResolventFunction (m - 1) β).continuousOn).mp hx
+  have hid := ContinuousLinearMap.cfc_apply_eq_zero_iff hR.isSelfAdjoint x
+    (f := fun t => t) continuousOn_id
+  rw [cfc_id' ℝ R hR.isSelfAdjoint] at hid
+  apply (map_eq_zero_iff R (lowerResolvent_injective hA (sub_one_lt m) hm)).mp
+  apply hid.mpr
+  apply hz.mono
+  intro r hr
+  by_contra h
+  have hp := lt_of_le_of_ne' (spectrum_nonneg_of_nonneg hR r.property) h
+  rw [heatResolventFunction_of_pos _ hβ hp] at hr
+  exact (Real.exp_pos _).ne' hr
+
+/-- On a nontrivial Hilbert space the heat operator is nonzero. -/
 theorem heatOperator_ne_zero [Nontrivial H]
     (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) (hβ : 0 < β) :
-    heatOperator A hA hm hβ ≠ 0 := by
-  let R := lowerResolvent A hA (sub_one_lt m) hm
-  have hi := lowerResolvent_injective hA (sub_one_lt m) hm
-  have hR : R ≠ 0 := by
-    intro h
-    obtain ⟨x, hx⟩ := exists_ne (0 : H)
-    apply hx
-    apply hi
-    change R x = R 0
-    simp [h]
-  have hr := CStarAlgebra.norm_mem_spectrum_of_nonneg R
-    (ContinuousLinearMap.nonneg_iff_isPositive.mpr (lowerResolvent_isPositive hA (sub_one_lt m) hm))
-  have h := norm_apply_le_norm_cfc (heatResolventFunction (m - 1) β) R hr
-    (continuous_heatResolventFunction _ _).continuousOn
-    (lowerResolvent_isPositive hA (sub_one_lt m) hm).isSelfAdjoint
-  rw [heatResolventFunction_of_pos _ hβ (norm_pos_iff.mpr hR), Real.norm_eq_abs,
-    abs_of_pos (Real.exp_pos _)] at h
-  exact norm_pos_iff.mp (lt_of_lt_of_le (Real.exp_pos _) h)
+    heatOperator A hA hm hβ ≠ 0 :=
+  fun h => LinearMap.ne_zero_of_injective (f := (heatOperator A hA hm hβ).toLinearMap)
+    (heatOperator_injective hA hm hβ) (congrArg ContinuousLinearMap.toLinearMap h)
 
 end
 
