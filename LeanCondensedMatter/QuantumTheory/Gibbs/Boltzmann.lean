@@ -116,13 +116,13 @@ theorem eigenbasisPartitionFunction_pos [Nonempty ι] (E : ι → ℝ) (β : ℝ
     (fun j => eigenbasisBoltzmannWeight_nonneg E β j) i
     (eigenbasisBoltzmannWeight_pos E β i)
 
-/-- The normalized Gibbs probability of an energy level. -/
+/-- A Gibbs probability when the partition sum converges. If it diverges,
+Lean's real `tsum` gives zero, so these values do not form a probability law. -/
 noncomputable def eigenbasisGibbsProbability (E : ι → ℝ) (β : ℝ) (i : ι) : ℝ :=
   (eigenbasisPartitionFunction E β)⁻¹ * eigenbasisBoltzmannWeight E β i
 
 
-/-- The normalized Gibbs distribution is insensitive to a common energy
-offset whenever the Boltzmann weights are defined. -/
+/-- A common energy offset preserves the weight formula, even before summability is known. -/
 theorem eigenbasisGibbsProbability_add_const (E : ι → ℝ) (β c : ℝ) (i : ι) :
     eigenbasisGibbsProbability (fun j => E j + c) β i =
       eigenbasisGibbsProbability E β i := by

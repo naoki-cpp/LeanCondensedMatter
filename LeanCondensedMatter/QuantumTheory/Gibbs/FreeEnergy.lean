@@ -9,10 +9,9 @@ import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral
 /-!
 # Helmholtz free-energy inequality
 
-For any density operator, bounded Hamiltonian, and positive inverse temperature, the Helmholtz free
-energy is bounded below by the free energy determined by the real trace of `e^{-βH}`.
-Saturation determines the diagonal Gibbs weights, trace saturation, and equality in the
-spectral Jensen inequality.
+On a nonzero finite-dimensional space, the entropy bound holds for all real β.
+For β > 0 it gives the Helmholtz lower bound `−log Z / β`. Equality forces
+the diagonal Gibbs weights, trace saturation and equality in spectral Jensen.
 -/
 
 namespace QuantumTheory
