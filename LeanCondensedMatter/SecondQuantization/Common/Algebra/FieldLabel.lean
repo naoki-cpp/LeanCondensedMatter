@@ -5,7 +5,6 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Algebra.BigOperators.Fin
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
-import Mathlib.Analysis.Complex.Exponential
 
 set_option linter.style.header false
 
@@ -37,11 +36,6 @@ namespace FieldLabel
 def energyShift (ε : Mode → ℝ) : FieldLabel Mode → ℝ
   | .creation i => ε i
   | .annihilation i => -ε i
-
-/-- The free Gibbs rotation factor, independent of the ladder representation and statistics. -/
-noncomputable def kmsFactor (ε : Mode → ℝ) (β : ℝ) : FieldLabel Mode → ℂ
-  | .annihilation i => Complex.exp ((β : ℂ) * (ε i : ℂ))
-  | .creation i => Complex.exp (-(β : ℂ) * (ε i : ℂ))
 
 /-- The mixed ζ-brackets have coefficients δᵢⱼ for `[aᵢ, aⱼ†]ζ` and −ζδᵢⱼ for `[aᵢ†, aⱼ]ζ`. -/
 noncomputable def exchangeValue [DecidableEq Mode] (s : Statistics) :

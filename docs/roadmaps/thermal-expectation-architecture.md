@@ -67,7 +67,8 @@ must rotate and have scalar brackets with the other three.
 order. `indexedPeel_sum_eq_firstPair` converts the weighted exchange terms to
 contractions at the actual tail positions. See [Gaudin (1960), Eqs. (2)–(3)](https://doi.org/10.1016/0029-5582%2860%2990285-6).
 
-For a field with real energy shift `Δ` and rotation factor `r = exp(−βΔ)`, the
+For a field of energy shift `Δ` under the Gibbs generator `K`,
+`FieldLabel.kmsFactor` in `Common.Thermal.Occupation` gives `r = exp(−βΔ)`. The
 scalar multiplier is `r/(r − ζ) = 1/(1 − ζ exp(βΔ))`. In
 `Common.normalizedTsumTrace_comp_eq_div_of_qCommutator` the rotated double
 series must be summable and both the partition trace and the exchange

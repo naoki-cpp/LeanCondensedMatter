@@ -59,9 +59,11 @@ theorem grandCanonicalGibbsDensityOperator_comp_operator
           (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).op) := by
   cases C with
   | creation i =>
-      exact grandCanonicalGibbsDensityOperator_comp_create ε β μ hsum i
+      simpa only [operator_create, Common.FieldLabel.kmsFactor, Common.FieldLabel.energyShift,
+        Complex.ofReal_neg, Complex.ofReal_mul, neg_mul] using grandCanonicalGibbsDensityOperator_comp_create ε β μ hsum i
   | annihilation i =>
-      exact grandCanonicalGibbsDensityOperator_comp_annihilate ε β μ hsum i
+      simpa only [operator_annihilate, Common.FieldLabel.kmsFactor, Common.FieldLabel.energyShift,
+        mul_neg, neg_neg, Complex.ofReal_mul] using grandCanonicalGibbsDensityOperator_comp_annihilate ε β μ hsum i
 
 /-- Uniform completed CAR: the anticommutator of any two thermal ladder operators is their scalar
 coefficient times the identity. -/
