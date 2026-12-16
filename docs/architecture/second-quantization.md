@@ -497,9 +497,10 @@ The charged-field phase shift cancels in the neutral bubble; the separate fermio
 Fourier representation, metallic RA-only approximation, and interacting response are
 not established by this finite identity.
 `Fermionic.Diagrammatics.BilinearObservable` owns the associated normalized connected Dyson
-series and finite weighted configuration sum. `BilinearObservableThermal` identifies its constant
-coefficient with the stable time-ordered free Gibbs correlation; this does not establish interacting
-convergence. The basis-coordinate insertion theorem accepts an arbitrary one-particle linear map.
+series and finite weighted configuration sum. For finite modes and `0 ≤ τ′ ≤ τ ≤ β`,
+`BilinearObservableThermal` identifies the free constant term and proves convergence to the
+interacting correlation near zero coupling. The basis-coordinate insertion theorem accepts an
+arbitrary one-particle linear map.
 
 The generic bounded one-body response module does not assume a current-density convention.
 The symmetrized velocity current `1/2 {v,m}` is a downstream realization, while corrected,

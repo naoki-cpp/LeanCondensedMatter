@@ -86,8 +86,9 @@ only `{0,1} | {2,3}` from the four-field partition sum
 identifies the free Gibbs cumulant at order zero.
 
 **Normalization and imaginary-time response.**
-`taylorSeries_analyticConnectedTwoInsertionTrace_eq_connectedBilinearObservableDysonSeries`
-identifies the analytic quotient and connected subtraction near zero coupling.
+`hasFPowerSeriesAt_connectedBilinearObservableDysonSeries` and
+`hasFPowerSeriesAt_normalizedSingleObservableDysonSeries` prove local convergence to
+the connected two-point trace and the one-point expectation at zero time, respectively.
 The interval coefficient-exchange API uses Mathlib's analytic composition with continuous
 linear maps and the Banach algebra of continuous functions on a compact interval.
 `analyticAt_and_coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace` applies

@@ -130,15 +130,13 @@ theorem coeff_taylorSeries_peierlsThermalResponse
   have hf : AnalyticAt ℂ f 0 :=
     (Common.analyticAt_and_coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace
       energy V A B hβ.le w hw n).1
-  have hh : AnalyticAt ℂ h 0 :=
-    Common.analyticAt_analyticNormalizedOneInsertionTrace energy V D hβ.le
-  rw [PowerSeries.taylorSeries_add hf hh, map_add]
+  have hh := hasFPowerSeriesAt_normalizedSingleObservableDysonSeries ε β μ hβ.le g d
+  rw [PowerSeries.taylorSeries_add hf hh.analyticAt, map_add]
   exact congrArg₂ (· + ·)
     (coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries
       ε β μ hβ.le g a c w hw n)
     (congrArg (fun S : PowerSeries ℂ => PowerSeries.coeff n S)
-      (taylorSeries_analyticNormalizedOneInsertionTrace_eq_normalizedSingleObservableDysonSeries
-        ε β μ hβ.le g d))
+      (PowerSeries.hasFPowerSeriesAt_coeff_iff.mp hh).2)
 
 end
 
