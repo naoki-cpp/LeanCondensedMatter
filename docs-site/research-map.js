@@ -163,17 +163,19 @@ export function renderResearchMap(hierarchy, {
   hoverLabel.hidden = true;
   const choices = element("div", "research-map-choices");
   choices.hidden = true;
-  function showChoices(points, y) {
-    choices.hidden = true;
-    hoverLabel.hidden = !points.length;
-    hovered = points[0] ?? null;
+  function showChoices(points, y, region) {
+    hovered = points[0];
     draw();
-    if (points.length < 2) return;
     hoverLabel.hidden = true;
-    choices.replaceChildren(button("Close ×", () => { hovered = null; draw(); }));
-    for (const point of points.slice(0, 12)) {
-      const option = button(point.entry.name.split(".").at(-1), () => openPoint(point, true));
-      option.append(element("small", "", point.entry.kind + " · " + point.entry.name));
+    const header = element("div", "choice-header");
+    header.append(element("strong", "", points.length + " nearby declarations"),
+      button("Close ×", () => { hovered = null; draw(); }));
+    choices.replaceChildren(header);
+    if (region) choices.append(button("Zoom into " + region.name, () => openRegion(region)));
+    for (const point of points) {
+      const parts = point.entry.name.split(".");
+      const option = button(parts.pop(), () => openPoint(point, true));
+      option.append(element("small", "", [point.entry.kind, parts.join(".")].filter(Boolean).join(" · ")));
       choices.append(option);
     }
     choices.style.top = y > height / 2 ? "8px" : "auto";
@@ -616,10 +618,12 @@ export function renderResearchMap(hierarchy, {
   }, (factor, clientX, clientY) => zoomBy(factor, ...coords({ clientX, clientY })));
 
   let touch = false;
+  let tapStart;
   canvas.addEventListener("pointerdown", (event) => {
     touch = event.pointerType === "touch";
     if (!event.isPrimary || event.button !== 0) return;
     drag = null;
+    tapStart = touch ? coords(event) : null;
     if (touch && !navigation.canPanTouch) return;
     stopCamera();
     canvas.style.cursor = "";
@@ -669,6 +673,7 @@ export function renderResearchMap(hierarchy, {
   });
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
     canvas.addEventListener(type, (event) => {
+      if (type === "pointercancel") tapStart = null;
       if (drag?.id !== event.pointerId) return;
       canvas.classList.remove("is-dragging");
       if (type === "pointercancel") drag = null;
@@ -677,17 +682,19 @@ export function renderResearchMap(hierarchy, {
   canvas.addEventListener("click", (event) => {
     if (drag?.moved) { drag = null; return; }
     drag = null;
-    const [x, y] = coords(event);
+    const finger = event.pointerType === "touch" || touch;
+    const [x, y] = (finger && tapStart) || coords(event);
+    tapStart = null;
     const frame = scene.frame(navigation);
-    const target = frame.target(x, y);
-    if (!aggregate && (event.pointerType === "touch" || touch)) {
+    if (!aggregate && finger) {
       const rect = canvas.getBoundingClientRect();
       const points = frame.nearby(x, y, rect.width / width, rect.height / height);
-      if (!target.region || target.region.points.length === 1 && points.length) {
-        showChoices(points, y);
-        return;
-      }
+      if (points.length === 1) return openPoint(points[0], true);
+      if (points.length > 1) return showChoices(points, y, frame.regionAt(x, y));
+      hovered = null;
+      draw();
     }
+    const target = frame.target(x, y);
     if (target.region) openRegion(target.region);
     else if (target.point) openPoint(target.point, true);
   });

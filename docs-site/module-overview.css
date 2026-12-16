@@ -133,6 +133,18 @@
   overflow-wrap: anywhere;
   font: 500 1rem/1.35 var(--ui-font);
 }
+.research-map-choices .choice-header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 12px;
+  background: var(--map-surface);
+  color: var(--map-muted);
+  font: .85rem var(--ui-font);
+}
+.research-map-choices .choice-header button { width: auto; white-space: nowrap; }
 .research-map-choices small { display: block; color: var(--map-muted); }
 @media (any-pointer: coarse) {
   .research-map-hover { min-height: 48px; max-width: 94%; padding: 12px; }
