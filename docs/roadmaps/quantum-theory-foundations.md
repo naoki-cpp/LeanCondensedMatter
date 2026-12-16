@@ -10,7 +10,9 @@ space. Observables are bounded self-adjoint operators. The
 assign probability `Tr(ρ P(B))` to a measurable event `B` of a positive
 operator-valued measure (POVM) and evolve `ρ` to `U ρ U†` for unitary `U`.
 The construction checks that conjugation preserves the state conditions;
-the probability and evolution rules themselves are inputs.
+the probability and evolution rules themselves are [physical inputs](../architecture/quantum-density-theory.md#physical-postulate-boundary).
+The roadmap's `proved` status refers to the formal construction and checked
+consequences, not a proof of the physical postulates.
 
 ## Bounded one-particle dynamics
 
