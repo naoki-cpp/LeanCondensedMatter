@@ -950,6 +950,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Permutation sign is inversion parity. For order-preserving shuffles only cross-block inversions contribute.
   - **Scope and assumptions:** Counting both orientations of a position pair double counts; general q-weights need their own convention.
 
+- **Tong.** [Quantum Field Theory, §3.7.1](https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S3.html).
+  - **Basis and significance:** Eq. (3.304) separates vacuum bubbles from diagrams in which each component meets an external leg. This is the support criterion for the vacuum-free factor.
+  - **Scope and assumptions:** The scalar quartic example does not require all external legs to be mutually connected. The support bijection alone does not establish amplitude factorization or convergence.
+
 - **Polyak.** [Feynman diagrams for pedestrians and mathematicians](https://arxiv.org/abs/math/0406251).
   - **Basis and significance:** Sections 2.6–2.8 distinguish pairing from incidence, retain tadpoles and parallel lines (Fig. 1b), and characterize non-vacuum diagrams by the presence of an ordered leg in each component.
   - **Scope and assumptions:** The examples in §§2.6–2.7 are cubic and §2.8 permits other internal valences. A simple graph records connectivity, not the paired legs needed for amplitudes and symmetry factors.

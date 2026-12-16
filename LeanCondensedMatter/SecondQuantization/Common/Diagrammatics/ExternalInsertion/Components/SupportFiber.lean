@@ -21,7 +21,7 @@ pieces reconstruct the original diagram, and reachability is preserved within
 both sides. The external-bearing piece has no vacuum components, but need not
 be fully connected. This is the combinatorial boundary for vacuum-bubble
 cancellation in normalized correlators; see David Tong, *Quantum Field Theory*,
-§3.7.1 (https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S3.html).
+§3.7.1, Eq. (3.304) (https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S3.html).
 Fixing the support subset yields a fiber equivalence with the vacuum-free external
 piece and an arbitrary quartic complement; finite sums use this same equivalence.
 -/
@@ -100,7 +100,6 @@ theorem ExternalInsertionDiagram.assembleExternalVacuum_pairing
         ext.pairing vac.pairing :=
   ExternalInsertionDiagram.ofData_pairing _ _ _
 
-
 theorem ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_mem
     {S T : Finset (Fin N)} (h : T ⊆ S)
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
@@ -108,10 +107,8 @@ theorem ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_mem
     (v : ↥S) (hv : (v : Fin N) ∈ T) :
     (ExternalInsertionDiagram.assembleExternalVacuum h ext vac).vertexLabel v =
       ext.vertexLabel ⟨v, hv⟩ := by
-  change Sum.elim ext.vertexLabel vac.vertexLabel ((subsetSumSdiffEquiv h).symm v) = _
-  have he : (subsetSumSdiffEquiv h).symm v = Sum.inl ⟨v, hv⟩ :=
-    (subsetSumSdiffEquiv h).injective (by rw [Equiv.apply_symm_apply, subsetSumSdiffEquiv_inl_apply])
-  exact congrArg (Sum.elim ext.vertexLabel vac.vertexLabel) he
+  exact congrArg (Sum.elim ext.vertexLabel vac.vertexLabel)
+    ((subsetSumSdiffEquiv h).symm_apply_apply (Sum.inl ⟨v.1, hv⟩))
 
 theorem ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_not_mem
     {S T : Finset (Fin N)} (h : T ⊆ S)
@@ -120,12 +117,8 @@ theorem ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_not_mem
     (v : ↥S) (hv : (v : Fin N) ∉ T) :
     (ExternalInsertionDiagram.assembleExternalVacuum h ext vac).vertexLabel v =
       vac.vertexLabel ⟨v, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩ := by
-  change Sum.elim ext.vertexLabel vac.vertexLabel ((subsetSumSdiffEquiv h).symm v) = _
-  have he : (subsetSumSdiffEquiv h).symm v =
-      Sum.inr ⟨v, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩ :=
-    (subsetSumSdiffEquiv h).injective (by rw [Equiv.apply_symm_apply, subsetSumSdiffEquiv_inr_apply])
-  exact congrArg (Sum.elim ext.vertexLabel vac.vertexLabel) he
-
+  exact congrArg (Sum.elim ext.vertexLabel vac.vertexLabel)
+    ((subsetSumSdiffEquiv h).symm_apply_apply (Sum.inr ⟨v.1, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩))
 
 /-- Reassembling disjoint external-support and vacuum diagrams multiplies their local
 interaction-vertex weights, independently of the pairings or particle statistics. -/
@@ -192,20 +185,6 @@ private noncomputable def supportVertexEquiv (h : T ⊆ S) :
   (Equiv.sumAssoc (Fin (2 * E)) ↥T ↥(S \ T)).trans
     (Equiv.sumCongr (Equiv.refl (Fin (2 * E))) (subsetSumSdiffEquiv h))
 
-/-- The external-bearing vertex inclusion leaves external vertices unchanged and
-includes retained interaction vertices in the ambient slot set. -/
-@[simp]
-private theorem supportVertexEquiv_inl (h : T ⊆ S) (x : ExternalInsertionVertex E T) :
-    supportVertexEquiv h (Sum.inl x) =
-      (match x with
-      | Sum.inl e => Sum.inl e
-      | Sum.inr v => Sum.inr ⟨v.1, h v.2⟩) := by
-  cases x with
-  | inl e => rfl
-  | inr v =>
-      change (Sum.inr (subsetSumSdiffEquiv h (Sum.inl v)) : ExternalInsertionVertex E S) = _
-      rw [subsetSumSdiffEquiv_inl_apply]
-
 /-- Left legs retain the corresponding vertices under the splitting. -/
 private theorem supportVertex_of_left_leg (h : T ⊆ S)
     (i : Fin (2 * (2 * T.card + E))) :
@@ -223,10 +202,7 @@ private theorem supportVertex_of_right_leg (h : T ⊆ S)
         (externalInsertionSupportLegEquiv (E := E) h (Sum.inr i)) =
       supportVertexEquiv (E := E) h (Sum.inr i.1) := by
   rcases i with ⟨v, l⟩
-  change externalInsertionVertexOfLeg
-      (externalInsertionSupportLegEquiv (E := E) h (Sum.inr ⟨v, l⟩)) =
-      (Sum.inr (subsetSumSdiffEquiv h (Sum.inr v)) : ExternalInsertionVertex E S)
-  rw [subsetSumSdiffEquiv_inr_apply, externalInsertionSupportLegEquiv_right_interaction]
+  rw [externalInsertionSupportLegEquiv_right_interaction]
   exact externalInsertionVertexOfLeg_interactionLeg (E := E) _ l
 
 /-- A split whose left legs are precisely those incident to externally
@@ -256,40 +232,23 @@ private theorem ExternalInsertionDiagram.pairing_isSplit_externallySupportedInte
   classical
   let U := externallySupportedInteractionPart d.vertexGraph
   let hU : U ⊆ S := externallySupportedInteractionPart_subset d.vertexGraph
-  let split := externalInsertionSupportLegEquiv (E := E) hU
   apply pairing_isSplit_of_externalComponent d.pairing
-    (externalInsertionVertexOfLeg (E := E)) split
+    (externalInsertionVertexOfLeg (E := E)) (externalInsertionSupportLegEquiv (E := E) hU)
+  let split := externalInsertionSupportLegEquiv (E := E) hU
   intro leg
   obtain ⟨x, rfl⟩ := split.surjective leg
   rcases x with i | ⟨v, l⟩
-  · constructor
-    · intro _
-      change ComponentMeetsExternal
-        (d.vertexGraph.componentBlock (externalInsertionVertexOfLeg
-          (externalInsertionSupportLegEquiv (E := E) hU (Sum.inl i))))
-      rw [supportVertex_of_left_leg, supportVertexEquiv_inl]
-      cases externalInsertionVertexOfLeg i with
-      | inl e => exact ⟨e, d.vertexGraph.self_mem_componentBlock (Sum.inl e)⟩
-      | inr w =>
-          exact (mem_externallySupportedInteractionPart d.vertexGraph
-            ⟨w.1, hU w.2⟩).1 w.2
-    · intro _
-      exact ⟨i, rfl⟩
-  · constructor
-    · rintro ⟨i, hi⟩
-      cases split.injective hi
-    · intro hmeet
-      exfalso
-      change ComponentMeetsExternal
-        (d.vertexGraph.componentBlock (externalInsertionVertexOfLeg
-          (externalInsertionSupportLegEquiv (E := E) hU (Sum.inr ⟨v, l⟩)))) at hmeet
-      rw [supportVertex_of_right_leg] at hmeet
-      change ComponentMeetsExternal
-        (d.vertexGraph.componentBlock (Sum.inr (subsetSumSdiffEquiv hU (Sum.inr v)))) at hmeet
-      rw [subsetSumSdiffEquiv_inr_apply] at hmeet
-      exact (Finset.mem_sdiff.mp v.2).2
-        ((mem_externallySupportedInteractionPart d.vertexGraph
-          ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩).2 hmeet)
+  · refine iff_of_true ⟨i, rfl⟩ ?_
+    rw [supportVertex_of_left_leg]
+    cases externalInsertionVertexOfLeg i with
+    | inl e => exact ⟨e, d.vertexGraph.self_mem_componentBlock (Sum.inl e)⟩
+    | inr w => exact (mem_externallySupportedInteractionPart d.vertexGraph
+        ⟨w.1, hU w.2⟩).1 w.2
+  · refine iff_of_false (by rintro ⟨i, hi⟩; cases split.injective hi) ?_
+    rw [supportVertex_of_right_leg]
+    exact fun hmeet => (Finset.mem_sdiff.mp v.2).2
+      ((mem_externallySupportedInteractionPart d.vertexGraph
+        ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩).2 hmeet)
 
 variable (h : T ⊆ S)
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
@@ -305,22 +264,9 @@ private noncomputable def supportVertexGraphIso :
     intro u v
     simp only [ExternalInsertionDiagram.vertexGraph, ExternalInsertionDiagram.assembleExternalVacuum_pairing]
     exact (PairingOn.vertexGraphOfSplitIso (externalInsertionSupportLegEquiv (E := E) h)
-    ext.pairing vac.pairing
-    (externalInsertionVertexOfLeg (E := E) (S := T)) Sigma.fst
-    (supportVertexEquiv h) (externalInsertionVertexOfLeg (E := E) (S := S))
-    (fun i => supportVertex_of_left_leg h i)
-    (fun i => supportVertex_of_right_leg h i)).map_rel_iff'
-
-/-- Reachability in the external-bearing piece is reflected by the disjoint graph sum. -/
-private theorem supportVertex_reachable_iff (x y : ExternalInsertionVertex E T) :
-    (ExternalInsertionDiagram.assembleExternalVacuum h ext vac).vertexGraph.Reachable
-        (supportVertexEquiv h (Sum.inl x))
-        (supportVertexEquiv h (Sum.inl y)) ↔
-      ext.vertexGraph.Reachable x y := by
-  change (ExternalInsertionDiagram.assembleExternalVacuum h ext vac).vertexGraph.Reachable
-      ((supportVertexGraphIso h ext vac) (Sum.inl x))
-      ((supportVertexGraphIso h ext vac) (Sum.inl y)) ↔ _
-  simp only [SimpleGraph.Iso.reachable_iff, SimpleGraph.reachable_sum_inl_iff]
+      ext.pairing vac.pairing (externalInsertionVertexOfLeg (E := E) (S := T)) Sigma.fst
+      (supportVertexEquiv h) (externalInsertionVertexOfLeg (E := E) (S := S))
+      (supportVertex_of_left_leg h) (supportVertex_of_right_leg h)).map_rel_iff'
 
 /-- Assembly preserves exactly the interaction slots of the external piece that
 are connected to external vertices, independently of its vacuum-freeness. -/
@@ -331,56 +277,28 @@ private theorem ExternalInsertionDiagram.externallySupportedInteractionPart_asse
     externallySupportedInteractionPart (ExternalInsertionDiagram.assembleExternalVacuum h ext vac).vertexGraph =
       externallySupportedInteractionPart ext.vertexGraph := by
   classical
-  let d := ExternalInsertionDiagram.assembleExternalVacuum h ext vac
+  let φ := supportVertexGraphIso h ext vac
   ext v
-  constructor
-  · intro hv
-    have hvS : v ∈ S := (externallySupportedInteractionPart_subset d.vertexGraph) hv
-    let vS : ↥S := ⟨v, hvS⟩
-    obtain ⟨e, he⟩ := (mem_externallySupportedInteractionPart d.vertexGraph vS).1 hv
-    have hr : d.vertexGraph.Reachable (Sum.inl e) (Sum.inr vS) :=
-      (d.vertexGraph.mem_componentBlock (Sum.inr vS) (Sum.inl e)).1 he
-    by_cases hvT : v ∈ T
-    · let vT : ↥T := ⟨v, hvT⟩
-      apply (mem_externallySupportedInteractionPart ext.vertexGraph vT).2
-      refine ⟨e, (ext.vertexGraph.mem_componentBlock (Sum.inr vT) (Sum.inl e)).2 ?_⟩
-      apply (supportVertex_reachable_iff h ext vac (Sum.inl e) (Sum.inr vT)).1
-      simpa [supportVertexEquiv, vS, vT] using hr
-    · let w : ↥(S \ T) := ⟨v, Finset.mem_sdiff.mpr ⟨hvS, hvT⟩⟩
-      exfalso
-      apply SimpleGraph.not_reachable_sum_inl_inr
-        (G := ext.vertexGraph) (H := vac.vertexGraph) (Sum.inl e) w
-      apply (SimpleGraph.Iso.reachable_iff
-        (φ := supportVertexGraphIso h ext vac)
-        (u := Sum.inl (Sum.inl e)) (v := Sum.inr w)).mp
-      change d.vertexGraph.Reachable
-        (supportVertexEquiv h (Sum.inl (Sum.inl e)))
-        (supportVertexEquiv h (Sum.inr w))
-      simpa [supportVertexEquiv, vS, w] using hr
-  · intro hv
-    have hvT := (externallySupportedInteractionPart_subset ext.vertexGraph) hv
-    let vT : ↥T := ⟨v, hvT⟩
-    let vS : ↥S := ⟨v, h hvT⟩
-    obtain ⟨e, he⟩ := (mem_externallySupportedInteractionPart ext.vertexGraph vT).1 hv
-    have hr : d.vertexGraph.Reachable (Sum.inl e) (Sum.inr vS) := by
-      simpa [d, supportVertexEquiv] using
-        (supportVertex_reachable_iff h ext vac (Sum.inl e) (Sum.inr vT)).2
-          ((ext.vertexGraph.mem_componentBlock (Sum.inr vT) (Sum.inl e)).1 he)
-    exact (mem_externallySupportedInteractionPart d.vertexGraph vS).2
-      ⟨e, (d.vertexGraph.mem_componentBlock (Sum.inr vS) (Sum.inl e)).2 hr⟩
-
-end Common
-end SecondQuantization
+  by_cases hv : v ∈ T
+  · refine (mem_externallySupportedInteractionPart _ (⟨v, h hv⟩ : ↥S)).trans
+      (Iff.trans ?_ (mem_externallySupportedInteractionPart _ (⟨v, hv⟩ : ↥T)).symm)
+    simp only [ComponentMeetsExternal, SimpleGraph.mem_componentBlock]
+    apply exists_congr
+    intro e
+    exact (SimpleGraph.Iso.reachable_iff (φ := φ) (u := Sum.inl (Sum.inl e))
+      (v := Sum.inl (Sum.inr ⟨v, hv⟩))).trans (SimpleGraph.reachable_sum_inl_iff _ _ _ _)
+  · refine iff_of_false ?_ fun hmem =>
+      hv (externallySupportedInteractionPart_subset ext.vertexGraph hmem)
+    intro hmem
+    let vS : ↥S := ⟨v, externallySupportedInteractionPart_subset _ hmem⟩
+    let w : ↥(S \ T) := ⟨v, Finset.mem_sdiff.mpr ⟨vS.2, hv⟩⟩
+    obtain ⟨e, he⟩ := (mem_externallySupportedInteractionPart _ vS).1 hmem
+    exact SimpleGraph.not_reachable_sum_inl_inr (G := ext.vertexGraph)
+      (H := vac.vertexGraph) (Sum.inl e) w
+      ((SimpleGraph.Iso.reachable_iff (φ := φ) (u := Sum.inl (Sum.inl e))
+        (v := Sum.inr w)).mp ((SimpleGraph.mem_componentBlock _ _ _).mp he))
 
 /-! ## Support-fiber equivalence and finite sums -/
-
-namespace SecondQuantization
-namespace Common
-
-open Combinatorics
-
-variable {ExternalLabel InternalLabel : Type*} {E N : ℕ}
-  {S T : Finset (Fin N)}
 
 private theorem ExternalInsertionDiagram.pairing_isSplit_of_support_eq
     (h : T ⊆ S)
@@ -402,17 +320,14 @@ noncomputable def ExternalInsertionDiagram.externalSupportFiberEquiv
         HasNoVacuumComponent ext.vertexGraph} ×
         Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T) where
   toFun d :=
-    (⟨d.1.restrictSupport h
-        (ExternalInsertionDiagram.pairing_isSplit_of_support_eq h d.2),
-      by
-        apply (hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq _).2
-        rw [← ExternalInsertionDiagram.externallySupportedInteractionPart_assembleExternalVacuum h
-          (d.1.restrictSupport h (ExternalInsertionDiagram.pairing_isSplit_of_support_eq h d.2))
-          (d.1.restrictVacuum h (ExternalInsertionDiagram.pairing_isSplit_of_support_eq h d.2)),
-          d.1.assembleExternalVacuum_restrict]
-        exact d.2⟩,
-      d.1.restrictVacuum h
-        (ExternalInsertionDiagram.pairing_isSplit_of_support_eq h d.2))
+    let hd := ExternalInsertionDiagram.pairing_isSplit_of_support_eq h d.2
+    let ext := d.1.restrictSupport h hd
+    let vac := d.1.restrictVacuum h hd
+    (⟨ext, by
+      apply (hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq _).2
+      rw [← ExternalInsertionDiagram.externallySupportedInteractionPart_assembleExternalVacuum
+        h ext vac, d.1.assembleExternalVacuum_restrict]
+      exact d.2⟩, vac)
   invFun p :=
     ⟨ExternalInsertionDiagram.assembleExternalVacuum h p.1.1 p.2,
       (ExternalInsertionDiagram.externallySupportedInteractionPart_assembleExternalVacuum
@@ -446,7 +361,6 @@ noncomputable def ExternalInsertionDiagram.externalSupportFiberEquiv
         (p : PairingOn (Σ _ : ↥(S \ T), Fin 4)) =>
           (⟨q, p⟩ : VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)))
         hl (congrArg Prod.snd hp)
-
 
 /-! ## Finite sums over support fibers -/
 
@@ -498,8 +412,6 @@ noncomputable def ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
       shuffle.leftSlots (show shuffle.leftSlots.card = m by simp))
     (Combinatorics.VertexDiagram.orderedDataEquiv shuffle.sdiffLeftSlotsOrderEquiv)
 
-
-
 /-! ## Standardized sums over support fibers -/
 
 open Classical in
@@ -528,16 +440,7 @@ theorem ExternalInsertionDiagram.sum_leftSlotSet_standardizedSupportFiber
                 (E := E) shuffle).symm q)).1 := by
   classical
   rw [sum_leftSlotSet]
-  change
-    (∑ shuffle : SlotShuffle m k,
-      ∑ p : {ext : ExternalInsertionDiagram ExternalLabel InternalLabel E (m + k)
-          shuffle.leftSlots // HasNoVacuumComponent ext.vertexGraph} ×
-        Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4)
-          ((Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots),
-        F ((ExternalInsertionDiagram.externalSupportFiberEquiv
-            (Finset.subset_univ shuffle.leftSlots)).symm p).1) = _
-  apply Finset.sum_congr rfl
-  intro shuffle _
+  refine Finset.sum_congr rfl fun shuffle _ => ?_
   exact (Equiv.sum_comp
     (ExternalInsertionDiagram.standardizedSupportFiberDataEquiv (E := E) shuffle).symm
     (fun p => F ((ExternalInsertionDiagram.externalSupportFiberEquiv
