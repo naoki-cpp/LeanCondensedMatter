@@ -1026,6 +1026,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.OrbitalRelaxation.orbitalHamiltonian_transpose` — Real symmetry holds for arbitrary independent diagonal and off-diagonal couplings.
 - `QuantumTheory.Models.OrbitalRelaxation.orbitalRate_nonneg` — The conditional rate is nonnegative for nonnegative degree-two time without requiring strict positivity of any model coefficient.
 - `QuantumTheory.Models.OrbitalRelaxation.t2gHamiltonian_spectral_decomposition` — The scaled longitudinal and transverse spectral decomposition remains valid at zero momentum without singular projectors.
+- `QuantumTheory.Models.OrbitalRelaxation.resolvent_t2gHamiltonian_eq_projectors` — The off-shell spherical Green function resolves the longitudinal and transverse orbital projectors at nonzero momentum without assuming nonzero splitting.
+- `QuantumTheory.Models.OrbitalRelaxation.trace_resolvent_t2gHamiltonian` — The fixed-momentum trace has weights one and two, including their sum at coincident energies; it does not assume a density-of-states integral.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian_isHermitian` — Certifies Hermiticity of the two-site Hamiltonian for arbitrary real crystal-field splitting and hopping.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation_generator` — Derives the local angular momentum from the active full-angle spatial rotation while leaving the inactive block fixed.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque_zero_eq` — Evaluates the site-zero crystal-field torque with the explicit factor of twice the splitting.
