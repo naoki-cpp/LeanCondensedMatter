@@ -1806,6 +1806,12 @@
       "externalImportCount": 5
     },
     {
+      "name": "LeanCondensedMatter.Math.RingTheory.Idempotents.Commutator",
+      "sourceFile": "LeanCondensedMatter/Math/RingTheory/Idempotents/Commutator.lean",
+      "imports": [],
+      "externalImportCount": 4
+    },
+    {
       "name": "LeanCondensedMatter.Math.RingTheory.Idempotents.Involution",
       "sourceFile": "LeanCondensedMatter/Math/RingTheory/Idempotents/Involution.lean",
       "imports": [],
@@ -1879,6 +1885,7 @@
       "sourceFile": "LeanCondensedMatter/Math/RingTheory.lean",
       "imports": [
         "LeanCondensedMatter.Math.RingTheory.FrobeniusWronskian",
+        "LeanCondensedMatter.Math.RingTheory.Idempotents.Commutator",
         "LeanCondensedMatter.Math.RingTheory.Idempotents.Involution",
         "LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries"
@@ -3120,6 +3127,16 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Models.OrbitalRelaxation.CommutatorEquation",
+      "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/CommutatorEquation.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors",
+        "LeanCondensedMatter.Math.RingTheory.Idempotents.Commutator",
+        "LeanCondensedMatter.Models.OrbitalRelaxation.Finite"
+      ],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.ContinuousZonalScattering",
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/ContinuousZonalScattering.lean",
       "imports": [
@@ -3136,6 +3153,16 @@
         "LeanCondensedMatter.QuantumMechanics.AngularMomentum.CartesianOrbital"
       ],
       "externalImportCount": 7
+    },
+    {
+      "name": "LeanCondensedMatter.Models.OrbitalRelaxation.FiniteWidthSource",
+      "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/FiniteWidthSource.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors",
+        "LeanCondensedMatter.Models.OrbitalRelaxation.Resolvent"
+      ],
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure",
@@ -3540,8 +3567,10 @@
         "LeanCondensedMatter.Models.KronigPenney",
         "LeanCondensedMatter.Models.MagneticTriangle",
         "LeanCondensedMatter.Models.MassiveDirac",
+        "LeanCondensedMatter.Models.OrbitalRelaxation.CommutatorEquation",
         "LeanCondensedMatter.Models.OrbitalRelaxation.ContinuousZonalScattering",
         "LeanCondensedMatter.Models.OrbitalRelaxation.Finite",
+        "LeanCondensedMatter.Models.OrbitalRelaxation.FiniteWidthSource",
         "LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure",
         "LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering",
         "LeanCondensedMatter.Models.OrbitalRelaxation.Resolvent",

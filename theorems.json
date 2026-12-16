@@ -612,6 +612,48 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {K : Type u_1} {A : Type u_2} [inst : Field K] [inst_1 : Ring A] [inst_2 : Algebra K A] (P X : A),\n  P * P = P →\n    ∀ (ω δ : K),\n      ω ≠ 0 →\n        ω - δ ≠ 0 →\n          ω + δ ≠ 0 →\n            have Q := 1 - P;\n            have Y := ω⁻¹ • (P * X * P + Q * X * Q) + (ω - δ)⁻¹ • (P * X * Q) + (ω + δ)⁻¹ • (Q * X * P);\n            ω • Y - δ • (P * Y - Y * P) = X ∧ ∀ (Z : A), ω • Z - δ • (P * Z - Z * P) = X → Z = Y",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Algebra.solve_smul_sub_commutator_of_idempotent",
+    "module": "LeanCondensedMatter.Math.RingTheory.Idempotents.Commutator",
+    "externalAxioms": [],
+    "docString": "Exact and unique solution of the shifted commutator equation\nfor a scaled idempotent. The two intersector coefficients have opposite\nshifts, while the two intrasector blocks retain the unshifted denominator.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.t2g_commutator_equation_solution"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.t2g_commutator_equation_solution"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {K : Type u_1} {A : Type u_2} {ι : Type u_3} [inst : CommSemiring K] [inst_1 : Semiring A] [inst_2 : Algebra K A]\n  [inst_3 : Fintype ι] (P : ι → A), OrthogonalIdempotents P → ∀ (c : ι → K) (j : ι), (∑ i, c i • P i) * P j = c j • P j",
     "standardAxioms": [
       "Classical.choice",
@@ -4949,9 +4991,9 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "CartesianProjectors.outer_add_transverse",
@@ -4961,15 +5003,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.mul_advanced_sub_retarded_mul_t2gHamiltonian",
       "QuantumTheory.Models.OrbitalRelaxation.resolvent_t2gHamiltonian_eq_projectors"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.mul_advanced_sub_retarded_mul_t2gHamiltonian",
       "QuantumTheory.Models.OrbitalRelaxation.resolvent_t2gHamiltonian_eq_projectors"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -5071,9 +5115,9 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "CartesianProjectors.transverse_mul_self",
@@ -5083,7 +5127,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.OrbitalRelaxation.resolvent_t2gHamiltonian"
+      "QuantumTheory.Models.OrbitalRelaxation.resolvent_t2gHamiltonian",
+      "QuantumTheory.Models.OrbitalRelaxation.t2g_commutator_equation_solution"
     ],
     "dependencies": [
       "CartesianProjectors.outer_mul_transverse"
@@ -5091,9 +5136,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.OrbitalRelaxation.resolvent_t2gHamiltonian"
+      "QuantumTheory.Models.OrbitalRelaxation.resolvent_t2gHamiltonian",
+      "QuantumTheory.Models.OrbitalRelaxation.t2g_commutator_equation_solution"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -42524,9 +42570,9 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel",
@@ -42536,6 +42582,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.mul_advanced_sub_retarded_mul_t2gHamiltonian",
       "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian"
     ],
     "dependencies": [
@@ -42544,9 +42591,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.mul_advanced_sub_retarded_mul_t2gHamiltonian",
       "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -42818,6 +42866,44 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornTransitionRate_nonneg"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (ε a b Γ : ℝ),\n  Γ ≠ 0 → (Lorentzian.spectralKernel (ε - a) Γ = Lorentzian.spectralKernel (ε - b) Γ ↔ a = b ∨ 2 * ε = a + b)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Lorentzian.spectralKernel_sub_eq_iff",
+    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
+    "externalAxioms": [],
+    "docString": "At nonzero width, two branches carry identical spectral weights only\nat coincident energies or at their midpoint.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88231,6 +88317,48 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ (t r ε Γ : ℝ) {k : Fin 3 → ℝ},\n  k ≠ 0 →\n    Γ ≠ 0 →\n      ∀ (X : Matrix (Fin 3) (Fin 3) ℂ),\n        have q := k ⬝ᵥ k;\n        have P := (↑q)⁻¹ • (CartesianProjectors.transverse k).map Complex.ofReal;\n        have H := Matrix.map (QuantumTheory.Models.OrbitalRelaxation.t2gHamiltonian t r k) Complex.ofReal;\n        have zR := ↑ε + ↑Γ * Complex.I;\n        have zA := ↑ε - ↑Γ * Complex.I;\n        X * resolvent H zA - resolvent H zR * X =\n          (2 * Complex.I * ↑(Lorentzian.spectralKernel (ε - t * q) Γ)) • X +\n              ((zA - ↑((t + r) * q))⁻¹ - (zA - ↑(t * q))⁻¹) • (X * P) -\n            ((zR - ↑((t + r) * q))⁻¹ - (zR - ↑(t * q))⁻¹) • (P * X)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.OrbitalRelaxation.mul_advanced_sub_retarded_mul_t2gHamiltonian",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.FiniteWidthSource",
+    "externalAxioms": [],
+    "docString": "The finite-width source in the spherical orbital model. The scalar\nterm has the longitudinal energy; transverse corrections vanish on the\ncomplement of the transverse projector.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "CartesianProjectors.outer_add_transverse",
+      "Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel",
+      "QuantumTheory.Models.OrbitalRelaxation.resolvent_t2gHamiltonian_eq_projectors"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ (W : ℝ → ℝ) (hplus : 0 ≤ W 1) (hminus : 0 ≤ W (-1)) (horth : 0 ≤ W 0),\n  (QuantumTheory.Models.OrbitalRelaxation.octahedralMoments W hplus hminus horth).degreeTwoRate = 6 * W 0",
     "standardAxioms": [
@@ -88931,7 +89059,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ (t r : ℝ) {k : Fin 3 → ℝ},\n  k ≠ 0 →\n    ∀ (z : ℂ),\n      z - ↑(t * k ⬝ᵥ k) ≠ 0 →\n        z - ↑((t + r) * k ⬝ᵥ k) ≠ 0 →\n          resolvent (Matrix.map (QuantumTheory.Models.OrbitalRelaxation.t2gHamiltonian t r k) Complex.ofReal) z =\n            (↑(k ⬝ᵥ k))⁻¹ •\n              ((z - ↑(t * k ⬝ᵥ k))⁻¹ • (Matrix.vecMulVec k k).map Complex.ofReal +\n                (z - ↑((t + r) * k ⬝ᵥ k))⁻¹ • (CartesianProjectors.transverse k).map Complex.ofReal)",
     "standardAxioms": [
       "Classical.choice",
@@ -88939,7 +89067,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -88950,15 +89078,19 @@
     "docString": "For nonzero momentum, the longitudinal and transverse contributions\ncarry the two denominators of Manchon et al., arXiv:2512.06355v1, Eq. (4).\nThe complex parameter may be on either side of the real axis.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.mul_advanced_sub_retarded_mul_t2gHamiltonian"
+    ],
     "dependencies": [
       "CartesianProjectors.outer_add_transverse",
       "QuantumTheory.Models.OrbitalRelaxation.resolvent_t2gHamiltonian"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.mul_advanced_sub_retarded_mul_t2gHamiltonian"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89082,6 +89214,47 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (t r ω Γ : ℝ) {k : Fin 3 → ℝ},\n  k ≠ 0 →\n    Γ ≠ 0 →\n      ∀ (X : Matrix (Fin 3) (Fin 3) ℂ),\n        have q := k ⬝ᵥ k;\n        have δ := ↑(r * q);\n        have Ω := ↑ω + 2 * ↑Γ * Complex.I;\n        have P := (↑q)⁻¹ • (CartesianProjectors.transverse k).map Complex.ofReal;\n        have Q := 1 - P;\n        have H := Matrix.map (QuantumTheory.Models.OrbitalRelaxation.t2gHamiltonian t r k) Complex.ofReal;\n        have Y := Ω⁻¹ • (P * X * P + Q * X * Q) + (Ω - δ)⁻¹ • (P * X * Q) + (Ω + δ)⁻¹ • (Q * X * P);\n        Ω • Y - (H * Y - Y * H) = X ∧ ∀ (Z : Matrix (Fin 3) (Fin 3) ℂ), Ω • Z - (H * Z - Z * H) = X → Z = Y",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.OrbitalRelaxation.t2g_commutator_equation_solution",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.CommutatorEquation",
+    "externalAxioms": [],
+    "docString": "The explicit unique fixed-momentum solution of the commutator\nequation at nonzero scalar width. The source is independent input;\nthis is not a momentum-integrated relaxation law.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Algebra.solve_smul_sub_commutator_of_idempotent",
+      "CartesianProjectors.transverse_mul_self"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
