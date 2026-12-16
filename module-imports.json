@@ -5010,7 +5010,8 @@
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeFirstPair",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.PartitionFunction",
-        "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion"
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion",
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation"
       ],
       "externalImportCount": 0
     },
@@ -5217,6 +5218,14 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Algebra/FiniteHilbertSelfAdjoint.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator"
+      ],
+      "externalImportCount": 1
+    },
+    {
+      "name": "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteOperatorIntegral",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Algebra/FiniteOperatorIntegral.lean",
+      "imports": [
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock"
       ],
       "externalImportCount": 1
     },
@@ -5562,16 +5571,15 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/ImaginaryTime/ExternalInsertionImaginaryTimeOrder.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut",
-        "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
+        "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
         "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
         "LeanCondensedMatter.Math.Combinatorics.Order.ListFlatMap",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct",
@@ -5672,6 +5680,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Dyson.Series",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteOperatorIntegral",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteAnalyticBridge"
       ],
@@ -5717,17 +5726,9 @@
       "imports": [
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock",
-        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteOperatorIntegral"
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteOperatorIntegral"
       ],
       "externalImportCount": 7
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteOperatorIntegral",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation/FiniteOperatorIntegral.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock"
-      ],
-      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation",
@@ -5741,8 +5742,7 @@
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExponential",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries",
-        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteAnalyticBridge",
-        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteOperatorIntegral"
+        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteAnalyticBridge"
       ],
       "externalImportCount": 0
     },
@@ -5881,9 +5881,9 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteOperatorIntegral",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteTrace",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
-        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteOperatorIntegral",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge"
       ],
       "externalImportCount": 0
@@ -5932,7 +5932,7 @@
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
@@ -6178,6 +6178,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.ProductDomain",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/CompletedSpace/ProductDomain.lean",
       "imports": [
+        "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Diagonal",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators"
