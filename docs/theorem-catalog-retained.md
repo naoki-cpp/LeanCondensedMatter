@@ -639,7 +639,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.bandEnergyMeasure_Iio` — The strict cumulative count identifies the pushforward below μ with the occupied-region measure, excluding Fermi-level atoms.
 - `QuantumTheory.bandEnergyMeasure_restrict_Iio_of_strictMonoOn` — On a strictly increasing branch, this identifies the restricted energy count with the momentum interval below the Fermi point.
 - `QuantumTheory.bandEnergyMeasure_singleton` — The mass at a single energy counts its Fermi-surface states even when no density of states exists.
-- `QuantumTheory.bornMeasure_eq_of_effect_eq` — Transfers equality of measurable effects to equality of state distributions without identifying POVMs on nonmeasurable sets.
+- `QuantumTheory.povm_eq_of_bornMeasure_pure_eq` — Distributions on normalized pure inputs determine the POVM without requiring measurements of mixed inputs.
 - `QuantumTheory.bornMeasure_pure` — Identifies the spectral mixture for a pure state with the normalized vector's diagonal measure.
 - `QuantumTheory.bornProbability_le_one` — Bounds the NNReal trace probability directly without requiring callers to coerce into extended reals.
 - `QuantumTheory.damping_eq_hbar_div_two_lifetime` — Recovers the pole half-width from the single-particle lifetime under the total reciprocal convention, without a nonzero damping hypothesis.
@@ -959,7 +959,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `NormedSpace.exp_complex_smul_of_mul_cube_eq_neg` — The cubic relation gives the Rodrigues exponential in any complex Banach algebra, independently of a matrix realization.
 - `NormedSpace.integral_exp_smul_eq_initial_of_hasDerivAt` — The exponentially weighted orbit integral recovers initial data without assuming a semigroup or an invertible generator shift.
 - `POVM.effect_empty` — The empty event canonically normalizes to the zero operator, including in products of disjoint sharp effects.
-- `POVM.effect_eq_of_vectorMeasure_eq` — Equality of all scalar vector measures determines event operators even on sets outside the measurable domain.
+- `POVM.ext_effect` — Compares POVMs by their measurable effects, independently of vector measures and nonmeasurable-set conventions.
 - `POVM.effect_nonmeasurable` — States the zero-extension convention for nonmeasurable events, distinct from a claim that their outer measure vanishes.
 - `POVM.effect_univ` — Normalizes the full outcome space to the identity operator by diagonal extensionality.
 - `POVM.map_effect` — Identifies the effect of a measurable event after relabeling with the original preimage effect.

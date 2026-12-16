@@ -51,17 +51,18 @@ theorem RepresentsFirstMoment.comp_map {N : Type*} [MeasurableSpace N]
   exact ⟨(integrable_map_measure h.1.aestronglyMeasurable hg.aemeasurable).mp h.1,
     (integral_map hg.aemeasurable h.1.aestronglyMeasurable).symm.trans h.2⟩
 
-/-- POVMs with regular scalar measures agree on those measures if compactly supported
+/-- POVMs with regular scalar measures agree if compactly supported
 continuous test functions have common first-moment representations. -/
-theorem vectorMeasure_eq_of_common_firstMoments
+theorem eq_of_common_firstMoments
     [TopologicalSpace Ω] [T2Space Ω] [LocallyCompactSpace Ω] [BorelSpace Ω]
     (P Q : POVM H Ω)
     (hP : ∀ x, (P.vectorMeasure x).Regular)
     (hQ : ∀ x, (Q.vectorMeasure x).Regular)
     (A : C_c(Ω, ℝ) → { T : H →L[ℂ] H // IsSelfAdjoint T })
     (hPA : ∀ f : C_c(Ω, ℝ), P.RepresentsFirstMoment (fun t => f t) (A f))
-    (hQA : ∀ f : C_c(Ω, ℝ), Q.RepresentsFirstMoment (fun t => f t) (A f))
-    (x : H) : P.vectorMeasure x = Q.vectorMeasure x := by
+    (hQA : ∀ f : C_c(Ω, ℝ), Q.RepresentsFirstMoment (fun t => f t) (A f)) : P = Q := by
+  apply POVM.ext
+  intro x
   letI := hP x
   letI := hQ x
   apply Measure.ext_of_integral_eq_on_compactlySupported

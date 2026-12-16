@@ -103,14 +103,24 @@ theorem bornMeasure_pure (P : POVM H Ω) (ψ : ↥(Metric.sphere (0 : H) 1)) :
   rw [coe_bornMeasure_real _ _ _ hs, DensityOperator.expectation_pure,
     P.vectorMeasure_real_apply ψ.1 s hs, coe_diagonalExpectationValue_right]
 
-/-- POVMs with equal measurable event operators give the same Born distribution. -/
-theorem bornMeasure_eq_of_effect_eq (P Q : POVM H Ω) (ρ : DensityOperator H)
-    (h : ∀ s, MeasurableSet s → P.effect s = Q.effect s) :
-    bornMeasure P ρ = bornMeasure Q ρ := by
-  ext s hs
-  apply (measureReal_eq_measureReal_iff (measure_ne_top _ _) (measure_ne_top _ _)).mp
-  apply Complex.ofReal_injective
-  rw [coe_bornMeasure_real _ _ _ hs, coe_bornMeasure_real _ _ _ hs, h s hs]
+/-- Pure input states suffice to distinguish POVMs on a common outcome space. -/
+theorem povm_eq_of_bornMeasure_pure_eq {P Q : POVM H Ω}
+    (h : ∀ ψ, bornMeasure P (pure ψ) = bornMeasure Q (pure ψ)) : P = Q := by
+  apply POVM.ext_effect
+  intro s hs
+  refine ContinuousLinearMap.coe_injective ((ext_inner_map _ _).mp fun x => ?_)
+  change inner ℂ (P.effect s x) x = inner ℂ (Q.effect s x) x
+  by_cases hx : x = 0
+  · simp [hx]
+  let r := (‖x‖ : ℂ)⁻¹
+  have hr : r ≠ 0 := by simp [r, hx]
+  have hu := h ⟨r • x, by simp [norm_smul, r, hx]⟩
+  rw [bornMeasure_pure, bornMeasure_pure] at hu
+  apply mul_left_cancel₀ (star_ne_zero.mpr hr)
+  apply mul_left_cancel₀ hr
+  simpa only [map_smul, inner_smul_left, inner_smul_right, starRingEnd_apply] using
+    (P.effect_diagonal (r • x) s hs).trans ((congrArg (fun μ : Measure Ω => (μ.real s : ℂ)) hu).trans
+      (Q.effect_diagonal (r • x) s hs).symm)
 
 /-- Relabeling outcomes pushes the Born measure forward. -/
 theorem bornMeasure_map {N : Type*} [MeasurableSpace N] (P : POVM H Ω)

@@ -68,7 +68,8 @@ theorem eigenbasisPVM_bornMeasure_map (A : Observable H) (ρ : DensityOperator H
     Measure.map (spectralPoint A) (bornMeasure (eigenbasisPVM A).toPOVM ρ) =
       A.spectralMeasure ρ := by
   rw [← bornMeasure_map _ ρ _ Measurable.of_discrete]
-  exact bornMeasure_eq_of_effect_eq _ _ ρ (fun s _ => eigenbasisPVM_map_effect A s)
+  change bornMeasure ((eigenbasisPVM A).map (spectralPoint A) Measurable.of_discrete).toPOVM ρ = _
+  rw [eigenbasisPVM_map_spectralPoint A]
 
 /-- The finite eigenbasis measurement gives the same mean as the general scalar spectral measure. -/
 theorem measurementExpectation_eq_discrete (A : Observable H) (ρ : DensityOperator H) :
