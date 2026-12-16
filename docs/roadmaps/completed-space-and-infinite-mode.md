@@ -79,8 +79,10 @@ and finite occupation Hilbert bases. For operators agreeing on the algebraic
 core, `Common.finiteGibbsExpectation_eq_completed_of_algebraicCore` transports
 the expectation, not an unrestricted infinite-dimensional trace ratio.
 
-For arbitrary modes, finite-mode coordinate projections converge **strongly**
-along finite subsets ordered by inclusion. With summable occupation weights,
+Finite-mode projections converge **strongly** along finite subsets ordered by inclusion.
+By `Common.one_sub_completedCoordinateProjection` and `Common.norm_completedCoordinateProjection`,
+the error has norm one whenever a mode is omitted (its singleton occupation is discarded)
+and zero otherwise. With summable occupation weights,
 `tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation` gives
 **dual-norm** convergence of the normalized expectation functionals, uniform
 on the operator unit ball of one fixed Fock space. This is not a thermodynamic limit.
