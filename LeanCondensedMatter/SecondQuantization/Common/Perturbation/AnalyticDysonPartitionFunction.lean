@@ -92,7 +92,6 @@ noncomputable def dysonTraceFPowerSeries (energy : Config → ℝ) (β : ℝ)
     FormalMultilinearSeries ℂ ℂ ℂ :=
   FormalMultilinearSeries.ofScalars ℂ (dysonTraceCoeff energy β V)
 
-omit [Fintype Config] in
 @[simp]
 theorem coeff_dysonTraceFPowerSeries (energy : Config → ℝ) (β : ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (n : ℕ) :

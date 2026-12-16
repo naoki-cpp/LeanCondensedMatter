@@ -30,13 +30,12 @@ variable {Config : Type*}
 
 /-- The `n`-th finite Dyson trace coefficient,
 `Tr[diagonalEvolution energy (-β) Dₙ(β)]`. -/
-noncomputable def dysonTraceCoeff (energy : Config → ℝ) (β : ℝ)
+noncomputable def dysonTraceCoeff [Finite Config] (energy : Config → ℝ) (β : ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (n : ℕ) : ℂ :=
   LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β) * dysonCoeff energy V n β)
 
-
 /-- The formal power series whose coefficients are the finite Dyson trace coefficients. -/
-noncomputable def dysonTraceSeries (energy : Config → ℝ) (β : ℝ)
+noncomputable def dysonTraceSeries [Finite Config] (energy : Config → ℝ) (β : ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) : PowerSeries ℂ :=
   PowerSeries.mk (dysonTraceCoeff energy β V)
 
