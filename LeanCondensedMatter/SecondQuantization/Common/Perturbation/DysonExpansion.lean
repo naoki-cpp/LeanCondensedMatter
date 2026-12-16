@@ -20,6 +20,10 @@ The construction is algebraic and finite-order. It does not assume boundedness, 
 Bochner integrability, convergence of the infinite Dyson series, or identification with an operator
 exponential. For finite configuration types, the same coefficients satisfy the coefficientwise
 operator-integral equation.
+
+For each nonempty sequence, coordinate zero is the outermost integration variable and its
+operator is the leftmost factor. For negative endpoints the iterated integrals are oriented;
+coordinate zero need not be the largest time.
 -/
 
 namespace SecondQuantization
@@ -108,19 +112,12 @@ theorem continuous_matrixCoeff_dysonCoeff (energy : Config → ℝ)
           interactionPicture energy V σ
             (dysonCoeff energy V order σ (basisState n)) m) := by
         let S := Finsupp.reachableSupport V order n
-        have heq : (fun σ : ℝ => interactionPicture energy V σ
-              (dysonCoeff energy V order σ (basisState n)) m) =
-            (fun σ : ℝ => ∑ k ∈ S,
-              matrixCoeff (interactionPicture energy V σ) m k *
-                dysonCoeff energy V order σ (basisState n) k) := by
-          funext σ
-          exact Finsupp.linearMap_apply_eq_finsetSum_of_support_subset
-            (interactionPicture energy V σ)
-            (dysonCoeff energy V order σ (basisState n)) S
-            (support_dysonCoeff_basisState_subset_reachableSupport energy V order σ n) m
-        rw [heq]
-        exact continuous_finsetSum S fun k _ =>
-          (continuous_matrixCoeff_interactionPicture energy V m k).mul (ih k n)
+        refine (continuous_finsetSum S (fun k _ =>
+          (continuous_matrixCoeff_interactionPicture energy V m k).mul (ih k n))).congr ?_
+        intro σ
+        exact (Finsupp.linearMap_apply_eq_finsetSum_of_support_subset
+          (interactionPicture energy V σ) (dysonCoeff energy V order σ (basisState n)) S
+          (support_dysonCoeff_basisState_subset_reachableSupport energy V order σ n) m).symm
       exact (intervalIntegral.continuous_primitive (fun a b => hcont.intervalIntegrable a b) 0).neg
 
 /-! ## Finite sums with scalar interaction-picture evolution -/
@@ -189,74 +186,35 @@ theorem dysonCoeff_eq_sum_sequences [Fintype Label]
         Module.End.one_eq_id]
   | succ n ih =>
       intro t
+      -- Reindex in the endomorphism algebra before taking matrix coefficients.
+      have hcomp (σ : ℝ) :
+          interactionPicture energy V σ * dysonCoeff energy V n σ =
+            ∑ q : Fin (n + 1) → Label,
+              ((g (q 0) * f (q 0) σ) * dysonSequenceCoeff f g (Fin.tail q) σ) •
+                orderedOperatorProduct A q := by
+        rw [hV σ, ih σ, Fintype.sum_mul_sum, ← Fintype.sum_prod_type']
+        refine Fintype.sum_equiv (Fin.consEquiv (fun _ : Fin (n + 1) => Label)) _ _ ?_
+        intro p
+        rw [smul_mul_smul_comm]
+        simp only [orderedOperatorProduct, List.ofFn_succ, List.prod_cons]
+        rfl
       apply matrixCoeff_ext
       intro m k
-      change dysonCoeff energy V (n + 1) t (basisState k) m =
-        matrixCoeff (∑ q : Fin (n + 1) → Label,
-          dysonSequenceCoeff f g q t • orderedOperatorProduct A q) m k
+      change dysonCoeff energy V (n + 1) t (basisState k) m = _
       rw [dysonCoeff_succ_basisState_apply]
       change -∫ σ in (0 : ℝ)..t,
-          matrixCoeff ((interactionPicture energy V σ).comp
-            (dysonCoeff energy V n σ)) m k =
-        matrixCoeff (∑ q : Fin (n + 1) → Label,
-          dysonSequenceCoeff f g q t • orderedOperatorProduct A q) m k
-      let e := Fin.consEquiv (fun _ : Fin (n + 1) => Label)
-      have hcomp (σ : ℝ) :
-          (interactionPicture energy V σ).comp (dysonCoeff energy V n σ) =
-            ∑ q0 : Label, ∑ q' : Fin n → Label,
-              ((g q0 * f q0 σ) * dysonSequenceCoeff f g q' σ) •
-                orderedOperatorProduct A (Fin.cons q0 q') := by
-        rw [hV σ, ih σ]
-        ext x
-        simp only [LinearMap.sum_apply, LinearMap.comp_apply, map_sum,
-          Finsupp.finsetSum_apply, orderedOperatorProduct, List.ofFn_succ,
-          Fin.cons_zero, Fin.cons_succ, List.prod_cons, Module.End.mul_eq_comp]
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun q0 _ => ?_
-        refine Finset.sum_congr rfl fun q' _ => ?_
-        simp [LinearMap.smul_apply, LinearMap.comp_apply, map_smul, smul_smul, mul_assoc]
-        ring
-      have hpoint (σ : ℝ) :
-          matrixCoeff ((interactionPicture energy V σ).comp
-            (dysonCoeff energy V n σ)) m k =
-            ∑ q : Fin (n + 1) → Label,
-              ((g (q 0) * f (q 0) σ) * dysonSequenceCoeff f g (Fin.tail q) σ) *
-                matrixCoeff (orderedOperatorProduct A q) m k := by
-        rw [hcomp σ]
-        change (matrixCoeffLinear m k)
-          (∑ q0 : Label, ∑ q' : Fin n → Label,
-            ((g q0 * f q0 σ) * dysonSequenceCoeff f g q' σ) •
-              orderedOperatorProduct A (Fin.cons q0 q')) = _
-        rw [map_sum]
-        simp only [map_sum, map_smul, matrixCoeffLinear_apply, smul_eq_mul]
-        rw [← Fintype.sum_prod_type']
-        rw [← Equiv.sum_comp e (fun q : Fin (n + 1) → Label =>
-          ((g (q 0) * f (q 0) σ) * dysonSequenceCoeff f g (Fin.tail q) σ) *
-            matrixCoeff (orderedOperatorProduct A q) m k)]
-        refine Finset.sum_congr rfl fun p _ => ?_
-        obtain ⟨q0, q'⟩ := p
-        rfl
-      simp_rw [hpoint]
-      have hintegrability (q : Fin (n + 1) → Label) :
-          IntervalIntegrable
-            (fun σ : ℝ =>
-              ((g (q 0) * f (q 0) σ) * dysonSequenceCoeff f g (Fin.tail q) σ) *
-                matrixCoeff (orderedOperatorProduct A q) m k)
-            MeasureTheory.volume 0 t :=
-        ((((continuous_const.mul (hf (q 0))).mul
+          matrixCoeffLinear m k (interactionPicture energy V σ * dysonCoeff energy V n σ) =
+        matrixCoeffLinear m k _
+      simp only [hcomp, map_sum, map_smul, smul_eq_mul, matrixCoeffLinear_apply]
+      rw [intervalIntegral.integral_finsetSum, ← Finset.sum_neg_distrib]
+      · refine Finset.sum_congr rfl fun q _ => ?_
+        have hcoeff := dysonSequenceCoeff_cons f g (q 0) (Fin.tail q) t
+        rw [Fin.cons_self_tail] at hcoeff
+        rw [intervalIntegral.integral_mul_const, hcoeff, neg_mul]
+      · intro q _
+        exact (((continuous_const.mul (hf (q 0))).mul
           (continuous_dysonSequenceCoeff f g hf (Fin.tail q))).mul
-          continuous_const).intervalIntegrable 0 t)
-      rw [intervalIntegral.integral_finsetSum (fun q _ => hintegrability q)]
-      change _ = matrixCoeffLinear m k _
-      rw [map_sum]
-      simp only [map_smul, smul_eq_mul, matrixCoeffLinear_apply]
-      rw [← Finset.sum_neg_distrib]
-      refine Finset.sum_congr rfl fun q _ => ?_
-      rw [intervalIntegral.integral_mul_const]
-      have hcoeff := dysonSequenceCoeff_cons f g (q 0) (Fin.tail q) t
-      rw [Fin.cons_self_tail] at hcoeff
-      rw [hcoeff]
-      ring
+          continuous_const).intervalIntegrable 0 t
 
 /-- Finite scalar-weighted sums of eigenoperators satisfy the sequence expansion. -/
 theorem dysonCoeff_sum_smul_eq_sum_sequences [Fintype Label]
