@@ -88,10 +88,9 @@ theorem kmsRatio_mul_exchangeValue_eq_freeThermalPairValue
     have hq := Complex.exp_ne_zero ((β : ℂ) * (ε i : ℂ))
     rw [neg_mul, Complex.exp_neg, ← mul_div_mul_right _ _ hq, sub_mul, inv_mul_cancel₀ hq,
       one_div]
-    cases s with
-    | boson => simp only [Statistics.zetaInt_boson, Int.cast_one, one_mul, mul_neg,
-        mul_one, ← inv_neg, neg_sub]
-    | fermion => simp [add_comm]
+    have hζ : (s.zetaInt : ℂ) * s.zetaInt = 1 := by exact_mod_cast s.zeta_sq
+    rw [← inv_inv (-(s.zetaInt : ℂ)), ← mul_inv, inv_neg, inv_eq_of_mul_eq_one_right hζ,
+      mul_neg, sub_mul, one_mul, mul_right_comm _ _ (s.zetaInt : ℂ), hζ, one_mul, neg_sub]
 
 end
 end SecondQuantization.Common

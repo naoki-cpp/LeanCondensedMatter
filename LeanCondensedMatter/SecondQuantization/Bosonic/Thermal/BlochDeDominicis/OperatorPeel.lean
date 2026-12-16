@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
 
 set_option linter.style.header false
 
@@ -26,29 +27,11 @@ theorem FreeThermalField.operator_comp_operator_eq_exchangeValue
     (C.operator).comp D.operator =
       FieldLabel.exchangeValue .boson C D • (LinearMap.id : FockSpace Mode →ₗ[ℂ] FockSpace Mode) +
         (D.operator).comp C.operator := by
-  cases C with
-  | annihilation i =>
-      cases D with
-      | annihilation j =>
-          simpa [FreeThermalField.operator, FieldLabel.exchangeValue, Module.End.mul_eq_comp,
-              Module.End.one_eq_id] using
-            (sub_eq_iff_eq_add.mp (show _ - _ = _ from comm_annihilate_annihilate i j))
-      | creation j =>
-          by_cases hij : i = j <;>
-            simpa [FreeThermalField.operator, FieldLabel.exchangeValue, hij,
-              Module.End.mul_eq_comp, Module.End.one_eq_id] using
-              (sub_eq_iff_eq_add.mp (show _ - _ = _ from comm_annihilate_create i j))
-  | creation i =>
-      cases D with
-      | annihilation j =>
-          by_cases hij : i = j <;>
-            simpa [FreeThermalField.operator, FieldLabel.exchangeValue, hij,
-              Module.End.mul_eq_comp, Module.End.one_eq_id] using
-              (sub_eq_iff_eq_add.mp (show _ - _ = _ from comm_create_annihilate i j))
-      | creation j =>
-          simpa [FreeThermalField.operator, FieldLabel.exchangeValue, Module.End.mul_eq_comp,
-              Module.End.one_eq_id] using
-            (sub_eq_iff_eq_add.mp (show _ - _ = _ from comm_create_create i j))
+  rw [← sub_eq_iff_eq_add, ← one_smul ℂ (D.operator.comp C.operator)]
+  change ScalarExchange.qCommutator (1 : ℂ) C.operator D.operator = _
+  cases C <;> cases D <;>
+    simp [FreeThermalField.operator, FieldLabel.exchangeValue, comm_annihilate_annihilate,
+      comm_annihilate_create, comm_create_annihilate, comm_create_create]
 
 /-- Bare bosonic CCR peel sum, before Gibbs/KMS rotation. -/
 noncomputable def FreeThermalField.operatorPeelSum (C : FreeThermalField Mode)
