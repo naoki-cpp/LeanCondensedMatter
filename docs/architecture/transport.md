@@ -23,6 +23,8 @@ The continuous chart, six-axis benchmark and kinetic closure are separate models
 Transport/
 ├── Core/          physical volume, normalization, conductivity tensor
 ├── Topology.lean  curvature of supplied periodic Bloch projectors
+├── Topology/TimeReversal.lean
+│                  antiunitary partner, occupied curvature and Chern integral
 ├── FiniteConductivityTable.lean
 │                  finite Lehmann + contact + positive-volume E-field normalization
 ├── FiniteConductivityTable/Eigenbasis.lean
@@ -36,6 +38,10 @@ Transport/
 ├── Streda/        static response kernels, traces, integration, permutation decomposition
 └── Disorder/      exact finite disorder, Green operators, Born, SCBA, ladder algebra
 ```
+
+`Topology.TimeReversal` transports both the Hamiltonian and its supplied occupied projector.
+Mathlib's real chain rule handles momentum inversion, and `Measure.measurePreserving_sub_left`
+handles the reciprocal cell up to null boundaries. The model supplies the antiunitary and the cell.
 
 `QuantumTheory.LinearResponse.TimeReversal` derives signed exchange of the Kubo
 susceptibility from antiunitary covariance and stationarity, without a transport model.

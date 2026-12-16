@@ -14,11 +14,16 @@ or a single energy pole requires a different benchmark.
   and removal of the scalar dispersion, `isFermiGapped_iff` gives a gap at
   zero exactly for `m ∉ {−2,0,2}`. There `QWZ.gappedBlochSystem` selects the
   [lower band](https://arxiv.org/pdf/cond-mat/0505308#page=7) with `P₋ = (1 − H/|d|)/2`.
-  The two band projectors have opposite Chern integrals on `[0,2π)²`. Evaluate the occupied
-  integral on each mass interval and derive the [clean Hall response](transport.md#clean-tknn-target).
-  A finite grid sum need not be integral. For two decoupled time-reversed
-  BHZ blocks with equal filling, show that their charge Hall terms cancel
-  even if their difference is nonzero.
+  The two bands of this Hamiltonian have opposite Chern integrals on `[0,2π)²`.
+  Evaluate the occupied integral on each mass interval and derive the
+  [clean Hall response](transport.md#clean-tknn-target). A finite grid sum need not be integral.
+- **Bernevig–Hughes–Zhang.** In the [decoupled lattice model](https://arxiv.org/pdf/cond-mat/0611399#page=6)
+  with `A = 1`, `B = 1/2`, `M = m + 2` and `C = D = 0`, `QWZ.bhzBlocks` pairs
+  the same QWZ model with its complex conjugate at reversed momentum. Both blocks
+  occupy the **lower** band. On the same cell, `QWZ.bhz_chernIntegrals` gives zero
+  for the sum and twice the first occupied integral for the difference. Derive
+  charge Hall cancellation from the response formula and specify the measured
+  spin observable before interpreting the difference as spin transport.
 - **Weyl node.** For the [untilted cone](../../LeanCondensedMatter/Models/Weyl.lean)
   with nonzero signed slopes \(a_i\) in right-handed axes, let \(q = k-k_0\)
   and \(E = \sqrt{\sum_i a_i^2 q_i^2}\). Off the node the interband trace gives

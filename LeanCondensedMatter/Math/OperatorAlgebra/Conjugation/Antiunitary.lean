@@ -32,6 +32,38 @@ theorem conjugateOperator_mul (A B : H →L[ℂ] H) :
   change Θ (A (B (Θ.symm x))) = Θ (A (Θ.symm (Θ (B (Θ.symm x)))))
   rw [Θ.symm_apply_apply]
 
+/-- The multiplicative structure of antiunitary conjugation, for transporting inverses. -/
+def conjugateOperatorRingHom : (H →L[ℂ] H) →+* (H →L[ℂ] H) :=
+  { Θ.conjugateOperator.toLinearEquiv.toAddEquiv.toAddMonoidHom with
+    map_one' := by ext x; exact Θ.apply_symm_apply x
+    map_mul' := Θ.conjugateOperator_mul }
+
+/-- Real-linear form of operator conjugation, for differentiation in real parameters. -/
+def conjugateOperatorReal : (H →L[ℂ] H) →L[ℝ] (H →L[ℂ] H) where
+  toFun := Θ.conjugateOperator
+  map_add' := Θ.conjugateOperator.map_add
+  map_smul' r A := by
+    simp only [RingHom.id_apply, ← Complex.coe_smul, Θ.conjugateOperator.map_smulₛₗ, Complex.conj_ofReal]
+  cont := Θ.conjugateOperator.continuous
+
+/-- The conjugated operator intertwines the antiunitary actions on the two states. -/
+theorem conjugateOperator_apply (A : H →L[ℂ] H) (x : H) :
+    Θ.conjugateOperator A (Θ x) = Θ (A x) :=
+  congrArg (Θ ∘ A) (Θ.symm_apply_apply x)
+
+/-- Antiunitary conjugation preserves self-adjointness. -/
+theorem conjugateOperator_isSelfAdjoint [CompleteSpace H]
+    {A : H →L[ℂ] H} (h : IsSelfAdjoint A) : IsSelfAdjoint (Θ.conjugateOperator A) := by
+  rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric] at h ⊢
+  intro x y
+  obtain ⟨x, rfl⟩ := Θ.surjective x
+  obtain ⟨y, rfl⟩ := Θ.surjective y
+  change inner ℂ (Θ.conjugateOperator A (Θ x)) (Θ y) =
+    inner ℂ (Θ x) (Θ.conjugateOperator A (Θ y))
+  rw [Θ.conjugateOperator_apply, Θ.conjugateOperator_apply,
+    SemilinearIsometryClass.inner_map_map_eq_star, SemilinearIsometryClass.inner_map_map_eq_star]
+  exact congrArg star (h x y)
+
 /-- Antiunitary conjugation commutes with bounded-operator exponentiation
 on any complete complex inner-product space. -/
 theorem conjugateOperator_exp [CompleteSpace H]
@@ -40,11 +72,7 @@ theorem conjugateOperator_exp [CompleteSpace H]
       NormedSpace.exp (Θ.conjugateOperator A) := by
   letI : NormedAlgebra ℚ (H →L[ℂ] H) :=
     NormedAlgebra.restrictScalars ℚ ℂ _
-  let f : (H →L[ℂ] H) →+* (H →L[ℂ] H) :=
-    { Θ.conjugateOperator.toLinearEquiv.toAddEquiv.toAddMonoidHom with
-      map_one' := by ext x; exact Θ.apply_symm_apply x
-      map_mul' := Θ.conjugateOperator_mul }
-  exact NormedSpace.map_exp f Θ.conjugateOperator.continuous A
+  exact NormedSpace.map_exp Θ.conjugateOperatorRingHom Θ.conjugateOperator.continuous A
 
 open ContinuousLinearMap
 
@@ -73,8 +101,7 @@ theorem conjugateOperator_trace [CompleteSpace H] {A B : H →L[ℂ] H}
       simpa [HilbertBasis.repr_apply_apply] using (star_eq_zero.mp hi)
     simp [hy]
   refine (hB.hasSum_trace (HilbertBasis.mkOfOrthogonalEqBot horth hsp)).unique ?_
-  simpa only [HilbertBasis.coe_mkOfOrthogonalEqBot, show ∀ x, Θ.conjugateOperator A (Θ x) =
-      Θ (A x) from fun x => congrArg (Θ ∘ A) (Θ.symm_apply_apply x),
+  simpa only [HilbertBasis.coe_mkOfOrthogonalEqBot, Θ.conjugateOperator_apply,
     SemilinearIsometryClass.inner_map_map_eq_star Θ] using (hA.hasSum_trace b).star
 
 end LinearIsometryEquiv
