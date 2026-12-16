@@ -1,7 +1,6 @@
-import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
-import Mathlib.Data.Finset.Image
+import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Finset.Sum
 
 set_option linter.style.header false

@@ -1,6 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
 import Mathlib.Data.Set.PowersetCard
@@ -233,6 +234,24 @@ private theorem supportVertex_of_right_leg (h : T ⊆ S)
       (Sum.inr (subsetSumSdiffEquiv h (Sum.inr v)) : ExternalInsertionVertex E S)
   rw [subsetSumSdiffEquiv_inr_apply, externalInsertionSupportLegEquiv_right_interaction]
   exact externalInsertionVertexOfLeg_interactionLeg (E := E) _ l
+
+/-- A split whose left legs are precisely those incident to externally
+supported components is respected by the pairing. No local leg count enters
+the argument: partners always lie in the same graph component. -/
+theorem pairing_isSplit_of_externalComponent
+    {External Internal L R A : Type*} [Fintype External] [DecidableEq External]
+    [Fintype Internal] [DecidableEq Internal]
+    (P : Combinatorics.PairingOn A) (vertex : A → External ⊕ Internal)
+    (split : L ⊕ R ≃ A)
+    (hleft : ∀ leg : A, (∃ i : L, split (Sum.inl i) = leg) ↔
+      ComponentMeetsExternal ((P.vertexGraph vertex).componentBlock (vertex leg))) :
+    P.IsSplit split := by
+  intro i
+  let leg := split (Sum.inl i)
+  have hmeet := (hleft leg).1 ⟨i, rfl⟩
+  rw [P.vertexGraph_componentBlock_partner vertex leg] at hmeet
+  obtain ⟨j, hj⟩ := (hleft (P.partner leg)).2 hmeet
+  exact ⟨j, hj.symm⟩
 
 /-- The canonical external-support partition is respected by the ambient pairing. -/
 private theorem ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart
