@@ -47,14 +47,8 @@ theorem continuousDiagonalEvolution_basis_apply (energy : Config → ℝ) (τ : 
     (n : Config) :
     continuousDiagonalEvolution energy τ (finiteAnalyticBasis n) =
       Complex.exp ((τ * energy n : ℝ) : ℂ) • finiteAnalyticBasis n := by
-  calc
-    continuousDiagonalEvolution energy τ (finiteAnalyticBasis n) =
-        finiteAnalyticFockEquiv
-          (diagonalEvolution energy τ (basisState n)) := by
-      rw [continuousDiagonalEvolution, ← finiteAnalyticFockEquiv_basisState,
-        finiteContinuousOperator_equiv_apply]
-    _ = Complex.exp ((τ * energy n : ℝ) : ℂ) • finiteAnalyticBasis n := by
-      rw [diagonalEvolution_basisState, map_smul, finiteAnalyticFockEquiv_basisState]
+  rw [continuousDiagonalEvolution, ← finiteAnalyticFockEquiv_basisState,
+    finiteContinuousOperator_equiv_apply, diagonalEvolution_basisState, map_smul]
 
 @[simp]
 theorem continuousDiagonalEvolution_zero (energy : Config → ℝ) :
@@ -110,7 +104,7 @@ theorem continuousInteractionPicture_add (energy : Config → ℝ)
         continuousDiagonalEvolution energy (-s) := by
   simp only [continuousInteractionPicture_eq_conj]
   rw [← continuousDiagonalEvolution_add energy s t,
-    show -(s + t) = -t + -s by ring,
+    neg_add_rev,
     ← continuousDiagonalEvolution_add energy (-t) (-s)]
   simp only [mul_assoc]
 
@@ -122,10 +116,7 @@ theorem dysonCoeff_continuousInteractionPicture_add (energy : Config → ℝ)
       continuousDiagonalEvolution energy s *
         Dyson.coeff (continuousInteractionPicture energy V) n t *
         continuousDiagonalEvolution energy (-s) := by
-  rw [show (fun u => continuousInteractionPicture energy V (s + u)) =
-      (fun u => continuousDiagonalEvolution energy s * continuousInteractionPicture energy V u *
-        continuousDiagonalEvolution energy (-s)) from
-          funext (continuousInteractionPicture_add energy V s)]
+  simp only [continuousInteractionPicture_add]
   exact Dyson.coeff_conj _ (continuous_continuousInteractionPicture energy V)
     _ _ (continuousDiagonalEvolution_comp_neg energy s)
     (continuousDiagonalEvolution_neg_comp energy s) n t
@@ -155,27 +146,11 @@ theorem finiteContinuousOperator_dysonCoeff_eq_coeff (energy : Config → ℝ)
               (fun σ => interactionPicture energy V σ * dysonCoeff energy V n σ) 0 τ := by
         apply matrixCoeff_ext
         intro m n'
-        change dysonCoeff energy V (n + 1) τ (basisState n') m =
-          matrixCoeff
-            (- operatorIntervalIntegral
-              (fun σ => interactionPicture energy V σ * dysonCoeff energy V n σ) 0 τ) m n'
-        rw [dysonCoeff_succ_basisState_apply]
         simp only [← matrixCoeffLinear_apply, map_neg]
-        rw [matrixCoeffLinear_apply, matrixCoeff_operatorIntervalIntegral]
-        congr 1
-      rw [hrec, map_neg,
-        continuousOperatorIntervalIntegral_eq _ hcoeff, Dyson.coeff_succ]
-      apply congrArg Neg.neg
-      apply intervalIntegral.integral_congr
-      intro σ _
-      change
-        finiteContinuousOperatorAlgEquiv
-            (interactionPicture energy V σ * dysonCoeff energy V n σ) =
-          continuousInteractionPicture energy V σ *
-            Dyson.coeff (continuousInteractionPicture energy V) n σ
-      rw [← ih σ]
-      exact map_mul (finiteContinuousOperatorAlgEquiv (Config := Config))
-        (interactionPicture energy V σ) (dysonCoeff energy V n σ)
+        simp only [matrixCoeffLinear_apply, matrixCoeff_operatorIntervalIntegral]
+        exact dysonCoeff_succ_basisState_apply energy V n τ m n'
+      rw [hrec, map_neg, continuousOperatorIntervalIntegral_eq _ hcoeff, Dyson.coeff_succ]
+      simp only [map_mul, ih, continuousInteractionPicture]
 
 end
 end Common
