@@ -1,4 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 
 set_option linter.style.header false
@@ -6,10 +7,9 @@ set_option linter.style.header false
 /-!
 # Mixed-order normalized-pair decomposition of external-insertion components
 
-The canonical component mixed-position equivalence intertwines ambient and component partner
-maps. The generic perfect-pairing decomposition then identifies local normalized pairs with
-ambient mixed-order normalized pairs, preserving the ordered endpoints. Mixed-time position and
-shuffle data belong to the upstream component-data layer.
+The mixed-position shuffle intertwines ambient and component partner maps. The general
+perfect-pairing decomposition identifies local normalized pairs with ambient ones, preserving
+the ordered endpoints.
 -/
 
 namespace SecondQuantization
@@ -35,9 +35,9 @@ noncomputable def ExternalInsertionDiagram.componentMixedPairEquiv
       (d.componentOrderedDiagram B).pairingInMixedOrder
         (d.componentExternalTime externalTime B)
         (d.componentInteractionTime σ B))
-    (d.componentMixedPositionEquiv externalTime σ)
+    (d.componentMixedPositionShuffle externalTime σ).slotEquiv
     (fun B p => by
-      simpa only [ExternalInsertionDiagram.componentMixedPositionEquiv_apply] using
+      simpa only [ExternalInsertionDiagram.componentMixedPositionShuffle_slotEquiv_apply] using
         d.pairingInMixedOrder_partner_componentMixedPosition externalTime σ B p)
 
 /-- The all-component mixed pair equivalence maps a local normalized pair by applying
@@ -55,13 +55,11 @@ theorem ExternalInsertionDiagram.componentMixedPairEquiv_apply
     (d.componentMixedPairEquiv externalTime σ ⟨B, pr⟩).1 =
       (d.componentMixedPosition externalTime σ B pr.1.1,
         d.componentMixedPosition externalTime σ B pr.1.2) := by
-  rw [← d.componentMixedPositionEquiv_apply externalTime σ B pr.1.1,
-    ← d.componentMixedPositionEquiv_apply externalTime σ B pr.1.2]
+  rw [← d.componentMixedPositionShuffle_slotEquiv_apply externalTime σ B pr.1.1,
+    ← d.componentMixedPositionShuffle_slotEquiv_apply externalTime σ B pr.1.2]
   unfold ExternalInsertionDiagram.componentMixedPairEquiv
   apply Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono
-  intro C
-  simpa only [ExternalInsertionDiagram.componentMixedPositionEquiv_apply] using
-    d.componentMixedPosition_strictMono externalTime σ C
+  exact (d.componentMixedPositionShuffle externalTime σ).strictMono
 
 end Common
 end SecondQuantization

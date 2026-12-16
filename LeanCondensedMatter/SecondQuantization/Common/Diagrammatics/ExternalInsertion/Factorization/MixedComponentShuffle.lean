@@ -1,6 +1,7 @@
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
+import LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.Permutation.SigmaPermutationSign
 
 set_option linter.style.header false
@@ -61,30 +62,10 @@ theorem ExternalInsertionDiagram.relativeComponentShuffle_sign_eq_mixedAtomic_mu
     (externalInsertionStandardToMixedAtomicPositionEquiv
       (d.componentExternalTime externalTime B)
       (d.componentInteractionTime σ B)).symm
-  have hmixed :
-      (d.componentMixedPositionShuffle externalTime σ).slotEquiv =
-        (Equiv.sigmaCongrRight localPerm).trans
-          (fixedShuffle.slotEquiv.trans globalPerm) := by
-    apply Equiv.ext
-    rintro ⟨B, p⟩
-    let T := interactionSector
-      (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))
-    apply Fin.ext
-    change ((externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
-      (d.componentLegShuffle.slotEquiv ⟨B,
-        (externalInsertionLegCongr (E := d.externalPairCount B)
-          (standardSlotEquiv T)).symm
-          (externalInsertionMixedTimeAmbientPositionEquiv
-            (d.componentExternalTime externalTime B)
-            (d.componentInteractionTime σ B) p)⟩)).val = _
-    rw [externalInsertionLegCongr_standardize]
-    rfl
-  change Equiv.Perm.sign
-    (fixedShuffle.slotEquiv.symm.trans
-      (d.componentMixedPositionShuffle externalTime σ).slotEquiv) = _
-  rw [hmixed, sign_relative_equiv_trans, Equiv.Perm.sign_sigmaCongrRight]
+  change Equiv.Perm.sign (fixedShuffle.slotEquiv.symm.trans
+    ((Equiv.sigmaCongrRight localPerm).trans (fixedShuffle.slotEquiv.trans globalPerm))) = _
+  rw [sign_relative_equiv_trans, Equiv.Perm.sign_sigmaCongrRight]
   simp only [localPerm, globalPerm, Equiv.Perm.sign_symm]
-
 
 end Common
 end SecondQuantization
