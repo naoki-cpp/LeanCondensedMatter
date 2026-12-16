@@ -1,9 +1,8 @@
-import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Bands
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
+import LeanCondensedMatter.Models.MassiveDirac.Model.Spectral
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import LeanCondensedMatter.Transport.Streda.InterbandPole
 
@@ -76,54 +75,42 @@ noncomputable def targetCenteredInterbandSpectatorCurrentFactor
 open Filter
 
 /-- Fixed target-centered energy-window integral of the interband Bastin Hall pair whose source is
-the opposite band and whose target is `band`. -/
+the opposite band and whose target is `band`. The weight is evaluated at the probe energy. -/
 noncomputable def targetCenteredInterbandBastinPairIntegral
-    (band : TwoBand) (e v m px py radius broadening : ℝ) : ℂ :=
+    (band : TwoBand) (e v m px py radius broadening : ℝ) (occupation : ℝ → ℝ) : ℂ :=
   ∫ offset in -radius..radius,
-    bastinBandPairContribution 0 1 (oppositeBand band) band e v m px py
-      (bandEnergy band v m px py + offset) broadening
-
-/-- The concrete massive-Dirac pair integral is the generic isolated
-interband Bastin pole integral. -/
-theorem targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
-    (band : TwoBand) (e v m px py radius broadening : ℝ) :
-    targetCenteredInterbandBastinPairIntegral
-        band e v m px py radius broadening =
-      interbandBastinPoleIntegral
-        (interbandEnergyGap band v m px py)
-        (bandCurrentBlockTrace 0 1 band (oppositeBand band) e v m px py)
-        (bandCurrentBlockTrace 1 0 band (oppositeBand band) e v m px py)
-        radius broadening := by
-  simpa only [targetCenteredInterbandBastinPairIntegral, interbandBastinPoleIntegral,
-    interbandPoleRegularFactorIntegral, bastinBandPairContribution, interbandEnergyGap, one_mul] using
-    (integral_weighted_scalarBastinBandPairContribution_targetCentered
-      (bandEnergy (oppositeBand band) v m px py) (bandEnergy band v m px py)
-      radius broadening (bandCurrentBlockTrace 0 1 band (oppositeBand band) e v m px py)
-      (bandCurrentBlockTrace 1 0 band (oppositeBand band) e v m px py)
-      (fun _ => 1))
-
-/-! ## Berry-curvature form of the extracted pole -/
+    (occupation (bandEnergy band v m px py + offset) : ℂ) *
+      bastinBandPairContribution 0 1 (oppositeBand band) band e v m px py
+        (bandEnergy band v m px py + offset) broadening
 
 /-- The real part of the extracted interband Bastin pair converges pointwise to
-`-2π e² Ω_n(p)`. The analytic real-part pole limit is generic; this specialization supplies only
-the massive-Dirac Berry-curvature identification. -/
+`-2π e² Ω_n(p) f(E_n)` for an occupation continuous on the window. The unit weight
+is used for radial extraction. This does not sample a discontinuous Fermi edge. -/
 theorem tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature
-    (band : TwoBand) (e v m px py radius : ℝ)
-    (hE : energy v m px py ≠ 0)
+    (band : TwoBand) (e v m px py radius : ℝ) (occupation : ℝ → ℝ)
     (hradiusPos : 0 < radius)
-    (hradius : radius < |interbandEnergyGap band v m px py|) :
+    (hradius : radius < |interbandEnergyGap band v m px py|)
+    (hoccupation : ContinuousOn occupation
+      (Set.Icc (bandEnergy band v m px py - radius) (bandEnergy band v m px py + radius))) :
     Tendsto
       (fun broadening : ℝ =>
         (targetCenteredInterbandBastinPairIntegral
-          band e v m px py radius broadening).re)
+          band e v m px py radius broadening occupation).re)
       (nhdsWithin 0 (Set.Ioi 0))
-      (nhds (-2 * Real.pi * (e ^ 2 * berryCurvature band v m px py))) := by
-  simp_rw [targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral]
+      (nhds (-2 * Real.pi * (e ^ 2 * berryCurvature band v m px py) *
+        occupation (bandEnergy band v m px py))) := by
+  have hE : energy v m px py ≠ 0 := by
+    intro h
+    have hgap := hradiusPos.trans hradius
+    simp [interbandEnergyGap_eq, h] at hgap
   rw [neg_mul, neg_mul, ← mul_neg,
     ← bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
-      band e v m px py hE, bastinInterbandBlockDifference,
-    ← interbandPoleRegularFactor_zero_im]
-  exact tendsto_interbandBastinPoleIntegral_re _ _ _ _ hradiusPos hradius
+      band e v m px py hE, bastinInterbandBlockDifference]
+  exact tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered_re
+      (bandEnergy (oppositeBand band) v m px py) (bandEnergy band v m px py) radius
+      (bandCurrentBlockTrace 0 1 band (oppositeBand band) e v m px py)
+      (bandCurrentBlockTrace 1 0 band (oppositeBand band) e v m px py)
+      occupation hradiusPos hradius hoccupation
 
 end
 

@@ -312,80 +312,40 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentere
     mul_left_comm (weight _)]
   exact hc.mul hlimit
 
-/-- Lorentzian-weighted fixed-window integral of the regular interband factor. -/
-noncomputable def interbandPoleRegularFactorIntegral
-    (gap : ℝ) (forward reverse : ℂ) (radius broadening : ℝ) : ℂ :=
-  ∫ offset in -radius..radius,
-    (Lorentzian.spectralKernel offset broadening : ℂ) *
-      interbandPoleRegularFactor gap forward reverse (offset, broadening)
-
-/-- On a positive fixed window narrower than `|gap|`, the regular interband factor is extracted at
-the target pole by the Lorentzian approximate identity. -/
-theorem tendsto_interbandPoleRegularFactorIntegral
-    (gap : ℝ) (forward reverse : ℂ) (radius : ℝ)
-    (hradiusPos : 0 < radius)
-    (hradius : radius < |gap|) :
+/-- For a real occupation on the physical energy window, the real part of the
+ordered target-pole integral selects the imaginary difference of the two current
+blocks. The unit weight needs no separate reduction. This is the isolated pair in
+[Bonbien–Manchon, Eq. (5)](https://arxiv.org/pdf/2005.04678#page=2), without
+conductivity prefactors or the source-resonant term. -/
+theorem tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered_re
+    (source target radius : ℝ) (forward reverse : ℂ) (occupation : ℝ → ℝ)
+    (hradiusPos : 0 < radius) (hradius : radius < |target - source|)
+    (hoccupation : ContinuousOn occupation (Set.Icc (target - radius) (target + radius))) :
     Tendsto
       (fun broadening : ℝ =>
-        interbandPoleRegularFactorIntegral
-          gap forward reverse radius broadening)
+        (∫ offset in -radius..radius, (occupation (target + offset) : ℂ) *
+          scalarBastinBandPairContribution source target (target + offset)
+            broadening forward reverse).re)
       (nhdsWithin 0 (Set.Ioi 0))
-      (nhds
-        (Real.pi • interbandPoleRegularFactor gap forward reverse (0, 0))) := by
-  exact Lorentzian.tendsto_integral_spectralKernel_mul
-    (interbandPoleRegularFactor gap forward reverse) radius hradiusPos
-    ⟨1, zero_lt_one, continuousOn_interbandPoleRegularFactor gap forward reverse hradius⟩
-
-/-- Canonical isolated interband Bastin pole integral after exact factorization of the target-band
-retarded-minus-advanced coefficient. -/
-noncomputable def interbandBastinPoleIntegral
-    (gap : ℝ) (forward reverse : ℂ) (radius broadening : ℝ) : ℂ :=
-  (-2 * Complex.I) *
-    interbandPoleRegularFactorIntegral gap forward reverse radius broadening
-
-/-- The isolated interband Bastin pole converges to `-2 i π` times its regular target-pole factor. -/
-theorem tendsto_interbandBastinPoleIntegral
-    (gap : ℝ) (forward reverse : ℂ) (radius : ℝ)
-    (hradiusPos : 0 < radius)
-    (hradius : radius < |gap|) :
-    Tendsto
-      (fun broadening : ℝ =>
-        interbandBastinPoleIntegral gap forward reverse radius broadening)
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds
-        ((-2 * Complex.I) *
-          (Real.pi • interbandPoleRegularFactor gap forward reverse (0, 0)))) := by
-  have hpole :=
-    tendsto_interbandPoleRegularFactorIntegral
-      gap forward reverse radius hradiusPos hradius
-  exact (tendsto_const_nhds.mul hpole)
-
-/-- The real part of the isolated Bastin pole limit is `2π` times the imaginary part of the
-regular target-pole factor. -/
-theorem tendsto_interbandBastinPoleIntegral_re
-    (gap : ℝ) (forward reverse : ℂ) (radius : ℝ)
-    (hradiusPos : 0 < radius)
-    (hradius : radius < |gap|) :
-    Tendsto
-      (fun broadening : ℝ =>
-        (interbandBastinPoleIntegral gap forward reverse radius broadening).re)
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds
-        (2 * Real.pi *
-          (interbandPoleRegularFactor gap forward reverse (0, 0)).im)) := by
-  have h :=
-    Complex.continuous_re.continuousAt.tendsto.comp
-      (tendsto_interbandBastinPoleIntegral
-        gap forward reverse radius hradiusPos hradius)
-  have hlimit :
-      (((-2 * Complex.I) *
-        (Real.pi • interbandPoleRegularFactor gap forward reverse (0, 0))).re) =
-        2 * Real.pi *
-          (interbandPoleRegularFactor gap forward reverse (0, 0)).im := by
-    rw [Complex.mul_re]
-    simp
+      (nhds (2 * Real.pi * ((forward - reverse).im / (target - source) ^ 2) *
+        occupation target)) := by
+  let weight (offset : ℝ) : ℂ := (occupation (target + offset) : ℂ)
+  have hweight : ContinuousOn weight (Set.Icc (-radius) radius) := by
+    apply Complex.continuous_ofReal.comp_continuousOn
+    refine hoccupation.comp (continuous_const.add continuous_id).continuousOn ?_
+    intro offset hoffset
+    exact ⟨by linarith [hoffset.1], by linarith [hoffset.2]⟩
+  have h := Complex.continuous_re.continuousAt.tendsto.comp
+    (tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered
+      source target radius forward reverse weight hradiusPos hradius hweight)
+  have hpole :
+      (((-2 * Complex.I) * (Real.pi • (weight 0 *
+        interbandPoleRegularFactor (target - source) forward reverse (0, 0)))).re) =
+        2 * Real.pi * ((forward - reverse).im / (target - source) ^ 2) *
+          occupation target := by
+    simp [weight, Complex.mul_re, Complex.mul_im, interbandPoleRegularFactor_zero_im]
     ring
-  rw [hlimit] at h
+  rw [hpole] at h
   exact h
 
 end
