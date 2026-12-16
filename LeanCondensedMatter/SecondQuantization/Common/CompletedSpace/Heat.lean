@@ -1,3 +1,5 @@
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.DiagonalAnalytic
 
 set_option linter.style.header false
@@ -42,20 +44,15 @@ theorem completedDiagonalHeatOperator_apply
     (hlower : ∀ c, E₀ ≤ energy c)
     (ψ : CompletedFock Config) (c : Config) :
     completedDiagonalHeatOperator energy β E₀ hβ hlower ψ c =
-      (Real.exp (-β * energy c) : ℂ) * ψ c := by
-  exact completedBoundedDiagonalOperator_apply
-    (fun c => (Real.exp (-β * energy c) : ℂ))
-    (Real.exp_nonneg (-β * E₀))
-    (completedDiagonalHeatWeight_bound energy β E₀ hβ hlower) ψ c
+      (Real.exp (-β * energy c) : ℂ) * ψ c :=
+  rfl
 
 /-- The heat-operator norm is bounded by the Boltzmann factor at the supplied lower energy bound. -/
 theorem norm_completedDiagonalHeatOperator_le
     (energy : Config → ℝ) (β E₀ : ℝ) (hβ : 0 < β)
     (hlower : ∀ c, E₀ ≤ energy c) :
-    ‖completedDiagonalHeatOperator energy β E₀ hβ hlower‖ ≤ Real.exp (-β * E₀) := by
-  exact norm_completedBoundedDiagonalOperator_le
-    (fun c => (Real.exp (-β * energy c) : ℂ))
-    (Real.exp_nonneg (-β * E₀))
+    ‖completedDiagonalHeatOperator energy β E₀ hβ hlower‖ ≤ Real.exp (-β * E₀) :=
+  norm_completedBoundedDiagonalOperator_le _ _
     (completedDiagonalHeatWeight_bound energy β E₀ hβ hlower)
 
 /-- Canonical configuration basis states are heat-operator eigenvectors with Boltzmann eigenvalue. -/
@@ -64,22 +61,18 @@ theorem completedDiagonalHeatOperator_basisState
     (energy : Config → ℝ) (β E₀ : ℝ) (hβ : 0 < β)
     (hlower : ∀ c, E₀ ≤ energy c) (c : Config) :
     completedDiagonalHeatOperator energy β E₀ hβ hlower (completedBasisState c) =
-      (Real.exp (-β * energy c) : ℂ) • completedBasisState c := by
-  exact completedBoundedDiagonalOperator_basisState
-    (fun c => (Real.exp (-β * energy c) : ℂ))
-    (Real.exp_nonneg (-β * E₀))
+      (Real.exp (-β * energy c) : ℂ) • completedBasisState c :=
+  completedBoundedDiagonalOperator_basisState _ _
     (completedDiagonalHeatWeight_bound energy β E₀ hβ hlower) c
 
 /-- A completed diagonal heat operator is positive. -/
 theorem completedDiagonalHeatOperator_isPositive
     (energy : Config → ℝ) (β E₀ : ℝ) (hβ : 0 < β)
     (hlower : ∀ c, E₀ ≤ energy c) :
-    (completedDiagonalHeatOperator energy β E₀ hβ hlower).IsPositive := by
-  exact completedBoundedDiagonalOperator_isPositive_of_nonneg
-    (fun c => Real.exp (-β * energy c))
-    (Real.exp_nonneg (-β * E₀))
-    (completedDiagonalHeatWeight_bound energy β E₀ hβ hlower)
-    (fun c => Real.exp_nonneg _)
+    (completedDiagonalHeatOperator energy β E₀ hβ hlower).IsPositive :=
+  completedBoundedDiagonalOperator_isPositive_of_nonneg (fun c => Real.exp (-β * energy c))
+    (Real.exp_nonneg _) (completedDiagonalHeatWeight_bound energy β E₀ hβ hlower)
+    (fun _ => Real.exp_nonneg _)
 
 /-- On a nonempty configuration space, the completed diagonal heat operator is nonzero. -/
 theorem completedDiagonalHeatOperator_ne_zero [Nonempty Config]
@@ -108,12 +101,7 @@ theorem completedDiagonalHeatOperator_apply_of_eigenvector
   by_cases hc : (x : CompletedFock Config) c = 0
   · simp [hc]
   · have hcoord := congrArg (fun ψ : CompletedFock Config => ψ c) hx
-    rw [completedDiagonalOperator_apply] at hcoord
-    change (energy c : ℂ) * (x : CompletedFock Config) c =
-      (E : ℂ) * (x : CompletedFock Config) c at hcoord
-    have henergyComplex : (energy c : ℂ) = (E : ℂ) :=
-      mul_right_cancel₀ hc hcoord
-    have henergy : energy c = E := Complex.ofReal_injective henergyComplex
+    have henergy : energy c = E := Complex.ofReal_injective (mul_right_cancel₀ hc hcoord)
     rw [henergy]
     rfl
 

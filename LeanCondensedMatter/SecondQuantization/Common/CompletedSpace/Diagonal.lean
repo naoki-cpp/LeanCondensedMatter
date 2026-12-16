@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import Mathlib.Analysis.Normed.Lp.lpHolder
 import Mathlib.LinearAlgebra.LinearPMap
@@ -42,12 +43,8 @@ theorem completedBoundedDiagonalOperator_apply
 /-- The operator norm of bounded diagonal multiplication is controlled by the uniform weight bound. -/
 theorem norm_completedBoundedDiagonalOperator_le
     (w : Config → ℂ) {C : ℝ} (hC : 0 ≤ C) (hw : ∀ c, ‖w c‖ ≤ C) :
-    ‖completedBoundedDiagonalOperator w hC hw‖ ≤ C := by
-  exact lp.norm_mapCLM_le 2
-    (fun c : Config => (ContinuousLinearMap.lsmul ℂ ℂ (w c) : ℂ →L[ℂ] ℂ)) hC
-    (fun c =>
-      (ContinuousLinearMap.opNorm_lsmul_apply_le (𝕜 := ℂ) (R := ℂ) (E := ℂ) (w c)).trans
-        (hw c))
+    ‖completedBoundedDiagonalOperator w hC hw‖ ≤ C :=
+  lp.norm_mapCLM_le 2 _ hC _
 
 /-- Uniformly bounded diagonal multiplication satisfies the corresponding pointwise norm bound. -/
 theorem norm_completedBoundedDiagonalOperator_apply_le
@@ -76,13 +73,8 @@ canonical continuous extension. No finite configuration hypothesis is needed. -/
 theorem completedBoundedDiagonalOperator_comp_algebraicToCompleted
     (w : Config → ℂ) {C : ℝ} (hC : 0 ≤ C) (hw : ∀ c, ‖w c‖ ≤ C) :
     (completedBoundedDiagonalOperator w hC hw).toLinearMap.comp algebraicToCompleted =
-      algebraicToCompleted.comp (Finsupp.diagonalOperator w) := by
-  apply linearMap_ext_basisState
-  intro c
-  change (completedBoundedDiagonalOperator w hC hw) (completedBasisState c) =
-    algebraicToCompleted (Finsupp.diagonalOperator w (basisState c))
-  rw [Finsupp.diagonalOperator_single, map_smul, algebraicToCompleted_basisState]
-  exact completedBoundedDiagonalOperator_basisState w hC hw c
+      algebraicToCompleted.comp (Finsupp.diagonalOperator w) :=
+  rfl
 
 /-- An algebraic diagonal operator extends continuously to the completed Fock space if and
 only if its weights are uniformly bounded. This condition replaces finite dimensionality
@@ -97,20 +89,13 @@ theorem exists_bounded_diagonal_extension_iff (w : Config → ℂ) :
     refine ⟨‖A‖, norm_nonneg _, ?_⟩
     intro c
     have hvec : A (completedBasisState c) = w c • completedBasisState c := by
-      have hc := congrArg
-        (fun f : AlgebraicFock Config →ₗ[ℂ] CompletedFock Config => f (basisState c)) hA
-      change A (algebraicToCompleted (basisState c)) =
-        algebraicToCompleted (Finsupp.diagonalOperator w (basisState c)) at hc
-      simpa only [algebraicToCompleted_basisState,
-        Finsupp.diagonalOperator_single, map_smul] using hc
+      simpa only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
+        algebraicToCompleted_basisState, Finsupp.diagonalOperator_single, map_smul] using
+        LinearMap.congr_fun hA (basisState c)
     have hn : ‖completedBasisState c‖ = 1 := by
       rw [← completedHilbertBasis_apply (Config := Config) c]
       exact (completedHilbertBasis (Config := Config)).orthonormal.1 c
-    calc
-      ‖w c‖ = ‖w c‖ * ‖completedBasisState c‖ := by rw [hn, mul_one]
-      _ = ‖A (completedBasisState c)‖ := by rw [hvec, norm_smul]
-      _ ≤ ‖A‖ * ‖completedBasisState c‖ := A.le_opNorm _
-      _ = ‖A‖ := by rw [hn, mul_one]
+    simpa only [hvec, norm_smul, hn, mul_one] using A.le_opNorm (completedBasisState c)
   · rintro ⟨C, hC, hw⟩
     exact ⟨completedBoundedDiagonalOperator w hC hw,
       completedBoundedDiagonalOperator_comp_algebraicToCompleted w hC hw⟩
@@ -118,14 +103,8 @@ theorem exists_bounded_diagonal_extension_iff (w : Config → ℂ) :
 private noncomputable def completedDiagonalCoordinates (w : Config → ℂ) :
     CompletedFock Config →ₗ[ℂ] PreLp (fun _ : Config => ℂ) where
   toFun ψ := fun c => w c * ψ c
-  map_add' ψ φ := by
-    funext c
-    change w c * (ψ c + φ c) = w c * ψ c + w c * φ c
-    ring
-  map_smul' a ψ := by
-    funext c
-    change w c * (a * ψ c) = a * (w c * ψ c)
-    ring
+  map_add' ψ φ := funext fun c => mul_add (w c) (ψ c) (φ c)
+  map_smul' a ψ := funext fun c => mul_left_comm (w c) a (ψ c)
 
 /-- Maximal weighted `ℓ²` domain associated with a scalar configuration weight. -/
 noncomputable def completedDiagonalDomain (w : Config → ℂ) :
@@ -141,20 +120,8 @@ theorem mem_completedDiagonalDomain_iff (w : Config → ℂ) (ψ : CompletedFock
 noncomputable def completedDiagonalOperator (w : Config → ℂ) :
     CompletedFock Config →ₗ.[ℂ] CompletedFock Config where
   domain := completedDiagonalDomain w
-  toFun :=
-    { toFun := fun ψ =>
-        ⟨fun c => w c * (ψ : CompletedFock Config) c,
-          (mem_completedDiagonalDomain_iff w (ψ : CompletedFock Config)).mp ψ.2⟩
-      map_add' ψ φ := by
-        ext c
-        change w c * ((ψ : CompletedFock Config) c + (φ : CompletedFock Config) c) =
-          w c * (ψ : CompletedFock Config) c + w c * (φ : CompletedFock Config) c
-        ring
-      map_smul' a ψ := by
-        ext c
-        change w c * (a * (ψ : CompletedFock Config) c) =
-          a * (w c * (ψ : CompletedFock Config) c)
-        ring }
+  toFun := (completedDiagonalCoordinates w).restrict
+    (q := lpSubmodule ℂ (fun _ : Config => ℂ) 2) (fun _ h => h)
 
 @[simp]
 theorem completedDiagonalOperator_apply (w : Config → ℂ)
@@ -171,9 +138,7 @@ theorem mem_completedDiagonalDomain_add_const
   rw [mem_completedDiagonalDomain_iff]
   let x : (completedDiagonalOperator w).domain := ⟨ψ, hψ⟩
   convert lp.memℓp (completedDiagonalOperator w x + c • ψ) using 1
-  funext n
-  change (w n + c) * ψ n = w n * ψ n + c * ψ n
-  ring
+  exact funext fun n => add_mul (w n) c (ψ n)
 
 /-- Every finite-support algebraic Fock vector belongs to every weighted diagonal domain. -/
 theorem algebraicToCompleted_mem_completedDiagonalDomain (w : Config → ℂ)
@@ -181,21 +146,12 @@ theorem algebraicToCompleted_mem_completedDiagonalDomain (w : Config → ℂ)
     algebraicToCompleted x ∈ completedDiagonalDomain w := by
   rw [mem_completedDiagonalDomain_iff]
   apply (memℓp_zero ?_).of_exponent_ge zero_le
-  refine x.hasFiniteSupport.subset ?_
-  intro c hc
-  simp only [Function.mem_support] at hc ⊢
-  intro hx
-  apply hc
-  simp [algebraicToCompleted_apply, hx]
+  exact x.hasFiniteSupport.subset fun c hc hx => hc (by simp [hx])
 
 /-- Algebraic Fock space regarded as a linear map into a weighted diagonal domain. -/
 noncomputable def algebraicToCompletedDiagonalDomain (w : Config → ℂ) :
-    AlgebraicFock Config →ₗ[ℂ] completedDiagonalDomain w where
-  toFun x := ⟨algebraicToCompleted x, algebraicToCompleted_mem_completedDiagonalDomain w x⟩
-  map_add' x y := by
-    exact Subtype.ext (map_add algebraicToCompleted x y)
-  map_smul' a x := by
-    exact Subtype.ext (map_smul algebraicToCompleted a x)
+    AlgebraicFock Config →ₗ[ℂ] completedDiagonalDomain w :=
+  algebraicToCompleted.codRestrict _ (algebraicToCompleted_mem_completedDiagonalDomain w)
 
 /-- Canonical basis vectors lie in every weighted diagonal domain. -/
 theorem completedBasisState_mem_completedDiagonalDomain (w : Config → ℂ) (c : Config) :
@@ -221,25 +177,8 @@ theorem completedDiagonalOperator_basisState (w : Config → ℂ) (c : Config) :
 configuration-diagonal operator. -/
 theorem completedDiagonalOperator_comp_algebraicCore (w : Config → ℂ) :
     (completedDiagonalOperator w).toFun.comp (algebraicToCompletedDiagonalDomain w) =
-      algebraicToCompleted.comp (Finsupp.diagonalOperator w) := by
-  apply linearMap_ext_basisState
-  intro c
-  simp only [LinearMap.comp_apply]
-  have hdomain :
-      algebraicToCompletedDiagonalDomain w (basisState c) =
-        ⟨completedBasisState c, completedBasisState_mem_completedDiagonalDomain w c⟩ := by
-    exact Subtype.ext (algebraicToCompleted_basisState c)
-  have hleft :
-      (completedDiagonalOperator w).toFun
-          (algebraicToCompletedDiagonalDomain w (basisState c)) =
-        w c • completedBasisState c := by
-    rw [hdomain]
-    exact completedDiagonalOperator_basisState w c
-  have hright :
-      algebraicToCompleted (Finsupp.diagonalOperator w (basisState c)) =
-        w c • completedBasisState c := by
-    rw [Finsupp.diagonalOperator_single, map_smul, algebraicToCompleted_basisState]
-  exact hleft.trans hright.symm
+      algebraicToCompleted.comp (Finsupp.diagonalOperator w) :=
+  rfl
 
 end
 end Common
