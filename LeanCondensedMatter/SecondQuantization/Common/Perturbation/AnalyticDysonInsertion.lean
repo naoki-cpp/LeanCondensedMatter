@@ -381,7 +381,6 @@ theorem taylorSeries_analyticConnectedTwoInsertionTrace [Nonempty Config]
     simp only [PowerSeries.coeff_mk, FormalMultilinearSeries.coeff_ofScalars]
   rw [hTF, hTA, hTB, hTAB]
 
-
 /-- At a fixed nonnegative inverse temperature the connected thermal trace
 has a Taylor expansion in coupling that can be integrated against any
 continuous imaginary-time weight. Analyticity is established in the
@@ -414,7 +413,11 @@ theorem coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace [Nonempty
       (Pi.evalRingHom (fun _ : T => Op) t).comp ContinuousMap.coeFnRingHom
     have hev : Continuous ev := (ContinuousMap.evalCLM ℂ t).continuous
     change ev (NormedSpace.exp (Q s H₀ + z • Q s Vc)) = _
-    rw [NormedSpace.map_exp ev hev]
+    have hball : Q s H₀ + z • Q s Vc ∈
+        Metric.eball (0 : C(T, Op)) (NormedSpace.expSeries ℂ C(T, Op)).radius := by
+      rw [NormedSpace.expSeries_radius_eq_top]
+      exact edist_lt_top _ _
+    rw [NormedSpace.map_exp_of_mem_ball ev hev _ hball]
     congr 1
     change s t • H₀ + z • (s t • Vc) = s t • continuousInteractingHamiltonian energy V z
     rw [continuousInteractingHamiltonian, smul_add, smul_comm (s t) z]
@@ -424,7 +427,7 @@ theorem coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace [Nonempty
   let AC := ContinuousMap.const T A
   let BC := ContinuousMap.const T B
   let trace : Op →L[ℂ] ℂ := ContinuousLinearMap.finiteDimensionalOperatorTrace
-  let tr := trace.compLeftContinuous T
+  let tr := ContinuousLinearMap.compLeftContinuous ℂ T trace
   let FA (z : ℂ) := tr (E s z * AC * E u z)
   let FB (z : ℂ) := tr (E v z * BC)
   let FAB (z : ℂ) := tr (E s z * AC * (E u z * BC))
