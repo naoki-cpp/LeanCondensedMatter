@@ -3,6 +3,7 @@ import Mathlib.LinearAlgebra.Finsupp.LSum
 import Mathlib.LinearAlgebra.Finsupp.VectorSpace
 import Mathlib.LinearAlgebra.Matrix.Hermitian
 import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.LinearAlgebra.UnitaryGroup
 
 set_option linter.style.header false
 
@@ -43,14 +44,68 @@ theorem periodicBlochMatrix_isHermitian (R : D → L) (T : D → Matrix A A ℂ)
   unfold Matrix.IsHermitian periodicBlochMatrix
   rw [Matrix.conjTranspose_sum]
   refine Fintype.sum_equiv rev _ _ fun d => ?_
-  simp [Matrix.conjTranspose_smul, hR, hT, blochPhase_apply, ← Complex.exp_conj, mul_comm]
+  simp [Matrix.conjTranspose_smul, hR, hT, star_blochPhase]
 
-/-- The embedded (basis II) entry picks up the intracell phase under a reciprocal shift. -/
-theorem embeddedBlochEntry_add (R : D → L) (T : D → Matrix A A ℂ) (δ : A → V)
-    (k : V) {G : V} (hG : G ∈ reciprocalLattice L) (a b : A) :
-    blochPhase (k + G) (δ b - δ a) * periodicBlochMatrix R T (k + G) a b =
-      blochPhase G (δ b - δ a) * (blochPhase k (δ b - δ a) * periodicBlochMatrix R T k a b) := by
-  rw [periodicBlochMatrix_periodic R T k hG, add_comm k G, map_add, AddChar.add_apply, mul_assoc]
+/-- Basis II uses the orbital positions in the Fourier phase. Here `H` is the cell matrix;
+it need not come from a finite-range model. See Fuchs and Piéchon,
+[Appendix A](https://arxiv.org/pdf/2106.03595#page=8). -/
+def embeddedBlochMatrix (δ : A → V) (H : V → Matrix A A ℂ) (k : V) : Matrix A A ℂ :=
+  Matrix.of fun a b => blochPhase k (δ b - δ a) * H k a b
+
+/-- The diagonal unitary for the intra-cell offsets. The embedded matrix uses its
+adjoint on the left because the cell Fourier coefficient uses the negative phase. -/
+def orbitalEmbeddingUnitary [Fintype A] [DecidableEq A] (δ : A → V) (k : V) :
+    unitary (Matrix A A ℂ) :=
+  ⟨Matrix.diagonal fun a => blochPhase k (δ a), by
+    apply Matrix.diagonal_mem_unitary.mpr
+    apply Pi.mem_unitary_iff.mpr
+    intro a
+    apply ((blochPhase k).val_isUnit (δ a)).mem_unitary_of_star_mul_self
+    rw [star_blochPhase, ← AddChar.map_add_eq_mul, neg_add_cancel, AddChar.map_zero_eq_one]⟩
+
+/-- The embedding acts by unitary conjugation on any finite orbital matrix. -/
+theorem embeddedBlochMatrix_eq_conjTranspose_mul_mul [Fintype A] [DecidableEq A]
+    (δ : A → V) (H : V → Matrix A A ℂ) (k : V) :
+    let U := (orbitalEmbeddingUnitary δ k : Matrix A A ℂ)
+    embeddedBlochMatrix δ H k = U.conjTranspose * H k * U := by
+  intro U
+  ext a b
+  simp [U, orbitalEmbeddingUnitary, embeddedBlochMatrix, sub_eq_add_neg, AddChar.map_add_eq_mul,
+    star_blochPhase, mul_comm, mul_left_comm]
+
+/-- A period of the cell matrix need only give covariance after embedding. -/
+theorem embeddedBlochEntry_add (δ : A → V) {H : V → Matrix A A ℂ} {k G : V}
+    (hG : H (k + G) = H k) (a b : A) :
+    embeddedBlochMatrix δ H (k + G) a b =
+      blochPhase G (δ b - δ a) * embeddedBlochMatrix δ H k a b := by
+  simp only [embeddedBlochMatrix, Matrix.of_apply, hG, map_add, AddChar.add_apply]
+  rw [mul_comm (blochPhase k _), mul_assoc]
+
+/-- At a fixed momentum only nonzero matrix entries constrain strict periodicity.
+For a full discrete lattice in finite dimension, double reciprocity reduces the
+condition to `δ b - δ a ∈ L`. No Hermiticity or nondegeneracy is needed. -/
+theorem embeddedBlochMatrix_periodic_iff (δ : A → V) {H : V → Matrix A A ℂ} {k : V}
+    (hH : ∀ G ∈ reciprocalLattice L, H (k + G) = H k) :
+    (∀ G ∈ reciprocalLattice L, embeddedBlochMatrix δ H (k + G) = embeddedBlochMatrix δ H k) ↔
+      ∀ a b, H k a b ≠ 0 → δ b - δ a ∈ reciprocalLattice (reciprocalLattice L) := by
+  have hphase (v : V) : v ∈ reciprocalLattice (reciprocalLattice L) ↔
+      ∀ G ∈ reciprocalLattice L, blochPhase G v = 1 := by
+    rw [mem_reciprocalLattice_iff_blochPhase_eq_one]
+    exact forall_congr' fun G => by simp only [blochPhase_apply, real_inner_comm v G]
+  constructor
+  · intro h a b hab
+    apply (hphase _).mpr
+    intro G hG
+    have he := congrArg (fun M : Matrix A A ℂ => M a b) (h G hG)
+    rwa [embeddedBlochEntry_add δ (hH G hG),
+      mul_eq_right₀ (show embeddedBlochMatrix δ H k a b ≠ 0 from
+        mul_ne_zero ((blochPhase k).val_isUnit _).ne_zero hab)] at he
+  · intro h G hG
+    ext a b
+    rw [embeddedBlochEntry_add δ (hH G hG)]
+    by_cases hab : H k a b = 0
+    · simp [embeddedBlochMatrix, hab]
+    rw [(hphase _).mp (h a b hab) G hG, one_mul]
 
 variable [Fintype A]
 

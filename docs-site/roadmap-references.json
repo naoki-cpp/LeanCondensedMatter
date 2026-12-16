@@ -337,7 +337,10 @@
     "transverse_eq_orbitalHamiltonian",
     "t2gHamiltonian_spectral_decomposition",
     "cellFourier_comp_orbitalHopping",
+    "orbitalEmbeddingUnitary",
+    "embeddedBlochMatrix_eq_conjTranspose_mul_mul",
     "embeddedBlochEntry_add",
+    "embeddedBlochMatrix_periodic_iff",
     "Models.OrbitalRelaxation.Finite",
     "Models.OrbitalRelaxation.SphereMoments",
     "Math.Geometry.AngularKernel",
@@ -493,7 +496,10 @@
   ],
   "docs/roadmaps/orbital-relaxation.md#missing-orbital-to-band-bridge": [
     "cellFourier_comp_orbitalHopping",
+    "orbitalEmbeddingUnitary",
+    "embeddedBlochMatrix_eq_conjTranspose_mul_mul",
     "embeddedBlochEntry_add",
+    "embeddedBlochMatrix_periodic_iff",
     "Crystal.OrbitalBloch"
   ],
   "docs/roadmaps/impurity-vertex-correction.md": [

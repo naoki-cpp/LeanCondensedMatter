@@ -569,7 +569,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `L2Multiplication.realMultiplicationOperator_symmetric` — Establishes the L² inner-product symmetry of real bounded multipliers before specialization to the real line.
 - `LeanCondensedMatter.Crystal.blochPhase_add_inv_eq_two_cos` — Converts a Bloch character and its inverse to the real cosine discriminant used by Kronig–Penney.
 - `LeanCondensedMatter.Crystal.blochPhase_apply` — Exposes the positive-sign exponential convention without unfolding the additive character structure.
-- `LeanCondensedMatter.Crystal.mem_reciprocalLattice_iff_blochPhase_eq_one` — Characterizes reciprocal-lattice membership by trivial phase on every direct-lattice translation.
 - `List.Pairwise.idxOf_lt_iff_of_ne` — Converts index order to an antisymmetric relation for distinct members of a pairwise list without requiring a linear order or a duplicate-free list.
 - `List.idxOf_flatMap_block_lt_iff` — Within one block, flattened index order agrees with local order without decidable equality on the event type; the distinct-block comparison does not cover this case.
 - `Lorentzian.strictThresholdPoleWeight_at_cutoff` — Canonical symmetric-window half weight π / 2 at the strict cutoff.
@@ -1185,6 +1184,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `LeanCondensedMatter.Crystal.AtomicConfiguration.species_eq_of_mem_site_orbit` — A species-preserving spatial symmetry orbit cannot mix site labels; this constrains orbit-based motif reduction without identifying same-species sites as equivalent.
 - `LeanCondensedMatter.Crystal.blochPhase_add_eq_of_mem_reciprocalLattice` — A reciprocal translation leaves the Bloch character unchanged on direct-lattice vectors only; this is the character-level periodicity used by momentum-space constructions.
 - `LeanCondensedMatter.Crystal.embeddedBlochEntry_add` — Under a reciprocal shift the basis-II matrix entry acquires the intracell phase from the difference of orbital positions, unlike its strictly periodic basis-I matrix.
+- `LeanCondensedMatter.Crystal.embeddedBlochMatrix_eq_conjTranspose_mul_mul` — Orbital embedding is a diagonal unitary change of basis on each finite orbital space, independently of the hopping range.
+- `LeanCondensedMatter.Crystal.embeddedBlochMatrix_periodic_iff` — At fixed momentum a reciprocal-periodic cell matrix stays periodic after embedding exactly when every nonzero entry joins offsets differing by a vector in the double reciprocal lattice.
 - `LeanCondensedMatter.Crystal.gram_posDef_of_latticeBasis` — The real Gram form of an integral basis of a discrete sublattice is positive definite, even when the sublattice does not span the ambient space.
 - `LeanCondensedMatter.Crystal.inner_reciprocalBasis` — Canonical `simp` rule fixing the solid-state convention for dual basis pairing to 2π times the Kronecker delta.
 - `LeanCondensedMatter.Crystal.latticePointGroup.exists_gauss_reduced_basis` — The rank-two Lagrange–Gauss endpoint supplies both length ordering and the off-diagonal Gram bound; selecting only a shortest first vector does not give the second condition.

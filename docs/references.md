@@ -1041,6 +1041,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Lemma 4 and Eq. (17) classify integral trace-zero determinant-minus-one involutions up to conjugacy, distinguishing cases invisible to real diagonalization.
   - **Scope and assumptions:** Eigenvalues ±1 do not determine an integral normal form.
 
+- **S. D. Galbraith.** [Mathematics of Public Key Cryptography, v2.0, §17.1](https://www.math.auckland.ac.nz/~sgal018/crypto-book/ch17.pdf#page=2).
+  - **Basis and significance:** Definition 17.1.1, Eq. (17.1) and Lemma 17.1.4 relate minimization over integer shears to the Euclidean inequalities 2|G₀₁| ≤ G₀₀ ≤ G₁₁.
+  - **Scope and assumptions:** Rank two; either sign of G₀₁ is allowed. The inequalities do not choose an oriented basis or break ties.
+
 - **Magma Handbook.** [Reduction of Matrices and Lattices](https://docs.magma-maths.org/v2.30-1/LatticesQuadraticForms/Lattices/reduction.html).
   - **Basis and significance:** Lattice reduction uses unimodular integer basis changes to improve a Gram matrix without changing the lattice.
   - **Scope and assumptions:** An algorithm description does not prove termination for a chosen measure and rounding convention.
@@ -1056,6 +1060,14 @@ The sources below identify mathematical results, physical modeling choices and n
 - [CP2 skyrmions and skyrmion crystals in realistic quantum magnets](https://doi.org/10.1038/s41467-023-39232-8). *Nature Communications* **14**, 3626 (2023).
   - **Basis and significance:** The CP² spin-1 description includes dipolar and quadrupolar degrees of freedom, motivating traceless symmetric multipoles distinct from vector spin.
   - **Scope and assumptions:** A local spin identity does not establish continuum skyrmion textures or material dynamics.
+
+- **C. Kittel.** [Introduction to Solid State Physics, 8th ed.](https://www.wiley.com/en-us/Introduction%2Bto%2BSolid%2BState%2BPhysics-p-9780471415268).
+  - **Basis and significance:** Chapter 2, Eqs. (13)–(15): reciprocal primitive vectors with bᵢ·aⱼ = 2πδᵢⱼ and their integer span.
+  - **Scope and assumptions:** The three-dimensional cross-product formula fixes the convention. The normalized dual pairing does not require three dimensions.
+
+- **R. Queiroz and A. Stern.** [Selection rules for quasiparticle interference with internal nonsymmorphic symmetries](https://arxiv.org/abs/1712.09316).
+  - **Basis and significance:** The first factor in [Eq. (5)](https://arxiv.org/pdf/1712.09316#page=2) identifies momenta whose positive translation phases agree on lattice vectors.
+  - **Scope and assumptions:** This condition alone gives neither the fractional-translation constraint of the second factor nor a selection rule for probe intensities.
 
 - **Ashcroft and Mermin.** [Solid State Physics (1976), Chapter 5](https://www.eg.bucknell.edu/~phys310/experiments/xray/ASHCROFT.pdf).
   - **Basis and significance:** Chapter 5, Eqs. (5.1)–(5.2), defines reciprocal vectors by exp(iG·R)=1, hence G·R∈2πℤ for every direct lattice vector.
