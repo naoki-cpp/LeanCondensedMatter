@@ -74,6 +74,22 @@ theorem taylorSeries_eq_mk_of_hasFPowerSeriesAt
     FormalMultilinearSeries.apply_eq_pow_smul_coeff]
   simp only [one_pow, one_smul, nsmul_eq_mul]
 
+/-- A scalar formal series represents an analytic germ at zero exactly when its coefficients
+are the Taylor coefficients of that germ. The equality of formal series alone is not enough. -/
+theorem hasFPowerSeriesAt_coeff_iff {f : ℂ → ℂ} {p : PowerSeries ℂ} :
+    HasFPowerSeriesAt f (.ofScalars ℂ (fun n => coeff n p)) 0 ↔
+      AnalyticAt ℂ f 0 ∧ taylorSeries f = p := by
+  constructor
+  · exact fun h => ⟨h.analyticAt, PowerSeries.ext fun n => by
+      rw [taylorSeries_eq_mk_of_hasFPowerSeriesAt h, coeff_mk,
+        FormalMultilinearSeries.coeff_ofScalars]⟩
+  · rintro ⟨⟨q, hq⟩, rfl⟩
+    rw [taylorSeries_eq_mk_of_hasFPowerSeriesAt hq]
+    convert hq using 1
+    refine FormalMultilinearSeries.ext fun n => ContinuousMultilinearMap.ext fun x => ?_
+    simp only [FormalMultilinearSeries.apply_eq_prod_smul_coeff,
+      FormalMultilinearSeries.coeff_ofScalars, coeff_mk]
+
 @[simp]
 theorem constantCoeff_taylorSeries (f : ℂ → ℂ) :
     constantCoeff (taylorSeries f) = f 0 := by
