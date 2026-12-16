@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra
 
 set_option linter.style.header false
 
@@ -96,14 +97,18 @@ theorem comm_annihilate_create (i j : Mode) :
       removeOccupation_apply_ne hij.symm, removeOccupation_createOccupation_of_ne hij n,
       smul_smul, smul_smul, mul_comm, sub_self]
 
-/-- The reverse mixed CCR, `[aᵢ†, aⱼ] = -δᵢⱼ`. -/
-theorem comm_create_annihilate (i j : Mode) :
-    ScalarExchange.qCommutator (1 : ℂ) (create i) (annihilate j) =
-      if i = j then -(LinearMap.id : FockSpace Mode →ₗ[ℂ] FockSpace Mode) else 0 := by
-  simpa only [ScalarExchange.qCommutator_eq, one_smul, neg_sub, neg_ite, neg_zero, eq_comm]
-    using congrArg Neg.neg (comm_annihilate_create j i)
-
 end
+
+noncomputable instance exchangeAlgebra {Mode : Type*} [DecidableEq Mode] :
+    Common.ExchangeAlgebra Common.Statistics.boson Mode (Occupation Mode) where
+  annihilate := annihilate
+  create := create
+  annihilate_create i j := by
+    by_cases h : i = j <;> simpa [h] using comm_annihilate_create i j
+  annihilate_annihilate i j := by
+    simpa using comm_annihilate_annihilate i j
+  create_create i j := by
+    simpa using comm_create_create i j
 
 end Bosonic
 end SecondQuantization

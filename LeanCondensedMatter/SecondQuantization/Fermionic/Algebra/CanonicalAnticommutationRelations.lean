@@ -72,13 +72,6 @@ theorem anticomm_annihilate_create (i j : Mode) :
     simpa [Module.Basis.coord_apply, Module.Basis.repr_self, Module.End.one_eq_id] using h
   · simpa [hij, Ne.symm hij, Module.Basis.coord_apply, Module.Basis.repr_self] using h
 
-/-- **`{cᵢ†, cⱼ} = δᵢⱼ`**: the creation-first mirror of `anticomm_annihilate_create`. -/
-theorem anticomm_create_annihilate (i j : Mode) :
-    ScalarExchange.qCommutator (-1 : ℂ) (create i) (annihilate j) =
-      if i = j then LinearMap.id else 0 := by
-  simpa only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add,
-    add_comm, eq_comm] using anticomm_annihilate_create j i
-
 /-! ## Exchange-algebra instance and occupation projector -/
 
 /-- The fermionic exchange algebra. -/
@@ -87,14 +80,11 @@ noncomputable instance exchangeAlgebra :
   annihilate := annihilate
   create := create
   annihilate_create i j := by
-    simpa [Common.exchangeCommutator, Common.Statistics.zetaInt_fermion] using
-      anticomm_annihilate_create i j
+    simpa using anticomm_annihilate_create i j
   annihilate_annihilate i j := by
-    simpa [Common.exchangeCommutator, Common.Statistics.zetaInt_fermion] using
-      anticomm_annihilate_annihilate i j
+    simpa using anticomm_annihilate_annihilate i j
   create_create i j := by
-    simpa [Common.exchangeCommutator, Common.Statistics.zetaInt_fermion] using
-      anticomm_create_create i j
+    simpa using anticomm_create_create i j
 
 /-- The signed fermionic ladder representation recovers the order-independent occupation
 projector: `cᵢ† cᵢ = Nᵢ`. -/
@@ -105,9 +95,9 @@ theorem create_comp_annihilate_eq_numberOperator (i : Mode) :
   change create i (annihilate i (basisState n)) = numberOperator i (basisState n)
   rw [numberOperator_basisState]
   by_cases hi : i ∈ n
-  · have h := LinearMap.congr_fun (anticomm_create_annihilate i i) (basisState n)
+  · have h := LinearMap.congr_fun (anticomm_annihilate_create i i) (basisState n)
     simpa only [ScalarExchange.qCommutator_apply, create_basisState_of_mem hi,
-      map_zero, smul_zero, sub_zero, ↓reduceIte, LinearMap.id_apply, hi] using h
+      map_zero, neg_one_smul, sub_neg_eq_add, zero_add, ↓reduceIte, LinearMap.id_apply, hi] using h
   · rw [ite_eq_right hi, annihilate_basisState_of_not_mem hi, map_zero]
 
 /-! ## Total particle number -/

@@ -8,17 +8,11 @@ set_option linter.style.header false
 # Exchange-algebra interface
 
 `ExchangeAlgebra` packages the all-index CAR/CCR relations through the statistics-selected
-`exchangeCommutator`, which specializes the representation-independent scalar bracket in
-`Algebra.ScalarExchange`. Concrete fermionic and bosonic instances remain in their own layers.
+`ScalarExchange.qCommutator`. Concrete fermionic and bosonic instances remain in their own layers.
 -/
 
 namespace SecondQuantization
 namespace Common
-
-/-- The `ζ`-commutator with `ζ` selected by the exchange statistics `s`. -/
-noncomputable def exchangeCommutator {V : Type*} [AddCommGroup V] [Module ℂ V]
-    (s : Statistics) (A B : V →ₗ[ℂ] V) : V →ₗ[ℂ] V :=
-  ScalarExchange.qCommutator (s.zetaInt : ℂ) A B
 
 /-- Creation/annihilation operators satisfying the exchange statistics `s`. -/
 class ExchangeAlgebra (s : Statistics) (Mode Config : Type*) [DecidableEq Mode] where
@@ -28,23 +22,13 @@ class ExchangeAlgebra (s : Statistics) (Mode Config : Type*) [DecidableEq Mode] 
   create : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config
   /-- `a_i a_j† - ζ a_j† a_i = δᵢⱼ`. -/
   annihilate_create :
-    ∀ i j, exchangeCommutator s (annihilate i) (create j) = if i = j then LinearMap.id else 0
+    ∀ i j, ScalarExchange.qCommutator (s.zetaInt : ℂ) (annihilate i) (create j) = if i = j then LinearMap.id else 0
   /-- `a_i a_j - ζ a_j a_i = 0`. -/
-  annihilate_annihilate : ∀ i j, exchangeCommutator s (annihilate i) (annihilate j) = 0
+  annihilate_annihilate :
+    ∀ i j, ScalarExchange.qCommutator (s.zetaInt : ℂ) (annihilate i) (annihilate j) = 0
   /-- `a_i† a_j† - ζ a_j† a_i† = 0`. -/
-  create_create : ∀ i j, exchangeCommutator s (create i) (create j) = 0
-
-variable {s : Statistics} {Mode Config : Type*} [DecidableEq Mode] [ExchangeAlgebra s Mode Config]
-
-/-- Generic reordering `a_i a_i† = 1 + ζ a_i† a_i`. -/
-theorem annihilate_comp_create_self (i : Mode) :
-    ExchangeAlgebra.annihilate (s := s) (Config := Config) i *
-        ExchangeAlgebra.create (s := s) (Config := Config) i =
-      1 + (s.zetaInt : ℂ) • (ExchangeAlgebra.create (s := s) (Config := Config) i *
-        ExchangeAlgebra.annihilate (s := s) (Config := Config) i) := by
-  have hcomm := ExchangeAlgebra.annihilate_create (s := s) (Config := Config) i i
-  simp only [exchangeCommutator, ScalarExchange.qCommutator_eq] at hcomm
-  simpa [Module.End.one_eq_id] using (sub_eq_iff_eq_add.mp hcomm)
+  create_create :
+    ∀ i j, ScalarExchange.qCommutator (s.zetaInt : ℂ) (create i) (create j) = 0
 
 end Common
 end SecondQuantization
