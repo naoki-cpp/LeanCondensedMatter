@@ -1,10 +1,10 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Models.RashbaExchange.Operator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
-import LeanCondensedMatter.QuantumTheory.SpinfulModes
+import LeanCondensedMatter.QuantumMechanics.SingleParticle.SpinfulModes
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel
-import LeanCondensedMatter.QuantumTheory.ConservationLaw
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
+import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
+import LeanCondensedMatter.QuantumTheory.Dynamics.Free
 
 set_option linter.style.header false
 

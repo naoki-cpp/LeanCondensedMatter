@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
-import LeanCondensedMatter.QuantumTheory.PeierlsLattice
+import LeanCondensedMatter.QuantumTheory.Dynamics.Peierls
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator
 
@@ -8,7 +8,7 @@ set_option linter.style.header false
 /-!
 # Bounded finite-lattice bridge for fermionic current response
 
-`QuantumTheory.PeierlsLattice` supplies the one-particle currents. The finite-Hilbert
+`QuantumTheory.Dynamics.Peierls` supplies the one-particle currents. The finite-Hilbert
 `boundedOneBodyOperator` lifts them to the full occupation Fock space
 without a fixed particle-number sector. Site relabeling uses the exterior
 unitary, including the sign of occupied modes crossing one another.

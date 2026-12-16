@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.ScatteringRate
+import LeanCondensedMatter.Transport.Core.ScatteringRate
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 set_option linter.style.header false

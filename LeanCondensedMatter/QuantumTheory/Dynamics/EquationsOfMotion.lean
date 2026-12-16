@@ -1,4 +1,5 @@
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws
+import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws
+import LeanCondensedMatter.QuantumTheory.Dynamics.HeisenbergDerivation
 import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Comp
@@ -55,9 +56,9 @@ theorem schrodingerEquation (ψ : H) (t : ℝ) :
 `dA_H/dt = (i/ℏ) [H₀, A_H]`. -/
 theorem heisenbergEquation (A : H →L[ℂ] H) (t : ℝ) :
     HasDerivAt (fun t => heisenbergEvolution (freePropagatorGroup system) t A)
-      ((Complex.I / (system.hbar : ℂ)) •
-        ⁅system.hamiltonian.1, heisenbergEvolution (freePropagatorGroup system) t A⁆) t := by
-  simpa only [heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp,
+      (ConservationLaw.heisenbergDerivation system.hbar system.hamiltonian.1
+        (heisenbergEvolution (freePropagatorGroup system) t A)) t := by
+  simpa only [ConservationLaw.heisenbergDerivation_apply, ConservationLaw.heisenbergScale, heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp,
     Complex.coe_smul, LieRing.of_associative_ring_bracket, schrodingerGenerator,
     neg_smul, smul_neg, neg_neg, mul_smul_comm, smul_mul_assoc, smul_sub] using
     hasDerivAt_exp_conjugate (-schrodingerGenerator system) A t
@@ -67,10 +68,10 @@ commutator with the same Hamiltonian. -/
 theorem heisenbergEquation_initial (A : H →L[ℂ] H) (t : ℝ) :
     HasDerivAt (fun s : ℝ => heisenbergEvolution (freePropagatorGroup system) s A)
       (heisenbergEvolution (freePropagatorGroup system) t
-        ((Complex.I / (system.hbar : ℂ)) • ⁅system.hamiltonian.1, A⁆)) t := by
+        (ConservationLaw.heisenbergDerivation system.hbar system.hamiltonian.1 A)) t := by
   have hH := heisenbergEvolution_eq_self_of_commute_hamiltonian system
     system.hamiltonian.1 (Commute.refl system.hamiltonian.1) t
-  simpa only [map_smul, LieRing.of_associative_ring_bracket, map_sub, map_mul, hH] using
+  simpa only [ConservationLaw.heisenbergDerivation_apply, ConservationLaw.heisenbergScale, map_smul, LieRing.of_associative_ring_bracket, map_sub, map_mul, hH] using
     (heisenbergEquation system A t)
 
 /-- Every norm-differentiable solution of the bounded von Neumann equation
@@ -105,7 +106,7 @@ theorem vonNeumannEquation (ρ : DensityOperator H) (t : ℝ) :
     HasDerivAt (fun s : ℝ => (evolveDensityOperator system ρ s).op)
       ((-(Complex.I / (system.hbar : ℂ))) •
         ⁅system.hamiltonian.1, (evolveDensityOperator system ρ t).op⁆) t := by
-  simpa only [Function.comp_def, heisenbergEvolution_freePropagatorGroup_apply,
+  simpa only [ConservationLaw.heisenbergDerivation_apply, ConservationLaw.heisenbergScale, Function.comp_def, heisenbergEvolution_freePropagatorGroup_apply,
     evolveDensityOperator_op, adjointConjugate, star_freePropagator,
     neg_neg, neg_smul, one_smul] using
     (heisenbergEquation system ρ.op (-t)).scomp t (hasDerivAt_neg t)

@@ -8,6 +8,7 @@ import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram

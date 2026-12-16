@@ -1,5 +1,5 @@
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D
-import LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator
+import LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator
 import Mathlib.Analysis.Calculus.Deriv.Basic
 
 set_option linter.style.header false

@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity
+import LeanCondensedMatter.QuantumTheory.Dynamics.Stationarity
 import Mathlib.Tactic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Algebra.Lie.OfAssociative

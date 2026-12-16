@@ -1,5 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility
-import LeanCondensedMatter.QuantumTheory.ConservationLaw
+import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
 
 set_option linter.style.header false
 

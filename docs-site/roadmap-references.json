@@ -10,7 +10,7 @@
     "pderiv_monomial",
     "Algebra.MvPolynomial.PDeriv",
     "Analysis.InnerProductSpace.Laplacian",
-    "QuantumTheory.AngularMomentum",
+    "QuantumMechanics.AngularMomentum.CartesianOrbital",
     "Models.OrbitalRelaxation.Finite"
   ],
   "docs/roadmaps/quantum-theory-foundations.md#minimal-bounded-theory": [
@@ -43,7 +43,7 @@
     "simultaneousSubspace",
     "twiceSpin",
     "spinStateEquiv",
-    "LocalizedSpin.State",
+    "QuantumTheory.SpinHalf.oneMagnonEmbedding",
     "spinAlgebra",
     "spinRepresentation",
     "spinRepresentation_intertwines",
@@ -307,8 +307,8 @@
     "Models.RashbaExchange.FiniteMomentumSpinResponse",
     "Models.RashbaExchange.VelocityPositionObstruction",
     "Models.RashbaExchange.RealSpaceHopping",
-    "QuantumTheory.ConservationLaw",
-    "QuantumTheory.PeierlsLattice",
+    "QuantumTheory.Dynamics.ConservationLaw",
+    "QuantumTheory.Dynamics.Peierls",
     "SecondQuantization.Fermionic.Lattice.GeometricCurrent",
     "QuantumTheory.LinearResponse.Frequency.FiniteTime",
     "QuantumTheory.LinearResponse.Frequency.InfiniteTime",
@@ -528,7 +528,7 @@
     "Math.Analysis.Fourier.OscillatoryIntegral",
     "Math.LinearAlgebra.FiniteCollision",
     "Transport.Analysis.BornTransitionRate",
-    "QuantumTheory.ScatteringRate",
+    "Transport.Core.ScatteringRate",
     "Models.MassiveDirac.Disorder.Born.Damping",
     "Models.MassiveDirac.Disorder.SingleParticleRate",
     "Models.MassiveDirac.Disorder.TransportRate",
@@ -607,7 +607,7 @@
   "docs/roadmaps/transport.md#orbital-currents-and-local-balance": [
     "Models.OrbitalTransport.TwoSite",
     "SecondQuantization.Fermionic.Validation.TwoSiteOrbitalResponse",
-    "QuantumMechanics.SingleParticle.OrbitalAngularMomentum",
+    "QuantumMechanics.AngularMomentum.Orbital",
     "Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra"
   ],
   "docs/roadmaps/model-transport.md#band-benchmarks": [

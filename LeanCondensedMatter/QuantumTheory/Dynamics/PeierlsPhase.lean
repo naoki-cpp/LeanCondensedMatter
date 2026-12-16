@@ -8,7 +8,7 @@ set_option linter.style.header false
 One signed complex Peierls phase and its derivative at any source describe both link
 orientations. Reversing the orientation negates the coupling in the phase.
 The phase is independent of particle statistics or a chosen lattice representation.
-The corresponding one-particle link Hamiltonians live in `QuantumTheory.PeierlsLattice`,
+The corresponding one-particle link Hamiltonians live in `QuantumTheory.Dynamics.Peierls`,
 with their second-quantized realizations downstream.
 -/
 

@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
+import LeanCondensedMatter.QuantumTheory.Dynamics.Free
 
 set_option linter.style.header false
 

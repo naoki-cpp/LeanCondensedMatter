@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.ScatteringRate
+import LeanCondensedMatter.Transport.Core.ScatteringRate
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.Rung
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate

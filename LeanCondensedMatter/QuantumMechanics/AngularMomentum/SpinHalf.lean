@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
-import LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator
+import LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.CStarAlgebra.Matrix
 

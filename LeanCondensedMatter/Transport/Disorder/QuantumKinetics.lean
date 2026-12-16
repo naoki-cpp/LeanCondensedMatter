@@ -5,8 +5,8 @@ import LeanCondensedMatter.Transport.Resolvent.Basic
 import LeanCondensedMatter.Transport.Resolvent.Spectral
 import LeanCondensedMatter.Transport.Disorder.Moments
 import LeanCondensedMatter.Transport.Analysis.BornTransitionRate
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate
+import LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion
+import LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision
 import Mathlib.Analysis.InnerProductSpace.PiL2

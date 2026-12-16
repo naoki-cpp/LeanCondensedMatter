@@ -52,7 +52,7 @@ Matching a continuum dispersion requires a separate limit, even for the square l
 Both spin modes share the same site coordinate. Thus the velocity is
 **defined** by the position commutator, not identified with a momentum
 derivative. With `τ_a = δ_H S_a` and `D_i^a = dΓ({X_i,S_a}/2)`,
-the [dipole derivative](../../LeanCondensedMatter/QuantumTheory/ConservationLaw.lean) gives
+the [dipole derivative](../../LeanCondensedMatter/QuantumTheory/Dynamics/ConservationLaw.lean) gives
 
 ```text
 δ_{dΓ(H)} D_i^a = dΓ({δ_H X_i,S_a}/2) + dΓ({X_i,τ_a}/2).
@@ -67,7 +67,7 @@ the torque. This is a global identity, not a local source-free law.
 
 ## Source, contact and finite-volume conductivity
 
-For a uniform [coordinate-difference Peierls source](../../LeanCondensedMatter/QuantumTheory/PeierlsLattice.lean),
+For a uniform [coordinate-difference Peierls source](../../LeanCondensedMatter/QuantumTheory/Dynamics/Peierls.lean),
 `H(A) = exp(i q A X_j/ℏ) H exp(−i q A X_j/ℏ)`. The [geometric current](../../LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/GeometricCurrent.lean)
 `B_j = q dΓ(δ_H X_j)` equals the bond sum. The algebraic derivative of the
 lifted Hamiltonian at zero is `−B_j`, hence the proper-current variation

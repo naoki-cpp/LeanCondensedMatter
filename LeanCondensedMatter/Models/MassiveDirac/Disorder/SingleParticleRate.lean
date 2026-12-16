@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.Damping
-import LeanCondensedMatter.QuantumTheory.ScatteringRate
+import LeanCondensedMatter.Transport.Core.ScatteringRate
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false

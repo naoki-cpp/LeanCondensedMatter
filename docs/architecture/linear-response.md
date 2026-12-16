@@ -1,30 +1,32 @@
 # Bounded linear-response module ownership
 
-`QuantumTheory.LinearResponse` is the public package entry point. Concrete consumers import the
+`QuantumTheory.Dynamics` is the public package entry point for general quantum dynamics;
+`QuantumTheory.LinearResponse` exposes the response package. Concrete consumers import the
 module owning the needed declarations; theorem and definition namespaces are independent of this
 directory layout.
 
 ```text
-LinearResponse/
-├── Dynamics/       bounded free evolution, pictures, stationarity, equations and conservation
-├── Perturbation/   time-dependent Dyson evolution, Hermitian laws and first density variation
-├── Response.lean   focused public response-formula package
-├── Response/       Kubo formulas, source substitution, retarded kernels and response channels
-├── Frequency/      adiabatic transforms, integrability, observation windows and limit orders
-├── TimeReversal.lean   antiunitary transformation of stationary susceptibilities
-├── Lehmann.lean    scalar and eigenbasis representations
-└── Lehmann/
-    ├── Transition.lean
-    ├── FiniteTable.lean
-    ├── Limits.lean
-    ├── Matsubara.lean
-    └── Eigenbasis/
-        ├── Data.lean
-        ├── Dynamics.lean
-        ├── TimeDomain.lean
-        ├── FrequencyDomain.lean
-        ├── Table.lean
-        └── Limits.lean
+QuantumTheory/
+├── Dynamics/       unitary evolution, generators, stationarity, equations and conservation
+└── LinearResponse/
+    ├── Perturbation/   time-dependent Dyson evolution, Hermitian laws and first density variation
+    ├── Response.lean   focused public response-formula package
+    ├── Response/       Kubo formulas, source substitution, retarded kernels and response channels
+    ├── Frequency/      adiabatic transforms, integrability, observation windows and limit orders
+    ├── TimeReversal.lean   antiunitary transformation of stationary susceptibilities
+    ├── Lehmann.lean    scalar and eigenbasis representations
+    └── Lehmann/
+        ├── Transition.lean
+        ├── FiniteTable.lean
+        ├── Limits.lean
+        ├── Matsubara.lean
+        └── Eigenbasis/
+            ├── Data.lean
+            ├── Dynamics.lean
+            ├── TimeDomain.lean
+            ├── FrequencyDomain.lean
+            ├── Table.lean
+            └── Limits.lean
 ```
 
 For focused imports use:
@@ -42,8 +44,8 @@ observable slots belongs to `TimeReversal`; the [transport laws](../roadmaps/tra
 add source conventions, contacts and normalization.
 
 `Math.FunctionalAnalysis.NormalizedFunctional` is independent of quantum theory. `QuantumTheory.DensityOperator.Expectation` realizes that interface
-from a physical density operator. `Dynamics` owns the free system and its action on states and
-observables. `Perturbation` supplies time-dependent evolution; `Response` relates its first variation
+from a physical density operator. `QuantumTheory.Dynamics` owns the free system and its action on states and
+observables, as well as the algebraic `heisenbergDerivation` used by conservation laws. `Perturbation` supplies time-dependent evolution; `Response` relates its first variation
 to measured/source observables, including the derivative of a differentiable measured-observable path.
 
 Mathlib's `InnerProductSpace.rankOne` and `ext_inner_left` give matrix-element tests.

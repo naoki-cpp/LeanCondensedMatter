@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Analysis.Fourier.OscillatoryIntegral
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate
+import LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TransitionProbability
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc

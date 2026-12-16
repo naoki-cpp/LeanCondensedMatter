@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.ScatteringRate
+import LeanCondensedMatter.Transport.Core.ScatteringRate
 import LeanCondensedMatter.Transport.Analysis.RelaxationTime
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.SingleParticleRate
 import LeanCondensedMatter.Transport.Analysis.FermiCircle

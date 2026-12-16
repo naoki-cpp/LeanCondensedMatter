@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
-import LeanCondensedMatter.QuantumTheory.ConservationLaw
+import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 import LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal
 import LeanCondensedMatter.Transport.OnsagerCasimir

@@ -10,9 +10,9 @@ Unless stated otherwise, numbering follows Stancil and Prabhakar,
 
 ## Existing infrastructure
 
-- [LocalizedSpin](../../LeanCondensedMatter/QuantumTheory/LocalizedSpin.lean), [SpinHalf](../../LeanCondensedMatter/QuantumTheory/SpinHalf.lean)
+- [SpinHalf](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/SpinHalf.lean)
   and [Pauli matrices](../../LeanCondensedMatter/Math/LinearAlgebra/Matrix/Pauli.lean) underlie the
-  [site exchange and one-flip embedding](../../LeanCondensedMatter/QuantumTheory/SpinHalf/Finite.lean)
+  [site exchange and one-flip embedding](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/SpinHalfManyBody.lean)
   via `LinearIsometryEquiv.piLpCongrLeft` and `isometryOfOrthonormal` respectively.
 - [Ladders](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CreationAnnihilation.lean),
   [CCR](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CCR.lean) and
@@ -86,7 +86,7 @@ the basis actions, including endpoint annihilation. `comm_spinPlus_spinMinus` pr
 
 [`simultaneousSubspace`](../../LeanCondensedMatter/Models/HolsteinPrimakoff/MultiSite.lean)
 is the intersection of all caps. For finite sites of common `twiceSpin`,
-`spinStateEquiv` identifies `LocalizedSpin.State` with this sector **linearly**.
+`spinStateEquiv` identifies the configuration-amplitude space `EuclideanSpace ℂ (Mode → Fin (twiceSpin + 1))` with this sector **linearly**.
 [Subalgebra restriction](../../LeanCondensedMatter/Math/Algebra/SubalgebraRestriction.lean)
 transports each local `spinAlgebra` via `spinRepresentation`.
 `spinRepresentation_intertwines`, `commute_of_mem_spinAlgebra` and

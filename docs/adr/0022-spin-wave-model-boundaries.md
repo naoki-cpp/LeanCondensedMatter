@@ -1,7 +1,7 @@
 # Separate exact spin models, magnon approximations, and macroscopic magnetization
 
-Status: accepted. `QuantumTheory.LocalizedSpin` owns the finite-spin configuration
-space, and `QuantumTheory.SpinHalf` its spin-1/2 Pauli representation.
+Status: accepted. Finite localized spins use Mathlib's Euclidean space on site configurations directly;
+`QuantumMechanics.AngularMomentum.SpinHalf` owns the spin-1/2 Pauli representation.
 `Models.Heisenberg` owns the ring and one-magnon restriction; `Models.HolsteinPrimakoff`
 owns the exact capped occupation representation and its finite-spin action.
 The quadratic ring model depends on bosonic algebra and has an algebraic Fourier

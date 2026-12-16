@@ -1,8 +1,8 @@
-import LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator
+import LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import LeanCondensedMatter.Math.Analysis.ODE
-import Mathlib.LinearAlgebra.CrossProduct
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.NormNum
@@ -30,77 +30,12 @@ namespace QuantumTheory
 section Cartesian
 
 open scoped Matrix
-
-/-- The vector representation is Mathlib's cross product, expressed in the
-standard basis. In particular the Cartesian generators need no separate
-literal matrix definitions. -/
-def cartesianRotationGenerator {R : Type*} [CommRing R] (axis : Fin 3) :
-    Matrix (Fin 3) (Fin 3) R :=
-  LinearMap.toMatrix' (crossProduct (Pi.single axis 1))
-
-/-- The commutator of the cross-product endomorphisms is the action of the
-cross product of their axes. This is Mathlib's Jacobi identity in matrix form. -/
-theorem crossProduct_matrix_commutator {R : Type*} [CommRing R] (a b : Fin 3 → R) :
-    LinearMap.toMatrix' (crossProduct a) * LinearMap.toMatrix' (crossProduct b) -
-      LinearMap.toMatrix' (crossProduct b) * LinearMap.toMatrix' (crossProduct a) =
-        LinearMap.toMatrix' (crossProduct (crossProduct a b)) := by
-  rw [← LinearMap.toMatrix'_mul, ← LinearMap.toMatrix'_mul, ← map_sub]
-  exact congrArg LinearMap.toMatrix' (LinearMap.ext fun v => (cross_cross a b v).symm)
-
-/-- Skewness of the cross-product action, independent of the choice of axis. -/
-theorem crossProduct_matrix_transpose {R : Type*} [CommRing R] (a : Fin 3 → R) :
-    (LinearMap.toMatrix' (crossProduct a)).transpose =
-      -LinearMap.toMatrix' (crossProduct a) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [LinearMap.toMatrix'_apply, cross_apply, Matrix.transpose_apply]
-
-/-- The cyclic basis bracket follows from the arbitrary-axis cross-product action. -/
-theorem cartesianRotationGenerator_commutator {R : Type*} [CommRing R] (axis : Fin 3) :
-    let G := cartesianRotationGenerator (R := R)
-    G axis * G (axis + 1) - G (axis + 1) * G axis = G (axis + 2) := by
-  dsimp only [cartesianRotationGenerator]
-  rw [crossProduct_matrix_commutator]
-  have h : crossProduct (Pi.single axis (1 : R)) (Pi.single (axis + 1) 1) =
-      Pi.single (axis + 2) 1 := by
-    fin_cases axis <;> funext i <;> fin_cases i <;> simp [cross_apply]
-  rw [h]
-
-/-- The cross-product action of a unit axis satisfies the cubic relation.
-This follows from the vector triple product, not matrix entry multiplication. -/
-theorem crossProduct_matrix_cube {R : Type*} [CommRing R]
-    (a : Fin 3 → R) (ha : a ⬝ᵥ a = 1) :
-    let G := LinearMap.toMatrix' (crossProduct a)
-    G * (G * G) = -G := by
-  dsimp only
-  apply Matrix.toLin'.injective
-  simp only [Matrix.toLin'_mul, Matrix.toLin'_toMatrix', map_neg]
-  apply LinearMap.ext
-  intro v
-  change crossProduct a (crossProduct a (crossProduct a v)) = -crossProduct a v
-  rw [cross_cross_eq_smul_sub_smul', dot_self_cross, ha, zero_smul, one_smul, zero_sub]
-
-/-- Rodrigues rotation, expressed directly as the polynomial of its infinitesimal
-generator. The axial projector is not an independent input. -/
-noncomputable def cartesianRotation (axis : Fin 3) (t : ℝ) :
-    Matrix (Fin 3) (Fin 3) ℂ :=
-  let G := cartesianRotationGenerator (R := ℂ) axis
-  1 + (Real.sin t : ℂ) • G + (1 - (Real.cos t : ℂ)) • (G * G)
+open Matrix
 
 /-- Dimensionful angular momentum on the Cartesian vector representation. -/
 noncomputable def cartesianAngularMomentum (ℏ : ℝ) (axis : Fin 3) :
     Matrix (Fin 3) (Fin 3) ℂ :=
   (Complex.I * (ℏ : ℂ)) • cartesianRotationGenerator axis
-
-open scoped Matrix.Norms.L2Operator in
-/-- Rodrigues' formula is the exponential of the vector representation. -/
-theorem cartesianRotation_eq_exponential (axis : Fin 3) (t : ℝ) :
-    cartesianRotation axis t =
-      NormedSpace.exp ((t : ℂ) • cartesianRotationGenerator (R := ℂ) axis) := by
-  let G := cartesianRotationGenerator (R := ℂ) axis
-  have hcube : G * (G * G) = -G :=
-    crossProduct_matrix_cube (Pi.single axis 1) (by rw [single_one_dotProduct]; simp)
-  exact (NormedSpace.exp_complex_smul_of_mul_cube_eq_neg G hcube t).symm
 
 open scoped Matrix.Norms.L2Operator in
 /-- The physical generator of the Cartesian exponential action. -/
@@ -110,23 +45,6 @@ theorem cartesianAngularMomentum_eq_rotationGenerator (ℏ : ℝ) (axis i j : Fi
   simp only [cartesianRotation_eq_exponential]
   exact (smul_deriv_exp ℏ (cartesianRotationGenerator (R := ℂ) axis)
     (Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap).symm
-
-open scoped Matrix.Norms.L2Operator in
-/-- Fixed-axis composition is Mathlib's exponential law. -/
-theorem cartesianRotation_add (axis : Fin 3) (t s : ℝ) :
-    cartesianRotation axis (t + s) = cartesianRotation axis t * cartesianRotation axis s := by
-  let +nondep : NormedAlgebra ℚ (Matrix (Fin 3) (Fin 3) ℂ) :=
-    .restrictScalars ℚ ℂ _
-  let G := cartesianRotationGenerator (R := ℂ) axis
-  simp only [cartesianRotation_eq_exponential, Complex.ofReal_add, add_smul]
-  exact NormedSpace.exp_add_of_commute
-    (((Commute.refl G).smul_left (t : ℂ)).smul_right (s : ℂ))
-
-/-- Inverse rotations are transposes, by skewness of the generator. -/
-theorem cartesianRotation_transpose (axis : Fin 3) (t : ℝ) :
-    (cartesianRotation axis t).transpose = cartesianRotation axis (-t) := by
-  simp [cartesianRotation, cartesianRotationGenerator, Matrix.transpose_add, Matrix.transpose_smul,
-    Matrix.transpose_mul, crossProduct_matrix_transpose, Real.sin_neg, Real.cos_neg, smul_neg, neg_smul]
 
 /-- A radial envelope times a linear coordinate function, in any finite dimension. -/
 def cartesianOrbitalFunction {n : Type*} [Fintype n]
@@ -272,29 +190,6 @@ theorem cartesianOrbitalQuadrupole_eq_angularMomentum (i j : Fin 3) :
     simp [hji, hij, hab]
   all_goals ring
 
-/-- Entrywise real/imaginary decomposition of a traceless skew-Hermitian
-Cartesian generator into the rotation and quadrupole sectors. This
-statement does not yet identify the two sectors as irreducible modules. -/
-theorem cartesianSpecialUnitaryDirection_decomposition
-    (G : Matrix (Fin 3) (Fin 3) ℂ)
-    (hG : G.conjTranspose = -G) (ht : Matrix.trace G = 0) :
-    ∃ A B : Matrix (Fin 3) (Fin 3) ℝ,
-      A.transpose = -A ∧ B.transpose = B ∧ Matrix.trace B = 0 ∧
-        ∀ i j, G i j = (A i j : ℂ) + Complex.I * (B i j : ℂ) := by
-  have h (i j : Fin 3) : star (G j i) = -G i j := by
-    simpa [Matrix.conjTranspose_apply] using
-      congrArg (fun M : Matrix (Fin 3) (Fin 3) ℂ => M i j) hG
-  refine ⟨fun i j => (G i j).re, fun i j => (G i j).im, ?_, ?_, ?_, ?_⟩
-  · ext i j
-    change (G j i).re = -(G i j).re
-    simpa [Complex.star_def] using congrArg Complex.re (h i j)
-  · ext i j
-    have hi := congrArg Complex.im (h i j)
-    simp only [Complex.star_def, Complex.conj_im, Complex.neg_im] at hi
-    exact neg_injective hi
-  · change (∑ i : Fin 3, (G i i).im) = 0
-    simpa [Matrix.trace, Fin.sum_univ_three] using congrArg Complex.im ht
-  · exact fun i j => by rw [mul_comm Complex.I, Complex.re_add_im]
 
 end Cartesian
 

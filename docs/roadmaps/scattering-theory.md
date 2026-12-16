@@ -68,7 +68,7 @@ of replacing the history by clean backward evolution. With `M = λ M₀` and
 
 ## Single-particle versus transport lifetime
 
-A [damped pole](../../LeanCondensedMatter/QuantumTheory/ScatteringRate.lean) with `Γ, ℏ > 0` has
+A [damped pole](../../LeanCondensedMatter/Transport/Core/ScatteringRate.lean) with `Γ, ℏ > 0` has
 probability decay rate `1/τ_q = 2Γ/ℏ` ([Das Sarma and Hwang, discussion of Fig. 11](https://arxiv.org/pdf/1403.4256#page=13)).
 For Massive Dirac with short-range scalar disorder, `v ≠ 0`, `ℏ > 0`, `|m| < ε_F` and
 fixed cutoff `v²p_max² > ε_F² − m²`, the
