@@ -1,5 +1,7 @@
 import LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
+import LeanCondensedMatter.QuantumTheory.Dynamics.PeierlsPhase
+import LeanCondensedMatter.QuantumTheory.Dynamics.Peierls
 import LeanCondensedMatter.QuantumTheory.Dynamics.HeisenbergDerivation
 import LeanCondensedMatter.QuantumTheory.Dynamics.Unitary
 import LeanCondensedMatter.QuantumTheory.Dynamics.Free
@@ -12,5 +14,6 @@ set_option linter.style.header false
 
 /-! # Quantum dynamics
 
-Unitary evolution, bounded Hamiltonians, stationarity, and equations of motion.
+Unitary evolution, bounded Hamiltonians, stationarity, conservation laws, and
+statistics-independent Peierls sources and currents.
 -/

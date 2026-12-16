@@ -16,6 +16,7 @@ import LeanCondensedMatter.Models.OrbitalRelaxation.ContinuousZonalScattering
 import LeanCondensedMatter.Models.OrbitalRelaxation.SphereMoments
 import LeanCondensedMatter.Models.OrbitalTransport.Finite
 import LeanCondensedMatter.Models.OrbitalTransport.TwoSite
+import LeanCondensedMatter.Models.MagneticTriangle
 
 set_option linter.style.header false
 

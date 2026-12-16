@@ -75,9 +75,10 @@ finite analytic Fock adapter owns the occupation-basis formula and algebraic-tra
 while the analytic Dyson partition function uses this mathematical trace directly.
 
 The statistics-independent signed complex Peierls phase and its scalar derivative are owned by
-`QuantumMechanics.SingleParticle.Lattice.PeierlsPhase`. One-particle Peierls hopping, link current, and contact operators
-with their algebraic source derivatives are owned by `QuantumMechanics.SingleParticle.Lattice.Peierls`;
-fermionic bounded/Fock transports remain downstream.
+`QuantumTheory.Dynamics.PeierlsPhase`. One-particle Peierls hopping, link current, and contact operators
+with their algebraic source derivatives are owned by `QuantumTheory.Dynamics.Peierls`;
+these statistics-independent building blocks are shared upstream of both single-particle
+mechanics and second quantization. Fermionic bounded/Fock transports remain downstream.
 
 The algebraic one-particle space, matrix units, bond operators and finite-incident
 continuity identity are ordinary free-module linear algebra in `Math.LinearAlgebra.Finsupp`.
@@ -353,11 +354,11 @@ decomposition. The Fermionic component modules attach the concrete exchange sign
 pair values.
 `Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization` owns thermal pair locality,
 normalized-endpoint transport, crossing signs, and pairing factorization for the external-support
-and vacuum slot split. `ExternalVacuumFiberShuffleIntegral` owns the binary ordered-simplex
+and vacuum slot split. `CauchySeries` owns the binary ordered-simplex
 integral product identity. `Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum`
 owns the vacuum-only ordered quartic Dyson integrand and its sum-to-normalized-partition
 coefficient identity, shared directly by TwoPoint and ExternalInsertion fiber consumers.
-The binary shuffle-integral module consumes these vacuum data, fixed-time factorization,
+The Cauchy coefficient proof consumes these vacuum data, fixed-time factorization,
 and regularity.
 `Fermionic.Diagrammatics.ExternalInsertion.Integral` owns the basic ordered-simplex and Dyson
 amplitudes of one diagram, including explicitly ordered interaction slots. `ComponentIntegral`

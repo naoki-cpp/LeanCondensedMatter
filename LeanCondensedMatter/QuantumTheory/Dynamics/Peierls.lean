@@ -2,7 +2,7 @@ import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.Geometry.SiteCoordinates
 import LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative
 import LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw
-import LeanCondensedMatter.QuantumMechanics.SingleParticle.Lattice.PeierlsPhase
+import LeanCondensedMatter.QuantumTheory.Dynamics.PeierlsPhase
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
 import Mathlib.Tactic.Module
 

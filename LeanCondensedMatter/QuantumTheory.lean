@@ -17,5 +17,5 @@ set_option linter.style.header false
 
 Particle-statistics-independent quantum theory: postulates, quantum states, measurements,
 entropy, Gibbs states, spectral occupations,
-conservation laws, quantum dynamics, two-band spectra, and linear response.
+conservation laws, quantum dynamics, Peierls sources, two-band spectra, and linear response.
 -/

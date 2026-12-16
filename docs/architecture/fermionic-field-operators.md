@@ -201,7 +201,7 @@ Fermionic.Transport
 Fermionic.Validation
 ```
 
-`QuantumMechanics.SingleParticle.Lattice.Peierls` owns the one-particle current laws.
+`QuantumTheory.Dynamics.Peierls` owns the one-particle current laws.
 `Fermionic.Lattice` lifts them to the finite occupation Fock space.
 The complex-linear Lie homomorphism `Fermionic.boundedOneBodyOperator`, defined in
 `AlgebraicFock.FiniteHilbertRealization`, sends a hopping matrix directly to its

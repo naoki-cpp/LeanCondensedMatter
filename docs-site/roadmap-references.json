@@ -308,7 +308,7 @@
     "Models.RashbaExchange.VelocityPositionObstruction",
     "Models.RashbaExchange.RealSpaceHopping",
     "QuantumTheory.Dynamics.ConservationLaw",
-    "QuantumMechanics.SingleParticle.Lattice.Peierls",
+    "QuantumTheory.Dynamics.Peierls",
     "SecondQuantization.Fermionic.Lattice.GeometricCurrent",
     "QuantumTheory.LinearResponse.Frequency.FiniteTime",
     "QuantumTheory.LinearResponse.Frequency.InfiniteTime",
@@ -596,13 +596,13 @@
     "conductivityFamily_reverse_iff",
     "conductivityFamily_isOnsagerReciprocal_iff",
     "displacementForceResponse_reverse",
-    "eventually_hallComponent_ne_zero",
     "Transport.Core.ConductivityTensor",
     "QuantumTheory.LinearResponse.Frequency.FiniteTime",
     "SecondQuantization.Fermionic.Transport.ConductivityNormalization",
     "QuantumTheory.LinearResponse.TimeReversal",
     "Transport.OnsagerCasimir",
-    "Models.OrbitalTransport.TwoSite"
+    "Models.OrbitalTransport.TwoSite",
+    "Models.MagneticTriangle"
   ],
   "docs/roadmaps/transport.md#orbital-currents-and-local-balance": [
     "Models.OrbitalTransport.TwoSite",
@@ -629,6 +629,7 @@
     "Models.MassiveDirac.Conductivity.AnomalousHallScaling",
     "Models.MassiveDirac.Model.Onoda",
     "Models.RashbaExchange.Model.Dispersion",
+    "Models.RashbaExchange.TMatrix",
     "Transport.Disorder.TMatrix"
   ]
 }

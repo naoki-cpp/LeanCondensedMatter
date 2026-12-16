@@ -88,14 +88,20 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    \(E_\mathrm{res}\) is the difference. The paper labels the upper branch
    \(\varepsilon_-\), opposite to the sign of its Pauli contribution.
    When applying a local cutoff, check that it includes the relevant Fermi radii.
-2. **Impurities.** The [scalar T-matrix self-energy](../../LeanCondensedMatter/Transport/Disorder/TMatrix.lean)
-   is `Σ = n u (I − u G_loc)⁻¹` for impurity density `n` and strength `u`.
-   At a **fixed** loop, `scalarImpurityTMatrix_sub_series_isBigO` applies
-   Mathlib's `NormedRing.inverse_add_norm_diff_nth_order` to expand the
-   amplitude to any finite order. Thus `Σ = n u I + n u² G_loc + O(u³)` at fixed density.
-   Still needed: check the scalar and \(\sigma_z\) channels with an invertible
-   shift and a self-consistent zero-field loop at finite cutoff. A fixed-loop
-   expansion does not control that feedback.
+2. **Impurities.** For an axial trial self-energy \(Σ=s_0 I+s_z σ_z\), the
+   [finite-disk Dyson loop](../../LeanCondensedMatter/Models/RashbaExchange/TMatrix.lean)
+   uses the same Σ in the resolvent and the impurity equation. With no radial
+   Dyson pole, the angular integral removes both in-plane channels. Writing
+   \(G_\mathrm{loc}=g_0 I+g_z σ_z\), the
+   [scalar T-matrix self-energy](../../LeanCondensedMatter/Transport/Disorder/TMatrix.lean)
+   \(Σ=n u (I-uG_\mathrm{loc})^{-1}\) at density n and strength u is equivalent to
+   \(D=(1-u g_0)^2-(u g_z)^2\ne0\),
+   \(s_0=n u (1-u g_0)/D\) and \(s_z=n u^2 g_z/D\).
+   Existence, uniqueness and convergence of this self-consistent approximation
+   remain open. At a **fixed** loop, `scalarImpurityTMatrix_sub_series_isBigO`
+   applies Mathlib's `NormedRing.inverse_add_norm_diff_nth_order` to give
+   \(Σ=n u I+n u^2 G_\mathrm{loc}+O(u^3)\) at fixed density. This separates the
+   mean potential but does not control feedback.
 3. **Keldysh response.** For occupation `f`, derive the linear-field lesser
    response `δG^< = f′ G_I + f (δGᴬ − δGᴿ)` and its surface vertex equation.
    Match the sum of surface and sea conductivities to the Středa calculation

@@ -67,7 +67,7 @@ the torque. This is a global identity, not a local source-free law.
 
 ## Source, contact and finite-volume conductivity
 
-For a uniform [coordinate-difference Peierls source](../../LeanCondensedMatter/QuantumMechanics/SingleParticle/Lattice/Peierls.lean),
+For a uniform [coordinate-difference Peierls source](../../LeanCondensedMatter/QuantumTheory/Dynamics/Peierls.lean),
 `H(A) = exp(i q A X_j/ℏ) H exp(−i q A X_j/ℏ)`. The [geometric current](../../LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/GeometricCurrent.lean)
 `B_j = q dΓ(δ_H X_j)` equals the bond sum. The algebraic derivative of the
 lifted Hamiltonian at zero is `−B_j`, hence the proper-current variation
