@@ -168,7 +168,7 @@ theorem coeff_taylorSeries_intervalIntegral {a b : ℝ} (hab : a ≤ b)
   apply MeasureTheory.integral_congr_ae
   filter_upwards [] with t
   apply congrArg (fun c : ℂ => w t * c)
-  let e := ContinuousMap.evalCLM ℂ t
+  let e : C(T, ℂ) →L[ℂ] ℂ := ContinuousMap.evalCLM ℂ t
   have hEval : HasFPowerSeriesAt (fun z => f z t) (e.compFormalMultilinearSeries p) 0 := by
     rw [show (fun z => f z t) = e ∘ F from funext fun z => (heq z t).symm]
     exact ⟨r, e.comp_hasFPowerSeriesOnBall hp⟩
