@@ -1,4 +1,6 @@
 import Mathlib.Algebra.Algebra.Basic
+import Mathlib.Algebra.Order.Star.Basic
+import Mathlib.Algebra.Star.Basic
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.Asymptotics.Ring
 import Mathlib.Analysis.Complex.Basic
@@ -43,10 +45,8 @@ theorem scalarImpurityTMatrix_fixedPoint
   rw [← smul_mul_assoc, ← one_sub_mul, scalarImpurityTMatrix, mul_smul_comm,
     hinvertible.mul_val_inv]
 
-/-- T-matrix difference at two Green loops. For real strength and conjugate retarded/advanced
-loops this gives the optical theorem of Špička, Lipavský and Morawetz,
-arXiv:cond-mat/9803076, Eq. (41) and the text after (59), before division by `2i`.
-The ordered difference itself needs neither conjugacy nor commuting loops. -/
+/-- T-matrix difference at two Green loops. The ordered identity needs neither
+conjugacy nor commuting loops and allows a complex scattering strength. -/
 theorem scalarImpurityTMatrix_sub
     (strength : ℂ) (G₁ G₂ : R)
     (h₁ : IsUnit (1 - strength • G₁)) (h₂ : IsUnit (1 - strength • G₂)) :
@@ -56,6 +56,42 @@ theorem scalarImpurityTMatrix_sub
   rw [← Ring.inverse_of_isUnit h₁, ← Ring.inverse_of_isUnit h₂, ← smul_sub,
     Ring.inverse_sub_inverse (iff_of_true h₁ h₂), sub_sub_sub_cancel_left, ← smul_sub]
   simp only [smul_mul_assoc, mul_smul_comm]
+
+/-- Optical theorem for real impurity strength, before division by `2i`.
+Compare Špička, Lipavský and Morawetz, arXiv:cond-mat/9803076, after (59).
+Here the advanced loop is the adjoint, not entrywise conjugation; neither
+normality of the retarded loop nor an on-shell approximation is required. -/
+theorem scalarImpurityTMatrix_sub_star [StarRing R] [StarModule ℂ R]
+    (u : ℝ) (G : R) (h : IsUnit (1 - (u : ℂ) • G)) :
+    let T := scalarImpurityTMatrix (u : ℂ) G h
+    T - star T = T * (G - star G) * star T := by
+  have hA : IsUnit (1 - (u : ℂ) • star G) := by
+    simpa only [star_sub, star_one, star_smul, Complex.star_def, Complex.conj_ofReal] using h.star
+  have hT : star (scalarImpurityTMatrix (u : ℂ) G h) =
+      scalarImpurityTMatrix (u : ℂ) (star G) hA := by
+    unfold scalarImpurityTMatrix
+    rw [← Ring.inverse_of_isUnit h, ← Ring.inverse_of_isUnit hA, star_smul, ← Ring.inverse_star,
+      star_sub, star_one, star_smul, Complex.star_def, Complex.conj_ofReal]
+  dsimp only
+  rw [hT, scalarImpurityTMatrix_sub]
+
+/-- A nonzero real impurity preserves and reflects the dissipative sign of its loop.
+The signed regulator multiplies `−2 Im T = i (T − T†)`: use positive values for
+retarded data and negative for advanced. Zero strength gives zero amplitude. -/
+theorem scalarImpurityTMatrix_dissipative_iff [StarRing R] [StarModule ℂ R]
+    [PartialOrder R] [StarOrderedRing R] (u : ℝ) (G : R) (h : IsUnit (1 - (u : ℂ) • G))
+    (regulator : ℝ) :
+    let T := scalarImpurityTMatrix (u : ℂ) G h
+    let c := (regulator : ℂ) * Complex.I
+    0 ≤ c • (T - star T) ↔ u = 0 ∨ 0 ≤ c • (G - star G) := by
+  intro T c
+  by_cases hu : u = 0
+  · subst u
+    simp [T, scalarImpurityTMatrix]
+  have hT : IsUnit T := IsUnit.smul (isUnit_iff_ne_zero.mpr (Complex.ofReal_ne_zero.mpr hu)).unit
+    (Units.isUnit h.unit⁻¹)
+  rw [or_iff_right hu, scalarImpurityTMatrix_sub_star u G h, ← smul_mul_assoc, ← mul_smul_comm]
+  exact hT.star_right_conjugate_nonneg_iff
 
 /-- Density-linear approximation `Σ_T = n_imp T` (Onoda–Sugimoto–Nagaosa,
 arXiv:cond-mat/0605580, Eqs. (12)–(13)). The subscript 0 there means zero electric
