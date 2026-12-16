@@ -50,21 +50,20 @@ coordinate. -/
 @[simp]
 theorem inner_completedBasisState_left (c : Config) (ψ : CompletedFock Config) :
     inner ℂ (completedBasisState c) ψ = ψ c := by
-  classical
-  unfold completedBasisState
-  simpa using lp.inner_single_left (𝕜 := ℂ) c (1 : ℂ) ψ
+  rw [← completedHilbertBasis_apply]
+  exact ((completedHilbertBasis (Config := Config)).repr_apply_apply ψ c).symm
 
 @[simp]
 theorem completedBasisState_apply_self (c : Config) :
     completedBasisState c c = 1 := by
   classical
-  simp [completedBasisState, lp.single_apply]
+  exact lp.single_apply_self 2 c 1
 
 @[simp]
 theorem completedBasisState_apply_of_ne {c d : Config} (h : c ≠ d) :
     completedBasisState d c = 0 := by
   classical
-  simp [completedBasisState, lp.single_apply, h, Pi.single_eq_of_ne]
+  exact lp.single_apply_ne 2 d 1 h
 
 /-- The coordinate-preserving inclusion of algebraic Fock space into its `ℓ²` completion. -/
 noncomputable def algebraicToCompleted :
@@ -83,9 +82,7 @@ theorem algebraicToCompleted_apply (x : AlgebraicFock Config) (c : Config) :
 theorem algebraicToCompleted_basisState (c : Config) :
     algebraicToCompleted (basisState c) = completedBasisState c := by
   classical
-  ext d
-  simp [basisState, completedBasisState, Finsupp.single_apply, lp.single_apply,
-    Pi.single_apply, eq_comm]
+  exact lp.ext (Finsupp.single_eq_pi_single c (1 : ℂ))
 
 /-- The algebraic-to-completed inclusion loses no finite-support vector. -/
 theorem algebraicToCompleted_injective :
@@ -94,32 +91,19 @@ theorem algebraicToCompleted_injective :
   intro x y hxy
   exact Finsupp.ext fun c => congrArg (fun z : CompletedFock Config => z c) hxy
 
+private theorem dense_span_completedHilbertBasis :
+    Dense (Submodule.span ℂ (Set.range (completedHilbertBasis (Config := Config))) :
+      Set (CompletedFock Config)) :=
+  Submodule.dense_iff_topologicalClosure_eq_top.mpr completedHilbertBasis.dense_span
+
 /-- Finite-support algebraic Fock vectors are dense in the completed `ℓ²` space. -/
 theorem algebraicToCompleted_denseRange :
     DenseRange
       (algebraicToCompleted : AlgebraicFock Config → CompletedFock Config) := by
-  classical
-  intro ψ
-  refine mem_closure_of_tendsto (lp.hasSum_single (p := (2 : ℝ≥0∞)) (by norm_num) ψ) ?_
-  filter_upwards [] with s
-  refine ⟨s.sum (fun c => ψ c • basisState c), ?_⟩
-  rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro c _hc
-  rw [map_smul, algebraicToCompleted_basisState, completedBasisState, ← lp.single_smul,
-    smul_eq_mul, mul_one]
-
-/-- Continuous linear maps out of completed Fock space are determined by their values on the dense
-finite-support algebraic core. -/
-theorem continuousLinearMap_ext_algebraicCore
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    {A B : CompletedFock Config →L[ℂ] E}
-    (h : ∀ x : AlgebraicFock Config, A (algebraicToCompleted x) = B (algebraicToCompleted x)) :
-    A = B := by
-  apply DFunLike.ext'
-  exact (map_continuous A).ext_on algebraicToCompleted_denseRange (map_continuous B) <| by
-    rintro _ ⟨x, rfl⟩
-    exact h x
+  change Dense (LinearMap.range (algebraicToCompleted (Config := Config)) : Set (CompletedFock Config))
+  refine dense_span_completedHilbertBasis.mono (Submodule.span_le.mpr ?_)
+  rintro _ ⟨c, rfl⟩
+  exact ⟨basisState c, (algebraicToCompleted_basisState c).trans (completedHilbertBasis_apply c).symm⟩
 
 /-- Continuous linear maps out of completed Fock space are determined by their values on the
 canonical completed basis. -/
@@ -128,10 +112,18 @@ theorem continuousLinearMap_ext_completedBasis
     {A B : CompletedFock Config →L[ℂ] E}
     (h : ∀ c : Config, A (completedBasisState c) = B (completedBasisState c)) :
     A = B := by
-  apply ContinuousLinearMap.ext_on
-    (Submodule.dense_iff_topologicalClosure_eq_top.mpr completedHilbertBasis.dense_span)
+  apply ContinuousLinearMap.ext_on dense_span_completedHilbertBasis
   rintro _ ⟨c, rfl⟩
   exact h c
+
+/-- Continuous linear maps out of completed Fock space are determined by their values on the dense
+finite-support algebraic core. -/
+theorem continuousLinearMap_ext_algebraicCore
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    {A B : CompletedFock Config →L[ℂ] E}
+    (h : ∀ x : AlgebraicFock Config, A (algebraicToCompleted x) = B (algebraicToCompleted x)) :
+    A = B := by
+  exact continuousLinearMap_ext_completedBasis fun c => by simpa using h (basisState c)
 
 /-- Intertwining of bounded completed products with algebraic products on the dense
 Fock core. The configuration set is arbitrary; no thermal or particle-statistics data is required. -/

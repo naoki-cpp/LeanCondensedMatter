@@ -44,9 +44,8 @@ the canonical finite compatibility equivalence. -/
 theorem completedFiniteHilbertEquiv_basisState (c : Config) :
     completedFiniteHilbertEquiv (Config := Config) (completedBasisState c) =
       finiteHilbertBasisState c := by
-  rw [← algebraicToCompleted_basisState,
-    completedFiniteHilbertEquiv_algebraicToCompleted]
-  exact finiteHilbertFockEquiv_basisState c
+  rw [← algebraicToCompleted_basisState, completedFiniteHilbertEquiv_algebraicToCompleted,
+    finiteHilbertFockEquiv_basisState]
 
 /-- A bounded completed operator agreeing with an algebraic endomorphism on the
 finite-support core is the finite-Hilbert realization transported back to completed space. -/
@@ -58,17 +57,13 @@ theorem completedOperator_eq_transport_of_algebraicCore
     (completedFiniteHilbertEquiv (Config := Config)).symm.toContinuousLinearEquiv.toContinuousLinearMap.comp
       ((finiteHilbertOperatorAlgEquiv A).comp
         (completedFiniteHilbertEquiv (Config := Config)).toContinuousLinearEquiv.toContinuousLinearMap) = T := by
-  let e := completedFiniteHilbertEquiv (Config := Config)
   apply continuousLinearMap_ext_algebraicCore
   intro x
-  change e.symm (finiteHilbertOperatorAlgEquiv A (e (algebraicToCompleted x))) =
-    T (algebraicToCompleted x)
-  rw [completedFiniteHilbertEquiv_algebraicToCompleted]
-  change e.symm (finiteHilbertFockEquiv
-    (A ((finiteHilbertFockEquiv (Config := Config)).symm
-      (finiteHilbertFockEquiv x)))) = T (algebraicToCompleted x)
-  rw [LinearEquiv.symm_apply_apply]
-  rw [← completedFiniteHilbertEquiv_algebraicToCompleted, e.symm_apply_apply]
+  change (completedFiniteHilbertEquiv (Config := Config)).symm
+      (finiteHilbertFockEquiv
+        (A (finiteHilbertFockEquiv.symm (completedFiniteHilbertEquiv (algebraicToCompleted x))))) = _
+  rw [completedFiniteHilbertEquiv_algebraicToCompleted, LinearEquiv.symm_apply_apply,
+    ← completedFiniteHilbertEquiv_algebraicToCompleted, LinearIsometryEquiv.symm_apply_apply]
   exact (LinearMap.congr_fun hcore x).symm
 
 end
