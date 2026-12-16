@@ -11290,7 +11290,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin",
-      "SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries.0.SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
     "dependencies": [
       "Combinatorics.SumEquiv.card_leftImage"
@@ -11300,7 +11300,7 @@
     "compiledConsumers": [
       "Combinatorics.SlotShuffle.sdiffLeftSlotsOrderEquiv",
       "Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin",
-      "SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries.0.SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -11578,7 +11578,7 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
+    "soleCompiledConsumerPrivate": true,
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
@@ -11591,7 +11591,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries.0.SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
     "dependencies": [
       "Combinatorics.SumEquiv.card_leftImage",
@@ -11600,7 +11600,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries.0.SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -11749,7 +11749,7 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
+    "soleCompiledConsumerPrivate": true,
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
@@ -11762,7 +11762,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries.0.SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
     "dependencies": [
       "Combinatorics.SlotShuffle.card_sdiff_leftSlots",
@@ -11772,7 +11772,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries.0.SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -11891,7 +11891,7 @@
       "Combinatorics.SlotShuffle.card_sdiff_leftSlots",
       "Combinatorics.SlotShuffle.leftSlots_orderEmbOfFin",
       "Combinatorics.SumEquiv.card_rightImage",
-      "SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries.0.SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -11900,7 +11900,7 @@
       "Combinatorics.SlotShuffle.card_sdiff_leftSlots",
       "Combinatorics.SlotShuffle.leftSlots_orderEmbOfFin",
       "Combinatorics.SumEquiv.card_rightImage",
-      "SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries.0.SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -14882,7 +14882,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_vertexWeight",
+      "SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_mem",
       "SecondQuantization.Common.externalInsertionSupportLegEquiv_left_interaction",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.ExternalInsertionDiagram.externallySupportedInteractionPart_assembleExternalVacuum",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.supportVertexEquiv_inl",
@@ -14892,7 +14892,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_vertexWeight",
+      "SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_mem",
       "SecondQuantization.Common.externalInsertionSupportLegEquiv_left_interaction",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.ExternalInsertionDiagram.externallySupportedInteractionPart_assembleExternalVacuum",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.supportVertexEquiv_inl",
@@ -14932,7 +14932,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_vertexWeight",
+      "SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_not_mem",
       "SecondQuantization.Common.externalInsertionSupportLegEquiv_right_interaction",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.ExternalInsertionDiagram.externallySupportedInteractionPart_assembleExternalVacuum",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart",
@@ -14942,7 +14942,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_vertexWeight",
+      "SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_not_mem",
       "SecondQuantization.Common.externalInsertionSupportLegEquiv_right_interaction",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.ExternalInsertionDiagram.externallySupportedInteractionPart_assembleExternalVacuum",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart",
@@ -16960,7 +16960,8 @@
       "QuantumTheory.LinearResponse.KuboTimeReversalData.expectation_reverse",
       "QuantumTheory.LinearResponse.isTraceClass_densityOperatorFirstVariation",
       "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right",
-      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint"
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint",
+      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator"
     ],
     "dependencies": [
       "ContinuousLinearMap.isHilbertSchmidt_comp_right",
@@ -16995,9 +16996,10 @@
       "QuantumTheory.LinearResponse.KuboTimeReversalData.expectation_reverse",
       "QuantumTheory.LinearResponse.isTraceClass_densityOperatorFirstVariation",
       "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right",
-      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint"
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint",
+      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator"
     ],
-    "compiledConsumerCount": 27,
+    "compiledConsumerCount": 28,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -18832,6 +18834,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.DensityOperator.expectation_eq_linearMap_trace",
+      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
       "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp"
     ],
     "dependencies": [
@@ -18841,9 +18844,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.DensityOperator.expectation_eq_linearMap_trace",
+      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
       "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -19985,6 +19989,7 @@
     "directWrapperOf": null,
     "dependents": [
       "InternalSpace.trace_inPlanePauliOperator",
+      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
       "QuantumTheory.Models.MassiveDirac.bandProjectorOperator_ne_zero",
       "QuantumTheory.Models.MassiveDirac.currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq",
@@ -19999,6 +20004,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "InternalSpace.trace_inPlanePauliOperator",
+      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
       "QuantumTheory.Models.MassiveDirac.bandProjectorOperator_ne_zero",
       "QuantumTheory.Models.MassiveDirac.currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq",
@@ -20006,7 +20012,7 @@
       "QuantumTheory.Models.QWZ.trace_bandProjector",
       "QuantumTheory.Models.RashbaExchange.currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -24175,6 +24181,52 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] [inst_1 : DecidableEq ι] (A B : Matrix ι ι ℂ),\n  (∀ (i j : ι), star (A i j) = B i j) →\n    (EuclideanSpace.coordinateConjugation ι).conjugateOperator (Matrix.toEuclideanCLM A) = Matrix.toEuclideanCLM B",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "EuclideanSpace.coordinateConjugation_toEuclideanCLM",
+    "module": "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean",
+    "externalAxioms": [],
+    "docString": "Conjugation of an operator is entrywise conjugation, without transposition.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.displacement_reverse",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian_reverse"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.displacement_reverse",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian_reverse"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56251,7 +56303,8 @@
       "QuantumTheory.DensityOperator.hasSum_expectation_diagonal",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
       "QuantumTheory.DensityOperator.norm_expectation_le",
-      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right",
+      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -56267,9 +56320,10 @@
       "QuantumTheory.DensityOperator.hasSum_expectation_diagonal",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
       "QuantumTheory.DensityOperator.norm_expectation_le",
-      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right",
+      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator"
     ],
-    "compiledConsumerCount": 11,
+    "compiledConsumerCount": 12,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58064,7 +58118,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {M : Type u_1} {d : Type u_2} {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] (data : QuantumTheory.LinearResponse.KuboTimeReversalData M d H)\n  (contact : M → d → d → QuantumTheory.Observable H),\n  (∀ (m : M) (i j : d),\n      (data.density m).expectation ↑(contact m i j) =\n        ↑(data.parity i * data.parity j) *\n          (data.density (data.reverse m)).expectation ↑(contact (data.reverse m) j i)) →\n    ∀ (volume : QuantumTheory.Transport.PositiveVolume) (omega eta duration : ℝ),\n      have σ := data.conductivityFamily contact volume omega eta duration;\n      QuantumTheory.Transport.ConductivityTensor.IsOnsagerReciprocal σ data.reverse ↔\n        ∀ (m : M) (i j : d), (σ m).component i j ≠ 0 → data.parity i = data.parity j",
     "standardAxioms": [
       "Classical.choice",
@@ -58072,7 +58126,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -58083,14 +58137,18 @@
     "docString": "Under signed Onsager–Casimir exchange, the *unsigned* tensor law holds\nexactly when every nonzero response couples observables of equal parity.\nThis includes both all-odd charge currents and all-even families. Signed\nreciprocity alone permits a nonzero opposite-parity coefficient: its reversed\ntranspose has the opposite sign. Compare the spin/charge signs of Jacquod et al.,\nPhys. Rev. B 86, 155118 (2012), Table IV.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Models.MagneticTriangle.hallComponent_reverse"
+    ],
     "dependencies": [
       "QuantumTheory.LinearResponse.KuboTimeReversalData.conductivityFamily_reverse_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MagneticTriangle.hallComponent_reverse"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58149,7 +58207,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {M : Type u_1} {d : Type u_2} {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] (data : QuantumTheory.LinearResponse.KuboTimeReversalData M d H)\n  (contact : M → d → d → QuantumTheory.Observable H),\n  (∀ (m : M) (i j : d),\n      data.timeReversal.conjugateOperator ↑(contact m i j) =\n        ↑(data.parity i * data.parity j) • ↑(contact (data.reverse m) j i)) →\n    ∀ (m : M) (i j : d),\n      (data.density m).expectation ↑(contact m i j) =\n        ↑(data.parity i * data.parity j) * (data.density (data.reverse m)).expectation ↑(contact (data.reverse m) j i)",
     "standardAxioms": [
       "Classical.choice",
@@ -58157,7 +58215,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -58168,15 +58226,19 @@
     "docString": "Microscopic covariance suffices for signed contact expectations.\nThe converse can fail: a nonzero operator may have zero expectation.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Models.MagneticTriangle.hallComponent_reverse"
+    ],
     "dependencies": [
       "QuantumTheory.DensityOperator.expectation_star",
       "QuantumTheory.LinearResponse.KuboTimeReversalData.expectation_reverse"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MagneticTriangle.hallComponent_reverse"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58285,7 +58347,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {M : Type u_1} {d : Type u_2} {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] (data : QuantumTheory.LinearResponse.KuboTimeReversalData M d H)\n  (contact : M → d → d → QuantumTheory.Observable H) (volume : QuantumTheory.Transport.PositiveVolume) (ω η : ℝ),\n  ω ≠ 0 ∨ η ≠ 0 →\n    ∀ (m : M) (i j : d),\n      (data.density m).expectation ⁅↑(data.observable m i), ↑(data.observable m j)⁆ ≠ 0 →\n        ∀ᶠ (T : ℝ) in nhdsWithin 0 (Set.Ioi 0), (data.conductivityFamily contact volume ω η T m).hallComponent i j ≠ 0",
     "standardAxioms": [
       "Classical.choice",
@@ -58293,7 +58355,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -58304,7 +58366,9 @@
     "docString": "A nonzero equal-time current commutator forces a nonzero Hall projection for all\nsufficiently short positive observation windows. The lag kernel at zero is the Kubo\ncommutator of Panhans–Ortmann (arXiv:2104.08608, Eqs. 2–3), written with the measured\noperator first. The finite-window conclusion follows by differentiation in the upper\nendpoint: a time-independent contact cannot cancel this slope. No DC limit is taken.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero"
+    ],
     "dependencies": [
       "QuantumTheory.LinearResponse.adiabaticFrequencyPhase_zero_time",
       "QuantumTheory.LinearResponse.continuous_commutatorSusceptibility_timeDifference",
@@ -58314,8 +58378,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -67218,6 +67284,183 @@
       "QuantumTheory.Models.KronigPenney.discriminant_eq_closedForm"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (volume : QuantumTheory.Transport.PositiveVolume) (ω η : ℝ),\n  ω ≠ 0 ∨ η ≠ 0 →\n    ∀ (z : ℂ),\n      z ^ 2 ≠ star z ^ 2 →\n        ∀ᶠ (T : ℝ) in nhdsWithin 0 (Set.Ioi 0),\n          (QuantumTheory.Models.MagneticTriangle.reciprocityData.conductivityFamily\n                  QuantumTheory.Models.MagneticTriangle.contact volume ω η T z).hallComponent\n              0 1 ≠\n            0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero",
+    "module": "LeanCondensedMatter.Models.MagneticTriangle",
+    "externalAxioms": [],
+    "docString": "A nontrivial oriented two-hop difference suffices for nonzero Hall\nresponse for all short positive observation windows, not a DC limit.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero_pi_div_six"
+    ],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.KuboTimeReversalData.eventually_hallComponent_ne_zero",
+      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero_pi_div_six"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (volume : QuantumTheory.Transport.PositiveVolume) (ω η : ℝ),\n  ω ≠ 0 ∨ η ≠ 0 →\n    ∀ᶠ (T : ℝ) in nhdsWithin 0 (Set.Ioi 0),\n      (QuantumTheory.Models.MagneticTriangle.reciprocityData.conductivityFamily\n              QuantumTheory.Models.MagneticTriangle.contact volume ω η T ((↑√3 + Complex.I) / 2)).hallComponent\n          0 1 ≠\n        0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero_pi_div_six",
+    "module": "LeanCondensedMatter.Models.MagneticTriangle",
+    "externalAxioms": [],
+    "docString": "For a unit hopping phase of π/6 the loop has phase π/2 and the commutator\nis i√3. The reverse phase has the opposite sign by the general formula.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (z : ℂ),\n  (QuantumTheory.Models.MagneticTriangle.reciprocityData.density z).expectation\n      ⁅↑(QuantumTheory.Models.MagneticTriangle.reciprocityData.observable z 0),\n        ↑(QuantumTheory.Models.MagneticTriangle.reciprocityData.observable z 1)⁆ =\n    z ^ 2 - star z ^ 2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
+    "module": "LeanCondensedMatter.Models.MagneticTriangle",
+    "externalAxioms": [],
+    "docString": "The coherent circulating state detects the difference of the two oriented\ntwo-hop amplitudes. At z = (√3 ± i)/2 this is ±i√3.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.comp_right",
+      "ContinuousLinearMap.IsTraceClass.trace_eq_linearMap_trace",
+      "ContinuousLinearMap.finiteDimensionalOperatorTrace_toEuclideanCLM",
+      "QuantumTheory.DensityOperator.expectation_apply",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.uniform_op",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (volume : QuantumTheory.Transport.PositiveVolume) (ω η T : ℝ) (z : ℂ),\n  have σ :=\n    QuantumTheory.Models.MagneticTriangle.reciprocityData.conductivityFamily\n      QuantumTheory.Models.MagneticTriangle.contact volume ω η T;\n  (σ z).hallComponent 0 1 = -(σ (star z)).hallComponent 0 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MagneticTriangle.hallComponent_reverse",
+    "module": "LeanCondensedMatter.Models.MagneticTriangle",
+    "externalAxioms": [],
+    "docString": "The full finite-window conductivity, including its contact and volume\nnormalization, has odd Hall part under flux reversal at every duration.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.KuboTimeReversalData.conductivityFamily_isOnsagerReciprocal_iff",
+      "QuantumTheory.LinearResponse.KuboTimeReversalData.contact_expectation_reverse",
+      "QuantumTheory.Transport.ConductivityTensor.hallComponent_reverse",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -93736,7 +93979,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {ι : Type u_1} {M : Type u_2} (conductivity : M → QuantumTheory.Transport.ConductivityTensor ι) (reverse : M → M),\n  QuantumTheory.Transport.ConductivityTensor.IsOnsagerReciprocal conductivity reverse →\n    ∀ (m : M) (i j : ι), (conductivity m).hallComponent i j = -(conductivity (reverse m)).hallComponent i j",
     "standardAxioms": [
       "Classical.choice",
@@ -93744,7 +93987,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -93755,14 +93998,18 @@
     "docString": "Conditional Onsager reciprocity makes Hall conductivity odd under reversal.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Models.MagneticTriangle.hallComponent_reverse"
+    ],
     "dependencies": [
       "QuantumTheory.Transport.ConductivityTensor.hallComponent_swap"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MagneticTriangle.hallComponent_reverse"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -124832,19 +125079,19 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_vertexWeight",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_restrict",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_eq_mul"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "Combinatorics.subsetSumSdiffEquiv_inl_apply"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_vertexWeight",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_restrict",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_eq_mul"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -124878,19 +125125,19 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_vertexWeight",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_restrict",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_eq_mul"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "Combinatorics.subsetSumSdiffEquiv_inr_apply"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_vertexWeight",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_restrict",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_eq_mul"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -124926,12 +125173,7 @@
     "dependents": [
       "SecondQuantization.Fermionic.externalInsertionAssembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal"
     ],
-    "dependencies": [
-      "Combinatorics.subsetSumSdiffEquiv_inl_apply",
-      "Combinatorics.subsetSumSdiffEquiv_inr_apply",
-      "SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_mem",
-      "SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_not_mem"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -146284,7 +146526,7 @@
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedDysonAmplitude_canonicalOrder",
       "SecondQuantization.Fermionic.externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor",
       "SecondQuantization.Fermionic.externalInsertionMixedAtomicDysonCoefficient_eq_externalInsertionDysonCoefficient",
-      "SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries.0.SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries.0.SecondQuantization.Fermionic.orderedQuarticVacuum_dysonAmplitude_eq_orderedContribution"
     ],
     "dependencies": [
@@ -146296,7 +146538,7 @@
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedDysonAmplitude_canonicalOrder",
       "SecondQuantization.Fermionic.externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor",
       "SecondQuantization.Fermionic.externalInsertionMixedAtomicDysonCoefficient_eq_externalInsertionDysonCoefficient",
-      "SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries.0.SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries.0.SecondQuantization.Fermionic.orderedQuarticVacuum_dysonAmplitude_eq_orderedContribution"
     ],
     "compiledConsumerCount": 5,
@@ -155402,7 +155644,7 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
+    "soleCompiledConsumerPrivate": true,
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
@@ -155415,7 +155657,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries.0.SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
     "dependencies": [
       "Combinatorics.VertexDiagram.vertexWeight_eq_prod_vertexLabel_order",
@@ -155429,7 +155671,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries.0.SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -155695,9 +155937,9 @@
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedSimplexIntegral_dysonFixedTimeAmplitude",
       "SecondQuantization.Fermionic.externalInsertionDysonCoefficient_powersetCard_eq_sum_standardizedSupportShuffle",
-      "SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
       "SecondQuantization.Fermionic.sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff",
       "SecondQuantization.Fermionic.vacuumFreeExternalInsertionDysonCoefficient_eq_sum_if",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries.0.SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries.0.SecondQuantization.Fermionic.orderedQuarticVacuum_dysonAmplitude_eq_orderedContribution"
     ],
     "crossModuleDirectWrapper": false,
@@ -156039,56 +156281,6 @@
       "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_eq_shiftedDispersion"
     ],
     "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) {E m k : ℕ} (shuffle : Combinatorics.SlotShuffle m k)\n  (q :\n    { ext // SecondQuantization.Common.HasNoVacuumComponent ext.vertexGraph } ×\n      Combinatorics.VertexDiagram.OrderedData (fun x => Fin 4) k)\n  (externalTime : Fin (2 * E) → ℝ),\n  have p := (SecondQuantization.Common.ExternalInsertionDiagram.standardizedSupportFiberDataEquiv shuffle).symm q;\n  have d := (SecondQuantization.Common.ExternalInsertionDiagram.externalSupportFiberEquiv ⋯).symm p;\n  SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonAmplitude (↑d) ε β g externalTime =\n    intervalIntegral.orderedSimplexIntegral (m + k) β\n      (shuffle.integrand\n        (fun σ =>\n          SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeAmplitude (↑q.1) ε β g externalTime σ)\n        fun σ =>\n        (SecondQuantization.Fermionic.ExternalInsertionWickDiagram.ofOrderedVacuum q.2).dysonFixedTimeAmplitude ε β g\n          Fin.elim0 σ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFiberShuffleIntegral",
-    "externalAxioms": [],
-    "docString": "A fixed standardized support fiber is the corresponding binary shuffle\nintegral, with the vacuum factor evaluated at correctly oriented pair endpoints.\nThis is the bridge from fixed-support integration to the shuffle sum.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor"
-    ],
-    "dependencies": [
-      "Combinatorics.SlotShuffle.card_sdiff_leftSlots",
-      "Combinatorics.SlotShuffle.leftSlots_orderEmbOfFin",
-      "Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin",
-      "Combinatorics.SumEquiv.card_leftImage",
-      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedSimplexIntegral_dysonFixedTimeAmplitude",
-      "SecondQuantization.Fermionic.externalInsertionAssembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal",
-      "intervalIntegral.orderedSimplexIntegral_congr"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -174051,6 +174243,305 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (z : ℂ) (i j : Fin 2),\n  QuantumTheory.Models.MagneticTriangle.reciprocityData.timeReversal.conjugateOperator\n      ↑(QuantumTheory.Models.MagneticTriangle.contact z i j) =\n    ↑(QuantumTheory.Models.MagneticTriangle.reciprocityData.parity i *\n          QuantumTheory.Models.MagneticTriangle.reciprocityData.parity j) •\n      ↑(QuantumTheory.Models.MagneticTriangle.contact (QuantumTheory.Models.MagneticTriangle.reciprocityData.reverse z)\n          j i)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse",
+    "module": "LeanCondensedMatter.Models.MagneticTriangle",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MagneticTriangle.hallComponent_reverse"
+    ],
+    "dependencies": [
+      "EuclideanSpace.coordinateConjugation_toEuclideanCLM",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.hamiltonian_reverse",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MagneticTriangle.hallComponent_reverse"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (z : ℂ) (i : Fin 2) (x y : Fin 3),\n  star (QuantumTheory.Models.MagneticTriangle.velocity✝ (QuantumTheory.Models.MagneticTriangle.hamiltonian z) i x y) =\n    -QuantumTheory.Models.MagneticTriangle.velocity✝ (QuantumTheory.Models.MagneticTriangle.hamiltonian (star z)) i x y",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.current_reverse",
+    "module": "LeanCondensedMatter.Models.MagneticTriangle",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.hamiltonian_reverse",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (z : ℂ) (x y : Fin 3),\n  star (QuantumTheory.Models.MagneticTriangle.hamiltonian z x y) =\n    QuantumTheory.Models.MagneticTriangle.hamiltonian (star z) x y",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.hamiltonian_reverse",
+    "module": "LeanCondensedMatter.Models.MagneticTriangle",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.current_reverse"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.current_reverse"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (z : ℂ), (QuantumTheory.Models.MagneticTriangle.hamiltonian z).IsHermitian",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.hermitian",
+    "module": "LeanCondensedMatter.Models.MagneticTriangle",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "(QuantumTheory.pure QuantumTheory.Models.MagneticTriangle.uniformVector✝).op =\n  QuantumTheory.Models.MagneticTriangle.op✝ (Matrix.of fun x x_1 => 1 / 3)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.uniform_op",
+    "module": "LeanCondensedMatter.Models.MagneticTriangle",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (A : QuantumTheory.Models.MagneticTriangle.Mat✝) (i : Fin 2) (x y : Fin 3),\n  QuantumTheory.Models.MagneticTriangle.velocity✝ A i x y =\n    Complex.I * A x y *\n      (↑(QuantumTheory.Models.MagneticTriangle.coord✝ i y) - ↑(QuantumTheory.Models.MagneticTriangle.coord✝ i x))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_apply",
+    "module": "LeanCondensedMatter.Models.MagneticTriangle",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.current_reverse",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_hermitian"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.current_reverse",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_hermitian"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {A : QuantumTheory.Models.MagneticTriangle.Mat✝},\n  Matrix.IsHermitian A → ∀ (i : Fin 2), Matrix.IsHermitian (QuantumTheory.Models.MagneticTriangle.velocity✝ A i)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_hermitian",
+    "module": "LeanCondensedMatter.Models.MagneticTriangle",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (band : QuantumTheory.TwoBand) (e v m pMax : ℝ),\n  m ≠ 0 →\n    ContinuousOn (QuantumTheory.Models.MassiveDirac.cleanInterbandBastinPairRadialEnergyDensity band e m)\n      ((fun p => QuantumTheory.Models.MassiveDirac.energy v m p 0) '' Set.uIcc 0 pMax)",
     "standardAxioms": [
       "Classical.choice",
@@ -177024,52 +177515,8 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ (A B : QuantumTheory.Models.OrbitalTransport.TwoSite.OrbitalMatrix),\n  (∀ (i j : Fin 4), star (A i j) = B i j) →\n    QuantumTheory.Models.OrbitalTransport.TwoSite.timeReversal✝.conjugateOperator (Matrix.toEuclideanCLM A) =\n      Matrix.toEuclideanCLM B",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.conjugate_matrixOperator",
-    "module": "LeanCondensedMatter.Models.OrbitalTransport.TwoSite",
-    "externalAxioms": [],
-    "docString": "Coordinate conjugation acts on the matrix realization by entrywise\nconjugation (not adjunction).",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.displacement_reverse",
-      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian_reverse"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.displacement_reverse",
-      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian_reverse"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
-    "statement": "∀ (i : Fin 2),\n  QuantumTheory.Models.OrbitalTransport.TwoSite.timeReversal✝.conjugateOperator\n      ↑(QuantumTheory.Models.OrbitalTransport.TwoSite.displacement✝ i) =\n    ↑(if i = 0 then 1 else -1) • ↑(QuantumTheory.Models.OrbitalTransport.TwoSite.displacement✝ i)",
+    "statement": "∀ (i : Fin 2),\n  (EuclideanSpace.coordinateConjugation (Fin 4)).conjugateOperator\n      ↑(QuantumTheory.Models.OrbitalTransport.TwoSite.displacement✝ i) =\n    ↑(if i = 0 then 1 else -1) • ↑(QuantumTheory.Models.OrbitalTransport.TwoSite.displacement✝ i)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -177089,7 +177536,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.conjugate_matrixOperator",
+      "EuclideanSpace.coordinateConjugation_toEuclideanCLM",
       "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_entries"
     ],
     "crossModuleDirectWrapper": false,
@@ -177153,7 +177600,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (Δ t : ℝ),\n  QuantumTheory.Models.OrbitalTransport.TwoSite.timeReversal✝.conjugateOperator\n      ↑(QuantumTheory.Models.OrbitalTransport.TwoSite.system✝ Δ t).hamiltonian =\n    ↑(QuantumTheory.Models.OrbitalTransport.TwoSite.system✝ Δ t).hamiltonian",
+    "statement": "∀ (Δ t : ℝ),\n  (EuclideanSpace.coordinateConjugation (Fin 4)).conjugateOperator\n      ↑(QuantumTheory.Models.OrbitalTransport.TwoSite.system✝ Δ t).hamiltonian =\n    ↑(QuantumTheory.Models.OrbitalTransport.TwoSite.system✝ Δ t).hamiltonian",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -177173,7 +177620,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.conjugate_matrixOperator"
+      "EuclideanSpace.coordinateConjugation_toEuclideanCLM"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -182886,6 +183333,56 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) {E m k : ℕ} (shuffle : Combinatorics.SlotShuffle m k)\n  (q :\n    { ext // SecondQuantization.Common.HasNoVacuumComponent ext.vertexGraph } ×\n      Combinatorics.VertexDiagram.OrderedData (fun x => Fin 4) k)\n  (externalTime : Fin (2 * E) → ℝ),\n  have p := (SecondQuantization.Common.ExternalInsertionDiagram.standardizedSupportFiberDataEquiv shuffle).symm q;\n  have d := (SecondQuantization.Common.ExternalInsertionDiagram.externalSupportFiberEquiv ⋯).symm p;\n  SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonAmplitude (↑d) ε β g externalTime =\n    intervalIntegral.orderedSimplexIntegral (m + k) β\n      (shuffle.integrand\n        (fun σ =>\n          SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeAmplitude (↑q.1) ε β g externalTime σ)\n        fun σ =>\n        (SecondQuantization.Fermionic.ExternalInsertionWickDiagram.ofOrderedVacuum q.2).dysonFixedTimeAmplitude ε β g\n          Fin.elim0 σ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries.0.SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries",
+    "externalAxioms": [],
+    "docString": "A fixed standardized support fiber is the corresponding binary shuffle\nintegral, with the vacuum factor evaluated at correctly oriented pair endpoints.\nThis is the bridge from fixed-support integration to the shuffle sum.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor"
+    ],
+    "dependencies": [
+      "Combinatorics.SlotShuffle.card_sdiff_leftSlots",
+      "Combinatorics.SlotShuffle.leftSlots_orderEmbOfFin",
+      "Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin",
+      "Combinatorics.SumEquiv.card_leftImage",
+      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedSimplexIntegral_dysonFixedTimeAmplitude",
+      "SecondQuantization.Fermionic.externalInsertionAssembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal",
+      "intervalIntegral.orderedSimplexIntegral_congr"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) {k : ℕ}\n      (x : Combinatorics.VertexDiagram.OrderedData (fun x => Fin 4) k),\n      (SecondQuantization.Fermionic.ExternalInsertionWickDiagram.ofOrderedVacuum x).dysonAmplitude ε β g Fin.elim0 =\n        ((-1) ^ k * ∏ q, g (x.fst q)) *\n          intervalIntegral.orderedSimplexIntegral k β\n            (SecondQuantization.Fermionic.orderedVacuumPairingEvaluation SecondQuantization.Common.quarticLocalLeg ε β\n              x)",
     "standardAxioms": [
       "Classical.choice",
@@ -186764,7 +187261,6 @@
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
       "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_eq_four_fields",
       "SecondQuantization.Fermionic.externalInsertionMixedAtomicDysonCoefficient_eq_externalInsertionDysonCoefficient",
-      "SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
       "SecondQuantization.Fermionic.externalInsertionVertexDysonCoefficient_eq_externalInsertionDysonCoefficient",
       "SecondQuantization.Fermionic.externalInsertionVertexDysonCoefficient_eq_shiftedDispersion",
       "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction",
@@ -186774,6 +187270,7 @@
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_left",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_right",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.FamilyShuffle.0.Combinatorics.FamilySlotShuffle.sum_integral_eq_prod",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries.0.SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
       "intervalIntegral.orderedSimplexIntegral_cut_eq",
       "intervalIntegral.orderedSimplexIntegral_eq_sum_cut",
       "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut",
@@ -186790,7 +187287,6 @@
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
       "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_eq_four_fields",
       "SecondQuantization.Fermionic.externalInsertionMixedAtomicDysonCoefficient_eq_externalInsertionDysonCoefficient",
-      "SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
       "SecondQuantization.Fermionic.externalInsertionVertexDysonCoefficient_eq_externalInsertionDysonCoefficient",
       "SecondQuantization.Fermionic.externalInsertionVertexDysonCoefficient_eq_shiftedDispersion",
       "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction",
@@ -186800,6 +187296,7 @@
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_left",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_right",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.FamilyShuffle.0.Combinatorics.FamilySlotShuffle.sum_integral_eq_prod",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries.0.SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
       "intervalIntegral.orderedSimplexIntegral_cut_eq",
       "intervalIntegral.orderedSimplexIntegral_eq_sum_cut",
       "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut",
