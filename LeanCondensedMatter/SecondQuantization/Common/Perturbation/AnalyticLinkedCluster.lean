@@ -60,15 +60,8 @@ theorem iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_co
           (PowerSeries.logOf
             (PowerSeries.normalizeByConstantCoeff (dysonTraceSeries energy β V))) := by
   unfold analyticNormalizedLogPartitionFunction
-  have hseries : HasFPowerSeriesAt (normalizedAnalyticDysonPartitionFunction energy β V)
-      ((PowerSeries.constantCoeff (dysonTraceSeries energy β V))⁻¹ •
-        dysonTraceFPowerSeries energy β V) 0 := by
-    change HasFPowerSeriesAt
-      ((PowerSeries.constantCoeff (dysonTraceSeries energy β V))⁻¹ •
-        analyticDysonPartitionFunction energy β V)
-      ((PowerSeries.constantCoeff (dysonTraceSeries energy β V))⁻¹ •
-        dysonTraceFPowerSeries energy β V) 0
-    exact (hasFPowerSeriesAt_analyticDysonPartitionFunction energy hβ V).const_smul
+  have hseries := (hasFPowerSeriesAt_analyticDysonPartitionFunction energy hβ V).const_smul
+    (c := (PowerSeries.constantCoeff (dysonTraceSeries energy β V))⁻¹)
   apply PowerSeries.iteratedDeriv_clog_eq_factorial_mul_coeff_logOf
     (hseries := hseries)
     (hF0 := normalizedAnalyticDysonPartitionFunction_zero energy β V)
@@ -78,10 +71,10 @@ theorem iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_co
     (n := n)
   intro m
   change (PowerSeries.constantCoeff (dysonTraceSeries energy β V))⁻¹ *
-      (dysonTraceFPowerSeries energy β V).coeff m =
+      (FormalMultilinearSeries.ofScalars ℂ (dysonTraceCoeff energy β V)).coeff m =
     PowerSeries.coeff m
       (PowerSeries.normalizeByConstantCoeff (dysonTraceSeries energy β V))
-  rw [coeff_dysonTraceFPowerSeries, PowerSeries.normalizeByConstantCoeff,
+  rw [FormalMultilinearSeries.coeff_ofScalars, PowerSeries.normalizeByConstantCoeff,
     PowerSeries.coeff_C_mul, dysonTraceSeries, PowerSeries.coeff_mk]
 
 end

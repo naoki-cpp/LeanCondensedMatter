@@ -43,6 +43,11 @@ Tr(exp(-a H(λ)) A exp(-b H(λ)) B exp(-c H(λ))).
 `hasSum_dysonOneInsertionTraceCoeff` and `hasSum_dysonTwoInsertionTraceCoeff` sum the
 ordered Cauchy convolutions for all complex couplings; `hasFPowerSeriesAt_dysonOneInsertionTrace`
 and `hasFPowerSeriesAt_dysonTwoInsertionTrace` give the Taylor series at zero.
+For zero, one or two insertions, the [scalar series bridge](../../LeanCondensedMatter/Math/Analysis/PowerSeries/AnalyticTaylor.lean)
+uses Mathlib's norm-summability criterion to prove infinite convergence radius.
+Normalization instead uses `PowerSeries.taylorSeries_mul_inv_of_hasFPowerSeriesAt` locally:
+nonempty finite configurations ensure `Q(0) ≠ 0`. For example, at `β = 1` the two-level
+Hamiltonian `diag(0, λ)` gives `Q(λ) = 1 + exp(-λ)`, which vanishes at `λ = iπ`.
 
 - **Fixed sectors.** The [one- and two-cut product identities](../../LeanCondensedMatter/Math/Analysis/Dyson/OrderedSimplex.lean)
   factor continuous interactions at fixed vertex counts.
@@ -85,9 +90,8 @@ identifies the free Gibbs cumulant at order zero.
 identifies the analytic quotient and connected subtraction near zero coupling.
 The interval coefficient-exchange API uses Mathlib's analytic composition with continuous
 linear maps and the Banach algebra of continuous functions on a compact interval.
-`coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace` applies it to the
-finite thermal trace with the second insertion fixed at zero; the partition trace
-is nonzero at zero coupling independently of the integration time.
+`analyticAt_and_coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace` applies
+it to the thermal trace with the second insertion fixed at zero.
 `coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries` expresses the
 coefficient as an integral of the connected bilinear diagram coefficient with a
 continuous weight, including the bosonic Matsubara phase. The order of limits for

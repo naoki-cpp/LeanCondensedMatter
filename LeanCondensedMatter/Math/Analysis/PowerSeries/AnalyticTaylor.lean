@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
+import Mathlib.Analysis.Analytic.ConvergenceRadius
 import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.Analytic.OfScalars
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -7,7 +8,9 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Topology.ContinuousMap.Compact
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Normed.Operator.Mul
+import Mathlib.Analysis.RCLike.Basic
 
 set_option linter.style.header false
 
@@ -22,6 +25,21 @@ convergence of a quotient is assumed.
 
 open scoped BigOperators Topology
 open MeasureTheory
+
+/-- A real or complex scalar power series summing to `f` everywhere has infinite radius.
+Summability at each nonnegative real argument gives the required norm bound. -/
+theorem HasFPowerSeriesOnBall.of_hasSum_pow_mul {𝕜 : Type*} [RCLike 𝕜]
+    {f : 𝕜 → 𝕜} {c : ℕ → 𝕜} (h : ∀ z, HasSum (fun n => z ^ n * c n) (f z)) :
+    HasFPowerSeriesOnBall f (.ofScalars 𝕜 c) 0 ⊤ := by
+  refine ⟨?_, by simp, ?_⟩
+  · apply ge_of_eq
+    apply FormalMultilinearSeries.radius_eq_top_of_summable_norm
+    intro r
+    simpa only [norm_mul, norm_pow, RCLike.norm_of_nonneg r.coe_nonneg, mul_comm,
+      FormalMultilinearSeries.ofScalars_norm] using (h (r : ℝ)).summable.norm
+  · intro z _
+    simpa only [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, zero_add, mul_comm]
+      using h z
 
 namespace PowerSeries
 
@@ -46,7 +64,7 @@ private theorem ext_of_egfCoeff {f g : PowerSeries ℂ}
 theorem taylorSeries_eq_mk_of_hasFPowerSeriesAt
     {f : ℂ → ℂ} {p : FormalMultilinearSeries ℂ ℂ ℂ}
     (h : HasFPowerSeriesAt f p 0) :
-    taylorSeries f = PowerSeries.mk p.coeff := by
+    taylorSeries f = PowerSeries.mk (fun n => p.coeff n) := by
   obtain ⟨r, hr⟩ := h
   apply ext_of_egfCoeff
   intro n
@@ -104,6 +122,17 @@ theorem taylorSeries_inv {f : ℂ → ℂ}
   cases n with
   | zero => simp
   | succ n => simp
+
+/-- Local scalar expansions give the formal quotient when the denominator is nonzero
+at the center. No common global domain of convergence is required. -/
+theorem taylorSeries_mul_inv_of_hasFPowerSeriesAt {f g : ℂ → ℂ} {a b : ℕ → ℂ}
+    (hf : HasFPowerSeriesAt f (.ofScalars ℂ a) 0)
+    (hg : HasFPowerSeriesAt g (.ofScalars ℂ b) 0) (h0 : g 0 ≠ 0) :
+    taylorSeries (f * g⁻¹) = PowerSeries.mk a * (PowerSeries.mk b)⁻¹ := by
+  rw [taylorSeries_mul hf.analyticAt (hg.analyticAt.inv h0),
+    taylorSeries_inv hg.analyticAt h0, taylorSeries_eq_mk_of_hasFPowerSeriesAt hf,
+    taylorSeries_eq_mk_of_hasFPowerSeriesAt hg]
+  simp only [FormalMultilinearSeries.coeff_ofScalars]
 
 /-- Finite weighted sums of analytic germs commute with formation of the
 formal Taylor series. The weights may be arbitrary complex scalars. -/
