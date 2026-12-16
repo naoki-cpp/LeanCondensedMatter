@@ -35,10 +35,7 @@ noncomputable section
 
 /-! ## Indexed bosonic peel and Gibbs expectation -/
 
-variable {Mode : Type*}
-
-/-- File-local classical decidable equality for the concrete pair kernel. -/
-local instance instDecidableEqFreeFirstPair : DecidableEq Mode := Classical.decEq Mode
+variable {Mode : Type*} [DecidableEq Mode]
 
 namespace FreeThermalField
 

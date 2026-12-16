@@ -19,7 +19,7 @@ namespace Bosonic
 
 noncomputable section
 
-variable {Mode : Type*}
+variable {Mode : Type*} [DecidableEq Mode]
 
 /-- Bosonic field-vertex Dyson Linked Cluster Theorem for the physical convergence-aware Gibbs
 coefficients. -/
@@ -36,7 +36,6 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
       ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
         (Finset.univ : Finset (Fin n)) // d.IsConnected},
         dysonThermalAmplitude legs ε β μ g d.1 β := by
-  letI : DecidableEq Mode := Classical.decEq Mode
   let W := Common.dysonAmplitudeMultiplicativeWeight
     (α := Fin n) (Leg := fun q => Fin (width q)) (fun q => by simpa only [Fintype.card_fin] using heven q) g
     (Common.vertexTimeFactor ε legs)

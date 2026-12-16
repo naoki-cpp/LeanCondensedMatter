@@ -31,10 +31,6 @@ noncomputable section
 
 variable {Mode : Type*}
 
-/-- File-local classical equality matches the concrete free-thermal pair kernel. -/
-local instance (priority := 1) instDecidableEqBosonicDysonPairing :
-    DecidableEq Mode := Classical.decEq Mode
-
 /-- Ordered product of the concatenated local field lists, with arbitrary vertex widths. -/
 private theorem freeThermalOrderedProduct_eq_orderedOperatorProduct
     {Label : Type*} {width : Label → ℕ}
@@ -48,17 +44,6 @@ private theorem freeThermalOrderedProduct_eq_orderedOperatorProduct
   funext i
   simp only [Function.comp_def, List.map_ofFn, FreeThermalField.operator,
     Common.fieldVertexOperator, Common.orderedOperatorProduct]
-
-/-- Physical bosonic vacuum amplitude using the shared Dyson integral with static thermal fields. -/
-noncomputable def dysonThermalAmplitude
-    {Label : Type*} {width : Label → ℕ}
-    (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
-    (ε : Mode → ℝ) (β μ : ℝ) (g : Label → ℂ)
-    {N : ℕ} {S : Finset (Fin N)}
-    (d : VertexDiagram (fun q => Fin (width q)) S) (t : ℝ) : ℂ :=
-  Common.vertexDysonAmplitude g (Common.vertexTimeFactor ε legs)
-    .boson (fun q l (_ : ℝ) => legs q l)
-    (Common.freeThermalPairValue .boson (fun i => ε i - μ) β) d t
 
 /-- Every finite Dyson coefficient of a finitely supported field-vertex interaction belongs to the
 free-Gibbs domain. This is proved coefficientwise from the finite vertex-sequence expansion and does
@@ -78,6 +63,19 @@ theorem dysonCoeff_fieldInteractionOn_mem_grandCanonicalGibbsDomain
     (grandCanonicalGibbsDomain ε β μ).smul_mem _ (by
       rw [← freeThermalOrderedProduct_eq_orderedOperatorProduct legs]
       exact FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs _)
+
+variable [DecidableEq Mode]
+
+/-- Physical bosonic vacuum amplitude using the shared Dyson integral with static thermal fields. -/
+noncomputable def dysonThermalAmplitude
+    {Label : Type*} {width : Label → ℕ}
+    (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
+    (ε : Mode → ℝ) (β μ : ℝ) (g : Label → ℂ)
+    {N : ℕ} {S : Finset (Fin N)}
+    (d : VertexDiagram (fun q => Fin (width q)) S) (t : ℝ) : ℂ :=
+  Common.vertexDysonAmplitude g (Common.vertexTimeFactor ε legs)
+    .boson (fun q l (_ : ℝ) => legs q l)
+    (Common.freeThermalPairValue .boson (fun i => ε i - μ) β) d t
 
 /-- The convergence-aware Gibbs expectation of a finite-order field-vertex Dyson coefficient is a finite
 sum over support-valued vertex sequences and bosonic pairings. The scalar

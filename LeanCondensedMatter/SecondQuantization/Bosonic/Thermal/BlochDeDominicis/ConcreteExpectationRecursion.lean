@@ -21,11 +21,7 @@ open Common Combinatorics
 
 noncomputable section
 
-variable {Mode : Type*}
-
-/-- File-local classical decidable equality for the concrete pair kernel. -/
-local instance (priority := 1) instDecidableEqConcreteExpectationRecursion :
-    DecidableEq Mode := Classical.decEq Mode
+variable {Mode : Type*} [DecidableEq Mode]
 
 namespace FreeThermalField
 
