@@ -28,12 +28,16 @@ on every sector. Conditioning on a **nonempty** sector gives its canonical law;
 an empty sector has weight zero and needs no normalized state. See
 [Princeton PHY 511, Lecture 10, Eqs. (2), (9)–(12)](https://bernevig.lab.princeton.edu/teaching/phy511-week05.pdf#page=15).
 
+`Common.Thermal.CanonicalFullFock` constructs `ρₙ` from sector weights extended
+by zero and proves convergence of its diagonal expectation series, even for
+bounded operators that mix sectors. `CanonicalCompatibility` identifies `ρₙ`
+with the embedded sector density.
+
 `Common.Thermal.CanonicalGrandCanonicalCompatibility` proves
-`Pₙ ρ Pₙ = pₙ ρₙ` on nonempty sectors, where `ρₙ` is the canonical density extended
-by zero to full Fock space. The compression has trace `pₙ`, not necessarily one.
-`ρ = ∑ₙ pₙ ρₙ` converges in operator norm. The bounded-observable expectation
-formula uses an absolutely summable diagonal series, not trace continuity in
-operator norm.
+`Pₙ ρ Pₙ = pₙ ρₙ` on nonempty sectors. The compression has trace `pₙ`, not necessarily one.
+The two `HasSum` statements distinguish operator-norm convergence of `∑ₙ pₙ ρₙ`
+to `ρ` from convergence of the expectation series. The latter follows by
+regrouping the absolutely summable diagonal, not by trace continuity in operator norm.
 
 Sector moments require integrability, proved for the [free-fermion first moment](completed-space-and-infinite-mode.md#thermal-boundary).
 A mean number need not select a sector; conservation does not imply equilibration.
