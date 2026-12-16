@@ -53,6 +53,19 @@ theorem inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel
   · rw [Complex.ofReal_im]
     simp [Complex.inv_im, Complex.normSq_apply, neg_div]
 
+/-- At nonzero width, two branches carry identical spectral weights only
+at coincident energies or at their midpoint. -/
+theorem spectralKernel_sub_eq_iff
+    (ε a b Γ : ℝ) (hΓ : Γ ≠ 0) :
+    spectralKernel (ε - a) Γ = spectralKernel (ε - b) Γ ↔ a = b ∨ 2 * ε = a + b := by
+  have hda : Γ ^ 2 + (ε - a) ^ 2 ≠ 0 := by
+    nlinarith [sq_pos_of_ne_zero hΓ, sq_nonneg (ε - a)]
+  have hdb : Γ ^ 2 + (ε - b) ^ 2 ≠ 0 := by
+    nlinarith [sq_pos_of_ne_zero hΓ, sq_nonneg (ε - b)]
+  rw [spectralKernel, spectralKernel, div_eq_div_iff hda hdb, mul_right_inj' hΓ]
+  rw [← sub_eq_zero, show Γ ^ 2 + (ε - b) ^ 2 - (Γ ^ 2 + (ε - a) ^ 2) =
+    (a - b) * (2 * ε - (a + b)) by ring, mul_eq_zero, sub_eq_zero, sub_eq_zero]
+
 /-- For nonnegative broadening the Lorentzian spectral kernel is nonnegative. -/
 theorem spectralKernel_nonneg
     (offset broadening : ℝ) (hbroadening : 0 ≤ broadening) :

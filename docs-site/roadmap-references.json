@@ -358,6 +358,8 @@
     "Math.LinearAlgebra.Matrix.CartesianProjectors",
     "Models.OrbitalRelaxation.Resolvent",
     "Math.RingTheory.Idempotents.WeightedSum",
+    "Models.OrbitalRelaxation.FiniteWidthSource",
+    "Math.Analysis.Lorentzian.Kernel",
     "Crystal.OrbitalBloch"
   ],
   "docs/roadmaps/second-quantization-status.md#algebraic-imaginary-time-evolution": [
