@@ -21,8 +21,9 @@ constructed separately by the external-support slot split.
 
 The construction is statistics-independent. Partner-invariant pairing restriction is owned by
 `Combinatorics.PerfectPairing.Restriction`, while external/vacuum component predicates are owned by
-the shared external-component layer. This module supplies domain-specific leg reindexing and the
-canonical family shuffle formed by all component leg embeddings.
+the shared external-component layer. This module supplies the increasing leg reindexing and the canonical component shuffle.
+The induced simple graph is used only for connectivity; restriction keeps the actual paired
+legs, including parallel lines and pairs incident to the same vertex.
 -/
 
 namespace SecondQuantization
@@ -105,38 +106,13 @@ private noncomputable def ExternalInsertionDiagram.componentBlockLegDataEquiv
       (External := Fin (2 * E)) (Vertex := Fin N) (Local := Fin 4)
       (B := (B : Finset (ExternalInsertionVertex E S))))
 
-/-- Both graph presentations have the same component partition on ambient vertices. -/
-private theorem ExternalInsertionDiagram.nativeComponent_mem {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B : d.vertexGraph.componentPartition.parts) :
-    B.1 ∈ d.1.vertexGraph.componentPartitionOn.parts := by
-  classical
-  obtain ⟨v, _, hv⟩ := d.vertexGraph.componentPartition.part_surjOn B.2
-  have h : d.1.vertexGraph.componentBlockOn ⟨v, Finset.mem_univ v⟩ = B.1 := by
-    rw [← hv]
-    change d.1.vertexGraph.componentBlockOn ⟨v, Finset.mem_univ v⟩ =
-      d.vertexGraph.componentBlock v
-    ext x
-    rw [SimpleGraph.mem_componentBlockOn, SimpleGraph.mem_componentBlock]
-    constructor
-    · rintro ⟨hx, hr⟩
-      exact hr.map d.vertexDiagramGraphIso.toHom
-    · intro hr
-      exact ⟨Finset.mem_univ x, hr.map d.vertexDiagramGraphIso.symm.toHom⟩
-  rw [← h]
-  exact d.1.vertexGraph.componentPartitionOn.part_mem.2 (Finset.mem_univ v)
-
-/-- Identify the restricted intrinsic legs with the ambient ordered legs in the same component. -/
-private noncomputable def ExternalInsertionDiagram.nativeComponentLegEquiv
+private theorem ExternalInsertionDiagram.legInComponent_partner_iff
     {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B : d.vertexGraph.componentPartition.parts) :
-    {p : Fin (2 * (2 * S.card + E)) // d.legInComponent B.1 p} ≃
-      (Σ v : ↥B.1, Sum.elim (fun _ : ExternalLabel => PUnit) (fun _ : InternalLabel => Fin 4)
-        ((d.1.restrictComponent (d.nativeComponent_mem B)).vertexLabel v)) :=
-  (d.vertexDiagramLegEquiv.subtypeEquiv (fun p => by
-    rw [d.legInComponent_iff_vertex_mem B.2, d.vertexDiagramLegEquiv_vertex])).trans
-      (d.1.includeLegEquiv (d.1.vertexGraph.componentPartitionOn.le (d.nativeComponent_mem B))).symm
+    (B : Finset (ExternalInsertionVertex E S)) (p : Fin (2 * (2 * S.card + E))) :
+    d.legInComponent B p ↔ d.legInComponent B (d.pairing.partner p) := by
+  unfold ExternalInsertionDiagram.legInComponent ExternalInsertionDiagram.vertexGraph
+  rw [d.pairing.vertexGraph_componentBlock_partner externalInsertionVertexOfLeg p]
 
 /-- Every connected component contains an even number of external insertions. -/
 theorem ExternalInsertionDiagram.externalSector_card_even {S : Finset (Fin N)}
@@ -145,8 +121,8 @@ theorem ExternalInsertionDiagram.externalSector_card_even {S : Finset (Fin N)}
     Even (Finset.toLeft
       (B : Finset (ExternalInsertionVertex E S))).card := by
   classical
-  let P := (d.1.restrictComponent (d.nativeComponent_mem B)).pairing.transport
-    ((d.componentBlockLegDataEquiv B).symm.trans (d.nativeComponentLegEquiv B))
+  let P := d.pairing.restrictAlongEquiv _ (d.legInComponent_partner_iff B.1)
+    (d.componentBlockLegDataEquiv B)
   simpa only [Fintype.card_coe] using P.even_card_left (by
     rw [Fintype.card_prod, Fintype.card_fin]
     exact Nat.even_mul.mpr (Or.inr (show Even 4 from ⟨2, rfl⟩)))
@@ -315,8 +291,7 @@ noncomputable def ExternalInsertionDiagram.restrictComponent {S : Finset (Fin N)
     (fun e => d.externalLabel (d.externalSectorOrderIso B e).1)
     (fun v => d.vertexLabel ⟨v.1, interactionSector_subset
       (B : Finset (ExternalInsertionVertex E S)) v.2⟩)
-    ((d.1.restrictComponent (d.nativeComponent_mem B)).pairing.transport
-      ((d.componentBlockLegEquiv B).symm.trans (d.nativeComponentLegEquiv B)))
+    (d.pairing.restrictAlongEquiv _ (d.legInComponent_partner_iff B.1) (d.componentBlockLegEquiv B))
 
 /-- Embed a flattened leg of a restricted component into the ambient diagram's fixed flattened-leg
 enumeration. -/
@@ -328,16 +303,6 @@ noncomputable def ExternalInsertionDiagram.componentDiagramLeg {S : Finset (Fin 
       Fin (2 * (2 * S.card + E)) :=
   fun p => ((d.componentBlockLegEquiv B).symm p).1
 
-private theorem ExternalInsertionDiagram.nativeComponentLegEquiv_include
-    {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B : d.vertexGraph.componentPartition.parts)
-    (p : {i : Fin (2 * (2 * S.card + E)) // d.legInComponent B.1 i}) :
-    d.1.includeLeg (d.1.vertexGraph.componentPartitionOn.le (d.nativeComponent_mem B))
-        (d.nativeComponentLegEquiv B p) = d.vertexDiagramLegEquiv p.1 := by
-  unfold ExternalInsertionDiagram.nativeComponentLegEquiv
-  rfl
-
 /-- The restricted component pairing partner, transported back to ambient flattened-leg
 coordinates, agrees with the ambient pairing partner. -/
 theorem ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner
@@ -347,21 +312,9 @@ theorem ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_p
     (p : Fin (2 * (2 * (interactionSector
       (B : Finset (ExternalInsertionVertex E S))).card + d.externalPairCount B))) :
     d.componentDiagramLeg B ((d.restrictComponent B).pairing.partner p) =
-      d.pairing.partner (d.componentDiagramLeg B p) :=
-  by
-    let e := (d.componentBlockLegEquiv B).symm.trans (d.nativeComponentLegEquiv B)
-    have h (i : Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B))) :
-        d.1.includeLeg (d.1.vertexGraph.componentPartitionOn.le (d.nativeComponent_mem B))
-          (e i) = d.vertexDiagramLegEquiv (d.componentDiagramLeg B i) :=
-      d.nativeComponentLegEquiv_include B _
-    simp only [ExternalInsertionDiagram.restrictComponent, ExternalInsertionDiagram.ofData_pairing]
-    change d.componentDiagramLeg B
-      (((d.1.restrictComponent (d.nativeComponent_mem B)).pairing.transport e).partner p) = _
-    apply d.vertexDiagramLegEquiv.injective
-    rw [← h, PairingOn.transport_partner, Equiv.apply_symm_apply,
-      ← d.1.restrictComponent_partner, h]
-    simp only [ExternalInsertionDiagram.pairing, PairingOn.transport_partner,
-      Equiv.apply_symm_apply]
+      d.pairing.partner (d.componentDiagramLeg B p) := by
+  simp only [ExternalInsertionDiagram.restrictComponent, ofData_pairing,
+    ExternalInsertionDiagram.componentDiagramLeg, PairingOn.restrictAlongEquiv_partner_symm_val]
 
 /-- On an external slot, the component leg embedding is the ambient external slot selected by
 the component's increasing external-sector order. -/
@@ -399,7 +352,7 @@ theorem ExternalInsertionDiagram.componentDiagramLeg_interaction
     ExternalInsertionDiagram.componentBlockLegDataEquiv,
     componentLegDataEquiv, externalInsertionInteractionLeg]; rfl
 
-/-- The intrinsic component is connected, and ordered leg transport preserves its graph. -/
+/-- The restricted diagram has the induced graph of its ambient component and is connected. -/
 theorem ExternalInsertionDiagram.restrictComponent_preconnected
     {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
@@ -428,23 +381,24 @@ theorem ExternalInsertionDiagram.restrictComponent_preconnected
     · rw [d.componentDiagramLeg_interaction, externalInsertionVertexOfLeg_interactionLeg,
         externalInsertionVertexOfLeg_interactionLeg]
       rfl
-  let e := (d.componentBlockLegEquiv B).symm.trans (d.nativeComponentLegEquiv B)
-  have hinc (p : Fin (2 * (2 * T.card + d.externalPairCount B))) :
-      (e p).1 = vEquiv (externalInsertionVertexOfLeg p) := by
-    apply Subtype.ext
-    rw [hv]
-    exact (congrArg (fun x => x.1.1)
-      (d.nativeComponentLegEquiv_include B ((d.componentBlockLegEquiv B).symm p))).trans
-        (d.vertexDiagramLegEquiv_vertex (d.componentDiagramLeg B p))
-  let iso : (d.1.restrictComponent (d.nativeComponent_mem B)).vertexGraph ≃g
-      (d.restrictComponent B).vertexGraph := by
-    simp only [ExternalInsertionDiagram.vertexGraph, ExternalInsertionDiagram.restrictComponent,
-      ExternalInsertionDiagram.ofData_pairing]
-    exact (d.1.restrictComponent (d.nativeComponent_mem B)).pairing.vertexGraphTransportIso
-      e.symm Sigma.fst externalInsertionVertexOfLeg vEquiv.symm (fun p => by
-        apply vEquiv.injective
-        rw [Equiv.apply_symm_apply, ← hinc, Equiv.apply_symm_apply])
-  exact iso.preconnected_iff.mp (d.1.restrictComponent_isConnected (d.nativeComponent_mem B)).1
+  let iso : (d.restrictComponent B).vertexGraph ≃g
+      d.vertexGraph.induce (↑B.1 : Set (ExternalInsertionVertex E S)) := {
+    toEquiv := vEquiv
+    map_rel_iff' := by
+      intro u v
+      exact (d.pairing.vertexGraph_adj_iff_of_leg_inclusion
+        (d.restrictComponent B).pairing externalInsertionVertexOfLeg externalInsertionVertexOfLeg
+        (fun w => (vEquiv w).1) (Subtype.val_injective.comp vEquiv.injective)
+        (d.componentDiagramLeg B) (fun p => (hv p).symm)
+        (fun p => (d.componentDiagramLeg_restrictComponent_pairing_partner B p).symm)
+        (fun p w hp => by
+          have h : d.legInComponent B.1 p := (d.legInComponent_iff_vertex_mem B.2 p).2
+            (hp ▸ (vEquiv w).2)
+          exact ⟨d.componentBlockLegEquiv B ⟨p, h⟩,
+            congrArg Subtype.val ((d.componentBlockLegEquiv B).symm_apply_apply ⟨p, h⟩)⟩)
+        u v).symm }
+  obtain ⟨v, -, hvB⟩ := d.vertexGraph.componentPartition.part_surjOn B.2
+  exact iso.preconnected_iff.mpr (hvB ▸ (d.vertexGraph.connected_induce_componentBlock v).preconnected)
 
 /-- The component-local leg embeddings, taken over every connected component, form the canonical
 order-preserving family shuffle onto the full ambient flattened-leg enumeration. -/
