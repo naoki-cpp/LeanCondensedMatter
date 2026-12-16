@@ -212,19 +212,14 @@ imports for manual review; it is not a prohibition on intentional public imports
 sharing a directory name is itself a semantic base imported by descendants, it remains that base
 rather than being turned into an aggregator that would create an import cycle.
 
-The `SecondQuantization.Common.Thermal` umbrella deliberately aggregates
-statistics-independent thermal and finite-Hilbert adapter APIs. Its direct import
-of `QuantumTheory.Gibbs.Eigenbasis` documents the upstream generic Gibbs-state
-owner; it does **not** relocate density-state declarations into Common.
-Deleting that direct umbrella import merely because another adapter imports
-it transitively would not narrow the actual exported dependency closure.
-Consumers that need only the generic Gibbs density should import
-`QuantumTheory.Gibbs.Eigenbasis`; consumers of completed-Fock Gibbs
-expectations should import `SecondQuantization.Common.Thermal.GibbsExpectation`,
-and finite algebraic-Fock adapters should import
-`SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge`. The
-finite/completed expectation identity is in
-`SecondQuantization.Common.Thermal.FiniteCompletedGibbsCompatibility`.
+`SecondQuantization.Common.Thermal` exports the generic Gibbs state from
+`QuantumTheory.Gibbs.Eigenbasis`. For completed Fock space, use
+`eigenbasisGibbsDensityOperator` with `Common.completedHilbertBasis` from
+`SecondQuantization.Common.CompletedSpace.Basic`. The state's `expectation`
+acts on bounded operators. Finite algebraic operators require the adapter
+in `SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge`;
+`SecondQuantization.Common.Thermal.FiniteCompletedGibbsCompatibility` identifies
+the two expectations for operators that agree on the algebraic core.
 `SecondQuantization.Common.Thermal.PartitionFunction` supplies both ensembles'
 scalar sums to `GrandCanonicalSectorDecomposition`. Neither module imports the
 full-Fock Gibbs density in `SecondQuantization.Common.Thermal.GrandCanonical`.

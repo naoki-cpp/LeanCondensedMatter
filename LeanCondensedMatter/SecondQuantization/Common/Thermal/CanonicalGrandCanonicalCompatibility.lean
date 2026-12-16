@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 import LeanCondensedMatter.Math.OperatorTheory.Diagonal
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateProjection
@@ -135,14 +136,9 @@ theorem hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical
       else 0)
       ((grandCanonicalGibbsDensityOperator (Config := Config) ε β μ hsum).expectation A) := by
   classical
-  let ρ := grandCanonicalGibbsDensityOperator (Config := Config) ε β μ hsum
-  let f : Config → ℂ := fun c =>
-    (eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β c : ℂ) *
-      inner ℂ (completedBasisState c) (A (completedBasisState c))
-  have hfull : HasSum f (ρ.expectation A) :=
-    ρ.hasSum_expectation_diagonal A completedHilbertBasis
-      (eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β)
-      (grandCanonicalGibbsDensityOperator_apply_basis ε β μ hsum)
+  letI : Nonempty Config := ⟨OccupationBasis.vacuum Mode⟩
+  have hfull := hasSum_eigenbasisGibbsDensityOperator_expectation completedHilbertBasis
+    (grandCanonicalEnergy ε μ) β hsum A
   refine hasSum_particleNumberSectors (Mode := Mode) hfull ?_
   intro N hN
   have hsector := hasSum_canonicalFullGibbsDensityOperator_expectation_sector ε β N
@@ -150,7 +146,7 @@ theorem hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical
   refine (hsector.mul_left
     (grandCanonicalSectorProbability (Config := Config) ε β μ N : ℂ)).congr_fun ?_
   intro n
-  simp only [f, grandCanonicalGibbsProbability_of_sector ε β μ N hsum n,
+  simp only [completedHilbertBasis_apply, grandCanonicalGibbsProbability_of_sector ε β μ N hsum n,
     Complex.ofReal_mul, mul_assoc]
 
 end

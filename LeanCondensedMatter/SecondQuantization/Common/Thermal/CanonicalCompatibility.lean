@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateIsometry
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalFullFock
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalSector
@@ -102,20 +103,10 @@ theorem canonicalFullGibbsDensityOperator_expectation_eq_sector
             (completedCoordinateEmbedding
               (Subtype.val : ParticleNumberSector Mode Config N → Config)
               Subtype.val_injective).toContinuousLinearMap)) := by
-  classical
-  let ρ := canonicalGibbsDensityOperator (Config := Config) ε β N hsum
-  let B := (completedCoordinatePullback
-    (Subtype.val : ParticleNumberSector Mode Config N → Config)
-    Subtype.val_injective).comp
-    (A.comp
-      (completedCoordinateEmbedding
-        (Subtype.val : ParticleNumberSector Mode Config N → Config)
-        Subtype.val_injective).toContinuousLinearMap)
   let E : ParticleNumberSector Mode Config N → ℝ := fun n => occupationEnergy ε n.val
   apply (hasSum_canonicalFullGibbsDensityOperator_expectation_sector ε β N hsum A).unique
-  refine (ρ.hasSum_expectation_diagonal B completedHilbertBasis
-    (eigenbasisGibbsProbability E β)
-    (canonicalGibbsDensityOperator_apply_basis ε β N hsum)).congr_fun fun n => ?_
+  refine (hasSum_eigenbasisGibbsDensityOperator_expectation completedHilbertBasis E β hsum
+    _).congr_fun fun n => ?_
   exact congrArg (fun z : ℂ => (eigenbasisGibbsProbability E β n : ℂ) * z)
     (inner_completedBasisState_coordinatePullback_comp
       (Subtype.val : ParticleNumberSector Mode Config N → Config)

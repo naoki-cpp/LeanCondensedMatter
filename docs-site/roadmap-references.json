@@ -402,8 +402,8 @@
   ],
   "docs/roadmaps/thermal-expectation-architecture.md": [
     "QuantumTheory.DensityOperator.expectation",
-    "Common.gibbsExpectation",
-    "QuantumTheory.Gibbs.Eigenbasis",
+    "QuantumTheory.hasSum_eigenbasisGibbsDensityOperator_expectation",
+    "Common.completedHilbertBasis",
     "QuantumTheory.Gibbs.Boltzmann",
     "Common.traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction",
     "Common.finiteGibbsExpectation_eq_trace_div",

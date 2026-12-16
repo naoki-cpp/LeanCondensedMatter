@@ -3,8 +3,10 @@
 ## Bounded observables and Gibbs states
 
 `QuantumTheory.DensityOperator.expectation` acts on bounded operators without fixing
-an ensemble. `Common.gibbsExpectation` uses `QuantumTheory.Gibbs.Eigenbasis` on a
-nonempty configuration set with summable Boltzmann weights.
+an ensemble. For a nonempty energy basis and summable Boltzmann weights,
+`QuantumTheory.hasSum_eigenbasisGibbsDensityOperator_expectation` gives its
+convergent Gibbs diagonal series. On completed Fock space take
+`Common.completedHilbertBasis`; finite configuration count is not required.
 
 ## Coordinate infrastructure
 
