@@ -47,10 +47,13 @@ recurrence for the supplied pair values. No basis or ensemble is assumed.
 
 The [finite Gibbs realization](../../LeanCondensedMatter/SecondQuantization/Common/Thermal/BlochDeDominicis/GibbsExpectation/Recursion.lean)
 `finiteGibbsExpectation_prod_eq_sum_pairing` permits arbitrary energies on a
-finite nonempty configuration space. Finiteness alone is not enough: each
-operator must rotate by a scalar `exp(−βΔᵢ)`, its denominator
-`1 − ζ exp(βΔᵢ)` must be nonzero, and exchange brackets must be scalar
-for distinct positions. Pair values are Gibbs expectations of ordered pairs.
+finite nonempty configuration space. At each zero-based position `i` with
+`i + 3 < 2n`, require scalar thermal rotation `exp(−βΔᵢ)`, a nonzero
+`1 − ζ exp(βΔᵢ)`, and scalar exchange brackets with every later operator.
+Deleting a pair preserves order. The final two operators already give their
+ordered Gibbs contraction, so no rotation or mutual exchange conditions are
+needed within the last three positions. At four points only the first operator
+must rotate and have scalar brackets with the other three.
 
 ## Scalar exchange expansion
 

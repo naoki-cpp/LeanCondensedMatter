@@ -1,18 +1,20 @@
+import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
-import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.NormalizedTwoPointTrace
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.Unnormalized.PeelFirstTrace
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate
 
 set_option linter.style.header false
 
 /-!
 # Finite Gibbs peeling and expectation pairing recursion
 
-The finite Gibbs expectation satisfies the first-pair recurrence on operator families with
-the stated evolution, scalar exchange and nonvanishing hypotheses. It does not follow from
-a finite configuration space alone that every operator family obeys Wick factorization.
+A two-operator product is already a contraction. Only a position with at least three later
+operators can lead a longer even sublist. At each such position we require a thermal
+eigenoperator with nonzero denominator and scalar exchange brackets with later positions.
+Finiteness alone does not imply Wick factorization.
 -/
 
 namespace SecondQuantization
@@ -41,14 +43,11 @@ theorem finiteGibbsExpectation_comp_eq_div_of_qCommutator (energy : Config → �
     (hne : (1 : ℂ) - ζ * Complex.exp ((q1 * β : ℝ) : ℂ) ≠ 0) :
     finiteGibbsExpectation energy β (C1 * Cj) =
       c1j / (1 - ζ * Complex.exp ((q1 * β : ℝ) : ℂ)) := by
-  classical
-  rw [finiteGibbsExpectation_eq_trace_div]
-  have hZ : Finsupp.tsumTrace (diagonalEvolution energy (-β)) ≠ 0 := by
-    simpa only [tsumTrace_eq_traceFock] using
-      traceFock_diagonalEvolution_ne_zero energy β
-  simpa only [tsumTrace_eq_traceFock] using
-    normalizedTsumTrace_comp_eq_div_of_qCommutator energy β q1 ζ c1j C1 Cj
-      hC1 hcomm Summable.of_finite hZ hne
+  rw [finiteGibbsExpectation_eq_summableDiagonalTraceRatioLinear]
+  refine normalizedTsumTrace_comp_eq_div_of_qCommutator energy β q1 ζ c1j C1 Cj
+    hC1 hcomm Summable.of_finite ?_ hne
+  rw [tsumTrace_eq_traceFock]
+  exact traceFock_diagonalEvolution_ne_zero energy β
 
 /-- The normalized peel identity, as an indexed `Finset.sum`. -/
 theorem finiteGibbsExpectation_peel_indexed (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)
@@ -62,17 +61,11 @@ theorem finiteGibbsExpectation_peel_indexed (energy : Config → ℝ) (β q1 : �
       (∑ j : Fin l.length, ζ ^ (j : ℕ) * (l[(j : ℕ)]'j.isLt).2 *
           finiteGibbsExpectation energy β (List.prod ((l.eraseIdx j).map Prod.fst))) /
         (1 - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ)) := by
-  have hpeel :
-      finiteGibbsExpectation energy β (C1 * (List.prod (l.map Prod.fst))) =
-        finiteGibbsExpectation energy β (ScalarExchange.peelSum Prod.fst Prod.snd ζ l) /
-          (1 - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ)) := by
-    have h := tsumTrace_diagonalEvolution_comp_peel energy β q1 ζ C1 l hC1
-      hcomm Summable.of_finite
-    simp only [tsumTrace_eq_traceFock] at h
-    apply (eq_div_iff hne).2
-    rw [finiteGibbsExpectation_eq_trace_div, finiteGibbsExpectation_eq_trace_div,
-      mul_comm, ← mul_div_assoc, h]
-  rw [hpeel]
+  have h := tsumTrace_diagonalEvolution_comp_peel energy β q1 ζ C1 l hC1 hcomm Summable.of_finite
+  simp only [tsumTrace_eq_traceFock] at h
+  apply (eq_div_iff hne).2
+  rw [mul_comm, finiteGibbsExpectation_eq_trace_div, ← mul_div_assoc, h,
+    ← finiteGibbsExpectation_eq_trace_div]
   simp only [finiteGibbsExpectation, ScalarExchange.peelSum, map_sum, map_smul, smul_eq_mul]
 
 /-- Four-point Wick expansion assuming exchange relations only with the first operator. -/
@@ -127,43 +120,42 @@ noncomputable def finiteGibbsExpectationRecursion (s : Statistics)
       (AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) s where
   expectation := fun l => finiteGibbsExpectation energy β l.prod
   pairValue := fun A B => finiteGibbsExpectation energy β (A * B)
-  admissible := fun n C => ∃ (q : Fin (2 * n) → ℝ) (c : Fin (2 * n) → Fin (2 * n) → ℂ),
-    (∀ i, heisenbergEvolve energy (-β) (C i) =
-      Complex.exp ((q i * (-β) : ℝ) : ℂ) • C i) ∧
-    (∀ i j, i ≠ j → ScalarExchange.qCommutator (s.zetaInt : ℂ) (C i) (C j) =
-      c i j • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)) ∧
-    (∀ i, (1 : ℂ) - (s.zetaInt : ℂ) * Complex.exp ((q i * β : ℝ) : ℂ) ≠ 0)
-  expectation_nil := by
-    simpa [Module.End.one_eq_id] using finiteGibbsExpectation_id energy β
+  admissible := fun n C => ∀ i : Fin (2 * n), i.val + 3 < 2 * n → ∃ q : ℝ,
+    heisenbergEvolve energy (-β) (C i) = Complex.exp ((q * (-β) : ℝ) : ℂ) • C i ∧
+    (1 : ℂ) - (s.zetaInt : ℂ) * Complex.exp ((q * β : ℝ) : ℂ) ≠ 0 ∧
+    ∀ j, i < j → ∃ c : ℂ, ScalarExchange.qCommutator (s.zetaInt : ℂ) (C i) (C j) =
+      c • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+  expectation_nil := finiteGibbsExpectation_id energy β
   admissible_erase := by
-    rintro n C ⟨q, c, hC, hcomm, hne⟩ j
-    exact ⟨fun i => q ((j.succAbove i).succ), fun i i' => c ((j.succAbove i).succ)
-      ((j.succAbove i').succ), fun i => hC _, fun i i' h => hcomm _ _
-        (fun heq => h (Fin.succAbove_right_injective (Fin.succ_injective _ heq))),
-      fun i => hne _⟩
+    intro n C h j i hi
+    obtain ⟨q, hC, hne, hcomm⟩ := h (j.succAbove i).succ (by
+      unfold Fin.succAbove
+      split <;> simp only [Fin.val_succ, Fin.val_castSucc] <;> omega)
+    exact ⟨q, hC, hne, fun k hk => hcomm _ (Fin.strictMono_succ (Fin.strictMono_succAbove j hk))⟩
   expectation_succ := by
-    rintro m C ⟨q, c, hC, hcomm, hne⟩
+    intro m C h
+    by_cases hm : m = 0
+    · subst m
+      simp [List.ofFn_succ, show finiteGibbsExpectation energy β 1 = 1 from
+        finiteGibbsExpectation_id energy β]
+    obtain ⟨q, hC, hne, hcomm⟩ := h 0 (by simp; omega)
+    choose c hcomm0 using fun j : Fin (2 * m + 1) => hcomm j.succ j.succ_pos
     rw [List.ofFn_succ, List.prod_cons]
-    let tail := fun i : Fin (2 * m + 1) => (C i.succ, c 0 i.succ)
-    have hcomm0 (j : Fin (2 * m + 1)) := hcomm 0 j.succ (Ne.symm (Fin.succ_ne_zero j))
+    let tail := fun i : Fin (2 * m + 1) => (C i.succ, c i)
     have hzl : (s.zetaInt : ℂ) ^ (List.ofFn tail).length = (s.zetaInt : ℂ) := by
       simpa using zetaInt_pow_eq_of_mod_two_eq s (a := 2 * m + 1) (b := 1) (by omega)
-    have hpeel := finiteGibbsExpectation_peel_indexed energy β (q 0) (s.zetaInt : ℂ)
-      (C 0) (List.ofFn tail) (hC 0)
-      (by
-        intro p hp
-        obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hp
-        exact hcomm0 i)
-      (by rw [hzl]; exact hne 0)
+    have hpeel := finiteGibbsExpectation_peel_indexed energy β q (s.zetaInt : ℂ)
+      (C 0) (List.ofFn tail) hC
+      (List.forall_mem_ofFn_iff.mpr hcomm0) (by rw [hzl]; exact hne)
     rw [hzl, div_eq_inv_mul] at hpeel
     have hfirst := indexedPeel_sum_eq_firstPair (s.zetaInt : ℂ)
-      (1 - (s.zetaInt : ℂ) * Complex.exp ((q 0 * β : ℝ) : ℂ))⁻¹ Prod.snd
+      (1 - (s.zetaInt : ℂ) * Complex.exp ((q * β : ℝ) : ℂ))⁻¹ Prod.snd
       (fun p => finiteGibbsExpectation energy β (C 0 * p.1))
       (fun rest => finiteGibbsExpectation energy β (rest.map Prod.fst).prod)
       tail (fun j => by
         rw [← div_eq_inv_mul]
-        exact (finiteGibbsExpectation_comp_eq_div_of_qCommutator energy β (q 0) (s.zetaInt : ℂ)
-          (c 0 j.succ) (C 0) (C j.succ) (hC 0) (hcomm0 j) (hne 0)).symm)
+        exact (finiteGibbsExpectation_comp_eq_div_of_qCommutator energy β q (s.zetaInt : ℂ)
+          (c j) (C 0) (C j.succ) hC (hcomm0 j) hne).symm)
     simpa only [List.map_ofFn, Function.comp_def, tail] using! hpeel.trans hfirst
 
 open Combinatorics
@@ -179,21 +171,18 @@ the finite-Gibbs recursion specialization; it does not claim the infinite-volume
 or interacting-state generality of the original diagrammatic development. -/
 theorem finiteGibbsExpectation_prod_eq_sum_pairing (s : Statistics)
     (energy : Config → ℝ) (β : ℝ) :
-    ∀ (n : ℕ) (C : Fin (2 * n) → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-      (q : Fin (2 * n) → ℝ) (c : Fin (2 * n) → Fin (2 * n) → ℂ),
-      (∀ i, heisenbergEvolve energy (-β) (C i) = Complex.exp ((q i * (-β) : ℝ) : ℂ) • C i) →
-      (∀ i j, i ≠ j → ScalarExchange.qCommutator (s.zetaInt : ℂ) (C i) (C j) =
-        c i j • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)) →
-      (∀ i, (1 : ℂ) - (s.zetaInt : ℂ) * Complex.exp ((q i * β : ℝ) : ℂ) ≠ 0) →
+    ∀ (n : ℕ) (C : Fin (2 * n) → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config),
+      (∀ i : Fin (2 * n), i.val + 3 < 2 * n → ∃ q : ℝ,
+          heisenbergEvolve energy (-β) (C i) = Complex.exp ((q * (-β) : ℝ) : ℂ) • C i ∧
+          (1 : ℂ) - (s.zetaInt : ℂ) * Complex.exp ((q * β : ℝ) : ℂ) ≠ 0 ∧
+          ∀ j, i < j → ∃ c : ℂ, ScalarExchange.qCommutator (s.zetaInt : ℂ) (C i) (C j) =
+            c • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)) →
       finiteGibbsExpectation energy β (List.prod (List.ofFn C)) =
         ∑ pairing : Pairing n,
           pairing.weight s *
             ∏ pr ∈ pairing.pairs,
               finiteGibbsExpectation energy β (C pr.1 * C pr.2) := by
-  intro n C q c hC hcomm hne
   exact (finiteGibbsExpectationRecursion s energy β).bloch_de_dominicis
-    n C ⟨q, c, hC, hcomm, hne⟩
-
 
 end BlochDeDominicis
 end Common

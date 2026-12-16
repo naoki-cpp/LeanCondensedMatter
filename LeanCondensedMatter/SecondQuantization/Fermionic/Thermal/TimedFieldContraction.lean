@@ -149,11 +149,10 @@ theorem grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn
   let data := Common.BlochDeDominicis.finiteGibbsExpectationRecursion
     Common.Statistics.fermion (fermionEnergy (fun i => ε i - μ)) β
   have h : data.admissible n (fun p => timedFieldOperator ε (fields (e.toEquiv p))) := by
-    refine ⟨(fun p => Common.FieldLabel.energyShift (fun i => ε i - μ) (fields (e.toEquiv p)).label),
-      (fun a b => timedFieldCommutatorCoeff ε (fields (e.toEquiv a)) (fields (e.toEquiv b))),
-      (fun p => heisenbergEvolve_timedFieldOperator ε (fun i => ε i - μ) β (fields (e.toEquiv p))),
-      (fun a b _ => qCommutator_timedFieldOperator ε (fields (e.toEquiv a)) (fields (e.toEquiv b))), ?_⟩
-    intro p
+    intro p _
+    refine ⟨Common.FieldLabel.energyShift (fun i => ε i - μ) (fields (e.toEquiv p)).label,
+      heisenbergEvolve_timedFieldOperator ε (fun i => ε i - μ) β (fields (e.toEquiv p)), ?_,
+      fun j _ => ⟨_, qCommutator_timedFieldOperator ε (fields (e.toEquiv p)) (fields (e.toEquiv j))⟩⟩
     simpa [Common.Statistics.zetaInt_fermion] using
       Complex.one_add_exp_ofReal_ne_zero
         (Common.FieldLabel.energyShift (fun i => ε i - μ) (fields (e.toEquiv p)).label * β)
