@@ -346,6 +346,7 @@ select:disabled {
   border: 0;
 }
 @media (min-width: 900px) and (min-height: 500px) {
+  .explorer-map-stage { border-top: 62px solid var(--graph-bg); }
   .explorer-map-theme .map-toolbar:not([hidden]) {
     block-size: 0;
     margin: 0;
@@ -498,9 +499,9 @@ select:disabled {
   user-select: none;
 }
 .graph-scroll.dragging { cursor: grabbing; }
-.graph-directions { position: absolute; top: 18px; left: 22px; right: 22px; display: flex; justify-content: space-between; pointer-events: none; color: #648875; font: 500 12px/1.5 var(--ui-font); }
+.graph-directions { position: absolute; top: 2px; left: 14px; right: 14px; display: flex; justify-content: space-between; pointer-events: none; color: #648875; font: 500 12px/1.5 var(--ui-font); }
 .graph-scroll:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
-#graph { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; }
+#graph { position: absolute; inset: 24px 0 0; display: block; width: 100%; height: calc(100% - 24px); min-width: 0; min-height: 0; }
 
 .node { cursor: pointer; outline: none; }
 .node:hover .node-dot {
@@ -679,3 +680,5 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+.import-more { margin-inline-start: 12px; background: transparent; color: inherit; border: 0; text-decoration: underline; width: auto; }

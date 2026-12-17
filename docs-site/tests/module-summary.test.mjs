@@ -51,3 +51,15 @@ test("whole-map geometry contains one proportional circle per matching module, n
   assert.equal(summaryHierarchy(groups, "definition", true).root.visibleCounts.total, 200000);
   assert.equal(summaryHierarchy(groups, "definition", false).root.children.size, 0);
 });
+
+test("summary imports aggregate submodules without counting internal or external edges", () => {
+  const groups = ["A", "B"].map(name => ({ module: "LeanCondensedMatter." + name,
+    counts: [{ kind: "def", total: 2, proved: 0, missingAxiomData: 0 }] }));
+  const tree = summaryHierarchy(groups, "*", false, [
+    { name: "LeanCondensedMatter.A.X", dependencies: ["LeanCondensedMatter.B.Y", "LeanCondensedMatter.B.Z",
+      "LeanCondensedMatter.A.Y", "Mathlib.B"] },
+  ]);
+  const [a, b] = tree.root.children.values();
+  assert.deepEqual([...a.imports], [b]);
+  assert.equal(b.imports.size, 0);
+});

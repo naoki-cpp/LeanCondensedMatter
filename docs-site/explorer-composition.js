@@ -91,6 +91,7 @@ export function createExplorerComposition(ui) {
         failed(error);
       }
     },
+    currentView: () => overviewView?.currentView?.(),
     replaceOverview,
   };
 }

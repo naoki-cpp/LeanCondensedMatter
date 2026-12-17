@@ -39,6 +39,9 @@ function typeRole(type, isHilbert, depth = 0) {
       args[1]?.kind === "var" && isVar(args[2], args[1].id) && isHilbert(args[1].id)) {
     return { kind: "operator", space: args[1].id, map: name };
   }
+  if (["LieHom", "AlgHom", "LinearMap", "ContinuousLinearMap"].includes(name) && args.length === 3) {
+    return { kind: "homomorphism" };
+  }
   return undefined;
 }
 
@@ -153,6 +156,15 @@ export function statementContext(bindings) {
       settings.push({ name: type.name, text: "complex Hilbert space", evidence: [norm, inner, complete] });
       hilbertSpaces.add(type.id);
       for (const binder of [type, norm, inner, complete]) covered.add(binder.id);
+    } else if (norm && !inner) {
+      const space = bindings.find(binder => binder.role === "instance" &&
+        constantHead(binder.type) === "NormedSpace" && argumentsOf(binder.type).length === 2 &&
+        constantHead(binder.type.args[0]) === "Real" && isVar(binder.type.args[1], type.id) &&
+        binder.instanceRoots?.includes(norm.id));
+      if (space) {
+        settings.push({ name: type.name, text: "real normed vector space", evidence: [norm, space] });
+        for (const binder of [type, norm, space]) covered.add(binder.id);
+      }
     }
   }
   return { covered, settings, roles: variableRoles(bindings, hilbertSpaces) };

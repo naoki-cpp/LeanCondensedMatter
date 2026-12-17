@@ -105,8 +105,13 @@ function createMapFrame() {
   toolbar.append(controls);
   const surface = element("div", "map-surface");
   const footer = element("div", "map-footer");
-  section.append(header, toolbar, surface, controlsSlot, legend, footer);
-  return { section, heading, declarationCount, legend, surface, footer,
+  const workspace = element("div", "map-workspace");
+  const map = element("div", "map-content");
+  const path = element("div", "map-path");
+  map.append(toolbar, surface, legend);
+  workspace.append(map);
+  section.append(header, path, workspace, controlsSlot, footer);
+  return { section, heading, declarationCount, legend, surface, footer, workspace, path, map,
     actions, parentControl, home };
 }
 
@@ -161,9 +166,37 @@ export function renderResearchMap(hierarchy, {
   const labels = new Map();
   const colors = new Map(scene.points.map(({ entry }) => [entry, categories.find(([, , matches]) => matches(entry))[1]]));
 
+  const regionHint = element("span", "map-gesture-guide");
+  regionHint.hidden = true;
+  let highlighted;
+  function highlightRegion(region) {
+    if (highlighted === region || (!highlighted && !region)) return;
+    highlighted = region;
+    for (const [other, mark] of marks) {
+      const imports = region?.module.imports?.has(other.module);
+      const consumer = other.module.imports?.has(region?.module);
+      mark.style.outlineColor = !region ? "" : other === region ? "#fff" :
+        imports && consumer ? "#f1cb82" : imports ? "#8dceb1" : consumer ? "#90bed2" : "";
+      mark.style.outlineWidth = region && (other === region || imports || consumer) ? "3px" : "";
+      mark.style.opacity = region && other !== region && !imports && !consumer ? ".48" : "";
+    }
+    regionHint.hidden = !region;
+    if (region) {
+      const { definitions, theorems } = region.module.visibleCounts;
+      regionHint.textContent = region.name + " · " + definitions.toLocaleString("en") + " definitions · " +
+        theorems.toLocaleString("en") + " theorems";
+      if (aggregate && region.module.imports?.size) regionHint.textContent += " · Imports " + [...region.module.imports].map(item => item.name).join(", ");
+    }
+    draw();
+  }
+
   function makeLabel(region) {
     const { name } = region;
     const label = button(name, () => openRegion(region), "research-map-region");
+    label.addEventListener("pointerenter", event => { if (event.pointerType !== "touch") highlightRegion(region); });
+    label.addEventListener("pointerleave", () => highlightRegion(null));
+    label.addEventListener("focus", () => highlightRegion(region));
+    label.addEventListener("blur", () => highlightRegion(null));
     const { total, definitions, theorems } = region.module.visibleCounts;
     label.setAttribute("aria-label", `${name}, ${total} declarations, ${theorems} theorems, ${definitions} definitions`);
     if (aggregate) {
@@ -252,7 +285,7 @@ export function renderResearchMap(hierarchy, {
     canvas.focus({ preventScroll: true });
   }
   function dismissPreview(event) {
-    if (event.key === "Escape" && !hovered && !detail.hidden && narrowMap() && !stage.hidden) {
+    if (event.key === "Escape" && !hovered && !detail.hidden && !stage.hidden && !event.target?.closest?.("input, select, textarea")) {
       event.preventDefault();
       closeDetail();
       return;
@@ -414,6 +447,8 @@ export function renderResearchMap(hierarchy, {
       ctx.strokeStyle = "rgba(170, 199, 188, .33)";
       ctx.lineCap = "round";
       for (const { a, b, ab, ba } of visibleBundles) {
+        ctx.strokeStyle = !highlighted ? "rgba(170, 199, 188, .33)"
+          : a === highlighted || b === highlighted ? "#a6e2cb" : "rgba(170, 199, 188, .09)";
         const angle = Math.atan2(b.y - a.y, b.x - a.x);
         const dx = Math.cos(angle);
         const dy = Math.sin(angle);
@@ -541,6 +576,8 @@ export function renderResearchMap(hierarchy, {
     const region = navigation.active;
     if (previous === region && !emptyModule) return;
     emptyModule = null;
+    highlighted = null;
+    regionHint.hidden = true;
     heading.textContent = region?.name ?? rootName;
     showDeclarationCount(region?.module.visibleCounts ?? hierarchy.root.visibleCounts);
     onRegionChange?.(region?.moduleName ?? null, browseMap);
@@ -693,7 +730,7 @@ export function renderResearchMap(hierarchy, {
       parentControl.title = "Back to previous view";
       title.focus?.({ preventScroll: true });
       if (narrowMap() && !stage.hidden) stage.scrollIntoView?.({ block: "start" });
-      else title.scrollIntoView?.({ block: "start" });
+      else frame.workspace.scrollIntoView?.({ block: "nearest" });
     }
   }
 
@@ -754,6 +791,7 @@ export function renderResearchMap(hierarchy, {
       draw();
     } else if (event.pointerType !== "touch" && !camera.running) {
       const target = scene.frame(navigation).target(x, y);
+      highlightRegion(target.region);
       if (aggregate) {
         canvas.style.cursor = target.region ? "pointer" : "";
         return;
@@ -771,6 +809,7 @@ export function renderResearchMap(hierarchy, {
     }
   });
   stage.addEventListener("pointerleave", (event) => {
+    highlightRegion(null);
     if (!hovered || event.pointerType === "touch" || document.activeElement === hoverLabel) return;
     hovered = null;
     draw();
@@ -856,14 +895,20 @@ export function renderResearchMap(hierarchy, {
   actions.home = returnToWholeMap;
   home.title = onReturnToOverview ? "Module overview" : "Whole map";
   home.setAttribute("aria-label", home.title);
-  stage.append(canvas, hoverLabel, choices, selectionLabel, guide);
+  stage.append(canvas, hoverLabel, choices, selectionLabel, guide, regionHint);
   for (const event of ["pointerdown", "wheel", "keydown"]) stage.addEventListener(event, dismissGuide, true);
   surface.replaceChildren(stage);
+  frame.path.replaceChildren();
+  frame.detail?.remove();
+  frame.detail = aggregate ? null : detail;
+  legend.hidden = false;
   footer.replaceChildren(preview);
   if (!aggregate) {
     const overviewFooter = element("div", "research-map-overview");
-    overviewFooter.append(breadcrumb, overviewHeader);
-    footer.append(picker, detail, connectionDetails, overviewFooter);
+    frame.path.append(breadcrumb);
+    overviewFooter.append(overviewHeader);
+    frame.workspace.append(detail);
+    footer.append(picker, connectionDetails, overviewFooter);
   }
   const initialRegion = initialModule && scene.region(initialModule);
   if (initialRegion) openRegion(initialRegion, true);
@@ -889,6 +934,7 @@ export function renderResearchMap(hierarchy, {
     const { clientWidth, clientHeight } = stage;
     const nextWidth = clientHeight ? Math.round(height * clientWidth / clientHeight) : width;
     if (nextWidth > 0 && Math.abs(nextWidth - width) > 2) {
+      highlightRegion(null);
       const moduleName = navigation.active?.moduleName;
       const name = navigation.selected?.entry.name;
       stopCamera();
@@ -912,6 +958,7 @@ export function renderResearchMap(hierarchy, {
   return {
     frame,
     element: section,
+    currentView: () => ({ width, ...navigation.view }),
     mount() {
       document.addEventListener("keydown", dismissPreview, true);
       try {
@@ -921,7 +968,7 @@ export function renderResearchMap(hierarchy, {
       } catch {}
       resize();
       const saved = window.history?.state?.previousView;
-      if (saved && saved.width === width && !aggregate) {
+      if (saved && saved.width === width) {
         navigation.restoreView(saved);
         draw();
       }

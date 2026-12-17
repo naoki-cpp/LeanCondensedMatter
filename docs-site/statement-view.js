@@ -25,13 +25,13 @@ export function renderStatement(container, entry) {
   function section(title) {
     container.append(element("h4", title, "statement-section-title"));
   }
-  function row(item, { named = true, includeSource = false, conclusion = false } = {}) {
+  function row(item, { named = true, includeSource = false, conclusion = false, parent = container } = {}) {
     const wrapper = element("div", "", conclusion ? "statement-row statement-conclusion" : "statement-row");
     if (named) wrapper.append(element("code", item.name + " :", "statement-variable"));
     const formula = element("div", "", "statement-expression");
     renderTexMath(formula, item.tex, item.typeText ?? item.text ?? "", { includeSource });
     wrapper.append(formula);
-    container.append(wrapper);
+    parent.append(wrapper);
   }
   const hasConclusion = entry.kind === "theorem" || entry.kind === "axiom";
   function result(title) {
@@ -47,8 +47,11 @@ export function renderStatement(container, entry) {
     }
   }
   if (model.assumptions.length) {
-    section("Assumptions");
-    for (const assumption of model.assumptions) row(assumption, { named: assumption.role !== "instance" });
+    const group = element("details", "", "lean-source statement-assumptions");
+    group.open = model.assumptions.length <= 3;
+    group.append(element("summary", "Assumptions (" + model.assumptions.length + ")"));
+    container.append(group);
+    for (const assumption of model.assumptions) row(assumption, { named: assumption.role !== "instance", parent: group });
   }
   if (model.variables.length) {
     section("Variables");

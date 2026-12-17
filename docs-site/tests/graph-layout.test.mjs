@@ -78,3 +78,16 @@ test("lazy graph does not request filtered or capped neighbors", async () => {
   assert.equal(neighborhood.truncated, true);
   assert.equal(rows.size, 2);
 });
+
+test("wide imports spread horizontally and can expand past the initial cap", () => {
+  const rows = catalog(Array.from({ length: 90 }, (_, i) => ["root", "child" + i]));
+  const base = buildGraphScene(rows, { root: "root" });
+  const wide = buildGraphScene(rows, { root: "root", aspect: 3 });
+  assert.equal(wide.truncated, true);
+  assert.ok(wide.width > base.width);
+  assert.equal(wide.height, base.height);
+  assert.deepEqual(wide.levels, base.levels);
+  const expanded = buildGraphScene(rows, { root: "root", aspect: 3, maxNodes: 160 });
+  assert.equal(expanded.levels.size, 91);
+  assert.equal(expanded.truncated, false);
+});

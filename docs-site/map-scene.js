@@ -35,7 +35,10 @@ export function createMapScene(hierarchy, width, height) {
     if (module.declarations.length) groups.push(null);
     if (!groups.length) return [];
     const largest = Math.max(module.declarations.length, groups[0]?.visibleCounts.total ?? 0, 1);
-    const columns = Math.min(groups.length, Math.max(1, Math.round(Math.sqrt(groups.length * width / height))));
+    const ideal = Math.sqrt(groups.length * width / height);
+    const columns = Math.min(groups.length, Math.max(1, groups[0]?.aggregate
+      ? Math.ceil(groups.length / Math.max(1, Math.round(groups.length / ideal)))
+      : Math.round(ideal)));
     const rows = Math.ceil(groups.length / columns);
     const cellWidth = width / columns;
     const cellHeight = height / rows;

@@ -132,7 +132,7 @@ export function createModuleOverview({ catalog, modules = [], onOpenDeclaration,
       onReturnToOverview, selectedName, initialModule: moduleName, onMapStateChange, onMapBack,
     });
     return {
-      frame: map.frame,
+      frame: map.frame, currentView: map.currentView,
       nodes: [map.element],
       mount: map.mount,
       dispose() {

@@ -181,7 +181,34 @@
   transform: rotate(-45deg);
 }
 .map-sheet-handle[aria-expanded="true"]::before { transform: rotate(135deg); }
+.map-content, .map-workspace { min-width: 0; }
+.map-path .module-breadcrumb { margin: 0 0 12px; }
+.research-map-legend:not([hidden]) { background: var(--graph-bg); padding: 6px 12px 10px; margin: 0; }
 .research-map-detail > .map-sheet-header { display: none; }
+@media (min-width: 761px) {
+  .research-map:not(.is-compact) .research-map-detail > .map-sheet-header { display: flex; justify-content: end; }
+  .research-map-detail .map-sheet-handle { display: none; }
+  .research-map-detail .map-sheet-dismiss { margin-left: auto; }
+  .map-workspace:has(.research-map-detail:not([hidden])):has(.research-map-stage:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(310px, 37%);
+    gap: 14px;
+    align-items: start;
+  }
+  .research-map:not(.is-compact) .research-map-detail {
+    margin: 0;
+    min-width: 0;
+    max-height: max(400px, 100svh - 260px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+  .research-map:not(.is-compact) .map-workspace:has(.research-map-detail:not([hidden])) .research-map-stage {
+    aspect-ratio: auto;
+    height: max(400px, 100svh - 298px);
+    max-block-size: none;
+  }
+}
 .research-map-choices.is-expanded { max-height: 90%; }
 .research-map-choices small { display: block; color: var(--map-muted); }
 @media (any-pointer: coarse) {
@@ -439,7 +466,7 @@
 .roadmap-references a { display: block; padding-block: 4px; font-family: var(--code-font); }
 
 @media (min-width: 900px) and (min-height: 500px) {
-  .research-map-stage { border-top: 62px solid var(--graph-bg); min-block-size: 400px; }
+  .research-map-stage { min-block-size: 400px; }
 }
 @container (max-width: 460px) {
   .research-map-stage { min-block-size: 480px; }
@@ -456,3 +483,6 @@
 }
 .research-map-region { z-index: 1; }
 .research-map-region small { color: var(--map-muted); font: 400 .76rem/1.3 var(--ui-font); }
+
+.roadmap-progress small { display: block; margin-top: 6px; line-height: 1.5; }
+.map-gesture-guide:has(+ .map-gesture-guide:not([hidden])) { display: none; }

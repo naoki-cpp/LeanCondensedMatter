@@ -82,7 +82,7 @@ export async function loadGraphNeighborhood(directory, getEntry, options) {
   return { rows, neighborhood };
 }
 
-export function buildGraphScene(byName, { root, direction = "both", depth: depthLimit = 2, accepts = () => true, maxNodes = 80, neighborhood = null }) {
+export function buildGraphScene(byName, { root, direction = "both", depth: depthLimit = 2, accepts = () => true, maxNodes = 80, aspect = 1, neighborhood = null }) {
   const MIN_BRANCH_ARC = 52;
   const MIN_LEAF_ARC = 22;
   function chooseTreeParents(levels) {
@@ -237,7 +237,15 @@ export function buildGraphScene(byName, { root, direction = "both", depth: depth
       placeSide(consumerRoots, 1, -Math.PI + 0.08, Math.PI - 0.08);
     }
 
-    return { positions, parents, children, branchFor, width, height, cx, cy, radiusStep };
+    // Stretch the occupied arc, including one-sided import trees, to the available width.
+    const xs = Array.from(positions.values(), point => point.x);
+    const span = Math.max(...xs) - Math.min(...xs);
+    const stretch = aspect > 1 && span ? Math.max(1, Math.min(4, aspect * outerRadius * 1.6 / span)) : 1;
+    if (stretch > 1) {
+      for (const point of positions.values()) point.x *= stretch;
+    }
+    return { positions, parents, children, branchFor, width: width * stretch, height,
+      cx: cx * stretch, cy, radiusStep };
   }
 
 

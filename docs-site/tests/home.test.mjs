@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { sitePage } from "../site-page.js";
-import { trackProgress } from "../home.js";
+import { trackProgress, featuredResults } from "../home.js";
 import { writeExplorerLocation } from "../explorer-location.js";
 
 const url = path => new URL(path, "https://example.org/project/");
@@ -26,4 +26,12 @@ test("home and explorer have separate URLs and deep links keep working", () => {
 test("mixed progress counts milestones once even when a target spans tracks", () => {
   const targets = [{ tracks: ["A", "B"], milestones: [{ status: "proved" }, { status: "idea" }] }];
   assert.deepEqual(trackProgress(targets), { proved: 1, total: 2 });
+});
+
+test("home features documented, proved results with structured data only", () => {
+  const row = { name: "example", kind: "theorem", detailShard: "data", dependents: [], axioms: [] };
+  const cited = { ...row, name: "cited", docString: "Example" };
+  const rows = [row, cited, ...[{ generated: true }, { axioms: null }, { axioms: ["sorryAx"] },
+    { kind: "def" }, { detailShard: null }].map(extra => ({ ...row, ...extra }))];
+  assert.deepEqual(featuredResults(rows, { target: ["cited"] }), [cited, row]);
 });
