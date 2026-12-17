@@ -175,6 +175,18 @@ theorem ComponentAssembly.assembleDiagram_pairing
         (ComponentAssembly.legEquiv (r := r) π heven σ S) :=
   VertexDiagram.EvenBlocks.ofData_pairing _ _ _
 
+/-- The prescribed layout identifies precisely those vertices whose block indices agree. -/
+private theorem ComponentAssembly.layout_iff_reachable (S : Finset (Fin N))
+    (G : SimpleGraph (Fin (2 * E) ⊕ ↥S)) :
+    G.componentPartition = assignedVertexPartition π (ComponentAssembly.interactionOwner σ S) ↔
+      ∀ a b, G.Reachable a b ↔ (ComponentAssembly.vertexEquiv π heven σ S a).1 =
+        (ComponentAssembly.vertexEquiv π heven σ S b).1 := by
+  have memPart (a b) : b ∈ G.componentPartition.part a ↔ G.Reachable a b :=
+    (G.mem_componentBlock a b).trans G.reachable_comm
+  simp only [ComponentAssembly.vertexEquiv_fst, ← mem_assignedVertexPartition_part, ← memPart]
+  exact ⟨fun h _ _ => h ▸ Iff.rfl, fun h =>
+    Finpartition.eq_of_part_eq_on _ _ fun a _ => Finset.ext (h a)⟩
+
 /-- Connected local pairings recover the prescribed full vertex partition.
 The graph argument uses the general pairing-fiber embedding directly. -/
 theorem ComponentAssembly.componentPartition_assembleDiagram
@@ -185,24 +197,11 @@ theorem ComponentAssembly.componentPartition_assembleDiagram
     (hconnected : ∀ B, (F B).vertexGraph.Preconnected) :
     (ComponentAssembly.assembleDiagram π heven σ S F).vertexGraph.componentPartition =
       assignedVertexPartition π (ComponentAssembly.interactionOwner σ S) := by
-  let d := ComponentAssembly.assembleDiagram π heven σ S F
-  let e := ComponentAssembly.legEquiv (r := r) π heven σ S
-  let v := ComponentAssembly.vertexEquiv π heven σ S
-  have h := ComponentAssembly.vertexEquiv_vertexOfLeg (r := r) π heven σ S
-  simp only [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered] at hconnected
-  have hreach (a b : (Fin (2 * E) ⊕ ↥S)) :
-      d.vertexGraph.Reachable a b ↔ (v a).1 = (v b).1 := by
-    simp only [d, VertexDiagram.EvenBlocks.vertexGraph_eq_ordered, ComponentAssembly.assembleDiagram_pairing]
-    exact PairingOn.vertexGraph_sigmaCongrRight_transport_reachable_iff
-      (fun B => (F B).pairing) e v (FiniteIndex.singletonBlockVertex (r := r))
-      (fun _ => (FiniteIndex.singletonBlockVertex (r := r))) h hconnected a b
-  apply Finpartition.eq_of_part_eq_on
-  intro a _
-  ext b
-  change b ∈ d.vertexGraph.componentBlock a ↔ _
-  rw [d.vertexGraph.mem_componentBlock, d.vertexGraph.reachable_comm,
-    hreach, mem_assignedVertexPartition_part]
-  simp only [v, ComponentAssembly.vertexEquiv_fst]
+  apply (ComponentAssembly.layout_iff_reachable π heven σ S _).2
+  simp only [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered] at hconnected ⊢
+  rw [ComponentAssembly.assembleDiagram_pairing]
+  exact PairingOn.vertexGraph_sigmaCongrRight_transport_reachable_iff _ _ _ _ _
+    (ComponentAssembly.vertexEquiv_vertexOfLeg π heven σ S) hconnected
 
 /-- The assembled external field labels are exactly the independently
 specified block labels in their canonical increasing source order. -/
@@ -396,20 +395,16 @@ noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
   · rintro ⟨d, hlayout⟩
     let e := ComponentAssembly.legEquiv (r := r) π heven σ S
     let P := d.pairing.transport e.symm
-    have howner (p : Fin (2 * (r * S.card + E))) :
-        (e (d.pairing.partner p)).1 = (e p).1 := by
-      have hm : (FiniteIndex.singletonBlockVertex (r := r)) (d.pairing.partner p) ∈
-          d.vertexGraph.componentPartition.part ((FiniteIndex.singletonBlockVertex (r := r)) p) :=
-        (d.vertexGraph.mem_componentBlock _ _).2 (by
-          rw [d.vertexGraph_eq_ordered]
-          exact d.pairing.vertexGraph_reachable_partner _ p)
-      rw [hlayout, mem_assignedVertexPartition_part,
-        ← ComponentAssembly.vertexEquiv_fst π heven σ, ← ComponentAssembly.vertexEquiv_fst π heven σ,
-        ComponentAssembly.vertexEquiv_vertexOfLeg, ComponentAssembly.vertexEquiv_vertexOfLeg] at hm
-      exact hm.symm
+    have hreach := (ComponentAssembly.layout_iff_reachable π heven σ S d.vertexGraph).1 hlayout
     have hP (p : _) : (P.partner p).1 = p.1 := by
+      have hp : d.vertexGraph.Reachable
+          (FiniteIndex.singletonBlockVertex (r := r) (d.pairing.partner (e.symm p)))
+          (FiniteIndex.singletonBlockVertex (r := r) (e.symm p)) := by
+        rw [d.vertexGraph_eq_ordered]
+        exact d.pairing.vertexGraph_reachable_partner _ _
       change (e (d.pairing.partner (e.symm p))).1 = p.1
-      rw [howner, Equiv.apply_symm_apply]
+      simpa only [ComponentAssembly.vertexEquiv_vertexOfLeg, e, Equiv.apply_symm_apply] using
+        (hreach _ _).1 hp
     let F (B : π.parts) :
         VertexDiagram.EvenBlocks r ExternalLabel InternalLabel (B.1.card / 2) N
           (ComponentAssembly.interactionBlock σ S B) :=
@@ -433,15 +428,8 @@ noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
       (FiniteIndex.singletonBlockVertex (r := r)) (fun _ => (FiniteIndex.singletonBlockVertex (r := r)))
       (ComponentAssembly.vertexEquiv_vertexOfLeg π heven σ S) ?_ B
     intro u v huv
-    have hr : d.vertexGraph.Reachable u v := by
-      apply (d.vertexGraph.mem_componentBlock v u).1
-      change u ∈ d.vertexGraph.componentPartition.part v
-      rw [hlayout, mem_assignedVertexPartition_part]
-      simpa only [ComponentAssembly.vertexEquiv_fst] using huv.symm
-    rw [← hRound] at hr
-    rw [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered] at hr
-    rw [ComponentAssembly.assembleDiagram_pairing] at hr
-    exact hr
+    simpa only [← hRound, VertexDiagram.EvenBlocks.vertexGraph_eq_ordered,
+      ComponentAssembly.assembleDiagram_pairing] using (hreach u v).2 huv
 
 end
 
