@@ -5376,86 +5376,33 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Assembly",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalComponents/Assembly.lean",
+      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockAssembly",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/EvenBlockAssembly.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
         "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition",
-        "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
-        "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Restriction",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector"
-      ],
-      "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Restriction",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalComponents/Restriction.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
-        "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector"
-      ],
-      "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Support",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalComponents/Support.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
-        "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents"
-      ],
-      "externalImportCount": 3
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.TimeOrder",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalComponents/TimeOrder.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
-        "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
-        "LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
-        "LeanCondensedMatter.Math.Combinatorics.Permutation.SigmaPermutationSign",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Restriction",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing"
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction"
       ],
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalComponents.lean",
+      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/EvenBlockRestriction.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+        "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
-        "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents"
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/InteractionSector.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents"
       ],
@@ -5475,12 +5422,39 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/MixedTimePairing/Components.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+        "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
+        "LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+        "LeanCondensedMatter.Math.Combinatorics.Permutation.SigmaPermutationSign",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/MixedTimePairing.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VacuumDecomposition.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector"
       ],
       "externalImportCount": 0
     },
@@ -5509,9 +5483,9 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Assembly",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Support",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.TimeOrder",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockAssembly",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexProduct"
       ],
@@ -6226,7 +6200,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude"
       ],
@@ -6282,11 +6256,11 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Restriction",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.TimeOrder",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentSign",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering"
@@ -6301,7 +6275,7 @@
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Restriction"
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction"
       ],
       "externalImportCount": 2
     },
@@ -6322,10 +6296,10 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Assembly",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Restriction",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.TimeOrder",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockAssembly",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization",
@@ -6372,9 +6346,9 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Support",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude",
@@ -6396,7 +6370,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.TwoPoint",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/TwoPoint.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series",
