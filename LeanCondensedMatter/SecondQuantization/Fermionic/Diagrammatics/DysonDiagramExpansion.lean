@@ -95,9 +95,9 @@ noncomputable def wickDiagramMultiplicativeWeight
       (VertexDiagram.connectedDecomposition (α := Fin N)
         (fun q => Fin (width q))) ℂ :=
   Common.dysonAmplitudeMultiplicativeWeight
-    (Leg := fun q => Fin (width q)) (fun q => by simpa only [Fintype.card_fin] using heven q)
-    g (fun _ _ => 1) (fun _ => continuous_const)
-    .fermion (fun q l τ => (⟨τ, legs q l⟩ : TimedField Mode))
+    (Leg := fun q => Fin (width q)) g (fun _ _ => 1) (fun _ => continuous_const)
+    .fermion (fun _ q => by simpa only [Fintype.card_fin] using heven q)
+    (fun q l τ => (⟨τ, legs q l⟩ : TimedField Mode))
     (grandCanonicalTimedFieldPairContraction ε β 0)
     (fun {_} d order => by
       exact intervalIntegral.Continuous.measurableLocallyBounded
