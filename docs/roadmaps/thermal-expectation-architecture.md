@@ -80,9 +80,11 @@ finite Gibbs theorem above only requires admissible subwords.
 For a field of energy shift `Δ` under the Gibbs generator `K`,
 `FieldLabel.kmsFactor` in `Common.Thermal.Occupation` gives `r = exp(−βΔ)`. The
 scalar multiplier is `r/(r − ζ) = 1/(1 − ζ exp(βΔ))`. In
-`Common.normalizedTsumTrace_comp_eq_div_of_qCommutator` the rotated double
-series must be summable and both the partition trace and the exchange
-denominator nonzero. No countability assumption on the configurations is needed.
+`Common.normalizedTsumTrace_eq_peel_div` the rotated double series must be
+summable and the exchange denominator nonzero. No countability assumption is
+needed. The formula uses the whole peel trace; its indexed expansion also
+requires linearity of the expectation on the deleted-word terms. Finite
+configurations supply that automatically.
 
 `Common.FieldLabel.kmsFactor_ne_zetaInt_iff` separates the denominator test
 from normalization: `r ≠ ζ` always for fermions (`ζ = −1`), and exactly when

@@ -17,7 +17,9 @@ identity, not the analytic strip condition of a KMS state.
 One summable double series controls both diagonal sums. This is automatic for a
 finite configuration space, not for arbitrary operators on infinite bosonic Fock
 space. Scalar exchange then gives the peel-first factor `1 - ζ ^ l.length * exp(βq)`
-without a partition function or division by this factor.
+without a partition function or division by this factor. The ratio identity normalizes
+the whole peel before expanding it into a sum, so no additivity of a totalized trace
+is assumed.
 -/
 
 namespace SecondQuantization
@@ -73,6 +75,30 @@ theorem tsumTrace_diagonalEvolution_comp_peel
   refine hdiff.congr_fun fun n => ?_
   rw [← sub_eq_iff_eq_add.mpr hex, mul_sub, mul_smul_comm]
   rfl
+
+/-- Normalize the peel by the partition trace and the nonzero exchange
+denominator. For a Gibbs-state interpretation the partition trace must
+also be summable and nonzero; the equality of totalized ratios itself
+does not divide out the partition trace. -/
+theorem normalizedTsumTrace_eq_peel_div
+    (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)
+    (C1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (l : List ((AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) × ℂ))
+    (hC1 : heisenbergEvolve energy (-β) C1 = Complex.exp ((q1 * (-β) : ℝ) : ℂ) • C1)
+    (hcomm : ∀ p ∈ l, ScalarExchange.qCommutator ζ C1 p.1 =
+      p.2 • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
+    (hRotate : Summable (Function.uncurry (fun n k =>
+      matrixCoeff (diagonalEvolution energy (-β) * (List.prod (l.map Prod.fst))) n k *
+        matrixCoeff C1 k n)))
+    (hne : (1 : ℂ) - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ) ≠ 0) :
+    (Finsupp.tsumTrace (diagonalEvolution energy (-β) * (C1 * (List.prod (l.map Prod.fst)))) /
+      Finsupp.tsumTrace (diagonalEvolution energy (-β))) =
+      (Finsupp.tsumTrace (diagonalEvolution energy (-β) * (ScalarExchange.peelSum Prod.fst Prod.snd ζ l)) /
+        Finsupp.tsumTrace (diagonalEvolution energy (-β))) /
+        (1 - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ)) := by
+  apply (eq_div_iff hne).2
+  rw [mul_comm, ← mul_div_assoc,
+    tsumTrace_diagonalEvolution_comp_peel energy β q1 ζ C1 l hC1 hcomm hRotate]
 
 end Common
 end SecondQuantization

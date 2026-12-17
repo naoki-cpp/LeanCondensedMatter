@@ -2,8 +2,7 @@ import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
-import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.NormalizedTwoPointTrace
-import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.Unnormalized.PeelFirstTrace
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsTracePeel
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 
@@ -34,22 +33,6 @@ section
 
 variable {Config : Type*} [Fintype Config] [Nonempty Config]
 
-/-- The normalized contraction in Gaudin (1960), p. 90, following Eq. (2).
-The scalar bracket is divided by `1 - ζ exp(β q₁)`, with nonzero denominator required. -/
-theorem finiteGibbsExpectation_comp_eq_div_of_qCommutator (energy : Config → ℝ) (β q1 : ℝ)
-    (ζ c1j : ℂ) (C1 Cj : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (hC1 : heisenbergEvolve energy (-β) C1 = Complex.exp ((q1 * (-β) : ℝ) : ℂ) • C1)
-    (hcomm : ScalarExchange.qCommutator ζ C1 Cj =
-      c1j • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
-    (hne : (1 : ℂ) - ζ * Complex.exp ((q1 * β : ℝ) : ℂ) ≠ 0) :
-    finiteGibbsExpectation energy β (C1 * Cj) =
-      c1j / (1 - ζ * Complex.exp ((q1 * β : ℝ) : ℂ)) := by
-  rw [finiteGibbsExpectation_eq_summableDiagonalTraceRatioLinear]
-  refine normalizedTsumTrace_comp_eq_div_of_qCommutator energy β q1 ζ c1j C1 Cj
-    hC1 hcomm Summable.of_finite ?_ hne
-  rw [tsumTrace_eq_traceFock]
-  exact traceFock_diagonalEvolution_ne_zero energy β
-
 /-- The normalized peel identity, as an indexed `Finset.sum`. -/
 theorem finiteGibbsExpectation_peel_indexed (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)
     (C1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
@@ -62,12 +45,25 @@ theorem finiteGibbsExpectation_peel_indexed (energy : Config → ℝ) (β q1 : �
       (∑ j : Fin l.length, ζ ^ (j : ℕ) * (l[(j : ℕ)]'j.isLt).2 *
           finiteGibbsExpectation energy β (List.prod ((l.eraseIdx j).map Prod.fst))) /
         (1 - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ)) := by
-  have h := tsumTrace_diagonalEvolution_comp_peel energy β q1 ζ C1 l hC1 hcomm Summable.of_finite
-  simp only [tsumTrace_eq_traceFock] at h
-  apply (eq_div_iff hne).2
-  rw [mul_comm, finiteGibbsExpectation_eq_trace_div, ← mul_div_assoc, h,
-    ← finiteGibbsExpectation_eq_trace_div]
-  simp only [ScalarExchange.peelSum, map_sum, map_smul, smul_eq_mul]
+  have h := normalizedTsumTrace_eq_peel_div energy β q1 ζ C1 l hC1 hcomm
+    Summable.of_finite hne
+  simpa only [tsumTrace_eq_traceFock, ← finiteGibbsExpectation_eq_trace_div,
+    ScalarExchange.peelSum, map_sum, map_smul, smul_eq_mul] using h
+
+/-- The normalized contraction in Gaudin (1960), p. 90, following Eq. (2).
+The scalar bracket is divided by `1 - ζ exp(β q₁)`, with nonzero denominator required. -/
+theorem finiteGibbsExpectation_comp_eq_div_of_qCommutator (energy : Config → ℝ) (β q1 : ℝ)
+    (ζ c1j : ℂ) (C1 Cj : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (hC1 : heisenbergEvolve energy (-β) C1 = Complex.exp ((q1 * (-β) : ℝ) : ℂ) • C1)
+    (hcomm : ScalarExchange.qCommutator ζ C1 Cj =
+      c1j • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
+    (hne : (1 : ℂ) - ζ * Complex.exp ((q1 * β : ℝ) : ℂ) ≠ 0) :
+    finiteGibbsExpectation energy β (C1 * Cj) =
+      c1j / (1 - ζ * Complex.exp ((q1 * β : ℝ) : ℂ)) := by
+  have h := finiteGibbsExpectation_peel_indexed energy β q1 ζ C1 [(Cj, c1j)]
+    hC1 (by simpa using hcomm) (by simpa using hne)
+  simpa [Fin.sum_univ_one, show finiteGibbsExpectation energy β 1 = 1 from
+    finiteGibbsExpectation_id energy β] using h
 
 /-- Four-point Wick expansion assuming exchange relations only with the first operator. -/
 theorem finiteGibbsExpectation_four_point (energy : Config → ℝ) (β q1 : ℝ)
