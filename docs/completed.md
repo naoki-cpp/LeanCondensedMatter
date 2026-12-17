@@ -6,7 +6,7 @@ number-conserving quartic vertices and β ≥ 0 (any real μ) and use formal Dys
 | Target | Track | Lean declaration(s) | Source |
 |---|---|---|---|
 | Continuous functional calculus acts on eigenvectors by evaluation | C | `cfc_apply_eigenvector` | `LeanCondensedMatter/Math/OperatorTheory/Spectral/FunctionalCalculus.lean` |
-| Density-operator purity `Tr(ρ²)` equals one exactly for pure states | A/C | `QuantumTheory.purity`, `QuantumTheory.purity_nonneg`, `QuantumTheory.purity_le_one`, `QuantumTheory.purity_pure`, `QuantumTheory.isPureDensity_iff_purity_eq_one`, `QuantumTheory.DensityOperator.expectation_op` | `LeanCondensedMatter/QuantumTheory/DensityOperator/Purity.lean` |
+| Density-operator purity satisfies `0 < Tr(ρ²) ≤ 1`, with equality at one exactly for pure states | A/C | `QuantumTheory.purity`, `QuantumTheory.purity_pos`, `QuantumTheory.purity_le_one`, `QuantumTheory.purity_pure`, `QuantumTheory.isPureDensity_iff_purity_eq_one`, `QuantumTheory.DensityOperator.expectation_op` | `LeanCondensedMatter/QuantumTheory/DensityOperator/Purity.lean` |
 | Space symmetries modulo translations are isomorphic to the point group | A/C | `LeanCondensedMatter.Crystal.AtomicConfiguration.quotientTranslationEquivPointGroup` | `LeanCondensedMatter/Crystal/PointGroup.lean` |
 | Planar periodic configurations: point-group element orders in {1, 2, 3, 4, 6} | A/C | `LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_crystallographic_restriction` | `LeanCondensedMatter/Crystal/Classification.lean` |
 | Discrete rank-two lattices: unique Bravais type in every Gauss-reduced primitive basis | A/C | `LeanCondensedMatter.Crystal.latticePointGroup.existsUnique_planarBravaisType` | `LeanCondensedMatter/Crystal/LatticePointGroup/PlanarReduction.lean` |
