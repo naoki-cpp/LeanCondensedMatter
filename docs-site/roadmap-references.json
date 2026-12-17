@@ -383,7 +383,7 @@
     "iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude",
     "SecondQuantization.Common.Perturbation.DysonTraceSeries",
     "SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Theorem",
-    "SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Reindexing",
+    "SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion",
     "SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Inversion",
     "SecondQuantization.Common.Perturbation.AnalyticLinkedCluster",
     "SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Analytic"

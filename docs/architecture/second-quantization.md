@@ -203,9 +203,8 @@ Mathlib's transitive import graph.
 Implementation modules should still import the narrowest leaf modules they use; umbrellas are public
 package boundaries and navigation surfaces, not a reason to widen internal dependencies.
 For example, `Fermionic.Diagrammatics.LinkedCluster.Theorem` uses the normalized
-Dyson moment identity from `Fermionic.Diagrammatics.DysonDiagramExpansion.Reindexing`;
-it imports this owner directly rather than the broader
-`Fermionic.Diagrammatics.DysonDiagramExpansion` package umbrella.
+Dyson moment identity directly from `Fermionic.Diagrammatics.DysonDiagramExpansion`,
+without importing the `Fermionic.Diagrammatics` umbrella.
 The read-only `--report-umbrella-consumers` mode of
 `scripts/export_module_import_graph.py` lists potential implementation-to-public-package
 imports for manual review; it is not a prohibition on intentional public imports. When a file
@@ -364,7 +363,7 @@ values. The Dyson weight `−g` belongs to each interaction vertex, not to exter
 `Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization` splits the fixed-time
 amplitude into support and vacuum factors even at coincident times. The support carries
 all `2 * E` external fields; only the vacuum factor uses zero-external pairing transport.
-`Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum` defines the ordered integrand
+`Fermionic.Diagrammatics.DysonDiagramExpansion` defines the ordered integrand
 for dependent vertex legs and proves the normalized partition coefficient identity for
 even vertex widths. For quartic interactions the two integrands agree on the strictly ordered
 chamber; `CauchySeries` uses `0 ≤ β` to pass this equality through the integral.
