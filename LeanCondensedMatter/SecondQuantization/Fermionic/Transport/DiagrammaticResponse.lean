@@ -1,6 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal
 import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor
+import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent
 
@@ -23,6 +24,30 @@ open QuantumTheory QuantumTheory.LinearResponse
 noncomputable section
 
 variable {Site Mode E : Type*} [LinearOrder Mode] [Fintype Mode] [AddCommGroup E] [Module ℝ E]
+
+/-- The configuration-wise normalized Peierls thermal response at fixed
+one-body current and contact vertices. The quartic coupling varies while
+the one-body vertices remain fixed. -/
+def peierlsThermalResponse
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ))
+    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) (m : ℤ)
+    (g : Common.QuarticVertexLabel Mode → ℂ) (z : ℂ) : ℂ :=
+  let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
+  let C := J (-(J K source)) measured
+  let energy := fermionEnergy (fun k => ε k - μ)
+  let V := Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g
+  let A := Common.finiteContinuousOperatorAlgEquiv
+    (bilinearObservableInsertion ε 0 (fun i j => b.repr (J K measured (b j)) i))
+  let B := Common.finiteContinuousOperatorAlgEquiv
+    (bilinearObservableInsertion ε 0 (fun i j => b.repr (J K source (b j)) i))
+  let D := Common.finiteContinuousOperatorAlgEquiv
+    (bilinearObservableInsertion ε 0 (fun i j => b.repr (C (b j)) i))
+  let ν := 2 * Real.pi * (m : ℝ) / β
+  (∫ t in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ)) *
+    Common.analyticConnectedTwoInsertionTrace energy V A B β t 0 z) +
+    Common.analyticNormalizedOneInsertionTrace energy V D β z
 
 /-- For a source-independent interaction and the one-body Peierls vertices,
 the positive Matsubara channel response is the connected two-insertion
@@ -49,16 +74,8 @@ theorem integral_peierlsThermalTrace_eq_channelResponse
     let channel : ResponseChannel (Common.FiniteHilbertFock (Occupation Mode)) :=
       ⟨AlgebraicFock.finiteHilbertDgamma b (J K measured),
         AlgebraicFock.finiteHilbertDgamma b (J K source), AlgebraicFock.finiteHilbertDgamma b C⟩
-    let energy := fermionEnergy (fun k => ε k - μ)
-    let V := Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g
-    let A := bilinearObservableInsertion ε 0 (fun i j => b.repr (J K measured (b j)) i)
-    let B := bilinearObservableInsertion ε 0 (fun i j => b.repr (J K source (b j)) i)
-    let D := bilinearObservableInsertion ε 0 (fun i j => b.repr (C (b j)) i)
     let ν := 2 * Real.pi * (n : ℝ) / β
-    (∫ τ in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
-      Common.analyticConnectedTwoInsertionTrace energy V (Common.finiteContinuousOperatorAlgEquiv A)
-        (Common.finiteContinuousOperatorAlgEquiv B) β τ 0 lam) +
-      Common.analyticNormalizedOneInsertionTrace energy V (Common.finiteContinuousOperatorAlgEquiv D) β lam =
+    peierlsThermalResponse b geometry measured source K ε β μ q system.hbar n g lam =
       channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
         (eigenbasisNormalizedFunctional system data) 0 (ν / system.hbar) := by
   have hdiag : AlgebraicFock.occupationConjugate b
@@ -71,7 +88,7 @@ theorem integral_peierlsThermalTrace_eq_channelResponse
       simp only [LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply, hK,
         Complex.ofReal_sub, sub_smul]
   rw [hdiag] at hH
-  dsimp only
+  dsimp only [peierlsThermalResponse]
   apply Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse
     _ _ _ _ _ β hβ n hn lam system hH data hp
   all_goals exact finiteHilbertDgamma_eq_bilinearObservableInsertion_zero b _ ε
@@ -81,7 +98,7 @@ the integrated connected diagram coefficient plus the normalized contact
 coefficient. The current and contact vertices are fixed as coupling varies;
 the identity with the channel response holds at compatible Gibbs systems
 by `integral_peierlsThermalTrace_eq_channelResponse`. -/
-theorem coeff_taylorSeries_peierlsThermalResponse
+theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
     (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
@@ -92,21 +109,15 @@ theorem coeff_taylorSeries_peierlsThermalResponse
     let a := fun i j => b.repr (J K measured (b j)) i
     let c := fun i j => b.repr (J K source (b j)) i
     let d := fun i j => b.repr (C (b j)) i
-    let energy := fermionEnergy (fun k => ε k - μ)
-    let V := Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g
-    let A := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 a)
-    let B := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 c)
-    let D := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 d)
-    let ν := 2 * Real.pi * (m : ℝ) / β
-    let w := fun t : ℝ => Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ))
-    PowerSeries.coeff n (PowerSeries.taylorSeries (fun z =>
-      (∫ t in (0 : ℝ)..β, w t *
-        Common.analyticConnectedTwoInsertionTrace energy V A B β t 0 z) +
-        Common.analyticNormalizedOneInsertionTrace energy V D β z)) =
+    let w := fun t : ℝ =>
+      Complex.exp (Complex.I * ((2 * Real.pi * (m : ℝ) / β : ℝ) : ℂ) * (t : ℂ))
+    AnalyticAt ℂ (peierlsThermalResponse b geometry measured source K ε β μ q hbar m g) 0 ∧
+    PowerSeries.coeff n (PowerSeries.taylorSeries
+      (peierlsThermalResponse b geometry measured source K ε β μ q hbar m g)) =
       (∫ t in (0 : ℝ)..β, w t * PowerSeries.coeff n
         (connectedBilinearObservableDysonSeries ε β μ t 0 g a c)) +
       PowerSeries.coeff n (normalizedSingleObservableDysonSeries ε β μ 0 g d) := by
-  dsimp only
+  dsimp only [peierlsThermalResponse]
   let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
   let a := fun i j => b.repr (J K measured (b j)) i
   let c := fun i j => b.repr (J K source (b j)) i
@@ -123,7 +134,8 @@ theorem coeff_taylorSeries_peierlsThermalResponse
   let f := fun z : ℂ => ∫ t in (0 : ℝ)..β, w t *
     Common.analyticConnectedTwoInsertionTrace energy V A B β t 0 z
   let h := Common.analyticNormalizedOneInsertionTrace energy V D β
-  change PowerSeries.coeff n (PowerSeries.taylorSeries (f + h)) =
+  change AnalyticAt ℂ (f + h) 0 ∧
+    PowerSeries.coeff n (PowerSeries.taylorSeries (f + h)) =
     (∫ t in (0 : ℝ)..β, w t * PowerSeries.coeff n
       (connectedBilinearObservableDysonSeries ε β μ t 0 g a c)) +
     PowerSeries.coeff n (normalizedSingleObservableDysonSeries ε β μ 0 g d)
@@ -131,12 +143,88 @@ theorem coeff_taylorSeries_peierlsThermalResponse
     (Common.analyticAt_and_coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace
       energy V A B hβ.le w hw n).1
   have hh := hasFPowerSeriesAt_normalizedSingleObservableDysonSeries ε β μ hβ.le g d
+  refine ⟨hf.add hh.analyticAt, ?_⟩
   rw [PowerSeries.taylorSeries_add hf hh.analyticAt, map_add]
   exact congrArg₂ (· + ·)
     (coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries
       ε β μ hβ.le g a c w hw n)
     (congrArg (fun S : PowerSeries ℂ => PowerSeries.coeff n S)
       (PowerSeries.hasFPowerSeriesAt_coeff_iff.mp hh).2)
+
+/-- At every coupling order, the Taylor coefficient of the finite quenched
+Peierls response is the weighted sum of the integrated connected diagram
+coefficient and the normalized contact coefficient at each configuration.
+No ensemble-averaged partition denominator is introduced. -/
+theorem coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse
+    {Ω : Type*} [Fintype Ω] (weight : Ω → ℂ)
+    (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ))
+    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+    (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (m : ℤ)
+    (g : Ω → Common.QuarticVertexLabel Mode → ℂ) (n : ℕ) :
+    let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
+    let a := fun ω i j => (b ω).repr (J (K ω) measured (b ω j)) i
+    let c := fun ω i j => (b ω).repr (J (K ω) source (b ω j)) i
+    let d := fun ω i j => (b ω).repr (J (-(J (K ω) source)) measured (b ω j)) i
+    let w := fun t : ℝ =>
+      Complex.exp (Complex.I * ((2 * Real.pi * (m : ℝ) / β : ℝ) : ℂ) * (t : ℂ))
+    PowerSeries.coeff n (PowerSeries.taylorSeries (fun z =>
+      LinearMap.finiteWeightedSum weight (fun ω =>
+        peierlsThermalResponse (b ω) geometry measured source (K ω) (ε ω) β μ q hbar m (g ω) z))) =
+      LinearMap.finiteWeightedSum weight (fun ω =>
+        (∫ t in (0 : ℝ)..β, w t * PowerSeries.coeff n
+          (connectedBilinearObservableDysonSeries (ε ω) β μ t 0 (g ω) (a ω) (c ω))) +
+        PowerSeries.coeff n (normalizedSingleObservableDysonSeries (ε ω) β μ 0 (g ω) (d ω))) := by
+  dsimp only
+  let F (ω : Ω) := peierlsThermalResponse (b ω) geometry measured source
+    (K ω) (ε ω) β μ q hbar m (g ω)
+  have h (ω : Ω) := analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
+    (b ω) geometry measured source (K ω) (ε ω) β μ q hbar hβ m (g ω) n
+  change PowerSeries.coeff n (PowerSeries.taylorSeries (fun z =>
+    LinearMap.finiteWeightedSum weight (fun ω => F ω z))) = _
+  rw [PowerSeries.taylorSeries_finiteWeightedSum weight F (fun ω => (h ω).1),
+    LinearMap.map_finiteWeightedSum]
+  exact congrArg (LinearMap.finiteWeightedSum weight (E := ℂ))
+    (funext fun ω => (h ω).2)
+
+/-- The finite weighted average of the normalized thermal responses equals
+the average of their physical positive-Matsubara response channels.
+The compatible Gibbs data and grand-canonical Hamiltonian are supplied
+for every configuration; a common physical Planck constant is required. -/
+theorem finiteWeightedSum_peierlsThermalResponse_eq_channelResponse
+    {Ω ι : Type*} [Fintype Ω] [Finite ι] [Nonempty ι] (weight : Ω → ℂ)
+    (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ))
+    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+    (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (n : ℤ) (hn : 0 < n)
+    (g : Ω → Common.QuarticVertexLabel Mode → ℂ) (lam : ℂ)
+    (system : Ω → BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
+    (hhbar : ∀ ω, (system ω).hbar = hbar)
+    (hK : ∀ ω i, K ω (b ω i) = (ε ω i : ℂ) • b ω i)
+    (hH : ∀ ω, (system ω).hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
+      (AlgebraicFock.occupationConjugate (b ω)
+        (AlgebraicFock.dGamma (Site →₀ ℂ) (K ω - (μ : ℂ) • LinearMap.id)) +
+        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg (g ω)))
+    (data : ∀ ω, EnergyEigenbasisLehmannData (system ω) ι)
+    (hp : ∀ ω m, (data ω).probability m = eigenbasisGibbsProbability (data ω).energy β m) :
+    let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
+    let channel := fun ω : Ω =>
+      (⟨AlgebraicFock.finiteHilbertDgamma (b ω) (J (K ω) measured),
+        AlgebraicFock.finiteHilbertDgamma (b ω) (J (K ω) source),
+        AlgebraicFock.finiteHilbertDgamma (b ω) (J (-(J (K ω) source)) measured)⟩ :
+          ResponseChannel (Common.FiniteHilbertFock (Occupation Mode)))
+    let ν := 2 * Real.pi * (n : ℝ) / β
+    LinearMap.finiteWeightedSum weight (fun ω =>
+      peierlsThermalResponse (b ω) geometry measured source (K ω) (ε ω) β μ q hbar n (g ω) lam) =
+      LinearMap.finiteWeightedSum weight (fun ω =>
+        (channel ω).infiniteTimeAdiabaticResponse (freePropagatorGroup (system ω)) hbar
+          (eigenbasisNormalizedFunctional (system ω) (data ω)) 0 (ν / hbar)) := by
+  dsimp only
+  apply congrArg (LinearMap.finiteWeightedSum weight (E := ℂ))
+  funext ω
+  simpa only [hhbar ω] using
+    (integral_peierlsThermalTrace_eq_channelResponse (b ω) geometry measured source
+      (K ω) (ε ω) β μ q hβ n hn (g ω) lam (system ω) (hK ω) (hH ω) (data ω) (hp ω))
 
 end
 
