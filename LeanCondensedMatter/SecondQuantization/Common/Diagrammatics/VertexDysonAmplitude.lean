@@ -18,25 +18,14 @@ namespace Common
 
 open Combinatorics
 
-/-- Evaluate a vertex diagram in any linearly ordered leg coordinates.
-The kernel is supplied in these coordinates, so fixed external times, integrated
-vertex times, and the choice of mixed time order are independent of the pairing. -/
-noncomputable def vertexPairingEvaluation
-    {α Label Position : Type*} {Leg : Label → Type*}
-    [Fintype Position] [LinearOrder Position]
-    (s : Statistics) {S : Finset α} (d : VertexDiagram Leg S)
-    (order : Position ≃ (Σ v : ↥S, Leg (d.vertexLabel v)))
-    (kernel : Position → Position → ℂ) : ℂ :=
-  let p := d.pairing.transport order
-  p.evaluation (p.weight s) kernel
-
 /-- Evaluate an ordered vertex diagram using fields attached to each local leg and vertex time. -/
 noncomputable def orderedVertexPairingEvaluation {α Label Field : Type*} {Leg : Label → Type*}
     [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
     (s : Statistics) (field : ∀ q, Leg q → ℝ → Field) (kernel : Field → Field → ℂ)
     {S : Finset α} (d : VertexDiagram Leg S) {k : ℕ} (order : Fin k ≃ ↥S)
     (τ : Fin k → ℝ) : ℂ :=
-  vertexPairingEvaluation s d (VertexDiagram.orderedLegEquiv d.vertexLabel order)
+  let p := d.pairing.transport (VertexDiagram.orderedLegEquiv d.vertexLabel order)
+  p.evaluation (p.weight s)
     (fun a b => kernel (field _ a.2 (τ a.1)) (field _ b.2 (τ b.1)))
 
 /-- Fixed-time ordered vertex integrands factor after cancellation of the residual crossing-parity
@@ -72,7 +61,7 @@ theorem pow_mul_orderedVertexIntegrand_eq_prod_components
         ∏ B : d.vertexGraph.componentPartitionOn.parts,
           orderedVertexPairingEvaluation s field kernel (d.restrictComponent B.2)
             (orders B) (shuffle.timeAssignment τ B) := by
-    unfold orderedVertexPairingEvaluation vertexPairingEvaluation
+    unfold orderedVertexPairingEvaluation
     have hcast {a b : Label} (h : a = b) (l : Leg a) (t : ℝ) :
         field b (Equiv.cast (congrArg Leg h) l) t = field a l t := by
       subst b

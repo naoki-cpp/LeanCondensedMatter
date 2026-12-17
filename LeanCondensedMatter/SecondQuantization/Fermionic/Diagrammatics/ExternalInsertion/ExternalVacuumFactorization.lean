@@ -327,7 +327,6 @@ theorem ExternalInsertionWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
     rfl
   have heval : d.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) σ =
       orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x σ := by
-    rw [ExternalInsertionWickDiagram.mixedPairingValue_eq]
     unfold orderedVacuumPairingEvaluation
     change P.evaluation (P.weight .fermion) K = _
     have hmono : StrictMono e := orderedQuarticVacuumMixedPositionEquiv_strictMono σ hσ
@@ -476,7 +475,7 @@ private theorem externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_e
     kernel leftKernel rightKernel hleftMono hrightMono hleft hright
   rw [Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq Common.Statistics.fermion
     (b := 0) heven, pow_zero, one_mul] at h
-  simp only [ExternalInsertionWickDiagram.mixedPairingValue_eq]
+  simp only [ExternalInsertionWickDiagram.mixedPairingValue]
   rw [hpairing, ext.supportSlotCongr_pairingInMixedOrder T externalTime σ,
     ExternalInsertionDiagram.slotCongr_externalLabel]
   exact h
