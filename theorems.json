@@ -135252,7 +135252,6 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_legPosition",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_transport",
       "SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv_legPosition",
-      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_mixedPosition",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.orderedQuarticVacuum_pairingInMixedOrder"
     ],
@@ -135263,11 +135262,10 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_legPosition",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_transport",
       "SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv_legPosition",
-      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_mixedPosition",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.orderedQuarticVacuum_pairingInMixedOrder"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -143124,7 +143122,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {A : Type u_1} [inst : Ring A] [inst_1 : Algebra ℂ A] (ζ : ℂ) (τA τB : ℝ) (a b : A),\n  ((SecondQuantization.Common.stableTimeOrderedProduct ζ τA τB) a) b =\n    ((SecondQuantization.Common.symmetricTimeOrderedProduct ζ τA τB) a) b +\n      if τA = τB then 2⁻¹ • ((ScalarExchange.qCommutator ζ) a) b else 0",
     "standardAxioms": [
       "Classical.choice",
@@ -143132,7 +143130,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -143143,14 +143141,18 @@
     "docString": "The conventions differ only at a tie, by half the signed exchange bracket.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero_eq_symmetric_add_contact"
+    ],
     "dependencies": [
       "SecondQuantization.Common.symmetricTimeOrderedProduct_self_time"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero_eq_symmetric_add_contact"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148299,7 +148301,6 @@
       "SecondQuantization.Fermionic.measurableLocallyBounded_externalInsertionVertexDysonIntegrand"
     ],
     "dependencies": [
-      "SecondQuantization.Common.externalInsertionLegEquiv_mixedTimeAmbientPositionEquiv",
       "SecondQuantization.Common.measurableSet_preimage_externalInsertionMixedTimeOrderedAtomicLegEquiv",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.mixedPairingValue_eq",
       "SecondQuantization.Fermionic.continuous_grandCanonicalTimedFieldPairingEvaluation",
@@ -160718,6 +160719,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum",
+      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_twistedAntiperiodic",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.neg_diagonal_green_product"
     ],
     "dependencies": [
@@ -160735,9 +160737,50 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum",
+      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_twistedAntiperiodic",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.neg_diagonal_green_product"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ) (i j : Mode) (τ τ' : ℝ),\n  τ' < τ →\n    τ - β < τ' →\n      SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction ε β μ i j (τ - β) τ' =\n        -Complex.exp ↑(β * μ) * SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction ε β μ i j τ τ'",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_twistedAntiperiodic",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction",
+    "externalAxioms": [],
+    "docString": "Crossing the thermal seam in the H-picture contributes the fermion sign\nand the fugacity. The strict time inequalities exclude the symmetric equal-time\nvalue; compare Sasagawa–Tanaka, arXiv:1105.1423, Eqs. (14)–(16), (25).",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -162258,8 +162301,57 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (i j : Mode)\n  (q : Fin 0 → SecondQuantization.Common.QuarticVertexLabel Mode) (σ : Fin 0 → ℝ) (τ τ' : ℝ),\n  SecondQuantization.Fermionic.mixedTimeOrderedVertexComp ε i j τ τ' q σ =\n    ((SecondQuantization.Common.stableTimeOrderedProduct (-1) τ τ')\n        (SecondQuantization.Fermionic.externalFieldOperator ε τ (SecondQuantization.Common.FieldLabel.annihilation i)))\n      (SecondQuantization.Fermionic.externalFieldOperator ε τ' (SecondQuantization.Common.FieldLabel.creation j))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
+    "externalAxioms": [],
+    "docString": "With no interaction vertices, the mixed event product is the stable two-field product,\nincluding at ties. The symmetric convention instead subtracts half the exchange bracket.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero_eq_symmetric_add_contact"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.orderedExternalInsertionTimedEvents_two_zero",
+      "SecondQuantization.Common.twoPointExternalLabels_one",
+      "SecondQuantization.Common.twoPointExternalLabels_zero",
+      "SecondQuantization.Common.twoPointExternalTimes_one",
+      "SecondQuantization.Common.twoPointExternalTimes_zero",
+      "SecondQuantization.Fermionic.externalInsertionMixedAtomicOrderSign_twoPoint"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero_eq_symmetric_add_contact"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (i j : Mode) (τ τ' : ℝ)\n  (q : Fin 0 → SecondQuantization.Common.QuarticVertexLabel Mode) (σ : Fin 0 → ℝ),\n  SecondQuantization.Fermionic.mixedTimeOrderedVertexComp ε i j τ τ' q σ =\n    SecondQuantization.Fermionic.symmetricTimeOrderedExternalFields ε\n        (SecondQuantization.Common.FieldLabel.annihilation i) (SecondQuantization.Common.FieldLabel.creation j) τ τ' +\n      if τ = τ' ∧ i = j then 2⁻¹ • LinearMap.id else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -162271,20 +162363,17 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero",
+    "name": "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero_eq_symmetric_add_contact",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
     "externalAxioms": [],
-    "docString": "With no interaction vertices, the mixed event product is the stable two-field product,\nincluding at ties. The symmetric convention instead subtracts half the exchange bracket.",
+    "docString": "The stable two-point ordering retains half the CAR contact term at a tie in the same\nmode. There is no correction at distinct times or between distinct modes.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "SecondQuantization.Common.orderedExternalInsertionTimedEvents_two_zero",
-      "SecondQuantization.Common.twoPointExternalLabels_one",
-      "SecondQuantization.Common.twoPointExternalLabels_zero",
-      "SecondQuantization.Common.twoPointExternalTimes_one",
-      "SecondQuantization.Common.twoPointExternalTimes_zero",
-      "SecondQuantization.Fermionic.externalInsertionMixedAtomicOrderSign_twoPoint"
+      "SecondQuantization.Common.stableTimeOrderedProduct_eq_symmetric_add",
+      "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero",
+      "SecondQuantization.Fermionic.qCommutator_timedFieldOperator"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -162945,6 +163034,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn",
+      "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero_eq_symmetric_add_contact",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
     "dependencies": [
@@ -162955,9 +163045,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn",
+      "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero_eq_symmetric_add_contact",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -191533,55 +191624,12 @@
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
     ],
     "dependencies": [
-      "intervalIntegral.measurableLocallyBounded_of_finite_continuous_selection",
-      "intervalIntegral.measurable_of_finite_continuous_signature"
+      "intervalIntegral.measurableLocallyBounded_of_finite_continuous_selection"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ι : Type u_1} [Finite ι] {n : ℕ} (signature : (Fin n → ℝ) → ι),\n  (∀ (s : ι), MeasurableSet {σ | signature σ = s}) →\n    ∀ (f : (Fin n → ℝ) → ℂ) (branch : ι → (Fin n → ℝ) → ℂ),\n      (∀ (s : ι), Continuous (branch s)) → (∀ (σ : Fin n → ℝ), f σ = branch (signature σ) σ) → Measurable f",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "intervalIntegral.measurable_of_finite_continuous_signature",
-    "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
-    "externalAxioms": [],
-    "docString": "A finite measurable signature selects one of finitely many continuous branches\nmeasurably, without assuming continuity across signature boundaries.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "intervalIntegral.measurableLocallyBounded_of_finite_continuous_signature"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "intervalIntegral.measurableLocallyBounded_of_finite_continuous_signature"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
