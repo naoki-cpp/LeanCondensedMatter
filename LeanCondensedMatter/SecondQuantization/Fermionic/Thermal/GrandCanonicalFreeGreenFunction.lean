@@ -83,8 +83,8 @@ theorem grandCanonicalFreeGreenFunction_equalTime_limits (ε : Mode → ℝ)
       have hc : Continuous (fun t : ℝ => Complex.exp (-(t - τ : ℝ) * (ε i : ℂ)) * c) := by
         fun_prop
       simpa using hc.tendsto τ
-    simp only [grandCanonicalFreeGreenFunction_eq, if_true, lt_self_iff_false,
-      if_false, sub_self, Complex.ofReal_zero, neg_zero, zero_mul, Complex.exp_zero, one_mul]
+    simp only [grandCanonicalFreeGreenFunction_eq, ite_true, lt_self_iff_false,
+      ite_false, sub_self, Complex.ofReal_zero, neg_zero, zero_mul, Complex.exp_zero, one_mul]
     change Tendsto _ _ (𝓝 (f - (2 : ℂ)⁻¹ + (2 : ℂ)⁻¹)) ∧
       Tendsto _ _ (𝓝 (f - (2 : ℂ)⁻¹ - (2 : ℂ)⁻¹))
     rw [sub_add_cancel, show f - (2 : ℂ)⁻¹ - (2 : ℂ)⁻¹ = f - 1 by ring]
@@ -95,7 +95,7 @@ theorem grandCanonicalFreeGreenFunction_equalTime_limits (ε : Mode → ℝ)
     · refine ((hphase (f - 1)).mono_left nhdsWithin_le_nhds).congr' ?_
       filter_upwards [self_mem_nhdsWithin] with t (ht : τ < t)
       simp [ht, f]
-  · simp [grandCanonicalFreeGreenFunction_eq, h, tendsto_const_nhds]
+  · simp [grandCanonicalFreeGreenFunction_eq, h]
 
 /-- The right-minus-left jump of the free H-picture propagator is minus the
 Kronecker delta, independent of the mode energies, Gibbs weights and chemical potential. -/
