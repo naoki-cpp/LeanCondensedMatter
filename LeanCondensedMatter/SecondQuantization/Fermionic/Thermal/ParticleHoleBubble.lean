@@ -117,9 +117,8 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt
 /-- The fixed-order connected covariance of two bilinears is a sum over occupied
 initial and empty final modes. This uses the grand-canonical Wick determinant
 (Schönhammer, arXiv:1707.05111, Eq. (24)) with one CAR reordering and the
-bilinear evolution phase of Eq. (32). No time
-ordering is performed: in particular at `τ = 0` this is the actual operator
-product, not a product of midpoint Green functions. -/
+bilinear evolution phase of Eq. (32). No time ordering is performed: at `τ = 0`
+this is the actual operator product, not a product of midpoint Green functions. -/
 theorem connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
     (ε : Mode → ℝ) (β μ : ℝ) (leftKernel rightKernel : Mode → Mode → ℂ) (τ : ℝ) :
     connectedCorrelation
@@ -145,7 +144,7 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
     ring
   rw [Finset.sum_eq_single j]
   · rw [Finset.sum_eq_single i]
-    · rw [if_pos rfl, if_pos rfl, ← hp]
+    · rw [ite_eq_left rfl, ite_eq_left rfl, ← hp]
       ring
     · intro l _ hl
       simp [Ne.symm hl]
