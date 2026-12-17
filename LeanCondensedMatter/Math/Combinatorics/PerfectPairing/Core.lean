@@ -408,32 +408,6 @@ theorem PairingOn.partner_map_normalizedPair {α β : Type*} [Fintype α] [Linea
     (pr : source.NormalizedPair) : target.partner (f pr.1.1) = f pr.1.2 := by
   rw [hpartner, ((source.mem_pairs_iff pr.1.1 pr.1.2).1 pr.2).2]
 
-/-- A partner-intertwining equivalence of positions induces an equivalence of normalized pairs.
-The order of pair endpoints may be reversed by the position map. -/
-noncomputable def PairingOn.normalizedPairEquivOfPartnerEquiv
-    {α β : Type*} [Fintype α] [LinearOrder α] [Fintype β] [LinearOrder β]
-    (source : PairingOn α) (target : PairingOn β) (e : α ≃ β)
-    (hpartner : ∀ p, target.partner (e p) = e (source.partner p)) :
-    source.NormalizedPair ≃ target.NormalizedPair :=
-  target.normalizedPairEquivOfEndpointEquiv (source.pairEndpointEquiv.trans e)
-    (source.partner_map_normalizedPair target e hpartner)
-
-/-- An order-preserving equivalence of paired positions transports each
-**normalized pair with its two endpoints in their original order**.
-Unlike a general partner-intertwining equivalence, no endpoint swap is
-needed. This is the common bridge for crossing-sign and oriented-kernel
-preservation. -/
-theorem PairingOn.normalizedPairEquivOfPartnerEquiv_apply_of_strictMono
-    {α β : Type*} [Fintype α] [LinearOrder α] [Fintype β] [LinearOrder β]
-    (source : PairingOn α) (target : PairingOn β) (e : α ≃ β)
-    (hpartner : ∀ p, target.partner (e p) = e (source.partner p))
-    (hmono : StrictMono e) (pr : source.NormalizedPair) :
-    (source.normalizedPairEquivOfPartnerEquiv target e hpartner pr).1 =
-      (e pr.1.1, e pr.1.2) := by
-  exact (target.normalizedPairEquivOfEndpointEquiv_apply (source.pairEndpointEquiv.trans e)
-    (source.partner_map_normalizedPair target e hpartner) pr).trans
-      (ite_eq_left (hmono (source.pairs_normalized pr.2)))
-
 /-- Endpoints selected from distinct normalized pairs are distinct. -/
 theorem PairingOn.pairEndpoint_ne_of_normalizedPair_ne {α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α)
     (p q : pairing.NormalizedPair) (hpq : p ≠ q) (i j : Fin 2) :

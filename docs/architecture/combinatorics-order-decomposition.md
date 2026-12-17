@@ -93,6 +93,9 @@ normalized pairs using a partner-compatible equivalence `A × Fin 2 ≃ α`. Its
 `PairingOn.normalizedPairEquivOfEndpointEquiv_apply` orders each pair by its ambient endpoints.
 The permutation bridge therefore samples the increasing kernel entry even when the side order
 is reversed, with a separate exchange factor for that reversal.
+For strictly increasing partner-preserving relabellings, `PerfectPairing.Crossing` restricts
+`Equiv.prodCongr` to normalized pairs directly. Neither symmetry of the kernel nor an
+involutive crossing weight is required.
 
 `PerfectPairing.CrossingParity` owns endpoint-swap invariance and the crossing parity of an
 arbitrary ordered normalized-pair presentation. `PerfectPairing.Sign` uses that parity theorem
