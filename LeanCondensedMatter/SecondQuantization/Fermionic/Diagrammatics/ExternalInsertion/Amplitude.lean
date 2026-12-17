@@ -64,9 +64,9 @@ theorem externalInsertionMixedTimeOrderedAtomicPairValue_map
     externalInsertionMixedTimeOrderedAtomicPairValue ε β
         externalLabel externalTime q σ
         (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-          (orderedExternalInsertionLegMap fExternal fInteraction (localLeg a)))
+          (Sum.map fExternal (Prod.map fInteraction id) (localLeg a)))
         (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-          (orderedExternalInsertionLegMap fExternal fInteraction (localLeg b))) =
+          (Sum.map fExternal (Prod.map fInteraction id) (localLeg b))) =
       externalInsertionMixedTimeOrderedAtomicPairValue ε β
         (externalLabel ∘ fExternal) (externalTime ∘ fExternal)
         (q ∘ fInteraction) (σ ∘ fInteraction) a b := by
@@ -142,11 +142,11 @@ theorem ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmpl
     (externalTime : Fin (2 * E) → ℝ) :
     intervalIntegral.MeasurableLocallyBounded
       (fun σ : Fin n → ℝ => d.dysonFixedTimeAmplitude ε β g externalTime σ) := by
-  let legEquiv := externalInsertionLegEquiv E (Finset.univ : Finset (Fin n))
-  let pairing (order : Fin (2 * (2 * n + E)) ≃ OrderedExternalInsertionLeg E n) :=
+  let legEquiv := externalInsertionFullSlotLegEquiv E n
+  let pairing (order : Fin (2 * (2 * n + E)) ≃ Fin (2 * E) ⊕ (Fin n × Fin 4)) :=
     d.pairing.transport (order.trans legEquiv.symm)
   let factor := externalInsertionMixedAtomicOrderSign externalTime (0 : Fin n → ℝ) * d.vertexWeight g
-  let fields (order : Fin (2 * (2 * n + E)) ≃ OrderedExternalInsertionLeg E n)
+  let fields (order : Fin (2 * (2 * n + E)) ≃ Fin (2 * E) ⊕ (Fin n × Fin 4))
       (σ : Fin n → ℝ) (a : Fin (2 * (2 * n + E))) :=
     orderedExternalInsertionLegField d.externalLabel externalTime d.vertexLabelSequence σ (order a)
   apply intervalIntegral.measurableLocallyBounded_of_finite_continuous_signature
@@ -169,7 +169,7 @@ theorem ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmpl
       dsimp only [fields]
       cases h : order a with
       | inl _ => exact continuous_const
-      | inr leg => exact continuous_apply leg.1.1
+      | inr leg => exact continuous_apply leg.1
     have hfield (a : Fin (2 * (2 * n + E))) (σ : Fin n → ℝ) :
         (⟨(fields order σ a).time, (fields order 0 a).label⟩ : TimedField Mode) = fields order σ a := by
       dsimp only [fields]

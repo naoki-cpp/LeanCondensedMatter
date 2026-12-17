@@ -84,7 +84,7 @@ private theorem externalInsertionMixedAtomicOperators_eq_ofFn {E n : ℕ}
         timedFieldOperator ε
           (externalInsertionMixedTimeOrderedAtomicFieldFamily
             externalLabel externalTime q σ p)) := by
-  let f : OrderedExternalInsertionLeg E n →
+  let f : Fin (2 * E) ⊕ (Fin n × Fin 4) →
       OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
     fun leg => timedFieldOperator ε
       (orderedExternalInsertionLegField externalLabel externalTime q σ leg)

@@ -40,19 +40,10 @@ namespace Fermionic
 open Combinatorics
 open Common
 
-/-- The ordered quartic legs are precisely the canonical atomic legs of a diagram
-with no external insertions. -/
+/-- The vacuum sector has no singleton summand. -/
 private def orderedQuarticVacuumLegEquiv (k : ℕ) :
-    Lex (Σ _ : Fin k, Fin 4) ≃ OrderedExternalInsertionLeg 0 k where
-  toFun p := Sum.inr (⟨p.1, Finset.mem_univ _⟩, p.2)
-  invFun p := match p with
-    | Sum.inl e => Fin.elim0 e
-    | Sum.inr (v, l) => toLex ⟨v.1, l⟩
-  left_inv := by rintro ⟨v, l⟩; rfl
-  right_inv := by
-    rintro (e | ⟨v, l⟩)
-    · exact e.elim0
-    · rfl
+    Lex (Σ _ : Fin k, Fin 4) ≃ Fin 0 ⊕ (Fin k × Fin 4) :=
+  ofLex.trans ((Equiv.sigmaEquivProd _ _).trans (Equiv.emptySum (Fin 0) _).symm)
 
 private noncomputable def orderedQuarticVacuumMixedPositionEquiv {k : ℕ}
     (σ : Fin k → ℝ) : Lex (Σ _ : Fin k, Fin 4) ≃ Fin (2 * (2 * k)) :=
@@ -96,8 +87,7 @@ private theorem externalInsertionSupportLegEquiv_right_orderedMixedPosition
     let splitting := externalInsertionMixedSupportLegEquiv T externalTime σ
     splitting (Sum.inr (e p)) =
       externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-        (Sum.inr
-          (⟨(order p.1).1, Finset.mem_univ _⟩, p.2)) := by
+        (Sum.inr ((order p.1).1, p.2)) := by
   intro S order e splitting
   apply (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).injective
   simp only [splitting, externalInsertionMixedSupportLegEquiv, Equiv.trans_apply,
@@ -140,12 +130,12 @@ private theorem externalInsertionMixedSupportLegEquiv_inversions_mod_two
   have hpos (q : Fin 4) :
       split (Sum.inr (e (toLex ⟨w, q⟩))) =
         externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-          (Sum.inr (⟨v, Finset.mem_univ v⟩, q)) :=
+          (Sum.inr (v, q)) :=
     externalInsertionSupportLegEquiv_right_orderedMixedPosition T externalTime σ
       (toLex ⟨w, q⟩)
   have ha : externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ a =
       split (Sum.inl i) := atomic.symm_apply_apply _
-  have hne (q : Fin 4) : a ≠ Sum.inr (⟨v, Finset.mem_univ v⟩, q) := by
+  have hne (q : Fin 4) : a ≠ Sum.inr (v, q) := by
     intro hEq
     have hp := congrArg (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ) hEq
     rw [ha, ← hpos q] at hp
@@ -165,7 +155,7 @@ private theorem externalInsertionMixedSupportLegEquiv_left
     let f : Fin T.card → Fin n := fun i => (T.orderIsoOfFin rfl i).1
     externalInsertionMixedSupportLegEquiv T externalTime σ (Sum.inl p) =
       externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-        (orderedExternalInsertionLegMap (fun e => e) f
+        (Sum.map id (Prod.map f id)
           (externalInsertionMixedTimeOrderedAtomicLegEquiv
             externalTime (σ ∘ f) p)) := by
   intro f
@@ -176,26 +166,17 @@ private theorem externalInsertionMixedSupportLegEquiv_left
   let leg := externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime (σ ∘ f) p
   have hcast := congrArg Equiv.symm (externalInsertionLegCongr_standardize (E := E) T)
   have hfixed := congrArg
-    (fun e => e ((externalInsertionLegEquiv E
-      (Finset.univ : Finset (Fin T.card))).symm leg)) hcast
+    (fun e => e ((externalInsertionFullSlotLegEquiv E T.card).symm leg)) hcast
   change _ = (externalInsertionStandardToMixedAtomicPositionEquiv
     externalTime (σ ∘ f)).symm p at hfixed
-  rw [← hfixed, ← externalInsertionLegCongr_symm,
-    externalInsertionMixedTimeAmbientPositionEquiv_legPosition]
-  simp only [externalInsertionLegCongr, Equiv.trans_apply, Equiv.apply_symm_apply]
-  change (externalInsertionLegEquiv E (Finset.univ : Finset (Fin n))).symm
-      (orderedExternalInsertionLegMap (fun e => e) f leg) =
-    externalInsertionSupportLegEquiv (E := E) (Finset.subset_univ T)
-      (Sum.inl ((externalInsertionLegEquiv E T).symm
-        ((Equiv.sumCongr (Equiv.refl (Fin (2 * E)))
-          ((standardSlotEquiv T).symm.prodCongr (Equiv.refl (Fin 4)))) leg)))
-  cases leg with
-  | inl e =>
-      exact (externalInsertionSupportLegEquiv_external (Finset.subset_univ T) e).symm
-  | inr v =>
-      rcases v with ⟨v, l⟩
-      exact (externalInsertionSupportLegEquiv_left_interaction (E := E)
-        (Finset.subset_univ T) (T.orderIsoOfFin rfl v.1) l).symm
+  rw [← hfixed, externalInsertionMixedTimeAmbientPositionEquiv_legPosition]
+  change (externalInsertionFullSlotLegEquiv E n).symm (Sum.map id (Prod.map f id) leg) = _
+  simp only [externalInsertionLegCongr, externalInsertionFullSlotLegEquiv,
+    Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]
+  rcases leg with e | ⟨v, l⟩
+  · exact (externalInsertionSupportLegEquiv_external (Finset.subset_univ T) e).symm
+  · exact (externalInsertionSupportLegEquiv_left_interaction (E := E)
+      (Finset.subset_univ T) (T.orderIsoOfFin rfl v) l).symm
 
 /-- Reassemble the pairing in the two standalone mixed-time coordinates. -/
 private theorem externalInsertionAssembleExternalVacuum_pairingInMixedOrder_eq_ofSplit_mixedExternal
@@ -243,7 +224,7 @@ noncomputable def ExternalInsertionWickDiagram.ofOrderedVacuum {k : ℕ}
     ExternalInsertionWickDiagram Mode 0 k :=
   ExternalInsertionDiagram.ofData (Fin.elim0 : Fin 0 → Common.FieldLabel Mode)
     (fun v => x.1 v.1)
-    (x.2.transport ((externalInsertionLegEquiv 0 (Finset.univ : Finset (Fin k))).trans
+    (x.2.transport ((externalInsertionFullSlotLegEquiv 0 k).trans
       (orderedQuarticVacuumLegEquiv k).symm))
 
 private theorem orderedQuarticVacuum_pairingInMixedOrder {k : ℕ}
@@ -259,11 +240,11 @@ private theorem orderedQuarticVacuum_pairingInMixedOrder {k : ℕ}
   apply Equiv.ext
   intro p
   change (orderedQuarticVacuumLegEquiv k).symm
-      (externalInsertionLegEquiv 0 (Finset.univ : Finset (Fin k))
+      (externalInsertionFullSlotLegEquiv 0 k
         (externalInsertionMixedTimeAmbientPositionEquiv (E := 0) (Fin.elim0 : Fin 0 → ℝ) σ p)) =
     (orderedQuarticVacuumLegEquiv k).symm
       (externalInsertionMixedTimeOrderedAtomicLegEquiv (E := 0) (Fin.elim0 : Fin 0 → ℝ) σ p)
-  rw [externalInsertionLegEquiv_mixedTimeAmbientPositionEquiv]
+  rw [externalInsertionFullSlotLegEquiv_mixedTimeAmbientPositionEquiv]
 
 private theorem orderedQuarticVacuumMixedPositionEquiv_strictMono {k : ℕ}
     (σ : Fin k → ℝ) (hσ : StrictAnti σ) :
@@ -384,16 +365,16 @@ private theorem externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_e
   have hrightPosition (p : R) :
       mixedSplit (Sum.inr p) =
         externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-          (orderedExternalInsertionLegMap (Fin.elim0 : Fin 0 → Fin (2 * E)) f
+          (Sum.map (Fin.elim0 : Fin 0 → Fin (2 * E)) (Prod.map f id)
             (externalInsertionMixedTimeOrderedAtomicLegEquiv (E := 0)
               (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) p)) := by
     obtain ⟨q, rfl⟩ := e.surjective p
     rw [show mixedSplit (Sum.inr (e q)) =
       externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-        (Sum.inr (⟨f q.1, Finset.mem_univ _⟩, q.2)) from
+        (Sum.inr (f q.1, q.2)) from
           externalInsertionSupportLegEquiv_right_orderedMixedPosition T externalTime σ q]
     change _ = externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-      (orderedExternalInsertionLegMap (Fin.elim0 : Fin 0 → Fin (2 * E)) f
+      (Sum.map (Fin.elim0 : Fin 0 → Fin (2 * E)) (Prod.map f id)
         (externalInsertionMixedTimeOrderedAtomicLegEquiv (E := 0) (Fin.elim0 : Fin 0 → ℝ)
           (σ ∘ f) (externalInsertionMixedTimeOrderedAtomicLegPosition (E := 0)
             (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) (orderedQuarticVacuumLegEquiv S.card q))))
