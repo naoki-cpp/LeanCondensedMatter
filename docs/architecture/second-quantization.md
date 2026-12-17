@@ -389,7 +389,8 @@ selects a continuous integrand branch; the actual interaction times still enter 
 
 `componentDiagramLeg` embeds its local flattened legs back into the ambient fixed enumeration, and
 its partner-transport theorem states that this embedding intertwines the restricted and ambient
-pairing partners. The component leg map is strictly monotone in the canonical flattened
+pairing partners. Restriction keeps exactly the legs whose incident vertex belongs to the component
+and induces its ambient simple graph. Parallel contractions and loops remain in the restricted pairing. The component leg map is strictly monotone in the canonical flattened
 order; all component maps together form `componentLegShuffle`, the order-preserving family shuffle
 onto the ambient leg set. Its generic block-inversion count measures inter-component leg exchange.
 For mixed-time pairings, `componentMixedPairEquiv` identifies the dependent sum of

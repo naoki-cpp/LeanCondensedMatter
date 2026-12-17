@@ -212,9 +212,6 @@ using a zero-consumer signal as grounds for changing its retention.
   used by the Stone construction.
 - `QuantumTheory.zeroTemperatureOccupation_eq_one_of_isFilledBand` — canonical
   physical endpoint that every state of a filled band has unit zero-temperature occupation.
-- `SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_iff_vertex_mem` — semantic normalization
-  rule for the named flattened-leg component predicate, identifying it with membership of the
-  incident vertex in the corresponding component part.
 - `SecondQuantization.Common.interactionPicture_zero` — canonical `[simp]` normalization that the named
   interaction-picture operator equals the original operator at zero imaginary time.
 - `MeasureTheory.integral_orientedIntervalIntegrand` — canonical full-line localization theorem for an
@@ -358,6 +355,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `ContinuousLinearMap.innerHS_eq_of_isHilbertSchmidt` — Hilbert-basis independence of the Hilbert–Schmidt inner product, independently meaningful even when its current consumer is the private basis-independence proof for trace.
 - `LinearPMap.mem_compOnNaturalDomain_domain_iff` — Canonical operator-product domain-membership statement. It exposes the standard product domain directly through the composition, without an independent domain definition.
 - `SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_slotEquiv_apply` — Canonical `[simp]` evaluation of the fixed component shuffle on a tagged leg. It exposes the ambient leg embedding independently of time ordering.
+- `SecondQuantization.Common.ExternalInsertionDiagram.restrictComponent_preconnected` — Coordinate-independent connectedness of the restricted component graph, including pure-vacuum components.
 - `ContinuousLinearMap.IsTraceClass.norm_trace_le_traceNorm` — Fundamental trace-ideal inequality `‖Tr T‖ ≤ ‖T‖₁`, valid for general trace-class bounded operators; retain as an independently useful analytic bound.
 - `ContinuousLinearMap.IsTraceClass.traceNorm_comp_right_le` — The trace norm is bounded under composition with an arbitrary bounded right factor; this is the trace-ideal inequality rather than a consumer-specific estimate.
 - `LinearPMap.compOnNaturalDomain_apply` — Canonical evaluation rule for partial-map composition on its natural domain. The equation expresses the public composition API even when its proof is definitional.

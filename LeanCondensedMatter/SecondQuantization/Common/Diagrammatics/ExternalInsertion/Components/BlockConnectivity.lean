@@ -181,15 +181,14 @@ theorem ExternalInsertion.restrictComponent_pairing_transport_eq
       d.componentDiagramLeg C (k.symm i) =
         (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, i⟩ := by
     have hmem (i : Fin (2 * (2 * S.card + E))) :
-        d.legInComponent C.1 i ↔ ((ExternalInsertion.legEquiv π heven σ) S i).1 = B := by
-      rw [d.legInComponent_iff_vertex_mem C.2 i,
-        (ExternalInsertion.mem_component_iff_vertexOwner π heven σ) S d hpart C B hB,
+        externalInsertionVertexOfLeg i ∈ C.1 ↔ ((ExternalInsertion.legEquiv π heven σ) S i).1 = B := by
+      rw [(ExternalInsertion.mem_component_iff_vertexOwner π heven σ) S d hpart C B hB,
         (ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ)]
     apply congrFun (StrictMono.eq_of_fin_range_subset hm
       (ExternalInsertion.blockLegEmbedding_strictMono π heven σ S B) ?_) i
     intro j
     let l := (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, j⟩
-    have hl : d.legInComponent C.1 l := (hmem l).2 (by
+    have hl : externalInsertionVertexOfLeg l ∈ C.1 := (hmem l).2 (by
       dsimp only [l]
       rw [Equiv.apply_symm_apply])
     refine ⟨k (d.componentBlockLegEquiv C ⟨l, hl⟩), ?_⟩

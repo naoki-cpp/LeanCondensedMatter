@@ -60,6 +60,23 @@ theorem PairingOn.vertexGraph_adj_iff_of_leg_inclusion
     rw [← hvertex, ← hpartner]
     exact hq
 
+/-- Restricting to all legs incident to a partner-closed vertex set induces its adjacency
+on any compatible reindexing. Vertices with no incident legs need not be removed. -/
+theorem PairingOn.vertexGraph_restrictAlongEquiv_adj_iff
+    {L K V W : Type*} (P : PairingOn L) (vertex : L → V) (localVertex : K → W)
+    {s : Set V} (hs : ∀ p, vertex p ∈ s ↔ vertex (P.partner p) ∈ s)
+    (e : {p // vertex p ∈ s} ≃ K) (f : W → s) (hf : Function.Injective f)
+    (hv : ∀ p, vertex (e.symm p).1 = (f (localVertex p)).1) (u v : W) :
+    ((P.restrictAlongEquiv _ hs e).vertexGraph localVertex).Adj u v ↔
+      (P.vertexGraph vertex).Adj (f u).1 (f v).1 :=
+  P.vertexGraph_adj_iff_of_leg_inclusion _ vertex localVertex _
+    (Subtype.val_injective.comp hf) (fun p => (e.symm p).1) hv
+    (fun p => (P.restrictAlongEquiv_partner_symm_val _ hs e p).symm)
+    (fun p w hp => by
+      let q : {q // vertex q ∈ s} := ⟨p, hp ▸ (f w).2⟩
+      exact ⟨e q, congrArg Subtype.val (e.symm_apply_apply q)⟩)
+    u v
+
 /-- Transporting the paired legs and their incident vertices along compatible equivalences
 induces an isomorphism of the pairing vertex graphs. -/
 noncomputable def PairingOn.vertexGraphTransportIso
