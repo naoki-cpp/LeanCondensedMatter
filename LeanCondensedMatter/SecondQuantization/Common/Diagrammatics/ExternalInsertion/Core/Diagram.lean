@@ -208,28 +208,5 @@ theorem ExternalInsertion.familyVertexEquiv_vertexOfLeg (leg : Fin (2 * (2 * S.c
 
 end Family
 
-/-- Assemble a family of independently paired leg types with labels in ambient
-coordinates. Local leg types need not be flattened external-insertion legs;
-in particular, an ordinary quartic vacuum diagram can be assembled directly. -/
-noncomputable def ExternalInsertion.assembleFamily
-    {ι : Type*} {δ : ι → Type*} {S : Finset (Fin N)}
-    (e : Fin (2 * (2 * S.card + E)) ≃ Σ B : ι, δ B)
-    (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel)
-    (P : ∀ B, PairingOn (δ B)) :
-    ExternalInsertionDiagram ExternalLabel InternalLabel E N S :=
-  ExternalInsertionDiagram.ofData a q ((PairingOn.sigmaCongrRight P).transport e)
-
-/-- Assembly preserves the partner within each local leg type. -/
-@[simp]
-theorem ExternalInsertion.assembleFamily_partner
-    {ι : Type*} {δ : ι → Type*} {S : Finset (Fin N)}
-    (e : Fin (2 * (2 * S.card + E)) ≃ Σ B : ι, δ B)
-    (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel)
-    (P : ∀ B, PairingOn (δ B)) (B : ι) (i : δ B) :
-    (ExternalInsertion.assembleFamily e a q P).pairing.partner (e.symm ⟨B, i⟩) =
-      e.symm ⟨B, (P B).partner i⟩ := by
-  simp [ExternalInsertion.assembleFamily]
-
-
 end Common
 end SecondQuantization

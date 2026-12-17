@@ -239,12 +239,24 @@ noncomputable def ExternalInsertion.assembleDiagram
       ExternalInsertionDiagram ExternalLabel InternalLabel
         (B.1.card / 2) N (ExternalInsertion.interactionBlock σ S B)) :
     ExternalInsertionDiagram ExternalLabel InternalLabel E N S :=
-  ExternalInsertion.assembleFamily (ExternalInsertion.legEquiv π heven σ S)
+  ExternalInsertionDiagram.ofData
     (fun i => (F (ExternalInsertion.sourceEquiv π heven i).1).externalLabel
       (ExternalInsertion.sourceEquiv π heven i).2)
     (fun v => (F (ExternalInsertion.interactionEquiv σ S v).1).vertexLabel
       (ExternalInsertion.interactionEquiv σ S v).2)
-    (fun B => (F B).pairing)
+    ((PairingOn.sigmaCongrRight fun B => (F B).pairing).transport
+      (ExternalInsertion.legEquiv π heven σ S))
+
+@[simp]
+theorem ExternalInsertion.assembleDiagram_pairing
+    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
+    (F : ∀ B : π.parts,
+      ExternalInsertionDiagram ExternalLabel InternalLabel
+        (B.1.card / 2) N (ExternalInsertion.interactionBlock σ S B)) :
+    (ExternalInsertion.assembleDiagram π heven σ S F).pairing =
+      (PairingOn.sigmaCongrRight fun B => (F B).pairing).transport
+        (ExternalInsertion.legEquiv π heven σ S) :=
+  ExternalInsertionDiagram.ofData_pairing _ _ _
 
 /-- Connected local pairings recover the prescribed full vertex partition.
 The graph argument uses the general pairing-fiber embedding directly. -/
@@ -262,8 +274,7 @@ theorem ExternalInsertion.componentPartition_assembleDiagram
   have h := ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ S
   have hreach (a b : ExternalInsertionVertex E S) :
       d.vertexGraph.Reachable a b ↔ (v a).1 = (v b).1 := by
-    simp only [d, ExternalInsertionDiagram.vertexGraph, ExternalInsertion.assembleDiagram,
-      ExternalInsertion.assembleFamily, ExternalInsertionDiagram.ofData_pairing]
+    simp only [d, ExternalInsertionDiagram.vertexGraph, ExternalInsertion.assembleDiagram_pairing]
     exact PairingOn.vertexGraph_sigmaCongrRight_transport_reachable_iff
       (fun B => (F B).pairing) e v externalInsertionVertexOfLeg
       (fun _ => externalInsertionVertexOfLeg) h hconnected a b
@@ -305,25 +316,6 @@ theorem ExternalInsertion.assembleDiagram_vertexLabel
     (((ExternalInsertion.interactionEquiv σ) S) (((ExternalInsertion.interactionEquiv σ) S).symm ⟨B, v⟩)).2 = _
   rw [Equiv.apply_symm_apply]
 
-/-- An assembled pairing stays in the specified external block on both
-ends of every pair, and its within-block partner is the original local
-pairing partner. This is the independent-block counterpart of the
-component-restriction partner theorem. -/
-@[simp]
-theorem ExternalInsertion.assembleDiagram_partner
-    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
-    (F : ∀ B : π.parts,
-      ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N ((ExternalInsertion.interactionBlock σ) S B))
-    (B : π.parts)
-    (i : Fin (2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card +
-      ((B : Finset (Fin (2 * E))).card / 2)))) :
-    ((ExternalInsertion.assembleDiagram π heven σ) S F).pairing.partner
-        (((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, i⟩) =
-      ((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, (F B).pairing.partner i⟩ := by
-  simp only [ExternalInsertion.assembleDiagram, ExternalInsertion.assembleFamily,
-    ExternalInsertionDiagram.ofData_pairing, PairingOn.transport_partner,
-    Equiv.apply_symm_apply, PairingOn.sigmaCongrRight_partner]
 
 end
 

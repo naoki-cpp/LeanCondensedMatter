@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ConnectedAssembly
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity
@@ -116,8 +117,8 @@ theorem ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
     · refine ExternalInsertion.restrictComponent_pairing_transport_eq π heven σ S d hfull C B hB
         (F B).pairing (by rw [hsector, hcount]) ?_
       intro i
-      dsimp only [d]
-      apply ExternalInsertion.assembleDiagram_partner
+      simp only [d, ExternalInsertion.assembleDiagram_pairing]
+      rw [Combinatorics.PairingOn.sigmaCongrRight_transport_partner]
     · intro i
       exact ExternalInsertion.componentExternalFamily_eq π heven S d C B hB externalTime i
   let blockOrder := Fintype.equivFin d.vertexGraph.componentPartition.parts

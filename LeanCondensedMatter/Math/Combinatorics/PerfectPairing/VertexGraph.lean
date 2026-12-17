@@ -60,22 +60,25 @@ theorem PairingOn.vertexGraph_adj_iff_of_leg_inclusion
     rw [← hvertex, ← hpartner]
     exact hq
 
-/-- Restricting to all legs incident to a partner-closed vertex set induces its adjacency
-on any compatible reindexing. Vertices with no incident legs need not be removed. -/
-theorem PairingOn.vertexGraph_restrictAlongEquiv_adj_iff
+/-- Restricting to all legs incident to a partner-closed vertex set recovers
+the induced graph under any compatible reindexing. Vertices with no incident
+legs remain vertices of the induced graph. -/
+noncomputable def PairingOn.vertexGraphRestrictAlongEquivIso
     {L K V W : Type*} (P : PairingOn L) (vertex : L → V) (localVertex : K → W)
     {s : Set V} (hs : ∀ p, vertex p ∈ s ↔ vertex (P.partner p) ∈ s)
-    (e : {p // vertex p ∈ s} ≃ K) (f : W → s) (hf : Function.Injective f)
-    (hv : ∀ p, vertex (e.symm p).1 = (f (localVertex p)).1) (u v : W) :
-    ((P.restrictAlongEquiv _ hs e).vertexGraph localVertex).Adj u v ↔
-      (P.vertexGraph vertex).Adj (f u).1 (f v).1 :=
-  P.vertexGraph_adj_iff_of_leg_inclusion _ vertex localVertex _
-    (Subtype.val_injective.comp hf) (fun p => (e.symm p).1) hv
-    (fun p => (P.restrictAlongEquiv_partner_symm_val _ hs e p).symm)
-    (fun p w hp => by
-      let q : {q // vertex q ∈ s} := ⟨p, hp ▸ (f w).2⟩
-      exact ⟨e q, congrArg Subtype.val (e.symm_apply_apply q)⟩)
-    u v
+    (e : {p // vertex p ∈ s} ≃ K) (f : W ≃ s)
+    (hv : ∀ p, vertex (e.symm p).1 = (f (localVertex p)).1) :
+    ((P.restrictAlongEquiv _ hs e).vertexGraph localVertex) ≃g (P.vertexGraph vertex).induce s where
+  toEquiv := f
+  map_rel_iff' := by
+    intro u v
+    exact (P.vertexGraph_adj_iff_of_leg_inclusion _ vertex localVertex _
+      (Subtype.val_injective.comp f.injective) (fun p => (e.symm p).1) hv
+      (fun p => (P.restrictAlongEquiv_partner_symm_val _ hs e p).symm)
+      (fun p w hp => by
+        let q : {q // vertex q ∈ s} := ⟨p, hp ▸ (f w).2⟩
+        exact ⟨e q, congrArg Subtype.val (e.symm_apply_apply q)⟩)
+      u v).symm
 
 /-- Transporting the paired legs and their incident vertices along compatible equivalences
 induces an isomorphism of the pairing vertex graphs. -/
@@ -158,15 +161,10 @@ noncomputable def PairingOn.vertexGraphSigmaCongrRightTransportEmbedding
         vertex (e.symm ⟨c, p⟩) = f.symm ⟨c, localVertex c p⟩ := by
       apply f.injective
       rw [hvertex, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-    have hp (c : ι) (p : L c) :
-        ((PairingOn.sigmaCongrRight P).transport e).partner (e.symm ⟨c, p⟩) =
-          e.symm ⟨c, (P c).partner p⟩ := by
-      rw [PairingOn.transport_partner, Equiv.apply_symm_apply,
-        PairingOn.sigmaCongrRight_partner]
     exact (((PairingOn.sigmaCongrRight P).transport e).vertexGraph_adj_iff_of_leg_inclusion
       (P b) vertex (localVertex b) (fun w => f.symm ⟨b, w⟩)
       (fun _ _ h => eq_of_heq (Sigma.mk.inj_iff.mp (f.symm.injective h)).2)
-      (fun p => e.symm ⟨b, p⟩) (hv b) (hp b)
+      (fun p => e.symm ⟨b, p⟩) (hv b) (PairingOn.sigmaCongrRight_transport_partner P e b)
       (fun leg u h => by
         obtain ⟨⟨c, p⟩, rfl⟩ := e.symm.surjective leg
         rw [hv] at h
@@ -226,6 +224,19 @@ theorem PairingOn.vertexGraph_reachable_partner {Leg Vertex : Type*}
   · exact SimpleGraph.Adj.reachable
       ⟨h, pairing.partner leg, rfl, by rw [pairing.partner_involutive]⟩
 
+
+/-- A split that separates a union of vertex components from its complement
+is respected by the pairs. No valence or finiteness condition is needed. -/
+theorem PairingOn.isSplit_of_vertex_reachable_closed
+    {A L R V : Type*} (P : PairingOn A) (vertex : A → V) (split : L ⊕ R ≃ A)
+    (support : V → Prop)
+    (hclosed : ∀ v w, support v → (P.vertexGraph vertex).Reachable v w → support w)
+    (hleft : ∀ leg, (∃ i : L, split (Sum.inl i) = leg) ↔ support (vertex leg)) :
+    P.IsSplit split := by
+  intro i
+  obtain ⟨j, hj⟩ := (hleft _).2 (hclosed _ _ ((hleft _).1 ⟨i, rfl⟩)
+    (P.vertexGraph_reachable_partner vertex (split (Sum.inl i))).symm)
+  exact ⟨j, hj.symm⟩
 
 /-- Paired legs determine the same connected-component block in the induced vertex graph. -/
 theorem PairingOn.vertexGraph_componentBlock_partner {Leg Vertex : Type*}

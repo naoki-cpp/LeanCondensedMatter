@@ -193,6 +193,26 @@ theorem PairingOn.sigmaCongrRight_transport
         (Equiv.sigmaCongrRight e).symm := by
   rfl
 
+/-- The independent pairing is faithful to all of its local pairings. -/
+theorem PairingOn.sigmaCongrRight_injective {ι : Type*} {β : ι → Type*} :
+    Function.Injective (PairingOn.sigmaCongrRight (β := β)) := by
+  intro P Q h
+  funext i
+  apply PairingOn.ext
+  apply Equiv.ext
+  intro p
+  have hp := congrArg (fun R : PairingOn (Σ j, β j) => R.partner ⟨i, p⟩) h
+  simpa only [PairingOn.sigmaCongrRight_partner, Sigma.mk.injEq, heq_eq_eq, true_and] using hp
+
+/-- After reindexing an independent pairing, the partner of a local
+endpoint is the corresponding reindexed local partner. -/
+theorem PairingOn.sigmaCongrRight_transport_partner
+    {α ι : Type*} {β : ι → Type*}
+    (P : ∀ i, PairingOn (β i)) (e : α ≃ (Σ i, β i)) (i : ι) (p : β i) :
+    ((PairingOn.sigmaCongrRight P).transport e).partner (e.symm ⟨i, p⟩) =
+      e.symm ⟨i, (P i).partner p⟩ := by
+  rw [PairingOn.transport_partner, Equiv.apply_symm_apply, PairingOn.sigmaCongrRight_partner]
+
 /-- Transporting independent fiber pairings to an ambient type preserves the fiber index
 of each partner. -/
 theorem PairingOn.sigmaCongrRight_transport_partner_fst

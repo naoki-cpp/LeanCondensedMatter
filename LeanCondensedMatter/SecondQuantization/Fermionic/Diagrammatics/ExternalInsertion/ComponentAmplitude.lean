@@ -3,7 +3,6 @@ import Mathlib.GroupTheory.OrderOfElement
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.MixedComponentShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.ComponentMixedPairEquiv
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentSign
@@ -86,7 +85,7 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
       (fun B p => mixedShuffle.slotEquiv ⟨B, p⟩)
       (fun B p => Or.inl (by
         apply Prod.ext <;>
-          simp [mixedShuffle, ExternalInsertionDiagram.componentMixedPositionShuffle_slotEquiv_apply,
+          simp [mixedShuffle,
             PairingOn.pairEndpointEquiv_apply, pairEndpointAt,
             d.componentMixedPairEquiv_apply externalTime σ]))
       blockOrder blockOrder.injective).trans ?_
@@ -129,10 +128,10 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
         pairing.interComponentCrossingCount (d.componentMixedPairEquiv externalTime σ) := by
     refine PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter
       pairing localPairing (d.componentMixedPairEquiv externalTime σ)
-      (fun B => d.componentMixedPosition externalTime σ B)
-      (fun B => d.componentMixedPosition_strictMono externalTime σ B) ?_
+      (fun B p => mixedShuffle.slotEquiv ⟨B, p⟩)
+      mixedShuffle.strictMono ?_
     intro B pr
-    apply d.componentMixedPairEquiv_apply
+    rw [d.componentMixedPairEquiv_apply externalTime σ B pr]
   have hparity : pairing.crossingCount % 2 =
       ((∑ B, (localPairing B).crossingCount) +
         mixedShuffle.orderedBlockInversionCount blockOrder) % 2 := by
@@ -145,6 +144,7 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
     hparity
     (fun B pr => by
       rw [d.componentMixedPairEquiv_apply externalTime σ B pr]
+      simp only [ExternalInsertionDiagram.componentMixedPositionShuffle_apply]
       let a := pr.1.1
       let b := pr.1.2
       let fExternal : Fin (2 * d.externalPairCount B) → Fin (2 * E) :=

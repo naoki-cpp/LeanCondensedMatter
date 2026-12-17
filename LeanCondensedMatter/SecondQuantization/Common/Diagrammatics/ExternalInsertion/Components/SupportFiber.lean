@@ -205,23 +205,6 @@ private theorem supportVertex_of_right_leg (h : T ⊆ S)
   rw [externalInsertionSupportLegEquiv_right_interaction]
   exact externalInsertionVertexOfLeg_interactionLeg (E := E) _ l
 
-/-- A split whose left legs are precisely those incident to externally
-supported components is respected by the pairing. No local leg count enters
-the argument: partners always lie in the same graph component. -/
-theorem pairing_isSplit_of_externalComponent
-    {External Internal L R A : Type*}
-    (P : Combinatorics.PairingOn A) (vertex : A → External ⊕ Internal)
-    (split : L ⊕ R ≃ A)
-    (hleft : ∀ leg : A, (∃ i : L, split (Sum.inl i) = leg) ↔
-      ∃ e : External, (P.vertexGraph vertex).Reachable (.inl e) (vertex leg)) :
-    P.IsSplit split := by
-  intro i
-  let leg := split (Sum.inl i)
-  obtain ⟨e, he⟩ := (hleft leg).1 ⟨i, rfl⟩
-  obtain ⟨j, hj⟩ := (hleft (P.partner leg)).2
-    ⟨e, he.trans (P.vertexGraph_reachable_partner vertex leg).symm⟩
-  exact ⟨j, hj.symm⟩
-
 /-- The canonical external-support partition is respected by the ambient pairing. -/
 private theorem ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
@@ -231,8 +214,10 @@ private theorem ExternalInsertionDiagram.pairing_isSplit_externallySupportedInte
   classical
   let U := externallySupportedInteractionPart d.vertexGraph
   let hU : U ⊆ S := externallySupportedInteractionPart_subset d.vertexGraph
-  apply pairing_isSplit_of_externalComponent d.pairing
+  apply d.pairing.isSplit_of_vertex_reachable_closed
     (externalInsertionVertexOfLeg (E := E)) (externalInsertionSupportLegEquiv (E := E) hU)
+    (fun v => ∃ e : Fin (2 * E), d.vertexGraph.Reachable (.inl e) v)
+    (fun _ _ ⟨e, he⟩ h => ⟨e, he.trans h⟩)
   let split := externalInsertionSupportLegEquiv (E := E) hU
   intro leg
   obtain ⟨x, rfl⟩ := split.surjective leg
