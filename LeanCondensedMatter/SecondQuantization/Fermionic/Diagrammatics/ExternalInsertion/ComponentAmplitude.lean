@@ -146,42 +146,15 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
     (fun B pr => by
       rw [d.componentMixedPairEquiv_apply externalTime σ B pr]
       simp only [ExternalInsertionDiagram.componentMixedPositionShuffle_apply]
-      let a := pr.1.1
-      let b := pr.1.2
       let fExternal : Fin (2 * d.externalPairCount B) → Fin (2 * E) :=
         fun e => ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1
       let fInteraction := fun v =>
         ((interactionSector
           (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))).orderIsoOfFin
             rfl v).1
-      have hExternalLabel :
-          d.externalLabel ∘ fExternal = (d.componentOrderedDiagram B).externalLabel := rfl
-      have hExternalTime :
-          externalTime ∘ fExternal = d.componentExternalTime externalTime B := rfl
-      have hVertexLabel :
-          d.vertexLabelSequence ∘ fInteraction =
-            (d.componentOrderedDiagram B).vertexLabelSequence := rfl
-      have hInteractionTime :
-          σ ∘ fInteraction = d.componentInteractionTime σ B := rfl
-      have h :=
-        externalInsertionMixedTimeOrderedAtomicPairValue_map
-          (E₁ := d.externalPairCount B) ε β fExternal fInteraction
-          d.externalLabel externalTime d.vertexLabelSequence σ a b
-      rw [hExternalLabel, hExternalTime, hVertexLabel, hInteractionTime] at h
-      exact h)
-
-end Fermionic
-end SecondQuantization
-
-namespace SecondQuantization
-namespace Fermionic
-
-open Common
-open scoped BigOperators
-
-variable {Mode : Type*}
-
-variable [LinearOrder Mode] [Fintype Mode]
+      exact externalInsertionMixedTimeOrderedAtomicPairValue_map
+        (E₁ := d.externalPairCount B) ε β fExternal fInteraction
+        d.externalLabel externalTime d.vertexLabelSequence σ pr.1.1 pr.1.2)
 
 private theorem ExternalInsertionWickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components
     {E n : ℕ}
@@ -250,22 +223,10 @@ theorem ExternalInsertionWickDiagram.dysonFixedTimeAmplitude_eq_componentExterna
   classical
   have horderPairing :=
     d.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components ε β externalTime σ blockOrder
-  let w := fun q => (-1 : ℂ) * g q
   unfold ExternalInsertionWickDiagram.dysonFixedTimeAmplitude ExternalInsertionWickDiagram.fixedTimeAmplitude
-  change externalInsertionMixedAtomicOrderSign externalTime σ * d.vertexWeight w * _ = _
-  rw [d.vertexWeight_eq_prod_componentOrderedDiagram]
-  calc
-    _ = (∏ B : d.vertexGraph.componentPartition.parts,
-          (d.componentOrderedDiagram B).vertexWeight w) *
-        (externalInsertionMixedAtomicOrderSign externalTime σ *
-          d.mixedPairingValue ε β externalTime σ) := by ring
-    _ = _ := by
-      rw [horderPairing, ← mul_assoc,
-        mul_comm _ (componentExternalOrderSign d blockOrder), mul_assoc, ← Finset.prod_mul_distrib]
-      apply congrArg (fun z : ℂ => componentExternalOrderSign d blockOrder * z)
-      apply Finset.prod_congr rfl
-      intro B _
-      ring
+  rw [mul_right_comm, horderPairing, d.vertexWeight_eq_prod_componentOrderedDiagram]
+  simp only [Finset.prod_mul_distrib]
+  ac_rfl
 
 /-- At arbitrary time assignments, split the connected-component amplitude product into
 externally supported and vacuum components. The residual fermionic regrouping sign is
