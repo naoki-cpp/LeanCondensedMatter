@@ -131,6 +131,17 @@ theorem Pairing.cast_crossingCount {m n : ℕ} (h : m = n)
   cases h
   rfl
 
+/-- Increasing relabellings act on both endpoints directly. No normalization or
+symmetry of the pair kernel is needed. -/
+private def PairingOn.orderedPairEquiv
+    {α β : Type*} [Fintype α] [LinearOrder α] [Fintype β] [LinearOrder β]
+    (source : PairingOn α) (target : PairingOn β) (e : α ≃ β)
+    (hpartner : ∀ p, target.partner (e p) = e (source.partner p))
+    (hmono : StrictMono e) : source.NormalizedPair ≃ target.NormalizedPair :=
+  (e.prodCongr e).subtypeEquiv fun pr =>
+    (source.mem_pairs_map_iff target (OrderEmbedding.ofStrictMono e hmono)
+      hpartner pr.1 pr.2).symm
+
 /-- An order-preserving equivalence that intertwines the **actual**
 perfect-pairing partners preserves the geometric crossing count exactly.
 The induced map on normalized pairs cannot exchange their endpoints,
@@ -141,14 +152,10 @@ theorem PairingOn.crossingCount_eq_of_partnerEquiv_strictMono
     (hpartner : ∀ p, target.partner (e p) = e (source.partner p))
     (hmono : StrictMono e) :
     source.crossingCount = target.crossingCount := by
-  let pairEquiv := source.normalizedPairEquivOfPartnerEquiv target e hpartner
-  have hpair (pr : source.NormalizedPair) :
-      (pairEquiv pr).1 = (e pr.1.1, e pr.1.2) :=
-    source.normalizedPairEquivOfPartnerEquiv_apply_of_strictMono
-      target e hpartner hmono pr
+  let pairEquiv := source.orderedPairEquiv target e hpartner hmono
   rw [target.crossingCount_eq_sum_sum_orientedCrosses_of_equiv pairEquiv]
   exact (source.sum_sum_orientedCrosses_map_eq_crossingCount e hmono
-    (fun p => (pairEquiv p).1) (Equiv.refl _) hpair).symm
+    (fun p => (pairEquiv p).1) (Equiv.refl _) (fun _ => rfl)).symm
 
 /-- An order-preserving equivalence intertwining partners preserves a crossing-weighted
 evaluation with the target kernel pulled back to the source. No condition on the weight base
@@ -161,15 +168,13 @@ theorem PairingOn.evaluation_pow_crossingCount_eq_of_partnerEquiv_strictMono
     (hmono : StrictMono e) (value : β → β → R) :
     source.evaluation (ζ ^ source.crossingCount) (fun a b => value (e a) (e b)) =
       target.evaluation (ζ ^ target.crossingCount) value := by
-  classical
-  have hprod := target.prod_pairs_eq_prod_of_equiv
-    (source.normalizedPairEquivOfPartnerEquiv target e hpartner)
-    value (fun pr : source.NormalizedPair => value (e pr.1.1) (e pr.1.2))
-    (fun pr => by
-      rw [source.normalizedPairEquivOfPartnerEquiv_apply_of_strictMono target e hpartner hmono pr])
-  rw [source.prod_normalizedPair_eq_prod_pairs (fun a b => value (e a) (e b))] at hprod
-  simp only [PairingOn.evaluation]
-  rw [source.crossingCount_eq_of_partnerEquiv_strictMono target e hpartner hmono, hprod]
+  unfold PairingOn.evaluation
+  rw [source.crossingCount_eq_of_partnerEquiv_strictMono target e hpartner hmono,
+    ← source.prod_normalizedPair_eq_prod_pairs (fun a b => value (e a) (e b)),
+    ← target.prod_normalizedPair_eq_prod_pairs value]
+  exact congrArg (ζ ^ target.crossingCount * ·)
+    ((source.orderedPairEquiv target e hpartner hmono).prod_comp
+      (fun pr => value pr.1.1 pr.1.2))
 
 /-- Transport along the inverse of an increasing equivalence preserves the
 crossing-weighted evaluation, with the kernel pulled back along the equivalence. -/
