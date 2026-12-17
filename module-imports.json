@@ -929,6 +929,7 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle"
       ],
       "externalImportCount": 1
@@ -1130,7 +1131,7 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/FamilySlotShuffle.lean",
       "imports": [],
-      "externalImportCount": 6
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition",
