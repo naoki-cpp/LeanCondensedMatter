@@ -3,12 +3,10 @@ import LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Data.Set.PowersetCard
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
-import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum
 
@@ -17,35 +15,25 @@ set_option linter.style.header false
 /-!
 # Support fibers and vacuum-free Dyson series
 
-## Fixed-external Dyson coefficients over support fibers
+The external labels constrain only the vacuum-free factor. At order `m + k`,
+fix the `m` externally supported interactions and the `k` vacuum interactions,
+then sum their shuffles to obtain a product of ordered integrals. The bound
+`0 ≤ β` is used to integrate the strict-order vacuum identity, not to reindex
+the finite sums.
 
-The generic external-support fiber sum applies to arbitrary external field labels. For a
-fixed-external Dyson coefficient, the label constraint is retained on the vacuum-free
-external-bearing factor: the vacuum complement carries no external labels.
-
-This is a finite reindexing of the integrated diagram amplitudes, not yet an analytic
-factorization of the ordered-simplex integrals.
-
-## Vacuum-free arbitrary-external Dyson series
-
-Fixing the size of the external-support slots at interaction order m + k
-separates the sum over diagram fibers into an order-m vacuum-free external
-coefficient and an order-k normalized vacuum coefficient. Summing over all
-support cardinalities gives the Cauchy convolution for Dyson coefficients.
-The corresponding formal Dyson series factors into vacuum-free external
-insertions and the normalized vacuum partition series. Cancelling the
-vacuum factor removes only pure-vacuum components, not disconnected
-components that each meet the external sector.
+Summing over support cardinalities gives the Cauchy product with the normalized
+vacuum partition series. Cancelling that series removes only pure-vacuum
+components; several components meeting the external sector remain possible.
 -/
 
 namespace SecondQuantization
 namespace Fermionic
 
 open Common
+open Combinatorics
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
-open Combinatorics in
 /-- A fixed standardized support fiber is the corresponding binary shuffle
 integral, with the vacuum factor evaluated at correctly oriented pair endpoints.
 This is the bridge from fixed-support integration to the shuffle sum. -/
@@ -70,186 +58,18 @@ private theorem externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuf
           (fun σ => (ExternalInsertionWickDiagram.ofOrderedVacuum q.2).dysonFixedTimeAmplitude
             ε β g (Fin.elim0 : Fin 0 → ℝ) σ)) := by
   classical
+  obtain ⟨p, rfl⟩ := (ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
+    (ExternalLabel := Common.FieldLabel Mode) (InternalLabel := QuarticVertexLabel Mode)
+    (E := E) shuffle).surjective q
   dsimp only
-  let p := (ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
-    (E := E) shuffle).symm q
-  let d := (ExternalInsertionDiagram.externalSupportFiberEquiv
-    (Finset.subset_univ shuffle.leftSlots)).symm p
-  have hd :
-      d.1 = ExternalInsertionDiagram.assembleExternalVacuum
-        (Finset.subset_univ shuffle.leftSlots) p.1.1 p.2 := rfl
-  rw [hd, ExternalInsertionWickDiagram.dysonAmplitude]
+  rw [Equiv.symm_apply_apply, ExternalInsertionWickDiagram.dysonAmplitude]
   apply intervalIntegral.orderedSimplexIntegral_congr
   intro σ
-  have hsplit := externalInsertionAssembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal
+  simp only [SlotShuffle.integrand, ← shuffle.leftSlots_orderEmbOfFin,
+    ← shuffle.sdiffLeftSlots_orderEmbOfFin]
+  exact externalInsertionAssembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal
     ε β g shuffle.leftSlots (show shuffle.leftSlots.card = m by simp)
     shuffle.card_sdiff_leftSlots p.1.1 p.2 externalTime σ
-  rw [hsplit]
-  have hp := (ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
-    (E := E) shuffle).apply_symm_apply q
-  have hpExt :
-      (ExternalInsertionDiagram.vacuumFreeSlotCongrEquiv
-        (standardSlotEquivOfCardEq shuffle.leftSlots (show shuffle.leftSlots.card = m by simp))) p.1 = q.1 :=
-    congrArg Prod.fst hp
-  have hpVac :
-      VertexDiagram.orderedDataEquiv shuffle.sdiffLeftSlotsOrderEquiv p.2 = q.2 :=
-    congrArg Prod.snd hp
-  have hleft :
-      (fun i : Fin m => σ ((shuffle.leftSlots.orderIsoOfFin
-        (show shuffle.leftSlots.card = m by simp) i).1)) =
-      (fun i => σ (shuffle.slotEquiv (Sum.inl i))) :=
-    funext fun i => congrArg σ (shuffle.leftSlots_orderEmbOfFin i)
-  have hright :
-      (fun i : Fin k => σ ((((Finset.univ : Finset (Fin (m + k))) \
-        shuffle.leftSlots).orderIsoOfFin shuffle.card_sdiff_leftSlots i).1)) =
-      (fun i => σ (shuffle.slotEquiv (Sum.inr i))) :=
-    funext fun i => congrArg σ (shuffle.sdiffLeftSlots_orderEmbOfFin i)
-  dsimp only [SlotShuffle.integrand]
-  change ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
-      ((ExternalInsertionDiagram.vacuumFreeSlotCongrEquiv
-        (standardSlotEquivOfCardEq shuffle.leftSlots (show shuffle.leftSlots.card = m by simp))) p.1).1 ε β g externalTime
-        (fun i => σ ((shuffle.leftSlots.orderIsoOfFin
-          (show shuffle.leftSlots.card = m by simp) i).1)) *
-      (ExternalInsertionWickDiagram.ofOrderedVacuum
-        (VertexDiagram.orderedDataEquiv shuffle.sdiffLeftSlotsOrderEquiv p.2)).dysonFixedTimeAmplitude
-          ε β g (Fin.elim0 : Fin 0 → ℝ)
-          (fun i => σ ((((Finset.univ : Finset (Fin (m + k))) \
-            shuffle.leftSlots).orderIsoOfFin shuffle.card_sdiff_leftSlots i).1)) = _
-  rw [hpExt, hpVac, hleft, hright]
-
-
-open Classical in
-/-- Reindex the integrated arbitrary-external Dyson coefficient by the externally supported
-interaction slots and the vacuum-free external / quartic diagram pair. Only the external
-factor carries the fixed-label constraint. -/
-theorem externalInsertionDysonCoefficient_eq_sum_externalSupportFiber
-    {E : ℕ}
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
-    (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
-    externalInsertionDysonCoefficient ε β g externalLabel externalTime n =
-      ∑ T : {T : Finset (Fin n) // T ⊆ Finset.univ},
-        ∑ p : {ext : ExternalInsertionDiagram
-              (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E n T.1 //
-              HasNoVacuumComponent ext.vertexGraph} ×
-              Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
-                ((Finset.univ : Finset (Fin n)) \ T.1),
-          if p.1.1.externalLabel = externalLabel then
-            ExternalInsertionWickDiagram.dysonAmplitude
-              (((ExternalInsertionDiagram.externalSupportFiberEquiv T.2).symm p).1 :
-                ExternalInsertionWickDiagram Mode E n)
-              ε β g externalTime
-          else 0 := by
-  classical
-  have hfixed :
-      (∑ d : FixedExternalInsertionWickDiagram Mode E n externalLabel,
-        d.1.dysonAmplitude ε β g externalTime) =
-        ∑ d : ExternalInsertionWickDiagram Mode E n,
-          if d.externalLabel = externalLabel then
-            d.dysonAmplitude ε β g externalTime
-          else 0 := by
-    rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
-  unfold externalInsertionDysonCoefficient
-  rw [hfixed, ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber]
-  exact Finset.sum_congr rfl (fun T _ =>
-    Finset.sum_congr rfl (fun p _ => rfl))
-
-open Classical in
-/-- Group the external-support fibers by their number of interaction vertices.
-
-This is the fixed-external coefficient in the cardinality coordinates needed for the binary
-external/vacuum slot-shuffle decomposition. No amplitude product is asserted here. -/
-theorem externalInsertionDysonCoefficient_eq_sum_powersetCard_externalSupportFiber
-    {E : ℕ}
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
-    (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
-    externalInsertionDysonCoefficient ε β g externalLabel externalTime n =
-      ∑ m ∈ Finset.range (n + 1),
-        ∑ T ∈ Finset.powersetCard m (Finset.univ : Finset (Fin n)),
-          ∑ p : {ext : ExternalInsertionDiagram
-                (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E n T //
-                HasNoVacuumComponent ext.vertexGraph} ×
-                Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
-                  ((Finset.univ : Finset (Fin n)) \ T),
-            if p.1.1.externalLabel = externalLabel then
-              ExternalInsertionWickDiagram.dysonAmplitude
-                (((ExternalInsertionDiagram.externalSupportFiberEquiv
-                    (Finset.subset_univ T)).symm p).1 :
-                    ExternalInsertionWickDiagram Mode E n)
-                ε β g externalTime
-            else 0 := by
-  classical
-  rw [externalInsertionDysonCoefficient_eq_sum_externalSupportFiber]
-  have regroup (F : Finset (Fin n) → ℂ) :
-      (∑ T : {T : Finset (Fin n) // T ⊆ Finset.univ}, F T.1) =
-        ∑ m ∈ Finset.range (n + 1),
-          ∑ T ∈ Finset.powersetCard m (Finset.univ : Finset (Fin n)), F T := by
-    rw [← Finset.sum_subtype (p := fun T : Finset (Fin n) => T ⊆ Finset.univ)
-      ((Finset.univ : Finset (Fin n)).powerset) (fun T => by simp) F,
-      Finset.sum_powerset, Finset.card_univ, Fintype.card_fin]
-  rw [← regroup]
-
-open Classical in
-/-- Fixing external order `m` and vacuum order `k`, the integrated Dyson-amplitude
-support fibers can be summed in standard coordinates independent of the shuffle.
-
-The external-label constraint and the full integrated amplitude are retained; identifying
-the shuffle sum with a product of separate integrals is the subsequent analytic step. -/
-theorem externalInsertionDysonCoefficient_powersetCard_eq_sum_standardizedSupportShuffle
-    {E : ℕ}
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
-    (externalTime : Fin (2 * E) → ℝ) (m k : ℕ) :
-    (∑ T ∈ Finset.powersetCard m (Finset.univ : Finset (Fin (m + k))),
-      ∑ p : {ext : ExternalInsertionDiagram
-            (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E (m + k) T //
-            HasNoVacuumComponent ext.vertexGraph} ×
-            Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
-              ((Finset.univ : Finset (Fin (m + k))) \ T),
-        if p.1.1.externalLabel = externalLabel then
-          ExternalInsertionWickDiagram.dysonAmplitude
-            (((ExternalInsertionDiagram.externalSupportFiberEquiv
-                (Finset.subset_univ T)).symm p).1 :
-                ExternalInsertionWickDiagram Mode E (m + k))
-            ε β g externalTime
-        else 0) =
-      ∑ shuffle : Combinatorics.SlotShuffle m k,
-        ∑ q : {ext : ExternalInsertionDiagram
-              (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E m
-              (Finset.univ : Finset (Fin m)) //
-              HasNoVacuumComponent ext.vertexGraph} ×
-              Combinatorics.VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k,
-          let d : ExternalInsertionWickDiagram Mode E (m + k) :=
-            ((ExternalInsertionDiagram.externalSupportFiberEquiv
-              (Finset.subset_univ shuffle.leftSlots)).symm
-              ((ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
-                (E := E) shuffle).symm q)).1
-          if d.externalLabel = externalLabel then
-            d.dysonAmplitude ε β g externalTime
-          else 0 := by
-  classical
-  letI : Fintype {T : Finset (Fin (m + k)) // T.card = m} :=
-    inferInstanceAs (Fintype (Set.powersetCard (Fin (m + k)) m))
-  rw [Finset.sum_subtype
-    (p := fun T : Finset (Fin (m + k)) => T.card = m)
-    (Finset.powersetCard m (Finset.univ : Finset (Fin (m + k))))
-    (fun T => by simp)]
-  exact ExternalInsertionDiagram.sum_leftSlotSet_standardizedSupportFiber
-    (F := fun d : ExternalInsertionWickDiagram Mode E (m + k) =>
-      if d.externalLabel = externalLabel then
-        d.dysonAmplitude ε β g externalTime else 0)
-
-end Fermionic
-end SecondQuantization
-
-namespace SecondQuantization
-namespace Fermionic
-
-open Common
-open Combinatorics
-
-variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 open Classical in
 /-- A fixed-external-label vacuum-free diagram sum is the same as the
@@ -274,21 +94,6 @@ theorem sum_vacuumFreeFixedExternalInsertionWickDiagram_eq_sum_if
     ((Equiv.subtypeSubtypeEquivSubtypeInter L V).trans
       ((Equiv.subtypeEquivRight (fun _ => and_comm)).trans
         (Equiv.subtypeSubtypeEquivSubtypeInter V L).symm)) _ _ (fun _ => rfl)
-
-open Classical in
-theorem vacuumFreeExternalInsertionDysonCoefficient_eq_sum_if
-    {E m : ℕ} (ε : Mode → ℝ) (β : ℝ)
-    (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
-    (externalTime : Fin (2 * E) → ℝ) :
-    vacuumFreeExternalInsertionDysonCoefficient ε β g externalLabel externalTime m =
-      ∑ ext : {d : ExternalInsertionWickDiagram Mode E m //
-        HasNoVacuumComponent d.vertexGraph},
-        if ext.1.externalLabel = externalLabel then
-          ext.1.dysonAmplitude ε β g externalTime else 0 := by
-  unfold vacuumFreeExternalInsertionDysonCoefficient
-  exact sum_vacuumFreeFixedExternalInsertionWickDiagram_eq_sum_if
-    externalLabel (fun d => d.dysonAmplitude ε β g externalTime)
 
 /-- The ordinary ordered vacuum coefficient is recovered at the integration boundary. -/
 private theorem orderedQuarticVacuum_dysonAmplitude_eq_orderedContribution
@@ -337,85 +142,45 @@ theorem externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor
           ε β g externalLabel externalTime m *
         PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))) := by
   classical
-  rw [externalInsertionDysonCoefficient_powersetCard_eq_sum_standardizedSupportShuffle]
-  let X := {d : ExternalInsertionWickDiagram Mode E m //
-    HasNoVacuumComponent d.vertexGraph}
-  let Y := Combinatorics.VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k
-  let vacuum : Y → ℂ := fun x =>
-    (ExternalInsertionWickDiagram.ofOrderedVacuum x).dysonAmplitude
-      ε β g (Fin.elim0 : Fin 0 → ℝ)
-  let shuffled : SlotShuffle m k → X → Y → ℂ := fun shuffle ext x =>
-    intervalIntegral.orderedSimplexIntegral (m + k) β
-      (shuffle.integrand
-        (fun σ => ext.1.dysonFixedTimeAmplitude ε β g externalTime σ)
-        (fun σ => (ExternalInsertionWickDiagram.ofOrderedVacuum x).dysonFixedTimeAmplitude
-          ε β g (Fin.elim0 : Fin 0 → ℝ) σ))
+  letI : Fintype {T : Finset (Fin (m + k)) // T.card = m} :=
+    inferInstanceAs (Fintype (Set.powersetCard (Fin (m + k)) m))
+  rw [Finset.sum_subtype
+    (p := fun T : Finset (Fin (m + k)) => T.card = m)
+    (Finset.powersetCard m (Finset.univ : Finset (Fin (m + k))))
+    (fun T => by simp)]
+  refine (ExternalInsertionDiagram.sum_leftSlotSet_standardizedSupportFiber
+    (m := m) (k := k) (F := fun d : ExternalInsertionWickDiagram Mode E (m + k) =>
+      if d.externalLabel = externalLabel then d.dysonAmplitude ε β g externalTime else 0)).trans ?_
+  -- Sum shuffles for each fixed pair before separating the two diagram sums.
+  unfold vacuumFreeExternalInsertionDysonCoefficient
+  rw [Finset.sum_comm, Fintype.sum_prod_type,
+    sum_vacuumFreeFixedExternalInsertionWickDiagram_eq_sum_if
+      externalLabel (fun d => d.dysonAmplitude ε β g externalTime),
+    ← sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
+      (fun _ => dvd_mul_right 2 2) Common.quarticLocalLeg ε β g k, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun ext _ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  let d : ExternalInsertionWickDiagram Mode E m := ext.1
+  let v := ExternalInsertionWickDiagram.ofOrderedVacuum x
   calc
-    (∑ shuffle : SlotShuffle m k,
-      ∑ q : X × Y,
-        let d : ExternalInsertionWickDiagram Mode E (m + k) :=
-          ((ExternalInsertionDiagram.externalSupportFiberEquiv
-            (Finset.subset_univ shuffle.leftSlots)).symm
-            ((ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
-              (E := E) shuffle).symm q)).1
-        if d.externalLabel = externalLabel then
-          d.dysonAmplitude ε β g externalTime else 0) =
-        ∑ shuffle : SlotShuffle m k,
-          ∑ ext : X, ∑ x : Y,
-            if ext.1.externalLabel = externalLabel then
-              shuffled shuffle ext x else 0 := by
-      apply Finset.sum_congr rfl
-      intro shuffle _
-      rw [Fintype.sum_prod_type]
-      apply Finset.sum_congr rfl
-      intro ext _
-      apply Finset.sum_congr rfl
-      intro x _
-      exact if_congr Iff.rfl
+    _ = ∑ shuffle : SlotShuffle m k,
+          if ext.1.externalLabel = externalLabel then
+            intervalIntegral.orderedSimplexIntegral (m + k) β
+              (shuffle.integrand (d.dysonFixedTimeAmplitude ε β g externalTime)
+                (v.dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ)))
+          else 0 :=
+      Finset.sum_congr rfl fun shuffle _ => if_congr Iff.rfl
         (externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
           ε β g shuffle (ext, x) externalTime) rfl
-    _ = ∑ ext : X, ∑ x : Y,
-          ∑ shuffle : SlotShuffle m k,
-            if ext.1.externalLabel = externalLabel then
-              shuffled shuffle ext x else 0 := by
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro ext _
-      rw [Finset.sum_comm]
-    _ = ∑ ext : X, ∑ x : Y,
-          if ext.1.externalLabel = externalLabel then
-            ext.1.dysonAmplitude ε β g externalTime * vacuum x else 0 := by
-      apply Finset.sum_congr rfl
-      intro ext _
-      apply Finset.sum_congr rfl
-      intro x _
-      rw [Finset.sum_ite_irrel, Finset.sum_const_zero]
+    _ = _ := by
+      rw [Finset.sum_ite_irrel, Finset.sum_const_zero, ite_mul, zero_mul,
+        ← orderedQuarticVacuum_dysonAmplitude_eq_orderedContribution ε β hβ g x]
       refine if_congr Iff.rfl ?_ rfl
-      let v := ExternalInsertionWickDiagram.ofOrderedVacuum x
       exact SlotShuffle.sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded
         m k β _ _
-        (ext.1.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g externalTime)
+        (d.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g externalTime)
         (v.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ))
-    _ = (∑ ext : X,
-          if ext.1.externalLabel = externalLabel then
-            ext.1.dysonAmplitude ε β g externalTime else 0) *
-        (∑ x : Y, vacuum x) := by
-      rw [Finset.sum_mul]
-      simp only [Finset.mul_sum, ite_mul, zero_mul]
-    _ = vacuumFreeExternalInsertionDysonCoefficient
-          ε β g externalLabel externalTime m *
-        PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))) := by
-      rw [← vacuumFreeExternalInsertionDysonCoefficient_eq_sum_if,
-        show (∑ x : Y, vacuum x) =
-          PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))) from by
-            calc
-              _ = ∑ x : Y, (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
-                  intervalIntegral.orderedSimplexIntegral k β
-                    (orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x) :=
-                Finset.sum_congr rfl (fun x _ =>
-                  orderedQuarticVacuum_dysonAmplitude_eq_orderedContribution ε β hβ g x)
-              _ = _ := sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
-                (fun _ => dvd_mul_right 2 2) Common.quarticLocalLeg ε β g k]
 
 open Classical in
 /-- The arbitrary-external Dyson coefficient is the Cauchy convolution of
@@ -431,17 +196,38 @@ theorem externalInsertionDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonP
           ε β g externalLabel externalTime m *
           PowerSeries.coeff (n - m) (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))) := by
   classical
-  rw [externalInsertionDysonCoefficient_eq_sum_powersetCard_externalSupportFiber]
-  apply Finset.sum_congr rfl
-  intro m hm
-  have hmn : m ≤ n := by
-    simpa [Nat.lt_succ_iff] using hm
-  let k := n - m
-  have hmk : m + k = n := Nat.add_sub_of_le hmn
-  rw [← hmk]
+  have hfixed :
+      (∑ d : FixedExternalInsertionWickDiagram Mode E n externalLabel,
+        d.1.dysonAmplitude ε β g externalTime) =
+        ∑ d : ExternalInsertionWickDiagram Mode E n,
+          if d.externalLabel = externalLabel then
+            d.dysonAmplitude ε β g externalTime
+          else 0 := by
+    rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
+  unfold externalInsertionDysonCoefficient
+  rw [hfixed, ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber]
+  have regroup (F : Finset (Fin n) → ℂ) :
+      (∑ T : {T : Finset (Fin n) // T ⊆ Finset.univ}, F T.1) =
+        ∑ m ∈ Finset.range (n + 1),
+          ∑ T ∈ Finset.powersetCard m (Finset.univ : Finset (Fin n)), F T := by
+    rw [← Finset.sum_subtype (p := fun T : Finset (Fin n) => T ⊆ Finset.univ)
+      ((Finset.univ : Finset (Fin n)).powerset) (fun T => by simp) F,
+      Finset.sum_powerset, Finset.card_univ, Fintype.card_fin]
+  refine (regroup (fun T =>
+    ∑ p : {ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
+        (QuarticVertexLabel Mode) E n T // HasNoVacuumComponent ext.vertexGraph} ×
+        VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4) (Finset.univ \ T),
+      if p.1.1.externalLabel = externalLabel then
+        ExternalInsertionWickDiagram.dysonAmplitude
+          ((ExternalInsertionDiagram.externalSupportFiberEquiv (Finset.subset_univ T)).symm p).1
+          ε β g externalTime
+      else 0)).trans ?_
+  refine Finset.sum_congr rfl fun m hm => ?_
+  have hmn : m ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm)
+  rw [← Nat.add_sub_of_le hmn]
   simpa only [Nat.add_sub_cancel_left] using
     (externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor
-      ε β hβ g externalLabel externalTime m k)
+      ε β hβ g externalLabel externalTime m (n - m))
 
 /-- The full arbitrary-external Dyson series is the product of its vacuum-free
 part and the normalized vacuum partition series. -/
