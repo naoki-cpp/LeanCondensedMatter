@@ -50,12 +50,9 @@ theorem grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum
         FieldLabel.exchangeValue .boson C₁ (l[(j : ℕ)]'j.isLt) *
           grandCanonicalGibbsExpectation ε β μ (orderedProduct (l.eraseIdx j)) := by
   simp only [operatorPeelSum, ScalarExchange.peelSum, one_pow, one_mul]
-  erw [grandCanonicalGibbsExpectation_sum_of_summable ε β μ
-    (fun j : Fin l.length =>
-      FieldLabel.exchangeValue .boson C₁ (l[(j : ℕ)]'j.isLt) • orderedProduct (l.eraseIdx j))
-    (fun j => (grandCanonicalGibbsDomain ε β μ).smul_mem _ (herase j))]
-  simp only [grandCanonicalGibbsExpectation, LinearMap.comp_smul,
-    Finsupp.tsumTrace_smul, mul_div_assoc]
+  exact grandCanonicalGibbsExpectation_sum_smul_of_summable ε β μ
+    (fun j : Fin l.length => FieldLabel.exchangeValue .boson C₁ (l[(j : ℕ)]'j.isLt))
+    (fun j => orderedProduct (l.eraseIdx j)) herase
 
 /-- Bosonic CCR exchange plus KMS rotation solves the wrapped term with factor `q / (q - 1)`. -/
 theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum

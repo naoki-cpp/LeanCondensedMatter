@@ -7,6 +7,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs
+import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField
 
 set_option linter.style.header false
 
@@ -33,7 +34,7 @@ variable {Mode : Type*}
 
 /-- The actual arbitrary-occupation-space Dyson coefficient of a finitely supported bosonic field-vertex
 interaction is a finite sum over support-valued vertex-label sequences. Each summand is a static
-bare operator product multiplied by its scalar ordered-simplex Dyson coefficient.
+ordered field word multiplied by its scalar ordered-simplex Dyson coefficient.
 
 The ambient mode type need not be finite, and no infinite Gibbs sum/integral interchange is used. -/
 theorem dysonCoeff_fieldInteractionOn_eq_sum
@@ -45,15 +46,19 @@ theorem dysonCoeff_fieldInteractionOn_eq_sum
         ∑ q : Fin n → ↥support,
           Common.dysonSequenceCoeff (Common.vertexTimeFactor ε legs) g
               (fun i => (q i : Label)) t •
-            Common.orderedOperatorProduct (Common.fieldVertexOperator create annihilate legs)
-              (fun i => (q i : Label)) := by
-  exact Common.dysonCoeff_finset_sum_smul_eq_sum_sequences (freeEigenvalue ε)
-    (Common.fieldVertexOperator create annihilate legs) support
-    (Common.vertexTimeFactor ε legs) g
-    (Common.continuous_vertexTimeFactor ε legs)
-    (fun τ q => Common.heisenbergEvolve_fieldProduct (freeEigenvalue ε) ε
-      create annihilate legs q τ
-      (imaginaryTimeEvolve_create ε τ) (imaginaryTimeEvolve_annihilate ε τ))
+            FreeThermalField.orderedProduct
+              (List.ofFn fun i => List.ofFn (legs (q i : Label))).flatten := by
+  intro n t
+  simpa only [fieldInteractionOn, FreeThermalField.orderedProduct, List.map_flatten,
+    List.prod_flatten, List.map_ofFn, Function.comp_def, FreeThermalField.operator,
+    fieldVertexOperator, orderedOperatorProduct] using
+    Common.dysonCoeff_finset_sum_smul_eq_sum_sequences (freeEigenvalue ε)
+      (Common.fieldVertexOperator create annihilate legs) support
+      (Common.vertexTimeFactor ε legs) g
+      (Common.continuous_vertexTimeFactor ε legs)
+      (fun τ q => Common.heisenbergEvolve_fieldProduct (freeEigenvalue ε) ε
+        create annihilate legs q τ
+        (imaginaryTimeEvolve_create ε τ) (imaginaryTimeEvolve_annihilate ε τ)) n t
 
 /-- Every finitely supported bosonic field interaction belongs to the free-Gibbs domain. -/
 theorem fieldInteractionOn_mem_grandCanonicalGibbsDomain
@@ -73,6 +78,24 @@ theorem fieldInteractionOn_mem_grandCanonicalGibbsDomain
         Common.orderedOperatorProduct] using
         (FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs
           (List.ofFn (legs q))))
+
+/-- Every finite Dyson coefficient of a finitely supported field-vertex interaction belongs to the
+free-Gibbs domain. This is proved coefficientwise from the finite vertex-sequence expansion and does
+not exchange the infinite Gibbs sum with the recursive Dyson integral. -/
+theorem dysonCoeff_fieldInteractionOn_mem_grandCanonicalGibbsDomain
+    {Label : Type*} {width : Label → ℕ}
+    (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
+    (support : Finset (Label))
+    (ε : Mode → ℝ) (β μ : ℝ)
+    (hs : QuantumTheory.EigenbasisGibbsSummable (freeEigenvalue (fun i => ε i - μ)) β)
+    (g : Label → ℂ) (n : ℕ) (t : ℝ) :
+    Common.dysonCoeff (freeEigenvalue ε) (Common.fieldInteractionOn support create annihilate legs g) n t ∈
+      grandCanonicalGibbsDomain ε β μ := by
+  classical
+  rw [dysonCoeff_fieldInteractionOn_eq_sum legs support ε g n t]
+  exact Submodule.sum_mem (grandCanonicalGibbsDomain ε β μ) fun q _ =>
+    (grandCanonicalGibbsDomain ε β μ).smul_mem _
+      (FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hs _)
 
 end
 end Bosonic

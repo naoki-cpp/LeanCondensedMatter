@@ -46,7 +46,7 @@ nor a static Kubo–Bastin identification or disorder limit follows.
 
 ## Bosonic line
 
-For arbitrary modes with a convergent free grand partition sum, [fixed-order Gibbs summability](../../LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/DysonDiagramExpansion/Pairing.lean)
+For arbitrary modes with a convergent free grand partition sum, [fixed-order Gibbs summability](../../LeanCondensedMatter/SecondQuantization/Bosonic/Perturbation/FieldDysonExpansion.lean)
 allows finite label support, arbitrary widths and any imaginary-time endpoint `τ ∈ ℝ`. The [connected logarithm](../../LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/LinkedCluster.lean)
 uses a finite label type, even widths and `τ = β`. For the normalized formal
 series `Z`, the connected sum equals `n! [λⁿ] log Z` even at order zero.
