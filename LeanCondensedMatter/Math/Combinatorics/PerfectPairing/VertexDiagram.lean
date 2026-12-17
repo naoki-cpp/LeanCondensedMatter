@@ -294,7 +294,7 @@ theorem componentOrderedPairEquiv_apply [∀ a, Fintype (Leg a)]
     (d.componentOrderedPairEquiv orders shuffle ⟨B, pr⟩).1 =
       (d.componentOrderedLegEquiv orders shuffle ⟨B, pr.1.1⟩,
         d.componentOrderedLegEquiv orders shuffle ⟨B, pr.1.2⟩) :=
-  rfl
+  (rfl)
 
 /-- Every even local leg fiber contributes zero inter-component crossing parity.
 The global ordered pairing therefore has the parity of its component pairings. -/
