@@ -154,7 +154,7 @@ theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_peel
     apply sub_ne_zero.mpr
     simpa using (C.kmsFactor_ne_zetaInt_iff .fermion (fun i => ε i - μ) β).mpr (by simp)
   rw [grandCanonicalGibbsExpectation, operatorProduct_cons]
-  simpa only [sub_neg_eq_add] using
+  simpa only [sub_neg_eq_add, operatorProduct] using
     ScalarExchange.eq_ratio_mul_of_exchange_rotation hpeel hkms hden
 
 /-- The completed Gibbs two-point function is the common free contraction, including
