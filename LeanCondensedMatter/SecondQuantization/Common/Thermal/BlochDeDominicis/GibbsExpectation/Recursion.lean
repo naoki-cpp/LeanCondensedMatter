@@ -65,6 +65,30 @@ theorem finiteGibbsExpectation_comp_eq_div_of_qCommutator (energy : Config → �
   simpa [Fin.sum_univ_one, show finiteGibbsExpectation energy β 1 = 1 from
     finiteGibbsExpectation_id energy β] using h
 
+/-- The wrapped exchange denominator is the two-point denominator whenever
+`ζ ^ (m + 1) = ζ`. Only the head operator needs the exchange and rotation hypotheses. -/
+private theorem finiteGibbsExpectation_firstPair {m : ℕ} (energy : Config → ℝ) (β q : ℝ)
+    (ζ : ℂ) (A : Module.End ℂ (AlgebraicFock Config))
+    (tail : Fin (m + 1) → Module.End ℂ (AlgebraicFock Config)) (c : Fin (m + 1) → ℂ)
+    (hA : heisenbergEvolve energy (-β) A = Complex.exp ((q * (-β) : ℝ) : ℂ) • A)
+    (hc : ∀ j, ScalarExchange.qCommutator ζ A (tail j) = c j • 1)
+    (hz : ζ ^ (m + 1) = ζ) (hne : 1 - ζ * Complex.exp ((q * β : ℝ) : ℂ) ≠ 0) :
+    finiteGibbsExpectation energy β (A * (List.ofFn tail).prod) =
+      ∑ j : Fin (m + 1), ζ ^ (j : ℕ) * finiteGibbsExpectation energy β (A * tail j) *
+        finiteGibbsExpectation energy β (List.ofFn (fun i => tail (j.succAbove i))).prod := by
+  let t := fun i => (tail i, c i)
+  have h := finiteGibbsExpectation_peel_indexed energy β q ζ A (List.ofFn t) hA
+    (List.forall_mem_ofFn_iff.mpr hc) (by simpa only [List.length_ofFn, hz] using hne)
+  rw [show ζ ^ (List.ofFn t).length = ζ by simpa using hz, div_eq_inv_mul] at h
+  apply Eq.trans (by simpa only [List.map_ofFn, Function.comp_def, t] using h)
+  simpa only [List.map_ofFn, Function.comp_def, t] using!
+    BlochDeDominicis.indexedPeel_sum_eq_firstPair ζ _ Prod.snd
+      (fun p => finiteGibbsExpectation energy β (A * p.1))
+      (fun l => finiteGibbsExpectation energy β (l.map Prod.fst).prod) t (fun j => by
+        rw [← div_eq_inv_mul]
+        exact (finiteGibbsExpectation_comp_eq_div_of_qCommutator energy β q ζ
+          (c j) A (tail j) hA (hc j) hne).symm)
+
 /-- Four-point Wick expansion assuming exchange relations only with the first operator. -/
 theorem finiteGibbsExpectation_four_point (energy : Config → ℝ) (β q1 : ℝ)
     (ζ c12 c13 c14 : ℂ)
@@ -85,23 +109,11 @@ theorem finiteGibbsExpectation_four_point (energy : Config → ℝ) (β q1 : ℝ
           finiteGibbsExpectation energy β (C2 * C4) +
         finiteGibbsExpectation energy β (C1 * C4) *
           finiteGibbsExpectation energy β (C2 * C3) := by
-  have hζ3 : ζ ^ 3 = ζ := by rw [pow_succ, hζ2, one_mul]
-  have hpeel := finiteGibbsExpectation_peel_indexed energy β q1 ζ C1
-    [(C2, c12), (C3, c13), (C4, c14)] hC1
-    (by
-      intro p hp
-      fin_cases hp
-      · exact hcomm12
-      · exact hcomm13
-      · exact hcomm14)
-    (by simpa [hζ3] using hne)
-  have pair := fun c B h =>
-    finiteGibbsExpectation_comp_eq_div_of_qCommutator energy β q1 ζ c C1 B hC1 h hne
-  rw [pair c12 C2 hcomm12, pair c13 C3 hcomm13, pair c14 C4 hcomm14]
-  convert hpeel using 1
-  · simp
-  · simp [Fin.sum_univ_succ, hζ3, hζ2]
-    ring
+  have hc (j : Fin 3) : ScalarExchange.qCommutator ζ C1 (![C2,C3,C4] j) =
+      ![c12,c13,c14] j • 1 := by fin_cases j <;> first | exact hcomm12 | exact hcomm13 | exact hcomm14
+  have h := finiteGibbsExpectation_firstPair energy β q1 ζ C1 _ _ hC1 hc
+    (by rw [pow_succ, hζ2, one_mul]) hne
+  simpa [Fin.sum_univ_succ, List.ofFn_succ, Fin.succAbove, hζ2, add_assoc] using h
 
 end
 
@@ -138,22 +150,8 @@ noncomputable def finiteGibbsExpectationRecursion (s : Statistics)
     obtain ⟨q, hC, hne, hcomm⟩ := h 0 (by simp; omega)
     choose c hcomm0 using fun j : Fin (2 * m + 1) => hcomm j.succ j.succ_pos
     rw [List.ofFn_succ, List.prod_cons]
-    let tail := fun i : Fin (2 * m + 1) => (C i.succ, c i)
-    have hzl : (s.zetaInt : ℂ) ^ (List.ofFn tail).length = (s.zetaInt : ℂ) := by
-      simpa using zetaInt_pow_eq_of_mod_two_eq s (a := 2 * m + 1) (b := 1) (by omega)
-    have hpeel := finiteGibbsExpectation_peel_indexed energy β q (s.zetaInt : ℂ)
-      (C 0) (List.ofFn tail) hC
-      (List.forall_mem_ofFn_iff.mpr hcomm0) (by rw [hzl]; exact hne)
-    rw [hzl, div_eq_inv_mul] at hpeel
-    have hfirst := indexedPeel_sum_eq_firstPair (s.zetaInt : ℂ)
-      (1 - (s.zetaInt : ℂ) * Complex.exp ((q * β : ℝ) : ℂ))⁻¹ Prod.snd
-      (fun p => finiteGibbsExpectation energy β (C 0 * p.1))
-      (fun rest => finiteGibbsExpectation energy β (rest.map Prod.fst).prod)
-      tail (fun j => by
-        rw [← div_eq_inv_mul]
-        exact (finiteGibbsExpectation_comp_eq_div_of_qCommutator energy β q (s.zetaInt : ℂ)
-          (c j) (C 0) (C j.succ) hC (hcomm0 j) hne).symm)
-    simpa only [List.map_ofFn, Function.comp_def, tail] using! hpeel.trans hfirst
+    exact finiteGibbsExpectation_firstPair energy β q _ (C 0) _ c hC hcomm0
+      (by simpa using zetaInt_pow_eq_of_mod_two_eq s (a := 2 * m + 1) (b := 1) (by omega)) hne
 
 open Combinatorics
 
