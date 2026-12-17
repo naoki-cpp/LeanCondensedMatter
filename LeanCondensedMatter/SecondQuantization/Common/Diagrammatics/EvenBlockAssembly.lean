@@ -1,20 +1,6 @@
-import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
-import LeanCondensedMatter.Math.Combinatorics.Order.Finite
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction
 import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
-import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
-import Mathlib.Logic.Equiv.Sum
-import Mathlib.Order.Partition.Finpartition
-import Mathlib.Data.Finset.Sort
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Restriction
-import Mathlib.Logic.Equiv.Basic
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 
 set_option linter.style.header false
 
@@ -32,6 +18,67 @@ namespace SecondQuantization
 namespace Common
 
 open Combinatorics
+
+section Assignment
+
+variable {External Internal : Type*} [Fintype External] [Fintype Internal]
+  [DecidableEq External] [DecidableEq Internal]
+
+variable (π : Finpartition (Finset.univ : Finset External)) (owner : Internal → π.parts)
+
+/-- Extend each external vertex's block label by the assigned internal labels. -/
+noncomputable def externalBlockOwner : External ⊕ Internal → π.parts :=
+  Sum.elim (fun e => ⟨π.part e, π.part_mem.2 (Finset.mem_univ e)⟩) owner
+
+/-- An assignment recovers the full component partition exactly when it matches the
+external partition and the external support of each internal vertex. In particular,
+each assigned block is nonempty, so no vacuum component can be hidden by projection. -/
+theorem componentPartition_eq_externalBlockOwner_fibers_iff (G : SimpleGraph (External ⊕ Internal)) :
+    G.componentPartition = Finpartition.fibers (externalBlockOwner π owner) ↔
+      G.componentPartitionAlong Sum.inl = π ∧
+      ∀ v, (G.componentBlock (.inr v)).toLeft = (owner v).1 := by
+  constructor
+  · intro h
+    have proj (v : External ⊕ Internal) :
+        (G.componentBlock v).toLeft = (externalBlockOwner π owner v).1 := by
+      ext e
+      rw [Finset.mem_toLeft, SimpleGraph.componentBlock, h, Finpartition.mem_fibers_part,
+        eq_comm, Subtype.ext_iff]
+      exact π.part_eq_iff_mem (externalBlockOwner π owner v).2
+    refine ⟨Finpartition.eq_of_part_eq_on _ _ fun e _ => ?_, fun v => proj (.inr v)⟩
+    rw [componentPartitionAlong_inl_part, proj]
+    rfl
+  · rintro ⟨hext, hint⟩
+    have proj (v : External ⊕ Internal) :
+        (G.componentBlock v).toLeft = (externalBlockOwner π owner v).1 := by
+      cases v with
+      | inl e => rw [← componentPartitionAlong_inl_part, hext]; rfl
+      | inr i => exact hint i
+    refine Finpartition.eq_of_part_eq_on _ _ fun v _ => ?_
+    ext w
+    rw [Finpartition.mem_fibers_part, Subtype.ext_iff, ← proj v, ← proj w]
+    change w ∈ G.componentBlock v ↔ _
+    rw [← G.componentBlock_eq_iff_mem (G.componentBlock_mem_componentPartition v), eq_comm]
+    refine ⟨congrArg Finset.toLeft, fun h => ?_⟩
+    have hn := π.ne_bot (externalBlockOwner π owner v).2
+    rw [← proj v] at hn
+    obtain ⟨e, he⟩ := Finset.nonempty_iff_ne_empty.mpr hn
+    exact G.componentPartition.eq_of_mem_parts (G.componentBlock_mem_componentPartition v)
+      (G.componentBlock_mem_componentPartition w) (Finset.mem_toLeft.mp he)
+      (Finset.mem_toLeft.mp (h ▸ he))
+
+/-- A component assignment cannot leave any internal vertex in a vacuum component. -/
+theorem hasNoVacuumComponent_of_externalBlockOwner_fibers
+    (G : SimpleGraph (External ⊕ Internal)) (h : G.componentPartition = Finpartition.fibers (externalBlockOwner π owner)) :
+    HasNoVacuumComponent G := by
+  apply (hasNoVacuumComponent_iff_reachable_internal G).2
+  intro v
+  obtain ⟨e, he⟩ := Finset.nonempty_iff_ne_empty.mpr (π.ne_bot (owner v).2)
+  refine ⟨e, (G.mem_componentBlock _ _).1 (Finset.mem_toLeft.mp ?_)⟩
+  rw [((componentPartition_eq_externalBlockOwner_fibers_iff π owner G).mp h).2]
+  exact he
+
+end Assignment
 
 variable {r E N : ℕ}
 
@@ -119,8 +166,7 @@ theorem ComponentAssembly.blockLegEmbedding_strictMono (S : Finset (Fin N))
         ((B : Finset (Fin (2 * E))).card / 2))) =>
       ((ComponentAssembly.legEquiv (r := r) π heven σ) S).symm ⟨B, p⟩) := by
   classical
-  let T := (ComponentAssembly.interactionBlock σ) S B
-  have hTS : T ⊆ S := fun _ hv => (Finset.mem_filter.mp hv).1
+  have hTS : ComponentAssembly.interactionBlock σ S B ⊆ S := fun _ hv => (Finset.mem_filter.mp hv).1
   refine FiniteIndex.singletonBlockMap_strictMono (r := r) hTS
     (fun p => ((ComponentAssembly.legEquiv (r := r) π heven σ) S).symm ⟨B, p⟩)
     (fun e => (ComponentAssembly.sourceEquiv π heven).symm ⟨B, e⟩) ?_ ?_ ?_
@@ -178,14 +224,11 @@ theorem ComponentAssembly.assembleDiagram_pairing
 /-- The prescribed layout identifies precisely those vertices whose block indices agree. -/
 private theorem ComponentAssembly.layout_iff_reachable (S : Finset (Fin N))
     (G : SimpleGraph (Fin (2 * E) ⊕ ↥S)) :
-    G.componentPartition = assignedVertexPartition π (ComponentAssembly.interactionOwner σ S) ↔
+    G.componentPartition = Finpartition.fibers (externalBlockOwner π (ComponentAssembly.interactionOwner σ S)) ↔
       ∀ a b, G.Reachable a b ↔ (ComponentAssembly.vertexEquiv π heven σ S a).1 =
         (ComponentAssembly.vertexEquiv π heven σ S b).1 := by
-  have memPart (a b) : b ∈ G.componentPartition.part a ↔ G.Reachable a b :=
-    (G.mem_componentBlock a b).trans G.reachable_comm
-  simp only [ComponentAssembly.vertexEquiv_fst, ← mem_assignedVertexPartition_part, ← memPart]
-  exact ⟨fun h _ _ => h ▸ Iff.rfl, fun h =>
-    Finpartition.eq_of_part_eq_on _ _ fun a _ => Finset.ext (h a)⟩
+  simp only [ComponentAssembly.vertexEquiv_fst]
+  exact G.componentPartition_eq_fibers_iff _
 
 /-- Connected local pairings recover the prescribed full vertex partition.
 The graph argument uses the general pairing-fiber embedding directly. -/
@@ -196,7 +239,7 @@ theorem ComponentAssembly.componentPartition_assembleDiagram
         (B.1.card / 2) N (ComponentAssembly.interactionBlock σ S B))
     (hconnected : ∀ B, (F B).vertexGraph.Preconnected) :
     (ComponentAssembly.assembleDiagram π heven σ S F).vertexGraph.componentPartition =
-      assignedVertexPartition π (ComponentAssembly.interactionOwner σ S) := by
+      Finpartition.fibers (externalBlockOwner π (ComponentAssembly.interactionOwner σ S)) := by
   apply (ComponentAssembly.layout_iff_reachable π heven σ S _).2
   simp only [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered] at hconnected ⊢
   rw [ComponentAssembly.assembleDiagram_pairing]
@@ -214,10 +257,9 @@ theorem ComponentAssembly.assembleDiagram_externalLabel
     (B : π.parts)
     (i : Fin (2 * ((B : Finset (Fin (2 * E))).card / 2))) :
     ((ComponentAssembly.assembleDiagram π heven σ) S F).externalLabel
-        ((ComponentAssembly.sourceEquiv π heven).symm ⟨B, i⟩) = (F B).externalLabel i := by
-  change (F ((ComponentAssembly.sourceEquiv π heven) ((ComponentAssembly.sourceEquiv π heven).symm ⟨B, i⟩)).1).externalLabel
-    ((ComponentAssembly.sourceEquiv π heven) ((ComponentAssembly.sourceEquiv π heven).symm ⟨B, i⟩)).2 = _
-  rw [Equiv.apply_symm_apply]
+        ((ComponentAssembly.sourceEquiv π heven).symm ⟨B, i⟩) = (F B).externalLabel i :=
+  congrArg (fun p : Σ B : π.parts, Fin (2 * (B.1.card / 2)) => (F p.1).externalLabel p.2)
+    ((ComponentAssembly.sourceEquiv π heven).apply_symm_apply ⟨B, i⟩)
 
 /-- The assembled interaction labels are exactly the independently
 specified block labels, at their original ambient interaction vertices. -/
@@ -229,24 +271,15 @@ theorem ComponentAssembly.assembleDiagram_vertexLabel
         ((B : Finset (Fin (2 * E))).card / 2) N ((ComponentAssembly.interactionBlock σ) S B))
     (B : π.parts) (v : ↥((ComponentAssembly.interactionBlock σ) S B)) :
     ((ComponentAssembly.assembleDiagram π heven σ) S F).vertexLabel
-        (((ComponentAssembly.interactionEquiv σ) S).symm ⟨B, v⟩) = (F B).vertexLabel v := by
-  change (F (((ComponentAssembly.interactionEquiv σ) S) (((ComponentAssembly.interactionEquiv σ) S).symm ⟨B, v⟩)).1).vertexLabel
-    (((ComponentAssembly.interactionEquiv σ) S) (((ComponentAssembly.interactionEquiv σ) S).symm ⟨B, v⟩)).2 = _
-  rw [Equiv.apply_symm_apply]
+        (((ComponentAssembly.interactionEquiv σ) S).symm ⟨B, v⟩) = (F B).vertexLabel v :=
+  congrArg (fun p : Σ B : π.parts, ↥(ComponentAssembly.interactionBlock σ S B) => (F p.1).vertexLabel p.2)
+    ((ComponentAssembly.interactionEquiv σ S).apply_symm_apply ⟨B, v⟩)
 
-
-end
-
-section
-
-variable (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
-    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
-    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N)
 
 /-- An assigned component is exactly the fiber of its external block. -/
 private theorem ComponentAssembly.mem_component_iff_vertexOwner
     (S : Finset (Fin N)) (G : SimpleGraph ((Fin (2 * E) ⊕ ↥S)))
-    (hpart : G.componentPartition = assignedVertexPartition π (ComponentAssembly.interactionOwner σ S))
+    (hpart : G.componentPartition = Finpartition.fibers (externalBlockOwner π (ComponentAssembly.interactionOwner σ S)))
     (C : G.componentPartition.parts) (B : π.parts) (hB : C.1.toLeft = B.1)
     (v : (Fin (2 * E) ⊕ ↥S)) :
     v ∈ C.1 ↔ externalBlockOwner π (ComponentAssembly.interactionOwner σ S) v = B := by
@@ -254,25 +287,19 @@ private theorem ComponentAssembly.mem_component_iff_vertexOwner
   have hCe : Sum.inl e ∈ C.1 := Finset.mem_toLeft.mp (hB.symm ▸ he)
   have howner : externalBlockOwner π (ComponentAssembly.interactionOwner σ S) (.inl e) = B :=
     Subtype.ext ((π.part_eq_iff_mem B.2).2 he)
-  rw [← G.componentPartition.part_eq_of_mem C.2 hCe, hpart, mem_assignedVertexPartition_part,
+  rw [← G.componentPartition.part_eq_of_mem C.2 hCe, hpart, Finpartition.mem_fibers_part,
     howner, eq_comm]
 
 /-- The interaction sector is the fiber assigned to the component's external block. -/
 theorem ComponentAssembly.componentInteractionSector_eq
     (S : Finset (Fin N)) (G : SimpleGraph ((Fin (2 * E) ⊕ ↥S)))
-    (hpart : G.componentPartition = assignedVertexPartition π (ComponentAssembly.interactionOwner σ S))
+    (hpart : G.componentPartition = Finpartition.fibers (externalBlockOwner π (ComponentAssembly.interactionOwner σ S)))
     (C : G.componentPartition.parts) (B : π.parts) (hB : C.1.toLeft = B.1) :
     interactionSector C.1 = ComponentAssembly.interactionBlock σ S B :=
   interactionSector_eq_filter C.1 (fun v => (σ.slotEquiv.symm v).1 = B) fun v =>
     ComponentAssembly.mem_component_iff_vertexOwner π σ S G hpart C B hB (.inr v)
 
-/-- Independent block assembly is **injective on the complete labelled
-diagram data**: all local external labels, interaction labels and pairing
-partners can be recovered from the assembled diagram.
-
-This is the essential inverse-information statement for arbitrary external
-partitions, separate from the remaining proof that connected local diagrams
-produce exactly the prescribed graph component partition. -/
+/-- Independent block assembly retains labels and pairing partners. -/
 private theorem ComponentAssembly.assembleDiagram_injective
     {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N)) :
     Function.Injective (ComponentAssembly.assembleDiagram (r := r) (ExternalLabel := ExternalLabel)
@@ -314,7 +341,7 @@ theorem ComponentAssembly.restrictComponent_pairing_transport_eq
     {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)
     (hpart : d.vertexGraph.componentPartition =
-      assignedVertexPartition π (ComponentAssembly.interactionOwner σ S))
+      Finpartition.fibers (externalBlockOwner π (ComponentAssembly.interactionOwner σ S)))
     (C : d.vertexGraph.componentPartition.parts) (B : π.parts)
     (hB : C.1.toLeft = B.1)
     (P : Pairing (r * ((ComponentAssembly.interactionBlock σ) S B).card + B.1.card / 2))
@@ -344,13 +371,9 @@ theorem ComponentAssembly.restrictComponent_pairing_transport_eq
       rw [Equiv.apply_symm_apply])
     have ho : (d.componentLegShuffle.slotEquiv.symm l).1 = C :=
       Subtype.ext ((d.vertexGraph.componentBlock_eq_iff_mem C.2 _).2 hl)
-    let e := d.componentLegShuffle.ownerFiberEquiv C
-    refine ⟨k (e ⟨l, ho⟩), ?_⟩
-    rw [Equiv.symm_apply_apply]
-    exact congrArg Subtype.val (e.symm_apply_apply ⟨l, ho⟩)
-  apply PairingOn.ext
-  apply Equiv.ext
-  intro i
+    let y := (d.componentLegShuffle.ownerFiberEquiv C).symm_apply_apply ⟨l, ho⟩
+    exact ⟨k _, (congrArg Subtype.val y : _ = l)⟩
+  refine PairingOn.ext (Equiv.ext fun i => ?_)
   apply hm.injective
   dsimp only
   rw [PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply,
@@ -370,14 +393,14 @@ abbrev ComponentAssembly.ConnectedBlockFamily
 
 /-- The independent families of a fixed layout enumerate precisely the
 physical vacuum-free diagrams with that full vertex partition. -/
-noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
+private noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
     {ExternalLabel InternalLabel : Type*} :
     ComponentAssembly.ConnectedBlockFamily (r := r) (ExternalLabel := ExternalLabel)
           (InternalLabel := InternalLabel) π σ ≃
       {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N
           (Finset.univ : Finset (Fin N)) //
         d.vertexGraph.componentPartition =
-          assignedVertexPartition π (ComponentAssembly.interactionOwner σ Finset.univ)} := by
+          Finpartition.fibers (externalBlockOwner π (ComponentAssembly.interactionOwner σ Finset.univ))} := by
   classical
   let S : Finset (Fin N) := Finset.univ
   refine Equiv.ofBijective
@@ -385,13 +408,10 @@ noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
       ComponentAssembly.componentPartition_assembleDiagram π heven σ S (fun B => (F B).1) (fun B => (F B).2)⟩) ?_
   constructor
   · intro F G h
-    have hd :
-        (ComponentAssembly.assembleDiagram π heven σ) S (fun B => (F B).1) =
-          (ComponentAssembly.assembleDiagram π heven σ) S (fun B => (G B).1) :=
-      congrArg Subtype.val h
-    have hf := (ComponentAssembly.assembleDiagram_injective π heven σ) S hd
     funext B
-    exact Subtype.ext (congrFun hf B)
+    apply Subtype.ext
+    exact congrFun (ComponentAssembly.assembleDiagram_injective π heven σ S
+      (a₁ := fun B => (F B).1) (a₂ := fun B => (G B).1) (congrArg Subtype.val h)) B
   · rintro ⟨d, hlayout⟩
     let e := ComponentAssembly.legEquiv (r := r) π heven σ S
     let P := d.pairing.transport e.symm
@@ -445,7 +465,7 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
     {d : {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N
           (Finset.univ : Finset (Fin N)) //
           HasNoVacuumComponent d.vertexGraph} //
-      externalComponentPartition d.1.vertexGraph = π} ≃
+      d.1.vertexGraph.componentPartitionAlong Sum.inl = π} ≃
       Σ data : (Σ size : π.parts → ℕ, FamilySlotShuffleTo size N),
         ComponentAssembly.ConnectedBlockFamily (r := r) (ExternalLabel := ExternalLabel)
           (InternalLabel := InternalLabel) π data.2 := by
@@ -453,30 +473,27 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
   let S : Finset (Fin N) := Finset.univ
   let V := {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S //
     HasNoVacuumComponent d.vertexGraph}
-  let P := {d : V // externalComponentPartition d.1.vertexGraph = π}
+  let P := {d : V // d.1.vertexGraph.componentPartitionAlong Sum.inl = π}
   let e := ownerSizeShuffleEquiv (ι := π.parts) (total := N)
   let reindex (d : P) : d.1.1.vertexGraph.componentPartition.parts ≃ π.parts :=
     (vacuumFreeComponentsEquivExternalBlocks d.1.1.vertexGraph d.1.2).trans
       (Equiv.subtypeEquivRight (fun _ => by rw [d.2]))
-  let component (d : P) (v : (Fin (2 * E) ⊕ ↥S)) :
-      d.1.1.vertexGraph.componentPartition.parts :=
-    ⟨d.1.1.vertexGraph.componentBlock v,
-      d.1.1.vertexGraph.componentBlock_mem_componentPartition v⟩
-  let zOf (d : P) := e (fun i => reindex d (component d (.inr ⟨i, Finset.mem_univ i⟩)))
+  let zOf (d : P) := e fun i => reindex d
+    ⟨_, d.1.1.vertexGraph.componentBlock_mem_componentPartition (.inr ⟨i, Finset.mem_univ i⟩)⟩
   let layout (z : Σ size : π.parts → ℕ, FamilySlotShuffleTo size N)
       (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S) :=
-    d.vertexGraph.componentPartition = assignedVertexPartition π (ComponentAssembly.interactionOwner z.2 S)
+    d.vertexGraph.componentPartition = Finpartition.fibers (externalBlockOwner π (ComponentAssembly.interactionOwner z.2 S))
   have layout_iff (z) (d : P) : zOf d = z ↔ layout z d.1.1 := by
     unfold zOf layout
-    rw [← e.eq_symm_apply, funext_iff, componentPartition_eq_assignedVertexPartition_iff]
+    rw [← e.eq_symm_apply, funext_iff, componentPartition_eq_externalBlockOwner_fibers_iff]
     exact ⟨fun h => ⟨d.2, fun v => congrArg Subtype.val (h v.1)⟩,
       fun h i => Subtype.ext (h.2 ⟨i, Finset.mem_univ i⟩)⟩
   let fiberEquiv (z) : {d : P // zOf d = z} ≃ Subtype (layout z) :=
     (Equiv.subtypeEquivRight (layout_iff z)).trans <|
       (Equiv.subtypeSubtypeEquivSubtype (q := fun d : V => layout z d.1)
-        (fun {_} h => ((componentPartition_eq_assignedVertexPartition_iff π _ _).mp h).1)).trans <|
+        (fun {_} h => ((componentPartition_eq_externalBlockOwner_fibers_iff π _ _).mp h).1)).trans <|
       Equiv.subtypeSubtypeEquivSubtype
-        (fun {_} => hasNoVacuumComponent_of_assignedVertexPartition π _ _)
+        (fun {_} => hasNoVacuumComponent_of_externalBlockOwner_fibers π _ _)
   exact (Equiv.sigmaFiberEquiv zOf).symm.trans
     (Equiv.sigmaCongrRight fun z => (fiberEquiv z).trans
       (ComponentAssembly.connectedBlockFamilyEquivFiber

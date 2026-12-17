@@ -1,12 +1,5 @@
-import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
-import Mathlib.Data.Set.PowersetCard
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Logic.Equiv.Basic
 import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
 
 set_option linter.style.header false
@@ -27,6 +20,54 @@ namespace SecondQuantization
 namespace Common
 
 open Combinatorics
+
+section SupportedInteraction
+
+variable {External Vertex : Type*}
+
+open Classical in
+/-- The interaction vertices whose connected components meet at least one external insertion. -/
+noncomputable def externallySupportedInteractionPart
+    {S : Finset Vertex}
+    (G : SimpleGraph (External ⊕ ↥S)) :
+    Finset Vertex :=
+  S.filter fun v => ∃ hv : v ∈ S, ∃ e : External, G.Reachable (.inl e) (.inr ⟨v, hv⟩)
+
+/-- The externally supported interaction slots are ambient interaction slots. -/
+theorem externallySupportedInteractionPart_subset
+    {S : Finset Vertex}
+    (G : SimpleGraph (External ⊕ ↥S)) :
+    externallySupportedInteractionPart G ⊆ S := by
+  classical
+  exact Finset.filter_subset _ _
+
+/-- An interaction vertex belongs to the canonical external-support slot set exactly when its
+connected component meets the external sector. -/
+@[simp]
+theorem mem_externallySupportedInteractionPart
+    {S : Finset Vertex}
+    (G : SimpleGraph (External ⊕ ↥S))
+    (v : ↥S) :
+    v.1 ∈ externallySupportedInteractionPart G ↔
+      ∃ e : External, G.Reachable (.inl e) (.inr v) := by
+  classical
+  rw [externallySupportedInteractionPart, Finset.mem_filter]
+  exact ⟨fun ⟨_, _, h⟩ => h, fun h => ⟨v.2, v.2, h⟩⟩
+
+/-- Vacuum-freeness means precisely that every ambient interaction slot belongs to the canonical
+externally supported slot set. -/
+theorem hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq
+    {S : Finset Vertex}
+    (G : SimpleGraph (External ⊕ ↥S)) :
+    HasNoVacuumComponent G ↔
+      externallySupportedInteractionPart G = S := by
+  rw [hasNoVacuumComponent_iff_reachable_internal]
+  constructor
+  · exact fun h => (externallySupportedInteractionPart_subset G).antisymm fun v hv =>
+      (mem_externallySupportedInteractionPart G ⟨v, hv⟩).2 (h ⟨v, hv⟩)
+  · exact fun h v => (mem_externallySupportedInteractionPart G v).1 (h.symm ▸ v.2)
+
+end SupportedInteraction
 
 variable {ExternalLabel InternalLabel : Type*} {r E N : ℕ}
 
@@ -75,31 +116,50 @@ theorem supportLegEquiv_right_interaction
         ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩ l := by
   simp [supportLegEquiv, FiniteIndex.blockIndex]
 
-/-- Reconstruct an external-insertion diagram from an external-bearing piece and its complementary vacuum piece. -/
-noncomputable def _root_.Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum
-    {S T : Finset (Fin N)} (h : T ⊆ S)
+variable {S T : Finset (Fin N)}
+
+/-- Split labels and pairings independently, before imposing the support condition.
+A split alone does not rule out vacuum bubbles on the left. -/
+private noncomputable def _root_.Combinatorics.VertexDiagram.EvenBlocks.splitDataEquiv (h : T ⊆ S) :
+    {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S //
+      d.pairing.IsSplit (supportLegEquiv (r := r) (E := E) h)} ≃
+      VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T ×
+        VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T) := by
+  let legs := supportLegEquiv (r := r) (E := E) h
+  let vertices := ((subsetSumSdiffEquiv h).symm.arrowCongr (Equiv.refl InternalLabel)).trans
+    (Equiv.sumArrowEquivProdArrow _ _ _)
+  let labels := (Equiv.prodCongr (Equiv.refl (Fin (2 * E) → ExternalLabel)) vertices).trans
+    (Equiv.prodAssoc _ _ _).symm
+  let vacuum : VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T) ≃
+      (↥(S \ T) → InternalLabel) × PairingOn (Σ _ : ↥(S \ T), Fin (2 * r)) :=
+    VertexDiagram.equivSigma.trans (Equiv.sigmaEquivProd _ _)
+  refine (Equiv.subtypeEquiv (VertexDiagram.EvenBlocks.equivData.trans (Equiv.prodComm _ _))
+    (q := fun x => x.1.IsSplit legs) (fun _ => Iff.rfl)).trans ?_
+  exact Equiv.prodSubtypeFstEquivSubtypeProd.trans <|
+    (Equiv.prodComm _ _).trans <|
+    (Equiv.prodCongr labels (PairingOn.splitEquiv legs)).trans <|
+    (Equiv.prodProdProdComm _ _ _ _).trans
+      (Equiv.prodCongr VertexDiagram.EvenBlocks.equivData.symm vacuum.symm)
+
+section Assembly
+
+variable (h : T ⊆ S)
     (ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)
-    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T)) :
+    (vac : VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T))
+
+/-- Reconstruct an external-insertion diagram from an external-bearing piece and its complementary vacuum piece. -/
+noncomputable def _root_.Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum :
     VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S :=
-  VertexDiagram.EvenBlocks.ofData ext.externalLabel
-    (Sum.elim ext.vertexLabel vac.vertexLabel ∘ (subsetSumSdiffEquiv h).symm)
-    (PairingOn.ofSplit (supportLegEquiv (r := r) (E := E) h)
-      ext.pairing vac.pairing)
+  ((VertexDiagram.EvenBlocks.splitDataEquiv h).symm (ext, vac)).1
 
 @[simp]
-theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_pairing
-    {S T : Finset (Fin N)} (h : T ⊆ S)
-    (ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)
-    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T)) :
+theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_pairing :
     (VertexDiagram.EvenBlocks.assembleExternalVacuum h ext vac).pairing =
       PairingOn.ofSplit (supportLegEquiv (r := r) (E := E) h)
         ext.pairing vac.pairing :=
   VertexDiagram.EvenBlocks.ofData_pairing _ _ _
 
 theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexLabel_of_mem
-    {S T : Finset (Fin N)} (h : T ⊆ S)
-    (ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)
-    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T))
     (v : ↥S) (hv : (v : Fin N) ∈ T) :
     (VertexDiagram.EvenBlocks.assembleExternalVacuum h ext vac).vertexLabel v =
       ext.vertexLabel ⟨v, hv⟩ := by
@@ -107,9 +167,6 @@ theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_ver
     ((subsetSumSdiffEquiv h).symm_apply_apply (Sum.inl ⟨v.1, hv⟩))
 
 theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexLabel_of_not_mem
-    {S T : Finset (Fin N)} (h : T ⊆ S)
-    (ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)
-    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T))
     (v : ↥S) (hv : (v : Fin N) ∉ T) :
     (VertexDiagram.EvenBlocks.assembleExternalVacuum h ext vac).vertexLabel v =
       vac.vertexLabel ⟨v, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩ := by
@@ -120,9 +177,6 @@ theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_ver
 interaction-vertex weights, independently of the pairings or particle statistics. -/
 theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexWeight
     {M : Type*} [CommMonoid M]
-    {S T : Finset (Fin N)} (h : T ⊆ S)
-    (ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)
-    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T))
     (w : InternalLabel → M) :
     (VertexDiagram.EvenBlocks.assembleExternalVacuum h ext vac).vertexWeight w =
       ext.vertexWeight w * vac.vertexWeight w := by
@@ -133,7 +187,7 @@ theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_ver
   rw [← Equiv.prod_comp (subsetSumSdiffEquiv h)]
   simp only [Equiv.symm_apply_apply, Fintype.prod_sum_type, Sum.elim_inl, Sum.elim_inr]
 
-variable {S T : Finset (Fin N)}
+end Assembly
 
 /-- The external-bearing and vacuum vertex sectors partition the ambient vertices. -/
 private noncomputable def supportVertexEquiv (h : T ⊆ S) :
@@ -237,29 +291,6 @@ private theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.externallySupporte
 
 /-! ## Support-fiber equivalence and finite sums -/
 
-/-- Split labels and pairings independently, before imposing the support condition.
-A split alone does not rule out vacuum bubbles on the left. -/
-private noncomputable def _root_.Combinatorics.VertexDiagram.EvenBlocks.splitDataEquiv (h : T ⊆ S) :
-    {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S //
-      d.pairing.IsSplit (supportLegEquiv (r := r) (E := E) h)} ≃
-      VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T ×
-        VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T) := by
-  let legs := supportLegEquiv (r := r) (E := E) h
-  let vertices := ((subsetSumSdiffEquiv h).symm.arrowCongr (Equiv.refl InternalLabel)).trans
-    (Equiv.sumArrowEquivProdArrow _ _ _)
-  let labels := (Equiv.prodCongr (Equiv.refl (Fin (2 * E) → ExternalLabel)) vertices).trans
-    (Equiv.prodAssoc _ _ _).symm
-  let vacuum : VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T) ≃
-      (↥(S \ T) → InternalLabel) × PairingOn (Σ _ : ↥(S \ T), Fin (2 * r)) :=
-    VertexDiagram.equivSigma.trans (Equiv.sigmaEquivProd _ _)
-  refine (Equiv.subtypeEquiv (VertexDiagram.EvenBlocks.equivData.trans (Equiv.prodComm _ _))
-    (q := fun x => x.1.IsSplit legs) (fun _ => Iff.rfl)).trans ?_
-  exact Equiv.prodSubtypeFstEquivSubtypeProd.trans <|
-    (Equiv.prodComm _ _).trans <|
-    (Equiv.prodCongr labels (PairingOn.splitEquiv legs)).trans <|
-    (Equiv.prodProdProdComm _ _ _ _).trans
-      (Equiv.prodCongr VertexDiagram.EvenBlocks.equivData.symm vacuum.symm)
-
 /-- Fiber over a chosen externally supported interaction-slot subset.
 
 The inverse assembles the two diagrams without joining their pairings. Vacuum-freeness of the
@@ -311,13 +342,8 @@ theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.sum_eq_sum_externalSupport
     ⟨(externallySupportedInteractionPart d.vertexGraph), (externallySupportedInteractionPart_subset d.vertexGraph)⟩
   rw [← Fintype.sum_fiberwise g F]
   refine Finset.sum_congr rfl fun T _ => ?_
-  let e : {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S //
-        (externallySupportedInteractionPart d.vertexGraph) = T.1} ≃ {d // g d = T} :=
-    (Equiv.refl _).subtypeEquiv (fun d => by
-      change (externallySupportedInteractionPart d.vertexGraph) = T.1 ↔ g d = T
-      exact ⟨fun h => Subtype.ext h, fun h => congrArg (fun t => t.1) h⟩)
-  exact (Equiv.sum_comp
-    ((VertexDiagram.EvenBlocks.externalSupportFiberEquiv T.2).symm.trans e)
+  exact (Equiv.sum_comp ((VertexDiagram.EvenBlocks.externalSupportFiberEquiv T.2).symm.trans
+    ((Equiv.refl _).subtypeEquiv (q := fun d => g d = T) (fun d => (Subtype.ext_iff (a1 := g d) (a2 := T)).symm)))
     (fun d => F d.1)).symm
 
 /-- Standardize both halves of a shuffle fiber: vacuum-free external insertions and

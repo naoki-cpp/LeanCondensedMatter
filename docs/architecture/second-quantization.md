@@ -290,25 +290,26 @@ The stable order used in the diagrams does not perform symmetric averaging.
 
 ### External support and connected components
 
-`ExternalComponents` describes the underlying graph. An interaction vertex is supported
-exactly when it is reachable from an external vertex. Paired legs have reachable incident
+An interaction vertex is externally supported exactly when it is reachable from an
+external vertex in the vertex graph. Paired legs have reachable incident
 vertices, so a support split is partner-invariant without a valence assumption.
-`externalComponentPartition` pulls back full-graph reachability along `Sum.inl`,
-retaining paths through internal vertices. Its blocks are the supported components;
-`vacuumComponentParts` is their complement. Mutual external connectivity means the
-external partition is top, which has one block for a nonempty external sector and no
-blocks for an empty sector. `HasNoVacuumComponent` is independent: a vacuum-free
-diagram can have several externally supported components. For two external legs, parity
-forces both into the same component.
+`G.componentPartitionAlong Sum.inl` pulls back full-graph reachability, retaining
+paths through internal vertices. Its blocks correspond to the marked components of
+the ambient graph; the complementary components are vacuum components. Mutual
+external connectivity means the external partition is top, which has one block for
+a nonempty external sector and no blocks for an empty sector. `HasNoVacuumComponent` is independent: a vacuum-free
+diagram can have several externally supported components. It is vacuum-free exactly
+when marking the external vertices covers every connected component. For two external
+legs, parity forces both into the same component.
 
-`assignedVertexPartition` groups vertices by external block using `Setoid.ker`.
+The assigned layout groups vertices by external block using `Finpartition.fibers`.
 Agreement with the graph component partition requires matching both the external partition
 and the external support of each internal vertex. This criterion is parity-independent
 and excludes vacuum components without requiring all external vertices to be connected.
-`ExternalComponents.Assembly` uses it to combine connected even-valence blocks of prescribed
-even external sizes with an independent assignment of interaction slots.
+Component assembly uses this criterion to combine connected even-valence blocks of
+prescribed even external sizes with an independent assignment of interaction slots.
 
-`ExternalComponents.Restriction` obtains the external and interaction sectors using
+Component restriction obtains the external and interaction sectors using
 `Finset.toLeft` and `interactionSector`. Each component has an even external count
 because its restricted pairing has even cardinality and the internal vertices contribute
 an even number of legs each. `Finset.evenOrderIso` and the increasing inclusion of its flattened legs
@@ -318,11 +319,10 @@ isolated zero-leg vertices in generic vertex diagrams. Loops and parallel contra
 remain in the pairing. Both the external-only and full-leg shuffles use
 `Finpartition.shuffleOfFibers`, allowing empty fibers.
 
-`ExternalComponents.Support` splits off the pure-vacuum components, yielding a
-vacuum-free diagram with the original external labels and an ordinary `VertexDiagram`
-of the same even valence on the complementary slots. `ExternalComponents.TimeOrder` standardizes
-each component's interaction slots and gives the relative permutation between fixed and
-mixed-time shuffles. Its increasing local embeddings preserve pair partners, so
+The support split separates the pure-vacuum components into a `VertexDiagram` of the
+same even valence on the complementary slots. The vacuum-free diagram keeps the original
+external labels. Mixed-time transport standardizes each component's interaction slots
+and gives the relative permutation between fixed and mixed-time shuffles. Its increasing local embeddings preserve pair partners, so
 `PairingOn.normalizedPairSigmaEquiv` identifies local normalized pairs with ambient
 pairs without reversing their endpoints.
 

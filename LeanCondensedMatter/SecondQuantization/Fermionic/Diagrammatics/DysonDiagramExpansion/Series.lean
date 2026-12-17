@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
@@ -103,7 +103,7 @@ noncomputable def vacuumFreeExternalComponentPolynomial {E : ℕ}
   classical
   exact ∑ d : VacuumFreeFixedQuarticWickDiagram Mode E n externalLabel,
     Polynomial.C (d.1.1.dysonAmplitude ε β g externalTime) *
-      Polynomial.X ^ (externalComponentPartition d.1.1.vertexGraph).parts.card
+      Polynomial.X ^ (d.1.1.vertexGraph.componentPartitionAlong Sum.inl).parts.card
 
 open Classical in
 /-- For a nonempty family of external insertions, the degree-one coefficient is
@@ -117,7 +117,7 @@ theorem vacuumFreeExternalComponentPolynomial_coeff_one
     (vacuumFreeExternalComponentPolynomial
       ε β g externalLabel externalTime n).coeff 1 =
       ∑ d : VacuumFreeFixedQuarticWickDiagram Mode E n externalLabel,
-        if AllExternalVerticesConnected d.1.1.vertexGraph then
+        if d.1.1.vertexGraph.PairwiseReachable Sum.inl then
           d.1.1.dysonAmplitude ε β g externalTime else 0 := by
   classical
   letI : Nonempty (Fin (2 * E)) := ⟨anchor⟩
@@ -127,8 +127,7 @@ theorem vacuumFreeExternalComponentPolynomial_coeff_one
   intro d _
   exact if_congr
     (eq_comm.trans
-      (allExternalVerticesConnected_iff_externalComponentPartition_parts_card_eq_one
-        d.1.1.vertexGraph).symm) rfl rfl
+      (d.1.1.vertexGraph.pairwiseReachable_iff_parts_card_eq_one Sum.inl).symm) rfl rfl
 
 end Fermionic
 end SecondQuantization

@@ -1,10 +1,10 @@
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Assembly
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Restriction
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.TimeOrder
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockAssembly
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series
@@ -92,8 +92,8 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
   let S : Finset (Fin n) := Finset.univ
   let d : QuarticWickDiagram Mode E n := (ComponentAssembly.assembleDiagram π heven σ) S F
   have hfull := ComponentAssembly.componentPartition_assembleDiagram π heven σ S F hconnected
-  have hVac := hasNoVacuumComponent_of_assignedVertexPartition π _ d.vertexGraph hfull
-  have hpart := ((componentPartition_eq_assignedVertexPartition_iff π _ d.vertexGraph).mp hfull).1
+  have hVac := hasNoVacuumComponent_of_externalBlockOwner_fibers π _ d.vertexGraph hfull
+  have hpart := ((componentPartition_eq_externalBlockOwner_fibers_iff π _ d.vertexGraph).mp hfull).1
   let reindex : d.vertexGraph.componentPartition.parts ≃ π.parts :=
     (vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac).trans
       (Equiv.subtypeEquivRight (fun _ => by rw [hpart]))
@@ -253,12 +253,12 @@ theorem fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock
     (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     (∑ d : VacuumFreeFixedQuarticWickDiagram Mode K n labels,
-      if externalComponentPartition d.1.1.vertexGraph = π then
+      if d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π then
         d.1.1.dysonAmplitude ε β g times else 0) = 0 := by
   classical
   apply Finset.sum_eq_zero
   intro d _
-  by_cases hp : externalComponentPartition d.1.1.vertexGraph = π
+  by_cases hp : d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π
   · exact (hodd (d.1.1.externalComponentPartition_block_card_even B.1
       (by rw [hp]; exact B.2))).elim
   · simp only [hp, ↓reduceIte]
@@ -272,21 +272,21 @@ private theorem sum_vacuumFreeFixedQuarticWickDiagram_partition
     (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (weight : QuarticWickDiagram Mode K n → M) :
     (∑ d : VacuumFreeFixedQuarticWickDiagram Mode K n labels,
-      if externalComponentPartition d.1.1.vertexGraph = π then
+      if d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π then
         weight d.1.1 else 0) =
       ∑ d : {d : {d : QuarticWickDiagram Mode K n //
           HasNoVacuumComponent d.vertexGraph} //
-          externalComponentPartition d.1.vertexGraph = π},
+          d.1.vertexGraph.componentPartitionAlong Sum.inl = π},
         if d.1.1.externalLabel = labels then weight d.1.1 else 0 := by
   classical
   rw [sum_vacuumFreeFixedQuarticWickDiagram_eq_sum_if
     (Mode := Mode) labels
       (fun d : QuarticWickDiagram Mode K n =>
-        if externalComponentPartition d.vertexGraph = π then weight d else 0)]
+        if d.vertexGraph.componentPartitionAlong Sum.inl = π then weight d else 0)]
   calc
     _ = ∑ d : {d : QuarticWickDiagram Mode K n //
           HasNoVacuumComponent d.vertexGraph},
-        if externalComponentPartition d.1.vertexGraph = π then
+        if d.1.vertexGraph.componentPartitionAlong Sum.inl = π then
           if d.1.externalLabel = labels then weight d.1 else 0
         else 0 := Finset.sum_congr rfl (by intros; split_ifs <;> simp_all)
     _ = _ := by
@@ -304,18 +304,18 @@ private theorem sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mu
     (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     (∑ d : VacuumFreeFixedQuarticWickDiagram Mode K n labels,
-      if externalComponentPartition d.1.1.vertexGraph = π then
+      if d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π then
         ∑ order : Equiv.Perm (Fin n),
           d.1.1.orderedDysonAmplitude ε β g times order
       else 0) =
       (n.factorial : ℂ) *
         ∑ d : VacuumFreeFixedQuarticWickDiagram Mode K n labels,
-          if externalComponentPartition d.1.1.vertexGraph = π then
+          if d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π then
             d.1.1.dysonAmplitude ε β g times else 0 := by
   classical
   let P := {d : {d : QuarticWickDiagram Mode K n //
     HasNoVacuumComponent d.vertexGraph} //
-    externalComponentPartition d.1.vertexGraph = π}
+    d.1.vertexGraph.componentPartitionAlong Sum.inl = π}
   rw [sum_vacuumFreeFixedQuarticWickDiagram_partition π labels
     (fun d : QuarticWickDiagram Mode K n =>
       ∑ order : Equiv.Perm (Fin n), d.orderedDysonAmplitude ε β g times order),
@@ -340,7 +340,7 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
     (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     (∑ d : VacuumFreeFixedQuarticWickDiagram Mode K n labels,
-      if externalComponentPartition d.1.1.vertexGraph = π then
+      if d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π then
         d.1.1.dysonAmplitude ε β g times else 0) =
       ∑ size ∈ (Finset.univ : Finset π.parts).piAntidiag n,
         externalPartitionSourceSign π *
@@ -359,7 +359,7 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
     π ε β hβ g labels times, Finset.mul_sum]
   let X := QuarticWickDiagram Mode K n
   let V := {d : X // HasNoVacuumComponent d.vertexGraph}
-  let Q : V → Prop := fun d => externalComponentPartition d.1.vertexGraph = π
+  let Q : V → Prop := fun d => d.1.vertexGraph.componentPartitionAlong Sum.inl = π
   let P := {d : V // Q d}
   let e := ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv (r := 2)
     (E := K) (N := n) (ExternalLabel := Common.FieldLabel Mode)
@@ -435,7 +435,7 @@ noncomputable def connectedSourceDysonCoefficient {K : ℕ}
     (times : Fin (2 * K) → ℝ) (n : ℕ) : ℂ := by
   classical
   exact ∑ d : VacuumFreeFixedQuarticWickDiagram Mode K n labels,
-    if AllExternalVerticesConnected d.1.1.vertexGraph then
+    if d.1.1.vertexGraph.PairwiseReachable Sum.inl then
       d.1.1.dysonAmplitude ε β g times else 0
 
 open Classical in
@@ -458,11 +458,11 @@ private theorem sum_preconnectedDyson_eq_connectedCoefficient
   let X := QuarticWickDiagram Mode K n
   let P : X → Prop := fun d => d.vertexGraph.Preconnected
   let V : X → Prop := fun d => HasNoVacuumComponent d.vertexGraph
-  let C : X → Prop := fun d => AllExternalVerticesConnected d.vertexGraph
+  let C : X → Prop := fun d => d.vertexGraph.PairwiseReachable Sum.inl
   let L : X → Prop := fun d => d.externalLabel = labels
   let w : X → ℂ := fun d => d.dysonAmplitude ε β g times
   have hpre (d : X) : P d ↔ V d ∧ C d :=
-    preconnected_iff_hasNoVacuumComponent_and_allExternalVerticesConnected d.vertexGraph
+    d.vertexGraph.preconnected_iff_surjective_and_pairwiseReachable Sum.inl
   unfold connectedSourceDysonCoefficient
   calc
     _ = ∑ d : X, if P d then (if L d then w d else 0) else 0 := by
@@ -487,11 +487,11 @@ theorem connectedSourceDysonCoefficient_eq_topPartitionFiber
     (times : Fin (2 * K) → ℝ) (n : ℕ) :
     connectedSourceDysonCoefficient ε β g labels times n =
       ∑ d : VacuumFreeFixedQuarticWickDiagram Mode K n labels,
-        if externalComponentPartition d.1.1.vertexGraph = ⊤ then
+        if d.1.1.vertexGraph.componentPartitionAlong Sum.inl = ⊤ then
           d.1.1.dysonAmplitude ε β g times else 0 := by
   classical
   simp only [connectedSourceDysonCoefficient,
-    ← allExternalVerticesConnected_iff_externalComponentPartition_eq_top]
+    ← SimpleGraph.pairwiseReachable_iff_componentPartitionAlong_eq_top]
 
 /-- The formal Dyson series of the fully externally connected diagram sector,
 defined from its physical connected-diagram coefficients. -/
@@ -514,7 +514,7 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeri
     (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     (∑ d : VacuumFreeFixedQuarticWickDiagram Mode K n labels,
-      if externalComponentPartition d.1.1.vertexGraph = π then
+      if d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π then
         d.1.1.dysonAmplitude ε β g times else 0) =
       externalPartitionSourceSign π *
         PowerSeries.coeff n
@@ -585,7 +585,7 @@ theorem vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries
   calc
     _ = ∑ π : Finpartition (Finset.univ : Finset (Fin (2 * K))),
         ∑ d : VacuumFreeFixedQuarticWickDiagram Mode K n labels,
-          if externalComponentPartition d.1.1.vertexGraph = π then
+          if d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π then
             d.1.1.dysonAmplitude ε β g times else 0 := by
       rw [vacuumFreeSourceDysonSeries, PowerSeries.coeff_mk, vacuumFreeSourceDysonCoefficient,
         Finset.sum_comm]

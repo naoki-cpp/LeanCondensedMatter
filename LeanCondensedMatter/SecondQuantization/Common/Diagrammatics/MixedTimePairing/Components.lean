@@ -4,7 +4,7 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Restriction
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing
 import LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign
 import LeanCondensedMatter.Math.Combinatorics.Permutation.SigmaPermutationSign
@@ -47,16 +47,9 @@ theorem vertexWeight_eq_prod_componentOrderedDiagram
       (Finset.univ : Finset (Fin n))) (w : InternalLabel → M) :
     d.vertexWeight w = ∏ B : d.vertexGraph.componentPartition.parts,
       (d.componentOrderedDiagram B).vertexWeight w := by
-  classical
-  calc
-    _ = ∏ B : d.vertexGraph.componentPartition.parts, (d.restrictComponent B).vertexWeight w := by
-      simpa only [VertexDiagram.EvenBlocks.vertexWeight, VertexDiagram.EvenBlocks.restrictComponent,
-        VertexDiagram.EvenBlocks.ofData_vertexLabel] using
-        (prod_eq_prod_interactionSectors d.vertexGraph (fun v => w (d.vertexLabel v)))
-    _ = _ := by
-      apply Finset.prod_congr rfl
-      intro B _
-      rw [VertexDiagram.EvenBlocks.componentOrderedDiagram, VertexDiagram.EvenBlocks.slotCongr_vertexWeight]
+  simp_rw [componentOrderedDiagram, slotCongr_vertexWeight]
+  simpa only [vertexWeight, restrictComponent, ofData_vertexLabel] using
+    (prod_eq_prod_interactionSectors d.vertexGraph (fun v => w (d.vertexLabel v)))
 
 /-- External times of one component in its canonical increasing external-slot order. -/
 noncomputable def componentExternalTime {E n : ℕ}
@@ -65,7 +58,7 @@ noncomputable def componentExternalTime {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ)
     (B : d.vertexGraph.componentPartition.parts) :
     Fin (2 * d.externalPairCount B) → ℝ :=
-  fun e => externalTime ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1
+  Finset.restrictEvenOrder externalTime B.1.toLeft (d.externalSector_card_even B)
 
 /-- Interaction times of one component in canonical increasing local interaction-slot order. -/
 noncomputable def componentInteractionTime {E n : ℕ}
@@ -73,7 +66,7 @@ noncomputable def componentInteractionTime {E n : ℕ}
       (Finset.univ : Finset (Fin n))) (σ : Fin n → ℝ)
     (B : d.vertexGraph.componentPartition.parts) :
     Fin (interactionSector B.1).card → ℝ :=
-  fun v => σ ((interactionSector B.1).orderIsoOfFin rfl v).1
+  σ ∘ fun v => ((interactionSector B.1).orderIsoOfFin rfl v).1
 
 section Position
 
@@ -104,36 +97,23 @@ private theorem componentMixedSlotEquiv_apply
           (timeOrderedLegEquiv
             (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) p)) := by
   let T := interactionSector B.1
-  have hfixed (leg : Fin (2 * d.externalPairCount B) ⊕ (Fin T.card × Fin 4)) :
-      (FiniteIndex.singletonBlockUnivEquiv (r := 2) E n).symm
-          (Sum.map (fun e => ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1)
-            (Prod.map (fun v => (T.orderIsoOfFin rfl v).1) id) leg) =
-        d.componentLegShuffle.slotEquiv ⟨B,
-          (FiniteIndex.singletonBlockCongr (r := 2) (E := d.externalPairCount B)
-            (Combinatorics.standardSlotEquiv T)).symm
-            ((FiniteIndex.singletonBlockUnivEquiv (r := 2) (d.externalPairCount B) T.card).symm leg)⟩ := by
-    cases leg with
-    | inl e =>
-        change _ = d.componentLegShuffle.slotEquiv ⟨B,
-          FiniteIndex.singletonBlockCongr (r := 2) (Combinatorics.standardSlotEquiv T).symm
-            (FiniteIndex.singletonIndex (r := 2) (d.externalPairCount B) _ e)⟩
-        rw [FiniteIndex.singletonBlockCongr_singletonIndex, d.componentLegShuffle_singletonIndex B]
-        rfl
-    | inr vl =>
-        rcases vl with ⟨v, l⟩
-        change _ = d.componentLegShuffle.slotEquiv ⟨B,
-          FiniteIndex.singletonBlockCongr (r := 2) (E := d.externalPairCount B)
-            (Combinatorics.standardSlotEquiv T).symm
-            (FiniteIndex.blockIndex ⟨v, Finset.mem_univ _⟩ l)⟩
-        rw [FiniteIndex.singletonBlockCongr_blockIndex, d.componentLegShuffle_blockIndex B]
-        rfl
   apply (ambientLegPositionEquiv externalTime σ).injective
-  unfold componentMixedSlotEquiv
-  simp only [Equiv.trans_apply, Equiv.sigmaCongrRight_apply]
-  rw [Equiv.apply_symm_apply, ambientLegPositionEquiv_legPosition,
-    hfixed, ← singletonBlockUnivEquiv_ambientLegPositionEquiv,
-    Equiv.symm_apply_apply, FiniteIndex.singletonBlockCongr_standardize]
-  rfl
+  simp only [componentMixedSlotEquiv, Equiv.trans_apply, Equiv.sigmaCongrRight_apply,
+    Equiv.apply_symm_apply, ambientLegPositionEquiv_legPosition]
+  change d.componentLegShuffle.slotEquiv ⟨B, (finCongr (by simp)).symm
+    (ambientLegPositionEquiv (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) p)⟩ = _
+  rw [← singletonBlockUnivEquiv_ambientLegPositionEquiv,
+    ← FiniteIndex.singletonBlockCongr_standardize (r := 2) (E := d.externalPairCount B) T]
+  change d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.singletonBlockCongr (r := 2)
+    (E := d.externalPairCount B) (Combinatorics.standardSlotEquiv T).symm _⟩ = _
+  generalize ambientLegPositionEquiv _ _ p = q
+  cases q using FiniteIndex.singletonBlock_cases (r := 2) (E := d.externalPairCount B)
+  · rw [FiniteIndex.singletonBlockCongr_singletonIndex, d.componentLegShuffle_singletonIndex]
+    simp only [FiniteIndex.singletonBlockUnivEquiv, FiniteIndex.singletonIndex, Equiv.trans_apply, Equiv.apply_symm_apply]
+    rfl
+  · rw [FiniteIndex.singletonBlockCongr_blockIndex, d.componentLegShuffle_blockIndex]
+    simp only [FiniteIndex.singletonBlockUnivEquiv, FiniteIndex.blockIndex, Equiv.trans_apply, Equiv.apply_symm_apply]
+    rfl
 
 /-- The fixed component shuffle reindexed by the local and ambient mixed-time
 orders. Increasing source and interaction enumerations preserve each
@@ -176,19 +156,12 @@ theorem pairingInMixedOrder_partner_componentMixedPositionShuffle
       (d.componentMixedPositionShuffle externalTime σ).slotEquiv
         ⟨B, ((d.componentOrderedDiagram B).pairingInMixedOrder
           (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)).partner p⟩ := by
-  have hlocal :
-      (d.componentOrderedDiagram B).pairingInMixedOrder
-          (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) =
-        (d.restrictComponent B).pairing.transport
-          (legOrderPerm
-            (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)).symm :=
-    VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder _
-      (d.restrictComponent B) (d.componentExternalTime externalTime B) σ
-  rw [hlocal]
+  rw [componentOrderedDiagram, componentInteractionTime, supportSlotCongr_pairingInMixedOrder _ (d.restrictComponent B)
+    (d.componentExternalTime externalTime B) σ]
   simp only [VertexDiagram.EvenBlocks.componentMixedPositionShuffle, componentMixedSlotEquiv,
     Equiv.trans_apply, Equiv.sigmaCongrRight_apply, VertexDiagram.EvenBlocks.pairingInMixedOrder,
     PairingOn.transport_partner, Equiv.symm_symm, Equiv.apply_symm_apply, Equiv.symm_apply_apply,
-    d.componentLegShuffle_restrictComponent_partner]
+    componentInteractionTime, d.componentLegShuffle_restrictComponent_partner]
 
 /-- Identify local normalized Wick pairs with the ambient normalized pairs.
 The mixed shuffle preserves the order of both endpoints within each component. -/

@@ -7,7 +7,7 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Support
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
@@ -581,7 +581,7 @@ theorem fixedSupportFiberSum_eq_cauchyFactor
     (Finset.powersetCard m (Finset.univ : Finset (Fin (m + k))))
     (fun T => by simp)]
   refine (VertexDiagram.EvenBlocks.sum_leftSlotSet_standardizedSupportFiber
-    (m := m) (k := k) (F := fun d : QuarticWickDiagram Mode E (m + k) =>
+    (r := 2) (E := E) (m := m) (k := k) (F := fun d : QuarticWickDiagram Mode E (m + k) =>
       if d.externalLabel = externalLabel then d.dysonAmplitude ε β g externalTime else 0)).trans ?_
   -- Sum shuffles for each fixed pair before separating the two diagram sums.
   unfold vacuumFreeSourceDysonCoefficient

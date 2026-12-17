@@ -201,12 +201,11 @@ def main():
     retained = Path("docs/theorem-catalog-retained.md").read_text(encoding="utf-8")
     validate_retained_catalog(retained, declarations, theorems)
     # Check the canonical mixed-time shuffle and normalized-pair equivalence.
-    expected = {"componentMixedPairEquiv", "componentMixedPositionShuffle"}
-    rows = [row for row in declarations
-            if row["sourceFile"].endswith("/ExternalComponents/TimeOrder.lean")
-            and not row["generated"] and row["name"].split(".")[-1] in expected]
+    owner = "Combinatorics.VertexDiagram.EvenBlocks"
+    expected = {f"{owner}.componentMixedPairEquiv", f"{owner}.componentMixedPositionShuffle"}
+    rows = [row for row in declarations if not row["generated"] and row["name"] in expected]
     assert len(rows) == len(expected), "missing general mixed-component definitions"
-    assert {row["name"].split(".")[-1] for row in rows} == expected
+    assert {row["name"] for row in rows} == expected
     assert all(row["kind"] == "def" for row in rows)
     assert all(row["dependencies"] for row in rows), "definitions must retain dependency edges"
     # Componentwise multiplication uses the generic FiniteComponents API; the

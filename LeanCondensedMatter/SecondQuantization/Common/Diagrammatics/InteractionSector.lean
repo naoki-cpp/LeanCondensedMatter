@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Finset.Sum
 
@@ -15,6 +16,8 @@ finite vertex type.
 Each interaction vertex has one component, but a component consisting only of external
 vertices has empty interaction sector. Factoring commutative vertex weights does not require
 a connected graph or a nonempty interaction sector in every component.
+When external vertices hit every component, projecting each part to its external vertices
+gives a bijection with the blocks of the pulled-back partition.
 -/
 
 namespace SecondQuantization
@@ -141,5 +144,122 @@ theorem interactionSector_component_unique
     ((mem_interactionSector_subtype B.1 v).1 hvB)
     ((mem_interactionSector_subtype C.1 v).1 hvC))
 
+variable {Internal : Type*}
+
+/-- A proper diagram has an internal vertex and stays connected after each internal-line cut.
+External propagators are never cut (Etingof, *Geometry and Quantum Field Theory*, §3.13). -/
+def IsOneParticleIrreducible {Leg : Type*} (P : Combinatorics.PairingOn Leg)
+    (vertexOf : Leg → External ⊕ Internal) : Prop :=
+  Nonempty Internal ∧ P.IsBridgeFreeOn vertexOf (fun v => ∃ i : Internal, v = Sum.inr i)
+
+/-- Every component of the full diagram contains an external vertex. -/
+def HasNoVacuumComponent (G : SimpleGraph (External ⊕ Internal)) : Prop :=
+  Function.Surjective (G.connectedComponentMk ∘ Sum.inl)
+
+/-- It suffices to test the internal vertices: each external vertex reaches itself. -/
+theorem hasNoVacuumComponent_iff_reachable_internal (G : SimpleGraph (External ⊕ Internal)) :
+    HasNoVacuumComponent G ↔ ∀ i : Internal, ∃ e : External, G.Reachable (.inl e) (.inr i) := by
+  rw [HasNoVacuumComponent, G.surjective_componentMk_comp_iff]
+  exact ⟨fun h i => h (.inr i), fun h => Sum.rec (fun e => ⟨e, .refl _⟩) h⟩
+
+section Finite
+
+variable [Fintype External] [Fintype Internal]
+  [DecidableEq External] [DecidableEq Internal]
+
+private theorem HasNoVacuumComponent.exists_mem_part
+    {G : SimpleGraph (External ⊕ Internal)} (h : HasNoVacuumComponent G)
+    (B : G.componentPartition.parts) : ∃ e : External, Sum.inl e ∈ B.val := by
+  obtain ⟨v, -, hv⟩ := G.componentPartition.part_surjOn B.2
+  obtain ⟨e, he⟩ := (G.surjective_componentMk_comp_iff Sum.inl).1 h v
+  exact ⟨e, hv ▸ (G.mem_componentBlock v (Sum.inl e)).2 he⟩
+
+/-- The external block of a vertex is the left sector of its full graph component. -/
+theorem componentPartitionAlong_inl_part
+    (G : SimpleGraph (External ⊕ Internal)) (e : External) :
+    (G.componentPartitionAlong Sum.inl).part e =
+      Finset.toLeft (G.componentBlock (Sum.inl e)) := by
+  classical
+  ext b
+  rw [SimpleGraph.mem_componentPartitionAlong_part, Finset.mem_toLeft, G.mem_componentBlock]
+  exact G.reachable_comm
+
+/-- In a vacuum-free graph, projecting components onto external vertices is bijective. -/
+noncomputable def vacuumFreeComponentsEquivExternalBlocks
+    (G : SimpleGraph (External ⊕ Internal))
+    (hVac : HasNoVacuumComponent G) :
+    G.componentPartition.parts ≃
+      (G.componentPartitionAlong Sum.inl).parts := by
+  classical
+  refine Equiv.ofBijective (fun B => ⟨B.1.toLeft, ?_⟩) ⟨?_, ?_⟩
+  · obtain ⟨e, he⟩ := hVac.exists_mem_part B
+    rw [← (G.componentBlock_eq_iff_mem B.2 _).2 he,
+      ← componentPartitionAlong_inl_part]
+    exact Finpartition.part_mem _ |>.2 (Finset.mem_univ e)
+  · intro B C h
+    have hLeft : B.1.toLeft = C.1.toLeft := congrArg Subtype.val h
+    obtain ⟨e, he⟩ := hVac.exists_mem_part B
+    exact Subtype.ext (G.componentPartition.eq_of_mem_parts B.2 C.2 he
+      (Finset.mem_toLeft.mp (hLeft ▸ Finset.mem_toLeft.mpr he)))
+  · intro P
+    obtain ⟨e, -, he⟩ := (G.componentPartitionAlong Sum.inl).part_surjOn P.2
+    exact ⟨G.componentPart (Sum.inl e),
+      Subtype.ext ((componentPartitionAlong_inl_part G e).symm.trans he)⟩
+
+/-- The external block of a vacuum-free graph component consists of precisely
+the external vertices of that full component. -/
+@[simp]
+theorem vacuumFreeComponentsEquivExternalBlocks_apply
+    (G : SimpleGraph (External ⊕ Internal))
+    (hVac : HasNoVacuumComponent G)
+    (B : G.componentPartition.parts) :
+    (((vacuumFreeComponentsEquivExternalBlocks G hVac B :
+      (G.componentPartitionAlong Sum.inl).parts) :
+        Finset External)) =
+      (B.1 : Finset (External ⊕ Internal)).toLeft := by
+  rfl
+
+end Finite
+
 end Common
 end SecondQuantization
+
+namespace Combinatorics.VertexDiagram.EvenBlocks
+
+open SecondQuantization.Common
+
+variable {ExternalLabel InternalLabel : Type*} {r E N M : ℕ}
+    {T : Finset (Fin N)} {U : Finset (Fin M)}
+
+/-- Restrict interaction-slot relabeling to diagrams without purely vacuum components. -/
+noncomputable def vacuumFreeSlotCongrEquiv
+    (e : ↥T ≃ ↥U) :
+    {d : EvenBlocks r ExternalLabel InternalLabel E N T //
+      HasNoVacuumComponent d.vertexGraph} ≃
+    {d : EvenBlocks r ExternalLabel InternalLabel E M U //
+      HasNoVacuumComponent d.vertexGraph} :=
+  Equiv.subtypeEquiv (slotCongrEquiv (E := E) e)
+    (fun d => by
+      rw [hasNoVacuumComponent_iff_reachable_internal, hasNoVacuumComponent_iff_reachable_internal]
+      let φ := d.slotCongrVertexGraphIso (M := M) e
+      exact e.forall_congr fun v => exists_congr fun a =>
+        (SimpleGraph.Iso.reachable_iff (φ := φ) (u := Sum.inl a) (v := Sum.inr v)).symm)
+
+/-- Slot relabeling preserves the vacuum-free fiber over a fixed external partition. -/
+noncomputable def fixedPartitionVacuumFreeSlotCongrEquiv
+    (e : ↥T ≃ ↥U)
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E)))) :
+    {d : {d : EvenBlocks r ExternalLabel InternalLabel E N T //
+        HasNoVacuumComponent d.vertexGraph} //
+      d.1.vertexGraph.componentPartitionAlong Sum.inl = π} ≃
+    {d : {d : EvenBlocks r ExternalLabel InternalLabel E M U //
+        HasNoVacuumComponent d.vertexGraph} //
+      d.1.vertexGraph.componentPartitionAlong Sum.inl = π} :=
+  Equiv.subtypeEquiv (vacuumFreeSlotCongrEquiv
+    (E := E) e) (fun d => by
+    change d.1.vertexGraph.componentPartitionAlong Sum.inl = π ↔
+      (d.1.slotCongr (M := M) e).vertexGraph.componentPartitionAlong Sum.inl = π
+    rw [SimpleGraph.Iso.componentPartitionAlong_eq (f := Sum.inl) (g := Sum.inl)
+      (d.1.slotCongrVertexGraphIso (M := M) e) (fun _ => rfl)])
+
+end Combinatorics.VertexDiagram.EvenBlocks
