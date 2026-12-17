@@ -106,30 +106,29 @@ private theorem componentMixedSlotEquiv_apply
       (FiniteIndex.singletonBlockUnivEquiv (r := 2) E n).symm
           (Sum.map (fun e => ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1)
             (Prod.map (fun v => (T.orderIsoOfFin rfl v).1) id) leg) =
-        d.componentDiagramLeg B
-          ((FiniteIndex.singletonBlockCongr (r := 2) (E := d.externalPairCount B)
+        d.componentLegShuffle.slotEquiv ⟨B,
+          (FiniteIndex.singletonBlockCongr (r := 2) (E := d.externalPairCount B)
             (Combinatorics.standardSlotEquiv T)).symm
-            ((FiniteIndex.singletonBlockUnivEquiv (r := 2) (d.externalPairCount B) T.card).symm leg)) := by
+            ((FiniteIndex.singletonBlockUnivEquiv (r := 2) (d.externalPairCount B) T.card).symm leg)⟩ := by
     cases leg with
     | inl e =>
-        change _ = d.componentDiagramLeg B
-          (FiniteIndex.singletonBlockCongr (r := 2) (Combinatorics.standardSlotEquiv T).symm
-            (FiniteIndex.singletonIndex (r := 2) (d.externalPairCount B) _ e))
-        rw [FiniteIndex.singletonBlockCongr_singletonIndex, d.componentDiagramLeg_external B]
+        change _ = d.componentLegShuffle.slotEquiv ⟨B,
+          FiniteIndex.singletonBlockCongr (r := 2) (Combinatorics.standardSlotEquiv T).symm
+            (FiniteIndex.singletonIndex (r := 2) (d.externalPairCount B) _ e)⟩
+        rw [FiniteIndex.singletonBlockCongr_singletonIndex, d.componentLegShuffle_singletonIndex B]
         rfl
     | inr vl =>
         rcases vl with ⟨v, l⟩
-        change _ = d.componentDiagramLeg B
-          (FiniteIndex.singletonBlockCongr (r := 2) (E := d.externalPairCount B)
+        change _ = d.componentLegShuffle.slotEquiv ⟨B,
+          FiniteIndex.singletonBlockCongr (r := 2) (E := d.externalPairCount B)
             (Combinatorics.standardSlotEquiv T).symm
-            (FiniteIndex.blockIndex ⟨v, Finset.mem_univ _⟩ l))
-        rw [FiniteIndex.singletonBlockCongr_blockIndex, d.componentDiagramLeg_interaction B]
+            (FiniteIndex.blockIndex ⟨v, Finset.mem_univ _⟩ l)⟩
+        rw [FiniteIndex.singletonBlockCongr_blockIndex, d.componentLegShuffle_blockIndex B]
         rfl
   apply (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).injective
   unfold componentMixedSlotEquiv
   simp only [Equiv.trans_apply, Equiv.sigmaCongrRight_apply]
-  rw [Equiv.apply_symm_apply, d.componentLegShuffle_slotEquiv_apply,
-    externalInsertionMixedTimeAmbientPositionEquiv_legPosition,
+  rw [Equiv.apply_symm_apply, externalInsertionMixedTimeAmbientPositionEquiv_legPosition,
     hfixed, ← externalInsertionFullSlotLegEquiv_mixedTimeAmbientPositionEquiv,
     Equiv.symm_apply_apply, FiniteIndex.singletonBlockCongr_standardize]
   rfl
@@ -187,7 +186,7 @@ theorem ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosit
   simp only [ExternalInsertionDiagram.componentMixedPositionShuffle, componentMixedSlotEquiv,
     Equiv.trans_apply, Equiv.sigmaCongrRight_apply, ExternalInsertionDiagram.pairingInMixedOrder,
     PairingOn.transport_partner, Equiv.symm_symm, Equiv.apply_symm_apply, Equiv.symm_apply_apply,
-    d.componentLegShuffle_slotEquiv_apply, d.componentDiagramLeg_restrictComponent_pairing_partner]
+    d.componentLegShuffle_restrictComponent_partner]
 
 /-- Identify local normalized Wick pairs with the ambient normalized pairs.
 The mixed shuffle preserves the order of both endpoints within each component. -/

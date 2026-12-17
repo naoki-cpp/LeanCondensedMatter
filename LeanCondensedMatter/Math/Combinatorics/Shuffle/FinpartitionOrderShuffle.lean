@@ -34,6 +34,21 @@ abbrev PartShuffle (π : Finpartition s) :=
   Combinatorics.FamilySlotShuffleTo
     (fun B : π.parts => (B : Finset α).card) s.card
 
+/-- Shuffle the ordered fibers of a finite slot family classified by a vertex
+partition. The slot map need not be injective or surjective onto the vertices;
+parts with no slots are allowed. -/
+noncomputable def shuffleOfFibers (π : Finpartition s) {total : ℕ}
+    (f : Fin total → α) (hf : ∀ p, f p ∈ s) {size : π.parts → ℕ}
+    (e : ∀ B : π.parts, Fin (size B) ≃ {p : Fin total // f p ∈ B.1})
+    (hmono : ∀ B, StrictMono (fun p => (e B p).1)) :
+    Combinatorics.FamilySlotShuffleTo size total where
+  slotEquiv :=
+    (Equiv.sigmaCongrRight fun B => (e B).trans
+      (Equiv.subtypeEquivRight fun _ => (π.part_eq_iff_mem B.2).symm.trans
+        ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩)).trans
+      (Equiv.sigmaFiberEquiv (fun p => (⟨π.part (f p), π.part_mem.2 (hf p)⟩ : π.parts)))
+  strictMono := hmono
+
 /-- The disjoint union of part-local slots, identified with the ambient finite set using the chosen
 local order on every part. -/
 noncomputable def partEquiv (π : Finpartition s) (orders : π.PartOrders) :
