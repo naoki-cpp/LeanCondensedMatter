@@ -48,42 +48,35 @@ private noncomputable def exchangeUnitWeight {R : Type*} [CommSemiring R] (ζ : 
 
 /-! ## Private pairing ↔ permutation implementation -/
 
+private def sideAssignment (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) : SideSplitting m :=
+  (Equiv.sumCongr (Equiv.refl (Fin m)) σ).trans e
+
 private def sidePairing (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) : Pairing m :=
-  (PairingOn.sumSwap (Fin m)).transport
-    ((Equiv.sumCongr (Equiv.refl (Fin m)) σ).trans e).symm
+  (PairingOn.sumSwap (Fin m)).transport (sideAssignment e σ).symm
 
 private theorem sidePairing_partner_inl (e : SideSplitting m) (σ : Equiv.Perm (Fin m))
     (i : Fin m) : (sidePairing e σ).partner (e (Sum.inl i)) = e (Sum.inr (σ i)) := by
-  simp [sidePairing, PairingOn.transport_partner, PairingOn.sumSwap, PairingOn.ofPartner]
+  simp [sidePairing, sideAssignment, PairingOn.transport_partner, PairingOn.sumSwap, PairingOn.ofPartner]
 
-/-- Bipartite pairings are exactly the permutations matching their two sides. -/
-private noncomputable def sidePairingEquiv (e : SideSplitting m) :
-    Equiv.Perm (Fin m) ≃ {P : Pairing m // P.IsBipartite e} where
-  toFun σ := ⟨sidePairing e σ, fun i => ⟨σ i, sidePairing_partner_inl e σ i⟩⟩
-  invFun P := P.1.sideMatching e P.2
-  left_inv σ := by
-    apply Equiv.ext
-    intro i
-    have hB : (sidePairing e σ).IsBipartite e :=
-      fun j => ⟨σ j, sidePairing_partner_inl e σ j⟩
-    change (sidePairing e σ).sideMatching e hB i = σ i
-    apply Sum.inr.inj
-    apply e.injective
-    rw [← Pairing.partner_sideMatching e hB i, sidePairing_partner_inl]
-  right_inv P := by
-    apply Subtype.ext
-    change sidePairing e (P.1.sideMatching e P.2) = P.1
-    refine PairingOn.ext (Equiv.ext fun x => ?_)
-    obtain ⟨y, rfl⟩ := e.surjective x
-    cases y with
-    | inl i => rw [sidePairing_partner_inl, ← Pairing.partner_sideMatching e P.2 i]
-    | inr j =>
-        obtain ⟨i, rfl⟩ := (P.1.sideMatching e P.2).surjective j
-        calc
-          _ = e (Sum.inl i) := by
-            rw [← sidePairing_partner_inl e (P.1.sideMatching e P.2) i,
-              PairingOn.partner_partner]
-          _ = _ := by rw [← Pairing.partner_sideMatching e P.2 i, P.1.partner_partner]
+private theorem sidePairing_injective (e : SideSplitting m) :
+    Function.Injective (sidePairing e) := by
+  intro σ τ h
+  refine Equiv.ext fun i => Sum.inr.inj (e.injective ?_)
+  rw [← sidePairing_partner_inl, ← sidePairing_partner_inl, h]
+
+/-- The range consists exactly of bipartite pairings: the matching on the left
+side determines the partners on the right by involutivity. -/
+private theorem sidePairing_mem_range_of_isBipartite (e : SideSplitting m)
+    {P : Pairing m} (h : P.IsBipartite e) : P ∈ Set.range (sidePairing e) := by
+  let σ := P.sideMatching e h
+  have hp (i : Fin m) : (sidePairing e σ).partner (e (Sum.inl i)) =
+      P.partner (e (Sum.inl i)) :=
+    (sidePairing_partner_inl e σ i).trans (P.partner_sideMatching e h i).symm
+  refine ⟨σ, PairingOn.ext (Equiv.ext fun x => ?_)⟩
+  obtain ⟨i | j, rfl⟩ := e.surjective x
+  · exact hp i
+  · obtain ⟨i, rfl⟩ := σ.surjective j
+    rw [← sidePairing_partner_inl e σ i, PairingOn.partner_partner, hp i, P.partner_partner]
 
 private def blockSideEquiv (m : ℕ) : Fin m × Fin 2 ≃ Fin m ⊕ Fin m :=
   ((Equiv.prodComm (Fin m) (Fin 2)).trans
@@ -91,15 +84,9 @@ private def blockSideEquiv (m : ℕ) : Fin m × Fin 2 ≃ Fin m ⊕ Fin m :=
 
 /-! ## Private side-listing sign machinery -/
 
-private noncomputable def sideListingEquiv (m : ℕ) : Fin (2 * m) ≃ Fin m ⊕ Fin m :=
-  (FiniteIndex.blockEquiv (by ring : 2 * m = m * 2)).trans (blockSideEquiv m)
-
-private noncomputable def sideListingPerm (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) :
+private def sideListingPerm (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) :
     Equiv.Perm (Fin (2 * m)) :=
-  (sideListingEquiv m).trans ((Equiv.sumCongr (Equiv.refl (Fin m)) σ).trans e)
-
-private noncomputable def baseListingPerm (e : SideSplitting m) : Equiv.Perm (Fin (2 * m)) :=
-  (sideListingEquiv m).trans e
+  ((FiniteIndex.blockEquiv (Nat.mul_comm 2 m)).trans (blockSideEquiv m)).trans (sideAssignment e σ)
 
 private noncomputable def sideReversedCount (e : SideSplitting m)
     (σ : Equiv.Perm (Fin m)) : ℕ :=
@@ -108,25 +95,26 @@ private noncomputable def sideReversedCount (e : SideSplitting m)
 private theorem neg_one_pow_crossingCount_eq_of_sidePairing (e : SideSplitting m)
     (σ : Equiv.Perm (Fin m)) :
     (-1 : ℤˣ) ^ (sidePairing e σ).crossingCount =
-      Equiv.Perm.sign (baseListingPerm e) * (-1) ^ sideReversedCount e σ * Equiv.Perm.sign σ := by
+      Equiv.Perm.sign (sideListingPerm e (Equiv.refl _)) * (-1) ^ sideReversedCount e σ * Equiv.Perm.sign σ := by
   have hsign : Equiv.Perm.sign (sideListingPerm e σ) =
       (-1 : ℤˣ) ^ sideReversedCount e σ * (-1) ^ (sidePairing e σ).crossingCount := by
     have hblock (k : Fin m) :
         blockPair (sideListingPerm e σ) k = (e (Sum.inl k), e (Sum.inr (σ k))) := by
-      simp [blockPair, sideListingPerm, sideListingEquiv, blockSideEquiv, finTwoEquiv]
+      simp [blockPair, sideListingPerm, sideAssignment, blockSideEquiv, finTwoEquiv]
     simpa only [hblock, sideReversedCount] using
       (sidePairing e σ).sign_eq_of_partner_blockPair (sideListingPerm e σ)
         (fun k => by rw [hblock, sidePairing_partner_inl])
-  rw [sideListingPerm, Equiv.Perm.sign_trans_trans] at hsign
+  rw [sideListingPerm, sideAssignment, Equiv.Perm.sign_trans_trans] at hsign
   rw [← mul_left_cancel_iff (a := (-1 : ℤˣ) ^ sideReversedCount e σ), ← hsign]
-  simp only [Equiv.Perm.sign_sumCongr, Equiv.Perm.sign_refl, one_mul, baseListingPerm, mul_comm, mul_left_comm]
+  simp only [sideListingPerm, sideAssignment, Equiv.Perm.sign_trans_trans,
+    Equiv.Perm.sign_sumCongr, Equiv.Perm.sign_refl, one_mul, mul_comm, mul_left_comm]
   rw [← mul_assoc, Int.units_mul_self, one_mul]
 
 /-- The splitting-dependent scalar factor in the exchange-sum reduction. Its internal construction
 is deliberately hidden; callers only need that it depends on `ζ` and the chosen side splitting. -/
 noncomputable def sideSplittingWeight {R : Type*} [CommSemiring R]
     (ζ : R) (e : SideSplitting m) : R :=
-  exchangeUnitWeight ζ (Equiv.Perm.sign (baseListingPerm e))
+  exchangeUnitWeight ζ (Equiv.Perm.sign (sideListingPerm e (Equiv.refl _)))
 
 private theorem pairingWeight_sidePairing {R : Type*} [CommSemiring R]
     (ζ : R) (hζ : ζ * ζ = 1) (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) :
@@ -183,9 +171,9 @@ private theorem pow_sideReversedCount_mul_prod_pairs {R : Type*} [CommSemiring R
     ζ ^ sideReversedCount e σ *
         ∏ pr ∈ (sidePairing e σ).pairs, pv pr.1 pr.2 =
       ∏ i : Fin m, exchangeMatrix ζ e pv i (σ i) := by
-  let E := (blockSideEquiv m).trans ((Equiv.sumCongr (Equiv.refl (Fin m)) σ).trans e)
+  let E := (blockSideEquiv m).trans (sideAssignment e σ)
   have hpartner (i : Fin m) : (sidePairing e σ).partner (E (i, 0)) = E (i, 1) := by
-    simp [E, blockSideEquiv, finTwoEquiv, sidePairing_partner_inl]
+    simp [E, sideAssignment, blockSideEquiv, finTwoEquiv, sidePairing_partner_inl]
   let pairs := (sidePairing e σ).normalizedPairEquivOfEndpointEquiv E hpartner
   rw [(sidePairing e σ).prod_pairs_eq_prod_of_equiv pairs pv
     (fun i => pv (pairs i).1.1 (pairs i).1.2) (fun _ => rfl),
@@ -194,7 +182,7 @@ private theorem pow_sideReversedCount_mul_prod_pairs {R : Type*} [CommSemiring R
   simp only [pairs, (sidePairing e σ).normalizedPairEquivOfEndpointEquiv_apply E hpartner i]
   rcases lt_or_gt_of_ne (show e (Sum.inl i) ≠ e (Sum.inr (σ i)) from
     fun h => by simpa using e.injective h) with h | h <;>
-    simp [exchangeMatrix, E, blockSideEquiv, finTwoEquiv, h, asymm h]
+    simp [exchangeMatrix, E, sideAssignment, blockSideEquiv, finTwoEquiv, h, asymm h]
 
 /-- **Generic exchange-statistics reduction.** Only increasing pairs of left-side
 positions need vanish: diagonal and reversed entries are never sampled. The side splitting
@@ -215,14 +203,10 @@ theorem pairingSum_eq_permutationSum_of_inl_vanishing {R : Type*} [CommSemiring 
   rw [pairingSum, permutationSum_univ_eq_sum_perm, Finset.mul_sum]
   simp only [PairingOn.evaluation]
   symm
-  refine Fintype.sum_of_injective (sidePairing e)
-    (Subtype.val_injective.comp (sidePairingEquiv e).injective) _ _ ?_ ?_
+  refine Fintype.sum_of_injective (sidePairing e) (sidePairing_injective e) _ _ ?_ ?_
   · intro P hP
-    have h : ¬ P.IsBipartite e := by
-      intro hb
-      obtain ⟨σ, hσ⟩ := (sidePairingEquiv e).surjective ⟨P, hb⟩
-      exact hP ⟨σ, congrArg Subtype.val hσ⟩
-    obtain ⟨i, j, hij⟩ := exists_mem_pairs_inl_inl_of_not_isBipartite e h
+    obtain ⟨i, j, hij⟩ := exists_mem_pairs_inl_inl_of_not_isBipartite e
+      (fun h => hP (sidePairing_mem_range_of_isBipartite e h))
     rw [Finset.prod_eq_zero hij (hpv i j (P.pairs_normalized hij)), mul_zero]
   intro σ
   rw [pairingWeight_sidePairing ζ hζ e σ, ← pow_sideReversedCount_mul_prod_pairs ζ e pv σ]
