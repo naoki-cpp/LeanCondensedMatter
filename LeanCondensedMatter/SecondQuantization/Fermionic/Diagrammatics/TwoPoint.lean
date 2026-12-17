@@ -143,5 +143,47 @@ noncomputable def unamputatedOneParticleIrreducibleTwoPointDysonSeries
           (FiniteIndex.singletonBlockVertex (r := 2) (E := 1) (S := (Finset.univ : Finset (Fin n)))) then
         d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ') else 0
 
+/-- The bare propagator has no internal vertex, so it contributes no constant term to
+the unamputated 1PI series. -/
+@[simp] theorem coeff_zero_unamputatedOneParticleIrreducibleTwoPointDysonSeries
+    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (i j : Mode) (τ τ' : ℝ) :
+    PowerSeries.coeff 0
+      (unamputatedOneParticleIrreducibleTwoPointDysonSeries ε β g i j τ τ') = 0 := by
+  classical
+  have hempty : ¬ Nonempty (Fin 0) := fun ⟨v⟩ => Fin.elim0 v
+  simp [unamputatedOneParticleIrreducibleTwoPointDysonSeries, IsOneParticleIrreducible, hempty]
+
+/-- At first interaction order every connected two-point diagram is 1PI:
+an internal-line cut can remove only a loop. Both sides retain their external propagators.
+No sign convention for an amputated self-energy is needed. -/
+theorem coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries
+    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (i j : Mode) (τ τ' : ℝ) :
+    PowerSeries.coeff 1
+      (unamputatedOneParticleIrreducibleTwoPointDysonSeries ε β g i j τ τ') =
+      connectedTwoPointDysonCoefficient ε β 0 g i j τ τ' 1 := by
+  classical
+  let D := FixedQuarticWickDiagram Mode 1 1 (twoPointExternalLabels i j)
+  let V (d : D) := HasNoVacuumComponent d.1.vertexGraph
+  let C (d : D) := d.1.vertexGraph.PairwiseReachable Sum.inl
+  let w (d : D) := d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ')
+  haveI : Nonempty ↥(Finset.univ : Finset (Fin 1)) := ⟨⟨0, Finset.mem_univ _⟩⟩
+  simp only [unamputatedOneParticleIrreducibleTwoPointDysonSeries, PowerSeries.coeff_mk,
+    connectedTwoPointDysonCoefficient, twoPointChemicalPotentialFactor, Complex.ofReal_zero,
+    zero_mul, Complex.exp_zero, one_mul, sub_zero, connectedSourceDysonCoefficient]
+  calc
+    _ = ∑ d : D, if V d then (if C d then w d else 0) else 0 := by
+      apply Finset.sum_congr rfl
+      intro d _
+      rw [isOneParticleIrreducible_iff_preconnected_of_unique_internal,
+        ← VertexDiagram.EvenBlocks.vertexGraph_eq_ordered d.1]
+      change (if d.1.vertexGraph.Preconnected then w d else 0) = _
+      have hpre : d.1.vertexGraph.Preconnected ↔ V d ∧ C d :=
+        d.1.vertexGraph.preconnected_iff_surjective_and_pairwiseReachable Sum.inl
+      simp only [← ite_and, hpre]
+    _ = _ := by
+      rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
+
 end Fermionic
 end SecondQuantization
