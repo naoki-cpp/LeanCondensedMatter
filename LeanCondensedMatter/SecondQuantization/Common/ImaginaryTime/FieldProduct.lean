@@ -21,6 +21,18 @@ structure TimedField (Mode : Type*) where
   /-- The creation or annihilation label carried by the field. -/
   label : Common.FieldLabel Mode
 
+/-- The two fixed external times in their canonical external-event order. -/
+def twoPointExternalTimes (τ τ' : ℝ) : Fin 2 → ℝ :=
+  fun e => if e = 0 then τ else τ'
+
+@[simp]
+theorem twoPointExternalTimes_zero (τ τ' : ℝ) : twoPointExternalTimes τ τ' 0 = τ := by
+  simp [twoPointExternalTimes]
+
+@[simp]
+theorem twoPointExternalTimes_one (τ τ' : ℝ) : twoPointExternalTimes τ τ' 1 = τ' := by
+  simp [twoPointExternalTimes]
+
 noncomputable section
 
 variable {Mode Config Label : Type*} {width : Label → ℕ}

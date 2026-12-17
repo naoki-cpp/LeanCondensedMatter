@@ -1,5 +1,8 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Assembly
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Support
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.TimeOrder
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexProduct
 
 set_option linter.style.header false
 

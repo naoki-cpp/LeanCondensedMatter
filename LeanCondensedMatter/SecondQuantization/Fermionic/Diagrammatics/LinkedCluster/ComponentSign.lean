@@ -1,32 +1,19 @@
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Restriction
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import Mathlib.Analysis.Complex.Basic
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude
 import Mathlib.Data.Fintype.EquivFin
 
 set_option linter.style.header false
 
 /-!
-# Fermionic component and source partition signs
+# Fermionic external-component signs
 
-## Fermionic external-component shuffle sign
-
-The canonical external-insertion component shuffle groups external legs by connected component,
-preserving their increasing order within each block. Its ordered block-inversion count determines
-the fermionic exchange sign that remains in component amplitude factorization.
-
-The component order is explicit in the componentwise factorization formula, but the
-fermionic sign is invariant under that choice because each component has an
-even external-leg count. Time ordering is handled downstream.
-
-## Fermionic external-source partition signs
-
-The source convention fixes a canonical block order for the external-slot
-shuffle. We compare it to the fermionic regrouping sign of actual Wick
-diagram components, including the vacuum-free multi-component case.
-The corresponding source sign is independent of physical Dyson coefficients.
+Regroup external field slots by partition blocks without changing their order
+inside a block. The Koszul sign is independent of block order when every block
+has even size, including vacuum blocks of size zero.
 -/
 
 namespace SecondQuantization
@@ -62,7 +49,7 @@ theorem externalPartitionOrderSign_eq_of_blockOrder
 preserving the canonical increasing external order inside each component. -/
 noncomputable def componentExternalOrderSign
     {S : Finset (Fin N)}
-    (d : Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S)
     (blockOrder :
       d.vertexGraph.componentPartition.parts ≃
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) : ℂ :=
@@ -76,7 +63,7 @@ Every component carries an even number of external fermion legs, so reversing
 two component blocks changes the inversion count by an even number. -/
 theorem componentExternalOrderSign_eq_of_blockOrder
     {S : Finset (Fin N)}
-    (d : Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S)
     (order₁ order₂ :
       d.vertexGraph.componentPartition.parts ≃
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
@@ -91,7 +78,7 @@ meeting the external sector. Pure-vacuum components may occur anywhere in
 the explicit block order but contribute no inversions. -/
 theorem componentExternalOrderSign_eq_supportedParts
     {S : Finset (Fin N)}
-    (d : Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S)
     (blockOrder :
       d.vertexGraph.componentPartition.parts ≃
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
@@ -105,7 +92,7 @@ theorem componentExternalOrderSign_eq_supportedParts
   apply d.componentExternalShuffle.orderedBlockInversionCount_eq_sum_offDiag
   intro B hB
   have hVac : Common.ComponentIsVacuum
-      (B : Finset (Common.ExternalInsertionVertex E S)) :=
+      (B : Finset ((Fin (2 * E) ⊕ ↥S))) :=
     fun h => hB ((Common.mem_externallySupportedComponentParts d.vertexGraph B).2 h)
   simp [d.externalPairCount_eq_zero_of_vacuum B hVac]
 
@@ -116,7 +103,7 @@ The chosen component order is immaterial: all other components carry zero
 external slots and therefore contribute no inter-block inversions. -/
 theorem componentExternalOrderSign_eq_one_of_allExternalVerticesConnected
     {S : Finset (Fin N)}
-    (d : Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S)
     (anchor : Fin (2 * E))
     (hconnected : Common.AllExternalVerticesConnected d.vertexGraph)
     (blockOrder :
@@ -130,8 +117,6 @@ theorem componentExternalOrderSign_eq_one_of_allExternalVerticesConnected
   simp
 
 open Common
-
-variable {Mode : Type*}
 
 /-- A fixed convention for a partition's fermionic source sign. For partitions
 with even blocks the choice of block order does not affect the result. Odd
@@ -190,7 +175,7 @@ casting between separately indexed local `Fin` types. The occupied sets agree
 by the exact connected-component/external-block equivalence, and the order
 independence uses even external component sizes. -/
 theorem externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree
-    {n : ℕ} (d : ExternalInsertionWickDiagram Mode E n)
+    {S : Finset (Fin N)} (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S)
     (hVac : HasNoVacuumComponent d.vertexGraph)
     (blockOrder : d.vertexGraph.componentPartition.parts ≃
       Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :

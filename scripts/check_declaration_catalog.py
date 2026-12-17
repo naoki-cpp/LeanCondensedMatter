@@ -203,7 +203,7 @@ def main():
     # Check the canonical mixed-time shuffle and normalized-pair equivalence.
     expected = {"componentMixedPairEquiv", "componentMixedPositionShuffle"}
     rows = [row for row in declarations
-            if row["sourceFile"].endswith("/ExternalInsertion/Components/MixedOrderData.lean")
+            if row["sourceFile"].endswith("/ExternalComponents/TimeOrder.lean")
             and not row["generated"] and row["name"].split(".")[-1] in expected]
     assert len(rows) == len(expected), "missing general mixed-component definitions"
     assert {row["name"].split(".")[-1] for row in rows} == expected

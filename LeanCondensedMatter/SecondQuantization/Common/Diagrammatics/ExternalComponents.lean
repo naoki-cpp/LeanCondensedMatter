@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
 import Mathlib.Data.Finset.Sum
 import Mathlib.Order.Setoid.Basic
@@ -16,6 +17,12 @@ namespace SecondQuantization
 namespace Common
 
 variable {External Internal : Type*}
+
+/-- A proper diagram has an internal vertex and stays connected after each internal-line cut.
+External propagators are never cut (Etingof, *Geometry and Quantum Field Theory*, §3.13). -/
+def IsOneParticleIrreducible {Leg : Type*} (P : Combinatorics.PairingOn Leg)
+    (vertexOf : Leg → External ⊕ Internal) : Prop :=
+  Nonempty Internal ∧ P.IsBridgeFreeOn vertexOf (fun v => ∃ i : Internal, v = Sum.inr i)
 
 /-- A finite vertex set meets the external sector when it contains a left-summand vertex. -/
 def ComponentMeetsExternal (B : Finset (External ⊕ Internal)) : Prop :=
@@ -485,3 +492,41 @@ end Finite
 
 end Common
 end SecondQuantization
+
+namespace Combinatorics.VertexDiagram.EvenBlocks
+
+open SecondQuantization.Common
+
+variable {ExternalLabel InternalLabel : Type*} {r E N M : ℕ}
+    {T : Finset (Fin N)} {U : Finset (Fin M)}
+
+/-- Restrict interaction-slot relabeling to diagrams without purely vacuum components. -/
+noncomputable def vacuumFreeSlotCongrEquiv
+    (e : ↥T ≃ ↥U) :
+    {d : EvenBlocks r ExternalLabel InternalLabel E N T //
+      HasNoVacuumComponent d.vertexGraph} ≃
+    {d : EvenBlocks r ExternalLabel InternalLabel E M U //
+      HasNoVacuumComponent d.vertexGraph} :=
+  Equiv.subtypeEquiv (slotCongrEquiv (E := E) e)
+    (fun d => (hasNoVacuumComponent_congr_iff
+      (d.slotCongrVertexGraphIso (M := M) e) (Equiv.refl (Fin (2 * E))) e
+      (fun _ => rfl) (fun _ => rfl)).symm)
+
+/-- Slot relabeling preserves the vacuum-free fiber over a fixed external partition. -/
+noncomputable def fixedPartitionVacuumFreeSlotCongrEquiv
+    (e : ↥T ≃ ↥U)
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E)))) :
+    {d : {d : EvenBlocks r ExternalLabel InternalLabel E N T //
+        HasNoVacuumComponent d.vertexGraph} //
+      externalComponentPartition d.1.vertexGraph = π} ≃
+    {d : {d : EvenBlocks r ExternalLabel InternalLabel E M U //
+        HasNoVacuumComponent d.vertexGraph} //
+      externalComponentPartition d.1.vertexGraph = π} :=
+  Equiv.subtypeEquiv (vacuumFreeSlotCongrEquiv
+    (E := E) e) (fun d => by
+    change externalComponentPartition d.1.vertexGraph = π ↔
+      externalComponentPartition (d.1.slotCongr (M := M) e).vertexGraph = π
+    rw [externalComponentPartition_congr_of_external_fixed
+      (d.1.slotCongrVertexGraphIso (M := M) e) (fun _ => rfl)])
+
+end Combinatorics.VertexDiagram.EvenBlocks
