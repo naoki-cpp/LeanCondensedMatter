@@ -192,17 +192,6 @@ theorem prod_orderedExternalInsertionTimedEvents {R : Type*} [CommMonoid R]
   rw [← ofFn_externalInsertionMixedEventOrder, List.map_ofFn, Fin.prod_ofFn]
   exact Equiv.prod_comp (externalInsertionMixedEventOrder externalTime σ) a
 
-/-- A sorted, duplicate-free enumeration of all events is the stable time order. -/
-private theorem orderedExternalInsertionTimedEvents_eq_of_pairwise {E n : ℕ}
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    {events : List (Fin (2 * E) ⊕ Fin n)}
-    (hn : events.Nodup) (hall : ∀ a, a ∈ events)
-    (hs : events.Pairwise (externalInsertionTimedEventBeforeOrEqual externalTime σ)) :
-    orderedExternalInsertionTimedEvents externalTime σ = events := by
-  apply List.Perm.eq_of_pairwise' (orderedExternalInsertionTimedEvents_pairwise externalTime σ) hs
-  exact (List.perm_ext_iff_of_nodup (orderedExternalInsertionTimedEvents_nodup externalTime σ) hn).2
-    fun a => iff_of_true (orderedExternalInsertionTimedEvents_all_mem externalTime σ a) (hall a)
-
 /-- On the strictly decreasing interaction-time chamber, the stable
 two-insertion order consists of the three successive interaction segments
 separated by the two external events. Equal-time interactions are placed
@@ -778,12 +767,7 @@ private def pairedExternalOwner (e : Fin 4) : Fin 2 :=
   if e.val < 2 then 0 else 1
 
 private theorem monotone_pairedExternalOwner : Monotone pairedExternalOwner := by
-  intro a b h
-  have hab : a.val ≤ b.val := h
-  by_cases hb : b.val < 2
-  · simp [pairedExternalOwner, hb, lt_of_le_of_lt hab hb]
-  · simp only [pairedExternalOwner, ite_eq_right hb]
-    split <;> decide
+  exact show ∀ a b : Fin 4, a ≤ b → pairedExternalOwner a ≤ pairedExternalOwner b by decide
 
 private theorem pairedExternalTimes_eq_comp (τ τ' : ℝ) :
     pairedExternalTimes τ τ' = twoPointExternalTimes τ τ' ∘ pairedExternalOwner := by
@@ -816,42 +800,26 @@ theorem orderedExternalInsertionTimedEvents_eq_flatMap_of_monotone
     (hwithin : ∀ a, (block a).Pairwise (fun x y =>
       externalInsertionTimedEventRank x < externalInsertionTimedEventRank y)) :
     orderedExternalInsertionTimedEvents externalTime σ = events.flatMap block := by
-  classical
-  have hblock (a : ι) : (block a).Nodup :=
-    (hwithin a).imp (fun h hxy => (ne_of_lt h) (congrArg externalInsertionTimedEventRank hxy))
-  have hdisjoint (a b : ι) (hne : a ≠ b) : List.Disjoint (block a) (block b) := by
-    intro x hx hy
-    exact hne (((hmem a x).1 hx).symm.trans ((hmem b x).1 hy))
-  have hlocal (a : ι) :
-      (block a).Pairwise (externalInsertionTimedEventBeforeOrEqual externalTime σ) :=
-    (hwithin a).imp_of_mem fun hx hy hxy =>
-      (externalInsertionTimedEventBeforeOrEqual_iff _ _ _ _).2
-        (Or.inr ⟨by rw [htime, htime, (hmem a _).1 hx, (hmem a _).1 hy], hxy.le⟩)
-  have hcross (a b : ι) (hne : a ≠ b)
-      (hab : time b < time a ∨ (time a = time b ∧ rank a ≤ rank b))
-      (x y : (Fin (2 * E) ⊕ Fin n)) (hx : x ∈ block a) (hy : y ∈ block b) :
-      externalInsertionTimedEventBeforeOrEqual externalTime σ x y := by
-    have hax := (hmem a x).1 hx
-    have hby := (hmem b y).1 hy
-    rw [externalInsertionTimedEventBeforeOrEqual_iff, htime x, htime y, hax, hby]
-    rcases hab with hlt | ⟨heq, hle⟩
-    · exact Or.inl hlt
-    · refine Or.inr ⟨heq, ?_⟩
-      by_contra hnot
-      have h := hmono y x (le_of_lt (lt_of_not_ge hnot))
-      rw [hby, hax] at h
+  -- Strict key order simultaneously rules out duplicates and puts the legs in stable order.
+  let key := externalInsertionTimedEventKey externalTime σ
+  have hstrict : (events.flatMap block).Pairwise (fun x y => key x < key y) := by
+    simp only [key, externalInsertionTimedEventKey, Prod.Lex.toLex_lt_toLex, htime]
+    refine List.pairwise_flatMap.mpr
+      ⟨fun a _ => (hwithin a).imp_of_mem fun hx hy hxy => ?_,
+        List.Pairwise.imp₂ (fun a b hab hne x hx y hy => ?_) hs hn⟩
+    · exact Or.inr ⟨by rw [(hmem a _).1 hx, (hmem a _).1 hy], hxy⟩
+    · rw [(hmem a _).1 hx, (hmem b _).1 hy]
+      refine hab.imp_right fun ⟨heq, hle⟩ => ⟨heq, lt_of_not_ge fun hyx => ?_⟩
+      have h := hmono y x hyx
+      rw [(hmem b _).1 hy, (hmem a _).1 hx] at h
       exact hne (hrank (le_antisymm hle h))
-  have hsorted : (events.flatMap block).Pairwise
-      (externalInsertionTimedEventBeforeOrEqual externalTime σ) :=
-    List.pairwise_flatMap.mpr
-      ⟨fun a _ => hlocal a,
-        List.Pairwise.imp₂ (fun a b hab hne x hx y hy => hcross a b hne hab x y hx hy) hs hn⟩
-  have hflatN : (events.flatMap block).Nodup := by
-    rw [List.nodup_flatMap]
-    exact ⟨fun a _ => hblock a,
-      hn.pairwise_of_forall_ne (fun _ _ _ _ hne => hdisjoint _ _ hne)⟩
-  exact orderedExternalInsertionTimedEvents_eq_of_pairwise externalTime σ hflatN
-    (fun x => List.mem_flatMap.mpr ⟨owner x, hall _, (hmem _ _).2 rfl⟩) hsorted
+  have hn' : (events.flatMap block).Nodup :=
+    hstrict.imp fun h heq => (ne_of_lt h) (congrArg key heq)
+  apply List.Perm.eq_of_pairwise' (orderedExternalInsertionTimedEvents_pairwise externalTime σ)
+    (hstrict.imp fun h => h.le)
+  apply (List.perm_ext_iff_of_nodup (orderedExternalInsertionTimedEvents_nodup externalTime σ) hn').2
+  exact fun x => iff_of_true (orderedExternalInsertionTimedEvents_all_mem externalTime σ x)
+    (List.mem_flatMap.mpr ⟨owner x, hall _, (hmem _ _).2 rfl⟩)
 
 /-- Two bilinear insertions are the two-leg specialization of stable ordering
 of contiguous time-local blocks. -/
