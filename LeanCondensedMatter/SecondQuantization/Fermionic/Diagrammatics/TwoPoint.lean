@@ -151,8 +151,7 @@ the unamputated 1PI series. -/
     PowerSeries.coeff 0
       (unamputatedOneParticleIrreducibleTwoPointDysonSeries ε β g i j τ τ') = 0 := by
   classical
-  have hempty : ¬ Nonempty ↥(Finset.univ : Finset (Fin 0)) :=
-    fun ⟨v⟩ => Fin.elim0 v.1
+  have hempty : ¬ Nonempty (Fin 0) := fun ⟨v⟩ => Fin.elim0 v
   simp [unamputatedOneParticleIrreducibleTwoPointDysonSeries, IsOneParticleIrreducible, hempty]
 
 /-- At first interaction order every connected two-point diagram is 1PI:
@@ -177,7 +176,8 @@ theorem coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries
     _ = ∑ d : D, if V d then (if C d then w d else 0) else 0 := by
       apply Finset.sum_congr rfl
       intro d _
-      rw [isOneParticleIrreducible_iff_preconnected_of_unique_internal]
+      rw [isOneParticleIrreducible_iff_preconnected_of_unique_internal,
+        ← VertexDiagram.EvenBlocks.vertexGraph_eq_ordered d.1]
       change (if d.1.vertexGraph.Preconnected then w d else 0) = _
       have hpre : d.1.vertexGraph.Preconnected ↔ V d ∧ C d :=
         d.1.vertexGraph.preconnected_iff_surjective_and_pairwiseReachable Sum.inl
