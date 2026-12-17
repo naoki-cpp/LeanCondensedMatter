@@ -336,6 +336,16 @@ theorem orderedData_crossingCount_mod_two_eq_sum_components
     exact or_iff_left fun ⟨h, _⟩ => hBC (congrArg Sigma.fst (shuffle.slotEquiv.injective h.symm))
   rw [hlt q, hlt r, hqr]
 
+private noncomputable def restrictComponentVertexGraphIso (d : VertexDiagram Leg S) {B : Finset α}
+    (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) :
+    (d.restrictComponent hB).vertexGraph ≃g (d.vertexGraph.induce {u : ↥S | u.1 ∈ B}) := by
+  let h : B ⊆ S := d.vertexGraph.componentPartitionOn.le hB
+  let f : ↥B ≃ {u : ↥S // u.1 ∈ B} :=
+    (Equiv.subtypeSubtypeEquivSubtype (fun hv => h hv)).symm
+  exact d.pairing.vertexGraphRestrictAlongEquivIso
+    (s := {u : ↥S | u.1 ∈ B}) Sigma.fst Sigma.fst
+    (d.componentLeg_mem_iff hB) (d.includeLegEquiv h).symm f (fun _ => rfl)
+
 /-- Restriction to a component preserves and reflects adjacency under
 the inclusion of its vertices. -/
 theorem restrictComponent_adj_iff (d : VertexDiagram Leg S) {B : Finset α}
@@ -343,37 +353,20 @@ theorem restrictComponent_adj_iff (d : VertexDiagram Leg S) {B : Finset α}
     (d.restrictComponent hB).vertexGraph.Adj u v ↔
       d.vertexGraph.Adj
         ⟨u.1, d.vertexGraph.componentPartitionOn.le hB u.2⟩
-        ⟨v.1, d.vertexGraph.componentPartitionOn.le hB v.2⟩ := by
-  let h := d.vertexGraph.componentPartitionOn.le hB
-  exact d.pairing.vertexGraph_restrictAlongEquiv_adj_iff Sigma.fst Sigma.fst
-    (s := {v : ↥S | v.1 ∈ B}) (d.componentLeg_mem_iff hB) (d.includeLegEquiv h).symm
-    (fun x : ↥B => ⟨⟨x.1, h x.2⟩, x.2⟩)
-    (fun _ _ he => Subtype.ext (congrArg (fun x : {v : ↥S // v.1 ∈ B} => x.1.1) he))
-    (fun _ => rfl) u v
+        ⟨v.1, d.vertexGraph.componentPartitionOn.le hB v.2⟩ :=
+  (d.restrictComponentVertexGraphIso hB).map_rel_iff.symm
 
 /-- Restriction to a connected-component block is connected. This applies
 also to an isolated zero-leg vertex. -/
 theorem restrictComponent_isConnected (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) :
     (d.restrictComponent hB).IsConnected := by
-  let h := d.vertexGraph.componentPartitionOn.le hB
-  let f : ↥B → ↥S := fun x => ⟨x.1, h x.2⟩
-  have hf : Function.Injective f := fun _ _ he => Subtype.ext (congrArg (fun x : ↥S => x.1) he)
-  have hpart (u : ↥B) : d.vertexGraph.componentBlockOn (f u) = B :=
-    (d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB).2 u.2
-  refine ⟨fun u v => ?_, d.vertexGraph.componentPartitionOn.nonempty_of_mem_parts hB⟩
-  apply SimpleGraph.reachable_of_closed_image f hf
-    (fun a b ha => (d.restrictComponent_adj_iff hB a b).2 ha)
-  · intro a z haz
-    have hz : d.vertexGraph.componentBlockOn z = B :=
-      (d.vertexGraph.componentBlockOn_eq_of_reachable haz.reachable).symm.trans (hpart a)
-    have hzB := (d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB).1 hz
-    exact ⟨⟨z.1, hzB⟩, rfl⟩
-  · have hm : (f u).1 ∈ d.vertexGraph.componentBlockOn (f v) := by
-      rw [hpart v]
-      exact u.2
-    obtain ⟨_, hr⟩ := (d.vertexGraph.mem_componentBlockOn (f v)).1 hm
-    exact hr
+  obtain ⟨v, hv, hpart⟩ := d.vertexGraph.componentPartitionOn.part_surjOn hB
+  have hc := d.vertexGraph.connected_induce_componentBlockOn ⟨v, hv⟩
+  change (d.vertexGraph.induce {u : ↥S | u.1 ∈ d.vertexGraph.componentPartitionOn.part v}).Connected at hc
+  rw [hpart] at hc
+  exact ⟨(d.restrictComponentVertexGraphIso hB).preconnected_iff.mpr hc.preconnected,
+    d.vertexGraph.componentPartitionOn.nonempty_of_mem_parts hB⟩
 
 /-- The legs of the reassembled label function are the dependent disjoint union
 of the component legs. No uniform local arity is needed. -/

@@ -86,8 +86,7 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
         exact congrArg d.externalLabel ((ExternalInsertion.sourceEquiv π heven).symm_apply_apply i)
       · funext v
         exact congrArg d.vertexLabel (((ExternalInsertion.interactionEquiv σ) S).symm_apply_apply v)
-      · simp only [ExternalInsertion.assembleDiagram, ExternalInsertion.assembleFamily,
-          ExternalInsertionDiagram.ofData_pairing, F]
+      · simp only [ExternalInsertion.assembleDiagram_pairing, F, ExternalInsertionDiagram.ofData_pairing]
         rw [PairingOn.sigmaCongrRight_sigmaFiberPairing]
         exact d.pairing.transport_symm_transport e.symm
     refine ⟨fun B => ⟨F B, ?_⟩, Subtype.ext hRound⟩
@@ -102,8 +101,10 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
       rw [hlayout, ExternalInsertion.mem_vertexPartition_part π heven σ]
       exact huv.symm
     rw [← hRound] at hr
-    simpa only [ExternalInsertionDiagram.vertexGraph, ExternalInsertion.assembleDiagram,
-      ExternalInsertion.assembleFamily, ExternalInsertionDiagram.ofData_pairing] using hr
+    change ((ExternalInsertion.assembleDiagram π heven σ S F).pairing.vertexGraph
+      externalInsertionVertexOfLeg).Reachable u v at hr
+    rw [ExternalInsertion.assembleDiagram_pairing] at hr
+    exact hr
 
 end
 

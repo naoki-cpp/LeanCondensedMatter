@@ -240,6 +240,17 @@ theorem mem_componentBlockOn (G : SimpleGraph ↥s) (v : ↥s) {x : α} :
   · rintro ⟨hx, hr⟩
     exact ⟨⟨x, hx⟩, (G.mem_componentBlock v _).2 hr, rfl⟩
 
+/-- The induced graph on an ambient connected-component block is connected. -/
+theorem connected_induce_componentBlockOn (G : SimpleGraph ↥s) (v : ↥s) :
+    (G.induce {u : ↥s | u.1 ∈ G.componentBlockOn v}).Connected := by
+  have h : {u : ↥s | u.1 ∈ G.componentBlockOn v} = (G.connectedComponentMk v).supp := by
+    ext u
+    change u.1 ∈ G.componentBlockOn v ↔ G.connectedComponentMk u = G.connectedComponentMk v
+    rw [G.mem_componentBlockOn, SimpleGraph.ConnectedComponent.eq]
+    exact ⟨fun ⟨_, hr⟩ => hr, fun hr => ⟨u.2, hr⟩⟩
+  rw [h]
+  exact (G.connectedComponentMk v).connected_toSimpleGraph
+
 /-- Reachable subtype vertices determine the same ambient component block. -/
 theorem componentBlockOn_eq_of_reachable (G : SimpleGraph ↥s) {v w : ↥s}
     (h : G.Reachable v w) : G.componentBlockOn v = G.componentBlockOn w := by

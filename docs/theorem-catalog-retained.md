@@ -110,6 +110,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.twoPointDysonCoefficient_eq_sum_connectedTwoPointDysonCoefficient_mul_normalizedDysonPartitionCoeff` — Fixed-order fermionic two-point Dyson coefficient factors by Cauchy convolution into externally connected coefficients and the normalized vacuum coefficients; a substantive diagrammatic statement, not a source-functional higher-point theorem.
 - `QuantumTheory.Transport.SpectralSide.sign_opposite` — canonical `[simp]` law for the retarded/advanced spectral-side involution; retaining the sign reversal provides a stable normalization rule independently of its current regulator consumer.
 - `QuantumTheory.Transport.spectralParameter_im` — canonical `[simp]` evaluation of the imaginary part of a side-indexed complex spectral parameter as its signed regulator; this is the physical-to-analytic boundary even with a single compiled private consumer.
+- `Combinatorics.PairingOn.isSplit_of_vertex_reachable_closed` — A union of vertex components induces a closed pairing split without a valence or finiteness assumption.
 - `Combinatorics.PairingOn.transport_symm_transport` — retain public `[simp]`: canonical inverse law for transporting a pairing along an equivalence and then back along its inverse.
 - `Combinatorics.SumEquiv.leftSubtypeEquiv_val` — retain public `[simp]`: canonical evaluation rule for the equivalence from the left summand to its image subtype.
 - `Combinatorics.PairingOn.pairEndpointEquiv_apply` — canonical `[simp]` evaluation rule exposing the semantic endpoint-selection map of `pairEndpointEquiv`.
@@ -309,10 +310,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Real.tendsto_integral_radialQuadraticLorentzian_atTop` — For nonzero radial
   scale and positive width, the radial quadratic Lorentzian integral converges as the upper cutoff
   tends to `+∞`.
-- `SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPosition_strictMono` —
-  The general component-local mixed-position embedding preserves endpoint order, and hence
-  normalized-pair crossing relations under the generic pairing embedding laws.
-- `SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosition` —
+- `SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPositionShuffle` —
   The component-local and ambient mixed partner maps intertwine for arbitrary external arity.
 - `SecondQuantization.Common.continuousDiagonalEvolution_comp_neg` — canonical right-inverse law for the transported finite-dimensional free evolution; it complements the used left-inverse rule and preserves the symmetric evolution API.
 - `SecondQuantization.Common.operatorIntervalIntegral_add` — additive linearity of coefficientwise finite-dimensional operator integration under the explicit matrix-coefficient integrability hypotheses; retain as a reusable integration law.
@@ -1089,7 +1087,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.heisenbergEvolve_eq_comp` — Explicit composition formula fixes the left and right signs of imaginary-time conjugation.
 - `SecondQuantization.Common.heisenbergEvolve_prod_ofFn_eq_smul` — The energy shifts in an ordered product add without requiring operator commutativity.
 - `SecondQuantization.Common.mem_vacuumComponentParts` — Canonical simp rule for membership in the vacuum component family.
-- `SecondQuantization.Common.pairing_isSplit_of_externalComponent` — Reachability of incident vertices forces an externally supported pairing split without finite vertex sets or a valence assumption.
 - `SecondQuantization.Common.sequenceInteractionPicture_eq_smul` — Separates label-dependent time factors from an ordered product, also when insertion times coincide.
 - `SecondQuantization.Common.support_interactionPicture_basisState` — Diagonal interaction-picture evolution preserves each basis column’s exact support because each matrix entry is rescaled by a nonzero factor.
 - `SimpleGraph.componentBlock_eq_iff_reachable` — Equates equality of finite component blocks with reachability, allowing rewriting in either direction.

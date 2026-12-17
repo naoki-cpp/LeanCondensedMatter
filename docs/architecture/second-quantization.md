@@ -341,7 +341,7 @@ The mixed atomic sign depends only on external times.
 interaction-slot representation of each component (`componentOrderedDiagram`), its local times,
 and the order-preserving `componentMixedPositionShuffle`. Its slot equivalence undoes each
 component's time ordering, applies the fixed leg shuffle, then orders the ambient legs in time.
-`Pairing.ComponentMixedPairEquiv` uses this same equivalence and its strict monotonicity to
+`componentMixedPairEquiv` uses this same equivalence and its strict monotonicity to
 specialize `PairingOn.normalizedPairSigmaEquiv` and preserve normalized endpoint order.
 `PairingOn.transport_partner` gives the reindexed partner. An arbitrary slot
 permutation can reorder tied interaction blocks: transport both endpoints, but do
@@ -391,10 +391,13 @@ selects a continuous integrand branch; the actual interaction times still enter 
 `componentDiagramLeg` embeds its local flattened legs back into the ambient fixed enumeration, and
 its partner-transport theorem states that this embedding intertwines the restricted and ambient
 pairing partners. Restriction keeps exactly the legs whose incident vertex belongs to the component
-and induces its ambient simple graph. Parallel contractions and loops remain in the restricted pairing. The component leg map is strictly monotone in the canonical flattened
+and uses the general `PairingOn.vertexGraphRestrictAlongEquivIso` to identify its induced simple graph.
+The same construction applies to ordinary vertex diagrams with label-dependent arities, including
+isolated zero-leg vertices. Parallel contractions and loops remain in the restricted pairing.
+The component leg map is strictly monotone in the canonical flattened
 order; all component maps together form `componentLegShuffle`, the order-preserving family shuffle
 onto the ambient leg set. Its generic block-inversion count measures inter-component leg exchange.
-For mixed-time pairings, `componentMixedPairEquiv` identifies the dependent sum of
+For mixed-time pairings, `componentMixedPairEquiv` applies the same `componentMixedPositionShuffle` to both endpoints to identify
 component-local normalized pairs with all ambient mixed-time normalized pairs via the generic
 `PairingOn.normalizedPairSigmaEquiv`. Unlike the pure-quartic case, distinct external-insertion
 components can interleave in the ambient leg order, so mixed pairing evaluation retains the

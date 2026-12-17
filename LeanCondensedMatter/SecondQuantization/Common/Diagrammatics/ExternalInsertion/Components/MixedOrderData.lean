@@ -13,13 +13,15 @@ set_option linter.style.header false
 A restricted external-insertion component retains its interaction vertices as a subset of the
 ambient slots. Increasing reindexing assigns consecutive `Fin m` slots and pulls back the times.
 The mixed-position shuffle combines inverse local time orders, the fixed component leg shuffle,
-and the ambient time order. The normalized-pair equivalence belongs to
-`Pairing.ComponentMixedPairEquiv`; timed-field and thermal-kernel locality belong to Fermionic
-consumers.
+and the ambient time order. Its order and partner preservation identify the component-local
+normalized pairs with all ambient normalized pairs. Timed-field and thermal-kernel locality
+belong to Fermionic consumers.
 -/
 
 namespace SecondQuantization
 namespace Common
+
+open Combinatorics
 
 variable {ExternalLabel InternalLabel : Type*}
 
@@ -69,66 +71,39 @@ noncomputable def ExternalInsertionDiagram.componentInteractionTime {E n : ℕ}
     Fin (interactionSector B.1).card → ℝ :=
   fun v => σ ((interactionSector B.1).orderIsoOfFin rfl v).1
 
-/-- Embed a component-local canonical atomic leg into the ambient canonical atomic-leg order. -/
-noncomputable def ExternalInsertionDiagram.componentOrderedLeg {E n : ℕ}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E n
-      (Finset.univ : Finset (Fin n)))
-    (B : d.vertexGraph.componentPartition.parts) :
-    Fin (2 * d.externalPairCount B) ⊕ (Fin (interactionSector B.1).card × Fin 4) →
-      Fin (2 * E) ⊕ (Fin n × Fin 4) :=
-  Sum.map (fun e => (d.externalSectorOrderIso B e).1)
-    (Prod.map (fun v => ((interactionSector B.1).orderIsoOfFin rfl v).1) id)
+section Position
 
-/-- Embed a component-local mixed-time atomic position into the ambient mixed-time atomic order by
-preserving the represented canonical leg. -/
-noncomputable def ExternalInsertionDiagram.componentMixedPosition {E n : ℕ}
+variable {E n : ℕ}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n)))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (B : d.vertexGraph.componentPartition.parts) :
-    Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B)) →
+
+private noncomputable def componentMixedSlotEquiv :
+    (Σ B : d.vertexGraph.componentPartition.parts,
+      Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B))) ≃
       Fin (2 * (2 * n + E)) :=
-  fun p =>
-    externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-      (d.componentOrderedLeg B
-        (externalInsertionMixedTimeOrderedAtomicLegEquiv
-          (d.componentExternalTime externalTime B)
-          (d.componentInteractionTime σ B) p))
+  (Equiv.sigmaCongrRight fun B =>
+    (externalInsertionStandardToMixedAtomicPositionEquiv
+      (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)).symm).trans
+    (d.componentLegShuffle.slotEquiv.trans
+      (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm)
 
-/-- The canonical embedding of one component's mixed positions preserves their mixed-time order. -/
-theorem ExternalInsertionDiagram.componentMixedPosition_strictMono {E n : ℕ}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E n
-      (Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (B : d.vertexGraph.componentPartition.parts) :
-    StrictMono (d.componentMixedPosition externalTime σ B) := by
-  let T := interactionSector B.1
-  exact externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono
-    (fExternal := fun e => (d.externalSectorOrderIso B e).1)
-    (fInteraction := fun v : Fin T.card => (T.orderIsoOfFin rfl v).1)
-    (fun _ _ hab => (d.externalSectorOrderIso B).strictMono hab)
-    (fun _ _ hab => (T.orderIsoOfFin rfl).strictMono hab)
-    externalTime σ
-
-/-- Undo the local ordering, embed the fixed leg, then apply the ambient ordering.
-Increasing slot standardization leaves the fixed position unchanged. -/
-private theorem ExternalInsertionDiagram.componentLegShuffle_mixedPosition
-    {E n : ℕ}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E n
-      (Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+/-- In mixed-time coordinates, a component leg denotes its original ambient
+source or interaction vertex and the same local quartic index. -/
+private theorem componentMixedSlotEquiv_apply
     (B : d.vertexGraph.componentPartition.parts)
     (p : Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B))) :
-    (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
-      (d.componentLegShuffle.slotEquiv ⟨B,
-        (externalInsertionStandardToMixedAtomicPositionEquiv
-          (d.componentExternalTime externalTime B)
-          (d.componentInteractionTime σ B)).symm p⟩) =
-      d.componentMixedPosition externalTime σ B p := by
+    componentMixedSlotEquiv d externalTime σ ⟨B, p⟩ =
+      externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
+        (Sum.map (fun e => (d.externalSectorOrderIso B e).1)
+          (Prod.map (fun v => ((interactionSector B.1).orderIsoOfFin rfl v).1) id)
+          (externalInsertionMixedTimeOrderedAtomicLegEquiv
+            (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) p)) := by
   let T := interactionSector B.1
   have hfixed (leg : Fin (2 * d.externalPairCount B) ⊕ (Fin T.card × Fin 4)) :
       (externalInsertionFullSlotLegEquiv E n).symm
-          (d.componentOrderedLeg B leg) =
+          (Sum.map (fun e => (d.externalSectorOrderIso B e).1)
+            (Prod.map (fun v => (T.orderIsoOfFin rfl v).1) id) leg) =
         d.componentDiagramLeg B
           ((externalInsertionLegCongr (E := d.externalPairCount B)
             (Combinatorics.standardSlotEquiv T)).symm
@@ -149,28 +124,55 @@ private theorem ExternalInsertionDiagram.componentLegShuffle_mixedPosition
         rw [externalInsertionLegCongr_interactionLeg, d.componentDiagramLeg_interaction B]
         rfl
   apply (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).injective
-  unfold ExternalInsertionDiagram.componentMixedPosition
+  unfold componentMixedSlotEquiv
+  simp only [Equiv.trans_apply, Equiv.sigmaCongrRight_apply]
   rw [Equiv.apply_symm_apply, d.componentLegShuffle_slotEquiv_apply,
     externalInsertionMixedTimeAmbientPositionEquiv_legPosition,
     hfixed, ← externalInsertionFullSlotLegEquiv_mixedTimeAmbientPositionEquiv,
     Equiv.symm_apply_apply, externalInsertionLegCongr_standardize]
   rfl
 
-/-- The ambient mixed-order pairing partner of an embedded component position is the embedding of
-the component mixed-order pairing partner. -/
-theorem ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosition
-    {E n : ℕ}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E n
-      (Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+/-- The fixed component shuffle reindexed by the local and ambient mixed-time
+orders. Increasing source and interaction enumerations preserve each
+component's order, including the original-slot tie break. -/
+noncomputable def ExternalInsertionDiagram.componentMixedPositionShuffle :
+    FamilySlotShuffleTo
+      (fun B : d.vertexGraph.componentPartition.parts =>
+        2 * (2 * (interactionSector B.1).card + d.externalPairCount B))
+      (2 * (2 * n + E)) where
+  slotEquiv := componentMixedSlotEquiv d externalTime σ
+  strictMono := fun B a b hab => by
+    change componentMixedSlotEquiv d externalTime σ ⟨B, a⟩ <
+      componentMixedSlotEquiv d externalTime σ ⟨B, b⟩
+    rw [componentMixedSlotEquiv_apply, componentMixedSlotEquiv_apply]
+    exact externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono
+      (fun _ _ h => (d.externalSectorOrderIso B).strictMono h)
+      (fun _ _ h => ((interactionSector B.1).orderIsoOfFin rfl).strictMono h)
+      externalTime σ hab
+
+/-- The mixed shuffle sends each component-local atomic leg to its ambient
+position without changing its represented source or interaction leg. -/
+theorem ExternalInsertionDiagram.componentMixedPositionShuffle_apply
+    (B : d.vertexGraph.componentPartition.parts)
+    (p : Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B))) :
+    (d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, p⟩ =
+      externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
+        (Sum.map (fun e => (d.externalSectorOrderIso B e).1)
+          (Prod.map (fun v => ((interactionSector B.1).orderIsoOfFin rfl v).1) id)
+          (externalInsertionMixedTimeOrderedAtomicLegEquiv
+            (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) p)) :=
+  componentMixedSlotEquiv_apply d externalTime σ B p
+
+/-- Transporting the mixed-time pairing through the component shuffle
+preserves each partner. -/
+theorem ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPositionShuffle
     (B : d.vertexGraph.componentPartition.parts)
     (p : Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B))) :
     (d.pairingInMixedOrder externalTime σ).partner
-        (d.componentMixedPosition externalTime σ B p) =
-      d.componentMixedPosition externalTime σ B
-        (((d.componentOrderedDiagram B).pairingInMixedOrder
-          (d.componentExternalTime externalTime B)
-          (d.componentInteractionTime σ B)).partner p) := by
+        ((d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, p⟩) =
+      (d.componentMixedPositionShuffle externalTime σ).slotEquiv
+        ⟨B, ((d.componentOrderedDiagram B).pairingInMixedOrder
+          (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)).partner p⟩ := by
   have hlocal :
       (d.componentOrderedDiagram B).pairingInMixedOrder
           (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) =
@@ -179,44 +181,41 @@ theorem ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosit
             (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)).symm :=
     ExternalInsertionDiagram.supportSlotCongr_pairingInMixedOrder _
       (d.restrictComponent B) (d.componentExternalTime externalTime B) σ
-  rw [← d.componentLegShuffle_mixedPosition, ← d.componentLegShuffle_mixedPosition, hlocal]
-  simp only [ExternalInsertionDiagram.pairingInMixedOrder, Combinatorics.PairingOn.transport_partner,
-    Equiv.symm_symm, Equiv.apply_symm_apply, Equiv.symm_apply_apply,
+  rw [hlocal]
+  simp only [ExternalInsertionDiagram.componentMixedPositionShuffle, componentMixedSlotEquiv,
+    Equiv.trans_apply, Equiv.sigmaCongrRight_apply, ExternalInsertionDiagram.pairingInMixedOrder,
+    PairingOn.transport_partner, Equiv.symm_symm, Equiv.apply_symm_apply, Equiv.symm_apply_apply,
     d.componentLegShuffle_slotEquiv_apply, d.componentDiagramLeg_restrictComponent_pairing_partner]
 
-/-- The canonical family shuffle from component-local mixed atomic positions to the ambient
-mixed-time atomic positions. -/
-noncomputable def ExternalInsertionDiagram.componentMixedPositionShuffle
-    {E n : ℕ}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E n
-      (Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
-    Combinatorics.FamilySlotShuffleTo
-      (fun B : d.vertexGraph.componentPartition.parts =>
-        2 * (2 * (interactionSector B.1).card + d.externalPairCount B))
-      (2 * (2 * n + E)) where
-  slotEquiv := (Equiv.sigmaCongrRight fun B : d.vertexGraph.componentPartition.parts =>
-    (externalInsertionStandardToMixedAtomicPositionEquiv
-      (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)).symm).trans
-    (d.componentLegShuffle.slotEquiv.trans
-      (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm)
-  strictMono := fun B a b hab => by
-    have h := d.componentMixedPosition_strictMono externalTime σ B hab
-    rw [← d.componentLegShuffle_mixedPosition, ← d.componentLegShuffle_mixedPosition] at h
-    exact h
+/-- Identify local normalized Wick pairs with the ambient normalized pairs.
+The mixed shuffle preserves the order of both endpoints within each component. -/
+noncomputable def ExternalInsertionDiagram.componentMixedPairEquiv :
+    (Σ B : d.vertexGraph.componentPartition.parts,
+      ((d.componentOrderedDiagram B).pairingInMixedOrder
+        (d.componentExternalTime externalTime B)
+        (d.componentInteractionTime σ B)).NormalizedPair) ≃
+      (d.pairingInMixedOrder externalTime σ).NormalizedPair :=
+  (d.pairingInMixedOrder externalTime σ).normalizedPairSigmaEquiv
+    (fun B => (d.componentOrderedDiagram B).pairingInMixedOrder
+      (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B))
+    (d.componentMixedPositionShuffle externalTime σ).slotEquiv
+    (d.pairingInMixedOrder_partner_componentMixedPositionShuffle externalTime σ)
 
+/-- The mixed component-pair equivalence applies the mixed shuffle to both endpoints. -/
 @[simp]
-theorem ExternalInsertionDiagram.componentMixedPositionShuffle_slotEquiv_apply
-    {E n : ℕ}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E n
-      (Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+theorem ExternalInsertionDiagram.componentMixedPairEquiv_apply
     (B : d.vertexGraph.componentPartition.parts)
-    (p : Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B))) :
-    (d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, p⟩ =
-      d.componentMixedPosition externalTime σ B p := by
-  simp only [ExternalInsertionDiagram.componentMixedPositionShuffle, Equiv.trans_apply,
-    Equiv.sigmaCongrRight_apply, d.componentLegShuffle_mixedPosition]
+    (pr : ((d.componentOrderedDiagram B).pairingInMixedOrder
+      (d.componentExternalTime externalTime B)
+      (d.componentInteractionTime σ B)).NormalizedPair) :
+    (d.componentMixedPairEquiv externalTime σ ⟨B, pr⟩).1 =
+      ((d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, pr.1.1⟩,
+        (d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, pr.1.2⟩) :=
+  PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono _ _ _
+    (d.pairingInMixedOrder_partner_componentMixedPositionShuffle externalTime σ)
+    (d.componentMixedPositionShuffle externalTime σ).strictMono B pr
+
+end Position
 
 end Common
 end SecondQuantization

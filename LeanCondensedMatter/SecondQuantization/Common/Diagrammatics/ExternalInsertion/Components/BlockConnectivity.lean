@@ -111,12 +111,10 @@ theorem ExternalInsertion.assembleDiagram_injective
   · funext v
     simpa only [(ExternalInsertion.assembleDiagram_vertexLabel π heven σ)] using
       congrArg (fun d => d.vertexLabel (((ExternalInsertion.interactionEquiv σ) S).symm ⟨B, v⟩)) h
-  · apply PairingOn.ext
-    apply Equiv.ext
-    intro p
-    have hp := congrArg (fun d => d.pairing.partner (((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, p⟩)) h
-    simp only [(ExternalInsertion.assembleDiagram_partner π heven σ)] at hp
-    exact eq_of_heq (Sigma.mk.inj_iff.mp (((ExternalInsertion.legEquiv π heven σ) S).symm.injective hp)).2
+  · have hp := congrArg ExternalInsertionDiagram.pairing h
+    simp only [ExternalInsertion.assembleDiagram_pairing] at hp
+    exact congrFun (PairingOn.sigmaCongrRight_injective
+      ((PairingOn.transportEquiv (ExternalInsertion.legEquiv π heven σ S)).injective hp)) B
 
 /-- The assembled diagram has prescribed external field labels exactly
 when every local block carries the induced increasing-order restriction

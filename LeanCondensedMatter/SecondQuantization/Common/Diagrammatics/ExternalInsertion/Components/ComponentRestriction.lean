@@ -5,6 +5,7 @@ import Mathlib.Logic.Equiv.Sum
 import Mathlib.Logic.Equiv.Prod
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
 import Mathlib.Data.Finset.Sort
 
@@ -327,17 +328,14 @@ theorem ExternalInsertionDiagram.restrictComponent_preconnected
     · rw [d.componentDiagramLeg_interaction, externalInsertionVertexOfLeg_interactionLeg,
         externalInsertionVertexOfLeg_interactionLeg]
       rfl
-  let iso : (d.restrictComponent B).vertexGraph ≃g
-      d.vertexGraph.induce (↑B.1 : Set (ExternalInsertionVertex E S)) := {
-    toEquiv := vEquiv
-    map_rel_iff' := by
-      intro u v
-      simp only [ExternalInsertionDiagram.vertexGraph, SimpleGraph.induce_adj,
-        ExternalInsertionDiagram.restrictComponent, ofData_pairing]
-      exact (d.pairing.vertexGraph_restrictAlongEquiv_adj_iff externalInsertionVertexOfLeg
-        externalInsertionVertexOfLeg (s := (↑B.1 : Set (ExternalInsertionVertex E S)))
-        (d.mem_component_iff_partner B) (d.componentBlockLegEquiv B)
-        vEquiv vEquiv.injective (fun p => (hv p).symm) u v).symm }
+  have iso : (d.restrictComponent B).vertexGraph ≃g
+      d.vertexGraph.induce (↑B.1 : Set (ExternalInsertionVertex E S)) := by
+    simp only [ExternalInsertionDiagram.vertexGraph,
+      ExternalInsertionDiagram.restrictComponent, ofData_pairing]
+    exact d.pairing.vertexGraphRestrictAlongEquivIso
+      (s := (↑B.1 : Set (ExternalInsertionVertex E S))) externalInsertionVertexOfLeg
+      externalInsertionVertexOfLeg (d.mem_component_iff_partner B)
+      (d.componentBlockLegEquiv B) vEquiv (fun p => (hv p).symm)
   obtain ⟨v, -, hvB⟩ := d.vertexGraph.componentPartition.part_surjOn B.2
   exact iso.preconnected_iff.mpr (hvB ▸ (d.vertexGraph.connected_induce_componentBlock v).preconnected)
 
