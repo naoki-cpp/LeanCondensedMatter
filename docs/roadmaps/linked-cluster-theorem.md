@@ -115,7 +115,7 @@ A state must separately supply any [independence hypothesis](combinatorics.md#cu
 uses even widths, continuous vertex time factors and measurable locally bounded
 pairing evaluations. For bosons assume [free partition summability](thermal-expectation-architecture.md#bosonic-boundary), not finitely many modes:
 
-- [`dysonCoeff_fieldInteractionOn_mem_grandCanonicalGibbsDomain`](../../LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/DysonDiagramExpansion/Pairing.lean)
+- [`dysonCoeff_fieldInteractionOn_mem_grandCanonicalGibbsDomain`](../../LeanCondensedMatter/SecondQuantization/Bosonic/Perturbation/FieldDysonExpansion.lean)
   allows any finite label support and arbitrary widths at each fixed order and time.
 - [`factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude`](../../LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/LinkedCluster.lean)
   identifies the connected sum with the factorial-weighted log coefficient at

@@ -1,5 +1,11 @@
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Core
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
+import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 
 set_option linter.style.header false
@@ -7,9 +13,9 @@ set_option linter.style.header false
 /-!
 # Dyson diagram expansion: canonical pairing evaluation
 
-The fermionic operator-flattening identity is a proof-local step of the Dyson-moment endpoint.
-Public Dyson pairing statements use the combinatorics-owned `PairingOn.evaluation` boundary with
-the finite Gibbs expectation pair kernel at explicit μ = 0.
+The physical evolution uses ε throughout. The finite Gibbs functional can use any
+occupation energy in the sequence expansion; the Wick contraction specializes
+it to the free energy with dispersion ε - μ, including nonzero μ.
 -/
 
 namespace SecondQuantization
@@ -18,9 +24,39 @@ namespace Fermionic
 open Combinatorics
 open Common
 
-variable {Mode : Type*}
+variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
-variable [LinearOrder Mode] [Fintype Mode]
+/-- The field-vertex Dyson coefficient expansion against a finite Gibbs expectation with arbitrary
+configuration energy. Dyson evolution continues to use the physical `fermionEnergy ε`;
+the Gibbs energy is an independent input, permitting explicit-μ specializations. -/
+theorem finiteGibbsExpectation_dysonCoeff_fieldInteraction
+    {Label : Type*} [Fintype Label] {width : Label → ℕ}
+    (legs : ∀ q : Label, Fin (width q) → Common.FieldLabel Mode)
+    (ε : Mode → ℝ) (energy : Occupation Mode → ℝ) (β : ℝ)
+    (g : Label → ℂ) :
+    ∀ (n : ℕ) (t : ℝ),
+      Common.finiteGibbsExpectation energy β
+          (Common.dysonCoeff (fermionEnergy ε) (Common.fieldInteractionOn Finset.univ create annihilate legs g) n t) =
+        (-1 : ℂ) ^ n * ∑ q : Fin n → Label,
+          (∏ i, g (q i)) * intervalIntegral.orderedSimplexIntegral n t
+            (fun τ => Common.finiteGibbsExpectation energy β
+              (Common.sequenceInteractionPicture (fermionEnergy ε)
+                (Common.fieldVertexOperator create annihilate legs) q τ)) := by
+  intro n t
+  have hevolve (τ : ℝ) (a : Label) := Common.heisenbergEvolve_fieldProduct
+    (fermionEnergy ε) ε create annihilate legs a τ
+    (imaginaryTimeEvolve_create ε τ) (imaginaryTimeEvolve_annihilate ε τ)
+  unfold Common.fieldInteractionOn
+  rw [Common.dysonCoeff_sum_smul_eq_sum_sequences _ _ _ _
+    (Common.continuous_vertexTimeFactor ε legs) hevolve, map_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  rw [map_smul, smul_eq_mul, Common.dysonSequenceCoeff, mul_assoc,
+    mul_comm (intervalIntegral.orderedSimplexIntegral _ _ _), ← mul_assoc ((-1 : ℂ) ^ n),
+    ← intervalIntegral.orderedSimplexIntegral_smul]
+  apply congrArg (fun z : ℂ => (-1 : ℂ) ^ n * (∏ i, g (q i)) * z)
+  apply intervalIntegral.orderedSimplexIntegral_congr
+  intro τ
+  rw [Common.sequenceInteractionPicture_eq_smul _ _ _ hevolve, map_smul, smul_eq_mul, mul_comm]
 
 /-- The Wick expansion of an interaction-picture vertex sequence in its dependent ordered
 leg coordinates. Only the total number of legs needs to be even for this pointwise identity. -/
@@ -85,17 +121,7 @@ theorem finiteGibbsExpectation_dysonCoeff_fieldInteraction_eq_sum_pairing_explic
   apply Finset.sum_congr rfl
   intro q _
   let I := Lex (Σ i : Fin n, Fin (width (q i)))
-  change ((-1 : ℂ) ^ n * ((∏ i, g (q i)) *
-      intervalIntegral.orderedSimplexIntegral n β
-        (fun τ => Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-          (Common.sequenceInteractionPicture (fermionEnergy ε)
-            (Common.fieldVertexOperator create annihilate legs) q τ)))) =
-    ∑ p : PairingOn I, (-1 : ℂ) ^ n * (∏ i, g (q i)) *
-      intervalIntegral.orderedSimplexIntegral n β
-        (fun τ => p.evaluation (p.weight .fermion)
-          (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
-            ⟨τ (ofLex a).1, legs (q (ofLex a).1) (ofLex a).2⟩
-            ⟨τ (ofLex b).1, legs (q (ofLex b).1) (ofLex b).2⟩))
+  dsimp only
   rw [← mul_assoc, ← Finset.mul_sum]
   apply congrArg (fun z : ℂ => (-1 : ℂ) ^ n * (∏ i, g (q i)) * z)
   obtain ⟨m, hm⟩ : 2 ∣ ∑ i : Fin n, width (q i) :=

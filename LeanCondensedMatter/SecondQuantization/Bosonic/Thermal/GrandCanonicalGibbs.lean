@@ -38,21 +38,23 @@ noncomputable def grandCanonicalGibbsExpectation (ε : Mode → ℝ) (β μ : �
   Finsupp.tsumTrace ((imaginaryTimeEvolveFree (fun i => ε i - μ) (-β)).comp A) /
     grandCanonicalAlgebraicPartition ε β μ
 
-/-- Linearity over finite sums of observables with summable numerators. -/
-theorem grandCanonicalGibbsExpectation_sum_of_summable
+/-- The free-boson Gibbs trace ratio is linear on finite combinations of
+observables with summable numerators. No closure under products is assumed. -/
+theorem grandCanonicalGibbsExpectation_sum_smul_of_summable
     {ι : Type*} [Fintype ι]
-    (ε : Mode → ℝ) (β μ : ℝ)
+    (ε : Mode → ℝ) (β μ : ℝ) (c : ι → ℂ)
     (A : ι → FockSpace Mode →ₗ[ℂ] FockSpace Mode)
     (hA : ∀ i, A i ∈ grandCanonicalGibbsDomain ε β μ) :
-    grandCanonicalGibbsExpectation ε β μ (∑ i, A i) =
-      ∑ i, grandCanonicalGibbsExpectation ε β μ (A i) := by
-  classical
-  let terms : ι → grandCanonicalGibbsDomain ε β μ := fun i =>
-    ⟨A i, hA i⟩
-  rw [← show (↑(∑ i, terms i) : FockSpace Mode →ₗ[ℂ] FockSpace Mode) = ∑ i, A i by
-    rw [Submodule.coe_sum]]
-  exact map_sum (Finsupp.summableDiagonalTraceRatioLinear
-    (imaginaryTimeEvolveFree (fun i => ε i - μ) (-β))) terms Finset.univ
+    grandCanonicalGibbsExpectation ε β μ (∑ i, c i • A i) =
+      ∑ i, c i * grandCanonicalGibbsExpectation ε β μ (A i) := by
+  let terms : ι → grandCanonicalGibbsDomain ε β μ := fun i => ⟨A i, hA i⟩
+  let E : grandCanonicalGibbsDomain ε β μ →ₗ[ℂ] ℂ := Finsupp.summableDiagonalTraceRatioLinear
+    (imaginaryTimeEvolveFree (fun i => ε i - μ) (-β))
+  rw [← show (↑(∑ i, c i • terms i) : FockSpace Mode →ₗ[ℂ] FockSpace Mode) =
+    ∑ i, c i • A i by rw [Submodule.coe_sum]; rfl]
+  change E (∑ i, c i • terms i) = _
+  simp only [map_sum, map_smul, smul_eq_mul]
+  rfl
 
 /-- The algebraic trace is the complex embedding of the shifted occupation sum.
 This is an identity of totalized sums, not a convergence or normalization claim. -/
