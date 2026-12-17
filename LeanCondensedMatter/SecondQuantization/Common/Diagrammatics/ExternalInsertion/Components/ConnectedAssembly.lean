@@ -83,16 +83,12 @@ theorem ExternalInsertion.hasNoVacuumComponent_of_partition_eq
     (S : Finset (Fin N)) (G : SimpleGraph (ExternalInsertionVertex E S))
     (hpart : G.componentPartition = ExternalInsertion.vertexPartition π heven σ S) :
     HasNoVacuumComponent G := by
-  apply (hasNoVacuumComponent_iff_forall_component_meetsExternal G).2
-  intro C
-  obtain ⟨v, _, hv⟩ := G.componentPartition.part_surjOn C.2
-  have hleft : C.1.toLeft = ((ExternalInsertion.vertexEquiv π heven σ S v).1 :
-      Finset (Fin (2 * E))) := by
-    rw [← hv, hpart, ExternalInsertion.vertexPartition_part_toLeft π heven σ]
+  intro v
   obtain ⟨e, he⟩ := Finset.nonempty_iff_ne_empty.mpr
-    (π.ne_bot (ExternalInsertion.vertexEquiv π heven σ S v).1.2)
-  refine ⟨e, Finset.mem_toLeft.mp ?_⟩
-  rw [hleft]
+    (π.ne_bot (ExternalInsertion.vertexEquiv π heven σ S (.inr v)).1.2)
+  refine ⟨e, (G.mem_componentBlock _ _).1 ?_⟩
+  change Sum.inl e ∈ G.componentPartition.part (Sum.inr v)
+  rw [← Finset.mem_toLeft, hpart, ExternalInsertion.vertexPartition_part_toLeft]
   exact he
 
 /-- Independent block assembly is **injective on the complete labelled
@@ -133,19 +129,10 @@ theorem ExternalInsertion.assembleDiagram_externalLabel_eq_iff
       ∀ B : π.parts,
         (F B).externalLabel =
           Finset.restrictEvenOrder labels B.1 (heven B) := by
-  change ((ExternalInsertion.assembleDiagram π heven σ) S F).externalLabel = labels ↔
-    ∀ B : π.parts, (F B).externalLabel =
-      fun i => labels ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩)
-  constructor
-  · intro h B
-    funext i
-    rw [← (ExternalInsertion.assembleDiagram_externalLabel π heven σ) S F B i]
-    exact congrFun h ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩)
-  · intro h
-    funext e
-    obtain ⟨⟨B, i⟩, rfl⟩ := (ExternalInsertion.sourceEquiv π heven).symm.surjective e
-    rw [(ExternalInsertion.assembleDiagram_externalLabel π heven σ)]
-    exact congrFun (h B) i
+  change _ ↔ ∀ B : π.parts, (F B).externalLabel =
+    fun i => labels ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩)
+  rw [funext_iff, (ExternalInsertion.sourceEquiv π heven).forall_congr_left, Sigma.forall]
+  simp only [ExternalInsertion.assembleDiagram_externalLabel, funext_iff]
 
 /-- A component's increasing external coordinates agree with its prescribed block. -/
 theorem ExternalInsertion.componentExternalFamily_eq
@@ -318,68 +305,46 @@ noncomputable def ExternalInsertion.fixedPartitionPhysicalSizeShuffleEquiv
   let reindex (d : P) : d.1.1.vertexGraph.componentPartition.parts ≃ π.parts :=
     (vacuumFreeComponentsEquivExternalBlocks d.1.1.vertexGraph d.1.2).trans
       (Equiv.subtypeEquivRight (fun _ => by rw [d.2]))
-  have hproj (d : P) (C : d.1.1.vertexGraph.componentPartition.parts) :
-      ((reindex d C : π.parts) : Finset (Fin (2 * E))) = C.1.toLeft :=
-    vacuumFreeComponentsEquivExternalBlocks_apply d.1.1.vertexGraph d.1.2 C
   let component (d : P) (v : ExternalInsertionVertex E S) :
       d.1.1.vertexGraph.componentPartition.parts :=
     ⟨d.1.1.vertexGraph.componentBlock v,
       d.1.1.vertexGraph.componentBlock_mem_componentPartition v⟩
-  let owner (d : P) (v : Fin N) : π.parts :=
-    reindex d (component d (Sum.inr ⟨v, Finset.mem_univ v⟩))
-  let zOf (d : P) := e (owner d)
-  let fiberEquiv (z : Σ size : π.parts → ℕ, FamilySlotShuffleTo size N) :
-      {d : P // zOf d = z} ≃
-        {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S //
-          d.vertexGraph.componentPartition = ExternalInsertion.vertexPartition π heven z.2 S} :=
-    { toFun := fun d => ⟨d.1.1.1, by
-        let p := d.1
-        have ho : owner p = (fun i => (z.2.slotEquiv.symm i).1) := by
-          have h := congrArg e.symm d.2
-          rw [show zOf d.1 = e (owner p) from rfl, e.symm_apply_apply] at h
-          exact h
-        have hv (v : ExternalInsertionVertex E S) :
-            ((ExternalInsertion.vertexEquiv π heven z.2) S v).1 = reindex p (component p v) := by
-          cases v with
-          | inl i =>
-            apply Subtype.ext
-            rw [(ExternalInsertion.vertexEquiv_external π heven z.2), (ExternalInsertion.sourceEquiv_fst π heven), hproj]
-            change π.part i = (p.1.1.vertexGraph.componentBlock (Sum.inl i)).toLeft
-            rw [← externalComponentPartition_part_eq_toLeft_componentBlock, p.2]
-          | inr i =>
-            change (z.2.slotEquiv.symm i.1).1 = owner p i.1
-            exact (congrFun ho i.1).symm
-        apply Finpartition.eq_of_part_eq_on
-        intro v _
-        ext w
-        change w ∈ p.1.1.vertexGraph.componentBlock v ↔
-          w ∈ ((ExternalInsertion.vertexPartition π heven z.2) S).part v
-        rw [p.1.1.vertexGraph.mem_componentBlock,
-          p.1.1.vertexGraph.reachable_comm,
-          ← p.1.1.vertexGraph.componentBlock_eq_iff_reachable,
-          (ExternalInsertion.mem_vertexPartition_part π heven z.2), hv v, hv w]
-        exact ⟨fun h => congrArg (reindex p) (Subtype.ext h),
-          fun h => congrArg Subtype.val ((reindex p).injective h)⟩⟩
-      invFun := fun v => by
-        have hp := ExternalInsertion.externalComponentPartition_eq π heven z.2 S v.1.vertexGraph v.2
-        let p : P := ⟨⟨v.1, ExternalInsertion.hasNoVacuumComponent_of_partition_eq π heven z.2 S v.1.vertexGraph v.2⟩, hp⟩
-        have ho : owner p = (fun i => (z.2.slotEquiv.symm i).1) := by
-          funext i
+  let zOf (d : P) := e (fun i => reindex d (component d (.inr ⟨i, Finset.mem_univ i⟩)))
+  let layout (z : Σ size : π.parts → ℕ, FamilySlotShuffleTo size N)
+      (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :=
+    d.vertexGraph.componentPartition = ExternalInsertion.vertexPartition π heven z.2 S
+  -- On a vacuum-free graph the external blocks identify all components, so the
+  -- interaction owners determine the full partition, including empty fibers.
+  have layout_iff (z) (d : P) : zOf d = z ↔ layout z d.1.1 := by
+    unfold zOf layout
+    rw [← e.eq_symm_apply, funext_iff]
+    constructor
+    · intro h
+      have hv (v : ExternalInsertionVertex E S) :
+          (ExternalInsertion.vertexEquiv π heven z.2 S v).1 = reindex d (component d v) := by
+        cases v with
+        | inl i =>
           apply Subtype.ext
-          change ((reindex p (component p (Sum.inr ⟨i, Finset.mem_univ i⟩))) :
-            Finset (Fin (2 * E))) = _
-          rw [hproj]
-          change (v.1.vertexGraph.componentPartition.part
-            (Sum.inr ⟨i, Finset.mem_univ i⟩)).toLeft = _
-          rw [v.2, (ExternalInsertion.vertexPartition_part_toLeft π heven z.2), (ExternalInsertion.vertexEquiv_interaction π heven z.2)]
-          rfl
-        refine ⟨p, ?_⟩
-        apply e.symm.injective
-        change e.symm (e (owner p)) = e.symm z
-        rw [e.symm_apply_apply]
-        exact ho
-      left_inv := fun d => Subtype.ext (Subtype.ext rfl)
-      right_inv := fun v => Subtype.ext rfl }
+          change π.part i = (d.1.1.vertexGraph.componentBlock (Sum.inl i)).toLeft
+          rw [← externalComponentPartition_part_eq_toLeft_componentBlock, d.2]
+        | inr i => exact (h i.1).symm
+      refine Finpartition.eq_of_part_eq_on _ _ fun v _ => ?_
+      ext w
+      rw [ExternalInsertion.mem_vertexPartition_part, hv v, hv w,
+        (reindex d).injective.eq_iff, Subtype.ext_iff, eq_comm]
+      exact d.1.1.vertexGraph.componentPartition.mem_part_iff_part_eq_part
+        (Finset.mem_univ w) (Finset.mem_univ v)
+    · intro h i
+      apply Subtype.ext
+      change (d.1.1.vertexGraph.componentPartition.part (.inr ⟨i, Finset.mem_univ i⟩)).toLeft = _
+      rw [h, ExternalInsertion.vertexPartition_part_toLeft]
+      rfl
+  let fiberEquiv (z) : {d : P // zOf d = z} ≃ Subtype (layout z) :=
+    (Equiv.subtypeEquivRight (layout_iff z)).trans <|
+      (Equiv.subtypeSubtypeEquivSubtype (q := fun d : V => layout z d.1)
+        (fun {_} => ExternalInsertion.externalComponentPartition_eq π heven z.2 S _)).trans <|
+      Equiv.subtypeSubtypeEquivSubtype
+        (fun {_} => ExternalInsertion.hasNoVacuumComponent_of_partition_eq π heven z.2 S _)
   exact (Equiv.sigmaFiberEquiv zOf).symm.trans
     (Equiv.sigmaCongrRight fun z => (fiberEquiv z).trans
       (ExternalInsertion.connectedBlockFamilyEquivFiber
