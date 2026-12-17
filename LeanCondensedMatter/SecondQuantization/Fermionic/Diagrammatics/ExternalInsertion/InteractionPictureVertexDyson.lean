@@ -56,10 +56,8 @@ private theorem prod_externalInsertionTimedEventAtomicOperators {E n : ℕ}
     externalInsertionTimedEventOperator ε externalLabel externalTime q σ event := by
   cases event with
   | inl e =>
-      simp [externalInsertionTimedEventAtomicOperators,
-        externalInsertionTimedEventAtomicLegs, externalInsertionTimedEventOperator,
-        orderedExternalInsertionLegField, timedFieldOperator,
-        Module.End.mul_eq_comp, Module.End.one_eq_id]
+      change externalFieldOperator ε (externalTime e) (externalLabel e) * 1 = _
+      exact mul_one _
   | inr v =>
       unfold externalInsertionTimedEventAtomicOperators externalInsertionTimedEventAtomicLegs
       rw [List.map_ofFn]
