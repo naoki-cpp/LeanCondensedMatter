@@ -546,11 +546,12 @@ This algebraic coordinate layer is dimension-independent. Ordinary `LinearMap.tr
 for finite configuration types; possibly infinite occupation bases use `Finsupp.tsumTrace` together with
 explicit summability hypotheses.
 
-The unnormalized KMS trace rotation and scalar-exchange peel live in
-`Common/Thermal/BlochDeDominicis/Unnormalized/PeelFirstTrace.lean`. Diagonal
+KMS trace rotation and the scalar-exchange peel live in
+`Common/Thermal/BlochDeDominicis/GibbsTracePeel.lean`. Diagonal
 evolution supplies the energy shift; the summable double series licenses the trace
-interchange. `NormalizedTwoPointTrace.lean` additionally needs nonzero partition
-and exchange denominators. Finite configurations give summability automatically.
+interchange. The ratio identity additionally requires a nonzero exchange denominator.
+It normalizes the whole peel before using linearity. For finite configurations
+the indexed form follows by linearity, and the singleton tail gives the two-point formula.
 Concrete bosonic contractions instead use ladder trace cyclicity and summability
 of finite ordered products, not closure under all endomorphism products.
 

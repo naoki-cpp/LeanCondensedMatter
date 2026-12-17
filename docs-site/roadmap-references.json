@@ -419,7 +419,7 @@
     "indexedPeel_sum_eq_firstPair",
     "FieldLabel.kmsFactor",
     "Common.Thermal.Occupation",
-    "Common.normalizedTsumTrace_comp_eq_div_of_qCommutator",
+    "Common.normalizedTsumTrace_eq_peel_div",
     "Common.FieldLabel.kmsFactor_ne_zetaInt_iff",
     "kmsRatio_mul_exchangeValue_eq_freeThermalPairValue",
     "Common.freeThermalPairValue",
