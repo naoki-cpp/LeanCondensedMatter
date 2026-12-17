@@ -177,10 +177,10 @@ theorem ExternalInsertion.restrictComponent_pairing_transport_eq
       (finCongr (congrArg (fun k : ℕ => 2 * k) hcards)).symm = P := by
   classical
   let k := finCongr (congrArg (fun k : ℕ => 2 * k) hcards)
-  have hm : StrictMono (fun i => d.componentDiagramLeg C (k.symm i)) :=
+  have hm : StrictMono (fun i => d.componentLegShuffle.slotEquiv ⟨C, k.symm i⟩) :=
     (d.componentLegShuffle.strictMono C).comp (fun _ _ hij => hij)
   have hleg (i : Fin (2 * (2 * (ExternalInsertion.interactionBlock σ S B).card + B.1.card / 2))) :
-      d.componentDiagramLeg C (k.symm i) =
+      d.componentLegShuffle.slotEquiv ⟨C, k.symm i⟩ =
         (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, i⟩ := by
     have hmem (i : Fin (2 * (2 * S.card + E))) :
         (FiniteIndex.singletonBlockVertex (r := 2)) i ∈ C.1 ↔ ((ExternalInsertion.legEquiv π heven σ) S i).1 = B := by
@@ -193,16 +193,19 @@ theorem ExternalInsertion.restrictComponent_pairing_transport_eq
     have hl : (FiniteIndex.singletonBlockVertex (r := 2)) l ∈ C.1 := (hmem l).2 (by
       dsimp only [l]
       rw [Equiv.apply_symm_apply])
-    refine ⟨k (d.componentBlockLegEquiv C ⟨l, hl⟩), ?_⟩
+    have ho : (d.componentLegShuffle.slotEquiv.symm l).1 = C :=
+      Subtype.ext ((d.vertexGraph.componentBlock_eq_iff_mem C.2 _).2 hl)
+    let e := d.componentLegShuffle.ownerFiberEquiv C
+    refine ⟨k (e ⟨l, ho⟩), ?_⟩
     rw [Equiv.symm_apply_apply]
-    exact congrArg Subtype.val ((d.componentBlockLegEquiv C).symm_apply_apply ⟨l, hl⟩)
+    exact congrArg Subtype.val (e.symm_apply_apply ⟨l, ho⟩)
   apply PairingOn.ext
   apply Equiv.ext
   intro i
   apply hm.injective
   dsimp only
   rw [PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply,
-    d.componentDiagramLeg_restrictComponent_pairing_partner, hleg, hleg]
+    d.componentLegShuffle_restrictComponent_partner, hleg, hleg]
   exact hpartner i
 
 /-- Connected independent labelled blocks over all ambient interaction

@@ -388,17 +388,16 @@ uses the general singleton/even-width block coordinates and is independent of pa
 Its fibers are Borel, including at ties. A frozen order transports the fermionic pairing and
 selects a continuous integrand branch; the actual interaction times still enter its contractions.
 
-`componentDiagramLeg` embeds its local flattened legs back into the ambient fixed enumeration, and
-its partner-transport theorem states that this embedding intertwines the restricted and ambient
+`componentLegShuffle.slotEquiv` embeds local flattened legs into the ambient fixed enumeration.
+Its partner-transport theorem states that this embedding intertwines the restricted and ambient
 pairing partners. `VertexDiagram.Data.vertexGraph` is the canonical incidence graph. The ordered
 pairing view induces the same graph. Restriction keeps exactly the legs whose incident vertex
-belongs to the component
-and uses the general `PairingOn.vertexGraphRestrictAlongEquivIso` to identify its induced simple graph.
+belongs to the component and uses the general `PairingOn.vertexGraphRestrictAlongEquivIso` to identify its induced simple graph.
 The same construction applies to ordinary vertex diagrams with label-dependent arities, including
 isolated zero-leg vertices. Parallel contractions and loops remain in the restricted pairing.
-The component leg map is strictly monotone in the canonical flattened
-order; all component maps together form `componentLegShuffle`, the order-preserving family shuffle
-onto the ambient leg set. Its generic block-inversion count measures inter-component leg exchange.
+Each component leg map is strictly monotone in the canonical flattened order. Both the
+external-only and full-leg shuffles use `Finpartition.shuffleOfFibers`, allowing empty fibers.
+The generic block-inversion count measures inter-component leg exchange.
 For mixed-time pairings, `componentMixedPairEquiv` identifies component-local normalized pairs
 with the ambient mixed-time pairs. Unlike the pure-quartic case, distinct external-insertion
 components can interleave in the ambient leg order, so mixed pairing evaluation retains the
