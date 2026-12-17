@@ -690,6 +690,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.completedModeTruncation_apply` — Normalizes finite-mode truncation coefficients by testing whether every occupied mode lies in the cutoff.
 - `SecondQuantization.Fermionic.completedNumberOperator_apply` — Reduces a number-operator coefficient on an arbitrary completed Fock vector to the occupation membership test.
 - `SecondQuantization.Fermionic.completedNumberOperator_basisState` — Gives the zero-or-one action on occupation basis vectors without expanding coordinates.
+- `SecondQuantization.Bosonic.constantCoeff_grandCanonicalGibbsDysonSeries` — Free Gibbs normalization fixes the zeroth coefficient for any algebraic interaction, without a finite field-word expansion or summability at positive orders.
 - `SecondQuantization.Fermionic.constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs` — Identifies the connected series at zero perturbative order with the free grand-canonical Gibbs cumulant, including the stable equal-time ordering and disconnected subtraction.
 - `SecondQuantization.Fermionic.create_comp_self` — Exposes Pauli exclusion as creation nilpotence in the occupation representation without requiring a CAR expansion.
 - `SecondQuantization.Fermionic.inner_completedCreateField_vacuum` — Identifies the vacuum-created one-particle sector isometrically by recovering the full complex inner product.

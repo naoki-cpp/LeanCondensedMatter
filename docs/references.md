@@ -966,6 +966,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Part I, Definition 3.16, tests one-particle irreducibility by deleting one propagator line of a truncated diagram.
   - **Scope and assumptions:** External-leg and vacuum-component conventions depend on diagram class; edge deletion alone does not prove Dyson resummation.
 
+- **C. D. White.** [An Introduction to Webs](https://arxiv.org/abs/1507.02167).
+  - **Basis and significance:** [Section 3, Eqs. (33)–(35)](https://arxiv.org/pdf/1507.02167#page=17) identify the logarithm as the term linear in the number of independent replicas.
+  - **Scope and assumptions:** The source discusses abelian exponentiation, not thermal Wick amplitudes. At fixed order the labelled diagram argument uses a polynomial, without analytic continuation.
+
 - **Laenen, Magnea, Stavenga and White.** [On next-to-eikonal exponentiation](https://arxiv.org/abs/1007.0624).
   - **Basis and significance:** Eqs. (15)–(17) assign N^k independent replica labels to k components. Grouping assignments by nonempty fibers yields Stirling numbers and falling factorials.
   - **Scope and assumptions:** Scalar commuting counts differ from non-Abelian replica ordering and analytic continuation in replica number.

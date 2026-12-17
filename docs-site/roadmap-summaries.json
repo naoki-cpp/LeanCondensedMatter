@@ -34,7 +34,7 @@
   "R033": "A finite spin response to an electric source does not establish inverse response to a spin force, edge accumulation or a device spin Hall angle. See transport for bulk limits.",
   "R034": "Sohn et al. treat a perturbative p-orbital rate at fixed momentum magnitude. The spherical t₂g crossover below assumes a different orbital basis and scattering model.",
   "R035": "For a real diagonal free Hamiltonian on any configuration set, conjugation multiplies the matrix entry from n to m by exp(τ(Eₘ − Eₙ)). If each factor evolves with multiplier exp(τδᵢ) at the same…",
-  "R036": "For finitely many linearly ordered fermionic modes, let Z be Common.dysonTraceSeries normalized by its nonzero constant coefficient. For real β, complex couplings and n > 0,…",
+  "R036": "For finitely many linearly ordered fermionic modes, let Z be Common.dysonTraceSeries normalized by its nonzero constant coefficient. For real β, complex couplings and every n ≥ 0,…",
   "R037": "For two fields on finitely many fermionic modes with number-conserving quartic vertices, removing vacuum components leaves a connected series. Both external propagators remain.",
   "R038": "ExpectationPairingRecursion.bloch_de_dominicis expands admissible lists of 2n operators into weighted pairings. Admissibility must survive pair deletion; the ordered expectation must equal one…",
   "R039": "The canonical commutation relations include Bosonic.comm_annihilate_create on finite-support vectors for any mode set, independently of a state. On the completion, the equal-mode products have…",

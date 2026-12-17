@@ -45,10 +45,6 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
     (fun {_} d order => by
       unfold Common.orderedVertexPairingEvaluation
       exact intervalIntegral.Continuous.measurableLocallyBounded continuous_const) β
-  have hZ :
-      PowerSeries.constantCoeff
-          (grandCanonicalGibbsDysonSeries ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g)) = 1 :=
-    constantCoeff_grandCanonicalGibbsDysonSeries ε β μ hs (Common.fieldInteractionOn Finset.univ create annihilate legs g)
   have hMoment :
       ∀ S : Finset (Fin n), PowerSeries.egfCoeff
           (grandCanonicalGibbsDysonSeries ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g))
@@ -62,16 +58,11 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
             heven legs ε β μ hs g S β
       _ = _ := by
         unfold Combinatorics.MultiplicativeWeight.objectMoment
-        exact @Fintype.sum_equiv _ _ ℂ inferInstance
-          ((Combinatorics.VertexDiagram.connectedDecomposition (α := Fin n)
-            (fun q => Fin (width q))).fintypeObject S) inferInstance
-          (Equiv.refl (Combinatorics.VertexDiagram (fun q => Fin (width q)) S))
-          (fun d => dysonThermalAmplitude legs ε β μ g d β)
-          (fun d => dysonThermalAmplitude legs ε β μ g d β) (fun _ => rfl)
+        exact Finset.sum_congr (by ext; simp) fun _ _ => rfl
   change _ = W.connectedContribution (Finset.univ : Finset (Fin n))
   simpa using
     (Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution
-      hZ W hMoment (s := (Finset.univ : Finset (Fin n))))
+      W hMoment (s := (Finset.univ : Finset (Fin n))))
 
 end
 end Bosonic

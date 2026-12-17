@@ -27,7 +27,7 @@ theorem iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedWic
     (heven : ∀ a, 2 ∣ width a)
     (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
     (ε : Mode → ℝ) {β : ℝ} (hβ : 0 ≤ β) (g : Label → ℂ)
-    (n : ℕ) (hn : n ≠ 0) :
+    (n : ℕ) :
     iteratedDeriv n
         (Common.analyticNormalizedLogPartitionFunction
           (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g)) 0 =
@@ -37,7 +37,7 @@ theorem iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedWic
   rw [Common.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_coeff
     (fermionEnergy ε) hβ (Common.fieldInteractionOn Finset.univ create annihilate legs g) n]
   exact factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude
-    heven legs ε β g n hn
+    heven legs ε β g n
 
 end
 end Fermionic

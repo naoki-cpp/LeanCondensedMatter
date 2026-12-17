@@ -37,9 +37,6 @@ example
   change _ = W.connectedContribution (Finset.univ : Finset (Fin n))
   simpa only [Finset.card_univ, Fintype.card_fin] using
     (Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution
-      (PowerSeries.constantCoeff_normalizeByConstantCoeff
-        (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy ε) β
-          (Common.fieldInteractionOn Finset.univ create annihilate legs g)))
       W (dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment heven legs ε β g)
       (s := (Finset.univ : Finset (Fin n))))
 
