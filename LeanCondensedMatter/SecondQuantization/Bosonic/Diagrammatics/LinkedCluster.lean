@@ -37,10 +37,10 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
         (Finset.univ : Finset (Fin n)) // d.IsConnected},
         dysonThermalAmplitude legs ε β μ g d.1 β := by
   let W := Common.dysonAmplitudeMultiplicativeWeight
-    (α := Fin n) (Leg := fun q => Fin (width q)) (fun q => by simpa only [Fintype.card_fin] using heven q) g
+    (α := Fin n) (Leg := fun q => Fin (width q)) g
     (Common.vertexTimeFactor ε legs)
     (Common.continuous_vertexTimeFactor ε legs)
-    .boson (fun q l (_ : ℝ) => legs q l)
+    .boson (by intro h; cases h) (fun q l (_ : ℝ) => legs q l)
     (Common.freeThermalPairValue .boson (fun i => ε i - μ) β)
     (fun {_} d order => by
       unfold Common.orderedVertexPairingEvaluation

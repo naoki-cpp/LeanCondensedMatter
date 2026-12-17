@@ -9,8 +9,11 @@ set_option linter.style.header false
 # Ordered vertex evaluations and Dyson amplitudes
 
 The scalar vertex evolution and local field contraction are independent inputs.
-Ordered evaluations factor with a residual crossing-parity weight; even leg types
-allow the unsigned integrated factorization.
+Ordered evaluations factor with their relative pairing weight. Bosonic weights need
+no parity restriction on individual vertices: scalar cubic graphs already occur in
+Polyak, *Feynman diagrams for pedestrians and mathematicians*, §2.6, Fig. 1(b);
+§2.9, Eq. (21) gives the vertex/edge weight rule. Here the diagrams remain labelled
+and their ordered time integrals are explicit.
 -/
 
 namespace SecondQuantization
@@ -28,9 +31,9 @@ noncomputable def orderedVertexPairingEvaluation {α Label Field : Type*} {Leg :
   p.evaluation (p.weight s)
     (fun a b => kernel (field _ a.2 (τ a.1)) (field _ b.2 (τ b.1)))
 
-/-- Fixed-time ordered vertex integrands factor after cancellation of the residual crossing-parity
-weight. Vertex times may be fixed external parameters or integration variables. -/
-theorem pow_mul_orderedVertexIntegrand_eq_prod_components
+/-- If the ambient pairing weight is a scalar multiple of the component weights,
+the fixed-time integrand factors with that same scalar. -/
+theorem orderedVertexIntegrand_eq_mul_prod_components
     {α Label Field : Type*} [DecidableEq α] {Leg : Label → Type*}
     [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
     (f : Label → ℝ → ℂ)
@@ -38,27 +41,26 @@ theorem pow_mul_orderedVertexIntegrand_eq_prod_components
     {S : Finset α} (d : VertexDiagram Leg S)
     (orders : d.vertexGraph.componentPartitionOn.PartOrders)
     (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
-    (inter : ℕ)
-    (hcrossing :
-      ((VertexDiagram.orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2.crossingCount % 2 =
-        ((∑ B : d.vertexGraph.componentPartitionOn.parts,
-          ((VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.crossingCount) + inter) % 2)
+    (c : ℂ)
+    (hweight :
+      ((VertexDiagram.orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2.weight s =
+        c * ∏ B : d.vertexGraph.componentPartitionOn.parts,
+          ((VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.weight s)
     (τ : Fin S.card → ℝ) :
-    (s.zetaInt : ℂ) ^ inter *
-      (orderedVertexPairingEvaluation s field kernel d
-          (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) τ *
-        sequenceTimeFactor f
-          (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ) =
-      ∏ B : d.vertexGraph.componentPartitionOn.parts,
+    orderedVertexPairingEvaluation s field kernel d
+        (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) τ *
+      sequenceTimeFactor f
+        (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ =
+      c * ∏ B : d.vertexGraph.componentPartitionOn.parts,
         orderedVertexPairingEvaluation s field kernel (d.restrictComponent B.2)
           (orders B) (shuffle.timeAssignment τ B) *
         sequenceTimeFactor f (fun i => (d.restrictComponent B.2).vertexLabel (orders B i))
           (shuffle.timeAssignment τ B) := by
   classical
   have hpair :
-      (s.zetaInt : ℂ) ^ inter * orderedVertexPairingEvaluation s field kernel d
+      orderedVertexPairingEvaluation s field kernel d
           (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) τ =
-        ∏ B : d.vertexGraph.componentPartitionOn.parts,
+        c * ∏ B : d.vertexGraph.componentPartitionOn.parts,
           orderedVertexPairingEvaluation s field kernel (d.restrictComponent B.2)
             (orders B) (shuffle.timeAssignment τ B) := by
     unfold orderedVertexPairingEvaluation
@@ -76,17 +78,16 @@ theorem pow_mul_orderedVertexIntegrand_eq_prod_components
             (τ (shuffle.slotEquiv ⟨B, p.1⟩)) := by
       obtain ⟨i, l⟩ := p
       exact hcast (d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i) l _
-    simpa only [PairingOn.weight, FamilySlotShuffleTo.timeAssignment] using!
-      PairingOn.pow_mul_evaluation_pow_crossingCount_eq_prod_components
-        (s.zetaInt : ℂ) (by rw [pow_two]; exact_mod_cast s.zeta_sq)
+    simpa only [FamilySlotShuffleTo.timeAssignment] using!
+      PairingOn.evaluation_eq_mul_prod_components
         (((VertexDiagram.orderedDataEquiv
           (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2)
         (fun B => ((VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2)
-        (d.componentOrderedPairEquiv orders shuffle) inter
+        (d.componentOrderedPairEquiv orders shuffle) _ c _
         (fun a b => kernel (field _ a.2 (τ a.1)) (field _ b.2 (τ b.1)))
         (fun B a b => kernel (field _ a.2 (τ (shuffle.slotEquiv ⟨B, a.1⟩)))
           (field _ b.2 (τ (shuffle.slotEquiv ⟨B, b.1⟩))))
-        hcrossing
+        hweight
         (fun B pr => by
           rw [d.componentOrderedPairEquiv_apply orders shuffle B pr]
           exact congrArg₂ kernel (hfield B pr.1.1) (hfield B pr.1.2))
@@ -102,7 +103,7 @@ theorem pow_mul_orderedVertexIntegrand_eq_prod_components
     intro ⟨B, i⟩
     simp only [FamilySlotShuffleTo.timeAssignment,
       ← d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i]
-  rw [← mul_assoc, hpair, htime, ← Finset.prod_mul_distrib]
+  rw [hpair, htime, Finset.prod_mul_distrib, mul_assoc]
 
 variable {α Label Field : Type*} {Leg : Label → Type*}
   [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
@@ -117,12 +118,12 @@ noncomputable def vertexDysonAmplitude [DecidableEq α]
       (fun τ => orderedVertexPairingEvaluation s field kernel d order τ *
         sequenceTimeFactor f (fun i => d.vertexLabel (order i)) τ)
 
-/-- The Dyson amplitude factors over connected components for even-leg vertices and measurable,
-locally bounded ordered pairing evaluations. -/
+/-- Integrated Dyson amplitudes factor for arbitrary bosonic valences, or for even fermionic
+valences, under the stated regularity of the vertex and pairing factors. -/
 theorem vertexDysonAmplitude_eq_prod_components [DecidableEq α]
-    (heven : ∀ a, 2 ∣ Fintype.card (Leg a))
     (g : Label → ℂ) (f : Label → ℝ → ℂ) (hf : ∀ q, Continuous (f q))
-    (s : Statistics) (field : ∀ q, Leg q → ℝ → Field) (kernel : Field → Field → ℂ)
+    (s : Statistics) (hparity : s = .fermion → ∀ a, 2 ∣ Fintype.card (Leg a))
+    (field : ∀ q, Leg q → ℝ → Field) (kernel : Field → Field → ℂ)
     (hc : ∀ {T : Finset α} (e : VertexDiagram Leg T) (order : Fin T.card ≃ ↥T),
       intervalIntegral.MeasurableLocallyBounded (orderedVertexPairingEvaluation s field kernel e order))
     {S : Finset α} (d : VertexDiagram Leg S) (t : ℝ) :
@@ -143,11 +144,15 @@ theorem vertexDysonAmplitude_eq_prod_components [DecidableEq α]
       (fun B order τ => orderedVertexPairingEvaluation s field kernel (d.restrictComponent B.2) order τ *
         sequenceTimeFactor f (fun i => (d.restrictComponent B.2).vertexLabel (order i)) τ)
       1 (fun orders shuffle => funext fun τ => by
-        simpa only [pow_zero, one_mul, FamilySlotShuffleTo.ambientIntegrand,
-          Finpartition.assembleOrder, π] using
-          pow_mul_orderedVertexIntegrand_eq_prod_components f s field kernel d orders shuffle 0
-            (by simpa only [Nat.add_zero] using
-              d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle heven) τ)
+        simpa only [one_mul, FamilySlotShuffleTo.ambientIntegrand, Finpartition.assembleOrder, π] using
+          orderedVertexIntegrand_eq_mul_prod_components f s field kernel d orders shuffle 1 (by
+            rw [one_mul]
+            cases s with
+            | boson => simp
+            | fermion =>
+              simp only [PairingOn.weight, Finset.prod_pow_eq_pow_sum]
+              exact BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq _ <|
+                d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle (hparity rfl)) τ)
       (fun B order => (hc _ order).mul
         (intervalIntegral.Continuous.measurableLocallyBounded
           (continuous_sequenceTimeFactor f hf
@@ -156,17 +161,17 @@ theorem vertexDysonAmplitude_eq_prod_components [DecidableEq α]
   unfold vertexDysonAmplitude
   rw [d.pow_card_mul_vertexWeight_eq_prod_components (-1 : ℂ) g, hsum, ← Finset.prod_mul_distrib]
 
-/-- Multiplicative weight of integrated vacuum diagrams with arbitrary even local leg types. -/
+/-- Multiplicative weight of integrated vacuum diagrams; the even-valence hypothesis is used only for fermions. -/
 noncomputable def dysonAmplitudeMultiplicativeWeight [DecidableEq α] [Fintype Label]
-    (heven : ∀ a, 2 ∣ Fintype.card (Leg a))
     (g : Label → ℂ) (f : Label → ℝ → ℂ) (hf : ∀ q, Continuous (f q))
-    (s : Statistics) (field : ∀ q, Leg q → ℝ → Field) (kernel : Field → Field → ℂ)
+    (s : Statistics) (hparity : s = .fermion → ∀ a, 2 ∣ Fintype.card (Leg a))
+    (field : ∀ q, Leg q → ℝ → Field) (kernel : Field → Field → ℂ)
     (hc : ∀ {T : Finset α} (e : VertexDiagram Leg T) (order : Fin T.card ≃ ↥T),
       intervalIntegral.MeasurableLocallyBounded (orderedVertexPairingEvaluation s field kernel e order))
     (t : ℝ) : MultiplicativeWeight (VertexDiagram.connectedDecomposition (α := α) Leg) ℂ :=
   VertexDiagram.multiplicativeWeight
     (fun d => vertexDysonAmplitude g f s field kernel d t)
-    (fun d => vertexDysonAmplitude_eq_prod_components heven g f hf s field kernel hc d t)
+    (fun d => vertexDysonAmplitude_eq_prod_components g f hf s hparity field kernel hc d t)
 
 /-- Sum integrated diagrams in dependent ordered coordinates. Each vertex order contributes
 the same sum for any finite vertex set, even with label-dependent local leg types. -/
