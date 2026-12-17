@@ -100,15 +100,6 @@ private theorem mem_part_orbitFinpartitionOn_iff (S : Finset α) (σ : Equiv.Per
     exact Finset.mem_erase.mpr ⟨Finset.nonempty_iff_ne_empty.mp ⟨a, haa⟩,
       Finset.mem_image.mpr ⟨P.part a, P.part_mem.2 (by simp), rfl⟩⟩
 
-private theorem SupportedPerm.apply_eq_self_of_not_mem {S : Finset α} (σ : SupportedPerm S)
-    {x : α} (hx : x ∉ S) : σ.1 x = x := by
-  by_contra h
-  exact hx (σ.2 (Equiv.Perm.mem_support.mpr h))
-
-private theorem SingleOrbitPerm.apply_eq_self_of_not_mem {S : Finset α} (σ : SingleOrbitPerm S)
-    {x : α} (hx : x ∉ S) : σ.1 x = x := by
-  exact SupportedPerm.apply_eq_self_of_not_mem ⟨σ.1, σ.2.1⟩ hx
-
 /-- Orbit blocks include singleton fixed points, even though their cycle has empty support. -/
 private theorem sameCycle_of_orbitBlock {S : Finset α} (σ : SupportedPerm S)
     (B : (orbitFinpartitionOn S σ.1).parts) {x y : α} (hx : x ∈ B.1) (hy : y ∈ B.1) :
@@ -219,7 +210,7 @@ private theorem assemble_decompose {S : Finset α} (σ : SupportedPerm S) :
   by_cases hx : x ∈ S
   · rw [assemblePermutation_apply_mem _ _ hx]
     exact restrictOrbitBlockConnected_apply σ _ ⟨x, (decomposePermutation S σ).1.mem_part hx⟩
-  · rw [SupportedPerm.apply_eq_self_of_not_mem σ hx]
+  · rw [Equiv.Perm.notMem_support.mp (notMem_mono σ.2 hx)]
     simp [assemblePermutation, Equiv.Perm.extendDomain_apply_not_subtype, hx]
 
 private theorem decompose_assemble {S : Finset α} (π : Finpartition S)
@@ -242,9 +233,9 @@ private theorem decompose_assemble {S : Finset α} (π : Finpartition S)
       Subtype.ext (π.part_eq_of_mem hB' hx)
     cases hpart
     rfl
-  · exact (SingleOrbitPerm.apply_eq_self_of_not_mem
-      (restrictOrbitBlockConnected (assemblePermutation π c) ⟨B, hB⟩) hx).trans
-        (SingleOrbitPerm.apply_eq_self_of_not_mem (c ⟨B, hB'⟩) hx).symm
+  · exact (notMem_support.mp (notMem_mono
+      (restrictOrbitBlockConnected (assemblePermutation π c) ⟨B, hB⟩).2.1 hx)).trans
+      (notMem_support.mp (notMem_mono (c ⟨B, hB'⟩).2.1 hx)).symm
 
 private noncomputable def permutationConnectedDecomposition
     (α : Type*) [DecidableEq α] [Fintype α] : ConnectedDecomposition α where
@@ -272,7 +263,7 @@ private theorem orbitBlock_inter_card_sub_one_eq {S : Finset α} (σ : Supported
     rw [Finset.mem_singleton]
     refine ⟨fun hy => ?_, fun h => h.symm ▸ hxB⟩
     have hsame := (mem_part_orbitFinpartition_iff σ.1 x y).mp (hpart.symm ▸ hy)
-    exact (hsame.eq_of_left (σ.apply_eq_self_of_not_mem hxS)).symm
+    exact (hsame.eq_of_left (notMem_support.mp (notMem_mono σ.2 hxS))).symm
   simp [hsingle, hxS]
 
 private theorem supported_wordLength_eq_sum_orbitFinpartitionOn {S : Finset α}

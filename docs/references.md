@@ -891,7 +891,7 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Scope and assumptions:** Connected objects must have positive size to define the normalized formal logarithm/exponential.
 
 - **T. Kyle Petersen and Bridget Eileen Tenner.** [The depth of a permutation](https://arxiv.org/abs/1202.4765). *Journal of Combinatorics* **6** (2015).
-  - **Basis and significance:** Section 2 gives transposition reflection length as n minus the cycle count including fixed points, supporting cycle factorization.
+  - **Basis and significance:** Section 3, p. 155, identifies transposition reflection length with n minus the number of cycles, including singleton fixed points.
   - **Scope and assumptions:** Reflection length differs from adjacent-transposition inversion length and permutation depth.
 
 - **Brian C. Hall.** [Lie Groups, Lie Algebras, and Representations: An Elementary Introduction](https://arxiv.org/abs/math-ph/0005032).
