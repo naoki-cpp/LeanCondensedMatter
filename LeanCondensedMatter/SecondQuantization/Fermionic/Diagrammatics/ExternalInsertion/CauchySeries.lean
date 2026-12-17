@@ -148,14 +148,7 @@ theorem externalInsertionDysonCoefficient_eq_sum_externalSupportFiber
           if d.externalLabel = externalLabel then
             d.dysonAmplitude ε β g externalTime
           else 0 := by
-    simpa only [Finset.sum_filter] using
-      (Finset.sum_subtype
-        (p := fun d : ExternalInsertionWickDiagram Mode E n =>
-          d.externalLabel = externalLabel)
-        ((Finset.univ : Finset (ExternalInsertionWickDiagram Mode E n)).filter
-          (fun d => d.externalLabel = externalLabel))
-        (fun _ => by simp)
-        (fun d => d.dysonAmplitude ε β g externalTime)).symm
+    rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
   unfold externalInsertionDysonCoefficient
   rw [hfixed, ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber]
   exact Finset.sum_congr rfl (fun T _ =>
@@ -274,24 +267,13 @@ theorem sum_vacuumFreeFixedExternalInsertionWickDiagram_eq_sum_if
         HasNoVacuumComponent d.vertexGraph},
         if ext.1.externalLabel = externalLabel then weight ext.1 else 0 := by
   classical
-  let X := {d : ExternalInsertionWickDiagram Mode E m //
-    HasNoVacuumComponent d.vertexGraph}
-  let P : X → Prop := fun d => d.1.externalLabel = externalLabel
   let L (d : ExternalInsertionWickDiagram Mode E m) := d.externalLabel = externalLabel
   let V (d : ExternalInsertionWickDiagram Mode E m) := HasNoVacuumComponent d.vertexGraph
-  let e : VacuumFreeFixedExternalInsertionWickDiagram Mode E m externalLabel ≃
-      {d : X // P d} :=
-    (Equiv.subtypeSubtypeEquivSubtypeInter L V).trans
+  rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
+  exact Fintype.sum_equiv
+    ((Equiv.subtypeSubtypeEquivSubtypeInter L V).trans
       ((Equiv.subtypeEquivRight (fun _ => and_comm)).trans
-        (Equiv.subtypeSubtypeEquivSubtypeInter V L).symm)
-  calc
-    _ = ∑ d : {d : X // P d}, weight d.1.1 :=
-      Fintype.sum_equiv e _ _ (fun _ => rfl)
-    _ = _ := by
-      simpa only [Finset.sum_filter] using
-        (Finset.sum_subtype
-          (p := P) ((Finset.univ : Finset X).filter P)
-          (fun _ => by simp) (fun ext : X => weight ext.1)).symm
+        (Equiv.subtypeSubtypeEquivSubtypeInter V L).symm)) _ _ (fun _ => rfl)
 
 open Classical in
 theorem vacuumFreeExternalInsertionDysonCoefficient_eq_sum_if
@@ -407,31 +389,18 @@ theorem externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor
       intro ext _
       apply Finset.sum_congr rfl
       intro x _
-      by_cases h : ext.1.externalLabel = externalLabel
-      · simp only [h, ite_true]
-        let v := ExternalInsertionWickDiagram.ofOrderedVacuum x
-        change (∑ shuffle : SlotShuffle m k,
-          intervalIntegral.orderedSimplexIntegral (m + k) β
-            (shuffle.integrand
-              (fun σ => ext.1.dysonFixedTimeAmplitude ε β g externalTime σ)
-              (fun σ => v.dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ) σ))) =
-          ext.1.dysonAmplitude ε β g externalTime *
-            v.dysonAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ)
-        rw [SlotShuffle.sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded
-          m k β
-          (fun σ => ext.1.dysonFixedTimeAmplitude ε β g externalTime σ)
-          (fun σ => v.dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ) σ)
-          (ext.1.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g externalTime)
-          (v.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ))]
-        rfl
-      · simp only [h, ite_false, Finset.sum_const_zero]
+      rw [Finset.sum_ite_irrel, Finset.sum_const_zero]
+      refine if_congr Iff.rfl ?_ rfl
+      let v := ExternalInsertionWickDiagram.ofOrderedVacuum x
+      exact SlotShuffle.sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded
+        m k β _ _
+        (ext.1.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g externalTime)
+        (v.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ))
     _ = (∑ ext : X,
           if ext.1.externalLabel = externalLabel then
             ext.1.dysonAmplitude ε β g externalTime else 0) *
         (∑ x : Y, vacuum x) := by
       rw [Finset.sum_mul]
-      apply Finset.sum_congr rfl
-      intro ext _
       simp only [Finset.mul_sum, ite_mul, zero_mul]
     _ = vacuumFreeExternalInsertionDysonCoefficient
           ε β g externalLabel externalTime m *
