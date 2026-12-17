@@ -319,8 +319,8 @@ theorem ExternalInsertionWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
     funext a b
     exact hkernel a b
   change d.dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ) σ = _
-  unfold ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
-    ExternalInsertionWickDiagram.fixedTimeAmplitude orderedVacuumDysonIntegrand
+  rw [ExternalInsertionWickDiagram.dysonFixedTimeAmplitude_eq_sign_mul]
+  unfold ExternalInsertionWickDiagram.fixedTimeAmplitude orderedVacuumDysonIntegrand
   rw [heval, orderedQuarticVacuum_vertexWeight x g,
     externalInsertionMixedAtomicOrderSign_zero, one_mul]
   ring
@@ -512,8 +512,8 @@ theorem externalInsertionAssembleExternalVacuum_dysonFixedTimeAmplitude_eq_stand
       dVac.dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f)
   have hext : dExt.vertexWeight g = ext.vertexWeight g :=
     ext.slotCongr_vertexWeight e g
-  unfold ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
-    ExternalInsertionWickDiagram.fixedTimeAmplitude
+  simp only [ExternalInsertionWickDiagram.dysonFixedTimeAmplitude_eq_sign_mul,
+    ExternalInsertionWickDiagram.fixedTimeAmplitude]
   rw [hpair, hsign, externalInsertionMixedAtomicOrderSign_zero (σ ∘ f),
     hext, hvac, one_mul]
   calc

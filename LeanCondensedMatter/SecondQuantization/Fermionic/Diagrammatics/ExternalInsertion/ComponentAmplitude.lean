@@ -249,20 +249,17 @@ theorem ExternalInsertionWickDiagram.dysonFixedTimeAmplitude_eq_componentExterna
   classical
   have horderPairing :=
     d.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components ε β externalTime σ blockOrder
-  have hweight : (-1 : ℂ) ^ n * d.vertexWeight g =
-      ∏ B : d.vertexGraph.componentPartition.parts,
-        (-1 : ℂ) ^ (interactionSector B.1).card * (d.componentOrderedDiagram B).vertexWeight g := by
-    simpa only [ExternalInsertionDiagram.vertexWeight, Finset.prod_mul_distrib,
-      Finset.prod_const, Finset.card_univ, Fintype.card_coe, Fintype.card_fin] using
-      d.vertexWeight_eq_prod_componentOrderedDiagram (fun q => (-1 : ℂ) * g q)
-  unfold ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
-    ExternalInsertionWickDiagram.fixedTimeAmplitude
+  let w := fun q => (-1 : ℂ) * g q
+  unfold ExternalInsertionWickDiagram.dysonFixedTimeAmplitude ExternalInsertionWickDiagram.fixedTimeAmplitude
+  change externalInsertionMixedAtomicOrderSign externalTime σ * d.vertexWeight w * _ = _
+  rw [d.vertexWeight_eq_prod_componentOrderedDiagram]
   calc
-    _ = ((-1 : ℂ) ^ n * d.vertexWeight g) *
-          (externalInsertionMixedAtomicOrderSign externalTime σ *
-            d.mixedPairingValue ε β externalTime σ) := by ring
+    _ = (∏ B : d.vertexGraph.componentPartition.parts,
+          (d.componentOrderedDiagram B).vertexWeight w) *
+        (externalInsertionMixedAtomicOrderSign externalTime σ *
+          d.mixedPairingValue ε β externalTime σ) := by ring
     _ = _ := by
-      rw [hweight, horderPairing, ← mul_assoc,
+      rw [horderPairing, ← mul_assoc,
         mul_comm _ (componentExternalOrderSign d blockOrder), mul_assoc, ← Finset.prod_mul_distrib]
       apply congrArg (fun z : ℂ => componentExternalOrderSign d blockOrder * z)
       apply Finset.prod_congr rfl

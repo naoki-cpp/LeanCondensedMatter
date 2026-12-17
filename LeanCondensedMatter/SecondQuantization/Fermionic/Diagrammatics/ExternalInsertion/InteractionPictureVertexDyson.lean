@@ -126,6 +126,84 @@ end VertexProduct
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
+/-- Order-n Dyson coefficient of full interaction-picture quartic
+vertices inserted among a fixed family of external fermionic fields.
+
+The Gibbs state is the normalized grand-canonical finite Gibbs expectation
+with explicit μ; physical imaginary-time evolution remains at ε. The Dyson (-1)^n
+factor is distinct from the fermionic mixed-time ordering sign. -/
+noncomputable def externalInsertionVertexDysonCoefficient {E : ℕ}
+    (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalTime : Fin (2 * E) → ℝ) (n : ℕ) : ℂ :=
+  intervalIntegral.orderedSimplexIntegral n β
+    (fun σ => (-1 : ℂ) ^ n *
+      ∑ q : Fin n → QuarticVertexLabel Mode,
+        (∏ i : Fin n, g (q i)) *
+          Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
+            (externalInsertionMixedTimeOrderedVertexComp
+              ε externalLabel externalTime q σ))
+
+/-- Pointwise Wick expansion of the physical vertex integrand, including the
+chemical-potential factor on the external fields. -/
+private theorem externalInsertionVertexDysonIntegrand_eq_sum
+    {E n : ℕ} (ε : Mode → ℝ) (β μ : ℝ)
+    (g : QuarticVertexLabel Mode → ℂ)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    (-1 : ℂ) ^ n *
+      (∑ q : Fin n → QuarticVertexLabel Mode,
+        (∏ i : Fin n, g (q i)) *
+          Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β
+            (externalInsertionMixedTimeOrderedVertexComp ε externalLabel externalTime q σ)) =
+      externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime *
+        ∑ d : FixedExternalInsertionWickDiagram Mode E n externalLabel,
+          d.1.dysonFixedTimeAmplitude (fun k => ε k - μ) β g externalTime σ := by
+  classical
+  let δ : Mode → ℝ := fun k => ε k - μ
+  let c := externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime
+  change _ = c * ∑ d : FixedExternalInsertionWickDiagram Mode E n externalLabel,
+    d.1.dysonFixedTimeAmplitude δ β g externalTime σ
+  simp only [ExternalInsertionWickDiagram.dysonFixedTimeAmplitude_eq_sign_mul, ← Finset.mul_sum,
+    sum_fixedExternalInsertionWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation]
+  rw [mul_left_comm c ((-1 : ℂ) ^ n)]
+  apply congrArg (fun z : ℂ => (-1 : ℂ) ^ n * z)
+  rw [← mul_assoc, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro q _
+  rw [externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion ε μ]
+  change _ * Common.finiteGibbsExpectation (fermionEnergy δ) β
+      (c • externalInsertionMixedTimeOrderedVertexComp δ externalLabel externalTime q σ) = _
+  rw [externalInsertionMixedTimeOrderedVertexComp_eq_atomicProduct]
+  simp only [map_smul, smul_eq_mul]
+  ring
+
+omit [LinearOrder Mode] [Fintype Mode] in
+private theorem externalFieldFamilyChemicalPotentialFactor_zero {E : ℕ}
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalTime : Fin (2 * E) → ℝ) :
+    externalFieldFamilyChemicalPotentialFactor 0 externalLabel externalTime = 1 :=
+  Finset.prod_eq_one (fun i _ => by
+    cases externalLabel i <;> simp [externalFieldChemicalPotentialFactor])
+
+/-- Physical-H Dyson coefficients at explicit μ are transported to the effective
+dispersion with a scalar independent of the integration coordinates and order. -/
+theorem externalInsertionVertexDysonCoefficient_eq_shiftedDispersion {E : ℕ}
+    (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
+    externalInsertionVertexDysonCoefficient ε β μ g externalLabel externalTime n =
+      externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime *
+        externalInsertionVertexDysonCoefficient
+          (fun k => ε k - μ) β 0 g externalLabel externalTime n := by
+  unfold externalInsertionVertexDysonCoefficient
+  rw [← intervalIntegral.orderedSimplexIntegral_smul]
+  apply intervalIntegral.orderedSimplexIntegral_congr
+  intro σ
+  rw [externalInsertionVertexDysonIntegrand_eq_sum, externalInsertionVertexDysonIntegrand_eq_sum,
+    externalFieldFamilyChemicalPotentialFactor_zero, one_mul]
+  simp only [sub_zero]
+
 /-- The physical vertex Dyson integrand is measurable and locally bounded,
 also at nonzero chemical potential. This follows from the existing signed
 Wick diagram amplitudes at the shifted dispersion, not from continuity
@@ -142,35 +220,10 @@ theorem measurableLocallyBounded_externalInsertionVertexDysonIntegrand
             Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
               (externalInsertionMixedTimeOrderedVertexComp ε externalLabel externalTime q σ)) := by
   classical
-  let δ : Mode → ℝ := fun k => ε k - μ
-  let c := externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime
-  have hpoint (σ : Fin n → ℝ) :
-      (-1 : ℂ) ^ n *
-        (∑ q : Fin n → QuarticVertexLabel Mode,
-          (∏ i : Fin n, g (q i)) *
-            Common.finiteGibbsExpectation (fermionEnergy δ) β
-              (externalInsertionMixedTimeOrderedVertexComp ε externalLabel externalTime q σ)) =
-        c * ∑ d : FixedExternalInsertionWickDiagram Mode E n externalLabel,
-          d.1.dysonFixedTimeAmplitude δ β g externalTime σ := by
-    simp only [ExternalInsertionWickDiagram.dysonFixedTimeAmplitude, ← Finset.mul_sum,
-      sum_fixedExternalInsertionWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation]
-    rw [mul_left_comm c ((-1 : ℂ) ^ n)]
-    apply congrArg (fun z : ℂ => (-1 : ℂ) ^ n * z)
-    rw [← mul_assoc, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro q _
-    rw [externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion ε μ]
-    change _ * Common.finiteGibbsExpectation (fermionEnergy δ) β
-        (c • externalInsertionMixedTimeOrderedVertexComp δ externalLabel externalTime q σ) = _
-    rw [externalInsertionMixedTimeOrderedVertexComp_eq_atomicProduct]
-    simp only [map_smul, smul_eq_mul]
-    ring
-  rw [funext hpoint]
-  exact (intervalIntegral.measurableLocallyBounded_const c).mul
-    (intervalIntegral.MeasurableLocallyBounded.finsetSum Finset.univ
-      (fun d : FixedExternalInsertionWickDiagram Mode E n externalLabel =>
-        fun σ => d.1.dysonFixedTimeAmplitude δ β g externalTime σ)
-      (fun d _ => d.1.measurableLocallyBounded_dysonFixedTimeAmplitude δ β g externalTime))
+  rw [funext (externalInsertionVertexDysonIntegrand_eq_sum ε β μ g externalLabel externalTime)]
+  exact (intervalIntegral.measurableLocallyBounded_const _).mul
+    (intervalIntegral.MeasurableLocallyBounded.finsetSum Finset.univ _
+      (fun d _ => d.1.measurableLocallyBounded_dysonFixedTimeAmplitude _ β g externalTime))
 
 /-- At μ = 0, the interaction-picture vertex Dyson coefficient equals the
 integrated Wick-diagram coefficient at each finite perturbative order. -/
@@ -183,25 +236,16 @@ theorem externalInsertionVertexDysonCoefficient_eq_externalInsertionDysonCoeffic
         ε β 0 g externalLabel externalTime n =
       externalInsertionDysonCoefficient
         ε β g externalLabel externalTime n := by
-  calc
-    externalInsertionVertexDysonCoefficient ε β 0 g externalLabel externalTime n =
-        externalInsertionMixedAtomicDysonCoefficient
-          ε β 0 g externalLabel externalTime n := by
-      unfold externalInsertionVertexDysonCoefficient
-        externalInsertionMixedAtomicDysonCoefficient
-      apply intervalIntegral.orderedSimplexIntegral_congr
-      intro σ
-      apply congrArg (fun z : ℂ => (-1 : ℂ) ^ n * z)
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro q _
-      rw [externalInsertionMixedTimeOrderedVertexComp_eq_atomicProduct]
-      simp only [sub_zero, map_smul, smul_eq_mul]
-      ring
-    _ = externalInsertionDysonCoefficient
-          ε β g externalLabel externalTime n :=
-      externalInsertionMixedAtomicDysonCoefficient_eq_externalInsertionDysonCoefficient
-        ε β g externalLabel externalTime n
+  classical
+  refine (intervalIntegral.orderedSimplexIntegral_congr ?_).trans
+    (intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded
+      Finset.univ n β
+      (fun d : FixedExternalInsertionWickDiagram Mode E n externalLabel =>
+        d.1.dysonFixedTimeAmplitude ε β g externalTime)
+      (fun d _ => d.1.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g externalTime))
+  intro σ
+  simpa only [externalFieldFamilyChemicalPotentialFactor_zero, sub_zero, one_mul] using
+    externalInsertionVertexDysonIntegrand_eq_sum ε β 0 g externalLabel externalTime σ
 
 /-- Formal series of explicit-μ free-Gibbs interaction-picture vertex Dyson coefficients. -/
 noncomputable def externalInsertionVertexDysonSeries {E : ℕ}
