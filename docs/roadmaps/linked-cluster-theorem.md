@@ -154,14 +154,18 @@ moment one and cumulant zero. Odd subsets have zero moment and connected series
 proves the integrated contribution vanishes for any partition with an odd block:
 no vacuum-free diagram realizes it, for any real `β`.
 
-For `0 ≤ β`, `externalSubsetMomentSeries_eq_signedConnected` expands vacuum-free
-moments into Koszul-signed partition sums. `externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries`
-inverts them to select one external component; vacuum normalization alone does not.
+`externalSubsetMomentSeries_eq_signedConnected` expands vacuum-free moments into
+Koszul-signed partition sums. `externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries`
+inverts them using just the subsets of the selected support. For fewer than four
+selected slots both identities hold for any real `β`, even inside a larger family:
+a pair has no partition into two nonempty even blocks. From four slots on the
+theorems assume `0 ≤ β`; removing vacuum components need not connect the sources.
 
 At real `μ`, `grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries`
-uses `0 ≤ β`, dispersion `ε − μ` and [external-field factors](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/ExternalField.lean).
-`grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries`
-also requires a **nonempty even** subset.
+has the same support condition and uses dispersion `ε − μ` and
+[external-field factors](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/ExternalField.lean).
+The operator identity `grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries`
+requires a **nonempty even** subset and retains `0 ≤ β` even for one pair.
 
 ### Formal source targets
 

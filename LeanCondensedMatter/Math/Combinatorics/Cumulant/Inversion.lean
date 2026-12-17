@@ -82,10 +82,10 @@ theorem sum_Iic_mu_partitionProduct_eq (m : Finset α → R)
 including its zero value on empty support. -/
 theorem weightedCumulantFromMoment_one (m : Finset α → R) :
     weightedCumulantFromMoment (fun _ _ => 1) m = cumulantFromMoment m := by
-  apply weightedCumulantFromMoment_eq_of_moment_eq (fun _ _ => 1) m
-    (cumulantFromMoment m) (fun _ _ => rfl) (cumulantFromMoment_empty m)
-  intro S hS
-  exact (momentFromCumulant_cumulantFromMoment m hS).symm
+  funext S
+  exact weightedCumulantFromMoment_eq_of_moment_eq (fun _ _ => 1) m
+    (cumulantFromMoment m) S (fun _ _ _ => rfl) (cumulantFromMoment_empty m)
+    (fun _ _ hT => (momentFromCumulant_cumulantFromMoment m hT).symm)
 
 /-- Zero-empty cumulant coordinates and unit-empty moment coordinates are equivalent. -/
 noncomputable def momentCumulantEquiv :
