@@ -60,40 +60,24 @@ noncomputable def externalSubsetMomentSeries
       (Finset.restrictEvenOrder times S heven)
   else exact 0
 
-private noncomputable abbrev externalSubsetPartitionEquiv
-    (S : Finset (Fin (2 * E))) (heven : Even S.card) :=
-  Finpartition.reindexUnivEquiv S (Finset.evenOrderIso S heven).toEquiv
-
-private noncomputable abbrev externalSubsetPartsEquiv
-    (S : Finset (Fin (2 * E))) (heven : Even S.card) :=
-  Finpartition.reindexUnivPartsEquiv S (Finset.evenOrderIso S heven).toEquiv
-
-open Classical in
-/-- The canonical fermionic source sign is unchanged when the
-canonically increasing local external slots of an even source subset
-are relabelled by their actual ambient source positions. The
-even-block condition removes any dependence on arbitrary block order. -/
-private theorem externalSubsetPartitionEquiv_sourceSign
-    (S : Finset (Fin (2 * E))) (heven : Even S.card)
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * (S.card / 2)))))
-    (hEven : ∀ B : π.parts, Even (B : Finset (Fin (2 * (S.card / 2)))).card) :
+/-- Increasing relabelling preserves the Koszul sign. Even block sizes
+make the choice of block order immaterial after transport. -/
+private theorem externalPartitionSourceSign_reindex {K : ℕ}
+    (S : Finset (Fin (2 * E))) (e : Fin (2 * K) ≃o ↥S)
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
+    (hEven : ∀ B : π.parts, Even B.1.card) :
     externalPartitionSourceSign π =
-      externalPartitionSourceSign (externalSubsetPartitionEquiv S heven π) := by
-  classical
-  let σ := externalSubsetPartitionEquiv S heven π
-  let e := Finset.evenOrderIso S heven
-  let be : π.parts ≃ σ.parts := externalSubsetPartsEquiv S heven π
-  let hc : Fintype.card π.parts = Fintype.card σ.parts := Fintype.card_congr be
-  let orderπ : π.parts ≃ Fin (Fintype.card π.parts) := Fintype.equivFin _
-  let orderσ : σ.parts ≃ Fin (Fintype.card σ.parts) :=
-    (be.symm.trans orderπ).trans (finCongr hc)
-  change externalPartitionOrderSign π orderπ =
-    externalPartitionOrderSign σ (Fintype.equivFin _)
+      externalPartitionSourceSign (Finpartition.reindexUnivEquiv S e.toEquiv π) := by
+  let σ := Finpartition.reindexUnivEquiv S e.toEquiv π
+  let be := Finpartition.reindexUnivPartsEquiv S e.toEquiv π
+  let order := Fintype.equivFin π.parts
+  let transported := (be.symm.trans order).trans (finCongr (Fintype.card_congr be))
+  unfold externalPartitionSourceSign
   rw [← externalPartitionOrderSign_eq_of_blockOrder σ
-    ((Finpartition.reindexUniv_forall_part_card S (Finset.evenOrderIso S heven).toEquiv π Even).mp hEven)
-    orderσ (Fintype.equivFin _)]
+    ((Finpartition.reindexUniv_forall_part_card S e.toEquiv π Even).mp hEven)
+    transported (Fintype.equivFin _)]
   exact congrArg (fun k : ℕ => (Common.Statistics.fermion.zetaInt : ℂ) ^ k)
-    (Finpartition.reindexUniv_orderedBlockInversionCount S e π orderπ)
+    (Finpartition.reindexUniv_orderedBlockInversionCount S e π order)
 
 /-- A connected-diagram contribution for each external subset. Odd and empty
 subsets contribute zero. This is defined from the actual integrated diagrams,
@@ -140,53 +124,17 @@ theorem externalSubsetSeries_eq_of_enumeration
   · simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hS, dite_eq_left he]
     rw [hf']; rfl
 
-open Classical in
-/-- The physical fully connected Dyson series of a locally numbered
-external block agrees with the connected series of that block in the
-original ambient source coordinates. This is a genuine equality of
-external fields and times, not a permutation-invariance assumption
-about individual Dyson integrals. -/
-private theorem externalSubsetConnectedSeries_comp
+/-- Odd external subsets carry neither a normalized moment nor a connected
+Wick-diagram contribution. -/
+theorem externalSubsetSeries_eq_zero_of_odd
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
-    (S : Finset (Fin (2 * E))) (heven : Even S.card)
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * (S.card / 2)))))
-    (hEven : ∀ B : π.parts, Even (B : Finset (Fin (2 * (S.card / 2)))).card)
-    (B : π.parts) :
-    connectedExternalInsertionDysonSeries ε β g
-        (Finset.restrictEvenOrder
-          (Finset.restrictEvenOrder labels S heven) B.1 (hEven B))
-        (Finset.restrictEvenOrder
-          (Finset.restrictEvenOrder times S heven) B.1 (hEven B)) =
-      externalSubsetConnectedDiagramSeries ε β g labels times
-        ((externalSubsetPartsEquiv S heven π B).1) := by
-  classical
-  let e := Finset.evenOrderIso S heven
-  let T := (externalSubsetPartsEquiv S heven π B).1
-  have hImage :
-      T = B.1.map (S.orderEmbOfFin
-        (Nat.two_mul_div_two_of_even heven).symm).toEmbedding := rfl
-  have hcard : T.card = B.1.card :=
-    Finpartition.reindexUnivPartsEquiv_card S e.toEquiv π B
-  let f (i : Fin (2 * (B.1.card / 2))) : Fin (2 * E) :=
-    (e ((Finset.evenOrderIso B.1 (hEven B)) i).1).1
-  have hc : T.card = 2 * (B.1.card / 2) :=
-    hcard.trans (Nat.two_mul_div_two_of_even (hEven B)).symm
-  have hp : 0 < B.1.card / 2 := by
-    have hpos := Finset.card_pos.mpr (π.nonempty_of_mem_parts B.2)
-    have htwo := Nat.two_mul_div_two_of_even (hEven B)
-    omega
-  change connectedExternalInsertionDysonSeries ε β g (labels ∘ f) (times ∘ f) =
-    externalSubsetConnectedDiagramSeries ε β g labels times T
-  symm
-  refine (externalSubsetSeries_eq_of_enumeration ε β g labels times hc hp f ?_ ?_).2
-  · intro i j hij
-    exact e.strictMono ((Finset.evenOrderIso B.1 (hEven B)).strictMono hij)
-  · intro i
-    rw [hImage]
-    exact Finset.mem_map.mpr ⟨(Finset.evenOrderIso B.1 (hEven B) i).1,
-      (Finset.evenOrderIso B.1 (hEven B) i).2, rfl⟩
+    (S : Finset (Fin (2 * E))) (hodd : ¬ Even S.card) :
+    externalSubsetMomentSeries ε β g labels times S = 0 ∧
+      externalSubsetConnectedDiagramSeries ε β g labels times S = 0 := by
+  have hne : S ≠ ∅ := fun h => hodd (by simpa [h])
+  simp [externalSubsetMomentSeries, externalSubsetConnectedDiagramSeries, hne, hodd]
 
 /-- The Koszul-signed external-partition moment transform of fully
 connected physical Dyson diagram contributions. -/
@@ -217,47 +165,32 @@ private theorem externalSubsetMomentSeries_eq_signedConnected_nonempty_even
     ε β hβ g (Finset.restrictEvenOrder labels S heven)
       (Finset.restrictEvenOrder times S heven)]
   unfold externalSubsetSignedConnectedMomentSeries Finpartition.weightedPartitionSum
-  rw [← Equiv.sum_comp (externalSubsetPartitionEquiv S heven)]
-  apply Finset.sum_congr rfl
-  intro π _
-  let σ := externalSubsetPartitionEquiv S heven π
-  let be := externalSubsetPartsEquiv S heven π
-  let κ := externalSubsetConnectedDiagramSeries ε β g labels times
-  by_cases hEven : ∀ B : π.parts,
-      Even (B : Finset (Fin (2 * (S.card / 2)))).card
-  · let blockSeries (B : π.parts) : PowerSeries ℂ :=
-      connectedExternalInsertionDysonSeries ε β g
-        (Finset.restrictEvenOrder
-          (Finset.restrictEvenOrder labels S heven) B.1 (hEven B))
-        (Finset.restrictEvenOrder
-          (Finset.restrictEvenOrder times S heven) B.1 (hEven B))
-    simp only [dite_eq_left hEven]
-    change PowerSeries.C (externalPartitionSourceSign π) * (∏ B : π.parts, blockSeries B) =
-      PowerSeries.C (externalPartitionSourceSign σ) * Finpartition.partitionProduct κ σ
-    rw [externalSubsetPartitionEquiv_sourceSign S heven π hEven]
-    apply congrArg (fun z : PowerSeries ℂ => PowerSeries.C (externalPartitionSourceSign σ) * z)
-    calc
-      (∏ B : π.parts, blockSeries B) = ∏ B : π.parts, κ (be B).1 :=
-        Finset.prod_congr rfl (fun B _ =>
-          externalSubsetConnectedSeries_comp ε β g labels times S heven π hEven B)
-      _ = ∏ T : σ.parts, κ T.1 := Equiv.prod_comp be (fun T : σ.parts => κ T.1)
-      _ = _ := by
-        rw [Finpartition.partitionProduct]
-        exact Finset.prod_coe_sort σ.parts κ
-  · have hOddBlocks : ¬ ∀ T : σ.parts, Even (T : Finset (Fin (2 * E))).card :=
-      fun h => hEven ((Finpartition.reindexUniv_forall_part_card S (Finset.evenOrderIso S heven).toEquiv π Even).mpr h)
-    obtain ⟨T, hOdd⟩ := not_forall.mp hOddBlocks
-    have hNotEmpty : T.1 ≠ ∅ := σ.ne_empty T.2
-    have hzero : κ T.1 = 0 := by
-      change externalSubsetConnectedDiagramSeries ε β g labels times T.1 = 0
-      unfold externalSubsetConnectedDiagramSeries
-      rw [dite_eq_right hNotEmpty, dite_eq_right hOdd]
-    have hprod : Finpartition.partitionProduct κ σ = 0 :=
-      Finset.prod_eq_zero T.2 hzero
-    simp only [dite_eq_right hEven]
-    change (0 : PowerSeries ℂ) =
-      PowerSeries.C (externalPartitionSourceSign σ) * Finpartition.partitionProduct κ σ
-    rw [hprod, mul_zero]
+  let e := Finset.evenOrderIso S heven
+  rw [← Equiv.sum_comp (Finpartition.reindexUnivEquiv S e.toEquiv)]
+  refine Finset.sum_congr rfl fun π _ => ?_
+  let σ := Finpartition.reindexUnivEquiv S e.toEquiv π
+  let be := Finpartition.reindexUnivPartsEquiv S e.toEquiv π
+  rw [Finpartition.partitionProduct, ← Finset.prod_coe_sort σ.parts]
+  split_ifs with hEven
+  · rw [externalPartitionSourceSign_reindex S e π hEven]
+    apply congrArg (_ * ·)
+    refine Fintype.prod_equiv be _ _ fun B => ?_
+    -- The two increasing enumerations compose on fields and times alike.
+    -- No invariance of an individual diagram under permutations is needed.
+    let b := Finset.evenOrderIso B.1 (hEven B)
+    have hc := Nat.two_mul_div_two_of_even (hEven B)
+    have hp := Finset.card_pos.mpr (π.nonempty_of_mem_parts B.2)
+    exact (externalSubsetSeries_eq_of_enumeration ε β g labels times
+      ((Finpartition.reindexUnivPartsEquiv_card S e.toEquiv π B).trans hc.symm)
+      (by omega) (fun i => (e (b i).1).1)
+      (fun _ _ h => e.strictMono (b.strictMono h))
+      (fun i => Finset.mem_map.mpr ⟨(b i).1, (b i).2, rfl⟩)).2.symm
+  · obtain ⟨B, hOdd⟩ := not_forall.mp hEven
+    have h : ¬ Even (be B).1.card := by
+      rw [Finpartition.reindexUnivPartsEquiv_card]
+      exact hOdd
+    exact (mul_eq_zero_of_right _ (Finset.prod_eq_zero (Finset.mem_univ (be B))
+      (externalSubsetSeries_eq_zero_of_odd ε β g labels times _ h).2)).symm
 
 @[simp]
 theorem externalSubsetMomentSeries_empty
@@ -287,19 +220,6 @@ theorem externalSubsetSignedConnectedMomentSeries_empty
   unfold externalSubsetSignedConnectedMomentSeries
   rw [Finpartition.weightedPartitionSum_empty]
   simp [externalPartitionSourceSign_top]
-
-/-- Odd external subsets carry neither a normalized moment nor a connected
-Wick-diagram contribution. -/
-theorem externalSubsetSeries_eq_zero_of_odd
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * E) → Common.FieldLabel Mode)
-    (times : Fin (2 * E) → ℝ)
-    (S : Finset (Fin (2 * E))) (hodd : ¬ Even S.card) :
-    externalSubsetMomentSeries ε β g labels times S = 0 ∧
-      externalSubsetConnectedDiagramSeries ε β g labels times S = 0 := by
-  have hne : S ≠ ∅ := fun h => hodd (by simpa [h])
-  simp [externalSubsetMomentSeries, externalSubsetConnectedDiagramSeries, hne, hodd]
-
 
 /-- The signed connected-partition expression respects fermion parity:
 an odd number of source insertions gives zero term by term. No hypothesis
