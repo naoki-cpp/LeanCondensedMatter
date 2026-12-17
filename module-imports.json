@@ -400,7 +400,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelScaling",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/RadialResolvent/HankelScaling.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
+        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
         "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelReduction"
       ],
       "externalImportCount": 2
@@ -599,7 +599,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/OrderedSimplex/Integral.lean",
       "imports": [],
-      "externalImportCount": 9
+      "externalImportCount": 10
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.OrderedSimplex",
@@ -6046,6 +6046,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/CompletedSpace/Diagonal.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic",
+        "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Basic"
       ],
@@ -6548,6 +6549,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/Completed/TotalNumberExpectation.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic",
+        "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonicalSectorDecomposition",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
