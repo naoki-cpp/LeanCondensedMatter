@@ -419,13 +419,14 @@ theorem MeasurableLocallyBounded.finCons {n : ℕ}
 coordinates has measurable preimages of arbitrary sets of selections. Both strict comparisons
 are recorded, so ties are included without discarding any exceptional sets. -/
 theorem measurableSet_preimage_of_finite_comparisons
-    {X ι Y : Type*} [MeasurableSpace X] [Fintype ι]
+    {X ι Y : Type*} [MeasurableSpace X] [Finite ι]
     (time : X → ι → ℝ) (htime : ∀ a, Measurable (fun x => time x a))
     (select : X → Y)
     (hselect : ∀ x y, (∀ a b, time x a < time x b ↔ time y a < time y b) →
       select x = select y) (orders : Set Y) :
     MeasurableSet (select ⁻¹' orders) := by
   classical
+  letI := Fintype.ofFinite ι
   let comparisons (x : X) :=
     Finset.univ.filter fun p : ι × ι => time x p.1 < time x p.2
   have hmeas : Measurable comparisons := by

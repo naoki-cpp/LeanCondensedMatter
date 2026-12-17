@@ -716,7 +716,7 @@ theorem externalInsertionStandardToMixedAtomicPositionEquiv_sign
   simp_rw [Fintype.sum_sum_type]
   simp only [externalInsertionEventBlockSize, show 1 % 2 = 1 by decide,
     show 4 % 2 = 0 by decide, mul_zero, zero_mul, one_mul, ite_self,
-    Finset.sum_const_zero, add_zero, zero_add]
+    Finset.sum_const_zero, add_zero]
   apply Finset.sum_congr rfl
   intro a _
   apply Finset.sum_congr rfl
