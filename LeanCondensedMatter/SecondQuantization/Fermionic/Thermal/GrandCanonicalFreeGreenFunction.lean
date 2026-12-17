@@ -39,8 +39,6 @@ theorem grandCanonicalFreeGreenFunction_eq
           ((Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) -
             (if τ' < τ then 1 else if τ < τ' then 0 else (2 : ℂ)⁻¹))
       else 0 := by
-  have hAC := grandCanonicalFiniteGibbsExpectation_annihilate_comp_create ε β μ i j
-  have hCA := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ i j
   have hphase : Complex.exp (-(τ - τ' : ℝ) * (ε i : ℂ)) =
       Complex.exp (-(τ : ℂ) * (ε i : ℂ)) * Complex.exp ((τ' : ℂ) * (ε i : ℂ)) := by
     rw [← Complex.exp_add]
@@ -48,15 +46,21 @@ theorem grandCanonicalFreeGreenFunction_eq
     push_cast
     ring
   rw [grandCanonicalFreeGreenFunction, symmetricTimeOrderedExternalFields,
-    externalFieldOperator_annihilation, externalFieldOperator_creation,
-    imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create,
-    hphase]
+    externalFieldOperator_eq_smul_bare, externalFieldOperator_eq_smul_bare, hphase]
   rcases lt_trichotomy τ τ' with h | rfl | h <;> first
   | rw [Common.symmetricTimeOrderedProduct_of_lt _ _ _ h, ite_eq_right h.not_gt, ite_eq_left h]
   | rw [Common.symmetricTimeOrderedProduct_of_gt _ _ _ h, ite_eq_left h]
   | simp only [Common.symmetricTimeOrderedProduct_self_time, lt_irrefl, ite_false]
-  all_goals split_ifs <;> simp_all only [Module.End.mul_eq_comp, LinearMap.smul_comp,
-    LinearMap.comp_smul, map_smul, map_add, smul_eq_mul, ite_true, ite_false] <;> ring
+  all_goals
+    simp only [Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul, map_smul,
+      map_add, smul_eq_mul, grandCanonicalFiniteGibbsExpectation_pair, Common.freeThermalPairValue,
+      Common.FieldLabel.energyShift, mul_neg, Complex.ofReal_mul, Complex.ofReal_neg,
+      Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one]
+    by_cases hij : i = j
+    · subst j
+      simp only [ite_true]
+      ring
+    · simp [hij, Ne.symm hij]
 
 /-- Crossing the thermal seam in the H-picture contributes the fermion sign
 and the fugacity. The strict time inequalities exclude the symmetric equal-time
