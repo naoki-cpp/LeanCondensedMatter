@@ -2,7 +2,7 @@ import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Propagator.AngularReduction
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.RadialKernel
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Topology.Algebra.Module.Star
+import Mathlib.Analysis.CStarAlgebra.Basic
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -81,14 +81,6 @@ private theorem continuumBornRadialGreenKernelOfRegulator_eq
   rw [smul_add, smul_smul, smul_smul]
   rfl
 
-private theorem star_continuumBornRadialGreenKernelOfRegulator
-    (v m probeEnergy regulator p : ℝ) (hregulator : regulator ≠ 0) :
-    star (continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator p) =
-      continuumBornRadialGreenKernelOfRegulator v m probeEnergy (-regulator) p := by
-  unfold continuumBornRadialGreenKernelOfRegulator
-    inversionSymmetrizedPauliGreenOperatorOfRegulator
-  simp [star_pauliGreenOperatorOfRegulator, hregulator]
-
 /-- Every surviving Born self-energy radial channel is continuous away from zero regulator. -/
 theorem continuous_continuumBornRadialIntegrandOfRegulator
     (channel : BornSelfEnergyChannel)
@@ -161,15 +153,14 @@ private theorem star_finiteCutoffContinuumBornGreenIntegralOfRegulator
       v m probeEnergy regulator pMax) =
       finiteCutoffContinuumBornGreenIntegralOfRegulator
         v m probeEnergy (-regulator) pMax := by
-  let adjointL :
-      (DiracHilbert →L[ℂ] DiracHilbert) →L[ℝ]
-        (DiracHilbert →L[ℂ] DiracHilbert) :=
-    (starL' ℝ).toContinuousLinearMap
-  have hint := (continuous_continuumBornRadialGreenKernelOfRegulator
-    v m probeEnergy regulator hregulator).intervalIntegrable (μ := volume) 0 pMax
   unfold finiteCutoffContinuumBornGreenIntegralOfRegulator
-  simpa [adjointL, star_continuumBornRadialGreenKernelOfRegulator, hregulator] using
-    (adjointL.intervalIntegral_comp_comm hint).symm
+  refine ((starₗᵢ ℝ).toLinearIsometry.intervalIntegral_comp_comm
+    (continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator)).symm.trans ?_
+  apply intervalIntegral.integral_congr
+  intro p _
+  change star (continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator p) = _
+  simp [continuumBornRadialGreenKernelOfRegulator, inversionSymmetrizedPauliGreenOperatorOfRegulator,
+    star_pauliGreenOperatorOfRegulator, hregulator]
 
 /-- Finite-cutoff coefficient of either surviving Born self-energy channel at arbitrary signed
 regulator. -/
