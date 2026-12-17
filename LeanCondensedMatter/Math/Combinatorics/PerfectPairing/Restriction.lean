@@ -316,29 +316,6 @@ section NormalizedPairs
 
 variable [Fintype α] [LinearOrder α] [Fintype β] [LinearOrder β] [Fintype γ] [LinearOrder γ]
 
-/-- Endpoint equivalence for the two local pair families of a binary splitting. -/
-private noncomputable def PairingOn.splitPairEndpointEquiv
-    (e : α ⊕ β ≃ γ) (P : PairingOn α) (Q : PairingOn β) :
-    (P.NormalizedPair ⊕ Q.NormalizedPair) × Fin 2 ≃ γ :=
-  ((Equiv.sumProdDistrib P.NormalizedPair Q.NormalizedPair (Fin 2)).trans
-    (Equiv.sumCongr P.pairEndpointEquiv Q.pairEndpointEquiv)).trans e
-
-omit [Fintype γ] [LinearOrder γ] in
-/-- Partner compatibility of the transported endpoints for a binary pairing split. -/
-private theorem PairingOn.ofSplit_pairEndpointEquiv_partner
-    (e : α ⊕ β ≃ γ) (P : PairingOn α) (Q : PairingOn β)
-    (pr : P.NormalizedPair ⊕ Q.NormalizedPair) :
-    (PairingOn.ofSplit e P Q).partner
-        (PairingOn.splitPairEndpointEquiv e P Q (pr, 0)) =
-      PairingOn.splitPairEndpointEquiv e P Q (pr, 1) := by
-  cases pr with
-  | inl p =>
-      exact P.partner_map_normalizedPair (PairingOn.ofSplit e P Q)
-        (fun i => e (Sum.inl i)) (PairingOn.ofSplit_partner_inl e P Q) p
-  | inr p =>
-      exact Q.partner_map_normalizedPair (PairingOn.ofSplit e P Q)
-        (fun i => e (Sum.inr i)) (PairingOn.ofSplit_partner_inr e P Q) p
-
 /-- Normalized pairs of a pairing assembled from two independent parts are precisely
 the normalized pairs of those parts, tagged by their side.
 
@@ -349,8 +326,14 @@ noncomputable def PairingOn.ofSplitNormalizedPairEquiv
     (e : α ⊕ β ≃ γ) (P : PairingOn α) (Q : PairingOn β) :
     P.NormalizedPair ⊕ Q.NormalizedPair ≃ (PairingOn.ofSplit e P Q).NormalizedPair :=
   (PairingOn.ofSplit e P Q).normalizedPairEquivOfEndpointEquiv
-    (PairingOn.splitPairEndpointEquiv e P Q)
-    (PairingOn.ofSplit_pairEndpointEquiv_partner e P Q)
+    (((Equiv.sumProdDistrib P.NormalizedPair Q.NormalizedPair (Fin 2)).trans
+      (Equiv.sumCongr P.pairEndpointEquiv Q.pairEndpointEquiv)).trans e)
+    (by
+      rintro (p | q)
+      · exact P.partner_map_normalizedPair (PairingOn.ofSplit e P Q)
+          (fun i => e (Sum.inl i)) (PairingOn.ofSplit_partner_inl e P Q) p
+      · exact Q.partner_map_normalizedPair (PairingOn.ofSplit e P Q)
+          (fun i => e (Sum.inr i)) (PairingOn.ofSplit_partner_inr e P Q) q)
 
 /-- A pair from either half of a binary splitting keeps its original endpoint order
 whenever the two transported endpoints are already increasing.
@@ -368,9 +351,7 @@ theorem PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt
       match pr with
       | Sum.inl p => (e (Sum.inl p.1.1), e (Sum.inl p.1.2))
       | Sum.inr p => (e (Sum.inr p.1.1), e (Sum.inr p.1.2)) := by
-  refine ((PairingOn.ofSplit e P Q).normalizedPairEquivOfEndpointEquiv_apply
-    (PairingOn.splitPairEndpointEquiv e P Q)
-    (PairingOn.ofSplit_pairEndpointEquiv_partner e P Q) pr).trans ?_
+  rw [PairingOn.ofSplitNormalizedPairEquiv, PairingOn.normalizedPairEquivOfEndpointEquiv_apply]
   cases pr <;> exact ite_eq_left horder
 
 end NormalizedPairs
