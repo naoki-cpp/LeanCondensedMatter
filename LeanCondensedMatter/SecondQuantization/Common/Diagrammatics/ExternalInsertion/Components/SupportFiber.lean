@@ -178,7 +178,7 @@ private theorem ExternalInsertionDiagram.pairing_isSplit_externallySupportedInte
   apply d.pairing.isSplit_of_vertex_reachable_closed
     (FiniteIndex.singletonBlockVertex (r := 2) (E := E)) (externalInsertionSupportLegEquiv (E := E) hU)
     (fun v => ∃ e : Fin (2 * E), d.vertexGraph.Reachable (.inl e) v)
-    (fun _ _ ⟨e, he⟩ h => ⟨e, he.trans h⟩)
+    (fun _ _ ⟨e, he⟩ h => ⟨e, he.trans (by rwa [d.vertexGraph_eq_ordered])⟩)
   let split := externalInsertionSupportLegEquiv (E := E) hU
   intro leg
   obtain ⟨x, rfl⟩ := split.surjective leg
@@ -205,7 +205,7 @@ private noncomputable def supportVertexGraphIso (h : T ⊆ S)
   toEquiv := supportVertexEquiv h
   map_rel_iff' := by
     intro u v
-    simp only [ExternalInsertionDiagram.vertexGraph, ExternalInsertionDiagram.assembleExternalVacuum_pairing]
+    simp only [ExternalInsertionDiagram.vertexGraph_eq_ordered, ExternalInsertionDiagram.assembleExternalVacuum_pairing]
     exact (PairingOn.vertexGraphOfSplitIso (externalInsertionSupportLegEquiv (E := E) h)
       ext.pairing vac.pairing (FiniteIndex.singletonBlockVertex (r := 2) (E := E) (S := T)) Sigma.fst
       (supportVertexEquiv h) (FiniteIndex.singletonBlockVertex (r := 2) (E := E) (S := S))

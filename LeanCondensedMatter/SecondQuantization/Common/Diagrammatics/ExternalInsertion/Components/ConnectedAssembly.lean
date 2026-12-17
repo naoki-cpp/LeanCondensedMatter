@@ -1,5 +1,11 @@
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentCoordinates
+import Mathlib.Logic.Equiv.Basic
+import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
@@ -9,8 +15,8 @@ set_option linter.style.header false
 /-!
 # Connected external-insertion diagram assemblies and finite sums
 
-Connected-block family equivalences and the fixed external-partition
-bijection with interaction-size vectors and owner shuffles.
+Component recovery and restriction for assembled labelled diagrams, connected-block family
+equivalences, and the fixed external-partition bijection with interaction-size vectors and owner shuffles.
 -/
 
 namespace SecondQuantization
@@ -25,6 +31,179 @@ section
 variable (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
     {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N)
+
+/-- Project a prescribed full component partition onto the external vertices. -/
+theorem ExternalInsertion.externalComponentPartition_eq
+    (S : Finset (Fin N)) (G : SimpleGraph (ExternalInsertionVertex E S))
+    (hpart : G.componentPartition = ExternalInsertion.vertexPartition π heven σ S) :
+    externalComponentPartition G = π := by
+  apply Finpartition.eq_of_part_eq_on
+  intro e _
+  rw [externalComponentPartition_part_eq_toLeft_componentBlock]
+  change (G.componentPartition.part (Sum.inl e)).toLeft = _
+  rw [hpart, ExternalInsertion.vertexPartition_part_toLeft π heven σ,
+    ExternalInsertion.vertexEquiv_external π heven σ, ExternalInsertion.sourceEquiv_fst π heven]
+
+/-- Membership in an actual component is determined by its external block
+whenever the full graph partition agrees with the prescribed partition. -/
+private theorem ExternalInsertion.mem_component_iff_vertexOwner
+    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (hpart : d.vertexGraph.componentPartition = (ExternalInsertion.vertexPartition π heven σ) S)
+    (C : d.vertexGraph.componentPartition.parts) (B : π.parts)
+    (hB : C.1.toLeft = B.1)
+    (v : ExternalInsertionVertex E S) :
+    v ∈ C.1 ↔ ((ExternalInsertion.vertexEquiv π heven σ) S v).1 = B := by
+  obtain ⟨w, _, hw⟩ := d.vertexGraph.componentPartition.part_surjOn C.2
+  have howner : ((ExternalInsertion.vertexEquiv π heven σ) S w).1 = B := by
+    apply Subtype.ext
+    rw [← (ExternalInsertion.vertexPartition_part_toLeft π heven σ) S w, ← hpart, hw]
+    exact hB
+  rw [← hw, hpart, (ExternalInsertion.mem_vertexPartition_part π heven σ), howner, eq_comm]
+
+/-- The actual interaction sector is the fiber belonging to the component's
+external block. This statement needs no choice of an external anchor. -/
+theorem ExternalInsertion.componentInteractionSector_eq
+    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (hpart : d.vertexGraph.componentPartition = (ExternalInsertion.vertexPartition π heven σ) S)
+    (C : d.vertexGraph.componentPartition.parts) (B : π.parts)
+    (hB : C.1.toLeft = B.1) :
+    interactionSector C.1 = (ExternalInsertion.interactionBlock σ) S B := by
+  classical
+  unfold ExternalInsertion.interactionBlock
+  apply interactionSector_eq_filter
+  intro v
+  rw [(ExternalInsertion.mem_component_iff_vertexOwner π heven σ) S d hpart C B hB,
+    (ExternalInsertion.vertexEquiv_interaction π heven σ)]
+  rfl
+
+/-- The prescribed full partition already rules out vacuum components. -/
+theorem ExternalInsertion.hasNoVacuumComponent_of_partition_eq
+    (S : Finset (Fin N)) (G : SimpleGraph (ExternalInsertionVertex E S))
+    (hpart : G.componentPartition = ExternalInsertion.vertexPartition π heven σ S) :
+    HasNoVacuumComponent G := by
+  apply (hasNoVacuumComponent_iff_forall_component_meetsExternal G).2
+  intro C
+  obtain ⟨v, _, hv⟩ := G.componentPartition.part_surjOn C.2
+  have hleft : C.1.toLeft = ((ExternalInsertion.vertexEquiv π heven σ S v).1 :
+      Finset (Fin (2 * E))) := by
+    rw [← hv, hpart, ExternalInsertion.vertexPartition_part_toLeft π heven σ]
+  obtain ⟨e, he⟩ := Finset.nonempty_iff_ne_empty.mpr
+    (π.ne_bot (ExternalInsertion.vertexEquiv π heven σ S v).1.2)
+  refine ⟨e, Finset.mem_toLeft.mp ?_⟩
+  rw [hleft]
+  exact he
+
+/-- Independent block assembly is **injective on the complete labelled
+diagram data**: all local external labels, interaction labels and pairing
+partners can be recovered from the assembled diagram.
+
+This is the essential inverse-information statement for arbitrary external
+partitions, separate from the remaining proof that connected local diagrams
+produce exactly the prescribed graph component partition. -/
+private theorem ExternalInsertion.assembleDiagram_injective
+    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N)) :
+    Function.Injective (ExternalInsertion.assembleDiagram (ExternalLabel := ExternalLabel)
+      (InternalLabel := InternalLabel) π heven σ S) := by
+  intro F G h
+  funext B
+  apply ExternalInsertionDiagram.ext
+  · funext e
+    simpa only [(ExternalInsertion.assembleDiagram_externalLabel π heven σ)] using
+      congrArg (fun d => d.externalLabel ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, e⟩)) h
+  · funext v
+    simpa only [(ExternalInsertion.assembleDiagram_vertexLabel π heven σ)] using
+      congrArg (fun d => d.vertexLabel (((ExternalInsertion.interactionEquiv σ) S).symm ⟨B, v⟩)) h
+  · have hp := congrArg ExternalInsertionDiagram.pairing h
+    simp only [ExternalInsertion.assembleDiagram_pairing] at hp
+    exact congrFun (PairingOn.sigmaCongrRight_injective
+      ((PairingOn.transportEquiv (ExternalInsertion.legEquiv π heven σ S)).injective hp)) B
+
+/-- The assembled diagram has prescribed external field labels exactly
+when every local block carries the induced increasing-order restriction
+of those labels. No relative ordering of the numerical times is used. -/
+theorem ExternalInsertion.assembleDiagram_externalLabel_eq_iff
+    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
+    (F : ∀ B : π.parts,
+      ExternalInsertionDiagram ExternalLabel InternalLabel
+        ((B : Finset (Fin (2 * E))).card / 2) N ((ExternalInsertion.interactionBlock σ) S B))
+    (labels : Fin (2 * E) → ExternalLabel) :
+    ((ExternalInsertion.assembleDiagram π heven σ) S F).externalLabel = labels ↔
+      ∀ B : π.parts,
+        (F B).externalLabel =
+          Finset.restrictEvenOrder labels B.1 (heven B) := by
+  change ((ExternalInsertion.assembleDiagram π heven σ) S F).externalLabel = labels ↔
+    ∀ B : π.parts, (F B).externalLabel =
+      fun i => labels ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩)
+  constructor
+  · intro h B
+    funext i
+    rw [← (ExternalInsertion.assembleDiagram_externalLabel π heven σ) S F B i]
+    exact congrFun h ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩)
+  · intro h
+    funext e
+    obtain ⟨⟨B, i⟩, rfl⟩ := (ExternalInsertion.sourceEquiv π heven).symm.surjective e
+    rw [(ExternalInsertion.assembleDiagram_externalLabel π heven σ)]
+    exact congrFun (h B) i
+
+/-- A component's increasing external coordinates agree with its prescribed block. -/
+theorem ExternalInsertion.componentExternalFamily_eq
+    {ExternalLabel InternalLabel Value : Type*} (S : Finset (Fin N))
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (C : d.vertexGraph.componentPartition.parts) (B : π.parts)
+    (hB : C.1.toLeft = B.1) (f : Fin (2 * E) → Value)
+    (i : Fin (2 * (B.1.card / 2))) :
+    f ((C.1.toLeft.evenOrderIso (d.externalSector_card_even C))
+      ((finCongr (congrArg (fun t : Finset (Fin (2 * E)) => 2 * (t.card / 2)) hB)).symm i)).1 =
+      f ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩) :=
+  (Finset.restrictEvenOrder_eq_of_eq f (d.externalSector_card_even C)
+    (heven B) hB i).trans
+    (congrArg f ((ExternalInsertion.sourceEquiv_symm_apply π heven) B i).symm)
+
+/-- The component pairing agrees with the local pairing in canonical block coordinates. -/
+theorem ExternalInsertion.restrictComponent_pairing_transport_eq
+    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (hpart : d.vertexGraph.componentPartition = ExternalInsertion.vertexPartition π heven σ S)
+    (C : d.vertexGraph.componentPartition.parts) (B : π.parts)
+    (hB : C.1.toLeft = B.1)
+    (P : Pairing (2 * ((ExternalInsertion.interactionBlock σ) S B).card + B.1.card / 2))
+    (hcards : 2 * (interactionSector C.1).card + d.externalPairCount C =
+      2 * ((ExternalInsertion.interactionBlock σ) S B).card + B.1.card / 2)
+    (hpartner : ∀ i, d.pairing.partner ((ExternalInsertion.legEquiv π heven σ S).symm ⟨B, i⟩) =
+      (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, P.partner i⟩) :
+    (d.restrictComponent C).pairing.transport
+      (finCongr (congrArg (fun k : ℕ => 2 * k) hcards)).symm = P := by
+  classical
+  let k := finCongr (congrArg (fun k : ℕ => 2 * k) hcards)
+  have hm : StrictMono (fun i => d.componentDiagramLeg C (k.symm i)) :=
+    (d.componentLegShuffle.strictMono C).comp (fun _ _ hij => hij)
+  have hleg (i : Fin (2 * (2 * (ExternalInsertion.interactionBlock σ S B).card + B.1.card / 2))) :
+      d.componentDiagramLeg C (k.symm i) =
+        (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, i⟩ := by
+    have hmem (i : Fin (2 * (2 * S.card + E))) :
+        (FiniteIndex.singletonBlockVertex (r := 2)) i ∈ C.1 ↔ ((ExternalInsertion.legEquiv π heven σ) S i).1 = B := by
+      rw [(ExternalInsertion.mem_component_iff_vertexOwner π heven σ) S d hpart C B hB,
+        (ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ)]
+    apply congrFun (StrictMono.eq_of_fin_range_subset hm
+      (ExternalInsertion.blockLegEmbedding_strictMono π heven σ S B) ?_) i
+    intro j
+    let l := (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, j⟩
+    have hl : (FiniteIndex.singletonBlockVertex (r := 2)) l ∈ C.1 := (hmem l).2 (by
+      dsimp only [l]
+      rw [Equiv.apply_symm_apply])
+    refine ⟨k (d.componentBlockLegEquiv C ⟨l, hl⟩), ?_⟩
+    rw [Equiv.symm_apply_apply]
+    exact congrArg Subtype.val ((d.componentBlockLegEquiv C).symm_apply_apply ⟨l, hl⟩)
+  apply PairingOn.ext
+  apply Equiv.ext
+  intro i
+  apply hm.injective
+  dsimp only
+  rw [PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply,
+    d.componentDiagramLeg_restrictComponent_pairing_partner, hleg, hleg]
+  exact hpartner i
 
 /-- Connected independent labelled blocks over all ambient interaction
 slots. Every block is required to be preconnected, so the assembled
@@ -67,7 +246,9 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
         (e (d.pairing.partner p)).1 = (e p).1 := by
       have hm : (FiniteIndex.singletonBlockVertex (r := 2)) (d.pairing.partner p) ∈
           d.vertexGraph.componentPartition.part ((FiniteIndex.singletonBlockVertex (r := 2)) p) :=
-        (d.vertexGraph.mem_componentBlock _ _).2 (d.pairing.vertexGraph_reachable_partner _ p)
+        (d.vertexGraph.mem_componentBlock _ _).2 (by
+          rw [d.vertexGraph_eq_ordered]
+          exact d.pairing.vertexGraph_reachable_partner _ p)
       rw [hlayout, ExternalInsertion.mem_vertexPartition_part π heven σ,
         ExternalInsertion.vertexEquiv_vertexOfLeg, ExternalInsertion.vertexEquiv_vertexOfLeg] at hm
       exact hm.symm
@@ -91,6 +272,7 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
         rw [PairingOn.sigmaCongrRight_sigmaFiberPairing]
         exact d.pairing.transport_symm_transport e.symm
     refine ⟨fun B => ⟨F B, ?_⟩, Subtype.ext hRound⟩
+    rw [ExternalInsertionDiagram.vertexGraph_eq_ordered]
     apply PairingOn.vertexGraph_sigmaCongrRight_transport_preconnected
       (fun C => (F C).pairing) e (ExternalInsertion.vertexEquiv π heven σ S)
       (FiniteIndex.singletonBlockVertex (r := 2)) (fun _ => (FiniteIndex.singletonBlockVertex (r := 2)))
@@ -102,8 +284,7 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
       rw [hlayout, ExternalInsertion.mem_vertexPartition_part π heven σ]
       exact huv.symm
     rw [← hRound] at hr
-    change ((ExternalInsertion.assembleDiagram π heven σ S F).pairing.vertexGraph
-      (FiniteIndex.singletonBlockVertex (r := 2))).Reachable u v at hr
+    rw [ExternalInsertionDiagram.vertexGraph_eq_ordered] at hr
     rw [ExternalInsertion.assembleDiagram_pairing] at hr
     exact hr
 

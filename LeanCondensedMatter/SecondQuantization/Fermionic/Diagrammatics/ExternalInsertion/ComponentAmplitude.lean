@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.GroupTheory.OrderOfElement
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
@@ -148,7 +149,7 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
       let a := pr.1.1
       let b := pr.1.2
       let fExternal : Fin (2 * d.externalPairCount B) → Fin (2 * E) :=
-        fun e => (d.externalSectorOrderIso B e).1
+        fun e => ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1
       let fInteraction := fun v =>
         ((interactionSector
           (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))).orderIsoOfFin

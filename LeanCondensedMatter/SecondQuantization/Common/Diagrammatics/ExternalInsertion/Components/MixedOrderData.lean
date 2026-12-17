@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
@@ -62,7 +63,7 @@ noncomputable def ExternalInsertionDiagram.componentExternalTime {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ)
     (B : d.vertexGraph.componentPartition.parts) :
     Fin (2 * d.externalPairCount B) → ℝ :=
-  fun e => externalTime (d.externalSectorOrderIso B e).1
+  fun e => externalTime ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1
 
 /-- Interaction times of one component in canonical increasing local interaction-slot order. -/
 noncomputable def ExternalInsertionDiagram.componentInteractionTime {E n : ℕ}
@@ -96,14 +97,14 @@ private theorem componentMixedSlotEquiv_apply
     (p : Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B))) :
     componentMixedSlotEquiv d externalTime σ ⟨B, p⟩ =
       externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-        (Sum.map (fun e => (d.externalSectorOrderIso B e).1)
+        (Sum.map (fun e => ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1)
           (Prod.map (fun v => ((interactionSector B.1).orderIsoOfFin rfl v).1) id)
           (externalInsertionMixedTimeOrderedAtomicLegEquiv
             (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) p)) := by
   let T := interactionSector B.1
   have hfixed (leg : Fin (2 * d.externalPairCount B) ⊕ (Fin T.card × Fin 4)) :
       (FiniteIndex.singletonBlockUnivEquiv (r := 2) E n).symm
-          (Sum.map (fun e => (d.externalSectorOrderIso B e).1)
+          (Sum.map (fun e => ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1)
             (Prod.map (fun v => (T.orderIsoOfFin rfl v).1) id) leg) =
         d.componentDiagramLeg B
           ((FiniteIndex.singletonBlockCongr (r := 2) (E := d.externalPairCount B)
@@ -147,7 +148,7 @@ noncomputable def ExternalInsertionDiagram.componentMixedPositionShuffle :
       componentMixedSlotEquiv d externalTime σ ⟨B, b⟩
     rw [componentMixedSlotEquiv_apply, componentMixedSlotEquiv_apply]
     exact externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono
-      (fun _ _ h => (d.externalSectorOrderIso B).strictMono h)
+      (fun _ _ h => (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).strictMono h)
       (fun _ _ h => ((interactionSector B.1).orderIsoOfFin rfl).strictMono h)
       externalTime σ hab
 
@@ -158,7 +159,7 @@ theorem ExternalInsertionDiagram.componentMixedPositionShuffle_apply
     (p : Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B))) :
     (d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, p⟩ =
       externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-        (Sum.map (fun e => (d.externalSectorOrderIso B e).1)
+        (Sum.map (fun e => ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1)
           (Prod.map (fun v => ((interactionSector B.1).orderIsoOfFin rfl v).1) id)
           (externalInsertionMixedTimeOrderedAtomicLegEquiv
             (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) p)) :=

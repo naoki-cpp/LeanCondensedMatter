@@ -273,9 +273,10 @@ theorem ExternalInsertion.componentPartition_assembleDiagram
   let e := ExternalInsertion.legEquiv π heven σ S
   let v := ExternalInsertion.vertexEquiv π heven σ S
   have h := ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ S
+  simp only [ExternalInsertionDiagram.vertexGraph_eq_ordered] at hconnected
   have hreach (a b : ExternalInsertionVertex E S) :
       d.vertexGraph.Reachable a b ↔ (v a).1 = (v b).1 := by
-    simp only [d, ExternalInsertionDiagram.vertexGraph, ExternalInsertion.assembleDiagram_pairing]
+    simp only [d, ExternalInsertionDiagram.vertexGraph_eq_ordered, ExternalInsertion.assembleDiagram_pairing]
     exact PairingOn.vertexGraph_sigmaCongrRight_transport_reachable_iff
       (fun B => (F B).pairing) e v (FiniteIndex.singletonBlockVertex (r := 2))
       (fun _ => (FiniteIndex.singletonBlockVertex (r := 2))) h hconnected a b

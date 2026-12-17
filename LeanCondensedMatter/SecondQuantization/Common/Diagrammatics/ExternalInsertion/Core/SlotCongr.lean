@@ -64,9 +64,8 @@ private noncomputable def ExternalInsertionDiagram.slotCongrVertexGraphIso (e : 
   toEquiv := Equiv.sumCongr (Equiv.refl (Fin (2 * E))) e
   map_rel_iff' := by
     intro u v
-    change ((d.slotCongr e).pairing.vertexGraph (FiniteIndex.singletonBlockVertex (r := 2))).Adj _ _ ↔
-      (d.pairing.vertexGraph (FiniteIndex.singletonBlockVertex (r := 2))).Adj u v
-    simp only [ExternalInsertionDiagram.slotCongr, ExternalInsertionDiagram.ofData_pairing]
+    simp only [ExternalInsertionDiagram.vertexGraph_eq_ordered,
+      ExternalInsertionDiagram.slotCongr, ExternalInsertionDiagram.ofData_pairing]
     exact (d.pairing.vertexGraphTransportIso (FiniteIndex.singletonBlockCongr (r := 2) (E := E) e)
       (FiniteIndex.singletonBlockVertex (r := 2) (E := E) (S := T))
       (FiniteIndex.singletonBlockVertex (r := 2) (E := E) (S := U))
