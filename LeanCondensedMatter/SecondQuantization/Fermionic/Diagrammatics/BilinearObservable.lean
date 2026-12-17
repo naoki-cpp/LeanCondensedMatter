@@ -1,9 +1,11 @@
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
-import Mathlib.LinearAlgebra.Multilinear.Basic
+import Mathlib.LinearAlgebra.Multilinear.Curry
+import Mathlib.Logic.Equiv.Fin.Basic
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 
 set_option linter.style.header false
@@ -110,70 +112,40 @@ theorem bilinearObservableTimedEventProduct_eq_four_fields {n : ℕ}
         (leftKernel i j * rightKernel k l) • externalInsertionMixedTimeOrderedVertexComp (E := 2) ε
           (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') q σ := by
   classical
-  let times : Fin 2 → ℝ := fun e => if e = 0 then τ else τ'
-  let L := Common.orderedExternalInsertionTimedEvents (E := 1) times σ
-  let op (X Y : Module.End ℂ (OccupationFock Mode)) :
-      Common.ExternalInsertionTimedEvent 1 n → Module.End ℂ (OccupationFock Mode)
-    | .inl e => if e = 0 then X else Y
-    | .inr v => Common.interactionPicture (fermionEnergy ε)
-        (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q v)) (σ v)
-  let x (p : Mode × Mode) :=
-    externalFieldOperator ε τ (.creation p.1) * externalFieldOperator ε τ (.annihilation p.2)
-  let y (p : Mode × Mode) :=
-    externalFieldOperator ε τ' (.creation p.1) * externalFieldOperator ε τ' (.annihilation p.2)
-  let wx (p : Mode × Mode) := leftKernel p.1 p.2
-  let wy (p : Mode × Mode) := rightKernel p.1 p.2
-  let X := bilinearObservableInsertion ε τ leftKernel
-  let Y := bilinearObservableInsertion ε τ' rightKernel
-  have hn : L.Nodup := Common.orderedExternalInsertionTimedEvents_nodup (E := 1) times σ
-  have hm (e : Common.ExternalInsertionTimedEvent 1 n) : e ∈ L :=
-    Common.orderedExternalInsertionTimedEvents_all_mem (E := 1) times σ e
-  have hx : X = ∑ p : Mode × Mode, wx p • x p := by
-    simp only [X, bilinearObservableInsertion, Fintype.sum_prod_type, wx, x]
-  have hy : Y = ∑ p : Mode × Mode, wy p • y p := by
-    simp only [Y, bilinearObservableInsertion, Fintype.sum_prod_type, wy, y]
-  let e : Fin L.length ≃ Common.ExternalInsertionTimedEvent 1 n :=
-    Equiv.ofBijective L.get ⟨hn.injective_get, fun a => List.mem_iff_get.mp (hm a)⟩
-  let P := MultilinearMap.domDomCongr e
-    (MultilinearMap.mkPiAlgebraFin ℂ L.length (Module.End ℂ (OccupationFock Mode)))
-  have hprod (F : Common.ExternalInsertionTimedEvent 1 n → Module.End ℂ (OccupationFock Mode)) :
-      P F = (L.map F).prod := by
-    change (List.ofFn (fun k : Fin L.length => F L[(k : ℕ)])).prod = _
-    rw [List.ofFn_getElem_eq_map]
-  have hupdate (U V W : Module.End ℂ (OccupationFock Mode)) (a : Fin 2) :
-      Function.update (op U V) (.inl a) W = if a = 0 then op W V else op U W := by
+  let times := Common.twoPointExternalTimes τ τ'
+  let A := Module.End ℂ (OccupationFock Mode)
+  let P : (Fin 2 → A) →ₘₗ[ℂ] (Fin n → A) →ₘₗ[ℂ] A :=
+    (Common.externalInsertionTimedEventProduct ℂ A (E := 1) times σ).currySum
+  let vertex (v : Fin n) := Common.interactionPicture (fermionEnergy ε)
+    (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q v)) (σ v)
+  let weight (e : Fin 2) (p : Mode × Mode) :=
+    (if e = 0 then leftKernel else rightKernel) p.1 p.2
+  let field (e : Fin 2) (p : Mode × Mode) :=
+    externalFieldOperator ε (times e) (.creation p.1) *
+      externalFieldOperator ε (times e) (.annihilation p.2)
+  have hfull : bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ =
+      Sum.elim (fun e : Fin 2 => ∑ p, weight e p • field e p) vertex := by
     funext t
     cases t with
-    | inl t => fin_cases a <;> fin_cases t <;> simp [op]
-    | inr v => fin_cases a <;> simp [op]
-  have hfirst : P (op X Y) = ∑ p : Mode × Mode, wx p • P (op (x p) Y) := by
-    have h := P.map_update_sum Finset.univ (.inl 0) (fun p => wx p • x p) (op X Y)
-    simp only [MultilinearMap.map_update_smul] at h
-    simpa [← hx, hupdate] using h
-  have hsecond (p : Mode × Mode) :
-      P (op (x p) Y) = ∑ r : Mode × Mode, wy r • P (op (x p) (y r)) := by
-    have h := P.map_update_sum Finset.univ (.inl 1) (fun r => wy r • y r) (op (x p) Y)
-    simp only [MultilinearMap.map_update_smul] at h
-    simpa [← hy, hupdate] using h
-  have hexp : (L.map (op X Y)).prod =
-      ∑ p : Mode × Mode, ∑ r : Mode × Mode,
-        (wx p * wy r) • (L.map (op (x p) (y r))).prod := by
-    simp_rw [← hprod]
-    rw [hfirst]
-    simp_rw [hsecond, Finset.smul_sum, smul_smul]
-  have hfull : op X Y = bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ := by
-    funext e
-    cases e with
+    | inl e =>
+        fin_cases e <;> simp [bilinearObservableTimedEventOperator, bilinearObservableInsertion,
+          weight, field, times, Fintype.sum_prod_type]
+    | inr v => rfl
+  have hfixed (p : Fin 2 → Mode × Mode) :
+      Sum.elim (fun e => field e (p e)) vertex =
+        pairedObservableTimedEventOperator ε τ τ' (p 0).1 (p 0).2 (p 1).1 (p 1).2 q σ := by
+    funext t
+    cases t with
     | inl e => fin_cases e <;> rfl
     | inr v => rfl
-  have hfixed (p r : Mode × Mode) : op (x p) (y r) =
-      pairedObservableTimedEventOperator ε τ τ' p.1 p.2 r.1 r.2 q σ := by
-    funext e
-    cases e with
-    | inl e => fin_cases e <;> rfl
-    | inr v => rfl
-  simpa only [hfull, hfixed, wx, wy, Fintype.sum_prod_type,
-    externalInsertionMixedTimeOrderedVertexComp_eq_pairedObservableProduct] using hexp
+  have h := congrArg (fun f => f vertex) (P.map_sum (fun e p => weight e p • field e p))
+  rw [sum_apply, ← (finTwoArrowEquiv (Mode × Mode)).symm.sum_comp] at h
+  simp only [MultilinearMap.map_smul_univ, RingHom.id_apply, smul_apply, Fin.prod_univ_two] at h
+  simp only [P, MultilinearMap.currySum_apply', Common.externalInsertionTimedEventProduct_apply,
+    ← hfull, hfixed] at h
+  simp only [Fintype.sum_prod_type] at h
+  simp_rw [externalInsertionMixedTimeOrderedVertexComp_eq_pairedObservableProduct]
+  exact h
 
 /-- Independent quartic-vertex label sums reconstruct the full signed
 interaction-picture product for any fixed external operators. -/
