@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
@@ -95,7 +96,7 @@ noncomputable def ExternalInsertion.legEquiv (S : Finset (Fin N)) :
       Σ B : π.parts,
         Fin (2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card +
           ((B : Finset (Fin (2 * E))).card / 2))) :=
-  ExternalInsertion.familyLegEquiv (ExternalInsertion.sourceEquiv π heven)
+  FiniteIndex.singletonBlockFamilyEquiv (r := 2) (ExternalInsertion.sourceEquiv π heven)
     (ExternalInsertion.interactionEquiv σ S)
 
 /-- The exact vertex analogue of `legEquiv`. Both source insertions
@@ -106,7 +107,7 @@ noncomputable def ExternalInsertion.vertexEquiv (S : Finset (Fin N)) :
       Σ B : π.parts,
         ExternalInsertionVertex
           ((B : Finset (Fin (2 * E))).card / 2) ((ExternalInsertion.interactionBlock σ) S B) :=
-  ExternalInsertion.familyVertexEquiv (ExternalInsertion.sourceEquiv π heven)
+  FiniteIndex.singletonBlockFamilyVertexEquiv (ExternalInsertion.sourceEquiv π heven)
     (ExternalInsertion.interactionEquiv σ S)
 
 @[simp]
@@ -130,13 +131,13 @@ theorem ExternalInsertion.legEquiv_symm_externalLeg (S : Finset (Fin N))
     (B : π.parts)
     (i : Fin (2 * ((B : Finset (Fin (2 * E))).card / 2))) :
     ((ExternalInsertion.legEquiv π heven σ) S).symm
-      ⟨B, externalInsertionExternalLeg
+      ⟨B, FiniteIndex.singletonIndex
         ((B : Finset (Fin (2 * E))).card / 2)
         ((ExternalInsertion.interactionBlock σ) S B) i⟩ =
-      externalInsertionExternalLeg E S ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩) := by
+      FiniteIndex.singletonIndex (r := 2) E S ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩) := by
   apply ((ExternalInsertion.legEquiv π heven σ) S).injective
   rw [Equiv.apply_symm_apply, ExternalInsertion.legEquiv,
-    ExternalInsertion.familyLegEquiv_externalLeg, Equiv.apply_symm_apply]
+    FiniteIndex.singletonBlockFamilyEquiv_singletonIndex, Equiv.apply_symm_apply]
 
 /-- An independently assigned local quartic leg is embedded at the
 same physical interaction vertex and with the same four-leg index. -/
@@ -144,13 +145,13 @@ theorem ExternalInsertion.legEquiv_symm_interactionLeg (S : Finset (Fin N))
     (B : π.parts)
     (v : ↥((ExternalInsertion.interactionBlock σ) S B)) (i : Fin 4) :
     ((ExternalInsertion.legEquiv π heven σ) S).symm
-      ⟨B, externalInsertionInteractionLeg
+      ⟨B, FiniteIndex.blockIndex
         (E := ((B : Finset (Fin (2 * E))).card / 2)) v i⟩ =
-      externalInsertionInteractionLeg (E := E)
+      FiniteIndex.blockIndex (r := 2) (E := E)
         (((ExternalInsertion.interactionEquiv σ) S).symm ⟨B, v⟩) i := by
   apply ((ExternalInsertion.legEquiv π heven σ) S).injective
   rw [Equiv.apply_symm_apply, ExternalInsertion.legEquiv,
-    ExternalInsertion.familyLegEquiv_interactionLeg, Equiv.apply_symm_apply]
+    FiniteIndex.singletonBlockFamilyEquiv_blockIndex, Equiv.apply_symm_apply]
 
 /-- Every independent local Wick block embeds its **entire** flattened
 fermion-leg sequence in strictly increasing ambient order. This is
@@ -165,7 +166,7 @@ theorem ExternalInsertion.blockLegEmbedding_strictMono (S : Finset (Fin N))
   classical
   let T := (ExternalInsertion.interactionBlock σ) S B
   have hTS : T ⊆ S := fun _ hv => (Finset.mem_filter.mp hv).1
-  refine externalInsertionLegMap_strictMono hTS
+  refine FiniteIndex.singletonBlockMap_strictMono (r := 2) hTS
     (fun p => ((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, p⟩)
     (fun e => (ExternalInsertion.sourceEquiv π heven).symm ⟨B, e⟩) ?_ ?_ ?_
   · intro e f hef
@@ -183,10 +184,10 @@ external-block owner. More strongly, the vertex inside that block is
 preserved by the two canonical equivalences. -/
 theorem ExternalInsertion.vertexEquiv_vertexOfLeg (S : Finset (Fin N))
     (leg : Fin (2 * (2 * S.card + E))) :
-    (ExternalInsertion.vertexEquiv π heven σ) S (externalInsertionVertexOfLeg leg) =
+    (ExternalInsertion.vertexEquiv π heven σ) S ((FiniteIndex.singletonBlockVertex (r := 2)) leg) =
       ⟨((ExternalInsertion.legEquiv π heven σ) S leg).1,
-        externalInsertionVertexOfLeg ((ExternalInsertion.legEquiv π heven σ) S leg).2⟩ :=
-  ExternalInsertion.familyVertexEquiv_vertexOfLeg
+        (FiniteIndex.singletonBlockVertex (r := 2)) ((ExternalInsertion.legEquiv π heven σ) S leg).2⟩ :=
+  FiniteIndex.singletonBlockFamilyVertexEquiv_vertex
     (ExternalInsertion.sourceEquiv π heven) (ExternalInsertion.interactionEquiv σ S) leg
 
 /-- The block selected by the increasing source-slot equivalence is
@@ -276,8 +277,8 @@ theorem ExternalInsertion.componentPartition_assembleDiagram
       d.vertexGraph.Reachable a b ↔ (v a).1 = (v b).1 := by
     simp only [d, ExternalInsertionDiagram.vertexGraph, ExternalInsertion.assembleDiagram_pairing]
     exact PairingOn.vertexGraph_sigmaCongrRight_transport_reachable_iff
-      (fun B => (F B).pairing) e v externalInsertionVertexOfLeg
-      (fun _ => externalInsertionVertexOfLeg) h hconnected a b
+      (fun B => (F B).pairing) e v (FiniteIndex.singletonBlockVertex (r := 2))
+      (fun _ => (FiniteIndex.singletonBlockVertex (r := 2))) h hconnected a b
   apply Finpartition.eq_of_part_eq_on
   intro a _
   ext b

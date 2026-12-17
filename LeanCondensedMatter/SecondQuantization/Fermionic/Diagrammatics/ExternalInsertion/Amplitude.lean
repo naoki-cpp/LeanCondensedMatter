@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder
@@ -154,7 +155,7 @@ theorem ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmpl
     (externalTime : Fin (2 * E) → ℝ) :
     intervalIntegral.MeasurableLocallyBounded
       (fun σ : Fin n → ℝ => d.dysonFixedTimeAmplitude ε β g externalTime σ) := by
-  let legEquiv := externalInsertionFullSlotLegEquiv E n
+  let legEquiv := FiniteIndex.singletonBlockUnivEquiv (r := 2) E n
   let pairing (order : Fin (2 * (2 * n + E)) ≃ Fin (2 * E) ⊕ (Fin n × Fin 4)) :=
     d.pairing.transport (order.trans legEquiv.symm)
   let factor := externalInsertionMixedAtomicOrderSign externalTime (0 : Fin n → ℝ) *

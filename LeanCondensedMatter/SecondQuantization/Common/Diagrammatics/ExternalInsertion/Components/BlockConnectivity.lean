@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import Mathlib.Logic.Equiv.Basic
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentCoordinates
@@ -179,14 +180,14 @@ theorem ExternalInsertion.restrictComponent_pairing_transport_eq
       d.componentDiagramLeg C (k.symm i) =
         (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, i⟩ := by
     have hmem (i : Fin (2 * (2 * S.card + E))) :
-        externalInsertionVertexOfLeg i ∈ C.1 ↔ ((ExternalInsertion.legEquiv π heven σ) S i).1 = B := by
+        (FiniteIndex.singletonBlockVertex (r := 2)) i ∈ C.1 ↔ ((ExternalInsertion.legEquiv π heven σ) S i).1 = B := by
       rw [(ExternalInsertion.mem_component_iff_vertexOwner π heven σ) S d hpart C B hB,
         (ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ)]
     apply congrFun (StrictMono.eq_of_fin_range_subset hm
       (ExternalInsertion.blockLegEmbedding_strictMono π heven σ S B) ?_) i
     intro j
     let l := (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, j⟩
-    have hl : externalInsertionVertexOfLeg l ∈ C.1 := (hmem l).2 (by
+    have hl : (FiniteIndex.singletonBlockVertex (r := 2)) l ∈ C.1 := (hmem l).2 (by
       dsimp only [l]
       rw [Equiv.apply_symm_apply])
     refine ⟨k (d.componentBlockLegEquiv C ⟨l, hl⟩), ?_⟩

@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.LegOrder
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
 
@@ -40,7 +40,7 @@ theorem ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_
         Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B)) :=
     (Equiv.sumCongr (Equiv.refl (Fin (2 * d.externalPairCount B)))
       (Equiv.sigmaEquivProd (↥(interactionSector B.1)) (Fin 4))).trans
-      (externalInsertionLegEquiv (d.externalPairCount B) (interactionSector B.1)).symm
+      (FiniteIndex.singletonBlockEquiv (r := 2) (d.externalPairCount B) (interactionSector B.1)).symm
   refine FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers
     (ι := ↥d.vertexGraph.componentPartition.parts)
     (size := fun B => 2 * (2 * (interactionSector B.1).card + d.externalPairCount B))
@@ -49,20 +49,20 @@ theorem ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_
     (κ := Fin N) d.componentLegShuffle d.componentExternalShuffle blockOrder e
     (fun _ _ => by decide) (fun _ v => v.1) ?_ ?_ ?_
   · intro B C _ p q
-    change d.componentDiagramLeg C (externalInsertionExternalLeg _ _ q) <
-      d.componentDiagramLeg B (externalInsertionExternalLeg _ _ p) ↔ _
+    change d.componentDiagramLeg C (FiniteIndex.singletonIndex (r := 2) _ _ q) <
+      d.componentDiagramLeg B (FiniteIndex.singletonIndex (r := 2) _ _ p) ↔ _
     simp only [d.componentDiagramLeg_external, d.componentExternalShuffle_slotEquiv_apply,
-      Fin.lt_def, externalInsertionExternalLeg_val]
+      Fin.lt_def, FiniteIndex.singletonIndex_val]
   · intro B C p v q
-    change d.componentDiagramLeg B (externalInsertionExternalLeg _ _ p) <
-      d.componentDiagramLeg C (externalInsertionInteractionLeg v q)
+    change d.componentDiagramLeg B (FiniteIndex.singletonIndex (r := 2) _ _ p) <
+      d.componentDiagramLeg C (FiniteIndex.blockIndex (r := 2) v q)
     rw [d.componentDiagramLeg_external, d.componentDiagramLeg_interaction]
-    exact externalInsertionExternalLeg_lt_interactionLeg _ _ _
+    exact FiniteIndex.singletonIndex_lt_blockIndex _ _ _
   · intro B C hBC v w p q
-    change d.componentDiagramLeg C (externalInsertionInteractionLeg w q) <
-      d.componentDiagramLeg B (externalInsertionInteractionLeg v p) ↔ _
+    change d.componentDiagramLeg C (FiniteIndex.blockIndex (r := 2) w q) <
+      d.componentDiagramLeg B (FiniteIndex.blockIndex (r := 2) v p) ↔ _
     rw [d.componentDiagramLeg_interaction, d.componentDiagramLeg_interaction,
-      externalInsertionInteractionLeg_lt_iff]
+      FiniteIndex.blockIndex_lt_iff]
     -- Distinct components cannot share an ambient vertex, so the local leg tie-break drops out.
     have hne : w.1 ≠ v.1 := by
       intro h

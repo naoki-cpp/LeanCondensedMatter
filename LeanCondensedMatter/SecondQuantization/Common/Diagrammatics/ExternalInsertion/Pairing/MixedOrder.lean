@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr
 
@@ -44,7 +45,7 @@ noncomputable def externalInsertionMixedPositionSlotCongr
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     Fin (2 * (2 * n + E)) ≃ Fin (2 * (2 * n + E)) :=
   (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).trans
-    ((externalInsertionLegCongr (E := E) e).trans
+    ((FiniteIndex.singletonBlockCongr (r := 2) (E := E) e).trans
       (externalInsertionMixedTimeAmbientPositionEquiv externalTime
         (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1)).symm)
 
@@ -96,12 +97,12 @@ theorem externalInsertionMixedPositionSlotCongr_eq_refl_of_injective
   apply (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime t).injective
   change externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime t
     ((externalInsertionMixedTimeAmbientPositionEquiv externalTime t).symm
-      (externalInsertionLegCongr (E := E) e
+      (FiniteIndex.singletonBlockCongr (r := 2) (E := E) e
         (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ i))) =
       externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime t i
   conv_rhs => rw [externalInsertionMixedTimeOrderedAtomicLegEquiv_perm_slots externalTime σ hσ p i]
-  simp only [externalInsertionMixedTimeAmbientPositionEquiv, externalInsertionLegCongr,
-    externalInsertionFullSlotLegEquiv,
+  simp only [externalInsertionMixedTimeAmbientPositionEquiv, FiniteIndex.singletonBlockCongr,
+    FiniteIndex.singletonBlockUnivEquiv,
     Equiv.trans_apply, Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]
   rcases externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ i with a | ⟨v, l⟩ <;> rfl
 
@@ -146,13 +147,13 @@ theorem ExternalInsertionDiagram.supportSlotCongr_pairingInMixedOrder
   intro e σT
   simp only [ExternalInsertionDiagram.pairingInMixedOrder, ExternalInsertionDiagram.slotCongr,
     ExternalInsertionDiagram.ofData_pairing]
-  change (d.pairing.transport (externalInsertionLegCongr (E := E) e).symm).transport
+  change (d.pairing.transport (FiniteIndex.singletonBlockCongr (r := 2) (E := E) e).symm).transport
     (externalInsertionMixedTimeAmbientPositionEquiv externalTime σT) =
       d.pairing.transport
         (externalInsertionStandardToMixedAtomicPositionEquiv externalTime σT).symm
   rw [PairingOn.transport_trans]
   rw [show e = standardSlotEquiv T from rfl,
-    externalInsertionLegCongr_standardize (E := E) T]
+    FiniteIndex.singletonBlockCongr_standardize (r := 2) (E := E) T]
   congr 1
 
 end Common

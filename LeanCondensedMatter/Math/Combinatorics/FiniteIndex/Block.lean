@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.List.OfFn
@@ -222,6 +223,246 @@ noncomputable def evenBlockFinsetEquiv {α : Type*} [LinearOrder α] (r : ℕ) (
     Fin (2 * (r * S.card)) ≃ ↥S × Fin (2 * r) :=
   (evenBlockEquiv r S.card).trans
     ((S.orderIsoOfFin rfl).toEquiv.prodCongr (Equiv.refl (Fin (2 * r))))
+
+section SingletonBlock
+
+variable {r E N : ℕ}
+
+/-- Flatten singletons and even-width blocks into an ordered finite type.
+
+Singletons come first in their `Fin (2 * E)` order. Block positions follow, ordered by
+increasing ambient block and then by local index. -/
+noncomputable def singletonBlockEquiv (E : ℕ) (S : Finset (Fin N)) :
+    Fin (2 * (r * S.card + E)) ≃ Fin (2 * E) ⊕ (↥S × Fin (2 * r)) :=
+  (finCongr (by omega)).trans <|
+    finSumFinEquiv.symm.trans <|
+      Equiv.sumCongr (Equiv.refl (Fin (2 * E))) (FiniteIndex.evenBlockFinsetEquiv r S)
+
+/-- At full support, use the ambient finite indices directly. -/
+noncomputable def singletonBlockUnivEquiv (E n : ℕ) :
+    Fin (2 * (r * (Finset.univ : Finset (Fin n)).card + E)) ≃ Fin (2 * E) ⊕ (Fin n × Fin (2 * r)) :=
+  (singletonBlockEquiv (r := r) E (Finset.univ : Finset (Fin n))).trans
+    (Equiv.sumCongr (Equiv.refl _)
+      ((Equiv.subtypeUnivEquiv (fun v : Fin n => Finset.mem_univ v)).prodCongr (Equiv.refl _)))
+
+/-- The flattened leg belonging to singleton `e`. -/
+noncomputable def singletonIndex (E : ℕ) (S : Finset (Fin N))
+    (e : Fin (2 * E)) : Fin (2 * (r * S.card + E)) :=
+  (singletonBlockEquiv (r := r) E S).symm (Sum.inl e)
+
+/-- The flattened local leg `l` belonging to block `v`. -/
+noncomputable def blockIndex {E : ℕ} {S : Finset (Fin N)}
+    (v : ↥S) (l : Fin (2 * r)) : Fin (2 * (r * S.card + E)) :=
+  (singletonBlockEquiv (r := r) E S).symm (Sum.inr (v, l))
+
+/-- Reason about a flattened leg by its external index or its block
+and local block index. Neither sector needs to be nonempty. -/
+theorem singletonBlock_cases {S : Finset (Fin N)}
+    {motive : Fin (2 * (r * S.card + E)) → Prop} (p : Fin (2 * (r * S.card + E)))
+    (external : ∀ e, motive (singletonIndex (r := r) E S e))
+    (interaction : ∀ (v : ↥S) (l : Fin (2 * r)), motive (blockIndex (r := r) (E := E) v l)) :
+    motive p := by
+  obtain ⟨e | ⟨v, l⟩, rfl⟩ := (singletonBlockEquiv (r := r) E S).symm.surjective p
+  · exact external e
+  · exact interaction v l
+
+@[simp]
+theorem singletonIndex_val (E : ℕ) (S : Finset (Fin N))
+    (e : Fin (2 * E)) :
+    (singletonIndex (r := r) E S e).val = e.val := by
+  simp [singletonIndex, singletonBlockEquiv]
+
+@[simp]
+theorem blockIndex_val {E : ℕ} {S : Finset (Fin N)}
+    (v : ↥S) (l : Fin (2 * r)) :
+    (blockIndex (r := r) (E := E) v l).val =
+      2 * E + l.val + (2 * r) * ((S.orderIsoOfFin rfl).symm v).val := by
+  simp [blockIndex, singletonBlockEquiv,
+    FiniteIndex.evenBlockFinsetEquiv, FiniteIndex.evenBlockEquiv, FiniteIndex.blockEquiv,
+    finProdFinEquiv]
+  ac_rfl
+
+/-- Every singleton position precedes every block position in the canonical order. -/
+theorem singletonIndex_lt_blockIndex {S : Finset (Fin N)}
+    (e : Fin (2 * E)) (v : ↥S) (l : Fin (2 * r)) :
+    singletonIndex (r := r) E S e < blockIndex (r := r) (E := E) v l := by
+  simp only [Fin.lt_def, singletonIndex_val, blockIndex_val]
+  have h := e.isLt
+  omega
+
+/-- The fixed block position order is lexicographic in vertex and local leg. -/
+theorem blockIndex_lt_iff {S : Finset (Fin N)}
+    (v w : ↥S) (l k : Fin (2 * r)) :
+    blockIndex (r := r) (E := E) v l <
+      blockIndex (r := r) (E := E) w k ↔
+      v < w ∨ (v = w ∧ l < k) := by
+  have heq : (S.orderIsoOfFin rfl).symm v = (S.orderIsoOfFin rfl).symm w ↔ v = w :=
+    ⟨fun h => (S.orderIsoOfFin rfl).symm.injective h,
+      fun h => congrArg (fun x => (S.orderIsoOfFin rfl).symm x) h⟩
+  change (blockIndex (r := r) (E := E) v l).val <
+    (blockIndex (r := r) (E := E) w k).val ↔ _
+  simp only [blockIndex_val, Nat.add_assoc, Nat.add_lt_add_iff_left,
+    FiniteIndex.local_add_block_mul_lt_iff, (S.orderIsoOfFin rfl).symm.lt_iff_lt, heq]
+
+/-- Including blocks into a larger sector preserves the order of their
+flattened block legs, independently of the number of singletons. -/
+private theorem blockIndex_lt_of_subset
+    {E' : ℕ} {T S : Finset (Fin N)} (hTS : T ⊆ S)
+    (v w : ↥T) (l k : Fin (2 * r))
+    (h : blockIndex (r := r) (E := E) v l <
+      blockIndex (r := r) (E := E) w k) :
+    blockIndex (r := r) (E := E')
+        (⟨v.1, hTS v.2⟩ : ↥S) l <
+      blockIndex (r := r) (E := E')
+        (⟨w.1, hTS w.2⟩ : ↥S) k := by
+  rw [blockIndex_lt_iff] at h ⊢
+  rcases h with h | ⟨h, hlocal⟩
+  · exact Or.inl h
+  · subst w
+    exact Or.inr ⟨rfl, hlocal⟩
+
+/-- A flattened-leg map preserving increasing singleton slots and including blocks into the ambient support preserves the entire canonical leg order. -/
+theorem singletonBlockMap_strictMono
+    {E' : ℕ} {T S : Finset (Fin N)} (hTS : T ⊆ S)
+    (f : Fin (2 * (r * T.card + E)) → Fin (2 * (r * S.card + E')))
+    (g : Fin (2 * E) → Fin (2 * E')) (hg : StrictMono g)
+    (hext : ∀ e, f (singletonIndex (r := r) E T e) =
+      singletonIndex (r := r) E' S (g e))
+    (hint : ∀ (v : ↥T) (l : Fin (2 * r)), f (blockIndex (r := r) (E := E) v l) =
+      blockIndex (r := r) (E := E') (⟨v.1, hTS v.2⟩ : ↥S) l) :
+    StrictMono f := by
+  intro a b hab
+  cases a using singletonBlock_cases (r := r) (S := T) (E := E) <;>
+    cases b using singletonBlock_cases (r := r) (S := T) (E := E)
+  · rw [hext, hext]
+    simp only [Fin.lt_def, singletonIndex_val] at hab ⊢
+    exact hg hab
+  · rw [hext, hint]
+    exact singletonIndex_lt_blockIndex _ _ _
+  · exact (not_lt_of_ge (singletonIndex_lt_blockIndex _ _ _).le hab).elim
+  · rw [hint, hint]
+    exact blockIndex_lt_of_subset hTS _ _ _ _ hab
+
+variable {T : Finset (Fin N)} {M : ℕ} {U : Finset (Fin M)}
+
+/-- Relabeling the blocks relabels the flattened legs. -/
+noncomputable def singletonBlockCongr (e : ↥T ≃ ↥U) :
+    Fin (2 * (r * T.card + E)) ≃ Fin (2 * (r * U.card + E)) :=
+  (singletonBlockEquiv (r := r) E T).trans
+    ((Equiv.sumCongr (Equiv.refl (Fin (2 * E))) (e.prodCongr (Equiv.refl (Fin (2 * r))))).trans
+      (singletonBlockEquiv (r := r) E U).symm)
+
+/-- Relabeling blocks leaves every singleton at
+its original singleton index. -/
+@[simp]
+theorem singletonBlockCongr_singletonIndex
+    (e : ↥T ≃ ↥U) (x : Fin (2 * E)) :
+    singletonBlockCongr (r := r) (E := E) e
+      (singletonIndex (r := r) E T x) =
+      singletonIndex (r := r) E U x := by
+  apply (singletonBlockEquiv (r := r) E U).injective
+  simp [singletonBlockCongr, singletonIndex]
+
+/-- Relabeling an even-width block does not change the
+corresponding local block leg number. -/
+@[simp]
+theorem singletonBlockCongr_blockIndex
+    (e : ↥T ≃ ↥U) (v : ↥T) (i : Fin (2 * r)) :
+    singletonBlockCongr (r := r) (E := E) e
+      (blockIndex (r := r) (E := E) v i) =
+      blockIndex (r := r) (E := E) (e v) i := by
+  apply (singletonBlockEquiv (r := r) E U).injective
+  simp [singletonBlockCongr, blockIndex]
+
+/-- The vertex incident to a flattened singleton/block position. -/
+noncomputable abbrev singletonBlockVertex {E : ℕ} {S : Finset (Fin N)}
+    (leg : Fin (2 * (r * S.card + E))) : (Fin (2 * E) ⊕ ↥S) :=
+  Sum.map id Prod.fst (singletonBlockEquiv (r := r) E S leg)
+
+@[simp]
+theorem singletonBlockVertex_singletonIndex (E : ℕ) (S : Finset (Fin N))
+    (e : Fin (2 * E)) :
+    singletonBlockVertex (r := r) (singletonIndex (r := r) E S e) =
+      (Sum.inl e : (Fin (2 * E) ⊕ ↥S)) := by
+  simp [singletonBlockVertex, singletonIndex]
+
+@[simp]
+theorem singletonBlockVertex_blockIndex {E : ℕ} {S : Finset (Fin N)}
+    (v : ↥S) (l : Fin (2 * r)) :
+    singletonBlockVertex (r := r) (blockIndex (r := r) (E := E) v l) =
+      (Sum.inr v : (Fin (2 * E) ⊕ ↥S)) := by
+  simp [singletonBlockVertex, blockIndex]
+
+section Family
+
+variable {ι : Type*} {S : Finset (Fin N)}
+    {pairs : ι → ℕ} {slots : ι → Finset (Fin N)}
+    (source : Fin (2 * E) ≃ Σ B : ι, Fin (2 * pairs B))
+    (interaction : ↥S ≃ Σ B : ι, ↥(slots B))
+
+/-- Flatten arbitrary independently assigned sectors. In particular, a block
+may contain only uniform blocks or only singletons. -/
+noncomputable def singletonBlockFamilyEquiv :
+    Fin (2 * (r * S.card + E)) ≃
+      Σ B : ι, Fin (2 * (r * (slots B).card + pairs B)) := by
+  classical
+  let eInt := (interaction.prodCongr (Equiv.refl (Fin (2 * r)))).trans
+    (Equiv.sigmaProdDistrib (fun B : ι => ↥(slots B)) (Fin (2 * r)))
+  exact ((singletonBlockEquiv (r := r) E S).trans
+    (Equiv.sumCongr source eInt)).trans <|
+    (Equiv.sigmaSumDistrib _ _).symm.trans (Equiv.sigmaCongrRight (fun B =>
+      (singletonBlockEquiv (r := r) (pairs B) (slots B)).symm))
+
+/-- Vertex coordinates associated with the same arbitrary family of sectors. -/
+noncomputable def singletonBlockFamilyVertexEquiv :
+    (Fin (2 * E) ⊕ ↥S) ≃ Σ B : ι, (Fin (2 * pairs B) ⊕ ↥(slots B)) :=
+  (Equiv.sumCongr source interaction).trans (Equiv.sigmaSumDistrib _ _).symm
+
+@[simp]
+theorem singletonBlockFamilyEquiv_singletonIndex (e : Fin (2 * E)) :
+    singletonBlockFamilyEquiv (r := r) source interaction (singletonIndex (r := r) E S e) =
+      ⟨(source e).1,
+        singletonIndex (r := r) (pairs (source e).1) (slots (source e).1) (source e).2⟩ := by
+  simp [singletonBlockFamilyEquiv, singletonIndex, Equiv.sigmaSumDistrib, Sigma.map]
+
+@[simp]
+theorem singletonBlockFamilyEquiv_blockIndex (v : ↥S) (i : Fin (2 * r)) :
+    singletonBlockFamilyEquiv (r := r) source interaction (blockIndex (r := r) (E := E) v i) =
+      ⟨(interaction v).1,
+        blockIndex (r := r) (E := pairs (interaction v).1) (interaction v).2 i⟩ := by
+  simp [singletonBlockFamilyEquiv, blockIndex, Equiv.sigmaSumDistrib, Sigma.map]
+
+/-- The family leg and vertex equivalences retain the same incident vertex. -/
+theorem singletonBlockFamilyVertexEquiv_vertex (leg : Fin (2 * (r * S.card + E))) :
+    singletonBlockFamilyVertexEquiv source interaction (singletonBlockVertex (r := r) leg) =
+      ⟨(singletonBlockFamilyEquiv (r := r) source interaction leg).1,
+        singletonBlockVertex (r := r) (singletonBlockFamilyEquiv (r := r) source interaction leg).2⟩ := by
+  cases leg using singletonBlock_cases (r := r) (S := S) (E := E)
+  · rw [singletonBlockFamilyEquiv_singletonIndex]
+    simp [singletonBlockFamilyVertexEquiv, Equiv.sigmaSumDistrib, Sigma.map]
+  · rw [singletonBlockFamilyEquiv_blockIndex]
+    simp [singletonBlockFamilyVertexEquiv, Equiv.sigmaSumDistrib, Sigma.map]
+
+end Family
+
+/-- The increasing support-slot standardization preserves the actual flattened
+leg positions. Neither the singleton positions nor the even-width blocks are
+permuted within their sectors. -/
+theorem singletonBlockCongr_standardize
+    (T : Finset (Fin N)) :
+    singletonBlockCongr (r := r) (E := E)
+      (standardSlotEquiv T) =
+      finCongr (by simp) := by
+  refine Equiv.ext fun p => Fin.ext ?_
+  cases p using singletonBlock_cases (r := r) (S := T) (E := E)
+  · rw [singletonBlockCongr_singletonIndex, finCongr_apply_coe,
+      singletonIndex_val, singletonIndex_val]
+  · rw [singletonBlockCongr_blockIndex, finCongr_apply_coe,
+      blockIndex_val, blockIndex_val,
+      univ_orderIsoOfFin_symm_val]
+    rfl
+
+end SingletonBlock
 
 end FiniteIndex
 end Combinatorics

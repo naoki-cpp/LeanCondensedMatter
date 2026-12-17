@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing
@@ -164,14 +165,14 @@ private theorem externalInsertionMixedSupportLegEquiv_left
   simp only [externalInsertionMixedSupportLegEquiv, Equiv.trans_apply,
     Equiv.sumCongr_apply, Sum.map_inl, Equiv.apply_symm_apply]
   let leg := externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime (σ ∘ f) p
-  have hcast := congrArg Equiv.symm (externalInsertionLegCongr_standardize (E := E) T)
+  have hcast := congrArg Equiv.symm (FiniteIndex.singletonBlockCongr_standardize (r := 2) (E := E) T)
   have hfixed := congrArg
-    (fun e => e ((externalInsertionFullSlotLegEquiv E T.card).symm leg)) hcast
+    (fun e => e ((FiniteIndex.singletonBlockUnivEquiv (r := 2) E T.card).symm leg)) hcast
   change _ = (externalInsertionStandardToMixedAtomicPositionEquiv
     externalTime (σ ∘ f)).symm p at hfixed
   rw [← hfixed, externalInsertionMixedTimeAmbientPositionEquiv_legPosition]
-  change (externalInsertionFullSlotLegEquiv E n).symm (Sum.map id (Prod.map f id) leg) = _
-  simp only [externalInsertionLegCongr, externalInsertionFullSlotLegEquiv,
+  change (FiniteIndex.singletonBlockUnivEquiv (r := 2) E n).symm (Sum.map id (Prod.map f id) leg) = _
+  simp only [FiniteIndex.singletonBlockCongr, FiniteIndex.singletonBlockUnivEquiv,
     Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]
   rcases leg with e | ⟨v, l⟩
   · exact (externalInsertionSupportLegEquiv_external (Finset.subset_univ T) e).symm
@@ -224,7 +225,7 @@ noncomputable def ExternalInsertionWickDiagram.ofOrderedVacuum {k : ℕ}
     ExternalInsertionWickDiagram Mode 0 k :=
   ExternalInsertionDiagram.ofData (Fin.elim0 : Fin 0 → Common.FieldLabel Mode)
     (fun v => x.1 v.1)
-    (x.2.transport ((externalInsertionFullSlotLegEquiv 0 k).trans
+    (x.2.transport ((FiniteIndex.singletonBlockUnivEquiv 0 k).trans
       (orderedQuarticVacuumLegEquiv k).symm))
 
 private theorem orderedQuarticVacuum_pairingInMixedOrder {k : ℕ}
@@ -240,7 +241,7 @@ private theorem orderedQuarticVacuum_pairingInMixedOrder {k : ℕ}
   apply Equiv.ext
   intro p
   change (orderedQuarticVacuumLegEquiv k).symm
-      (externalInsertionFullSlotLegEquiv 0 k
+      (FiniteIndex.singletonBlockUnivEquiv 0 k
         (externalInsertionMixedTimeAmbientPositionEquiv (E := 0) (Fin.elim0 : Fin 0 → ℝ) σ p)) =
     (orderedQuarticVacuumLegEquiv k).symm
       (externalInsertionMixedTimeOrderedAtomicLegEquiv (E := 0) (Fin.elim0 : Fin 0 → ℝ) σ p)

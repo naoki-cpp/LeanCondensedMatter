@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.LegOrder
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import Mathlib.Data.Finset.Sort
 import Mathlib.Logic.Equiv.Sum
 import Mathlib.Logic.Equiv.Prod
@@ -31,25 +31,6 @@ variable {ExternalLabel InternalLabel : Type*} {E N : ℕ}
 abbrev ExternalInsertionVertex (E : ℕ) (S : Finset (Fin N)) : Type :=
   Fin (2 * E) ⊕ ↥S
 
-/-- The vertex incident to a flattened external-insertion diagram leg. -/
-noncomputable abbrev externalInsertionVertexOfLeg {E : ℕ} {S : Finset (Fin N)}
-    (leg : Fin (2 * (2 * S.card + E))) : ExternalInsertionVertex E S :=
-  Sum.map id Prod.fst (externalInsertionLegEquiv E S leg)
-
-@[simp]
-theorem externalInsertionVertexOfLeg_externalLeg (E : ℕ) (S : Finset (Fin N))
-    (e : Fin (2 * E)) :
-    externalInsertionVertexOfLeg (externalInsertionExternalLeg E S e) =
-      (Sum.inl e : ExternalInsertionVertex E S) := by
-  simp [externalInsertionVertexOfLeg, externalInsertionExternalLeg]
-
-@[simp]
-theorem externalInsertionVertexOfLeg_interactionLeg {E : ℕ} {S : Finset (Fin N)}
-    (v : ↥S) (l : Fin 4) :
-    externalInsertionVertexOfLeg (externalInsertionInteractionLeg (E := E) v l) =
-      (Sum.inr v : ExternalInsertionVertex E S) := by
-  simp [externalInsertionVertexOfLeg, externalInsertionInteractionLeg]
-
 /-! ## Dependent vertex-diagram representation -/
 
 /-- The two label functions enforce the sector constraint by type. Each
@@ -64,7 +45,7 @@ abbrev ExternalInsertionDiagram (ExternalLabel InternalLabel : Type*) (E N : ℕ
 private noncomputable def externalInsertionFlatLegEquiv (E : ℕ) (S : Finset (Fin N)) :
     Fin (2 * (2 * S.card + E)) ≃
       (Σ v : ExternalInsertionVertex E S, Fin (VertexDiagram.singletonBlockSize 4 v)) :=
-  (externalInsertionLegEquiv E S).trans (VertexDiagram.singletonBlockLegEquiv 4).symm
+  (FiniteIndex.singletonBlockEquiv (r := 2) E S).trans (VertexDiagram.singletonBlockLegEquiv 4).symm
 
 /-- Ordered coordinates for evaluation and signs. The inverse uses the same
 leg equivalence, so transporting the pairing back recovers the diagram. -/
@@ -72,8 +53,7 @@ noncomputable def ExternalInsertionDiagram.equivData {S : Finset (Fin N)} :
     ExternalInsertionDiagram ExternalLabel InternalLabel E N S ≃
       ((Fin (2 * E) → ExternalLabel) × (↥S → InternalLabel)) ×
         Pairing (2 * S.card + E) :=
-  VertexDiagram.equivSigma.trans (Equiv.sigmaEquivProdOfEquiv fun _ =>
-    PairingOn.transportEquiv (externalInsertionFlatLegEquiv E S))
+  VertexDiagram.fixedLegDataEquiv (externalInsertionFlatLegEquiv E S)
 
 /-- Labels of the distinguished external vertices. -/
 def ExternalInsertionDiagram.externalLabel {S : Finset (Fin N)}
@@ -146,67 +126,29 @@ noncomputable def ExternalInsertionDiagram.vertexWeight {M : Type*} [CommMonoid 
 noncomputable def ExternalInsertionDiagram.vertexGraph {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
     SimpleGraph (ExternalInsertionVertex E S) :=
-  d.pairing.vertexGraph (externalInsertionVertexOfLeg (E := E))
+  d.pairing.vertexGraph (FiniteIndex.singletonBlockVertex (r := 2) (E := E))
+
+/-- The ordered pairing view induces exactly the intrinsic vertex graph,
+including isolated vertices. -/
+theorem ExternalInsertionDiagram.vertexGraph_eq_intrinsic {S : Finset (Fin N)}
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
+    d.vertexGraph = VertexDiagram.Data.vertexGraph d := by
+  unfold ExternalInsertionDiagram.vertexGraph ExternalInsertionDiagram.pairing
+  have h : (FiniteIndex.singletonBlockVertex (r := 2) (E := E) (S := S)) =
+      Sigma.fst ∘ externalInsertionFlatLegEquiv E S := by
+    funext p
+    cases p using FiniteIndex.singletonBlock_cases (r := 2) (S := S) (E := E) <;>
+      simp [externalInsertionFlatLegEquiv, FiniteIndex.singletonIndex, FiniteIndex.blockIndex,
+        FiniteIndex.singletonBlockVertex, VertexDiagram.singletonBlockLegEquiv]
+  rw [h]
+  exact VertexDiagram.fixedLegDataEquiv_vertexGraph (externalInsertionFlatLegEquiv E S) d
 
 /-- A proper 1PI diagram has at least one interaction vertex and is irreducible
 under cuts of pairs internal to the interaction sector. -/
 def ExternalInsertionDiagram.IsOneParticleIrreducible {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) : Prop :=
-  S.Nonempty ∧ d.pairing.IsBridgeFreeOn (externalInsertionVertexOfLeg (E := E))
+  S.Nonempty ∧ d.pairing.IsBridgeFreeOn (FiniteIndex.singletonBlockVertex (r := 2) (E := E))
     (fun v => ∃ w : ↥S, v = Sum.inr w)
-
-section Family
-
-variable {ι : Type*} {S : Finset (Fin N)}
-    {pairs : ι → ℕ} {slots : ι → Finset (Fin N)}
-    (source : Fin (2 * E) ≃ Σ B : ι, Fin (2 * pairs B))
-    (interaction : ↥S ≃ Σ B : ι, ↥(slots B))
-
-/-- Flatten arbitrary independently assigned sectors. In particular, a block
-may have zero external pairs but nonempty interaction slots. No partition of
-the external vertices into nonempty parts is required. -/
-noncomputable def ExternalInsertion.familyLegEquiv :
-    Fin (2 * (2 * S.card + E)) ≃
-      Σ B : ι, Fin (2 * (2 * (slots B).card + pairs B)) := by
-  classical
-  let eInt := (interaction.prodCongr (Equiv.refl (Fin 4))).trans
-    (Equiv.sigmaProdDistrib (fun B : ι => ↥(slots B)) (Fin 4))
-  exact ((externalInsertionLegEquiv E S).trans
-    (Equiv.sumCongr source eInt)).trans <|
-    (Equiv.sigmaSumDistrib _ _).symm.trans (Equiv.sigmaCongrRight (fun B =>
-      (externalInsertionLegEquiv (pairs B) (slots B)).symm))
-
-/-- Vertex coordinates associated with the same arbitrary family of sectors. -/
-noncomputable def ExternalInsertion.familyVertexEquiv :
-    ExternalInsertionVertex E S ≃ Σ B : ι, ExternalInsertionVertex (pairs B) (slots B) :=
-  (Equiv.sumCongr source interaction).trans (Equiv.sigmaSumDistrib _ _).symm
-
-@[simp]
-theorem ExternalInsertion.familyLegEquiv_externalLeg (e : Fin (2 * E)) :
-    ExternalInsertion.familyLegEquiv source interaction (externalInsertionExternalLeg E S e) =
-      ⟨(source e).1,
-        externalInsertionExternalLeg (pairs (source e).1) (slots (source e).1) (source e).2⟩ := by
-  simp [ExternalInsertion.familyLegEquiv, externalInsertionExternalLeg, Equiv.sigmaSumDistrib, Sigma.map]
-
-@[simp]
-theorem ExternalInsertion.familyLegEquiv_interactionLeg (v : ↥S) (i : Fin 4) :
-    ExternalInsertion.familyLegEquiv source interaction (externalInsertionInteractionLeg (E := E) v i) =
-      ⟨(interaction v).1,
-        externalInsertionInteractionLeg (E := pairs (interaction v).1) (interaction v).2 i⟩ := by
-  simp [ExternalInsertion.familyLegEquiv, externalInsertionInteractionLeg, Equiv.sigmaSumDistrib, Sigma.map]
-
-/-- The family leg and vertex equivalences retain the same incident vertex. -/
-theorem ExternalInsertion.familyVertexEquiv_vertexOfLeg (leg : Fin (2 * (2 * S.card + E))) :
-    ExternalInsertion.familyVertexEquiv source interaction (externalInsertionVertexOfLeg leg) =
-      ⟨(ExternalInsertion.familyLegEquiv source interaction leg).1,
-        externalInsertionVertexOfLeg (ExternalInsertion.familyLegEquiv source interaction leg).2⟩ := by
-  cases leg using externalInsertionLeg_cases (S := S) (E := E)
-  · rw [ExternalInsertion.familyLegEquiv_externalLeg]
-    simp [ExternalInsertion.familyVertexEquiv, Equiv.sigmaSumDistrib, Sigma.map]
-  · rw [ExternalInsertion.familyLegEquiv_interactionLeg]
-    simp [ExternalInsertion.familyVertexEquiv, Equiv.sigmaSumDistrib, Sigma.map]
-
-end Family
 
 end Common
 end SecondQuantization

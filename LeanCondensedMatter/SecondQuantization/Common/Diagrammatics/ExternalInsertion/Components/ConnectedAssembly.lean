@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
@@ -64,8 +65,8 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
     let P := d.pairing.transport e.symm
     have howner (p : Fin (2 * (2 * S.card + E))) :
         (e (d.pairing.partner p)).1 = (e p).1 := by
-      have hm : externalInsertionVertexOfLeg (d.pairing.partner p) ∈
-          d.vertexGraph.componentPartition.part (externalInsertionVertexOfLeg p) :=
+      have hm : (FiniteIndex.singletonBlockVertex (r := 2)) (d.pairing.partner p) ∈
+          d.vertexGraph.componentPartition.part ((FiniteIndex.singletonBlockVertex (r := 2)) p) :=
         (d.vertexGraph.mem_componentBlock _ _).2 (d.pairing.vertexGraph_reachable_partner _ p)
       rw [hlayout, ExternalInsertion.mem_vertexPartition_part π heven σ,
         ExternalInsertion.vertexEquiv_vertexOfLeg, ExternalInsertion.vertexEquiv_vertexOfLeg] at hm
@@ -92,7 +93,7 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
     refine ⟨fun B => ⟨F B, ?_⟩, Subtype.ext hRound⟩
     apply PairingOn.vertexGraph_sigmaCongrRight_transport_preconnected
       (fun C => (F C).pairing) e (ExternalInsertion.vertexEquiv π heven σ S)
-      externalInsertionVertexOfLeg (fun _ => externalInsertionVertexOfLeg)
+      (FiniteIndex.singletonBlockVertex (r := 2)) (fun _ => (FiniteIndex.singletonBlockVertex (r := 2)))
       (ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ S) ?_ B
     intro u v huv
     have hr : d.vertexGraph.Reachable u v := by
@@ -102,7 +103,7 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
       exact huv.symm
     rw [← hRound] at hr
     change ((ExternalInsertion.assembleDiagram π heven σ S F).pairing.vertexGraph
-      externalInsertionVertexOfLeg).Reachable u v at hr
+      (FiniteIndex.singletonBlockVertex (r := 2))).Reachable u v at hr
     rw [ExternalInsertion.assembleDiagram_pairing] at hr
     exact hr
 
