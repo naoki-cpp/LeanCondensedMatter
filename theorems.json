@@ -6942,6 +6942,100 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": false,
+    "statement": "∀ {r E N : ℕ} {S : Finset (Fin N)} (v w : ↥S) (l k : Fin (2 * r)),\n  Combinatorics.FiniteIndex.blockIndex v l < Combinatorics.FiniteIndex.blockIndex w k ↔ v < w ∨ v = w ∧ l < k",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.FiniteIndex.blockIndex_lt_iff",
+    "module": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+    "externalAxioms": [],
+    "docString": "The fixed block position order is lexicographic in vertex and local leg.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
+      "_private.LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block.0.Combinatorics.FiniteIndex.blockIndex_lt_of_subset"
+    ],
+    "dependencies": [
+      "Combinatorics.FiniteIndex.blockIndex_val"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
+      "_private.LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block.0.Combinatorics.FiniteIndex.blockIndex_lt_of_subset"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {r N E : ℕ} {S : Finset (Fin N)} (v : ↥S) (l : Fin (2 * r)),\n  ↑(Combinatorics.FiniteIndex.blockIndex v l) = 2 * E + ↑l + 2 * r * ↑((S.orderIsoOfFin ⋯).symm v)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.FiniteIndex.blockIndex_val",
+    "module": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.FiniteIndex.blockIndex_lt_iff",
+      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
+      "Combinatorics.FiniteIndex.singletonIndex_lt_blockIndex",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inr_val"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.FiniteIndex.blockIndex_lt_iff",
+      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
+      "Combinatorics.FiniteIndex.singletonIndex_lt_blockIndex",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inr_val"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": true,
     "statement": "∀ {total₁ total₂ n₁ n₂ k : ℕ} (h₁ : total₁ = n₁ * k) (h₂ : total₂ = n₂ * k) (f : Fin n₁ → Fin n₂),\n  StrictMono f → StrictMono (Combinatorics.FiniteIndex.blockMap h₁ h₂ f)",
     "standardAxioms": [
@@ -7276,6 +7370,569 @@
       "SecondQuantization.Fermionic.finiteGibbsExpectation_sequenceInteractionPicture_eq_sum_pairingOn"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {r E N : ℕ} {T : Finset (Fin N)} {M : ℕ} {U : Finset (Fin M)} (e : ↥T ≃ ↥U) (v : ↥T) (i : Fin (2 * r)),\n  (Combinatorics.FiniteIndex.singletonBlockCongr e) (Combinatorics.FiniteIndex.blockIndex v i) =\n    Combinatorics.FiniteIndex.blockIndex (e v) i",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.FiniteIndex.singletonBlockCongr_blockIndex",
+    "module": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+    "externalAxioms": [],
+    "docString": "Relabeling an even-width block does not change the\ncorresponding local block leg number.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.componentMixedSlotEquiv_apply"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.componentMixedSlotEquiv_apply"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {r E N : ℕ} {T : Finset (Fin N)} {M : ℕ} {U : Finset (Fin M)} (e : ↥T ≃ ↥U) (x : Fin (2 * E)),\n  (Combinatorics.FiniteIndex.singletonBlockCongr e) (Combinatorics.FiniteIndex.singletonIndex E T x) =\n    Combinatorics.FiniteIndex.singletonIndex E U x",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.FiniteIndex.singletonBlockCongr_singletonIndex",
+    "module": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+    "externalAxioms": [],
+    "docString": "Relabeling blocks leaves every singleton at\nits original singleton index.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.componentMixedSlotEquiv_apply"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.componentMixedSlotEquiv_apply"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {r E N : ℕ} (T : Finset (Fin N)),\n  Combinatorics.FiniteIndex.singletonBlockCongr (Combinatorics.standardSlotEquiv T) = finCongr ⋯",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
+    "module": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+    "externalAxioms": [],
+    "docString": "The increasing support-slot standardization preserves the actual flattened\nleg positions. Neither the singleton positions nor the even-width blocks are\npermuted within their sectors.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.supportSlotCongr_pairingInMixedOrder",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.componentMixedSlotEquiv_apply",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionMixedSupportLegEquiv_left"
+    ],
+    "dependencies": [
+      "Combinatorics.FiniteIndex.blockIndex_val",
+      "Combinatorics.FiniteIndex.singletonBlockCongr_blockIndex",
+      "Combinatorics.FiniteIndex.singletonBlockCongr_singletonIndex",
+      "Combinatorics.FiniteIndex.singletonBlock_cases",
+      "Combinatorics.FiniteIndex.singletonIndex_val",
+      "Combinatorics.univ_orderIsoOfFin_symm_val"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.supportSlotCongr_pairingInMixedOrder",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.componentMixedSlotEquiv_apply",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionMixedSupportLegEquiv_left"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {r E N : ℕ} {ι : Type u_1} {S : Finset (Fin N)} {pairs : ι → ℕ} {slots : ι → Finset (Fin N)}\n  (source : Fin (2 * E) ≃ (B : ι) × Fin (2 * pairs B)) (interaction : ↥S ≃ (B : ι) × ↥(slots B)) (v : ↥S)\n  (i : Fin (2 * r)),\n  (Combinatorics.FiniteIndex.singletonBlockFamilyEquiv source interaction) (Combinatorics.FiniteIndex.blockIndex v i) =\n    ⟨(interaction v).fst, Combinatorics.FiniteIndex.blockIndex (interaction v).snd i⟩",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.FiniteIndex.singletonBlockFamilyEquiv_blockIndex",
+    "module": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
+      "SecondQuantization.Common.ExternalInsertion.legEquiv_symm_interactionLeg"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
+      "SecondQuantization.Common.ExternalInsertion.legEquiv_symm_interactionLeg"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {r E N : ℕ} {ι : Type u_1} {S : Finset (Fin N)} {pairs : ι → ℕ} {slots : ι → Finset (Fin N)}\n  (source : Fin (2 * E) ≃ (B : ι) × Fin (2 * pairs B)) (interaction : ↥S ≃ (B : ι) × ↥(slots B)) (e : Fin (2 * E)),\n  (Combinatorics.FiniteIndex.singletonBlockFamilyEquiv source interaction)\n      (Combinatorics.FiniteIndex.singletonIndex E S e) =\n    ⟨(source e).fst,\n      Combinatorics.FiniteIndex.singletonIndex (pairs (source e).fst) (slots (source e).fst) (source e).snd⟩",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.FiniteIndex.singletonBlockFamilyEquiv_singletonIndex",
+    "module": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
+      "SecondQuantization.Common.ExternalInsertion.legEquiv_symm_externalLeg"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
+      "SecondQuantization.Common.ExternalInsertion.legEquiv_symm_externalLeg"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {r E N : ℕ} {ι : Type u_1} {S : Finset (Fin N)} {pairs : ι → ℕ} {slots : ι → Finset (Fin N)}\n  (source : Fin (2 * E) ≃ (B : ι) × Fin (2 * pairs B)) (interaction : ↥S ≃ (B : ι) × ↥(slots B))\n  (leg : Fin (2 * (r * S.card + E))),\n  (Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv source interaction)\n      (Combinatorics.FiniteIndex.singletonBlockVertex leg) =\n    ⟨((Combinatorics.FiniteIndex.singletonBlockFamilyEquiv source interaction) leg).fst,\n      Combinatorics.FiniteIndex.singletonBlockVertex\n        ((Combinatorics.FiniteIndex.singletonBlockFamilyEquiv source interaction) leg).snd⟩",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
+    "module": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+    "externalAxioms": [],
+    "docString": "The family leg and vertex equivalences retain the same incident vertex.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.ExternalInsertion.vertexEquiv_vertexOfLeg"
+    ],
+    "dependencies": [
+      "Combinatorics.FiniteIndex.singletonBlockFamilyEquiv_blockIndex",
+      "Combinatorics.FiniteIndex.singletonBlockFamilyEquiv_singletonIndex",
+      "Combinatorics.FiniteIndex.singletonBlockVertex_blockIndex",
+      "Combinatorics.FiniteIndex.singletonBlockVertex_singletonIndex",
+      "Combinatorics.FiniteIndex.singletonBlock_cases"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.ExternalInsertion.vertexEquiv_vertexOfLeg"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {r E N E' : ℕ} {T S : Finset (Fin N)} (hTS : T ⊆ S) (f : Fin (2 * (r * T.card + E)) → Fin (2 * (r * S.card + E')))\n  (g : Fin (2 * E) → Fin (2 * E')),\n  StrictMono g →\n    (∀ (e : Fin (2 * E)),\n        f (Combinatorics.FiniteIndex.singletonIndex E T e) = Combinatorics.FiniteIndex.singletonIndex E' S (g e)) →\n      (∀ (v : ↥T) (l : Fin (2 * r)),\n          f (Combinatorics.FiniteIndex.blockIndex v l) = Combinatorics.FiniteIndex.blockIndex ⟨↑v, ⋯⟩ l) →\n        StrictMono f",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.FiniteIndex.singletonBlockMap_strictMono",
+    "module": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+    "externalAxioms": [],
+    "docString": "A flattened-leg map preserving increasing singleton slots and including blocks into the ambient support preserves the entire canonical leg order.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.ExternalInsertion.blockLegEmbedding_strictMono"
+    ],
+    "dependencies": [
+      "Combinatorics.FiniteIndex.singletonBlock_cases",
+      "Combinatorics.FiniteIndex.singletonIndex_lt_blockIndex",
+      "Combinatorics.FiniteIndex.singletonIndex_val",
+      "_private.LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block.0.Combinatorics.FiniteIndex.blockIndex_lt_of_subset"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.ExternalInsertion.blockLegEmbedding_strictMono"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {r N E : ℕ} {S : Finset (Fin N)} (v : ↥S) (l : Fin (2 * r)),\n  Combinatorics.FiniteIndex.singletonBlockVertex (Combinatorics.FiniteIndex.blockIndex v l) = Sum.inr v",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.FiniteIndex.singletonBlockVertex_blockIndex",
+    "module": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
+      "SecondQuantization.Common.ExternalInsertionDiagram.restrictComponent_preconnected",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.supportVertex_of_right_leg"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
+      "SecondQuantization.Common.ExternalInsertionDiagram.restrictComponent_preconnected",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.supportVertex_of_right_leg"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {r N : ℕ} (E : ℕ) (S : Finset (Fin N)) (e : Fin (2 * E)),\n  Combinatorics.FiniteIndex.singletonBlockVertex (Combinatorics.FiniteIndex.singletonIndex E S e) = Sum.inl e",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.FiniteIndex.singletonBlockVertex_singletonIndex",
+    "module": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
+      "SecondQuantization.Common.ExternalInsertionDiagram.restrictComponent_preconnected"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
+      "SecondQuantization.Common.ExternalInsertionDiagram.restrictComponent_preconnected"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {r E N : ℕ} {S : Finset (Fin N)} {motive : Fin (2 * (r * S.card + E)) → Prop} (p : Fin (2 * (r * S.card + E))),\n  (∀ (e : Fin (2 * E)), motive (Combinatorics.FiniteIndex.singletonIndex E S e)) →\n    (∀ (v : ↥S) (l : Fin (2 * r)), motive (Combinatorics.FiniteIndex.blockIndex v l)) → motive p",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.FiniteIndex.singletonBlock_cases",
+    "module": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+    "externalAxioms": [],
+    "docString": "Reason about a flattened leg by its external index or its block\nand local block index. Neither sector needs to be nonempty.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
+      "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
+      "Combinatorics.FiniteIndex.singletonBlockMap_strictMono",
+      "SecondQuantization.Common.ExternalInsertionDiagram.restrictComponent_preconnected",
+      "SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph_eq_intrinsic",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.supportVertex_of_left_leg"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
+      "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
+      "Combinatorics.FiniteIndex.singletonBlockMap_strictMono",
+      "SecondQuantization.Common.ExternalInsertionDiagram.restrictComponent_preconnected",
+      "SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph_eq_intrinsic",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.supportVertex_of_left_leg"
+    ],
+    "compiledConsumerCount": 6,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {r E N : ℕ} {S : Finset (Fin N)} (e : Fin (2 * E)) (v : ↥S) (l : Fin (2 * r)),\n  Combinatorics.FiniteIndex.singletonIndex E S e < Combinatorics.FiniteIndex.blockIndex v l",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.FiniteIndex.singletonIndex_lt_blockIndex",
+    "module": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+    "externalAxioms": [],
+    "docString": "Every singleton position precedes every block position in the canonical order.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.FiniteIndex.singletonBlockMap_strictMono",
+      "SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external"
+    ],
+    "dependencies": [
+      "Combinatorics.FiniteIndex.blockIndex_val",
+      "Combinatorics.FiniteIndex.singletonIndex_val"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.FiniteIndex.singletonBlockMap_strictMono",
+      "SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {r N : ℕ} (E : ℕ) (S : Finset (Fin N)) (e : Fin (2 * E)), ↑(Combinatorics.FiniteIndex.singletonIndex E S e) = ↑e",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.FiniteIndex.singletonIndex_val",
+    "module": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
+      "Combinatorics.FiniteIndex.singletonBlockMap_strictMono",
+      "Combinatorics.FiniteIndex.singletonIndex_lt_blockIndex",
+      "SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inl_val"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
+      "Combinatorics.FiniteIndex.singletonBlockMap_strictMono",
+      "Combinatorics.FiniteIndex.singletonIndex_lt_blockIndex",
+      "SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inl_val"
+    ],
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -12967,7 +13624,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  [inst_1 : (a : Label) → Fintype (Leg a)] [inst_2 : (a : Label) → LinearOrder (Leg a)]\n  (d : Combinatorics.VertexDiagram Leg S) (orders : d.vertexGraph.componentPartitionOn.PartOrders)\n  (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle) (B : ↥d.vertexGraph.componentPartitionOn.parts)\n  (pr : ((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd.NormalizedPair),\n  ↑((d.componentOrderedPairEquiv orders shuffle) ⟨B, pr⟩) =\n    ((d.componentOrderedLegEquiv orders shuffle) ⟨B, (↑pr).1⟩, (d.componentOrderedLegEquiv orders shuffle) ⟨B, (↑pr).2⟩)",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  [inst_1 : (a : Label) → Fintype (Leg a)] [inst_2 : (a : Label) → LinearOrder (Leg a)]\n  (d : Combinatorics.VertexDiagram Leg S)\n  (orders : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartOrders)\n  (shuffle : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartShuffle)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts)\n  (pr : ((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd.NormalizedPair),\n  ↑((d.componentOrderedPairEquiv orders shuffle) ⟨B, pr⟩) =\n    ((d.componentOrderedLegEquiv orders shuffle) ⟨B, (↑pr).1⟩, (d.componentOrderedLegEquiv orders shuffle) ⟨B, (↑pr).2⟩)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13011,7 +13668,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α] (π : Finpartition S)\n  (F : (B : ↥π.parts) → Combinatorics.VertexDiagram Leg ↑B),\n  (∀ (B : ↥π.parts), (F B).IsConnected) →\n    (Combinatorics.VertexDiagram.reassemble π F).vertexGraph.componentPartitionOn = π",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α] (π : Finpartition S)\n  (F : (B : ↥π.parts) → Combinatorics.VertexDiagram Leg ↑B),\n  (∀ (B : ↥π.parts), (F B).IsConnected) →\n    (Combinatorics.VertexDiagram.Data.vertexGraph (Combinatorics.VertexDiagram.reassemble π F)).componentPartitionOn = π",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13051,8 +13708,50 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": false,
+    "statement": "∀ {V : Type u_4} {Labels : Type u_5} {K : Type u_6} {L : V → Type u_7} (e : K ≃ (v : V) × L v)\n  (d : Combinatorics.VertexDiagram.Data Labels fun x => L),\n  ((Combinatorics.VertexDiagram.fixedLegDataEquiv e) d).2.vertexGraph (Sigma.fst ∘ ⇑e) = d.vertexGraph",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.VertexDiagram.fixedLegDataEquiv_vertexGraph",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": "Reading a label-independent diagram in fixed coordinates preserves its\nintrinsic incidence graph.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph_eq_intrinsic"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph_eq_intrinsic"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {β : Type u_4} {T : Finset β}\n  (d : Combinatorics.VertexDiagram Leg S) (f : ↥S → ↥T),\n  (d.grouped f).vertexGraph = d.pairing.vertexGraph (f ∘ Sigma.fst)",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {β : Type u_4} {T : Finset β}\n  (d : Combinatorics.VertexDiagram Leg S) (f : ↥S → ↥T),\n  Combinatorics.VertexDiagram.Data.vertexGraph (d.grouped f) = d.pairing.vertexGraph (f ∘ Sigma.fst)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13090,7 +13789,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  [inst_1 : (a : Label) → Fintype (Leg a)] [inst_2 : (a : Label) → LinearOrder (Leg a)]\n  (d : Combinatorics.VertexDiagram Leg S) (orders : d.vertexGraph.componentPartitionOn.PartOrders)\n  (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle),\n  (∀ (a : Label), 2 ∣ Fintype.card (Leg a)) →\n    ((Combinatorics.VertexDiagram.orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle))\n              d).snd.crossingCount %\n        2 =\n      (∑ B, ((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd.crossingCount) % 2",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  [inst_1 : (a : Label) → Fintype (Leg a)] [inst_2 : (a : Label) → LinearOrder (Leg a)]\n  (d : Combinatorics.VertexDiagram Leg S)\n  (orders : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartOrders)\n  (shuffle : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartShuffle),\n  (∀ (a : Label), 2 ∣ Fintype.card (Leg a)) →\n    ((Combinatorics.VertexDiagram.orderedDataEquiv\n                ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle))\n              d).snd.crossingCount %\n        2 =\n      (∑ B, ((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd.crossingCount) % 2",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13180,7 +13879,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S),\n  (Combinatorics.VertexDiagram.reassemble d.vertexGraph.componentPartitionOn fun B => d.restrictComponent ⋯) = d",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S),\n  (Combinatorics.VertexDiagram.reassemble (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn fun B =>\n      d.restrictComponent ⋯) =\n    d",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13225,7 +13924,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α} (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) (u v : ↥B),\n  (d.restrictComponent hB).vertexGraph.Adj u v ↔ d.vertexGraph.Adj ⟨↑u, ⋯⟩ ⟨↑v, ⋯⟩",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α}\n  (hB : B ∈ (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts) (u v : ↥B),\n  (Combinatorics.VertexDiagram.Data.vertexGraph (d.restrictComponent hB)).Adj u v ↔\n    (Combinatorics.VertexDiagram.Data.vertexGraph d).Adj ⟨↑u, ⋯⟩ ⟨↑v, ⋯⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13263,7 +13962,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α} (hB : B ∈ d.vertexGraph.componentPartitionOn.parts),\n  (d.restrictComponent hB).IsConnected",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α}\n  (hB : B ∈ (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts),\n  (d.restrictComponent hB).IsConnected",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13303,7 +14002,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α} (hB : B ∈ d.vertexGraph.componentPartitionOn.parts)\n  (p : (v : ↥B) × Leg ((d.restrictComponent hB).vertexLabel v)),\n  d.pairing.partner (d.includeLeg ⋯ p) = d.includeLeg ⋯ ((d.restrictComponent hB).pairing.partner p)",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α}\n  (hB : B ∈ (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts)\n  (p : (v : ↥B) × Leg ((d.restrictComponent hB).vertexLabel v)),\n  d.pairing.partner (d.includeLeg ⋯ p) = d.includeLeg ⋯ ((d.restrictComponent hB).pairing.partner p)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13352,7 +14051,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α] (π : Finpartition S)\n  (F : (B : ↥π.parts) → Combinatorics.VertexDiagram Leg ↑B) (B : ↥π.parts)\n  (hB : ↑B ∈ (Combinatorics.VertexDiagram.reassemble π F).vertexGraph.componentPartitionOn.parts),\n  (Combinatorics.VertexDiagram.reassemble π F).restrictComponent hB = F B",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α] (π : Finpartition S)\n  (F : (B : ↥π.parts) → Combinatorics.VertexDiagram Leg ↑B) (B : ↥π.parts)\n  (hB :\n    ↑B ∈\n      (Combinatorics.VertexDiagram.Data.vertexGraph\n            (Combinatorics.VertexDiagram.reassemble π F)).componentPartitionOn.parts),\n  (Combinatorics.VertexDiagram.reassemble π F).restrictComponent hB = F B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13395,7 +14094,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) (orders : d.vertexGraph.componentPartitionOn.PartOrders)\n  (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle) (B : ↥d.vertexGraph.componentPartitionOn.parts)\n  (i : Fin (↑B).card),\n  (d.restrictComponent ⋯).vertexLabel ((orders B) i) =\n    d.vertexLabel ((d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) (shuffle.slotEquiv ⟨B, i⟩))",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S)\n  (orders : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartOrders)\n  (shuffle : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartShuffle)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts) (i : Fin (↑B).card),\n  (d.restrictComponent ⋯).vertexLabel ((orders B) i) =\n    d.vertexLabel\n      (((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle)\n        (shuffle.slotEquiv ⟨B, i⟩))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16179,16 +16878,16 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
       "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet",
-      "SecondQuantization.Common.externalInsertionLegCongr_standardize",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inr_val"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
       "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet",
-      "SecondQuantization.Common.externalInsertionLegCongr_standardize",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inr_val"
     ],
     "compiledConsumerCount": 3,
@@ -126530,10 +127229,10 @@
       "SecondQuantization.Common.ExternalInsertion.restrictComponent_pairing_transport_eq"
     ],
     "dependencies": [
+      "Combinatorics.FiniteIndex.singletonBlockMap_strictMono",
       "SecondQuantization.Common.ExternalInsertion.legEquiv_symm_externalLeg",
       "SecondQuantization.Common.ExternalInsertion.legEquiv_symm_interactionLeg",
-      "SecondQuantization.Common.ExternalInsertion.sourceEquiv_symm_apply",
-      "SecondQuantization.Common.externalInsertionLegMap_strictMono"
+      "SecondQuantization.Common.ExternalInsertion.sourceEquiv_symm_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -126744,142 +127443,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} {ι : Type u_3} {S : Finset (Fin N)} {pairs : ι → ℕ} {slots : ι → Finset (Fin N)}\n  (source : Fin (2 * E) ≃ (B : ι) × Fin (2 * pairs B)) (interaction : ↥S ≃ (B : ι) × ↥(slots B)) (e : Fin (2 * E)),\n  (SecondQuantization.Common.ExternalInsertion.familyLegEquiv source interaction)\n      (SecondQuantization.Common.externalInsertionExternalLeg E S e) =\n    ⟨(source e).fst,\n      SecondQuantization.Common.externalInsertionExternalLeg (pairs (source e).fst) (slots (source e).fst)\n        (source e).snd⟩",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertion.familyLegEquiv_externalLeg",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertion.familyVertexEquiv_vertexOfLeg",
-      "SecondQuantization.Common.ExternalInsertion.legEquiv_symm_externalLeg"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertion.familyVertexEquiv_vertexOfLeg",
-      "SecondQuantization.Common.ExternalInsertion.legEquiv_symm_externalLeg"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E N : ℕ} {ι : Type u_3} {S : Finset (Fin N)} {pairs : ι → ℕ} {slots : ι → Finset (Fin N)}\n  (source : Fin (2 * E) ≃ (B : ι) × Fin (2 * pairs B)) (interaction : ↥S ≃ (B : ι) × ↥(slots B)) (v : ↥S) (i : Fin 4),\n  (SecondQuantization.Common.ExternalInsertion.familyLegEquiv source interaction)\n      (SecondQuantization.Common.externalInsertionInteractionLeg v i) =\n    ⟨(interaction v).fst, SecondQuantization.Common.externalInsertionInteractionLeg (interaction v).snd i⟩",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertion.familyLegEquiv_interactionLeg",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertion.familyVertexEquiv_vertexOfLeg",
-      "SecondQuantization.Common.ExternalInsertion.legEquiv_symm_interactionLeg"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertion.familyVertexEquiv_vertexOfLeg",
-      "SecondQuantization.Common.ExternalInsertion.legEquiv_symm_interactionLeg"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E N : ℕ} {ι : Type u_3} {S : Finset (Fin N)} {pairs : ι → ℕ} {slots : ι → Finset (Fin N)}\n  (source : Fin (2 * E) ≃ (B : ι) × Fin (2 * pairs B)) (interaction : ↥S ≃ (B : ι) × ↥(slots B))\n  (leg : Fin (2 * (2 * S.card + E))),\n  (SecondQuantization.Common.ExternalInsertion.familyVertexEquiv source interaction)\n      (SecondQuantization.Common.externalInsertionVertexOfLeg leg) =\n    ⟨((SecondQuantization.Common.ExternalInsertion.familyLegEquiv source interaction) leg).fst,\n      SecondQuantization.Common.externalInsertionVertexOfLeg\n        ((SecondQuantization.Common.ExternalInsertion.familyLegEquiv source interaction) leg).snd⟩",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertion.familyVertexEquiv_vertexOfLeg",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram",
-    "externalAxioms": [],
-    "docString": "The family leg and vertex equivalences retain the same incident vertex.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertion.vertexEquiv_vertexOfLeg"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.ExternalInsertion.familyLegEquiv_externalLeg",
-      "SecondQuantization.Common.ExternalInsertion.familyLegEquiv_interactionLeg",
-      "SecondQuantization.Common.externalInsertionLeg_cases",
-      "SecondQuantization.Common.externalInsertionVertexOfLeg_externalLeg",
-      "SecondQuantization.Common.externalInsertionVertexOfLeg_interactionLeg"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertion.vertexEquiv_vertexOfLeg"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) (S : Finset (Fin N))\n  (G : SimpleGraph (SecondQuantization.Common.ExternalInsertionVertex E S)),\n  G.componentPartition = SecondQuantization.Common.ExternalInsertion.vertexPartition π heven σ S →\n    SecondQuantization.Common.HasNoVacuumComponent G",
     "standardAxioms": [
       "Classical.choice",
@@ -126925,7 +127488,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) (S : Finset (Fin N)) (B : ↥π.parts) (i : Fin (2 * ((↑B).card / 2))),\n  (SecondQuantization.Common.ExternalInsertion.legEquiv π heven σ S).symm\n      ⟨B,\n        SecondQuantization.Common.externalInsertionExternalLeg ((↑B).card / 2)\n          (SecondQuantization.Common.ExternalInsertion.interactionBlock σ S B) i⟩ =\n    SecondQuantization.Common.externalInsertionExternalLeg E S\n      ((SecondQuantization.Common.ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩)",
+    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) (S : Finset (Fin N)) (B : ↥π.parts) (i : Fin (2 * ((↑B).card / 2))),\n  (SecondQuantization.Common.ExternalInsertion.legEquiv π heven σ S).symm\n      ⟨B,\n        Combinatorics.FiniteIndex.singletonIndex ((↑B).card / 2)\n          (SecondQuantization.Common.ExternalInsertion.interactionBlock σ S B) i⟩ =\n    Combinatorics.FiniteIndex.singletonIndex E S\n      ((SecondQuantization.Common.ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -126947,7 +127510,7 @@
       "SecondQuantization.Common.ExternalInsertion.blockLegEmbedding_strictMono"
     ],
     "dependencies": [
-      "SecondQuantization.Common.ExternalInsertion.familyLegEquiv_externalLeg"
+      "Combinatorics.FiniteIndex.singletonBlockFamilyEquiv_singletonIndex"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -126969,7 +127532,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) (S : Finset (Fin N)) (B : ↥π.parts)\n  (v : ↥(SecondQuantization.Common.ExternalInsertion.interactionBlock σ S B)) (i : Fin 4),\n  (SecondQuantization.Common.ExternalInsertion.legEquiv π heven σ S).symm\n      ⟨B, SecondQuantization.Common.externalInsertionInteractionLeg v i⟩ =\n    SecondQuantization.Common.externalInsertionInteractionLeg\n      ((SecondQuantization.Common.ExternalInsertion.interactionEquiv σ S).symm ⟨B, v⟩) i",
+    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) (S : Finset (Fin N)) (B : ↥π.parts)\n  (v : ↥(SecondQuantization.Common.ExternalInsertion.interactionBlock σ S B)) (i : Fin 4),\n  (SecondQuantization.Common.ExternalInsertion.legEquiv π heven σ S).symm\n      ⟨B, Combinatorics.FiniteIndex.blockIndex v i⟩ =\n    Combinatorics.FiniteIndex.blockIndex\n      ((SecondQuantization.Common.ExternalInsertion.interactionEquiv σ S).symm ⟨B, v⟩) i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -126991,7 +127554,7 @@
       "SecondQuantization.Common.ExternalInsertion.blockLegEmbedding_strictMono"
     ],
     "dependencies": [
-      "SecondQuantization.Common.ExternalInsertion.familyLegEquiv_interactionLeg"
+      "Combinatorics.FiniteIndex.singletonBlockFamilyEquiv_blockIndex"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -127330,7 +127893,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) (S : Finset (Fin N)) (leg : Fin (2 * (2 * S.card + E))),\n  (SecondQuantization.Common.ExternalInsertion.vertexEquiv π heven σ S)\n      (SecondQuantization.Common.externalInsertionVertexOfLeg leg) =\n    ⟨((SecondQuantization.Common.ExternalInsertion.legEquiv π heven σ S) leg).fst,\n      SecondQuantization.Common.externalInsertionVertexOfLeg\n        ((SecondQuantization.Common.ExternalInsertion.legEquiv π heven σ S) leg).snd⟩",
+    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) (S : Finset (Fin N)) (leg : Fin (2 * (2 * S.card + E))),\n  (SecondQuantization.Common.ExternalInsertion.vertexEquiv π heven σ S)\n      (Combinatorics.FiniteIndex.singletonBlockVertex leg) =\n    ⟨((SecondQuantization.Common.ExternalInsertion.legEquiv π heven σ S) leg).fst,\n      Combinatorics.FiniteIndex.singletonBlockVertex\n        ((SecondQuantization.Common.ExternalInsertion.legEquiv π heven σ S) leg).snd⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -127353,7 +127916,7 @@
       "SecondQuantization.Common.ExternalInsertion.restrictComponent_pairing_transport_eq"
     ],
     "dependencies": [
-      "SecondQuantization.Common.ExternalInsertion.familyVertexEquiv_vertexOfLeg"
+      "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -127644,7 +128207,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (B : ↥d.vertexGraph.componentPartition.parts) (e : Fin (2 * d.externalPairCount B)),\n  d.componentDiagramLeg B\n      (SecondQuantization.Common.externalInsertionExternalLeg (d.externalPairCount B)\n        (SecondQuantization.Common.interactionSector ↑B) e) =\n    SecondQuantization.Common.externalInsertionExternalLeg E S ↑((d.externalSectorOrderIso B) e)",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (B : ↥d.vertexGraph.componentPartition.parts) (e : Fin (2 * d.externalPairCount B)),\n  d.componentDiagramLeg B\n      (Combinatorics.FiniteIndex.singletonIndex (d.externalPairCount B) (SecondQuantization.Common.interactionSector ↑B)\n        e) =\n    Combinatorics.FiniteIndex.singletonIndex E S ↑((d.externalSectorOrderIso B) e)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -127690,7 +128253,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (B : ↥d.vertexGraph.componentPartition.parts) (v : ↥(SecondQuantization.Common.interactionSector ↑B)) (l : Fin 4),\n  d.componentDiagramLeg B (SecondQuantization.Common.externalInsertionInteractionLeg v l) =\n    SecondQuantization.Common.externalInsertionInteractionLeg ⟨↑v, ⋯⟩ l",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (B : ↥d.vertexGraph.componentPartition.parts) (v : ↥(SecondQuantization.Common.interactionSector ↑B)) (l : Fin 4),\n  d.componentDiagramLeg B (Combinatorics.FiniteIndex.blockIndex v l) = Combinatorics.FiniteIndex.blockIndex ⟨↑v, ⋯⟩ l",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -127897,12 +128460,12 @@
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers",
+      "Combinatorics.FiniteIndex.blockIndex_lt_iff",
+      "Combinatorics.FiniteIndex.singletonIndex_lt_blockIndex",
+      "Combinatorics.FiniteIndex.singletonIndex_val",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_external",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_interaction",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_slotEquiv_apply",
-      "SecondQuantization.Common.externalInsertionExternalLeg_lt_interactionLeg",
-      "SecondQuantization.Common.externalInsertionExternalLeg_val",
-      "SecondQuantization.Common.externalInsertionInteractionLeg_lt_iff",
       "SecondQuantization.Common.interactionSector_component_unique",
       "SecondQuantization.Common.interactionSector_subset"
     ],
@@ -128563,55 +129126,15 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "Combinatorics.FiniteIndex.singletonBlockVertex_blockIndex",
+      "Combinatorics.FiniteIndex.singletonBlockVertex_singletonIndex",
+      "Combinatorics.FiniteIndex.singletonBlock_cases",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_external",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_interaction",
       "SecondQuantization.Common.ExternalInsertionDiagram.ofData_pairing",
-      "SecondQuantization.Common.externalInsertionLeg_cases",
-      "SecondQuantization.Common.externalInsertionVertexOfLeg_externalLeg",
-      "SecondQuantization.Common.externalInsertionVertexOfLeg_interactionLeg",
       "SecondQuantization.Common.interactionSector_subset",
       "SimpleGraph.connected_induce_componentBlock",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.mem_component_iff_partner"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N M : ℕ} {T : Finset (Fin N)} {U : Finset (Fin M)}\n  (e : ↥T ≃ ↥U) (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T),\n  SecondQuantization.Common.externalComponentPartition\n      (SecondQuantization.Common.ExternalInsertionDiagram.slotCongr e d).vertexGraph =\n    SecondQuantization.Common.externalComponentPartition d.vertexGraph",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_externalComponentPartition",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr",
-    "externalAxioms": [],
-    "docString": "The actual external-source connected-component partition is\ninvariant when arbitrary quartic interaction vertices are relabeled.\nThis strengthens reachability invariance to equality of the **entire\npartition** over the same fixed external insertion slots.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.externalComponentPartition_congr_of_external_fixed"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -128924,9 +129447,9 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_eq_mul"
     ],
     "dependencies": [
+      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
       "Combinatorics.PairingOn.transport_trans",
-      "SecondQuantization.Common.ExternalInsertionDiagram.ofData_pairing",
-      "SecondQuantization.Common.externalInsertionLegCongr_standardize"
+      "SecondQuantization.Common.ExternalInsertionDiagram.ofData_pairing"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -128935,6 +129458,47 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_eq_mul"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S),\n  d.vertexGraph = Combinatorics.VertexDiagram.Data.vertexGraph d",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph_eq_intrinsic",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram",
+    "externalAxioms": [],
+    "docString": "The ordered pairing view induces exactly the intrinsic vertex graph,\nincluding isolated vertices.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Combinatorics.FiniteIndex.singletonBlock_cases",
+      "Combinatorics.VertexDiagram.fixedLegDataEquiv_vertexGraph"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -134360,7 +134924,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {External : Type u_1} {Internal : Type u_2} [inst : Fintype External] [inst_1 : DecidableEq External]\n  {Internal' : Type u_3} {G : SimpleGraph (External ⊕ Internal)} {H : SimpleGraph (External ⊕ Internal')} (φ : G ≃g H),\n  (∀ (x : External), φ (Sum.inl x) = Sum.inl x) →\n    SecondQuantization.Common.externalComponentPartition H = SecondQuantization.Common.externalComponentPartition G",
     "standardAxioms": [
       "Classical.choice",
@@ -134368,7 +134932,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -134379,19 +134943,15 @@
     "docString": "A graph isomorphism fixing every external vertex preserves the\n**entire physical external-component partition**, including its blocks,\nnot merely the number of externally supported components. Arbitrary\nrelabelings of the internal vertices cannot change the equivalence\nrelation between external insertion sites.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_externalComponentPartition"
-    ],
+    "dependents": [],
     "dependencies": [
       "Finpartition.eq_of_part_eq_on",
       "SecondQuantization.Common.mem_externalComponentPartition_part"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_externalComponentPartition"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -134453,104 +135013,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} {S : Finset (Fin N)} (e : Fin (2 * E)) (v : ↥S) (l : Fin 4),\n  SecondQuantization.Common.externalInsertionExternalLeg E S e <\n    SecondQuantization.Common.externalInsertionInteractionLeg v l",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.externalInsertionExternalLeg_lt_interactionLeg",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.LegOrder",
-    "externalAxioms": [],
-    "docString": "Every external leg precedes every interaction leg in the canonical order.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
-      "SecondQuantization.Common.externalInsertionLegMap_strictMono"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.externalInsertionExternalLeg_val",
-      "SecondQuantization.Common.externalInsertionInteractionLeg_val"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
-      "SecondQuantization.Common.externalInsertionLegMap_strictMono"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {N : ℕ} (E : ℕ) (S : Finset (Fin N)) (e : Fin (2 * E)),\n  ↑(SecondQuantization.Common.externalInsertionExternalLeg E S e) = ↑e",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.externalInsertionExternalLeg_val",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.LegOrder",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
-      "SecondQuantization.Common.externalInsertionExternalLeg_lt_interactionLeg",
-      "SecondQuantization.Common.externalInsertionLegCongr_standardize",
-      "SecondQuantization.Common.externalInsertionLegMap_strictMono",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inl_val"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
-      "SecondQuantization.Common.externalInsertionExternalLeg_lt_interactionLeg",
-      "SecondQuantization.Common.externalInsertionLegCongr_standardize",
-      "SecondQuantization.Common.externalInsertionLegMap_strictMono",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inl_val"
-    ],
-    "compiledConsumerCount": 5,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (p : Fin (2 * (2 * n + E))),\n  (SecondQuantization.Common.externalInsertionFullSlotLegEquiv E n)\n      ((SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv externalTime σ) p) =\n    (SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ) p",
+    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (p : Fin (2 * (2 * n + E))),\n  (Combinatorics.FiniteIndex.singletonBlockUnivEquiv E n)\n      ((SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv externalTime σ) p) =\n    (SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ) p",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -134582,382 +135045,6 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.orderedQuarticVacuum_pairingInMixedOrder"
     ],
     "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E N : ℕ} {S : Finset (Fin N)} (v w : ↥S) (l k : Fin 4),\n  SecondQuantization.Common.externalInsertionInteractionLeg v l <\n      SecondQuantization.Common.externalInsertionInteractionLeg w k ↔\n    v < w ∨ v = w ∧ l < k",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.externalInsertionInteractionLeg_lt_iff",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.LegOrder",
-    "externalAxioms": [],
-    "docString": "The fixed interaction leg order is lexicographic in vertex and local leg.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
-      "SecondQuantization.Common.externalInsertionInteractionLeg_lt_of_subset"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.externalInsertionInteractionLeg_val"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
-      "SecondQuantization.Common.externalInsertionInteractionLeg_lt_of_subset"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E N E' : ℕ} {T S : Finset (Fin N)} (hTS : T ⊆ S) (v w : ↥T) (l k : Fin 4),\n  SecondQuantization.Common.externalInsertionInteractionLeg v l <\n      SecondQuantization.Common.externalInsertionInteractionLeg w k →\n    SecondQuantization.Common.externalInsertionInteractionLeg ⟨↑v, ⋯⟩ l <\n      SecondQuantization.Common.externalInsertionInteractionLeg ⟨↑w, ⋯⟩ k",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.externalInsertionInteractionLeg_lt_of_subset",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.LegOrder",
-    "externalAxioms": [],
-    "docString": "Including interaction vertices into a larger sector preserves the order of their\nflattened quartic legs, independently of the number of external insertions.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.externalInsertionLegMap_strictMono"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.externalInsertionInteractionLeg_lt_iff"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.externalInsertionLegMap_strictMono"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {N E : ℕ} {S : Finset (Fin N)} (v : ↥S) (l : Fin 4),\n  ↑(SecondQuantization.Common.externalInsertionInteractionLeg v l) = 2 * E + ↑l + 4 * ↑((S.orderIsoOfFin ⋯).symm v)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.externalInsertionInteractionLeg_val",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.LegOrder",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.externalInsertionExternalLeg_lt_interactionLeg",
-      "SecondQuantization.Common.externalInsertionInteractionLeg_lt_iff",
-      "SecondQuantization.Common.externalInsertionLegCongr_standardize",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inr_val"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.externalInsertionExternalLeg_lt_interactionLeg",
-      "SecondQuantization.Common.externalInsertionInteractionLeg_lt_iff",
-      "SecondQuantization.Common.externalInsertionLegCongr_standardize",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inr_val"
-    ],
-    "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E N M : ℕ} {T : Finset (Fin N)} {U : Finset (Fin M)} (e : ↥T ≃ ↥U) (x : Fin (2 * E)),\n  (SecondQuantization.Common.externalInsertionLegCongr e)\n      (SecondQuantization.Common.externalInsertionExternalLeg E T x) =\n    SecondQuantization.Common.externalInsertionExternalLeg E U x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.externalInsertionLegCongr_externalLeg",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr",
-    "externalAxioms": [],
-    "docString": "Relabeling interaction vertices leaves every external source leg at\nits exact original external insertion index.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.externalInsertionLegCongr_standardize",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.componentMixedSlotEquiv_apply"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.externalInsertionLegCongr_standardize",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.componentMixedSlotEquiv_apply"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E N M : ℕ} {T : Finset (Fin N)} {U : Finset (Fin M)} (e : ↥T ≃ ↥U) (v : ↥T) (i : Fin 4),\n  (SecondQuantization.Common.externalInsertionLegCongr e)\n      (SecondQuantization.Common.externalInsertionInteractionLeg v i) =\n    SecondQuantization.Common.externalInsertionInteractionLeg (e v) i",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.externalInsertionLegCongr_interactionLeg",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr",
-    "externalAxioms": [],
-    "docString": "Relabeling a quartic interaction vertex does not change the\ncorresponding local quartic leg number.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.externalInsertionLegCongr_standardize",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.componentMixedSlotEquiv_apply"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.externalInsertionLegCongr_standardize",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.componentMixedSlotEquiv_apply"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E N : ℕ} (T : Finset (Fin N)),\n  SecondQuantization.Common.externalInsertionLegCongr (Combinatorics.standardSlotEquiv T) = finCongr ⋯",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.externalInsertionLegCongr_standardize",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr",
-    "externalAxioms": [],
-    "docString": "The increasing support-slot standardization preserves the actual flattened\nleg positions. Neither the external legs nor the internal four-leg blocks are\npermuted within their sectors.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.supportSlotCongr_pairingInMixedOrder",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.componentMixedSlotEquiv_apply",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionMixedSupportLegEquiv_left"
-    ],
-    "dependencies": [
-      "Combinatorics.univ_orderIsoOfFin_symm_val",
-      "SecondQuantization.Common.externalInsertionExternalLeg_val",
-      "SecondQuantization.Common.externalInsertionInteractionLeg_val",
-      "SecondQuantization.Common.externalInsertionLegCongr_externalLeg",
-      "SecondQuantization.Common.externalInsertionLegCongr_interactionLeg",
-      "SecondQuantization.Common.externalInsertionLeg_cases"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.supportSlotCongr_pairingInMixedOrder",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.componentMixedSlotEquiv_apply",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionMixedSupportLegEquiv_left"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E N E' : ℕ} {T S : Finset (Fin N)} (hTS : T ⊆ S) (f : Fin (2 * (2 * T.card + E)) → Fin (2 * (2 * S.card + E')))\n  (g : Fin (2 * E) → Fin (2 * E')),\n  StrictMono g →\n    (∀ (e : Fin (2 * E)),\n        f (SecondQuantization.Common.externalInsertionExternalLeg E T e) =\n          SecondQuantization.Common.externalInsertionExternalLeg E' S (g e)) →\n      (∀ (v : ↥T) (l : Fin 4),\n          f (SecondQuantization.Common.externalInsertionInteractionLeg v l) =\n            SecondQuantization.Common.externalInsertionInteractionLeg ⟨↑v, ⋯⟩ l) →\n        StrictMono f",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.externalInsertionLegMap_strictMono",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.LegOrder",
-    "externalAxioms": [],
-    "docString": "A flattened-leg map preserving increasing external slots and including interaction\nvertices into the ambient support preserves the entire canonical leg order.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertion.blockLegEmbedding_strictMono"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.externalInsertionExternalLeg_lt_interactionLeg",
-      "SecondQuantization.Common.externalInsertionExternalLeg_val",
-      "SecondQuantization.Common.externalInsertionInteractionLeg_lt_of_subset",
-      "SecondQuantization.Common.externalInsertionLeg_cases"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertion.blockLegEmbedding_strictMono"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E N : ℕ} {S : Finset (Fin N)} {motive : Fin (2 * (2 * S.card + E)) → Prop} (p : Fin (2 * (2 * S.card + E))),\n  (∀ (e : Fin (2 * E)), motive (SecondQuantization.Common.externalInsertionExternalLeg E S e)) →\n    (∀ (v : ↥S) (l : Fin 4), motive (SecondQuantization.Common.externalInsertionInteractionLeg v l)) → motive p",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.externalInsertionLeg_cases",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.LegOrder",
-    "externalAxioms": [],
-    "docString": "Reason about a flattened leg by its external index or its interaction vertex\nand local quartic index. Neither sector needs to be nonempty.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertion.familyVertexEquiv_vertexOfLeg",
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictComponent_preconnected",
-      "SecondQuantization.Common.externalInsertionLegCongr_standardize",
-      "SecondQuantization.Common.externalInsertionLegMap_strictMono",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.supportVertex_of_left_leg"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertion.familyVertexEquiv_vertexOfLeg",
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictComponent_preconnected",
-      "SecondQuantization.Common.externalInsertionLegCongr_standardize",
-      "SecondQuantization.Common.externalInsertionLegMap_strictMono",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.supportVertex_of_left_leg"
-    ],
-    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -135016,7 +135103,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (leg : Fin (2 * E) ⊕ Fin n × Fin 4),\n  (SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv externalTime σ)\n      (SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ leg) =\n    (SecondQuantization.Common.externalInsertionFullSlotLegEquiv E n).symm leg",
+    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (leg : Fin (2 * E) ⊕ Fin n × Fin 4),\n  (SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv externalTime σ)\n      (SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ leg) =\n    (Combinatorics.FiniteIndex.singletonBlockUnivEquiv E n).symm leg",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -135669,14 +135756,14 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S) (e : Fin (2 * E)),\n  (SecondQuantization.Common.externalInsertionSupportLegEquiv h)\n      (Sum.inl ((SecondQuantization.Common.externalInsertionLegEquiv E T).symm (Sum.inl e))) =\n    (SecondQuantization.Common.externalInsertionLegEquiv E S).symm (Sum.inl e)",
+    "statement": "∀ {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S) (e : Fin (2 * E)),\n  (SecondQuantization.Common.externalInsertionSupportLegEquiv h)\n      (Sum.inl ((Combinatorics.FiniteIndex.singletonBlockEquiv E T).symm (Sum.inl e))) =\n    (Combinatorics.FiniteIndex.singletonBlockEquiv E S).symm (Sum.inl e)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -135688,17 +135775,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.supportVertex_of_left_leg",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionMixedSupportLegEquiv_left"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.supportVertex_of_left_leg",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionMixedSupportLegEquiv_left"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -135713,14 +135798,14 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S) (v : ↥T) (l : Fin 4),\n  (SecondQuantization.Common.externalInsertionSupportLegEquiv h)\n      (Sum.inl ((SecondQuantization.Common.externalInsertionLegEquiv E T).symm (Sum.inr (v, l)))) =\n    (SecondQuantization.Common.externalInsertionLegEquiv E S).symm (Sum.inr (⟨↑v, ⋯⟩, l))",
+    "statement": "∀ {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S) (v : ↥T) (l : Fin 4),\n  (SecondQuantization.Common.externalInsertionSupportLegEquiv h)\n      (Sum.inl ((Combinatorics.FiniteIndex.singletonBlockEquiv E T).symm (Sum.inr (v, l)))) =\n    (Combinatorics.FiniteIndex.singletonBlockEquiv E S).symm (Sum.inr (⟨↑v, ⋯⟩, l))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -135732,7 +135817,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.supportVertex_of_left_leg",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionMixedSupportLegEquiv_left"
     ],
     "dependencies": [
@@ -135741,10 +135825,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.supportVertex_of_left_leg",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionMixedSupportLegEquiv_left"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -135759,7 +135842,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S) (v : ↥(S \\ T)) (l : Fin 4),\n  (SecondQuantization.Common.externalInsertionSupportLegEquiv h) (Sum.inr ⟨v, l⟩) =\n    SecondQuantization.Common.externalInsertionInteractionLeg ⟨↑v, ⋯⟩ l",
+    "statement": "∀ {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S) (v : ↥(S \\ T)) (l : Fin 4),\n  (SecondQuantization.Common.externalInsertionSupportLegEquiv h) (Sum.inr ⟨v, l⟩) =\n    Combinatorics.FiniteIndex.blockIndex ⟨↑v, ⋯⟩ l",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -135879,96 +135962,6 @@
       "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {N : ℕ} (E : ℕ) (S : Finset (Fin N)) (e : Fin (2 * E)),\n  SecondQuantization.Common.externalInsertionVertexOfLeg\n      (SecondQuantization.Common.externalInsertionExternalLeg E S e) =\n    Sum.inl e",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.externalInsertionVertexOfLeg_externalLeg",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertion.familyVertexEquiv_vertexOfLeg",
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictComponent_preconnected"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertion.familyVertexEquiv_vertexOfLeg",
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictComponent_preconnected"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {N E : ℕ} {S : Finset (Fin N)} (v : ↥S) (l : Fin 4),\n  SecondQuantization.Common.externalInsertionVertexOfLeg\n      (SecondQuantization.Common.externalInsertionInteractionLeg v l) =\n    Sum.inr v",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.externalInsertionVertexOfLeg_interactionLeg",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertion.familyVertexEquiv_vertexOfLeg",
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictComponent_preconnected",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.supportVertex_of_right_leg"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertion.familyVertexEquiv_vertexOfLeg",
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictComponent_preconnected",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.supportVertex_of_right_leg"
-    ],
-    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142287,7 +142280,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Field : Type u_3} [inst : DecidableEq α] {Leg : Label → Type u_4}\n  [inst_1 : (a : Label) → Fintype (Leg a)] [inst_2 : (a : Label) → LinearOrder (Leg a)] (f : Label → ℝ → ℂ)\n  (s : SecondQuantization.Common.Statistics) (field : (q : Label) → Leg q → ℝ → Field) (kernel : Field → Field → ℂ)\n  {S : Finset α} (d : Combinatorics.VertexDiagram Leg S) (orders : d.vertexGraph.componentPartitionOn.PartOrders)\n  (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle) (inter : ℕ),\n  ((Combinatorics.VertexDiagram.orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle))\n              d).snd.crossingCount %\n        2 =\n      (∑ B, ((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd.crossingCount +\n          inter) %\n        2 →\n    ∀ (τ : Fin S.card → ℝ),\n      ↑s.zetaInt ^ inter *\n          (SecondQuantization.Common.orderedVertexPairingEvaluation s field kernel d\n              (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) τ *\n            SecondQuantization.Common.sequenceTimeFactor f\n              (fun i => d.vertexLabel ((d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) i)) τ) =\n        ∏ B,\n          SecondQuantization.Common.orderedVertexPairingEvaluation s field kernel (d.restrictComponent ⋯) (orders B)\n              (Combinatorics.FamilySlotShuffleTo.timeAssignment shuffle τ B) *\n            SecondQuantization.Common.sequenceTimeFactor f (fun i => (d.restrictComponent ⋯).vertexLabel ((orders B) i))\n              (Combinatorics.FamilySlotShuffleTo.timeAssignment shuffle τ B)",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Field : Type u_3} [inst : DecidableEq α] {Leg : Label → Type u_4}\n  [inst_1 : (a : Label) → Fintype (Leg a)] [inst_2 : (a : Label) → LinearOrder (Leg a)] (f : Label → ℝ → ℂ)\n  (s : SecondQuantization.Common.Statistics) (field : (q : Label) → Leg q → ℝ → Field) (kernel : Field → Field → ℂ)\n  {S : Finset α} (d : Combinatorics.VertexDiagram Leg S)\n  (orders : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartOrders)\n  (shuffle : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartShuffle) (inter : ℕ),\n  ((Combinatorics.VertexDiagram.orderedDataEquiv\n                ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle))\n              d).snd.crossingCount %\n        2 =\n      (∑ B, ((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd.crossingCount +\n          inter) %\n        2 →\n    ∀ (τ : Fin S.card → ℝ),\n      ↑s.zetaInt ^ inter *\n          (SecondQuantization.Common.orderedVertexPairingEvaluation s field kernel d\n              ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle) τ *\n            SecondQuantization.Common.sequenceTimeFactor f\n              (fun i =>\n                d.vertexLabel\n                  (((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle)\n                    i))\n              τ) =\n        ∏ B,\n          SecondQuantization.Common.orderedVertexPairingEvaluation s field kernel (d.restrictComponent ⋯) (orders B)\n              (Combinatorics.FamilySlotShuffleTo.timeAssignment shuffle τ B) *\n            SecondQuantization.Common.sequenceTimeFactor f (fun i => (d.restrictComponent ⋯).vertexLabel ((orders B) i))\n              (Combinatorics.FamilySlotShuffleTo.timeAssignment shuffle τ B)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -168931,6 +168924,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {r E N E' : ℕ} {T S : Finset (Fin N)} (hTS : T ⊆ S) (v w : ↥T) (l k : Fin (2 * r)),\n  Combinatorics.FiniteIndex.blockIndex v l < Combinatorics.FiniteIndex.blockIndex w k →\n    Combinatorics.FiniteIndex.blockIndex ⟨↑v, ⋯⟩ l < Combinatorics.FiniteIndex.blockIndex ⟨↑w, ⋯⟩ k",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block.0.Combinatorics.FiniteIndex.blockIndex_lt_of_subset",
+    "module": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+    "externalAxioms": [],
+    "docString": "Including blocks into a larger sector preserves the order of their\nflattened block legs, independently of the number of singletons.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.FiniteIndex.singletonBlockMap_strictMono"
+    ],
+    "dependencies": [
+      "Combinatorics.FiniteIndex.blockIndex_lt_iff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.FiniteIndex.singletonBlockMap_strictMono"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {n k : ℕ} (i j : Fin n) (a b : Fin k), i < j → ↑a + k * ↑i < ↑b + k * ↑j",
     "standardAxioms": [
       "propext"
@@ -169332,7 +169369,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α},\n  B ∈ d.vertexGraph.componentPartitionOn.parts →\n    ∀ (p : (v : ↥S) × Leg (d.vertexLabel v)), ↑p.fst ∈ B ↔ ↑(d.pairing.partner p).fst ∈ B",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α},\n  B ∈ (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts →\n    ∀ (p : (v : ↥S) × Leg (d.vertexLabel v)), ↑p.fst ∈ B ↔ ↑(d.pairing.partner p).fst ∈ B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -169378,7 +169415,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  [inst_1 : (a : Label) → LinearOrder (Leg a)] (d : Combinatorics.VertexDiagram Leg S)\n  (orders : d.vertexGraph.componentPartitionOn.PartOrders) (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)\n  (B : ↥d.vertexGraph.componentPartitionOn.parts),\n  StrictMono fun p => (d.componentOrderedLegEquiv orders shuffle) ⟨B, p⟩",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  [inst_1 : (a : Label) → LinearOrder (Leg a)] (d : Combinatorics.VertexDiagram Leg S)\n  (orders : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartOrders)\n  (shuffle : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartShuffle)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts),\n  StrictMono fun p => (d.componentOrderedLegEquiv orders shuffle) ⟨B, p⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -169468,7 +169505,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) (orders : d.vertexGraph.componentPartitionOn.PartOrders)\n  (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle) (B : ↥d.vertexGraph.componentPartitionOn.parts)\n  (p : Σₗ (i : Fin (↑B).card), Leg ((d.restrictComponent ⋯).vertexLabel ((orders B) i))),\n  ((Combinatorics.VertexDiagram.orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle))\n            d).snd.partner\n      ((d.componentOrderedLegEquiv orders shuffle) ⟨B, p⟩) =\n    (d.componentOrderedLegEquiv orders shuffle)\n      ⟨B, ((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd.partner p⟩",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S)\n  (orders : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartOrders)\n  (shuffle : (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.PartShuffle)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.parts)\n  (p : Σₗ (i : Fin (↑B).card), Leg ((d.restrictComponent ⋯).vertexLabel ((orders B) i))),\n  ((Combinatorics.VertexDiagram.orderedDataEquiv\n              ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle))\n            d).snd.partner\n      ((d.componentOrderedLegEquiv orders shuffle) ⟨B, p⟩) =\n    (d.componentOrderedLegEquiv orders shuffle)\n      ⟨B, ((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd.partner p⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -183125,7 +183162,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (B : ↥d.vertexGraph.componentPartition.parts) (p : Fin (2 * (2 * S.card + E))),\n  SecondQuantization.Common.externalInsertionVertexOfLeg p ∈ ↑B ↔\n    SecondQuantization.Common.externalInsertionVertexOfLeg (d.pairing.partner p) ∈ ↑B",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (B : ↥d.vertexGraph.componentPartition.parts) (p : Fin (2 * (2 * S.card + E))),\n  Combinatorics.FiniteIndex.singletonBlockVertex p ∈ ↑B ↔\n    Combinatorics.FiniteIndex.singletonBlockVertex (d.pairing.partner p) ∈ ↑B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -183197,13 +183234,13 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPositionShuffle_apply"
     ],
     "dependencies": [
+      "Combinatorics.FiniteIndex.singletonBlockCongr_blockIndex",
+      "Combinatorics.FiniteIndex.singletonBlockCongr_singletonIndex",
+      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_external",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_interaction",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_slotEquiv_apply",
       "SecondQuantization.Common.externalInsertionFullSlotLegEquiv_mixedTimeAmbientPositionEquiv",
-      "SecondQuantization.Common.externalInsertionLegCongr_externalLeg",
-      "SecondQuantization.Common.externalInsertionLegCongr_interactionLeg",
-      "SecondQuantization.Common.externalInsertionLegCongr_standardize",
       "SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv_legPosition",
       "SecondQuantization.Common.interactionSector_subset"
     ],
@@ -183313,7 +183350,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S) (i : Fin (2 * (2 * T.card + E))),\n  SecondQuantization.Common.externalInsertionVertexOfLeg\n      ((SecondQuantization.Common.externalInsertionSupportLegEquiv h) (Sum.inl i)) =\n    (SecondQuantization.Common.supportVertexEquiv✝ h)\n      (Sum.inl (SecondQuantization.Common.externalInsertionVertexOfLeg i))",
+    "statement": "∀ {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S) (i : Fin (2 * (2 * T.card + E))),\n  Combinatorics.FiniteIndex.singletonBlockVertex\n      ((SecondQuantization.Common.externalInsertionSupportLegEquiv h) (Sum.inl i)) =\n    (SecondQuantization.Common.supportVertexEquiv✝ h) (Sum.inl (Combinatorics.FiniteIndex.singletonBlockVertex i))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -183335,10 +183372,8 @@
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart"
     ],
     "dependencies": [
-      "Combinatorics.subsetSumSdiffEquiv_inl_apply",
-      "SecondQuantization.Common.externalInsertionLeg_cases",
-      "SecondQuantization.Common.externalInsertionSupportLegEquiv_external",
-      "SecondQuantization.Common.externalInsertionSupportLegEquiv_left_interaction"
+      "Combinatorics.FiniteIndex.singletonBlock_cases",
+      "Combinatorics.subsetSumSdiffEquiv_inl_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -183360,7 +183395,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S) (i : (_ : ↥(S \\ T)) × Fin 4),\n  SecondQuantization.Common.externalInsertionVertexOfLeg\n      ((SecondQuantization.Common.externalInsertionSupportLegEquiv h) (Sum.inr i)) =\n    (SecondQuantization.Common.supportVertexEquiv✝ h) (Sum.inr i.fst)",
+    "statement": "∀ {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S) (i : (_ : ↥(S \\ T)) × Fin 4),\n  Combinatorics.FiniteIndex.singletonBlockVertex\n      ((SecondQuantization.Common.externalInsertionSupportLegEquiv h) (Sum.inr i)) =\n    (SecondQuantization.Common.supportVertexEquiv✝ h) (Sum.inr i.fst)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -183382,8 +183417,8 @@
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber.0.SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart"
     ],
     "dependencies": [
-      "SecondQuantization.Common.externalInsertionSupportLegEquiv_right_interaction",
-      "SecondQuantization.Common.externalInsertionVertexOfLeg_interactionLeg"
+      "Combinatorics.FiniteIndex.singletonBlockVertex_blockIndex",
+      "SecondQuantization.Common.externalInsertionSupportLegEquiv_right_interaction"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -183465,7 +183500,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_lt_iff"
     ],
     "dependencies": [
-      "SecondQuantization.Common.externalInsertionExternalLeg_val"
+      "Combinatorics.FiniteIndex.singletonIndex_val"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -183509,8 +183544,8 @@
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_lt_iff"
     ],
     "dependencies": [
-      "Combinatorics.univ_orderIsoOfFin_symm_val",
-      "SecondQuantization.Common.externalInsertionInteractionLeg_val"
+      "Combinatorics.FiniteIndex.blockIndex_val",
+      "Combinatorics.univ_orderIsoOfFin_symm_val"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -186771,7 +186806,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_eq_mul"
     ],
     "dependencies": [
-      "SecondQuantization.Common.externalInsertionLegCongr_standardize",
+      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
       "SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv_legPosition",
       "SecondQuantization.Common.externalInsertionSupportLegEquiv_external",
       "SecondQuantization.Common.externalInsertionSupportLegEquiv_left_interaction"
