@@ -60,6 +60,12 @@ def PairingOn.crossingCount {α : Type*} [Fintype α] [LinearOrder α] (pairing 
   ((pairing.pairs.product pairing.pairs).filter fun pairPair =>
     OrientedCrosses pairPair.1 pairPair.2).card
 
+/-- The crossing-weighted sum over all perfect pairings. No involutivity of `ζ` or
+symmetry of the ordered pair kernel is assumed. -/
+noncomputable def pairingSum {R : Type*} [CommSemiring R] (ζ : R)
+    (pv : Fin (2 * n) → Fin (2 * n) → R) : R :=
+  ∑ P : Pairing n, P.evaluation (ζ ^ P.crossingCount) pv
+
 /-- `crossingCount` as a `0`-or-`1` sum over all ordered normalized-pair pairs. -/
 theorem PairingOn.crossingCount_eq_sum_orientedCrosses {α : Type*} [Fintype α] [LinearOrder α]
     (pairing : PairingOn α) :

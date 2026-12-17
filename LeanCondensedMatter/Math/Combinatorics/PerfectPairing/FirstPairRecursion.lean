@@ -117,8 +117,7 @@ theorem moment_eq_pairing_sum_of_first_pair_recursion {α R : Type*} [CommSemiri
         ∑ j : Fin (2 * n + 1), ζ ^ (j : ℕ) * pairValue (C 0) (C j.succ) *
           moment n (fun i : Fin (2 * n) => C ((j.succAbove i).succ))) :
     ∀ (n : ℕ) (C : Fin (2 * n) → α), Admissible n C →
-      moment n C =
-        ∑ P : Pairing n, ζ ^ P.crossingCount * ∏ pr ∈ P.pairs, pairValue (C pr.1) (C pr.2) := by
+      moment n C = pairingSum ζ (fun a b => pairValue (C a) (C b)) := by
   intro n
   induction n with
   | zero =>
@@ -126,19 +125,18 @@ theorem moment_eq_pairing_sum_of_first_pair_recursion {α R : Type*} [CommSemiri
     letI : Unique (Pairing 0) := {
       default := PairingOn.ofPartner (Equiv.refl (Fin 0)) ⟨fun i => i.elim0, fun i => i.elim0⟩
       uniq := fun _ => PairingOn.ext (Equiv.ext fun i => i.elim0) }
-    rw [moment_zero, Fintype.sum_unique]
+    rw [moment_zero, pairingSum, Fintype.sum_unique, PairingOn.evaluation]
     simp [PairingOn.crossingCount, PairingOn.pairs]
   | succ m ih =>
     intro C hAdm
-    rw [moment_succ m C hAdm]
-    rw [Pairing.sum_eq_sum_sum_insertFirstPair
-      (fun pairing : Pairing (m + 1) => ζ ^ pairing.crossingCount *
-        ∏ pr ∈ pairing.pairs, pairValue (C pr.1) (C pr.2))]
+    rw [moment_succ m C hAdm, pairingSum, Pairing.sum_eq_sum_sum_insertFirstPair]
     refine Finset.sum_congr rfl fun j _ => ?_
     have hIH := ih (fun i : Fin (2 * m) => C ((j.succAbove i).succ)) (admissible_erase m C hAdm j)
-    rw [hIH, Finset.mul_sum]
+    rw [hIH, pairingSum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun Q _ => ?_
-    set P := Q.insertFirstPair j.succ (Fin.succ_ne_zero j) with hP
+    let P := Q.insertFirstPair j.succ (Fin.succ_ne_zero j)
+    simp only [PairingOn.evaluation]
+    change _ = ζ ^ P.crossingCount * _
     have hPe : P.eraseZeroPair = Q :=
       Q.eraseZeroPair_insertFirstPair j.succ (Fin.succ_ne_zero j)
     have hP0 : P.partner 0 = j.succ :=
@@ -147,13 +145,10 @@ theorem moment_eq_pairing_sum_of_first_pair_recursion {α R : Type*} [CommSemiri
       rw [P.pow_crossingCount_eraseZeroPair ζ hζ, hPe,
         Pairing.interveningPositionCount, hP0]
       rfl
-    have hpred : (P.partner 0).pred (P.partner_ne 0) = j := by
-      apply Fin.succ_injective
-      rw [Fin.succ_pred, hP0]
     have heraseiso : ∀ pr : Fin (2 * m), (P.eraseZeroOrderIso pr : Fin (2 * (m + 1))) =
         (j.succAbove pr).succ := by
       intro pr
-      rw [Pairing.eraseZeroOrderIso, deletedPositionsOrderIso_apply, hpred]
+      simp only [Pairing.eraseZeroOrderIso, deletedPositionsOrderIso_apply, hP0, Fin.pred_succ]
     rw [hweight, P.prod_pairs_eq_firstPair_mul, hPe]
     simp only [heraseiso, Pairing.firstPair, hP0]
     exact mul_mul_mul_comm _ _ _ _

@@ -1,4 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPairRecursion
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.EraseIdxOfFn
 
@@ -107,19 +108,16 @@ sum on every admissible even operator family. -/
 theorem bloch_de_dominicis (data : ExpectationPairingRecursion Operator s) :
     ∀ (n : ℕ) (C : Fin (2 * n) → Operator), data.admissible n C →
       data.expectation (List.ofFn C) =
-        ∑ pairing : Pairing n,
-          pairing.weight s *
-            ∏ pr ∈ pairing.pairs, data.pairValue (C pr.1) (C pr.2) := by
+        pairingSum (s.zetaInt : ℂ) (fun a b => data.pairValue (C a) (C b)) := by
   intro n C hC
   have hζ : (s.zetaInt : ℂ) * (s.zetaInt : ℂ) = 1 := by
     exact_mod_cast s.zeta_sq
-  have h := moment_eq_pairing_sum_of_first_pair_recursion
+  exact moment_eq_pairing_sum_of_first_pair_recursion
     (s.zetaInt : ℂ) hζ
     (fun n C => data.expectation (List.ofFn C))
     data.pairValue data.admissible
     (fun C => by simpa only [List.ofFn_zero] using data.expectation_nil)
     data.admissible_erase data.expectation_succ n C hC
-  simpa only [PairingOn.weight] using h
 
 /-- Wick expansion on a finite ordered set of operator positions. An increasing
 enumeration preserves both the order within each contraction and the crossing
@@ -131,7 +129,7 @@ theorem bloch_de_dominicis_orderIso (data : ExpectationPairingRecursion Operator
     data.expectation (List.ofFn (fun i => C (e.toEquiv i))) =
       ∑ p : PairingOn α, p.evaluation (p.weight s)
         (fun a b => data.pairValue (C a) (C b)) := by
-  rw [data.bloch_de_dominicis n _ hC]
+  rw [data.bloch_de_dominicis n _ hC, pairingSum]
   refine Fintype.sum_equiv (PairingOn.transportEquiv e.toEquiv).symm _ _ fun p => ?_
   exact (PairingOn.evaluation_pow_crossingCount_transport_eq_of_strictMono
     (s.zetaInt : ℂ) p e.toEquiv e.strictMono (fun a b => data.pairValue (C a) (C b))).symm

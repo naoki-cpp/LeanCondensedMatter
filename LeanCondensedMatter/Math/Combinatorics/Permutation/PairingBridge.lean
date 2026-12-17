@@ -2,6 +2,7 @@ import Mathlib.GroupTheory.OrderOfElement
 import LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign
 import Mathlib.Data.Matrix.Basic
 import Mathlib.Logic.Equiv.Prod
@@ -11,8 +12,8 @@ set_option linter.style.header false
 /-!
 # Exchange-weighted pairing to permutation reduction
 
-This module owns the crossing-weighted perfect-pairing sum and the parity-sensitive bridge into the
-generic permutation backend. The permutation sum itself is owned by
+This module reduces the crossing-weighted sum from `PerfectPairing.Crossing` to the generic
+permutation backend. The permutation sum itself is owned by
 `Permutation.ConnectedDecomposition`, where arbitrary-`ζ` cycle weights factor over orbit blocks and
 feed the generic cumulant machinery.
 
@@ -28,7 +29,6 @@ specialize the generic permutation sum locally.
 
 The public surface owned here is intentionally small:
 
-* `pairingSum ζ` — the crossing-weighted sum over perfect pairings;
 * `exchangeMatrix ζ` — the side-oriented pair-value matrix;
 * `sideSplittingWeight ζ` — the global factor fixed by the chosen side splitting;
 * `pairingSum_eq_permutationSum_of_inl_vanishing` — the one pairing-to-permutation reduction.
@@ -40,11 +40,6 @@ is private implementation detail.
 namespace Combinatorics
 
 variable {m n : ℕ}
-
-/-- The exchange-weighted sum over all perfect pairings. -/
-noncomputable def pairingSum {R : Type*} [CommSemiring R] (ζ : R)
-    (pv : Fin (2 * n) → Fin (2 * n) → R) : R :=
-  ∑ P : Pairing n, P.evaluation (ζ ^ P.crossingCount) pv
 
 /-- Interpret an integer unit `±1` as the corresponding parity exchange weight `1` or `ζ`.
 This is private because sign transport is only an implementation device for the pairing bridge. -/
