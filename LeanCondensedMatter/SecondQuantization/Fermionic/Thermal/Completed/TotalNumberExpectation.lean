@@ -1,4 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
+import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonicalSectorDecomposition
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
@@ -68,7 +69,8 @@ theorem hasSum_grandCanonicalGibbsDensityOperator_totalNumber_diagonal
         inner ℂ (Common.completedBasisState n)
           ((Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).op
             (completedTotalNumberOperator
-              ⟨Common.completedBasisState n, completedBasisState_mem_completedTotalNumberDomain n⟩)))
+              ⟨Common.completedBasisState n,
+                Common.completedBasisState_mem_completedDiagonalDomain _ n⟩)))
       (Common.grandCanonicalParticleNumberExpectation (Config := Occupation Mode) ε β μ : ℂ) := by
   have hcast :=
     (Common.hasSum_grandCanonicalParticleNumberExpectation
