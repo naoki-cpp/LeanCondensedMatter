@@ -1,4 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
+import LeanCondensedMatter.Math.Combinatorics.Order.Finite
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
@@ -20,8 +22,8 @@ Unlike restricting the components of a pre-existing diagram, this construction
 starts from the external source partition and an independent interaction-slot
 assignment. It is statistics-independent.
 
-The coordinate equivalences use the source partition and the existing family
-slot shuffle directly. No separate layout object is introduced.
+The vertex assignment only uses the source partition and interaction owners.
+Even cardinality is required for the flattened Wick legs, not for the assignment.
 -/
 
 namespace SecondQuantization
@@ -38,6 +40,11 @@ def ExternalInsertion.interactionBlock
     (B : ι) : Finset (Fin N) :=
   S.filter (fun v => (σ.slotEquiv.symm v).1 = B)
 
+/-- Each retained interaction slot has the owner specified by the ambient shuffle. -/
+def ExternalInsertion.interactionOwner
+    {ι : Type*} {size : ι → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    (v : ↥S) : ι := (σ.slotEquiv.symm v.1).1
+
 /-- Canonical increasing external source slots, grouped by a partition into
 independent even-sized blocks. -/
 noncomputable def ExternalInsertion.sourceEquiv
@@ -50,22 +57,7 @@ noncomputable def ExternalInsertion.sourceEquiv
   refine ((Equiv.subtypeUnivEquiv
     (fun e : Fin (2 * E) => Finset.mem_univ e)).symm.trans
       π.equivSigmaParts).trans ?_
-  exact Equiv.sigmaCongrRight (fun B =>
-    ((B.1.orderIsoOfFin
-      (Nat.two_mul_div_two_of_even (heven B)).symm).symm).toEquiv)
-
-/-- The inverse block source equivalence is the canonical increasing
-enumeration of the partition block. In particular, component restriction
-does not introduce an additional permutation of the fermionic source legs. -/
-theorem ExternalInsertion.sourceEquiv_symm_apply
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
-    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
-    (B : π.parts)
-    (i : Fin (2 * ((B : Finset (Fin (2 * E))).card / 2))) :
-    (ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩ =
-      ((B.1.orderIsoOfFin
-        (Nat.two_mul_div_two_of_even (heven B)).symm) i).1 := by
-  rfl
+  exact Equiv.sigmaCongrRight fun B => (B.1.evenOrderIso (heven B)).symm.toEquiv
 
 /-- Any assignment of interaction vertices to external blocks partitions
 the interaction sector exactly, including empty local interaction sectors. -/
@@ -75,12 +67,11 @@ noncomputable def ExternalInsertion.interactionEquiv
     ↥S ≃ Σ B : ι, ↥((ExternalInsertion.interactionBlock σ) S B) := by
   classical
   exact Combinatorics.equivSigmaSubfinsets S
-    (fun v => (σ.slotEquiv.symm v.1).1) ((ExternalInsertion.interactionBlock σ) S)
+    (ExternalInsertion.interactionOwner σ S) (ExternalInsertion.interactionBlock σ S)
     (fun _ _ hv => (Finset.mem_filter.mp hv).1)
     (fun B v => by
-      simp only [ExternalInsertion.interactionBlock, Finset.mem_filter, v.2, true_and])
-
-
+      simp only [ExternalInsertion.interactionBlock, ExternalInsertion.interactionOwner,
+        Finset.mem_filter, v.2, true_and])
 
 section
 
@@ -110,20 +101,11 @@ noncomputable def ExternalInsertion.vertexEquiv (S : Finset (Fin N)) :
   FiniteIndex.singletonBlockFamilyVertexEquiv (ExternalInsertion.sourceEquiv π heven)
     (ExternalInsertion.interactionEquiv σ S)
 
-@[simp]
-theorem ExternalInsertion.vertexEquiv_external (S : Finset (Fin N))
-    (e : Fin (2 * E)) :
-    (ExternalInsertion.vertexEquiv π heven σ) S (Sum.inl e) =
-      ⟨((ExternalInsertion.sourceEquiv π heven) e).1, Sum.inl ((ExternalInsertion.sourceEquiv π heven) e).2⟩ := by
-  rfl
-
-@[simp]
-theorem ExternalInsertion.vertexEquiv_interaction (S : Finset (Fin N))
-    (v : ↥S) :
-    (ExternalInsertion.vertexEquiv π heven σ) S (Sum.inr v) =
-      ⟨((ExternalInsertion.interactionEquiv σ) S v).1,
-        Sum.inr ((ExternalInsertion.interactionEquiv σ) S v).2⟩ := by
-  rfl
+/-- The first coordinate is the external block owner, independently of local order. -/
+theorem ExternalInsertion.vertexEquiv_fst (S : Finset (Fin N)) (v : ExternalInsertionVertex E S) :
+    (ExternalInsertion.vertexEquiv π heven σ S v).1 =
+      externalBlockOwner π (ExternalInsertion.interactionOwner σ S) v := by
+  cases v <;> rfl
 
 /-- An independently assigned local external leg is embedded at its
 original ambient source slot, in increasing source-partition order. -/
@@ -169,11 +151,7 @@ theorem ExternalInsertion.blockLegEmbedding_strictMono (S : Finset (Fin N))
   refine FiniteIndex.singletonBlockMap_strictMono (r := 2) hTS
     (fun p => ((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, p⟩)
     (fun e => (ExternalInsertion.sourceEquiv π heven).symm ⟨B, e⟩) ?_ ?_ ?_
-  · intro e f hef
-    change (ExternalInsertion.sourceEquiv π heven).symm ⟨B, e⟩ < (ExternalInsertion.sourceEquiv π heven).symm ⟨B, f⟩
-    rw [(ExternalInsertion.sourceEquiv_symm_apply π heven) B e, (ExternalInsertion.sourceEquiv_symm_apply π heven) B f]
-    exact (B.1.orderIsoOfFin
-      (Nat.two_mul_div_two_of_even (heven B)).symm).strictMono hef
+  · exact fun _ _ h => (B.1.evenOrderIso (heven B)).strictMono h
   · exact (ExternalInsertion.legEquiv_symm_externalLeg π heven σ) S B
   · intro v l
     rw [(ExternalInsertion.legEquiv_symm_interactionLeg π heven σ) S B v l]
@@ -189,48 +167,6 @@ theorem ExternalInsertion.vertexEquiv_vertexOfLeg (S : Finset (Fin N))
         (FiniteIndex.singletonBlockVertex (r := 2)) ((ExternalInsertion.legEquiv π heven σ) S leg).2⟩ :=
   FiniteIndex.singletonBlockFamilyVertexEquiv_vertex
     (ExternalInsertion.sourceEquiv π heven) (ExternalInsertion.interactionEquiv σ S) leg
-
-/-- The block selected by the increasing source-slot equivalence is
-precisely the part of the prescribed partition containing that source. -/
-@[simp]
-theorem ExternalInsertion.sourceEquiv_fst (e : Fin (2 * E)) :
-    (((ExternalInsertion.sourceEquiv π heven) e).1 : Finset (Fin (2 * E))) =
-      π.part e := by
-  rfl
-
-open Classical in
-/-- The ordinary partition of all vertices prescribed by the external blocks
-and their interaction fibers. The partition is independent of the labels and pairings. -/
-noncomputable def ExternalInsertion.vertexPartition (S : Finset (Fin N)) :
-    Finpartition (Finset.univ : Finset (ExternalInsertionVertex E S)) :=
-  Finpartition.ofSetoid {
-    r := fun v w => ((ExternalInsertion.vertexEquiv π heven σ) S v).1 = ((ExternalInsertion.vertexEquiv π heven σ) S w).1
-    iseqv := ⟨fun _ => rfl, fun h => h.symm, fun h k => h.trans k⟩
-  }
-
-/-- The prescribed partition is the fiber partition of the vertex coordinates. -/
-theorem ExternalInsertion.mem_vertexPartition_part (S : Finset (Fin N))
-    (v w : ExternalInsertionVertex E S) :
-    w ∈ ((ExternalInsertion.vertexPartition π heven σ) S).part v ↔
-      ((ExternalInsertion.vertexEquiv π heven σ) S v).1 = ((ExternalInsertion.vertexEquiv π heven σ) S w).1 := by
-  classical
-  unfold ExternalInsertion.vertexPartition
-  rw [Finpartition.mem_part_ofSetoid_iff_rel]
-  rfl
-
-/-- The external projection of a prescribed full vertex block is exactly
-the external partition block containing the same vertex. -/
-theorem ExternalInsertion.vertexPartition_part_toLeft (S : Finset (Fin N))
-    (v : ExternalInsertionVertex E S) :
-    (((ExternalInsertion.vertexPartition π heven σ) S).part v).toLeft =
-      (((ExternalInsertion.vertexEquiv π heven σ) S v).1 : Finset (Fin (2 * E))) := by
-  classical
-  ext e
-  rw [Finset.mem_toLeft, (ExternalInsertion.mem_vertexPartition_part π heven σ),
-    (ExternalInsertion.vertexEquiv_external π heven σ)]
-  change ((ExternalInsertion.vertexEquiv π heven σ) S v).1 = ((ExternalInsertion.sourceEquiv π heven) e).1 ↔ _
-  rw [eq_comm, Subtype.ext_iff, (ExternalInsertion.sourceEquiv_fst π heven)]
-  exact π.part_eq_iff_mem ((ExternalInsertion.vertexEquiv π heven σ) S v).1.2
 
 /-- Assemble the labelled diagrams using the disjoint union of their pairings
 in the canonical leg coordinates. -/
@@ -268,7 +204,7 @@ theorem ExternalInsertion.componentPartition_assembleDiagram
         (B.1.card / 2) N (ExternalInsertion.interactionBlock σ S B))
     (hconnected : ∀ B, (F B).vertexGraph.Preconnected) :
     (ExternalInsertion.assembleDiagram π heven σ S F).vertexGraph.componentPartition =
-      ExternalInsertion.vertexPartition π heven σ S := by
+      assignedVertexPartition π (ExternalInsertion.interactionOwner σ S) := by
   let d := ExternalInsertion.assembleDiagram π heven σ S F
   let e := ExternalInsertion.legEquiv π heven σ S
   let v := ExternalInsertion.vertexEquiv π heven σ S
@@ -285,7 +221,8 @@ theorem ExternalInsertion.componentPartition_assembleDiagram
   ext b
   change b ∈ d.vertexGraph.componentBlock a ↔ _
   rw [d.vertexGraph.mem_componentBlock, d.vertexGraph.reachable_comm,
-    hreach, ExternalInsertion.mem_vertexPartition_part π heven σ]
+    hreach, mem_assignedVertexPartition_part]
+  simp only [v, ExternalInsertion.vertexEquiv_fst]
 
 /-- The assembled external field labels are exactly the independently
 specified block labels in their canonical increasing source order. -/

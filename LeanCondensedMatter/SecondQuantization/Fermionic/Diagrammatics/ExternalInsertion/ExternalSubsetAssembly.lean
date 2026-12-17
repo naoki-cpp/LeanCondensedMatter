@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ConnectedAssembly
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentSign
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson
@@ -78,8 +79,8 @@ theorem ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
   let S : Finset (Fin n) := Finset.univ
   let d : ExternalInsertionWickDiagram Mode E n := (ExternalInsertion.assembleDiagram π heven σ) S F
   have hfull := ExternalInsertion.componentPartition_assembleDiagram π heven σ S F hconnected
-  have hVac := ExternalInsertion.hasNoVacuumComponent_of_partition_eq π heven σ S d.vertexGraph hfull
-  have hpart := ExternalInsertion.externalComponentPartition_eq π heven σ S d.vertexGraph hfull
+  have hVac := hasNoVacuumComponent_of_assignedVertexPartition π _ d.vertexGraph hfull
+  have hpart := ((componentPartition_eq_assignedVertexPartition_iff π _ d.vertexGraph).mp hfull).1
   let reindex : d.vertexGraph.componentPartition.parts ≃ π.parts :=
     (vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac).trans
       (Equiv.subtypeEquivRight (fun _ => by rw [hpart]))
@@ -100,7 +101,7 @@ theorem ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
       change (reindex.symm B).1.toLeft = B.1
       rw [← hblock, Equiv.apply_symm_apply]
     have hsector : interactionSector C.1 = (ExternalInsertion.interactionBlock σ) S B :=
-      (ExternalInsertion.componentInteractionSector_eq π heven σ) S d hfull C B hB
+      ExternalInsertion.componentInteractionSector_eq π σ S d.vertexGraph hfull C B hB
     have hcount : d.externalPairCount C = B.1.card / 2 :=
       congrArg (fun t : Finset (Fin (2 * E)) => t.card / 2) hB
     refine sum_orderedDysonAmplitude_slotCongr_eq
@@ -109,7 +110,8 @@ theorem ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
       (fun i => externalTime ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩))
       ε β g hcount hsector ?_ ?_ ?_ ?_
     · intro i
-      exact (ExternalInsertion.componentExternalFamily_eq π heven S d C B hB d.externalLabel i).trans
+      exact (Finset.restrictEvenOrder_eq_of_eq d.externalLabel (d.externalSector_card_even C)
+        (heven B) hB i).trans
         (ExternalInsertion.assembleDiagram_externalLabel π heven σ S F B i)
     · intro v
       exact ExternalInsertion.assembleDiagram_vertexLabel π heven σ S F B v
@@ -119,7 +121,7 @@ theorem ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
       simp only [d, ExternalInsertion.assembleDiagram_pairing]
       rw [Combinatorics.PairingOn.sigmaCongrRight_transport_partner]
     · intro i
-      exact ExternalInsertion.componentExternalFamily_eq π heven S d C B hB externalTime i
+      exact Finset.restrictEvenOrder_eq_of_eq externalTime (d.externalSector_card_even C) (heven B) hB i
   let blockOrder := Fintype.equivFin d.vertexGraph.componentPartition.parts
   change (∑ order, d.orderedDysonAmplitude ε β g externalTime order) = _
   rw [d.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals
