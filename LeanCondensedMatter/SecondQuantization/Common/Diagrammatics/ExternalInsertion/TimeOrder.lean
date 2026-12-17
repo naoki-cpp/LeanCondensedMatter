@@ -74,6 +74,14 @@ private theorem externalInsertionTimedEventBeforeOrEqual_iff {E n : ℕ}
   simp [externalInsertionTimedEventBeforeOrEqual, externalInsertionTimedEventKey,
     Prod.Lex.toLex_le_toLex]
 
+private theorem externalInsertionTimedEventBeforeOrEqual_iff_of_rank {E n : ℕ}
+    (times : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (a b : Fin (2 * E) ⊕ Fin n)
+    (h : externalInsertionTimedEventRank a ≤ externalInsertionTimedEventRank b) :
+    externalInsertionTimedEventBeforeOrEqual times σ a b ↔
+      ¬ Sum.elim times σ a < Sum.elim times σ b := by
+  rw [externalInsertionTimedEventBeforeOrEqual_iff, and_iff_left h, not_lt,
+    le_iff_lt_or_eq, eq_comm]
+
 instance {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     Std.Total (externalInsertionTimedEventBeforeOrEqual externalTime σ) :=
   ⟨fun a b => le_total (externalInsertionTimedEventKey externalTime σ a)
@@ -103,6 +111,25 @@ noncomputable def orderedExternalInsertionTimedEvents {E n : ℕ}
     (externalInsertionTimedEventBeforeOrEqual externalTime σ)
     (canonicalExternalInsertionTimedEvents E n)
 
+-- Weak descent suffices: ties between interactions are already in canonical rank order.
+open Classical in
+private theorem orderedExternalInsertionTimedEvents_of_antitone {E n : ℕ}
+    (times : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (hσ : Antitone σ) :
+    orderedExternalInsertionTimedEvents times σ =
+      (List.ofFn Sum.inl).foldr
+        (List.orderedInsert (externalInsertionTimedEventBeforeOrEqual times σ))
+        (List.ofFn Sum.inr) := by
+  have hs : (List.ofFn Sum.inr).Pairwise (externalInsertionTimedEventBeforeOrEqual times σ) :=
+    List.pairwise_ofFn.mpr fun _ _ hij =>
+      (externalInsertionTimedEventBeforeOrEqual_iff_of_rank times σ _ _
+        (Nat.add_le_add_left hij.le _)).2 (not_lt.mpr (hσ hij.le))
+  rw [orderedExternalInsertionTimedEvents, canonicalExternalInsertionTimedEvents, List.ofFn_add]
+  change List.insertionSort (externalInsertionTimedEventBeforeOrEqual times σ)
+    ((List.ofFn fun e : Fin (2 * E) => finSumFinEquiv.symm (Fin.castAdd n e)) ++ _) = _
+  simp only [finSumFinEquiv_symm_apply_castAdd, finSumFinEquiv_symm_apply_natAdd,
+    List.insertionSort, List.foldr_append]
+  rw [← List.insertionSort, hs.insertionSort_eq]
+
 /-- The two fixed external times in their canonical external-event order. -/
 def twoPointExternalTimes (τ τ' : ℝ) : Fin 2 → ℝ :=
   fun e => if e = 0 then τ else τ'
@@ -121,13 +148,9 @@ theorem orderedExternalInsertionTimedEvents_two_zero (τ τ' : ℝ) (σ : Fin 0 
     orderedExternalInsertionTimedEvents (E := 1) (twoPointExternalTimes τ τ') σ =
       if τ < τ' then [Sum.inl 1, Sum.inl 0] else [Sum.inl 0, Sum.inl 1] := by
   classical
-  have hrank : externalInsertionTimedEventRank (E := 1) (n := 0) (Sum.inl 0) ≤
-      externalInsertionTimedEventRank (E := 1) (n := 0) (Sum.inl 1) := by decide
   have hrel : externalInsertionTimedEventBeforeOrEqual (E := 1) (twoPointExternalTimes τ τ')
-      σ (Sum.inl 0) (Sum.inl 1) ↔ ¬ τ < τ' := by
-    rw [externalInsertionTimedEventBeforeOrEqual_iff]
-    change τ' < τ ∨ (τ = τ' ∧ _) ↔ ¬ τ < τ'
-    rw [and_iff_left hrank, not_lt, le_iff_lt_or_eq, eq_comm]
+      σ (Sum.inl 0) (Sum.inl 1) ↔ ¬ τ < τ' :=
+    externalInsertionTimedEventBeforeOrEqual_iff_of_rank (E := 1) _ σ _ _ (by decide)
   have hcanonical : canonicalExternalInsertionTimedEvents 1 0 = [Sum.inl 0, Sum.inl 1] := by
     decide
   by_cases h : τ < τ' <;>
@@ -217,13 +240,9 @@ theorem orderedExternalInsertionTimedEvents_two_eq_cut {n : ℕ}
     Nat.add_sub_of_le (intervalIntegral.orderedSimplexAboveCutCount_antitone hcd σ)
   -- An external event precedes exactly the suffix at or below its cut, including ties.
   have hcut (e : Fin 2) (i : Fin n) : R (Sum.inl e) (Sum.inr i) ↔ count e ≤ i.val := by
-    have hrank : externalInsertionTimedEventRank (E := 1) (n := n) (Sum.inl e) ≤
-        externalInsertionTimedEventRank (E := 1) (Sum.inr i) := by
-      exact e.isLt.le.trans (Nat.le_add_right _ i.val)
-    unfold R count
-    rw [externalInsertionTimedEventBeforeOrEqual_iff, and_iff_left hrank, ← not_lt,
-      intervalIntegral.lt_orderedSimplexAboveCutCount_iff _ σ hσ i, not_lt, le_iff_lt_or_eq]
-    exact or_congr Iff.rfl eq_comm
+    exact (externalInsertionTimedEventBeforeOrEqual_iff_of_rank (E := 1) (twoPointExternalTimes d c)
+      σ (.inl e) (.inr i) (e.isLt.le.trans (Nat.le_add_right _ i.val))).trans
+      ((not_congr (intervalIntegral.lt_orderedSimplexAboveCutCount_iff _ σ hσ i).symm).trans not_lt)
   have hsplit (e : Fin 2) :
       (∀ x ∈ l.take (count e), ¬ R (Sum.inl e) x) ∧
       (∀ x ∈ l.drop (count e), R (Sum.inl e) x) := by
@@ -245,24 +264,15 @@ theorem orderedExternalInsertionTimedEvents_two_eq_cut {n : ℕ}
     cases v with
     | nil => simp
     | cons y ys => simp [hv y (by simp)]
-  have hl : l.Pairwise R :=
-    List.pairwise_ofFn.mpr fun _ _ hij =>
-      (externalInsertionTimedEventBeforeOrEqual_iff _ σ _ _).2 (.inl (hσ hij))
-  have hcanonical : canonicalExternalInsertionTimedEvents 1 n = a :: b :: l := by
-    rw [canonicalExternalInsertionTimedEvents, List.ofFn_add]
-    change (List.ofFn fun e : Fin 2 => finSumFinEquiv.symm (Fin.castAdd n e)) ++ _ = _
-    simp only [finSumFinEquiv_symm_apply_castAdd, finSumFinEquiv_symm_apply_natAdd]
-    rfl
-  have hab : R a b := by
-    unfold R
-    rw [externalInsertionTimedEventBeforeOrEqual_iff]
-    change c < d ∨ d = c ∧ _
-    exact (lt_or_eq_of_le hcd).imp_right fun h => ⟨h.symm, Nat.zero_le _⟩
+  have hab : R a b :=
+    (externalInsertionTimedEventBeforeOrEqual_iff_of_rank (E := 1) (twoPointExternalTimes d c)
+      σ a b (Nat.zero_le _)).2 (not_lt.mpr hcd)
   -- Insert event 1 first. Event 0 still cuts at k, even when c = d.
   have hb := hinsert b _ _ (hsplit 1).1 (hsplit 1).2
   rw [List.take_append_drop, ← hsum, List.take_add, List.append_assoc] at hb
-  rw [orderedExternalInsertionTimedEvents, hcanonical, List.insertionSort_cons,
-    List.insertionSort_cons, hl.insertionSort_eq, hb]
+  rw [orderedExternalInsertionTimedEvents_of_antitone _ σ hσ.antitone]
+  change List.orderedInsert R a (List.orderedInsert R b l) = _
+  rw [hb]
   apply hinsert a _ _ (hsplit 0).1
   rw [List.forall_mem_append, List.forall_mem_cons, ← List.drop_drop]
   exact ⟨fun x hx => (hsplit 0).2 x (List.mem_of_mem_take hx), hab,
@@ -391,34 +401,6 @@ private theorem externalInsertionMixedTimeOrderedAtomicLegs_map
   unfold externalInsertionTimedEventAtomicLegs
   cases event <;> rw [List.map_ofFn] <;> rfl
 
-/-- On the strictly ordered vacuum-only time chamber, mixed atomic legs are
-listed in the canonical flattened quartic-leg order. -/
-private theorem externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti
-    {n : ℕ} (σ : Fin n → ℝ) (hσ : StrictAnti σ) :
-    externalInsertionMixedTimeOrderedAtomicLegs (E := 0)
-        (Fin.elim0 : Fin 0 → ℝ) σ =
-      List.ofFn (fun q : Fin (2 * (2 * n)) =>
-        (Sum.inr
-          ((Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).1,
-            (Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).2) : Fin 0 ⊕ (Fin n × Fin 4))) := by
-  classical
-  have horder : orderedExternalInsertionTimedEvents (E := 0) (Fin.elim0 : Fin 0 → ℝ) σ =
-      List.ofFn (fun i : Fin n => (Sum.inr i : (Fin (2 * 0) ⊕ Fin n))) := by
-    rw [orderedExternalInsertionTimedEvents, canonicalExternalInsertionTimedEvents, List.ofFn_add]
-    simp only [List.ofFn_zero, List.nil_append, finSumFinEquiv_symm_apply_natAdd]
-    apply List.Pairwise.insertionSort_eq
-    rw [List.pairwise_ofFn]
-    intro i j hij
-    exact (externalInsertionTimedEventBeforeOrEqual_iff (E := 0) Fin.elim0 σ
-      (.inr i) (.inr j)).2 (.inl (hσ hij))
-  rw [externalInsertionMixedTimeOrderedAtomicLegs, horder, List.flatMap_def, List.map_ofFn]
-  let g : Fin n → Fin 4 → Fin 0 ⊕ (Fin n × Fin 4) :=
-    fun i j => Sum.inr (i, j)
-  change (List.ofFn (fun i : Fin n => List.ofFn (g i))).flatten =
-    List.ofFn (Combinatorics.FiniteIndex.evenBlockFamily 2 g)
-  exact (Combinatorics.FiniteIndex.ofFn_blockEquiv
-    (show 2 * (2 * n) = n * 4 by omega) g).symm
-
 /-- The mixed-time atomic leg enumeration agrees with the event-level
 flattened list. This is the interface needed to identify products of full
 time-ordered vertices with products of their individual atomic fields. -/
@@ -525,7 +507,12 @@ theorem externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_st
             (Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).2))) := by
   have h := externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position
     (E := 0) (Fin.elim0 : Fin 0 → ℝ) σ
-  rw [externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti σ hσ,
+  rw [externalInsertionMixedTimeOrderedAtomicLegs,
+    orderedExternalInsertionTimedEvents_of_antitone _ σ hσ.antitone,
+    List.ofFn_zero, List.foldr_nil, List.flatMap_def, List.map_ofFn] at h
+  let g : Fin n → Fin 4 → Fin 0 ⊕ (Fin n × Fin 4) := fun i j => Sum.inr (i, j)
+  change (List.ofFn fun i => List.ofFn (g i)).flatten.Pairwise _ at h
+  rw [← Combinatorics.FiniteIndex.ofFn_blockEquiv (show 2 * (2 * n) = n * 4 by omega) g,
     List.pairwise_ofFn] at h
   exact h
 
