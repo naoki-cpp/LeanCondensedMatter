@@ -2,6 +2,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import Mathlib.Tactic.Ring
+import Mathlib.Topology.Order.LeftRightLim
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 
 set_option linter.style.header false
@@ -61,6 +62,51 @@ theorem grandCanonicalFreeGreenFunction_eq
       generalize Common.thermalOccupation .fermion (fun k => ε k - μ) β i = f
       ring
     · simp [hij, Ne.symm hij]
+
+open Filter Topology
+
+/-- For the ordered pair (annihilator, creator), the symmetric equal-time value
+is exactly halfway between its left and right limits. No thermal-seam limit is taken.
+Compare Granath et al., arXiv:1103.3516, p. 3, immediately before Eq. (1). -/
+theorem grandCanonicalFreeGreenFunction_equalTime_limits (ε : Mode → ℝ)
+    (β μ : ℝ) (i j : Mode) (τ : ℝ) :
+    let G := fun t => grandCanonicalFreeGreenFunction ε β μ i j t τ
+    let halfContact : ℂ := if i = j then (2 : ℂ)⁻¹ else 0
+    Tendsto G (𝓝[<] τ) (𝓝 (G τ + halfContact)) ∧
+      Tendsto G (𝓝[>] τ) (𝓝 (G τ - halfContact)) := by
+  dsimp only
+  by_cases h : i = j
+  · subst j
+    let f : ℂ := Common.thermalOccupation .fermion (fun k => ε k - μ) β i
+    have hphase (c : ℂ) :
+        Tendsto (fun t : ℝ => Complex.exp (-(t - τ : ℝ) * (ε i : ℂ)) * c) (𝓝 τ) (𝓝 c) := by
+      have hc : Continuous (fun t : ℝ => Complex.exp (-(t - τ : ℝ) * (ε i : ℂ)) * c) := by
+        fun_prop
+      simpa using hc.tendsto τ
+    simp only [grandCanonicalFreeGreenFunction_eq, ite_true, lt_self_iff_false,
+      ite_false, sub_self, Complex.ofReal_zero, neg_zero, zero_mul, Complex.exp_zero, one_mul]
+    change Tendsto _ _ (𝓝 (f - (2 : ℂ)⁻¹ + (2 : ℂ)⁻¹)) ∧
+      Tendsto _ _ (𝓝 (f - (2 : ℂ)⁻¹ - (2 : ℂ)⁻¹))
+    rw [sub_add_cancel, show f - (2 : ℂ)⁻¹ - (2 : ℂ)⁻¹ = f - 1 by ring]
+    constructor
+    · refine ((hphase f).mono_left nhdsWithin_le_nhds).congr' ?_
+      filter_upwards [self_mem_nhdsWithin] with t (ht : t < τ)
+      simp [ht, ht.not_gt, f]
+    · refine ((hphase (f - 1)).mono_left nhdsWithin_le_nhds).congr' ?_
+      filter_upwards [self_mem_nhdsWithin] with t (ht : τ < t)
+      simp [ht, f]
+  · simp [grandCanonicalFreeGreenFunction_eq, h]
+
+/-- The right-minus-left jump of the free H-picture propagator is minus the
+Kronecker delta, independent of the mode energies, Gibbs weights and chemical potential. -/
+theorem grandCanonicalFreeGreenFunction_equalTime_jump (ε : Mode → ℝ)
+    (β μ : ℝ) (i j : Mode) (τ : ℝ) :
+    let G := fun t => grandCanonicalFreeGreenFunction ε β μ i j t τ
+    Function.rightLim G τ - Function.leftLim G τ = if i = j then -1 else 0 := by
+  obtain ⟨hl, hr⟩ := grandCanonicalFreeGreenFunction_equalTime_limits ε β μ i j τ
+  dsimp only
+  rw [rightLim_eq_of_tendsto hr, leftLim_eq_of_tendsto hl]
+  split <;> ring
 
 omit [LinearOrder Mode] [Fintype Mode] in
 /-- Fermi particle and hole weights obey detailed balance at the thermal
