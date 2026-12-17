@@ -40,7 +40,7 @@ theorem support_interactionPicture_apply_subset_reachableSupport_succ
     (hx : x.support ⊆ Finsupp.reachableSupport V order n) :
     (interactionPicture energy V τ x).support ⊆ Finsupp.reachableSupport V (order + 1) n :=
   Finsupp.support_apply_subset_reachableSupport_succ (interactionPicture energy V τ) V
-    (support_interactionPicture_basisState_subset energy V τ) order n x hx
+    (fun k => (support_interactionPicture_basisState energy V τ k).subset) order n x hx
 
 /-- The canonical finite-order Dyson coefficient on an arbitrary configuration type.
 Each successor integrates the operator columns over their finite reachable supports. -/

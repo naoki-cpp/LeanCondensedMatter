@@ -36,11 +36,9 @@ private theorem interactionPicture_bilinearObservableInsertion_zero
     Common.interactionPicture (fermionEnergy ε) (bilinearObservableInsertion ε 0 kernel) τ =
       bilinearObservableInsertion ε τ kernel := by
   change Common.heisenbergEvolve (fermionEnergy ε) τ (bilinearObservableInsertion ε 0 kernel) = _
-  have hzero (X : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) :
-      Common.heisenbergEvolve (fermionEnergy ε) 0 X = X :=
-    Common.interactionPicture_zero (fermionEnergy ε) X
   simp only [bilinearObservableInsertion, externalFieldOperator_creation,
-    externalFieldOperator_annihilation, imaginaryTimeEvolve, hzero, map_sum, map_smul, map_mul]
+    externalFieldOperator_annihilation, imaginaryTimeEvolve, Common.heisenbergEvolve_zero,
+    map_sum, map_smul, map_mul]
 
 /-- At every order the free-partition-weighted composite Dyson coefficient
 is the Taylor coefficient of the actual unnormalized two-insertion thermal

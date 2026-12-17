@@ -16,9 +16,10 @@ defines the basis-diagonal evolution
 
 `|n⟩ ↦ exp(τ E(n)) |n⟩`
 
-on `AlgebraicFock Config`. It proves the one-parameter composition law, mutual inversion of
-positive and negative imaginary times, and the algebraic Heisenberg evolution
-`A(τ) = e^{τH₀} A e^{-τH₀}`.
+on `AlgebraicFock Config`. The one-parameter group acts by conjugation
+`A(τ) = e^{τH₀} A e^{-τH₀}`. The parameter has inverse-energy units so that `τ E(n)` is
+dimensionless. Each matrix entry is multiplied by a nonzero scalar, preserving each column's
+support.
 
 An operator carrying a fixed real energy shift is an eigenoperator of this evolution and obeys
 the corresponding commutation law.
@@ -65,14 +66,12 @@ theorem diagonalEvolution_zero (energy : Config → ℝ) :
     diagonalEvolution energy 0 = 1 := by
   simp [diagonalEvolution, ← Pi.one_def]
 
-/-- **The one-parameter semigroup law**, `e^{τH₀} e^{τ'H₀} = e^{(τ+τ')H₀}`. -/
+/-- **The one-parameter group law**, `e^{τH₀} e^{τ'H₀} = e^{(τ+τ')H₀}`. -/
 theorem diagonalEvolution_add (energy : Config → ℝ) (τ τ' : ℝ) :
     diagonalEvolution energy τ * diagonalEvolution energy τ' =
       diagonalEvolution energy (τ + τ') := by
-  rw [diagonalEvolution, diagonalEvolution, diagonalEvolution, ← map_mul]
-  congr 1
-  funext c
-  simp only [Pi.mul_apply, add_mul, Complex.ofReal_add, Complex.exp_add]
+  simp only [diagonalEvolution, ← map_mul, add_mul, Complex.ofReal_add, Complex.exp_add]
+  rfl
 
 /-- **`e^{τH₀}` and `e^{-τH₀}` are mutually inverse.** -/
 @[simp]
@@ -110,6 +109,18 @@ theorem heisenbergEvolve_eq_comp (energy : Config → ℝ) (τ : ℝ)
     heisenbergEvolve energy τ A =
       diagonalEvolution energy τ * (A * diagonalEvolution energy (-τ)) := rfl
 
+@[simp]
+theorem heisenbergEvolve_zero (energy : Config → ℝ)
+    (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
+    heisenbergEvolve energy 0 A = A := by simp [heisenbergEvolve_eq_comp]
+
+/-- Successive imaginary-time conjugations add their times, including negative times. -/
+theorem heisenbergEvolve_add (energy : Config → ℝ) (s t : ℝ)
+    (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
+    heisenbergEvolve energy s (heisenbergEvolve energy t A) =
+      heisenbergEvolve energy (s + t) A := by
+  simp only [heisenbergEvolve_eq_comp, neg_add_rev, ← diagonalEvolution_add, mul_assoc]
+
 /-- A finite ordered product of eigenoperators evolves with the sum of their energy shifts.
 The operators need not commute, and the number of factors is arbitrary. -/
 theorem heisenbergEvolve_prod_ofFn_eq_smul
@@ -133,8 +144,8 @@ scalar". Specialized to `energy := freeEigenvalue`/`fermionEnergy`, `τ := -β`,
 provides the basis-diagonal Gibbs-weight coefficients. -/
 theorem matrixCoeff_diagonalEvolution_eq_ite (energy : Config → ℝ) (τ : ℝ) (m n : Config) :
     matrixCoeff (diagonalEvolution energy τ) m n =
-      if m = n then Complex.exp ((τ * energy n : ℝ) : ℂ) else 0 := by
-  exact matrixCoeff_diagonalOperator (fun c => Complex.exp ((τ * energy c : ℝ) : ℂ)) m n
+      if m = n then Complex.exp ((τ * energy n : ℝ) : ℂ) else 0 :=
+  matrixCoeff_diagonalOperator _ m n
 
 /-- Left composition by a diagonal evolution rescales a matrix coefficient by the output
 configuration's exponential weight. -/
@@ -143,9 +154,7 @@ theorem matrixCoeff_diagonalEvolution_comp
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (m n : Config) :
     matrixCoeff (diagonalEvolution energy τ * A) m n =
-      Complex.exp ((τ * energy m : ℝ) : ℂ) * matrixCoeff A m n := by
-  rw [matrixCoeff, Module.End.mul_eq_comp, LinearMap.comp_apply, diagonalEvolution, Finsupp.diagonalOperator_apply]
-  rfl
+      Complex.exp ((τ * energy m : ℝ) : ℂ) * matrixCoeff A m n := rfl
 
 /-- **`heisenbergEvolve`'s matrix coefficients**: `A(τ)`'s `(m, n)` entry is `A`'s own `(m, n)`
 entry, rescaled by `exp(τ(energy m - energy n))` — the interaction-picture matrix-coefficient
@@ -163,8 +172,7 @@ theorem heisenbergEvolve_diagonalOperator (energy : Config → ℝ) (τ : ℝ) (
     heisenbergEvolve energy τ (Finsupp.diagonalOperator a) = Finsupp.diagonalOperator a := by
   apply matrixCoeff_ext
   intro m n
-  simp only [matrixCoeff_heisenbergEvolve, matrixCoeff_diagonalOperator]
-  by_cases h : m = n <;> simp [h]
+  by_cases h : m = n <;> simp [matrixCoeff_heisenbergEvolve, matrixCoeff_diagonalOperator, h]
 
 /-- An eigenoperator of conjugation intertwines the diagonal evolution up to the same
 scalar. No thermal interpretation or exchange statistics are required. -/
@@ -207,21 +215,17 @@ theorem sequenceInteractionPicture_eq_smul {Label : Type*} {n : ℕ}
 @[simp]
 theorem interactionPicture_zero (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
-    interactionPicture energy V 0 = V := by
-  simp [interactionPicture, heisenbergEvolve_eq_comp]
+    interactionPicture energy V 0 = V :=
+  heisenbergEvolve_zero energy V
 
-/-- Diagonal imaginary-time evolution changes coefficients but does not create new output basis
-states in a fixed matrix column. -/
-theorem support_interactionPicture_basisState_subset (energy : Config → ℝ)
+/-- The support of each basis column is unchanged by imaginary-time conjugation. -/
+theorem support_interactionPicture_basisState (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (τ : ℝ) (n : Config) :
-    (interactionPicture energy V τ (basisState n)).support ⊆
-      (V (basisState n)).support := by
-  intro m hm
-  rw [Finsupp.mem_support_iff] at hm ⊢
-  change matrixCoeff (interactionPicture energy V τ) m n ≠ 0 at hm
-  change matrixCoeff V m n ≠ 0
-  rw [interactionPicture, matrixCoeff_heisenbergEvolve] at hm
-  exact right_ne_zero_of_mul hm
+    (interactionPicture energy V τ (basisState n)).support = (V (basisState n)).support := by
+  ext m
+  simp only [Finsupp.mem_support_iff]
+  change matrixCoeff (heisenbergEvolve energy τ V) m n ≠ 0 ↔ matrixCoeff V m n ≠ 0
+  simp [matrixCoeff_heisenbergEvolve, Complex.exp_ne_zero]
 
 /-- Every interaction-picture matrix coefficient is continuous in imaginary time. -/
 theorem continuous_matrixCoeff_interactionPicture (energy : Config → ℝ)
@@ -242,15 +246,13 @@ theorem heisenbergEvolve_eq_smul_of_carriesShift
   apply matrixCoeff_ext
   intro m n
   rw [matrixCoeff_heisenbergEvolve]
-  change Complex.exp ((τ * (energy m - energy n) : ℝ) : ℂ) * matrixCoeff A m n =
-    matrixCoeffLinear m n (Complex.exp ((τ : ℂ) * (q : ℂ)) • A)
-  rw [map_smul, matrixCoeffLinear_apply]
+  change _ = Complex.exp ((τ : ℂ) * (q : ℂ)) * matrixCoeff A m n
   by_cases hmn : matrixCoeff A m n = 0
   · simp [hmn]
-  · rw [hA m n hmn, add_sub_cancel_left, Complex.ofReal_mul, smul_eq_mul]
+  · rw [hA m n hmn, add_sub_cancel_left, Complex.ofReal_mul]
 
-/-- Real support-shift eigenoperators satisfy the corresponding KMS-type commutation relation with
-the diagonal evolution. -/
+/-- A fixed real support shift intertwines the operator with diagonal evolution, with the
+corresponding scalar exponential. -/
 theorem diagonalEvolution_comp_of_carriesShift
     (energy : Config → ℝ) (q τ : ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)

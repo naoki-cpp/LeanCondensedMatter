@@ -1094,8 +1094,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.heisenbergEvolve_prod_ofFn_eq_smul` — The energy shifts in an ordered product add without requiring operator commutativity.
 - `SecondQuantization.Common.mem_vacuumComponentParts` — Canonical simp rule for membership in the vacuum component family.
 - `SecondQuantization.Common.pairing_isSplit_of_externalComponent` — Derives a pairing split from external component support without a valence restriction.
-- `SecondQuantization.Common.sequenceInteractionPicture_eq_smul` — Separates label-dependent time factors from an ordered product at distinct insertion times.
-- `SecondQuantization.Common.support_interactionPicture_basisState_subset` — Diagonal interaction-picture evolution preserves the finite output support bound for each basis column.
+- `SecondQuantization.Common.sequenceInteractionPicture_eq_smul` — Separates label-dependent time factors from an ordered product, also when insertion times coincide.
+- `SecondQuantization.Common.support_interactionPicture_basisState` — Diagonal interaction-picture evolution preserves each basis column’s exact support because each matrix entry is rescaled by a nonzero factor.
 - `SimpleGraph.componentBlock_eq_iff_reachable` — Equates equality of finite component blocks with reachability, allowing rewriting in either direction.
 - `SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part` — Characterizes the ambient partition of a subtype graph by equality of the prescribed part indices.
 - `SimpleGraph.connected_induce_componentBlock` — Establishes connectivity of the graph induced on a finite component block, not just ambient reachability.
