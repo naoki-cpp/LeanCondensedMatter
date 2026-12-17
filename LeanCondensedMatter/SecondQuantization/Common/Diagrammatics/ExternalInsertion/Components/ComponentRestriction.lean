@@ -174,7 +174,7 @@ theorem ExternalInsertionDiagram.componentExternalShuffle_blockSlotSet
   let o := (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).toEquiv
   change e ∈ Finset.univ.image ((Subtype.val : ↥B.1.toLeft → _) ∘ o) ↔ _
   simp only [mem_image_univ_iff_mem_range, o.surjective.range_comp,
-    Subtype.range_coe_subtype, Set.mem_setOf_eq]
+    Subtype.range_coe_subtype, Set.mem_ofPred_eq]
 
 /-- The increasing inclusion of the component's flattened legs into the ambient
 leg fiber. Its vertex map preserves physical slots and local leg indices. -/
