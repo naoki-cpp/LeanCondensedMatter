@@ -32,8 +32,7 @@ band-pair integral on any finite energy window. No limit interchange occurs. -/
 theorem cleanBastinPointResponse_eq_integral_band_sum
     (params : Parameters) (μ ν : Fin 2)
     (px py lowerEnergy upperEnergy : ℝ) (occupation : ℝ → ℂ)
-    (hE : spinOrbitEnergy params px py ≠ 0)
-    (hbroadening : params.broadening ≠ 0) :
+    (hE : spinOrbitEnergy params px py ≠ 0) :
     cleanBastinPointResponse params μ ν px py lowerEnergy upperEnergy occupation =
       ∫ probeEnergy in lowerEnergy..upperEnergy,
         occupation probeEnergy *
@@ -45,15 +44,14 @@ theorem cleanBastinPointResponse_eq_integral_band_sum
   intro probeEnergy _
   dsimp only
   rw [regularizedBastinTraceIntegrand_eq_band_sum
-    params μ ν px py probeEnergy params.broadening hE hbroadening]
+    params μ ν px py probeEnergy params.broadening hE]
 
 /-- The weighted finite-window Bastin energy response retains diagonal and
 interband contributions separately, for any ordered current directions. -/
 theorem cleanBastinPointResponse_eq_integral_diagonal_add_interband
     (params : Parameters) (μ ν : Fin 2)
     (px py lowerEnergy upperEnergy : ℝ) (occupation : ℝ → ℂ)
-    (hE : spinOrbitEnergy params px py ≠ 0)
-    (hbroadening : params.broadening ≠ 0) :
+    (hE : spinOrbitEnergy params px py ≠ 0) :
     cleanBastinPointResponse params μ ν px py lowerEnergy upperEnergy occupation =
       ∫ probeEnergy in lowerEnergy..upperEnergy,
         occupation probeEnergy *
@@ -64,15 +62,14 @@ theorem cleanBastinPointResponse_eq_integral_diagonal_add_interband
   intro probeEnergy _
   exact congrArg (occupation probeEnergy * ·)
     (regularizedBastinTraceIntegrand_eq_diagonal_add_interband
-      params μ ν px py probeEnergy params.broadening hE hbroadening)
+      params μ ν px py probeEnergy params.broadening hE)
 
 /-- The antisymmetric clean Bastin response is exactly the difference of
 the two direction-ordered finite-window band-pair integrals. -/
 theorem antisymmetricCleanBastinPointResponse_eq_integral_band_sum
     (params : Parameters) (μ ν : Fin 2)
     (px py lowerEnergy upperEnergy : ℝ) (occupation : ℝ → ℂ)
-    (hE : spinOrbitEnergy params px py ≠ 0)
-    (hbroadening : params.broadening ≠ 0) :
+    (hE : spinOrbitEnergy params px py ≠ 0) :
     antisymmetricCleanBastinPointResponse params μ ν px py
         lowerEnergy upperEnergy occupation =
       (1 / 2 : ℂ) *
@@ -88,9 +85,9 @@ theorem antisymmetricCleanBastinPointResponse_eq_integral_band_sum
                   px py probeEnergy params.broadening))) := by
   unfold antisymmetricCleanBastinPointResponse
   rw [cleanBastinPointResponse_eq_integral_band_sum
-      params μ ν px py lowerEnergy upperEnergy occupation hE hbroadening,
+      params μ ν px py lowerEnergy upperEnergy occupation hE,
     cleanBastinPointResponse_eq_integral_band_sum
-      params ν μ px py lowerEnergy upperEnergy occupation hE hbroadening]
+      params ν μ px py lowerEnergy upperEnergy occupation hE]
 
 /-- For a positive broadening and interval-integrable occupation, the Hall projection is
 one energy integral of the antisymmetrized interband sector. Diagonal pairs cancel exactly
@@ -127,9 +124,9 @@ theorem antisymmetricCleanBastinPointResponse_eq_integral_interband_sub
   intro energy _
   dsimp only [B, H, J]
   rw [← mul_sub, regularizedBastinTraceIntegrand_eq_band_sum
-    params μ ν px py energy params.broadening hE hη.ne',
+    params μ ν px py energy params.broadening hE,
     regularizedBastinTraceIntegrand_eq_band_sum
-      params ν μ px py energy params.broadening hE hη.ne',
+      params ν μ px py energy params.broadening hE,
     antisymmetricBastinBandPairSum_eq_interband]
 
 end

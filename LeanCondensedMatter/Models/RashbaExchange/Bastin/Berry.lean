@@ -109,12 +109,11 @@ noncomputable def projectorBastinTraceIntegrand
   finiteDimensionalOperatorTrace
     (projectorBastinOperatorIntegrand params μ ν px py probeEnergy broadening)
 
-/-- At nonzero broadening and away from the band degeneracy, the generic Bastin trace is exactly the
-projector-expanded Rashba-exchange expression. -/
+/-- Away from the band degeneracy, the generic Bastin trace is exactly the
+projector-expanded Rashba-exchange expression, including the totalized value at zero broadening. -/
 theorem regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand
     (params : Parameters) (μ ν : Fin 2) (px py probeEnergy broadening : ℝ)
-    (hE : spinOrbitEnergy params px py ≠ 0)
-    (hbroadening : broadening ≠ 0) :
+    (hE : spinOrbitEnergy params px py ≠ 0) :
     regularizedBastinTraceIntegrand
         (hamiltonianOperator params px py)
         (currentBoundedOperator params μ px py)
@@ -131,7 +130,7 @@ theorem regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand
       (bandProjectorOperator_completeOrthogonalIdempotents params px py hE).complete
       (fun band : TwoBand => hamiltonianOperator_mul_bandProjectorOperator params band px py hE)
       (currentBoundedOperator params μ px py) (currentBoundedOperator params ν px py)
-      probeEnergy broadening hbroadening)
+      probeEnergy broadening)
 
 end
 
