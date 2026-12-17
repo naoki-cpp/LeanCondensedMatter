@@ -388,11 +388,11 @@ uses the general singleton/even-width block coordinates and is independent of pa
 Its fibers are Borel, including at ties. A frozen order transports the fermionic pairing and
 selects a continuous integrand branch; the actual interaction times still enter its contractions.
 
-`componentLegShuffle.slotEquiv` embeds local flattened legs into the ambient fixed enumeration.
-Its partner-transport theorem states that this embedding intertwines the restricted and ambient
-pairing partners. `VertexDiagram.Data.vertexGraph` is the canonical incidence graph. The ordered
-pairing view induces the same graph. Restriction keeps exactly the legs whose incident vertex
-belongs to the component and uses the general `PairingOn.vertexGraphRestrictAlongEquivIso` to identify its induced simple graph.
+The component pairing and `componentLegShuffle.slotEquiv` use the same increasing inclusion of
+local flattened legs into the ambient legs incident to the component. This inclusion intertwines
+the pairing partners and preserves incidence. `VertexDiagram.Data.vertexGraph` is the canonical
+incidence graph; the ordered pairing induces the same graph. `PairingOn.vertexGraphRestrictAlongEquivIso`
+identifies the component's induced simple graph.
 The same construction applies to ordinary vertex diagrams with label-dependent arities, including
 isolated zero-leg vertices. Parallel contractions and loops remain in the restricted pairing.
 Each component leg map is strictly monotone in the canonical flattened order. Both the

@@ -11,6 +11,7 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
 import Mathlib.Data.Finset.Sort
+import Mathlib.Data.Fintype.Sets
 
 set_option linter.style.header false
 
@@ -67,12 +68,10 @@ private theorem ExternalInsertionDiagram.mem_component_iff_partner
     (B : d.vertexGraph.componentPartition.parts) (p : Fin (2 * (2 * S.card + E))) :
     (FiniteIndex.singletonBlockVertex (r := 2)) p ∈ B.1 ↔
       (FiniteIndex.singletonBlockVertex (r := 2)) (d.pairing.partner p) ∈ B.1 := by
-  rw [← d.vertexGraph.componentBlock_eq_iff_mem B.2,
-    ← d.vertexGraph.componentBlock_eq_iff_mem B.2]
   have h := d.pairing.vertexGraph_componentBlock_partner
     (FiniteIndex.singletonBlockVertex (r := 2)) p
   rw [← d.vertexGraph_eq_ordered] at h
-  rw [h]
+  simp only [← d.vertexGraph.componentBlock_eq_iff_mem B.2, h]
 
 /-- Every connected component contains an even number of external insertions. -/
 theorem ExternalInsertionDiagram.externalSector_card_even {S : Finset (Fin N)}
@@ -163,21 +162,7 @@ noncomputable def ExternalInsertionDiagram.componentExternalShuffle
     (fun B => (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).strictMono)
 
 
-@[simp]
-theorem ExternalInsertionDiagram.componentExternalShuffle_slotEquiv_apply
-    {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B : d.vertexGraph.componentPartition.parts)
-    (e : Fin (2 * d.externalPairCount B)) :
-    d.componentExternalShuffle.slotEquiv ⟨B, e⟩ =
-      ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1 := by
-  rfl
-
-
-/-- The ambient external slots occupied by a full-graph component's
-canonical external shuffle are exactly the external vertices of that
-component. This is the graph-side occupied-slot identity used for
-fermionic source-partition sign comparison. -/
+/-- The occupied external slots of a component are exactly its external vertices. -/
 theorem ExternalInsertionDiagram.componentExternalShuffle_blockSlotSet
     {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
@@ -186,90 +171,75 @@ theorem ExternalInsertionDiagram.componentExternalShuffle_blockSlotSet
       (B.1 : Finset (ExternalInsertionVertex E S)).toLeft := by
   classical
   ext e
-  simp only [FamilySlotShuffleTo.blockSlotSet, Finset.mem_image,
-    Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨i, hi⟩
-    rw [d.componentExternalShuffle_slotEquiv_apply] at hi
-    simpa [hi] using ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) i).2
-  · intro he
-    refine ⟨(B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).symm ⟨e, he⟩, ?_⟩
-    simp [d.componentExternalShuffle_slotEquiv_apply]
+  let o := (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).toEquiv
+  change e ∈ Finset.univ.image ((Subtype.val : ↥B.1.toLeft → _) ∘ o) ↔ _
+  simp only [mem_image_univ_iff_mem_range, o.surjective.range_comp,
+    Subtype.range_coe_subtype, Set.mem_ofPred_eq]
 
-/-- Reindex the flattened legs of one component as the flattened legs of its local
-external-insertion diagram. -/
+/-- The increasing inclusion of the component's flattened legs into the ambient
+leg fiber. Its vertex map preserves physical slots and local leg indices. -/
 private noncomputable def ExternalInsertionDiagram.componentBlockLegEquiv
     {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
     (B : d.vertexGraph.componentPartition.parts) :
-    {leg : Fin (2 * (2 * S.card + E)) //
-      (FiniteIndex.singletonBlockVertex (r := 2)) leg ∈ B.1} ≃
-      Fin (2 * (2 * (interactionSector
-        (B : Finset (ExternalInsertionVertex E S))).card + d.externalPairCount B)) :=
-  (componentLegDataEquiv (FiniteIndex.singletonBlockEquiv (r := 2) E S) B.1).trans <|
-    (Equiv.sumCongr (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).toEquiv (Equiv.refl _)).symm.trans <|
-      (FiniteIndex.singletonBlockEquiv (r := 2) (d.externalPairCount B)
-        (interactionSector
-          (B : Finset (ExternalInsertionVertex E S)))).symm
+    Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B)) ≃
+      {leg : Fin (2 * (2 * S.card + E)) //
+        (FiniteIndex.singletonBlockVertex (r := 2)) leg ∈ B.1} :=
+  (FiniteIndex.singletonBlockEquiv (r := 2) (d.externalPairCount B)
+    (interactionSector B.1)).trans <|
+    (Equiv.sumCongr (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).toEquiv (Equiv.refl _)).trans <|
+      (componentLegDataEquiv (FiniteIndex.singletonBlockEquiv (r := 2) E S) B.1).symm
 
-/-- The component-local leg embeddings, taken over every connected component, form the canonical
-order-preserving family shuffle onto the full ambient flattened-leg enumeration. -/
+/-- The component-local leg inclusions form a shuffle onto the ambient flattened legs. -/
 noncomputable def ExternalInsertionDiagram.componentLegShuffle
     {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
     FamilySlotShuffleTo
       (fun B : d.vertexGraph.componentPartition.parts =>
-        2 * (2 * (interactionSector
-          (B : Finset (ExternalInsertionVertex E S))).card + d.externalPairCount B))
+        2 * (2 * (interactionSector B.1).card + d.externalPairCount B))
       (2 * (2 * S.card + E)) :=
   d.vertexGraph.componentPartition.shuffleOfFibers
     (FiniteIndex.singletonBlockVertex (r := 2)) (fun _ => Finset.mem_univ _)
-    (fun B => (d.componentBlockLegEquiv B).symm) (fun B => by
-    apply FiniteIndex.singletonBlockMap_strictMono
-      (interactionSector_subset B.1) _
-      (fun e => (B.1.toLeft.evenOrderIso (d.externalSector_card_even B) e).1)
-      (fun _ _ h => (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).strictMono h)
-    · intro e
-      change ((d.componentBlockLegEquiv B).symm (FiniteIndex.singletonIndex (r := 2) _ _ e)).1 = _
-      simp only [ExternalInsertionDiagram.componentBlockLegEquiv, FiniteIndex.singletonIndex,
-        Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]; rfl
-    · intro v l
-      change ((d.componentBlockLegEquiv B).symm (FiniteIndex.blockIndex (r := 2) v l)).1 = _
-      simp only [ExternalInsertionDiagram.componentBlockLegEquiv, FiniteIndex.blockIndex,
-        Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]; rfl)
+    (d.componentBlockLegEquiv) (fun B => by
+      refine FiniteIndex.singletonBlockMap_strictMono (interactionSector_subset B.1) _ _
+        (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).strictMono ?_ ?_
+      · intro e
+        simp only [ExternalInsertionDiagram.componentBlockLegEquiv, FiniteIndex.singletonIndex,
+          Equiv.trans_apply, Equiv.apply_symm_apply]
+        rfl
+      · intro v l
+        simp only [ExternalInsertionDiagram.componentBlockLegEquiv, FiniteIndex.blockIndex,
+          Equiv.trans_apply, Equiv.apply_symm_apply]
+        rfl)
 
-/-- On an external slot, the component leg embedding is the ambient external slot selected by
-the component's increasing external-sector order. -/
+/-- An external leg uses the increasing enumeration of the component's external sector. -/
 @[simp]
 theorem ExternalInsertionDiagram.componentLegShuffle_singletonIndex
     {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
     (B : d.vertexGraph.componentPartition.parts) (e : Fin (2 * d.externalPairCount B)) :
     d.componentLegShuffle.slotEquiv ⟨B,
-        FiniteIndex.singletonIndex (r := 2) (d.externalPairCount B)
-          (interactionSector B.1) e⟩ =
+        FiniteIndex.singletonIndex (r := 2) (d.externalPairCount B) (interactionSector B.1) e⟩ =
       FiniteIndex.singletonIndex (r := 2) E S ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1 := by
-  change ((d.componentBlockLegEquiv B).symm _).1 = _
+  change (d.componentBlockLegEquiv B _).1 = _
   simp only [ExternalInsertionDiagram.componentBlockLegEquiv, FiniteIndex.singletonIndex,
-    Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]; rfl
+    Equiv.trans_apply, Equiv.apply_symm_apply]
+  rfl
 
-/-- On an interaction slot, the component leg embedding is the corresponding ambient interaction
-vertex and local quartic leg. -/
+/-- A quartic leg retains its original interaction vertex and local leg index. -/
 @[simp]
 theorem ExternalInsertionDiagram.componentLegShuffle_blockIndex
     {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
     (B : d.vertexGraph.componentPartition.parts)
-    (v : ↥(interactionSector
-      (B : Finset (ExternalInsertionVertex E S)))) (l : Fin 4) :
-    d.componentLegShuffle.slotEquiv ⟨B,
-        FiniteIndex.blockIndex (r := 2) (E := d.externalPairCount B) v l⟩ =
+    (v : ↥(interactionSector B.1)) (l : Fin 4) :
+    d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.blockIndex (r := 2) (E := d.externalPairCount B) v l⟩ =
       FiniteIndex.blockIndex (r := 2) (E := E)
-        ⟨v.1, interactionSector_subset
-          (B : Finset (ExternalInsertionVertex E S)) v.2⟩ l := by
-  change ((d.componentBlockLegEquiv B).symm _).1 = _
+        ⟨v.1, interactionSector_subset B.1 v.2⟩ l := by
+  change (d.componentBlockLegEquiv B _).1 = _
   simp only [ExternalInsertionDiagram.componentBlockLegEquiv, FiniteIndex.blockIndex,
-    Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]; rfl
+    Equiv.trans_apply, Equiv.apply_symm_apply]
+  rfl
 
 /-- Restrict one connected component to a standalone external-insertion diagram on its local
 external and interaction sectors. -/
@@ -283,7 +253,7 @@ noncomputable def ExternalInsertionDiagram.restrictComponent {S : Finset (Fin N)
     (fun e => d.externalLabel ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1)
     (fun v => d.vertexLabel ⟨v.1, interactionSector_subset
       (B : Finset (ExternalInsertionVertex E S)) v.2⟩)
-    (d.pairing.restrictAlongEquiv _ (d.mem_component_iff_partner B) (d.componentBlockLegEquiv B))
+    (d.pairing.restrictAlongEquiv _ (d.mem_component_iff_partner B) (d.componentBlockLegEquiv B).symm)
 
 /-- The restricted component pairing partner, transported back to ambient flattened-leg
 coordinates, agrees with the ambient pairing partner. -/
@@ -295,9 +265,10 @@ theorem ExternalInsertionDiagram.componentLegShuffle_restrictComponent_partner
       (B : Finset (ExternalInsertionVertex E S))).card + d.externalPairCount B))) :
     d.componentLegShuffle.slotEquiv ⟨B, (d.restrictComponent B).pairing.partner p⟩ =
       d.pairing.partner (d.componentLegShuffle.slotEquiv ⟨B, p⟩) := by
-  change ((d.componentBlockLegEquiv B).symm _).1 = d.pairing.partner ((d.componentBlockLegEquiv B).symm p).1
-  simp only [ExternalInsertionDiagram.restrictComponent, ofData_pairing,
-    PairingOn.restrictAlongEquiv_partner_symm_val]
+  change (d.componentBlockLegEquiv B _).1 = d.pairing.partner (d.componentBlockLegEquiv B p).1
+  simpa only [ExternalInsertionDiagram.restrictComponent, ofData_pairing, Equiv.symm_symm] using
+    d.pairing.restrictAlongEquiv_partner_symm_val _ (d.mem_component_iff_partner B)
+      (d.componentBlockLegEquiv B).symm p
 
 /-- The restricted diagram has the induced graph of its ambient component and is connected. -/
 theorem ExternalInsertionDiagram.restrictComponent_preconnected
@@ -332,7 +303,7 @@ theorem ExternalInsertionDiagram.restrictComponent_preconnected
     exact d.pairing.vertexGraphRestrictAlongEquivIso
       (s := (↑B.1 : Set (ExternalInsertionVertex E S))) (FiniteIndex.singletonBlockVertex (r := 2))
       (FiniteIndex.singletonBlockVertex (r := 2)) (d.mem_component_iff_partner B)
-      (d.componentBlockLegEquiv B) vEquiv (fun p => (hv p).symm)
+      (d.componentBlockLegEquiv B).symm vEquiv (fun p => (hv p).symm)
   obtain ⟨v, -, hvB⟩ := d.vertexGraph.componentPartition.part_surjOn B.2
   exact iso.preconnected_iff.mpr (hvB ▸ (d.vertexGraph.connected_induce_componentBlock v).preconnected)
 
@@ -363,8 +334,8 @@ theorem ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_
   · intro B C _ p q
     change d.componentLegShuffle.slotEquiv ⟨C, FiniteIndex.singletonIndex (r := 2) _ _ q⟩ <
       d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.singletonIndex (r := 2) _ _ p⟩ ↔ _
-    simp only [d.componentLegShuffle_singletonIndex, d.componentExternalShuffle_slotEquiv_apply,
-      Fin.lt_def, FiniteIndex.singletonIndex_val]
+    simp only [d.componentLegShuffle_singletonIndex, Fin.lt_def, FiniteIndex.singletonIndex_val]
+    rfl
   · intro B C p v q
     change d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.singletonIndex (r := 2) _ _ p⟩ <
       d.componentLegShuffle.slotEquiv ⟨C, FiniteIndex.blockIndex (r := 2) v q⟩
