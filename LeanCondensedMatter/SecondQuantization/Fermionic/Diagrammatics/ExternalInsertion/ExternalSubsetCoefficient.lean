@@ -209,8 +209,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
       left_inv := by rintro ⟨⟨s, τ⟩, F⟩; rfl
       right_inv := by rintro ⟨⟨s, hs⟩, τ, F⟩; rfl }
   let amplitude : X → ℂ := fun d => ∑ order, d.orderedDysonAmplitude ε β g times order
-  let w : V → ℂ := fun d => if d.1.externalLabel = labels then amplitude d.1 else 0
-  let weight : P → ℂ := fun d => w d.1
+  let weight (d : P) : ℂ := if d.1.1.externalLabel = labels then amplitude d.1.1 else 0
   let localWeight {s : π.parts → ℕ} (τ : Combinatorics.FamilySlotShuffleTo s n)
       (F : family τ) : ℂ :=
     externalPartitionSourceSign π *
@@ -225,37 +224,20 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
     _ = ∑ d : P, weight d :=
       sum_vacuumFreeFixedExternalInsertionWickDiagram_partition π labels amplitude
     _ = ∑ z : Y, localWeight z.2.1 z.2.2 := by
-      refine Fintype.sum_equiv (e.trans f) _ _ (fun d => ?_)
-      have hd := congrArg (fun z => z.1.1) (e.symm_apply_apply d)
-      change ExternalInsertion.assembleDiagram π heven (e d).1.2 Finset.univ
-        (fun B => ((e d).2 B).1) = d.1.1 at hd
-      change weight d = localWeight (e d).1.2 (e d).2
-      let τ := (e d).1.2
-      let F := (e d).2
-      change (if d.1.1.externalLabel = labels then amplitude d.1.1 else 0) =
-        localWeight τ F
-      change (ExternalInsertion.assembleDiagram π heven τ) S (fun B => (F B).1) = d.1.1 at hd
-      rw [← hd]
-      let q : Prop :=
-        ((ExternalInsertion.assembleDiagram π heven τ) S (fun B => (F B).1)).externalLabel = labels
-      let L (B : π.parts) : Prop :=
-        (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B)
-      let A (B : π.parts) : ℂ :=
-        ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
-          ((F B).1.slotCongr (Combinatorics.standardSlotEquiv
-            ((ExternalInsertion.interactionBlock τ) S B))) ε β g
-          (Finset.restrictEvenOrder times B.1 (heven B)) order
-      let U := amplitude ((ExternalInsertion.assembleDiagram π heven τ) S (fun B => (F B).1))
-      change (if q then U else 0) =
-        externalPartitionSourceSign π * ∏ B : π.parts, if L B then A B else 0
-      have hlabels : q ↔ ∀ B : π.parts, L B :=
-        (ExternalInsertion.assembleDiagram_externalLabel_eq_iff π heven τ) S
-          (fun B => (F B).1) labels
-      have hfactor : U = externalPartitionSourceSign π * ∏ B : π.parts, A B :=
+      -- Reindex in the assembly direction: the inverse sends a family
+      -- directly to its diagram, with no reconstruction equality to transport.
+      symm
+      refine Fintype.sum_equiv (e.trans f).symm _ _ ?_
+      rintro ⟨s, τ, F⟩
+      let D := fun B => (F B).1
+      let d := ExternalInsertion.assembleDiagram π heven τ S D
+      change localWeight τ F = if d.externalLabel = labels then amplitude d else 0
+      unfold localWeight amplitude
+      rw [Fintype.prod_ite_zero, mul_ite, mul_zero,
         ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
-          π heven τ (fun B => (F B).1) (fun B => (F B).2) ε β g times
-      rw [hfactor, Fintype.prod_ite_zero (p := L) (f := A), mul_ite, mul_zero]
-      exact if_congr hlabels rfl rfl
+          π heven τ D (fun B => (F B).2) ε β g times]
+      exact if_congr (ExternalInsertion.assembleDiagram_externalLabel_eq_iff
+        π heven τ S D labels).symm rfl rfl
     _ = ∑ s : ↥sizes, ∑ τ : Combinatorics.FamilySlotShuffleTo s.1 n,
           ∑ F : family τ, localWeight τ F := by
       rw [Fintype.sum_sigma]
