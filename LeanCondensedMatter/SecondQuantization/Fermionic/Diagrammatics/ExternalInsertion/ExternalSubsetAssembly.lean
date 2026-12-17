@@ -172,64 +172,6 @@ theorem ExternalInsertion.sum_componentFamiliesOrderedDyson_eq_factorial_mul_sig
             else 0) := by
   classical
   let S : Finset (Fin n) := Finset.univ
-  let W (B : π.parts) : ℂ :=
-    ∑ d : {d : ExternalInsertionWickDiagram Mode
-        ((B : Finset (Fin (2 * E))).card / 2) (size B) //
-        d.vertexGraph.Preconnected},
-      if d.1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B)
-      then d.1.dysonAmplitude ε β g (Finset.restrictEvenOrder times B.1 (heven B))
-      else 0
-  have hlocal (τ : Combinatorics.FamilySlotShuffleTo size n) :
-      (externalPartitionSourceSign π *
-        ∑ F : ExternalInsertion.ConnectedBlockFamily (ExternalLabel := Common.FieldLabel Mode)
-          (InternalLabel := QuarticVertexLabel Mode) π τ,
-        ∏ B : π.parts,
-          if (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
-            ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
-              ((F B).1.slotCongr (Combinatorics.standardSlotEquiv
-                ((ExternalInsertion.interactionBlock τ) S B))) ε β g
-              (Finset.restrictEvenOrder times B.1 (heven B)) order
-          else 0) =
-        externalPartitionSourceSign π *
-          ∏ B : π.parts, ((size B).factorial : ℂ) * W B := by
-    apply congrArg (fun z : ℂ => externalPartitionSourceSign π * z)
-    let weight (B : π.parts)
-        (d : {d : ExternalInsertionDiagram
-          (Common.FieldLabel Mode) (QuarticVertexLabel Mode)
-          (B.1.card / 2) n ((ExternalInsertion.interactionBlock τ) S B) //
-          d.vertexGraph.Preconnected}) : ℂ :=
-      if d.1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
-        ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
-          (d.1.slotCongr (Combinatorics.standardSlotEquiv ((ExternalInsertion.interactionBlock τ) S B)))
-          ε β g (Finset.restrictEvenOrder times B.1 (heven B)) order
-      else 0
-    refine (Fintype.prod_sum weight).symm.trans ?_
-    apply Finset.prod_congr rfl
-    intro B _
-    let φ := ExternalInsertionDiagram.preconnectedSlotCongrEquiv
-      (E := B.1.card / 2) (ExternalLabel := Common.FieldLabel Mode)
-      (InternalLabel := QuarticVertexLabel Mode)
-      (Combinatorics.standardSlotEquiv ((ExternalInsertion.interactionBlock τ) S B))
-    calc
-      _ = ∑ d : {d : ExternalInsertionWickDiagram Mode
-          (B.1.card / 2) ((ExternalInsertion.interactionBlock τ) S B).card // d.vertexGraph.Preconnected},
-          if d.1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
-            ∑ order, d.1.orderedDysonAmplitude ε β g
-              (Finset.restrictEvenOrder times B.1 (heven B)) order
-          else 0 := Fintype.sum_equiv φ _ _ (fun _ => rfl)
-      _ = _ := by
-        have hsize : ((ExternalInsertion.interactionBlock τ) S B).card = size B := by
-          have h := τ.card_ownerFiber B
-          rw [Fintype.card_subtype] at h
-          exact h
-        rw [hsize]
-        exact sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
-          (fun d : {d : ExternalInsertionWickDiagram Mode (B.1.card / 2) (size B) //
-            d.vertexGraph.Preconnected} => d.1)
-          (fun e => ExternalInsertionDiagram.preconnectedSlotCongrEquiv e)
-          (fun _ _ => rfl) ε β hβ g
-          (Finset.restrictEvenOrder labels B.1 (heven B))
-          (Finset.restrictEvenOrder times B.1 (heven B))
   have hcard : Fintype.card (Combinatorics.FamilySlotShuffleTo size n) *
       ∏ B : π.parts, (size B).factorial = n.factorial := by
     have h := Fintype.card_congr
@@ -239,19 +181,41 @@ theorem ExternalInsertion.sum_componentFamiliesOrderedDyson_eq_factorial_mul_sig
     simp only [Combinatorics.FamilyOrdersOf, Fintype.card_prod, Fintype.card_pi,
       Fintype.card_perm, Fintype.card_fin] at h
     exact (mul_comm _ _).trans h.symm
-  calc
-    _ = ∑ _τ : Combinatorics.FamilySlotShuffleTo size n,
-          externalPartitionSourceSign π *
-            ∏ B : π.parts, ((size B).factorial : ℂ) * W B :=
-      Finset.sum_congr rfl (fun τ _ => hlocal τ)
-    _ = _ := by
-      rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Finset.prod_mul_distrib]
-      have hc : (Fintype.card (Combinatorics.FamilySlotShuffleTo size n) : ℂ) *
-          ∏ B : π.parts, ((size B).factorial : ℂ) = (n.factorial : ℂ) := by
-        exact_mod_cast hcard
-      change _ = (n.factorial : ℂ) * (externalPartitionSourceSign π * ∏ B, W B)
-      rw [← hc]
-      ring
+  -- The source sign is independent of the owner assignment. After removing
+  -- it, each shuffle contributes the same product of local labelled sums.
+  rw [← Finset.mul_sum, mul_left_comm, ← hcard, Nat.cast_mul, Nat.cast_prod, mul_assoc,
+    ← Finset.prod_mul_distrib, ← nsmul_eq_mul, ← Finset.card_univ, ← Finset.sum_const]
+  apply congrArg (externalPartitionSourceSign π * ·)
+  refine Fintype.sum_congr _ _ fun τ => ?_
+  let weight (B : π.parts)
+      (d : {d : ExternalInsertionDiagram
+        (Common.FieldLabel Mode) (QuarticVertexLabel Mode)
+        (B.1.card / 2) n ((ExternalInsertion.interactionBlock τ) S B) //
+        d.vertexGraph.Preconnected}) : ℂ :=
+    if d.1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
+      ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
+        (d.1.slotCongr (Combinatorics.standardSlotEquiv ((ExternalInsertion.interactionBlock τ) S B)))
+        ε β g (Finset.restrictEvenOrder times B.1 (heven B)) order
+    else 0
+  refine (Fintype.prod_sum weight).symm.trans ?_
+  refine Finset.prod_congr rfl fun B _ => ?_
+  have hsize : ((ExternalInsertion.interactionBlock τ) S B).card = size B := by
+    have h := τ.card_ownerFiber B
+    rw [Fintype.card_subtype] at h
+    exact h
+  conv_rhs => rw [← hsize]
+  refine Eq.trans ?_ (sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
+    (fun d : {d : ExternalInsertionWickDiagram Mode (B.1.card / 2)
+        ((ExternalInsertion.interactionBlock τ) S B).card // d.vertexGraph.Preconnected} => d.1)
+    (fun e => ExternalInsertionDiagram.preconnectedSlotCongrEquiv e)
+    (fun _ _ => rfl) ε β hβ g
+    (Finset.restrictEvenOrder labels B.1 (heven B))
+    (Finset.restrictEvenOrder times B.1 (heven B)))
+  exact Fintype.sum_equiv (ExternalInsertionDiagram.preconnectedSlotCongrEquiv
+    (E := B.1.card / 2) (ExternalLabel := Common.FieldLabel Mode)
+    (InternalLabel := QuarticVertexLabel Mode)
+    (Combinatorics.standardSlotEquiv ((ExternalInsertion.interactionBlock τ) S B)))
+    _ _ (fun _ => rfl)
 
 end Fermionic
 end SecondQuantization
