@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel
+import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core
 import LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.HankelReduction
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.RCLike.Sqrt
@@ -24,21 +24,12 @@ open PolarRadialKernels
 open MeasureTheory
 open scoped Interval
 
-/-- Removing the velocity scale from the *finite-cutoff* resolvent
-radial Fourier integral is an exact algebraic identity. -/
-theorem fourierBesselIntegral_rescale
-    (v c b : ℝ) (center : ℂ) (hv : v ≠ 0) :
-    (∫ p in (0 : ℝ)..b,
-      (p : ℂ) *
-        (((2 * Real.pi : ℝ) : ℂ) *
-          Complex.besselJ 0 ((p * c : ℝ) : ℂ)) *
-        (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) =
+/-- On any finite interval the quadratic resolvent rescales independently of its weight. -/
+theorem integral_weighted_resolvent_rescale
+    (weight : ℝ → ℂ) (a b v : ℝ) (center : ℂ) (hv : v ≠ 0) :
+    (∫ p in a..b, weight p * (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) =
       ((v : ℂ) ^ 2)⁻¹ *
-        (∫ p in (0 : ℝ)..b,
-          (p : ℂ) *
-            (((2 * Real.pi : ℝ) : ℂ) *
-              Complex.besselJ 0 ((p * c : ℝ) : ℂ)) *
-            (center / (v : ℂ) ^ 2 - ((p ^ 2 : ℝ) : ℂ))⁻¹) := by
+        ∫ p in a..b, weight p * (center / (v : ℂ) ^ 2 - ((p ^ 2 : ℝ) : ℂ))⁻¹ := by
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro p _
@@ -83,8 +74,9 @@ theorem fourierTransform_rescale
   apply tendsto_nhds_unique hvel
   refine (hunit.const_mul (((v : ℂ) ^ 2)⁻¹)).congr' (Filter.Eventually.of_forall ?_)
   intro b
-  simpa only [one_pow, one_mul, polarFourierZerothAngularKernel_eq_besselJ] using
-    (fourierBesselIntegral_rescale v c b center hv).symm
+  simpa only [one_pow, one_mul] using
+    (integral_weighted_resolvent_rescale
+      (fun p => (p : ℂ) * polarFourierZerothAngularKernel (p * c)) 0 b v center hv).symm
 
 open scoped ComplexOrder
 
