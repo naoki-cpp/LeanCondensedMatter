@@ -515,6 +515,8 @@
     "hasFPowerSeriesAt_normalizedSingleObservableDysonSeries",
     "analyticAt_and_coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace",
     "coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries",
+    "coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
+    "finiteWeightedSum_peierlsThermalResponse_eq_channelResponse",
     "SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
     "Math.Analysis.PowerSeries.AnalyticTaylor",
     "Math.Analysis.Dyson.OrderedSimplex",
