@@ -4,8 +4,8 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Restriction
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.TimeOrder
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing
@@ -237,12 +237,12 @@ theorem QuarticWickDiagram.dysonFixedTimeAmplitude_eq_supported_mul_prod_vacuum
         ε β g (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)
     d.dysonFixedTimeAmplitude ε β g externalTime σ =
       (componentExternalOrderSign d blockOrder *
-        (externallySupportedComponentParts d.vertexGraph).prod f) *
-        (vacuumComponentParts d.vertexGraph).prod f := by
+        (d.vertexGraph.markedComponentParts Sum.inl).prod f) *
+        ((d.vertexGraph.markedComponentParts Sum.inl)ᶜ).prod f := by
   intro f
   rw [d.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components
-    ε β g externalTime σ blockOrder, vacuumComponentParts, mul_assoc,
-    Finset.prod_mul_prod_compl (externallySupportedComponentParts d.vertexGraph) f]
+    ε β g externalTime σ blockOrder, mul_assoc,
+    Finset.prod_mul_prod_compl (d.vertexGraph.markedComponentParts Sum.inl) f]
 
 /-- If all external vertices belong to a single component, the full Dyson
 amplitude is its standalone amplitude times the standalone amplitudes of
@@ -253,7 +253,7 @@ theorem QuarticWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (anchor : Fin (2 * E))
-    (hconnected : AllExternalVerticesConnected d.vertexGraph) :
+    (hconnected : d.vertexGraph.PairwiseReachable Sum.inl) :
     let A : d.vertexGraph.componentPartition.parts :=
       ⟨d.vertexGraph.componentBlock (Sum.inl anchor),
         d.vertexGraph.componentBlock_mem_componentPartition (Sum.inl anchor)⟩
@@ -261,15 +261,14 @@ theorem QuarticWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum
       QuarticWickDiagram.dysonFixedTimeAmplitude (d.componentOrderedDiagram B)
         ε β g (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)
     d.dysonFixedTimeAmplitude ε β g externalTime σ =
-      f A * (vacuumComponentParts d.vertexGraph).prod f := by
+      f A * ((d.vertexGraph.markedComponentParts Sum.inl)ᶜ).prod f := by
   classical
   intro A f
   let order := Fintype.equivFin d.vertexGraph.componentPartition.parts
   rw [d.dysonFixedTimeAmplitude_eq_supported_mul_prod_vacuum ε β g externalTime σ order,
     componentExternalOrderSign_eq_one_of_allExternalVerticesConnected
       d anchor hconnected order, one_mul,
-    (allExternalVerticesConnected_iff_supportedComponentParts_eq_singleton
-      d.vertexGraph anchor).mp hconnected, Finset.prod_singleton]
+    (d.vertexGraph.pairwiseReachable_iff_markedComponentParts_eq_singleton Sum.inl anchor).mp hconnected, Finset.prod_singleton]
 
 end FixedTime
 

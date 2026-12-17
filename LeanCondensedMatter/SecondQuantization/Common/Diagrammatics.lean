@@ -1,7 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Assembly
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Support
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.TimeOrder
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockAssembly
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexProduct
 
 set_option linter.style.header false

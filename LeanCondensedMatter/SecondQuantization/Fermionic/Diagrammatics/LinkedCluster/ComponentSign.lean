@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Restriction
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Data.Fintype.EquivFin
@@ -84,17 +84,17 @@ theorem componentExternalOrderSign_eq_supportedParts
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
     componentExternalOrderSign d blockOrder =
       (Common.Statistics.fermion.zetaInt : ℂ) ^
-        (∑ BC ∈ (Common.externallySupportedComponentParts d.vertexGraph).offDiag,
+        (∑ BC ∈ (d.vertexGraph.markedComponentParts Sum.inl).offDiag,
           if blockOrder BC.1 < blockOrder BC.2 then
             d.componentExternalShuffle.blockInversionCount BC.1 BC.2 else 0) := by
   unfold componentExternalOrderSign
   congr 1
   apply d.componentExternalShuffle.orderedBlockInversionCount_eq_sum_offDiag
   intro B hB
-  have hVac : Common.ComponentIsVacuum
-      (B : Finset ((Fin (2 * E) ⊕ ↥S))) :=
-    fun h => hB ((Common.mem_externallySupportedComponentParts d.vertexGraph B).2 h)
-  simp [d.externalPairCount_eq_zero_of_vacuum B hVac]
+  have hVac : B.1.toLeft = ∅ :=
+    Finset.eq_empty_iff_forall_notMem.mpr fun e he =>
+      hB ((d.vertexGraph.mem_markedComponentParts Sum.inl B).2 ⟨e, Finset.mem_toLeft.mp he⟩)
+  simp [Combinatorics.VertexDiagram.EvenBlocks.externalPairCount, hVac]
 
 /-- A diagram with all external insertions in one connected component has no
 external regrouping sign, even if additional pure-vacuum components remain.
@@ -105,15 +105,14 @@ theorem componentExternalOrderSign_eq_one_of_allExternalVerticesConnected
     {S : Finset (Fin N)}
     (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S)
     (anchor : Fin (2 * E))
-    (hconnected : Common.AllExternalVerticesConnected d.vertexGraph)
+    (hconnected : d.vertexGraph.PairwiseReachable Sum.inl)
     (blockOrder :
       d.vertexGraph.componentPartition.parts ≃
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
     componentExternalOrderSign d blockOrder = 1 := by
   classical
   rw [componentExternalOrderSign_eq_supportedParts d blockOrder,
-    (Common.allExternalVerticesConnected_iff_supportedComponentParts_eq_singleton
-      d.vertexGraph anchor).mp hconnected]
+    (d.vertexGraph.pairwiseReachable_iff_markedComponentParts_eq_singleton Sum.inl anchor).mp hconnected]
   simp
 
 open Common
@@ -179,10 +178,10 @@ theorem externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree
     (hVac : HasNoVacuumComponent d.vertexGraph)
     (blockOrder : d.vertexGraph.componentPartition.parts ≃
       Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
-    externalPartitionSourceSign (externalComponentPartition d.vertexGraph) =
+    externalPartitionSourceSign (d.vertexGraph.componentPartitionAlong Sum.inl) =
       componentExternalOrderSign d blockOrder := by
   classical
-  let π := externalComponentPartition d.vertexGraph
+  let π := d.vertexGraph.componentPartitionAlong Sum.inl
   let e := vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac
   let sourceOrder : π.parts ≃ Fin (Fintype.card π.parts) := Fintype.equivFin π.parts
   let hcard : Fintype.card d.vertexGraph.componentPartition.parts =
