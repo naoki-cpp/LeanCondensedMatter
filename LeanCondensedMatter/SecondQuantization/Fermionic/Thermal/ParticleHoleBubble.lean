@@ -14,8 +14,9 @@ set_option linter.style.header false
 /-!
 # Free fermion particle-hole bubble
 
-The connected correlator of two number-conserving bilinears has a minus sign
-in the two-Green product. The opposite chemical-potential phases cancel.
+The fixed-order covariance of two number-conserving bilinears has a Fermi-Dirac
+transition sum at all times. At strictly ordered times it is a signed two-Green
+product; the opposite chemical-potential phases cancel.
 -/
 
 namespace SecondQuantization.Fermionic
@@ -24,11 +25,10 @@ open QuantumTheory
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
-/-- For strictly ordered times, the disconnected product of two creation-annihilation
-vertices cancels the adjacent Wick pairing. The crossing pairing vanishes by number
-conservation, leaving the two mixed contractions with the Green-function sign. -/
-private theorem connected_four_fields_eq_green_product
-    (ε : Mode → ℝ) (β μ : ℝ) (i j k l : Mode) {τ τ' : ℝ} (h : τ' < τ) :
+/-- The connected ordered product is the two oriented contractions joining the
+bilinears. The operators stay in the displayed order for every pair of times. -/
+private theorem connected_four_fields_eq_mixed_contractions
+    (ε : Mode → ℝ) (β μ : ℝ) (i j k l : Mode) (τ τ' : ℝ) :
     Common.finiteGibbsExpectation (fermionEnergy (fun x => ε x - μ)) β
         ((externalFieldOperator ε τ (.creation i) *
           externalFieldOperator ε τ (.annihilation j)) *
@@ -40,8 +40,8 @@ private theorem connected_four_fields_eq_green_product
       Common.finiteGibbsExpectation (fermionEnergy (fun x => ε x - μ)) β
         (externalFieldOperator ε τ' (.creation k) *
           externalFieldOperator ε τ' (.annihilation l)) =
-      -(grandCanonicalFreeGreenFunction ε β μ j k τ τ' *
-        grandCanonicalFreeGreenFunction ε β μ l i τ' τ) := by
+      grandCanonicalTimedFieldPairContraction ε β μ ⟨τ, .creation i⟩ ⟨τ', .annihilation l⟩ *
+        grandCanonicalTimedFieldPairContraction ε β μ ⟨τ, .annihilation j⟩ ⟨τ', .creation k⟩ := by
   let ξ : Mode → ℝ := fun x => ε x - μ
   let E := fermionEnergy ξ
   let w := Common.finiteGibbsExpectation E β
@@ -50,8 +50,6 @@ private theorem connected_four_fields_eq_green_product
   let c : Common.TimedField Mode := ⟨τ', .creation k⟩
   let d : Common.TimedField Mode := ⟨τ', .annihilation l⟩
   let op := timedFieldOperator ε
-  have hE : Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ = E :=
-    funext (Common.grandCanonicalEnergy_eq_shifted ε μ)
   have hcomm := qCommutator_timedFieldOperator ε a
   have hw := Common.finiteGibbsExpectation_four_point E β
     (Common.FieldLabel.energyShift ξ a.label) (Common.Statistics.fermion.zetaInt : ℂ)
@@ -64,17 +62,6 @@ private theorem connected_four_fields_eq_green_product
     change grandCanonicalTimedFieldPairContraction ε β μ a c = 0
     simp [grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue,
       a, c, Common.freeThermalPairValue]
-  have hg1 : grandCanonicalFreeGreenFunction ε β μ j k τ τ' =
-      -w (op b * op c) := by
-    rw [grandCanonicalFreeGreenFunction, symmetricTimeOrderedExternalFields,
-      Common.symmetricTimeOrderedProduct_of_gt _ _ _ h, hE]
-    rfl
-  have hg2 : grandCanonicalFreeGreenFunction ε β μ l i τ' τ =
-      w (op a * op d) := by
-    rw [grandCanonicalFreeGreenFunction, symmetricTimeOrderedExternalFields,
-      Common.symmetricTimeOrderedProduct_of_lt _ _ _ h, hE]
-    simp only [map_smul, smul_eq_mul, neg_one_mul, neg_neg]
-    rfl
   change w ((op a * op b) * (op c * op d)) -
     w (op a * op b) * w (op c * op d) = _
   rw [mul_assoc (op a) (op b) (op c * op d)]
@@ -83,7 +70,8 @@ private theorem connected_four_fields_eq_green_product
       w (op a * op b) * w (op c * op d) +
         (-1 : ℂ) * w (op a * op c) * w (op b * op d) +
         w (op a * op d) * w (op b * op c) from hw,
-    hcc, hg1, hg2]
+    hcc]
+  change _ = w (op a * op d) * w (op b * op c)
   ring
 
 /-- Finite free-fermion connected Euclidean bubble for two arbitrary number-conserving
@@ -109,37 +97,30 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt
   rw [connectedCorrelation_bilinearObservableInsertion_eq_four_fields]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
     Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
-  exact congrArg (fun z : ℂ => (leftKernel i j * rightKernel k l) * z)
-    (connected_four_fields_eq_green_product ε β μ i j k l h)
-
-private theorem neg_diagonal_green_product (ε : Mode → ℝ) (β μ : ℝ)
-    (i j : Mode) {τ : ℝ} (hτ : 0 < τ) :
-    -(grandCanonicalFreeGreenFunction ε β μ j j τ 0 *
-      grandCanonicalFreeGreenFunction ε β μ i i 0 τ) =
-      ((Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) *
-        (1 - (Common.thermalOccupation .fermion (fun k => ε k - μ) β j : ℂ))) *
-        Complex.exp (((ε i - ε j : ℝ) : ℂ) * (τ : ℂ)) := by
-  rw [grandCanonicalFreeGreenFunction_eq, ite_eq_left rfl, ite_eq_left hτ,
-    grandCanonicalFreeGreenFunction_eq, ite_eq_left rfl, ite_eq_right (not_lt_of_ge hτ.le),
-    ite_eq_left hτ]
-  simp only [sub_zero, zero_sub, neg_neg, Complex.ofReal_neg]
-  have hphase : Complex.exp (-(τ : ℂ) * (ε j : ℂ)) *
-      Complex.exp ((τ : ℂ) * (ε i : ℂ)) =
-      Complex.exp (((ε i - ε j : ℝ) : ℂ) * (τ : ℂ)) := by
-    rw [← Complex.exp_add]
-    congr 1
-    push_cast
-    ring
-  rw [← hphase]
+  rw [connected_four_fields_eq_mixed_contractions]
+  have hE : Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ =
+      fermionEnergy (fun x => ε x - μ) := funext (Common.grandCanonicalEnergy_eq_shifted ε μ)
+  have hg1 : grandCanonicalFreeGreenFunction ε β μ j k τ τ' =
+      -grandCanonicalTimedFieldPairContraction ε β μ ⟨τ, .annihilation j⟩ ⟨τ', .creation k⟩ := by
+    rw [grandCanonicalFreeGreenFunction, symmetricTimeOrderedExternalFields,
+      Common.symmetricTimeOrderedProduct_of_gt _ _ _ h, hE]
+    rfl
+  have hg2 : grandCanonicalFreeGreenFunction ε β μ l i τ' τ =
+      grandCanonicalTimedFieldPairContraction ε β μ ⟨τ, .creation i⟩ ⟨τ', .annihilation l⟩ := by
+    rw [grandCanonicalFreeGreenFunction, symmetricTimeOrderedExternalFields,
+      Common.symmetricTimeOrderedProduct_of_lt _ _ _ h, hE]
+    simp only [map_smul, smul_eq_mul, neg_one_mul, neg_neg]
+    rfl
+  rw [hg1, hg2]
   ring
 
-/-- Diagonal free propagators collapse the connected four-index bubble to the
-one-particle transition sum with occupied initial and unoccupied final modes.
-This identity is for positive imaginary-time difference; equal-time ordering
-is not replaced by a one-sided limit. -/
+/-- The fixed-order connected covariance of two bilinears is a sum over occupied
+initial and empty final modes. This uses the grand-canonical Wick determinant
+(Schönhammer, arXiv:1707.05111, Eq. (24)) with one CAR reordering and the
+bilinear evolution phase of Eq. (32). No time ordering is performed: at `τ = 0`
+this is the actual operator product, not a product of midpoint Green functions. -/
 theorem connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
-    (ε : Mode → ℝ) (β μ : ℝ) (leftKernel rightKernel : Mode → Mode → ℂ)
-    {τ : ℝ} (hτ : 0 < τ) :
+    (ε : Mode → ℝ) (β μ : ℝ) (leftKernel rightKernel : Mode → Mode → ℂ) (τ : ℝ) :
     connectedCorrelation
         (Common.finiteGibbsExpectation (fermionEnergy (fun x => ε x - μ)) β)
         (bilinearObservableInsertion ε τ leftKernel)
@@ -148,23 +129,30 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
         (((Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) *
           (1 - (Common.thermalOccupation .fermion (fun k => ε k - μ) β j : ℂ))) *
           Complex.exp (((ε i - ε j : ℝ) : ℂ) * (τ : ℂ))) := by
-  rw [connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt
-    ε β μ leftKernel rightKernel hτ]
-  apply Finset.sum_congr rfl
-  intro i _
-  apply Finset.sum_congr rfl
-  intro j _
+  rw [connectedCorrelation_bilinearObservableInsertion_eq_four_fields]
+  simp only [connected_four_fields_eq_mixed_contractions,
+    grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue,
+    Common.freeThermalPairValue, Common.FieldLabel.energyShift, zero_mul,
+    Complex.ofReal_zero, Complex.exp_zero, mul_one, Common.Statistics.zetaInt_fermion,
+    Int.cast_neg, Int.cast_one, neg_one_mul]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  have hp : Complex.exp (((τ * ε i : ℝ) : ℂ)) * Complex.exp (((τ * -ε j : ℝ) : ℂ)) =
+      Complex.exp (((ε i - ε j : ℝ) : ℂ) * (τ : ℂ)) := by
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
   rw [Finset.sum_eq_single j]
   · rw [Finset.sum_eq_single i]
-    · exact congrArg (fun z : ℂ => (leftKernel i j * rightKernel j i) * z)
-        (neg_diagonal_green_product ε β μ i j hτ)
+    · rw [ite_eq_left rfl, ite_eq_left rfl, ← hp]
+      ring
     · intro l _ hl
-      simp [grandCanonicalFreeGreenFunction_eq, hl]
+      simp [Ne.symm hl]
     · simp
   · intro k _ hk
     apply Finset.sum_eq_zero
     intro l _
-    simp [grandCanonicalFreeGreenFunction_eq, Ne.symm hk]
+    simp [Ne.symm hk]
   · simp
 
 omit [LinearOrder Mode] [Fintype Mode] in
@@ -265,10 +253,10 @@ private theorem integral_fermiDirac_sum_eq_response_add_zeroMode
 /-- Every periodic bosonic Fourier mode of the connected free-fermion bubble gives the
 complex-energy Lehmann response plus `β C` only at zero frequency. The static term is
 the free bilinear specialization of Watzenböck et al., arXiv:2112.02903, Eqs. (30)–(31).
-The opposite charged phases cancel. This is a finite-mode identity, not a retarded
-boundary limit or a metallic RA-only approximation. -/
+The physical Matsubara interval has `β > 0`; the fixed-order finite-mode identity
+holds for the oriented integral for all real `β`. It is not a retarded boundary limit. -/
 theorem integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode
-    (ε : Mode → ℝ) (β μ ν : ℝ) (hβ : 0 < β)
+    (ε : Mode → ℝ) (β μ ν : ℝ)
     (hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1)
     (leftKernel rightKernel : Mode → Mode → ℂ) :
     (∫ τ in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
@@ -284,11 +272,11 @@ theorem integral_connectedCorrelation_bilinearObservableInsertion_eq_response_ad
         (if ν = 0 then (β : ℂ) else 0) * freeBilinearZeroModeCovariance ε β μ leftKernel rightKernel := by
   refine Eq.trans ?_ (integral_fermiDirac_sum_eq_response_add_zeroMode
     ε β μ ν hphase leftKernel rightKernel)
-  apply intervalIntegral.integral_congr_Ioo_of_le hβ.le
-  intro τ hτ
+  apply intervalIntegral.integral_congr
+  intro τ _
   dsimp only
   rw [connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
-    ε β μ leftKernel rightKernel hτ.1]
+    ε β μ leftKernel rightKernel τ]
   simp only [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro i _
