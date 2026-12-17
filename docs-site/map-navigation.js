@@ -34,10 +34,10 @@ export function createMapNavigation(width, height) {
     selected = null;
   }
 
-  function open(region, animate, toParent = false) {
+  function open(region, animate, toParent = false, destination = region) {
     stop();
     setRegion(region);
-    const { x, y, zoom } = region;
+    const { x, y, zoom } = destination;
     moveTo({ x, y, zoom }, animate, toParent);
   }
 
@@ -96,13 +96,20 @@ export function createMapNavigation(width, height) {
       transition.startedAt ??= now;
       const { start, target, startedAt } = transition;
       const eased = cameraProgress(now - startedAt);
-      blend = eased;
+      if (eased === 1) {
+        view = { ...target };
+        stop();
+        return;
+      }
+      // Interpolate the screen transform, so scaling cannot first push an
+      // off-centre target away. Use the same weights for changing point layouts.
+      const zoom = (1 - eased) * start.zoom + eased * target.zoom;
+      blend = eased * target.zoom / zoom;
       view = {
-        x: start.x + (target.x - start.x) * eased,
-        y: start.y + (target.y - start.y) * eased,
-        zoom: start.zoom * (target.zoom / start.zoom) ** eased,
+        x: start.x + (target.x - start.x) * blend,
+        y: start.y + (target.y - start.y) * blend,
+        zoom,
       };
-      if (eased === 1) stop();
     },
     pan(dx, dy, origin = view) {
       stop();

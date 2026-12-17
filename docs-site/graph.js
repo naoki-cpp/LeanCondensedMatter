@@ -853,7 +853,7 @@ function renderOverviewContent(focusSelection, forceFull = false, transition) {
   const showSummary = !forceFull && moduleSummary &&
     requestedBrowse === "LeanCondensedMatter" && !mapSelection;
   const group = !moduleOverview && regionGroup(requestedBrowse);
-  if (!moduleOverview && !showSummary && !transition && !forceFull) {
+  if (!moduleOverview && !showSummary && !transition && !forceFull && !composition.currentView()) {
     const status = element("p", "muted", "Loading declaration map…");
     status.setAttribute("role", "status");
     composition.replaceOverview(status);
@@ -866,7 +866,11 @@ function renderOverviewContent(focusSelection, forceFull = false, transition) {
         return (frame) => renderModuleSummary(moduleSummary, {
           frame, modules: state.moduleCatalog,
           kind: state.kind, generated: state.generated,
-          onOpen: (moduleName, transition) => showOverview({ browse: moduleName, forceFull: true, preserveSearch: true, transition }),
+          onOpen: (moduleName, transition) => {
+            const previousView = composition.currentView();
+            history.replaceState({ ...history.state, previousView }, "", location.href);
+            showOverview({ browse: moduleName, forceFull: true, preserveSearch: true, transition });
+          },
         });
       }
       if (group?.path) {

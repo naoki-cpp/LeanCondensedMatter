@@ -7,17 +7,42 @@ export function moduleTransform(circle, stage) {
   return { x, y, scale };
 }
 
-// Only the selected mark moves while its region loads. Sample its current
-// position just before the overview is replaced, even on a cache hit.
-export function beginModuleTransition(stage, mark) {
+function zoomFrames(circle, box) {
+  const { x, y, scale } = moduleTransform(circle, box);
+  return [
+    { transform: `translate(${x}px, ${y}px) scale(${scale})`, opacity: .2 },
+    { transform: "translate(0px, 0px) scale(1)", opacity: 1 },
+  ];
+}
+
+const timing = { duration: CAMERA_DURATION, easing: "cubic-bezier(.25,.7,.25,1)" };
+
+export function returnToModuleDisk(outgoing, canvas, mark) {
+  if (!outgoing?.animate || !mark || !canvas.clientWidth || !canAnimateCamera()) return;
+  const circle = mark.getBoundingClientRect();
+  if (!circle.width) return;
+  const stage = canvas.parentElement;
+  // Reuse the painted pixels without copying the catalog or rebuilding its scene.
+  outgoing.style.pointerEvents = "none";
+  outgoing.setAttribute("aria-hidden", "true");
+  outgoing.tabIndex = -1;
+  outgoing.style.zIndex = "2";
+  outgoing.style.background = "var(--graph-bg)";
+  stage.append(outgoing);
+  const motion = outgoing.animate(zoomFrames(circle, canvas.getBoundingClientRect()), { ...timing, direction: "reverse" });
+  const events = ["pointerdown", "keydown", "wheel"];
+  const interrupt = () => motion.cancel();
+  for (const event of events) stage.addEventListener(event, interrupt, true);
+  motion.onfinish = motion.oncancel = () => {
+    outgoing.remove();
+    for (const event of events) stage.removeEventListener(event, interrupt, true);
+  };
+}
+
+// Keep the original disk still until the new scene can zoom in one motion.
+export function beginModuleTransition(mark) {
   if (!mark?.animate || !canAnimateCamera()) return;
-  const { x, y } = moduleTransform(mark.getBoundingClientRect(), stage.getBoundingClientRect());
-  const motion = mark.animate([
-    { transform: "translate(-50%, -50%)" },
-    { transform: `translate(-50%, -50%) translate(${-x * .35}px, ${-y * .35}px) scale(1.6)` },
-  ], { duration: 320, easing: "ease-out", fill: "forwards" });
   return {
-    cancel() { motion.cancel(); },
     capture() {
       const rect = mark.getBoundingClientRect();
       if (!rect.width) return;
@@ -27,10 +52,7 @@ export function beginModuleTransition(stage, mark) {
         const canvas = target?.querySelector("canvas");
         if (!canvas?.clientWidth || !canAnimateCamera()) return;
         const box = canvas.getBoundingClientRect();
-        const { x, y, scale } = moduleTransform(rect, box);
-        const timing = { duration: CAMERA_DURATION, easing: "cubic-bezier(.25,.7,.25,1)" };
-        const start = `translate(${x}px, ${y}px) scale(${scale})`;
-        const end = "translate(0px, 0px) scale(1)";
+        const frames = zoomFrames(rect, box);
         const disk = document.createElement("i");
         disk.setAttribute("aria-hidden", "true");
         const size = Math.hypot(box.width, box.height);
@@ -41,12 +63,10 @@ export function beginModuleTransition(stage, mark) {
         });
         target.prepend(disk);
         const fade = disk.animate([
-          { transform: start, opacity: 1 }, { transform: end, opacity: 0 },
+          { transform: frames[0].transform, opacity: 1 }, { transform: frames[1].transform, opacity: 0 },
         ], timing);
         fade.onfinish = fade.oncancel = () => disk.remove();
-        const zoom = canvas.animate([
-          { transform: start, opacity: .2 }, { transform: end, opacity: 1 },
-        ], timing);
+        const zoom = canvas.animate(frames, timing);
         const animations = [zoom, fade];
         for (const label of target.querySelectorAll(".research-map-region")) {
           animations.push(label.animate([{ opacity: 0 }, { opacity: 0, offset: .45 }, { opacity: 1 }], timing));
