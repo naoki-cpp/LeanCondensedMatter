@@ -599,7 +599,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/OrderedSimplex/Integral.lean",
       "imports": [],
-      "externalImportCount": 7
+      "externalImportCount": 9
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.OrderedSimplex",
@@ -5441,7 +5441,7 @@
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder",
-        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder"
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder"
       ],
       "externalImportCount": 0
     },
@@ -5506,7 +5506,7 @@
         "LeanCondensedMatter.Math.Combinatorics.Permutation.SigmaPermutationSign",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData",
-        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder"
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder"
       ],
       "externalImportCount": 0
     },
@@ -5525,9 +5525,24 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/Pairing/MixedOrder.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr",
-        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder"
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder"
       ],
       "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/TimeOrder.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut",
+        "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
+        "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
+        "LeanCondensedMatter.Math.Combinatorics.Order.ListFlatMap",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.LegOrder",
+        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct"
+      ],
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion",
@@ -5545,7 +5560,7 @@
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.MixedComponentShuffle",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.ComponentMixedPairEquiv",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder",
-        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ImaginaryTimeOrderSignature"
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder"
       ],
       "externalImportCount": 0
     },
@@ -5590,21 +5605,6 @@
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/ImaginaryTime/ExternalInsertionImaginaryTimeOrder.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut",
-        "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
-        "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
-        "LeanCondensedMatter.Math.Combinatorics.Order.ListFlatMap",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.LegOrder",
-        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct"
-      ],
-      "externalImportCount": 8
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/ImaginaryTime/FieldProduct.lean",
       "imports": [
@@ -5612,14 +5612,6 @@
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution"
       ],
       "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ImaginaryTimeOrderSignature",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/ImaginaryTime/ImaginaryTimeOrderSignature.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder"
-      ],
-      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TimeOrdering",
@@ -6245,7 +6237,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservable.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
-        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
@@ -6260,7 +6252,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
-        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge",
@@ -6326,8 +6318,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder",
-        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
-        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ImaginaryTimeOrderSignature",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
@@ -6597,8 +6588,8 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/MixedTimeOrdering.lean",
       "imports": [
         "LeanCondensedMatter.Math.Algebra.QCommutator",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
-        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField"
       ],
       "externalImportCount": 0

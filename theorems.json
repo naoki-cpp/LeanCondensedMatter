@@ -5412,7 +5412,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.externalInsertionEventShuffle_sign"
+      "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign"
     ],
     "dependencies": [
       "Combinatorics.sign_relative_eq_pow_relativeBlockInversionCount",
@@ -5421,7 +5421,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.externalInsertionEventShuffle_sign"
+      "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -6266,13 +6266,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedEventShuffle_compare"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedEventShuffle_compare"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedEventShuffle_compare"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedEventShuffle_compare"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -7179,13 +7179,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -14365,13 +14365,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_map_iff"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_map_iff"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_map_iff"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_map_iff"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -16194,7 +16194,7 @@
       "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet",
       "SecondQuantization.Common.externalInsertionLegCongr_standardize",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedDysonAmplitude_canonicalOrder",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inr_val"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inr_val"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -16203,7 +16203,7 @@
       "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet",
       "SecondQuantization.Common.externalInsertionLegCongr_standardize",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedDysonAmplitude_canonicalOrder",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inr_val"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inr_val"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -134737,50 +134737,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n total : ℕ} {size : SecondQuantization.Common.ExternalInsertionTimedEvent E n → ℕ}\n  (fixed mixed : Combinatorics.FamilySlotShuffleTo size total)\n  (r s : SecondQuantization.Common.ExternalInsertionTimedEvent E n → ℕ),\n  (∀ (a b : SecondQuantization.Common.ExternalInsertionTimedEvent E n),\n      a ≠ b → ∀ (p : Fin (size a)) (q : Fin (size b)), fixed.slotEquiv ⟨a, p⟩ < fixed.slotEquiv ⟨b, q⟩ ↔ r a < r b) →\n    (∀ (a b : SecondQuantization.Common.ExternalInsertionTimedEvent E n),\n        a ≠ b → ∀ (p : Fin (size a)) (q : Fin (size b)), mixed.slotEquiv ⟨a, p⟩ < mixed.slotEquiv ⟨b, q⟩ ↔ s a < s b) →\n      (∀ (e : Fin (2 * E)), size (Sum.inl e) = 1) →\n        (∀ (v : Fin n), 2 ∣ size (Sum.inr v)) →\n          Equiv.Perm.sign (fixed.ambientRelabel mixed) =\n            (-1) ^ ∑ a, ∑ b, if r (Sum.inl a) < r (Sum.inl b) ∧ s (Sum.inl b) < s (Sum.inl a) then 1 else 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.externalInsertionEventShuffle_sign",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
-    "externalAxioms": [],
-    "docString": "For singleton external events and even interaction events, the atomic sign\ndepends only on the relative order of external events. This applies to any\nrealization of the fixed and mixed ordered blocks.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign"
-    ],
-    "dependencies": [
-      "Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {E N : ℕ} {S : Finset (Fin N)} (e : Fin (2 * E)) (v : ↥S) (l : Fin 4),\n  SecondQuantization.Common.externalInsertionExternalLeg E S e <\n    SecondQuantization.Common.externalInsertionInteractionLeg v l",
     "standardAxioms": [
       "Classical.choice",
@@ -134851,7 +134807,7 @@
       "SecondQuantization.Common.externalInsertionExternalLeg_lt_interactionLeg",
       "SecondQuantization.Common.externalInsertionLegCongr_standardize",
       "SecondQuantization.Common.externalInsertionLegMap_strictMono",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inl_val"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inl_val"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -134861,7 +134817,7 @@
       "SecondQuantization.Common.externalInsertionExternalLeg_lt_interactionLeg",
       "SecondQuantization.Common.externalInsertionLegCongr_standardize",
       "SecondQuantization.Common.externalInsertionLegMap_strictMono",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inl_val"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inl_val"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -134990,7 +134946,7 @@
       "SecondQuantization.Common.externalInsertionExternalLeg_lt_interactionLeg",
       "SecondQuantization.Common.externalInsertionInteractionLeg_lt_iff",
       "SecondQuantization.Common.externalInsertionLegCongr_standardize",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inr_val"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inr_val"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -134999,7 +134955,7 @@
       "SecondQuantization.Common.externalInsertionExternalLeg_lt_interactionLeg",
       "SecondQuantization.Common.externalInsertionInteractionLeg_lt_iff",
       "SecondQuantization.Common.externalInsertionLegCongr_standardize",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inr_val"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inr_val"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -135218,7 +135174,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.externalInsertionLegEquiv_mixedTimeAmbientPositionEquiv",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Unflattening the fixed ambient position underlying a mixed position recovers the canonical leg\nidentity stored at that mixed position.",
     "directWrapperTargetModule": null,
@@ -135407,7 +135363,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv_legPosition",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Converting the mixed position of a canonical leg back to fixed order recovers\nits flattened diagram position.",
     "directWrapperTargetModule": null,
@@ -135456,7 +135412,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicFieldFamily_perm_slots",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Relabeling the interaction slots together with their times and labels leaves\nthe mixed-time field family unchanged when the interaction times are injective.\nThe external-first tie convention still allows equal external and interaction times.",
     "directWrapperTargetModule": null,
@@ -135488,7 +135444,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ υ : Fin n → ℝ),\n  (∀ (a b : SecondQuantization.Common.ExternalInsertionTimedEvent E n),\n      SecondQuantization.Common.externalInsertionTimedEventTime externalTime σ a <\n          SecondQuantization.Common.externalInsertionTimedEventTime externalTime σ b ↔\n        SecondQuantization.Common.externalInsertionTimedEventTime externalTime υ a <\n          SecondQuantization.Common.externalInsertionTimedEventTime externalTime υ b) →\n    SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ =\n      SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime υ",
+    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ υ : Fin n → ℝ),\n  (∀ (a b : Fin (2 * E) ⊕ Fin n),\n      Sum.elim externalTime σ a < Sum.elim externalTime σ b ↔ Sum.elim externalTime υ a < Sum.elim externalTime υ b) →\n    SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ =\n      SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime υ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -135501,19 +135457,19 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_eq_of_comparisons",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "The canonical mixed atomic-leg enumeration is unchanged if every strict comparison\nbetween external and interaction event times is unchanged. The fixed rank also resolves\nall equal-time ties identically.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.measurableSet_preimage_externalInsertionMixedTimeOrderedAtomicLegEquiv"
+      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.measurableSet_preimage_externalInsertionMixedTimeOrderedAtomicLegEquiv"
+      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -135543,7 +135499,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_perm_slots",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Pointwise covariance of the **actual** mixed-time position-to-leg\nequivalence. Every position retains the same physical field under\nrelabeling, with its vertex identifier renamed by `p`.",
     "directWrapperTargetModule": null,
@@ -135590,7 +135546,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_position",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -135638,7 +135594,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_interaction_lt_iff",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Relative mixed positions of distinct events do not depend on their\nlocal atomic leg indices.",
     "directWrapperTargetModule": null,
@@ -135647,7 +135603,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionMixedSupportLegEquiv_inversions_mod_two"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedEventShuffle_compare"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedEventShuffle_compare"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -135682,7 +135638,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Increasing reindexings of the external and interaction slots embed the local mixed atomic\npositions strictly monotonically into the ambient mixed atomic order.",
     "directWrapperTargetModule": null,
@@ -135693,10 +135649,10 @@
     ],
     "dependencies": [
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_map",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_map_iff",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_map",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_map_iff",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -135732,7 +135688,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_strictAnti",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "On an ordered vacuum-only time chamber, the canonical quartic leg order\nagrees with mixed-time atomic positions.",
     "directWrapperTargetModule": null,
@@ -135741,8 +135697,8 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.orderedQuarticVacuumMixedPositionEquiv_strictMono"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -135777,7 +135733,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "The mixed-time atomic leg enumeration agrees with the event-level\nflattened list. This is the interface needed to identify products of full\ntime-ordered vertices with products of their individual atomic fields.",
     "directWrapperTargetModule": null,
@@ -135785,19 +135741,19 @@
     "dependents": [
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_perm_slots",
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson.0.SecondQuantization.Fermionic.externalInsertionMixedAtomicOperators_eq_ofFn"
     ],
     "dependencies": [
       "Combinatorics.FiniteIndex.ofFn_dependentBlockOrderIso",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.ofFn_externalInsertionMixedEventOrder"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.ofFn_externalInsertionMixedEventOrder"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_perm_slots",
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson.0.SecondQuantization.Fermionic.externalInsertionMixedAtomicOperators_eq_ofFn"
     ],
     "compiledConsumerCount": 4,
@@ -135828,7 +135784,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_perm_slots",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "On injective interaction-time assignments, the entire *mixed-time\natomic leg list* is relabeled pointwise by the vertex permutation.\nThe four atomic legs within each vertex remain consecutive and retain\ntheir local order. This includes external-time coincidences.",
     "directWrapperTargetModule": null,
@@ -135838,7 +135794,7 @@
     ],
     "dependencies": [
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_perm_slots",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_map"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_map"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -135873,7 +135829,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "The full mixed atomic permutation has the sign of the inversions among\nthe one-legged external events alone. Interactions contribute four consecutive\nlegs each, so every inversion involving an interaction block is even. This\nholds for every time assignment, including ties.",
     "directWrapperTargetModule": null,
@@ -135885,14 +135841,14 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionMixedAtomicOrderSign_zero"
     ],
     "dependencies": [
+      "Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions",
       "List.Pairwise.idxOf_lt_iff_of_ne",
-      "SecondQuantization.Common.externalInsertionEventShuffle_sign",
-      "SecondQuantization.Common.instAntisymmExternalInsertionTimedEventExternalInsertionTimedEventBeforeOrEqual",
+      "SecondQuantization.Common.instAntisymmSumFinHMulNatOfNatExternalInsertionTimedEventBeforeOrEqual",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_all_mem",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_pairwise",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventShuffle_lt_iff",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedEventShuffle_compare",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_iff"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventShuffle_lt_iff",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedEventShuffle_compare",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -135930,7 +135886,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign_of_even_blocks",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Time-local composite sources of even fermionic parity have no overall\nexchange sign. A monotone owner map describes consecutive external blocks;\nthe times are constant on each block. Interactions already have even arity.\nThis includes empty blocks and arbitrary equal-time ties.",
     "directWrapperTargetModule": null,
@@ -135975,7 +135931,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign_paired",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Bilinear insertions are the two-block specialization of even-source parity.",
     "directWrapperTargetModule": null,
@@ -135985,8 +135941,8 @@
     ],
     "dependencies": [
       "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign_of_even_blocks",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.monotone_pairedExternalOwner",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.pairedExternalTimes_eq_comp"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.monotone_pairedExternalOwner",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.pairedExternalTimes_eq_comp"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -136021,7 +135977,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign_twoPoint",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "At two external insertions, the full atomic permutation reverses sign\nexactly when the two external fields are exchanged. Interaction times,\nincluding all equal-time ties, impose no further sign.",
     "directWrapperTargetModule": null,
@@ -136190,7 +136146,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  Function.Injective σ →\n    ∀ (p : Equiv.Perm (Fin n)) (a b : SecondQuantization.Common.ExternalInsertionTimedEvent E n),\n      SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual externalTime (σ ∘ ⇑(Equiv.symm p))\n          (Sum.map id (⇑p) a) (Sum.map id (⇑p) b) ↔\n        SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual externalTime σ a b",
+    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  Function.Injective σ →\n    ∀ (p : Equiv.Perm (Fin n)) (a b : Fin (2 * E) ⊕ Fin n),\n      SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual externalTime (σ ∘ ⇑(Equiv.symm p))\n          (Sum.map id (⇑p) a) (Sum.map id (⇑p) b) ↔\n        SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual externalTime σ a b",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -136203,7 +136159,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_perm_iff",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Relabeling interaction events by an arbitrary permutation preserves the\n*stable* mixed-time comparison whenever distinct interaction vertices have\ndistinct times. External times may coincide with one another or with an\ninteraction time: the external-first tie-breaking rule is unaffected.\n\nThis is stronger than requiring all mixed-event times to be pairwise\ndistinct, and is exactly the property of a strict ordered Dyson chamber.",
     "directWrapperTargetModule": null,
@@ -136232,7 +136188,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (R : Type u_1) {A : Type u_2} [inst : CommSemiring R] [inst_1 : Semiring A] [inst_2 : Algebra R A] {E n : ℕ}\n  (times : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (f : SecondQuantization.Common.ExternalInsertionTimedEvent E n → A),\n  (SecondQuantization.Common.externalInsertionTimedEventProduct R A times σ) f =\n    (List.map f (SecondQuantization.Common.orderedExternalInsertionTimedEvents times σ)).prod",
+    "statement": "∀ (R : Type u_1) {A : Type u_2} [inst : CommSemiring R] [inst_1 : Semiring A] [inst_2 : Algebra R A] {E n : ℕ}\n  (times : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (f : Fin (2 * E) ⊕ Fin n → A),\n  (SecondQuantization.Common.externalInsertionTimedEventProduct R A times σ) f =\n    (List.map f (SecondQuantization.Common.orderedExternalInsertionTimedEvents times σ)).prod",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -136245,7 +136201,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.externalInsertionTimedEventProduct_apply",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Evaluate the multilinear product by reading the sorted events from left to right.",
     "directWrapperTargetModule": null,
@@ -136255,7 +136211,7 @@
       "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.ofFn_externalInsertionMixedEventOrder"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.ofFn_externalInsertionMixedEventOrder"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -139753,24 +139709,24 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Common.instAntisymmExternalInsertionTimedEventExternalInsertionTimedEventBeforeOrEqual",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "name": "SecondQuantization.Common.instAntisymmSumFinHMulNatOfNatExternalInsertionTimedEventBeforeOrEqual",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -139787,7 +139743,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  IsTrans (SecondQuantization.Common.ExternalInsertionTimedEvent E n)\n    (SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual externalTime σ)",
+    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  IsTrans (Fin (2 * E) ⊕ Fin n) (SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual externalTime σ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -139799,8 +139755,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Common.instIsTransExternalInsertionTimedEventExternalInsertionTimedEventBeforeOrEqual",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "name": "SecondQuantization.Common.instIsTransSumFinHMulNatOfNatExternalInsertionTimedEventBeforeOrEqual",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -139841,8 +139797,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Common.instTotalExternalInsertionTimedEventExternalInsertionTimedEventBeforeOrEqual",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "name": "SecondQuantization.Common.instTotalSumFinHMulNatOfNatExternalInsertionTimedEventBeforeOrEqual",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -140904,50 +140860,6 @@
       "SecondQuantization.Common.operatorIntervalIntegral_smul"
     ],
     "compiledConsumerCount": 6,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ)\n  (orders : Set (Fin (2 * (2 * n + E)) ≃ SecondQuantization.Common.OrderedExternalInsertionLeg E n)),\n  MeasurableSet (SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime ⁻¹' orders)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.measurableSet_preimage_externalInsertionMixedTimeOrderedAtomicLegEquiv",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ImaginaryTimeOrderSignature",
-    "externalAxioms": [],
-    "docString": "With external times fixed, the interaction-time assignments producing any\nspecified set of stable mixed leg orders form a Borel set, including on tie walls.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_eq_of_comparisons"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142030,7 +141942,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.orderedExternalInsertionLegField_map",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Relabeling external and interaction slots preserves the concrete time-labelled field\non each canonical atomic leg. The maps need not be order preserving: this identity\nconcerns the identity of the field, not a permutation sign.",
     "directWrapperTargetModule": null,
@@ -142061,7 +141973,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)\n  (event : SecondQuantization.Common.ExternalInsertionTimedEvent E n),\n  event ∈ SecondQuantization.Common.orderedExternalInsertionTimedEvents externalTime σ",
+    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (event : Fin (2 * E) ⊕ Fin n),\n  event ∈ SecondQuantization.Common.orderedExternalInsertionTimedEvents externalTime σ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142074,7 +141986,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.orderedExternalInsertionTimedEvents_all_mem",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Stable mixed ordering contains every event.",
     "directWrapperTargetModule": null,
@@ -142082,8 +141994,8 @@
     "dependents": [
       "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_paired",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -142092,8 +142004,8 @@
       "SecondQuantization.Common.externalInsertionMixedEventOrder",
       "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_paired",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -142110,7 +142022,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (time : ι → ℝ) (rank : ι → ℕ),\n  Function.Injective rank →\n    ∀ (events : List ι),\n      events.Nodup →\n        (∀ (a : ι), a ∈ events) →\n          List.Pairwise (fun a b => time b < time a ∨ time a = time b ∧ rank a ≤ rank b) events →\n            ∀ (owner : SecondQuantization.Common.ExternalInsertionTimedEvent E n → ι)\n              (block : ι → List (SecondQuantization.Common.ExternalInsertionTimedEvent E n)),\n              (∀ (a : ι) (x : SecondQuantization.Common.ExternalInsertionTimedEvent E n), x ∈ block a ↔ owner x = a) →\n                (∀ (x : SecondQuantization.Common.ExternalInsertionTimedEvent E n),\n                    SecondQuantization.Common.externalInsertionTimedEventTime externalTime σ x = time (owner x)) →\n                  (∀ (x y : SecondQuantization.Common.ExternalInsertionTimedEvent E n),\n                      SecondQuantization.Common.externalInsertionTimedEventRank x ≤\n                          SecondQuantization.Common.externalInsertionTimedEventRank y →\n                        rank (owner x) ≤ rank (owner y)) →\n                    (∀ (a : ι),\n                        List.Pairwise\n                          (fun x y =>\n                            SecondQuantization.Common.externalInsertionTimedEventRank x <\n                              SecondQuantization.Common.externalInsertionTimedEventRank y)\n                          (block a)) →\n                      SecondQuantization.Common.orderedExternalInsertionTimedEvents externalTime σ =\n                        List.flatMap block events",
+    "statement": "∀ {ι : Type u_1} {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (time : ι → ℝ) (rank : ι → ℕ),\n  Function.Injective rank →\n    ∀ (events : List ι),\n      events.Nodup →\n        (∀ (a : ι), a ∈ events) →\n          List.Pairwise (fun a b => time b < time a ∨ time a = time b ∧ rank a ≤ rank b) events →\n            ∀ (owner : Fin (2 * E) ⊕ Fin n → ι) (block : ι → List (Fin (2 * E) ⊕ Fin n)),\n              (∀ (a : ι) (x : Fin (2 * E) ⊕ Fin n), x ∈ block a ↔ owner x = a) →\n                (∀ (x : Fin (2 * E) ⊕ Fin n), Sum.elim externalTime σ x = time (owner x)) →\n                  (∀ (x y : Fin (2 * E) ⊕ Fin n),\n                      SecondQuantization.Common.externalInsertionTimedEventRank x ≤\n                          SecondQuantization.Common.externalInsertionTimedEventRank y →\n                        rank (owner x) ≤ rank (owner y)) →\n                    (∀ (a : ι),\n                        List.Pairwise\n                          (fun x y =>\n                            SecondQuantization.Common.externalInsertionTimedEventRank x <\n                              SecondQuantization.Common.externalInsertionTimedEventRank y)\n                          (block a)) →\n                      SecondQuantization.Common.orderedExternalInsertionTimedEvents externalTime σ =\n                        List.flatMap block events",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142123,7 +142035,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_flatMap_of_monotone",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Expanding time-local contiguous blocks commutes with stable imaginary-time\nordering. The source event type and block lengths are arbitrary: the owner\nmap must preserve the canonical rank order, and each block retains its own\ncanonical order. No parity or interaction-arity assumption is used.",
     "directWrapperTargetModule": null,
@@ -142132,8 +142044,8 @@
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_paired"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_iff",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_iff",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -142168,15 +142080,15 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.orderedExternalInsertionTimedEvents_nodup",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Stable mixed ordering contains no duplicate events.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_paired",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -142184,8 +142096,8 @@
     "compiledConsumers": [
       "SecondQuantization.Common.externalInsertionMixedEventOrder",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_paired",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -142215,7 +142127,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.orderedExternalInsertionTimedEvents_paired",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Two bilinear insertions are the two-leg specialization of stable ordering\nof contiguous time-local blocks.",
     "directWrapperTargetModule": null,
@@ -142228,9 +142140,9 @@
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_flatMap_of_monotone",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_nodup",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_pairwise",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_iff",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.monotone_pairedExternalOwner",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.pairedExternalTimes_eq_comp"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_iff",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.monotone_pairedExternalOwner",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.pairedExternalTimes_eq_comp"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -142265,7 +142177,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.orderedExternalInsertionTimedEvents_pairwise",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Stable mixed ordering is pairwise sorted.",
     "directWrapperTargetModule": null,
@@ -142273,20 +142185,20 @@
     "dependents": [
       "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_paired",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
     ],
     "dependencies": [
-      "SecondQuantization.Common.instIsTransExternalInsertionTimedEventExternalInsertionTimedEventBeforeOrEqual",
-      "SecondQuantization.Common.instTotalExternalInsertionTimedEventExternalInsertionTimedEventBeforeOrEqual"
+      "SecondQuantization.Common.instIsTransSumFinHMulNatOfNatExternalInsertionTimedEventBeforeOrEqual",
+      "SecondQuantization.Common.instTotalSumFinHMulNatOfNatExternalInsertionTimedEventBeforeOrEqual"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_paired",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -142316,7 +142228,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.orderedExternalInsertionTimedEvents_perm_slots",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "The *whole sorted event list* is transported by any interaction-slot\npermutation, provided the interaction times are injective. Equal-time\nexternal insertions remain allowed, including coincidences with vertices.\nThe proof uses pairwise sortedness and uniqueness of a fully enumerated\nfinite list, not an assumption about insertion sort implementation.",
     "directWrapperTargetModule": null,
@@ -142326,8 +142238,8 @@
     ],
     "dependencies": [
       "SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_perm_iff",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_length",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_length",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -142362,7 +142274,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.orderedExternalInsertionTimedEvents_prod_sum",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Expanding a finite weighted interaction at every vertex of a stable\nmixed-event product gives a sum over independent vertex labels. The\nexternal factors remain fixed; no commutation of the algebra elements\nis required.",
     "directWrapperTargetModule": null,
@@ -142406,7 +142318,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.orderedExternalInsertionTimedEvents_prod_two_eq_cut",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "The ordered product with two fixed insertions is the product of the\nthree consecutive interaction blocks and the two external operators.",
     "directWrapperTargetModule": null,
@@ -142452,7 +142364,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.orderedExternalInsertionTimedEvents_two_eq_cut",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "On the strictly decreasing interaction-time chamber, the stable\ntwo-insertion order consists of the three successive interaction segments\nseparated by the two external events. Equal-time interactions are placed\nafter the corresponding external event, and the first external event\nprecedes the second when their times coincide.",
     "directWrapperTargetModule": null,
@@ -142461,7 +142373,7 @@
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_prod_two_eq_cut"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_iff",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_iff",
       "intervalIntegral.lt_orderedSimplexAboveCutCount_iff",
       "intervalIntegral.orderedSimplexAboveCutCount_antitone"
     ],
@@ -142498,7 +142410,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.orderedExternalInsertionTimedEvents_two_zero",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "At order zero, two external events are sorted by time, with the first event\nretaining priority at equal times.",
     "directWrapperTargetModule": null,
@@ -142509,7 +142421,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_externalInsertionVertexDysonSeries_observablePair"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_iff"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -142948,7 +142860,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommMonoid R] {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)\n  (a : SecondQuantization.Common.ExternalInsertionTimedEvent E n → R),\n  (List.map a (SecondQuantization.Common.orderedExternalInsertionTimedEvents externalTime σ)).prod = ∏ e, a e",
+    "statement": "∀ {R : Type u_1} [inst : CommMonoid R] {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)\n  (a : Fin (2 * E) ⊕ Fin n → R),\n  (List.map a (SecondQuantization.Common.orderedExternalInsertionTimedEvents externalTime σ)).prod = ∏ e, a e",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142961,7 +142873,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.prod_orderedExternalInsertionTimedEvents",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Scalar products over the sorted mixed events are independent of their order.",
     "directWrapperTargetModule": null,
@@ -142970,7 +142882,7 @@
       "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.ofFn_externalInsertionMixedEventOrder"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.ofFn_externalInsertionMixedEventOrder"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -144003,7 +143915,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.twoPointExternalTimes_one",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -144013,7 +143925,7 @@
       "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields",
       "SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor_twoPoint",
       "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.pairedExternalTimes_eq_comp",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.pairedExternalTimes_eq_comp",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_externalInsertionVertexDysonSeries_observablePair"
     ],
     "dependencies": [],
@@ -144024,7 +143936,7 @@
       "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields",
       "SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor_twoPoint",
       "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.pairedExternalTimes_eq_comp",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.pairedExternalTimes_eq_comp",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_externalInsertionVertexDysonSeries_observablePair"
     ],
     "compiledConsumerCount": 6,
@@ -144055,7 +143967,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.twoPointExternalTimes_zero",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -144065,7 +143977,7 @@
       "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields",
       "SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor_twoPoint",
       "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.pairedExternalTimes_eq_comp",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.pairedExternalTimes_eq_comp",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_externalInsertionVertexDysonSeries_observablePair"
     ],
     "dependencies": [],
@@ -144076,7 +143988,7 @@
       "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields",
       "SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor_twoPoint",
       "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.pairedExternalTimes_eq_comp",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.pairedExternalTimes_eq_comp",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_externalInsertionVertexDysonSeries_observablePair"
     ],
     "compiledConsumerCount": 6,
@@ -148078,10 +147990,11 @@
       "SecondQuantization.Fermionic.measurableLocallyBounded_externalInsertionVertexDysonIntegrand"
     ],
     "dependencies": [
-      "SecondQuantization.Common.measurableSet_preimage_externalInsertionMixedTimeOrderedAtomicLegEquiv",
+      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_eq_of_comparisons",
       "SecondQuantization.Fermionic.continuous_grandCanonicalTimedFieldPairingEvaluation",
       "SecondQuantization.Fermionic.externalInsertionMixedAtomicOrderSign_eq_of_externalTimes",
-      "intervalIntegral.measurableLocallyBounded_of_finite_continuous_signature"
+      "intervalIntegral.measurableLocallyBounded_of_finite_continuous_signature",
+      "intervalIntegral.measurableSet_preimage_of_finite_comparisons"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -159572,7 +159485,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n m : ℕ}\n  (size : SecondQuantization.Common.ExternalInsertionTimedEvent E n → ℕ)\n  (legs :\n    (e : SecondQuantization.Common.ExternalInsertionTimedEvent E n) →\n      Fin (size e) → SecondQuantization.Common.FieldLabel Mode)\n  (ε : Mode → ℝ) (β μ : ℝ) (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  ∑ e, size e = 2 * m →\n    have order := SecondQuantization.Common.externalInsertionMixedEventOrder externalTime σ;\n    have t := SecondQuantization.Common.externalInsertionTimedEventTime externalTime σ ∘ ⇑order;\n    (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ) β)\n        (SecondQuantization.Common.sequenceInteractionPicture (SecondQuantization.Fermionic.fermionEnergy ε)\n          (SecondQuantization.Common.fieldVertexOperator SecondQuantization.Fermionic.create\n            SecondQuantization.Fermionic.annihilate legs)\n          (⇑order) t) =\n      ∑ p,\n        p.evaluation (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion p) fun a b =>\n          SecondQuantization.Fermionic.grandCanonicalTimedFieldPairContraction ε β μ\n            { time := t (ofLex a).fst, label := legs (order (ofLex a).fst) (ofLex a).snd }\n            { time := t (ofLex b).fst, label := legs (order (ofLex b).fst) (ofLex b).snd }",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n m : ℕ} (size : Fin (2 * E) ⊕ Fin n → ℕ)\n  (legs : (e : Fin (2 * E) ⊕ Fin n) → Fin (size e) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β μ : ℝ)\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  ∑ e, size e = 2 * m →\n    have order := SecondQuantization.Common.externalInsertionMixedEventOrder externalTime σ;\n    have t := Sum.elim externalTime σ ∘ ⇑order;\n    (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ) β)\n        (SecondQuantization.Common.sequenceInteractionPicture (SecondQuantization.Fermionic.fermionEnergy ε)\n          (SecondQuantization.Common.fieldVertexOperator SecondQuantization.Fermionic.create\n            SecondQuantization.Fermionic.annihilate legs)\n          (⇑order) t) =\n      ∑ p,\n        p.evaluation (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion p) fun a b =>\n          SecondQuantization.Fermionic.grandCanonicalTimedFieldPairContraction ε β μ\n            { time := t (ofLex a).fst, label := legs (order (ofLex a).fst) (ofLex a).snd }\n            { time := t (ofLex b).fst, label := legs (order (ofLex b).fst) (ofLex b).snd }",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -184463,8 +184376,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionEventBlockSize_sum",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionEventBlockSize_sum",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -184489,7 +184402,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (a b : SecondQuantization.Common.ExternalInsertionTimedEvent E n),\n  a ≠ b →\n    ∀ (p : Fin (SecondQuantization.Common.externalInsertionEventBlockSize✝ E n a))\n      (q : Fin (SecondQuantization.Common.externalInsertionEventBlockSize✝ E n b)),\n      (SecondQuantization.Common.externalInsertionFixedEventShuffle✝ E n).slotEquiv ⟨a, p⟩ <\n          (SecondQuantization.Common.externalInsertionFixedEventShuffle✝ E n).slotEquiv ⟨b, q⟩ ↔\n        SecondQuantization.Common.externalInsertionTimedEventRank a <\n          SecondQuantization.Common.externalInsertionTimedEventRank b",
+    "statement": "∀ {E n : ℕ} (a b : Fin (2 * E) ⊕ Fin n),\n  a ≠ b →\n    ∀ (p : Fin (SecondQuantization.Common.externalInsertionEventBlockSize✝ E n a))\n      (q : Fin (SecondQuantization.Common.externalInsertionEventBlockSize✝ E n b)),\n      (SecondQuantization.Common.externalInsertionFixedEventShuffle✝ E n).slotEquiv ⟨a, p⟩ <\n          (SecondQuantization.Common.externalInsertionFixedEventShuffle✝ E n).slotEquiv ⟨b, q⟩ ↔\n        SecondQuantization.Common.externalInsertionTimedEventRank a <\n          SecondQuantization.Common.externalInsertionTimedEventRank b",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -184501,8 +184414,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventShuffle_lt_iff",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventShuffle_lt_iff",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -184511,8 +184424,8 @@
       "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inl_val",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inr_val"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inl_val",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inr_val"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -184546,14 +184459,14 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inl_val",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inl_val",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventShuffle_lt_iff"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventShuffle_lt_iff"
     ],
     "dependencies": [
       "SecondQuantization.Common.externalInsertionExternalLeg_val"
@@ -184561,7 +184474,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventShuffle_lt_iff"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventShuffle_lt_iff"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -184590,14 +184503,14 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inr_val",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventSlotEquiv_inr_val",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventShuffle_lt_iff"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventShuffle_lt_iff"
     ],
     "dependencies": [
       "Combinatorics.univ_orderIsoOfFin_symm_val",
@@ -184606,7 +184519,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventShuffle_lt_iff"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionFixedEventShuffle_lt_iff"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -184623,7 +184536,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)\n  (a b : SecondQuantization.Common.ExternalInsertionTimedEvent E n),\n  a ≠ b →\n    ∀ (p : Fin (SecondQuantization.Common.externalInsertionEventBlockSize✝ E n a))\n      (q : Fin (SecondQuantization.Common.externalInsertionEventBlockSize✝ E n b)),\n      (SecondQuantization.Common.externalInsertionMixedEventShuffle✝ externalTime σ).slotEquiv ⟨a, p⟩ <\n          (SecondQuantization.Common.externalInsertionMixedEventShuffle✝ externalTime σ).slotEquiv ⟨b, q⟩ ↔\n        (SecondQuantization.Common.externalInsertionMixedEventOrder externalTime σ).symm a <\n          (SecondQuantization.Common.externalInsertionMixedEventOrder externalTime σ).symm b",
+    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (a b : Fin (2 * E) ⊕ Fin n),\n  a ≠ b →\n    ∀ (p : Fin (SecondQuantization.Common.externalInsertionEventBlockSize✝ E n a))\n      (q : Fin (SecondQuantization.Common.externalInsertionEventBlockSize✝ E n b)),\n      (SecondQuantization.Common.externalInsertionMixedEventShuffle✝ externalTime σ).slotEquiv ⟨a, p⟩ <\n          (SecondQuantization.Common.externalInsertionMixedEventShuffle✝ externalTime σ).slotEquiv ⟨b, q⟩ ↔\n        (SecondQuantization.Common.externalInsertionMixedEventOrder externalTime σ).symm a <\n          (SecondQuantization.Common.externalInsertionMixedEventOrder externalTime σ).symm b",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -184635,8 +184548,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedEventShuffle_compare",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedEventShuffle_compare",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
@@ -184681,8 +184594,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_map",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_map",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Relabeling commutes with expansion into legs, before imposing any\nhypotheses on how the slot maps transport ties.",
     "directWrapperTargetModule": null,
@@ -184725,8 +184638,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "Reading off the mixed positions along the atomic list gives a strictly\nincreasing sequence. This order restricts to every sublist.",
     "directWrapperTargetModule": null,
@@ -184771,8 +184684,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "On the strictly ordered vacuum-only time chamber, mixed atomic legs are\nlisted in the canonical flattened quartic-leg order.",
     "directWrapperTargetModule": null,
@@ -184782,8 +184695,8 @@
     ],
     "dependencies": [
       "Combinatorics.FiniteIndex.ofFn_blockEquiv",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_iff",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_iff",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -184805,7 +184718,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)\n  (a b : SecondQuantization.Common.ExternalInsertionTimedEvent E n),\n  SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual externalTime σ a b ↔\n    SecondQuantization.Common.externalInsertionTimedEventTime externalTime σ b <\n        SecondQuantization.Common.externalInsertionTimedEventTime externalTime σ a ∨\n      SecondQuantization.Common.externalInsertionTimedEventTime externalTime σ a =\n          SecondQuantization.Common.externalInsertionTimedEventTime externalTime σ b ∧\n        SecondQuantization.Common.externalInsertionTimedEventRank a ≤\n          SecondQuantization.Common.externalInsertionTimedEventRank b",
+    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (a b : Fin (2 * E) ⊕ Fin n),\n  SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual externalTime σ a b ↔\n    Sum.elim externalTime σ b < Sum.elim externalTime σ a ∨\n      Sum.elim externalTime σ a = Sum.elim externalTime σ b ∧\n        SecondQuantization.Common.externalInsertionTimedEventRank a ≤\n          SecondQuantization.Common.externalInsertionTimedEventRank b",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -184817,8 +184730,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_iff",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_iff",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -184829,7 +184742,7 @@
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_paired",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_two_eq_cut",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_two_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -184840,7 +184753,7 @@
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_paired",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_two_eq_cut",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_two_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti"
     ],
     "compiledConsumerCount": 6,
     "axioms": [
@@ -184857,7 +184770,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E₁ E₂ m n : ℕ} {fExternal : Fin (2 * E₁) → Fin (2 * E₂)} {fInteraction : Fin m → Fin n},\n  StrictMono fExternal →\n    StrictMono fInteraction →\n      ∀ (externalTime : Fin (2 * E₂) → ℝ) (σ : Fin n → ℝ)\n        (a b : SecondQuantization.Common.ExternalInsertionTimedEvent E₁ m),\n        SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual externalTime σ\n            (Sum.map fExternal fInteraction a) (Sum.map fExternal fInteraction b) ↔\n          SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual (externalTime ∘ fExternal)\n            (σ ∘ fInteraction) a b",
+    "statement": "∀ {E₁ E₂ m n : ℕ} {fExternal : Fin (2 * E₁) → Fin (2 * E₂)} {fInteraction : Fin m → Fin n},\n  StrictMono fExternal →\n    StrictMono fInteraction →\n      ∀ (externalTime : Fin (2 * E₂) → ℝ) (σ : Fin n → ℝ) (a b : Fin (2 * E₁) ⊕ Fin m),\n        SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual externalTime σ\n            (Sum.map fExternal fInteraction a) (Sum.map fExternal fInteraction b) ↔\n          SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual (externalTime ∘ fExternal)\n            (σ ∘ fInteraction) a b",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -184869,8 +184782,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_map_iff",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual_map_iff",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -184913,8 +184826,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.monotone_pairedExternalOwner",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.monotone_pairedExternalOwner",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -184957,8 +184870,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.ofFn_externalInsertionMixedEventOrder",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.ofFn_externalInsertionMixedEventOrder",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -184969,7 +184882,7 @@
       "SecondQuantization.Common.prod_orderedExternalInsertionTimedEvents"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_length"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_length"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -184993,7 +184906,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)\n  {events : List (SecondQuantization.Common.ExternalInsertionTimedEvent E n)},\n  events.Nodup →\n    (∀ (a : SecondQuantization.Common.ExternalInsertionTimedEvent E n), a ∈ events) →\n      List.Pairwise (SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual externalTime σ) events →\n        SecondQuantization.Common.orderedExternalInsertionTimedEvents externalTime σ = events",
+    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) {events : List (Fin (2 * E) ⊕ Fin n)},\n  events.Nodup →\n    (∀ (a : Fin (2 * E) ⊕ Fin n), a ∈ events) →\n      List.Pairwise (SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual externalTime σ) events →\n        SecondQuantization.Common.orderedExternalInsertionTimedEvents externalTime σ = events",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -185005,18 +184918,18 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_of_pairwise",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "A sorted, duplicate-free enumeration of all events is the stable time order.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_flatMap_of_monotone",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti"
     ],
     "dependencies": [
-      "SecondQuantization.Common.instAntisymmExternalInsertionTimedEventExternalInsertionTimedEventBeforeOrEqual",
+      "SecondQuantization.Common.instAntisymmSumFinHMulNatOfNatExternalInsertionTimedEventBeforeOrEqual",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_all_mem",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_nodup",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_pairwise"
@@ -185025,7 +184938,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_eq_flatMap_of_monotone",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of_strictAnti"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -185054,22 +184967,22 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_length",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_length",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_perm_slots",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.ofFn_externalInsertionMixedEventOrder"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.ofFn_externalInsertionMixedEventOrder"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_perm_slots",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.ofFn_externalInsertionMixedEventOrder"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.ofFn_externalInsertionMixedEventOrder"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -185086,7 +184999,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E₁ E₂ m n : ℕ} {srcTime : Fin (2 * E₁) → ℝ} {τ : Fin m → ℝ} {externalTime : Fin (2 * E₂) → ℝ} {σ : Fin n → ℝ}\n  {f :\n    SecondQuantization.Common.ExternalInsertionTimedEvent E₁ m →\n      SecondQuantization.Common.ExternalInsertionTimedEvent E₂ n},\n  Function.Injective f →\n    (∀ (a b : SecondQuantization.Common.ExternalInsertionTimedEvent E₁ m),\n        SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual srcTime τ a b →\n          SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual externalTime σ (f a) (f b)) →\n      (List.map f (SecondQuantization.Common.orderedExternalInsertionTimedEvents srcTime τ)).Sublist\n        (SecondQuantization.Common.orderedExternalInsertionTimedEvents externalTime σ)",
+    "statement": "∀ {E₁ E₂ m n : ℕ} {srcTime : Fin (2 * E₁) → ℝ} {τ : Fin m → ℝ} {externalTime : Fin (2 * E₂) → ℝ} {σ : Fin n → ℝ}\n  {f : Fin (2 * E₁) ⊕ Fin m → Fin (2 * E₂) ⊕ Fin n},\n  Function.Injective f →\n    (∀ (a b : Fin (2 * E₁) ⊕ Fin m),\n        SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual srcTime τ a b →\n          SecondQuantization.Common.externalInsertionTimedEventBeforeOrEqual externalTime σ (f a) (f b)) →\n      (List.map f (SecondQuantization.Common.orderedExternalInsertionTimedEvents srcTime τ)).Sublist\n        (SecondQuantization.Common.orderedExternalInsertionTimedEvents externalTime σ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -185098,8 +185011,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.orderedExternalInsertionTimedEvents_map_sublist",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": "An injection preserving the event comparison embeds the source order as a sublist.\nThis applies both to increasing slot maps and to relabelings that preserve ties.",
     "directWrapperTargetModule": null,
@@ -185109,7 +185022,7 @@
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_perm_slots"
     ],
     "dependencies": [
-      "SecondQuantization.Common.instAntisymmExternalInsertionTimedEventExternalInsertionTimedEventBeforeOrEqual",
+      "SecondQuantization.Common.instAntisymmSumFinHMulNatOfNatExternalInsertionTimedEventBeforeOrEqual",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_all_mem",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_nodup",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_pairwise"
@@ -185147,8 +185060,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder.0.SecondQuantization.Common.pairedExternalTimes_eq_comp",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder.0.SecondQuantization.Common.pairedExternalTimes_eq_comp",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -188027,7 +187940,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {E n : ℕ} (ε : Mode → ℝ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n  (q : Fin n → SecondQuantization.Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ)\n  (event : SecondQuantization.Common.ExternalInsertionTimedEvent E n),\n  (SecondQuantization.Fermionic.externalInsertionTimedEventAtomicOperators✝ ε externalLabel externalTime q σ\n        event).prod =\n    SecondQuantization.Fermionic.externalInsertionTimedEventOperator ε externalLabel externalTime q σ event",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {E n : ℕ} (ε : Mode → ℝ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n  (q : Fin n → SecondQuantization.Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ) (event : Fin (2 * E) ⊕ Fin n),\n  (SecondQuantization.Fermionic.externalInsertionTimedEventAtomicOperators✝ ε externalLabel externalTime q σ\n        event).prod =\n    SecondQuantization.Fermionic.externalInsertionTimedEventOperator ε externalLabel externalTime q σ event",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -190959,6 +190872,48 @@
     "dependencies": [
       "intervalIntegral.measurableLocallyBounded_of_finite_continuous_selection"
     ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {X : Type u_1} {ι : Type u_2} {Y : Type u_3} [inst : MeasurableSpace X] [Finite ι] (time : X → ι → ℝ),\n  (∀ (a : ι), Measurable fun x => time x a) →\n    ∀ (select : X → Y),\n      (∀ (x y : X), (∀ (a b : ι), time x a < time x b ↔ time y a < time y b) → select x = select y) →\n        ∀ (orders : Set Y), MeasurableSet (select ⁻¹' orders)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "intervalIntegral.measurableSet_preimage_of_finite_comparisons",
+    "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
+    "externalAxioms": [],
+    "docString": "A selection determined by the strict comparisons of finitely many measurable real\ncoordinates has measurable preimages of arbitrary sets of selections. Both strict comparisons\nare recorded, so ties are included without discarding any exceptional sets.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
+    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
