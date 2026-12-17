@@ -137,46 +137,6 @@ theorem ExternalInsertionDiagram.assembleExternalVacuum_vertexWeight
   rw [← Equiv.prod_comp (subsetSumSdiffEquiv h)]
   simp only [Equiv.symm_apply_apply, Fintype.prod_sum_type, Sum.elim_inl, Sum.elim_inr]
 
-section Decompose
-
-variable {S T : Finset (Fin N)}
-
-/-- The external-bearing piece of a diagram whose pairing is split by the chosen interaction slots. -/
-private noncomputable def ExternalInsertionDiagram.restrictSupport
-    (h : T ⊆ S)
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (hd : d.pairing.IsSplit (externalInsertionSupportLegEquiv (E := E) h)) :
-    ExternalInsertionDiagram ExternalLabel InternalLabel E N T :=
-  ExternalInsertionDiagram.ofData d.externalLabel (fun v => d.vertexLabel ⟨v.1, h v.2⟩)
-    (d.pairing.splitLeft (externalInsertionSupportLegEquiv (E := E) h) hd)
-
-/-- The complementary vacuum piece as an ordinary quartic diagram. -/
-private noncomputable def ExternalInsertionDiagram.restrictVacuum
-    (h : T ⊆ S)
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (hd : d.pairing.IsSplit (externalInsertionSupportLegEquiv (E := E) h)) :
-    Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T) where
-  vertexLabel v := d.vertexLabel ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩
-  pairing := d.pairing.splitRight (externalInsertionSupportLegEquiv (E := E) h) hd
-
-/-- Taking a split diagram apart and reassembling it returns the original diagram. -/
-private theorem ExternalInsertionDiagram.assembleExternalVacuum_restrict
-    (h : T ⊆ S)
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (hd : d.pairing.IsSplit (externalInsertionSupportLegEquiv (E := E) h)) :
-    ExternalInsertionDiagram.assembleExternalVacuum h
-        (d.restrictSupport h hd) (d.restrictVacuum h hd) = d := by
-  refine ExternalInsertionDiagram.ext rfl (funext fun v => ?_) ?_
-  · by_cases hv : (v : Fin N) ∈ T
-    · exact ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_mem h _ _ v hv
-    · exact ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_not_mem h _ _ v hv
-  · simp only [ExternalInsertionDiagram.assembleExternalVacuum_pairing, ExternalInsertionDiagram.restrictSupport,
-      ExternalInsertionDiagram.restrictVacuum, ExternalInsertionDiagram.ofData_pairing]
-    exact congrArg Subtype.val ((PairingOn.splitEquiv
-      (externalInsertionSupportLegEquiv (E := E) h)).symm_apply_apply ⟨d.pairing, hd⟩)
-
-end Decompose
-
 variable {S T : Finset (Fin N)}
 
 /-- The external-bearing and vacuum vertex sectors partition the ambient vertices. -/
@@ -234,13 +194,11 @@ private theorem ExternalInsertionDiagram.pairing_isSplit_externallySupportedInte
       ((mem_externallySupportedInteractionPart d.vertexGraph
         ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩).2 hmeet)
 
-variable (h : T ⊆ S)
-    (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
-    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))
-
 /-- A split external-insertion diagram has the disjoint sum of its external-bearing
 and vacuum vertex graphs. -/
-private noncomputable def supportVertexGraphIso :
+private noncomputable def supportVertexGraphIso (h : T ⊆ S)
+    (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
+    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)) :
     (ext.vertexGraph ⊕g vac.vertexGraph) ≃g
       (ExternalInsertionDiagram.assembleExternalVacuum h ext vac).vertexGraph where
   toEquiv := supportVertexEquiv h
@@ -283,13 +241,28 @@ private theorem ExternalInsertionDiagram.externallySupportedInteractionPart_asse
 
 /-! ## Support-fiber equivalence and finite sums -/
 
-private theorem ExternalInsertionDiagram.pairing_isSplit_of_support_eq
-    (h : T ⊆ S)
-    {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S}
-    (hd : (externallySupportedInteractionPart d.vertexGraph) = T) :
-    d.pairing.IsSplit (externalInsertionSupportLegEquiv (E := E) h) := by
-  subst hd
-  exact d.pairing_isSplit_externallySupportedInteractionPart
+/-- Split labels and pairings independently, before imposing the support condition.
+A split alone does not rule out vacuum bubbles on the left. -/
+private noncomputable def ExternalInsertionDiagram.splitDataEquiv (h : T ⊆ S) :
+    {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S //
+      d.pairing.IsSplit (externalInsertionSupportLegEquiv (E := E) h)} ≃
+      ExternalInsertionDiagram ExternalLabel InternalLabel E N T ×
+        VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T) := by
+  let legs := externalInsertionSupportLegEquiv (E := E) h
+  let vertices := ((subsetSumSdiffEquiv h).symm.arrowCongr (Equiv.refl InternalLabel)).trans
+    (Equiv.sumArrowEquivProdArrow _ _ _)
+  let labels := (Equiv.prodCongr (Equiv.refl (Fin (2 * E) → ExternalLabel)) vertices).trans
+    (Equiv.prodAssoc _ _ _).symm
+  let vacuum : VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T) ≃
+      (↥(S \ T) → InternalLabel) × PairingOn (Σ _ : ↥(S \ T), Fin 4) :=
+    VertexDiagram.equivSigma.trans (Equiv.sigmaEquivProd _ _)
+  refine (Equiv.subtypeEquiv (ExternalInsertionDiagram.equivData.trans (Equiv.prodComm _ _))
+    (q := fun x => x.1.IsSplit legs) (fun _ => Iff.rfl)).trans ?_
+  exact Equiv.prodSubtypeFstEquivSubtypeProd.trans <|
+    (Equiv.prodComm _ _).trans <|
+    (Equiv.prodCongr labels (PairingOn.splitEquiv legs)).trans <|
+    (Equiv.prodProdProdComm _ _ _ _).trans
+      (Equiv.prodCongr ExternalInsertionDiagram.equivData.symm vacuum.symm)
 
 /-- Fiber over a chosen externally supported interaction-slot subset.
 
@@ -301,49 +274,22 @@ noncomputable def ExternalInsertionDiagram.externalSupportFiberEquiv
       (externallySupportedInteractionPart d.vertexGraph) = T} ≃
       {ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T //
         HasNoVacuumComponent ext.vertexGraph} ×
-        Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T) where
-  toFun d :=
-    let hd := ExternalInsertionDiagram.pairing_isSplit_of_support_eq h d.2
-    let ext := d.1.restrictSupport h hd
-    let vac := d.1.restrictVacuum h hd
-    (⟨ext, by
-      apply (hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq _).2
-      rw [← ExternalInsertionDiagram.externallySupportedInteractionPart_assembleExternalVacuum
-        h ext vac, d.1.assembleExternalVacuum_restrict]
-      exact d.2⟩, vac)
-  invFun p :=
-    ⟨ExternalInsertionDiagram.assembleExternalVacuum h p.1.1 p.2,
-      (ExternalInsertionDiagram.externallySupportedInteractionPart_assembleExternalVacuum
-        h p.1.1 p.2).trans
-        ((hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq _).1 p.1.2)⟩
-  left_inv d :=
-    Subtype.ext (ExternalInsertionDiagram.assembleExternalVacuum_restrict h d.1
-      (ExternalInsertionDiagram.pairing_isSplit_of_support_eq h d.2))
-  right_inv p := by
-    obtain ⟨⟨ext, hext⟩, vac⟩ := p
-    simp only [Prod.mk.injEq]
-    have hp := (PairingOn.splitEquiv
-      (externalInsertionSupportLegEquiv (E := E) h)).apply_symm_apply
-        (ext.pairing, vac.pairing)
-    refine ⟨Subtype.ext ?_, ?_⟩
-    · refine ExternalInsertionDiagram.ext rfl (funext fun v => ?_) ?_
-      · exact ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_mem h ext vac
-          ⟨v.1, h v.2⟩ v.2
-      · simp only [ExternalInsertionDiagram.restrictSupport,
-          ExternalInsertionDiagram.ofData_pairing, ExternalInsertionDiagram.assembleExternalVacuum_pairing]
-        exact congrArg Prod.fst hp
-    · have hl : (fun v : ↥(S \ T) =>
-          (ExternalInsertionDiagram.assembleExternalVacuum h ext vac).vertexLabel
-            ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩) = vac.vertexLabel := by
-        funext v
-        exact ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_not_mem h ext vac
-          ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩ (Finset.mem_sdiff.mp v.2).2
-      simp only [ExternalInsertionDiagram.restrictVacuum,
-        ExternalInsertionDiagram.assembleExternalVacuum_pairing]
-      exact congrArg₂ (fun (q : ↥(S \ T) → InternalLabel)
-        (p : PairingOn (Σ _ : ↥(S \ T), Fin 4)) =>
-          (⟨q, p⟩ : VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)))
-        hl (congrArg Prod.snd hp)
+        Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T) := by
+  refine (Equiv.subtypeSubtypeEquivSubtype
+    (p := fun d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S =>
+      d.pairing.IsSplit (externalInsertionSupportLegEquiv (E := E) h)) ?_).symm.trans ?_
+  · intro d hd
+    subst T
+    exact d.pairing_isSplit_externallySupportedInteractionPart
+  refine Equiv.trans ?_ Equiv.prodSubtypeFstEquivSubtypeProd
+  symm
+  apply Equiv.subtypeEquiv (ExternalInsertionDiagram.splitDataEquiv h).symm
+  intro p
+  change HasNoVacuumComponent p.1.vertexGraph ↔
+    externallySupportedInteractionPart
+      (ExternalInsertionDiagram.assembleExternalVacuum h p.1 p.2).vertexGraph = T
+  rw [ExternalInsertionDiagram.externallySupportedInteractionPart_assembleExternalVacuum,
+    hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq]
 
 /-! ## Finite sums over support fibers -/
 
