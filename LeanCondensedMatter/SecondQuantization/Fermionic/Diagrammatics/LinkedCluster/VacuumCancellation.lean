@@ -174,8 +174,8 @@ private theorem mixedSupportLegEquiv_left
   simp only [FiniteIndex.singletonBlockCongr, FiniteIndex.singletonBlockUnivEquiv,
     Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]
   rcases leg with e | ⟨v, l⟩
-  · exact (supportLegEquiv_external (Finset.subset_univ T) e).symm
-  · exact (supportLegEquiv_left_interaction (E := E)
+  · exact (supportLegEquiv_external (r := 2) (E := E) (Finset.subset_univ T) e).symm
+  · exact (supportLegEquiv_left_interaction (r := 2) (E := E)
       (Finset.subset_univ T) (T.orderIsoOfFin rfl v) l).symm
 
 /-- Reassemble the pairing in the two standalone mixed-time coordinates. -/
