@@ -200,6 +200,7 @@ noncomputable def ExternalInsertionDiagram.componentMixedPairEquiv :
       (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B))
     (d.componentMixedPositionShuffle externalTime σ).slotEquiv
     (d.pairingInMixedOrder_partner_componentMixedPositionShuffle externalTime σ)
+    (d.componentMixedPositionShuffle externalTime σ).strictMono
 
 /-- The mixed component-pair equivalence applies the mixed shuffle to both endpoints. -/
 @[simp]
@@ -211,9 +212,7 @@ theorem ExternalInsertionDiagram.componentMixedPairEquiv_apply
     (d.componentMixedPairEquiv externalTime σ ⟨B, pr⟩).1 =
       ((d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, pr.1.1⟩,
         (d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, pr.1.2⟩) :=
-  PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono _ _ _
-    (d.pairingInMixedOrder_partner_componentMixedPositionShuffle externalTime σ)
-    (d.componentMixedPositionShuffle externalTime σ).strictMono B pr
+  rfl
 
 end Position
 

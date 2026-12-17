@@ -282,6 +282,7 @@ noncomputable def componentOrderedPairEquiv [∀ a, Fintype (Leg a)]
     (fun B => ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2)
     (d.componentOrderedLegEquiv orders shuffle)
     (d.orderedDataEquiv_partner_componentOrderedLegEquiv orders shuffle)
+    (d.componentOrderedLegEquiv_strictMono orders shuffle)
 
 /-- The component-pair equivalence preserves ordered endpoints. -/
 theorem componentOrderedPairEquiv_apply [∀ a, Fintype (Leg a)]
@@ -293,10 +294,7 @@ theorem componentOrderedPairEquiv_apply [∀ a, Fintype (Leg a)]
     (d.componentOrderedPairEquiv orders shuffle ⟨B, pr⟩).1 =
       (d.componentOrderedLegEquiv orders shuffle ⟨B, pr.1.1⟩,
         d.componentOrderedLegEquiv orders shuffle ⟨B, pr.1.2⟩) :=
-  PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono _ _
-    (d.componentOrderedLegEquiv orders shuffle)
-    (d.orderedDataEquiv_partner_componentOrderedLegEquiv orders shuffle)
-    (d.componentOrderedLegEquiv_strictMono orders shuffle) B pr
+  rfl
 
 /-- Every even local leg fiber contributes zero inter-component crossing parity.
 The global ordered pairing therefore has the parity of its component pairings. -/

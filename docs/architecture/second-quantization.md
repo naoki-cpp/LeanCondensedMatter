@@ -341,8 +341,8 @@ The mixed atomic sign depends only on external times.
 interaction-slot representation of each component (`componentOrderedDiagram`), its local times,
 and the order-preserving `componentMixedPositionShuffle`. Its slot equivalence undoes each
 component's time ordering, applies the fixed leg shuffle, then orders the ambient legs in time.
-`componentMixedPairEquiv` uses this same equivalence and its strict monotonicity to
-specialize `PairingOn.normalizedPairSigmaEquiv` and preserve normalized endpoint order.
+`PairingOn.normalizedPairSigmaEquiv` uses strict monotonicity within each component to map
+both endpoints directly; the first endpoint identifies the inverse component.
 `PairingOn.transport_partner` gives the reindexed partner. An arbitrary slot
 permutation can reorder tied interaction blocks: transport both endpoints, but do
 not infer equality of the ordered pairings without checking the time hypothesis.
@@ -397,9 +397,8 @@ isolated zero-leg vertices. Parallel contractions and loops remain in the restri
 The component leg map is strictly monotone in the canonical flattened
 order; all component maps together form `componentLegShuffle`, the order-preserving family shuffle
 onto the ambient leg set. Its generic block-inversion count measures inter-component leg exchange.
-For mixed-time pairings, `componentMixedPairEquiv` applies the same `componentMixedPositionShuffle` to both endpoints to identify
-component-local normalized pairs with all ambient mixed-time normalized pairs via the generic
-`PairingOn.normalizedPairSigmaEquiv`. Unlike the pure-quartic case, distinct external-insertion
+For mixed-time pairings, `componentMixedPairEquiv` identifies component-local normalized pairs
+with the ambient mixed-time pairs. Unlike the pure-quartic case, distinct external-insertion
 components can interleave in the ambient leg order, so mixed pairing evaluation retains the
 residual `PairingOn.interComponentCrossingCount` exchange weight when factoring into local
 component contributions. A vacuum component has no external legs, so Common also reindexes its
