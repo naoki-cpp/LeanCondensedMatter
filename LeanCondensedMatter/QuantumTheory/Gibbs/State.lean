@@ -50,10 +50,6 @@ theorem gibbsOp_mul (hamiltonian : Observable H) (a b : ℝ) :
 theorem gibbsOp_zero (hamiltonian : Observable H) : gibbsOp hamiltonian 0 = 1 := by
   simp [gibbsOp_eq_exp]
 
-private noncomputable def gibbsOpUnit (hamiltonian : Observable H) (β : ℝ) : (H →L[ℂ] H)ˣ :=
-  cfcUnits (fun x : ℝ => Real.exp (-β * x)) hamiltonian.1
-    (fun x _ => (Real.exp_pos _).ne') (hf := by fun_prop) (ha := hamiltonian.2)
-
 /-- The Gibbs operator acts on an energy eigenvector by the Boltzmann factor. -/
 theorem gibbsOp_apply_eigenvector (hamiltonian : Observable H) (β : ℝ) {v : H} {E : ℝ}
     (hv : (hamiltonian.1 : H →ₗ[ℂ] H) v = (E : ℂ) • v) :
@@ -79,12 +75,10 @@ theorem gibbsOp_fixed_of_hamiltonian_fixed
 /-- For bounded Hamiltonians, compactness of the Gibbs operator forces finite dimension. -/
 theorem finiteDimensional_of_gibbsOp_isCompact (hamiltonian : Observable H) (β : ℝ)
     (hcompact : IsCompactOperator (gibbsOp hamiltonian β)) : FiniteDimensional ℂ H := by
-  let u := gibbsOpUnit hamiltonian β
-  have hcompact_u : IsCompactOperator (u : H →L[ℂ] H) := hcompact
-  have hmul : IsCompactOperator ((↑u⁻¹ : H →L[ℂ] H) * (u : H →L[ℂ] H)) :=
-    hcompact_u.clm_comp (↑u⁻¹ : H →L[ℂ] H)
-  have hone : IsCompactOperator (1 : H →L[ℂ] H) := u.inv_val ▸ hmul
-  exact FiniteDimensional.of_isCompactOperator_id hone
+  have hc : IsCompactOperator (gibbsOp hamiltonian (-β) * gibbsOp hamiltonian β) :=
+    hcompact.clm_comp (gibbsOp hamiltonian (-β))
+  rw [gibbsOp_mul, neg_add_cancel, gibbsOp_zero] at hc
+  exact FiniteDimensional.of_isCompactOperator_id hc
 
 /-- `gibbsOp` is positive. -/
 theorem gibbsOp_isPositive (hamiltonian : Observable H) (β : ℝ) : (gibbsOp hamiltonian β).IsPositive := by
@@ -94,8 +88,8 @@ theorem gibbsOp_isPositive (hamiltonian : Observable H) (β : ℝ) : (gibbsOp ha
 /-- On a nontrivial Hilbert space, the Gibbs operator is nonzero because it is invertible. -/
 theorem gibbsOp_ne_zero [Nontrivial H] (hamiltonian : Observable H) (β : ℝ) :
     gibbsOp hamiltonian β ≠ 0 := by
-  change (gibbsOpUnit hamiltonian β : H →L[ℂ] H) ≠ 0
-  exact Units.ne_zero _
+  intro hzero
+  simpa [hzero] using gibbsOp_mul hamiltonian (-β) β
 
 /-- The finite-dimensional partition function `Z = Tr exp(-βH)`. -/
 noncomputable def gibbsPartitionFunction [FiniteDimensional ℂ H]
