@@ -58,7 +58,7 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
             heven legs ε β μ hs g S β
       _ = _ := by
         unfold Combinatorics.MultiplicativeWeight.objectMoment
-        exact Finset.sum_congr (by ext; simp) fun _ _ => rfl
+        exact Finset.sum_congr (congrArg (@Finset.univ _) (Subsingleton.elim _ _)) fun _ _ => rfl
   change _ = W.connectedContribution (Finset.univ : Finset (Fin n))
   simpa using
     (Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution

@@ -61,7 +61,7 @@ theorem dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment
       (wickDiagramMultiplicativeWeight (N := N) heven legs ε β g).objectMoment S := by
   rw [dysonVertexMoment_fieldInteraction_eq_sum_wickDiagramAmplitude heven legs ε β g S]
   unfold MultiplicativeWeight.objectMoment
-  exact Finset.sum_congr (by ext; simp) fun _ _ => rfl
+  exact Finset.sum_congr (congrArg (@Finset.univ _) (Subsingleton.elim _ _)) fun _ _ => rfl
 
 end Fermionic
 end SecondQuantization

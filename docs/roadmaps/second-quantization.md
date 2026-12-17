@@ -16,7 +16,7 @@ configurations; the empty mode set gives only the vacuum.
 
 For finite modes, the [vacuum theorem](linked-cluster-theorem.md#formal-log-partition-theorem)
 allows a finite family of even-width vertices. The connected sum equals
-`n! [λⁿ] log Z` for normalized `Z`, `n > 0` and real `β`. The same sum gives
+`n! [λⁿ] log Z` for normalized `Z`, `n ≥ 0` and real `β`. The same sum gives
 [log-partition derivatives at zero coupling](linked-cluster-theorem.md#analytic-log-partition-theorem)
 for `β ≥ 0`. Even width implies neither number conservation nor Hermiticity.
 
