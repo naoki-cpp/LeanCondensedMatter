@@ -214,7 +214,7 @@ noncomputable def totalNumberOperator :
   dGamma 𝓗₁ LinearMap.id
 
 /-- On a homogeneous exterior power, the total number operator acts by its degree. -/
-theorem exteriorPower_le_eigenspace_totalNumberOperator (n : ℕ) :
+private theorem exteriorPower_le_eigenspace_totalNumberOperator (n : ℕ) :
     (⋀[ℂ]^n 𝓗₁) ≤ Module.End.eigenspace (totalNumberOperator 𝓗₁) (n : ℂ) := by
   rw [← ExteriorAlgebra.ιMulti_span_fixedDegree]
   apply Submodule.span_le.mpr
@@ -244,16 +244,12 @@ theorem eigenspace_totalNumberOperator_eq_exteriorPower (n : ℕ) :
   let G : ℕ → Submodule ℂ (AlgebraicFock 𝓗₁) := fun k => ⋀[ℂ]^k 𝓗₁
   let E : ℕ → Submodule ℂ (AlgebraicFock 𝓗₁) :=
     fun k => Module.End.eigenspace (totalNumberOperator 𝓗₁) (k : ℂ)
-  have hcast : Function.Injective (fun k : ℕ => (k : ℂ)) := by
-    intro j k h
-    change (j : ℂ) = (k : ℂ) at h
-    exact_mod_cast h
   have hE : iSupIndep E :=
-    (Module.End.eigenspaces_iSupIndep (totalNumberOperator 𝓗₁)).comp hcast
+    (Module.End.eigenspaces_iSupIndep (totalNumberOperator 𝓗₁)).comp Nat.cast_injective
   have hG : iSup G = ⊤ :=
     (DirectSum.Decomposition.isInternal G).submodule_iSup_eq_top
   have h : G = E := (hE.le_iff_eq_of_iSup_eq_top hG).mp
-    (fun k => exteriorPower_le_eigenspace_totalNumberOperator 𝓗₁ k)
+    (exteriorPower_le_eigenspace_totalNumberOperator 𝓗₁)
   exact (congrFun h n).symm
 
 /-- Every second-quantized one-particle operator commutes with total particle number. -/
