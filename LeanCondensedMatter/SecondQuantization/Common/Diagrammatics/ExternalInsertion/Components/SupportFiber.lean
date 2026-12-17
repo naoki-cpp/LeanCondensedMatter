@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
@@ -40,21 +41,21 @@ leg, together with the quartic legs of `S \ T`. -/
 noncomputable def externalInsertionSupportLegEquiv
     {S T : Finset (Fin N)} (h : T ⊆ S) :
     Fin (2 * (2 * T.card + E)) ⊕ (Σ _ : ↥(S \ T), Fin 4) ≃ Fin (2 * (2 * S.card + E)) :=
-  (Equiv.sumCongr (externalInsertionLegEquiv E T)
+  (Equiv.sumCongr (FiniteIndex.singletonBlockEquiv (r := 2) E T)
     (Equiv.sigmaEquivProd ↥(S \ T) (Fin 4))).trans
     (((Equiv.sumAssoc (Fin (2 * E)) (↥T × Fin 4) (↥(S \ T) × Fin 4)).trans
       (Equiv.sumCongr (Equiv.refl (Fin (2 * E)))
         ((Equiv.sumProdDistrib (↥T) (↥(S \ T)) (Fin 4)).symm.trans
           (Equiv.prodCongr (Combinatorics.subsetSumSdiffEquiv h) (Equiv.refl (Fin 4)))))).trans
-      (externalInsertionLegEquiv E S).symm)
+      (FiniteIndex.singletonBlockEquiv (r := 2) E S).symm)
 
 /-- External legs land on the left side unchanged. -/
 @[simp]
 theorem externalInsertionSupportLegEquiv_external
     {S T : Finset (Fin N)} (h : T ⊆ S) (e : Fin (2 * E)) :
     externalInsertionSupportLegEquiv (E := E) h
-        (Sum.inl ((externalInsertionLegEquiv E T).symm (Sum.inl e))) =
-      (externalInsertionLegEquiv E S).symm (Sum.inl e) := by
+        (Sum.inl ((FiniteIndex.singletonBlockEquiv (r := 2) E T).symm (Sum.inl e))) =
+      (FiniteIndex.singletonBlockEquiv (r := 2) E S).symm (Sum.inl e) := by
   simp [externalInsertionSupportLegEquiv]
 
 /-- A left interaction leg lands on the corresponding ambient interaction leg. -/
@@ -63,8 +64,8 @@ theorem externalInsertionSupportLegEquiv_left_interaction
     {S T : Finset (Fin N)} (h : T ⊆ S)
     (v : ↥T) (l : Fin 4) :
     externalInsertionSupportLegEquiv (E := E) h
-        (Sum.inl ((externalInsertionLegEquiv E T).symm (Sum.inr (v, l)))) =
-      (externalInsertionLegEquiv E S).symm
+        (Sum.inl ((FiniteIndex.singletonBlockEquiv (r := 2) E T).symm (Sum.inr (v, l)))) =
+      (FiniteIndex.singletonBlockEquiv (r := 2) E S).symm
         (Sum.inr (⟨v.1, h v.2⟩, l)) := by
   simp [externalInsertionSupportLegEquiv]
 
@@ -74,9 +75,9 @@ theorem externalInsertionSupportLegEquiv_right_interaction
     {S T : Finset (Fin N)} (h : T ⊆ S)
     (v : ↥(S \ T)) (l : Fin 4) :
     externalInsertionSupportLegEquiv (E := E) h (Sum.inr ⟨v, l⟩) =
-      externalInsertionInteractionLeg (E := E)
+      FiniteIndex.blockIndex (r := 2) (E := E)
         ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩ l := by
-  simp [externalInsertionSupportLegEquiv, externalInsertionInteractionLeg]
+  simp [externalInsertionSupportLegEquiv, FiniteIndex.blockIndex]
 
 /-- Reconstruct an external-insertion diagram from an external-bearing piece and a quartic
 complementary piece. -/
@@ -148,22 +149,22 @@ private noncomputable def supportVertexEquiv (h : T ⊆ S) :
 /-- Left legs retain the corresponding vertices under the splitting. -/
 private theorem supportVertex_of_left_leg (h : T ⊆ S)
     (i : Fin (2 * (2 * T.card + E))) :
-    externalInsertionVertexOfLeg
+    (FiniteIndex.singletonBlockVertex (r := 2))
         (externalInsertionSupportLegEquiv (E := E) h (Sum.inl i)) =
-      supportVertexEquiv h (Sum.inl (externalInsertionVertexOfLeg i)) := by
-  cases i using externalInsertionLeg_cases (S := T) (E := E) <;>
-    simp [externalInsertionExternalLeg, externalInsertionInteractionLeg,
-      externalInsertionVertexOfLeg, supportVertexEquiv]
+      supportVertexEquiv h (Sum.inl ((FiniteIndex.singletonBlockVertex (r := 2)) i)) := by
+  cases i using FiniteIndex.singletonBlock_cases (r := 2) (S := T) (E := E) <;>
+    simp [FiniteIndex.singletonIndex, FiniteIndex.blockIndex,
+      FiniteIndex.singletonBlockVertex, supportVertexEquiv, externalInsertionSupportLegEquiv]
 
 /-- Right legs retain their incident vertices under the dependent splitting. -/
 private theorem supportVertex_of_right_leg (h : T ⊆ S)
     (i : Σ _ : ↥(S \ T), Fin 4) :
-    externalInsertionVertexOfLeg
+    (FiniteIndex.singletonBlockVertex (r := 2))
         (externalInsertionSupportLegEquiv (E := E) h (Sum.inr i)) =
       supportVertexEquiv (E := E) h (Sum.inr i.1) := by
   rcases i with ⟨v, l⟩
   rw [externalInsertionSupportLegEquiv_right_interaction]
-  exact externalInsertionVertexOfLeg_interactionLeg (E := E) _ l
+  exact FiniteIndex.singletonBlockVertex_blockIndex (r := 2) (E := E) (S := S) _ l
 
 /-- The canonical external-support partition is respected by the ambient pairing. -/
 private theorem ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart
@@ -175,7 +176,7 @@ private theorem ExternalInsertionDiagram.pairing_isSplit_externallySupportedInte
   let U := externallySupportedInteractionPart d.vertexGraph
   let hU : U ⊆ S := externallySupportedInteractionPart_subset d.vertexGraph
   apply d.pairing.isSplit_of_vertex_reachable_closed
-    (externalInsertionVertexOfLeg (E := E)) (externalInsertionSupportLegEquiv (E := E) hU)
+    (FiniteIndex.singletonBlockVertex (r := 2) (E := E)) (externalInsertionSupportLegEquiv (E := E) hU)
     (fun v => ∃ e : Fin (2 * E), d.vertexGraph.Reachable (.inl e) v)
     (fun _ _ ⟨e, he⟩ h => ⟨e, he.trans h⟩)
   let split := externalInsertionSupportLegEquiv (E := E) hU
@@ -184,7 +185,7 @@ private theorem ExternalInsertionDiagram.pairing_isSplit_externallySupportedInte
   rcases x with i | ⟨v, l⟩
   · refine iff_of_true ⟨i, rfl⟩ ?_
     rw [supportVertex_of_left_leg]
-    cases externalInsertionVertexOfLeg i with
+    cases (FiniteIndex.singletonBlockVertex (r := 2)) i with
     | inl e => exact ⟨e, .refl _⟩
     | inr w => exact (mem_externallySupportedInteractionPart d.vertexGraph
         ⟨w.1, hU w.2⟩).1 w.2
@@ -206,8 +207,8 @@ private noncomputable def supportVertexGraphIso (h : T ⊆ S)
     intro u v
     simp only [ExternalInsertionDiagram.vertexGraph, ExternalInsertionDiagram.assembleExternalVacuum_pairing]
     exact (PairingOn.vertexGraphOfSplitIso (externalInsertionSupportLegEquiv (E := E) h)
-      ext.pairing vac.pairing (externalInsertionVertexOfLeg (E := E) (S := T)) Sigma.fst
-      (supportVertexEquiv h) (externalInsertionVertexOfLeg (E := E) (S := S))
+      ext.pairing vac.pairing (FiniteIndex.singletonBlockVertex (r := 2) (E := E) (S := T)) Sigma.fst
+      (supportVertexEquiv h) (FiniteIndex.singletonBlockVertex (r := 2) (E := E) (S := S))
       (supportVertex_of_left_leg h) (supportVertex_of_right_leg h)).map_rel_iff'
 
 /-- Assembly preserves exactly the interaction slots of the external piece that
@@ -337,8 +338,8 @@ noncomputable def ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
           HasNoVacuumComponent ext.vertexGraph} ×
       Combinatorics.VertexDiagram.OrderedData (fun _ : InternalLabel => Fin 4) k) :=
   Equiv.prodCongr
-    (ExternalInsertionDiagram.standardizeVacuumFree
-      shuffle.leftSlots (show shuffle.leftSlots.card = m by simp))
+    (ExternalInsertionDiagram.vacuumFreeSlotCongrEquiv
+        (standardSlotEquivOfCardEq shuffle.leftSlots (show shuffle.leftSlots.card = m by simp)))
     (Combinatorics.VertexDiagram.orderedDataEquiv shuffle.sdiffLeftSlotsOrderEquiv)
 
 /-! ## Standardized sums over support fibers -/

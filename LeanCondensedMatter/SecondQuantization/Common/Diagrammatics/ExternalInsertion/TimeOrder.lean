@@ -1,9 +1,8 @@
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut
-import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.LegOrder
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Basic.Real.Basic
@@ -549,7 +548,7 @@ noncomputable def externalInsertionStandardToMixedAtomicPositionEquiv {E n : ℕ
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     Equiv.Perm (Fin (2 * (2 * n + E))) :=
   (finCongr (by simp)).trans
-    ((externalInsertionFullSlotLegEquiv E n).trans
+    ((Combinatorics.FiniteIndex.singletonBlockUnivEquiv (r := 2) E n).trans
       (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ).symm)
 
 /-! ## Event-block permutation parity for singleton external and quartic interaction events -/
@@ -559,21 +558,21 @@ private noncomputable def externalInsertionFixedEventSlotEquiv (E n : ℕ) :
       Fin (2 * (2 * n + E)) :=
   (singletonBlockLegEquiv 4).trans
     ((finCongr (by simp)).trans
-      (externalInsertionFullSlotLegEquiv E n)).symm
+      (Combinatorics.FiniteIndex.singletonBlockUnivEquiv (r := 2) E n)).symm
 
 private theorem externalInsertionFixedEventSlotEquiv_inl_val {E n : ℕ}
     (e : Fin (2 * E)) (p : Fin 1) :
     (externalInsertionFixedEventSlotEquiv E n ⟨.inl e, p⟩).val = e.val := by
-  change (externalInsertionExternalLeg E (Finset.univ : Finset (Fin n)) e).val = _
-  exact externalInsertionExternalLeg_val E _ e
+  change (Combinatorics.FiniteIndex.singletonIndex (r := 2) E (Finset.univ : Finset (Fin n)) e).val = _
+  exact Combinatorics.FiniteIndex.singletonIndex_val E _ e
 
 private theorem externalInsertionFixedEventSlotEquiv_inr_val {E n : ℕ}
     (v : Fin n) (p : Fin 4) :
     (externalInsertionFixedEventSlotEquiv E n ⟨.inr v, p⟩).val =
       2 * E + p.val + 4 * v.val := by
-  change (externalInsertionInteractionLeg (E := E)
+  change (Combinatorics.FiniteIndex.blockIndex (r := 2) (E := E)
     (⟨v, Finset.mem_univ v⟩ : ↥(Finset.univ : Finset (Fin n))) p).val = _
-  rw [externalInsertionInteractionLeg_val]
+  rw [Combinatorics.FiniteIndex.blockIndex_val]
   rw [Combinatorics.univ_orderIsoOfFin_symm_val]
 
 private theorem externalInsertionFixedEventSlotEquiv_lt_iff {E n : ℕ}
@@ -688,14 +687,14 @@ noncomputable def externalInsertionMixedTimeAmbientPositionEquiv {E n : ℕ}
     Fin (2 * (2 * n + E)) ≃
       Fin (2 * (2 * (Finset.univ : Finset (Fin n)).card + E)) :=
   (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ).trans
-    (externalInsertionFullSlotLegEquiv E n).symm
+    (Combinatorics.FiniteIndex.singletonBlockUnivEquiv (r := 2) E n).symm
 
 /-- Unflattening the fixed ambient position underlying a mixed position recovers the canonical leg
 identity stored at that mixed position. -/
 theorem externalInsertionFullSlotLegEquiv_mixedTimeAmbientPositionEquiv {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (p : Fin (2 * (2 * n + E))) :
-    externalInsertionFullSlotLegEquiv E n
+    Combinatorics.FiniteIndex.singletonBlockUnivEquiv (r := 2) E n
         (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ p) =
       externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ p := by
   exact Equiv.apply_symm_apply _ _
@@ -707,8 +706,8 @@ theorem externalInsertionMixedTimeAmbientPositionEquiv_legPosition {E n : ℕ}
     (leg : Fin (2 * E) ⊕ (Fin n × Fin 4)) :
     externalInsertionMixedTimeAmbientPositionEquiv externalTime σ
         (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ leg) =
-      (externalInsertionFullSlotLegEquiv E n).symm leg := by
-  apply (externalInsertionFullSlotLegEquiv E n).injective
+      (Combinatorics.FiniteIndex.singletonBlockUnivEquiv (r := 2) E n).symm leg := by
+  apply (Combinatorics.FiniteIndex.singletonBlockUnivEquiv (r := 2) E n).injective
   rw [externalInsertionFullSlotLegEquiv_mixedTimeAmbientPositionEquiv,
     externalInsertionMixedTimeOrderedAtomicLegEquiv_position, Equiv.apply_symm_apply]
 

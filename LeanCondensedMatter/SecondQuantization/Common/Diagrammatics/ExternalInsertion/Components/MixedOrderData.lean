@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder
@@ -101,27 +102,27 @@ private theorem componentMixedSlotEquiv_apply
             (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) p)) := by
   let T := interactionSector B.1
   have hfixed (leg : Fin (2 * d.externalPairCount B) ⊕ (Fin T.card × Fin 4)) :
-      (externalInsertionFullSlotLegEquiv E n).symm
+      (FiniteIndex.singletonBlockUnivEquiv (r := 2) E n).symm
           (Sum.map (fun e => (d.externalSectorOrderIso B e).1)
             (Prod.map (fun v => (T.orderIsoOfFin rfl v).1) id) leg) =
         d.componentDiagramLeg B
-          ((externalInsertionLegCongr (E := d.externalPairCount B)
+          ((FiniteIndex.singletonBlockCongr (r := 2) (E := d.externalPairCount B)
             (Combinatorics.standardSlotEquiv T)).symm
-            ((externalInsertionFullSlotLegEquiv (d.externalPairCount B) T.card).symm leg)) := by
+            ((FiniteIndex.singletonBlockUnivEquiv (r := 2) (d.externalPairCount B) T.card).symm leg)) := by
     cases leg with
     | inl e =>
         change _ = d.componentDiagramLeg B
-          (externalInsertionLegCongr (Combinatorics.standardSlotEquiv T).symm
-            (externalInsertionExternalLeg (d.externalPairCount B) _ e))
-        rw [externalInsertionLegCongr_externalLeg, d.componentDiagramLeg_external B]
+          (FiniteIndex.singletonBlockCongr (r := 2) (Combinatorics.standardSlotEquiv T).symm
+            (FiniteIndex.singletonIndex (r := 2) (d.externalPairCount B) _ e))
+        rw [FiniteIndex.singletonBlockCongr_singletonIndex, d.componentDiagramLeg_external B]
         rfl
     | inr vl =>
         rcases vl with ⟨v, l⟩
         change _ = d.componentDiagramLeg B
-          (externalInsertionLegCongr (E := d.externalPairCount B)
+          (FiniteIndex.singletonBlockCongr (r := 2) (E := d.externalPairCount B)
             (Combinatorics.standardSlotEquiv T).symm
-            (externalInsertionInteractionLeg ⟨v, Finset.mem_univ _⟩ l))
-        rw [externalInsertionLegCongr_interactionLeg, d.componentDiagramLeg_interaction B]
+            (FiniteIndex.blockIndex ⟨v, Finset.mem_univ _⟩ l))
+        rw [FiniteIndex.singletonBlockCongr_blockIndex, d.componentDiagramLeg_interaction B]
         rfl
   apply (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).injective
   unfold componentMixedSlotEquiv
@@ -129,7 +130,7 @@ private theorem componentMixedSlotEquiv_apply
   rw [Equiv.apply_symm_apply, d.componentLegShuffle_slotEquiv_apply,
     externalInsertionMixedTimeAmbientPositionEquiv_legPosition,
     hfixed, ← externalInsertionFullSlotLegEquiv_mixedTimeAmbientPositionEquiv,
-    Equiv.symm_apply_apply, externalInsertionLegCongr_standardize]
+    Equiv.symm_apply_apply, FiniteIndex.singletonBlockCongr_standardize]
   rfl
 
 /-- The fixed component shuffle reindexed by the local and ambient mixed-time

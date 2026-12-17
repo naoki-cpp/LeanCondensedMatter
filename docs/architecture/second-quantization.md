@@ -382,15 +382,15 @@ and agrees at distinct times.
 events and `n` interactions by descending time. Ties use ascending external-first rank, even for
 two-point amplitudes (`E = 1`).
 
-The [canonical leg order](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/Core/LegOrder.lean)
-is independent of pairings and diagram graphs. `orderedExternalInsertionLegField` assigns a
+The [canonical leg order](../../LeanCondensedMatter/Math/Combinatorics/FiniteIndex/Block.lean)
+uses the general singleton/even-width block coordinates and is independent of pairings and diagram graphs. `orderedExternalInsertionLegField` assigns a
 `TimedField` to each canonical leg, and the mixed-time equivalence reads these fields in event order.
 Its fibers are Borel, including at ties. A frozen order transports the fermionic pairing and
 selects a continuous integrand branch; the actual interaction times still enter its contractions.
 
 `componentDiagramLeg` embeds its local flattened legs back into the ambient fixed enumeration, and
 its partner-transport theorem states that this embedding intertwines the restricted and ambient
-pairing partners. Restriction keeps exactly the legs whose incident vertex belongs to the component
+pairing partners. The ordered pairing graph equals the intrinsic `VertexDiagram.Data.vertexGraph`. Restriction keeps exactly the legs whose incident vertex belongs to the component
 and uses the general `PairingOn.vertexGraphRestrictAlongEquivIso` to identify its induced simple graph.
 The same construction applies to ordinary vertex diagrams with label-dependent arities, including
 isolated zero-leg vertices. Parallel contractions and loops remain in the restricted pairing.
