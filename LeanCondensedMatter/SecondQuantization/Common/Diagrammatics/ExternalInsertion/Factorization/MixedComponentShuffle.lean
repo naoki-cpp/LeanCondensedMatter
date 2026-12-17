@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder
 import LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.Permutation.SigmaPermutationSign

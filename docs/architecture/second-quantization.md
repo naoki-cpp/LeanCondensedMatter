@@ -377,7 +377,7 @@ For homogeneous fermionic operators `ζ = (−1)^(p(A)p(B))`, so bilinears use `
 without assuming that the two operators commute. `Common.stableTimeOrderedProduct`
 keeps `AB` at a tie; it differs from the symmetric product by `½[A,B]_ζ` there
 and agrees at distinct times.
-`Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder` instead sorts the `2 * E` external
+`Common.Diagrammatics.ExternalInsertion.TimeOrder` instead sorts the `2 * E` external
 events and `n` interactions by descending time. Ties use ascending external-first rank, even for
 two-point amplitudes (`E = 1`).
 

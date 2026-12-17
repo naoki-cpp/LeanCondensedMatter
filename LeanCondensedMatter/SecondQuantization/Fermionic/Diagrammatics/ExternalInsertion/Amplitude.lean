@@ -1,11 +1,10 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ImaginaryTimeOrderSignature
 
 set_option linter.style.header false
 
@@ -156,7 +155,13 @@ theorem ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmpl
       (factor * (pairing order).evaluation ((pairing order).weight .fermion)
         (fun a b => grandCanonicalTimedFieldPairContraction ε β 0 (fields order σ a) (fields order σ b))))
   · intro order
-    exact measurableSet_preimage_externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime {order}
+    refine intervalIntegral.measurableSet_preimage_of_finite_comparisons
+      (fun σ (a : Fin (2 * E) ⊕ Fin n) => Sum.elim externalTime σ a) ?_
+      (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime)
+      (externalInsertionMixedTimeOrderedAtomicLegEquiv_eq_of_comparisons externalTime) {order}
+    rintro (e | v)
+    · exact measurable_const
+    · exact measurable_pi_apply v
   · intro order
     refine continuous_const.mul (continuous_const.mul ?_)
     have htime (a : Fin (2 * (2 * n + E))) :

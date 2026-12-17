@@ -517,7 +517,7 @@
     "SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
     "Math.Analysis.PowerSeries.AnalyticTaylor",
     "Math.Analysis.Dyson.OrderedSimplex",
-    "SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder",
     "SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson",
     "SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
     "SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal",

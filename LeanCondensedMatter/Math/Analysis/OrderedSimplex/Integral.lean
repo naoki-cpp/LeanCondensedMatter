@@ -5,6 +5,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Analysis.Normed.Group.Bounded
 import Mathlib.Topology.Order.Compact
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+import Mathlib.MeasureTheory.MeasurableSpace.Constructions
 
 set_option linter.style.header false
 
@@ -412,6 +414,38 @@ theorem MeasurableLocallyBounded.finCons {n : ℕ}
   intro rest hrest
   exact hC _ (finCons_mem_orderedSimplexTimeCube
     (le_max_left R |t|) (le_max_right R |t|) hrest)
+
+/-- A selection determined by the strict comparisons of finitely many measurable real
+coordinates has measurable preimages of arbitrary sets of selections. Both strict comparisons
+are recorded, so ties are included without discarding any exceptional sets. -/
+theorem measurableSet_preimage_of_finite_comparisons
+    {X ι Y : Type*} [MeasurableSpace X] [Fintype ι]
+    (time : X → ι → ℝ) (htime : ∀ a, Measurable (fun x => time x a))
+    (select : X → Y)
+    (hselect : ∀ x y, (∀ a b, time x a < time x b ↔ time y a < time y b) →
+      select x = select y) (orders : Set Y) :
+    MeasurableSet (select ⁻¹' orders) := by
+  classical
+  let comparisons (x : X) :=
+    Finset.univ.filter fun p : ι × ι => time x p.1 < time x p.2
+  have hmeas : Measurable comparisons := by
+    rw [measurable_finset_iff]
+    rintro ⟨a, b⟩
+    simpa only [comparisons, Finset.mem_filter, Finset.mem_univ, true_and] using (htime a).lt (htime b)
+  let s := select ⁻¹' orders
+  have hs : s = comparisons ⁻¹' (comparisons '' s) := by
+    ext x
+    constructor
+    · exact fun h => ⟨x, h, rfl⟩
+    · rintro ⟨y, hy, h⟩
+      have hc (a b : ι) : time y a < time y b ↔ time x a < time x b := by
+        rw [Finset.ext_iff] at h
+        simpa only [comparisons, Finset.mem_filter, Finset.mem_univ, true_and] using h (a, b)
+      change select x ∈ orders
+      rwa [← hselect y x hc]
+  change MeasurableSet s
+  rw [hs]
+  exact hmeas (Set.to_countable _).measurableSet
 
 /-- A measurable finite signature whose branches are continuous and agree with the
 integrand on each signature fiber gives measurable local boundedness. -/
