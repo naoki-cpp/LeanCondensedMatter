@@ -116,16 +116,6 @@ theorem hasSum_grandCanonicalPartitionFunction_sector
     (particleNumber (Mode := Mode) (Config := Config))).congr_fun
       fun N => (grandCanonicalBoltzmannWeight_tsum_sector ε β μ N).symm
 
-/-- Scalar regrouping identity, independent of normalizability. -/
-private theorem grandCanonicalSectorProbability_eq_tsum
-    (ε : Mode → ℝ) (β μ : ℝ) (N : ℕ) :
-    grandCanonicalSectorProbability (Config := Config) ε β μ N =
-      ∑' n : ParticleNumberSector Mode Config N,
-        eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β n.val := by
-  rw [grandCanonicalSectorProbability, ← grandCanonicalBoltzmannWeight_tsum_sector,
-    div_eq_inv_mul, ← tsum_mul_left]
-  rfl
-
 /-- A normalizable state with an integrable particle number. The number-weighted
 terms are nonnegative. Summability of those terms alone would allow a divergent
 partition sum, since Lean totalizes the partition sum and its inverse to zero. -/
@@ -180,10 +170,11 @@ theorem hasSum_grandCanonicalObservable_mul_sectorProbability
       g N * grandCanonicalSectorProbability (Config := Config) ε β μ N) s := by
   refine (h.tsum_fiberwise (particleNumber (Mode := Mode) (Config := Config))).congr_fun ?_
   intro N
-  rw [grandCanonicalSectorProbability_eq_tsum, ← tsum_mul_left]
+  rw [grandCanonicalSectorProbability, ← grandCanonicalBoltzmannWeight_tsum_sector,
+    div_eq_inv_mul, ← tsum_mul_left, ← tsum_mul_left]
   apply tsum_congr
   intro n
-  simp only [n.property, mul_comm]
+  simp only [n.property, eigenbasisGibbsProbability, grandCanonicalPartitionFunction, mul_comm]
 
 /-- Summing the number-weighted sector probabilities gives the mean particle number.
 The unbounded count requires integrability as well as normalization. -/
