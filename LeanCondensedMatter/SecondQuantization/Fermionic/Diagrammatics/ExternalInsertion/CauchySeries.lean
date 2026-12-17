@@ -503,13 +503,10 @@ theorem partitionFunctionNormalizedExternalInsertionDysonSeries_eq_vacuumFreeExt
     (externalTime : Fin (2 * E) → ℝ) :
     partitionFunctionNormalizedExternalInsertionDysonSeries ε β g externalLabel externalTime =
       vacuumFreeExternalInsertionDysonSeries ε β g externalLabel externalTime := by
-  rw [partitionFunctionNormalizedExternalInsertionDysonSeries]
-  refine Eq.symm ((PowerSeries.eq_mul_inv_iff_mul_eq ?_).2 (Eq.symm ?_))
-  · rw [PowerSeries.constantCoeff_normalizeByConstantCoeff
-      (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))]
-    exact one_ne_zero
-  · exact externalInsertionDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries
-      ε β hβ g externalLabel externalTime
+  rw [partitionFunctionNormalizedExternalInsertionDysonSeries,
+    Common.mul_inv_normalizedDysonTraceSeries_eq_iff]
+  exact externalInsertionDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries
+    ε β hβ g externalLabel externalTime
 
 end Fermionic
 end SecondQuantization

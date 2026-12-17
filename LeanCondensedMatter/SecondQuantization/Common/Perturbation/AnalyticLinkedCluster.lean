@@ -66,8 +66,7 @@ theorem iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_co
     (hseries := hseries)
     (hF0 := normalizedAnalyticDysonPartitionFunction_zero energy β V)
     (hcoeff := ?_)
-    (hZ := PowerSeries.constantCoeff_normalizeByConstantCoeff
-      (constantCoeff_dysonTraceSeries_ne_zero energy β V))
+    (hZ := constantCoeff_normalizeByConstantCoeff_dysonTraceSeries)
     (n := n)
   intro m
   change (PowerSeries.constantCoeff (dysonTraceSeries energy β V))⁻¹ *

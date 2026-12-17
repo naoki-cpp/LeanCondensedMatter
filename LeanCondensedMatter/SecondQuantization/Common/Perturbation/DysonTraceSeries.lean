@@ -58,6 +58,24 @@ theorem constantCoeff_dysonTraceSeries_ne_zero [Finite Config] (energy : Config 
   rw [constantCoeff_dysonTraceSeries, ← traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction]
   exact traceFock_diagonalEvolution_ne_zero energy β
 
+/-- On a nonempty finite configuration space, the free-normalized partition series has
+constant term one. -/
+theorem constantCoeff_normalizeByConstantCoeff_dysonTraceSeries [Finite Config]
+    {energy : Config → ℝ} {β : ℝ} {V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config} :
+    constantCoeff (normalizeByConstantCoeff (dysonTraceSeries energy β V)) = 1 :=
+  constantCoeff_normalizeByConstantCoeff (constantCoeff_dysonTraceSeries_ne_zero energy β V)
+
+/-- Division by the normalized partition series is equivalent to the product factorization. -/
+theorem mul_inv_normalizedDysonTraceSeries_eq_iff [Finite Config]
+    {energy : Config → ℝ} {β : ℝ} {V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config}
+    {D Y : PowerSeries ℂ} :
+    D * (normalizeByConstantCoeff (dysonTraceSeries energy β V))⁻¹ = Y ↔
+      D = Y * normalizeByConstantCoeff (dysonTraceSeries energy β V) := by
+  let P := normalizeByConstantCoeff (dysonTraceSeries energy β V)
+  have hP : constantCoeff P ≠ 0 :=
+    constantCoeff_normalizeByConstantCoeff_dysonTraceSeries.trans_ne one_ne_zero
+  exact (eq_comm (a := D * P⁻¹)).trans ((eq_mul_inv_iff_mul_eq hP).trans eq_comm)
+
 variable [Fintype Config]
 
 /-- The normalized Dyson-series coefficient is the finite Gibbs expectation of the

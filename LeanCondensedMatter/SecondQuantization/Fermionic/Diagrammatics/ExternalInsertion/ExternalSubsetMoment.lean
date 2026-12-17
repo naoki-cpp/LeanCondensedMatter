@@ -672,13 +672,10 @@ theorem partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDyson
     (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) :
     partitionFunctionNormalizedTwoPointDysonSeries ε β μ g i j τ τ' =
       connectedTwoPointDysonSeries ε β μ g i j τ τ' := by
-  rw [partitionFunctionNormalizedTwoPointDysonSeries]
-  refine Eq.symm ((PowerSeries.eq_mul_inv_iff_mul_eq ?_).2 (Eq.symm ?_))
-  · rw [PowerSeries.constantCoeff_normalizeByConstantCoeff
-      (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy (fun k => ε k - μ)) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))]
-    exact one_ne_zero
-  · exact twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries
-      ε β μ hβ g i j τ τ'
+  rw [partitionFunctionNormalizedTwoPointDysonSeries,
+    Common.mul_inv_normalizedDysonTraceSeries_eq_iff]
+  exact twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries
+    ε β μ hβ g i j τ τ'
 
 /-- The two-point connected series equals the full two-external source cumulant, for any β. -/
 theorem connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant
