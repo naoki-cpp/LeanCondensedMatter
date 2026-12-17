@@ -1,7 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 
@@ -63,6 +62,18 @@ theorem grandCanonicalFreeGreenFunction_eq
       ring
     · simp [hij, Ne.symm hij]
 
+omit [LinearOrder Mode] [Fintype Mode] in
+/-- Fermi particle and hole weights obey detailed balance at the thermal
+dispersion ξ, irrespective of the generator of the physical time evolution. -/
+theorem exp_mul_fermiDiracOccupation (ξ : Mode → ℝ) (β : ℝ) (i : Mode) :
+    Complex.exp ((β * ξ i : ℝ) : ℂ) * (Common.thermalOccupation .fermion ξ β i : ℂ) =
+      1 - (Common.thermalOccupation .fermion ξ β i : ℂ) := by
+  rw [eq_sub_iff_add_eq, ← add_one_mul]
+  simp only [Common.thermalOccupation, Common.Statistics.zetaInt_fermion, Int.cast_neg,
+    Int.cast_one, sub_neg_eq_add, Complex.ofReal_inv, Complex.ofReal_add,
+    Complex.ofReal_one, Complex.ofReal_exp]
+  exact mul_inv_cancel₀ (by rw [add_comm]; exact Complex.one_add_exp_ofReal_ne_zero _)
+
 /-- Crossing the thermal seam in the H-picture contributes the fermion sign
 and the fugacity. The strict time inequalities exclude the symmetric equal-time
 value; compare Sasagawa–Tanaka, arXiv:1105.1423, Eqs. (14)–(16), (25). -/
@@ -74,22 +85,14 @@ theorem grandCanonicalFreeGreenFunction_twistedAntiperiodic (ε : Mode → ℝ)
   by_cases hij : i = j
   · simp only [ite_eq_left hij, ite_eq_right hcross.not_gt, ite_eq_left hcross, ite_eq_left hpos, sub_zero]
     let x : ℝ := β * (ε i - μ)
-    have hbalance :
-        Complex.exp (x : ℂ) * (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) =
-          1 - (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) := by
-      have hn : Real.exp x + 1 ≠ 0 := by positivity
-      have hf : Real.exp x * (Real.exp x + 1)⁻¹ = 1 - (Real.exp x + 1)⁻¹ := by
-        field_simp
-        ring
-      have hf' := congrArg (fun y : ℝ => (y : ℂ)) hf
-      simpa [Common.thermalOccupation, Common.Statistics.zetaInt, x, sub_neg_eq_add, Complex.ofReal_exp] using hf'
     have hphase :
         -(τ - β - τ' : ℝ) * (ε i : ℂ) =
           -(τ - τ' : ℝ) * (ε i : ℂ) + (β * μ : ℝ) + (x : ℂ) := by
       dsimp [x]
       push_cast
       ring
-    rw [hphase, Complex.exp_add, Complex.exp_add, mul_assoc _ (Complex.exp (x : ℂ)), hbalance]
+    rw [hphase, Complex.exp_add, Complex.exp_add, mul_assoc _ (Complex.exp (x : ℂ)),
+      exp_mul_fermiDiracOccupation (fun k => ε k - μ) β i]
     ring
   · simp [hij]
 
