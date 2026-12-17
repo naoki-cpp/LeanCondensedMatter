@@ -24,7 +24,8 @@ noncomputable section
 
 variable {Mode : Type*}
 
-open scoped Classical
+/-- File-local classical decidable equality, kept out of public theorem signatures. -/
+local instance instDecidableEqCreationAnnihilation : DecidableEq Mode := Classical.decEq Mode
 
 /-- The creation operator at mode `i`. -/
 noncomputable def create (i : Mode) : FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
@@ -39,13 +40,15 @@ noncomputable def annihilate (i : Mode) : FockSpace Mode →ₗ[ℂ] FockSpace M
 /-- Creation raises the occupation at mode `i`. -/
 theorem create_basisState_eq (i : Mode) (n : Occupation Mode) :
     create i (basisState n) = (Real.sqrt (n i + 1 : ℝ) : ℂ) • basisState (createOccupation i n) := by
-  simp [create, Finsupp.lift_apply, Finsupp.sum_single_index]
+  exact congrFun ((Finsupp.lift (FockSpace Mode) ℂ (Occupation Mode)).symm_apply_apply
+    (fun m => (Real.sqrt (m i + 1 : ℝ) : ℂ) • basisState (createOccupation i m))) n
 
 /-- The factor `√nᵢ` kills the zero-occupation state without a separate branch. -/
 theorem annihilate_basisState_eq (i : Mode) (n : Occupation Mode) :
     annihilate i (basisState n) =
       (Real.sqrt (n i : ℝ) : ℂ) • basisState (removeOccupation i n) := by
-  simp [annihilate, Finsupp.lift_apply, Finsupp.sum_single_index]
+  exact congrFun ((Finsupp.lift (FockSpace Mode) ℂ (Occupation Mode)).symm_apply_apply
+    (fun m => (Real.sqrt (m i : ℝ) : ℂ) • basisState (removeOccupation i m))) n
 
 @[simp]
 theorem annihilate_basisState_of_zero {i : Mode} {n : Occupation Mode} (h : n i = 0) :
@@ -55,14 +58,16 @@ theorem annihilate_basisState_of_zero {i : Mode} {n : Occupation Mode} (h : n i 
 /-- Matrix coefficients of bosonic creation are supported on the raised occupation state. -/
 theorem matrixCoeff_create (i : Mode) (m n : Occupation Mode) :
     Common.matrixCoeff (create i) m n =
-      if m = createOccupation i n then (Real.sqrt (n i + 1 : ℝ) : ℂ) else 0 :=
-  Common.matrixCoeff_eq_ite_of_basisState_smul (create_basisState_eq i n)
+      if m = createOccupation i n then (Real.sqrt (n i + 1 : ℝ) : ℂ) else 0 := by
+  convert Common.matrixCoeff_eq_ite_of_basisState_smul (m := m) (create_basisState_eq i n) using 1
+  congr 1
 
 /-- Matrix coefficients of bosonic annihilation are supported on the lowered occupation state. -/
 theorem matrixCoeff_annihilate (i : Mode) (m n : Occupation Mode) :
     Common.matrixCoeff (annihilate i) m n =
-      if m = removeOccupation i n then (Real.sqrt (n i : ℝ) : ℂ) else 0 :=
-  Common.matrixCoeff_eq_ite_of_basisState_smul (annihilate_basisState_eq i n)
+      if m = removeOccupation i n then (Real.sqrt (n i : ℝ) : ℂ) else 0 := by
+  convert Common.matrixCoeff_eq_ite_of_basisState_smul (m := m) (annihilate_basisState_eq i n) using 1
+  congr 1
 
 /-- Creating a particle from the vacuum gives the corresponding one-particle basis state. -/
 @[simp]
