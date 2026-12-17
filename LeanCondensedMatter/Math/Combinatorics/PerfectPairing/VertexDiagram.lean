@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition
@@ -13,37 +14,38 @@ set_option linter.style.header false
 /-!
 # Labelled vertex diagrams with dependent leg types
 
-The local leg type is determined by the vertex label. Pairing, connectivity and
+A labelling determines the local leg types. For ordinary diagrams this
+depends only on the label at the given vertex. Pairing, connectivity and
 restriction use no arity, ordering, particle statistics or operator algebra
 assumptions. In particular, vertices with zero legs remain vertices of the graph.
 -/
 
 namespace Combinatorics
 
-/-- A labelled finite vertex set equipped with a pairing of its dependent family
-of legs. -/
-structure VertexDiagram {α Label : Type*} (Leg : Label → Type*) (S : Finset α) where
-  /-- The label of each vertex, determining its local leg type. -/
-  vertexLabel : ↥S → Label
-  /-- The perfect pairing of all legs in the dependent vertex family. -/
-  pairing : PairingOn (Σ v : ↥S, Leg (vertexLabel v))
+/-- A diagram has a labelling and a single pairing of the legs over its vertices.
+The labelling can be a function on all vertices, or separate functions on sectors
+with different admissible labels. Incidence is always the first projection. -/
+structure VertexDiagram.Data {V : Type*} (Labels : Type*) (Leg : Labels → V → Type*) where
+  /-- A simultaneous choice of labels for the vertices. -/
+  vertexLabel : Labels
+  /-- Pairing of the actual legs, even if a vertex has none. -/
+  pairing : PairingOn (Σ v, Leg vertexLabel v)
+
+/-- A common label type on a finite vertex set, with label-dependent leg types. -/
+abbrev VertexDiagram {α Label : Type*} (Leg : Label → Type*) (S : Finset α) :=
+  VertexDiagram.Data (↥S → Label) (fun q v => Leg (q v))
 
 namespace VertexDiagram
 
 variable {α Label : Type*} {Leg : Label → Type*} {S : Finset α}
 
 /-- Label functions and their dependent pairings are the entire diagram data. -/
-def equivSigma : VertexDiagram Leg S ≃
-    (Σ q : ↥S → Label, PairingOn (Σ v : ↥S, Leg (q v))) where
+def equivSigma {V Labels : Type*} {L : Labels → V → Type*} :
+    VertexDiagram.Data Labels L ≃ (Σ q, PairingOn (Σ v, L q v)) where
   toFun d := ⟨d.vertexLabel, d.pairing⟩
   invFun d := ⟨d.1, d.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
-
-/-- Identify lexicographically ordered legs with their original incident vertices. -/
-def orderedLegEquiv (q : ↥S → Label) {k : ℕ} (order : Fin k ≃ ↥S) :
-    Lex (Σ i : Fin k, Leg (q (order i))) ≃ (Σ v : ↥S, Leg (q v)) :=
-  ofLex.trans (Equiv.sigmaCongrLeft (β := fun v => Leg (q v)) order)
 
 /-- Ordered vertex labels with a pairing on their dependent lexicographic legs. -/
 abbrev OrderedData (Leg : Label → Type*) (k : ℕ) :=
@@ -415,7 +417,7 @@ private theorem eq_of_label_partner {d e : VertexDiagram Leg S}
   rcases e with ⟨r, Q⟩
   change q = r at h
   subst r
-  apply congrArg (VertexDiagram.mk q)
+  apply congrArg (VertexDiagram.Data.mk (Leg := fun (q : ↥S → Label) v => Leg (q v)) q)
   apply PairingOn.ext
   apply Equiv.ext
   intro p

@@ -22,10 +22,6 @@ open scoped BigOperators
 variable {ExternalLabel InternalLabel : Type*} {E N M : ℕ}
   {T : Finset (Fin N)} {U : Finset (Fin M)}
 
-/-- Relabeling the interaction vertices relabels the external-insertion vertices. -/
-def externalInsertionVertexCongr (e : ↥T ≃ ↥U) : ExternalInsertionVertex E T ≃ ExternalInsertionVertex E U :=
-  Equiv.sumCongr (Equiv.refl (Fin (2 * E))) e
-
 /-- Relabeling the interaction vertices relabels the flattened legs. -/
 noncomputable def externalInsertionLegCongr (e : ↥T ≃ ↥U) :
     Fin (2 * (2 * T.card + E)) ≃ Fin (2 * (2 * U.card + E)) :=
@@ -55,19 +51,6 @@ theorem externalInsertionLegCongr_interactionLeg
   apply (externalInsertionLegEquiv E U).injective
   simp [externalInsertionLegCongr, externalInsertionInteractionLeg]
 
-/-- The inverse relabeling of legs is the relabeling along the inverse. -/
-theorem externalInsertionLegCongr_symm (e : ↥T ≃ ↥U) :
-    externalInsertionLegCongr (E := E) e.symm = (externalInsertionLegCongr (E := E) e).symm :=
-  rfl
-
-/-- The relabeled leg carries the relabeled vertex. -/
-theorem externalInsertionVertexOfLeg_externalInsertionLegCongr (e : ↥T ≃ ↥U)
-    (leg : Fin (2 * (2 * T.card + E))) :
-    externalInsertionVertexOfLeg (externalInsertionLegCongr (E := E) e leg) =
-      externalInsertionVertexCongr (E := E) e (externalInsertionVertexOfLeg leg) := by
-  cases leg using externalInsertionLeg_cases (S := T) (E := E) <;>
-    simp [externalInsertionVertexCongr]
-
 /-- **Transport an external-insertion diagram along a relabeling of its interaction vertices.** -/
 noncomputable def ExternalInsertionDiagram.slotCongr (e : ↥T ≃ ↥U)
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N T) :
@@ -79,19 +62,6 @@ noncomputable def ExternalInsertionDiagram.slotCongr (e : ↥T ≃ ↥U)
 theorem ExternalInsertionDiagram.slotCongr_externalLabel (e : ↥T ≃ ↥U)
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N T) :
     (d.slotCongr (M := M) e).externalLabel = d.externalLabel := rfl
-
-/-- The physical Wick pairing partner is exactly conjugated by the
-induced flattened-leg equivalence under *any* interaction-slot
-relabeling. It transports the two endpoints together, without
-asserting that their normalized increasing order is preserved. -/
-theorem ExternalInsertionDiagram.slotCongr_pairing_partner
-    (e : ↥T ≃ ↥U)
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
-    (p : Fin (2 * (2 * T.card + E))) :
-    (d.slotCongr e).pairing.partner
-        (externalInsertionLegCongr (E := E) e p) =
-      externalInsertionLegCongr (E := E) e (d.pairing.partner p) := by
-  simp [ExternalInsertionDiagram.slotCongr, PairingOn.transport_partner]
 
 /-- Relabeling interaction slots preserves every commutative product of vertex weights.
 The result does not depend on any fermionic or time-ordering conventions. -/
@@ -109,7 +79,7 @@ theorem ExternalInsertionDiagram.slotCongr_vertexWeight
 noncomputable def ExternalInsertionDiagram.slotCongrVertexGraphIso (e : ↥T ≃ ↥U)
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N T) :
     d.vertexGraph ≃g (d.slotCongr (M := M) e).vertexGraph where
-  toEquiv := externalInsertionVertexCongr (E := E) e
+  toEquiv := Equiv.sumCongr (Equiv.refl (Fin (2 * E))) e
   map_rel_iff' := by
     intro u v
     change ((d.slotCongr e).pairing.vertexGraph externalInsertionVertexOfLeg).Adj _ _ ↔
@@ -118,8 +88,9 @@ noncomputable def ExternalInsertionDiagram.slotCongrVertexGraphIso (e : ↥T ≃
     exact (d.pairing.vertexGraphTransportIso (externalInsertionLegCongr (E := E) e)
       (externalInsertionVertexOfLeg (E := E) (S := T))
       (externalInsertionVertexOfLeg (E := E) (S := U))
-      (externalInsertionVertexCongr (E := E) e)
-      (externalInsertionVertexOfLeg_externalInsertionLegCongr e)).map_rel_iff'
+      (Equiv.sumCongr (Equiv.refl (Fin (2 * E))) e)
+      (fun p => by
+        cases p using externalInsertionLeg_cases (S := T) (E := E) <;> simp)).map_rel_iff'
 
 /-- The actual external-source connected-component partition is
 invariant when arbitrary quartic interaction vertices are relabeled.

@@ -41,46 +41,21 @@ private def componentInteractionEquiv {S : Finset Vertex} (B : Finset (External 
   (Equiv.subtypeEquivRight fun v : ↥S => (mem_interactionSector_subtype B v).symm).trans
     (Equiv.subtypeSubtypeEquivSubtype fun hv => interactionSector_subset B hv)
 
-/-- Legs incident to a finite component split into its external vertices and its interaction
-vertices paired with their local-leg data. -/
-private def componentLegDataEquiv
-    {S : Finset Vertex} (B : Finset (External ⊕ ↥S)) :
-    {leg : External ⊕ (↥S × Local) // Sum.map id Prod.fst leg ∈ B} ≃
-      ↥(Finset.toLeft B) ⊕ (↥(interactionSector B) × Local) := by
-  let eLeft :
-      {e : External // (Sum.inl e : External ⊕ ↥S) ∈ B} ≃
-        ↥(Finset.toLeft B) :=
-    (Equiv.refl External).subtypeEquiv fun _ => Finset.mem_toLeft.symm
-  let eRight :
-      {p : ↥S × Local // (Sum.inr p.1 : External ⊕ ↥S) ∈ B} ≃
-        ↥(interactionSector B) × Local :=
-    (Equiv.prodSubtypeFstEquivSubtypeProd).trans
-      (Equiv.prodCongr (componentInteractionEquiv B) (Equiv.refl Local))
-  exact (Equiv.subtypeSum
-    (p := fun leg : External ⊕ (↥S × Local) => Sum.map id Prod.fst leg ∈ B)).trans
-      (Equiv.sumCongr eLeft eRight)
+/-- Restrict any enumeration of singleton and local legs to a sector of
+vertices. The local coordinate survives unchanged. -/
+private def componentLegDataEquiv {I : Type} {S : Finset Vertex}
+    (legs : I ≃ External ⊕ (↥S × Local)) (B : Finset (External ⊕ ↥S)) :
+    {i // Sum.map id Prod.fst (legs i) ∈ B} ≃
+      ↥(Finset.toLeft B) ⊕ (↥(interactionSector B) × Local) :=
+  (legs.subtypeEquiv (fun _ => Iff.rfl)).trans <|
+    (Equiv.subtypeSum (p := fun leg : External ⊕ (↥S × Local) => Sum.map id Prod.fst leg ∈ B)).trans <|
+      Equiv.sumCongr ((Equiv.refl External).subtypeEquiv fun _ => Finset.mem_toLeft.symm)
+        (Equiv.prodSubtypeFstEquivSubtypeProd.trans
+          ((componentInteractionEquiv B).prodCongr (Equiv.refl Local)))
 
 end
 
 variable {ExternalLabel InternalLabel : Type*} {E N : ℕ}
-
-/-- Reindex the flattened legs of one component by its external and interaction data. -/
-private noncomputable def ExternalInsertionDiagram.componentBlockLegDataEquiv
-    {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B : d.vertexGraph.componentPartition.parts) :
-    {leg : Fin (2 * (2 * S.card + E)) //
-      externalInsertionVertexOfLeg leg ∈ B.1} ≃
-      ↥(Finset.toLeft
-        (B : Finset (ExternalInsertionVertex E S))) ⊕
-        (↥(interactionSector
-          (B : Finset (ExternalInsertionVertex E S))) × Fin 4) :=
-  ((externalInsertionLegEquiv E S).subtypeEquiv fun leg => by
-      unfold externalInsertionVertexOfLeg
-      cases externalInsertionLegEquiv E S leg <;> rfl).trans
-    (componentLegDataEquiv
-      (External := Fin (2 * E)) (Vertex := Fin N) (Local := Fin 4)
-      (B := (B : Finset (ExternalInsertionVertex E S))))
 
 private theorem ExternalInsertionDiagram.mem_component_iff_partner
     {S : Finset (Fin N)}
@@ -101,7 +76,7 @@ theorem ExternalInsertionDiagram.externalSector_card_even {S : Finset (Fin N)}
       (B : Finset (ExternalInsertionVertex E S))).card := by
   classical
   let P := d.pairing.restrictAlongEquiv _ (d.mem_component_iff_partner B)
-    (d.componentBlockLegDataEquiv B)
+    (componentLegDataEquiv (externalInsertionLegEquiv E S) B.1)
   simpa only [Fintype.card_coe] using P.even_card_left (by
     rw [Fintype.card_prod, Fintype.card_fin]
     exact Nat.even_mul.mpr (Or.inr (show Even 4 from ⟨2, rfl⟩)))
@@ -249,7 +224,7 @@ noncomputable def ExternalInsertionDiagram.componentBlockLegEquiv
       externalInsertionVertexOfLeg leg ∈ B.1} ≃
       Fin (2 * (2 * (interactionSector
         (B : Finset (ExternalInsertionVertex E S))).card + d.externalPairCount B)) :=
-  (d.componentBlockLegDataEquiv B).trans <|
+  (componentLegDataEquiv (externalInsertionLegEquiv E S) B.1).trans <|
     (Equiv.sumCongr (d.externalSectorOrderIso B).toEquiv (Equiv.refl _)).symm.trans <|
       (externalInsertionLegEquiv (d.externalPairCount B)
         (interactionSector
@@ -304,10 +279,9 @@ theorem ExternalInsertionDiagram.componentDiagramLeg_external
           (interactionSector
             (B : Finset (ExternalInsertionVertex E S))) e) =
       externalInsertionExternalLeg E S (d.externalSectorOrderIso B e).1 := by
-  simp [ExternalInsertionDiagram.componentDiagramLeg,
-    ExternalInsertionDiagram.componentBlockLegEquiv,
-    ExternalInsertionDiagram.componentBlockLegDataEquiv,
-    componentLegDataEquiv, externalInsertionExternalLeg]; rfl
+  simp only [ExternalInsertionDiagram.componentDiagramLeg,
+    ExternalInsertionDiagram.componentBlockLegEquiv, externalInsertionExternalLeg,
+    Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]; rfl
 
 /-- On an interaction slot, the component leg embedding is the corresponding ambient interaction
 vertex and local quartic leg. -/
@@ -323,10 +297,9 @@ theorem ExternalInsertionDiagram.componentDiagramLeg_interaction
       externalInsertionInteractionLeg (E := E)
         ⟨v.1, interactionSector_subset
           (B : Finset (ExternalInsertionVertex E S)) v.2⟩ l := by
-  simp [ExternalInsertionDiagram.componentDiagramLeg,
-    ExternalInsertionDiagram.componentBlockLegEquiv,
-    ExternalInsertionDiagram.componentBlockLegDataEquiv,
-    componentLegDataEquiv, componentInteractionEquiv, externalInsertionInteractionLeg]; rfl
+  simp only [ExternalInsertionDiagram.componentDiagramLeg,
+    ExternalInsertionDiagram.componentBlockLegEquiv, externalInsertionInteractionLeg,
+    Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]; rfl
 
 /-- The restricted diagram has the induced graph of its ambient component and is connected. -/
 theorem ExternalInsertionDiagram.restrictComponent_preconnected
@@ -359,10 +332,8 @@ theorem ExternalInsertionDiagram.restrictComponent_preconnected
     toEquiv := vEquiv
     map_rel_iff' := by
       intro u v
-      simp only [ExternalInsertionDiagram.vertexGraph, SimpleGraph.induce_adj]
-      rw [show (d.restrictComponent B).pairing =
-        d.pairing.restrictAlongEquiv _ (d.mem_component_iff_partner B) (d.componentBlockLegEquiv B)
-        from ExternalInsertionDiagram.ofData_pairing _ _ _]
+      simp only [ExternalInsertionDiagram.vertexGraph, SimpleGraph.induce_adj,
+        ExternalInsertionDiagram.restrictComponent, ofData_pairing]
       exact (d.pairing.vertexGraph_restrictAlongEquiv_adj_iff externalInsertionVertexOfLeg
         externalInsertionVertexOfLeg (s := (↑B.1 : Set (ExternalInsertionVertex E S)))
         (d.mem_component_iff_partner B) (d.componentBlockLegEquiv B)

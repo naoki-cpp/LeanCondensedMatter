@@ -9,7 +9,7 @@ set_option linter.style.header false
 The pairing of any diagram whose internal slots are the full finite slot family can be transported
 from fixed flattened-leg positions to mixed-time atomic positions. This construction and its partner
 coherence depend only on the diagram pairing and the generic mixed-order position equivalence.
-The same module provides full-slot interaction labels and the partner on canonical leg identities.
+The canonical partner formula is the general `PairingOn.transport_partner`.
 -/
 
 namespace SecondQuantization
@@ -26,37 +26,12 @@ def ExternalInsertionDiagram.vertexLabelSequence {E n : ℕ}
     Fin n → InternalLabel :=
   fun v => d.vertexLabel ⟨v, Finset.mem_univ v⟩
 
-/-- The diagram pairing as a map on canonical external/interaction leg identities. -/
-noncomputable def ExternalInsertionDiagram.atomicLegPartner {E n : ℕ}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E n
-      (Finset.univ : Finset (Fin n)))
-    (leg : OrderedExternalInsertionLeg E n) : OrderedExternalInsertionLeg E n :=
-  externalInsertionLegEquiv E (Finset.univ : Finset (Fin n))
-    (d.pairing.partner
-      ((externalInsertionLegEquiv E (Finset.univ : Finset (Fin n))).symm leg))
-
 /-- Transport a diagram pairing from fixed flattened-leg order to mixed-time atomic order. -/
 noncomputable def ExternalInsertionDiagram.pairingInMixedOrder {E n : ℕ}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E n (Finset.univ : Finset (Fin n)))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     Pairing (2 * n + E) :=
   d.pairing.transport (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ)
-
-/-- The mixed-order partner of the position selected by a canonical leg is the mixed position of
-that leg's diagram partner. -/
-theorem ExternalInsertionDiagram.pairingInMixedOrder_partner_legPosition {E n : ℕ}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E n
-      (Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (leg : OrderedExternalInsertionLeg E n) :
-    (d.pairingInMixedOrder externalTime σ).partner
-        (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ leg) =
-      externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-        (d.atomicLegPartner leg) := by
-  simp only [ExternalInsertionDiagram.pairingInMixedOrder, PairingOn.transport_partner,
-    externalInsertionMixedTimeAmbientPositionEquiv, externalInsertionMixedTimeOrderedAtomicLegPosition,
-    ExternalInsertionDiagram.atomicLegPartner, Equiv.trans_apply, Equiv.symm_trans_apply,
-    Equiv.symm_symm, Equiv.apply_symm_apply]
 
 /-- The actual permutation of mixed-time atomic *positions* induced by
 relabeling the interaction vertices and pulling the interaction times
@@ -126,6 +101,7 @@ theorem externalInsertionMixedPositionSlotCongr_eq_refl_of_injective
       externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime t i
   conv_rhs => rw [externalInsertionMixedTimeOrderedAtomicLegEquiv_perm_slots externalTime σ hσ p i]
   simp only [externalInsertionMixedTimeAmbientPositionEquiv, externalInsertionLegCongr,
+    externalInsertionFullSlotLegEquiv,
     Equiv.trans_apply, Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]
   rcases externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ i with a | ⟨v, l⟩ <;> rfl
 

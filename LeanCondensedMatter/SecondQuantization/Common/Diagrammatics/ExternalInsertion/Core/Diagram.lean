@@ -32,11 +32,9 @@ abbrev ExternalInsertionVertex (E : ℕ) (S : Finset (Fin N)) : Type :=
   Fin (2 * E) ⊕ ↥S
 
 /-- The vertex incident to a flattened external-insertion diagram leg. -/
-noncomputable def externalInsertionVertexOfLeg {E : ℕ} {S : Finset (Fin N)}
+noncomputable abbrev externalInsertionVertexOfLeg {E : ℕ} {S : Finset (Fin N)}
     (leg : Fin (2 * (2 * S.card + E))) : ExternalInsertionVertex E S :=
-  match externalInsertionLegEquiv E S leg with
-  | Sum.inl e => Sum.inl e
-  | Sum.inr p => Sum.inr p.1
+  Sum.map id Prod.fst (externalInsertionLegEquiv E S leg)
 
 @[simp]
 theorem externalInsertionVertexOfLeg_externalLeg (E : ℕ) (S : Finset (Fin N))
@@ -54,118 +52,51 @@ theorem externalInsertionVertexOfLeg_interactionLeg {E : ℕ} {S : Finset (Fin N
 
 /-! ## Dependent vertex-diagram representation -/
 
-/-- A single label function on the full external/internal vertex set. The sum tag
-records the sector, rather than encoding its arity in a flattened index. -/
-def externalInsertionCombinedLabel {S : Finset (Fin N)}
-    (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel) :
-    ↥(Finset.univ : Finset (ExternalInsertionVertex E S)) → ExternalLabel ⊕ InternalLabel :=
-  fun v => Sum.elim (Sum.inl ∘ a) (Sum.inr ∘ q) v.1
-
-/-- The mixed diagram's intrinsic legs, for any internal leg family. -/
-def externalInsertionCombinedLegEquiv {S : Finset (Fin N)}
-    (Leg : InternalLabel → Type*) (a : Fin (2 * E) → ExternalLabel)
-    (q : ↥S → InternalLabel) :
-    (Fin (2 * E) ⊕ (Σ v : ↥S, Leg (q v))) ≃
-      (Σ v : ↥(Finset.univ : Finset (ExternalInsertionVertex E S)),
-        Sum.elim (fun _ : ExternalLabel => PUnit) Leg
-          (externalInsertionCombinedLabel a q v)) where
-  toFun
-    | .inl e => ⟨⟨.inl e, Finset.mem_univ _⟩, PUnit.unit⟩
-    | .inr ⟨v, l⟩ => ⟨⟨.inr v, Finset.mem_univ _⟩, l⟩
-  invFun
-    | ⟨⟨.inl e, _⟩, _⟩ => .inl e
-    | ⟨⟨.inr v, _⟩, l⟩ => .inr ⟨v, l⟩
-  left_inv := by
-    rintro (e | ⟨v, l⟩) <;> rfl
-  right_inv := by
-    rintro ⟨⟨e, h⟩, l⟩
-    cases e with
-    | inl e => cases l; rfl
-    | inr v => rfl
-
-/-- External-insertion diagrams with variable internal arity are ordinary vertex
-diagrams on the full external/internal vertex set, with sector-compatible labels.
-No additional diagram structure is required. -/
-abbrev ExternalVertexDiagram (ExternalLabel InternalLabel : Type*)
-    (Leg : InternalLabel → Type*) (E : ℕ) {N : ℕ} (S : Finset (Fin N)) :=
-  {d : VertexDiagram (Sum.elim (fun _ : ExternalLabel => PUnit) Leg)
-      (Finset.univ : Finset (ExternalInsertionVertex E S)) //
-    ∃ a : Fin (2 * E) → ExternalLabel, ∃ q : ↥S → InternalLabel,
-      d.vertexLabel = externalInsertionCombinedLabel a q}
-
-/-- Quartic external insertions are a specialization of the intrinsic vertex
-diagram. Flattened legs are a coordinate view, not a second stored pairing. -/
+/-- The two label functions enforce the sector constraint by type. Each
+external vertex has one leg and each interaction vertex has four, regardless
+of the labels. The only pairing is the intrinsic one over these vertices. -/
 abbrev ExternalInsertionDiagram (ExternalLabel InternalLabel : Type*) (E N : ℕ)
     (S : Finset (Fin N)) :=
-  ExternalVertexDiagram ExternalLabel InternalLabel (fun _ => Fin 4) E S
+  VertexDiagram.Data ((Fin (2 * E) → ExternalLabel) × (↥S → InternalLabel))
+    (fun _ (v : ExternalInsertionVertex E S) => Fin (VertexDiagram.singletonBlockSize 4 v))
 
-/-- The label of a distinguished external vertex, extracted from its sector tag. -/
+/-- Canonical external-first coordinates on the intrinsic legs. -/
+private noncomputable def externalInsertionFlatLegEquiv (E : ℕ) (S : Finset (Fin N)) :
+    Fin (2 * (2 * S.card + E)) ≃
+      (Σ v : ExternalInsertionVertex E S, Fin (VertexDiagram.singletonBlockSize 4 v)) :=
+  (externalInsertionLegEquiv E S).trans (VertexDiagram.singletonBlockLegEquiv 4).symm
+
+/-- Ordered coordinates for evaluation and signs. The inverse uses the same
+leg equivalence, so transporting the pairing back recovers the diagram. -/
+noncomputable def ExternalInsertionDiagram.equivData {S : Finset (Fin N)} :
+    ExternalInsertionDiagram ExternalLabel InternalLabel E N S ≃
+      ((Fin (2 * E) → ExternalLabel) × (↥S → InternalLabel)) ×
+        Pairing (2 * S.card + E) :=
+  VertexDiagram.equivSigma.trans (Equiv.sigmaEquivProdOfEquiv fun _ =>
+    PairingOn.transportEquiv (externalInsertionFlatLegEquiv E S))
+
+/-- Labels of the distinguished external vertices. -/
 def ExternalInsertionDiagram.externalLabel {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (i : Fin (2 * E)) : ExternalLabel :=
-  match h : d.1.vertexLabel ⟨Sum.inl i, Finset.mem_univ _⟩ with
-  | .inl a => a
-  | .inr _ => False.elim (by
-      obtain ⟨a, q, he⟩ := d.2
-      rw [he] at h
-      cases h)
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
+    Fin (2 * E) → ExternalLabel := d.1.1
 
-/-- The label of an interaction vertex, extracted from its sector tag. -/
+/-- Labels of the interaction vertices. -/
 def ExternalInsertionDiagram.vertexLabel {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (i : ↥S) : InternalLabel :=
-  match h : d.1.vertexLabel ⟨Sum.inr i, Finset.mem_univ _⟩ with
-  | .inr q => q
-  | .inl _ => False.elim (by
-      obtain ⟨a, q, he⟩ := d.2
-      rw [he] at h
-      cases h)
-
-private theorem ExternalInsertionDiagram.combinedLabel_eq {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
-    d.1.vertexLabel = externalInsertionCombinedLabel d.externalLabel d.vertexLabel := by
-  rcases d with ⟨⟨l, P⟩, a, q, h⟩
-  change l = externalInsertionCombinedLabel a q at h
-  subst l
-  rfl
-
-/-- Canonical increasing flattened coordinates for a prescribed quartic label family. -/
-private noncomputable def externalInsertionFlatLegEquiv {S : Finset (Fin N)}
-    (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel) :
-    Fin (2 * (2 * S.card + E)) ≃
-      (Σ v : ↥(Finset.univ : Finset (ExternalInsertionVertex E S)),
-        Sum.elim (fun _ : ExternalLabel => PUnit) (fun _ : InternalLabel => Fin 4)
-          (externalInsertionCombinedLabel a q v)) :=
-  ((externalInsertionLegEquiv E S).trans
-    (Equiv.sumCongr (Equiv.refl (Fin (2 * E))) (Equiv.sigmaEquivProd ↥S (Fin 4)).symm)).trans
-    (externalInsertionCombinedLegEquiv (fun _ => Fin 4) a q)
-
-/-- The canonical ordered coordinates identify the intrinsic vertex legs. -/
-noncomputable def ExternalInsertionDiagram.vertexDiagramLegEquiv {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
-    Fin (2 * (2 * S.card + E)) ≃
-      (Σ v : ↥(Finset.univ : Finset (ExternalInsertionVertex E S)),
-        Sum.elim (fun _ : ExternalLabel => PUnit) (fun _ : InternalLabel => Fin 4)
-          (d.1.vertexLabel v)) :=
-  (externalInsertionFlatLegEquiv d.externalLabel d.vertexLabel).trans
-    (Equiv.cast (congrArg (fun l : ↥(Finset.univ : Finset (ExternalInsertionVertex E S)) →
-      ExternalLabel ⊕ InternalLabel => Σ v,
-        Sum.elim (fun _ : ExternalLabel => PUnit) (fun _ : InternalLabel => Fin 4) (l v))
-      d.combinedLabel_eq.symm))
+    ↥S → InternalLabel := d.1.2
 
 /-- Ordered pairing view for signs and timed field evaluation. -/
 noncomputable def ExternalInsertionDiagram.pairing {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
     Pairing (2 * S.card + E) :=
-  d.1.pairing.transport d.vertexDiagramLegEquiv
+  (ExternalInsertionDiagram.equivData d).2
 
 /-- Construct the intrinsic diagram from its canonical ordered coordinates. -/
 noncomputable def ExternalInsertionDiagram.ofData {S : Finset (Fin N)}
     (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel)
     (P : Pairing (2 * S.card + E)) :
     ExternalInsertionDiagram ExternalLabel InternalLabel E N S :=
-  ⟨⟨externalInsertionCombinedLabel a q,
-    P.transport (externalInsertionFlatLegEquiv a q).symm⟩, ⟨a, q, rfl⟩⟩
+  ExternalInsertionDiagram.equivData.symm ((a, q), P)
 
 @[simp]
 theorem ExternalInsertionDiagram.ofData_externalLabel {S : Finset (Fin N)}
@@ -184,27 +115,7 @@ theorem ExternalInsertionDiagram.ofData_pairing {S : Finset (Fin N)}
     (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel)
     (P : Pairing (2 * S.card + E)) :
     (ExternalInsertionDiagram.ofData a q P).pairing = P :=
-  P.transport_symm_transport (externalInsertionFlatLegEquiv a q).symm
-
-/-- The intrinsic diagram is recovered from its ordered coordinate view. -/
-noncomputable def ExternalInsertionDiagram.equivData {S : Finset (Fin N)} :
-    ExternalInsertionDiagram ExternalLabel InternalLabel E N S ≃
-      ((Fin (2 * E) → ExternalLabel) × (↥S → InternalLabel)) ×
-        Pairing (2 * S.card + E) where
-  toFun d := ((d.externalLabel, d.vertexLabel), d.pairing)
-  invFun p := ExternalInsertionDiagram.ofData p.1.1 p.1.2 p.2
-  left_inv d := by
-    rcases d with ⟨⟨l, P⟩, a, q, h⟩
-    change l = externalInsertionCombinedLabel a q at h
-    subst l
-    apply Subtype.ext
-    change (⟨externalInsertionCombinedLabel a q,
-      (P.transport (externalInsertionFlatLegEquiv a q)).transport
-        (externalInsertionFlatLegEquiv a q).symm⟩ : VertexDiagram _ _) = ⟨_, P⟩
-    rw [PairingOn.transport_symm_transport]
-  right_inv p := by
-    rcases p with ⟨⟨a, q⟩, P⟩
-    exact congrArg (fun Q => ((a, q), Q)) (ExternalInsertionDiagram.ofData_pairing a q P)
+  congrArg Prod.snd (ExternalInsertionDiagram.equivData.apply_symm_apply ((a, q), P))
 
 @[ext]
 theorem ExternalInsertionDiagram.ext {S : Finset (Fin N)}
@@ -236,31 +147,6 @@ noncomputable def ExternalInsertionDiagram.vertexGraph {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
     SimpleGraph (ExternalInsertionVertex E S) :=
   d.pairing.vertexGraph (externalInsertionVertexOfLeg (E := E))
-
-/-- The flattened leg order does not change the incident vertex. -/
-theorem ExternalInsertionDiagram.vertexDiagramLegEquiv_vertex {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (p : Fin (2 * (2 * S.card + E))) :
-    (d.vertexDiagramLegEquiv p).1.1 = externalInsertionVertexOfLeg p := by
-  rcases d with ⟨⟨l, P⟩, a, q, h⟩
-  change l = externalInsertionCombinedLabel a q at h
-  subst l
-  change (externalInsertionFlatLegEquiv a q p).1.1 = _
-  unfold externalInsertionFlatLegEquiv externalInsertionVertexOfLeg
-  simp only [Equiv.trans_apply]
-  cases externalInsertionLegEquiv E S p with
-  | inl e => rfl
-  | inr v => rcases v with ⟨v, k⟩; rfl
-
-/-- The ordered graph is just the intrinsic graph with its universal subtype removed. -/
-noncomputable def ExternalInsertionDiagram.vertexDiagramGraphIso {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
-    d.1.vertexGraph ≃g d.vertexGraph :=
-  d.1.pairing.vertexGraphTransportIso d.vertexDiagramLegEquiv.symm
-    Sigma.fst externalInsertionVertexOfLeg
-    (Equiv.subtypeUnivEquiv (fun v => Finset.mem_univ v))
-    (fun p => by
-      rw [← d.vertexDiagramLegEquiv_vertex, Equiv.apply_symm_apply] ; rfl)
 
 /-- A proper 1PI diagram has at least one interaction vertex and is irreducible
 under cuts of pairs internal to the interaction sector. -/

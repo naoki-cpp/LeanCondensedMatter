@@ -377,41 +377,12 @@ private theorem orderedExternalInsertionTimedEvents_map_sublist
     ((orderedExternalInsertionTimedEvents_pairwise srcTime τ).map f horder)
     (orderedExternalInsertionTimedEvents_pairwise externalTime σ)
 
-/-- The standard external-insertion leg type with `n` ordered interaction slots. -/
-abbrev OrderedExternalInsertionLeg (E n : ℕ) : Type :=
-  ExternalInsertionLeg E (Finset.univ : Finset (Fin n))
-
-private abbrev externalInsertionEventBlockSize (E n : ℕ) :
-    (Fin (2 * E) ⊕ Fin n) → ℕ
-  | .inl _ => 1
-  | .inr _ => 4
-
-private def externalInsertionEventBlockLegEquiv (E n : ℕ) :
-    (Σ e : (Fin (2 * E) ⊕ Fin n), Fin (externalInsertionEventBlockSize E n e)) ≃
-      OrderedExternalInsertionLeg E n where
-  toFun
-    | ⟨.inl e, _⟩ => .inl e
-    | ⟨.inr v, l⟩ => .inr (⟨v, Finset.mem_univ v⟩, l)
-  invFun
-    | .inl e => ⟨.inl e, 0⟩
-    | .inr (v, l) => ⟨.inr v.1, l⟩
-  left_inv := by
-    rintro ⟨e, l⟩
-    cases e with
-    | inl e =>
-        have hl : l = 0 := Subsingleton.elim _ _
-        subst l
-        rfl
-    | inr v => rfl
-  right_inv := by
-    rintro (e | ⟨v, l⟩)
-    · rfl
-    · rfl
+open Combinatorics.VertexDiagram (singletonBlockSize singletonBlockLegEquiv)
 
 private theorem externalInsertionEventBlockSize_sum (E n : ℕ) :
-    (∑ e, externalInsertionEventBlockSize E n e) = 2 * (2 * n + E) := by
+    (∑ e : Fin (2 * E) ⊕ Fin n, singletonBlockSize 4 e) = 2 * (2 * n + E) := by
   rw [Fintype.sum_sum_type]
-  simp [externalInsertionEventBlockSize]
+  simp [singletonBlockSize]
   omega
 
 /-- Only the order isomorphism interface is used; keep its finite enumeration
@@ -419,16 +390,16 @@ opaque so downstream proofs do not unfold the sorting implementation. -/
 private noncomputable opaque externalInsertionMixedEventSlots {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     Fin (2 * (2 * n + E)) ≃o Lex (Σ i : Fin (2 * E + n),
-      Fin (externalInsertionEventBlockSize E n (externalInsertionMixedEventOrder externalTime σ i))) :=
+      Fin (singletonBlockSize 4 (externalInsertionMixedEventOrder externalTime σ i))) :=
   Combinatorics.FiniteIndex.dependentBlockOrderIso _
     ((Equiv.sum_comp (externalInsertionMixedEventOrder externalTime σ) _).trans
       (externalInsertionEventBlockSize_sum E n))
 
 private noncomputable def externalInsertionMixedEventShuffle {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
-    Combinatorics.FamilySlotShuffleTo (externalInsertionEventBlockSize E n)
+    Combinatorics.FamilySlotShuffleTo (singletonBlockSize (A := Fin (2 * E)) (B := Fin n) 4)
       (2 * (2 * n + E)) :=
-  Combinatorics.FamilySlotShuffleTo.ofBlockOrder (externalInsertionEventBlockSize E n)
+  Combinatorics.FamilySlotShuffleTo.ofBlockOrder (singletonBlockSize 4)
     (externalInsertionMixedEventOrder externalTime σ) (externalInsertionMixedEventSlots externalTime σ)
 
 /-- Exact bijection from mixed-time atomic positions to canonical legs. The
@@ -436,27 +407,19 @@ ordered-block shuffle determines the positions used both here and in parity
 computations; no second order is chosen from the atomic leg list. -/
 noncomputable def externalInsertionMixedTimeOrderedAtomicLegEquiv {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
-    Fin (2 * (2 * n + E)) ≃ OrderedExternalInsertionLeg E n :=
+    Fin (2 * (2 * n + E)) ≃ Fin (2 * E) ⊕ (Fin n × Fin 4) :=
   (externalInsertionMixedEventShuffle externalTime σ).slotEquiv.symm.trans
-    (externalInsertionEventBlockLegEquiv E n)
-
-/-- Transport a canonical external-insertion leg along reindexings of the external and interaction slots. -/
-def orderedExternalInsertionLegMap {E₁ E₂ m n : ℕ}
-    (fExternal : Fin (2 * E₁) → Fin (2 * E₂))
-    (fInteraction : Fin m → Fin n) :
-    OrderedExternalInsertionLeg E₁ m → OrderedExternalInsertionLeg E₂ n :=
-  Sum.map fExternal <|
-    Prod.map (fun v => ⟨fInteraction v.1, Finset.mem_univ _⟩) id
+    (singletonBlockLegEquiv 4)
 
 /-- Atomic legs in the same local coordinates as the event shuffle. -/
 def externalInsertionTimedEventAtomicLegs {E n : ℕ} (e : (Fin (2 * E) ⊕ Fin n)) :
-    List (OrderedExternalInsertionLeg E n) :=
-  List.ofFn fun l => externalInsertionEventBlockLegEquiv E n ⟨e, l⟩
+    List (Fin (2 * E) ⊕ (Fin n × Fin 4)) :=
+  List.ofFn fun l => singletonBlockLegEquiv 4 ⟨e, l⟩
 
 /-- Atomic leg identities in mixed-time event order. -/
 noncomputable def externalInsertionMixedTimeOrderedAtomicLegs {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
-    List (OrderedExternalInsertionLeg E n) :=
+    List (Fin (2 * E) ⊕ (Fin n × Fin 4)) :=
   (orderedExternalInsertionTimedEvents externalTime σ).flatMap
     externalInsertionTimedEventAtomicLegs
 
@@ -465,7 +428,7 @@ hypotheses on how the slot maps transport ties. -/
 private theorem externalInsertionMixedTimeOrderedAtomicLegs_map
     (f : Fin (2 * E₁) → Fin (2 * E₂)) (g : Fin m → Fin n)
     (times : Fin (2 * E₁) → ℝ) (σ : Fin m → ℝ) :
-    (externalInsertionMixedTimeOrderedAtomicLegs times σ).map (orderedExternalInsertionLegMap f g) =
+    (externalInsertionMixedTimeOrderedAtomicLegs times σ).map (Sum.map f (Prod.map g id)) =
       ((orderedExternalInsertionTimedEvents times σ).map (Sum.map f g)).flatMap
         externalInsertionTimedEventAtomicLegs := by
   rw [externalInsertionMixedTimeOrderedAtomicLegs, List.map_flatMap, List.flatMap_map]
@@ -482,8 +445,8 @@ private theorem externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of
         (Fin.elim0 : Fin 0 → ℝ) σ =
       List.ofFn (fun q : Fin (2 * (2 * n)) =>
         (Sum.inr
-          (⟨(Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).1, Finset.mem_univ _⟩,
-            (Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).2) : OrderedExternalInsertionLeg 0 n)) := by
+          ((Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).1,
+            (Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).2) : Fin 0 ⊕ (Fin n × Fin 4))) := by
   classical
   have horder : orderedExternalInsertionTimedEvents (E := 0) (Fin.elim0 : Fin 0 → ℝ) σ =
       List.ofFn (fun i : Fin n => (Sum.inr i : (Fin (2 * 0) ⊕ Fin n))) := by
@@ -496,8 +459,8 @@ private theorem externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of
       intro i j hij
       exact (externalInsertionTimedEventBeforeOrEqual_iff _ σ _ _).2 (Or.inl (hσ hij))
   rw [externalInsertionMixedTimeOrderedAtomicLegs, horder, List.flatMap_def, List.map_ofFn]
-  let g : Fin n → Fin 4 → OrderedExternalInsertionLeg 0 n :=
-    fun i j => Sum.inr (⟨i, Finset.mem_univ _⟩, j)
+  let g : Fin n → Fin 4 → Fin 0 ⊕ (Fin n × Fin 4) :=
+    fun i j => Sum.inr (i, j)
   change (List.ofFn (fun i : Fin n => List.ofFn (g i))).flatten =
     List.ofFn (Combinatorics.FiniteIndex.evenBlockFamily 2 g)
   exact (Combinatorics.FiniteIndex.ofFn_blockEquiv
@@ -512,7 +475,7 @@ theorem externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn {E n : ℕ}
       List.ofFn (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ) := by
   let order := externalInsertionMixedEventOrder externalTime σ
   let iso := externalInsertionMixedEventSlots externalTime σ
-  let block := externalInsertionEventBlockLegEquiv E n
+  let block := singletonBlockLegEquiv (A := Fin (2 * E)) (B := Fin n) 4
   change _ = List.ofFn (fun p => block ⟨order (ofLex (iso.toEquiv p)).1,
     (ofLex (iso.toEquiv p)).2⟩)
   rw [Combinatorics.FiniteIndex.ofFn_dependentBlockOrderIso iso (fun i l => block ⟨order i, l⟩)]
@@ -523,13 +486,13 @@ theorem externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn {E n : ℕ}
 /-- The mixed position occupied by a canonical external-insertion leg identity. -/
 noncomputable def externalInsertionMixedTimeOrderedAtomicLegPosition {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (leg : OrderedExternalInsertionLeg E n) : Fin (2 * (2 * n + E)) :=
+    (leg : Fin (2 * E) ⊕ (Fin n × Fin 4)) : Fin (2 * (2 * n + E)) :=
   (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ).symm leg
 
 @[simp]
 theorem externalInsertionMixedTimeOrderedAtomicLegEquiv_position {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (leg : OrderedExternalInsertionLeg E n) :
+    (leg : Fin (2 * E) ⊕ (Fin n × Fin 4)) :
     externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ
         (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ leg) = leg :=
   (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ).apply_symm_apply leg
@@ -555,7 +518,7 @@ theorem externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono
     (externalTime : Fin (2 * E₂) → ℝ) (σ : Fin n → ℝ) :
     StrictMono (fun p : Fin (2 * (2 * m + E₁)) =>
       externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-        (orderedExternalInsertionLegMap fExternal fInteraction
+        (Sum.map fExternal (Prod.map fInteraction id)
           (externalInsertionMixedTimeOrderedAtomicLegEquiv
             (externalTime ∘ fExternal) (σ ∘ fInteraction) p))) := by
   have hs := orderedExternalInsertionTimedEvents_map_sublist
@@ -576,7 +539,7 @@ theorem externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_st
       externalInsertionMixedTimeOrderedAtomicLegPosition (E := 0)
         (Fin.elim0 : Fin 0 → ℝ) σ
         (Sum.inr
-          (⟨(Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).1, Finset.mem_univ _⟩,
+          ((Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).1,
             (Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).2))) := by
   have h := externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position
     (E := 0) (Fin.elim0 : Fin 0 → ℝ) σ
@@ -589,17 +552,17 @@ noncomputable def externalInsertionStandardToMixedAtomicPositionEquiv {E n : ℕ
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     Equiv.Perm (Fin (2 * (2 * n + E))) :=
   (finCongr (by simp)).trans
-    ((externalInsertionLegEquiv E (Finset.univ : Finset (Fin n))).trans
+    ((externalInsertionFullSlotLegEquiv E n).trans
       (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ).symm)
 
 /-! ## Event-block permutation parity for singleton external and quartic interaction events -/
 
 private noncomputable def externalInsertionFixedEventSlotEquiv (E n : ℕ) :
-    (Σ e : (Fin (2 * E) ⊕ Fin n), Fin (externalInsertionEventBlockSize E n e)) ≃
+    (Σ e : (Fin (2 * E) ⊕ Fin n), Fin (singletonBlockSize 4 e)) ≃
       Fin (2 * (2 * n + E)) :=
-  (externalInsertionEventBlockLegEquiv E n).trans
+  (singletonBlockLegEquiv 4).trans
     ((finCongr (by simp)).trans
-      (externalInsertionLegEquiv E (Finset.univ : Finset (Fin n)))).symm
+      (externalInsertionFullSlotLegEquiv E n)).symm
 
 private theorem externalInsertionFixedEventSlotEquiv_inl_val {E n : ℕ}
     (e : Fin (2 * E)) (p : Fin 1) :
@@ -617,7 +580,7 @@ private theorem externalInsertionFixedEventSlotEquiv_inr_val {E n : ℕ}
   rw [Combinatorics.univ_orderIsoOfFin_symm_val]
 
 private noncomputable def externalInsertionFixedEventShuffle (E n : ℕ) :
-    Combinatorics.FamilySlotShuffleTo (externalInsertionEventBlockSize E n)
+    Combinatorics.FamilySlotShuffleTo (singletonBlockSize (A := Fin (2 * E)) (B := Fin n) 4)
       (2 * (2 * n + E)) where
   slotEquiv := externalInsertionFixedEventSlotEquiv E n
   strictMono := by
@@ -637,8 +600,8 @@ private noncomputable def externalInsertionFixedEventShuffle (E n : ℕ) :
 
 private theorem externalInsertionFixedEventShuffle_lt_iff {E n : ℕ}
     (a b : (Fin (2 * E) ⊕ Fin n)) (hab : a ≠ b)
-    (p : Fin (externalInsertionEventBlockSize E n a))
-    (q : Fin (externalInsertionEventBlockSize E n b)) :
+    (p : Fin (singletonBlockSize 4 a))
+    (q : Fin (singletonBlockSize 4 b)) :
     ((externalInsertionFixedEventShuffle E n).slotEquiv ⟨a, p⟩ <
         (externalInsertionFixedEventShuffle E n).slotEquiv ⟨b, q⟩) ↔
       externalInsertionTimedEventRank a < externalInsertionTimedEventRank b := by
@@ -651,13 +614,13 @@ private theorem externalInsertionFixedEventShuffle_lt_iff {E n : ℕ}
 private theorem externalInsertionMixedEventShuffle_compare
     {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (a b : (Fin (2 * E) ⊕ Fin n)) (hab : a ≠ b)
-    (p : Fin (externalInsertionEventBlockSize E n a))
-    (q : Fin (externalInsertionEventBlockSize E n b)) :
+    (p : Fin (singletonBlockSize 4 a))
+    (q : Fin (singletonBlockSize 4 b)) :
     (externalInsertionMixedEventShuffle externalTime σ).slotEquiv ⟨a, p⟩ <
       (externalInsertionMixedEventShuffle externalTime σ).slotEquiv ⟨b, q⟩ ↔
       (externalInsertionMixedEventOrder externalTime σ).symm a <
         (externalInsertionMixedEventOrder externalTime σ).symm b :=
-  Combinatorics.FamilySlotShuffleTo.ofBlockOrder_lt_iff (externalInsertionEventBlockSize E n)
+  Combinatorics.FamilySlotShuffleTo.ofBlockOrder_lt_iff (singletonBlockSize 4)
     (externalInsertionMixedEventOrder externalTime σ) (externalInsertionMixedEventSlots externalTime σ)
     a b hab p q
 
@@ -665,16 +628,16 @@ private theorem externalInsertionMixedEventShuffle_compare
 local atomic leg indices. -/
 theorem externalInsertionMixedTimeOrderedAtomicLegPosition_interaction_lt_iff
     {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (v : Fin n) (a : OrderedExternalInsertionLeg E n)
-    (hne : ∀ l : Fin 4, a ≠ Sum.inr (⟨v, Finset.mem_univ v⟩, l))
+    (v : Fin n) (a : Fin (2 * E) ⊕ (Fin n × Fin 4))
+    (hne : ∀ l : Fin 4, a ≠ Sum.inr (v, l))
     (k l : Fin 4) :
     (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-      (Sum.inr (⟨v, Finset.mem_univ v⟩, k)) <
+      (Sum.inr (v, k)) <
         externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ a) ↔
     (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-      (Sum.inr (⟨v, Finset.mem_univ v⟩, l)) <
+      (Sum.inr (v, l)) <
         externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ a) := by
-  obtain ⟨⟨event, p⟩, rfl⟩ := (externalInsertionEventBlockLegEquiv E n).surjective a
+  obtain ⟨⟨event, p⟩, rfl⟩ := (singletonBlockLegEquiv 4).surjective a
   have hne' : (Sum.inr v : (Fin (2 * E) ⊕ Fin n)) ≠ event := by
     intro h
     subst event
@@ -684,7 +647,7 @@ theorem externalInsertionMixedTimeOrderedAtomicLegPosition_interaction_lt_iff
   have h₂ := externalInsertionMixedEventShuffle_compare externalTime σ
     (Sum.inr v) event hne' l p
   let pos := externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-  let block := externalInsertionEventBlockLegEquiv E n
+  let block := singletonBlockLegEquiv (A := Fin (2 * E)) (B := Fin n) 4
   change pos (block ⟨.inr v, k⟩) < pos (block ⟨event, p⟩) ↔
     pos (block ⟨.inr v, l⟩) < pos (block ⟨event, p⟩)
   simp only [pos, block, externalInsertionMixedTimeOrderedAtomicLegPosition,
@@ -714,7 +677,7 @@ theorem externalInsertionStandardToMixedAtomicPositionEquiv_sign
     (externalInsertionMixedEventShuffle_compare externalTime σ)]
   congr 1
   simp_rw [Fintype.sum_sum_type]
-  simp only [externalInsertionEventBlockSize, show 1 % 2 = 1 by decide,
+  simp only [singletonBlockSize, show 1 % 2 = 1 by decide,
     show 4 % 2 = 0 by decide, mul_zero, zero_mul, one_mul, ite_self,
     Finset.sum_const_zero, add_zero]
   apply Finset.sum_congr rfl
@@ -743,14 +706,14 @@ noncomputable def externalInsertionMixedTimeAmbientPositionEquiv {E n : ℕ}
     Fin (2 * (2 * n + E)) ≃
       Fin (2 * (2 * (Finset.univ : Finset (Fin n)).card + E)) :=
   (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ).trans
-    (externalInsertionLegEquiv E (Finset.univ : Finset (Fin n))).symm
+    (externalInsertionFullSlotLegEquiv E n).symm
 
 /-- Unflattening the fixed ambient position underlying a mixed position recovers the canonical leg
 identity stored at that mixed position. -/
-theorem externalInsertionLegEquiv_mixedTimeAmbientPositionEquiv {E n : ℕ}
+theorem externalInsertionFullSlotLegEquiv_mixedTimeAmbientPositionEquiv {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (p : Fin (2 * (2 * n + E))) :
-    externalInsertionLegEquiv E (Finset.univ : Finset (Fin n))
+    externalInsertionFullSlotLegEquiv E n
         (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ p) =
       externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ p := by
   exact Equiv.apply_symm_apply _ _
@@ -759,12 +722,12 @@ theorem externalInsertionLegEquiv_mixedTimeAmbientPositionEquiv {E n : ℕ}
 its flattened diagram position. -/
 theorem externalInsertionMixedTimeAmbientPositionEquiv_legPosition {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (leg : OrderedExternalInsertionLeg E n) :
+    (leg : Fin (2 * E) ⊕ (Fin n × Fin 4)) :
     externalInsertionMixedTimeAmbientPositionEquiv externalTime σ
         (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ leg) =
-      (externalInsertionLegEquiv E (Finset.univ : Finset (Fin n))).symm leg := by
-  apply (externalInsertionLegEquiv E (Finset.univ : Finset (Fin n))).injective
-  rw [externalInsertionLegEquiv_mixedTimeAmbientPositionEquiv,
+      (externalInsertionFullSlotLegEquiv E n).symm leg := by
+  apply (externalInsertionFullSlotLegEquiv E n).injective
+  rw [externalInsertionFullSlotLegEquiv_mixedTimeAmbientPositionEquiv,
     externalInsertionMixedTimeOrderedAtomicLegEquiv_position, Equiv.apply_symm_apply]
 
 /-- The canonical mixed atomic-leg enumeration is unchanged if every strict comparison
@@ -855,7 +818,7 @@ theorem externalInsertionMixedTimeOrderedAtomicLegs_perm_slots
     (σ : Fin n → ℝ) (hσ : Function.Injective σ)
     (p : Equiv.Perm (Fin n)) :
     (externalInsertionMixedTimeOrderedAtomicLegs externalTime σ).map
-        (orderedExternalInsertionLegMap id p) =
+        (Sum.map id (Prod.map p id)) =
       externalInsertionMixedTimeOrderedAtomicLegs externalTime (σ ∘ p.symm) := by
   rw [externalInsertionMixedTimeOrderedAtomicLegs_map,
     orderedExternalInsertionTimedEvents_perm_slots externalTime σ hσ p]
@@ -870,7 +833,7 @@ theorem externalInsertionMixedTimeOrderedAtomicLegEquiv_perm_slots
     (p : Equiv.Perm (Fin n))
     (i : Fin (2 * (2 * n + E))) :
     externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime (σ ∘ p.symm) i =
-      orderedExternalInsertionLegMap id p
+      Sum.map id (Prod.map p id)
         (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ i) := by
   have h := externalInsertionMixedTimeOrderedAtomicLegs_perm_slots externalTime σ hσ p
   simp only [externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn, List.map_ofFn] at h
@@ -1081,9 +1044,9 @@ def orderedExternalInsertionLegField {E n : ℕ}
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
-    OrderedExternalInsertionLeg E n → TimedField Mode
+    Fin (2 * E) ⊕ (Fin n × Fin 4) → TimedField Mode
   | .inl e => ⟨externalTime e, externalLabel e⟩
-  | .inr leg => ⟨σ leg.1.1, Common.quarticLocalLeg (q leg.1.1) leg.2⟩
+  | .inr leg => ⟨σ leg.1, Common.quarticLocalLeg (q leg.1) leg.2⟩
 
 /-- Mixed-time atomic field family obtained by reading the canonical leg represented at each mixed
 position. -/
@@ -1105,12 +1068,12 @@ theorem orderedExternalInsertionLegField_map
     (externalLabel : Fin (2 * E₂) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E₂) → ℝ)
     (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ)
-    (leg : OrderedExternalInsertionLeg E₁ m) :
+    (leg : Fin (2 * E₁) ⊕ (Fin m × Fin 4)) :
     orderedExternalInsertionLegField
         (externalLabel ∘ fExternal) (externalTime ∘ fExternal)
         (q ∘ fInteraction) (σ ∘ fInteraction) leg =
       orderedExternalInsertionLegField externalLabel externalTime q σ
-        (orderedExternalInsertionLegMap fExternal fInteraction leg) := by
+        (Sum.map fExternal (Prod.map fInteraction id) leg) := by
   rcases leg with e | ⟨v, l⟩ <;> rfl
 
 /-- Relabeling the interaction slots together with their times and labels leaves

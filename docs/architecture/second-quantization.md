@@ -268,20 +268,19 @@ amplitude directly.
 Fermionic modules should call those results directly instead of exposing parameter-substitution or
 proof-routing wrappers.
 
-`Math.Combinatorics.PerfectPairing.VertexDiagram` defines the general finite labelled
-pairing diagram `Combinatorics.VertexDiagram`.
-`Common.ExternalVertexDiagram` is its sector-compatible subtype with one leg per external
-vertex and arbitrary internal leg types. `Common.ExternalInsertionDiagram` is its quartic
-specialization, with `E` denoting `2 * E` external insertions. The only stored pairing is
-the intrinsic `VertexDiagram.pairing`; the canonical flattened pairing is a transported
-coordinate view for ordered evaluations and signs. The ordered-data equivalence uses the
-ordinary pairing transport and sector-labelled vertex functions. Two-point diagrams
-are the case `E = 1`, not a separate diagram structure. Odd external
-sectors are outside this paired-diagram representation and their subset moments and connected
-series vanish by fermion parity. Flattened leg order is explicit: external insertions come first,
-followed by interaction vertices in increasing ambient index and local legs in `0,1,2,3` order.
-This fixed enumeration, rather than an arbitrary finite-type equivalence, is the ordering boundary
-used by later fermionic crossing/sign transport.
+`Combinatorics.VertexDiagram.Data` stores a labelling and one pairing on the dependent
+sum of the vertices' legs. `VertexDiagram` uses a common label type and lets each
+label determine the arity. `Common.ExternalInsertionDiagram` instead takes two label
+functions: one on `Fin (2 * E)` for single-leg insertions and one on the interaction
+support for quartic vertices. Thus the type rules out wrong-sector labels. Two-point
+diagrams have `E = 1`; odd external moments vanish separately by fermion parity.
+
+The fixed order lists external slots first, then interaction slots in increasing
+ambient order, each with local indices `0,1,2,3`. The flattened pairing is a transport,
+not stored data. For mixed-time positions `FamilySlotShuffleTo.ofBlockOrder` uses
+`VertexDiagram.orderedLegEquiv` to restore the vertex and local index. Both views
+discard only the singleton leg index via `VertexDiagram.singletonBlockLegEquiv`.
+Full time sequences use `Fin (2 * E) ⊕ (Fin n × Fin 4)` directly.
 
 Support is reachability from an external vertex. Paired legs have reachable incident
 vertices, so the pairing respects this split without any finiteness or valence assumption.
@@ -344,8 +343,10 @@ and the order-preserving `componentMixedPositionShuffle`. Its slot equivalence u
 component's time ordering, applies the fixed leg shuffle, then orders the ambient legs in time.
 `Pairing.ComponentMixedPairEquiv` uses this same equivalence and its strict monotonicity to
 specialize `PairingOn.normalizedPairSigmaEquiv` and preserve normalized endpoint order.
-`Pairing.MixedOrder` owns full-slot labels, leg-partner coordinates and mixed-time
-partner coherence. The Fermionic `Amplitude` module supplies the concrete
+`PairingOn.transport_partner` gives the reindexed partner. An arbitrary slot
+permutation can reorder tied interaction blocks: transport both endpoints, but do
+not infer equality of the ordered pairings without checking the time hypothesis.
+The Fermionic `Amplitude` module supplies the concrete
 `ExternalInsertionWickDiagram` label specialization, while thermal kernels, amplitudes, and exchange
 signs remain Fermionic consumers.
 The generic `PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions`

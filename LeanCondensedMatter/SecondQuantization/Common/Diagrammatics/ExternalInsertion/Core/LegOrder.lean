@@ -16,19 +16,23 @@ open Combinatorics
 
 variable {E N : ℕ}
 
-/-- One leg for each external insertion and four legs for each quartic interaction vertex. -/
-abbrev ExternalInsertionLeg (E : ℕ) (S : Finset (Fin N)) : Type :=
-  Fin (2 * E) ⊕ (↥S × Fin 4)
-
 /-- Flatten external and quartic interaction legs into the ordered finite type used by `Pairing`.
 
 External insertions come first in their `Fin (2 * E)` order. Interaction legs follow, ordered by
 increasing ambient interaction vertex and then by local leg index `0, 1, 2, 3`. -/
 noncomputable def externalInsertionLegEquiv (E : ℕ) (S : Finset (Fin N)) :
-    Fin (2 * (2 * S.card + E)) ≃ ExternalInsertionLeg E S :=
+    Fin (2 * (2 * S.card + E)) ≃ Fin (2 * E) ⊕ (↥S × Fin 4) :=
   (finCongr (by omega)).trans <|
     finSumFinEquiv.symm.trans <|
       Equiv.sumCongr (Equiv.refl (Fin (2 * E))) (FiniteIndex.evenBlockFinsetEquiv 2 S)
+
+/-- At full support, use the actual indices of the time sequence; the
+universal-subtype witness belongs only at the boundary with a diagram. -/
+noncomputable def externalInsertionFullSlotLegEquiv (E n : ℕ) :
+    Fin (2 * (2 * (Finset.univ : Finset (Fin n)).card + E)) ≃ Fin (2 * E) ⊕ (Fin n × Fin 4) :=
+  (externalInsertionLegEquiv E (Finset.univ : Finset (Fin n))).trans
+    (Equiv.sumCongr (Equiv.refl _)
+      ((Equiv.subtypeUnivEquiv (fun v : Fin n => Finset.mem_univ v)).prodCongr (Equiv.refl _)))
 
 /-- The flattened leg belonging to external insertion `e`. -/
 noncomputable def externalInsertionExternalLeg (E : ℕ) (S : Finset (Fin N))
