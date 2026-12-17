@@ -153,7 +153,7 @@ def IsOneParticleIrreducible {Leg : Type*} (P : Combinatorics.PairingOn Leg)
   Nonempty Internal ∧ P.IsBridgeFreeOn vertexOf (fun v => ∃ i : Internal, v = Sum.inr i)
 
 /-- Every component of the full diagram contains an external vertex. -/
-abbrev HasNoVacuumComponent (G : SimpleGraph (External ⊕ Internal)) : Prop :=
+def HasNoVacuumComponent (G : SimpleGraph (External ⊕ Internal)) : Prop :=
   Function.Surjective (G.connectedComponentMk ∘ Sum.inl)
 
 /-- It suffices to test the internal vertices: each external vertex reaches itself. -/
