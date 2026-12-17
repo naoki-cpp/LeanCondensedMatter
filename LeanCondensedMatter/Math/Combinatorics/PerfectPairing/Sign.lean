@@ -23,62 +23,10 @@ namespace Combinatorics
 
 variable {n : ℕ}
 
-/-- Local shorthand for the generic finite-index block equivalence with block width two. -/
-private def pairSlotIndexEquiv (n : ℕ) : Fin (2 * n) ≃ Fin n × Fin 2 :=
-  FiniteIndex.blockEquiv (by ring)
-
 /-- The two ambient positions carried by the `k`-th two-element block, in slot order. -/
 def blockPair (τ : Equiv.Perm (Fin (2 * n))) (k : Fin n) : Fin (2 * n) × Fin (2 * n) :=
-  (τ ((FiniteIndex.blockEquiv (by ring : 2 * n = n * 2)).symm (k, 0)),
-    τ ((FiniteIndex.blockEquiv (by ring : 2 * n = n * 2)).symm (k, 1)))
-
-private theorem sign_eq_pow_blockInversions (τ : Equiv.Perm (Fin (2 * n))) :
-    Equiv.Perm.sign τ =
-      (-1) ^ (∑ k : Fin n, if (blockPair τ k).2 < (blockPair τ k).1 then 1 else 0) *
-        (-1) ^ (∑ k : Fin n, ∑ l ∈ Finset.Ioi k,
-          pairEndpointInversionCount (blockPair τ k) (blockPair τ l)) := by
-  classical
-  let e := (Equiv.sigmaEquivProd (Fin n) (Fin 2)).trans (pairSlotIndexEquiv n).symm
-  let f := e.trans τ
-  have horder (k l : Fin n) (h : l < k) (s t : Fin 2) :
-      ¬ e ⟨k, s⟩ < e ⟨l, t⟩ := by
-    change ¬ (pairSlotIndexEquiv n).symm (k, s) < (pairSlotIndexEquiv n).symm (l, t)
-    exact fun hlt => (lt_asymm h)
-      ((FiniteIndex.blockEquiv_symm_lt_symm_iff_fst_lt_of_ne
-        (by ring : 2 * n = n * 2) k l s t (ne_of_gt h)).1 hlt)
-  have hrel : e.symm.trans f = τ := by
-    rw [show f = e.trans τ from rfl, ← Equiv.trans_assoc, Equiv.symm_trans_self,
-      Equiv.refl_trans]
-  have hsign := sign_relative_eq_pow_orderedFamilyInversions e f horder
-  rw [hrel] at hsign
-  have hdiag (k : Fin n) : relativeBlockInversionCount e f k k =
-      (if (blockPair τ k).2 < (blockPair τ k).1 then 1 else 0) := by
-    have hlt (s t : Fin 2) : (e ⟨k, s⟩ < e ⟨k, t⟩) ↔ s < t := by
-      change (pairSlotIndexEquiv n).symm (k, s) < (pairSlotIndexEquiv n).symm (k, t) ↔ s < t
-      exact FiniteIndex.blockEquiv_symm_lt_symm_iff_snd_lt_of_fst_eq
-        (by ring : 2 * n = n * 2) (k, s) (k, t) rfl
-    simp only [relativeBlockInversionCount, hlt, Fin.sum_univ_two,
-      show ¬ (0 : Fin 2) < 0 by decide, show (0 : Fin 2) < 1 by decide,
-      show ¬ (1 : Fin 2) < 0 by decide, show ¬ (1 : Fin 2) < 1 by decide,
-      ite_false, ite_true, zero_add, add_zero]
-    rfl
-  have hcross (k l : Fin n) (h : k < l) :
-      relativeBlockInversionCount e f k l =
-        pairEndpointInversionCount (blockPair τ k) (blockPair τ l) := by
-    have hpos (s t : Fin 2) : e ⟨k, s⟩ < e ⟨l, t⟩ :=
-      (FiniteIndex.blockEquiv_symm_lt_symm_iff_fst_lt_of_ne
-        (by ring : 2 * n = n * 2) k l s t h.ne).2 h
-    simp only [relativeBlockInversionCount, hpos, ite_true,
-      pairEndpointInversionCount, Fin.sum_univ_two,
-      pairEndpointAt_zero, pairEndpointAt_one, blockPair]
-    rfl
-  rw [hsign]
-  simp_rw [hdiag]
-  rw [show (∑ k : Fin n, ∑ l ∈ Finset.Ioi k, relativeBlockInversionCount e f k l) =
-      ∑ k : Fin n, ∑ l ∈ Finset.Ioi k,
-        pairEndpointInversionCount (blockPair τ k) (blockPair τ l) from
-    Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l hl =>
-      hcross k l (Finset.mem_Ioi.1 hl)]
+  (τ ((FiniteIndex.blockEquiv (Nat.mul_comm 2 n)).symm (k, 0)),
+    τ ((FiniteIndex.blockEquiv (Nat.mul_comm 2 n)).symm (k, 1)))
 
 /-- A permutation that lists partners in consecutive two-element blocks has the Pfaffian
 matching sign times one minus sign per reversed block. The permutation already enumerates all
@@ -89,15 +37,37 @@ theorem Pairing.sign_eq_of_partner_blockPair (pairing : Pairing n)
     Equiv.Perm.sign τ =
       (-1) ^ (∑ k : Fin n, if (blockPair τ k).2 < (blockPair τ k).1 then 1 else 0) *
         (-1) ^ pairing.crossingCount := by
-  rw [sign_eq_pow_blockInversions τ]
+  let slots := (FiniteIndex.blockEquiv (Nat.mul_comm 2 n)).symm
+  let e := (Equiv.sigmaEquivProd (Fin n) (Fin 2)).trans slots
+  have hbefore (i j : Fin n) (hij : i < j) (s t : Fin 2) : e ⟨i, s⟩ < e ⟨j, t⟩ :=
+    (FiniteIndex.blockEquiv_symm_lt_symm_iff_fst_lt_of_ne
+      (Nat.mul_comm 2 n) i j s t hij.ne).2 hij
+  have hsign := sign_relative_eq_pow_orderedFamilyInversions e (e.trans τ)
+    (fun i j hji s t => (hbefore j i hji t s).not_gt)
+  rw [← Equiv.trans_assoc, Equiv.symm_trans_self, Equiv.refl_trans] at hsign
+  rw [hsign]
   congr 1
-  refine pow_eq_pow_of_modEq (n := 2) (x := (-1 : ℤˣ)) ?_ (by decide)
-  let E := (pairSlotIndexEquiv n).symm.trans τ
-  refine pairing.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount
-    (pairing.normalizedPairEquivOfEndpointEquiv E h) (blockPair τ) fun k => ?_
-  rw [pairing.normalizedPairEquivOfEndpointEquiv_apply E h k]
-  split
-  · exact Or.inl rfl
-  · exact Or.inr rfl
+  · -- Only the comparison of slots 0 and 1 contributes within each block.
+    refine congrArg ((-1 : ℤˣ) ^ ·) (Finset.sum_congr rfl fun k _ => ?_)
+    have hlt (s t : Fin 2) : e ⟨k, s⟩ < e ⟨k, t⟩ ↔ s < t :=
+      FiniteIndex.blockEquiv_symm_lt_symm_iff_snd_lt_of_fst_eq
+        (Nat.mul_comm 2 n) (k, s) (k, t) rfl
+    simp [relativeBlockInversionCount, Fin.sum_univ_two, hlt]
+    rfl
+  · -- Between distinct blocks all four comparisons contribute, in either orientation.
+    refine pow_eq_pow_of_modEq (n := 2) (x := (-1 : ℤˣ)) ?_ (by decide)
+    unfold Nat.ModEq
+    trans (∑ k : Fin n, ∑ l ∈ Finset.Ioi k,
+      pairEndpointInversionCount (blockPair τ k) (blockPair τ l)) % 2
+    · refine congrArg (· % 2) (Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l hl => ?_)
+      simp only [relativeBlockInversionCount, hbefore k l (Finset.mem_Ioi.mp hl), ite_true,
+        pairEndpointInversionCount, Fin.sum_univ_two, pairEndpointAt_zero, pairEndpointAt_one]
+      rfl
+    refine pairing.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount
+      (pairing.normalizedPairEquivOfEndpointEquiv (slots.trans τ) h) (blockPair τ) fun k => ?_
+    rw [pairing.normalizedPairEquivOfEndpointEquiv_apply (slots.trans τ) h k]
+    split
+    · exact Or.inl rfl
+    · exact Or.inr rfl
 
 end Combinatorics
