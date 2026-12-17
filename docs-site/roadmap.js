@@ -315,6 +315,7 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
   progress.append(element("strong", proved + " of " + steps.length + " milestones proved (" + percent + "%)"),
     bar, element("small", Object.keys(statuses).map(key =>
       steps.filter(step => step.status === key).length + " " + (key === "idea" ? "ideas" : key)).join(" · ")));
+  progress.append(element("small", "A target is a research question. Its milestones are individual proof goals. Tracks group targets by research plan, fields by subject. A target can belong to multiple groups and counts once in the overall totals."));
   const loaded = element("p");
   loaded.className = "roadmap-loaded";
   filters.append(search, states, more, chips);

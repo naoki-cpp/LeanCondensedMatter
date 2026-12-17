@@ -35,7 +35,10 @@ export function createMapScene(hierarchy, width, height) {
     if (module.declarations.length) groups.push(null);
     if (!groups.length) return [];
     const largest = Math.max(module.declarations.length, groups[0]?.visibleCounts.total ?? 0, 1);
-    const columns = Math.min(groups.length, Math.max(1, Math.round(Math.sqrt(groups.length * width / height))));
+    const ideal = Math.sqrt(groups.length * width / height);
+    const columns = Math.min(groups.length, Math.max(1, groups[0]?.aggregate
+      ? Math.ceil(groups.length / Math.max(1, Math.round(groups.length / ideal)))
+      : Math.round(ideal)));
     const rows = Math.ceil(groups.length / columns);
     const cellWidth = width / columns;
     const cellHeight = height / rows;
@@ -115,20 +118,32 @@ export function createMapScene(hierarchy, width, height) {
           return Math.hypot(x - px, y - py) <= hitRadius;
         });
       }
-      // Measure finger targets in CSS pixels, independently of the canvas resolution.
-      function nearby(x, y, scaleX, scaleY) {
+      // A cluster represents its module until zoom exposes its individual dots.
+      function clusterAt(x, y) {
         const region = regionAt(x, y);
+        return !navigation.canPanTouch && region?.points.length > 1 ? region : undefined;
+      }
+      // Measure finger targets in CSS pixels, independently of the canvas resolution.
+      function touchTarget(x, y, scaleX, scaleY) {
+        const cluster = clusterAt(x, y);
+        if (cluster) return { region: cluster, choices: [] };
         const matches = [];
-        for (const point of region?.points ?? visiblePoints) {
-          if (!region && point.region !== active && point.region?.points.length !== 1) continue;
+        for (const point of visiblePoints) {
           const [px, py] = pointOnScreen(point);
+          if (px < 0 || py < 0 || px > width || py > height) continue;
           const distance = Math.hypot((px - x) * scaleX, (py - y) * scaleY);
-          if (distance <= 24) matches.push({ point, distance });
+          if (distance <= 24 && !clusterAt(px, py)) matches.push({ point, distance });
         }
-        return matches.sort((a, b) => a.distance - b.distance).map(match => match.point);
+        matches.sort((a, b) => a.distance - b.distance);
+        const [first, second] = matches;
+        if (first && (!second || (first.distance <= 6 && second.distance - first.distance >= 4))) {
+          return { point: first.point };
+        }
+        return { region: regionAt(x, y), choices: matches.map(match => match.point) };
       }
       function target(x, y) {
         const region = regionAt(x, y);
+        if (clusterAt(x, y)) return { region };
         // Reserve the gaps between clustered dots for opening the region.
         if (region) {
           const point = pointAt(x, y, pointOnScreen, region.points, undefined, 4);
@@ -137,7 +152,7 @@ export function createMapScene(hierarchy, width, height) {
         return { point: pointAt(x, y, pointOnScreen, visiblePoints, active) };
       }
       return {
-        labels, points: visiblePoints, screen, pointOnScreen, target, nearby,
+        labels, points: visiblePoints, screen, pointOnScreen, target, touchTarget,
         bundles: bundlesFor(active?.module ?? hierarchy.root),
       };
     },

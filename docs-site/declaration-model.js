@@ -23,3 +23,16 @@ export function declarationCounts(entries, { includeGenerated = false } = {}) {
   }
   return counts;
 }
+
+export function summaryCounts(buckets, kind = "*", generated = false) {
+  const result = { total: 0, definitions: 0, theorems: 0, proved: 0, missingAxiomData: 0 };
+  for (const bucket of buckets) {
+    if (!declarationAllowed(bucket, kind, generated)) continue;
+    result.total += bucket.total;
+    if (DEFINITION_KINDS.has(bucket.kind)) result.definitions += bucket.total;
+    if (bucket.kind === "theorem") result.theorems += bucket.total;
+    result.proved += bucket.proved;
+    result.missingAxiomData += bucket.missingAxiomData;
+  }
+  return result;
+}

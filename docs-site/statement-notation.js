@@ -224,6 +224,10 @@ function operatorNotation(node, args, roles, renderOperand) {
       }
       const left = roleOf(node.args[0], roles);
       const right = roleOf(node.args[1], roles);
+      if (["DFunLike.coe", "FunLike.coe"].includes(name) &&
+          left?.kind === "homomorphism" && node.args[0].kind === "var") {
+        return x + parenthesized(y);
+      }
       if (rawRole(left, "covector") && rawRole(right, "vector") && left.space === right.space &&
           ["DFunLike.coe", "FunLike.coe"].includes(name)) {
         const bra = inducedBraLabel(node.args[0], roles, renderOperand);

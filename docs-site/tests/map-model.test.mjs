@@ -37,10 +37,11 @@ test("touch uses a 24 CSS pixel radius and ranks nearby declarations by distance
   nav.open(scene.region("Example"), false);
   const frame = scene.frame(nav);
   const [x, y] = frame.pointOnScreen(scene.point("a"));
-  assert.equal(frame.nearby(x + 60, y, .4, .4)[0], scene.point("a"));
-  assert.ok(!frame.nearby(x + 61, y, .4, .4).includes(scene.point("a")));
+  assert.equal(frame.touchTarget(x + 60, y, .4, .4).point, scene.point("a"));
+  assert.ok(frame.touchTarget(x + 61, y, .4, .4).point !== scene.point("a"));
   const [bx, by] = frame.pointOnScreen(scene.point("b"));
-  const dense = frame.nearby(bx, by, .05, .05);
+  assert.equal(frame.touchTarget(bx, by, .05, .05).point, scene.point("b"));
+  const dense = frame.touchTarget(bx, by, .01, .01).choices;
   assert.equal(dense.length, 3);
   assert.equal(dense[0], scene.point("b"));
 });
@@ -200,7 +201,10 @@ test("home and nested modules share layout, bundles and hit targets at every zoo
     const centers = home.labels.map(({ x, y }) => nav.screen(x, y));
     assert.equal(home.labels[0], a);
     assert.equal(home.bundles.length, 1);
-    nav.zoom(2);
+    const center = nav.screen(a.x, a.y);
+    assert.equal(home.target(...center).region, a);
+    assert.equal(home.touchTarget(...center, 1, 1).region, a);
+    nav.zoom(2, ...center, false);
     assert.equal(scene.frame(nav).bundles, home.bundles);
     assert.equal(scene.frame(nav).target(...nav.screen(a.x, a.y)).point, a.points[0]);
     nav.open(a, false);
@@ -211,7 +215,8 @@ test("home and nested modules share layout, bundles and hit targets at every zoo
     nested.labels.forEach((region, index) => {
       const pos = nav.screen(region.x, region.y);
       assert.ok(pos.every((v, i) => Math.abs(v - centers[index][i]) < 1e-8));
-      assert.equal(nested.target(...pos).point, region.points[0]);
+      if (region.points.length > 1) assert.equal(nested.target(...pos).region, region);
+      else assert.equal(nested.target(...pos).point, region.points[0]);
     });
     nav.zoom(1 / 1.5, undefined, undefined, false);
     assert.equal(nav.active, null);

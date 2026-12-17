@@ -1,3 +1,4 @@
+import { bindPinchZoom } from "./pinch-zoom.js";
 import { searchCatalog } from "./catalog-search.js";
 import { buildGraphScene, loadGraphNeighborhood } from "./graph-layout.js";
 import { catalogData } from "./catalog-data.js";
@@ -5,7 +6,7 @@ import { createGraphPresentation } from "./graph-presentation.js";
 import { readExplorerLocation, writeExplorerLocation } from "./explorer-location.js";
 import { createExplorerComposition } from "./explorer-composition.js";
 import { addMapSearchSlot, createMapHeader } from "./map-header.js";
-import { ZOOM_STEP, cameraProgress, canAnimateCamera, createCameraFrames, zoomFactorForKey, zoomFactorForWheel } from "./map-zoom.js";
+import { cameraProgress, canAnimateCamera, createCameraFrames, zoomFactorForKey, zoomFactorForWheel } from "./map-zoom.js";
 import { createModuleOverview } from "./module-overview.js";
 import { createDeclarationVisibility } from "./declaration-visibility.js";
 import { declarationAllowed } from "./declaration-model.js";
@@ -194,7 +195,7 @@ function setBranchFocus(branch) {
 }
 
 function setGraphViewBox(viewBox) {
-  const rect = ui.viewport.getBoundingClientRect();
+  const rect = ui.graph.getBoundingClientRect();
   const labelScale = rect.width && rect.height
     ? Math.max(1, Math.max(viewBox.width / rect.width, viewBox.height / rect.height))
     : 1;
@@ -322,6 +323,13 @@ function appendNodeLabel(nodes, name, position, root, selected, showLeafLabel) {
   nodes.append(label);
 }
 
+const compactSearch = window.matchMedia("(max-width: 760px)");
+function updateSearchHint() {
+  ui.search.placeholder = compactSearch.matches ? "Search…"
+    : state.graphKind === "modules" ? "Module name…" : "Declaration, module, or documentation…";
+}
+compactSearch.addEventListener("change", updateSearchHint);
+
 function setGraphModeChrome(focusTarget) {
   const modules = state.graphKind === "modules";
   const overview = state.page === "overview";
@@ -330,7 +338,7 @@ function setGraphModeChrome(focusTarget) {
   ui.kindFilter.closest("label").hidden = modules;
   ui.generatedFilter.closest("label").hidden = modules;
   ui.searchLabel.textContent = modules ? "Module" : "Declaration";
-  ui.search.placeholder = modules ? "Module name…" : "Declaration, module, or documentation…";
+  updateSearchHint();
   ui.direction.closest(".control-grid").hidden = overview;
   ui.moduleFilterLabel.hidden = modules || overview;
   ui.highlightInputs[0].closest(".highlight-controls").hidden = overview;
@@ -399,13 +407,21 @@ function renderGraph({ preserveView = false } = {}) {
   });
 }
 
+const importBatch = 80;
+let importLimit = importBatch;
+let importAspect;
 function drawGraph({ preserveView = false, neighborhood = null } = {}) {
   if (!state.root || !state.byName.has(state.root)) return;
   stopGraphCamera();
 
+  if (state.graphKind === "modules") importAspect = ui.graph.clientWidth / Math.max(1, ui.graph.clientHeight);
   const previousView = preserveView ? state.viewBox : null;
   const { levels, truncated, positions, parents, children, branchFor, width, height, cx, cy } = buildGraphScene(state.byName, {
     root: state.root, direction: state.direction, depth: state.depth, accepts: moduleAllowed, neighborhood,
+    ...(state.graphKind === "modules" ? {
+      maxNodes: importLimit,
+      aspect: importAspect,
+    } : {}),
   });
   const presentation = createGraphPresentation(state.graphKind);
   const branchNames = [...new Set(branchFor.values())].filter((branch) => branch !== "root");
@@ -544,6 +560,16 @@ function drawGraph({ preserveView = false, neighborhood = null } = {}) {
     ? `${levels.size} modules · ${edgeCount} imports`
     : `${levels.size} nodes · ${edgeCount} edges`;
   ui.graphStatus.textContent = `${graphCounts}${truncated ? ` · capped at ${levels.size} nodes` : ""}`;
+  if (truncated && state.graphKind === "modules") {
+    const more = element("button", "import-more", "Show more modules");
+    more.type = "button";
+    more.addEventListener("click", () => {
+      importLimit += importBatch;
+      renderGraph();
+      ui.viewport.focus({ preventScroll: true });
+    });
+    ui.graphStatus.append(more);
+  }
 }
 
 function badge(text, kind = "") {
@@ -658,10 +684,10 @@ function renderDetails(name) {
   }
 }
 
-function writeLocation(push) {
+function writeLocation(push, mapBack = false) {
   locationRevision += 1;
   const { path, navigation } = writeExplorerLocation(location.href, state, state.mapSelection);
-  if (push) history.pushState(navigation, "", path);
+  if (push) history.pushState(mapBack ? { ...navigation, mapBack } : navigation, "", path);
   else history.replaceState(navigation, "", path);
 }
 
@@ -775,6 +801,25 @@ async function getRegionalEntry(name) {
   return row;
 }
 
+function recordMapChange({ moduleName, selectedName, push, previousView }) {
+  if (state.page !== "overview") return;
+  const browse = moduleName ?? "LeanCondensedMatter";
+  if (state.browse === browse && state.mapSelection === selectedName) return;
+  if (push && previousView) {
+    history.replaceState({ ...history.state, previousView }, "", location.href);
+  }
+  const fromMap = selectedName && !state.mapSelection;
+  state.browse = browse;
+  state.mapSelection = selectedName;
+  writeLocation(push, fromMap ? 'map' : true);
+}
+
+function backWithinMap() {
+  if (!history.state?.mapBack) return false;
+  history.back();
+  return true;
+}
+
 async function loadRegionOverview(group) {
   if (!regionRequests.has(group.path)) {
     const request = loadRegionRows(group).then((entries) => {
@@ -785,12 +830,8 @@ async function loadRegionOverview(group) {
           name === group.module || name.startsWith(group.module + ".")),
         visibleDeclarations: () => createDeclarationVisibility(catalog, state.kind, state.generated),
         onOpenDeclaration: (name, options) => openRegionDeclaration(name, options),
-        onMapStateChange({ moduleName, selectedName }) {
-          if (state.page !== "overview") return;
-          state.browse = moduleName ?? "LeanCondensedMatter";
-          state.mapSelection = selectedName;
-          writeLocation(false);
-        },
+        onMapStateChange: recordMapChange,
+        onMapBack: backWithinMap,
         onReturnToOverview: () => showOverview({ preserveSearch: true }),
       });
     }).catch((error) => {
@@ -823,7 +864,7 @@ function renderOverviewContent(focusSelection, forceFull = false, transition) {
       if (!moduleSummary) throw moduleSummaryError;
       if (showSummary) {
         return (frame) => renderModuleSummary(moduleSummary, {
-            frame,
+          frame, modules: state.moduleCatalog,
           kind: state.kind, generated: state.generated,
           onOpen: (moduleName, transition) => showOverview({ browse: moduleName, forceFull: true, preserveSearch: true, transition }),
         });
@@ -836,7 +877,10 @@ function renderOverviewContent(focusSelection, forceFull = false, transition) {
       return moduleOverview.prepare(requestedBrowse, mapSelection);
     },
     mounted() {
-      if (focusSelection) ui.overview.querySelector(".research-map-detail-title")?.focus();
+      if (focusSelection) {
+        ui.overview.querySelector(".research-map-detail-title")?.focus({ preventScroll: true });
+        ui.overview.querySelector(".map-workspace")?.scrollIntoView({ block: "nearest" });
+      }
     },
     unavailable() {
       if (requestedBrowse !== "LeanCondensedMatter" && (moduleSummary || moduleOverview?.hasModule("LeanCondensedMatter"))) {
@@ -891,7 +935,7 @@ function showOverview({ historyEntry = true, browse = null, focusFilter = null, 
   ui.graphStatus.textContent = "";
   ui.detail.replaceChildren();
   renderOverviewContent(mapSelection && !focusFilter, forceFull, transition);
-  if (historyEntry) writeLocation(true);
+  if (historyEntry) writeLocation(true, forceFull && mapSelection ? "map" : forceFull);
 }
 
 function showModuleImports({ historyEntry = true, moduleName = null, depth = state.depth } = {}) {
@@ -910,6 +954,7 @@ function showModuleImports({ historyEntry = true, moduleName = null, depth = sta
   state.byName = state.moduleByName;
   state.page = "imports";
   state.depth = [1, 2, 3, 4].includes(Number(depth)) ? Number(depth) : 1;
+  importLimit = importBatch;
   state.root = selectedModule;
   state.selected = selectedModule;
   state.module = "*";
@@ -1008,7 +1053,7 @@ async function renderSearchResults() {
     const context = state.graphKind === "modules" ? "" : shortModule(entry.module);
     const description = [context, entry.docString?.trim()].filter(Boolean).join(" · ");
     if (description) button.append(element("small", "", description));
-    button.addEventListener("click", () => openSearchResult(entry.name));
+    button.addEventListener("click", () => openSearchResult(entry));
     button.addEventListener("mousemove", () => {
       state.searchIndex = index;
       updateSearchActive();
@@ -1031,13 +1076,16 @@ function hideSearchResults({ keepStatus = false } = {}) {
   state.searchIndex = -1;
 }
 
-function openSearchResult(name) {
-  return focusRoot(name);
+function openSearchResult(entry) {
+  if (state.graphKind === "modules") return focusRoot(entry.name);
+  const search = { query: ui.search.value, index: state.searchIndex, top: ui.searchResults.scrollTop };
+  history.replaceState({ ...history.state, search, previousView: composition.currentView() }, "", location.href);
+  showOverview({ browse: entry.module, mapSelection: entry.name, preserveSearch: true, forceFull: true });
 }
 
 function openActiveSearchResult() {
   const entry = state.searchResults[state.searchIndex] ?? state.searchResults[0];
-  if (entry) openSearchResult(entry.name);
+  if (entry) openSearchResult(entry);
 }
 
 async function restoreLocation() {
@@ -1107,15 +1155,27 @@ async function restoreLocation() {
   } else {
     showOverview({ historyEntry: false, browse: route.browse, mapSelection: route.mapSelection });
   }
+  const search = history.state?.search;
   if (route.canonicalize) writeLocation(false);
+  if (search?.query && state.graphKind !== "modules") {
+    ui.search.value = search.query;
+    await renderSearchResults();
+    if (ui.search.value !== search.query || !state.searchResults.length) return;
+    ui.search.focus({ preventScroll: true });
+    state.searchIndex = Math.min(search.index, state.searchResults.length - 1);
+    ui.searchResults.scrollTop = search.top;
+    updateSearchActive();
+  }
 }
 
 function bindGraphNavigation() {
   new ResizeObserver(() => {
-    if (state.viewBox && !ui.viewport.hidden) setGraphViewBox({ ...state.viewBox });
+    if (!state.viewBox || ui.viewport.hidden) return;
+    const aspect = ui.graph.clientWidth / Math.max(1, ui.graph.clientHeight);
+    if (state.graphKind === "modules" && Math.abs(aspect - importAspect) > .1 &&
+        state.viewBox.width === state.graphBounds?.width) drawGraph();
+    else setGraphViewBox({ ...state.viewBox });
   }).observe(ui.viewport);
-  document.getElementById("graph-zoom-in").addEventListener("click", () => zoomGraph(ZOOM_STEP));
-  document.getElementById("graph-zoom-out").addEventListener("click", () => zoomGraph(1 / ZOOM_STEP));
   document.getElementById("graph-fit").addEventListener("click", resetGraphCamera);
   ui.viewport.addEventListener("keydown", (event) => {
     if (event.target !== ui.viewport || !state.viewBox) return;
@@ -1142,7 +1202,12 @@ function bindGraphNavigation() {
     zoomGraph(factor, event.clientX, event.clientY);
   }, { passive: false });
 
+  bindPinchZoom(ui.viewport, () => {
+    state.drag = null;
+    ui.viewport.classList.remove("dragging");
+  }, zoomGraph);
   ui.viewport.addEventListener("pointerdown", (event) => {
+    if (event.isPrimary === false) return;
     if (!state.viewBox || event.target.closest?.(".node")) return;
     stopGraphCamera();
     ui.viewport.setPointerCapture(event.pointerId);
@@ -1151,7 +1216,7 @@ function bindGraphNavigation() {
   });
   ui.viewport.addEventListener("pointermove", (event) => {
     if (!state.drag || event.pointerId !== state.drag.pointerId) return;
-    const rect = ui.viewport.getBoundingClientRect();
+    const rect = ui.graph.getBoundingClientRect();
     const dx = (event.clientX - state.drag.x) * state.drag.viewBox.width / Math.max(1, rect.width);
     const dy = (event.clientY - state.drag.y) * state.drag.viewBox.height / Math.max(1, rect.height);
     setGraphViewBox({ ...state.drag.viewBox, x: state.drag.viewBox.x - dx, y: state.drag.viewBox.y - dy });
@@ -1203,7 +1268,7 @@ function bindEvents() {
   ui.searchForm.addEventListener("focusout", (event) => {
     if (event.relatedTarget && !ui.searchForm.contains(event.relatedTarget)) hideSearchResults();
   });
-  ui.search.addEventListener("focus", () => { if (ui.search.value.trim()) renderSearchResults(); });
+  ui.search.addEventListener("focus", () => { if (ui.searchResults.hidden && ui.search.value.trim()) renderSearchResults(); });
   ui.search.addEventListener("keydown", (event) => {
     if (event.isComposing) return;
     if (ui.searchResults.hidden) {
@@ -1291,12 +1356,8 @@ function ensureDeclarations() {
         visibleDeclarations,
         modules: ["LeanCondensedMatter", ...state.moduleCatalog.map((entry) => entry.name)],
         onOpenDeclaration: (name, options) => focusRoot(name, options),
-        onMapStateChange({ moduleName, selectedName }) {
-          if (state.page !== "overview") return;
-          state.browse = moduleName ?? "LeanCondensedMatter";
-          state.mapSelection = selectedName;
-          writeLocation(false);
-        },
+        onMapStateChange: recordMapChange,
+        onMapBack: backWithinMap,
       });
       populateControls();
     }).catch((error) => {

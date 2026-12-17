@@ -1,3 +1,4 @@
+import { bindPinchZoom } from "./pinch-zoom.js";
 import { beginModuleTransition } from "./map-transition.js";
 import { catalogData } from "./catalog-data.js";
 import { appendRoadmapLinks } from "./roadmap-links.js";
@@ -6,7 +7,7 @@ import { MAP_NODE_COLORS } from "./graph-style.js";
 import { createMapNavigation } from "./map-navigation.js";
 import { createMapScene } from "./map-scene.js";
 import { addMapSearchSlot, createMapHeader } from "./map-header.js";
-import { ZOOM_STEP, canAnimateCamera, createCameraFrames, zoomFactorForKey, zoomFactorForWheel } from "./map-zoom.js";
+import { canAnimateCamera, createCameraFrames, zoomFactorForKey, zoomFactorForWheel } from "./map-zoom.js";
 import { declarationRelations, declarationSourceLink, declarationStatement } from "./declaration-details.js";
 
 const defaultWidth = 960;
@@ -31,6 +32,52 @@ function button(text, action, className = "") {
   return control;
 }
 
+const narrowMap = () => Boolean(window.matchMedia?.("(max-width: 760px)").matches);
+
+function identifier(tag, className, name) {
+  const node = element(tag, className);
+  for (const [index, part] of name.split(/(?<=[._])/u).entries()) {
+    if (index) node.append(element("wbr"));
+    node.append(part);
+  }
+  return node;
+}
+
+function sheetHeader(panel, label, close) {
+  const header = element("div", "map-sheet-header");
+  let swiped = false;
+  const toggle = button(label, event => {
+    if (!swiped || !event.detail) expand(toggle.getAttribute("aria-expanded") !== "true");
+    swiped = false;
+  }, "map-sheet-handle");
+  const dismiss = button("×", close, "map-sheet-dismiss");
+  dismiss.setAttribute("aria-label", "Close " + label);
+  function expand(value) {
+    panel.classList.toggle("is-expanded", value);
+    toggle.setAttribute("aria-expanded", String(value));
+    toggle.setAttribute("aria-label", (value ? "Collapse " : "Expand ") + label);
+  }
+  expand(false);
+  let start;
+  toggle.addEventListener("pointerdown", event => {
+    swiped = false;
+    start = event.clientY;
+    toggle.setPointerCapture(event.pointerId);
+  });
+  toggle.addEventListener("pointercancel", () => { start = undefined; });
+  toggle.addEventListener("pointerup", event => {
+    if (start === undefined) return;
+    const dy = event.clientY - start;
+    start = undefined;
+    if (Math.abs(dy) < 32) return;
+    swiped = true;
+    if (dy > 0 && toggle.getAttribute("aria-expanded") === "false") close();
+    else expand(dy < 0);
+  });
+  header.append(toggle, dismiss);
+  return header;
+}
+
 function createMapFrame() {
   const section = element("section", "research-map explorer-map-theme explorer-map-frame");
   const { header, heading, status: declarationCount } = createMapHeader();
@@ -52,31 +99,32 @@ function createMapFrame() {
   controls.setAttribute("role", "group");
   controls.setAttribute("aria-label", "Map view");
   const actions = {};
-  const parentControl = button("↶", () => actions.back(), "map-zoom-button");
-  const zoomOut = button("−", () => actions.zoom(1 / ZOOM_STEP), "map-zoom-button");
-  zoomOut.setAttribute("aria-label", "Zoom out");
-  const zoomIn = button("+", () => actions.zoom(ZOOM_STEP), "map-zoom-button");
-  zoomIn.setAttribute("aria-label", "Zoom in");
-  const home = button("⌂", () => actions.home(), "map-zoom-button");
-  controls.append(parentControl, zoomOut, zoomIn, home);
+  const parentControl = button("↶", () => actions.back(), "map-navigation-button");
+  const home = button("⌂", () => actions.home(), "map-navigation-button");
+  controls.append(parentControl, home);
   toolbar.append(controls);
   const surface = element("div", "map-surface");
   const footer = element("div", "map-footer");
-  section.append(header, toolbar, surface, controlsSlot, legend, footer);
-  return { section, heading, declarationCount, legend, surface, footer,
-    actions, parentControl, zoomOut, zoomIn, home };
+  const workspace = element("div", "map-workspace");
+  const map = element("div", "map-content");
+  const path = element("div", "map-path");
+  map.append(toolbar, surface, legend);
+  workspace.append(map);
+  section.append(header, path, workspace, controlsSlot, footer);
+  return { section, heading, declarationCount, legend, surface, footer, workspace, path, map,
+    actions, parentControl, home };
 }
 
 export function renderResearchMap(hierarchy, {
   onOpenDeclaration, onRegionChange, breadcrumb, header: overviewHeader, catalog,
-  onReturnToOverview, selectedName, initialModule, onMapStateChange, onOpenModule, frame = createMapFrame(),
+  onReturnToOverview, selectedName, initialModule, onMapStateChange, onMapBack, onOpenModule, frame = createMapFrame(),
 }) {
   const aggregate = Boolean(onOpenModule);
   const empty = !hierarchy.root.visibleCounts.total;
   const rootName = hierarchy.root.name;
   let width = defaultWidth;
   const { section, heading, declarationCount, legend, surface, footer,
-    actions, parentControl, zoomOut, zoomIn, home } = frame;
+    actions, parentControl, home } = frame;
   const stage = element("div", "research-map-stage explorer-map-stage");
   const canvas = element("canvas", "");
   canvas.tabIndex = 0;
@@ -91,6 +139,15 @@ export function renderResearchMap(hierarchy, {
     canvas.height = height * 2;
   }
   const detail = element("section", "research-map-detail");
+  const selectionLabel = element("span", "map-selection-label");
+  selectionLabel.hidden = true;
+  const guide = element("span", "map-gesture-guide");
+  guide.hidden = true;
+  function dismissGuide() {
+    if (guide.hidden) return;
+    guide.hidden = true;
+    try { window.localStorage?.setItem("explorer.zoomGuideSeen", "1"); } catch {}
+  }
   detail.hidden = true;
   const hint = aggregate
     ? "Choose a module to explore its declarations. Circle area shows the number of declarations."
@@ -109,9 +166,37 @@ export function renderResearchMap(hierarchy, {
   const labels = new Map();
   const colors = new Map(scene.points.map(({ entry }) => [entry, categories.find(([, , matches]) => matches(entry))[1]]));
 
+  const regionHint = element("span", "map-gesture-guide");
+  regionHint.hidden = true;
+  let highlighted;
+  function highlightRegion(region) {
+    if (highlighted === region || (!highlighted && !region)) return;
+    highlighted = region;
+    for (const [other, mark] of marks) {
+      const imports = region?.module.imports?.has(other.module);
+      const consumer = other.module.imports?.has(region?.module);
+      mark.style.outlineColor = !region ? "" : other === region ? "#fff" :
+        imports && consumer ? "#f1cb82" : imports ? "#8dceb1" : consumer ? "#90bed2" : "";
+      mark.style.outlineWidth = region && (other === region || imports || consumer) ? "3px" : "";
+      mark.style.opacity = region && other !== region && !imports && !consumer ? ".48" : "";
+    }
+    regionHint.hidden = !region;
+    if (region) {
+      const { definitions, theorems } = region.module.visibleCounts;
+      regionHint.textContent = region.name + " · " + definitions.toLocaleString("en") + " definitions · " +
+        theorems.toLocaleString("en") + " theorems";
+      if (aggregate && region.module.imports?.size) regionHint.textContent += " · Imports " + [...region.module.imports].map(item => item.name).join(", ");
+    }
+    draw();
+  }
+
   function makeLabel(region) {
     const { name } = region;
     const label = button(name, () => openRegion(region), "research-map-region");
+    label.addEventListener("pointerenter", event => { if (event.pointerType !== "touch") highlightRegion(region); });
+    label.addEventListener("pointerleave", () => highlightRegion(null));
+    label.addEventListener("focus", () => highlightRegion(region));
+    label.addEventListener("blur", () => highlightRegion(null));
     const { total, definitions, theorems } = region.module.visibleCounts;
     label.setAttribute("aria-label", `${name}, ${total} declarations, ${theorems} theorems, ${definitions} definitions`);
     if (aggregate) {
@@ -157,6 +242,7 @@ export function renderResearchMap(hierarchy, {
   const pointOnScreen = (point) => navigation.pointOnScreen(point);
   let emptyModule = null;
   actions.back = () => {
+    if (onMapBack?.()) return;
     if (emptyModule) return browseMap(emptyModule.split(".").slice(0, -1).join(".") || rootName);
     if (navigation.active?.parent) openRegion(navigation.active.parent);
     else returnToWholeMap();
@@ -166,17 +252,17 @@ export function renderResearchMap(hierarchy, {
   hoverLabel.hidden = true;
   const choices = element("div", "research-map-choices");
   choices.hidden = true;
-  function showChoices(points, y) {
-    choices.hidden = true;
-    hoverLabel.hidden = !points.length;
-    hovered = points[0] ?? null;
+  function showChoices(points, y, region) {
+    hovered = points[0];
     draw();
-    if (points.length < 2) return;
     hoverLabel.hidden = true;
-    choices.replaceChildren(button("Close ×", () => { hovered = null; draw(); }));
-    for (const point of points.slice(0, 12)) {
-      const option = button(point.entry.name.split(".").at(-1), () => openPoint(point, true));
-      option.append(element("small", "", point.entry.kind + " · " + point.entry.name));
+    const header = sheetHeader(choices, points.length + " nearby declarations", dismissChoices);
+    choices.replaceChildren(header);
+    if (region) choices.append(button("Zoom into " + region.name, () => openRegion(region)));
+    for (const point of points) {
+      const parts = point.entry.name.split(".");
+      const option = button(parts.pop(), () => openPoint(point, true));
+      option.append(element("small", "", [point.entry.kind, parts.join(".")].filter(Boolean).join(" · ")));
       choices.append(option);
     }
     choices.style.top = y > height / 2 ? "8px" : "auto";
@@ -184,7 +270,26 @@ export function renderResearchMap(hierarchy, {
     choices.hidden = false;
     choices.scrollTop = 0;
   }
+  function dismissChoices() {
+    hovered = null;
+    draw();
+    canvas.focus({ preventScroll: true });
+  }
+  function closeDetail() {
+    if (window.history?.state?.mapBack === 'map' && onMapBack?.()) return;
+    navigation.deselect();
+    hovered = null;
+    clearSelection();
+    draw();
+    publishSelection(false);
+    canvas.focus({ preventScroll: true });
+  }
   function dismissPreview(event) {
+    if (event.key === "Escape" && !hovered && !detail.hidden && !stage.hidden && !event.target?.closest?.("input, select, textarea")) {
+      event.preventDefault();
+      closeDetail();
+      return;
+    }
     if (event.key !== "Escape" || !hovered) return;
     event.preventDefault();
     if (document.activeElement === hoverLabel) canvas.focus({ preventScroll: true });
@@ -323,6 +428,15 @@ export function renderResearchMap(hierarchy, {
       hoverLabel.style.top = `${Math.max(4, Math.min(stage.clientHeight - hoverLabel.offsetHeight - 4, top))}px`;
     }
     canvas.style.touchAction = navigation.canPanTouch ? "none" : "pan-y";
+    selectionLabel.hidden = !selected || Boolean(hovered);
+    if (!selectionLabel.hidden) {
+      const [px, py] = pointOnScreen(selected);
+      selectionLabel.hidden = px < 0 || py < 0 || px > width || py > height;
+      selectionLabel.textContent = selected.entry.name.split(".").at(-1);
+      const half = selectionLabel.offsetWidth / 2;
+      selectionLabel.style.left = Math.max(half, Math.min(stage.clientWidth - half, px / width * stage.clientWidth)) + "px";
+      selectionLabel.style.top = Math.max(0, py / height * stage.clientHeight - selectionLabel.offsetHeight - 14) + "px";
+    }
     placeLabels(frame);
     const visibleBundles = frame.bundles;
     showConnectionCounts(visibleBundles);
@@ -333,6 +447,8 @@ export function renderResearchMap(hierarchy, {
       ctx.strokeStyle = "rgba(170, 199, 188, .33)";
       ctx.lineCap = "round";
       for (const { a, b, ab, ba } of visibleBundles) {
+        ctx.strokeStyle = !highlighted ? "rgba(170, 199, 188, .33)"
+          : a === highlighted || b === highlighted ? "#a6e2cb" : "rgba(170, 199, 188, .09)";
         const angle = Math.atan2(b.y - a.y, b.x - a.x);
         const dx = Math.cos(angle);
         const dy = Math.sin(angle);
@@ -390,11 +506,24 @@ export function renderResearchMap(hierarchy, {
           ctx.closePath();
         }
       }
-      ctx.globalAlpha = selected ? .55 : .92;
+      ctx.globalAlpha = selected ? .28 : .92;
       ctx.fill();
     }
     ctx.globalAlpha = 1;
     if (selected) {
+      ctx.globalAlpha = 1;
+      for (const point of nearby) {
+        ctx.fillStyle = selected.entry.dependencies?.includes(point.entry.name) ? "#8dceb1" : "#90bed2";
+        ctx.beginPath();
+        ctx.arc(...pointOnScreen(point), 4, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(...pointOnScreen(selected), 10, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.lineWidth = 1;
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
       ctx.arc(...pointOnScreen(selected), 5, 0, 2 * Math.PI);
@@ -447,6 +576,8 @@ export function renderResearchMap(hierarchy, {
     const region = navigation.active;
     if (previous === region && !emptyModule) return;
     emptyModule = null;
+    highlighted = null;
+    regionHint.hidden = true;
     heading.textContent = region?.name ?? rootName;
     showDeclarationCount(region?.module.visibleCounts ?? hierarchy.root.visibleCounts);
     onRegionChange?.(region?.moduleName ?? null, browseMap);
@@ -462,11 +593,12 @@ export function renderResearchMap(hierarchy, {
 
   function setCompact(compact) {
     section.classList.toggle("is-compact", compact);
-    for (const node of [stage, zoomIn, zoomOut, legend, preview, picker]) node.hidden = compact;
+    for (const node of [stage, legend, preview, picker]) node.hidden = compact;
   }
 
-  function publishSelection() {
+  function publishSelection(push = true, previousView) {
     onMapStateChange?.({
+      push, previousView,
       moduleName: navigation.active?.moduleName ?? null,
       selectedName: navigation.selected?.entry.name ?? null,
     });
@@ -526,13 +658,14 @@ export function renderResearchMap(hierarchy, {
     if (!region.points.length) return;
     hovered = null;
     const previous = navigation.active;
+    const previousView = { width, ...navigation.view };
     navigation.open(region, !initial && canAnimateCamera());
     updateRegion(previous);
     clearSelection();
     animateCamera();
     draw();
     if (!initial) (stage.hidden ? parentControl : canvas).focus({ preventScroll: true });
-    if (!initial) publishSelection();
+    if (!initial) publishSelection(true, previousView);
   }
 
   function relation(title, names) {
@@ -562,6 +695,7 @@ export function renderResearchMap(hierarchy, {
     if (!point) return;
     hovered = null;
     const previous = navigation.active;
+    const previousView = { width, ...navigation.view };
     navigation.select(point);
     animateCamera();
     updateRegion(previous);
@@ -570,27 +704,33 @@ export function renderResearchMap(hierarchy, {
     const { name, kind } = point.entry;
     const parts = name.split(".");
     const shortName = parts.pop();
-    const title = element("h3", "research-map-detail-title", shortName);
+    const title = identifier("h3", "research-map-detail-title", shortName);
     title.title = name;
     title.setAttribute("aria-label", name);
     title.tabIndex = -1;
     const graph = button("View dependency graph", () => onOpenDeclaration(point.entry.name, { fromMap: true }),
       "focus-button research-map-open-graph");
-    head.append(element("small", "", [kind, parts.join(".")].filter(Boolean).join(" · ")), title);
+    head.append(title);
+    const meta = element("div", "research-map-meta");
+    meta.append(identifier("small", "", [kind, parts.join(".")].filter(Boolean).join(" · ")));
     const actions = element("div", "declaration-detail-actions");
     actions.append(graph);
     appendRoadmapLinks(actions, name, catalog, Boolean(onReturnToOverview));
     const source = declarationSourceLink(point.entry);
-    if (source) head.prepend(source);
-    detail.replaceChildren(head, ...declarationStatement(point.entry), actions,
+    if (source) meta.append(source);
+    detail.replaceChildren(sheetHeader(detail, "Declaration", closeDetail), head, ...declarationStatement(point.entry), meta, actions,
       relation("Depends on", point.entry.dependencies),
       relation("Used by", point.entry.dependents));
     detail.hidden = false;
+    detail.scrollTop = 0;
     draw();
     if (focusDetail) {
-      publishSelection();
+      publishSelection(true, previousView);
+      parentControl.setAttribute("aria-label", "Back to previous view");
+      parentControl.title = "Back to previous view";
       title.focus?.({ preventScroll: true });
-      title.scrollIntoView?.({ block: "start" });
+      if (narrowMap() && !stage.hidden) stage.scrollIntoView?.({ block: "start" });
+      else frame.workspace.scrollIntoView?.({ block: "nearest" });
     }
   }
 
@@ -613,11 +753,18 @@ export function renderResearchMap(hierarchy, {
     return [(event.clientX - rect.left) * width / rect.width, (event.clientY - rect.top) * height / rect.height];
   }
 
+  bindPinchZoom(stage, () => {
+    drag = null;
+    canvas.classList.remove("is-dragging");
+  }, (factor, clientX, clientY) => zoomBy(factor, ...coords({ clientX, clientY })));
+
   let touch = false;
+  let tapStart;
   canvas.addEventListener("pointerdown", (event) => {
     touch = event.pointerType === "touch";
     if (!event.isPrimary || event.button !== 0) return;
     drag = null;
+    tapStart = touch ? coords(event) : null;
     if (touch && !navigation.canPanTouch) return;
     stopCamera();
     canvas.style.cursor = "";
@@ -644,6 +791,7 @@ export function renderResearchMap(hierarchy, {
       draw();
     } else if (event.pointerType !== "touch" && !camera.running) {
       const target = scene.frame(navigation).target(x, y);
+      highlightRegion(target.region);
       if (aggregate) {
         canvas.style.cursor = target.region ? "pointer" : "";
         return;
@@ -661,12 +809,14 @@ export function renderResearchMap(hierarchy, {
     }
   });
   stage.addEventListener("pointerleave", (event) => {
+    highlightRegion(null);
     if (!hovered || event.pointerType === "touch" || document.activeElement === hoverLabel) return;
     hovered = null;
     draw();
   });
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
     canvas.addEventListener(type, (event) => {
+      if (type === "pointercancel") tapStart = null;
       if (drag?.id !== event.pointerId) return;
       canvas.classList.remove("is-dragging");
       if (type === "pointercancel") drag = null;
@@ -675,17 +825,27 @@ export function renderResearchMap(hierarchy, {
   canvas.addEventListener("click", (event) => {
     if (drag?.moved) { drag = null; return; }
     drag = null;
-    const [x, y] = coords(event);
+    const finger = event.pointerType === "touch" || touch;
+    const [x, y] = (finger && tapStart) || coords(event);
+    tapStart = null;
     const frame = scene.frame(navigation);
-    const target = frame.target(x, y);
-    if (!aggregate && (event.pointerType === "touch" || touch)) {
+    if (!aggregate && finger) {
       const rect = canvas.getBoundingClientRect();
-      const points = frame.nearby(x, y, rect.width / width, rect.height / height);
-      if (!target.region || target.region.points.length === 1 && points.length) {
-        showChoices(points, y);
-        return;
+      const hit = frame.touchTarget(x, y, rect.width / width, rect.height / height);
+      if (hit.point) return openPoint(hit.point, true);
+      if (hit.choices.length) {
+        if (!navigation.canPanTouch) {
+          navigation.magnify(x, y, 2.5, canAnimateCamera());
+          animateCamera();
+        }
+        return showChoices(hit.choices, y, hit.region);
       }
+      hovered = null;
+      draw();
+      if (hit.region) openRegion(hit.region);
+      return;
     }
+    const target = frame.target(x, y);
     if (target.region) openRegion(target.region);
     else if (target.point) openPoint(target.point, true);
   });
@@ -732,17 +892,23 @@ export function renderResearchMap(hierarchy, {
     event.preventDefault();
   });
   select.addEventListener("change", () => openPoint(scene.point(select.value), true));
-  actions.zoom = zoomBy;
   actions.home = returnToWholeMap;
   home.title = onReturnToOverview ? "Module overview" : "Whole map";
   home.setAttribute("aria-label", home.title);
-  stage.append(canvas, hoverLabel, choices);
+  stage.append(canvas, hoverLabel, choices, selectionLabel, guide, regionHint);
+  for (const event of ["pointerdown", "wheel", "keydown"]) stage.addEventListener(event, dismissGuide, true);
   surface.replaceChildren(stage);
+  frame.path.replaceChildren();
+  frame.detail?.remove();
+  frame.detail = aggregate ? null : detail;
+  legend.hidden = false;
   footer.replaceChildren(preview);
   if (!aggregate) {
     const overviewFooter = element("div", "research-map-overview");
-    overviewFooter.append(breadcrumb, overviewHeader);
-    footer.append(picker, detail, connectionDetails, overviewFooter);
+    frame.path.append(breadcrumb);
+    overviewFooter.append(overviewHeader);
+    frame.workspace.append(detail);
+    footer.append(picker, connectionDetails, overviewFooter);
   }
   const initialRegion = initialModule && scene.region(initialModule);
   if (initialRegion) openRegion(initialRegion, true);
@@ -768,6 +934,7 @@ export function renderResearchMap(hierarchy, {
     const { clientWidth, clientHeight } = stage;
     const nextWidth = clientHeight ? Math.round(height * clientWidth / clientHeight) : width;
     if (nextWidth > 0 && Math.abs(nextWidth - width) > 2) {
+      highlightRegion(null);
       const moduleName = navigation.active?.moduleName;
       const name = navigation.selected?.entry.name;
       stopCamera();
@@ -791,9 +958,24 @@ export function renderResearchMap(hierarchy, {
   return {
     frame,
     element: section,
+    currentView: () => ({ width, ...navigation.view }),
     mount() {
       document.addEventListener("keydown", dismissPreview, true);
+      try {
+        guide.hidden = !aggregate || window.localStorage?.getItem("explorer.zoomGuideSeen") === "1";
+        guide.textContent = window.matchMedia?.("(pointer: coarse)").matches
+          ? "Pinch to zoom" : "Ctrl / ⌘ + scroll to zoom";
+      } catch {}
       resize();
+      const saved = window.history?.state?.previousView;
+      if (saved && saved.width === width) {
+        navigation.restoreView(saved);
+        draw();
+      }
+      if (window.history?.state?.mapBack && !aggregate) {
+        parentControl.title = "Back to previous view";
+        parentControl.setAttribute("aria-label", parentControl.title);
+      }
       if (typeof ResizeObserver === "function") {
         resizeObserver = new ResizeObserver(resize);
         resizeObserver.observe(stage);

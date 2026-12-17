@@ -524,3 +524,21 @@ test("positive operator predicates denote semidefinite rather than strict or sca
   assert.doesNotMatch(render(app("LT.lt", { kind: "text", text: "0" }, variable("B"))), /\\succeq/);
   assert.doesNotMatch(render(app("Matrix.PosDef", variable("B"))), /\\succeq/);
 });
+
+test("known homomorphisms use function notation and keep unrelated coercions explicit", () => {
+  const f = variable("f");
+  const data = { version: 1, binders: [binder("f", "variable", app("LieHom", constant("Real"), variable("A"), variable("B")))],
+    conclusion: app("DFunLike.coe", f, variable("x")) };
+  assert.doesNotMatch(buildStatementModel(data).conclusion.tex, /coe/);
+  data.conclusion = app("Other.coe", f, variable("x"));
+  assert.match(buildStatementModel(data).conclusion.tex, /coe/);
+});
+
+test("real normed space summary requires the matching norm instance", () => {
+  const data = expectationStatement();
+  data.binders = data.binders.slice(0, 2);
+  data.binders.push(binder("space", "instance", app("NormedSpace", constant("Real"), variable("H")), ["norm"]));
+  assert.equal(buildStatementModel(data).settings[0].text, "real normed vector space");
+  data.binders[2].instanceRoots = ["other"];
+  assert.equal(buildStatementModel(data).settings.length, 0);
+});

@@ -91,6 +91,39 @@ function togglePicker(overview, open = true) {
   return disclosure.find("select")[0];
 }
 
+test("a phone tap near clustered theorems offers nearby names inside the module", async () => {
+  globalThis.document = { createDocumentFragment: () => new Element("fragment"),
+    createElement: tag => new Element(tag), createTextNode: text => text };
+  globalThis.window = { devicePixelRatio: 1 };
+  globalThis.fetch = async () => ({ ok: true, text: async () => "" });
+  const catalog = Array.from({ length: 200 }, (_, i) => ({
+    name: "Example.result_" + i, module: "LeanCondensedMatter.Example",
+    kind: "theorem", generated: false, statement: "True", dependencies: [], dependents: [],
+  }));
+  const explorer = createModuleOverview({ catalog });
+  const [root] = (await explorer.prepare("Example"))().nodes;
+  const [canvas] = root.find("canvas");
+  canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 320, height: 224 });
+  const tap = { clientX: 164, clientY: 99, pointerType: "touch", pointerId: 1, isPrimary: true, button: 0 };
+  canvas.pointerdown(tap);
+  canvas.click({ ...tap, clientX: 170 });
+  const choices = root.find("div").find(item => item.className === "research-map-choices");
+  assert.equal(choices.hidden, false);
+  const options = choices.find("button").filter(item => item.text().startsWith("result_"));
+  assert.ok(options.length > 12);
+  options[12].click();
+  assert.equal(choices.hidden, true);
+  assert.ok(root.find("h3").some(title => title.title === "Example." + options[12].textContent));
+  const detail = root.find("section").find(item => item.className === "research-map-detail");
+  const toggle = detail.find("button").find(item => item.className === "map-sheet-handle");
+  toggle.click();
+  assert.equal(toggle.getAttribute("aria-expanded"), "true");
+  toggle.click();
+  assert.equal(toggle.getAttribute("aria-expanded"), "false");
+  detail.find("button").find(item => item.className === "map-sheet-dismiss").click();
+  assert.equal(detail.hidden, true);
+});
+
 test("MixedOrderData overview counts and opens both definitions", async () => {
   globalThis.document = { createDocumentFragment: () => new Element("fragment"), createElement: (tag) => new Element(tag), createTextNode: (text) => text };
   globalThis.window = { devicePixelRatio: 1 };
@@ -134,8 +167,8 @@ test("MixedOrderData overview counts and opens both definitions", async () => {
   canvas.pointerdown(tap);
   canvas.pointermove({ ...tap, clientX: 180 });
   canvas.click({ ...tap, clientX: 180 });
-  assert.equal(hover.hidden, false);
-  assert.ok(hover.text().includes(names[0]));
+  assert.equal(hover.hidden, true);
+  assert.ok(overview.find("h3").some(title => title.title === names[0]));
   canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 960, height: 670 });
   canvas.pointermove({ clientX: 480, clientY: 335, pointerType: "mouse", pointerId: 1 });
   assert.equal(hover.hidden, false);
@@ -311,11 +344,12 @@ test("the root uses the shared map slots and opens only the requested region", (
   assert.deepEqual(opened, []);
   root.find("button").find(button => button.className === "research-map-region").click();
   assert.deepEqual(opened, [groups[0].module]);
-  const zoom = frame.zoomIn;
+  const home = frame.home;
+  assert.ok(!root.find("button").some(node => ["+", "−"].includes(node.text())));
   const search = root.find("div").find(node => node.className === "map-search-slot");
   const [empty] = renderModuleSummary(groups, { ...options, frame, kind: "definition" }).nodes;
   assert.equal(empty, root);
-  assert.ok(empty.find("button").includes(zoom));
+  assert.ok(empty.find("button").includes(home));
   assert.ok(empty.find("div").includes(search));
   assert.match(empty.text(), /No matching declarations/);
   assert.ok(empty.find("div").some(node => node.className?.includes("research-map-stage") && node.hidden));

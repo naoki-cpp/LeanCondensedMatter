@@ -34,6 +34,5 @@ if (page === "home") {
   document.title = "LeanCondensedMatter Explorer";
   main.hidden = false;
   await import("./graph.js");
-  await import("./pinch-zoom.js");
 }
 main.hidden = false;
