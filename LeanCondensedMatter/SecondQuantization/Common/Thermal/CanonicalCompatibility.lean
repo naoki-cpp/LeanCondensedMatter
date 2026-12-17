@@ -107,7 +107,7 @@ theorem canonicalFullGibbsDensityOperator_expectation_eq_sector
   apply (hasSum_canonicalFullGibbsDensityOperator_expectation_sector ε β N hsum A).unique
   refine (hasSum_eigenbasisGibbsDensityOperator_expectation completedHilbertBasis E β hsum
     _).congr_fun fun n => ?_
-  simp only [completedHilbertBasis_apply, ContinuousLinearMap.comp_apply,
+  simp only [E, completedHilbertBasis_apply, ContinuousLinearMap.comp_apply,
     completedCoordinatePullback, ContinuousLinearMap.adjoint_inner_right,
     LinearIsometry.coe_toContinuousLinearMap, completedCoordinateEmbedding_basisState]
 
