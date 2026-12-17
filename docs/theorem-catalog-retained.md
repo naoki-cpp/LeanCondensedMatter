@@ -1070,7 +1070,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Matrix.crossProduct_matrix_transpose` — Establishes skewness for any cross-product generator without a unit-axis hypothesis.
 - `QuantumTheory.planarOrbitalMatrix_eq_rotationGenerator` — Identifies the planar orbital block as a full-angle Cartesian generator rather than a half-angle spinor action.
 - `RadialODE.energy_tendsto_zero_of_firstOrderSystem` — Radial energy decay follows from the two-component differential system without Bessel asymptotics.
-- `SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum` — Fixes the head-first bosonic KMS multiplier q/(q − 1) under the positive energy-gap and trace convergence hypotheses.
+- `SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum` — Fixes the head-first bosonic multiplier q/(q − 1) for q ≠ 1 with the rotated and deleted words in the Gibbs domain; no positive-gap hypothesis is needed for this scalar step.
 - `SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum` — Resolves a convergent bosonic CCR peel expectation into its position-indexed contractions independently of KMS positivity.
 - `SecondQuantization.Bosonic.diagonalCoeff_evolve_annihilate_comp_create` — The diagonal two-field coefficient isolates the bosonic occupation enhancement and the off-mode zero before thermal averaging.
 - `SecondQuantization.Bosonic.freeEigenvalue_add` — Finitely supported occupational addition gives additive bosonic energy without a sign assumption on the dispersion.

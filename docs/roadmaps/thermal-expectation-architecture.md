@@ -71,6 +71,12 @@ must rotate and have scalar brackets with the other three.
 order. `indexedPeel_sum_eq_firstPair` converts the weighted exchange terms to
 contractions at the actual tail positions. See [Gaudin (1960), Eqs. (2)–(3)](https://doi.org/10.1016/0029-5582%2860%2990285-6).
 
+For a normalized expectation with a scalar peel on **every** odd tail,
+`ExpectationPairingRecursion.ofIndexedPeel` uses the singleton tail to identify
+the contraction with the actual two-field expectation. The free bosonic and
+completed fermionic states supply this stronger hypothesis separately; the
+finite Gibbs theorem above only requires admissible subwords.
+
 For a field of energy shift `Δ` under the Gibbs generator `K`,
 `FieldLabel.kmsFactor` in `Common.Thermal.Occupation` gives `r = exp(−βΔ)`. The
 scalar multiplier is `r/(r − ζ) = 1/(1 − ζ exp(βΔ))`. In
