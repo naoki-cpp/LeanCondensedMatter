@@ -7315,7 +7315,7 @@
     "dependents": [
       "Combinatorics.FiniteIndex.prod_ofFn_dependentBlockOrderIso",
       "SecondQuantization.Bosonic.grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluation",
-      "SecondQuantization.Common.timeOrderedLegs_eq_ofFn"
+      "SecondQuantization.Common.ofFn_timeOrderedLegEquiv"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -7323,7 +7323,7 @@
     "compiledConsumers": [
       "Combinatorics.FiniteIndex.prod_ofFn_dependentBlockOrderIso",
       "SecondQuantization.Bosonic.grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluation",
-      "SecondQuantization.Common.timeOrderedLegs_eq_ofFn"
+      "SecondQuantization.Common.ofFn_timeOrderedLegEquiv"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -8403,7 +8403,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -8421,10 +8421,8 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.Pairing.equivSigma"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -17180,7 +17178,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.prod_stableEventOrder",
-      "SecondQuantization.Common.timeOrderedLegs_eq_ofFn",
+      "SecondQuantization.Common.ofFn_timeOrderedLegEquiv",
       "SecondQuantization.Common.timeOrderedVertexProduct_apply",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.eventBlockShuffle_compare"
     ],
@@ -17191,7 +17189,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.prod_stableEventOrder",
-      "SecondQuantization.Common.timeOrderedLegs_eq_ofFn",
+      "SecondQuantization.Common.ofFn_timeOrderedLegEquiv",
       "SecondQuantization.Common.timeOrderedVertexProduct_apply",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.eventBlockShuffle_compare"
     ],
@@ -128991,15 +128989,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {Operator : Type u_1} (ζ ratio : ℂ) (exchange pair : Operator → ℂ) (expectation : List Operator → ℂ) {m : ℕ}\n  (tail : Fin (m + 1) → Operator),\n  (∀ (j : Fin (m + 1)), ratio * exchange (tail j) = pair (tail j)) →\n    ratio * ∑ j, ζ ^ ↑j * exchange (List.ofFn tail)[↑j] * expectation ((List.ofFn tail).eraseIdx ↑j) =\n      ∑ j, ζ ^ ↑j * pair (tail j) * expectation (List.ofFn fun i => tail (j.succAbove i))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -129010,14 +129008,18 @@
     "docString": "Convert an indexed exchange/peel sum to the first-pair sum when the Gibbs/KMS\nratio times the bare exchange coefficient equals the normalized two-point contraction\nat each tail position (Gaudin, Nucl. Phys. 15 (1960), Eqs. (2)–(3)).\nThis is purely a finite-index/scalar identity: CAR/CCR, trace cyclicity, and analytic\nsummability remain the responsibility of the concrete state.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion.0.SecondQuantization.Common.finiteGibbsExpectation_firstPair"
+    ],
     "dependencies": [
       "List.sum_getElem_eraseIdx_ofFn"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion.0.SecondQuantization.Common.finiteGibbsExpectation_firstPair"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -135440,8 +135442,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.finiteGibbsExpectation_four_point",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair"
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion.0.SecondQuantization.Common.finiteGibbsExpectation_firstPair"
     ],
     "dependencies": [
       "SecondQuantization.Common.finiteGibbsExpectation_id",
@@ -135450,8 +135452,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.finiteGibbsExpectation_four_point",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair"
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion.0.SecondQuantization.Common.finiteGibbsExpectation_firstPair"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -135677,8 +135679,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
     "dependencies": [
-      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator",
-      "SecondQuantization.Common.finiteGibbsExpectation_peel_indexed"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion.0.SecondQuantization.Common.finiteGibbsExpectation_firstPair"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -135807,7 +135808,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator",
-      "SecondQuantization.Common.finiteGibbsExpectation_four_point"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion.0.SecondQuantization.Common.finiteGibbsExpectation_firstPair"
     ],
     "dependencies": [
       "SecondQuantization.Common.normalizedTsumTrace_eq_peel_div",
@@ -135817,7 +135818,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator",
-      "SecondQuantization.Common.finiteGibbsExpectation_four_point"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion.0.SecondQuantization.Common.finiteGibbsExpectation_firstPair"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -140656,6 +140657,57 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  List.ofFn ⇑(SecondQuantization.Common.timeOrderedLegEquiv externalTime σ) =\n    List.flatMap SecondQuantization.Common.eventLegs (Combinatorics.stableEventOrder externalTime σ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.ofFn_timeOrderedLegEquiv",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder",
+    "externalAxioms": [],
+    "docString": "Enumerating the mixed-position equivalence expands each event in stable order,\nwithout choosing a second order on atomic legs.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.timeOrderedLegEquiv_eq_of_comparisons",
+      "SecondQuantization.Fermionic.sourceVertexProduct_eq_atomicProduct",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.pairwise_legPosition",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegPosition_reindex"
+    ],
+    "dependencies": [
+      "Combinatorics.FiniteIndex.ofFn_dependentBlockOrderIso",
+      "Combinatorics.ofFn_stableEventEquiv"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.timeOrderedLegEquiv_eq_of_comparisons",
+      "SecondQuantization.Fermionic.sourceVertexProduct_eq_atomicProduct",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.pairwise_legPosition",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegPosition_reindex"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Config : Type u_1} (P : Config → Prop),\n  1 - SecondQuantization.Common.completedCoordinateProjection P =\n    SecondQuantization.Common.completedCoordinateProjection fun c => ¬P c",
     "standardAxioms": [
       "Classical.choice",
@@ -141655,7 +141707,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {L : Type u_5} {F : Type u_6} [inst : Fintype L] {LocalLeg : L → Type u_7} [inst_1 : (a : L) → Fintype (LocalLeg a)]\n  [inst_2 : (a : L) → LinearOrder (LocalLeg a)] {N : ℕ} (S : Finset (Fin N)) (g : L → ℂ) (f : L → ℝ → ℂ)\n  (s : SecondQuantization.Common.Statistics) (field : (q : L) → LocalLeg q → ℝ → F) (kernel : F → F → ℂ) (t : ℝ),\n  ∑ d, SecondQuantization.Common.vertexDysonAmplitude g f s field kernel d t =\n    ↑S.card.factorial *\n      ∑ x,\n        ((-1) ^ S.card * ∏ i, g (x.fst i)) *\n          intervalIntegral.orderedSimplexIntegral S.card t fun τ =>\n            (x.snd.evaluation (Combinatorics.PairingOn.weight s x.snd) fun a b =>\n                kernel (field (x.fst a.fst) a.snd (τ a.fst)) (field (x.fst b.fst) b.snd (τ b.fst))) *\n              SecondQuantization.Common.sequenceTimeFactor f x.fst τ",
+    "statement": "∀ {α : Type u_1} {L : Type u_5} {F : Type u_6} [inst : Fintype L] {LocalLeg : L → Type u_7}\n  [inst_1 : (a : L) → Fintype (LocalLeg a)] [inst_2 : (a : L) → LinearOrder (LocalLeg a)] [inst_3 : DecidableEq α]\n  (S : Finset α) (g : L → ℂ) (f : L → ℝ → ℂ) (s : SecondQuantization.Common.Statistics)\n  (field : (q : L) → LocalLeg q → ℝ → F) (kernel : F → F → ℂ) (t : ℝ),\n  ∑ d, SecondQuantization.Common.vertexDysonAmplitude g f s field kernel d t =\n    ↑S.card.factorial *\n      ∑ x,\n        ((-1) ^ S.card * ∏ i, g (x.fst i)) *\n          intervalIntegral.orderedSimplexIntegral S.card t fun τ =>\n            (x.snd.evaluation (Combinatorics.PairingOn.weight s x.snd) fun a b =>\n                kernel (field (x.fst a.fst) a.snd (τ a.fst)) (field (x.fst b.fst) b.snd (τ b.fst))) *\n              SecondQuantization.Common.sequenceTimeFactor f x.fst τ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -141670,7 +141722,7 @@
     "name": "SecondQuantization.Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude",
     "externalAxioms": [],
-    "docString": "Sum integrated diagrams in dependent ordered coordinates. Each vertex order contributes\nthe same sum, even when the local leg type depends on the vertex label.",
+    "docString": "Sum integrated diagrams in dependent ordered coordinates. Each vertex order contributes\nthe same sum for any finite vertex set, even with label-dependent local leg types.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -142300,7 +142352,9 @@
     "dependents": [
       "SecondQuantization.Fermionic.QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "SecondQuantization.Common.ofFn_timeOrderedLegEquiv"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -142524,7 +142578,7 @@
     "dependencies": [
       "Combinatorics.FiniteIndex.ofFn_blockEquiv",
       "Combinatorics.stableEventOrder_of_antitone",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegs_pairwise_position"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.pairwise_legPosition"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -142532,55 +142586,6 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedQuarticVacuumMixedPositionEquiv_strictMono"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  SecondQuantization.Common.timeOrderedLegs externalTime σ =\n    List.ofFn ⇑(SecondQuantization.Common.timeOrderedLegEquiv externalTime σ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.timeOrderedLegs_eq_ofFn",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder",
-    "externalAxioms": [],
-    "docString": "The mixed-time atomic leg enumeration agrees with the event-level\nflattened list. This is the interface needed to identify products of full\ntime-ordered vertices with products of their individual atomic fields.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.sourceVertexProduct_eq_atomicProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegPosition_reindex",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegs_pairwise_position"
-    ],
-    "dependencies": [
-      "Combinatorics.FiniteIndex.ofFn_dependentBlockOrderIso",
-      "Combinatorics.ofFn_stableEventEquiv"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.sourceVertexProduct_eq_atomicProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegPosition_reindex",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegs_pairwise_position"
-    ],
-    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160918,7 +160923,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients.0.SecondQuantization.Fermionic.sourceVertexDysonIntegrand_eq_sum"
     ],
     "dependencies": [
-      "SecondQuantization.Common.timeOrderedLegs_eq_ofFn"
+      "SecondQuantization.Common.ofFn_timeOrderedLegEquiv"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -182859,6 +182864,48 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {E₁ E₂ m n : ℕ} (f : Fin (2 * E₁) → Fin (2 * E₂)) (g : Fin m → Fin n) (e : Fin (2 * E₁) ⊕ Fin m),\n  List.map (Sum.map f (Prod.map g id)) (SecondQuantization.Common.eventLegs e) =\n    SecondQuantization.Common.eventLegs (Sum.map f g e)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.map_eventLegs",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder",
+    "externalAxioms": [],
+    "docString": "Expanding a single event commutes with relabeling its slots, independently of times or ties.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegPosition_reindex"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegPosition_reindex"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "Monotone SecondQuantization.Common.pairedExternalOwner✝",
     "standardAxioms": [
       "Classical.choice",
@@ -182950,6 +182997,52 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  List.Pairwise\n    (fun a b =>\n      SecondQuantization.Common.timeOrderedLegPosition externalTime σ a <\n        SecondQuantization.Common.timeOrderedLegPosition externalTime σ b)\n    (List.flatMap SecondQuantization.Common.eventLegs (Combinatorics.stableEventOrder externalTime σ))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.pairwise_legPosition",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder",
+    "externalAxioms": [],
+    "docString": "Reading off the mixed positions along the atomic list gives a strictly\nincreasing sequence. This order restricts to every sublist.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.timeOrderedLegPosition_zero_strictMono_of_strictAnti",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegPosition_reindex"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.ofFn_timeOrderedLegEquiv"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.timeOrderedLegPosition_zero_strictMono_of_strictAnti",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegPosition_reindex"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {E₁ E₂ m n : ℕ} {f : Fin (2 * E₁) → Fin (2 * E₂)} {g : Fin m → Fin n} {t : Fin (2 * E₁) → ℝ} {τ : Fin m → ℝ},\n  Function.Injective f →\n    Function.Injective g →\n      ∀ (externalTime : Fin (2 * E₂) → ℝ) (σ : Fin n → ℝ),\n        externalTime ∘ f = t →\n          σ ∘ g = τ →\n            (∀ (a b : Fin (2 * E₁) ⊕ Fin m),\n                Sum.elim t τ a = Sum.elim t τ b →\n                  Combinatorics.eventRank a ≤ Combinatorics.eventRank b →\n                    Combinatorics.eventRank (Sum.map f g a) ≤ Combinatorics.eventRank (Sum.map f g b)) →\n              StrictMono fun p =>\n                SecondQuantization.Common.timeOrderedLegPosition externalTime σ\n                  (Sum.map f (Prod.map g id) ((SecondQuantization.Common.timeOrderedLegEquiv t τ) p))",
     "standardAxioms": [
       "Classical.choice",
@@ -182977,103 +183070,15 @@
       "Combinatorics.stableEventOrder_all_mem",
       "Combinatorics.stableEventOrder_nodup",
       "Combinatorics.stableEventOrder_pairwise",
-      "SecondQuantization.Common.timeOrderedLegs_eq_ofFn",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegs_map",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegs_pairwise_position"
+      "SecondQuantization.Common.ofFn_timeOrderedLegEquiv",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.map_eventLegs",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.pairwise_legPosition"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.timeOrderedLegEquiv_perm_slots",
       "SecondQuantization.Common.timeOrderedLegPosition_map_strictMono"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E₁ E₂ m n : ℕ} (f : Fin (2 * E₁) → Fin (2 * E₂)) (g : Fin m → Fin n) (times : Fin (2 * E₁) → ℝ) (σ : Fin m → ℝ),\n  List.map (Sum.map f (Prod.map g id)) (SecondQuantization.Common.timeOrderedLegs times σ) =\n    List.flatMap SecondQuantization.Common.eventLegs (List.map (Sum.map f g) (Combinatorics.stableEventOrder times σ))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegs_map",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder",
-    "externalAxioms": [],
-    "docString": "Relabeling commutes with expansion into legs, before imposing any\nhypotheses on how the slot maps transport ties.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegPosition_reindex"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegPosition_reindex"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  List.Pairwise\n    (fun a b =>\n      SecondQuantization.Common.timeOrderedLegPosition externalTime σ a <\n        SecondQuantization.Common.timeOrderedLegPosition externalTime σ b)\n    (SecondQuantization.Common.timeOrderedLegs externalTime σ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegs_pairwise_position",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder",
-    "externalAxioms": [],
-    "docString": "Reading off the mixed positions along the atomic list gives a strictly\nincreasing sequence. This order restricts to every sublist.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.timeOrderedLegPosition_zero_strictMono_of_strictAnti",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegPosition_reindex"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.timeOrderedLegs_eq_ofFn"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.timeOrderedLegPosition_zero_strictMono_of_strictAnti",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.timeOrderedLegPosition_reindex"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -183676,6 +183681,52 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.dysonEvolution_eq_ordered_exp"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] {m : ℕ} (energy : Config → ℝ) (β q : ℝ) (ζ : ℂ)\n  (A : Module.End ℂ (SecondQuantization.Common.AlgebraicFock Config))\n  (tail : Fin (m + 1) → Module.End ℂ (SecondQuantization.Common.AlgebraicFock Config)) (c : Fin (m + 1) → ℂ),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) A = Complex.exp ↑(q * -β) • A →\n    (∀ (j : Fin (m + 1)), ((ScalarExchange.qCommutator ζ) A) (tail j) = c j • 1) →\n      ζ ^ (m + 1) = ζ →\n        1 - ζ * Complex.exp ↑(q * β) ≠ 0 →\n          (SecondQuantization.Common.finiteGibbsExpectation energy β) (A * (List.ofFn tail).prod) =\n            ∑ j,\n              ζ ^ ↑j * (SecondQuantization.Common.finiteGibbsExpectation energy β) (A * tail j) *\n                (SecondQuantization.Common.finiteGibbsExpectation energy β)\n                  (List.ofFn fun i => tail (j.succAbove i)).prod",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion.0.SecondQuantization.Common.finiteGibbsExpectation_firstPair",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion",
+    "externalAxioms": [],
+    "docString": "The wrapped exchange denominator is the two-point denominator whenever\n`ζ ^ (m + 1) = ζ`. Only the head operator needs the exchange and rotation hypotheses.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.finiteGibbsExpectation_four_point"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.BlochDeDominicis.indexedPeel_sum_eq_firstPair",
+      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator",
+      "SecondQuantization.Common.finiteGibbsExpectation_peel_indexed"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.finiteGibbsExpectation_four_point"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
