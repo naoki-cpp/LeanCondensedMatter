@@ -48,10 +48,12 @@ assigns each partition a coefficient `w S π`. Two hypotheses serve different pu
   if the weighted sums agree on **every nonempty subset** `T ⊆ S`. Each `w T ⊤`
   must be left-cancellable, not necessarily a unit (e.g. 2 over ℕ).
 - **Reconstruction.** Over a commutative ring,
-  `weightedPartitionSum_weightedCumulantFromMoment` assumes `w S ⊤ = 1` for
-  nonempty `S`, not just invertibility. At `∅` the result is `w ∅ ⊤` regardless
-  of the input moment. For constant weight one, `weightedCumulantFromMoment_one`
-  identifies the recursive inverse with ordinary Möbius inversion.
+  `weightedPartitionSum_weightedCumulantFromMoment` needs `w S ⊤ = 1` only
+  at the chosen nonempty support. At `∅` it returns `w ∅ ⊤` regardless of the
+  input moment. Inverting at `S` requires the moment identity and `w T ⊤ = 1`
+  on each nonempty `T ⊆ S`, but not outside `S`; the inverse is zero at `∅`.
+  For constant weight one, `weightedCumulantFromMoment_one` identifies the
+  recursive inverse with ordinary Möbius inversion.
 
 ## Cumulants and independence
 

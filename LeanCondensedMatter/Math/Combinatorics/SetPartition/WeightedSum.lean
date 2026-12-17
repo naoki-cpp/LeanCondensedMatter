@@ -179,8 +179,7 @@ empty-partition coefficient, regardless of the input's empty value. -/
 theorem weightedPartitionSum_weightedCumulantFromMoment
     (w : ∀ S : Finset α, Finpartition S → R)
     (M : Finset α → R)
-    (hTop : ∀ S : Finset α, S ≠ ∅ → w S ⊤ = 1)
-    (S : Finset α) :
+    (S : Finset α) (hTop : S ≠ ∅ → w S ⊤ = 1) :
     weightedPartitionSum w (weightedCumulantFromMoment w M) S =
       if S = ∅ then w S ⊤ else M S := by
   classical
@@ -188,25 +187,25 @@ theorem weightedPartitionSum_weightedCumulantFromMoment
   · subst S
     simp
   · rw [ite_eq_right hS,
-      weightedPartitionSum_eq_sum_proper_add_top w _ S hS, hTop S hS, one_mul,
+      weightedPartitionSum_eq_sum_proper_add_top w _ S hS, hTop hS, one_mul,
       weightedCumulantFromMoment_eq_sub_properPartitions w M S hS, add_comm, sub_add_cancel]
 
-/-- Nonempty moment identities uniquely determine the zero-empty recursive inverse. -/
+/-- The inverse at `S` only needs the moment relation on its nonempty subsets.
+In particular, no top-weight constraint is imposed outside this principal ideal. -/
 theorem weightedCumulantFromMoment_eq_of_moment_eq
     (w : ∀ S : Finset α, Finpartition S → R)
-    (M κ : Finset α → R)
-    (hTop : ∀ S : Finset α, S ≠ ∅ → w S ⊤ = 1)
+    (M κ : Finset α → R) (S : Finset α)
+    (hTop : ∀ T ⊆ S, T ≠ ∅ → w T ⊤ = 1)
     (hκ : κ ∅ = 0)
-    (hMoments : ∀ S : Finset α, S ≠ ∅ → M S = weightedPartitionSum w κ S) :
-    weightedCumulantFromMoment w M = κ := by
-  funext S
+    (hMoments : ∀ T ⊆ S, T ≠ ∅ → M T = weightedPartitionSum w κ T) :
+    weightedCumulantFromMoment w M S = κ S := by
   by_cases hS : S = ∅
   · rw [hS, weightedCumulantFromMoment_empty, hκ]
   · exact eq_on_nonempty_of_weightedPartitionSum_eq w _ _
-      (fun T _ hT => by rw [hTop T hT]; exact isRegular_one.left)
-      (fun T _ hT => by
-        rw [weightedPartitionSum_weightedCumulantFromMoment w M hTop T,
-          ite_eq_right hT, hMoments T hT]) hS
+      (fun T hT hne => by rw [hTop T hT hne]; exact isRegular_one.left)
+      (fun T hT hne => by
+        rw [weightedPartitionSum_weightedCumulantFromMoment w M T (hTop T hT),
+          ite_eq_right hne, hMoments T hT hne]) hS
 
 /-- The inverse weighted moment transform commutes with multiplication by element weights. -/
 theorem weightedCumulantFromMoment_mul_elementWeights
@@ -214,11 +213,13 @@ theorem weightedCumulantFromMoment_mul_elementWeights
     (hTop : ∀ S : Finset α, S ≠ ∅ → w S ⊤ = 1) :
     weightedCumulantFromMoment w (fun S => (∏ x ∈ S, a x) * M S) =
       fun S => (∏ x ∈ S, a x) * weightedCumulantFromMoment w M S := by
-  apply weightedCumulantFromMoment_eq_of_moment_eq w _ _ hTop
+  funext S
+  apply weightedCumulantFromMoment_eq_of_moment_eq w _
+    (fun T => (∏ x ∈ T, a x) * weightedCumulantFromMoment w M T) S (fun T _ => hTop T)
   · simp
-  · intro S hS
+  · intro T _ hT
     rw [weightedPartitionSum_mul_elementWeights,
-      weightedPartitionSum_weightedCumulantFromMoment w M hTop S, ite_eq_right hS]
+      weightedPartitionSum_weightedCumulantFromMoment w M T (hTop T), ite_eq_right hT]
 
 end Ring
 
