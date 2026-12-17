@@ -342,38 +342,6 @@ theorem orderedExternalInsertionTimedEvents_prod_two_eq_cut
 
 variable {E₁ E₂ m n : ℕ}
 
-private theorem externalInsertionTimedEventBeforeOrEqual_map_iff
-    {fExternal : Fin (2 * E₁) → Fin (2 * E₂)}
-    {fInteraction : Fin m → Fin n}
-    (hExternal : StrictMono fExternal) (hInteraction : StrictMono fInteraction)
-    (externalTime : Fin (2 * E₂) → ℝ) (σ : Fin n → ℝ)
-    (a b : (Fin (2 * E₁) ⊕ Fin m)) :
-    externalInsertionTimedEventBeforeOrEqual externalTime σ
-        (Sum.map fExternal fInteraction a)
-        (Sum.map fExternal fInteraction b) ↔
-      externalInsertionTimedEventBeforeOrEqual
-        (externalTime ∘ fExternal) (σ ∘ fInteraction) a b := by
-  simp only [externalInsertionTimedEventBeforeOrEqual_iff, externalInsertionTimedEventRank]
-  rw [Combinatorics.finSumFinEquiv_map_val_le_iff hExternal hInteraction a b]
-  cases a <;> cases b <;> rfl
-
-/-- An injection preserving the event comparison embeds the source order as a sublist.
-This applies both to increasing slot maps and to relabelings that preserve ties. -/
-private theorem orderedExternalInsertionTimedEvents_map_sublist
-    {srcTime : Fin (2 * E₁) → ℝ} {τ : Fin m → ℝ}
-    {externalTime : Fin (2 * E₂) → ℝ} {σ : Fin n → ℝ}
-    {f : (Fin (2 * E₁) ⊕ Fin m) → (Fin (2 * E₂) ⊕ Fin n)}
-    (hf : Function.Injective f)
-    (horder : ∀ a b, externalInsertionTimedEventBeforeOrEqual srcTime τ a b →
-      externalInsertionTimedEventBeforeOrEqual externalTime σ (f a) (f b)) :
-    ((orderedExternalInsertionTimedEvents srcTime τ).map f).Sublist
-      (orderedExternalInsertionTimedEvents externalTime σ) := by
-  have hn := (orderedExternalInsertionTimedEvents_nodup srcTime τ).map hf
-  exact List.sublist_of_subperm_of_pairwise
-    (hn.subperm fun e _ => orderedExternalInsertionTimedEvents_all_mem externalTime σ e)
-    ((orderedExternalInsertionTimedEvents_pairwise srcTime τ).map f horder)
-    (orderedExternalInsertionTimedEvents_pairwise externalTime σ)
-
 open Combinatorics.VertexDiagram (singletonBlockSize singletonBlockLegEquiv)
 
 private theorem externalInsertionEventBlockSize_sum (E n : ℕ) :
@@ -505,6 +473,41 @@ private theorem externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position
   simpa only [externalInsertionMixedTimeOrderedAtomicLegPosition,
     Equiv.symm_apply_apply] using hij
 
+/-- A time-preserving slot injection need only preserve canonical ranks *within*
+each tie. Its atomic positions then form an increasing subsequence, even if
+the slot map itself is not increasing. -/
+private theorem externalInsertionMixedTimeOrderedAtomicLegPosition_reindex
+    {f : Fin (2 * E₁) → Fin (2 * E₂)} {g : Fin m → Fin n}
+    {t : Fin (2 * E₁) → ℝ} {τ : Fin m → ℝ}
+    (hf : Function.Injective f) (hg : Function.Injective g)
+    (externalTime : Fin (2 * E₂) → ℝ) (σ : Fin n → ℝ)
+    (ht : externalTime ∘ f = t) (hτ : σ ∘ g = τ)
+    (htie : ∀ a b, Sum.elim t τ a = Sum.elim t τ b →
+      externalInsertionTimedEventRank a ≤ externalInsertionTimedEventRank b →
+      externalInsertionTimedEventRank (Sum.map f g a) ≤
+        externalInsertionTimedEventRank (Sum.map f g b)) :
+    StrictMono (fun p => externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
+      (Sum.map f (Prod.map g id) (externalInsertionMixedTimeOrderedAtomicLegEquiv t τ p))) := by
+  have htime (a : Fin (2 * E₁) ⊕ Fin m) :
+      Sum.elim externalTime σ (Sum.map f g a) = Sum.elim t τ a := by
+    cases a
+    · exact congrFun ht _
+    · exact congrFun hτ _
+  have horder (a b) : externalInsertionTimedEventBeforeOrEqual t τ a b →
+      externalInsertionTimedEventBeforeOrEqual externalTime σ (Sum.map f g a) (Sum.map f g b) := by
+    simp only [externalInsertionTimedEventBeforeOrEqual_iff, htime]
+    exact Or.imp_right (fun h => ⟨h.1, htie a b h.1 h.2⟩)
+  have hn := (orderedExternalInsertionTimedEvents_nodup t τ).map (Sum.map_injective.mpr ⟨hf, hg⟩)
+  have hs := List.sublist_of_subperm_of_pairwise
+    (hn.subperm fun e _ => orderedExternalInsertionTimedEvents_all_mem externalTime σ e)
+    ((orderedExternalInsertionTimedEvents_pairwise t τ).map (Sum.map f g) horder)
+    (orderedExternalInsertionTimedEvents_pairwise externalTime σ)
+  have h := (externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position externalTime σ).sublist
+    (hs.flatMap externalInsertionTimedEventAtomicLegs)
+  rw [← externalInsertionMixedTimeOrderedAtomicLegs_map, externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn,
+    List.map_ofFn, List.pairwise_ofFn] at h
+  exact h
+
 /-- Increasing reindexings of the external and interaction slots embed the local mixed atomic
 positions strictly monotonically into the ambient mixed atomic order. -/
 theorem externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono
@@ -517,15 +520,9 @@ theorem externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono
         (Sum.map fExternal (Prod.map fInteraction id)
           (externalInsertionMixedTimeOrderedAtomicLegEquiv
             (externalTime ∘ fExternal) (σ ∘ fInteraction) p))) := by
-  have hs := orderedExternalInsertionTimedEvents_map_sublist
-    (Sum.map_injective.mpr ⟨hExternal.injective, hInteraction.injective⟩)
-    (fun a b => (externalInsertionTimedEventBeforeOrEqual_map_iff
-      hExternal hInteraction externalTime σ a b).2)
-  have h := (externalInsertionMixedTimeOrderedAtomicLegs_pairwise_position externalTime σ).sublist
-    (hs.flatMap externalInsertionTimedEventAtomicLegs)
-  rw [← externalInsertionMixedTimeOrderedAtomicLegs_map, externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn,
-    List.map_ofFn, List.pairwise_ofFn] at h
-  exact h
+  exact externalInsertionMixedTimeOrderedAtomicLegPosition_reindex
+    hExternal.injective hInteraction.injective externalTime σ rfl rfl
+    (fun a b _ => (Combinatorics.finSumFinEquiv_map_val_le_iff hExternal hInteraction a b).2)
 
 /-- On an ordered vacuum-only time chamber, the canonical quartic leg order
 agrees with mixed-time atomic positions. -/
@@ -740,74 +737,9 @@ theorem externalInsertionMixedTimeOrderedAtomicLegEquiv_eq_of_comparisons
     rw [hrel]
   exact congrFun (List.ofFn_injective hlegs)
 
-/-- Relabeling interaction events by an arbitrary permutation preserves the
-*stable* mixed-time comparison whenever distinct interaction vertices have
-distinct times. External times may coincide with one another or with an
-interaction time: the external-first tie-breaking rule is unaffected.
-
-This is stronger than requiring all mixed-event times to be pairwise
-distinct, and is exactly the property of a strict ordered Dyson chamber. -/
-theorem externalInsertionTimedEventBeforeOrEqual_perm_iff
-    {E n : ℕ} (externalTime : Fin (2 * E) → ℝ)
-    (σ : Fin n → ℝ) (hσ : Function.Injective σ)
-    (p : Equiv.Perm (Fin n))
-    (a b : (Fin (2 * E) ⊕ Fin n)) :
-    externalInsertionTimedEventBeforeOrEqual externalTime (σ ∘ p.symm)
-        (Sum.map id p a) (Sum.map id p b) ↔
-      externalInsertionTimedEventBeforeOrEqual externalTime σ a b := by
-  have htime (event : (Fin (2 * E) ⊕ Fin n)) :
-      Sum.elim externalTime (σ ∘ p.symm)
-          (Sum.map id p event) =
-        Sum.elim externalTime σ event := by
-    cases event <;>
-      simp
-  simp only [externalInsertionTimedEventBeforeOrEqual_iff, htime]
-  refine or_congr_right (and_congr_right fun ht => ?_)
-  rcases a with i | i <;> rcases b with j | j
-  · rfl
-  · simp [externalInsertionTimedEventRank]; omega
-  · simp [externalInsertionTimedEventRank]; omega
-  · have hij : i = j := hσ ht
-    subst j
-    simp
-
-/-- The *whole sorted event list* is transported by any interaction-slot
-permutation, provided the interaction times are injective. Equal-time
-external insertions remain allowed, including coincidences with vertices.
-The proof uses pairwise sortedness and uniqueness of a fully enumerated
-finite list, not an assumption about insertion sort implementation. -/
-theorem orderedExternalInsertionTimedEvents_perm_slots
-    {E n : ℕ} (externalTime : Fin (2 * E) → ℝ)
-    (σ : Fin n → ℝ) (hσ : Function.Injective σ)
-    (p : Equiv.Perm (Fin n)) :
-    (orderedExternalInsertionTimedEvents externalTime σ).map (Sum.map id p) =
-      orderedExternalInsertionTimedEvents externalTime (σ ∘ p.symm) := by
-  classical
-  have hSub := orderedExternalInsertionTimedEvents_map_sublist
-    (Sum.map_injective.mpr ⟨Function.injective_id, p.injective⟩)
-    (fun a b => (externalInsertionTimedEventBeforeOrEqual_perm_iff externalTime σ hσ p a b).2)
-  apply hSub.eq_of_length
-  rw [List.length_map]
-  simp only [orderedExternalInsertionTimedEvents_length]
-
-/-- On injective interaction-time assignments, the entire *mixed-time
-atomic leg list* is relabeled pointwise by the vertex permutation.
-The four atomic legs within each vertex remain consecutive and retain
-their local order. This includes external-time coincidences. -/
-theorem externalInsertionMixedTimeOrderedAtomicLegs_perm_slots
-    {E n : ℕ} (externalTime : Fin (2 * E) → ℝ)
-    (σ : Fin n → ℝ) (hσ : Function.Injective σ)
-    (p : Equiv.Perm (Fin n)) :
-    (externalInsertionMixedTimeOrderedAtomicLegs externalTime σ).map
-        (Sum.map id (Prod.map p id)) =
-      externalInsertionMixedTimeOrderedAtomicLegs externalTime (σ ∘ p.symm) := by
-  rw [externalInsertionMixedTimeOrderedAtomicLegs_map,
-    orderedExternalInsertionTimedEvents_perm_slots externalTime σ hσ p]
-  rfl
-
-/-- Pointwise covariance of the **actual** mixed-time position-to-leg
-equivalence. Every position retains the same physical field under
-relabeling, with its vertex identifier renamed by `p`. -/
+/-- An interaction-slot permutation on a strict chamber induces an increasing
+self-map of the finite atomic positions, hence fixes every position. External
+times may coincide with one another or with a vertex (external first). -/
 theorem externalInsertionMixedTimeOrderedAtomicLegEquiv_perm_slots
     {E n : ℕ} (externalTime : Fin (2 * E) → ℝ)
     (σ : Fin n → ℝ) (hσ : Function.Injective σ)
@@ -816,9 +748,18 @@ theorem externalInsertionMixedTimeOrderedAtomicLegEquiv_perm_slots
     externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime (σ ∘ p.symm) i =
       Sum.map id (Prod.map p id)
         (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ i) := by
-  have h := externalInsertionMixedTimeOrderedAtomicLegs_perm_slots externalTime σ hσ p
-  simp only [externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn, List.map_ofFn] at h
-  exact congrFun (List.ofFn_injective h.symm) i
+  rw [← Equiv.eq_symm_apply]
+  symm
+  refine (externalInsertionMixedTimeOrderedAtomicLegPosition_reindex
+    (t := externalTime) (τ := σ) Function.injective_id p.injective
+    externalTime (σ ∘ p.symm) rfl (by funext v; simp) ?_).apply_eq
+  rintro (a | a) (b | b) ht hr
+  · exact hr
+  · exact a.isLt.le.trans (Nat.le_add_right _ _)
+  · exact False.elim (not_le_of_gt b.isLt ((Nat.le_add_right _ _).trans hr))
+  · have hab : a = b := hσ ht
+    subst b
+    exact le_rfl
 
 /-! ## Two even bilinear insertions
 
