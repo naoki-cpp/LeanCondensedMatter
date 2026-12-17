@@ -94,44 +94,6 @@ private def blockSideEquiv (m : ℕ) : Fin m × Fin 2 ≃ Fin m ⊕ Fin m :=
   ((Equiv.prodComm (Fin m) (Fin 2)).trans
     (Equiv.prodCongr finTwoEquiv (Equiv.refl (Fin m)))).trans (Equiv.boolProdEquivSum (Fin m))
 
-private noncomputable def sideEndpointEquiv (σ : Equiv.Perm (Fin m)) :
-    Fin m × Fin 2 ≃ Fin m ⊕ Fin m :=
-  (blockSideEquiv m).trans (Equiv.sumCongr (Equiv.refl (Fin m)) σ)
-
-private theorem sidePairing_partner_sideEndpoint
-    (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) (i : Fin m) :
-    (sidePairing e σ).partner (e (sideEndpointEquiv σ (i, 0))) =
-      e (sideEndpointEquiv σ (i, 1)) := by
-  simp [sideEndpointEquiv, blockSideEquiv, finTwoEquiv, sidePairing_partner_inl]
-
-private noncomputable def sidePairEquiv (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) :
-    Fin m ≃ (sidePairing e σ).NormalizedPair :=
-  (sidePairing e σ).normalizedPairEquivOfEndpointEquiv
-    ((sideEndpointEquiv σ).trans e) (sidePairing_partner_sideEndpoint e σ)
-
-private noncomputable def sidePair (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) (i : Fin m) :
-    Fin (2 * m) × Fin (2 * m) :=
-  (sidePairEquiv e σ i).1
-
-/-- Normalize the two side endpoints once, independently of the exchange weight. -/
-private theorem sidePair_eq (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) (i : Fin m) :
-    sidePair e σ i =
-      if e (Sum.inl i) < e (Sum.inr (σ i)) then (e (Sum.inl i), e (Sum.inr (σ i)))
-      else (e (Sum.inr (σ i)), e (Sum.inl i)) := by
-  have hpair : sidePair e σ i = (e (Sum.inl i), e (Sum.inr (σ i))) ∨
-      sidePair e σ i = (e (Sum.inr (σ i)), e (Sum.inl i)) := by
-    unfold sidePair sidePairEquiv
-    simpa [sideEndpointEquiv, blockSideEquiv, finTwoEquiv] using
-      (sidePairing e σ).normalizedPairEquivOfEndpointEquiv_pair_eq_or_swap
-        ((sideEndpointEquiv σ).trans e) (sidePairing_partner_sideEndpoint e σ) i
-  have hn : (sidePair e σ i).1 < (sidePair e σ i).2 :=
-    (sidePairing e σ).pairs_normalized (sidePairEquiv e σ i).2
-  rcases hpair with h | h
-  · rw [h] at hn
-    rw [h, ite_eq_left hn]
-  · rw [h] at hn
-    rw [h, ite_eq_right (asymm hn)]
-
 /-! ## Private side-listing sign machinery -/
 
 private noncomputable def sideListingEquiv (m : ℕ) : Fin (2 * m) ≃ Fin m ⊕ Fin m :=
@@ -218,19 +180,26 @@ noncomputable def exchangeMatrix {R : Type*} [CommSemiring R]
     else
       ζ * pv (e (Sum.inr j)) (e (Sum.inl i))
 
-private theorem pow_sideReversedCount_mul_prod_sidePair {R : Type*} [CommSemiring R]
+/-- Each reversed block contributes one factor of `ζ` to the oriented kernel.
+Use the actual normalized pair; no symmetry of `pv` is needed. -/
+private theorem pow_sideReversedCount_mul_prod_pairs {R : Type*} [CommSemiring R]
     (ζ : R) (e : SideSplitting m) (pv : Fin (2 * m) → Fin (2 * m) → R)
     (σ : Equiv.Perm (Fin m)) :
     ζ ^ sideReversedCount e σ *
-        ∏ i : Fin m, pv (sidePair e σ i).1 (sidePair e σ i).2 =
+        ∏ pr ∈ (sidePairing e σ).pairs, pv pr.1 pr.2 =
       ∏ i : Fin m, exchangeMatrix ζ e pv i (σ i) := by
-  classical
-  simp only [sideReversedCount]
-  rw [← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
+  let E := (blockSideEquiv m).trans ((Equiv.sumCongr (Equiv.refl (Fin m)) σ).trans e)
+  have hpartner (i : Fin m) : (sidePairing e σ).partner (E (i, 0)) = E (i, 1) := by
+    simp [E, blockSideEquiv, finTwoEquiv, sidePairing_partner_inl]
+  let pairs := (sidePairing e σ).normalizedPairEquivOfEndpointEquiv E hpartner
+  rw [(sidePairing e σ).prod_pairs_eq_prod_of_equiv pairs pv
+    (fun i => pv (pairs i).1.1 (pairs i).1.2) (fun _ => rfl),
+    sideReversedCount, ← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun i _ => ?_
+  simp only [pairs, (sidePairing e σ).normalizedPairEquivOfEndpointEquiv_apply E hpartner i]
   rcases lt_or_gt_of_ne (show e (Sum.inl i) ≠ e (Sum.inr (σ i)) from
     fun h => by simpa using e.injective h) with h | h <;>
-    simp [sidePair_eq, exchangeMatrix, h, asymm h]
+    simp [exchangeMatrix, E, blockSideEquiv, finTwoEquiv, h, asymm h]
 
 /-- **Generic exchange-statistics reduction.** Only increasing pairs of left-side
 positions need vanish: diagonal and reversed entries are never sampled. The side splitting
@@ -261,11 +230,7 @@ theorem pairingSum_eq_permutationSum_of_inl_vanishing {R : Type*} [CommSemiring 
     obtain ⟨i, j, hij⟩ := exists_mem_pairs_inl_inl_of_not_isBipartite e h
     rw [Finset.prod_eq_zero hij (hpv i j (P.pairs_normalized hij)), mul_zero]
   intro σ
-  rw [(sidePairing e σ).prod_pairs_eq_prod_of_equiv
-    (sidePairEquiv e σ) pv (fun i => pv (sidePair e σ i).1 (sidePair e σ i).2)
-    (fun _ => rfl)]
-  rw [pairingWeight_sidePairing ζ hζ e σ]
-  rw [← pow_sideReversedCount_mul_prod_sidePair ζ e pv σ]
+  rw [pairingWeight_sidePairing ζ hζ e σ, ← pow_sideReversedCount_mul_prod_pairs ζ e pv σ]
   ring
 
 end Combinatorics

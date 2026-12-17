@@ -95,8 +95,9 @@ theorem Pairing.sign_eq_of_partner_blockPair (pairing : Pairing n)
   let E := (pairSlotIndexEquiv n).symm.trans τ
   refine pairing.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount
     (pairing.normalizedPairEquivOfEndpointEquiv E h) (blockPair τ) fun k => ?_
-  rcases pairing.normalizedPairEquivOfEndpointEquiv_pair_eq_or_swap E h k with hk | hk
-  · exact Or.inl hk.symm
-  · exact Or.inr (congrArg Prod.swap hk.symm)
+  rw [pairing.normalizedPairEquivOfEndpointEquiv_apply E h k]
+  split
+  · exact Or.inl rfl
+  · exact Or.inr rfl
 
 end Combinatorics

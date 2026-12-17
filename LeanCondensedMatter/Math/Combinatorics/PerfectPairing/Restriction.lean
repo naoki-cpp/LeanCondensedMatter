@@ -368,10 +368,10 @@ theorem PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt
       match pr with
       | Sum.inl p => (e (Sum.inl p.1.1), e (Sum.inl p.1.2))
       | Sum.inr p => (e (Sum.inr p.1.1), e (Sum.inr p.1.2)) := by
-  cases pr <;>
-    exact (PairingOn.ofSplit e P Q).normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt
-      (PairingOn.splitPairEndpointEquiv e P Q)
-      (PairingOn.ofSplit_pairEndpointEquiv_partner e P Q) _ horder
+  refine ((PairingOn.ofSplit e P Q).normalizedPairEquivOfEndpointEquiv_apply
+    (PairingOn.splitPairEndpointEquiv e P Q)
+    (PairingOn.ofSplit_pairEndpointEquiv_partner e P Q) pr).trans ?_
+  cases pr <;> exact ite_eq_left horder
 
 end NormalizedPairs
 
