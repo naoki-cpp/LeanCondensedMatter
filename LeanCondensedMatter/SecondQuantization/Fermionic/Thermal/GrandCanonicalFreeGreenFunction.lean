@@ -1,6 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 
@@ -56,5 +57,35 @@ theorem grandCanonicalFreeGreenFunction_eq
   | simp only [Common.symmetricTimeOrderedProduct_self_time, lt_irrefl, ite_false]
   all_goals split_ifs <;> simp_all only [Module.End.mul_eq_comp, LinearMap.smul_comp,
     LinearMap.comp_smul, map_smul, map_add, smul_eq_mul, ite_true, ite_false] <;> ring
+
+/-- Crossing the thermal seam in the H-picture contributes the fermion sign
+and the fugacity. The strict time inequalities exclude the symmetric equal-time
+value; compare Sasagawa–Tanaka, arXiv:1105.1423, Eqs. (14)–(16), (25). -/
+theorem grandCanonicalFreeGreenFunction_twistedAntiperiodic (ε : Mode → ℝ)
+    (β μ : ℝ) (i j : Mode) (τ τ' : ℝ) (hpos : τ' < τ) (hcross : τ - β < τ') :
+    grandCanonicalFreeGreenFunction ε β μ i j (τ - β) τ' =
+      -Complex.exp ((β * μ : ℝ) : ℂ) * grandCanonicalFreeGreenFunction ε β μ i j τ τ' := by
+  rw [grandCanonicalFreeGreenFunction_eq, grandCanonicalFreeGreenFunction_eq]
+  by_cases hij : i = j
+  · simp only [ite_eq_left hij, ite_eq_right hcross.not_gt, ite_eq_left hcross, ite_eq_left hpos, sub_zero]
+    let x : ℝ := β * (ε i - μ)
+    have hbalance :
+        Complex.exp (x : ℂ) * (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) =
+          1 - (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) := by
+      have hn : Real.exp x + 1 ≠ 0 := by positivity
+      have hf : Real.exp x * (Real.exp x + 1)⁻¹ = 1 - (Real.exp x + 1)⁻¹ := by
+        field_simp
+        ring
+      have hf' := congrArg (fun y : ℝ => (y : ℂ)) hf
+      simpa [Common.thermalOccupation, Common.Statistics.zetaInt, x, sub_neg_eq_add, Complex.ofReal_exp] using hf'
+    have hphase :
+        -(τ - β - τ' : ℝ) * (ε i : ℂ) =
+          -(τ - τ' : ℝ) * (ε i : ℂ) + (β * μ : ℝ) + (x : ℂ) := by
+      dsimp [x]
+      push_cast
+      ring
+    rw [hphase, Complex.exp_add, Complex.exp_add, mul_assoc _ (Complex.exp (x : ℂ)), hbalance]
+    ring
+  · simp [hij]
 
 end SecondQuantization.Fermionic
