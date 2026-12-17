@@ -939,8 +939,12 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Scope and assumptions:** The two statistics have different values and recursions; the pairing sign uses unordered crossing pairs.
 
 - **Eisenkölbl, Ishikawa and Zeng.** [A one-parameter generalization of Pfaffians](https://arxiv.org/abs/1311.6691).
-  - **Basis and significance:** The weighted Pfaffian uses a parameter raised to cross(M), the number of crossing pairs. At the fermionic sign choice it yields (−1)^cross(M).
-  - **Scope and assumptions:** A parameterized Pfaffian is not an arbitrary interacting correlation identity.
+  - **Basis and significance:** [Theorem 1](https://arxiv.org/pdf/1311.6691#page=2) weights a matching by `(−1)^cross(M) λ^(cross(M)+nest(M))`. At `λ = 1` only the crossing sign remains.
+  - **Scope and assumptions:** The Lean exchange weight `ζ^cross(M)` does not count nestings. For example, the nested pairs (1,4), (2,3) have weight 1 in Lean and λ in the deformation.
+
+- **Takahiro Mizusaki, Makito Oi and Noritaka Shimizu.** [Why does the sign problem occur in evaluating the overlap of HFB wave functions?](https://doi.org/10.1016/j.physletb.2018.02.012) *Physics Letters B* **779**, 237–243 (2018).
+  - **Basis and significance:** [Eq. (A8)](https://arxiv.org/pdf/1711.00369#page=8) gives `(−1)^(n(n−1)/2) det C` for the Pfaffian of the skew block matrix with C in the upper right and zero diagonal blocks.
+  - **Scope and assumptions:** This fixes the sign for grouped sides. For an arbitrary side order the Lean reduction keeps the listing sign separate from the exchange factor of each reversed pair.
 
 - **K.-T. Chen.** [Iterated Integrals and Exponential Homomorphisms](https://doi.org/10.1112/plms/s3-4.1.502).
   - **Basis and significance:** Products of iterated integrals decompose into shuffles of ordered variables, motivating canonical interleavings.

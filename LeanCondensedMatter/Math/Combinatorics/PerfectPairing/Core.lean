@@ -327,14 +327,11 @@ theorem PairingOn.pairEndpointEquiv_apply {α : Type*} [Fintype α] [LinearOrder
     pairing.pairEndpointEquiv x = pairEndpointAt x.1.1 x.2 :=
   rfl
 
-private theorem PairingOn.pairEndpointEquiv_symm_pair_eq_or_swap
-    {α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α)
-    (x y : α) (hpartner : pairing.partner x = y) :
-    (pairing.pairEndpointEquiv.symm x).1.1 = (x, y) ∨
-      (pairing.pairEndpointEquiv.symm x).1.1 = (y, x) := by
-  classical
-  by_cases horder : x < y <;>
-    simp [PairingOn.pairEndpointEquiv, hpartner, horder]
+private theorem PairingOn.pairEndpointEquiv_symm_pair
+    {α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α) (x : α) :
+    (pairing.pairEndpointEquiv.symm x).1.1 =
+      if x < pairing.partner x then (x, pairing.partner x) else (pairing.partner x, x) := by
+  by_cases h : x < pairing.partner x <;> simp [PairingOn.pairEndpointEquiv, h]
 
 /-- Transport an abstract family of paired endpoint fibers to the normalized pairs of `pairing`.
 
@@ -354,9 +351,8 @@ noncomputable def PairingOn.normalizedPairEquivOfEndpointEquiv
     right_inv := ?_ }
   · intro a
     change (E.symm (pairing.pairEndpointEquiv.symm (E (a, 0))).1.1.1).1 = a
-    rcases pairing.pairEndpointEquiv_symm_pair_eq_or_swap
-        (E (a, 0)) (E (a, 1)) (hpartner a) with h | h <;>
-      rw [congrArg Prod.fst h, Equiv.symm_apply_apply]
+    rw [pairing.pairEndpointEquiv_symm_pair, hpartner]
+    split <;> simp
   · intro pr
     obtain ⟨⟨a, k⟩, hk⟩ := E.surjective pr.1.1
     change (pairing.pairEndpointEquiv.symm (E ((E.symm pr.1.1).1, 0))).1 = pr
@@ -373,16 +369,17 @@ noncomputable def PairingOn.normalizedPairEquivOfEndpointEquiv
       rw [hfirst]
       exact congrArg Prod.fst (pairing.pairEndpointEquiv.left_inv (pr, 1))
 
-/-- The induced normalized-pair equivalence preserves transported endpoints up to their order. -/
-theorem PairingOn.normalizedPairEquivOfEndpointEquiv_pair_eq_or_swap
+/-- Normalize the transported endpoints in ambient order. The comparison is local to
+each pair: the presentation need not preserve order or use a symmetric kernel. -/
+theorem PairingOn.normalizedPairEquivOfEndpointEquiv_apply
     {A α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α)
     (E : A × Fin 2 ≃ α)
     (hpartner : ∀ a : A, pairing.partner (E (a, 0)) = E (a, 1)) (a : A) :
     (pairing.normalizedPairEquivOfEndpointEquiv E hpartner a).1 =
-        (E (a, 0), E (a, 1)) ∨
-      (pairing.normalizedPairEquivOfEndpointEquiv E hpartner a).1 =
-        (E (a, 1), E (a, 0)) :=
-  pairing.pairEndpointEquiv_symm_pair_eq_or_swap (E (a, 0)) (E (a, 1)) (hpartner a)
+      if E (a, 0) < E (a, 1) then (E (a, 0), E (a, 1)) else (E (a, 1), E (a, 0)) := by
+  have h := pairing.pairEndpointEquiv_symm_pair (E (a, 0))
+  rw [hpartner] at h
+  exact h
 
 /-- A partner-intertwining map sends the endpoints of a normalized pair to partnered positions. -/
 theorem PairingOn.partner_map_normalizedPair {α β : Type*} [Fintype α] [LinearOrder α]
@@ -401,22 +398,6 @@ noncomputable def PairingOn.normalizedPairEquivOfPartnerEquiv
   target.normalizedPairEquivOfEndpointEquiv (source.pairEndpointEquiv.trans e)
     (source.partner_map_normalizedPair target e hpartner)
 
-/-- If the transported endpoint order is already increasing, normalization does not swap the two
-endpoints. -/
-theorem PairingOn.normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt
-    {A α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α)
-    (E : A × Fin 2 ≃ α)
-    (hpartner : ∀ a : A,
-      pairing.partner (E (a, 0)) = E (a, 1))
-    (a : A)
-    (horder : E (a, 0) < E (a, 1)) :
-    (pairing.normalizedPairEquivOfEndpointEquiv E hpartner a).1 =
-      (E (a, 0), E (a, 1)) := by
-  let pr : pairing.NormalizedPair :=
-    ⟨(E (a, 0), E (a, 1)), (pairing.mem_pairs_iff _ _).2 ⟨horder, hpartner a⟩⟩
-  exact congrArg (fun p : pairing.NormalizedPair × Fin 2 => p.1.1)
-    (pairing.pairEndpointEquiv.left_inv (pr, 0))
-
 /-- An order-preserving equivalence of paired positions transports each
 **normalized pair with its two endpoints in their original order**.
 Unlike a general partner-intertwining equivalence, no endpoint swap is
@@ -429,9 +410,9 @@ theorem PairingOn.normalizedPairEquivOfPartnerEquiv_apply_of_strictMono
     (hmono : StrictMono e) (pr : source.NormalizedPair) :
     (source.normalizedPairEquivOfPartnerEquiv target e hpartner pr).1 =
       (e pr.1.1, e pr.1.2) := by
-  exact target.normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt
-    (source.pairEndpointEquiv.trans e) (source.partner_map_normalizedPair target e hpartner) pr
-    (hmono (source.pairs_normalized pr.2))
+  exact (target.normalizedPairEquivOfEndpointEquiv_apply (source.pairEndpointEquiv.trans e)
+    (source.partner_map_normalizedPair target e hpartner) pr).trans
+      (ite_eq_left (hmono (source.pairs_normalized pr.2)))
 
 /-- Endpoints selected from distinct normalized pairs are distinct. -/
 theorem PairingOn.pairEndpoint_ne_of_normalizedPair_ne {α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α)
@@ -511,10 +492,9 @@ theorem PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono
     (global.normalizedPairSigmaEquiv componentPairing positionEquiv hpartner ⟨B, pr⟩).1 =
       (positionEquiv ⟨B, pr.1.1⟩, positionEquiv ⟨B, pr.1.2⟩) := by
   unfold PairingOn.normalizedPairSigmaEquiv
-  exact global.normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt
-    (PairingOn.componentPairEndpointEquiv componentPairing positionEquiv) _
-    ⟨B, pr⟩ (hmono B ((componentPairing B).pairs_normalized pr.2))
-
+  exact (global.normalizedPairEquivOfEndpointEquiv_apply
+    (PairingOn.componentPairEndpointEquiv componentPairing positionEquiv) _ ⟨B, pr⟩).trans
+      (ite_eq_left (hmono B ((componentPairing B).pairs_normalized pr.2)))
 
 /-- A product over the pairs of a global pairing factors over component pairings whenever a
 component-pair equivalence identifies the normalized endpoints and the pair kernel is local under

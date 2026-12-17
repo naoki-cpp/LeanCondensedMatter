@@ -88,11 +88,11 @@ products use this decomposition directly, with no second shuffle type or recursi
 `PerfectPairing.Crossing` owns reindexing of the crossing count through any normalized-pair
 presentation, crossing-sum transport along strictly monotone endpoint maps, and conversion
 from two oriented crossing sums to a single geometric crossing sum. Binary and component
-decompositions and ordered-presentation parity use these laws. `PairEndpoints` owns the product
-conversion between a normalized-pair subtype and its underlying finite set. It also constructs normalized-pair
-equivalences directly from a single equivalence `A × Fin 2 ≃ α` and partner compatibility;
-intermediate coordinate changes are composed at the caller. Endpoint orientation laws are stated
-on the induced normalized-pair equivalence itself, rather than on a separate unbundled map.
+decompositions and ordered-presentation parity use these laws. `PerfectPairing.Core` reindexes
+normalized pairs using a partner-compatible equivalence `A × Fin 2 ≃ α`. Its
+`PairingOn.normalizedPairEquivOfEndpointEquiv_apply` orders each pair by its ambient endpoints.
+The permutation bridge therefore samples the increasing kernel entry even when the side order
+is reversed, with a separate exchange factor for that reversal.
 
 `PerfectPairing.CrossingParity` owns endpoint-swap invariance and the crossing parity of an
 arbitrary ordered normalized-pair presentation. `PerfectPairing.Sign` uses that parity theorem
