@@ -232,18 +232,10 @@ theorem norm_integral_weighted_scalarBastinBandPairContribution_targetCentered_l
 theorem interbandPoleRegularFactor_zero
     (gap : ℝ) (forward reverse : ℂ) :
     interbandPoleRegularFactor gap forward reverse (0, 0) =
-      ((((gap : ℂ)⁻¹) ^ 2) * (forward - reverse)) := by
+      (forward - reverse) / ((gap ^ 2 : ℝ) : ℂ) := by
   unfold interbandPoleRegularFactor targetCenteredSourceCoefficient
     scalarResolventCoefficient spectralParameter spectralParameterOfRegulator
-  simp [SpectralSide.regulator, mul_sub]
-
-/-- The imaginary part at the pole is the antisymmetric current weight divided by the squared gap. -/
-theorem interbandPoleRegularFactor_zero_im
-    (gap : ℝ) (forward reverse : ℂ) :
-    (interbandPoleRegularFactor gap forward reverse (0, 0)).im =
-      (forward - reverse).im / gap ^ 2 := by
-  rw [interbandPoleRegularFactor_zero, mul_comm, inv_pow, ← div_eq_mul_inv,
-    ← Complex.ofReal_pow, Complex.div_ofReal_im]
+  simp [SpectralSide.regulator, div_eq_mul_inv, sub_mul, mul_comm]
 
 /-- The source factor is regular off the actual pole, including at real-part
 resonance when the regulator is nonzero. No boundary limit there is implied. -/
@@ -343,7 +335,11 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentere
         interbandPoleRegularFactor (target - source) forward reverse (0, 0)))).re) =
         2 * Real.pi * ((forward - reverse).im / (target - source) ^ 2) *
           occupation target := by
-    simp [weight, Complex.mul_re, Complex.mul_im, interbandPoleRegularFactor_zero_im]
+    have him :
+        (interbandPoleRegularFactor (target - source) forward reverse (0, 0)).im =
+          (forward - reverse).im / (target - source) ^ 2 := by
+      rw [interbandPoleRegularFactor_zero, Complex.div_ofReal_im]
+    simp [weight, Complex.mul_re, Complex.mul_im, him]
     ring
   rw [hpole] at h
   exact h
