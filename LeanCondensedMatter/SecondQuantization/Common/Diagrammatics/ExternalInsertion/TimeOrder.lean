@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
-import LeanCondensedMatter.Math.Combinatorics.Order.ListFlatMap
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.LegOrder
@@ -51,6 +50,12 @@ private def externalInsertionTimedEventKey {E n : ℕ}
   toLex (OrderDual.toDual (Sum.elim externalTime σ a),
     externalInsertionTimedEventRank a)
 
+private theorem externalInsertionTimedEventKey_injective {E n : ℕ}
+    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    Function.Injective (externalInsertionTimedEventKey externalTime σ) := by
+  intro a b h
+  exact finSumFinEquiv.injective (Fin.ext (congrArg (fun k : OrderDual ℝ ×ₗ ℕ => (ofLex k).2) h))
+
 /-- Imaginary-time precedence is the pullback of Mathlib's lexicographic order,
 with descending time and ascending canonical rank. -/
 def externalInsertionTimedEventBeforeOrEqual {E n : ℕ}
@@ -81,12 +86,7 @@ instance {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
 
 instance {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     Std.Antisymm (externalInsertionTimedEventBeforeOrEqual externalTime σ) :=
-  ⟨fun a b hab hba => by
-    have hkey : externalInsertionTimedEventKey externalTime σ a =
-        externalInsertionTimedEventKey externalTime σ b := le_antisymm hab hba
-    apply finSumFinEquiv.injective
-    apply Fin.ext
-    exact congrArg (fun x : OrderDual ℝ ×ₗ ℕ => (ofLex x).2) hkey⟩
+  ⟨fun _ _ hab hba => externalInsertionTimedEventKey_injective externalTime σ (le_antisymm hab hba)⟩
 
 private def canonicalExternalInsertionTimedEvents (E n : ℕ) :
     List (Fin (2 * E) ⊕ Fin n) :=
@@ -613,16 +613,23 @@ private theorem externalInsertionFixedEventShuffle_lt_iff {E n : ℕ}
 
 private theorem externalInsertionMixedEventShuffle_compare
     {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (a b : (Fin (2 * E) ⊕ Fin n)) (hab : a ≠ b)
-    (p : Fin (singletonBlockSize 4 a))
-    (q : Fin (singletonBlockSize 4 b)) :
+    (a b : Fin (2 * E) ⊕ Fin n) (hab : a ≠ b)
+    (p : Fin (singletonBlockSize 4 a)) (q : Fin (singletonBlockSize 4 b)) :
     (externalInsertionMixedEventShuffle externalTime σ).slotEquiv ⟨a, p⟩ <
       (externalInsertionMixedEventShuffle externalTime σ).slotEquiv ⟨b, q⟩ ↔
-      (externalInsertionMixedEventOrder externalTime σ).symm a <
-        (externalInsertionMixedEventOrder externalTime σ).symm b :=
-  Combinatorics.FamilySlotShuffleTo.ofBlockOrder_lt_iff (singletonBlockSize 4)
-    (externalInsertionMixedEventOrder externalTime σ) (externalInsertionMixedEventSlots externalTime σ)
-    a b hab p q
+      externalInsertionTimedEventKey externalTime σ a <
+        externalInsertionTimedEventKey externalTime σ b := by
+  let order := externalInsertionMixedEventOrder externalTime σ
+  have hs := orderedExternalInsertionTimedEvents_pairwise externalTime σ
+  rw [← ofFn_externalInsertionMixedEventOrder, List.pairwise_ofFn] at hs
+  have hmono : StrictMono (externalInsertionTimedEventKey externalTime σ ∘ order) := by
+    intro i j hij
+    exact lt_of_le_of_ne (hs hij) ((externalInsertionTimedEventKey_injective externalTime σ).ne
+      (order.injective.ne (ne_of_lt hij)))
+  refine (Combinatorics.FamilySlotShuffleTo.ofBlockOrder_lt_iff (singletonBlockSize 4)
+    order (externalInsertionMixedEventSlots externalTime σ) a b hab p q).trans ?_
+  simpa only [Function.comp_apply, Equiv.apply_symm_apply] using
+    (hmono.lt_iff_lt (a := order.symm a) (b := order.symm b)).symm
 
 /-- Relative mixed positions of distinct events do not depend on their
 local atomic leg indices. -/
@@ -665,14 +672,13 @@ theorem externalInsertionStandardToMixedAtomicPositionEquiv_sign
       (-1 : ℤˣ) ^ (∑ a : Fin (2 * E), ∑ b : Fin (2 * E),
         if a.val < b.val ∧ externalTime a < externalTime b then 1 else 0) := by
   classical
-  letI : BEq (Fin (2 * E) ⊕ Fin n) := instBEqOfDecidableEq
   let f := externalInsertionFixedEventShuffle E n
   let m := externalInsertionMixedEventShuffle externalTime σ
   have hrel : f.ambientRelabel m =
       externalInsertionStandardToMixedAtomicPositionEquiv externalTime σ := rfl
   rw [← hrel, Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions
     f m externalInsertionTimedEventRank
-    (fun e => (orderedExternalInsertionTimedEvents externalTime σ).idxOf e)
+    (externalInsertionTimedEventKey externalTime σ)
     externalInsertionFixedEventShuffle_lt_iff
     (externalInsertionMixedEventShuffle_compare externalTime σ)]
   congr 1
@@ -685,19 +691,8 @@ theorem externalInsertionStandardToMixedAtomicPositionEquiv_sign
   apply Finset.sum_congr rfl
   intro b _
   by_cases hab : a.val < b.val
-  · have hne : (Sum.inl b : (Fin (2 * E) ⊕ Fin n)) ≠ Sum.inl a :=
-      fun h => (ne_of_lt hab) (congrArg Fin.val (Sum.inl.inj h).symm)
-    have hidx := (orderedExternalInsertionTimedEvents_pairwise externalTime σ).idxOf_lt_iff_of_ne
-      (orderedExternalInsertionTimedEvents_all_mem externalTime σ (.inl b))
-      (orderedExternalInsertionTimedEvents_all_mem externalTime σ (.inl a)) hne
-    have hnot : ¬ b.val ≤ a.val := not_le_of_gt hab
-    have htime :
-        (orderedExternalInsertionTimedEvents externalTime σ).idxOf (.inl b) <
-          (orderedExternalInsertionTimedEvents externalTime σ).idxOf (.inl a) ↔
-          externalTime a < externalTime b := by
-      rw [hidx, externalInsertionTimedEventBeforeOrEqual_iff]
-      simp [externalInsertionTimedEventRank, hnot]
-    simp [externalInsertionTimedEventRank, hab, htime]
+  · simp [externalInsertionTimedEventRank, externalInsertionTimedEventKey,
+      Prod.Lex.toLex_lt_toLex, hab, not_lt_of_gt hab]
   · simp [externalInsertionTimedEventRank, hab]
 
 /-- The fixed flattened diagram position underlying a mixed-time atomic position. -/
