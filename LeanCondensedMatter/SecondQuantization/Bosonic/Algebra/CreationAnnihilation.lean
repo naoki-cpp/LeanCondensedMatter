@@ -27,34 +27,28 @@ variable {Mode : Type*}
 /-- File-local classical decidable equality, kept out of public theorem signatures. -/
 local instance instDecidableEqCreationAnnihilation : DecidableEq Mode := Classical.decEq Mode
 
-/-- Creation on a basis state: `√(n_i + 1) • |n + e_i⟩`. -/
-private noncomputable def createBasis (i : Mode) (n : Occupation Mode) : FockSpace Mode :=
-  (Real.sqrt (n i + 1 : ℝ) : ℂ) • basisState (createOccupation i n)
-
-/-- Annihilation on a basis state, vanishing when mode `i` is unoccupied. -/
-private noncomputable def annihilateBasis (i : Mode) (n : Occupation Mode) : FockSpace Mode :=
-  (Real.sqrt (n i : ℝ) : ℂ) • basisState (removeOccupation i n)
-
 /-- The creation operator at mode `i`. -/
 noncomputable def create (i : Mode) : FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
-  Finsupp.lift (FockSpace Mode) ℂ (Occupation Mode) (createBasis i)
+  Finsupp.lift (FockSpace Mode) ℂ (Occupation Mode) fun n =>
+    (Real.sqrt (n i + 1 : ℝ) : ℂ) • basisState (createOccupation i n)
 
 /-- The annihilation operator at mode `i`. -/
 noncomputable def annihilate (i : Mode) : FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
-  Finsupp.lift (FockSpace Mode) ℂ (Occupation Mode) (annihilateBasis i)
+  Finsupp.lift (FockSpace Mode) ℂ (Occupation Mode) fun n =>
+    (Real.sqrt (n i : ℝ) : ℂ) • basisState (removeOccupation i n)
 
 /-- Creation raises the occupation at mode `i`. -/
 theorem create_basisState_eq (i : Mode) (n : Occupation Mode) :
     create i (basisState n) = (Real.sqrt (n i + 1 : ℝ) : ℂ) • basisState (createOccupation i n) := by
-  change Finsupp.lift _ ℂ _ (createBasis i) (Finsupp.single n 1) = createBasis i n
-  simp [Finsupp.lift_apply, Finsupp.sum_single_index]
+  exact congrFun ((Finsupp.lift (FockSpace Mode) ℂ (Occupation Mode)).symm_apply_apply
+    (fun m => (Real.sqrt (m i + 1 : ℝ) : ℂ) • basisState (createOccupation i m))) n
 
 /-- The factor `√nᵢ` kills the zero-occupation state without a separate branch. -/
 theorem annihilate_basisState_eq (i : Mode) (n : Occupation Mode) :
     annihilate i (basisState n) =
       (Real.sqrt (n i : ℝ) : ℂ) • basisState (removeOccupation i n) := by
-  change Finsupp.lift _ ℂ _ (annihilateBasis i) (Finsupp.single n 1) = annihilateBasis i n
-  simp [Finsupp.lift_apply, Finsupp.sum_single_index]
+  exact congrFun ((Finsupp.lift (FockSpace Mode) ℂ (Occupation Mode)).symm_apply_apply
+    (fun m => (Real.sqrt (m i : ℝ) : ℂ) • basisState (removeOccupation i m))) n
 
 @[simp]
 theorem annihilate_basisState_of_zero {i : Mode} {n : Occupation Mode} (h : n i = 0) :
