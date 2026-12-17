@@ -12,8 +12,7 @@ set_option linter.style.header false
 This module connects the fermionic external-field labels to free imaginary-time evolved creation and
 annihilation operators. It defines time ordering and the scalar exchange and evolution laws for time-labelled fields.
 
-For `τ < τ'`, reordering two odd external fields contributes the fermionic exchange sign through
-`Common.timeOrderedProduct Statistics.fermion`.
+For `τ < τ'`, reordering two odd external fields uses `-1` in the symmetric ordering prescription.
 -/
 
 namespace SecondQuantization
@@ -70,12 +69,12 @@ noncomputable def externalInsertionTimedEventOperator {E n : ℕ}
   | .inl e => externalFieldOperator ε (externalTime e) (externalLabel e)
   | .inr v => Common.interactionPicture (fermionEnergy ε) (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q v)) (σ v)
 
-/-- Fermionic time ordering of two labelled external fields. -/
-noncomputable def timeOrderedExternalFields (ε : Mode → ℝ)
+/-- Time ordering of two odd fields with the symmetric equal-time prescription. -/
+noncomputable def symmetricTimeOrderedExternalFields (ε : Mode → ℝ)
     (A B : Common.FieldLabel Mode) (τA τB : ℝ) :
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  Common.timeOrderedProduct Common.Statistics.fermion
-    (externalFieldOperator ε τA A) (externalFieldOperator ε τB B) τA τB
+  Common.symmetricTimeOrderedProduct (-1) τA τB
+    (externalFieldOperator ε τA A) (externalFieldOperator ε τB B)
 
 /-- The bare creation or annihilation operator represented by an external field label. -/
 noncomputable def bareExternalFieldOperator (label : Common.FieldLabel Mode) :

@@ -367,7 +367,11 @@ consumes these amplitudes for the component interaction-order shuffle factorizat
 and the binary shuffle-integral module consume `Integral` directly, without importing component
 factorization.
 
-`Common.timeOrderedProduct` averages equal-time products as `½(AB + ζ BA)` with exchange sign `ζ`.
+`Common.symmetricTimeOrderedProduct` averages equal-time products as `½(AB + ζ BA)`.
+For homogeneous fermionic operators `ζ = (−1)^(p(A)p(B))`, so bilinears use `+1`
+without assuming that the two operators commute. `Common.stableTimeOrderedProduct`
+keeps `AB` at a tie; it differs from the symmetric product by `½[A,B]_ζ` there
+and agrees at distinct times.
 `Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder` instead sorts the `2 * E` external
 events and `n` interactions by descending time. Ties use ascending external-first rank, even for
 two-point amplitudes (`E = 1`).

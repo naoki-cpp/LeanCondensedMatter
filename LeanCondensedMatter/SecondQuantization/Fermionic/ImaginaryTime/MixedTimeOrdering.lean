@@ -151,19 +151,18 @@ theorem mixedTimeOrderedVertexComp_eq_shiftedDispersion
   rw [externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion,
     externalFieldFamilyChemicalPotentialFactor_twoPoint]
 
-/-- With no interaction vertices, stable ordering agrees with the two-field
-product away from equal times, where the latter instead averages both orders. -/
-theorem mixedTimeOrderedVertexComp_zero_of_ne (ε : Mode → ℝ) (i j : Mode)
-    (q : Fin 0 → QuarticVertexLabel Mode) (σ : Fin 0 → ℝ) {τ τ' : ℝ} (h : τ ≠ τ') :
+/-- With no interaction vertices, the mixed event product is the stable two-field product,
+including at ties. The symmetric convention instead subtracts half the exchange bracket. -/
+theorem mixedTimeOrderedVertexComp_zero (ε : Mode → ℝ) (i j : Mode)
+    (q : Fin 0 → QuarticVertexLabel Mode) (σ : Fin 0 → ℝ) (τ τ' : ℝ) :
     mixedTimeOrderedVertexComp ε i j τ τ' q σ =
-      timeOrderedExternalFields ε (.annihilation i) (.creation j) τ τ' := by
-  rw [timeOrderedExternalFields, externalFieldOperator_annihilation,
-    externalFieldOperator_creation, mixedTimeOrderedVertexComp,
-    externalInsertionMixedTimeOrderedVertexComp, externalInsertionMixedAtomicOrderSign_twoPoint,
-    orderedExternalInsertionTimedEvents_two_zero]
-  rcases lt_or_gt_of_ne h with ht | ht <;>
-    simp [Common.timeOrderedProduct, twoPointExternalOrderSign, ht, not_lt_of_ge ht.le,
-      externalInsertionTimedEventOperator, Module.End.mul_eq_comp, Module.End.one_eq_id]
+      stableTimeOrderedProduct (-1) τ τ'
+        (externalFieldOperator ε τ (.annihilation i)) (externalFieldOperator ε τ' (.creation j)) := by
+  rw [mixedTimeOrderedVertexComp, externalInsertionMixedTimeOrderedVertexComp,
+    externalInsertionMixedAtomicOrderSign_twoPoint, orderedExternalInsertionTimedEvents_two_zero]
+  by_cases h : τ < τ' <;>
+    simp [stableTimeOrderedProduct, twoPointExternalOrderSign, h,
+      externalInsertionTimedEventOperator]
 
 end Fermionic
 end SecondQuantization

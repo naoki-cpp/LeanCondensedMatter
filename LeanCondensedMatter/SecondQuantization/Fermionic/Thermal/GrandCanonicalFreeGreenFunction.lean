@@ -27,7 +27,7 @@ noncomputable def grandCanonicalFreeGreenFunction (ε : Mode → ℝ) (β μ : �
     (i j : Mode) (τ τ' : ℝ) : ℂ :=
   - Common.finiteGibbsExpectation
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
-      (timeOrderedExternalFields ε (.annihilation i) (.creation j) τ τ')
+      (symmetricTimeOrderedExternalFields ε (.annihilation i) (.creation j) τ τ')
 
 /-- The free propagator in the H-picture is δᵢⱼ exp(−εᵢ Δτ) [fᵢ − θ(Δτ)]. -/
 theorem grandCanonicalFreeGreenFunction_eq
@@ -46,12 +46,15 @@ theorem grandCanonicalFreeGreenFunction_eq
     congr 1
     push_cast
     ring
-  rw [grandCanonicalFreeGreenFunction, timeOrderedExternalFields,
+  rw [grandCanonicalFreeGreenFunction, symmetricTimeOrderedExternalFields,
     externalFieldOperator_annihilation, externalFieldOperator_creation,
     imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create,
-    Common.timeOrderedProduct, hphase]
-  split_ifs <;> simp_all only [Common.Statistics.zetaInt_fermion,
-    Int.cast_neg, Int.cast_one, Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul,
-    map_smul, map_add, smul_eq_mul, ite_true, ite_false] <;> ring
+    hphase]
+  rcases lt_trichotomy τ τ' with h | rfl | h <;> first
+  | rw [Common.symmetricTimeOrderedProduct_of_lt _ _ _ h, ite_eq_right h.not_gt, ite_eq_left h]
+  | rw [Common.symmetricTimeOrderedProduct_of_gt _ _ _ h, ite_eq_left h]
+  | simp only [Common.symmetricTimeOrderedProduct_self_time, lt_irrefl, ite_false]
+  all_goals split_ifs <;> simp_all only [Module.End.mul_eq_comp, LinearMap.smul_comp,
+    LinearMap.comp_smul, map_smul, map_add, smul_eq_mul, ite_true, ite_false] <;> ring
 
 end SecondQuantization.Fermionic

@@ -801,8 +801,8 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Scope and assumptions:** With grand-canonical weights, the two opposite phases cancel for a neutral bilinear bubble, not for a single charged line. The symmetric equal-time prescription is a separate convention.
 
 - **Kugler, Lee and von Delft.** [Multipoint correlation functions: spectral representation and numerical evaluation](https://arxiv.org/abs/2101.00707).
-  - **Basis and significance:** Eqs. (17), (32)–(34) organize multipoint correlators by time sectors and permutation signs, motivating stable ordering and coincident-time conventions.
-  - **Scope and assumptions:** Elementary odd operators and even composite insertions have different parity rules.
+  - **Basis and significance:** Eqs. (17), (32)–(34) organize multipoint correlators by strict time order and attach a minus sign to each transposition of two odd fields.
+  - **Scope and assumptions:** An even composite does not pick up that sign but need not commute. The time-sector expansion does not fix the pointwise equal-time prescription.
 
 - **Ruskai.** [Inequalities for Quantum Entropy: A Review with Conditions for Equality](https://arxiv.org/abs/quant-ph/0205064).
   - **Basis and significance:** Section 3.1, Theorem 3, Eq. (16), gives Klein's inequality and equality conditions, motivating strict convexity in the Gibbs entropy argument.
