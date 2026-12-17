@@ -257,12 +257,7 @@ theorem ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmpl
       (fun a => (fields order 0 a).label) (fun a σ => (fields order σ a).time) htime
   · intro σ
     have he : (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ).trans legEquiv.symm =
-        externalInsertionMixedTimeAmbientPositionEquiv externalTime σ := by
-      apply Equiv.ext
-      intro j
-      apply legEquiv.injective
-      change legEquiv (legEquiv.symm (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ j)) = _
-      rw [Equiv.apply_symm_apply, externalInsertionLegEquiv_mixedTimeAmbientPositionEquiv]
+        externalInsertionMixedTimeAmbientPositionEquiv externalTime σ := rfl
     have hsign := externalInsertionMixedAtomicOrderSign_eq_of_externalTimes externalTime
       (0 : Fin n → ℝ) σ
     simp only [ExternalInsertionWickDiagram.dysonFixedTimeAmplitude,
