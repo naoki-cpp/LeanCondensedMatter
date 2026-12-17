@@ -164,5 +164,27 @@ theorem mixedTimeOrderedVertexComp_zero (ε : Mode → ℝ) (i j : Mode)
     simp [stableTimeOrderedProduct, twoPointExternalOrderSign, h,
       externalInsertionTimedEventOperator]
 
+/-- The stable two-point ordering retains half the CAR contact term at a tie in the same
+mode. There is no correction at distinct times or between distinct modes. -/
+theorem mixedTimeOrderedVertexComp_zero_eq_symmetric_add_contact (ε : Mode → ℝ) (i j : Mode) (τ τ' : ℝ)
+    (q : Fin 0 → QuarticVertexLabel Mode) (σ : Fin 0 → ℝ) :
+    mixedTimeOrderedVertexComp ε i j τ τ' q σ =
+      symmetricTimeOrderedExternalFields ε (.annihilation i) (.creation j) τ τ' +
+        if τ = τ' ∧ i = j then (2⁻¹ : ℂ) • LinearMap.id else 0 := by
+  rw [mixedTimeOrderedVertexComp_zero, stableTimeOrderedProduct_eq_symmetric_add,
+    symmetricTimeOrderedExternalFields]
+  congr 1
+  by_cases h : τ = τ'
+  · subst τ'
+    have hc := qCommutator_timedFieldOperator ε ⟨τ, .annihilation i⟩ ⟨τ, .creation j⟩
+    simp only [Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, timedFieldOperator] at hc
+    simp only [ite_true, hc, true_and]
+    by_cases hij : i = j
+    · subst j
+      simp [timedFieldCommutatorCoeff, FieldLabel.exchangeValue,
+        FieldLabel.energyShift, mul_neg, ← Complex.exp_add]
+    · simp [timedFieldCommutatorCoeff, FieldLabel.exchangeValue, hij]
+  · simp [h]
+
 end Fermionic
 end SecondQuantization
