@@ -793,8 +793,8 @@ noncomputable def externalInsertionMixedTimeAmbientPositionEquiv {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     Fin (2 * (2 * n + E)) ≃
       Fin (2 * (2 * (Finset.univ : Finset (Fin n)).card + E)) :=
-  (externalInsertionStandardToMixedAtomicPositionEquiv externalTime σ).symm.trans
-    (finCongr (by simp))
+  (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ).trans
+    (externalInsertionLegEquiv E (Finset.univ : Finset (Fin n))).symm
 
 /-- Unflattening the fixed ambient position underlying a mixed position recovers the canonical leg
 identity stored at that mixed position. -/
@@ -804,14 +804,7 @@ theorem externalInsertionLegEquiv_mixedTimeAmbientPositionEquiv {E n : ℕ}
     externalInsertionLegEquiv E (Finset.univ : Finset (Fin n))
         (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ p) =
       externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ p := by
-  unfold externalInsertionMixedTimeAmbientPositionEquiv
-    externalInsertionStandardToMixedAtomicPositionEquiv
-  rw [← (externalInsertionLegEquiv E (Finset.univ : Finset (Fin n))).apply_symm_apply
-    (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ p)]
-  apply congrArg (externalInsertionLegEquiv E (Finset.univ : Finset (Fin n)))
-  apply Fin.ext
-  rfl
-
+  exact Equiv.apply_symm_apply _ _
 
 /-- Converting the mixed position of a canonical leg back to fixed order recovers
 its flattened diagram position. -/
