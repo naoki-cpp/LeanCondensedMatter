@@ -370,7 +370,7 @@ quartic interactions and keeps the chemical-potential factor of the physical fie
   component assemblies to express the remaining diagram series as a signed partition sum.
   `LinkedCluster.SourceCumulants` combines physical-H transport with vacuum cancellation
   and performs Koszul-signed inversion on selected external subsets for any real `μ`. The inversion
-  assumes `0 ≤ β` when the selected support has at least four elements. The empty
+  assumes `0 ≤ β` only for even selected supports of size at least four. The empty
   subset has moment one and connected contribution zero.
 - `Fermionic.Diagrammatics.TwoPoint` specializes the same quartic series to two external
   fields. Partition normalization equals the connected two-point series for `0 ≤ β`;

@@ -47,8 +47,8 @@ end
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {E : ℕ}
 
 /-- Physical, vacuum-normalized moment assigned to an external subset.
-For odd subsets the operator expectation vanishes by fermion parity; for the
-empty subset the normalized moment is one. -/
+The odd-subset branch is set to zero by the fermion-parity convention; the
+empty normalized moment is one. -/
 noncomputable def externalSubsetMomentSeries
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
@@ -234,25 +234,17 @@ theorem externalSubsetSignedConnectedMomentSeries_eq_zero_of_odd
   unfold externalSubsetSignedConnectedMomentSeries Finpartition.weightedPartitionSum
   apply Finset.sum_eq_zero
   intro π _
-  obtain ⟨B, hB, hBodd⟩ : ∃ B ∈ π.parts, ¬ Even B.card := by
-    by_contra! h
-    apply hodd
-    rw [← π.sum_card_parts]
-    exact Finset.even_sum (s := π.parts)
-      (fun B : Finset (Fin (2 * E)) => B.card) h
-  rw [Finpartition.partitionProduct,
-    Finset.prod_eq_zero hB
-      (externalSubsetSeries_eq_zero_of_odd ε β g labels times B hBodd).2,
-    mul_zero]
+  exact mul_eq_zero_of_right _ (Finpartition.partitionProduct_eq_zero_of_odd π _ hodd
+    (fun B _ h => (externalSubsetSeries_eq_zero_of_odd ε β g labels times B h).2))
 
-/-- Koszul-signed partition expansion on the selected support. Only four or more
+/-- Koszul-signed partition expansion on the selected support. Only an even support of four or more
 slots can require factorization into distinct nonempty even blocks. With two
 slots, every vacuum-free diagram connects the pair, for any real `β`. -/
 theorem externalSubsetMomentSeries_eq_signedConnected
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
-    (S : Finset (Fin (2 * E))) (hβ : 4 ≤ S.card → 0 ≤ β) :
+    (S : Finset (Fin (2 * E))) (hβ : 4 ≤ S.card ∧ Even S.card → 0 ≤ β) :
     externalSubsetMomentSeries ε β g labels times S =
       externalSubsetSignedConnectedMomentSeries ε β g labels times S := by
   rcases eq_or_ne S ∅ with rfl | hS
@@ -260,7 +252,7 @@ theorem externalSubsetMomentSeries_eq_signedConnected
   by_cases heven : Even S.card
   · by_cases hlarge : 4 ≤ S.card
     · exact externalSubsetMomentSeries_eq_signedConnected_nonempty_even
-        ε β (hβ hlarge) g labels times S hS heven
+        ε β (hβ ⟨hlarge, heven⟩) g labels times S hS heven
     have hcard : S.card = 2 := by
       have hpos := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hS)
       obtain ⟨k, hk⟩ := heven
@@ -283,22 +275,26 @@ theorem externalSubsetMomentSeries_eq_signedConnected
       externalSubsetSignedConnectedMomentSeries_eq_zero_of_odd ε β g labels times S heven]
 
 /-- Signed moment inversion selects connected diagrams using only subsets of
-`S`. No inverse-temperature sign condition is needed on a pair, even inside
-a larger external family. -/
+`S`. There is no sign condition on inverse temperature for a pair or any odd
+support, even inside a larger external family. -/
 theorem externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
-    (S : Finset (Fin (2 * E))) (hβ : 4 ≤ S.card → 0 ≤ β) :
+    (S : Finset (Fin (2 * E))) (hβ : 4 ≤ S.card ∧ Even S.card → 0 ≤ β) :
     externalSubsetSourceCumulantSeries
         (externalSubsetMomentSeries ε β g labels times) S =
       externalSubsetConnectedDiagramSeries ε β g labels times S := by
   unfold externalSubsetSourceCumulantSeries
-  exact Finpartition.weightedCumulantFromMoment_eq_of_moment_eq
-    (fun _ π => PowerSeries.C (externalPartitionSourceSign π)) _ _ S
-    (fun T _ _ => by simp [externalPartitionSourceSign_top]) (by simp)
-    (fun T hT _ => externalSubsetMomentSeries_eq_signedConnected ε β g labels times T
-      (fun h => hβ (h.trans (Finset.card_le_card hT))))
+  by_cases he : Even S.card
+  · exact Finpartition.weightedCumulantFromMoment_eq_of_moment_eq
+      (fun _ π => PowerSeries.C (externalPartitionSourceSign π)) _ _ S
+      (fun T _ _ => by simp [externalPartitionSourceSign_top]) (by simp)
+      (fun T hT _ => externalSubsetMomentSeries_eq_signedConnected ε β g labels times T
+        (fun h => hβ ⟨h.1.trans (Finset.card_le_card hT), he⟩))
+  · exact (Finpartition.weightedCumulantFromMoment_eq_zero_of_odd _ _
+      (fun T h => (externalSubsetSeries_eq_zero_of_odd ε β g labels times T h).1) S he).trans
+      (externalSubsetSeries_eq_zero_of_odd ε β g labels times S he).2.symm
 
 /-- Vacuum-normalized source moment at physical dispersion ε and chemical potential μ.
 The effective-dispersion diagram series is multiplied by exactly the product of
@@ -401,7 +397,7 @@ theorem grandCanonicalExternalSubsetMomentSeries_eq_signedConnected
     (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
-    (S : Finset (Fin (2 * E))) (hβ : 4 ≤ S.card → 0 ≤ β) :
+    (S : Finset (Fin (2 * E))) (hβ : 4 ≤ S.card ∧ Even S.card → 0 ≤ β) :
     grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S =
       Finpartition.weightedPartitionSum
         (fun _ π => PowerSeries.C (externalPartitionSourceSign π))
@@ -417,7 +413,7 @@ theorem grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeri
     (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
-    (S : Finset (Fin (2 * E))) (hβ : 4 ≤ S.card → 0 ≤ β) :
+    (S : Finset (Fin (2 * E))) (hβ : 4 ≤ S.card ∧ Even S.card → 0 ≤ β) :
     externalSubsetSourceCumulantSeries
         (grandCanonicalExternalSubsetMomentSeries ε β μ g labels times) S =
       grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times S := by
