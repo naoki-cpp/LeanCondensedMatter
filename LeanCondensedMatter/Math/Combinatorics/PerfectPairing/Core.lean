@@ -500,33 +500,26 @@ variable
     (positionEquiv : (Σ B, β B) ≃ α)
     (hpartner : ∀ B p, global.partner (positionEquiv ⟨B, p⟩) =
       positionEquiv ⟨B, (componentPairing B).partner p⟩)
-    (hmono : ∀ B, StrictMono (fun p => positionEquiv ⟨B, p⟩))
 
-/-- If positions preserve partner and order on each fiber, send the two endpoints of each
-component pair directly to the global pairing. The first endpoint identifies its component. -/
+/-- Component edges are unordered: a partner-preserving relabeling identifies them even when it
+reverses endpoints. Only their normalized representatives use the ambient order (cf. Eisenkölbl,
+Ishikawa & Zeng, arXiv:1311.6691, conventions before Theorem 1). -/
 noncomputable def PairingOn.normalizedPairSigmaEquiv :
     (Σ B, (componentPairing B).NormalizedPair) ≃ global.NormalizedPair :=
-  let e B := OrderEmbedding.ofStrictMono _ (hmono B)
-  let E B := (componentPairing B).normalizedPairEmbedding global (e B) (hpartner B)
-  Equiv.ofBijective (fun p : Σ B, (componentPairing B).NormalizedPair => E p.1 p.2) <| by
-    constructor
-    · rintro ⟨B, p⟩ ⟨C, q⟩ hpq
-      have h : positionEquiv ⟨B, p.1.1⟩ = positionEquiv ⟨C, q.1.1⟩ :=
-        congrArg (fun x : global.NormalizedPair => x.1.1) hpq
-      obtain rfl : B = C := congrArg Sigma.fst (positionEquiv.injective h)
-      exact congrArg (Sigma.mk B) ((E B).injective hpq)
-    · intro p
-      obtain ⟨⟨B, x⟩, hx⟩ := positionEquiv.surjective p.1.1
-      obtain ⟨q, hq⟩ := (componentPairing B).exists_normalizedPairEmbedding_eq_of_firstEndpoint
-        global (e B) (hpartner B) p ⟨x, hx⟩
-      exact ⟨⟨B, q⟩, hq⟩
+  global.normalizedPairEquivOfEndpointEquiv
+    (((Equiv.sigmaProdDistrib (fun B => (componentPairing B).NormalizedPair) (Fin 2)).trans
+      (Equiv.sigmaCongrRight fun B => (componentPairing B).pairEndpointEquiv)).trans positionEquiv)
+    (fun ⟨B, pr⟩ => (componentPairing B).partner_map_normalizedPair global
+      (fun p => positionEquiv ⟨B, p⟩) (hpartner B) pr)
 
-/-- The increasing component equivalence maps both normalized endpoints directly. -/
+/-- Direct endpoint transport requires order only on this pair, not on its whole component. -/
 theorem PairingOn.normalizedPairSigmaEquiv_apply
-    (B : ι) (pr : (componentPairing B).NormalizedPair) :
-    (global.normalizedPairSigmaEquiv componentPairing positionEquiv hpartner hmono ⟨B, pr⟩).1 =
-      (positionEquiv ⟨B, pr.1.1⟩, positionEquiv ⟨B, pr.1.2⟩) :=
-  (rfl)
+    (B : ι) (pr : (componentPairing B).NormalizedPair)
+    (horder : positionEquiv ⟨B, pr.1.1⟩ < positionEquiv ⟨B, pr.1.2⟩) :
+    (global.normalizedPairSigmaEquiv componentPairing positionEquiv hpartner ⟨B, pr⟩).1 =
+      (positionEquiv ⟨B, pr.1.1⟩, positionEquiv ⟨B, pr.1.2⟩) := by
+  rw [PairingOn.normalizedPairSigmaEquiv, PairingOn.normalizedPairEquivOfEndpointEquiv_apply]
+  exact ite_eq_left horder
 
 end ComponentDecomposition
 

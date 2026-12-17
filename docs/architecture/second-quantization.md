@@ -322,9 +322,9 @@ remain in the pairing. Both the external-only and full-leg shuffles use
 The support split separates the pure-vacuum components into a `VertexDiagram` of the
 same even valence on the complementary slots. The vacuum-free diagram keeps the original
 external labels. Mixed-time transport standardizes each component's interaction slots
-and gives the relative permutation between fixed and mixed-time shuffles. Its increasing local embeddings preserve pair partners, so
-`PairingOn.normalizedPairSigmaEquiv` identifies local normalized pairs with ambient
-pairs without reversing their endpoints.
+and gives the relative permutation between fixed and mixed-time shuffles.
+`PairingOn.normalizedPairSigmaEquiv` needs only partner preservation to identify the pairs;
+monotonicity of the mixed shuffle on each component additionally preserves their endpoint order.
 
 `PairingOn.IsBridgeFreeOn` is the mathematical cut predicate. Cutting a selected partner
 pair does not cut the other contractions between those vertices.
