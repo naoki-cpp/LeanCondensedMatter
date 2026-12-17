@@ -1,3 +1,4 @@
+import Mathlib.Order.Fin.Tuple
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -236,18 +237,6 @@ namespace intervalIntegral
 
 open MeasureTheory
 
-/-- Prepending a value above a strictly decreasing family keeps it strictly decreasing. -/
-private theorem strictAnti_cons {m : ℕ} {τ₀ : ℝ} {rest : Fin m → ℝ}
-    (hrest : StrictAnti rest) (hb : ∀ i, rest i < τ₀) : StrictAnti (Fin.cons τ₀ rest) := by
-  intro a b hab
-  rcases Fin.eq_zero_or_eq_succ a with rfl | ⟨i, rfl⟩ <;>
-    rcases Fin.eq_zero_or_eq_succ b with rfl | ⟨j, rfl⟩
-  · exact absurd hab (lt_irrefl _)
-  · simpa using hb j
-  · exact absurd hab (Fin.not_lt_zero _)
-  · simp only [Fin.cons_succ]
-    exact hrest (Fin.succ_lt_succ_iff.mp hab)
-
 /-- **Only strictly decreasing assignments matter.** Two integrands that agree on every strictly
 decreasing assignment bounded by `β` have the same ordered-simplex integral. -/
 theorem orderedSimplexIntegral_congr_of_strictAnti :
@@ -272,7 +261,7 @@ theorem orderedSimplexIntegral_congr_of_strictAnti :
         exact ⟨hmem.1, hmem.2⟩
       have hlt : τ₀ < β := lt_of_le_of_ne hmem'.2 hτ₀
       refine ih τ₀ (le_of_lt hmem'.1) _ _ fun rest hanti hbound => ?_
-      refine h (Fin.cons τ₀ rest) (strictAnti_cons hanti hbound) fun i => ?_
+      refine h (Fin.cons τ₀ rest) ((Fin.strictMono_cons (α := ℝᵒᵈ)).2 ⟨hbound, hanti⟩) fun i => ?_
       rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨j, rfl⟩
       · simpa using hlt
       · simpa using lt_trans (hbound j) hlt
