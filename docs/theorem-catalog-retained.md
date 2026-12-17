@@ -916,7 +916,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.sign_relative_eq_pow_orderedFamilyInversions` — Splits the sign into within-block and between-block factors assuming only ordered source blocks, with no order required on the target or local slots.
 - `Combinatorics.sum_familyShuffles_eq_sum_fixedSizeOwners` — Reindexes arbitrary weights over monotone shuffles as a sum over assignments with specified fiber sizes.
 - `Combinatorics.sum_leftSlotSet` — Reindexes sums over fixed-cardinality supports by order-preserving shuffles for arbitrary additive commutative monoids.
-- `Combinatorics.sum_order_orderedSimplexIntegral_eq_mul_prod_sum_familyOrders` — Factors integrated weights over arbitrary finite fiber orders, allowing empty fibers and fixed external times in the integrands.
+- `Combinatorics.FamilySlotShuffleTo.sum_integral_eq_mul_prod` — Interleaving fixed local orders gives the product of their simplex integrals, with a common scalar and possibly empty blocks. No sum over local orders or factorial normalization is needed.
 - `Dyson.coeff_one` — Fixes the negative interaction integral as the first coefficient before inserting a scalar coupling.
 - `Dyson.coeff_zero` — Canonical normalization of the uncoupled zeroth Dyson coefficient to the algebra unit at every time.
 - `Dyson.continuous_coeff` — Continuity holds at every finite order without a completeness assumption or a global interaction bound.
