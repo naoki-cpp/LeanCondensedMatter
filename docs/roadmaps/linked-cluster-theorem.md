@@ -8,7 +8,7 @@ formulas. The external source cumulants and bosonic logarithm are formal in the 
 For finitely many linearly ordered fermionic modes, let `Z` be
 [`Common.dysonTraceSeries`](../../LeanCondensedMatter/SecondQuantization/Common/Perturbation/DysonTraceSeries.lean)
 normalized by its nonzero constant coefficient.
-For real `β`, complex couplings and `n > 0`,
+For real `β`, complex couplings and every `n ≥ 0`,
 [`factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/Theorem.lean)
 identifies `n! [λⁿ] log Z` with the sum over connected labelled `n`-vertex Wick diagrams.
 The finite interaction family allows label-dependent even widths. Evenness implies
@@ -17,7 +17,8 @@ neither particle-number conservation nor self-adjointness.
 [`dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/DysonDiagramExpansion/Reindexing.lean)
 supplies the common moment identity. The public theorem uses replica counting;
 the [independent inversion proof](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/Inversion.lean)
-is a checked example that also covers order zero.
+is a checked example. At order zero both give zero: the normalized series starts at one
+and there is no connected diagram on the empty vertex set.
 
 ### Analytic log-partition theorem
 
@@ -26,7 +27,7 @@ For the same vertices and `0 ≤ β`, write `H(λ) = H₀ + λV` and
 matches derivatives at zero of the principal logarithm of `Q(λ)/Q(0)` to the
 factorial-weighted formal coefficients.
 [`iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/Analytic.lean)
-therefore gives the same diagram sum for `n > 0`. This does not assert a global
+therefore gives the same diagram sum at every order. This does not assert a global
 analytic logarithm. Hermiticity of `V` is a separate physical requirement at real coupling.
 
 ## Analytic thermal insertion traces
@@ -138,7 +139,8 @@ at order `n` evaluates at natural `N` to `n! [Xⁿ] Z^N` for unit-constant `Z`.
 with [`Finpartition.replicaPolynomial`](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/Replica.lean):
 a partition with `b` blocks contributes `N^b` times its block product.
 For nonempty support, `Finpartition.replicaPolynomial_coeff_one` selects the single
-block. This proves `Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica`
+block. The empty partition has zero blocks and weight one, so it normalizes the moment
+series and contributes no linear term. This proves `Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica`
 without analytic continuation in `N` ([White, §3, (33)–(34)](https://arxiv.org/pdf/1507.02167#page=17)).
 The [source topology rules](../../scripts/architecture/source_topology.json)
 keep the replica and inversion proof imports independent.

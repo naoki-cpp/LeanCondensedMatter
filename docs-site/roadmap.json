@@ -417,7 +417,7 @@
     },
     {
       "id": "R019",
-      "title": "Replica proof of the connected formula (R018): positive orders, characteristic-zero fields",
+      "title": "Replica proof of the connected formula (R018): all orders, characteristic-zero fields",
       "tracks": [
         "B",
         "C",
@@ -808,7 +808,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Finite families of even-leg vertices: positive-order formal coefficients for all real β and derivatives at zero coupling for β ≥ 0"
+          "scope": "Finite families of even-leg vertices: all formal coefficients for real β and all derivatives at zero coupling for β ≥ 0"
         }
       ],
       "details": {

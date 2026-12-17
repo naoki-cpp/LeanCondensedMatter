@@ -38,13 +38,15 @@ theorem egfCoeff_logOf_eq_cumulantFromMoment
 /-- If the EGF coefficients are the object moments, the labelled connected contribution is
 the EGF coefficient of the formal logarithm. -/
 theorem factorial_mul_coeff_logOf_eq_connectedContribution
-    {Z : PowerSeries R} (hZ : PowerSeries.constantCoeff Z = 1)
+    {Z : PowerSeries R}
     {α : Type*} [DecidableEq α]
     {D : ConnectedDecomposition α} (W : MultiplicativeWeight D R)
     (hMoment : ∀ T : Finset α, egfCoeff Z T.card = W.objectMoment T)
     {s : Finset α} :
     (s.card.factorial : R) * PowerSeries.coeff s.card (PowerSeries.logOf Z) =
       W.connectedContribution s := by
+  have hZ : constantCoeff Z = 1 := by
+    simpa [egfCoeff, coeff_zero_eq_constantCoeff, W.objectMoment_eq_momentFromCumulant] using hMoment ∅
   refine (egfCoeff_logOf_eq_cumulantFromMoment hZ s).trans ?_
   rw [funext hMoment]
   exact W.cumulantFromMoment_objectMoment_eq_connectedContribution

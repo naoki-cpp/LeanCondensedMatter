@@ -42,5 +42,5 @@ combining the analytic/formal bridge
 ```
 
 with these formal identities; the [analytic linked-cluster theorem](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/Analytic.lean)
-uses this bridge at every nonzero order. The logarithm here is the local analytic logarithm near
+uses this bridge at every order. The logarithm here is the local analytic logarithm near
 zero coupling, not a claim of convergence of the connected series at unit coupling.

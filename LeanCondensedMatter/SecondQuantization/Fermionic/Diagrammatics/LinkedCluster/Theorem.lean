@@ -19,30 +19,26 @@ namespace Fermionic
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
-/-- For nonzero order, the formal logarithm of `Z/Z₀` selects connected fermionic vacuum
+/-- The formal logarithm of `Z/Z₀` selects connected fermionic vacuum
 diagrams. The vertices are labelled, hence the factor `n!` on the coefficient. -/
 theorem factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude
     {Label : Type*} [Fintype Label] {width : Label → ℕ}
     (heven : ∀ a, 2 ∣ width a)
     (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
     (ε : Mode → ℝ) (β : ℝ) (g : Label → ℂ)
-    (n : ℕ) (hn : n ≠ 0) :
+    (n : ℕ) :
     (n.factorial : ℂ) *
         PowerSeries.coeff n
           (PowerSeries.logOf (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g)))) =
       ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
         (Finset.univ : Finset (Fin n)) // d.IsConnected},
         wickDiagramAmplitude legs ε β g d.1 := by
-  have huniv : (Finset.univ : Finset (Fin n)) ≠ ∅ :=
-    (Finset.univ_nonempty_iff.mpr ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩).ne_empty
   let W := wickDiagramMultiplicativeWeight (N := n) heven legs ε β g
   change _ = W.connectedContribution (Finset.univ : Finset (Fin n))
   simpa only [Finset.card_univ, Fintype.card_fin] using
     (Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica
-      (PowerSeries.constantCoeff_normalizeByConstantCoeff
-        (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy ε) β
-          (Common.fieldInteractionOn Finset.univ create annihilate legs g)))
-      W (dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment heven legs ε β g) huniv)
+      W (dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment heven legs ε β g)
+      (s := (Finset.univ : Finset (Fin n))))
 
 end Fermionic
 end SecondQuantization

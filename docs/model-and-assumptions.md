@@ -126,15 +126,15 @@ SecondQuantization.Fermionic.
   partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDysonSeries
 ```
 
-The first two allow finite families of even-width vertices. At positive orders
+The first two allow finite families of even-width vertices. At every order
 the formal log coefficients apply for any real `β`; the matching derivatives
 at zero coupling require `β ≥ 0`. The third uses number-conserving quartic
 vertices and `β ≥ 0`. It divides the two-field series by the normalized
 zero-field series; this does not put the thermal state in the vacuum.
 
 The statistics-independent moment boundary compares `PowerSeries.egfCoeff Z S.card` directly
-with `W.objectMoment S` for a `Combinatorics.MultiplicativeWeight` and a unit-constant formal
-series `Z`. The zero-source linked-cluster theorem uses this coefficient identity. Finite-mode fermionic external-subset moments and connected source cumulants
+with `W.objectMoment S` for a `Combinatorics.MultiplicativeWeight` and a formal series `Z`.
+The empty set already forces `Z(0) = 1`. Finite-mode fermionic external-subset moments and connected source cumulants
 are formal Dyson series, with Koszul-signed partition weights. The arbitrary-external
 physical-H connected identity assumes `0 ≤ β` and allows arbitrary real `μ`; see the
 [linked-cluster roadmap](roadmaps/linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants).

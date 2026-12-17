@@ -201,12 +201,14 @@ private theorem partialBellCoeff_succ_succ
 is exactly the finite-set replica polynomial.  This is the algebraic bridge between the two replica
 constructions and uses no moment-cumulant inversion. -/
 theorem replicaCoeffPolynomial_eq_replicaPolynomial
-    {Z : PowerSeries R} (hZ : constantCoeff Z = 1)
+    {Z : PowerSeries R}
     (κ : Finset α → R) (s : Finset α)
     (hMoment : ∀ T : Finset α, egfCoeff Z T.card = Finpartition.momentFromCumulant κ T) :
     PowerSeries.replicaCoeffPolynomial Z s.card =
       Finpartition.replicaPolynomial κ s := by
   classical
+  have hZ : constantCoeff Z = 1 := by
+    simpa [egfCoeff, coeff_zero_eq_constantCoeff] using hMoment ∅
   rw [PowerSeries.replicaCoeffPolynomial,
     Finpartition.replicaPolynomial_eq_sum_descPochhammer_stirling]
   apply Finset.sum_congr rfl
@@ -223,17 +225,21 @@ theorem replicaCoeffPolynomial_eq_replicaPolynomial
     simp [partialBellCoeff, egfCoeff]
   · exact partialBellCoeff_succ_succ Z
 
-/-- For nonempty support the EGF coefficient of the formal logarithm is the labelled
+/-- The EGF coefficient of the formal logarithm is the labelled
 connected contribution, by replica counting without cumulant inversion. -/
 theorem factorial_mul_coeff_logOf_eq_connectedContribution_replica
-    {Z : PowerSeries R} (hZ : constantCoeff Z = 1)
+    {Z : PowerSeries R}
     {D : ConnectedDecomposition α} (W : MultiplicativeWeight D R)
     (hMoment : ∀ T : Finset α, egfCoeff Z T.card = W.objectMoment T)
-    {s : Finset α} (hs : s ≠ ∅) :
+    {s : Finset α} :
     (s.card.factorial : R) * coeff s.card (logOf Z) =
       W.connectedContribution s := by
+  have hZ : constantCoeff Z = 1 := by
+    simpa [egfCoeff, coeff_zero_eq_constantCoeff, W.objectMoment_eq_momentFromCumulant] using hMoment ∅
+  obtain rfl | hs := eq_or_ne s ∅
+  · simp [coeff_zero_eq_constantCoeff, constantCoeff_logOf hZ]
   refine (PowerSeries.replicaCoeffPolynomial_coeff_one hZ s.card).symm.trans ?_
-  rw [replicaCoeffPolynomial_eq_replicaPolynomial hZ W.connectedContribution s
+  rw [replicaCoeffPolynomial_eq_replicaPolynomial W.connectedContribution s
       (fun T => (hMoment T).trans (W.objectMoment_eq_momentFromCumulant T))]
   exact Finpartition.replicaPolynomial_coeff_one W.connectedContribution hs
 
