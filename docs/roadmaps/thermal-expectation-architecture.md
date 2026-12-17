@@ -136,7 +136,11 @@ is half the signed exchange bracket at the tie and zero away from it
 (`stableTimeOrderedProduct_eq_symmetric_add`). Thermal boundary shifts relate matching
 one-sided values, not the symmetric equal-time value to an endpoint.
 
-For `β > 0` and `exp(iνβ) = 1`,
+The fixed-order covariance of `A(τ) B(0)` has the weight `fᵢ(1 − fⱼ)` for every real `τ`,
+including zero ([Schönhammer, Eqs. (24), (32)](https://arxiv.org/pdf/1707.05111#page=3)).
+Only the factorization into two time-ordered Green functions needs strict ordering.
+At periodic frequency `exp(iνβ) = 1`, for the oriented interval from zero to `β`
+(the physical Matsubara interval has `β > 0`),
 `integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode`
 gives the finite connected bubble as the Lehmann response at `iν` plus
 `β C` **only at** `ν = 0`. Here `C = ∑_{εᵢ=εⱼ} Aᵢⱼ Bⱼᵢ fᵢ(1 − fⱼ)`
