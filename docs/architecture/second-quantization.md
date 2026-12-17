@@ -376,10 +376,11 @@ and agrees at distinct times.
 events and `n` interactions by descending time. Ties use ascending external-first rank, even for
 two-point amplitudes (`E = 1`).
 
-Common expands events into atomic legs. `orderedExternalInsertionLegField` assigns a `TimedField`
-to each canonical leg. `externalInsertionMixedTimeOrderedAtomicFieldFamily` reads these fields
-by mapping each mixed-time position back to its canonical leg. The fermionic layer supplies the
-exchange signs and thermal contractions.
+The [canonical leg order](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/Core/LegOrder.lean)
+is independent of pairings and diagram graphs. `orderedExternalInsertionLegField` assigns a
+`TimedField` to each canonical leg, and the mixed-time equivalence reads these fields in event order.
+Its fibers are Borel, including at ties. A frozen order transports the fermionic pairing and
+selects a continuous integrand branch; the actual interaction times still enter its contractions.
 
 `componentDiagramLeg` embeds its local flattened legs back into the ambient fixed enumeration, and
 its partner-transport theorem states that this embedding intertwines the restricted and ambient

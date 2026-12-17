@@ -413,25 +413,6 @@ theorem MeasurableLocallyBounded.finCons {n : ℕ}
   exact hC _ (finCons_mem_orderedSimplexTimeCube
     (le_max_left R |t|) (le_max_right R |t|) hrest)
 
-/-- Pick a representative of a finite-dimensional signature fiber when it is inhabited.
-Unrealized fibers use the zero time assignment. -/
-noncomputable def finiteSignatureBase {n : ℕ} {ι : Type*}
-    (signature : (Fin n → ℝ) → ι) (s : ι) : Fin n → ℝ := by
-  classical
-  exact if h : ∃ σ : Fin n → ℝ, signature σ = s then
-    Classical.choose h
-  else
-    0
-
-/-- Every assignment shares its signature with the representative of its own fiber. -/
-theorem finiteSignatureBase_signature_eq {n : ℕ} {ι : Type*}
-    (signature : (Fin n → ℝ) → ι) (σ : Fin n → ℝ) :
-    signature (finiteSignatureBase signature (signature σ)) = signature σ := by
-  classical
-  have h : ∃ σ' : Fin n → ℝ, signature σ' = signature σ := ⟨σ, rfl⟩
-  simp only [finiteSignatureBase, dite_eq_left h]
-  exact Classical.choose_spec h
-
 /-- A finite measurable signature selects one of finitely many continuous branches
 measurably, without assuming continuity across signature boundaries. -/
 theorem measurable_of_finite_continuous_signature
