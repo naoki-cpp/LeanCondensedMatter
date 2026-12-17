@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct
-import LeanCondensedMatter.Math.Combinatorics.SetPartition.ReachabilityPartition
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Finset.Sum
@@ -161,7 +161,6 @@ theorem hasNoVacuumComponent_iff_reachable_internal (G : SimpleGraph (External �
     HasNoVacuumComponent G ↔ ∀ i : Internal, ∃ e : External, G.Reachable (.inl e) (.inr i) := by
   rw [HasNoVacuumComponent, G.surjective_componentMk_comp_iff]
   exact ⟨fun h i => h (.inr i), fun h => Sum.rec (fun e => ⟨e, .refl _⟩) h⟩
-
 
 section Finite
 

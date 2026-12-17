@@ -12,6 +12,17 @@ transport are also recorded here independently of graphs.
 
 namespace Finpartition
 
+open Classical in
+/-- Partition a finite domain by equality of its images. -/
+noncomputable def fibers {ι α : Type*} [Fintype ι] [DecidableEq ι] (f : ι → α) :
+    Finpartition (Finset.univ : Finset ι) :=
+  ofSetoid (Setoid.ker f)
+
+theorem mem_fibers_part {ι α : Type*} [Fintype ι] [DecidableEq ι] (f : ι → α) (a b : ι) :
+    b ∈ (fibers f).part a ↔ f a = f b := by
+  classical
+  exact mem_part_ofSetoid_iff_rel
+
 /-- A finite set partition has one block exactly when its block family is the singleton support. -/
 theorem parts_card_eq_one_iff_parts_eq_singleton {α : Type*} [DecidableEq α]
     {s : Finset α} (π : Finpartition s) : π.parts.card = 1 ↔ π.parts = {s} := by

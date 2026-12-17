@@ -97,36 +97,23 @@ private theorem componentMixedSlotEquiv_apply
           (timeOrderedLegEquiv
             (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) p)) := by
   let T := interactionSector B.1
-  have hfixed (leg : Fin (2 * d.externalPairCount B) ⊕ (Fin T.card × Fin 4)) :
-      (FiniteIndex.singletonBlockUnivEquiv (r := 2) E n).symm
-          (Sum.map (fun e => ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1)
-            (Prod.map (fun v => (T.orderIsoOfFin rfl v).1) id) leg) =
-        d.componentLegShuffle.slotEquiv ⟨B,
-          (FiniteIndex.singletonBlockCongr (r := 2) (E := d.externalPairCount B)
-            (Combinatorics.standardSlotEquiv T)).symm
-            ((FiniteIndex.singletonBlockUnivEquiv (r := 2) (d.externalPairCount B) T.card).symm leg)⟩ := by
-    cases leg with
-    | inl e =>
-        change _ = d.componentLegShuffle.slotEquiv ⟨B,
-          FiniteIndex.singletonBlockCongr (r := 2) (Combinatorics.standardSlotEquiv T).symm
-            (FiniteIndex.singletonIndex (r := 2) (d.externalPairCount B) _ e)⟩
-        rw [FiniteIndex.singletonBlockCongr_singletonIndex, d.componentLegShuffle_singletonIndex B]
-        rfl
-    | inr vl =>
-        rcases vl with ⟨v, l⟩
-        change _ = d.componentLegShuffle.slotEquiv ⟨B,
-          FiniteIndex.singletonBlockCongr (r := 2) (E := d.externalPairCount B)
-            (Combinatorics.standardSlotEquiv T).symm
-            (FiniteIndex.blockIndex ⟨v, Finset.mem_univ _⟩ l)⟩
-        rw [FiniteIndex.singletonBlockCongr_blockIndex, d.componentLegShuffle_blockIndex B]
-        rfl
   apply (ambientLegPositionEquiv externalTime σ).injective
-  unfold componentMixedSlotEquiv
-  simp only [Equiv.trans_apply, Equiv.sigmaCongrRight_apply]
-  rw [Equiv.apply_symm_apply, ambientLegPositionEquiv_legPosition,
-    hfixed, ← singletonBlockUnivEquiv_ambientLegPositionEquiv,
-    Equiv.symm_apply_apply, FiniteIndex.singletonBlockCongr_standardize]
-  rfl
+  simp only [componentMixedSlotEquiv, Equiv.trans_apply, Equiv.sigmaCongrRight_apply,
+    Equiv.apply_symm_apply, ambientLegPositionEquiv_legPosition]
+  change d.componentLegShuffle.slotEquiv ⟨B, (finCongr (by simp)).symm
+    (ambientLegPositionEquiv (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) p)⟩ = _
+  rw [← singletonBlockUnivEquiv_ambientLegPositionEquiv,
+    ← FiniteIndex.singletonBlockCongr_standardize (r := 2) (E := d.externalPairCount B) T]
+  change d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.singletonBlockCongr (r := 2)
+    (E := d.externalPairCount B) (Combinatorics.standardSlotEquiv T).symm _⟩ = _
+  generalize ambientLegPositionEquiv _ _ p = q
+  cases q using FiniteIndex.singletonBlock_cases (r := 2) (E := d.externalPairCount B)
+  · rw [FiniteIndex.singletonBlockCongr_singletonIndex, d.componentLegShuffle_singletonIndex]
+    simp only [FiniteIndex.singletonBlockUnivEquiv, FiniteIndex.singletonIndex, Equiv.trans_apply, Equiv.apply_symm_apply]
+    rfl
+  · rw [FiniteIndex.singletonBlockCongr_blockIndex, d.componentLegShuffle_blockIndex]
+    simp only [FiniteIndex.singletonBlockUnivEquiv, FiniteIndex.blockIndex, Equiv.trans_apply, Equiv.apply_symm_apply]
+    rfl
 
 /-- The fixed component shuffle reindexed by the local and ambient mixed-time
 orders. Increasing source and interaction enumerations preserve each

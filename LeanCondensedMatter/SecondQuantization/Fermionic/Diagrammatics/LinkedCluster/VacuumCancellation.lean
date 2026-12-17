@@ -580,9 +580,10 @@ theorem fixedSupportFiberSum_eq_cauchyFactor
     (p := fun T : Finset (Fin (m + k)) => T.card = m)
     (Finset.powersetCard m (Finset.univ : Finset (Fin (m + k))))
     (fun T => by simp)]
-  refine (VertexDiagram.EvenBlocks.sum_leftSlotSet_standardizedSupportFiber
-    (m := m) (k := k) (F := fun d : QuarticWickDiagram Mode E (m + k) =>
-      if d.externalLabel = externalLabel then d.dysonAmplitude ε β g externalTime else 0)).trans ?_
+  rw [VertexDiagram.EvenBlocks.sum_leftSlotSet_standardizedSupportFiber
+    (r := 2) (E := E) (m := m) (k := k)
+    (fun d : QuarticWickDiagram Mode E (m + k) =>
+      if d.externalLabel = externalLabel then d.dysonAmplitude ε β g externalTime else 0)]
   -- Sum shuffles for each fixed pair before separating the two diagram sums.
   unfold vacuumFreeSourceDysonCoefficient
   rw [Finset.sum_comm, Fintype.sum_prod_type,
@@ -645,15 +646,16 @@ theorem sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoe
     rw [← Finset.sum_subtype (p := fun T : Finset (Fin n) => T ⊆ Finset.univ)
       ((Finset.univ : Finset (Fin n)).powerset) (fun T => by simp) F,
       Finset.sum_powerset, Finset.card_univ, Fintype.card_fin]
-  refine (regroup (fun T =>
+  rw [regroup (fun T =>
     ∑ p : {ext : VertexDiagram.EvenBlocks 2 (Common.FieldLabel Mode)
         (QuarticVertexLabel Mode) E n T // HasNoVacuumComponent ext.vertexGraph} ×
         VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4) (Finset.univ \ T),
       if p.1.1.externalLabel = externalLabel then
         QuarticWickDiagram.dysonAmplitude
-          ((VertexDiagram.EvenBlocks.externalSupportFiberEquiv (Finset.subset_univ T)).symm p).1
+          ((VertexDiagram.EvenBlocks.externalSupportFiberEquiv (r := 2) (E := E)
+            (Finset.subset_univ T)).symm p).1
           ε β g externalTime
-      else 0)).trans ?_
+      else 0)]
   refine Finset.sum_congr rfl fun m hm => ?_
   have hmn : m ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm)
   rw [← Nat.add_sub_of_le hmn]
