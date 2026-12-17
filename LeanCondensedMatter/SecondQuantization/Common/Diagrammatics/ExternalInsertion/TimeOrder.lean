@@ -251,14 +251,12 @@ theorem orderedExternalInsertionTimedEvents_two_eq_cut {n : ℕ}
   have hinsert (x : (Fin (2 * 1) ⊕ Fin n)) (u v : List ((Fin (2 * 1) ⊕ Fin n)))
       (hu : ∀ y ∈ u, ¬ R x y) (hv : ∀ y ∈ v, R x y) :
       List.orderedInsert R x (u ++ v) = u ++ x :: v := by
-    induction u with
-    | nil =>
-        cases v with
-        | nil => rfl
-        | cons y ys => exact List.orderedInsert_cons_of_le R ys (hv y (by simp))
-    | cons y ys ih =>
-        obtain ⟨hy, hys⟩ := List.forall_mem_cons.mp hu
-        rw [List.cons_append, List.orderedInsert_of_not_le R _ hy, ih hys, List.cons_append]
+    have hpre : ∀ y ∈ u, decide (¬ R x y) := fun y hy => by simp [hu y hy]
+    rw [List.orderedInsert_eq_take_drop, List.takeWhile_append_of_pos hpre,
+      List.dropWhile_append_of_pos hpre]
+    cases v with
+    | nil => simp
+    | cons y ys => simp [hv y (by simp)]
   have hl : l.Pairwise R :=
     List.pairwise_ofFn.mpr fun _ _ hij =>
       (externalInsertionTimedEventBeforeOrEqual_iff _ σ _ _).2 (.inl (hσ hij))
@@ -450,14 +448,13 @@ private theorem externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of
   classical
   have horder : orderedExternalInsertionTimedEvents (E := 0) (Fin.elim0 : Fin 0 → ℝ) σ =
       List.ofFn (fun i : Fin n => (Sum.inr i : (Fin (2 * 0) ⊕ Fin n))) := by
-    apply orderedExternalInsertionTimedEvents_eq_of_pairwise
-    · exact List.nodup_ofFn_ofInjective fun _ _ h => Sum.inr.inj h
-    · rintro (e | i)
-      · exact e.elim0
-      · exact List.mem_ofFn.mpr ⟨i, rfl⟩
-    · rw [List.pairwise_ofFn]
-      intro i j hij
-      exact (externalInsertionTimedEventBeforeOrEqual_iff _ σ _ _).2 (Or.inl (hσ hij))
+    rw [orderedExternalInsertionTimedEvents, canonicalExternalInsertionTimedEvents, List.ofFn_add]
+    simp only [List.ofFn_zero, List.nil_append, finSumFinEquiv_symm_apply_natAdd]
+    apply List.Pairwise.insertionSort_eq
+    rw [List.pairwise_ofFn]
+    intro i j hij
+    exact (externalInsertionTimedEventBeforeOrEqual_iff (E := 0) Fin.elim0 σ
+      (.inr i) (.inr j)).2 (.inl (hσ hij))
   rw [externalInsertionMixedTimeOrderedAtomicLegs, horder, List.flatMap_def, List.map_ofFn]
   let g : Fin n → Fin 4 → Fin 0 ⊕ (Fin n × Fin 4) :=
     fun i j => Sum.inr (i, j)
@@ -579,37 +576,25 @@ private theorem externalInsertionFixedEventSlotEquiv_inr_val {E n : ℕ}
   rw [externalInsertionInteractionLeg_val]
   rw [Combinatorics.univ_orderIsoOfFin_symm_val]
 
-private noncomputable def externalInsertionFixedEventShuffle (E n : ℕ) :
-    Combinatorics.FamilySlotShuffleTo (singletonBlockSize (A := Fin (2 * E)) (B := Fin n) 4)
-      (2 * (2 * n + E)) where
-  slotEquiv := externalInsertionFixedEventSlotEquiv E n
-  strictMono := by
-    intro e p q hpq
-    cases e with
-    | inl e =>
-        have heq : q = p := Subsingleton.elim _ _
-        subst q
-        exact (lt_irrefl _ hpq).elim
-    | inr v =>
-        change (externalInsertionFixedEventSlotEquiv E n ⟨.inr v, p⟩).val <
-          (externalInsertionFixedEventSlotEquiv E n ⟨.inr v, q⟩).val
-        rw [externalInsertionFixedEventSlotEquiv_inr_val,
-          externalInsertionFixedEventSlotEquiv_inr_val]
-        have h : p.val < q.val := hpq
-        omega
-
-private theorem externalInsertionFixedEventShuffle_lt_iff {E n : ℕ}
-    (a b : (Fin (2 * E) ⊕ Fin n)) (hab : a ≠ b)
-    (p : Fin (singletonBlockSize 4 a))
-    (q : Fin (singletonBlockSize 4 b)) :
-    ((externalInsertionFixedEventShuffle E n).slotEquiv ⟨a, p⟩ <
-        (externalInsertionFixedEventShuffle E n).slotEquiv ⟨b, q⟩) ↔
-      externalInsertionTimedEventRank a < externalInsertionTimedEventRank b := by
+private theorem externalInsertionFixedEventSlotEquiv_lt_iff {E n : ℕ}
+    (a b : Fin (2 * E) ⊕ Fin n)
+    (p : Fin (singletonBlockSize 4 a)) (q : Fin (singletonBlockSize 4 b)) :
+    externalInsertionFixedEventSlotEquiv E n ⟨a, p⟩ <
+      externalInsertionFixedEventSlotEquiv E n ⟨b, q⟩ ↔
+      externalInsertionTimedEventRank a < externalInsertionTimedEventRank b ∨
+        (a = b ∧ p.val < q.val) := by
   change (externalInsertionFixedEventSlotEquiv E n ⟨a, p⟩).val <
     (externalInsertionFixedEventSlotEquiv E n ⟨b, q⟩).val ↔ _
   rcases a with a | a <;> rcases b with b | b <;>
     simp [externalInsertionFixedEventSlotEquiv_inl_val, externalInsertionFixedEventSlotEquiv_inr_val,
-      externalInsertionTimedEventRank] at hab ⊢ <;> omega
+      externalInsertionTimedEventRank, Fin.ext_iff] <;> omega
+
+private noncomputable def externalInsertionFixedEventShuffle (E n : ℕ) :
+    Combinatorics.FamilySlotShuffleTo (singletonBlockSize (A := Fin (2 * E)) (B := Fin n) 4)
+      (2 * (2 * n + E)) where
+  slotEquiv := externalInsertionFixedEventSlotEquiv E n
+  strictMono := fun e _ _ h =>
+    (externalInsertionFixedEventSlotEquiv_lt_iff e e _ _).2 (.inr ⟨rfl, h⟩)
 
 private theorem externalInsertionMixedEventShuffle_compare
     {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
@@ -679,7 +664,9 @@ theorem externalInsertionStandardToMixedAtomicPositionEquiv_sign
   rw [← hrel, Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions
     f m externalInsertionTimedEventRank
     (externalInsertionTimedEventKey externalTime σ)
-    externalInsertionFixedEventShuffle_lt_iff
+    (fun a b hab p q => by
+      simpa only [f, externalInsertionFixedEventShuffle, hab, false_and, or_false] using
+        externalInsertionFixedEventSlotEquiv_lt_iff a b p q)
     (externalInsertionMixedEventShuffle_compare externalTime σ)]
   congr 1
   simp_rw [Fintype.sum_sum_type]
