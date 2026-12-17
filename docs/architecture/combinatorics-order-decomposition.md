@@ -177,8 +177,9 @@ private to that owner.
 positions from the remaining ordered positions. `PerfectPairing.FirstPair` specializes
 `PairingOn.splitRight` and `PairingOn.ofSplit` along that equivalence; the inverse laws reuse
 binary splitting and the uniqueness of a perfect pairing on `Bool`.
-It owns both the product decomposition of the normalized
-pair set and the additive reindexing of sums through `Pairing.equivSigma`. These structural laws
+Its product decomposition of the normalized pair set and its reindexing of pairing sums use
+the same deletion. `Pairing.firstPairEquiv` indexes matchings by the tail position of zero’s
+partner and the remaining matching. These structural laws
 do not depend on crossing geometry, and the product law also applies when the smaller pairing has
 no pairs. `FirstPairRecursion` decomposes the exact crossing count using the residual pairing
 and converts the removed pair's contribution to interval parity using the pairing's cut. The
