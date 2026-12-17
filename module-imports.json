@@ -1214,6 +1214,7 @@
         "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
         "LeanCondensedMatter.Math.Combinatorics.IncidenceAlgebra.Mobius",
         "LeanCondensedMatter.Math.Combinatorics.OrbitRepresentatives",
+        "LeanCondensedMatter.Math.Combinatorics.Order.ListFlatMap",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle",
@@ -5423,18 +5424,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.InteractionOrder",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/Components/InteractionOrder.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/Components/MixedOrderData.lean",
       "imports": [
@@ -5528,7 +5517,6 @@
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut",
         "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
         "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
-        "LeanCondensedMatter.Math.Combinatorics.Order.ListFlatMap",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.LegOrder",
@@ -5543,7 +5531,6 @@
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ConnectedAssembly",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.InteractionOrder",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram",
@@ -6355,9 +6342,10 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ComponentIntegral.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.FamilyShuffle",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.InteractionOrder",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentAmplitude",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentSign",
@@ -6467,11 +6455,11 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/Integral.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
-        "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson",
