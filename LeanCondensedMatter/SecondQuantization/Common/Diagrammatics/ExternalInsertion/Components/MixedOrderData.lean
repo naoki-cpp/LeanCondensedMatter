@@ -212,7 +212,9 @@ theorem ExternalInsertionDiagram.componentMixedPairEquiv_apply
     (d.componentMixedPairEquiv externalTime σ ⟨B, pr⟩).1 =
       ((d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, pr.1.1⟩,
         (d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, pr.1.2⟩) :=
-  (rfl)
+  PairingOn.normalizedPairSigmaEquiv_apply _ _ _
+    (d.pairingInMixedOrder_partner_componentMixedPositionShuffle externalTime σ)
+    (d.componentMixedPositionShuffle externalTime σ).strictMono B pr
 
 end Position
 
