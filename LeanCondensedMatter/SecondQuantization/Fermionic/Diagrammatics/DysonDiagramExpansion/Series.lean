@@ -1,7 +1,8 @@
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Algebra.Polynomial.Eval.Defs
 
@@ -28,7 +29,7 @@ open scoped BigOperators
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
-/-- Arbitrary external-insertion Wick diagrams with the external field labels fixed. -/
+/-- Quartic Wick diagrams for a fixed even family of external fields. -/
 abbrev FixedQuarticWickDiagram
     (Mode : Type*) (E n : ℕ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode) : Type _ :=
@@ -43,7 +44,7 @@ abbrev VacuumFreeFixedQuarticWickDiagram
   {d : FixedQuarticWickDiagram Mode E n externalLabel //
     HasNoVacuumComponent d.1.vertexGraph}
 
-/-- Order-`n` integrated diagram coefficient for fixed arbitrary external insertions. -/
+/-- Order-`n` integrated diagram coefficient for a fixed even family of external fields. -/
 noncomputable def sourceDysonCoefficient {E : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
@@ -61,7 +62,7 @@ noncomputable def vacuumFreeSourceDysonCoefficient {E : ℕ}
   exact ∑ d : VacuumFreeFixedQuarticWickDiagram Mode E n externalLabel,
     d.1.1.dysonAmplitude ε β g externalTime
 
-/-- Formal Dyson series for fixed arbitrary external insertions. -/
+/-- Formal Dyson series for a fixed even family of external fields. -/
 noncomputable def sourceDysonSeries {E : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)

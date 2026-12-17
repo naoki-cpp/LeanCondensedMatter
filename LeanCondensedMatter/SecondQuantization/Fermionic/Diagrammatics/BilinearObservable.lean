@@ -1,13 +1,19 @@
+import LeanCondensedMatter.Math.Combinatorics.Order.StableEvents
+import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexProduct
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentSign
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants
-import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import Mathlib.LinearAlgebra.Multilinear.Curry
 import Mathlib.Logic.Equiv.Fin.Basic
-import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexProduct
 
 set_option linter.style.header false
 
@@ -314,8 +320,6 @@ theorem bilinearObservableDysonCoefficient_eq_four_fields
   simp only [Fintype.sum_prod_type, sourceVertexDysonCoefficient,
     intervalIntegral.orderedSimplexIntegral_smul]
 
-
-
 omit [LinearOrder Mode] [Fintype Mode] in
 /-- The two number-conserving observable blocks carry no net chemical-potential
 factor: each creation and annihilation share the same time. -/
@@ -365,7 +369,7 @@ theorem bilinearObservableDysonSeries_eq_four_fields
   exact bilinearObservableDysonCoefficient_eq_four_fields ε β μ τ τ' g leftKernel rightKernel n
 
 /-- Vacuum normalization uses the same free-state-normalized partition series
-as the canonical arbitrary-external insertion expansion. -/
+as the canonical expansion for an even source family. -/
 noncomputable def partitionFunctionNormalizedBilinearObservableDysonSeries
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
     (g : Common.QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) : PowerSeries ℂ :=
@@ -393,7 +397,6 @@ theorem partitionFunctionNormalizedBilinearObservableDysonSeries_eq_vacuumFree
   simp only [sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
     (E := 2) ε β μ hβ g, externalFieldFamilyChemicalPotentialFactor_pairedObservable (Mode := Mode) μ τ τ',
     map_one, one_mul, mul_assoc]
-
 
 /-- The disconnected partition of the two composite observables: each observable
 has its own external component, without any component joining the observables. -/

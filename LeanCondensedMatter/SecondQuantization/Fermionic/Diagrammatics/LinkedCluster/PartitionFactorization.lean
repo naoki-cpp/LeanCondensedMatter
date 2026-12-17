@@ -1,20 +1,22 @@
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Assembly
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Restriction
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.TimeOrder
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentSign
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization
-import Mathlib.Data.Fintype.EquivFin
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Restriction
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
-import LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum
-import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.Algebra.Order.Antidiag.Pi
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+import Mathlib.Algebra.Order.Antidiag.Pi
 import Mathlib.Data.Finset.BooleanAlgebra
+import Mathlib.Data.Fintype.EquivFin
+import Mathlib.RingTheory.PowerSeries.Basic
 
 set_option linter.style.header false
 

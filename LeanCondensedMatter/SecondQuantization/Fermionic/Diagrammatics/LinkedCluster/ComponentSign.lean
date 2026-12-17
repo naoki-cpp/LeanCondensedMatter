@@ -2,6 +2,7 @@ import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversion
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Restriction
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Data.Fintype.EquivFin
 

@@ -1,9 +1,12 @@
-import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentSign
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 
 set_option linter.style.header false
 
@@ -341,6 +344,26 @@ theorem grandCanonicalExternalSubsetConnectedDiagramSeries_univ
   exact (externalSubsetSeries_eq_of_enumeration (E := E)
     (fun k => ε k - μ) β g labels times (S := Finset.univ) (K := E)
     (by simp) hE id strictMono_id (fun _ => Finset.mem_univ _)).2
+
+/-- The physical-H vertex series at arbitrary μ factors into its effective-dispersion
+vacuum-free diagram series (with the physical external-field scalar) and normalized
+grand-canonical vacuum series. No new Wick or shuffle expansion is required. -/
+theorem sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
+    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
+    (g : QuarticVertexLabel Mode → ℂ)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalTime : Fin (2 * E) → ℝ) :
+    sourceVertexDysonSeries ε β μ g externalLabel externalTime =
+      (PowerSeries.C (externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime) *
+        vacuumFreeSourceDysonSeries (fun k => ε k - μ) β g
+          externalLabel externalTime) *
+        PowerSeries.normalizeByConstantCoeff
+          (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
+            (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)) := by
+  rw [sourceVertexDysonSeries_eq_shiftedDispersion,
+    sourceVertexDysonSeries_eq_sourceDysonSeries,
+    sourceDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries
+      (fun k => ε k - μ) β hβ, mul_assoc]
 
 /-- For every nonempty even subset, the explicit-μ source moment recovers the
 physical-H operator Dyson series upon multiplication by the normalized grand-canonical

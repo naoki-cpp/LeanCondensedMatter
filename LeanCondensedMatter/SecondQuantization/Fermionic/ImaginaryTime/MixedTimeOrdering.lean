@@ -1,17 +1,18 @@
+import LeanCondensedMatter.Math.Combinatorics.Order.StableEvents
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
-import LeanCondensedMatter.Math.Algebra.QCommutator
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 
 set_option linter.style.header false
 
 /-!
 # Fermionic realization of mixed event order
 
-`SecondQuantization.Common` owns the statistics-independent event type, stable time order, sorted
-event list, and event positions. This module supplies the fermionic operator represented by each
-event, the atomic permutation sign and the mixed interaction-picture product. The two-point
-operators specialize the arbitrary-external product, including its chemical-potential transport.
+`Combinatorics.stableEventOrder` orders two finite families. `Common` expands the
+one-leg sources and quartic interactions into ordered legs. The fermionic product
+uses their permutation sign and specializes to two-point operators, with the
+chemical-potential factors attached to the external fields.
 -/
 
 namespace SecondQuantization
@@ -26,7 +27,6 @@ noncomputable def sourceOrderSign {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) : ℂ :=
   ((Equiv.Perm.sign
     (legOrderPerm externalTime σ) : ℤ) : ℂ)
-
 
 /-- The atomic ordering sign is independent of all interaction times, even
 when their order changes or they coincide. Only external inversions contribute. -/
@@ -91,13 +91,12 @@ theorem sourceVertexProduct_eq_shiftedDispersion {E n : ℕ}
     mul_smul_mul_comm (one_smul _ _) a _, hscalar,
     smul_comm (sourceOrderSign externalTime σ)]
 
-/-- Exchange prefactor from reversing the two odd fermionic external fields in the Common stable
-mixed-event order. -/
+/-- Exchange prefactor from reversing the two odd fermionic external fields in stable order. -/
 noncomputable def twoPointExternalOrderSign (τ τ' : ℝ) : ℂ :=
   @ite ℂ (τ < τ') (Classical.propDecidable _)
     (Common.Statistics.fermion.zetaInt : ℂ) 1
 
-/-- Fermionic mixed time-ordered operator product: compose operators in the Common mixed-event order
+/-- Fermionic mixed time-ordered operator product: compose operators in stable event order
 and multiply by the external-field exchange sign. -/
 noncomputable def mixedTimeOrderedVertexComp {n : ℕ} (ε : Mode → ℝ) (i j : Mode)
     (τ τ' : ℝ) (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :

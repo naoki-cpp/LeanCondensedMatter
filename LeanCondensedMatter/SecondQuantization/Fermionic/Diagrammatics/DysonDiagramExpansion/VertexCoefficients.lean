@@ -1,9 +1,14 @@
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
+import LeanCondensedMatter.Math.Combinatorics.Order.StableEvents
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 
 set_option linter.style.header false
 
@@ -17,8 +22,7 @@ finite order the Gibbs expectation of this word produces the Wick pairing sum.
 
 The Gibbs weight uses `H − μN`, while physical-time fields evolve under `H`.
 Transport to the shifted dispersion changes only the external-field scalar for neutral quartic
-vertices. Vacuum cancellation gives the formal normalized series, not analytic convergence or
-connectedness between all external fields.
+vertices. These are formal series, before division by the vacuum series.
 -/
 
 namespace SecondQuantization
@@ -78,22 +82,20 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 /-! ## Fixed-time Wick expansion -/
 
-/-- Fixed-time Wick expansion for a stable mixed sequence of one-legged external
-events and arbitrary interaction leg families. The parity witness concerns the
-total number of atomic legs, not a uniform interaction width. The global
-ordering sign can be supplied by the relative event shuffle. -/
+/-- Stable ordering of two event families with arbitrary leg counts. Only the total
+number of legs must be even. The operator product is already in event order. -/
 theorem finiteGibbsExpectation_mixedEventSequence_eq_sum_pairingOn
-    {E n m : ℕ} (size : (Fin (2 * E) ⊕ Fin n) → ℕ)
+    {k n m : ℕ} (size : (Fin k ⊕ Fin n) → ℕ)
     (legs : ∀ e, Fin (size e) → Common.FieldLabel Mode)
     (ε : Mode → ℝ) (β μ : ℝ)
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+    (leftTime : Fin k → ℝ) (σ : Fin n → ℝ)
     (h : (∑ e, size e) = 2 * m) :
-    let order := Combinatorics.stableEventEquiv externalTime σ
-    let t := Sum.elim externalTime σ ∘ order
+    let order := Combinatorics.stableEventEquiv leftTime σ
+    let t := Sum.elim leftTime σ ∘ order
     Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
       (Common.sequenceInteractionPicture (fermionEnergy ε)
         (Common.fieldVertexOperator create annihilate legs) order t) =
-      ∑ p : PairingOn (Lex (Σ i : Fin (2 * E + n), Fin (size (order i)))),
+      ∑ p : PairingOn (Lex (Σ i : Fin (k + n), Fin (size (order i)))),
         p.evaluation (p.weight .fermion)
           (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
             ⟨t (ofLex a).1, legs (order (ofLex a).1) (ofLex a).2⟩
@@ -326,26 +328,6 @@ theorem sourceVertexDysonSeries_eq_sourceDysonSeries
     PowerSeries.coeff_mk]
   exact sourceVertexDysonCoefficient_eq_sourceDysonCoefficient
     ε β g externalLabel externalTime n
-
-/-- The physical-H vertex series at arbitrary μ factors into its effective-dispersion
-vacuum-free diagram series (with the physical external-field scalar) and normalized
-grand-canonical vacuum series. No new Wick or shuffle expansion is required. -/
-theorem sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
-    {E : ℕ} (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
-    (externalTime : Fin (2 * E) → ℝ) :
-    sourceVertexDysonSeries ε β μ g externalLabel externalTime =
-      (PowerSeries.C (externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime) *
-        vacuumFreeSourceDysonSeries (fun k => ε k - μ) β g
-          externalLabel externalTime) *
-        PowerSeries.normalizeByConstantCoeff
-          (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
-            (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)) := by
-  rw [sourceVertexDysonSeries_eq_shiftedDispersion,
-    sourceVertexDysonSeries_eq_sourceDysonSeries,
-    sourceDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries
-      (fun k => ε k - μ) β hβ, mul_assoc]
 
 end Fermionic
 end SecondQuantization

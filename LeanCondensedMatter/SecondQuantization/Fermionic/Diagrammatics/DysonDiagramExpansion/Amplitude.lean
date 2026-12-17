@@ -1,12 +1,12 @@
-import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing
-import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 import Mathlib.Data.Fintype.Perm
 
 set_option linter.style.header false
@@ -47,7 +47,6 @@ noncomputable def timeOrderedPairValue
   grandCanonicalTimedFieldPairContraction ε β 0
     (timeOrderedFields externalLabel externalTime q σ a)
     (timeOrderedFields externalLabel externalTime q σ b)
-
 
 /-- The actual finite-mode free-Gibbs contraction is invariant under the induced
 relabeling of atomic legs, with both times and field labels pulled back along the
@@ -92,7 +91,7 @@ noncomputable def QuarticWickDiagram.mixedPairingValue {E n : ℕ}
     (timeOrderedPairValue ε β
       d.externalLabel externalTime d.vertexLabelSequence σ)
 
-/-- Fixed-time amplitude of an arbitrary external-insertion Wick diagram. -/
+/-- Fixed-time amplitude of a quartic Wick diagram with an even number of external legs. -/
 noncomputable def QuarticWickDiagram.fixedTimeAmplitude {E n : ℕ}
     (d : QuarticWickDiagram Mode E n)
     (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)

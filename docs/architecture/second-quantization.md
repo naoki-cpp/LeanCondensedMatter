@@ -250,9 +250,10 @@ SecondQuantization.Fermionic.Diagrammatics / Bosonic.Diagrammatics
 `Combinatorics.VertexDiagram.Data` stores labels and one pairing on the dependent sum of
 the vertices' legs. `VertexDiagram` lets each label determine the vertex arity.
 `Common.Diagrammatics.QuarticDiagram` instead fixes one leg on each of the `2 * E` external
-vertices and four on each interaction vertex and uses separate label functions. Odd external
-moments vanish by fermion parity, not by the definition of the diagram. The two-point series
-uses this same diagram representation at `E = 1`.
+vertices and four on each interaction vertex and uses separate label functions. The two-point
+series uses this same representation at `E = 1`. The subset moment and connected diagram
+series are defined as zero on odd subsets. In contrast, the contribution of a partition
+with an odd block vanishes by proof: no vacuum-free diagram has that partition.
 The fixed flattened order is external-first, then increasing ambient interaction slots and
 local indices. Its pairing is transported from the intrinsic one. `QuarticDiagram` owns
 slot relabeling and increasing standardization, using the finite-slot equivalences in
@@ -264,10 +265,10 @@ slot relabeling and increasing standardization, using the finite-slot equivalenc
   or expectation.
 - [LegOrder](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/LegOrder.lean)
   expands that stable order into the singleton and four-leg blocks of a quartic diagram.
-  `FamilySlotShuffleTo.ofBlockOrder` and `VertexDiagram.orderedLegEquiv` retain the
-  local leg indices, discarding only the singleton index. Its permutation sign
-  `sourceOrderSign` depends only on the external times: moving a quartic block contributes
-  even parity. `timedLegField` attaches the actual times and labels to the ordered positions.
+  `FamilySlotShuffleTo.ofBlockOrder` and `VertexDiagram.singletonBlockLegEquiv` retain
+  local leg indices, discarding only the singleton index. By `legOrderPerm_sign` only
+  source inversions contribute to `Fermionic.sourceOrderSign`: quartic blocks have even
+  width. `timedLegField` attaches times and labels to the ordered positions.
 - [VertexProduct](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VertexProduct.lean)
   reads the stable event order as a multilinear product without assuming commutativity.
   On the strictly decreasing interaction-time chamber, two external times cut the product
@@ -275,8 +276,9 @@ slot relabeling and increasing standardization, using the finite-slot equivalenc
   external event.
 
 `MixedTimePairing` transports both endpoints between fixed and mixed-time leg orders.
-An arbitrary interaction-slot permutation can reorder ties: an equality of mixed-time
-pairings needs the stated injectivity condition, not merely the relabeling.
+Injective interaction times guarantee equality of mixed-time pairings after any
+slot relabeling. With ties, the relabeling can change their order; in general the
+pairing must be transported along the induced permutation of leg positions.
 Mixed-order fibers are Borel, including at ties. Fixing an order gives a continuous
 integrand branch whose contractions still use the actual times.
 
@@ -348,9 +350,9 @@ pairing expansion.
 The fermionic `DysonDiagramExpansion.Amplitude` module supplies `QuarticWickDiagram`,
 mixed-time Wick weights and single-diagram integrals. The vertex Dyson weight `−g`
 belongs to the interaction, not to an external field.
-`DysonDiagramExpansion.VertexCoefficients` relates the operator product in the normalized
-free Gibbs state to the Wick-Dyson coefficients. A shift by the chemical potential of
-neutral quartic interactions leaves the physical external-field scalar explicit.
+`DysonDiagramExpansion.VertexCoefficients` gives the stable, fixed-time Wick expansion
+for arbitrary event widths of even total size. Its integrated source series uses neutral
+quartic interactions and keeps the chemical-potential factor of the physical fields explicit.
 `DysonDiagramExpansion.Series` defines the formal source series and its vacuum-normalized form.
 
 - `LinkedCluster.ComponentSign` and `LinkedCluster.ComponentFactorization` combine the
@@ -366,8 +368,8 @@ neutral quartic interactions leaves the physical external-field scalar explicit.
   vacuum components.
 - `LinkedCluster.PartitionFactorization` uses even external partitions and connected
   component assemblies to express the remaining diagram series as a signed partition sum.
-  `LinkedCluster.SourceCumulants` performs the Koszul-signed inversion for selected
-  external subsets, including physical-H factors at arbitrary real `μ`. The theorem
+  `LinkedCluster.SourceCumulants` combines physical-H transport with vacuum cancellation
+  and performs Koszul-signed inversion on selected external subsets for any real `μ`. The inversion
   assumes `0 ≤ β` when the selected support has at least four elements. The empty
   subset has moment one and connected contribution zero.
 - `Fermionic.Diagrammatics.TwoPoint` specializes the same quartic series to two external
