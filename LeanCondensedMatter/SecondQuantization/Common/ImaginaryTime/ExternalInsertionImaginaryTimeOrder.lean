@@ -423,7 +423,9 @@ private theorem externalInsertionEventBlockSize_sum (E n : ℕ) :
   simp [externalInsertionEventBlockSize]
   omega
 
-private noncomputable def externalInsertionMixedEventSlots {E n : ℕ}
+/-- Only the order isomorphism interface is used; keep its finite enumeration
+opaque so downstream proofs do not unfold the sorting implementation. -/
+private noncomputable opaque externalInsertionMixedEventSlots {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     Fin (2 * (2 * n + E)) ≃o Lex (Σ i : Fin (2 * E + n),
       Fin (externalInsertionEventBlockSize E n (externalInsertionMixedEventOrder externalTime σ i))) :=

@@ -100,12 +100,11 @@ private theorem externalInsertionSupportLegEquiv_right_orderedMixedPosition
           (⟨(order p.1).1, Finset.mem_univ _⟩, p.2)) := by
   intro S order e splitting
   apply (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).injective
-  change (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ)
-    ((externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
-      (externalInsertionSupportLegEquiv (E := E) (Finset.subset_univ T)
-        (Sum.inr ⟨order (e.symm (e p)).1, (e.symm (e p)).2⟩))) = _
-  rw [Equiv.symm_apply_apply, Equiv.apply_symm_apply,
-    externalInsertionSupportLegEquiv_right_interaction,
+  simp only [splitting, externalInsertionMixedSupportLegEquiv, Equiv.trans_apply,
+    Equiv.sumCongr_apply, Sum.map_inr, Equiv.apply_symm_apply]
+  change externalInsertionSupportLegEquiv (E := E) (Finset.subset_univ T)
+      (Sum.inr ⟨order (e.symm (e p)).1, (e.symm (e p)).2⟩) = _
+  rw [Equiv.symm_apply_apply, externalInsertionSupportLegEquiv_right_interaction,
     externalInsertionMixedTimeAmbientPositionEquiv_legPosition]
   rfl
 
