@@ -134,8 +134,7 @@ theorem sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul
     (times : Fin (2 * K) → ℝ) :
     (∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
       if externalComponentPartition d.1.1.vertexGraph = π then
-        ∑ order : Fin (Finset.univ : Finset (Fin n)).card ≃
-            ↥(Finset.univ : Finset (Fin n)),
+        ∑ order : Equiv.Perm (Fin n),
           d.1.1.orderedDysonAmplitude ε β g times order
       else 0) =
       (n.factorial : ℂ) *
@@ -143,13 +142,12 @@ theorem sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul
           if externalComponentPartition d.1.1.vertexGraph = π then
             d.1.1.dysonAmplitude ε β g times else 0 := by
   classical
-  let S : Finset (Fin n) := Finset.univ
   let P := {d : {d : ExternalInsertionWickDiagram Mode K n //
     HasNoVacuumComponent d.vertexGraph} //
     externalComponentPartition d.1.vertexGraph = π}
   rw [sum_vacuumFreeFixedExternalInsertionWickDiagram_partition π labels
     (fun d : ExternalInsertionWickDiagram Mode K n =>
-      ∑ order : Fin S.card ≃ ↥S, d.orderedDysonAmplitude ε β g times order),
+      ∑ order : Equiv.Perm (Fin n), d.orderedDysonAmplitude ε β g times order),
     sum_vacuumFreeFixedExternalInsertionWickDiagram_partition π labels
       (fun d : ExternalInsertionWickDiagram Mode K n => d.dysonAmplitude ε β g times)]
   exact sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr

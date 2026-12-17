@@ -1,5 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr
-import LeanCondensedMatter.Math.Combinatorics.Order.Finite
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder
+import Mathlib.Data.Fintype.Perm
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude
 
@@ -33,36 +34,9 @@ noncomputable def ExternalInsertionWickDiagram.orderedDysonAmplitude
     {E n : ℕ} (d : ExternalInsertionWickDiagram Mode E n)
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (externalTime : Fin (2 * E) → ℝ)
-    (order : (Fin (Finset.univ : Finset (Fin n)).card ≃ ↥(Finset.univ : Finset (Fin n)))) : ℂ :=
-  intervalIntegral.orderedSimplexIntegral
-    (Finset.univ : Finset (Fin n)).card β
-    (fun τ =>
-      d.dysonFixedTimeAmplitude ε β g externalTime
-        (fun v => τ (order.symm ⟨v, Finset.mem_univ v⟩)))
-
-/-- The physical Dyson amplitude is the ordered-simplex amplitude for
-the increasing ambient interaction order. No factorial is introduced. -/
-theorem ExternalInsertionWickDiagram.orderedDysonAmplitude_canonicalOrder
-    {E n : ℕ} (d : ExternalInsertionWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalTime : Fin (2 * E) → ℝ) :
-    d.orderedDysonAmplitude ε β g externalTime
-      ((Finset.univ : Finset (Fin n)).orderIsoOfFin rfl).toEquiv =
-      d.dysonAmplitude ε β g externalTime := by
-  classical
-  unfold ExternalInsertionWickDiagram.orderedDysonAmplitude ExternalInsertionWickDiagram.dysonAmplitude
-  have hcard : (Finset.univ : Finset (Fin n)).card = n := by simp
-  rw [intervalIntegral.orderedSimplexIntegral_cast hcard β _]
-  apply intervalIntegral.orderedSimplexIntegral_congr
-  intro τ
-  apply congrArg (d.dysonFixedTimeAmplitude ε β g externalTime)
-  funext v
-  apply congrArg τ
-  apply Fin.ext
-  simp only [Fin.val_cast]
-  change (((Finset.univ : Finset (Fin n)).orderIsoOfFin rfl).symm
-    ⟨v, Finset.mem_univ v⟩).val = v.val
-  exact Combinatorics.univ_orderIsoOfFin_symm_val rfl _
+    (order : Equiv.Perm (Fin n)) : ℂ :=
+  intervalIntegral.orderedSimplexIntegral n β
+    (fun τ => d.dysonFixedTimeAmplitude ε β g externalTime (τ ∘ order.symm))
 
 /-- The *integrated* physical Dyson contribution is invariant when
 interaction-vertex slots are relabeled together with the global
@@ -82,22 +56,17 @@ theorem ExternalInsertionWickDiagram.orderedDysonAmplitude_slotCongr
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
     (externalTime : Fin (2 * E) → ℝ)
-    (order : (Fin (Finset.univ : Finset (Fin n)).card ≃ ↥(Finset.univ : Finset (Fin n)))) :
+    (order : Equiv.Perm (Fin n)) :
     d.orderedDysonAmplitude ε β g externalTime order =
       ExternalInsertionWickDiagram.orderedDysonAmplitude (d.slotCongr e) ε β g externalTime
-        (order.trans e) := by
+        (order.trans (externalInsertionInteractionSlotPerm e)) := by
   unfold ExternalInsertionWickDiagram.orderedDysonAmplitude
   refine intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti _ β hβ _ _ ?_
   intro τ hτ _
-  have htime : Function.Injective
-      (fun v : Fin n => τ (order.symm ⟨v, Finset.mem_univ v⟩)) := by
-    intro a b hab
-    exact congrArg Subtype.val (order.symm.injective (hτ.injective hab))
   unfold ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
   exact (congrArg (fun a : ℂ => (-1 : ℂ) ^ n * a)
     (d.slotCongr_fixedTimeAmplitude_eq_of_injective e ε β g externalTime
-      (fun v => τ (order.symm ⟨v, Finset.mem_univ v⟩))
-      htime)).symm
+      (τ ∘ order.symm) (hτ.injective.comp order.symm.injective))).symm
 
 open Classical in
 /-- Summing all labelled interaction orders in a finite family closed
@@ -120,30 +89,27 @@ theorem sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
         ∑ d : D, if (diagram d).externalLabel = labels then
           (diagram d).dysonAmplitude ε β g times else 0 := by
   classical
-  let S : Finset (Fin n) := Finset.univ
-  let canonical : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
+  let u := Equiv.subtypeUnivEquiv (fun v : Fin n => Finset.mem_univ v)
   let C (d : D) : ℂ :=
     if (diagram d).externalLabel = labels then
       (diagram d).dysonAmplitude ε β g times else 0
-  have horder (order : Fin S.card ≃ ↥S) :
+  have horder (order : Equiv.Perm (Fin n)) :
       (∑ d : D, if (diagram d).externalLabel = labels then
           (diagram d).orderedDysonAmplitude ε β g times order else 0) = ∑ d, C d := by
-    let e := canonical.symm.trans order
-    have he : canonical.trans e = order := by ext i; simp [e]
+    let e := u.symm.permCongr order
+    have he : (Equiv.refl _).trans (externalInsertionInteractionSlotPerm e) = order := by
+      ext i; rfl
     symm
     refine Fintype.sum_equiv (relabel e) C _ fun d => ?_
     rw [hrelabel, ExternalInsertionDiagram.slotCongr_externalLabel]
     apply if_congr Iff.rfl _ rfl
-    have h := (diagram d).orderedDysonAmplitude_slotCongr e ε β hβ g times canonical
+    have h := (diagram d).orderedDysonAmplitude_slotCongr e ε β hβ g times (Equiv.refl _)
     rw [he] at h
-    exact ((diagram d).orderedDysonAmplitude_canonicalOrder ε β g times).symm.trans h
-  have hcard : Fintype.card (Fin S.card ≃ ↥S) = n.factorial := by
-    rw [Fintype.card_equiv canonical, Fintype.card_fin]
-    simp [S]
+    exact h
   simp_rw [Finset.ite_sum_zero]
   rw [Finset.sum_comm]
   simp_rw [horder]
-  rw [Finset.sum_const, Finset.card_univ, hcard, nsmul_eq_mul]
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
 
 end Fermionic
 end SecondQuantization
