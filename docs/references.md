@@ -717,7 +717,7 @@ The sources below identify mathematical results, physical modeling choices and n
 ### Quantum statistics, Fock spaces and quantum information
 
 - **Eduard Johan van Dongen.** [On the theory of one-dimensional spin 1/2 systems](https://www.ilorentz.org/IL-publications/dissertations/sources/vanDongen_1976.pdf#page=53). PhD thesis, [Leiden University](https://ilorentz.org/history/proefschriften/Leiden_recent_theses.html) (1976).
-  - **Basis and significance:** Chapter I, §8, Eqs. (8.10)–(8.12) contract the first fermionic operator with a later partner. A partner at position `j + 2` in the one-based list passes `j` intervening operators, giving `(−1)^j` without reordering the remaining slots.
+  - **Basis and significance:** Chapter I, Eq. (3.15) uses the upper-triangular two-field contractions, without an endpoint-symmetry hypothesis. Eqs. (8.10)–(8.12) contract the first fermionic operator with a later partner. A partner at position `j + 2` in the one-based list passes `j` intervening operators, giving `(−1)^j` without reordering the remaining slots.
   - **Scope and assumptions:** The combinatorial proof assumes the first-pair recurrence and that the remaining list is admissible after deletion. It does not establish Wick factorization for arbitrary interacting thermal states.
 
 - **Nachtergaele, Sims and Young.** [Quasi-Locality Bounds for Quantum Lattice Systems. Part I. Lieb-Robinson Bounds, Quasi-Local Maps, and Spectral Flow Automorphisms](https://doi.org/10.1063/1.5095769). [arXiv:1810.02428](https://arxiv.org/abs/1810.02428).

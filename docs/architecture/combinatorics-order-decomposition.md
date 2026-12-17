@@ -85,7 +85,7 @@ products use this decomposition directly, with no second shuffle type or recursi
 
 ## Component crossing parity and family shuffles
 
-`PerfectPairing.Crossing` owns reindexing of the crossing count through any normalized-pair
+`PerfectPairing.Crossing` owns the crossing-weighted `pairingSum` and reindexing of the crossing count through any normalized-pair
 presentation, crossing-sum transport along strictly monotone endpoint maps, and conversion
 from two oriented crossing sums to a single geometric crossing sum. Binary and component
 decompositions and ordered-presentation parity use these laws. `PerfectPairing.Core` reindexes
@@ -177,8 +177,10 @@ binary splitting and the uniqueness of a perfect pairing on `Bool`.
 It owns both the product decomposition of the normalized
 pair set and the additive reindexing of sums through `Pairing.equivSigma`. These structural laws
 do not depend on crossing geometry, and the product law also applies when the smaller pairing has
-no pairs. `FirstPairRecursion` uses the residual structure and monotone crossing transport to
-derive the crossing-count decomposition.
+no pairs. `FirstPairRecursion` decomposes the exact crossing count using the residual pairing
+and converts the removed pair's contribution to interval parity using the pairing's cut. The
+first-pair recurrence and bipartite permutation reduction both use the same `pairingSum`;
+only these reductions, not the sum itself, require an involutive exchange weight.
 
 ## List deletion and indexed sums
 

@@ -35,17 +35,9 @@ theorem Pairing.crossingCount_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)
       ¬ OrientedCrosses p pairing.firstPair := by
     rintro ⟨h, -, -⟩
     exact absurd h (by simp [Pairing.firstPair])
-  simp only [PairingOn.crossingCount, Pairing.crossingsWithFirstPair, Finset.card_filter]
-  change (∑ pq ∈ pairing.pairs ×ˢ pairing.pairs, if OrientedCrosses pq.1 pq.2 then (1 : ℕ) else 0) =
-    (∑ pq ∈ pairing.eraseZeroPair.pairs ×ˢ pairing.eraseZeroPair.pairs,
-      if OrientedCrosses pq.1 pq.2 then (1 : ℕ) else 0) +
-      ∑ q ∈ pairing.pairs, if OrientedCrosses pairing.firstPair q then 1 else 0
-  rw [Finset.sum_product' pairing.pairs pairing.pairs
-      (fun p q => if OrientedCrosses p q then (1 : ℕ) else 0),
-    Finset.sum_product' pairing.eraseZeroPair.pairs pairing.eraseZeroPair.pairs
-      (fun p q => if OrientedCrosses p q then (1 : ℕ) else 0),
-    pairing.sum_pairs_eq_firstPair_add
-      (fun p => ∑ q ∈ pairing.pairs, if OrientedCrosses p q then 1 else 0), Nat.add_comm]
+  simp only [PairingOn.crossingCount, Pairing.crossingsWithFirstPair, Finset.card_filter,
+    Finset.sum_product]
+  rw [pairing.sum_pairs_eq_firstPair_add, Nat.add_comm]
   congr 1
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [pairing.sum_pairs_eq_firstPair_add,
@@ -73,25 +65,17 @@ theorem Pairing.crossingsWithFirstPair_mod_two {n : ℕ} (pairing : Pairing (n +
   rw [← hI, hcut, Pairing.crossingsWithFirstPair]
   apply congrArg (· % 2)
   symm
-  -- The unique inside endpoint of each boundary pair is its left endpoint.
-  refine Finset.card_bij (fun k _ => (k, pairing.partner k)) ?_
-    (fun _ _ _ _ e => congrArg Prod.fst e) ?_
-  · intro k hk
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, I, Finset.mem_Ioo] at hk
-    obtain ⟨⟨hk0, hkj⟩, hout⟩ := hk
-    have hpos : 0 < pairing.partner k := by
-      refine lt_of_le_of_ne (Fin.zero_le _) fun e => hkj.ne ?_
-      simpa only [pairing.partner_partner] using congrArg pairing.partner e.symm
-    have hgt : pairing.partner 0 < pairing.partner k :=
-      lt_of_le_of_ne (le_of_not_gt (fun h => hout ⟨hpos, h⟩))
-        (fun e => hk0.ne (pairing.partner.injective e))
-    exact Finset.mem_filter.mpr
-      ⟨(pairing.mem_pairs_iff _ _).mpr ⟨hkj.trans hgt, rfl⟩, hk0, hkj, hgt⟩
-  · rintro ⟨k, l⟩ h
-    obtain ⟨hpair, hk0, hkj, hgt⟩ := Finset.mem_filter.mp h
-    obtain ⟨_, rfl⟩ := (pairing.mem_pairs_iff _ _).mp hpair
-    refine ⟨k, Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_Ioo.mpr ⟨hk0, hkj⟩, ?_⟩, rfl⟩
-    exact fun hin => hgt.not_gt (Finset.mem_Ioo.mp hin).2
+  rw [PairingOn.pairs, Finset.filter_image, Finset.card_image_of_injective _
+    (fun _ _ e => congrArg Prod.fst e), Finset.filter_filter]
+  congr 1
+  ext k
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Pairing.firstPair,
+    OrientedCrosses, I, Finset.mem_Ioo]
+  have hn0 (hk : k < pairing.partner 0) : pairing.partner k ≠ 0 := fun e =>
+    hk.ne (by simpa only [pairing.partner_partner] using congrArg pairing.partner e)
+  have hnj (hk : 0 < k) : pairing.partner k ≠ pairing.partner 0 :=
+    pairing.partner.injective.ne hk.ne'
+  grind only [hn0, hnj, Fin.zero_le]
 
 /-- A scalar squaring to one weights the first-pair deletion by the number of intervening
 positions. The identity needs only a multiplicative monoid. -/
@@ -117,8 +101,7 @@ theorem moment_eq_pairing_sum_of_first_pair_recursion {α R : Type*} [CommSemiri
         ∑ j : Fin (2 * n + 1), ζ ^ (j : ℕ) * pairValue (C 0) (C j.succ) *
           moment n (fun i : Fin (2 * n) => C ((j.succAbove i).succ))) :
     ∀ (n : ℕ) (C : Fin (2 * n) → α), Admissible n C →
-      moment n C =
-        ∑ P : Pairing n, ζ ^ P.crossingCount * ∏ pr ∈ P.pairs, pairValue (C pr.1) (C pr.2) := by
+      moment n C = pairingSum ζ (fun a b => pairValue (C a) (C b)) := by
   intro n
   induction n with
   | zero =>
@@ -126,19 +109,18 @@ theorem moment_eq_pairing_sum_of_first_pair_recursion {α R : Type*} [CommSemiri
     letI : Unique (Pairing 0) := {
       default := PairingOn.ofPartner (Equiv.refl (Fin 0)) ⟨fun i => i.elim0, fun i => i.elim0⟩
       uniq := fun _ => PairingOn.ext (Equiv.ext fun i => i.elim0) }
-    rw [moment_zero, Fintype.sum_unique]
+    rw [moment_zero, pairingSum, Fintype.sum_unique, PairingOn.evaluation]
     simp [PairingOn.crossingCount, PairingOn.pairs]
   | succ m ih =>
     intro C hAdm
-    rw [moment_succ m C hAdm]
-    rw [Pairing.sum_eq_sum_sum_insertFirstPair
-      (fun pairing : Pairing (m + 1) => ζ ^ pairing.crossingCount *
-        ∏ pr ∈ pairing.pairs, pairValue (C pr.1) (C pr.2))]
+    rw [moment_succ m C hAdm, pairingSum, Pairing.sum_eq_sum_sum_insertFirstPair]
     refine Finset.sum_congr rfl fun j _ => ?_
     have hIH := ih (fun i : Fin (2 * m) => C ((j.succAbove i).succ)) (admissible_erase m C hAdm j)
-    rw [hIH, Finset.mul_sum]
+    rw [hIH, pairingSum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun Q _ => ?_
-    set P := Q.insertFirstPair j.succ (Fin.succ_ne_zero j) with hP
+    let P := Q.insertFirstPair j.succ (Fin.succ_ne_zero j)
+    simp only [PairingOn.evaluation]
+    change _ = ζ ^ P.crossingCount * _
     have hPe : P.eraseZeroPair = Q :=
       Q.eraseZeroPair_insertFirstPair j.succ (Fin.succ_ne_zero j)
     have hP0 : P.partner 0 = j.succ :=
@@ -147,13 +129,10 @@ theorem moment_eq_pairing_sum_of_first_pair_recursion {α R : Type*} [CommSemiri
       rw [P.pow_crossingCount_eraseZeroPair ζ hζ, hPe,
         Pairing.interveningPositionCount, hP0]
       rfl
-    have hpred : (P.partner 0).pred (P.partner_ne 0) = j := by
-      apply Fin.succ_injective
-      rw [Fin.succ_pred, hP0]
     have heraseiso : ∀ pr : Fin (2 * m), (P.eraseZeroOrderIso pr : Fin (2 * (m + 1))) =
         (j.succAbove pr).succ := by
       intro pr
-      rw [Pairing.eraseZeroOrderIso, deletedPositionsOrderIso_apply, hpred]
+      simp only [Pairing.eraseZeroOrderIso, deletedPositionsOrderIso_apply, hP0, Fin.pred_succ]
     rw [hweight, P.prod_pairs_eq_firstPair_mul, hPe]
     simp only [heraseiso, Pairing.firstPair, hP0]
     exact mul_mul_mul_comm _ _ _ _
