@@ -519,7 +519,7 @@ theorem PairingOn.normalizedPairSigmaEquiv_apply
     (global.normalizedPairSigmaEquiv componentPairing positionEquiv hpartner ⟨B, pr⟩).1 =
       (positionEquiv ⟨B, pr.1.1⟩, positionEquiv ⟨B, pr.1.2⟩) := by
   rw [PairingOn.normalizedPairSigmaEquiv, PairingOn.normalizedPairEquivOfEndpointEquiv_apply]
-  exact if_pos horder
+  exact ite_eq_left horder
 
 end ComponentDecomposition
 
