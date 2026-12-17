@@ -34,8 +34,9 @@ private theorem relativeBlockInversionCount_self
 blocks affect the relative permutation sign. The rank functions describe the
 two block orders; no assumption is needed on ranks of empty blocks. -/
 theorem FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions
-    {ι : Type*} [Fintype ι] {size : ι → ℕ} {total : ℕ}
-    (σ τ : FamilySlotShuffleTo size total) (r s : ι → ℕ)
+    {ι R S : Type*} [Fintype ι] [LinearOrder R] [LinearOrder S]
+    {size : ι → ℕ} {total : ℕ}
+    (σ τ : FamilySlotShuffleTo size total) (r : ι → R) (s : ι → S)
     (hσ : ∀ i j : ι, i ≠ j → ∀ (p : Fin (size i)) (q : Fin (size j)),
       (σ.slotEquiv ⟨i, p⟩ < σ.slotEquiv ⟨j, q⟩) ↔ r i < r j)
     (hτ : ∀ i j : ι, i ≠ j → ∀ (p : Fin (size i)) (q : Fin (size j)),

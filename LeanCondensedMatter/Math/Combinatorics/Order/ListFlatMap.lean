@@ -39,31 +39,18 @@ theorem idxOf_flatMap_block_lt_iff
     (hEvent : event ∈ events) (hx : x ∈ f event) (hy : y ∈ f event) :
     (events.flatMap f).idxOf x < (events.flatMap f).idxOf y ↔
       (f event).idxOf x < (f event).idxOf y := by
-  induction events generalizing event x y with
-  | nil => simp at hEvent
-  | cons a events ih =>
-      simp only [List.flatMap_cons] at hNodup ⊢
-      have hNodupTail : (events.flatMap f).Nodup := hNodup.of_append_right
-      have hDisjoint : List.Disjoint (f a) (events.flatMap f) := hNodup.disjoint
-      rw [List.mem_cons] at hEvent
-      rcases hEvent with rfl | hEvent
-      · rw [List.idxOf_append_of_mem hx, List.idxOf_append_of_mem hy]
-      · have hxTail : x ∈ events.flatMap f := by
-          rw [List.mem_flatMap]
-          exact ⟨event, hEvent, hx⟩
-        have hyTail : y ∈ events.flatMap f := by
-          rw [List.mem_flatMap]
-          exact ⟨event, hEvent, hy⟩
-        have hxNotHead : x ∉ f a := by
-          intro hxa
-          exact (List.disjoint_left.1 hDisjoint) hxa hxTail
-        have hyNotHead : y ∉ f a := by
-          intro hya
-          exact (List.disjoint_left.1 hDisjoint) hya hyTail
-        rw [List.idxOf_append_of_notMem hxNotHead,
-          List.idxOf_append_of_notMem hyNotHead]
-        simpa only [Nat.add_lt_add_iff_left] using
-          ih (event := event) (x := x) (y := y) hNodupTail hEvent hx hy
+  obtain ⟨i, hi, he⟩ := List.mem_iff_getElem.mp hEvent
+  let before := (events.take i).flatMap f
+  let after := (events.drop (i + 1)).flatMap f
+  have hcut : events.flatMap f = before ++ (f event ++ after) := by
+    dsimp only [before, after]
+    rw [← List.flatMap_cons, ← List.flatMap_append, ← he,
+      ← List.drop_eq_getElem_cons hi, List.take_append_drop]
+  rw [hcut] at hNodup ⊢
+  have houtside {z} (hz : z ∈ f event) : z ∉ before :=
+    fun hp => (List.disjoint_left.mp hNodup.disjoint) hp (List.mem_append_left _ hz)
+  rw [List.idxOf_append_of_notMem (houtside hx), List.idxOf_append_of_notMem (houtside hy),
+    List.idxOf_append_of_mem hx, List.idxOf_append_of_mem hy, Nat.add_lt_add_iff_left]
 
 /-- If one event occurs before another in an event list, every element in the first block
 occurs before every element in the second block of the duplicate-free flattened list.
@@ -75,61 +62,25 @@ theorem idxOf_flatMap_lt_of_idxOf_lt
     (ha : a ∈ events) (hb : b ∈ events) (hx : x ∈ f a) (hy : y ∈ f b)
     (hab : events.idxOf a < events.idxOf b) :
     (events.flatMap f).idxOf x < (events.flatMap f).idxOf y := by
-  induction events generalizing a b x y with
-  | nil => simp at ha
-  | cons head tail ih =>
-      simp only [List.flatMap_cons] at hFlatNodup ⊢
-      have hFlatNodupTail : (tail.flatMap f).Nodup := hFlatNodup.of_append_right
-      have hDisjoint : List.Disjoint (f head) (tail.flatMap f) := hFlatNodup.disjoint
-      rw [List.mem_cons] at ha hb
-      rcases ha with haEq | ha
-      · subst a
-        rcases hb with hbEq | hb
-        · subst b
-          exact (Nat.lt_irrefl _ hab).elim
-        · have hyTail : y ∈ tail.flatMap f := by
-            rw [List.mem_flatMap]
-            exact ⟨b, hb, hy⟩
-          have hyNotHead : y ∉ f head := by
-            intro hyHead
-            exact (List.disjoint_left.1 hDisjoint) hyHead hyTail
-          rw [List.idxOf_append_of_mem hx,
-            List.idxOf_append_of_notMem hyNotHead]
-          have hxLt : (f head).idxOf x < (f head).length :=
-            List.idxOf_lt_length_of_mem hx
-          omega
-      · rcases hb with hbEq | hb
-        · subst b
-          rw [List.idxOf_cons_self] at hab
-          omega
-        · have hxTail : x ∈ tail.flatMap f := by
-            rw [List.mem_flatMap]
-            exact ⟨a, ha, hx⟩
-          have hyTail : y ∈ tail.flatMap f := by
-            rw [List.mem_flatMap]
-            exact ⟨b, hb, hy⟩
-          have hxNotHead : x ∉ f head := by
-            intro hxHead
-            exact (List.disjoint_left.1 hDisjoint) hxHead hxTail
-          have hyNotHead : y ∉ f head := by
-            intro hyHead
-            exact (List.disjoint_left.1 hDisjoint) hyHead hyTail
-          have hheadNeA : head ≠ a := by
-            intro hEq
-            subst a
-            exact hxNotHead hx
-          have hheadNeB : head ≠ b := by
-            intro hEq
-            subst b
-            exact hyNotHead hy
-          have habTail : tail.idxOf a < tail.idxOf b := by
-            simpa [List.idxOf_cons_ne tail hheadNeA,
-              List.idxOf_cons_ne tail hheadNeB] using hab
-          rw [List.idxOf_append_of_notMem hxNotHead,
-            List.idxOf_append_of_notMem hyNotHead]
-          simpa only [Nat.add_lt_add_iff_left] using
-            ih (a := a) (b := b) (x := x) (y := y)
-              hFlatNodupTail ha hb hx hy habTail
+  let i := events.idxOf b
+  have haBefore : a ∈ events.take i := by
+    have haLength := List.idxOf_lt_length_of_mem ha
+    exact List.mem_take_iff_getElem.mpr ⟨events.idxOf a, by omega, List.idxOf_get _⟩
+  have hbSuffix : b ∈ events.drop i :=
+    List.mem_drop_iff_getElem.mpr
+      ⟨0, by simpa only [Nat.zero_add, i] using List.idxOf_lt_length_of_mem hb,
+        by simp only [Nat.add_zero]; exact List.idxOf_get _⟩
+  let before := (events.take i).flatMap f
+  let after := (events.drop i).flatMap f
+  have hcut : events.flatMap f = before ++ after := by
+    dsimp only [before, after]
+    rw [← List.flatMap_append, List.take_append_drop]
+  have hxPrefix : x ∈ before := List.mem_flatMap.mpr ⟨a, haBefore, hx⟩
+  have hySuffix : y ∈ after := List.mem_flatMap.mpr ⟨b, hbSuffix, hy⟩
+  rw [hcut] at hFlatNodup ⊢
+  have hyOutside : y ∉ before := fun h => (List.disjoint_left.mp hFlatNodup.disjoint) h hySuffix
+  rw [List.idxOf_append_of_mem hxPrefix, List.idxOf_append_of_notMem hyOutside]
+  exact Nat.lt_of_lt_of_le (List.idxOf_lt_length_of_mem hxPrefix) (Nat.le_add_right _ _)
 
 /-- For distinct event blocks, global flattened order is exactly event order.
 The same lemma applies to arbitrary nonuniform block lengths. -/
