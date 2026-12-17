@@ -100,7 +100,7 @@ theorem operatorProduct_append (l₁ l₂ : List (Common.FieldLabel Mode)) :
     operatorProduct (l₁ ++ l₂) = operatorProduct l₁ * operatorProduct l₂ := by
   simp [operatorProduct, List.map_append, List.prod_append]
 
-/-- Canonical completed free-Gibbs expectation of an ordered thermal-ladder list. -/
+/-- Completed grand-canonical free-Gibbs expectation of an ordered thermal-ladder list. -/
 noncomputable def grandCanonicalGibbsExpectation
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
@@ -114,23 +114,6 @@ theorem grandCanonicalGibbsExpectation_nil
     grandCanonicalGibbsExpectation ε β μ hsum [] = 1 := by
   rw [grandCanonicalGibbsExpectation, operatorProduct_nil]
   exact DensityOperator.expectation_id _
-
-/-- Expectation-level exchange formula before the KMS rotation of the final term. -/
-theorem grandCanonicalGibbsExpectation_cons_eq_peel_add_rotated
-    (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
-      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (C₁ : Common.FieldLabel Mode) (l : List (Common.FieldLabel Mode)) :
-    grandCanonicalGibbsExpectation ε β μ hsum (C₁ :: l) =
-      (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation (ScalarExchange.peelSum operator (Common.FieldLabel.exchangeValue .fermion C₁) (-1 : ℂ) l) +
-        ((-1 : ℂ) ^ l.length) * grandCanonicalGibbsExpectation ε β μ hsum (l ++ [C₁]) := by
-  have hpeel := ScalarExchange.mul_prod_eq_peelSum
-    operator (Common.FieldLabel.exchangeValue .fermion C₁) (-1 : ℂ) (operator C₁) l
-    (fun D _ => sub_eq_iff_eq_add.mp (completedAnticomm_operator_operator C₁ D))
-  rw [grandCanonicalGibbsExpectation, operatorProduct_cons, operatorProduct, hpeel]
-  rw [map_add, map_smul]
-  simp only [smul_eq_mul]
-  rw [grandCanonicalGibbsExpectation, operatorProduct_append]
-  simp [operatorProduct]
 
 /-- Completed free-Gibbs KMS rotation for one thermal ladder and an arbitrary bounded operator:
 `⟨C A⟩β = gβ(C) ⟨A C⟩β`.  The scalar `gβ(C)` is the same factor appearing in
@@ -160,17 +143,17 @@ theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_peel
       (C.kmsFactor (fun i => ε i - μ) β / (C.kmsFactor (fun i => ε i - μ) β + 1)) *
         (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation
           (ScalarExchange.peelSum operator (Common.FieldLabel.exchangeValue .fermion C) (-1 : ℂ) l) := by
-  have hpeel := grandCanonicalGibbsExpectation_cons_eq_peel_add_rotated ε β μ hsum C l
-  rw [hodd.neg_one_pow] at hpeel
-  have hkms : grandCanonicalGibbsExpectation ε β μ hsum (C :: l) =
-      C.kmsFactor (fun i => ε i - μ) β * grandCanonicalGibbsExpectation ε β μ hsum (l ++ [C]) := by
-    rw [grandCanonicalGibbsExpectation, operatorProduct_cons,
-      grandCanonicalGibbsExpectation_operator_comp ε β μ hsum C,
-      grandCanonicalGibbsExpectation, operatorProduct_append]
-    simp
+  have hpeel := congrArg
+    (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation
+    (ScalarExchange.mul_prod_eq_peelSum operator (Common.FieldLabel.exchangeValue .fermion C)
+      (-1 : ℂ) (operator C) l
+      (fun D _ => sub_eq_iff_eq_add.mp (completedAnticomm_operator_operator C D)))
+  simp only [map_add, map_smul, smul_eq_mul, hodd.neg_one_pow] at hpeel
+  have hkms := grandCanonicalGibbsExpectation_operator_comp ε β μ hsum C (operatorProduct l)
   have hden : C.kmsFactor (fun i => ε i - μ) β - (-1 : ℂ) ≠ 0 := by
     apply sub_ne_zero.mpr
     simpa using (C.kmsFactor_ne_zetaInt_iff .fermion (fun i => ε i - μ) β).mpr (by simp)
+  rw [grandCanonicalGibbsExpectation, operatorProduct_cons]
   simpa only [sub_neg_eq_add] using
     ScalarExchange.eq_ratio_mul_of_exchange_rotation hpeel hkms hden
 
@@ -216,29 +199,28 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing
   exact R.bloch_de_dominicis n C trivial
 
 open Classical in
-/-- The grand-canonical fermionic Wick pairing sum is also the
-probability-weighted mixture of the fixed-particle-number canonical
-expectations of the same ordered product. This identity does not assert
-Wick factorization in any individual canonical sector. -/
-theorem grandCanonicalGibbsExpectation_tsum_canonical_eq_sum_pairing
+/-- The probability-weighted canonical-sector expectations of the same ordered product sum to
+the grand-canonical Wick pairing expansion. The contractions on the right are grand-canonical;
+an individual fixed-number state need not satisfy Wick's theorem. -/
+theorem hasSum_weightedCanonicalGibbsExpectation_eq_sum_pairing
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
     (n : ℕ) (C : Fin (2 * n) → Common.FieldLabel Mode) :
-    (∑' N : ℕ,
+    HasSum (fun N : ℕ =>
       if hN : Nonempty (Common.ParticleNumberSector Mode (Occupation Mode) N) then
         letI : Nonempty (Common.ParticleNumberSector Mode (Occupation Mode) N) := hN
         (Common.grandCanonicalSectorProbability (Config := Occupation Mode) ε β μ N : ℂ) *
           (Common.canonicalFullGibbsDensityOperator (Config := Occupation Mode) ε β N
             (Common.canonicalGibbsSummable_of_grandCanonical ε β μ N hsum)).expectation
               (operatorProduct (List.ofFn C))
-      else 0) =
-      ∑ pairing : Pairing n,
+      else 0)
+      (∑ pairing : Pairing n,
         pairing.weight Common.Statistics.fermion *
           ∏ pr ∈ pairing.pairs,
-            grandCanonicalGibbsExpectation ε β μ hsum [C pr.1, C pr.2] := by
-  rw [(Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical
-    (Config := Occupation Mode) ε β μ hsum (operatorProduct (List.ofFn C))).tsum_eq]
-  exact grandCanonicalGibbsExpectation_eq_sum_pairing ε β μ hsum n C
+            grandCanonicalGibbsExpectation ε β μ hsum [C pr.1, C pr.2]) := by
+  rw [← grandCanonicalGibbsExpectation_eq_sum_pairing ε β μ hsum n C]
+  exact Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical
+    (Config := Occupation Mode) ε β μ hsum (operatorProduct (List.ofFn C))
 
 end CompletedThermalLadder
 

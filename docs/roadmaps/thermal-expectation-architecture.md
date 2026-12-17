@@ -105,7 +105,13 @@ For linearly ordered modes put `ξᵢ = εᵢ − μ` and `fᵢ = 1/(exp(βξᵢ
 - **Arbitrary modes.** Under [occupation summability](completed-space-and-infinite-mode.md#thermal-boundary),
   `Fermionic.Thermal.Completed.BlochDeDominicis` derives the first-pair recurrence
   for bounded mode fields via CAR and KMS rotation. The occupation projection
-  has mean `fᵢ`. Pairing holds for the mixture, not necessarily for each sector.
+  has mean `fᵢ`.
+  `CompletedThermalLadder.hasSum_weightedCanonicalGibbsExpectation_eq_sum_pairing`
+  proves that the probability-weighted canonical-sector series converges to the
+  Wick sum using grand-canonical contractions. It does not assert convergence of
+  an interaction expansion or Wick factorization in each sector. For two
+  degenerate modes at fixed `N = 1`, each occupation has mean `1/2`, but the
+  joint occupation has mean zero. Compare [Schönhammer, §III.C](https://arxiv.org/html/1707.05111#S3.SS3).
 
 ### Imaginary time and response
 
