@@ -126,7 +126,9 @@ with `τ = it`. The factors cancel in a neutral bubble, not a single charged lin
 
 **Equal times.** `Common.symmetricTimeOrderedProduct_self_time` takes `(AB + ζBA)/2`.
 For two odd fields `ζ = −1`; the Green function includes an overall minus sign,
-so `G₀ᴴ,ᵢᵢ(τ,τ) = fᵢ − 1/2` (`grandCanonicalFreeGreenFunction_eq`).
+so `G₀ᴴ,ᵢᵢ(τ,τ) = fᵢ − 1/2`. As the annihilator time increases through the fixed
+creator time, the diagonal value jumps from `fᵢ` to `fᵢ − 1`; the right-minus-left
+jump is `−δᵢⱼ` (`grandCanonicalFreeGreenFunction_equalTime_jump`).
 Two [even bilinears](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/BilinearObservable.lean)
 use the positive sign. The [mixed Dyson product](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/MixedTimeOrdering.lean)
 instead keeps tied external fields in slot order. With no interaction vertices,

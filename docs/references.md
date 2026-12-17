@@ -796,6 +796,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Section 3.1, Eqs. (3.1)–(3.2), expresses (a†)^r a^r as a falling factorial of number. Newton coefficients expand occupation-number functions in that basis.
   - **Scope and assumptions:** Infinite expansions of unbounded operators need convergence and domain control.
 
+- **Granath, Sabashvili, Strand and Östlund.** [Discretized Thermal Green's Functions](https://arxiv.org/abs/1103.3516).
+  - **Basis and significance:** [Page 3, immediately before Eq. (1)](https://arxiv.org/pdf/1103.3516#page=3), gives the free fermion propagator on both open time branches and sets its value at zero to their average. With the annihilator first and the conventional overall minus sign, right minus left is −1 for one mode.
+  - **Scope and assumptions:** Their dispersion includes the chemical potential. Evolution with H rather than H−μN changes the exponential away from contact, not the contact jump. The finite-mode result does not require a discrete time grid or a Fourier reconstruction.
+
 - **Sasagawa and Tanaka.** [Spectral Functions at finite temperature and chemical potential](https://arxiv.org/abs/1105.1423).
   - **Basis and significance:** Eqs. (4), (14)–(15), (25) distinguish evolution under H−μN from H. With τ=it, the H propagator carries exp(−μΔτ) relative to the H−μN propagator.
   - **Scope and assumptions:** With grand-canonical weights, the two opposite phases cancel for a neutral bilinear bubble, not for a single charged line. The symmetric equal-time prescription is a separate convention.
