@@ -58,11 +58,6 @@ theorem heatOperator_isPositive
   exact ContinuousLinearMap.nonneg_iff_isPositive.mp
     (cfc_nonneg fun r _ => mul_nonneg (Real.exp_nonneg _) (expNegInvGlue.nonneg (r / β)))
 
-theorem heatOperator_isSelfAdjoint
-    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) (hβ : 0 < β) :
-    IsSelfAdjoint (heatOperator A hA hm hβ) :=
-  (heatOperator_isPositive hA hm hβ).isSelfAdjoint
-
 /-- The heat operator respects the supplied lower form bound, in operator order. -/
 theorem heatOperator_le
     (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) (hβ : 0 < β) :
