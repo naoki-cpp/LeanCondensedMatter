@@ -58,7 +58,8 @@ theorem grandCanonicalFreeGreenFunction_eq
       Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one]
     by_cases hij : i = j
     · subst j
-      simp only [ite_true, sub_eq_add_neg]
+      simp only [ite_true]
+      generalize Common.thermalOccupation .fermion (fun k => ε k - μ) β i = f
       ring
     · simp [hij, Ne.symm hij]
 
