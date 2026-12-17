@@ -7,17 +7,10 @@ export function moduleTransform(circle, stage) {
   return { x, y, scale };
 }
 
-// Only the selected mark moves while its region loads. Sample its current
-// position just before the overview is replaced, even on a cache hit.
-export function beginModuleTransition(stage, mark) {
+// Keep the original disk still until the new scene can zoom in one motion.
+export function beginModuleTransition(mark) {
   if (!mark?.animate || !canAnimateCamera()) return;
-  const { x, y } = moduleTransform(mark.getBoundingClientRect(), stage.getBoundingClientRect());
-  const motion = mark.animate([
-    { transform: "translate(-50%, -50%)" },
-    { transform: `translate(-50%, -50%) translate(${-x * .35}px, ${-y * .35}px) scale(1.6)` },
-  ], { duration: 320, easing: "ease-out", fill: "forwards" });
   return {
-    cancel() { motion.cancel(); },
     capture() {
       const rect = mark.getBoundingClientRect();
       if (!rect.width) return;

@@ -110,7 +110,7 @@ function createMapFrame() {
   const path = element("div", "map-path");
   map.append(toolbar, surface, legend);
   workspace.append(map);
-  section.append(header, path, workspace, controlsSlot, footer);
+  section.append(header, workspace, path, controlsSlot, footer);
   return { section, heading, declarationCount, legend, surface, footer, workspace, path, map,
     actions, parentControl, home };
 }
@@ -161,7 +161,6 @@ export function renderResearchMap(hierarchy, {
   picker.append(caption, select);
   let pickerPopulated = false;
   let scene = createMapScene(hierarchy, width, height);
-  let pendingModule;
   const marks = new Map();
   const labels = new Map();
   const colors = new Map(scene.points.map(({ entry }) => [entry, categories.find(([, , matches]) => matches(entry))[1]]));
@@ -646,13 +645,12 @@ export function renderResearchMap(hierarchy, {
 
   function openRegion(region, initial = false) {
     if (aggregate) {
-      pendingModule?.cancel();
       stopCamera();
-      pendingModule = beginModuleTransition(stage, marks.get(region));
+      const transition = beginModuleTransition(marks.get(region));
       preview.setAttribute("role", "status");
       preview.setAttribute("aria-live", "polite");
       preview.textContent = "Loading " + region.name + "…";
-      onOpenModule(region.moduleName, pendingModule);
+      onOpenModule(region.moduleName, transition);
       return;
     }
     if (!region.points.length) return;
@@ -982,7 +980,6 @@ export function renderResearchMap(hierarchy, {
       } else window.addEventListener?.("resize", resize);
     },
     dispose() {
-      pendingModule?.cancel();
       clearTimeout(previewTimer);
       document.removeEventListener("keydown", dismissPreview, true);
       stopCamera();

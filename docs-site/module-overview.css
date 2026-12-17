@@ -182,7 +182,7 @@
 }
 .map-sheet-handle[aria-expanded="true"]::before { transform: rotate(135deg); }
 .map-content, .map-workspace { min-width: 0; }
-.map-path .module-breadcrumb { margin: 0 0 12px; }
+.map-path .module-breadcrumb { margin: 12px 0 0; }
 .research-map-legend:not([hidden]) { background: var(--graph-bg); padding: 6px 12px 10px; margin: 0; }
 .research-map-detail > .map-sheet-header { display: none; }
 @media (min-width: 761px) {

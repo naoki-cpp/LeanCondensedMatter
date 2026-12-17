@@ -277,3 +277,24 @@ test("whole map defers nested point clouds until their scopes are viewed", () =>
   nav.select(point);
   assert.deepEqual(nav.pointOnScreen(point), [480, 335]);
 });
+
+test("off-centre modules and their dots follow a direct screen path in both directions", () => {
+  const nav = createMapNavigation(960, 670);
+  const region = { x: 820, y: 590, zoom: 16 };
+  const dot = { positions: new Map([[null, { x: 825, y: 585 }], [region, { x: 817, y: 593 }]]) };
+  const position = () => [...nav.screen(region.x, region.y), ...nav.pointOnScreen(dot)];
+  const start = position();
+  const end = [480, 335, 432, 383];
+  for (const reverse of [false, true]) {
+    if (reverse) nav.reset(true);
+    else nav.open(region, true);
+    for (let time = 0; time <= 420; time += 15) {
+      nav.step(time);
+      const current = position();
+      const progress = (current[0] - start[0]) / (end[0] - start[0]);
+      assert.ok(progress >= 0 && progress <= 1);
+      current.forEach((value, i) => assert.ok(Math.abs(value - start[i] - progress * (end[i] - start[i])) < 1e-8));
+    }
+    assert.deepEqual(position(), reverse ? start : end);
+  }
+});

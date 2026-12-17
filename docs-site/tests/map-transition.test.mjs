@@ -16,5 +16,14 @@ test("reduced motion skips the transition before measuring the map", (t) => {
     delete globalThis.window;
   });
   const mark = { animate() { assert.fail("Unexpected animation"); } };
-  assert.equal(beginModuleTransition({}, mark), undefined);
+  assert.equal(beginModuleTransition(mark), undefined);
+});
+
+test("loading a module does not move its disk before the incoming scene is ready", t => {
+  globalThis.requestAnimationFrame = () => {};
+  globalThis.window = { matchMedia: () => ({ matches: false }) };
+  t.after(() => { delete globalThis.requestAnimationFrame; delete globalThis.window; });
+  const mark = { animate() { assert.fail("Unexpected preliminary zoom"); },
+    style: {}, getBoundingClientRect: () => ({ width: 50 }) };
+  assert.equal(typeof beginModuleTransition(mark).capture(), "function");
 });
