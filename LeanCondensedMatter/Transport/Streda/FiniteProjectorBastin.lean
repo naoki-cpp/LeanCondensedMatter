@@ -80,7 +80,9 @@ end Algebraic
 /-- A finite real-energy spectral resolution replaces the canonical retarded
 and advanced resolvents throughout the traced Bastin kernel. This is
 representation-independent: model consumers need only the completeness and
-diagonal Hamiltonian action of their projector family. -/
+diagonal Hamiltonian action of their projector family. At exactly zero broadening,
+both kernels vanish because retarded and advanced arguments coincide. This is not
+a statement about a one-sided limit or either individual resolvent at a pole. -/
 theorem regularizedBastinTraceIntegrand_eq_projectorSum
     [InnerProductSpace ℂ H] [FiniteDimensional ℂ H] [CompleteSpace H]
     (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
@@ -88,13 +90,19 @@ theorem regularizedBastinTraceIntegrand_eq_projectorSum
     (hcomplete : ∑ i, P i = 1)
     (haction : ∀ i, hamiltonian * P i = (eigenvalue i : ℂ) • P i)
     (J K : H →L[ℂ] H)
-    (probeEnergy broadening : ℝ) (hbroadening : broadening ≠ 0) :
+    (probeEnergy broadening : ℝ) :
     regularizedBastinTraceIntegrand hamiltonian J K probeEnergy broadening =
       let r := spectralProjectorResolvent
         (spectralParameter .retarded probeEnergy broadening) P eigenvalue
       let a := spectralProjectorResolvent
         (spectralParameter .advanced probeEnergy broadening) P eigenvalue
       finiteDimensionalOperatorTrace (bastinOperatorKernelFromPropagators J K r a) := by
+  by_cases hbroadening : broadening = 0
+  · subst broadening
+    simp only [regularizedBastinTraceIntegrand, regularizedBastinOperatorIntegrand,
+      bastinOperatorKernelFromPropagators, retardedResolvent, advancedResolvent, spectralResolvent,
+      spectralParameter_retarded_ofRegulator, spectralParameter_advanced_ofRegulator,
+      neg_zero, sub_self, mul_zero, zero_mul, map_zero]
   have hside (side : SpectralSide) :
       spectralResolvent side hamiltonian probeEnergy broadening =
         spectralProjectorResolvent (spectralParameter side probeEnergy broadening) P eigenvalue := by

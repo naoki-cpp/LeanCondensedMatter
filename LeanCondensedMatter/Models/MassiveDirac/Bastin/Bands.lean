@@ -59,21 +59,13 @@ theorem regularizedBastinTraceIntegrand_eq_band_sum
         (currentOperator μ e v) (currentOperator ν e v) probeEnergy broadening =
       ∑ source : TwoBand, ∑ target : TwoBand,
         bastinBandPairContribution μ ν source target e v m px py probeEnergy broadening := by
-  by_cases hb : broadening = 0
-  · subst broadening
-    simp only [regularizedBastinTraceIntegrand, regularizedBastinOperatorIntegrand,
-      bastinOperatorKernelFromPropagators, bastinBandPairContribution,
-      scalarBastinBandPairContribution, scalarSpectralDifferenceCoefficient,
-      retardedResolvent, advancedResolvent, spectralResolvent,
-      spectralParameter_retarded_ofRegulator, spectralParameter_advanced_ofRegulator,
-      neg_zero, sub_self, mul_zero, zero_mul, map_zero, Finset.sum_const_zero]
   let P := fun band : TwoBand => bandProjectorOperator band v m px py
   let E := fun band : TwoBand => bandEnergy band v m px py
   have hP := bandProjectorOperator_completeOrthogonalIdempotents v m px py hE
   rw [QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum
       _ (hamiltonianOperator_isSelfAdjoint v m px py) P E hP.complete
       (fun band => hamiltonianOperator_mul_bandProjectorOperator band v m px py hE)
-      _ _ _ _ hb]
+      _ _ _ _]
   simpa only [P, E, spectralProjectorResolvent, bastinOperatorKernelFromPropagators,
     bastinBandPairContribution, scalarBastinBandPairContribution, bandCurrentBlockTrace,
     scalarSpectralDifferenceCoefficient] using

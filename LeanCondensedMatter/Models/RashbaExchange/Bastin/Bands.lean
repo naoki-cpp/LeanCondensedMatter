@@ -92,8 +92,7 @@ theorem projectorBastinTraceIntegrand_eq_diagonal_add_interband
 /-- Direction-indexed canonical Bastin trace equals the ordered band-pair sum. -/
 theorem regularizedBastinTraceIntegrand_eq_band_sum
     (params : Parameters) (μ ν : Fin 2) (px py probeEnergy broadening : ℝ)
-    (hE : spinOrbitEnergy params px py ≠ 0)
-    (hbroadening : broadening ≠ 0) :
+    (hE : spinOrbitEnergy params px py ≠ 0) :
     regularizedBastinTraceIntegrand
         (hamiltonianOperator params px py)
         (currentBoundedOperator params μ px py)
@@ -103,7 +102,7 @@ theorem regularizedBastinTraceIntegrand_eq_band_sum
         bastinBandPairContribution params μ ν source target
           px py probeEnergy broadening := by
   rw [regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand
-    params μ ν px py probeEnergy broadening hE hbroadening]
+    params μ ν px py probeEnergy broadening hE]
   exact projectorBastinTraceIntegrand_eq_band_sum
     params μ ν px py probeEnergy broadening hE
 
@@ -144,8 +143,7 @@ theorem antisymmetricBastinBandPairSum_eq_interband
 /-- The regularized trace retains both sectors before antisymmetrization. -/
 theorem regularizedBastinTraceIntegrand_eq_diagonal_add_interband
     (params : Parameters) (μ ν : Fin 2) (px py probeEnergy broadening : ℝ)
-    (hE : spinOrbitEnergy params px py ≠ 0)
-    (hbroadening : broadening ≠ 0) :
+    (hE : spinOrbitEnergy params px py ≠ 0) :
     regularizedBastinTraceIntegrand
         (hamiltonianOperator params px py)
         (currentBoundedOperator params μ px py)
@@ -154,7 +152,7 @@ theorem regularizedBastinTraceIntegrand_eq_diagonal_add_interband
       diagonalBastinTraceContribution params μ ν px py probeEnergy broadening +
         interbandBastinTraceContribution params μ ν px py probeEnergy broadening := by
   exact (regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand
-    params μ ν px py probeEnergy broadening hE hbroadening).trans
+    params μ ν px py probeEnergy broadening hE).trans
     (projectorBastinTraceIntegrand_eq_diagonal_add_interband
       params μ ν px py probeEnergy broadening hE)
 
