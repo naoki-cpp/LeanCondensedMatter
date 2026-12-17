@@ -8,6 +8,6 @@ set_option linter.style.header false
 # Statistics-independent imaginary-time theory
 
 Diagonal free and interaction-picture evolution, energy shifts, and statistics-indexed time
-ordering. For external-leg ordering and its measurable signature, import
+ordering. For diagram-specific mixed leg ordering, import
 `Common.Diagrammatics.ExternalInsertion`.
 -/

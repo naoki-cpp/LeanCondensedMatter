@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
@@ -41,7 +41,7 @@ observable matrix elements. -/
 noncomputable def pairedObservableTimedEventOperator {n : ℕ}
     (ε : Mode → ℝ) (τ τ' : ℝ) (i j k l : Mode)
     (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
-    Common.ExternalInsertionTimedEvent 1 n →
+    (Fin (2 * 1) ⊕ Fin n) →
       OccupationFock Mode →ₗ[ℂ] OccupationFock Mode
   | .inl e =>
       if e = 0 then
@@ -91,7 +91,7 @@ in the stable composite-event ordering. -/
 noncomputable def bilinearObservableTimedEventOperator {n : ℕ}
     (ε : Mode → ℝ) (τ τ' : ℝ) (leftKernel rightKernel : Mode → Mode → ℂ)
     (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
-    Common.ExternalInsertionTimedEvent 1 n →
+    (Fin (2 * 1) ⊕ Fin n) →
       OccupationFock Mode →ₗ[ℂ] OccupationFock Mode
   | .inl e => if e = 0 then bilinearObservableInsertion ε τ leftKernel
       else bilinearObservableInsertion ε τ' rightKernel

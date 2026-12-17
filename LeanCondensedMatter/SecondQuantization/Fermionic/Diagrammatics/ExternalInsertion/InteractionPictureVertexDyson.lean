@@ -39,7 +39,7 @@ private noncomputable def externalInsertionTimedEventAtomicOperators {E n : ℕ}
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ)
-    (event : ExternalInsertionTimedEvent E n) :
+    (event : (Fin (2 * E) ⊕ Fin n)) :
     List (OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) :=
   (externalInsertionTimedEventAtomicLegs event).map
     (fun leg => timedFieldOperator ε
@@ -50,7 +50,7 @@ private theorem prod_externalInsertionTimedEventAtomicOperators {E n : ℕ}
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ)
-    (event : ExternalInsertionTimedEvent E n) :
+    (event : (Fin (2 * E) ⊕ Fin n)) :
     (externalInsertionTimedEventAtomicOperators
       ε externalLabel externalTime q σ event).prod =
     externalInsertionTimedEventOperator ε externalLabel externalTime q σ event := by

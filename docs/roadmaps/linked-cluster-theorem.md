@@ -60,7 +60,7 @@ Hamiltonian `diag(0, λ)` gives `Q(λ) = 1 + exp(-λ)`, which vanishes at `λ = 
   intervals `β - d, d - c, c`. A measurable, locally bounded integrand must equal
   the free-weighted ordered trace for **all** strictly decreasing interaction times
   below `β`, even negative times and ties with insertions.
-- **Stable order.** [`orderedExternalInsertionTimedEvents_two_eq_cut`](../../LeanCondensedMatter/SecondQuantization/Common/ImaginaryTime/ExternalInsertionImaginaryTimeOrder.lean)
+- **Stable order.** [`orderedExternalInsertionTimedEvents_two_eq_cut`](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/TimeOrder.lean)
   splits strictly decreasing interaction times at `d ≥ c`. Insertions precede
   tied interactions and keep their slot order at `d = c`.
 - **Quartic fermions.** For number-conserving vertices, [`measurableLocallyBounded_externalInsertionVertexDysonIntegrand`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/InteractionPictureVertexDyson.lean)

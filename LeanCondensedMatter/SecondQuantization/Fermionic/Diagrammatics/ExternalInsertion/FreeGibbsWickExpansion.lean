@@ -51,13 +51,13 @@ events and arbitrary interaction leg families. The parity witness concerns the
 total number of atomic legs, not a uniform interaction width. The global
 ordering sign can be supplied by the relative event shuffle. -/
 theorem finiteGibbsExpectation_mixedEventSequence_eq_sum_pairingOn
-    {E n m : ℕ} (size : ExternalInsertionTimedEvent E n → ℕ)
+    {E n m : ℕ} (size : (Fin (2 * E) ⊕ Fin n) → ℕ)
     (legs : ∀ e, Fin (size e) → Common.FieldLabel Mode)
     (ε : Mode → ℝ) (β μ : ℝ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (h : (∑ e, size e) = 2 * m) :
     let order := externalInsertionMixedEventOrder externalTime σ
-    let t := externalInsertionTimedEventTime externalTime σ ∘ order
+    let t := Sum.elim externalTime σ ∘ order
     Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
       (Common.sequenceInteractionPicture (fermionEnergy ε)
         (Common.fieldVertexOperator create annihilate legs) order t) =

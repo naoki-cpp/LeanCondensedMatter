@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 import LeanCondensedMatter.Math.Algebra.QCommutator
@@ -60,10 +60,10 @@ theorem externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion {E n : 
       externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime •
         externalInsertionMixedTimeOrderedVertexComp
           (fun k => ε k - μ) externalLabel externalTime q σ := by
-  let a : ExternalInsertionTimedEvent E n → ℂ
+  let a : (Fin (2 * E) ⊕ Fin n) → ℂ
     | .inl e => externalFieldChemicalPotentialFactor μ (externalTime e) (externalLabel e)
     | .inr _ => 1
-  have hevent (e : ExternalInsertionTimedEvent E n) :
+  have hevent (e : (Fin (2 * E) ⊕ Fin n)) :
       externalInsertionTimedEventOperator ε externalLabel externalTime q σ e =
         a e • externalInsertionTimedEventOperator
           (fun k => ε k - μ) externalLabel externalTime q σ e := by
