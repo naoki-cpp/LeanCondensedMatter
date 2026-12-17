@@ -78,34 +78,17 @@ private noncomputable def fixedExternalInsertionWickDiagramEquivMixedData
     {E n : ℕ} (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     FixedExternalInsertionWickDiagram Mode E n externalLabel ≃
-      (Fin n → QuarticVertexLabel Mode) × Pairing (2 * n + E) where
-  toFun d := (d.1.vertexLabelSequence, d.1.pairingInMixedOrder externalTime σ)
-  invFun x :=
-    ⟨ExternalInsertionDiagram.ofData externalLabel (fun v => x.1 v.1)
-      (x.2.transport (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm), rfl⟩
-  left_inv d := by
-    apply Subtype.ext
-    apply ExternalInsertionDiagram.ext
-    · exact d.2.symm
-    · funext _
-      rfl
-    · simp only [ExternalInsertionDiagram.ofData_pairing, ExternalInsertionDiagram.pairingInMixedOrder]
-      change (d.1.pairing.transport
-        (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ)).transport
-          (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm =
-            d.1.pairing
-      exact PairingOn.transport_symm_transport _ _
-  right_inv x := by
-    obtain ⟨labels, pairing⟩ := x
-    apply Prod.ext
-    · funext _
-      rfl
-    · simp only [ExternalInsertionDiagram.pairingInMixedOrder, ExternalInsertionDiagram.ofData_pairing]
-      change (pairing.transport
-        (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm).transport
-          (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ) = pairing
-      exact (PairingOn.transportEquiv
-        (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ)).apply_symm_apply pairing
+      (Fin n → QuarticVertexLabel Mode) × Pairing (2 * n + E) := by
+  let coords : ExternalInsertionWickDiagram Mode E n ≃ _ :=
+    ExternalInsertionDiagram.equivData.trans (Equiv.prodAssoc _ _ _)
+  -- Restrict the canonical data equivalence to the specified external labels.
+  exact (coords.subtypeEquivOfSubtype (p := fun x => x.1 = externalLabel)).trans <|
+    (Equiv.prodSubtypeFstEquivSubtypeProd (p := fun a => a = externalLabel)).trans <|
+    (Equiv.uniqueProd _ {a // a = externalLabel}).trans <|
+      Equiv.prodCongr
+        (Equiv.arrowCongr (Equiv.subtypeUnivEquiv (fun i : Fin n => Finset.mem_univ i))
+          (Equiv.refl (QuarticVertexLabel Mode)))
+        (PairingOn.transportEquiv (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ))
 
 /-- The fixed-external Wick-diagram sum is the vertex-weighted zero-μ finite Gibbs
 expectation of the mixed-time atomic operator product, with the fermionic
@@ -126,82 +109,31 @@ theorem sum_fixedExternalInsertionWickDiagram_fixedTimeAmplitude_eq_mixedAtomicE
                   (externalInsertionMixedTimeOrderedAtomicFieldFamily
                     externalLabel externalTime q σ p)))) := by
   classical
-  let e := fixedExternalInsertionWickDiagramEquivMixedData
-    (Mode := Mode) externalLabel externalTime σ
   let sign := externalInsertionMixedAtomicOrderSign externalTime σ
   let F : ((Fin n → QuarticVertexLabel Mode) × Pairing (2 * n + E)) → ℂ :=
     fun x => sign * (∏ i : Fin n, g (x.1 i)) *
       x.2.evaluation (x.2.weight Common.Statistics.fermion)
         (externalInsertionMixedTimeOrderedAtomicPairValue ε β
           externalLabel externalTime x.1 σ)
-  have hreindex :
-      (∑ d : FixedExternalInsertionWickDiagram Mode E n externalLabel,
-        d.1.fixedTimeAmplitude ε β g externalTime σ) =
-        ∑ x : (Fin n → QuarticVertexLabel Mode) × Pairing (2 * n + E), F x := by
-    calc
-      _ = ∑ d : FixedExternalInsertionWickDiagram Mode E n externalLabel,
-          F (e d) := by
-        apply Finset.sum_congr rfl
-        intro d _
-        have hweight : d.1.vertexWeight g = ∏ i : Fin n, g (d.1.vertexLabelSequence i) :=
-          (Equiv.prod_comp (Equiv.subtypeUnivEquiv (fun i : Fin n => Finset.mem_univ i)).symm
-            (fun v => g (d.1.vertexLabel v))).symm
-        simp only [ExternalInsertionWickDiagram.fixedTimeAmplitude,
-          ExternalInsertionWickDiagram.mixedPairingValue, hweight, d.2]
-        rfl
-      _ = _ := Equiv.sum_comp e F
-  have hwick (q : Fin n → QuarticVertexLabel Mode) :
-      Common.finiteGibbsExpectation (fermionEnergy ε) β
-        (List.prod (List.ofFn (fun p : Fin (2 * (2 * n + E)) =>
-          timedFieldOperator ε
-            (externalInsertionMixedTimeOrderedAtomicFieldFamily
-              externalLabel externalTime q σ p)))) =
-        ∑ pairing : Pairing (2 * n + E),
-          pairing.evaluation (pairing.weight Common.Statistics.fermion)
-            (externalInsertionMixedTimeOrderedAtomicPairValue ε β
-              externalLabel externalTime q σ) := by
-    have henergy : (fun i : Mode => ε i - (0 : ℝ)) = ε := by
-      funext i
-      simp
-    have hgen := grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn
-      ε β 0 (OrderIso.refl (Fin (2 * (2 * n + E))))
-      (externalInsertionMixedTimeOrderedAtomicFieldFamily externalLabel externalTime q σ)
-    rw [henergy] at hgen
-    exact hgen
-  calc
-    _ = ∑ x : (Fin n → QuarticVertexLabel Mode) × Pairing (2 * n + E), F x :=
-      hreindex
-    _ = ∑ q : Fin n → QuarticVertexLabel Mode,
-        ∑ pairing : Pairing (2 * n + E), F (q, pairing) :=
-      Fintype.sum_prod_type _
-    _ = sign * ∑ q : Fin n → QuarticVertexLabel Mode,
-          (∏ i : Fin n, g (q i)) *
-            ∑ pairing : Pairing (2 * n + E),
-              pairing.evaluation (pairing.weight Common.Statistics.fermion)
-                (externalInsertionMixedTimeOrderedAtomicPairValue ε β
-                  externalLabel externalTime q σ) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro q _
-      rw [Finset.mul_sum]
-      simp only [F]
-      rw [Finset.mul_sum]
-      simp only [mul_assoc]
-    _ = _ := by
-      apply congrArg (fun z : ℂ => sign * z)
-      apply Finset.sum_congr rfl
-      intro q _
-      rw [hwick q]
-
-end Fermionic
-end SecondQuantization
-
-namespace SecondQuantization
-namespace Fermionic
-
-open Common
-
-variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
+  refine (Fintype.sum_equiv
+    (fixedExternalInsertionWickDiagramEquivMixedData externalLabel externalTime σ)
+    _ F ?_).trans ?_
+  · intro d
+    have hweight : d.1.vertexWeight g = ∏ i : Fin n, g (d.1.vertexLabelSequence i) :=
+      (Equiv.prod_comp (Equiv.subtypeUnivEquiv (fun i : Fin n => Finset.mem_univ i)).symm
+        (fun v => g (d.1.vertexLabel v))).symm
+    simp only [ExternalInsertionWickDiagram.fixedTimeAmplitude,
+      ExternalInsertionWickDiagram.mixedPairingValue, hweight, d.2]
+    rfl
+  rw [Fintype.sum_prod_type, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  have hwick := grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn
+    ε β 0 (OrderIso.refl (Fin (2 * (2 * n + E))))
+    (externalInsertionMixedTimeOrderedAtomicFieldFamily externalLabel externalTime q σ)
+  simp only [sub_zero] at hwick
+  dsimp only [F]
+  rw [← mul_assoc, ← Finset.mul_sum]
+  exact congrArg (fun z : ℂ => sign * (∏ i, g (q i)) * z) hwick.symm
 
 /-- Order-n Dyson coefficient of full interaction-picture quartic
 vertices inserted among a fixed family of external fermionic fields.
@@ -282,35 +214,15 @@ theorem externalInsertionMixedAtomicDysonCoefficient_eq_externalInsertionDysonCo
       externalInsertionDysonCoefficient
         ε β g externalLabel externalTime n := by
   classical
-  have hpoint (σ : Fin n → ℝ) :
-      (-1 : ℂ) ^ n *
-        (externalInsertionMixedAtomicOrderSign externalTime σ *
-          ∑ q : Fin n → QuarticVertexLabel Mode,
-            (∏ i : Fin n, g (q i)) *
-              Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - (0 : ℝ))) β
-                (List.prod (List.ofFn
-                    (fun p : Fin (2 * (2 * n + E)) =>
-                      timedFieldOperator ε
-                        (externalInsertionMixedTimeOrderedAtomicFieldFamily
-                          externalLabel externalTime q σ p))))) =
-        ∑ d : FixedExternalInsertionWickDiagram Mode E n externalLabel,
-          d.1.dysonFixedTimeAmplitude ε β g externalTime σ := by
-    simp only [sub_zero]
-    rw [← sum_fixedExternalInsertionWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation
-      ε β g externalLabel externalTime σ]
-    rw [Finset.mul_sum]
-    rfl
-  unfold externalInsertionMixedAtomicDysonCoefficient
-  rw [intervalIntegral.orderedSimplexIntegral_congr hpoint]
-  rw [intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded
-    Finset.univ n β
-    (fun d : FixedExternalInsertionWickDiagram Mode E n externalLabel =>
-      fun σ => d.1.dysonFixedTimeAmplitude ε β g externalTime σ)
-    (by
-      intro d _
-      exact d.1.measurableLocallyBounded_dysonFixedTimeAmplitude
-        ε β g externalTime)]
-  rfl
+  refine (intervalIntegral.orderedSimplexIntegral_congr ?_).trans
+    (intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded
+      Finset.univ n β
+      (fun d : FixedExternalInsertionWickDiagram Mode E n externalLabel =>
+        d.1.dysonFixedTimeAmplitude ε β g externalTime)
+      (fun d _ => d.1.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g externalTime))
+  intro σ
+  simp only [sub_zero, ExternalInsertionWickDiagram.dysonFixedTimeAmplitude,
+    ← Finset.mul_sum, sum_fixedExternalInsertionWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation]
 
 end Fermionic
 end SecondQuantization
