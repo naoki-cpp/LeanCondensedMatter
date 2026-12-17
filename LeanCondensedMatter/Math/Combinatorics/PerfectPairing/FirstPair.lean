@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.DeletedPositions
-import Mathlib.Logic.Equiv.Fin.Basic
 
 set_option linter.style.header false
 
@@ -10,7 +9,7 @@ set_option linter.style.header false
 
 Erasing position zero and its partner and inserting a first pair are inverse operations.
 The increasing coordinate map on remaining positions identifies the residual normalized pairs.
-The resulting equivalence `Pairing.equivSigma` reindexes finite sums and products without
+The resulting equivalence `Pairing.firstPairEquiv` reindexes finite sums and products without
 requiring crossing geometry. This is the standard matching recurrence on labelled positions:
 choose the partner of zero in `2 * n + 1` ways and match the remaining `2 * n` positions.
 Taking cardinalities gives the odd double factorial (OEIS A001147, https://oeis.org/A001147).
@@ -124,18 +123,16 @@ theorem Pairing.insertFirstPair_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 
   rw [← hleft]
   exact congrArg Subtype.val ((PairingOn.splitEquiv e).symm_apply_apply ⟨pairing, h⟩)
 
-/-- A pairing decomposes into the partner of `0` and the smaller pairing obtained by erasing it. -/
-noncomputable def Pairing.equivSigma (n : ℕ) :
-    Pairing (n + 1) ≃ Σ _ : {j : Fin (2 * (n + 1)) // j ≠ (0 : Fin (2 * (n + 1)))}, Pairing n where
-  toFun pairing := ⟨⟨pairing.partner 0, pairing.partner_ne 0⟩, pairing.eraseZeroPair⟩
-  invFun jQ := jQ.2.insertFirstPair jQ.1.1 jQ.1.2
-  left_inv pairing := pairing.insertFirstPair_eraseZeroPair
-  right_inv jQ := by
-    obtain ⟨⟨j, hj⟩, Q⟩ := jQ
-    refine Sigma.ext (Subtype.ext ?_) ?_
-    · exact Q.insertFirstPair_partner_zero j hj
-    · exact heq_of_eq (Q.eraseZeroPair_insertFirstPair j hj)
-
+/-- Decompose a pairing into the tail index of the partner of zero and the remaining pairing.
+The tail index `j` represents the original position `j.succ`. -/
+noncomputable def Pairing.firstPairEquiv (n : ℕ) :
+    Pairing (n + 1) ≃ Fin (2 * n + 1) × Pairing n where
+  toFun P := ((P.partner 0).pred (P.partner_ne 0), P.eraseZeroPair)
+  invFun jQ := jQ.2.insertFirstPair jQ.1.succ (Fin.succ_ne_zero _)
+  left_inv P := by simpa only [Fin.succ_pred] using P.insertFirstPair_eraseZeroPair
+  right_inv := fun ⟨j, Q⟩ => Prod.ext
+    (by simp only [Pairing.insertFirstPair_partner_zero, Fin.pred_succ])
+    (Q.eraseZeroPair_insertFirstPair j.succ (Fin.succ_ne_zero _))
 
 /-- A product over `pairing.pairs` splits into the `firstPair` factor times a product over the
 smaller pairing's own pairs. -/
@@ -161,14 +158,7 @@ theorem Pairing.sum_eq_sum_sum_insertFirstPair {n : ℕ} {M : Type*} [AddCommMon
     ∑ pairing : Pairing (n + 1), F pairing =
       ∑ j : Fin (2 * n + 1), ∑ Q : Pairing n,
         F (Q.insertFirstPair j.succ (Fin.succ_ne_zero j)) := by
-  rw [← Equiv.sum_comp (Pairing.equivSigma n).symm F, Fintype.sum_sigma]
-  calc
-    _ = ∑ j : Fin (2 * n + 1), ∑ Q : Pairing n,
-        F ((Pairing.equivSigma n).symm ⟨finSuccAboveEquiv (0 : Fin (2 * n + 2)) j, Q⟩) :=
-      (Equiv.sum_comp (finSuccAboveEquiv (0 : Fin (2 * n + 2)))
-        (fun x => ∑ Q : Pairing n, F ((Pairing.equivSigma n).symm ⟨x, Q⟩))).symm
-    _ = _ := by
-      simp only [finSuccAboveEquiv_apply, Fin.succAbove_zero, Pairing.equivSigma,
-        Equiv.coe_fn_symm_mk]
+  rw [← Equiv.sum_comp (Pairing.firstPairEquiv n).symm F, Fintype.sum_prod_type]
+  rfl
 
 end Combinatorics

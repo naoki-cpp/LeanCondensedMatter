@@ -247,7 +247,7 @@ using a zero-consumer signal as grounds for changing its retention.
   the coefficientwise Dyson integrand on arbitrary configuration types via finite reachable support.
 - `Combinatorics.Pairing.insertFirstPair_eraseZeroPair` — canonical erase/insert round-trip law:
   erasing the pair containing position zero and reinserting it recovers the original pairing. It is
-  the left-inverse law underlying `Pairing.equivSigma`, not merely one-use proof routing.
+  the left-inverse law underlying `Pairing.firstPairEquiv`, not merely one-use proof routing.
 - `LeanCondensedMatter.Crystal.reciprocalPairing_isSymm` — canonical symmetry property of the
   normalized reciprocal pairing used to construct crystallographic reciprocal bases and lattices.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenLoopMatrix_apply_eq_radial_integral`
@@ -1269,7 +1269,7 @@ audit. The definition listed here also lies outside that audit.
 - **`Combinatorics.Pairing.eraseZeroOrderIso`** — canonical strictly increasing equivalence between surviving positions and the smaller finite index type after removing zero and its partner.
 - **`Combinatorics.Pairing.eraseZeroPair`** — canonical pairing obtained from restricting a fixed-point-free involution away from position zero and its partner, the recursive datum of the first-pair decomposition.
 - **`Combinatorics.Pairing.insertFirstPair`** — canonical inverse construction to deleting the distinguished first pair, reconstituting a larger pairing from a smaller pairing and a chosen nonzero partner.
-- **`Combinatorics.Pairing.equivSigma`** — bijective recursion identifying a pairing on 2(n+1) positions with the partner of zero and a pairing on 2n positions; underlies pairing-sum decompositions.
+- **`Combinatorics.Pairing.firstPairEquiv`** — bijective recursion identifying a pairing on 2(n+1) positions with the partner of zero and a pairing on 2n positions; underlies pairing-sum decompositions.
 - **`Combinatorics.Pairing.interveningPositionCount`** — geometric count of ambient positions strictly between zero and its partner, the invariant appearing in the crossing-parity recursion.
 - **`Finpartition.coarseningsOrderIsoBlockPartitions`** — canonical upper-interval order isomorphism, used for Stirling enumeration and transport of incidence-algebra Möbius functions.
 - **`Finpartition.refinementsOrderIsoFiberPartitions`** — canonical lower-interval order isomorphism, used for block-factorized moment sums and multiplicative Möbius coefficients.
