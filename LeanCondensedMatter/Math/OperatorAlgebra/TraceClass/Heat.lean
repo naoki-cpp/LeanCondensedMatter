@@ -68,9 +68,10 @@ theorem hasSum_heatOperator_trace_of_compact_lowerResolvent
     (hR : IsCompactOperator (lowerResolvent A hA ha hm))
     (hK : IsTraceClass (heatOperator A hA hm hβ)) :
     HasSum (fun i : EigenvectorIndex (lowerResolvent A hA ha hm) =>
-      Real.exp (-β * (a + i.1.1⁻¹))) (hK.realTrace (heatOperator_isSelfAdjoint hA hm hβ)) := by
+      Real.exp (-β * (a + i.1.1⁻¹)))
+      (hK.realTrace (heatOperator_isPositive hA hm hβ).isSelfAdjoint) := by
   obtain ⟨b, hb⟩ := exists_diagonal_heatOperator_of_compact hA ha hm hβ hR
-  exact hK.hasSum_diagonal_weights (heatOperator_isSelfAdjoint hA hm hβ) b _ hb
+  exact hK.hasSum_diagonal_weights (heatOperator_isPositive hA hm hβ).isSelfAdjoint b _ hb
 
 /-- A Hilbert–Schmidt lower resolvent is sufficient for trace-class heat at
 every positive time, without a separate hypothesis on the eigenvalue growth. -/
