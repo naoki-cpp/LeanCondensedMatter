@@ -523,7 +523,11 @@ Basis-diagonal operators are represented by the algebra homomorphism
 Imaginary-time diagonal evolution specializes that algebra representation. Its invertible form is
 `diagonalEvolutionEquiv`, and operator Heisenberg evolution is the conjugation algebra equivalence
 `(diagonalEvolutionEquiv energy τ).conjAlgEquiv ℂ`. Consumers should use the bundled `map_*`
-interface rather than operation-specific forwarding lemmas.
+interface rather than operation-specific forwarding lemmas. Time here has inverse-energy units:
+the basis weights are exp(τ Eₙ). Imaginary times act by algebra automorphisms, with successive
+conjugations adding their parameters. Conjugation preserves the support of each basis column
+because exp(τ(Eₘ−Eₙ)) never vanishes. This does not assert support preservation for general
+superpositions or boundedness on completed space.
 
 This algebraic coordinate layer is dimension-independent. Ordinary `LinearMap.trace` is only used
 for finite configuration types; possibly infinite occupation bases use `Finsupp.tsumTrace` together with

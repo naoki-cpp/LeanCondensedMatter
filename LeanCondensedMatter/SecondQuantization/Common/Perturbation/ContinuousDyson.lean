@@ -59,8 +59,7 @@ theorem continuousDiagonalEvolution_zero (energy : Config → ℝ) :
 theorem continuousDiagonalEvolution_add (energy : Config → ℝ) (τ τ' : ℝ) :
     continuousDiagonalEvolution energy τ * continuousDiagonalEvolution energy τ' =
       continuousDiagonalEvolution energy (τ + τ') := by
-  simp only [continuousDiagonalEvolution]
-  rw [← map_mul, diagonalEvolution_add]
+  simp only [continuousDiagonalEvolution, ← map_mul, diagonalEvolution_add]
 
 @[simp]
 theorem continuousDiagonalEvolution_comp_neg (energy : Config → ℝ) (τ : ℝ) :
@@ -103,11 +102,9 @@ theorem continuousInteractionPicture_add (energy : Config → ℝ)
     continuousInteractionPicture energy V (s + t) =
       continuousDiagonalEvolution energy s * continuousInteractionPicture energy V t *
         continuousDiagonalEvolution energy (-s) := by
-  simp only [continuousInteractionPicture_eq_conj]
-  rw [← continuousDiagonalEvolution_add energy s t,
-    neg_add_rev,
-    ← continuousDiagonalEvolution_add energy (-t) (-s)]
-  simp only [mul_assoc]
+  change finiteContinuousOperatorAlgEquiv (heisenbergEvolve energy (s + t) V) = _
+  rw [← heisenbergEvolve_add, heisenbergEvolve_eq_comp energy s, map_mul, map_mul, ← mul_assoc]
+  rfl
 
 /-- The Dyson coefficient on a translated interval is the free
 similarity transform of the coefficient on an interval starting at zero. -/
