@@ -753,7 +753,7 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Scope and assumptions:** The Lean sector mean requires both normalizability and a finite first moment. The fugacity derivatives are not used. The operator mixture converges in operator norm; the scalar identities do not assert trace-norm convergence.
 
 - **Schönhammer.** [Deviations from Wick's theorem in the canonical ensemble](https://arxiv.org/abs/1707.05111).
-  - **Basis and significance:** For annihilation, ΔE=−(εᵢ−μ) and q=exp(−βΔE). In (25)–(28) the fermionic coefficient is 1/(1+q) for ⟨A cᵢ⟩ and q/(1+q) for ⟨cᵢ A⟩, multiplying the mean anticommutator.
+  - **Basis and significance:** For annihilation, ΔE=−(εᵢ−μ) and q=exp(−βΔE). For an odd tail A, [Eqs. (25)–(28)](https://arxiv.org/pdf/1707.05111#page=3) give 1/(q−ζ) for ⟨A cᵢ⟩ and hence q/(q−ζ) for ⟨cᵢ A⟩, multiplying ⟨cᵢ A − ζ A cᵢ⟩ (ζ = −1 for fermions, +1 for bosons).
   - **Scope and assumptions:** The rotation uses the free grand-canonical trace. At fixed N the occupations need not factorize.
 
 - **Tsutsui and Kita.** [Quantum Correlations of Ideal Bose and Fermi Gases in the Canonical Ensemble](https://arxiv.org/abs/1610.03617).

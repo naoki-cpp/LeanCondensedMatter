@@ -191,37 +191,6 @@ theorem grandCanonicalGibbsExpectation_pair_eq_freeThermalPairValue
 
 open Combinatorics
 
-/-- The completed free-fermion Gibbs expectation as an implementation of the generic
-Bloch--de Dominicis pairing-recursion contract. -/
-noncomputable def grandCanonicalGibbsExpectationRecursion
-    (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
-      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β) :
-    Common.BlochDeDominicis.ExpectationPairingRecursion
-      (Common.FieldLabel Mode) Common.Statistics.fermion where
-  expectation := grandCanonicalGibbsExpectation ε β μ hsum
-  pairValue := Common.freeThermalPairValue .fermion (fun i => ε i - μ) β
-  admissible := fun _ _ => True
-  expectation_nil := grandCanonicalGibbsExpectation_nil ε β μ hsum
-  admissible_erase := fun _ _ _ _ => trivial
-  expectation_succ := by
-    intro n C _
-    rw [List.ofFn_succ, grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_peel
-      ε β μ hsum _ _ (by rw [List.length_ofFn]; exact ⟨n, rfl⟩)]
-    simpa only [ScalarExchange.peelSum, map_sum, map_smul, smul_eq_mul,
-      grandCanonicalGibbsExpectation, operatorProduct, Common.Statistics.zetaInt_fermion,
-      Int.cast_neg, Int.cast_one, sub_neg_eq_add] using!
-      (Common.BlochDeDominicis.indexedPeel_sum_eq_firstPair
-        (-1 : ℂ)
-        ((C 0).kmsFactor (fun i => ε i - μ) β /
-          ((C 0).kmsFactor (fun i => ε i - μ) β - (Common.Statistics.fermion.zetaInt : ℂ)))
-        (Common.FieldLabel.exchangeValue .fermion (C 0))
-        (Common.freeThermalPairValue .fermion (fun i => ε i - μ) β (C 0))
-        (grandCanonicalGibbsExpectation ε β μ hsum)
-        (fun i : Fin (2 * n + 1) => C i.succ)
-        (fun j => Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .fermion
-          (fun i => ε i - μ) β (C 0) (C j.succ)
-          (by rw [Common.FieldLabel.kmsFactor_ne_zetaInt_iff]; simp)))
-
 /-- Completed free-fermion Bloch--de Dominicis expansion obtained by feeding the completed Gibbs
 recursion data into the common pairing induction. -/
 theorem grandCanonicalGibbsExpectation_eq_sum_pairing
@@ -233,10 +202,18 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing
         pairing.weight Common.Statistics.fermion *
           ∏ pr ∈ pairing.pairs,
             grandCanonicalGibbsExpectation ε β μ hsum [C pr.1, C pr.2] := by
-  simpa only [grandCanonicalGibbsExpectationRecursion,
-    grandCanonicalGibbsExpectation_pair_eq_freeThermalPairValue] using
-    (Common.BlochDeDominicis.ExpectationPairingRecursion.bloch_de_dominicis
-      (grandCanonicalGibbsExpectationRecursion ε β μ hsum) n C trivial)
+  let ξ := fun i => ε i - μ
+  let R := Common.BlochDeDominicis.ExpectationPairingRecursion.ofIndexedPeel .fermion
+    (grandCanonicalGibbsExpectation ε β μ hsum)
+    (Common.FieldLabel.exchangeValue .fermion)
+    (fun C => C.kmsFactor ξ β / (C.kmsFactor ξ β + 1))
+    (grandCanonicalGibbsExpectation_nil ε β μ hsum)
+    (fun C l hodd => by
+      rw [grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_peel ε β μ hsum C l hodd]
+      simp only [ScalarExchange.peelSum, map_sum, map_smul, smul_eq_mul,
+        grandCanonicalGibbsExpectation, operatorProduct, Common.Statistics.zetaInt_fermion,
+        Int.cast_neg, Int.cast_one, ξ])
+  exact R.bloch_de_dominicis n C trivial
 
 open Classical in
 /-- The grand-canonical fermionic Wick pairing sum is also the

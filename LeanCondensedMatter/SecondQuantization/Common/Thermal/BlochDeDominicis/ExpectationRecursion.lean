@@ -79,6 +79,29 @@ namespace ExpectationPairingRecursion
 
 variable {Operator : Type*} {s : Statistics}
 
+/-- Build the recursion when every even word admits an indexed peel after rotation.
+Only odd tails occur. A singleton tail then identifies the contraction with the actual
+two-field expectation, without a separate hypothesis on the pair kernel. -/
+noncomputable def ofIndexedPeel (s : Statistics) (expectation : List Operator → ℂ)
+    (exchange : Operator → Operator → ℂ) (ratio : Operator → ℂ)
+    (hnil : expectation [] = 1)
+    (hpeel : ∀ C (l : List Operator), Odd l.length → expectation (C :: l) =
+      ratio C * ∑ j : Fin l.length, ((s.zetaInt : ℂ) ^ (j : ℕ) * exchange C (l[(j : ℕ)]'j.isLt)) *
+        expectation (l.eraseIdx j)) :
+    ExpectationPairingRecursion Operator s where
+  expectation := expectation
+  pairValue := fun C D => expectation [C, D]
+  admissible := fun _ _ => True
+  expectation_nil := hnil
+  admissible_erase := fun _ _ _ _ => trivial
+  expectation_succ := by
+    intro n C _
+    rw [List.ofFn_succ, hpeel _ _ (by rw [List.length_ofFn]; exact ⟨n, rfl⟩)]
+    refine indexedPeel_sum_eq_firstPair _ (ratio (C 0)) (exchange (C 0))
+      (fun D => expectation [C 0, D]) expectation (fun i : Fin (2 * n + 1) => C i.succ) ?_
+    intro j
+    simpa [hnil] using (hpeel (C 0) [C j.succ] (by simp)).symm
+
 /-- Any normalized expectation satisfying the first-pair recurrence equals the weighted pairing
 sum on every admissible even operator family. -/
 theorem bloch_de_dominicis (data : ExpectationPairingRecursion Operator s) :
