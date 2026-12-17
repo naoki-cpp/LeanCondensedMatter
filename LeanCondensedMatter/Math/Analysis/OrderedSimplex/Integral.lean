@@ -413,30 +413,6 @@ theorem MeasurableLocallyBounded.finCons {n : ℕ}
   exact hC _ (finCons_mem_orderedSimplexTimeCube
     (le_max_left R |t|) (le_max_right R |t|) hrest)
 
-/-- A finite measurable signature selects one of finitely many continuous branches
-measurably, without assuming continuity across signature boundaries. -/
-theorem measurable_of_finite_continuous_signature
-    {ι : Type*} [Finite ι] {n : ℕ}
-    (signature : (Fin n → ℝ) → ι)
-    (hFiber : ∀ s : ι,
-      MeasurableSet {σ : Fin n → ℝ | signature σ = s})
-    (f : (Fin n → ℝ) → ℂ)
-    (branch : ι → (Fin n → ℝ) → ℂ)
-    (hContinuous : ∀ s, Continuous (branch s))
-    (hSelect : ∀ σ, f σ = branch (signature σ) σ) :
-    Measurable f := by
-  classical
-  letI : Fintype ι := Fintype.ofFinite ι
-  have hsum : f = fun σ : Fin n → ℝ =>
-      ∑ s : ι, if signature σ = s then branch s σ else 0 := by
-    funext σ
-    simp [hSelect σ]
-  rw [hsum]
-  apply Finset.measurable_sum
-  intro s _
-  exact Measurable.ite (hFiber s) (hContinuous s).measurable measurable_const
-
-
 /-- A measurable finite signature whose branches are continuous and agree with the
 integrand on each signature fiber gives measurable local boundedness. -/
 theorem measurableLocallyBounded_of_finite_continuous_signature
@@ -448,13 +424,17 @@ theorem measurableLocallyBounded_of_finite_continuous_signature
     (branch : ι → (Fin n → ℝ) → ℂ)
     (hContinuous : ∀ s, Continuous (branch s))
     (hSelect : ∀ σ, f σ = branch (signature σ) σ) :
-    MeasurableLocallyBounded f :=
-  measurableLocallyBounded_of_finite_continuous_selection
-    f branch
-    (measurable_of_finite_continuous_signature
-      signature hFiber f branch hContinuous hSelect)
+    MeasurableLocallyBounded f := by
+  refine measurableLocallyBounded_of_finite_continuous_selection f branch ?_
     hContinuous (fun σ => ⟨signature σ, hSelect σ⟩)
-
+  intro s hs
+  have : f ⁻¹' s = ⋃ i, {σ | signature σ = i} ∩ branch i ⁻¹' s := by
+    ext σ
+    simp only [Set.mem_preimage, Set.mem_iUnion, Set.mem_inter_iff, Set.mem_ofPred_eq]
+    exact ⟨fun h => ⟨signature σ, rfl, hSelect σ ▸ h⟩,
+      fun ⟨i, hi, h⟩ => (hSelect σ).symm ▸ (hi.symm ▸ h)⟩
+  rw [this]
+  exact MeasurableSet.iUnion fun i => (hFiber i).inter ((hContinuous i).measurable hs)
 
 /-- A uniform cube bound controls all recursively oriented integrals with endpoint in the cube. -/
 private theorem norm_orderedSimplexIntegral_le_of_cube_bound {R C : ℝ} (hC : 0 ≤ C) :
