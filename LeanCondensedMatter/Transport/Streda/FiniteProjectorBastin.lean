@@ -102,7 +102,7 @@ theorem regularizedBastinTraceIntegrand_eq_projectorSum
     simp only [regularizedBastinTraceIntegrand, regularizedBastinOperatorIntegrand,
       bastinOperatorKernelFromPropagators, retardedResolvent, advancedResolvent, spectralResolvent,
       spectralParameter_retarded_ofRegulator, spectralParameter_advanced_ofRegulator,
-      neg_zero, sub_self, mul_zero, zero_mul, map_zero]
+      neg_zero, sub_self, mul_zero, map_zero]
   have hside (side : SpectralSide) :
       spectralResolvent side hamiltonian probeEnergy broadening =
         spectralProjectorResolvent (spectralParameter side probeEnergy broadening) P eigenvalue := by
