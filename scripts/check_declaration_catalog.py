@@ -200,8 +200,8 @@ def main():
     validate_completed_catalog(completed, declarations)
     retained = Path("docs/theorem-catalog-retained.md").read_text(encoding="utf-8")
     validate_retained_catalog(retained, declarations, theorems)
-    # Check the general mixed-component embedding and its order-preserving shuffle.
-    expected = {"componentMixedPosition", "componentMixedPositionShuffle"}
+    # Check the canonical mixed-time shuffle and normalized-pair equivalence.
+    expected = {"componentMixedPairEquiv", "componentMixedPositionShuffle"}
     rows = [row for row in declarations
             if row["sourceFile"].endswith("/ExternalInsertion/Components/MixedOrderData.lean")
             and not row["generated"] and row["name"].split(".")[-1] in expected]
