@@ -68,27 +68,6 @@ theorem grandCanonicalFiniteGibbsExpectation_pair
     q⁻¹ / (q⁻¹ + 1) * Common.FieldLabel.exchangeValue .fermion C D
   rw [← mul_div_mul_right q⁻¹ (q⁻¹ + 1) hq, add_mul, inv_mul_cancel₀ hq, one_mul, one_div, div_eq_inv_mul]
 
-/-- The Fermi–Dirac occupation is the normalized grand-canonical mean of the mode
-number operator. The off-diagonal creation-annihilation mean vanishes. -/
-theorem grandCanonicalFiniteGibbsExpectation_create_comp_annihilate
-    (ε : Mode → ℝ) (β μ : ℝ) (i j : Mode) :
-    Common.finiteGibbsExpectation
-        (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
-        ((create j).comp (annihilate i)) =
-      if i = j then (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) else 0 := by
-  simpa [bareExternalFieldOperator, Common.freeThermalPairValue, eq_comm] using
-    grandCanonicalFiniteGibbsExpectation_pair ε β μ (.creation j) (.annihilation i)
-
-/-- The reverse mean is the CAR complement of the same mode occupation. -/
-theorem grandCanonicalFiniteGibbsExpectation_annihilate_comp_create
-    (ε : Mode → ℝ) (β μ : ℝ) (i j : Mode) :
-    Common.finiteGibbsExpectation
-        (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
-        ((annihilate i).comp (create j)) =
-      if i = j then 1 - (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) else 0 := by
-  simpa [bareExternalFieldOperator, Common.freeThermalPairValue, sub_eq_add_neg] using
-    grandCanonicalFiniteGibbsExpectation_pair ε β μ (.annihilation i) (.creation j)
-
 /-- Grand-canonical two-point contraction with imaginary-time fields evolved by H and Gibbs weights
 at ε - μ. -/
 noncomputable def grandCanonicalTimedFieldPairContraction
@@ -96,19 +75,21 @@ noncomputable def grandCanonicalTimedFieldPairContraction
   Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
     ((timedFieldOperator ε A).comp (timedFieldOperator ε B))
 
-/-- Factor physical imaginary-time evolution from an explicit-μ Gibbs pair contraction. -/
-theorem grandCanonicalTimedFieldPairContraction_eq
+/-- Physical imaginary-time evolution multiplies the oriented thermal pair value by the two
+field phases; only the occupation kernel uses the shifted dispersion. -/
+theorem grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue
     (ε : Mode → ℝ) (β μ : ℝ) (A B : TimedField Mode) :
     grandCanonicalTimedFieldPairContraction ε β μ A B =
       Complex.exp (((A.time * Common.FieldLabel.energyShift ε A.label : ℝ) : ℂ)) *
         Complex.exp (((B.time * Common.FieldLabel.energyShift ε B.label : ℝ) : ℂ)) *
-          Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-            ((bareExternalFieldOperator A.label).comp
-              (bareExternalFieldOperator B.label)) := by
+          Common.freeThermalPairValue .fermion (fun i => ε i - μ) β A.label B.label := by
   simp only [grandCanonicalTimedFieldPairContraction]
   rw [timedFieldOperator_eq_smul, timedFieldOperator_eq_smul,
     LinearMap.smul_comp, LinearMap.comp_smul, smul_smul,
     map_smul, smul_eq_mul]
+  have hE : Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ =
+      fermionEnergy (fun i => ε i - μ) := funext (Common.grandCanonicalEnergy_eq_shifted ε μ)
+  rw [← hE, grandCanonicalFiniteGibbsExpectation_pair]
 
 /-- Pairing evaluation is continuous for fixed field labels and continuously varying times.
 This applies to arbitrary finite families of timed fields, not just quartic vertices. -/
@@ -126,7 +107,7 @@ theorem continuous_grandCanonicalTimedFieldPairingEvaluation
       (Complex.continuous_ofReal.comp ((htime p).mul continuous_const))
   simp only [PairingOn.evaluation]
   exact continuous_const.mul (continuous_finsetProd _ fun pr _ => by
-    simp only [grandCanonicalTimedFieldPairContraction_eq]
+    simp only [grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue]
     exact ((hphase pr.1).mul (hphase pr.2)).mul continuous_const)
 
 /-- Grand-canonical free-fermion Wick expansion on an arbitrary finite ordered

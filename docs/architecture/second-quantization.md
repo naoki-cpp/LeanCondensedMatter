@@ -494,11 +494,10 @@ The disconnected part has already been removed; the occupation weights are not
 a normalized one-particle Gibbs state to which a second mean subtraction applies.
 `SecondQuantization.Common.Thermal.Occupation` owns `thermalOccupation` and the
 statistics-indexed `freeThermalPairValue`, with weights `f = 1/(exp(βξ)-ζ)` and
-`1+ζf`. The fermionic `Thermal.TimedFieldContraction` identifies the `.fermion`
-specialization with the grand-canonical mean of the mode number operator through
-`grandCanonicalFiniteGibbsExpectation_create_comp_annihilate`. The reverse mean
-follows from the CAR as one minus this occupation. The time-ordered Green function,
-finite second-quantized observable expectation, and entropy use the same occupation.
+`1+ζf`. For finite fermionic modes, `grandCanonicalFiniteGibbsExpectation_pair`
+identifies the two bare orderings with `f` and `1-f` on the diagonal.
+`grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue` then attaches
+the two physical-H field phases without changing the thermal occupation.
 The bosonic Bloch–de Dominicis recursion uses the `.boson` specialization under its
 existing positive-exponent and summability hypotheses. Differentiation away from the
 zero denominator is also shared; the normalized Fermi derivative peak limit remains

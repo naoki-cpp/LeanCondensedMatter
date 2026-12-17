@@ -53,9 +53,10 @@ theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantiz
       (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ))
       (AlgebraicFock.dGamma (Mode →₀ ℂ) B)) = _
   rw [AlgebraicFock.occupationConjugate_dGamma_eq_sum]
-  have h := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ
+  have h (i j : Mode) := grandCanonicalFiniteGibbsExpectation_pair ε β μ (.creation i) (.annihilation j)
+  simp only [bareExternalFieldOperator, Common.FieldLabel.ladderOperator, Common.freeThermalPairValue] at h
   simp only [map_sum, map_smul, Module.End.mul_eq_comp, h, smul_eq_mul, mul_ite,
-    mul_zero, Fintype.sum_ite_eq']
+    mul_zero, Fintype.sum_ite_eq]
   rfl
 
 end

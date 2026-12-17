@@ -63,7 +63,9 @@ theorem eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac
       (∑ n : Occupation Mode, if i ∈ n then eigenbasisGibbsProbability (fermionEnergy ε) β n
         else 0) = Common.thermalOccupation .fermion ε β i := by
     apply Complex.ofReal_injective
-    have h := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β 0 i i
+    have h := grandCanonicalFiniteGibbsExpectation_pair ε β 0 (.creation i) (.annihilation i)
+    simp only [bareExternalFieldOperator, Common.FieldLabel.ladderOperator,
+      Common.freeThermalPairValue, ite_true] at h
     rw [← Module.End.mul_eq_comp, create_comp_annihilate_eq_numberOperator,
       Common.finiteGibbsExpectation_eq_sum, funext (Common.grandCanonicalEnergy_eq_shifted
         (Config := Occupation Mode) ε 0)] at h
