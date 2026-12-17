@@ -549,6 +549,15 @@ private theorem orderedQuarticVacuum_dysonAmplitude_eq_orderedContribution
   exact intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti k β hβ _ _
     (fun σ hσ _ => QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude x ε β g σ hσ)
 
+private theorem externalSupportFiber_externalLabel
+    {ExternalLabel InternalLabel : Type*}
+    {width E n : ℕ} {S T : Finset (Fin n)} (h : T ⊆ S)
+    (p : {ext : VertexDiagram.EvenBlocks width ExternalLabel InternalLabel E n T //
+        HasNoVacuumComponent ext.vertexGraph} ×
+      VertexDiagram (fun _ : InternalLabel => Fin (2 * width)) (S \ T)) :
+    ((VertexDiagram.EvenBlocks.externalSupportFiberEquiv h).symm p).1.externalLabel =
+      p.1.1.externalLabel := rfl
+
 open Classical in
 /-- The sum over all fixed-cardinality external-support fibers is one factor
 of the Cauchy convolution with the normalized vacuum Dyson series. -/
@@ -580,10 +589,12 @@ theorem fixedSupportFiberSum_eq_cauchyFactor
     (p := fun T : Finset (Fin (m + k)) => T.card = m)
     (Finset.powersetCard m (Finset.univ : Finset (Fin (m + k))))
     (fun T => by simp)]
-  rw [VertexDiagram.EvenBlocks.sum_leftSlotSet_standardizedSupportFiber
+  have hshuffle := VertexDiagram.EvenBlocks.sum_leftSlotSet_standardizedSupportFiber
     (r := 2) (E := E) (m := m) (k := k)
     (fun d : QuarticWickDiagram Mode E (m + k) =>
-      if d.externalLabel = externalLabel then d.dysonAmplitude ε β g externalTime else 0)]
+      if d.externalLabel = externalLabel then d.dysonAmplitude ε β g externalTime else 0)
+  simp only [externalSupportFiber_externalLabel] at hshuffle
+  erw [hshuffle]
   -- Sum shuffles for each fixed pair before separating the two diagram sums.
   unfold vacuumFreeSourceDysonCoefficient
   rw [Finset.sum_comm, Fintype.sum_prod_type,
@@ -646,7 +657,8 @@ theorem sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoe
     rw [← Finset.sum_subtype (p := fun T : Finset (Fin n) => T ⊆ Finset.univ)
       ((Finset.univ : Finset (Fin n)).powerset) (fun T => by simp) F,
       Finset.sum_powerset, Finset.card_univ, Fintype.card_fin]
-  rw [regroup (fun T =>
+  simp only [externalSupportFiber_externalLabel]
+  erw [regroup (fun T =>
     ∑ p : {ext : VertexDiagram.EvenBlocks 2 (Common.FieldLabel Mode)
         (QuarticVertexLabel Mode) E n T // HasNoVacuumComponent ext.vertexGraph} ×
         VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4) (Finset.univ \ T),
