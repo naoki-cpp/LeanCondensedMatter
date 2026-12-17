@@ -1,3 +1,4 @@
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.GroupTheory.OrderOfElement
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.MixedComponentShuffle
@@ -292,7 +293,8 @@ theorem ExternalInsertionWickDiagram.dysonFixedTimeAmplitude_eq_supported_mul_pr
       d.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components
         ε β g externalTime σ blockOrder
     _ = _ := by
-      rw [prod_componentParts_eq_prod_supported_mul_prod_vacuum d.vertexGraph f, mul_assoc]
+      rw [vacuumComponentParts, mul_assoc,
+        Finset.prod_mul_prod_compl (externallySupportedComponentParts d.vertexGraph) f]
 
 /-- If all external vertices belong to a single component, the full Dyson
 amplitude is its standalone amplitude times the standalone amplitudes of

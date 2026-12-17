@@ -283,9 +283,14 @@ followed by interaction vertices in increasing ambient index and local legs in `
 This fixed enumeration, rather than an arbitrary finite-type equivalence, is the ordering boundary
 used by later fermionic crossing/sign transport.
 
-For a finite graph on `External ⊕ Internal`, `externalComponentPartition` pulls back full-graph
-reachability along `Sum.inl`; internal paths still count. Its blocks correspond bijectively
-to `externallySupportedComponentParts` via `supportedComponentsEquivExternalBlocks`.
+Support is reachability from an external vertex. Paired legs have reachable incident
+vertices, so the pairing respects this split without any finiteness or valence assumption.
+The supported interaction slots still form a subset of a given finite set of slots.
+For finite graphs, `vacuumComponentParts` is the complement of `externallySupportedComponentParts`;
+`Finset.prod_mul_prod_compl` factors commutative products of component weights.
+`externalComponentPartition` pulls back full-graph reachability along `Sum.inl`, including
+internal paths. Its blocks correspond to the supported components via
+`supportedComponentsEquivExternalBlocks`.
 Mutual external connectivity means the partition is top. The top partition has one block
 for a nonempty external sector and no blocks for an empty sector.
 `HasNoVacuumComponent` is independent: the partition omits purely internal components.

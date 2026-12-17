@@ -209,18 +209,17 @@ private theorem supportVertex_of_right_leg (h : T ⊆ S)
 supported components is respected by the pairing. No local leg count enters
 the argument: partners always lie in the same graph component. -/
 theorem pairing_isSplit_of_externalComponent
-    {External Internal L R A : Type*} [Fintype External] [DecidableEq External]
-    [Fintype Internal] [DecidableEq Internal]
+    {External Internal L R A : Type*}
     (P : Combinatorics.PairingOn A) (vertex : A → External ⊕ Internal)
     (split : L ⊕ R ≃ A)
     (hleft : ∀ leg : A, (∃ i : L, split (Sum.inl i) = leg) ↔
-      ComponentMeetsExternal ((P.vertexGraph vertex).componentBlock (vertex leg))) :
+      ∃ e : External, (P.vertexGraph vertex).Reachable (.inl e) (vertex leg)) :
     P.IsSplit split := by
   intro i
   let leg := split (Sum.inl i)
-  have hmeet := (hleft leg).1 ⟨i, rfl⟩
-  rw [P.vertexGraph_componentBlock_partner vertex leg] at hmeet
-  obtain ⟨j, hj⟩ := (hleft (P.partner leg)).2 hmeet
+  obtain ⟨e, he⟩ := (hleft leg).1 ⟨i, rfl⟩
+  obtain ⟨j, hj⟩ := (hleft (P.partner leg)).2
+    ⟨e, he.trans (P.vertexGraph_reachable_partner vertex leg).symm⟩
   exact ⟨j, hj.symm⟩
 
 /-- The canonical external-support partition is respected by the ambient pairing. -/
@@ -241,7 +240,7 @@ private theorem ExternalInsertionDiagram.pairing_isSplit_externallySupportedInte
   · refine iff_of_true ⟨i, rfl⟩ ?_
     rw [supportVertex_of_left_leg]
     cases externalInsertionVertexOfLeg i with
-    | inl e => exact ⟨e, d.vertexGraph.self_mem_componentBlock (Sum.inl e)⟩
+    | inl e => exact ⟨e, .refl _⟩
     | inr w => exact (mem_externallySupportedInteractionPart d.vertexGraph
         ⟨w.1, hU w.2⟩).1 w.2
   · refine iff_of_false (by rintro ⟨i, hi⟩; cases split.injective hi) ?_
@@ -282,7 +281,6 @@ private theorem ExternalInsertionDiagram.externallySupportedInteractionPart_asse
   by_cases hv : v ∈ T
   · refine (mem_externallySupportedInteractionPart _ (⟨v, h hv⟩ : ↥S)).trans
       (Iff.trans ?_ (mem_externallySupportedInteractionPart _ (⟨v, hv⟩ : ↥T)).symm)
-    simp only [ComponentMeetsExternal, SimpleGraph.mem_componentBlock]
     apply exists_congr
     intro e
     exact (SimpleGraph.Iso.reachable_iff (φ := φ) (u := Sum.inl (Sum.inl e))
@@ -296,7 +294,7 @@ private theorem ExternalInsertionDiagram.externallySupportedInteractionPart_asse
     exact SimpleGraph.not_reachable_sum_inl_inr (G := ext.vertexGraph)
       (H := vac.vertexGraph) (Sum.inl e) w
       ((SimpleGraph.Iso.reachable_iff (φ := φ) (u := Sum.inl (Sum.inl e))
-        (v := Sum.inr w)).mp ((SimpleGraph.mem_componentBlock _ _ _).mp he))
+        (v := Sum.inr w)).mp he)
 
 /-! ## Support-fiber equivalence and finite sums -/
 

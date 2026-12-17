@@ -6,9 +6,9 @@ set_option linter.style.header false
 /-!
 # External-sector component semantics
 
-For a finite graph on vertices of the form `External ⊕ Internal`, this module classifies connected
-components by whether they meet the external summand. The definitions are independent of any
-particular diagram family and are shared by two-point and general external-insertion diagrams.
+An interaction vertex is supported if it is reachable from some external vertex.
+This does not require enumerating components. For finite graphs the supported components
+and their vacuum complement split the diagram weight.
 -/
 
 namespace SecondQuantization
@@ -102,7 +102,7 @@ theorem allExternalVerticesConnected_iff_reachable_anchor
 
 section SupportedInteraction
 
-variable {Vertex : Type*} [Fintype External] [DecidableEq External] [DecidableEq Vertex]
+variable {Vertex : Type*}
 
 open Classical in
 /-- The interaction vertices whose connected components meet at least one external insertion. -/
@@ -110,11 +110,7 @@ noncomputable def externallySupportedInteractionPart
     {S : Finset Vertex}
     (G : SimpleGraph (External ⊕ ↥S)) :
     Finset Vertex :=
-  S.filter fun v =>
-    ∃ hv : v ∈ S,
-      ComponentMeetsExternal
-        (G.componentBlock
-          (Sum.inr (⟨v, hv⟩ : ↥S)))
+  S.filter fun v => ∃ hv : v ∈ S, ∃ e : External, G.Reachable (.inl e) (.inr ⟨v, hv⟩)
 
 /-- The externally supported interaction slots are ambient interaction slots. -/
 theorem externallySupportedInteractionPart_subset
@@ -132,8 +128,7 @@ theorem mem_externallySupportedInteractionPart
     (G : SimpleGraph (External ⊕ ↥S))
     (v : ↥S) :
     v.1 ∈ externallySupportedInteractionPart G ↔
-      ComponentMeetsExternal
-        (G.componentBlock (Sum.inr v)) := by
+      ∃ e : External, G.Reachable (.inl e) (.inr v) := by
   classical
   rw [externallySupportedInteractionPart, Finset.mem_filter]
   exact ⟨fun ⟨_, _, h⟩ => h, fun h => ⟨v.2, v.2, h⟩⟩
@@ -145,13 +140,10 @@ theorem hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq
     (G : SimpleGraph (External ⊕ ↥S)) :
     HasNoVacuumComponent G ↔
       externallySupportedInteractionPart G = S := by
-  classical
-  rw [externallySupportedInteractionPart, Finset.filter_eq_self]
-  simp only [ComponentMeetsExternal, SimpleGraph.mem_componentBlock]
-  refine ⟨fun h v hv => ⟨hv, h ⟨v, hv⟩⟩, ?_⟩
-  intro h v
-  obtain ⟨_, he⟩ := h v.1 v.2
-  exact he
+  constructor
+  · exact fun h => (externallySupportedInteractionPart_subset G).antisymm fun v hv =>
+      (mem_externallySupportedInteractionPart G ⟨v, hv⟩).2 (h ⟨v, hv⟩)
+  · exact fun h v => (mem_externallySupportedInteractionPart G v).1 (h.symm ▸ v.2)
 
 end SupportedInteraction
 
@@ -418,13 +410,12 @@ theorem allExternalVerticesConnected_iff_supportedComponentParts_eq_singleton
   · intro h
     rw [h, Finset.card_singleton]
 
-open Classical in
-/-- The finite set of component parts containing no external vertex. -/
+/-- Vacuum components are exactly the complement of the externally supported components
+in the full component partition. -/
 noncomputable def vacuumComponentParts
     (G : SimpleGraph (External ⊕ Internal)) :
     Finset G.componentPartition.parts :=
-  Finset.univ.filter fun B =>
-    ComponentIsVacuum (B : Finset (External ⊕ Internal))
+  (externallySupportedComponentParts G)ᶜ
 
 @[simp]
 theorem mem_vacuumComponentParts
@@ -432,49 +423,14 @@ theorem mem_vacuumComponentParts
     (B : G.componentPartition.parts) :
     B ∈ vacuumComponentParts G ↔
       ComponentIsVacuum (B : Finset (External ⊕ Internal)) := by
-  simp [vacuumComponentParts]
-
-/-- Every connected component is either externally supported or vacuum. -/
-theorem univ_componentParts_eq_supported_union_vacuum
-    (G : SimpleGraph (External ⊕ Internal)) :
-    (Finset.univ : Finset G.componentPartition.parts) =
-      externallySupportedComponentParts G ∪ vacuumComponentParts G := by
-  classical
-  ext B
-  by_cases h : ComponentMeetsExternal (B : Finset (External ⊕ Internal)) <;>
-    simp [ComponentIsVacuum, h]
-
-/-- Externally supported and vacuum components are disjoint. -/
-theorem externallySupportedComponentParts_disjoint_vacuumComponentParts
-    (G : SimpleGraph (External ⊕ Internal)) :
-    Disjoint (externallySupportedComponentParts G) (vacuumComponentParts G) := by
-  classical
-  rw [Finset.disjoint_left]
-  intro B hSupported hVacuum
-  exact ((mem_vacuumComponentParts G B).1 hVacuum)
-    ((mem_externallySupportedComponentParts G B).1 hSupported)
-
-/-- A product of component weights splits into the products over externally supported
-and purely internal components, with no assumption on the external partition. -/
-theorem prod_componentParts_eq_prod_supported_mul_prod_vacuum
-    {M : Type*} [CommMonoid M]
-    (G : SimpleGraph (External ⊕ Internal))
-    (f : G.componentPartition.parts → M) :
-    (∏ B : G.componentPartition.parts, f B) =
-      (externallySupportedComponentParts G).prod f *
-        (vacuumComponentParts G).prod f := by
-  classical
-  rw [← Finset.prod_union (externallySupportedComponentParts_disjoint_vacuumComponentParts G),
-    ← univ_componentParts_eq_supported_union_vacuum G]
+  simp [vacuumComponentParts, ComponentIsVacuum]
 
 /-- A graph has no vacuum component exactly when its finite set of vacuum component parts is empty. -/
 theorem hasNoVacuumComponent_iff_vacuumComponentParts_eq_empty
     (G : SimpleGraph (External ⊕ Internal)) :
     HasNoVacuumComponent G ↔ vacuumComponentParts G = ∅ := by
-  rw [hasNoVacuumComponent_iff_forall_component_meetsExternal]
-  classical
-  rw [vacuumComponentParts, Finset.filter_eq_empty_iff]
-  simp [ComponentIsVacuum]
+  simp only [hasNoVacuumComponent_iff_forall_component_meetsExternal, vacuumComponentParts,
+    Finset.compl_eq_empty_iff, Finset.eq_univ_iff_forall, mem_externallySupportedComponentParts]
 
 end Finite
 

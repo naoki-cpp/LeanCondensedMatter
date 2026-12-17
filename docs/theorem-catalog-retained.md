@@ -312,7 +312,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Real.tendsto_integral_radialQuadraticLorentzian_atTop` — For nonzero radial
   scale and positive width, the radial quadratic Lorentzian integral converges as the upper cutoff
   tends to `+∞`.
-- `SecondQuantization.Common.prod_componentParts_eq_prod_supported_mul_prod_vacuum` — A commutative-monoid product over component weights splits into externally supported and vacuum products for arbitrary external partitions, independent of the diagram representation.
 - `SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPosition_strictMono` —
   The general component-local mixed-position embedding preserves endpoint order, and hence
   normalized-pair crossing relations under the generic pairing embedding laws.
@@ -911,7 +910,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.PairingOn.preconnected_withoutPair_iff_reachable_endpoints` — Tests whether cutting a single partner orbit preserves preconnectedness by reachability of its endpoints, including parallel pairs and loops.
 - `Combinatorics.PairingOn.reachable_partner_withoutPair` — A surviving pair connects its endpoints after a cut even when both legs project to one vertex.
 - `Combinatorics.PairingOn.vertexGraph_adj_iff_of_leg_inclusion` — Incidence-preserving leg inclusion induces precisely the ambient adjacency under a local coverage condition.
-- `Combinatorics.PairingOn.vertexGraph_componentBlock_partner` — A partner orbit lies in a single component block, providing the split criterion for external insertion diagrams.
+- `Combinatorics.PairingOn.vertexGraph_componentBlock_partner` — A partner orbit lies in a single component block, allowing restriction to a chosen connected component.
 - `Combinatorics.PairingOn.vertexGraph_eq_withoutPair_sup_edge` — Reconstructs the projected graph from a single partner-orbit cut by adjoining its projected edge without discarding parallel pairs.
 - `Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin` — The complement enumeration recovers right slots in increasing order, independently of the particular perturbation integrand.
 - `Combinatorics.assembleFamilyOrderOfSize_ambientRelabel` — Identifies the induced change of global order under ambient relabeling while all local orders stay fixed.
@@ -1086,7 +1085,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.diagonalEvolution_comp_neg` — Canonical cancellation rule for positive then negative imaginary time in the diagonal evolution automorphism.
 - `SecondQuantization.Common.diagonalEvolution_neg_comp` — Canonical cancellation rule for negative then positive imaginary time in the diagonal evolution automorphism.
 - `SecondQuantization.Common.externalComponentPartition_congr_of_external_fixed` — Shows invariance of the external partition under graph isomorphisms fixing external vertices.
-- `SecondQuantization.Common.externallySupportedComponentParts_disjoint_vacuumComponentParts` — Separates externally supported and vacuum components for diagram decomposition.
 - `SecondQuantization.Common.finiteGibbsExpectation_four_point` — The normalized four-point contraction formula needs exchange relations only for the leading field and allows any complex exchange factor squaring to one.
 - `SecondQuantization.Common.finiteGibbsExpectation_peel_indexed` — The indexed Gibbs peel applies to arbitrary tail lengths without assuming exchange relations among the tail operators or a statistics-specific sign.
 - `SecondQuantization.Common.hasNoVacuumComponent_of_preconnected` — Derives vacuum-freeness from preconnectedness with a nonempty external sector.
@@ -1094,7 +1092,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.heisenbergEvolve_eq_comp` — Explicit composition formula fixes the left and right signs of imaginary-time conjugation.
 - `SecondQuantization.Common.heisenbergEvolve_prod_ofFn_eq_smul` — The energy shifts in an ordered product add without requiring operator commutativity.
 - `SecondQuantization.Common.mem_vacuumComponentParts` — Canonical simp rule for membership in the vacuum component family.
-- `SecondQuantization.Common.pairing_isSplit_of_externalComponent` — Derives a pairing split from external component support without a valence restriction.
+- `SecondQuantization.Common.pairing_isSplit_of_externalComponent` — Reachability of incident vertices forces an externally supported pairing split without finite vertex sets or a valence assumption.
 - `SecondQuantization.Common.sequenceInteractionPicture_eq_smul` — Separates label-dependent time factors from an ordered product, also when insertion times coincide.
 - `SecondQuantization.Common.support_interactionPicture_basisState` — Diagonal interaction-picture evolution preserves each basis column’s exact support because each matrix entry is rescaled by a nonzero factor.
 - `SimpleGraph.componentBlock_eq_iff_reachable` — Equates equality of finite component blocks with reachability, allowing rewriting in either direction.
