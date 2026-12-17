@@ -326,11 +326,7 @@ theorem externalInsertionMixedAtomicDysonCoefficient_eq_externalInsertionDysonCo
       intro d _
       exact d.1.measurableLocallyBounded_dysonFixedTimeAmplitude
         ε β g externalTime)]
-  unfold externalInsertionDysonCoefficient
-  apply Finset.sum_congr rfl
-  intro d _
-  exact d.1.orderedSimplexIntegral_dysonFixedTimeAmplitude
-    ε β g externalTime
+  rfl
 
 end Fermionic
 end SecondQuantization

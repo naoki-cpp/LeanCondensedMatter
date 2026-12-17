@@ -78,10 +78,7 @@ private theorem externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuf
   have hd :
       d.1 = ExternalInsertionDiagram.assembleExternalVacuum
         (Finset.subset_univ shuffle.leftSlots) p.1.1 p.2 := rfl
-  rw [hd]
-  rw [← ExternalInsertionWickDiagram.orderedSimplexIntegral_dysonFixedTimeAmplitude
-    (ExternalInsertionDiagram.assembleExternalVacuum (Finset.subset_univ shuffle.leftSlots) p.1.1 p.2)
-    ε β g externalTime]
+  rw [hd, ExternalInsertionWickDiagram.dysonAmplitude]
   apply intervalIntegral.orderedSimplexIntegral_congr
   intro σ
   have hsplit := externalInsertionAssembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal
@@ -320,8 +317,7 @@ private theorem orderedQuarticVacuum_dysonAmplitude_eq_orderedContribution
       (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
         intervalIntegral.orderedSimplexIntegral k β
           (orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x) := by
-  rw [← ExternalInsertionWickDiagram.orderedSimplexIntegral_dysonFixedTimeAmplitude
-    (ExternalInsertionWickDiagram.ofOrderedVacuum x) ε β g (Fin.elim0 : Fin 0 → ℝ)]
+  unfold ExternalInsertionWickDiagram.dysonAmplitude
   calc
     _ = intervalIntegral.orderedSimplexIntegral k β
         (orderedVacuumDysonIntegrand Common.quarticLocalLeg ε β g x) := by
@@ -426,9 +422,8 @@ theorem externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor
           (fun σ => ext.1.dysonFixedTimeAmplitude ε β g externalTime σ)
           (fun σ => v.dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ) σ)
           (ext.1.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g externalTime)
-          (v.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ)),
-          ext.1.orderedSimplexIntegral_dysonFixedTimeAmplitude ε β g externalTime,
-          v.orderedSimplexIntegral_dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ)]
+          (v.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ))]
+        rfl
       · simp only [h, ite_false, Finset.sum_const_zero]
     _ = (∑ ext : X,
           if ext.1.externalLabel = externalLabel then
