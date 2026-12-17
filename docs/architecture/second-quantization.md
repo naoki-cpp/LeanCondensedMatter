@@ -534,12 +534,13 @@ This algebraic coordinate layer is dimension-independent. Ordinary `LinearMap.tr
 for finite configuration types; possibly infinite occupation bases use `Finsupp.tsumTrace` together with
 explicit summability hypotheses.
 
-Normalized two-point trace algebra is owned by
-`Common/Thermal/BlochDeDominicis/NormalizedTwoPointTrace.lean`. Its theorem accepts arbitrary
-configuration types, a summable partition diagonal and rotated double series, and explicit nonzero
-partition and exchange denominators. The finite Gibbs expectation specializes it using automatic
-finite summability and the density-state trace bridge. The concrete bosonic contractions instead use ladder trace cyclicity and CCR exchange with
-summability of finite ordered products. No arbitrary product-domain closure is assumed.
+The unnormalized KMS trace rotation and scalar-exchange peel live in
+`Common/Thermal/BlochDeDominicis/Unnormalized/PeelFirstTrace.lean`. Diagonal
+evolution supplies the energy shift; the summable double series licenses the trace
+interchange. `NormalizedTwoPointTrace.lean` additionally needs nonzero partition
+and exchange denominators. Finite configurations give summability automatically.
+Concrete bosonic contractions instead use ladder trace cyclicity and summability
+of finite ordered products, not closure under all endomorphism products.
 
 ## Finite operator realizations
 

@@ -1,27 +1,23 @@
 import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
 import LeanCondensedMatter.Math.Algebra.QCommutator
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.KMSRotation
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 
 set_option linter.style.header false
 
 /-!
-# Trace-level peel-first identity from KMS cyclicity
+# Gibbs trace rotation and peel-first identity
 
-Combining the generic scalar-exchange product identity with KMS cyclicity for an arbitrary-length
-remaining product gives a self-referential trace equation. Moving `C₁` from the end of the product back to
-the front contributes `w₁ = exp(q₁ β)`, while the exchange algebra contributes
-`ζ ^ l.length`, yielding
+Let `D = exp(-βH₀)` be the diagonal thermal weight and `q = E_out - E_in` the energy
+shift of `C`. From `D C = exp(-βq) C D`, the right-to-left KMS trace rotation gives
+`Tr[D(A C)] = exp(βq) Tr[D(C A)]`. A free annihilator contributes
+`exp(-βεᵢ)`, as in Schönhammer, arXiv:2008.11005, Eq. (18). For a grand-canonical
+weight the shift is computed with `H₀ - μN`, replacing `εᵢ` by `εᵢ - μ`. This is a diagonal trace
+identity, not the analytic strip condition of a KMS state.
 
-`(1 - ζ^{l.length} w₁) Tr[e^{-βH₀}(C₁ B₁⋯Bₖ)]
-  = Tr[e^{-βH₀} ScalarExchange.peelSum Prod.fst Prod.snd ζ [(B₁,c₁),…,(Bₖ,cₖ)]]`.
-
-The identity is expressed through `Finsupp.tsumTrace` with one double-series summability hypothesis, independently
-of configuration cardinality. Finite Gibbs expectations specialize it through automatic summability
-and the finite trace-coordinate bridge; infinite bosonic occupation spaces provide convergence proofs.
-Both diagonal sums follow from the same rotation, so their difference needs no extra hypothesis.
-
-`ScalarExchange.peelSum` is defined in the position-indexed form used to
-match individual exchange terms with perfect-pairing recursion.
+One summable double series controls both diagonal sums. This is automatic for a
+finite configuration space, not for arbitrary operators on infinite bosonic Fock
+space. Scalar exchange then gives the peel-first factor `1 - ζ ^ l.length * exp(βq)`
+without a partition function or division by this factor.
 -/
 
 namespace SecondQuantization
@@ -29,9 +25,28 @@ namespace Common
 
 variable {Config : Type*}
 
-/-- The configuration-general trace-level peel-first identity. It requires the scalar-exchange
-relations and the imaginary-time eigenvalue-shift equation. The summable rotation controls
-both orders in the exchange relation (compare Schönhammer, arXiv:2008.11005, Eq. (18)). -/
+/-- Rotate a fixed-shift operator in a summable diagonal Gibbs trace without normalizing. -/
+theorem hasSum_diagonalEvolution_comp_rotate
+    (energy : Config → ℝ) (β q : ℝ) (A C : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (hC : heisenbergEvolve energy (-β) C = Complex.exp ((q * (-β) : ℝ) : ℂ) • C)
+    (h : Summable (Function.uncurry (fun n k =>
+      matrixCoeff (diagonalEvolution energy (-β) * A) n k * matrixCoeff C k n))) :
+    HasSum (fun n => matrixCoeff (diagonalEvolution energy (-β) * (A * C)) n n)
+      (Complex.exp ((q * β : ℝ) : ℂ) *
+        Finsupp.tsumTrace (diagonalEvolution energy (-β) * (C * A))) ∧
+      Summable (fun n => matrixCoeff (diagonalEvolution energy (-β) * (C * A)) n n) := by
+  have hKMS := diagonalEvolution_mul_of_heisenbergEvolve_eq_smul hC
+  have hKMS' : C * diagonalEvolution energy (-β) =
+      Complex.exp ((q * β : ℝ) : ℂ) • (diagonalEvolution energy (-β) * C) := by
+    rw [show ((q * β : ℝ) : ℂ) = -((q * -β : ℝ) : ℂ) by rw [mul_neg, Complex.ofReal_neg, neg_neg],
+      Complex.exp_neg]
+    exact (eq_inv_smul_iff₀ (Complex.exp_ne_zero _)).2 hKMS.symm
+  have hcyc := Finsupp.hasSum_diagonal_comp_comm (diagonalEvolution energy (-β) * A) C h
+  simp only [← Module.End.mul_eq_comp, mul_assoc] at hcyc
+  rw [← mul_assoc C, hKMS', smul_mul_assoc, mul_assoc, Finsupp.tsumTrace_smul] at hcyc
+  exact ⟨hcyc.1, (summable_mul_left_iff (Complex.exp_ne_zero ((q * β : ℝ) : ℂ))).mp hcyc.2⟩
+
+/-- Scalar exchange and trace rotation reduce a word to its position-indexed peel sum. -/
 theorem tsumTrace_diagonalEvolution_comp_peel
     (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)
     (C1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
