@@ -14,7 +14,7 @@ identifies `n! [λⁿ] log Z` with the sum over connected labelled `n`-vertex Wi
 The finite interaction family allows label-dependent even widths. Evenness implies
 neither particle-number conservation nor self-adjointness.
 
-[`dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/DysonDiagramExpansion/Reindexing.lean)
+[`dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/DysonDiagramExpansion.lean)
 supplies the common moment identity. The public theorem uses replica counting;
 the [independent inversion proof](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/Inversion.lean)
 is a checked example. At order zero both give zero: the normalized series starts at one
