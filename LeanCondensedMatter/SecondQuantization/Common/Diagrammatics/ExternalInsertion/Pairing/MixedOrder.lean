@@ -53,26 +53,10 @@ theorem ExternalInsertionDiagram.pairingInMixedOrder_partner_legPosition {E n : 
         (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ leg) =
       externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
         (d.atomicLegPartner leg) := by
-  apply (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ).injective
-  rw [externalInsertionMixedTimeOrderedAtomicLegEquiv_position,
-    ← externalInsertionLegEquiv_mixedTimeAmbientPositionEquiv,
-    ExternalInsertionDiagram.pairingInMixedOrder,
-    PairingOn.transport_partner,
-    Equiv.apply_symm_apply,
-    externalInsertionMixedTimeAmbientPositionEquiv_legPosition,
-    ExternalInsertionDiagram.atomicLegPartner]
-
-
-/-- Relabel the canonical external and quartic atomic legs by an
-arbitrary bijection of interaction vertices. External legs and the four
-local leg positions of each vertex are unchanged. -/
-noncomputable def externalInsertionOrderedLegSlotCongr
-    {E n : ℕ}
-    (e : ↥(Finset.univ : Finset (Fin n)) ≃
-      ↥(Finset.univ : Finset (Fin n))) :
-    OrderedExternalInsertionLeg E n ≃ OrderedExternalInsertionLeg E n :=
-  (Equiv.refl (Fin (2 * E))).sumCongr
-    (e.prodCongr (Equiv.refl (Fin 4)))
+  simp only [ExternalInsertionDiagram.pairingInMixedOrder, PairingOn.transport_partner,
+    externalInsertionMixedTimeAmbientPositionEquiv, externalInsertionMixedTimeOrderedAtomicLegPosition,
+    ExternalInsertionDiagram.atomicLegPartner, Equiv.trans_apply, Equiv.symm_trans_apply,
+    Equiv.symm_symm, Equiv.apply_symm_apply]
 
 /-- The actual permutation of mixed-time atomic *positions* induced by
 relabeling the interaction vertices and pulling the interaction times
@@ -84,9 +68,9 @@ noncomputable def externalInsertionMixedPositionSlotCongr
       ↥(Finset.univ : Finset (Fin n)))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     Fin (2 * (2 * n + E)) ≃ Fin (2 * (2 * n + E)) :=
-  (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ).trans
-    ((externalInsertionOrderedLegSlotCongr e).trans
-      (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime
+  (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).trans
+    ((externalInsertionLegCongr (E := E) e).trans
+      (externalInsertionMixedTimeAmbientPositionEquiv externalTime
         (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1)).symm)
 
 /-- At arbitrary time assignments, relabeling interaction vertices transports
@@ -102,29 +86,12 @@ theorem ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_transport
         (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
       (d.pairingInMixedOrder externalTime σ).transport
         (externalInsertionMixedPositionSlotCongr e externalTime σ).symm := by
-  let σ' := σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1
-  let L := externalInsertionLegEquiv E (Finset.univ : Finset (Fin n))
-  let C := externalInsertionOrderedLegSlotCongr (E := E) e
-  let A := externalInsertionMixedTimeAmbientPositionEquiv externalTime σ
-  let B := externalInsertionMixedTimeAmbientPositionEquiv externalTime σ'
-  let O := externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ
-  let O' := externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ'
   simp only [ExternalInsertionDiagram.pairingInMixedOrder, ExternalInsertionDiagram.slotCongr,
-    ExternalInsertionDiagram.ofData_pairing, externalInsertionMixedPositionSlotCongr]
-  change (d.pairing.transport (L.trans (C.trans L.symm)).symm).transport B =
-    (d.pairing.transport A).transport (O.trans (C.trans O'.symm)).symm
-  rw [PairingOn.transport_trans, PairingOn.transport_trans]
+    ExternalInsertionDiagram.ofData_pairing, PairingOn.transport_trans]
   apply congrArg (fun p => d.pairing.transport p)
-  apply Equiv.ext
-  intro i
-  apply L.injective
-  change L (L.symm (C.symm (L (B i)))) =
-    L (A (O.symm (C.symm (O' i))))
-  have hA (p : Fin (2 * (2 * n + E))) : L (A p) = O p :=
-    externalInsertionLegEquiv_mixedTimeAmbientPositionEquiv externalTime σ p
-  have hB (p : Fin (2 * (2 * n + E))) : L (B p) = O' p :=
-    externalInsertionLegEquiv_mixedTimeAmbientPositionEquiv externalTime σ' p
-  simp only [Equiv.apply_symm_apply, hA, hB]
+  refine Equiv.ext fun i => ?_
+  simp only [externalInsertionMixedPositionSlotCongr, Equiv.trans_apply, Equiv.symm_trans_apply,
+    Equiv.symm_symm, Equiv.apply_symm_apply]
 
 /-- The vertex permutation on the concrete `Fin n` index induced by an
 equivalence of the full interaction slot set. -/
@@ -134,21 +101,6 @@ def externalInsertionInteractionSlotPerm
       ↥(Finset.univ : Finset (Fin n))) : Equiv.Perm (Fin n) :=
   let u := Equiv.subtypeUnivEquiv (fun v : Fin n => Finset.mem_univ v)
   u.symm.trans (e.trans u)
-
-/-- The canonical-leg transport is precisely the interaction-slot
-permutation, extended by the identity on all external legs and the
-identity on all four legs of each interaction vertex. -/
-theorem externalInsertionOrderedLegSlotCongr_apply_perm
-    {E n : ℕ}
-    (e : ↥(Finset.univ : Finset (Fin n)) ≃
-      ↥(Finset.univ : Finset (Fin n)))
-    (leg : OrderedExternalInsertionLeg E n) :
-    externalInsertionOrderedLegSlotCongr e leg =
-      orderedExternalInsertionLegMap id
-        (externalInsertionInteractionSlotPerm e) leg := by
-  rcases leg with a | ⟨v, l⟩
-  · rfl
-  · rfl
 
 /-- On injective interaction-time assignments, the physical
 mixed-time position permutation from arbitrary vertex relabeling is
@@ -164,17 +116,18 @@ theorem externalInsertionMixedPositionSlotCongr_eq_refl_of_injective
     externalInsertionMixedPositionSlotCongr e externalTime σ =
       Equiv.refl (Fin (2 * (2 * n + E))) := by
   let p := externalInsertionInteractionSlotPerm e
-  apply Equiv.ext
-  intro i
-  change (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime
-      (σ ∘ p.symm)).symm
-      (externalInsertionOrderedLegSlotCongr e
-        (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ i)) = i
-  apply (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime
-    (σ ∘ p.symm)).injective
-  rw [Equiv.apply_symm_apply, externalInsertionOrderedLegSlotCongr_apply_perm]
-  exact (externalInsertionMixedTimeOrderedAtomicLegEquiv_perm_slots
-    externalTime σ hσ p i).symm
+  let t := σ ∘ p.symm
+  refine Equiv.ext fun i => ?_
+  apply (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime t).injective
+  change externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime t
+    ((externalInsertionMixedTimeAmbientPositionEquiv externalTime t).symm
+      (externalInsertionLegCongr (E := E) e
+        (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ i))) =
+      externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime t i
+  conv_rhs => rw [externalInsertionMixedTimeOrderedAtomicLegEquiv_perm_slots externalTime σ hσ p i]
+  simp only [externalInsertionMixedTimeAmbientPositionEquiv, externalInsertionLegCongr,
+    Equiv.trans_apply, Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]
+  rcases externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ i with a | ⟨v, l⟩ <;> rfl
 
 /-- The physical mixed-time Wick *pairing itself* is unchanged when
 interaction slots are relabeled and their time assignment pulled
