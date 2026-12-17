@@ -10,7 +10,6 @@ import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Support
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
@@ -73,7 +72,7 @@ private noncomputable def mixedSupportLegEquiv
   let rightFixed := (orderedQuarticVacuumMixedPositionEquiv
     (σ ∘ fun i : Fin S.card => (order i).1)).symm.trans ordered
   (Equiv.sumCongr localFixed rightFixed).trans
-    ((supportLegEquiv (E := E) (Finset.subset_univ T)).trans
+    ((supportLegEquiv (r := 2) (E := E) (Finset.subset_univ T)).trans
       (ambientLegPositionEquiv externalTime σ).symm)
 
 /-- The increasing vertex order of the vacuum complement gives the exact
@@ -93,7 +92,7 @@ private theorem supportLegEquiv_right_orderedMixedPosition
   apply (ambientLegPositionEquiv externalTime σ).injective
   simp only [splitting, mixedSupportLegEquiv, Equiv.trans_apply,
     Equiv.sumCongr_apply, Sum.map_inr, Equiv.apply_symm_apply]
-  change supportLegEquiv (E := E) (Finset.subset_univ T)
+  change supportLegEquiv (r := 2) (E := E) (Finset.subset_univ T)
       (Sum.inr ⟨order (e.symm (e p)).1, (e.symm (e p)).2⟩) = _
   rw [Equiv.symm_apply_apply, supportLegEquiv_right_interaction,
     ambientLegPositionEquiv_legPosition]
@@ -182,7 +181,7 @@ private theorem mixedSupportLegEquiv_left
 /-- Reassemble the pairing in the two standalone mixed-time coordinates. -/
 private theorem assembleExternalVacuum_pairingInMixedOrder_eq_ofSplit_mixedExternal
     {E n : ℕ} (T : Finset (Fin n))
-    (ext : QuarticDiagram ExternalLabel InternalLabel E n T)
+    (ext : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E n T)
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4)
       ((Finset.univ : Finset (Fin n)) \ T))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
@@ -192,7 +191,7 @@ private theorem assembleExternalVacuum_pairingInMixedOrder_eq_ofSplit_mixedExter
         (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
     let e := orderedQuarticVacuumMixedPositionEquiv (σ ∘ fun i : Fin S.card => (order i).1)
     let mixedSplit := mixedSupportLegEquiv T externalTime σ
-    (QuarticDiagram.assembleExternalVacuum (Finset.subset_univ T) ext vac).pairingInMixedOrder
+    (VertexDiagram.EvenBlocks.assembleExternalVacuum (Finset.subset_univ T) ext vac).pairingInMixedOrder
         externalTime σ =
       PairingOn.ofSplit mixedSplit (ext.pairing.transport localFixed)
         ((VertexDiagram.orderedDataEquiv order vac).2.transport e.symm) := by
@@ -200,9 +199,9 @@ private theorem assembleExternalVacuum_pairingInMixedOrder_eq_ofSplit_mixedExter
   let fixed := ambientLegPositionEquiv externalTime σ
   let ordered := VertexDiagram.orderedLegEquiv
     (Leg := fun _ : InternalLabel => Fin 4) vac.vertexLabel order
-  let ambient := (supportLegEquiv (E := E) (Finset.subset_univ T)).trans fixed.symm
-  simp only [QuarticDiagram.pairingInMixedOrder, QuarticDiagram.assembleExternalVacuum_pairing]
-  change (PairingOn.ofSplit (supportLegEquiv (E := E)
+  let ambient := (supportLegEquiv (r := 2) (E := E) (Finset.subset_univ T)).trans fixed.symm
+  simp only [VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.assembleExternalVacuum_pairing]
+  change (PairingOn.ofSplit (supportLegEquiv (r := 2) (E := E)
     (Finset.subset_univ T)) ext.pairing vac.pairing).transport fixed =
       PairingOn.ofSplit ((Equiv.sumCongr localFixed (e.symm.trans ordered)).trans ambient)
         (ext.pairing.transport localFixed) ((vac.pairing.transport ordered).transport e.symm)
@@ -219,7 +218,7 @@ pairing is transported through the canonical incident-vertex leg equivalence. -/
 noncomputable def QuarticWickDiagram.ofOrderedVacuum {k : ℕ}
     (x : VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k) :
     QuarticWickDiagram Mode 0 k :=
-  QuarticDiagram.ofData (Fin.elim0 : Fin 0 → Common.FieldLabel Mode)
+  VertexDiagram.EvenBlocks.ofData (Fin.elim0 : Fin 0 → Common.FieldLabel Mode)
     (fun v => x.1 v.1)
     (x.2.transport ((FiniteIndex.singletonBlockUnivEquiv 0 k).trans
       (orderedQuarticVacuumLegEquiv k).symm))
@@ -231,7 +230,7 @@ private theorem orderedQuarticVacuum_pairingInMixedOrder {k : ℕ}
         (Fin.elim0 : Fin 0 → ℝ) σ =
       x.2.transport (orderedQuarticVacuumMixedPositionEquiv σ).symm := by
   simp only [QuarticWickDiagram.ofOrderedVacuum,
-    QuarticDiagram.pairingInMixedOrder, QuarticDiagram.ofData_pairing,
+    VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.ofData_pairing,
     PairingOn.transport_trans]
   congr 1
   refine Equiv.ext fun p => ?_
@@ -315,7 +314,7 @@ theorem QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
 vacuum factor is a zero-external diagram, so no vacuum time chamber is needed. -/
 private theorem assembleExternalVacuum_mixedPairingEvaluation_eq_mul
     (ε : Mode → ℝ) (β : ℝ) {E n : ℕ} (T : Finset (Fin n))
-    (ext : QuarticDiagram (Common.FieldLabel Mode)
+    (ext : VertexDiagram.EvenBlocks 2 (Common.FieldLabel Mode)
       (QuarticVertexLabel Mode) E n T)
     (vac : VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
       ((Finset.univ : Finset (Fin n)) \ T))
@@ -325,7 +324,7 @@ private theorem assembleExternalVacuum_mixedPairingEvaluation_eq_mul
     let f : Fin S.card → Fin n := fun i => (S.orderIsoOfFin rfl i).1
     let fT : Fin T.card → Fin n := fun i => (T.orderIsoOfFin rfl i).1
     let d : QuarticWickDiagram Mode E n :=
-      QuarticDiagram.assembleExternalVacuum (Finset.subset_univ T) ext vac
+      VertexDiagram.EvenBlocks.assembleExternalVacuum (Finset.subset_univ T) ext vac
     let dVac : QuarticWickDiagram Mode 0 S.card :=
       QuarticWickDiagram.ofOrderedVacuum (VertexDiagram.orderedDataEquiv order vac)
     d.mixedPairingValue ε β externalTime σ =
@@ -383,7 +382,7 @@ private theorem assembleExternalVacuum_mixedPairingEvaluation_eq_mul
     rw [hleftPosition pr.1.1, hleftPosition pr.1.2]
     have hvertices : d.vertexLabelSequence ∘ fT = dExt.vertexLabelSequence := by
       funext v
-      exact QuarticDiagram.assembleExternalVacuum_vertexLabel_of_mem
+      exact VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexLabel_of_mem
         (Finset.subset_univ T) ext vac
         ⟨(T.orderIsoOfFin rfl v).1, Finset.mem_univ _⟩
         (T.orderIsoOfFin rfl v).2
@@ -399,7 +398,7 @@ private theorem assembleExternalVacuum_mixedPairingEvaluation_eq_mul
     have hvertices : d.vertexLabelSequence ∘ f = dVac.vertexLabelSequence := by
       funext v
       let w := S.orderIsoOfFin rfl v
-      exact QuarticDiagram.assembleExternalVacuum_vertexLabel_of_not_mem
+      exact VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexLabel_of_not_mem
         (Finset.subset_univ T) ext vac
         ⟨w.1, Finset.mem_univ _⟩ (Finset.mem_sdiff.mp w.2).2
     have hlabel : d.externalLabel ∘ (Fin.elim0 : Fin 0 → Fin (2 * E)) =
@@ -433,7 +432,7 @@ theorem assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExt
     {E n m k : ℕ} (T : Finset (Fin n))
     (hm : T.card = m)
     (hk : ((Finset.univ : Finset (Fin n)) \ T).card = k)
-    (ext : QuarticDiagram (Common.FieldLabel Mode)
+    (ext : VertexDiagram.EvenBlocks 2 (Common.FieldLabel Mode)
       (QuarticVertexLabel Mode) E n T)
     (vac : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
       ((Finset.univ : Finset (Fin n)) \ T))
@@ -444,7 +443,7 @@ theorem assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExt
     let fT : Fin m → Fin n := fun i => (T.orderIsoOfFin hm i).1
     let e := standardSlotEquivOfCardEq T hm
     let d : QuarticWickDiagram Mode E n :=
-      QuarticDiagram.assembleExternalVacuum (Finset.subset_univ T) ext vac
+      VertexDiagram.EvenBlocks.assembleExternalVacuum (Finset.subset_univ T) ext vac
     let dVac : QuarticWickDiagram Mode 0 k :=
       QuarticWickDiagram.ofOrderedVacuum (VertexDiagram.orderedDataEquiv order vac)
     d.dysonFixedTimeAmplitude ε β g externalTime σ =
@@ -466,7 +465,7 @@ theorem assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExt
     exact orderedQuarticVacuum_vertexWeight (VertexDiagram.orderedDataEquiv order vac) w
   have hweight : d.vertexWeight w = dExt.vertexWeight w * dVac.vertexWeight w := by
     rw [hvac, show dExt.vertexWeight w = ext.vertexWeight w from ext.slotCongr_vertexWeight e w]
-    exact QuarticDiagram.assembleExternalVacuum_vertexWeight (Finset.subset_univ T) ext vac w
+    exact VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexWeight (Finset.subset_univ T) ext vac w
   change d.fixedTimeAmplitude ε β w externalTime σ =
     dExt.fixedTimeAmplitude ε β w externalTime (σ ∘ fT) *
       dVac.fixedTimeAmplitude ε β w (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f)
@@ -483,15 +482,15 @@ private theorem standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
     (ε : Mode → ℝ) (β : ℝ)
     (g : QuarticVertexLabel Mode → ℂ)
     {E m k : ℕ} (shuffle : SlotShuffle m k)
-    (q : {ext : QuarticDiagram
+    (q : {ext : VertexDiagram.EvenBlocks 2
           (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E m
           (Finset.univ : Finset (Fin m)) //
           HasNoVacuumComponent ext.vertexGraph} ×
         Combinatorics.VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k)
     (externalTime : Fin (2 * E) → ℝ) :
-    let p := (QuarticDiagram.standardizedSupportFiberDataEquiv
+    let p := (VertexDiagram.EvenBlocks.standardizedSupportFiberDataEquiv
       (E := E) shuffle).symm q
-    let d := (QuarticDiagram.externalSupportFiberEquiv
+    let d := (VertexDiagram.EvenBlocks.externalSupportFiberEquiv
       (Finset.subset_univ shuffle.leftSlots)).symm p
     QuarticWickDiagram.dysonAmplitude d.1 ε β g externalTime =
       intervalIntegral.orderedSimplexIntegral (m + k) β
@@ -500,7 +499,7 @@ private theorem standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
           (fun σ => (QuarticWickDiagram.ofOrderedVacuum q.2).dysonFixedTimeAmplitude
             ε β g (Fin.elim0 : Fin 0 → ℝ) σ)) := by
   classical
-  obtain ⟨p, rfl⟩ := (QuarticDiagram.standardizedSupportFiberDataEquiv
+  obtain ⟨p, rfl⟩ := (VertexDiagram.EvenBlocks.standardizedSupportFiberDataEquiv
     (ExternalLabel := Common.FieldLabel Mode) (InternalLabel := QuarticVertexLabel Mode)
     (E := E) shuffle).surjective q
   dsimp only
@@ -559,14 +558,14 @@ theorem fixedSupportFiberSum_eq_cauchyFactor
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (m k : ℕ) :
     (∑ T ∈ Finset.powersetCard m (Finset.univ : Finset (Fin (m + k))),
-      ∑ p : {ext : QuarticDiagram
+      ∑ p : {ext : VertexDiagram.EvenBlocks 2
         (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E (m + k) T //
         HasNoVacuumComponent ext.vertexGraph} ×
         Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
           ((Finset.univ : Finset (Fin (m + k))) \ T),
         if p.1.1.externalLabel = externalLabel then
           QuarticWickDiagram.dysonAmplitude
-            (((QuarticDiagram.externalSupportFiberEquiv
+            (((VertexDiagram.EvenBlocks.externalSupportFiberEquiv
               (Finset.subset_univ T)).symm p).1 :
                 QuarticWickDiagram Mode E (m + k))
             ε β g externalTime
@@ -581,7 +580,7 @@ theorem fixedSupportFiberSum_eq_cauchyFactor
     (p := fun T : Finset (Fin (m + k)) => T.card = m)
     (Finset.powersetCard m (Finset.univ : Finset (Fin (m + k))))
     (fun T => by simp)]
-  refine (QuarticDiagram.sum_leftSlotSet_standardizedSupportFiber
+  refine (VertexDiagram.EvenBlocks.sum_leftSlotSet_standardizedSupportFiber
     (m := m) (k := k) (F := fun d : QuarticWickDiagram Mode E (m + k) =>
       if d.externalLabel = externalLabel then d.dysonAmplitude ε β g externalTime else 0)).trans ?_
   -- Sum shuffles for each fixed pair before separating the two diagram sums.
@@ -638,7 +637,7 @@ theorem sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoe
           else 0 := by
     rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
   unfold sourceDysonCoefficient
-  rw [hfixed, QuarticDiagram.sum_eq_sum_externalSupportFiber]
+  rw [hfixed, VertexDiagram.EvenBlocks.sum_eq_sum_externalSupportFiber]
   have regroup (F : Finset (Fin n) → ℂ) :
       (∑ T : {T : Finset (Fin n) // T ⊆ Finset.univ}, F T.1) =
         ∑ m ∈ Finset.range (n + 1),
@@ -647,12 +646,12 @@ theorem sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoe
       ((Finset.univ : Finset (Fin n)).powerset) (fun T => by simp) F,
       Finset.sum_powerset, Finset.card_univ, Fintype.card_fin]
   refine (regroup (fun T =>
-    ∑ p : {ext : QuarticDiagram (Common.FieldLabel Mode)
+    ∑ p : {ext : VertexDiagram.EvenBlocks 2 (Common.FieldLabel Mode)
         (QuarticVertexLabel Mode) E n T // HasNoVacuumComponent ext.vertexGraph} ×
         VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4) (Finset.univ \ T),
       if p.1.1.externalLabel = externalLabel then
         QuarticWickDiagram.dysonAmplitude
-          ((QuarticDiagram.externalSupportFiberEquiv (Finset.subset_univ T)).symm p).1
+          ((VertexDiagram.EvenBlocks.externalSupportFiberEquiv (Finset.subset_univ T)).symm p).1
           ε β g externalTime
       else 0)).trans ?_
   refine Finset.sum_congr rfl fun m hm => ?_

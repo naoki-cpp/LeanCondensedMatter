@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
 import Mathlib.Algebra.Polynomial.Coeff
@@ -23,6 +23,8 @@ combinatorial selection, not a replicated field theory or an analytic replica li
 
 namespace SecondQuantization
 namespace Fermionic
+
+open Combinatorics
 
 open Common
 open scoped BigOperators

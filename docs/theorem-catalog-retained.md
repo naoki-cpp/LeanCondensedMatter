@@ -310,7 +310,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Real.tendsto_integral_radialQuadraticLorentzian_atTop` — For nonzero radial
   scale and positive width, the radial quadratic Lorentzian integral converges as the upper cutoff
   tends to `+∞`.
-- `SecondQuantization.Common.QuarticDiagram.pairingInMixedOrder_partner_componentMixedPositionShuffle` —
+- `Combinatorics.VertexDiagram.EvenBlocks.pairingInMixedOrder_partner_componentMixedPositionShuffle` —
   The component-local and ambient mixed partner maps intertwine for arbitrary external arity.
 - `SecondQuantization.Common.continuousDiagonalEvolution_comp_neg` — canonical right-inverse law for the transported finite-dimensional free evolution; it complements the used left-inverse rule and preserves the symmetric evolution API.
 - `SecondQuantization.Common.operatorIntervalIntegral_add` — additive linearity of coefficientwise finite-dimensional operator integration under the explicit matrix-coefficient integrability hypotheses; retain as a reusable integration law.
@@ -334,8 +334,8 @@ using a zero-consumer signal as grounds for changing its retention.
   component amplitudes. Includes the two-external case without a strict-time assumption.
 - `SecondQuantization.Fermionic.annihilate_comp_self` — `cᵢ cᵢ = 0`: the same-mode consequence of
   `{cᵢ, cᵢ} = 0`.
-- `SecondQuantization.Common.QuarticDiagram.sum_eq_sum_externalSupportFiber` — The finite diagram sum decomposes by the actual external-support slot fibers, with vacuum-free external pieces and complementary quartic vacuum pieces, for arbitrary external arity.
-- `SecondQuantization.Common.QuarticDiagram.sum_leftSlotSet_standardizedSupportFiber` — Fixed-cardinality external-support fibers can be reindexed by standardized external and vacuum data.
+- `Combinatorics.VertexDiagram.EvenBlocks.sum_eq_sum_externalSupportFiber` — The finite diagram sum decomposes by the actual external-support slot fibers, with vacuum-free external pieces and complementary vacuum pieces of the same even internal valence.
+- `Combinatorics.VertexDiagram.EvenBlocks.sum_leftSlotSet_standardizedSupportFiber` — Fixed-cardinality external-support fibers can be reindexed by standardized external and vacuum data.
 - `SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal` — The full Dyson-signed amplitude factors into standalone external-support and zero-external diagrams at arbitrary times.
 - `SecondQuantization.Fermionic.sourceVertexProduct_eq_atomicProduct` — The stable vertex-order product becomes the ordered atomic product with the fermionic permutation sign, including time ties.
 - `SecondQuantization.Fermionic.sum_fixedQuarticWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation` — Pointwise free-Gibbs pairing expansion at fixed external labels, before any Dyson factor or time integration.
@@ -355,7 +355,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `ContinuousLinearMap.IsTraceClass.traceNorm_nonneg` — Canonical nonnegativity of the trace norm of a general trace-class operator. Although its proof reuses Hilbert–Schmidt norm-square, the trace-norm invariant deserves its own operator-facing API.
 - `ContinuousLinearMap.innerHS_eq_of_isHilbertSchmidt` — Hilbert-basis independence of the Hilbert–Schmidt inner product, independently meaningful even when its current consumer is the private basis-independence proof for trace.
 - `LinearPMap.mem_compOnNaturalDomain_domain_iff` — Canonical operator-product domain-membership statement. It exposes the standard product domain directly through the composition, without an independent domain definition.
-- `SecondQuantization.Common.QuarticDiagram.restrictComponent_preconnected` — Coordinate-independent connectedness of the restricted component graph, including pure-vacuum components.
+- `Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected` — Coordinate-independent connectedness of the restricted component graph, including pure-vacuum components.
 - `ContinuousLinearMap.IsTraceClass.norm_trace_le_traceNorm` — Fundamental trace-ideal inequality `‖Tr T‖ ≤ ‖T‖₁`, valid for general trace-class bounded operators; retain as an independently useful analytic bound.
 - `ContinuousLinearMap.IsTraceClass.traceNorm_comp_right_le` — The trace norm is bounded under composition with an arbitrary bounded right factor; this is the trace-ideal inequality rather than a consumer-specific estimate.
 - `LinearPMap.compOnNaturalDomain_apply` — Canonical evaluation rule for partial-map composition on its natural domain. The equation expresses the public composition API even when its proof is definitional.
@@ -369,7 +369,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.matrixCoeff_create` — Occupation-basis matrix-element formula for fermionic creation, including its Pauli-exclusion branch and sign; retain alongside the annihilation formula.
 - `QuantumTheory.Transport.continuous_resolvent_spectralParameterOfRegulator_energy` — Continuity of the self-adjoint resolvent along the real-energy axis at fixed nonzero signed regulator, a reusable spectral regularity result.
 - `SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components` — Fermionic pairing-level factorization of the relative shuffle sign and mixed contraction values into the external-component sign and component products, without conflating it with the full amplitude.
-- `SecondQuantization.Common.QuarticDiagram.relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components` — Permutation-sign factorization relating the relative shuffle, global mixed-time order, and component-local orders; retain as the independent sign bridge.
+- `Combinatorics.VertexDiagram.EvenBlocks.relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components` — Permutation-sign factorization relating the relative shuffle, global mixed-time order, and component-local orders; retain as the independent sign bridge.
 - `PowerSeries.coeff_one_logOf` — The first coefficient of the formal logarithm of a normalized complex power series equals its first original coefficient; retain as a general power-series identity.
 - `Combinatorics.PairingOn.isSplit_inr` — intrinsic closure of the right part of a split pairing, derived from the left-closure definition and the involutive partner map; retain this symmetric mathematical consequence as an independently usable split-pairing fact.
 - `Combinatorics.singleCycleContribution_univ_eq_sum_isCycleOn` — intrinsic finite-permutation formula identifying the connected contribution on the full index set with the sum over full cycles. Retain the combinatorial identity independently of its current private assignment-to-trace bridge.
@@ -501,10 +501,10 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.finiteContinuousOperator_dysonCoeff_eq_coeff` — finite-configuration bridge between algebraic Fock Dyson coefficients and the generic continuous-operator Dyson coefficients; retain the comparison rather than conflating the two constructions.
 - `SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_create` — orthonormal-basis adjointness of the finite-Hilbert realizations of creation and annihilation, a substantive operator-theoretic endpoint used by the isometry construction.
 
-- `SecondQuantization.Common.QuarticDiagram.componentMixedPairEquiv_apply` — Canonical evaluation of the general component-local normalized-pair equivalence into the ambient mixed pairing.
+- `Combinatorics.VertexDiagram.EvenBlocks.componentMixedPairEquiv_apply` — Canonical evaluation of the general component-local normalized-pair equivalence into the ambient mixed pairing.
 
-- `SecondQuantization.Common.QuarticDiagram.assembleExternalVacuum_vertexWeight` — Statistics-independent, commutative-monoid factorization of interaction-vertex weights across the external and vacuum sectors; the Dyson-sign identity builds on this more general result.
-- `SecondQuantization.Common.QuarticDiagram.assembleExternalVacuum_pairing` — Canonical `@[simp]` computation rule exposing the binary pairing assembled from the external and vacuum sectors, rather than a disposable proof-only forwarding lemma.
+- `Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexWeight` — Statistics-independent, commutative-monoid factorization of interaction-vertex weights across the external and vacuum sectors; the Dyson-sign identity builds on this more general result.
+- `Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_pairing` — Canonical `@[simp]` computation rule exposing the binary pairing assembled from the external and vacuum sectors, rather than a disposable proof-only forwarding lemma.
 
 - `AddAction.exists_finite_orbit_representatives` — Finite orbit quotient implies a finite orbit-covering set without assuming a free action; the existence statement is strictly more general than the unique normal-form result.
 - `AddAction.exists_finite_orbit_normal_form` — Free additive actions with finite orbit quotient admit unique group-element/representative decompositions; this is the general mathematical endpoint for lattice/motif normal forms.

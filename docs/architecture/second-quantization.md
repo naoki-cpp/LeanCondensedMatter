@@ -249,13 +249,13 @@ SecondQuantization.Fermionic.Diagrammatics / Bosonic.Diagrammatics
 
 `Combinatorics.VertexDiagram.Data` stores labels and one pairing on the dependent sum of
 the vertices' legs. `VertexDiagram` lets each label determine the vertex arity.
-`Common.Diagrammatics.QuarticDiagram` instead fixes one leg on each of the `2 * E` external
-vertices and four on each interaction vertex and uses separate label functions. The two-point
-series uses this same representation at `E = 1`. The subset moment and connected diagram
+`VertexDiagram.EvenBlocks r` uses separate labels for `2 * E` one-legged
+external vertices and interaction vertices of valence `2 * r`. Quartic Wick amplitudes use
+`r = 2`; the two-point series also takes `E = 1`. The subset moment and connected diagram
 series are defined as zero on odd subsets. In contrast, the contribution of a partition
 with an odd block vanishes by proof: no vacuum-free diagram has that partition.
 The fixed flattened order is external-first, then increasing ambient interaction slots and
-local indices. Its pairing is transported from the intrinsic one. `QuarticDiagram` owns
+local indices. Its pairing is transported from the intrinsic one. `VertexDiagram.EvenBlocks` owns
 slot relabeling and increasing standardization, using the finite-slot equivalences in
 `Math.Combinatorics.Shuffle.SlotShuffle`.
 
@@ -305,13 +305,13 @@ forces both into the same component.
 Agreement with the graph component partition requires matching both the external partition
 and the external support of each internal vertex. This criterion is parity-independent
 and excludes vacuum components without requiring all external vertices to be connected.
-`ExternalComponents.Assembly` uses it to combine connected quartic blocks of prescribed
+`ExternalComponents.Assembly` uses it to combine connected even-valence blocks of prescribed
 even external sizes with an independent assignment of interaction slots.
 
 `ExternalComponents.Restriction` obtains the external and interaction sectors using
 `Finset.toLeft` and `interactionSector`. Each component has an even external count
 because its restricted pairing has even cardinality and the internal vertices contribute
-four legs each. `Finset.evenOrderIso` and the increasing inclusion of its flattened legs
+an even number of legs each. `Finset.evenOrderIso` and the increasing inclusion of its flattened legs
 define the same embedding used by `componentLegShuffle` and pairing restriction.
 `PairingOn.vertexGraphRestrictAlongEquivIso` identifies the induced graph, including
 isolated zero-leg vertices in generic vertex diagrams. Loops and parallel contractions
@@ -319,8 +319,8 @@ remain in the pairing. Both the external-only and full-leg shuffles use
 `Finpartition.shuffleOfFibers`, allowing empty fibers.
 
 `ExternalComponents.Support` splits off the pure-vacuum components, yielding a
-vacuum-free quartic diagram with the original external fields and an ordinary quartic
-`VertexDiagram` on the complementary slots. `ExternalComponents.TimeOrder` standardizes
+vacuum-free diagram with the original external labels and an ordinary `VertexDiagram`
+of the same even valence on the complementary slots. `ExternalComponents.TimeOrder` standardizes
 each component's interaction slots and gives the relative permutation between fixed and
 mixed-time shuffles. Its increasing local embeddings preserve pair partners, so
 `PairingOn.normalizedPairSigmaEquiv` identifies local normalized pairs with ambient
@@ -328,7 +328,7 @@ pairs without reversing their endpoints.
 
 `PairingOn.IsBridgeFreeOn` is the mathematical cut predicate. Cutting a selected partner
 pair does not cut the other contractions between those vertices.
-`QuarticDiagram.IsOneParticleIrreducible` restricts permitted cuts to internal lines and
+`Common.IsOneParticleIrreducible` restricts permitted cuts to internal lines and
 excludes the zero-interaction bare line. The generic
 `PairingOn.preconnected_withoutPair_iff_marked_connected` needs even leg counts at
 unmarked vertices, not quartic interactions. The fermionic two-point 1PI sum is

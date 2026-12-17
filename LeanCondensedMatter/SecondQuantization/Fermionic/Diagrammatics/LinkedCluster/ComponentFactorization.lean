@@ -9,7 +9,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalCompo
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentSign
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
@@ -140,7 +140,7 @@ theorem QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq
     hparity
     (fun B pr => by
       rw [d.componentMixedPairEquiv_apply externalTime σ B pr]
-      simp only [QuarticDiagram.componentMixedPositionShuffle_apply]
+      simp only [VertexDiagram.EvenBlocks.componentMixedPositionShuffle_apply]
       let fExternal : Fin (2 * d.externalPairCount B) → Fin (2 * E) :=
         fun e => ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1
       let fInteraction := fun v =>

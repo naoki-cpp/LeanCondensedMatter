@@ -5,7 +5,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalCompo
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Assembly
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Restriction
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.TimeOrder
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization
@@ -32,6 +32,8 @@ the owner assignment; odd external blocks have empty physical fibers.
 namespace SecondQuantization
 namespace Fermionic
 
+open Combinatorics
+
 open Common
 open scoped BigOperators
 
@@ -40,8 +42,8 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {E : ℕ}
 -- Compare ordinary fields after identifying the finite indices, before standardization.
 private theorem sum_orderedDysonAmplitude_slotCongr_eq {p q n : ℕ}
     {S T : Finset (Fin n)}
-    (d₁ : QuarticDiagram (Common.FieldLabel Mode) (QuarticVertexLabel Mode) p n S)
-    (d₂ : QuarticDiagram (Common.FieldLabel Mode) (QuarticVertexLabel Mode) q n T)
+    (d₁ : VertexDiagram.EvenBlocks 2 (Common.FieldLabel Mode) (QuarticVertexLabel Mode) p n S)
+    (d₂ : VertexDiagram.EvenBlocks 2 (Common.FieldLabel Mode) (QuarticVertexLabel Mode) q n T)
     (t₁ : Fin (2 * p) → ℝ) (t₂ : Fin (2 * q) → ℝ)
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (hp : p = q) (hST : S = T)
@@ -61,7 +63,7 @@ private theorem sum_orderedDysonAmplitude_slotCongr_eq {p q n : ℕ}
   subst q
   subst T
   have hd : d₁ = d₂ :=
-    QuarticDiagram.ext (funext he) (funext hv) hpair
+    VertexDiagram.EvenBlocks.ext (funext he) (funext hv) hpair
   rw [hd, show t₁ = t₂ from funext ht]
 
 /-- The full global order sum factors into local full-order sums and the external Koszul sign. -/
@@ -70,7 +72,7 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
     {size : π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)
     (F : ∀ B : π.parts,
-      QuarticDiagram (Common.FieldLabel Mode) (QuarticVertexLabel Mode)
+      VertexDiagram.EvenBlocks 2 (Common.FieldLabel Mode) (QuarticVertexLabel Mode)
         ((B : Finset (Fin (2 * E))).card / 2) n
         ((ComponentAssembly.interactionBlock σ) (Finset.univ : Finset (Fin n)) B))
     (hconnected : ∀ B, (F B).vertexGraph.Preconnected)
@@ -162,7 +164,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
     (times : Fin (2 * E) → ℝ) :
     (∑ τ : Combinatorics.FamilySlotShuffleTo size n,
       externalPartitionSourceSign π *
-        ∑ F : ComponentAssembly.ConnectedBlockFamily (ExternalLabel := Common.FieldLabel Mode)
+        ∑ F : ComponentAssembly.ConnectedBlockFamily (r := 2) (ExternalLabel := Common.FieldLabel Mode)
           (InternalLabel := QuarticVertexLabel Mode) π τ,
         ∏ B : π.parts,
           if (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
@@ -201,7 +203,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
   apply congrArg (externalPartitionSourceSign π * ·)
   refine Fintype.sum_congr _ _ fun τ => ?_
   let weight (B : π.parts)
-      (d : {d : QuarticDiagram
+      (d : {d : VertexDiagram.EvenBlocks 2
         (Common.FieldLabel Mode) (QuarticVertexLabel Mode)
         (B.1.card / 2) n ((ComponentAssembly.interactionBlock τ) S B) //
         d.vertexGraph.Preconnected}) : ℂ :=
@@ -220,11 +222,11 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
   refine Eq.trans ?_ (sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
     (fun d : {d : QuarticWickDiagram Mode (B.1.card / 2)
         ((ComponentAssembly.interactionBlock τ) S B).card // d.vertexGraph.Preconnected} => d.1)
-    (fun e => QuarticDiagram.preconnectedSlotCongrEquiv e)
+    (fun e => VertexDiagram.EvenBlocks.preconnectedSlotCongrEquiv e)
     (fun _ _ => rfl) ε β hβ g
     (Finset.restrictEvenOrder labels B.1 (heven B))
     (Finset.restrictEvenOrder times B.1 (heven B)))
-  exact Fintype.sum_equiv (QuarticDiagram.preconnectedSlotCongrEquiv
+  exact Fintype.sum_equiv (VertexDiagram.EvenBlocks.preconnectedSlotCongrEquiv
     (E := B.1.card / 2) (ExternalLabel := Common.FieldLabel Mode)
     (InternalLabel := QuarticVertexLabel Mode)
     (Combinatorics.standardSlotEquiv ((ComponentAssembly.interactionBlock τ) S B)))
@@ -355,7 +357,7 @@ private theorem sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mu
       (fun d : QuarticWickDiagram Mode K n => d.dysonAmplitude ε β g times)]
   exact sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
     (fun d : P => d.1.1)
-    (fun e => QuarticDiagram.fixedPartitionVacuumFreeSlotCongrEquiv e π)
+    (fun e => VertexDiagram.EvenBlocks.fixedPartitionVacuumFreeSlotCongrEquiv e π)
     (fun _ _ => rfl) ε β hβ g labels times
 
 open Classical in
@@ -393,13 +395,13 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
   let V := {d : X // HasNoVacuumComponent d.vertexGraph}
   let Q : V → Prop := fun d => externalComponentPartition d.1.vertexGraph = π
   let P := {d : V // Q d}
-  let e := ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
+  let e := ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv (r := 2)
     (E := K) (N := n) (ExternalLabel := Common.FieldLabel Mode)
     (InternalLabel := QuarticVertexLabel Mode) π heven
   let S : Finset (Fin n) := Finset.univ
   let sizes := (Finset.univ : Finset π.parts).piAntidiag n
   let family {s : π.parts → ℕ} (τ : Combinatorics.FamilySlotShuffleTo s n) :=
-    ComponentAssembly.ConnectedBlockFamily (ExternalLabel := Common.FieldLabel Mode)
+    ComponentAssembly.ConnectedBlockFamily (r := 2) (ExternalLabel := Common.FieldLabel Mode)
           (InternalLabel := QuarticVertexLabel Mode) π τ
   let Y := Σ s : ↥sizes, Σ τ : Combinatorics.FamilySlotShuffleTo s.1 n, family τ
   let f : (Σ z : (Σ s : π.parts → ℕ, Combinatorics.FamilySlotShuffleTo s n),

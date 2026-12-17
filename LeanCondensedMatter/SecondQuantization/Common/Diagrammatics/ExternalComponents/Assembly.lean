@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
@@ -33,7 +33,7 @@ namespace Common
 
 open Combinatorics
 
-variable {E N : ℕ}
+variable {r E N : ℕ}
 
 /-- The interaction vertices assigned to a particular external block. -/
 def ComponentAssembly.interactionBlock
@@ -85,11 +85,11 @@ variable (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
 disjoint union of each independently specified external block's flattened
 legs. Both external-slot order and interaction-vertex identity are retained. -/
 noncomputable def ComponentAssembly.legEquiv (S : Finset (Fin N)) :
-    Fin (2 * (2 * S.card + E)) ≃
+    Fin (2 * (r * S.card + E)) ≃
       Σ B : π.parts,
-        Fin (2 * (2 * ((ComponentAssembly.interactionBlock σ) S B).card +
+        Fin (2 * (r * ((ComponentAssembly.interactionBlock σ) S B).card +
           ((B : Finset (Fin (2 * E))).card / 2))) :=
-  FiniteIndex.singletonBlockFamilyEquiv (r := 2) (ComponentAssembly.sourceEquiv π heven)
+  FiniteIndex.singletonBlockFamilyEquiv (r := r) (ComponentAssembly.sourceEquiv π heven)
     (ComponentAssembly.interactionEquiv σ S)
 
 /-- The exact vertex analogue of `legEquiv`. Both source insertions
@@ -111,29 +111,29 @@ private theorem ComponentAssembly.vertexEquiv_fst (S : Finset (Fin N)) (v : (Fin
 /-- Every independent local Wick block embeds its **entire** flattened
 fermion-leg sequence in strictly increasing ambient order. This is
 stronger than preserving source insertion order alone: it preserves
-the relative order of all quartic legs, including blocks without
+the relative order of all interaction legs, including blocks without
 interaction vertices. -/
 theorem ComponentAssembly.blockLegEmbedding_strictMono (S : Finset (Fin N))
     (B : π.parts) :
-    StrictMono (fun p : Fin (2 * (2 * ((ComponentAssembly.interactionBlock σ) S B).card +
+    StrictMono (fun p : Fin (2 * (r * ((ComponentAssembly.interactionBlock σ) S B).card +
         ((B : Finset (Fin (2 * E))).card / 2))) =>
-      ((ComponentAssembly.legEquiv π heven σ) S).symm ⟨B, p⟩) := by
+      ((ComponentAssembly.legEquiv (r := r) π heven σ) S).symm ⟨B, p⟩) := by
   classical
   let T := (ComponentAssembly.interactionBlock σ) S B
   have hTS : T ⊆ S := fun _ hv => (Finset.mem_filter.mp hv).1
-  refine FiniteIndex.singletonBlockMap_strictMono (r := 2) hTS
-    (fun p => ((ComponentAssembly.legEquiv π heven σ) S).symm ⟨B, p⟩)
+  refine FiniteIndex.singletonBlockMap_strictMono (r := r) hTS
+    (fun p => ((ComponentAssembly.legEquiv (r := r) π heven σ) S).symm ⟨B, p⟩)
     (fun e => (ComponentAssembly.sourceEquiv π heven).symm ⟨B, e⟩) ?_ ?_ ?_
   · exact fun _ _ h => (B.1.evenOrderIso (heven B)).strictMono h
   · intro e
-    apply (ComponentAssembly.legEquiv π heven σ S).injective
+    apply (ComponentAssembly.legEquiv (r := r) π heven σ S).injective
     rw [Equiv.apply_symm_apply, ComponentAssembly.legEquiv,
       FiniteIndex.singletonBlockFamilyEquiv_singletonIndex, Equiv.apply_symm_apply]
   · intro v l
     have hv : ((ComponentAssembly.interactionEquiv σ) S).symm ⟨B, v⟩ = ⟨v.1, hTS v.2⟩ :=
       Subtype.ext rfl
     rw [← hv]
-    apply (ComponentAssembly.legEquiv π heven σ S).injective
+    apply (ComponentAssembly.legEquiv (r := r) π heven σ S).injective
     rw [Equiv.apply_symm_apply, ComponentAssembly.legEquiv,
       FiniteIndex.singletonBlockFamilyEquiv_blockIndex, Equiv.apply_symm_apply]
 
@@ -141,10 +141,10 @@ theorem ComponentAssembly.blockLegEmbedding_strictMono (S : Finset (Fin N))
 external-block owner. More strongly, the vertex inside that block is
 preserved by the two canonical equivalences. -/
 private theorem ComponentAssembly.vertexEquiv_vertexOfLeg (S : Finset (Fin N))
-    (leg : Fin (2 * (2 * S.card + E))) :
-    (ComponentAssembly.vertexEquiv π heven σ) S ((FiniteIndex.singletonBlockVertex (r := 2)) leg) =
-      ⟨((ComponentAssembly.legEquiv π heven σ) S leg).1,
-        (FiniteIndex.singletonBlockVertex (r := 2)) ((ComponentAssembly.legEquiv π heven σ) S leg).2⟩ :=
+    (leg : Fin (2 * (r * S.card + E))) :
+    (ComponentAssembly.vertexEquiv π heven σ) S ((FiniteIndex.singletonBlockVertex (r := r)) leg) =
+      ⟨((ComponentAssembly.legEquiv (r := r) π heven σ) S leg).1,
+        (FiniteIndex.singletonBlockVertex (r := r)) ((ComponentAssembly.legEquiv (r := r) π heven σ) S leg).2⟩ :=
   FiniteIndex.singletonBlockFamilyVertexEquiv_vertex
     (ComponentAssembly.sourceEquiv π heven) (ComponentAssembly.interactionEquiv σ S) leg
 
@@ -153,49 +153,49 @@ in the canonical leg coordinates. -/
 noncomputable def ComponentAssembly.assembleDiagram
     {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
     (F : ∀ B : π.parts,
-      QuarticDiagram ExternalLabel InternalLabel
+      VertexDiagram.EvenBlocks r ExternalLabel InternalLabel
         (B.1.card / 2) N (ComponentAssembly.interactionBlock σ S B)) :
-    QuarticDiagram ExternalLabel InternalLabel E N S :=
-  QuarticDiagram.ofData
+    VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S :=
+  VertexDiagram.EvenBlocks.ofData
     (fun i => (F (ComponentAssembly.sourceEquiv π heven i).1).externalLabel
       (ComponentAssembly.sourceEquiv π heven i).2)
     (fun v => (F (ComponentAssembly.interactionEquiv σ S v).1).vertexLabel
       (ComponentAssembly.interactionEquiv σ S v).2)
     ((PairingOn.sigmaCongrRight fun B => (F B).pairing).transport
-      (ComponentAssembly.legEquiv π heven σ S))
+      (ComponentAssembly.legEquiv (r := r) π heven σ S))
 
 @[simp]
 theorem ComponentAssembly.assembleDiagram_pairing
     {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
     (F : ∀ B : π.parts,
-      QuarticDiagram ExternalLabel InternalLabel
+      VertexDiagram.EvenBlocks r ExternalLabel InternalLabel
         (B.1.card / 2) N (ComponentAssembly.interactionBlock σ S B)) :
     (ComponentAssembly.assembleDiagram π heven σ S F).pairing =
       (PairingOn.sigmaCongrRight fun B => (F B).pairing).transport
-        (ComponentAssembly.legEquiv π heven σ S) :=
-  QuarticDiagram.ofData_pairing _ _ _
+        (ComponentAssembly.legEquiv (r := r) π heven σ S) :=
+  VertexDiagram.EvenBlocks.ofData_pairing _ _ _
 
 /-- Connected local pairings recover the prescribed full vertex partition.
 The graph argument uses the general pairing-fiber embedding directly. -/
 theorem ComponentAssembly.componentPartition_assembleDiagram
     {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
     (F : ∀ B : π.parts,
-      QuarticDiagram ExternalLabel InternalLabel
+      VertexDiagram.EvenBlocks r ExternalLabel InternalLabel
         (B.1.card / 2) N (ComponentAssembly.interactionBlock σ S B))
     (hconnected : ∀ B, (F B).vertexGraph.Preconnected) :
     (ComponentAssembly.assembleDiagram π heven σ S F).vertexGraph.componentPartition =
       assignedVertexPartition π (ComponentAssembly.interactionOwner σ S) := by
   let d := ComponentAssembly.assembleDiagram π heven σ S F
-  let e := ComponentAssembly.legEquiv π heven σ S
+  let e := ComponentAssembly.legEquiv (r := r) π heven σ S
   let v := ComponentAssembly.vertexEquiv π heven σ S
-  have h := ComponentAssembly.vertexEquiv_vertexOfLeg π heven σ S
-  simp only [QuarticDiagram.vertexGraph_eq_ordered] at hconnected
+  have h := ComponentAssembly.vertexEquiv_vertexOfLeg (r := r) π heven σ S
+  simp only [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered] at hconnected
   have hreach (a b : (Fin (2 * E) ⊕ ↥S)) :
       d.vertexGraph.Reachable a b ↔ (v a).1 = (v b).1 := by
-    simp only [d, QuarticDiagram.vertexGraph_eq_ordered, ComponentAssembly.assembleDiagram_pairing]
+    simp only [d, VertexDiagram.EvenBlocks.vertexGraph_eq_ordered, ComponentAssembly.assembleDiagram_pairing]
     exact PairingOn.vertexGraph_sigmaCongrRight_transport_reachable_iff
-      (fun B => (F B).pairing) e v (FiniteIndex.singletonBlockVertex (r := 2))
-      (fun _ => (FiniteIndex.singletonBlockVertex (r := 2))) h hconnected a b
+      (fun B => (F B).pairing) e v (FiniteIndex.singletonBlockVertex (r := r))
+      (fun _ => (FiniteIndex.singletonBlockVertex (r := r))) h hconnected a b
   apply Finpartition.eq_of_part_eq_on
   intro a _
   ext b
@@ -210,7 +210,7 @@ specified block labels in their canonical increasing source order. -/
 theorem ComponentAssembly.assembleDiagram_externalLabel
     {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
     (F : ∀ B : π.parts,
-      QuarticDiagram ExternalLabel InternalLabel
+      VertexDiagram.EvenBlocks r ExternalLabel InternalLabel
         ((B : Finset (Fin (2 * E))).card / 2) N ((ComponentAssembly.interactionBlock σ) S B))
     (B : π.parts)
     (i : Fin (2 * ((B : Finset (Fin (2 * E))).card / 2))) :
@@ -226,7 +226,7 @@ specified block labels, at their original ambient interaction vertices. -/
 theorem ComponentAssembly.assembleDiagram_vertexLabel
     {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
     (F : ∀ B : π.parts,
-      QuarticDiagram ExternalLabel InternalLabel
+      VertexDiagram.EvenBlocks r ExternalLabel InternalLabel
         ((B : Finset (Fin (2 * E))).card / 2) N ((ComponentAssembly.interactionBlock σ) S B))
     (B : π.parts) (v : ↥((ComponentAssembly.interactionBlock σ) S B)) :
     ((ComponentAssembly.assembleDiagram π heven σ) S F).vertexLabel
@@ -276,21 +276,21 @@ partitions, separate from the remaining proof that connected local diagrams
 produce exactly the prescribed graph component partition. -/
 private theorem ComponentAssembly.assembleDiagram_injective
     {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N)) :
-    Function.Injective (ComponentAssembly.assembleDiagram (ExternalLabel := ExternalLabel)
+    Function.Injective (ComponentAssembly.assembleDiagram (r := r) (ExternalLabel := ExternalLabel)
       (InternalLabel := InternalLabel) π heven σ S) := by
   intro F G h
   funext B
-  apply QuarticDiagram.ext
+  apply VertexDiagram.EvenBlocks.ext
   · funext e
     simpa only [(ComponentAssembly.assembleDiagram_externalLabel π heven σ)] using
       congrArg (fun d => d.externalLabel ((ComponentAssembly.sourceEquiv π heven).symm ⟨B, e⟩)) h
   · funext v
     simpa only [(ComponentAssembly.assembleDiagram_vertexLabel π heven σ)] using
       congrArg (fun d => d.vertexLabel (((ComponentAssembly.interactionEquiv σ) S).symm ⟨B, v⟩)) h
-  · have hp := congrArg QuarticDiagram.pairing h
+  · have hp := congrArg VertexDiagram.EvenBlocks.pairing h
     simp only [ComponentAssembly.assembleDiagram_pairing] at hp
     exact congrFun (PairingOn.sigmaCongrRight_injective
-      ((PairingOn.transportEquiv (ComponentAssembly.legEquiv π heven σ S)).injective hp)) B
+      ((PairingOn.transportEquiv (ComponentAssembly.legEquiv (r := r) π heven σ S)).injective hp)) B
 
 /-- The assembled diagram has prescribed external field labels exactly
 when every local block carries the induced increasing-order restriction
@@ -298,7 +298,7 @@ of those labels. No relative ordering of the numerical times is used. -/
 theorem ComponentAssembly.assembleDiagram_externalLabel_eq_iff
     {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
     (F : ∀ B : π.parts,
-      QuarticDiagram ExternalLabel InternalLabel
+      VertexDiagram.EvenBlocks r ExternalLabel InternalLabel
         ((B : Finset (Fin (2 * E))).card / 2) N ((ComponentAssembly.interactionBlock σ) S B))
     (labels : Fin (2 * E) → ExternalLabel) :
     ((ComponentAssembly.assembleDiagram π heven σ) S F).externalLabel = labels ↔
@@ -313,34 +313,34 @@ theorem ComponentAssembly.assembleDiagram_externalLabel_eq_iff
 /-- The component pairing agrees with the local pairing in canonical block coordinates. -/
 theorem ComponentAssembly.restrictComponent_pairing_transport_eq
     {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
-    (d : QuarticDiagram ExternalLabel InternalLabel E N S)
+    (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)
     (hpart : d.vertexGraph.componentPartition =
       assignedVertexPartition π (ComponentAssembly.interactionOwner σ S))
     (C : d.vertexGraph.componentPartition.parts) (B : π.parts)
     (hB : C.1.toLeft = B.1)
-    (P : Pairing (2 * ((ComponentAssembly.interactionBlock σ) S B).card + B.1.card / 2))
-    (hcards : 2 * (interactionSector C.1).card + d.externalPairCount C =
-      2 * ((ComponentAssembly.interactionBlock σ) S B).card + B.1.card / 2)
-    (hpartner : ∀ i, d.pairing.partner ((ComponentAssembly.legEquiv π heven σ S).symm ⟨B, i⟩) =
-      (ComponentAssembly.legEquiv π heven σ S).symm ⟨B, P.partner i⟩) :
+    (P : Pairing (r * ((ComponentAssembly.interactionBlock σ) S B).card + B.1.card / 2))
+    (hcards : r * (interactionSector C.1).card + d.externalPairCount C =
+      r * ((ComponentAssembly.interactionBlock σ) S B).card + B.1.card / 2)
+    (hpartner : ∀ i, d.pairing.partner ((ComponentAssembly.legEquiv (r := r) π heven σ S).symm ⟨B, i⟩) =
+      (ComponentAssembly.legEquiv (r := r) π heven σ S).symm ⟨B, P.partner i⟩) :
     (d.restrictComponent C).pairing.transport
       (finCongr (congrArg (fun k : ℕ => 2 * k) hcards)).symm = P := by
   classical
   let k := finCongr (congrArg (fun k : ℕ => 2 * k) hcards)
   have hm : StrictMono (fun i => d.componentLegShuffle.slotEquiv ⟨C, k.symm i⟩) :=
     (d.componentLegShuffle.strictMono C).comp (fun _ _ hij => hij)
-  have hleg (i : Fin (2 * (2 * (ComponentAssembly.interactionBlock σ S B).card + B.1.card / 2))) :
+  have hleg (i : Fin (2 * (r * (ComponentAssembly.interactionBlock σ S B).card + B.1.card / 2))) :
       d.componentLegShuffle.slotEquiv ⟨C, k.symm i⟩ =
-        (ComponentAssembly.legEquiv π heven σ S).symm ⟨B, i⟩ := by
-    have hmem (i : Fin (2 * (2 * S.card + E))) :
-        (FiniteIndex.singletonBlockVertex (r := 2)) i ∈ C.1 ↔ ((ComponentAssembly.legEquiv π heven σ) S i).1 = B := by
+        (ComponentAssembly.legEquiv (r := r) π heven σ S).symm ⟨B, i⟩ := by
+    have hmem (i : Fin (2 * (r * S.card + E))) :
+        (FiniteIndex.singletonBlockVertex (r := r)) i ∈ C.1 ↔ ((ComponentAssembly.legEquiv (r := r) π heven σ) S i).1 = B := by
       rw [ComponentAssembly.mem_component_iff_vertexOwner π σ S d.vertexGraph hpart C B hB,
         ← ComponentAssembly.vertexEquiv_fst π heven σ, ComponentAssembly.vertexEquiv_vertexOfLeg]
     apply congrFun (StrictMono.eq_of_fin_range_subset hm
       (ComponentAssembly.blockLegEmbedding_strictMono π heven σ S B) ?_) i
     intro j
-    let l := (ComponentAssembly.legEquiv π heven σ S).symm ⟨B, j⟩
-    have hl : (FiniteIndex.singletonBlockVertex (r := 2)) l ∈ C.1 := (hmem l).2 (by
+    let l := (ComponentAssembly.legEquiv (r := r) π heven σ S).symm ⟨B, j⟩
+    have hl : (FiniteIndex.singletonBlockVertex (r := r)) l ∈ C.1 := (hmem l).2 (by
       dsimp only [l]
       rw [Equiv.apply_symm_apply])
     have ho : (d.componentLegShuffle.slotEquiv.symm l).1 = C :=
@@ -364,7 +364,7 @@ diagram has no disconnected vacuum component. -/
 abbrev ComponentAssembly.ConnectedBlockFamily
     {ExternalLabel InternalLabel : Type*} :=
   ∀ B : π.parts,
-    {d : QuarticDiagram ExternalLabel InternalLabel
+    {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel
         ((B : Finset (Fin (2 * E))).card / 2) N
         ((ComponentAssembly.interactionBlock σ) (Finset.univ : Finset (Fin N)) B) //
       d.vertexGraph.Preconnected}
@@ -373,9 +373,9 @@ abbrev ComponentAssembly.ConnectedBlockFamily
 physical vacuum-free diagrams with that full vertex partition. -/
 noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
     {ExternalLabel InternalLabel : Type*} :
-    ComponentAssembly.ConnectedBlockFamily (ExternalLabel := ExternalLabel)
+    ComponentAssembly.ConnectedBlockFamily (r := r) (ExternalLabel := ExternalLabel)
           (InternalLabel := InternalLabel) π σ ≃
-      {d : QuarticDiagram ExternalLabel InternalLabel E N
+      {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N
           (Finset.univ : Finset (Fin N)) //
         d.vertexGraph.componentPartition =
           assignedVertexPartition π (ComponentAssembly.interactionOwner σ Finset.univ)} := by
@@ -394,12 +394,12 @@ noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
     funext B
     exact Subtype.ext (congrFun hf B)
   · rintro ⟨d, hlayout⟩
-    let e := ComponentAssembly.legEquiv π heven σ S
+    let e := ComponentAssembly.legEquiv (r := r) π heven σ S
     let P := d.pairing.transport e.symm
-    have howner (p : Fin (2 * (2 * S.card + E))) :
+    have howner (p : Fin (2 * (r * S.card + E))) :
         (e (d.pairing.partner p)).1 = (e p).1 := by
-      have hm : (FiniteIndex.singletonBlockVertex (r := 2)) (d.pairing.partner p) ∈
-          d.vertexGraph.componentPartition.part ((FiniteIndex.singletonBlockVertex (r := 2)) p) :=
+      have hm : (FiniteIndex.singletonBlockVertex (r := r)) (d.pairing.partner p) ∈
+          d.vertexGraph.componentPartition.part ((FiniteIndex.singletonBlockVertex (r := r)) p) :=
         (d.vertexGraph.mem_componentBlock _ _).2 (by
           rw [d.vertexGraph_eq_ordered]
           exact d.pairing.vertexGraph_reachable_partner _ p)
@@ -411,26 +411,26 @@ noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
       change (e (d.pairing.partner (e.symm p))).1 = p.1
       rw [howner, Equiv.apply_symm_apply]
     let F (B : π.parts) :
-        QuarticDiagram ExternalLabel InternalLabel (B.1.card / 2) N
+        VertexDiagram.EvenBlocks r ExternalLabel InternalLabel (B.1.card / 2) N
           (ComponentAssembly.interactionBlock σ S B) :=
-      QuarticDiagram.ofData
+      VertexDiagram.EvenBlocks.ofData
         (fun i => d.externalLabel ((ComponentAssembly.sourceEquiv π heven).symm ⟨B, i⟩))
         (fun v => d.vertexLabel ((ComponentAssembly.interactionEquiv σ S).symm ⟨B, v⟩))
         (P.sigmaFiberPairing hP B)
     have hRound : (ComponentAssembly.assembleDiagram π heven σ) S F = d := by
-      apply QuarticDiagram.ext
+      apply VertexDiagram.EvenBlocks.ext
       · funext i
         exact congrArg d.externalLabel ((ComponentAssembly.sourceEquiv π heven).symm_apply_apply i)
       · funext v
         exact congrArg d.vertexLabel (((ComponentAssembly.interactionEquiv σ) S).symm_apply_apply v)
-      · simp only [ComponentAssembly.assembleDiagram_pairing, F, QuarticDiagram.ofData_pairing]
+      · simp only [ComponentAssembly.assembleDiagram_pairing, F, VertexDiagram.EvenBlocks.ofData_pairing]
         rw [PairingOn.sigmaCongrRight_sigmaFiberPairing]
         exact d.pairing.transport_symm_transport e.symm
     refine ⟨fun B => ⟨F B, ?_⟩, Subtype.ext hRound⟩
-    rw [QuarticDiagram.vertexGraph_eq_ordered]
+    rw [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered]
     apply PairingOn.vertexGraph_sigmaCongrRight_transport_preconnected
       (fun C => (F C).pairing) e (ComponentAssembly.vertexEquiv π heven σ S)
-      (FiniteIndex.singletonBlockVertex (r := 2)) (fun _ => (FiniteIndex.singletonBlockVertex (r := 2)))
+      (FiniteIndex.singletonBlockVertex (r := r)) (fun _ => (FiniteIndex.singletonBlockVertex (r := r)))
       (ComponentAssembly.vertexEquiv_vertexOfLeg π heven σ S) ?_ B
     intro u v huv
     have hr : d.vertexGraph.Reachable u v := by
@@ -439,7 +439,7 @@ noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
       rw [hlayout, mem_assignedVertexPartition_part]
       simpa only [ComponentAssembly.vertexEquiv_fst] using huv.symm
     rw [← hRound] at hr
-    rw [QuarticDiagram.vertexGraph_eq_ordered] at hr
+    rw [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered] at hr
     rw [ComponentAssembly.assembleDiagram_pairing] at hr
     exact hr
 
@@ -454,16 +454,16 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
     {ExternalLabel InternalLabel : Type*}
     (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card) :
-    {d : {d : QuarticDiagram ExternalLabel InternalLabel E N
+    {d : {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N
           (Finset.univ : Finset (Fin N)) //
           HasNoVacuumComponent d.vertexGraph} //
       externalComponentPartition d.1.vertexGraph = π} ≃
       Σ data : (Σ size : π.parts → ℕ, FamilySlotShuffleTo size N),
-        ComponentAssembly.ConnectedBlockFamily (ExternalLabel := ExternalLabel)
+        ComponentAssembly.ConnectedBlockFamily (r := r) (ExternalLabel := ExternalLabel)
           (InternalLabel := InternalLabel) π data.2 := by
   classical
   let S : Finset (Fin N) := Finset.univ
-  let V := {d : QuarticDiagram ExternalLabel InternalLabel E N S //
+  let V := {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S //
     HasNoVacuumComponent d.vertexGraph}
   let P := {d : V // externalComponentPartition d.1.vertexGraph = π}
   let e := ownerSizeShuffleEquiv (ι := π.parts) (total := N)
@@ -476,7 +476,7 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
       d.1.1.vertexGraph.componentBlock_mem_componentPartition v⟩
   let zOf (d : P) := e (fun i => reindex d (component d (.inr ⟨i, Finset.mem_univ i⟩)))
   let layout (z : Σ size : π.parts → ℕ, FamilySlotShuffleTo size N)
-      (d : QuarticDiagram ExternalLabel InternalLabel E N S) :=
+      (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S) :=
     d.vertexGraph.componentPartition = assignedVertexPartition π (ComponentAssembly.interactionOwner z.2 S)
   have layout_iff (z) (d : P) : zOf d = z ↔ layout z d.1.1 := by
     unfold zOf layout

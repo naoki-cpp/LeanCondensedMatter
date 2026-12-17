@@ -2,7 +2,7 @@ import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversion
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Restriction
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Data.Fintype.EquivFin
 
@@ -49,7 +49,7 @@ theorem externalPartitionOrderSign_eq_of_blockOrder
 preserving the canonical increasing external order inside each component. -/
 noncomputable def componentExternalOrderSign
     {S : Finset (Fin N)}
-    (d : Common.QuarticDiagram ExternalLabel InternalLabel E N S)
+    (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S)
     (blockOrder :
       d.vertexGraph.componentPartition.parts ≃
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) : ℂ :=
@@ -63,7 +63,7 @@ Every component carries an even number of external fermion legs, so reversing
 two component blocks changes the inversion count by an even number. -/
 theorem componentExternalOrderSign_eq_of_blockOrder
     {S : Finset (Fin N)}
-    (d : Common.QuarticDiagram ExternalLabel InternalLabel E N S)
+    (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S)
     (order₁ order₂ :
       d.vertexGraph.componentPartition.parts ≃
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
@@ -78,7 +78,7 @@ meeting the external sector. Pure-vacuum components may occur anywhere in
 the explicit block order but contribute no inversions. -/
 theorem componentExternalOrderSign_eq_supportedParts
     {S : Finset (Fin N)}
-    (d : Common.QuarticDiagram ExternalLabel InternalLabel E N S)
+    (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S)
     (blockOrder :
       d.vertexGraph.componentPartition.parts ≃
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
@@ -103,7 +103,7 @@ The chosen component order is immaterial: all other components carry zero
 external slots and therefore contribute no inter-block inversions. -/
 theorem componentExternalOrderSign_eq_one_of_allExternalVerticesConnected
     {S : Finset (Fin N)}
-    (d : Common.QuarticDiagram ExternalLabel InternalLabel E N S)
+    (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S)
     (anchor : Fin (2 * E))
     (hconnected : Common.AllExternalVerticesConnected d.vertexGraph)
     (blockOrder :
@@ -175,7 +175,7 @@ casting between separately indexed local `Fin` types. The occupied sets agree
 by the exact connected-component/external-block equivalence, and the order
 independence uses even external component sizes. -/
 theorem externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree
-    {S : Finset (Fin N)} (d : QuarticDiagram ExternalLabel InternalLabel E N S)
+    {S : Finset (Fin N)} (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S)
     (hVac : HasNoVacuumComponent d.vertexGraph)
     (blockOrder : d.vertexGraph.componentPartition.parts ≃
       Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :

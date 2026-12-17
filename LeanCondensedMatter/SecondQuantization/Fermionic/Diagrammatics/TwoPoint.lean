@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series
@@ -19,6 +19,8 @@ self-energy. The physical external fields retain their chemical-potential factor
 
 namespace SecondQuantization
 namespace Fermionic
+
+open Combinatorics
 
 open Common
 open scoped BigOperators
@@ -137,7 +139,8 @@ noncomputable def unamputatedOneParticleIrreducibleTwoPointDysonSeries
   classical
   exact PowerSeries.mk fun n =>
     ∑ d : FixedQuarticWickDiagram Mode 1 n (twoPointExternalLabels i j),
-      if QuarticDiagram.IsOneParticleIrreducible d.1 then
+      if IsOneParticleIrreducible d.1.pairing
+          (FiniteIndex.singletonBlockVertex (r := 2) (E := 1) (S := (Finset.univ : Finset (Fin n)))) then
         d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ') else 0
 
 end Fermionic

@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 
 set_option linter.style.header false
 
@@ -20,15 +20,15 @@ open Combinatorics
 variable {ExternalLabel InternalLabel : Type*}
 
 /-- Slot-indexed interaction labels of an external-insertion diagram. -/
-def QuarticDiagram.vertexLabelSequence {E n : ℕ}
-    (d : QuarticDiagram ExternalLabel InternalLabel E n
+def _root_.Combinatorics.VertexDiagram.EvenBlocks.vertexLabelSequence {r E n : ℕ}
+    (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n))) :
     Fin n → InternalLabel :=
   fun v => d.vertexLabel ⟨v, Finset.mem_univ v⟩
 
 /-- Transport a diagram pairing from fixed flattened-leg order to mixed-time atomic order. -/
-noncomputable def QuarticDiagram.pairingInMixedOrder {E n : ℕ}
-    (d : QuarticDiagram ExternalLabel InternalLabel E n (Finset.univ : Finset (Fin n)))
+noncomputable def _root_.Combinatorics.VertexDiagram.EvenBlocks.pairingInMixedOrder {E n : ℕ}
+    (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E n (Finset.univ : Finset (Fin n)))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     Pairing (2 * n + E) :=
   d.pairing.transport (ambientLegPositionEquiv externalTime σ)
@@ -50,9 +50,9 @@ noncomputable def mixedPositionSlotCongr
 
 /-- At arbitrary time assignments, relabeling interaction vertices transports
 the full mixed-time pairing along the induced position equivalence. -/
-theorem QuarticDiagram.slotCongr_pairingInMixedOrder_eq_transport
+theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_transport
     {E n : ℕ}
-    (d : QuarticDiagram ExternalLabel InternalLabel E n
+    (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n)))
     (e : ↥(Finset.univ : Finset (Fin n)) ≃
       ↥(Finset.univ : Finset (Fin n)))
@@ -61,8 +61,7 @@ theorem QuarticDiagram.slotCongr_pairingInMixedOrder_eq_transport
         (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
       (d.pairingInMixedOrder externalTime σ).transport
         (mixedPositionSlotCongr e externalTime σ).symm := by
-  simp only [QuarticDiagram.pairingInMixedOrder, QuarticDiagram.slotCongr,
-    QuarticDiagram.ofData_pairing, PairingOn.transport_trans]
+  simp only [VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.slotCongr_pairing, PairingOn.transport_trans]
   apply congrArg (fun p => d.pairing.transport p)
   refine Equiv.ext fun i => ?_
   simp only [mixedPositionSlotCongr, Equiv.trans_apply, Equiv.symm_trans_apply,
@@ -110,9 +109,9 @@ interaction slots are relabeled and their time assignment pulled
 back, on every injective interaction-time chamber. This is stronger
 than partner-intertwining: the pairing lives on exactly the same
 mixed-time atomic position type on both sides. -/
-theorem QuarticDiagram.slotCongr_pairingInMixedOrder_eq_of_injective
+theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective
     {E n : ℕ}
-    (d : QuarticDiagram ExternalLabel InternalLabel E n
+    (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n)))
     (e : ↥(Finset.univ : Finset (Fin n)) ≃
       ↥(Finset.univ : Finset (Fin n)))
@@ -129,10 +128,10 @@ theorem QuarticDiagram.slotCongr_pairingInMixedOrder_eq_of_injective
 /-- The canonical external-support reindexing carries exactly the standalone
 mixed-time pairing; the original gap positions of the support contribute no
 extra pairing transport. No vacuum-free condition is required. -/
-theorem QuarticDiagram.supportSlotCongr_pairingInMixedOrder
+theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder
     {ExternalLabel InternalLabel : Type*} {E N : ℕ}
     (T : Finset (Fin N))
-    (d : QuarticDiagram ExternalLabel InternalLabel E N T)
+    (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N T)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ) :
     let e : ↥T ≃ ↥(Finset.univ : Finset (Fin T.card)) :=
       standardSlotEquiv T
@@ -142,8 +141,7 @@ theorem QuarticDiagram.supportSlotCongr_pairingInMixedOrder
       d.pairing.transport
         (legOrderPerm externalTime σT).symm := by
   intro e σT
-  simp only [QuarticDiagram.pairingInMixedOrder, QuarticDiagram.slotCongr,
-    QuarticDiagram.ofData_pairing]
+  simp only [VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.slotCongr_pairing]
   change (d.pairing.transport (FiniteIndex.singletonBlockCongr (r := 2) (E := E) e).symm).transport
     (ambientLegPositionEquiv externalTime σT) =
       d.pairing.transport

@@ -2,7 +2,7 @@ import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
@@ -31,7 +31,7 @@ section FixedTime
 
 /-- Fermionic external-insertion diagrams with ordered interaction slots. -/
 abbrev QuarticWickDiagram (Mode : Type*) (E n : ℕ) : Type _ :=
-  Common.QuarticDiagram (Common.FieldLabel Mode) (Common.QuarticVertexLabel Mode)
+  VertexDiagram.EvenBlocks 2 (Common.FieldLabel Mode) (Common.QuarticVertexLabel Mode)
     E n (Finset.univ : Finset (Fin n))
 
 variable {Mode : Type*} [LinearOrder Mode]
@@ -116,7 +116,7 @@ theorem QuarticWickDiagram.dysonFixedTimeAmplitude_eq_sign_mul {E n : ℕ}
     d.dysonFixedTimeAmplitude ε β g externalTime σ =
       (-1 : ℂ) ^ n * d.fixedTimeAmplitude ε β g externalTime σ := by
   simp only [QuarticWickDiagram.dysonFixedTimeAmplitude,
-    QuarticWickDiagram.fixedTimeAmplitude, QuarticDiagram.vertexWeight,
+    QuarticWickDiagram.fixedTimeAmplitude, VertexDiagram.EvenBlocks.vertexWeight,
     Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_coe, Fintype.card_fin]
   ring
 
@@ -280,7 +280,7 @@ theorem sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
       ext i; rfl
     symm
     refine Fintype.sum_equiv (relabel e) C _ fun d => ?_
-    rw [hrelabel, QuarticDiagram.slotCongr_externalLabel]
+    rw [hrelabel, VertexDiagram.EvenBlocks.slotCongr_externalLabel]
     apply if_congr Iff.rfl _ rfl
     have h := (diagram d).orderedDysonAmplitude_slotCongr e ε β hβ g times (Equiv.refl _)
     rw [he] at h

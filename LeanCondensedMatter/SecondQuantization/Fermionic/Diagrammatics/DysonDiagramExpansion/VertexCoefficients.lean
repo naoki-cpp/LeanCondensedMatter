@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.Combinatorics.Order.StableEvents
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing
@@ -114,7 +114,7 @@ private noncomputable def fixedQuarticWickDiagramEquivMixedData
     FixedQuarticWickDiagram Mode E n externalLabel ≃
       (Fin n → QuarticVertexLabel Mode) × Pairing (2 * n + E) := by
   let coords : QuarticWickDiagram Mode E n ≃ _ :=
-    QuarticDiagram.equivData.trans (Equiv.prodAssoc _ _ _)
+    VertexDiagram.EvenBlocks.equivData.trans (Equiv.prodAssoc _ _ _)
   -- Restrict the canonical data equivalence to the specified external labels.
   exact (coords.subtypeEquivOfSubtype (p := fun x => x.1 = externalLabel)).trans <|
     (Equiv.prodSubtypeFstEquivSubtypeProd (p := fun a => a = externalLabel)).trans <|

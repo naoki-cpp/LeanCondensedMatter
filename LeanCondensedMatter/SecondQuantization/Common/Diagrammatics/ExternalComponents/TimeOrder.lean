@@ -3,7 +3,7 @@ import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.Restriction
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing
 import LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign
@@ -20,46 +20,47 @@ positions and normalized endpoints. Its relative permutation accounts for
 the difference between fixed and mixed orders without choosing statistics.
 -/
 
-namespace SecondQuantization
-namespace Common
+namespace Combinatorics.VertexDiagram.EvenBlocks
+
+open SecondQuantization.Common
 
 open Combinatorics
 open scoped BigOperators
 
-variable {ExternalLabel InternalLabel : Type*}
+variable {ExternalLabel InternalLabel : Type*} {r : ℕ}
 
 /-- Reindex one connected component by consecutive interaction slots while preserving the canonical
 component external order and restricted pairing. -/
-noncomputable def QuarticDiagram.componentOrderedDiagram {E n : ℕ}
-    (d : QuarticDiagram ExternalLabel InternalLabel E n
+noncomputable def componentOrderedDiagram {E n : ℕ}
+    (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n)))
     (B : d.vertexGraph.componentPartition.parts) :
-    QuarticDiagram ExternalLabel InternalLabel (d.externalPairCount B)
+    VertexDiagram.EvenBlocks r ExternalLabel InternalLabel (d.externalPairCount B)
       (interactionSector B.1).card Finset.univ :=
   (d.restrictComponent B).slotCongr
     (Combinatorics.standardSlotEquiv (interactionSector B.1))
 
 /-- Vertex weights factor over the standardized connected components in any commutative monoid. -/
-theorem QuarticDiagram.vertexWeight_eq_prod_componentOrderedDiagram
+theorem vertexWeight_eq_prod_componentOrderedDiagram
     {E n : ℕ} {M : Type*} [CommMonoid M]
-    (d : QuarticDiagram ExternalLabel InternalLabel E n
+    (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n))) (w : InternalLabel → M) :
     d.vertexWeight w = ∏ B : d.vertexGraph.componentPartition.parts,
       (d.componentOrderedDiagram B).vertexWeight w := by
   classical
   calc
     _ = ∏ B : d.vertexGraph.componentPartition.parts, (d.restrictComponent B).vertexWeight w := by
-      simpa only [QuarticDiagram.vertexWeight, QuarticDiagram.restrictComponent,
-        QuarticDiagram.ofData_vertexLabel] using
+      simpa only [VertexDiagram.EvenBlocks.vertexWeight, VertexDiagram.EvenBlocks.restrictComponent,
+        VertexDiagram.EvenBlocks.ofData_vertexLabel] using
         (prod_eq_prod_interactionSectors d.vertexGraph (fun v => w (d.vertexLabel v)))
     _ = _ := by
       apply Finset.prod_congr rfl
       intro B _
-      rw [QuarticDiagram.componentOrderedDiagram, QuarticDiagram.slotCongr_vertexWeight]
+      rw [VertexDiagram.EvenBlocks.componentOrderedDiagram, VertexDiagram.EvenBlocks.slotCongr_vertexWeight]
 
 /-- External times of one component in its canonical increasing external-slot order. -/
-noncomputable def QuarticDiagram.componentExternalTime {E n : ℕ}
-    (d : QuarticDiagram ExternalLabel InternalLabel E n
+noncomputable def componentExternalTime {E n : ℕ}
+    (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n)))
     (externalTime : Fin (2 * E) → ℝ)
     (B : d.vertexGraph.componentPartition.parts) :
@@ -67,8 +68,8 @@ noncomputable def QuarticDiagram.componentExternalTime {E n : ℕ}
   fun e => externalTime ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1
 
 /-- Interaction times of one component in canonical increasing local interaction-slot order. -/
-noncomputable def QuarticDiagram.componentInteractionTime {E n : ℕ}
-    (d : QuarticDiagram ExternalLabel InternalLabel E n
+noncomputable def componentInteractionTime {E n : ℕ}
+    (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n))) (σ : Fin n → ℝ)
     (B : d.vertexGraph.componentPartition.parts) :
     Fin (interactionSector B.1).card → ℝ :=
@@ -77,7 +78,7 @@ noncomputable def QuarticDiagram.componentInteractionTime {E n : ℕ}
 section Position
 
 variable {E n : ℕ}
-    (d : QuarticDiagram ExternalLabel InternalLabel E n
+    (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n)))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
 
@@ -137,7 +138,7 @@ private theorem componentMixedSlotEquiv_apply
 /-- The fixed component shuffle reindexed by the local and ambient mixed-time
 orders. Increasing source and interaction enumerations preserve each
 component's order, including the original-slot tie break. -/
-noncomputable def QuarticDiagram.componentMixedPositionShuffle :
+noncomputable def componentMixedPositionShuffle :
     FamilySlotShuffleTo
       (fun B : d.vertexGraph.componentPartition.parts =>
         2 * (2 * (interactionSector B.1).card + d.externalPairCount B))
@@ -154,7 +155,7 @@ noncomputable def QuarticDiagram.componentMixedPositionShuffle :
 
 /-- The mixed shuffle sends each component-local atomic leg to its ambient
 position without changing its represented source or interaction leg. -/
-theorem QuarticDiagram.componentMixedPositionShuffle_apply
+theorem componentMixedPositionShuffle_apply
     (B : d.vertexGraph.componentPartition.parts)
     (p : Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B))) :
     (d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, p⟩ =
@@ -167,7 +168,7 @@ theorem QuarticDiagram.componentMixedPositionShuffle_apply
 
 /-- Transporting the mixed-time pairing through the component shuffle
 preserves each partner. -/
-theorem QuarticDiagram.pairingInMixedOrder_partner_componentMixedPositionShuffle
+theorem pairingInMixedOrder_partner_componentMixedPositionShuffle
     (B : d.vertexGraph.componentPartition.parts)
     (p : Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B))) :
     (d.pairingInMixedOrder externalTime σ).partner
@@ -181,17 +182,17 @@ theorem QuarticDiagram.pairingInMixedOrder_partner_componentMixedPositionShuffle
         (d.restrictComponent B).pairing.transport
           (legOrderPerm
             (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)).symm :=
-    QuarticDiagram.supportSlotCongr_pairingInMixedOrder _
+    VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder _
       (d.restrictComponent B) (d.componentExternalTime externalTime B) σ
   rw [hlocal]
-  simp only [QuarticDiagram.componentMixedPositionShuffle, componentMixedSlotEquiv,
-    Equiv.trans_apply, Equiv.sigmaCongrRight_apply, QuarticDiagram.pairingInMixedOrder,
+  simp only [VertexDiagram.EvenBlocks.componentMixedPositionShuffle, componentMixedSlotEquiv,
+    Equiv.trans_apply, Equiv.sigmaCongrRight_apply, VertexDiagram.EvenBlocks.pairingInMixedOrder,
     PairingOn.transport_partner, Equiv.symm_symm, Equiv.apply_symm_apply, Equiv.symm_apply_apply,
     d.componentLegShuffle_restrictComponent_partner]
 
 /-- Identify local normalized Wick pairs with the ambient normalized pairs.
 The mixed shuffle preserves the order of both endpoints within each component. -/
-noncomputable def QuarticDiagram.componentMixedPairEquiv :
+noncomputable def componentMixedPairEquiv :
     (Σ B : d.vertexGraph.componentPartition.parts,
       ((d.componentOrderedDiagram B).pairingInMixedOrder
         (d.componentExternalTime externalTime B)
@@ -206,7 +207,7 @@ noncomputable def QuarticDiagram.componentMixedPairEquiv :
 
 /-- The mixed component-pair equivalence applies the mixed shuffle to both endpoints. -/
 @[simp]
-theorem QuarticDiagram.componentMixedPairEquiv_apply
+theorem componentMixedPairEquiv_apply
     (B : d.vertexGraph.componentPartition.parts)
     (pr : ((d.componentOrderedDiagram B).pairingInMixedOrder
       (d.componentExternalTime externalTime B)
@@ -222,9 +223,9 @@ end Position
 
 /-- Relative permutation from fixed component-local atomic positions to mixed-time component-local
 atomic positions. -/
-noncomputable def QuarticDiagram.relativeComponentShuffle
+noncomputable def relativeComponentShuffle
     {E n : ℕ}
-    (d : QuarticDiagram ExternalLabel InternalLabel E n
+    (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n)))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     Equiv.Perm (Fin (2 * (2 * n + E))) :=
@@ -236,9 +237,9 @@ noncomputable def QuarticDiagram.relativeComponentShuffle
 /-- The relative component shuffle sign is the ambient mixed-time ordering sign times the product
 of the component-local mixed-time ordering signs. This is the final permutation-sign bridge needed
 to turn mixed-pairing factorization into a fixed-time amplitude factorization. -/
-theorem QuarticDiagram.relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components
+theorem relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components
     {E n : ℕ}
-    (d : QuarticDiagram ExternalLabel InternalLabel E n
+    (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n)))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     Equiv.Perm.sign (d.relativeComponentShuffle externalTime σ) =
@@ -265,5 +266,4 @@ theorem QuarticDiagram.relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_com
   rw [sign_relative_equiv_trans, Equiv.Perm.sign_sigmaCongrRight]
   simp only [localPerm, globalPerm, Equiv.Perm.sign_symm]
 
-end Common
-end SecondQuantization
+end Combinatorics.VertexDiagram.EvenBlocks
