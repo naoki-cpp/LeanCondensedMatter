@@ -143,28 +143,12 @@ theorem sum_fixedExternalInsertionWickDiagram_fixedTimeAmplitude_eq_mixedAtomicE
           F (e d) := by
         apply Finset.sum_congr rfl
         intro d _
+        have hweight : d.1.vertexWeight g = ∏ i : Fin n, g (d.1.vertexLabelSequence i) :=
+          (Equiv.prod_comp (Equiv.subtypeUnivEquiv (fun i : Fin n => Finset.mem_univ i)).symm
+            (fun v => g (d.1.vertexLabel v))).symm
         simp only [ExternalInsertionWickDiagram.fixedTimeAmplitude,
-          ExternalInsertionWickDiagram.mixedPairingValue_eq]
-        change
-          sign * d.1.vertexWeight g *
-            (d.1.pairingInMixedOrder externalTime σ).evaluation
-              ((d.1.pairingInMixedOrder externalTime σ).weight Common.Statistics.fermion)
-              (externalInsertionMixedTimeOrderedAtomicPairValue ε β
-                d.1.externalLabel externalTime d.1.vertexLabelSequence σ) =
-          sign * (∏ i : Fin n, g (d.1.vertexLabelSequence i)) *
-            (d.1.pairingInMixedOrder externalTime σ).evaluation
-              ((d.1.pairingInMixedOrder externalTime σ).weight Common.Statistics.fermion)
-              (externalInsertionMixedTimeOrderedAtomicPairValue ε β
-                externalLabel externalTime d.1.vertexLabelSequence σ)
-        have hweight :
-            d.1.vertexWeight g = ∏ i : Fin n, g (d.1.vertexLabelSequence i) := by
-          change
-            (∏ v : ↥(Finset.univ : Finset (Fin n)), g (d.1.vertexLabel v)) =
-              ∏ i : Fin n, g (d.1.vertexLabel ⟨i, Finset.mem_univ i⟩)
-          let e : Fin n ≃ ↥(Finset.univ : Finset (Fin n)) :=
-            (Equiv.subtypeUnivEquiv (fun i : Fin n => Finset.mem_univ i)).symm
-          exact (Equiv.prod_comp e (fun v => g (d.1.vertexLabel v))).symm
-        rw [hweight, d.2]
+          ExternalInsertionWickDiagram.mixedPairingValue, hweight, d.2]
+        rfl
       _ = _ := Equiv.sum_comp e F
   have hwick (q : Fin n → QuarticVertexLabel Mode) :
       Common.finiteGibbsExpectation (fermionEnergy ε) β

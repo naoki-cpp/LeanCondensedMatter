@@ -138,7 +138,6 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
         mixedShuffle.orderedBlockInversionCount blockOrder) % 2 := by
     rw [hcross]
     exact (Nat.ModEq.refl _).add hmixed
-  simp only [ExternalInsertionWickDiagram.mixedPairingValue_eq]
   exact PairingOn.pow_mul_evaluation_pow_crossingCount_eq_prod_components
     (Common.Statistics.fermion.zetaInt : ℂ) (by norm_num)
     pairing localPairing (d.componentMixedPairEquiv externalTime σ)
