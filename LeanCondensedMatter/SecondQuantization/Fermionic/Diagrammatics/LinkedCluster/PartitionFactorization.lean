@@ -263,40 +263,6 @@ theorem fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock
       (by rw [hp]; exact B.2))).elim
   · simp only [hp, ↓reduceIte]
 
-/-- The **physical** vacuum-free Dyson coefficient is supported only on
-external partitions with even block cardinalities. This is the required
-fermion-parity reduction *before* the physical fixed-partition layout and
-shuffle reindexing; arbitrary odd-block partitions are not silently
-discarded. -/
-private theorem vacuumFreeSourceDysonCoefficient_eq_sum_evenPartitionFibers
-    {K : ℕ} (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * K) → Common.FieldLabel Mode)
-    (times : Fin (2 * K) → ℝ) (n : ℕ) :
-    vacuumFreeSourceDysonCoefficient ε β g labels times n =
-      ∑ π : Finpartition (Finset.univ : Finset (Fin (2 * K))),
-        if ∀ B : π.parts, Even (B : Finset (Fin (2 * K))).card then
-          ∑ d : VacuumFreeFixedQuarticWickDiagram Mode K n labels,
-            if externalComponentPartition d.1.1.vertexGraph = π then
-              d.1.1.dysonAmplitude ε β g times else 0
-        else 0 := by
-  classical
-  calc
-    _ = ∑ π : Finpartition (Finset.univ : Finset (Fin (2 * K))),
-        ∑ d : VacuumFreeFixedQuarticWickDiagram Mode K n labels,
-          if externalComponentPartition d.1.1.vertexGraph = π then
-            d.1.1.dysonAmplitude ε β g times else 0 := by
-      unfold vacuumFreeSourceDysonCoefficient
-      rw [Finset.sum_comm]
-      simp only [Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-      exact Finset.sum_congr (by ext d; simp) (fun _ _ => rfl)
-    _ = _ := by
-      refine Finset.sum_congr rfl fun π _ => ?_
-      split_ifs with heven
-      · rfl
-      · obtain ⟨B, hodd⟩ := not_forall.mp heven
-        exact fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock
-          π B hodd ε β g labels times
-
 open Classical in
 /-- Transfer the external-label restriction to the weight and sum over the
 vacuum-free diagrams in the specified external-partition fiber. -/
@@ -576,35 +542,6 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeri
   rw [connectedSourceDysonSeries, PowerSeries.coeff_mk]
   exact sum_preconnectedDyson_eq_connectedCoefficient (hpositive B) ε β g _ _
 
-open Classical in
-/-- The full genuine vacuum-free physical Dyson coefficient is the sum
-over even external-component partitions of Koszul-signed coefficients
-of products of physically connected external-block Dyson series. -/
-private theorem vacuumFreeSourceDysonCoefficient_eq_sum_evenPartitionConnectedSeries
-    {K n : ℕ}
-    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * K) → Common.FieldLabel Mode)
-    (times : Fin (2 * K) → ℝ) :
-    vacuumFreeSourceDysonCoefficient ε β g labels times n =
-      ∑ π : Finpartition (Finset.univ : Finset (Fin (2 * K))),
-        if heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * K))).card then
-          externalPartitionSourceSign π *
-            PowerSeries.coeff n
-              (∏ B : π.parts,
-                connectedSourceDysonSeries ε β g
-                  (Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B))
-                  (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B)))
-        else 0 := by
-  classical
-  rw [vacuumFreeSourceDysonCoefficient_eq_sum_evenPartitionFibers]
-  apply Finset.sum_congr rfl
-  intro π _
-  split_ifs with heven
-  · exact sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
-      π heven ε β hβ g labels times
-  · rfl
-
 /-- A vacuum-free diagram with two external legs connects the pair, at any real `β`. -/
 theorem vacuumFreeSourceDysonSeries_eq_connected_two
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
@@ -644,15 +581,25 @@ theorem vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries
   classical
   apply PowerSeries.ext
   intro n
-  simp only [vacuumFreeSourceDysonSeries, PowerSeries.coeff_mk]
-  rw [vacuumFreeSourceDysonCoefficient_eq_sum_evenPartitionConnectedSeries
-    ε β hβ g labels times]
   rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro π _
-  split_ifs with heven
-  · simp only [PowerSeries.coeff_C_mul]
-  · simp only [map_zero]
+  calc
+    _ = ∑ π : Finpartition (Finset.univ : Finset (Fin (2 * K))),
+        ∑ d : VacuumFreeFixedQuarticWickDiagram Mode K n labels,
+          if externalComponentPartition d.1.1.vertexGraph = π then
+            d.1.1.dysonAmplitude ε β g times else 0 := by
+      rw [vacuumFreeSourceDysonSeries, PowerSeries.coeff_mk, vacuumFreeSourceDysonCoefficient,
+        Finset.sum_comm]
+      simp only [Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+      exact Finset.sum_congr (by ext d; simp) (fun _ _ => rfl)
+    _ = _ := by
+      refine Finset.sum_congr rfl fun π _ => ?_
+      split_ifs with heven
+      · rw [PowerSeries.coeff_C_mul,
+          sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
+            π heven ε β hβ g labels times]
+      · obtain ⟨B, hodd⟩ := not_forall.mp heven
+        rw [map_zero, fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock
+          π B hodd ε β g labels times]
 
 end Fermionic
 end SecondQuantization
