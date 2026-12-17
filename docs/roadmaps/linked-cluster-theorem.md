@@ -159,10 +159,13 @@ no vacuum-free diagram realizes it, for any real `β`.
 
 `externalSubsetMomentSeries_eq_signedConnected` expands vacuum-free moments into
 Koszul-signed partition sums. `externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries`
-inverts them using just the subsets of the selected support. For fewer than four
-selected slots both identities hold for any real `β`, even inside a larger family:
-a pair has no partition into two nonempty even blocks. From four slots on the
-theorems assume `0 ≤ β`; removing vacuum components need not connect the sources.
+inverts them on the selected support. Both identities hold for every real `β` on
+an odd subset: each partition contains an odd block, and triangular inversion
+preserves the vanishing of odd moments. Empty and two-slot supports also need no
+sign condition on `β`. Only even supports of size at least four require `0 ≤ β`
+in the factorization proof. Compare the charge selection rule after (3) and the
+definition of truncated expectations in [(10)–(11) of Salmhofer](https://arxiv.org/pdf/0809.3517#page=3):
+here the argument is a finite partition identity, not an analytic source-functional theorem.
 
 At real `μ`, `grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries`
 has the same support condition and uses dispersion `ε − μ` and

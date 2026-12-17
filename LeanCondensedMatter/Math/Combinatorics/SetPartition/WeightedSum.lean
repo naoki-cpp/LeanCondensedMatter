@@ -85,6 +85,17 @@ theorem weightedPartitionSum_eq_of_proper_zero
   rw [partitionProduct, Finset.prod_eq_zero hB (hzero B (part_ssubset_of_ne_top π.1 π.2 hB)),
     mul_zero]
 
+/-- A partition of an odd support has an odd block, so its block product vanishes
+when its odd block values do. No assumption on the partition weight is needed. -/
+theorem partitionProduct_eq_zero_of_odd {S : Finset α} (π : Finpartition S)
+    (f : Finset α → R) (hS : ¬ Even S.card)
+    (hf : ∀ B ∈ π.parts, ¬ Even B.card → f B = 0) : partitionProduct f π = 0 := by
+  classical
+  obtain ⟨B, hB, hodd⟩ : ∃ B ∈ π.parts, ¬ Even B.card := by
+    by_contra! h
+    exact hS (π.sum_card_parts ▸ Finset.even_sum (fun B : Finset α => B.card) h)
+  exact Finset.prod_eq_zero hB (hf B hB hodd)
+
 /-- Multiplying each block value by the product of its element weights
 multiplies the weighted partition sum by the product over its support.
 The partition weight is arbitrary; no restriction on the element weights
@@ -173,6 +184,22 @@ theorem weightedCumulantFromMoment_eq_sub_properPartitions
   unfold weightedCumulantFromMoment
   rw [WellFounded.fix_eq]
   simp only [hS, ite_false, partitionProduct, Finset.prod_coe_sort]
+
+/-- Triangular inversion preserves vanishing on odd supports, even for arbitrary
+partition weights. Proper partitions of an odd support contain an odd strict subblock. -/
+theorem weightedCumulantFromMoment_eq_zero_of_odd
+    (w : ∀ S : Finset α, Finpartition S → R) (M : Finset α → R)
+    (hM : ∀ T, ¬ Even T.card → M T = 0) (S : Finset α) (hS : ¬ Even S.card) :
+    weightedCumulantFromMoment w M S = 0 := by
+  classical
+  induction S using Finset.strongInductionOn with
+  | _ S ih =>
+    have hne : S ≠ ∅ := fun h => hS (by simp [h])
+    rw [weightedCumulantFromMoment_eq_sub_properPartitions w M S hne, hM S hS,
+      Finset.sum_eq_zero, sub_zero]
+    intro π _
+    exact mul_eq_zero_of_right _ (partitionProduct_eq_zero_of_odd π.1 _ hS
+      (fun B hB => ih B (part_ssubset_of_ne_top π.1 π.2 hB)))
 
 /-- Reconstruction recovers every nonempty input value. At empty support it gives the
 empty-partition coefficient, regardless of the input's empty value. -/

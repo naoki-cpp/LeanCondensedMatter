@@ -222,6 +222,14 @@ Annotated reference list. One entry per source: full citation, what it is used f
     does not supply the analytic convergence, trace-class, or Fredholm-determinant estimates needed
     by a fully analytic source-functional theorem.
 
+- **Manfred Salmhofer.** “Clustering of Fermionic Truncated Expectation Values via Functional
+  Integration.” [Journal article](https://doi.org/10.1007/s10955-009-9698-0);
+  [arXiv:0809.3517v2](https://arxiv.org/abs/0809.3517v2).
+  - **Basis:** §2.1 gives charge selection after (3); §2.3 defines truncated expectations by
+    logarithmic source derivatives in (10)–(11).
+  - **Scope:** The subset-series parity proof uses only vanishing odd moments. It neither proves
+    the analytic Grassmann representation nor needs the clustering estimates.
+
 ### Bloch–de Dominicis original source
 
 - **C. Bloch and C. de Dominicis.** “Un développement du potentiel de Gibbs d’un système quantique
