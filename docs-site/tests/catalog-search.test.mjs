@@ -22,9 +22,9 @@ test("exact names and short names precede prefix matches", () => {
 });
 
 test("module search supports separated terms without documentation", () => {
-  const name = "LeanCondensedMatter.SecondQuantization.Fermionic.ExternalInsertion";
+  const name = "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants";
   const item = { name, module: name };
-  assert.deepEqual(searchCatalog([item], "ferm insertion", 10), [item]);
+  assert.deepEqual(searchCatalog([item], "ferm cumulants", 10), [item]);
   assert.deepEqual(searchCatalog([item], "ferm bos", 10), []);
 });
 

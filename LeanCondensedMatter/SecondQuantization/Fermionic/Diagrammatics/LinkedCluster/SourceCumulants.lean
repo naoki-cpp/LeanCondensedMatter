@@ -1,10 +1,12 @@
-import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetCoefficient
-
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentSign
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 
 set_option linter.style.header false
 
@@ -55,7 +57,7 @@ noncomputable def externalSubsetMomentSeries
   classical
   if hEmpty : S = ∅ then exact 1
   else if heven : Even S.card then
-    exact vacuumFreeExternalInsertionDysonSeries ε β g
+    exact vacuumFreeSourceDysonSeries ε β g
       (Finset.restrictEvenOrder labels S heven)
       (Finset.restrictEvenOrder times S heven)
   else exact 0
@@ -90,7 +92,7 @@ noncomputable def externalSubsetConnectedDiagramSeries
   classical
   if hEmpty : S = ∅ then exact 0
   else if heven : Even S.card then
-    exact connectedExternalInsertionDysonSeries ε β g
+    exact connectedSourceDysonSeries ε β g
       (Finset.restrictEvenOrder labels S heven)
       (Finset.restrictEvenOrder times S heven)
   else exact 0
@@ -105,9 +107,9 @@ theorem externalSubsetSeries_eq_of_enumeration
     (f : Fin (2 * K) → Fin (2 * E)) (hf : StrictMono f)
     (hm : ∀ i, f i ∈ S) :
     externalSubsetMomentSeries ε β g labels times S =
-      vacuumFreeExternalInsertionDysonSeries ε β g (labels ∘ f) (times ∘ f) ∧
+      vacuumFreeSourceDysonSeries ε β g (labels ∘ f) (times ∘ f) ∧
     externalSubsetConnectedDiagramSeries ε β g labels times S =
-      connectedExternalInsertionDysonSeries ε β g (labels ∘ f) (times ∘ f) := by
+      connectedSourceDysonSeries ε β g (labels ∘ f) (times ∘ f) := by
   classical
   have hS : S ≠ ∅ := by
     intro h
@@ -118,11 +120,9 @@ theorem externalSubsetSeries_eq_of_enumeration
   subst K
   have hf' : f = fun i => (S.evenOrderIso he i).1 :=
     Finset.orderEmbOfFin_unique hc hm hf
-  constructor
-  · simp only [externalSubsetMomentSeries, dite_eq_right hS, dite_eq_left he]
-    rw [hf']; rfl
-  · simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hS, dite_eq_left he]
-    rw [hf']; rfl
+  rw [hf']
+  constructor <;> simp only [externalSubsetMomentSeries, externalSubsetConnectedDiagramSeries,
+    dite_eq_right hS, dite_eq_left he] <;> rfl
 
 /-- Odd external subsets carry neither a normalized moment nor a connected
 Wick-diagram contribution. -/
@@ -161,7 +161,7 @@ private theorem externalSubsetMomentSeries_eq_signedConnected_nonempty_even
       externalSubsetSignedConnectedMomentSeries ε β g labels times S := by
   classical
   simp only [externalSubsetMomentSeries, dite_eq_right hS, dite_eq_left heven]
-  rw [vacuumFreeExternalInsertionDysonSeries_eq_sum_evenPartitionConnectedSeries
+  rw [vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries
     ε β hβ g (Finset.restrictEvenOrder labels S heven)
       (Finset.restrictEvenOrder times S heven)]
   unfold externalSubsetSignedConnectedMomentSeries Finpartition.weightedPartitionSum
@@ -271,7 +271,7 @@ theorem externalSubsetMomentSeries_eq_signedConnected
     unfold externalSubsetSignedConnectedMomentSeries
     rw [Finpartition.weightedPartitionSum_eq_of_proper_zero _ _ S hS
       (by simp [externalPartitionSourceSign_top]) ?_, hm, hc,
-      vacuumFreeExternalInsertionDysonSeries_eq_connected_two]
+      vacuumFreeSourceDysonSeries_eq_connected_two]
     intro B hB
     rcases eq_or_ne B ∅ with rfl | hne
     · simp
@@ -332,7 +332,7 @@ theorem grandCanonicalExternalSubsetConnectedDiagramSeries_univ
     (times : Fin (2 * E) → ℝ) :
     grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times Finset.univ =
       PowerSeries.C (externalFieldFamilyChemicalPotentialFactor μ labels times) *
-        connectedExternalInsertionDysonSeries (fun k => ε k - μ) β g labels times := by
+        connectedSourceDysonSeries (fun k => ε k - μ) β g labels times := by
   classical
   unfold grandCanonicalExternalSubsetConnectedDiagramSeries
   change (∏ p : Fin (2 * E), PowerSeries.C
@@ -344,6 +344,26 @@ theorem grandCanonicalExternalSubsetConnectedDiagramSeries_univ
   exact (externalSubsetSeries_eq_of_enumeration (E := E)
     (fun k => ε k - μ) β g labels times (S := Finset.univ) (K := E)
     (by simp) hE id strictMono_id (fun _ => Finset.mem_univ _)).2
+
+/-- The physical-H vertex series at arbitrary μ factors into its effective-dispersion
+vacuum-free diagram series (with the physical external-field scalar) and normalized
+grand-canonical vacuum series. No new Wick or shuffle expansion is required. -/
+theorem sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
+    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
+    (g : QuarticVertexLabel Mode → ℂ)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalTime : Fin (2 * E) → ℝ) :
+    sourceVertexDysonSeries ε β μ g externalLabel externalTime =
+      (PowerSeries.C (externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime) *
+        vacuumFreeSourceDysonSeries (fun k => ε k - μ) β g
+          externalLabel externalTime) *
+        PowerSeries.normalizeByConstantCoeff
+          (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
+            (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)) := by
+  rw [sourceVertexDysonSeries_eq_shiftedDispersion,
+    sourceVertexDysonSeries_eq_sourceDysonSeries,
+    sourceDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries
+      (fun k => ε k - μ) β hβ, mul_assoc]
 
 /-- For every nonempty even subset, the explicit-μ source moment recovers the
 physical-H operator Dyson series upon multiplication by the normalized grand-canonical
@@ -359,12 +379,12 @@ theorem grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vert
         PowerSeries.normalizeByConstantCoeff
           (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
             (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)) =
-      externalInsertionVertexDysonSeries ε β μ g
+      sourceVertexDysonSeries ε β μ g
         (Finset.restrictEvenOrder labels S heven)
         (Finset.restrictEvenOrder times S heven) := by
   unfold grandCanonicalExternalSubsetMomentSeries
   simp only [externalSubsetMomentSeries, dite_eq_right hS, dite_eq_left heven]
-  rw [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
+  rw [sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
     (E := S.card / 2) ε β μ hβ g (Finset.restrictEvenOrder labels S heven)
     (Finset.restrictEvenOrder times S heven)]
   congr 2
@@ -408,123 +428,6 @@ theorem grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeri
   exact congrArg (_ * ·)
     (externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries
       (fun k => ε k - μ) β g labels times S hβ)
-
-/-! ## Two-external-leg physical endpoints -/
-
-/-- The physical two-point coefficient is the two-external specialization of the vertex Dyson
-coefficient at explicit chemical potential. -/
-noncomputable def twoPointDysonCoefficient {n : ℕ}
-    (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (i j : Mode) (τ τ' : ℝ) : ℂ :=
-  externalInsertionVertexDysonCoefficient (E := 1) ε β μ g
-    (twoPointExternalLabels i j) (twoPointExternalTimes τ τ') n
-
-/-- Physical two-point coefficients at arbitrary chemical potential. -/
-theorem twoPointDysonCoefficient_eq_shiftedDispersion {n : ℕ}
-    (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (i j : Mode) (τ τ' : ℝ) :
-    twoPointDysonCoefficient (n := n) ε β μ g i j τ τ' =
-      twoPointChemicalPotentialFactor μ τ τ' *
-        twoPointDysonCoefficient (n := n) (fun k => ε k - μ) β 0 g i j τ τ' := by
-  unfold twoPointDysonCoefficient
-  rw [externalInsertionVertexDysonCoefficient_eq_shiftedDispersion,
-    externalFieldFamilyChemicalPotentialFactor_twoPoint]
-
-/-- The connected two-point coefficient, including the physical external-field factor. -/
-noncomputable def connectedTwoPointDysonCoefficient (ε : Mode → ℝ) (β μ : ℝ)
-    (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) (n : ℕ) : ℂ :=
-  twoPointChemicalPotentialFactor μ τ τ' *
-    connectedExternalInsertionDysonCoefficient (K := 1) (fun k => ε k - μ) β g
-      (twoPointExternalLabels i j) (twoPointExternalTimes τ τ') n
-
-/-- The physical unnormalized two-point series. -/
-noncomputable def twoPointDysonSeries (ε : Mode → ℝ) (β μ : ℝ)
-    (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) : PowerSeries ℂ :=
-  externalInsertionVertexDysonSeries (E := 1) ε β μ g
-    (twoPointExternalLabels i j) (twoPointExternalTimes τ τ')
-
-/-- The connected two-point series obtained from the general connected diagram sum. -/
-noncomputable def connectedTwoPointDysonSeries (ε : Mode → ℝ) (β μ : ℝ)
-    (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) : PowerSeries ℂ :=
-  PowerSeries.C (twoPointChemicalPotentialFactor μ τ τ') *
-    connectedExternalInsertionDysonSeries (K := 1) (fun k => ε k - μ) β g
-      (twoPointExternalLabels i j) (twoPointExternalTimes τ τ')
-
-/-- The physical two-point series divided by the free-state-normalized vacuum series. -/
-noncomputable def partitionFunctionNormalizedTwoPointDysonSeries (ε : Mode → ℝ) (β μ : ℝ)
-    (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) : PowerSeries ℂ :=
-  twoPointDysonSeries ε β μ g i j τ τ' *
-    (PowerSeries.normalizeByConstantCoeff
-      (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)))⁻¹
-
-/-- The full physical two-point series factors into the connected and vacuum series. -/
-theorem twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries
-    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) :
-    twoPointDysonSeries ε β μ g i j τ τ' =
-      connectedTwoPointDysonSeries ε β μ g i j τ τ' *
-        PowerSeries.normalizeByConstantCoeff
-          (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)) := by
-  unfold twoPointDysonSeries connectedTwoPointDysonSeries
-  rw [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
-      ε β μ hβ, externalFieldFamilyChemicalPotentialFactor_twoPoint,
-    vacuumFreeExternalInsertionDysonSeries_eq_connected_two]
-
-/-- Coefficientwise two-point linked-cluster identity. -/
-theorem twoPointDysonCoefficient_eq_sum_connectedTwoPointDysonCoefficient_mul_normalizedDysonPartitionCoeff
-    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) (n : ℕ) :
-    twoPointDysonCoefficient (n := n) ε β μ g i j τ τ' =
-      ∑ m ∈ Finset.range (n + 1),
-        connectedTwoPointDysonCoefficient ε β μ g i j τ τ' m *
-          PowerSeries.coeff (n - m)
-            (PowerSeries.normalizeByConstantCoeff
-              (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ))
-                β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))) := by
-  have h := congrArg (PowerSeries.coeff n)
-    (twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries
-      ε β μ hβ g i j τ τ')
-  rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at h
-  simpa only [twoPointDysonSeries, connectedTwoPointDysonSeries,
-    externalInsertionVertexDysonSeries, connectedExternalInsertionDysonSeries,
-    twoPointDysonCoefficient, connectedTwoPointDysonCoefficient,
-    PowerSeries.coeff_C_mul, PowerSeries.coeff_mk] using h
-
-/-- The finite-mode two-point linked-cluster theorem. -/
-theorem partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDysonSeries
-    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) :
-    partitionFunctionNormalizedTwoPointDysonSeries ε β μ g i j τ τ' =
-      connectedTwoPointDysonSeries ε β μ g i j τ τ' := by
-  rw [partitionFunctionNormalizedTwoPointDysonSeries,
-    Common.mul_inv_normalizedDysonTraceSeries_eq_iff]
-  exact twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries
-    ε β μ hβ g i j τ τ'
-
-/-- The two-point connected series equals the full two-external source cumulant, for any β. -/
-theorem connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant
-    (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (i j : Mode) (τ τ' : ℝ) :
-    connectedTwoPointDysonSeries ε β μ g i j τ τ' =
-      externalSubsetSourceCumulantSeries (E := 1)
-        (grandCanonicalExternalSubsetMomentSeries (E := 1) ε β μ g
-          (twoPointExternalLabels i j) (twoPointExternalTimes τ τ')) Finset.univ := by
-  rw [grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries
-      (E := 1) ε β μ g _ _ Finset.univ (by simp),
-    connectedTwoPointDysonSeries,
-    grandCanonicalExternalSubsetConnectedDiagramSeries_univ (by decide : 0 < 1),
-    externalFieldFamilyChemicalPotentialFactor_twoPoint]
-
-/-- Two-point Dyson series restricted to one-particle irreducible diagrams.
-The Wick amplitudes retain both external propagators: this is not the self-energy. -/
-noncomputable def unamputatedOneParticleIrreducibleTwoPointDysonSeries
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (i j : Mode) (τ τ' : ℝ) : PowerSeries ℂ := by
-  classical
-  exact PowerSeries.mk fun n =>
-    ∑ d : FixedExternalInsertionWickDiagram Mode 1 n (twoPointExternalLabels i j),
-      if ExternalInsertionDiagram.IsOneParticleIrreducible d.1 then
-        d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ') else 0
 
 end Fermionic
 end SecondQuantization

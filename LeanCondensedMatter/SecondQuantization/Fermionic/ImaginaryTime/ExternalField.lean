@@ -59,7 +59,7 @@ theorem externalFieldOperator_eq_shiftedDispersion
       smul_smul, ← Complex.exp_add, Complex.ofReal_sub, mul_sub, add_sub_cancel]
 
 /-- One external field or one full quartic interaction-picture vertex. -/
-noncomputable def externalInsertionTimedEventOperator {E n : ℕ}
+noncomputable def vertexEventOperator {E n : ℕ}
     (ε : Mode → ℝ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
