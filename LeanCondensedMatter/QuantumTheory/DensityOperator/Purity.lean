@@ -43,22 +43,19 @@ theorem DensityOperator.hasSum_eigenvalue_sq (ρ : DensityOperator H) :
     norm_num
     ring
 
-/-- Purity is nonnegative. -/
-theorem purity_nonneg (ρ : DensityOperator H) : 0 ≤ purity ρ := by
+/-- A normalized density operator has strictly positive purity, even in infinite dimension. -/
+theorem purity_pos (ρ : DensityOperator H) : 0 < purity ρ := by
+  obtain ⟨a⟩ : Nonempty (EigenvectorIndex ρ.op) := not_isEmpty_iff.mp fun _ => by
+    simpa using ρ.hasSum_eigenvalues_eq_one.tsum_eq
   rw [← ρ.hasSum_eigenvalue_sq.tsum_eq]
-  exact tsum_nonneg fun a => sq_nonneg a.1.1
+  exact ρ.hasSum_eigenvalue_sq.summable.tsum_pos (fun b => sq_nonneg b.1.1) a
+    (sq_pos_of_ne_zero a.1.2)
 
 /-- Purity is at most one. -/
 theorem purity_le_one (ρ : DensityOperator H) : purity ρ ≤ 1 := by
-  have heigen : Summable (fun a : EigenvectorIndex ρ.op => a.1.1) :=
-    ρ.hasSum_eigenvalues_eq_one.summable
-  rw [← ρ.hasSum_eigenvalue_sq.tsum_eq]
-  calc
-    (∑' a : EigenvectorIndex ρ.op, a.1.1 ^ 2) ≤
-        ∑' a : EigenvectorIndex ρ.op, a.1.1 :=
-      ρ.hasSum_eigenvalue_sq.summable.tsum_mono heigen
-        (fun a => by nlinarith [eigenvalue_nonneg_of_isPositive ρ.pos a, Real.weight_le_of_hasSum ρ.hasSum_eigenvalues_eq_one (eigenvalue_nonneg_of_isPositive ρ.pos) a])
-    _ = 1 := ρ.hasSum_eigenvalues_eq_one.tsum_eq
+  refine hasSum_le (fun a => ?_) ρ.hasSum_eigenvalue_sq ρ.hasSum_eigenvalues_eq_one
+  simpa only [sq] using mul_le_of_le_one_right (eigenvalue_nonneg_of_isPositive ρ.pos a)
+    (Real.weight_le_of_hasSum ρ.hasSum_eigenvalues_eq_one (eigenvalue_nonneg_of_isPositive ρ.pos) a)
 
 /-- A rank-one density operator has purity one. -/
 theorem purity_pure (ψ : ↥(Metric.sphere (0 : H) 1)) : purity (pure ψ) = 1 := by
