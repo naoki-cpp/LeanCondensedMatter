@@ -470,9 +470,7 @@ private theorem constantCoeff_normalizedSingleObservableDysonSeries
         (bilinearObservableInsertion ε τ j) := by
   rw [← normalizedSingleObservableDysonSeries_eq_normalizedVertexSeries ε β μ τ hβ g j,
     map_mul, PowerSeries.constantCoeff_inv,
-    PowerSeries.constantCoeff_normalizeByConstantCoeff
-      (Common.constantCoeff_dysonTraceSeries_ne_zero
-        (fermionEnergy (fun i => ε i - μ)) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)),
+    Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries,
     inv_one, mul_one]
   simp only [map_sum, map_mul, PowerSeries.constantCoeff_C,
     constantCoeff_externalInsertionVertexDysonSeries_observablePair]
@@ -499,9 +497,7 @@ theorem constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs
     constantCoeff_normalizedSingleObservableDysonSeries ε β μ τ' hβ,
     partitionFunctionNormalizedBilinearObservableDysonSeries, map_mul,
     PowerSeries.constantCoeff_inv,
-    PowerSeries.constantCoeff_normalizeByConstantCoeff
-      (Common.constantCoeff_dysonTraceSeries_ne_zero
-        (fermionEnergy (fun i => ε i - μ)) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)),
+    Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries,
     inv_one, mul_one, constantCoeff_bilinearObservableDysonSeries]
 
 end

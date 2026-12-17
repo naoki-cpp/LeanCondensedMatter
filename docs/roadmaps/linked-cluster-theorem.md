@@ -78,13 +78,13 @@ computed in the free Gibbs state. The chemical-potential factors cancel
 within each bilinear. At a tie the product is `AB`, not `(AB + BA)/2`.
 
 The [formal four-field expansion](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservable.lean)
-`bilinearObservableDysonSeries_eq_four_fields` is separate. For `β ≥ 0`,
-division by the normalized vacuum series removes vacuum components.
-Subtracting the product of the normalized one-observable moments removes
-only `{0,1} | {2,3}` from the four-field partition sum
-(`connectedBilinearObservableDysonSeries_eq_partitionSum`).
-`constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs`
-identifies the free Gibbs cumulant at order zero.
+factors for `β ≥ 0`. [Formal division](../../LeanCondensedMatter/SecondQuantization/Common/Perturbation/DysonTraceSeries.lean)
+needs only a nonempty finite configuration space and removes pure-vacuum
+components. The connected cumulant also subtracts the product of normalized
+one-observable moments, excluding only `{0,1} | {2,3}` from the four-field
+partition sum (`connectedBilinearObservableDysonSeries_eq_partitionSum`).
+Its constant term is the free Gibbs cumulant
+(`constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs`).
 
 **Normalization and imaginary-time response.**
 `hasFPowerSeriesAt_connectedBilinearObservableDysonSeries` and

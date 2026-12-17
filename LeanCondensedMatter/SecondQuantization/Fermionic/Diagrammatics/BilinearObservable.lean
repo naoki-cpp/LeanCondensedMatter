@@ -385,17 +385,13 @@ theorem partitionFunctionNormalizedBilinearObservableDysonSeries_eq_vacuumFree
         PowerSeries.C (leftKernel i j * rightKernel k l) *
           vacuumFreeExternalInsertionDysonSeries (E := 2) (fun m => ε m - μ) β g
             (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') := by
-  rw [partitionFunctionNormalizedBilinearObservableDysonSeries]
-  refine Eq.symm ((PowerSeries.eq_mul_inv_iff_mul_eq ?_).2 (Eq.symm ?_))
-  · rw [PowerSeries.constantCoeff_normalizeByConstantCoeff
-      (Common.constantCoeff_dysonTraceSeries_ne_zero
-        (fermionEnergy (fun k => ε k - μ)) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))]
-    exact one_ne_zero
-  · rw [bilinearObservableDysonSeries_eq_four_fields]
-    simp only [Finset.sum_mul]
-    simp only [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
-      (E := 2) ε β μ hβ g, externalFieldFamilyChemicalPotentialFactor_pairedObservable (Mode := Mode) μ τ τ',
-      map_one, one_mul, mul_assoc]
+  rw [partitionFunctionNormalizedBilinearObservableDysonSeries,
+    Common.mul_inv_normalizedDysonTraceSeries_eq_iff]
+  rw [bilinearObservableDysonSeries_eq_four_fields]
+  simp only [Finset.sum_mul]
+  simp only [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
+    (E := 2) ε β μ hβ g, externalFieldFamilyChemicalPotentialFactor_pairedObservable (Mode := Mode) μ τ τ',
+    map_one, one_mul, mul_assoc]
 
 
 /-- The disconnected partition of the two composite observables: each observable
@@ -497,25 +493,21 @@ theorem normalizedSingleObservableDysonSeries_eq_normalizedVertexSeries
         (Common.dysonTraceSeries (fermionEnergy (fun m => ε m - μ)) β
           (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)))⁻¹ =
       normalizedSingleObservableDysonSeries ε β μ τ g j := by
-  refine Eq.symm ((PowerSeries.eq_mul_inv_iff_mul_eq ?_).2 (Eq.symm ?_))
-  · rw [PowerSeries.constantCoeff_normalizeByConstantCoeff
-      (Common.constantCoeff_dysonTraceSeries_ne_zero
-        (fermionEnergy (fun m => ε m - μ)) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))]
-    exact one_ne_zero
-  · simp only [normalizedSingleObservableDysonSeries, Finset.sum_mul, singleObservableDiagramSeries]
-    apply Finset.sum_congr rfl
-    intro i _
-    apply Finset.sum_congr rfl
-    intro k _
-    rw [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
-      (E := 1) ε β μ hβ]
-    have hfactor : externalFieldFamilyChemicalPotentialFactor μ
-        (fun e : Fin 2 => if e = 0 then Common.FieldLabel.creation i else .annihilation k)
-        (fun _ => τ) = 1 := by
-      simp [externalFieldFamilyChemicalPotentialFactor, Fin.prod_univ_two,
-        externalFieldChemicalPotentialFactor, ← Complex.exp_add]
-    rw [hfactor, map_one, one_mul, vacuumFreeExternalInsertionDysonSeries_eq_connected_two,
-      mul_assoc]
+  rw [Common.mul_inv_normalizedDysonTraceSeries_eq_iff]
+  simp only [normalizedSingleObservableDysonSeries, Finset.sum_mul, singleObservableDiagramSeries]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
+    (E := 1) ε β μ hβ]
+  have hfactor : externalFieldFamilyChemicalPotentialFactor μ
+      (fun e : Fin 2 => if e = 0 then Common.FieldLabel.creation i else .annihilation k)
+      (fun _ => τ) = 1 := by
+    simp [externalFieldFamilyChemicalPotentialFactor, Fin.prod_univ_two,
+      externalFieldChemicalPotentialFactor, ← Complex.exp_add]
+  rw [hfactor, map_one, one_mul, vacuumFreeExternalInsertionDysonSeries_eq_connected_two,
+    mul_assoc]
 
 /-- Connected composite-observable response: subtract the product of the
 two normalized single-observable moments, not the four-field cumulant. -/
