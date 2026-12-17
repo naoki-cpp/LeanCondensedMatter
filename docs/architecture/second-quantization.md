@@ -315,8 +315,12 @@ vertex diagrams, followed by specialization to the two-external-vertex chain, is
 boundary for the outstanding combinatorial reconstruction. These further bridges are not
 established here.
 
+`assignedVertexPartition` groups vertices by external block using `Setoid.ker`. For any finite
+external/internal graph this is the component partition exactly when the external partition
+and each internal vertex's external support match the assignment. This excludes vacuum
+components but permits multiple external blocks. The criterion itself needs no parity assumption.
 
-For an external-insertion component, Mathlib's `Finset.toLeft` is the canonical finite external
+For a paired external-insertion component, Mathlib's `Finset.toLeft` is the canonical finite external
 sector, while `interactionSector` extracts its ambient interaction vertices. External support is
 exactly nonemptiness of `toLeft`. Every component carries an even number of external insertions,
 proved from the fixed-point-free restricted pairing and the four-leg contribution of each

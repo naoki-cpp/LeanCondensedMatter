@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
 import Mathlib.Data.Finset.Sum
+import Mathlib.Order.Setoid.Basic
 
 set_option linter.style.header false
 
@@ -287,6 +288,77 @@ theorem externalComponentPartition_part_eq_toLeft_componentBlock
   ext b
   rw [mem_externalComponentPartition_part, Finset.mem_toLeft, G.mem_componentBlock]
   exact G.reachable_comm
+
+section Assignment
+
+variable (π : Finpartition (Finset.univ : Finset External)) (owner : Internal → π.parts)
+
+/-- Extend each external vertex's block label by the assigned internal labels. -/
+noncomputable def externalBlockOwner : External ⊕ Internal → π.parts :=
+  Sum.elim (fun e => ⟨π.part e, π.part_mem.2 (Finset.mem_univ e)⟩) owner
+
+open Classical in
+/-- The vertex partition prescribed by an assignment to external blocks.
+Neither block parity nor any enumeration of legs enters the assignment. -/
+noncomputable def assignedVertexPartition :
+    Finpartition (Finset.univ : Finset (External ⊕ Internal)) :=
+  Finpartition.ofSetoid (Setoid.ker (externalBlockOwner π owner))
+
+theorem mem_assignedVertexPartition_part (v w : External ⊕ Internal) :
+    w ∈ (assignedVertexPartition π owner).part v ↔
+      externalBlockOwner π owner v = externalBlockOwner π owner w := by
+  classical
+  unfold assignedVertexPartition
+  rw [Finpartition.mem_part_ofSetoid_iff_rel, Setoid.ker_def]
+
+/-- An assignment recovers the full component partition exactly when it matches the
+external partition and the external support of each internal vertex. In particular,
+each assigned block is nonempty, so no vacuum component can be hidden by projection. -/
+theorem componentPartition_eq_assignedVertexPartition_iff (G : SimpleGraph (External ⊕ Internal)) :
+    G.componentPartition = assignedVertexPartition π owner ↔
+      externalComponentPartition G = π ∧
+      ∀ v, (G.componentBlock (.inr v)).toLeft = (owner v).1 := by
+  constructor
+  · intro h
+    have proj (v : External ⊕ Internal) :
+        (G.componentBlock v).toLeft = (externalBlockOwner π owner v).1 := by
+      ext e
+      rw [Finset.mem_toLeft, SimpleGraph.componentBlock, h, mem_assignedVertexPartition_part,
+        eq_comm, Subtype.ext_iff]
+      exact π.part_eq_iff_mem (externalBlockOwner π owner v).2
+    refine ⟨Finpartition.eq_of_part_eq_on _ _ fun e _ => ?_, fun v => proj (.inr v)⟩
+    rw [externalComponentPartition_part_eq_toLeft_componentBlock, proj]
+    rfl
+  · rintro ⟨hext, hint⟩
+    have proj (v : External ⊕ Internal) :
+        (G.componentBlock v).toLeft = (externalBlockOwner π owner v).1 := by
+      cases v with
+      | inl e => rw [← externalComponentPartition_part_eq_toLeft_componentBlock, hext]; rfl
+      | inr i => exact hint i
+    refine Finpartition.eq_of_part_eq_on _ _ fun v _ => ?_
+    ext w
+    rw [mem_assignedVertexPartition_part, Subtype.ext_iff, ← proj v, ← proj w]
+    change w ∈ G.componentBlock v ↔ _
+    rw [← G.componentBlock_eq_iff_mem (G.componentBlock_mem_componentPartition v), eq_comm]
+    refine ⟨congrArg Finset.toLeft, fun h => ?_⟩
+    have hn := π.ne_bot (externalBlockOwner π owner v).2
+    rw [← proj v] at hn
+    obtain ⟨e, he⟩ := Finset.nonempty_iff_ne_empty.mpr hn
+    exact G.componentPartition.eq_of_mem_parts (G.componentBlock_mem_componentPartition v)
+      (G.componentBlock_mem_componentPartition w) (Finset.mem_toLeft.mp he)
+      (Finset.mem_toLeft.mp (h ▸ he))
+
+/-- A component assignment cannot leave any internal vertex in a vacuum component. -/
+theorem hasNoVacuumComponent_of_assignedVertexPartition
+    (G : SimpleGraph (External ⊕ Internal)) (h : G.componentPartition = assignedVertexPartition π owner) :
+    HasNoVacuumComponent G := by
+  intro v
+  obtain ⟨e, he⟩ := Finset.nonempty_iff_ne_empty.mpr (π.ne_bot (owner v).2)
+  refine ⟨e, (G.mem_componentBlock _ _).1 (Finset.mem_toLeft.mp ?_)⟩
+  rw [((componentPartition_eq_assignedVertexPartition_iff π owner G).mp h).2]
+  exact he
+
+end Assignment
 
 /-- The full-graph connected components meeting external insertions correspond
 bijectively to the blocks of the induced external partition.
