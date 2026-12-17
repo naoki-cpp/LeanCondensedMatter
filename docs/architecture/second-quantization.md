@@ -352,26 +352,23 @@ signs remain Fermionic consumers.
 The generic `PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions`
 identifies residual crossing parity with ordered position inversions, which become block inversions
 for a compatible family shuffle. Fermionic `ComponentSign` defines the fixed external regrouping
-exchange sign; `ComponentAmplitude` applies the generic crossing-parity identity directly for
-the mixed pairing coordinates. Fermionic pairing evaluation applies
-`PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter` for the exact crossing decomposition,
-then uses the exchange-weight identity in `Common.Thermal.BlochDeDominicis.PairingWeight`.
-`MixedComponentShuffle` owns the relative fixed/mixed permutation and its integer-unit sign
-decomposition. The Fermionic component modules attach the concrete exchange sign and thermal
-pair values.
-`Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization` owns thermal pair locality,
-normalized-endpoint transport, crossing signs, and pairing factorization for the external-support
-and vacuum slot split. `CauchySeries` owns the binary ordered-simplex
-integral product identity. `Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum`
-owns the vacuum-only ordered quartic Dyson integrand and its sum-to-normalized-partition
-coefficient identity, shared directly by TwoPoint and ExternalInsertion fiber consumers.
-The Cauchy coefficient proof consumes these vacuum data, fixed-time factorization,
-and regularity.
-`Fermionic.Diagrammatics.ExternalInsertion.Integral` owns the basic ordered-simplex and Dyson
-amplitudes of one diagram, including explicitly ordered interaction slots. `ComponentIntegral`
-consumes these amplitudes for the component interaction-order shuffle factorization. `DysonSeries`
-and the binary shuffle-integral module consume `Integral` directly, without importing component
-factorization.
+exchange sign. `MixedComponentShuffle` relates the fixed and mixed permutations.
+`ComponentAmplitude` uses `PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter` and
+`PairingOn.pow_mul_evaluation_pow_crossingCount_eq_prod_components` to factor mixed pairing
+values. The Dyson weight `−g` belongs to each interaction vertex, not to external fields.
+
+`Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization` splits the fixed-time
+amplitude into support and vacuum factors even at coincident times. The support carries
+all `2 * E` external fields; only the vacuum factor uses zero-external pairing transport.
+`Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum` defines the ordered integrand
+for dependent vertex legs and proves the normalized partition coefficient identity for
+even vertex widths. For quartic interactions the two integrands agree on the strictly ordered
+chamber; `CauchySeries` uses `0 ≤ β` to pass this equality through the integral.
+
+`Fermionic.Diagrammatics.ExternalInsertion.Integral` defines the single-diagram amplitudes.
+`ComponentIntegral` sums over component interaction orders. `DysonSeries` and `CauchySeries`
+use `Integral` directly; `CauchySeries` applies the binary integral product identity from
+`Math.Analysis.OrderedSimplex.BinarySlotShuffle` to the support and vacuum factors.
 
 `Common.symmetricTimeOrderedProduct` averages equal-time products as `½(AB + ζ BA)`.
 For homogeneous fermionic operators `ζ = (−1)^(p(A)p(B))`, so bilinears use `+1`
@@ -406,11 +403,9 @@ component contributions. A vacuum component has no external legs, so Common also
 surviving legs as ordinary quartic legs and exposes the induced four-leg `VertexDiagram`.
 
 The general `PairingOn.ofSplitNormalizedPairEquiv` and `componentMixedPairEquiv` provide
-normalized pair decomposition. The private ordered-vacuum pairing transport in
-`Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization` handles arbitrary
-external arity; strict local order is only needed for orientation-sensitive embeddings and
-crossing comparisons. The graph-sum geometry and vacuum-component correspondence belong to
-the external-support connectivity layer; the two-point specialization uses the same data at `E = 1`.
+normalized pair decomposition. Strictly monotone embeddings preserve endpoint orientation.
+The external-support connectivity layer supplies the graph-sum geometry and
+vacuum-component correspondence, including the two-point specialization at `E = 1`.
 
 Fermionic two-point amplitudes and series use the arbitrary-external insertion layer directly.
 The two-point 1PI selection uses the Common external-insertion predicate directly.
