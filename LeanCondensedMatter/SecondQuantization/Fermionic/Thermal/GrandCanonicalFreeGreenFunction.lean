@@ -58,7 +58,7 @@ theorem grandCanonicalFreeGreenFunction_eq
       Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one]
     by_cases hij : i = j
     · subst j
-      simp only [ite_true]
+      simp only [ite_true, sub_eq_add_neg]
       ring
     · simp [hij, Ne.symm hij]
 
