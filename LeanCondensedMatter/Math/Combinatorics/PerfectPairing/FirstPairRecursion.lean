@@ -73,17 +73,25 @@ theorem Pairing.crossingsWithFirstPair_mod_two {n : ℕ} (pairing : Pairing (n +
   rw [← hI, hcut, Pairing.crossingsWithFirstPair]
   apply congrArg (· % 2)
   symm
-  rw [PairingOn.pairs, Finset.filter_image, Finset.card_image_of_injective _
-    (fun _ _ e => congrArg Prod.fst e), Finset.filter_filter]
-  congr 1
-  ext k
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Pairing.firstPair,
-    OrientedCrosses, I, Finset.mem_Ioo]
-  have hn0 (hk : k < pairing.partner 0) : pairing.partner k ≠ 0 := fun e =>
-    hk.ne (by simpa only [pairing.partner_partner] using congrArg pairing.partner e)
-  have hnj (hk : 0 < k) : pairing.partner k ≠ pairing.partner 0 :=
-    pairing.partner.injective.ne hk.ne'
-  grind only [Fin.zero_le]
+  -- The unique inside endpoint of each boundary pair is its left endpoint.
+  refine Finset.card_bij (fun k _ => (k, pairing.partner k)) ?_
+    (fun _ _ _ _ e => congrArg Prod.fst e) ?_
+  · intro k hk
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, I, Finset.mem_Ioo] at hk
+    obtain ⟨⟨hk0, hkj⟩, hout⟩ := hk
+    have hpos : 0 < pairing.partner k := by
+      refine lt_of_le_of_ne (Fin.zero_le _) fun e => hkj.ne ?_
+      simpa only [pairing.partner_partner] using congrArg pairing.partner e.symm
+    have hgt : pairing.partner 0 < pairing.partner k :=
+      lt_of_le_of_ne (le_of_not_gt (fun h => hout ⟨hpos, h⟩))
+        (fun e => hk0.ne (pairing.partner.injective e))
+    exact Finset.mem_filter.mpr
+      ⟨(pairing.mem_pairs_iff _ _).mpr ⟨hkj.trans hgt, rfl⟩, hk0, hkj, hgt⟩
+  · rintro ⟨k, l⟩ h
+    obtain ⟨hpair, hk0, hkj, hgt⟩ := Finset.mem_filter.mp h
+    obtain ⟨_, rfl⟩ := (pairing.mem_pairs_iff _ _).mp hpair
+    refine ⟨k, Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_Ioo.mpr ⟨hk0, hkj⟩, ?_⟩, rfl⟩
+    exact fun hin => hgt.not_gt (Finset.mem_Ioo.mp hin).2
 
 /-- A scalar squaring to one weights the first-pair deletion by the number of intervening
 positions. The identity needs only a multiplicative monoid. -/
