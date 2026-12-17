@@ -178,6 +178,7 @@ private theorem externalInsertionVertexDysonIntegrand_eq_sum
   simp only [map_smul, smul_eq_mul]
   ring
 
+omit [LinearOrder Mode] [Fintype Mode] in
 private theorem externalFieldFamilyChemicalPotentialFactor_zero {E : ℕ}
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
