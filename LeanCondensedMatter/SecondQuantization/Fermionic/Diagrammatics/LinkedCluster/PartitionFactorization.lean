@@ -440,7 +440,12 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
       exact if_congr (ComponentAssembly.assembleDiagram_externalLabel_eq_iff
         π heven τ S D labels).symm rfl rfl
     _ = ∑ s : ↥sizes, ∑ τ : Combinatorics.FamilySlotShuffleTo s.1 n,
-          ∑ F : family τ, localWeight τ F := by simp only [Fintype.sum_sigma]
+          ∑ F : family τ, localWeight τ F := by
+      rw [Fintype.sum_sigma]
+      apply Finset.sum_congr rfl
+      intro s _
+      exact Fintype.sum_sigma (fun z : Σ τ : Combinatorics.FamilySlotShuffleTo s.1 n,
+        family τ => localWeight z.1 z.2)
     _ = _ := by
       conv_rhs => rw [← Finset.sum_coe_sort]
       apply Finset.sum_congr rfl
