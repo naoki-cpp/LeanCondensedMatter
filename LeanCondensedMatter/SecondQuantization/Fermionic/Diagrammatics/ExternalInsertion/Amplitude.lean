@@ -127,7 +127,7 @@ theorem ExternalInsertionWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injectiv
       (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) σ,
     d.slotCongr_vertexWeight e g, ExternalInsertionWickDiagram.mixedPairingValue,
     d.slotCongr_pairingInMixedOrder_eq_of_injective e externalTime σ hσ]
-  apply congrArg (_ * ·)
+  apply congrArg (externalInsertionMixedAtomicOrderSign externalTime σ * d.vertexWeight g * ·)
   apply congrArg ((d.pairingInMixedOrder externalTime σ).evaluation _)
   exact congrArg (fun fields : Fin (2 * (2 * n + E)) → TimedField Mode =>
       fun a b => grandCanonicalTimedFieldPairContraction ε β 0 (fields a) (fields b))
