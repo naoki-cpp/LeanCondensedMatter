@@ -317,9 +317,6 @@ using a zero-consumer signal as grounds for changing its retention.
   normalized-pair crossing relations under the generic pairing embedding laws.
 - `SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosition` —
   The component-local and ambient mixed partner maps intertwine for arbitrary external arity.
-- `SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_eq_of_orderSignature_eq` —
-  The whole canonical mixed-position permutation is constant on each strict-comparison chamber,
-  including equal-time ties. This is the common input to chamberwise pairing and weight locality.
 - `SecondQuantization.Common.continuousDiagonalEvolution_comp_neg` — canonical right-inverse law for the transported finite-dimensional free evolution; it complements the used left-inverse rule and preserves the symmetric evolution API.
 - `SecondQuantization.Common.operatorIntervalIntegral_add` — additive linearity of coefficientwise finite-dimensional operator integration under the explicit matrix-coefficient integrability hypotheses; retain as a reusable integration law.
 - `SecondQuantization.Common.operatorIntervalIntegral_smul` — scalar-linearity of coefficientwise finite-dimensional operator integration, independent of the current call sites; retain as part of the integration API.
@@ -369,7 +366,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.continuousInteractionPicture_eq_conj` — Canonical conjugation formula connecting the interaction picture to transported continuous free evolution; it states the operator-level semantics of the construction.
 - `SecondQuantization.Common.continuousOperatorIntervalIntegral_eq` — Identifies the coefficientwise algebraic interval integral with the Bochner interval integral of its continuous-operator realization; this is a reusable analytic bridge.
 - `SecondQuantization.Common.hasFPowerSeriesAt_analyticDysonPartitionFunction` — The actual finite-configuration interacting Dyson partition function has the prescribed Taylor expansion at zero coupling, serving as a stable analytic endpoint for logarithmic derivatives.
-- `SecondQuantization.Common.measurableSet_externalInsertionOrderSignatureFiber` — Borel measurability of each external-insertion order chamber, an independently meaningful regularity statement for chamberwise integration.
+- `SecondQuantization.Common.measurableSet_preimage_externalInsertionMixedTimeOrderedAtomicLegEquiv` — Borel measurability of any set of stable leg orders, including the single-order fibers used in integration and those containing equal-time ties.
 - `SecondQuantization.Fermionic.matrixCoeff_annihilate` — Occupation-basis matrix-element formula, including the fermionic sign and the removal-support condition; the matrix-coefficient presentation is a physical operator API.
 - `SecondQuantization.Fermionic.matrixCoeff_create` — Occupation-basis matrix-element formula for fermionic creation, including its Pauli-exclusion branch and sign; retain alongside the annihilation formula.
 - `QuantumTheory.Transport.continuous_resolvent_spectralParameterOfRegulator_energy` — Continuity of the self-adjoint resolvent along the real-energy axis at fixed nonzero signed regulator, a reusable spectral regularity result.
@@ -1112,7 +1109,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `intervalIntegral.MeasurableLocallyBounded.finCons` — Fixing any outer time preserves cube bounds for the remaining coordinates even when the fixed time lies outside the smaller cube.
 - `intervalIntegral.MeasurableLocallyBounded.finsetProd` — Finite products of chamberwise integrands remain measurably locally bounded, including the empty product.
 - `intervalIntegral.MeasurableLocallyBounded.finsetSum` — Finite sums preserve measurable local boundedness before integration, including discontinuous branches.
-- `intervalIntegral.finiteSignatureBase_signature_eq` — The selected representative of an inhabited signature fiber realizes the original signature, independently of the fallback on empty fibers.
 
 - `SecondQuantization.Fermionic.AlgebraicFock.annihilateDual_map` — Exterior transport intertwines algebraic annihilation after pulling the covector back along an arbitrary one-particle linear map; no inner product or invertibility is required.
 - `SecondQuantization.Fermionic.AlgebraicFock.annihilate_comp_add_swap` — Canonical annihilation-annihilation CAR for arbitrary smeared vectors on the algebraic exterior Fock space, not merely ordered basis labels.

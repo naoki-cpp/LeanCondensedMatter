@@ -4,7 +4,7 @@ import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.Order.ListFlatMap
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.LegOrder
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Basic.Real.Basic

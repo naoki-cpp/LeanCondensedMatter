@@ -39,10 +39,9 @@ mixed-time pairing evaluation from the timed-field semantics above.
 
 ## Regularity of arbitrary-external fermionic Dyson integrands
 
-At fixed external times, the mixed atomic-leg order is constant on each finite
-strict-comparison chamber. Free-Gibbs contractions between fixed canonical legs
-vary continuously with interaction times. These facts give continuous chamber
-representatives and measurable local boundedness of the full Dyson integrand.
+At fixed external times, the mixed atomic-leg order selects a continuous branch.
+The pairing is transported by that order, while the free-Gibbs contractions
+between the selected legs still vary with the interaction times.
 -/
 
 namespace SecondQuantization
@@ -218,49 +217,6 @@ open Common
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
-/-- Extend the Dyson integrand on a chamber to a globally continuous function by
-freezing the mixed-leg permutation and pairing, but not the field times. -/
-private noncomputable def ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative
-    {E n : ℕ} (d : ExternalInsertionWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
-    (externalTime : Fin (2 * E) → ℝ) (σ₀ : Fin n → ℝ) :
-    (Fin n → ℝ) → ℂ :=
-  let p := d.pairingInMixedOrder externalTime σ₀
-  let order := externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ₀
-  fun σ =>
-    let fields := (orderedExternalInsertionLegField d.externalLabel externalTime
-      d.vertexLabelSequence σ) ∘ order
-    ((-1 : ℂ) ^ n * externalInsertionMixedAtomicOrderSign externalTime σ₀ *
-      d.vertexWeight g * p.weight Common.Statistics.fermion) *
-    ∏ pr ∈ p.pairs,
-      grandCanonicalTimedFieldPairContraction ε β 0 (fields pr.1) (fields pr.2)
-
-private theorem ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative_eq_of_sameChamber
-    {E n : ℕ} (d : ExternalInsertionWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
-    (externalTime : Fin (2 * E) → ℝ) (σ₀ σ : Fin n → ℝ)
-    (hSignature : externalInsertionOrderSignature externalTime σ₀ =
-      externalInsertionOrderSignature externalTime σ) :
-    d.dysonFixedTimeChamberRepresentative ε β g externalTime σ₀ σ =
-      d.dysonFixedTimeAmplitude ε β g externalTime σ := by
-  have hlegs :=
-    externalInsertionMixedTimeOrderedAtomicLegEquiv_eq_of_comparisons
-      externalTime σ₀ σ
-      ((externalInsertionOrderSignature_eq_iff externalTime σ₀ σ).mp hSignature)
-  simp only [ExternalInsertionWickDiagram.dysonFixedTimeAmplitude,
-    ExternalInsertionWickDiagram.fixedTimeAmplitude,
-    ExternalInsertionWickDiagram.mixedPairingValue_eq]
-  dsimp [ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative,
-    PairingOn.evaluation,
-    externalInsertionMixedTimeOrderedAtomicPairValue,
-    externalInsertionMixedTimeOrderedAtomicFieldFamily,
-    externalInsertionMixedAtomicOrderSign,
-    ExternalInsertionDiagram.pairingInMixedOrder,
-    externalInsertionMixedTimeAmbientPositionEquiv,
-    externalInsertionStandardToMixedAtomicPositionEquiv]
-  rw [hlegs]
-  ring
-
 /-- The arbitrary-external fermionic Dyson fixed-time integrand is measurable
 and uniformly bounded on each finite interaction-time cube. -/
 theorem ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude
@@ -269,43 +225,52 @@ theorem ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmpl
     (externalTime : Fin (2 * E) → ℝ) :
     intervalIntegral.MeasurableLocallyBounded
       (fun σ : Fin n → ℝ => d.dysonFixedTimeAmplitude ε β g externalTime σ) := by
+  let legEquiv := externalInsertionLegEquiv E (Finset.univ : Finset (Fin n))
+  let pairing (order : Fin (2 * (2 * n + E)) ≃ OrderedExternalInsertionLeg E n) :=
+    d.pairing.transport (order.trans legEquiv.symm)
+  let weight (order : Fin (2 * (2 * n + E)) ≃ OrderedExternalInsertionLeg E n) :=
+    (-1 : ℂ) ^ n * externalInsertionMixedAtomicOrderSign externalTime (0 : Fin n → ℝ) *
+      d.vertexWeight g * (pairing order).weight Common.Statistics.fermion
+  let fields (order : Fin (2 * (2 * n + E)) ≃ OrderedExternalInsertionLeg E n)
+      (σ : Fin n → ℝ) (a : Fin (2 * (2 * n + E))) :=
+    orderedExternalInsertionLegField d.externalLabel externalTime d.vertexLabelSequence σ (order a)
   apply intervalIntegral.measurableLocallyBounded_of_finite_continuous_signature
-    (signature := externalInsertionOrderSignature externalTime)
-    (branch := fun s =>
-      d.dysonFixedTimeChamberRepresentative ε β g externalTime
-        (intervalIntegral.finiteSignatureBase (externalInsertionOrderSignature externalTime) s))
-  · intro s
-    simpa [externalInsertionOrderSignatureFiber] using
-      measurableSet_externalInsertionOrderSignatureFiber externalTime s
-  · intro s
-    let σ₀ := intervalIntegral.finiteSignatureBase (externalInsertionOrderSignature externalTime) s
-    let p := d.pairingInMixedOrder externalTime σ₀
-    let order := externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ₀
-    let fields (σ : Fin n → ℝ) (a : Fin (2 * (2 * n + E))) :=
-      orderedExternalInsertionLegField d.externalLabel externalTime d.vertexLabelSequence σ
-        (order a)
-    let weight : ℂ := (-1 : ℂ) ^ n * externalInsertionMixedAtomicOrderSign externalTime σ₀ *
-      d.vertexWeight g * p.weight Common.Statistics.fermion
+    (signature := externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime)
+    (branch := fun order σ =>
+      (pairing order).evaluation (weight order)
+        (fun a b => grandCanonicalTimedFieldPairContraction ε β 0 (fields order σ a) (fields order σ b)))
+  · intro order
+    exact measurableSet_preimage_externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime {order}
+  · intro order
     have htime (a : Fin (2 * (2 * n + E))) :
-        Continuous (fun σ : Fin n → ℝ => (fields σ a).time) := by
+        Continuous (fun σ : Fin n → ℝ => (fields order σ a).time) := by
       dsimp only [fields]
       cases h : order a with
-      | inl e => exact continuous_const
+      | inl _ => exact continuous_const
       | inr leg => exact continuous_apply leg.1.1
     have hfield (a : Fin (2 * (2 * n + E))) (σ : Fin n → ℝ) :
-        (⟨(fields σ a).time, (fields 0 a).label⟩ : TimedField Mode) = fields σ a := by
+        (⟨(fields order σ a).time, (fields order 0 a).label⟩ : TimedField Mode) = fields order σ a := by
       dsimp only [fields]
       cases order a <;> rfl
-    change Continuous (fun σ : Fin n → ℝ => p.evaluation weight
-      (fun a b => grandCanonicalTimedFieldPairContraction ε β 0 (fields σ a) (fields σ b)))
-    simpa only [hfield] using
-      (continuous_grandCanonicalTimedFieldPairingEvaluation
-        (X := Fin n → ℝ) (α := Fin (2 * (2 * n + E))) ε β 0 p weight
-        (fun a => (fields 0 a).label) (fun a σ => (fields σ a).time) htime)
+    simpa only [hfield] using continuous_grandCanonicalTimedFieldPairingEvaluation
+      (X := Fin n → ℝ) (α := Fin (2 * (2 * n + E))) ε β 0 (pairing order) (weight order)
+      (fun a => (fields order 0 a).label) (fun a σ => (fields order σ a).time) htime
   · intro σ
-    symm
-    apply d.dysonFixedTimeChamberRepresentative_eq_of_sameChamber
-    exact intervalIntegral.finiteSignatureBase_signature_eq _ σ
+    have he : (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ).trans legEquiv.symm =
+        externalInsertionMixedTimeAmbientPositionEquiv externalTime σ := by
+      apply Equiv.ext
+      intro j
+      apply legEquiv.injective
+      change legEquiv (legEquiv.symm (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ j)) = _
+      rw [Equiv.apply_symm_apply, externalInsertionLegEquiv_mixedTimeAmbientPositionEquiv]
+    have hsign := externalInsertionMixedAtomicOrderSign_eq_of_externalTimes externalTime
+      (0 : Fin n → ℝ) σ
+    simp only [ExternalInsertionWickDiagram.dysonFixedTimeAmplitude,
+      ExternalInsertionWickDiagram.fixedTimeAmplitude, d.mixedPairingValue_eq,
+      ExternalInsertionDiagram.pairingInMixedOrder, externalInsertionMixedTimeOrderedAtomicPairValue,
+      externalInsertionMixedTimeOrderedAtomicFieldFamily, fields, weight, pairing, he, hsign,
+      PairingOn.evaluation]
+    ring
 
 end Fermionic
 end SecondQuantization
