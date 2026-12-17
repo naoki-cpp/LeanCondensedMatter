@@ -122,18 +122,12 @@ noncomputable def ExternalInsertionDiagram.vertexWeight {M : Type*} [CommMonoid 
     (w : InternalLabel → M) : M :=
   ∏ v : ↥S, w (d.vertexLabel v)
 
-/-- The graph joining distinct external or interaction vertices whose legs are paired. -/
-noncomputable def ExternalInsertionDiagram.vertexGraph {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
-    SimpleGraph (ExternalInsertionVertex E S) :=
-  d.pairing.vertexGraph (FiniteIndex.singletonBlockVertex (r := 2) (E := E))
-
 /-- The ordered pairing view induces exactly the intrinsic vertex graph,
 including isolated vertices. -/
-theorem ExternalInsertionDiagram.vertexGraph_eq_intrinsic {S : Finset (Fin N)}
+theorem ExternalInsertionDiagram.vertexGraph_eq_ordered {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
-    d.vertexGraph = VertexDiagram.Data.vertexGraph d := by
-  unfold ExternalInsertionDiagram.vertexGraph ExternalInsertionDiagram.pairing
+    d.vertexGraph = d.pairing.vertexGraph (FiniteIndex.singletonBlockVertex (r := 2)) := by
+  unfold ExternalInsertionDiagram.pairing
   have h : (FiniteIndex.singletonBlockVertex (r := 2) (E := E) (S := S)) =
       Sigma.fst ∘ externalInsertionFlatLegEquiv E S := by
     funext p
@@ -141,7 +135,7 @@ theorem ExternalInsertionDiagram.vertexGraph_eq_intrinsic {S : Finset (Fin N)}
       simp [externalInsertionFlatLegEquiv, FiniteIndex.singletonIndex, FiniteIndex.blockIndex,
         FiniteIndex.singletonBlockVertex, VertexDiagram.singletonBlockLegEquiv]
   rw [h]
-  exact VertexDiagram.fixedLegDataEquiv_vertexGraph (externalInsertionFlatLegEquiv E S) d
+  exact (VertexDiagram.fixedLegDataEquiv_vertexGraph (externalInsertionFlatLegEquiv E S) d).symm
 
 /-- A proper 1PI diagram has at least one interaction vertex and is irreducible
 under cuts of pairs internal to the interaction sector. -/

@@ -318,7 +318,7 @@ theorem sum_preconnectedDyson_eq_connectedCoefficient
     _ = ∑ d : X, if V d then (if L d then (if C d then w d else 0) else 0) else 0 := by
       apply Finset.sum_congr rfl
       intro d _
-      simp only [← ite_and, hpre d, and_assoc, and_left_comm, and_comm]
+      simp only [← ite_and, hpre d, and_assoc, and_comm]
     _ = ∑ d : {d : X // V d}, if L d.1 then (if C d.1 then w d.1 else 0) else 0 := by
       rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
     _ = _ :=

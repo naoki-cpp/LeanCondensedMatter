@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
@@ -67,8 +68,10 @@ private theorem ExternalInsertionDiagram.mem_component_iff_partner
       (FiniteIndex.singletonBlockVertex (r := 2)) (d.pairing.partner p) ∈ B.1 := by
   rw [← d.vertexGraph.componentBlock_eq_iff_mem B.2,
     ← d.vertexGraph.componentBlock_eq_iff_mem B.2]
-  unfold ExternalInsertionDiagram.vertexGraph
-  rw [d.pairing.vertexGraph_componentBlock_partner (FiniteIndex.singletonBlockVertex (r := 2)) p]
+  have h := d.pairing.vertexGraph_componentBlock_partner
+    (FiniteIndex.singletonBlockVertex (r := 2)) p
+  rw [← d.vertexGraph_eq_ordered] at h
+  rw [h]
 
 /-- Every connected component contains an even number of external insertions. -/
 theorem ExternalInsertionDiagram.externalSector_card_even {S : Finset (Fin N)}
@@ -127,7 +130,7 @@ theorem ExternalInsertionDiagram.preconnected_iff_hasNoVacuumComponent_two
 
 /-- The local external-sector parameter: half the number of one-legged external insertions
 carried by one connected component. -/
-noncomputable def ExternalInsertionDiagram.externalPairCount {S : Finset (Fin N)}
+noncomputable abbrev ExternalInsertionDiagram.externalPairCount {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
     (B : d.vertexGraph.componentPartition.parts) : ℕ :=
   (Finset.toLeft
@@ -145,19 +148,6 @@ theorem ExternalInsertionDiagram.externalPairCount_eq_zero_of_vacuum
     Finset.eq_empty_iff_forall_notMem.mpr fun e he => hB ⟨e, Finset.mem_toLeft.mp he⟩
   simp [ExternalInsertionDiagram.externalPairCount, hEmpty]
 
-/-- Increasing reindexing of a component's ambient external insertions by its local external slots. -/
-noncomputable def ExternalInsertionDiagram.externalSectorOrderIso {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B : d.vertexGraph.componentPartition.parts) :
-    Fin (2 * d.externalPairCount B) ≃o
-      ↥(Finset.toLeft
-        (B : Finset (ExternalInsertionVertex E S))) :=
-  (Finset.toLeft
-    (B : Finset (ExternalInsertionVertex E S))).orderIsoOfFin
-      (by
-        rw [ExternalInsertionDiagram.externalPairCount]
-        exact (Nat.two_mul_div_two_of_even (d.externalSector_card_even B)).symm)
-
 /-- The canonical order-preserving shuffle of component-local external insertions into the
 ambient external-insertion order. -/
 noncomputable def ExternalInsertionDiagram.componentExternalShuffle
@@ -168,7 +158,7 @@ noncomputable def ExternalInsertionDiagram.componentExternalShuffle
       (2 * E) where
   slotEquiv :=
     (Equiv.sigmaCongrRight fun B : d.vertexGraph.componentPartition.parts =>
-      (d.externalSectorOrderIso B).toEquiv).trans <|
+      (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).toEquiv).trans <|
       ((Equiv.subtypeUnivEquiv
         (fun e : Fin (2 * E) => Finset.mem_univ e)).symm.trans <|
         d.vertexGraph.componentPartition.equivSigmaSubfinsets
@@ -181,7 +171,7 @@ noncomputable def ExternalInsertionDiagram.componentExternalShuffle
           (fun _ => Finset.subset_univ _)
           (fun _ _ => Finset.mem_toLeft)).symm
   strictMono := fun B _ _ hef =>
-    (d.externalSectorOrderIso B).strictMono hef
+    (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).strictMono hef
 
 @[simp]
 theorem ExternalInsertionDiagram.componentExternalShuffle_slotEquiv_apply
@@ -190,7 +180,7 @@ theorem ExternalInsertionDiagram.componentExternalShuffle_slotEquiv_apply
     (B : d.vertexGraph.componentPartition.parts)
     (e : Fin (2 * d.externalPairCount B)) :
     d.componentExternalShuffle.slotEquiv ⟨B, e⟩ =
-      (d.externalSectorOrderIso B e).1 := by
+      ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1 := by
   rfl
 
 
@@ -211,9 +201,9 @@ theorem ExternalInsertionDiagram.componentExternalShuffle_blockSlotSet
   constructor
   · rintro ⟨i, hi⟩
     rw [d.componentExternalShuffle_slotEquiv_apply] at hi
-    simpa [hi] using (d.externalSectorOrderIso B i).2
+    simpa [hi] using ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) i).2
   · intro he
-    refine ⟨(d.externalSectorOrderIso B).symm ⟨e, he⟩, ?_⟩
+    refine ⟨(B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).symm ⟨e, he⟩, ?_⟩
     simp [d.componentExternalShuffle_slotEquiv_apply]
 
 /-- Reindex the flattened legs of one component as the flattened legs of its local
@@ -227,7 +217,7 @@ noncomputable def ExternalInsertionDiagram.componentBlockLegEquiv
       Fin (2 * (2 * (interactionSector
         (B : Finset (ExternalInsertionVertex E S))).card + d.externalPairCount B)) :=
   (componentLegDataEquiv (FiniteIndex.singletonBlockEquiv (r := 2) E S) B.1).trans <|
-    (Equiv.sumCongr (d.externalSectorOrderIso B).toEquiv (Equiv.refl _)).symm.trans <|
+    (Equiv.sumCongr (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).toEquiv (Equiv.refl _)).symm.trans <|
       (FiniteIndex.singletonBlockEquiv (r := 2) (d.externalPairCount B)
         (interactionSector
           (B : Finset (ExternalInsertionVertex E S)))).symm
@@ -241,7 +231,7 @@ noncomputable def ExternalInsertionDiagram.restrictComponent {S : Finset (Fin N)
       (interactionSector
         (B : Finset (ExternalInsertionVertex E S))) :=
   ExternalInsertionDiagram.ofData
-    (fun e => d.externalLabel (d.externalSectorOrderIso B e).1)
+    (fun e => d.externalLabel ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1)
     (fun v => d.vertexLabel ⟨v.1, interactionSector_subset
       (B : Finset (ExternalInsertionVertex E S)) v.2⟩)
     (d.pairing.restrictAlongEquiv _ (d.mem_component_iff_partner B) (d.componentBlockLegEquiv B))
@@ -280,7 +270,7 @@ theorem ExternalInsertionDiagram.componentDiagramLeg_external
         (FiniteIndex.singletonIndex (r := 2) (d.externalPairCount B)
           (interactionSector
             (B : Finset (ExternalInsertionVertex E S))) e) =
-      FiniteIndex.singletonIndex (r := 2) E S (d.externalSectorOrderIso B e).1 := by
+      FiniteIndex.singletonIndex (r := 2) E S ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1 := by
   simp only [ExternalInsertionDiagram.componentDiagramLeg,
     ExternalInsertionDiagram.componentBlockLegEquiv, FiniteIndex.singletonIndex,
     Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]; rfl
@@ -313,7 +303,7 @@ theorem ExternalInsertionDiagram.restrictComponent_preconnected
   let T := interactionSector B.1
   let vLeft : Fin (2 * d.externalPairCount B) ≃
       {v : Fin (2 * E) // (Sum.inl v : ExternalInsertionVertex E S) ∈ B.1} :=
-    (d.externalSectorOrderIso B).toEquiv.trans
+    (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).toEquiv.trans
       ((Equiv.refl _).subtypeEquiv fun _ => Finset.mem_toLeft)
   let vRight := (componentInteractionEquiv B.1).symm
   let vEquiv : ExternalInsertionVertex (d.externalPairCount B) T ≃ ↥B.1 :=
@@ -331,7 +321,7 @@ theorem ExternalInsertionDiagram.restrictComponent_preconnected
       rfl
   have iso : (d.restrictComponent B).vertexGraph ≃g
       d.vertexGraph.induce (↑B.1 : Set (ExternalInsertionVertex E S)) := by
-    simp only [ExternalInsertionDiagram.vertexGraph,
+    simp only [ExternalInsertionDiagram.vertexGraph_eq_ordered,
       ExternalInsertionDiagram.restrictComponent, ofData_pairing]
     exact d.pairing.vertexGraphRestrictAlongEquivIso
       (s := (↑B.1 : Set (ExternalInsertionVertex E S))) (FiniteIndex.singletonBlockVertex (r := 2))
@@ -364,8 +354,8 @@ noncomputable def ExternalInsertionDiagram.componentLegShuffle
     change StrictMono (fun p => d.componentDiagramLeg B p)
     exact FiniteIndex.singletonBlockMap_strictMono
       (interactionSector_subset (B : Finset (ExternalInsertionVertex E S)))
-      (d.componentDiagramLeg B) (fun e => (d.externalSectorOrderIso B e).1)
-      (fun _ _ h => (d.externalSectorOrderIso B).strictMono h)
+      (d.componentDiagramLeg B) (fun e => ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1)
+      (fun _ _ h => (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).strictMono h)
       (d.componentDiagramLeg_external B) (d.componentDiagramLeg_interaction B)
 
 @[simp]

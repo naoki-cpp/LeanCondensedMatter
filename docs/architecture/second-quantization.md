@@ -321,7 +321,7 @@ sector, while `interactionSector` extracts its ambient interaction vertices. Ext
 exactly nonemptiness of `toLeft`. Every component carries an even number of external insertions,
 proved from the fixed-point-free restricted pairing and the four-leg contribution of each
 interaction vertex. Its local external sector is therefore indexed by
-`Fin (2 * externalPairCount)`; `ExternalInsertionDiagram.externalSectorOrderIso` gives the
+`Fin (2 * externalPairCount)`; `Finset.evenOrderIso` gives the
 canonical increasing identification with the ambient external subset, preserving external insertion
 order for later sign-sensitive constructions. `ExternalInsertionDiagram.restrictComponent`
 combines that external-sector ordering with the extracted interaction sector and the
@@ -390,7 +390,9 @@ selects a continuous integrand branch; the actual interaction times still enter 
 
 `componentDiagramLeg` embeds its local flattened legs back into the ambient fixed enumeration, and
 its partner-transport theorem states that this embedding intertwines the restricted and ambient
-pairing partners. The ordered pairing graph equals the intrinsic `VertexDiagram.Data.vertexGraph`. Restriction keeps exactly the legs whose incident vertex belongs to the component
+pairing partners. `VertexDiagram.Data.vertexGraph` is the canonical incidence graph. The ordered
+pairing view induces the same graph. Restriction keeps exactly the legs whose incident vertex
+belongs to the component
 and uses the general `PairingOn.vertexGraphRestrictAlongEquivIso` to identify its induced simple graph.
 The same construction applies to ordinary vertex diagrams with label-dependent arities, including
 isolated zero-leg vertices. Parallel contractions and loops remain in the restricted pairing.
