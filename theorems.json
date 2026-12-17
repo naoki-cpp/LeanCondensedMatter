@@ -87062,9 +87062,7 @@
       "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_isSelfAdjoint",
       "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_mul_bandProjectorOperator",
       "QuantumTheory.Transport.finiteProjectorBastinTrace_eq_band_sum",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum",
-      "QuantumTheory.Transport.spectralParameter_advanced_ofRegulator",
-      "QuantumTheory.Transport.spectralParameter_retarded_ofRegulator"
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -95011,7 +95009,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (px py lowerEnergy upperEnergy : ℝ)\n  (occupation : ℝ → ℂ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params.toHamiltonianParameters px py ≠ 0 →\n    params.broadening ≠ 0 →\n      QuantumTheory.Models.RashbaExchange.antisymmetricCleanBastinPointResponse params μ ν px py lowerEnergy upperEnergy\n          occupation =\n        1 / 2 *\n          ((∫ (probeEnergy : ℝ) in lowerEnergy..upperEnergy,\n              occupation probeEnergy *\n                ∑ source,\n                  ∑ target,\n                    QuantumTheory.Models.RashbaExchange.bastinBandPairContribution params μ ν source target px py\n                      probeEnergy params.broadening) -\n            ∫ (probeEnergy : ℝ) in lowerEnergy..upperEnergy,\n              occupation probeEnergy *\n                ∑ source,\n                  ∑ target,\n                    QuantumTheory.Models.RashbaExchange.bastinBandPairContribution params ν μ source target px py\n                      probeEnergy params.broadening)",
+    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (px py lowerEnergy upperEnergy : ℝ)\n  (occupation : ℝ → ℂ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params.toHamiltonianParameters px py ≠ 0 →\n    QuantumTheory.Models.RashbaExchange.antisymmetricCleanBastinPointResponse params μ ν px py lowerEnergy upperEnergy\n        occupation =\n      1 / 2 *\n        ((∫ (probeEnergy : ℝ) in lowerEnergy..upperEnergy,\n            occupation probeEnergy *\n              ∑ source,\n                ∑ target,\n                  QuantumTheory.Models.RashbaExchange.bastinBandPairContribution params μ ν source target px py\n                    probeEnergy params.broadening) -\n          ∫ (probeEnergy : ℝ) in lowerEnergy..upperEnergy,\n            occupation probeEnergy *\n              ∑ source,\n                ∑ target,\n                  QuantumTheory.Models.RashbaExchange.bastinBandPairContribution params ν μ source target px py\n                    probeEnergy params.broadening)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -95592,7 +95590,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (px py lowerEnergy upperEnergy : ℝ)\n  (occupation : ℝ → ℂ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params.toHamiltonianParameters px py ≠ 0 →\n    params.broadening ≠ 0 →\n      QuantumTheory.Models.RashbaExchange.cleanBastinPointResponse params μ ν px py lowerEnergy upperEnergy occupation =\n        ∫ (probeEnergy : ℝ) in lowerEnergy..upperEnergy,\n          occupation probeEnergy *\n            ∑ source,\n              ∑ target,\n                QuantumTheory.Models.RashbaExchange.bastinBandPairContribution params μ ν source target px py\n                  probeEnergy params.broadening",
+    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (px py lowerEnergy upperEnergy : ℝ)\n  (occupation : ℝ → ℂ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params.toHamiltonianParameters px py ≠ 0 →\n    QuantumTheory.Models.RashbaExchange.cleanBastinPointResponse params μ ν px py lowerEnergy upperEnergy occupation =\n      ∫ (probeEnergy : ℝ) in lowerEnergy..upperEnergy,\n        occupation probeEnergy *\n          ∑ source,\n            ∑ target,\n              QuantumTheory.Models.RashbaExchange.bastinBandPairContribution params μ ν source target px py probeEnergy\n                params.broadening",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -95636,7 +95634,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (px py lowerEnergy upperEnergy : ℝ)\n  (occupation : ℝ → ℂ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params.toHamiltonianParameters px py ≠ 0 →\n    params.broadening ≠ 0 →\n      QuantumTheory.Models.RashbaExchange.cleanBastinPointResponse params μ ν px py lowerEnergy upperEnergy occupation =\n        ∫ (probeEnergy : ℝ) in lowerEnergy..upperEnergy,\n          occupation probeEnergy *\n            (QuantumTheory.Models.RashbaExchange.diagonalBastinTraceContribution params μ ν px py probeEnergy\n                params.broadening +\n              QuantumTheory.Models.RashbaExchange.interbandBastinTraceContribution params μ ν px py probeEnergy\n                params.broadening)",
+    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (px py lowerEnergy upperEnergy : ℝ)\n  (occupation : ℝ → ℂ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params.toHamiltonianParameters px py ≠ 0 →\n    QuantumTheory.Models.RashbaExchange.cleanBastinPointResponse params μ ν px py lowerEnergy upperEnergy occupation =\n      ∫ (probeEnergy : ℝ) in lowerEnergy..upperEnergy,\n        occupation probeEnergy *\n          (QuantumTheory.Models.RashbaExchange.diagonalBastinTraceContribution params μ ν px py probeEnergy\n              params.broadening +\n            QuantumTheory.Models.RashbaExchange.interbandBastinTraceContribution params μ ν px py probeEnergy\n              params.broadening)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -97034,7 +97032,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (px py probeEnergy broadening : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params.toHamiltonianParameters px py ≠ 0 →\n    broadening ≠ 0 →\n      QuantumTheory.Transport.regularizedBastinTraceIntegrand\n          (QuantumTheory.Models.RashbaExchange.hamiltonianOperator params.toHamiltonianParameters px py)\n          (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params μ px py)\n          (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params ν px py) probeEnergy broadening =\n        ∑ source,\n          ∑ target,\n            QuantumTheory.Models.RashbaExchange.bastinBandPairContribution params μ ν source target px py probeEnergy\n              broadening",
+    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (px py probeEnergy broadening : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params.toHamiltonianParameters px py ≠ 0 →\n    QuantumTheory.Transport.regularizedBastinTraceIntegrand\n        (QuantumTheory.Models.RashbaExchange.hamiltonianOperator params.toHamiltonianParameters px py)\n        (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params μ px py)\n        (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params ν px py) probeEnergy broadening =\n      ∑ source,\n        ∑ target,\n          QuantumTheory.Models.RashbaExchange.bastinBandPairContribution params μ ν source target px py probeEnergy\n            broadening",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -97081,7 +97079,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (px py probeEnergy broadening : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params.toHamiltonianParameters px py ≠ 0 →\n    broadening ≠ 0 →\n      QuantumTheory.Transport.regularizedBastinTraceIntegrand\n          (QuantumTheory.Models.RashbaExchange.hamiltonianOperator params.toHamiltonianParameters px py)\n          (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params μ px py)\n          (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params ν px py) probeEnergy broadening =\n        QuantumTheory.Models.RashbaExchange.diagonalBastinTraceContribution params μ ν px py probeEnergy broadening +\n          QuantumTheory.Models.RashbaExchange.interbandBastinTraceContribution params μ ν px py probeEnergy broadening",
+    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (px py probeEnergy broadening : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params.toHamiltonianParameters px py ≠ 0 →\n    QuantumTheory.Transport.regularizedBastinTraceIntegrand\n        (QuantumTheory.Models.RashbaExchange.hamiltonianOperator params.toHamiltonianParameters px py)\n        (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params μ px py)\n        (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params ν px py) probeEnergy broadening =\n      QuantumTheory.Models.RashbaExchange.diagonalBastinTraceContribution params μ ν px py probeEnergy broadening +\n        QuantumTheory.Models.RashbaExchange.interbandBastinTraceContribution params μ ν px py probeEnergy broadening",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -97126,7 +97124,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (px py probeEnergy broadening : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params.toHamiltonianParameters px py ≠ 0 →\n    broadening ≠ 0 →\n      QuantumTheory.Transport.regularizedBastinTraceIntegrand\n          (QuantumTheory.Models.RashbaExchange.hamiltonianOperator params.toHamiltonianParameters px py)\n          (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params μ px py)\n          (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params ν px py) probeEnergy broadening =\n        QuantumTheory.Models.RashbaExchange.projectorBastinTraceIntegrand params μ ν px py probeEnergy broadening",
+    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (px py probeEnergy broadening : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params.toHamiltonianParameters px py ≠ 0 →\n    QuantumTheory.Transport.regularizedBastinTraceIntegrand\n        (QuantumTheory.Models.RashbaExchange.hamiltonianOperator params.toHamiltonianParameters px py)\n        (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params μ px py)\n        (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params ν px py) probeEnergy broadening =\n      QuantumTheory.Models.RashbaExchange.projectorBastinTraceIntegrand params μ ν px py probeEnergy broadening",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -97141,7 +97139,7 @@
     "name": "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand",
     "module": "LeanCondensedMatter.Models.RashbaExchange.Bastin.Berry",
     "externalAxioms": [],
-    "docString": "At nonzero broadening and away from the band degeneracy, the generic Bastin trace is exactly the\nprojector-expanded Rashba-exchange expression.",
+    "docString": "Away from the band degeneracy, the generic Bastin trace is exactly the\nprojector-expanded Rashba-exchange expression, including the totalized value at zero broadening.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -108475,7 +108473,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (gap : ℝ) (forward reverse : ℂ),\n  QuantumTheory.Transport.interbandPoleRegularFactor gap forward reverse (0, 0) = (↑gap)⁻¹ ^ 2 * (forward - reverse)",
+    "statement": "∀ (gap : ℝ) (forward reverse : ℂ),\n  QuantumTheory.Transport.interbandPoleRegularFactor gap forward reverse (0, 0) = (forward - reverse) / ↑(gap ^ 2)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -108494,53 +108492,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.interbandPoleRegularFactor_zero_im"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.interbandPoleRegularFactor_zero_im"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (gap : ℝ) (forward reverse : ℂ),\n  (QuantumTheory.Transport.interbandPoleRegularFactor gap forward reverse (0, 0)).im = (forward - reverse).im / gap ^ 2",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.interbandPoleRegularFactor_zero_im",
-    "module": "LeanCondensedMatter.Transport.Streda.InterbandPole",
-    "externalAxioms": [],
-    "docString": "The imaginary part at the pole is the antisymmetric current weight divided by the squared gap.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
       "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered_re"
     ],
-    "dependencies": [
-      "QuantumTheory.Transport.interbandPoleRegularFactor_zero"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -109142,7 +109096,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : Fintype ι] [inst_2 : InnerProductSpace ℂ H]\n  [inst_3 : FiniteDimensional ℂ H] [inst_4 : CompleteSpace H] (hamiltonian : H →L[ℂ] H),\n  IsSelfAdjoint hamiltonian →\n    ∀ (P : ι → H →L[ℂ] H) (eigenvalue : ι → ℝ),\n      ∑ i, P i = 1 →\n        (∀ (i : ι), hamiltonian * P i = ↑(eigenvalue i) • P i) →\n          ∀ (J K : H →L[ℂ] H) (probeEnergy broadening : ℝ),\n            broadening ≠ 0 →\n              QuantumTheory.Transport.regularizedBastinTraceIntegrand hamiltonian J K probeEnergy broadening =\n                have r :=\n                  QuantumTheory.Transport.spectralProjectorResolvent\n                    (QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.retarded probeEnergy\n                      broadening)\n                    P eigenvalue;\n                have a :=\n                  QuantumTheory.Transport.spectralProjectorResolvent\n                    (QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.advanced probeEnergy\n                      broadening)\n                    P eigenvalue;\n                ContinuousLinearMap.finiteDimensionalOperatorTrace\n                  (QuantumTheory.Transport.bastinOperatorKernelFromPropagators J K r a)",
+    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : Fintype ι] [inst_2 : InnerProductSpace ℂ H]\n  [inst_3 : FiniteDimensional ℂ H] [inst_4 : CompleteSpace H] (hamiltonian : H →L[ℂ] H),\n  IsSelfAdjoint hamiltonian →\n    ∀ (P : ι → H →L[ℂ] H) (eigenvalue : ι → ℝ),\n      ∑ i, P i = 1 →\n        (∀ (i : ι), hamiltonian * P i = ↑(eigenvalue i) • P i) →\n          ∀ (J K : H →L[ℂ] H) (probeEnergy broadening : ℝ),\n            QuantumTheory.Transport.regularizedBastinTraceIntegrand hamiltonian J K probeEnergy broadening =\n              have r :=\n                QuantumTheory.Transport.spectralProjectorResolvent\n                  (QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.retarded probeEnergy\n                    broadening)\n                  P eigenvalue;\n              have a :=\n                QuantumTheory.Transport.spectralProjectorResolvent\n                  (QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.advanced probeEnergy\n                    broadening)\n                  P eigenvalue;\n              ContinuousLinearMap.finiteDimensionalOperatorTrace\n                (QuantumTheory.Transport.bastinOperatorKernelFromPropagators J K r a)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -109157,7 +109111,7 @@
     "name": "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum",
     "module": "LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin",
     "externalAxioms": [],
-    "docString": "A finite real-energy spectral resolution replaces the canonical retarded\nand advanced resolvents throughout the traced Bastin kernel. This is\nrepresentation-independent: model consumers need only the completeness and\ndiagonal Hamiltonian action of their projector family.",
+    "docString": "A finite real-energy spectral resolution replaces the canonical retarded\nand advanced resolvents throughout the traced Bastin kernel. This is\nrepresentation-independent: model consumers need only the completeness and\ndiagonal Hamiltonian action of their projector family. At exactly zero broadening,\nboth kernels vanish because retarded and advanced arguments coincide. This is not\na statement about a one-sided limit or either individual resolvent at a pole.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -109166,7 +109120,9 @@
     ],
     "dependencies": [
       "QuantumTheory.Transport.SpectralSide.regulator_ne_zero",
-      "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_eq_sum"
+      "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_eq_sum",
+      "QuantumTheory.Transport.spectralParameter_advanced_ofRegulator",
+      "QuantumTheory.Transport.spectralParameter_retarded_ofRegulator"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -110792,7 +110748,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.regularizedBastinTraceIntegrand_eq_band_sum",
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq",
       "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian",
       "QuantumTheory.Transport.spectralResolvent_advanced_ofRegulator",
@@ -110808,7 +110764,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.regularizedBastinTraceIntegrand_eq_band_sum",
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq",
       "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian",
       "QuantumTheory.Transport.spectralResolvent_advanced_ofRegulator",
@@ -110958,7 +110914,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.regularizedBastinTraceIntegrand_eq_band_sum",
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq",
       "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian",
       "QuantumTheory.Transport.spectralResolvent_eq_integral_boundedEvolution",
@@ -110974,7 +110930,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.regularizedBastinTraceIntegrand_eq_band_sum",
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq",
       "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian",
       "QuantumTheory.Transport.spectralResolvent_eq_integral_boundedEvolution",
@@ -112017,7 +111973,7 @@
       "QuantumTheory.Models.RashbaExchange.tendsto_integral_weighted_targetCenteredBastinBandPairContribution_re_berryCurvature"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.interbandPoleRegularFactor_zero_im",
+      "QuantumTheory.Transport.interbandPoleRegularFactor_zero",
       "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered"
     ],
     "crossModuleDirectWrapper": false,
