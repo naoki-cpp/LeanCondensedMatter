@@ -335,7 +335,11 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentere
         interbandPoleRegularFactor (target - source) forward reverse (0, 0)))).re) =
         2 * Real.pi * ((forward - reverse).im / (target - source) ^ 2) *
           occupation target := by
-    simp [weight, Complex.mul_re, Complex.mul_im, interbandPoleRegularFactor_zero, Complex.div_ofReal_im]
+    have him :
+        (interbandPoleRegularFactor (target - source) forward reverse (0, 0)).im =
+          (forward - reverse).im / (target - source) ^ 2 := by
+      rw [interbandPoleRegularFactor_zero, Complex.div_ofReal_im]
+    simp [weight, Complex.mul_re, Complex.mul_im, him]
     ring
   rw [hpole] at h
   exact h
