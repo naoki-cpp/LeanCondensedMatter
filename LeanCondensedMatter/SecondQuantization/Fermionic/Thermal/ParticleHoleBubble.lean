@@ -50,24 +50,16 @@ private theorem connected_four_fields_eq_green_product
   let c : Common.TimedField Mode := ⟨τ', .creation k⟩
   let d : Common.TimedField Mode := ⟨τ', .annihilation l⟩
   let op := timedFieldOperator ε
-  have hE : Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ = E := by
-    funext n
-    exact Common.grandCanonicalEnergy_eq_shifted ε μ n
-  have hcomm (x : Common.TimedField Mode) :
-      op a * op x - (-1 : ℂ) • (op x * op a) =
-        timedFieldCommutatorCoeff ε a x •
-          (1 : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) := by
-    simpa only [ScalarExchange.qCommutator_eq, Common.Statistics.zetaInt_fermion,
-      Int.cast_neg, Int.cast_one, Module.End.one_eq_id] using
-      qCommutator_timedFieldOperator ε a x
+  have hE : Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ = E :=
+    funext (Common.grandCanonicalEnergy_eq_shifted ε μ)
+  have hcomm := qCommutator_timedFieldOperator ε a
   have hw := Common.finiteGibbsExpectation_four_point E β
-    (Common.FieldLabel.energyShift ξ a.label) (-1 : ℂ)
-    (timedFieldCommutatorCoeff ε a b) (timedFieldCommutatorCoeff ε a c)
-    (timedFieldCommutatorCoeff ε a d) (op a) (op b) (op c) (op d)
-    (heisenbergEvolve_timedFieldOperator ε ξ β a)
+    (Common.FieldLabel.energyShift ξ a.label) (Common.Statistics.fermion.zetaInt : ℂ)
+    _ _ _ (op a) (op b) (op c) (op d) (heisenbergEvolve_timedFieldOperator ε ξ β a)
     (hcomm b) (hcomm c) (hcomm d) (by norm_num)
-    (by simpa only [neg_one_mul, sub_neg_eq_add] using
+    (by simpa [Common.Statistics.zetaInt_fermion] using
       Complex.one_add_exp_ofReal_ne_zero (Common.FieldLabel.energyShift ξ a.label * β))
+  simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one] at hw
   have hcc : w (op a * op c) = 0 := by
     change grandCanonicalTimedFieldPairContraction ε β μ a c = 0
     simp [grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue,
@@ -115,14 +107,8 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt
           (-(grandCanonicalFreeGreenFunction ε β μ j k τ τ' *
             grandCanonicalFreeGreenFunction ε β μ l i τ' τ)) := by
   rw [connectedCorrelation_bilinearObservableInsertion_eq_four_fields]
-  apply Finset.sum_congr rfl
-  intro i _
-  apply Finset.sum_congr rfl
-  intro j _
-  apply Finset.sum_congr rfl
-  intro k _
-  apply Finset.sum_congr rfl
-  intro l _
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+    Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
   exact congrArg (fun z : ℂ => (leftKernel i j * rightKernel k l) * z)
     (connected_four_fields_eq_green_product ε β μ i j k l h)
 
@@ -190,18 +176,9 @@ private theorem fermiDirac_pair_matsubara_numerator (ε : Mode → ℝ) (β μ :
       ((Common.thermalOccupation .fermion (fun k => ε k - μ) β j : ℂ) -
         (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ)) := by
   let f (k : Mode) : ℂ := Common.thermalOccupation .fermion (fun l => ε l - μ) β k
-  let q (k : Mode) := Complex.exp ((β : ℂ) * ((ε k - μ : ℝ) : ℂ))
-  have hcomp (k : Mode) : 1 - f k = q k * f k := by
-    have hq : q k + 1 ≠ 0 := by
-      simpa [q, Complex.ofReal_mul, add_comm] using
-        Complex.one_add_exp_ofReal_ne_zero (β * (ε k - μ))
-    have hk : (q k + 1) * f k = 1 := by
-      simp only [f, Common.thermalOccupation, Common.Statistics.zetaInt_fermion,
-        Int.cast_neg, Int.cast_one, sub_neg_eq_add, Complex.ofReal_inv, Complex.ofReal_add,
-        Complex.ofReal_one, Complex.ofReal_exp, Complex.ofReal_mul]
-      exact mul_inv_cancel₀ hq
-    rw [add_mul, one_mul] at hk
-    exact sub_eq_of_eq_add hk.symm
+  let q (k : Mode) := Complex.exp ((β * (ε k - μ) : ℝ) : ℂ)
+  have hcomp (k : Mode) : q k * f k = 1 - f k :=
+    exp_mul_fermiDiracOccupation (fun l => ε l - μ) β k
   have he : Complex.exp (((ε i - ε j : ℝ) : ℂ) * (β : ℂ)) * q j = q i := by
     unfold q
     rw [← Complex.exp_add]
@@ -210,8 +187,8 @@ private theorem fermiDirac_pair_matsubara_numerator (ε : Mode → ℝ) (β μ :
     ring
   change f i * (1 - f j) * _ = f j - f i
   calc
-    _ = (q i * f i) * f j - f i * (1 - f j) := by rw [← he, hcomp j]; ring
-    _ = _ := by rw [← hcomp i]; ring
+    _ = (q i * f i) * f j - f i * (1 - f j) := by rw [← he, ← hcomp j]; ring
+    _ = _ := by rw [hcomp i]; ring
 
 /-- The equal-energy part of the connected free-fermion bubble. Wick subtraction leaves
 the particle-hole weight `fᵢ (1 - fⱼ)`, not the covariance of a normalized one-particle

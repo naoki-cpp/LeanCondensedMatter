@@ -34,39 +34,22 @@ theorem grandCanonicalFiniteGibbsExpectation_pair
         ((bareExternalFieldOperator C).comp (bareExternalFieldOperator D)) =
       Common.freeThermalPairValue .fermion (fun i => ε i - μ) β C D := by
   let ξ : Mode → ℝ := fun i => ε i - μ
-  have hE : Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ = fermionEnergy ξ :=
-    funext (Common.grandCanonicalEnergy_eq_shifted ε μ)
-  rw [hE]
-  have hC :
-      Common.heisenbergEvolve (fermionEnergy ξ) (-β) (bareExternalFieldOperator C) =
-        Complex.exp (((C.energyShift ξ * (-β) : ℝ) : ℂ)) • bareExternalFieldOperator C := by
-    simpa only [externalFieldOperator, imaginaryTimeEvolve, bareExternalFieldOperator,
-      mul_comm (-β) (C.energyShift ξ)] using
-      (externalFieldOperator_eq_smul_bare ξ (-β) C)
-  have hne : (1 : ℂ) - (-1 : ℂ) *
-      Complex.exp (((C.energyShift ξ * β : ℝ) : ℂ)) ≠ 0 := by
-    simpa only [neg_one_mul, sub_neg_eq_add] using
+  rw [show Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ = fermionEnergy ξ from
+    funext (Common.grandCanonicalEnergy_eq_shifted ε μ),
+    ← Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .fermion ξ β C D
+      (by rw [FieldLabel.kmsFactor_ne_zetaInt_iff]; simp)]
+  refine (Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator (fermionEnergy ξ) β
+    (C.energyShift ξ) (Statistics.fermion.zetaInt : ℂ) (FieldLabel.exchangeValue .fermion C D)
+    (bareExternalFieldOperator C) (bareExternalFieldOperator D) ?_
+    (ExchangeAlgebra.qCommutator_ladderOperator .fermion (Occupation Mode) C D) ?_).trans ?_
+  · rw [mul_comm (C.energyShift ξ)]
+    exact externalFieldOperator_eq_smul_bare ξ (-β) C
+  · simpa [Statistics.zetaInt_fermion] using
       Complex.one_add_exp_ofReal_ne_zero (C.energyShift ξ * β)
-  have hp := Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator
-    (fermionEnergy ξ) β (C.energyShift ξ) (-1)
-    (Common.FieldLabel.exchangeValue .fermion C D)
-    (bareExternalFieldOperator C) (bareExternalFieldOperator D) hC
-    (by
-      simpa only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
-        Module.End.one_eq_id] using!
-        Common.ExchangeAlgebra.qCommutator_ladderOperator .fermion (Occupation Mode) C D) hne
-  simp only [neg_one_mul, sub_neg_eq_add, Module.End.mul_eq_comp] at hp
-  rw [hp, ← Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .fermion ξ β C D
-    (by rw [FieldLabel.kmsFactor_ne_zetaInt_iff]; simp)]
-  let q := Complex.exp (((C.energyShift ξ * β : ℝ) : ℂ))
-  have hq : q ≠ 0 := Complex.exp_ne_zero _
-  have hki : C.kmsFactor ξ β = q⁻¹ := by
-    simp [FieldLabel.kmsFactor, q, mul_comm, ← Complex.exp_neg]
-  rw [hki]
-  simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, sub_neg_eq_add]
-  change Common.FieldLabel.exchangeValue .fermion C D / (1 + q) =
-    q⁻¹ / (q⁻¹ + 1) * Common.FieldLabel.exchangeValue .fermion C D
-  rw [← mul_div_mul_right q⁻¹ (q⁻¹ + 1) hq, add_mul, inv_mul_cancel₀ hq, one_mul, one_div, div_eq_inv_mul]
+  · let q := Complex.exp (((C.energyShift ξ * β : ℝ) : ℂ))
+    have hq : q ≠ 0 := Complex.exp_ne_zero _
+    rw [FieldLabel.kmsFactor, mul_comm β, Complex.ofReal_neg, Complex.exp_neg,
+      ← mul_div_mul_right q⁻¹ _ hq, sub_mul, inv_mul_cancel₀ hq, one_div, div_eq_inv_mul]
 
 /-- Grand-canonical two-point contraction with imaginary-time fields evolved by H and Gibbs weights
 at ε - μ. -/
