@@ -298,3 +298,20 @@ test("off-centre modules and their dots follow a direct screen path in both dire
     assert.deepEqual(position(), reverse ? start : end);
   }
 });
+
+test("back targets the saved parent viewport, including pan and zoom", () => {
+  const nav = createMapNavigation(960, 670);
+  const parent = { x: 400, y: 200, zoom: 3 };
+  const child = { x: 440, y: 240, zoom: 16, parent };
+  const saved = { x: 415, y: 223, zoom: 5 };
+  nav.open(child, false);
+  nav.open(parent, true, true, saved);
+  nav.step(0);
+  assert.deepEqual(nav.screen(child.x, child.y), [480, 335]);
+  nav.step(210);
+  const [x, y] = nav.screen(child.x, child.y);
+  assert.ok(Math.abs(x - 542.5) < 1e-8 && Math.abs(y - 377.5) < 1e-8);
+  nav.step(420);
+  assert.deepEqual(nav.view, saved);
+  assert.equal(nav.active, parent);
+});

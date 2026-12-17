@@ -34,10 +34,10 @@ export function createMapNavigation(width, height) {
     selected = null;
   }
 
-  function open(region, animate, toParent = false) {
+  function open(region, animate, toParent = false, destination = region) {
     stop();
     setRegion(region);
-    const { x, y, zoom } = region;
+    const { x, y, zoom } = destination;
     moveTo({ x, y, zoom }, animate, toParent);
   }
 

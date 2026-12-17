@@ -78,11 +78,13 @@ export function createExplorerComposition(ui) {
         else {
           const animate = transition?.capture();
           const frame = overviewView?.frame;
+          const previous = overviewView?.currentView?.();
+          const canvas = previous?.moduleName && frame?.surface.querySelector("canvas");
           const view = build(frame);
           if (frame && frame === view.frame) disposeOverview();
           else replaceOverview(...view.nodes);
           overviewView = view;
-          view.mount();
+          view.mount(previous, canvas);
           animate?.(ui.overview);
           mounted?.();
         }

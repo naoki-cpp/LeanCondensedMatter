@@ -1,5 +1,5 @@
 import { bindPinchZoom } from "./pinch-zoom.js";
-import { beginModuleTransition } from "./map-transition.js";
+import { beginModuleTransition, returnToModuleDisk } from "./map-transition.js";
 import { catalogData } from "./catalog-data.js";
 import { appendRoadmapLinks } from "./roadmap-links.js";
 import { DEFINITION_KINDS } from "./declaration-model.js";
@@ -956,8 +956,9 @@ export function renderResearchMap(hierarchy, {
   return {
     frame,
     element: section,
-    currentView: () => ({ width, ...navigation.view }),
-    mount() {
+    currentView: () => ({ width, ...navigation.view,
+      moduleName: stage.hidden || navigation.selected ? null : navigation.active?.moduleName }),
+    mount(previous, outgoingCanvas) {
       document.addEventListener("keydown", dismissPreview, true);
       try {
         guide.hidden = !aggregate || window.localStorage?.getItem("explorer.zoomGuideSeen") === "1";
@@ -969,6 +970,24 @@ export function renderResearchMap(hierarchy, {
       if (saved && saved.width === width) {
         navigation.restoreView(saved);
         draw();
+      }
+      if (previous?.moduleName && !stage.hidden && canAnimateCamera()) {
+        if (aggregate) {
+          const field = previous.moduleName.split(".")[0];
+          const region = scene.frame(navigation).labels.find(item => item.module.name === field);
+          returnToModuleDisk(outgoingCanvas, canvas, marks.get(region));
+        } else {
+          const parent = navigation.active;
+          const child = scene.region(previous.moduleName);
+          if (child && parent && !navigation.selected && previous.moduleName.startsWith(parent.moduleName + ".")) {
+            const destination = navigation.view;
+            navigation.open(child, false);
+            if (previous.width === width) navigation.restoreView(previous);
+            navigation.open(parent, true, true, destination);
+            draw();
+            animateCamera();
+          }
+        }
       }
       if (window.history?.state?.mapBack && !aggregate) {
         parentControl.title = "Back to previous view";
