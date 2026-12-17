@@ -32,76 +32,6 @@ section VertexProduct
 
 variable {Mode : Type*} [LinearOrder Mode]
 
-/-- One event flattened into the atomic evolved operators in its canonical
-external-leg or quartic-leg order. -/
-private noncomputable def externalInsertionTimedEventAtomicOperators {E n : ℕ}
-    (ε : Mode → ℝ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
-    (externalTime : Fin (2 * E) → ℝ)
-    (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ)
-    (event : (Fin (2 * E) ⊕ Fin n)) :
-    List (OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) :=
-  (externalInsertionTimedEventAtomicLegs event).map
-    (fun leg => timedFieldOperator ε
-      (orderedExternalInsertionLegField externalLabel externalTime q σ leg))
-
-private theorem prod_externalInsertionTimedEventAtomicOperators {E n : ℕ}
-    (ε : Mode → ℝ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
-    (externalTime : Fin (2 * E) → ℝ)
-    (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ)
-    (event : (Fin (2 * E) ⊕ Fin n)) :
-    (externalInsertionTimedEventAtomicOperators
-      ε externalLabel externalTime q σ event).prod =
-    externalInsertionTimedEventOperator ε externalLabel externalTime q σ event := by
-  cases event with
-  | inl e =>
-      change externalFieldOperator ε (externalTime e) (externalLabel e) * 1 = _
-      exact mul_one _
-  | inr v =>
-      unfold externalInsertionTimedEventAtomicOperators externalInsertionTimedEventAtomicLegs
-      rw [List.map_ofFn]
-      change
-        (List.ofFn (fun l : Fin 4 =>
-          Common.heisenbergEvolve (fermionEnergy ε) (σ v)
-            ((Common.quarticLocalLeg (q v) l).ladderOperator create annihilate))).prod =
-          Common.heisenbergEvolve (fermionEnergy ε) (σ v)
-            (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q v))
-      simp only [Common.fieldVertexOperator, Common.orderedOperatorProduct,
-        map_list_prod, List.map_ofFn, Function.comp_def]
-
-/-- The flattened time-ordered event list agrees with the established
-mixed-time atomic field family, including all equal-time conventions. -/
-private theorem externalInsertionMixedAtomicOperators_eq_ofFn {E n : ℕ}
-    (ε : Mode → ℝ)
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
-    (externalTime : Fin (2 * E) → ℝ)
-    (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
-    (orderedExternalInsertionTimedEvents externalTime σ).flatMap
-        (externalInsertionTimedEventAtomicOperators
-          ε externalLabel externalTime q σ) =
-      List.ofFn (fun p : Fin (2 * (2 * n + E)) =>
-        timedFieldOperator ε
-          (externalInsertionMixedTimeOrderedAtomicFieldFamily
-            externalLabel externalTime q σ p)) := by
-  let f : Fin (2 * E) ⊕ (Fin n × Fin 4) →
-      OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-    fun leg => timedFieldOperator ε
-      (orderedExternalInsertionLegField externalLabel externalTime q σ leg)
-  change
-    (orderedExternalInsertionTimedEvents externalTime σ).flatMap
-        (fun event => (externalInsertionTimedEventAtomicLegs event).map f) =
-      List.ofFn (fun p => f
-        (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ p))
-  rw [← List.map_flatMap]
-  change
-    (externalInsertionMixedTimeOrderedAtomicLegs externalTime σ).map f =
-      List.ofFn (fun p => f
-        (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ p))
-  rw [externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn]
-  rw [List.map_ofFn]
-  rfl
-
 /-- **Vertex-to-atomic operator identity.** The mixed time-ordered product
 of full interaction-picture vertices and external fields is exactly the
 fermionic atomic-order sign times the product of its mixed-time atomic fields. -/
@@ -116,11 +46,32 @@ theorem externalInsertionMixedTimeOrderedVertexComp_eq_atomicProduct {E n : ℕ}
           timedFieldOperator ε
             (externalInsertionMixedTimeOrderedAtomicFieldFamily
               externalLabel externalTime q σ p))).prod := by
-  rw [← externalInsertionMixedAtomicOperators_eq_ofFn
-    ε externalLabel externalTime q σ]
-  simp only [externalInsertionMixedTimeOrderedVertexComp,
-    List.flatMap_def, List.prod_flatten, List.map_map, Function.comp_def,
-    prod_externalInsertionTimedEventAtomicOperators]
+  let f : Fin (2 * E) ⊕ (Fin n × Fin 4) → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
+    fun leg => timedFieldOperator ε (orderedExternalInsertionLegField externalLabel externalTime q σ leg)
+  have hprod (event : Fin (2 * E) ⊕ Fin n) :
+      ((externalInsertionTimedEventAtomicLegs event).map f).prod =
+        externalInsertionTimedEventOperator ε externalLabel externalTime q σ event := by
+    cases event with
+    | inl e =>
+      change externalFieldOperator ε (externalTime e) (externalLabel e) * 1 = _
+      exact mul_one _
+    | inr v =>
+      unfold externalInsertionTimedEventAtomicLegs
+      rw [List.map_ofFn]
+      change (List.ofFn (fun l : Fin 4 => Common.heisenbergEvolve (fermionEnergy ε) (σ v)
+        ((Common.quarticLocalLeg (q v) l).ladderOperator create annihilate))).prod =
+        Common.heisenbergEvolve (fermionEnergy ε) (σ v)
+          (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q v))
+      simp only [Common.fieldVertexOperator, Common.orderedOperatorProduct,
+        map_list_prod, List.map_ofFn, Function.comp_def]
+  change _ = externalInsertionMixedAtomicOrderSign externalTime σ •
+    (List.ofFn (f ∘ externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ)).prod
+  have h := congrArg (List.map f) (externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn externalTime σ)
+  rw [List.map_ofFn] at h
+  rw [← h]
+  unfold externalInsertionMixedTimeOrderedVertexComp externalInsertionMixedTimeOrderedAtomicLegs
+  rw [List.map_flatMap]
+  simp only [List.flatMap_def, List.prod_flatten, List.map_map, Function.comp_def, hprod]
 
 end VertexProduct
 
