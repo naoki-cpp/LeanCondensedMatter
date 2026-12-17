@@ -110,14 +110,17 @@ For linearly ordered modes put `ξᵢ = εᵢ − μ` and `fᵢ = 1/(exp(βξᵢ
 [Sasagawa and Tanaka, Eqs. (4), (14)–(15), (25)](https://arxiv.org/pdf/1105.1423#page=3)
 with `τ = it`. The factors cancel in a neutral bubble, not a single charged line.
 
-**Equal times.** `Common.timeOrderedProduct_self_time` takes `(AB + ζBA)/2`.
+**Equal times.** `Common.symmetricTimeOrderedProduct_self_time` takes `(AB + ζBA)/2`.
 For two odd fields `ζ = −1`; the Green function includes an overall minus sign,
 so `G₀ᴴ,ᵢᵢ(τ,τ) = fᵢ − 1/2` (`grandCanonicalFreeGreenFunction_eq`).
 Two [even bilinears](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/BilinearObservable.lean)
 use the positive sign. The [mixed Dyson product](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/MixedTimeOrdering.lean)
-instead keeps tied external fields in slot order. Even with no interaction
-vertices, `mixedTimeOrderedVertexComp_zero_of_ne` compares the two field
-products only for distinct times.
+instead keeps tied external fields in slot order. With no interaction vertices,
+`mixedTimeOrderedVertexComp_zero` gives the stable two-field product, whose Green value
+at a same-mode tie is `fᵢ − 1`. Their operator difference (stable minus symmetric)
+is half the signed exchange bracket at the tie and zero away from it
+(`stableTimeOrderedProduct_eq_symmetric_add`). Thermal boundary shifts relate matching
+one-sided values, not the symmetric equal-time value to an endpoint.
 
 For `β > 0` and `exp(iνβ) = 1`,
 `integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode`

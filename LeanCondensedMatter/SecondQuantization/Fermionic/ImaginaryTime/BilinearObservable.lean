@@ -11,9 +11,8 @@ set_option linter.style.header false
 
 A supplied one-particle matrix gives the number-conserving Fock insertion
 `∑ i j, a i j • cᵢ†(τ) cⱼ(τ)`. Its two- and four-field expansions require
-only linearity of the expectation. Even composite operators exchange with
-positive sign, and `Common.timeOrderedProduct` uses half-symmetrized equal-time
-ordering. A physical connected expectation requires a normalized state.
+only linearity of the expectation. The even insertions use the positive sign in
+`Common.symmetricTimeOrderedProduct`. A physical connected expectation needs a normalized state.
 -/
 
 namespace SecondQuantization.Fermionic
@@ -50,35 +49,20 @@ theorem bilinearObservableInsertion_comp_eq_four_fields
   simp_rw [Finset.mul_sum]
   simp only [smul_mul_assoc, mul_smul_comm, smul_smul, mul_comm]
 
-/-- Time ordering distributes over the two bilinears in both strict chambers and
-at equal time. Exchanging two pairs of odd fields is even (Kugler, Lee and von Delft,
-arXiv:2101.00707, Eqs. (17), (32), (34a)); the symmetric tie is the convention of
-`Common.timeOrderedProduct`. The order inside each pair stays fixed. -/
-theorem timeOrderedProduct_bilinearObservableInsertion_eq_four_fields
+/-- Time ordering is bilinear and exchanging two pairs of odd fields has positive sign
+(Kugler, Lee and von Delft, arXiv:2101.00707, Eqs. (17), (32)–(34), for distinct times).
+The symmetric tie is a separate prescription. The order inside each pair stays fixed. -/
+theorem symmetricTimeOrderedProduct_bilinearObservableInsertion_eq_four_fields
     (ε : Mode → ℝ) (leftKernel rightKernel : Mode → Mode → ℂ) (τ τ' : ℝ) :
-    Common.timeOrderedProduct .boson (bilinearObservableInsertion ε τ leftKernel)
-        (bilinearObservableInsertion ε τ' rightKernel) τ τ' =
+    Common.symmetricTimeOrderedProduct 1 τ τ' (bilinearObservableInsertion ε τ leftKernel)
+        (bilinearObservableInsertion ε τ' rightKernel) =
       ∑ i, ∑ j, ∑ k, ∑ l, (leftKernel i j * rightKernel k l) •
-        Common.timeOrderedProduct .boson
+        Common.symmetricTimeOrderedProduct 1 τ τ'
           (externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j))
-          (externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l))
-          τ τ' := by
-  have rev : bilinearObservableInsertion ε τ' rightKernel * bilinearObservableInsertion ε τ leftKernel =
-      ∑ i, ∑ j, ∑ k, ∑ l, (leftKernel i j * rightKernel k l) •
-        ((externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)) *
-          (externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j))) := by
-    unfold bilinearObservableInsertion
-    simp_rw [Finset.mul_sum]
-    simp_rw [Finset.sum_mul]
-    simp only [smul_mul_assoc, mul_smul_comm, smul_smul]
-  rcases lt_trichotomy τ τ' with h | rfl | h
-  · simp only [Common.timeOrderedProduct_of_lt .boson _ _ h, Common.Statistics.zetaInt_boson,
-      Int.cast_one, one_smul, rev]
-  · rw [Common.timeOrderedProduct_self_time, rev, bilinearObservableInsertion_comp_eq_four_fields]
-    simp only [Common.timeOrderedProduct_self_time, Common.Statistics.zetaInt_boson, Int.cast_one,
-      one_smul, ← Finset.sum_add_distrib, Finset.smul_sum, smul_add, smul_smul, mul_one, mul_comm]
-  · simp only [Common.timeOrderedProduct_of_gt .boson _ _ h,
-      bilinearObservableInsertion_comp_eq_four_fields]
+          (externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)) := by
+  unfold bilinearObservableInsertion
+  simp_rw [LinearMap.map_sum₂, LinearMap.map_smul₂, map_sum,
+    map_smul, Finset.smul_sum, smul_smul]
 
 /-- Any complex-linear expectation of an observable insertion is the finite weighted sum of
 two elementary fermionic fields. -/

@@ -81,15 +81,14 @@ private theorem connected_four_fields_eq_green_product
     simp [a, c, Common.freeThermalPairValue]
   have hg1 : grandCanonicalFreeGreenFunction ε β μ j k τ τ' =
       -w (op b * op c) := by
-    rw [grandCanonicalFreeGreenFunction, timeOrderedExternalFields,
-      Common.timeOrderedProduct_of_gt _ _ _ h, hE]
+    rw [grandCanonicalFreeGreenFunction, symmetricTimeOrderedExternalFields,
+      Common.symmetricTimeOrderedProduct_of_gt _ _ _ h, hE]
     rfl
   have hg2 : grandCanonicalFreeGreenFunction ε β μ l i τ' τ =
       w (op a * op d) := by
-    rw [grandCanonicalFreeGreenFunction, timeOrderedExternalFields,
-      Common.timeOrderedProduct_of_lt _ _ _ h, hE]
-    simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
-      map_smul, smul_eq_mul, neg_one_mul, neg_neg]
+    rw [grandCanonicalFreeGreenFunction, symmetricTimeOrderedExternalFields,
+      Common.symmetricTimeOrderedProduct_of_lt _ _ _ h, hE]
+    simp only [map_smul, smul_eq_mul, neg_one_mul, neg_neg]
     rfl
   change w ((op a * op b) * (op c * op d)) -
     w (op a * op b) * w (op c * op d) = _
