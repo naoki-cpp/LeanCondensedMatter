@@ -135,13 +135,6 @@ def radialInterbandSpectatorUniformBound
     (e v m radius : ℝ) : ℝ :=
   2 * (radialBastinMassWindowMargin m radius)⁻¹ ^ 2 * (e ^ 2 * v ^ 2)
 
-/-- The explicit spectator bound is nonnegative. -/
-theorem radialInterbandSpectatorUniformBound_nonneg
-    (e v m radius : ℝ) :
-    0 ≤ radialInterbandSpectatorUniformBound e v m radius := by
-  unfold radialInterbandSpectatorUniformBound
-  positivity
-
 /-- The regular radial spectator/current factor is uniformly bounded throughout the fixed target
 window, independently of momentum and broadening. -/
 theorem norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le
@@ -192,7 +185,7 @@ theorem norm_targetCenteredInterbandBastinPairIntegral_radial_le
     (bandCurrentBlockTrace 0 1 band (oppositeBand band) e v m p 0)
     (bandCurrentBlockTrace 1 0 band (oppositeBand band) e v m p 0)
     (fun offset => (occupation (bandEnergy band v m p 0 + offset) : ℂ))
-    hradiusNonneg hbroadening (radialInterbandSpectatorUniformBound_nonneg e v m radius)
+    hradiusNonneg hbroadening (by unfold radialInterbandSpectatorUniformBound; positivity)
     hoccupation (fun offset hoffset =>
       norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le
         band e v m p offset radius broadening hradius
