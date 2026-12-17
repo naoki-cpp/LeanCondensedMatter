@@ -191,9 +191,9 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
         (d.vertexGraph.mem_componentBlock _ _).2 (by
           rw [d.vertexGraph_eq_ordered]
           exact d.pairing.vertexGraph_reachable_partner _ p)
-      rw [hlayout, mem_assignedVertexPartition_part] at hm
-      simp only [← ExternalInsertion.vertexEquiv_fst π heven σ S,
-        ExternalInsertion.vertexEquiv_vertexOfLeg] at hm
+      rw [hlayout, mem_assignedVertexPartition_part,
+        ← ExternalInsertion.vertexEquiv_fst π heven σ, ← ExternalInsertion.vertexEquiv_fst π heven σ,
+        ExternalInsertion.vertexEquiv_vertexOfLeg, ExternalInsertion.vertexEquiv_vertexOfLeg] at hm
       exact hm.symm
     have hP (p : _) : (P.partner p).1 = p.1 := by
       change (e (d.pairing.partner (e.symm p))).1 = p.1
