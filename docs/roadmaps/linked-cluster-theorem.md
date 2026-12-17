@@ -60,10 +60,13 @@ Hamiltonian `diag(0, λ)` gives `Q(λ) = 1 + exp(-λ)`, which vanishes at `λ = 
   intervals `β - d, d - c, c`. A measurable, locally bounded integrand must equal
   the free-weighted ordered trace for **all** strictly decreasing interaction times
   below `β`, even negative times and ties with insertions.
-- **Stable order.** [`orderedExternalInsertionTimedEvents_two_eq_cut`](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/TimeOrder.lean)
+- **Stable order.** [`Combinatorics.stableEventOrder`](../../LeanCondensedMatter/Math/Combinatorics/Order/StableEvents.lean)
+  sorts events from arbitrary finite families indexed by `Fin m` and `Fin n` in decreasing time,
+  using the flattened left-first slot rank at a tie.
+  For two insertions, [`Common.stableEventOrder_two_eq_cut`](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VertexProduct.lean)
   splits strictly decreasing interaction times at `d ≥ c`. Insertions precede
   tied interactions and keep their slot order at `d = c`.
-- **Quartic fermions.** For number-conserving vertices, [`measurableLocallyBounded_externalInsertionVertexDysonIntegrand`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/InteractionPictureVertexDyson.lean)
+- **Quartic fermions.** For number-conserving vertices, [`measurableLocallyBounded_sourceVertexDysonIntegrand`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/DysonDiagramExpansion/VertexCoefficients.lean)
   gives regularity even at nonzero `μ`. The [atomic sign and dispersion shift](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/MixedTimeOrdering.lean)
   are known; a trace identification for general charged fields remains open.
 
@@ -147,10 +150,10 @@ keep the replica and inversion proof imports independent.
 
 ## Arbitrary finite external insertions and source cumulants
 
-Unlike the even-width vacuum theorem, [the finite-mode fermionic external-field results](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetMoment.lean)
+Unlike the even-width vacuum theorem, [the finite-mode fermionic external-field results](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/SourceCumulants.lean)
 use **number-conserving quartic** vertices. For `2E` fields the empty subset has
 moment one and cumulant zero. Odd subsets have zero moment and connected series
-**by definition**. In contrast, [`fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetCoefficient.lean)
+**by definition**. In contrast, [`fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/PartitionFactorization.lean)
 proves the integrated contribution vanishes for any partition with an odd block:
 no vacuum-free diagram realizes it, for any real `β`.
 
@@ -194,10 +197,9 @@ For two fields on finitely many fermionic modes with number-conserving
 quartic vertices, removing vacuum components leaves a connected series.
 Both external propagators remain.
 
-[The two-field identities](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetMoment.lean)
-`vacuumFreeExternalInsertionDysonSeries_eq_connected_two` and
-`connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant` hold for any real `β`.
-Annihilation at `τ` and creation at `τ'` give the physical-H factor `exp(μ(τ' − τ))`.
+[`vacuumFreeSourceDysonSeries_eq_connected_two`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/PartitionFactorization.lean)
+and [`connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/TwoPoint.lean)
+hold for any real `β`. Annihilation at `τ` and creation at `τ'` give the physical-H factor `exp(μ(τ' − τ))`.
 `partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDysonSeries`
 requires `0 ≤ β` and divides out a vacuum series of constant coefficient one.
 
@@ -210,7 +212,7 @@ function instead gives `fᵢ − 1/2`.
 
 **One-particle irreducibility.** `unamputatedOneParticleIrreducibleTwoPointDysonSeries`
 takes a single dispersion with no separate `μ` factor. It retains both external
-propagators and [requires a nonempty interaction sector](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/Core/Diagram.lean).
+propagators and [requires a nonempty interaction sector](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/QuarticDiagram.lean).
 The **full** graph must be connected before and after removal of any single
 internal pair, keeping other parallel pairs. For a preconnected finite-leg pairing with even
 unmarked arities, [`PairingOn.preconnected_withoutPair_iff_marked_connected`](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VertexGraph.lean)
@@ -223,7 +225,7 @@ two external legs and identifying the Dyson self-energy.
 
 ## Higher-point diagram-selection boundary
 
-For `2E > 0` fields, [`vacuumFreeExternalComponentPolynomial_coeff_one`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/DysonSeries.lean)
+For `2E > 0` fields, [`vacuumFreeExternalComponentPolynomial_coeff_one`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/DysonDiagramExpansion/Series.lean)
 selects diagrams with a single component at fixed order, assuming no vacuum bubbles.
 
 ## Open work

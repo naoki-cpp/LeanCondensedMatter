@@ -1,15 +1,14 @@
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries
-
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Algebra.Polynomial.Eval.Defs
 
 set_option linter.style.header false
 
 /-!
-# Arbitrary external-insertion Dyson series
+# Fermionic Dyson series with external sources
 
 This module fixes the external fermionic field labels and packages the integrated diagram amplitudes
 into perturbative coefficients and formal power series. The vacuum-free series only removes pure
@@ -30,51 +29,51 @@ open scoped BigOperators
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 /-- Arbitrary external-insertion Wick diagrams with the external field labels fixed. -/
-abbrev FixedExternalInsertionWickDiagram
+abbrev FixedQuarticWickDiagram
     (Mode : Type*) (E n : ℕ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode) : Type _ :=
-  {d : ExternalInsertionWickDiagram Mode E n // d.externalLabel = externalLabel}
+  {d : QuarticWickDiagram Mode E n // d.externalLabel = externalLabel}
 
 /-- Fixed-external diagrams with no purely vacuum connected component.
 
 Several disconnected components meeting the external sector remain allowed. -/
-abbrev VacuumFreeFixedExternalInsertionWickDiagram
+abbrev VacuumFreeFixedQuarticWickDiagram
     (Mode : Type*) (E n : ℕ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode) : Type _ :=
-  {d : FixedExternalInsertionWickDiagram Mode E n externalLabel //
+  {d : FixedQuarticWickDiagram Mode E n externalLabel //
     HasNoVacuumComponent d.1.vertexGraph}
 
 /-- Order-`n` integrated diagram coefficient for fixed arbitrary external insertions. -/
-noncomputable def externalInsertionDysonCoefficient {E : ℕ}
+noncomputable def sourceDysonCoefficient {E : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) : ℂ := by
   classical
-  exact ∑ d : FixedExternalInsertionWickDiagram Mode E n externalLabel,
+  exact ∑ d : FixedQuarticWickDiagram Mode E n externalLabel,
     d.1.dysonAmplitude ε β g externalTime
 
 /-- Order-`n` coefficient after discarding diagrams with pure vacuum components. -/
-noncomputable def vacuumFreeExternalInsertionDysonCoefficient {E : ℕ}
+noncomputable def vacuumFreeSourceDysonCoefficient {E : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) : ℂ := by
   classical
-  exact ∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode E n externalLabel,
+  exact ∑ d : VacuumFreeFixedQuarticWickDiagram Mode E n externalLabel,
     d.1.1.dysonAmplitude ε β g externalTime
 
 /-- Formal Dyson series for fixed arbitrary external insertions. -/
-noncomputable def externalInsertionDysonSeries {E : ℕ}
+noncomputable def sourceDysonSeries {E : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) : PowerSeries ℂ :=
-  PowerSeries.mk (externalInsertionDysonCoefficient ε β g externalLabel externalTime)
+  PowerSeries.mk (sourceDysonCoefficient ε β g externalLabel externalTime)
 
 /-- Formal Dyson series restricted to diagrams with no pure vacuum connected component. -/
-noncomputable def vacuumFreeExternalInsertionDysonSeries {E : ℕ}
+noncomputable def vacuumFreeSourceDysonSeries {E : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) : PowerSeries ℂ :=
-  PowerSeries.mk (vacuumFreeExternalInsertionDysonCoefficient
+  PowerSeries.mk (vacuumFreeSourceDysonCoefficient
     ε β g externalLabel externalTime)
 
 /-- Partition-function-normalized arbitrary-external Dyson series.
@@ -84,11 +83,11 @@ connectivity among distinct externally supported components.
 
 The partition series is normalized to constant coefficient one because the diagram amplitudes use
 free Gibbs expectations, exactly as in the two-point expansion. -/
-noncomputable def partitionFunctionNormalizedExternalInsertionDysonSeries {E : ℕ}
+noncomputable def partitionFunctionNormalizedSourceDysonSeries {E : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) : PowerSeries ℂ :=
-  externalInsertionDysonSeries ε β g externalLabel externalTime *
+  sourceDysonSeries ε β g externalLabel externalTime *
     (PowerSeries.normalizeByConstantCoeff
       (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)))⁻¹
 
@@ -99,7 +98,7 @@ noncomputable def vacuumFreeExternalComponentPolynomial {E : ℕ}
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) : Polynomial ℂ := by
   classical
-  exact ∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode E n externalLabel,
+  exact ∑ d : VacuumFreeFixedQuarticWickDiagram Mode E n externalLabel,
     Polynomial.C (d.1.1.dysonAmplitude ε β g externalTime) *
       Polynomial.X ^ (externalComponentPartition d.1.1.vertexGraph).parts.card
 
@@ -114,7 +113,7 @@ theorem vacuumFreeExternalComponentPolynomial_coeff_one
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
     (vacuumFreeExternalComponentPolynomial
       ε β g externalLabel externalTime n).coeff 1 =
-      ∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode E n externalLabel,
+      ∑ d : VacuumFreeFixedQuarticWickDiagram Mode E n externalLabel,
         if AllExternalVerticesConnected d.1.1.vertexGraph then
           d.1.1.dysonAmplitude ε β g externalTime else 0 := by
   classical

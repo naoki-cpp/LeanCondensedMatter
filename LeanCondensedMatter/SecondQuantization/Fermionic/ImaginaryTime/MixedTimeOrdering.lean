@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 import LeanCondensedMatter.Math.Algebra.QCommutator
@@ -22,50 +22,50 @@ open Common
 variable {Mode : Type*} [LinearOrder Mode]
 
 /-- Fermionic sign of the permutation from fixed flattened atomic order to mixed-time atomic order. -/
-noncomputable def externalInsertionMixedAtomicOrderSign {E n : ℕ}
+noncomputable def sourceOrderSign {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) : ℂ :=
   ((Equiv.Perm.sign
-    (externalInsertionStandardToMixedAtomicPositionEquiv externalTime σ) : ℤ) : ℂ)
+    (legOrderPerm externalTime σ) : ℤ) : ℂ)
 
 
 /-- The atomic ordering sign is independent of all interaction times, even
 when their order changes or they coincide. Only external inversions contribute. -/
-theorem externalInsertionMixedAtomicOrderSign_eq_of_externalTimes {E n m : ℕ}
+theorem sourceOrderSign_eq_of_externalTimes {E n m : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (υ : Fin m → ℝ) :
-    externalInsertionMixedAtomicOrderSign externalTime σ =
-      externalInsertionMixedAtomicOrderSign externalTime υ := by
-  simp only [externalInsertionMixedAtomicOrderSign,
-    externalInsertionStandardToMixedAtomicPositionEquiv_sign]
+    sourceOrderSign externalTime σ =
+      sourceOrderSign externalTime υ := by
+  simp only [sourceOrderSign,
+    legOrderPerm_sign]
 
 /-- Signed mixed-time-ordered interaction-picture vertex product, with the fermionic sign from
 restoring the fixed external/interaction atomic order. -/
-noncomputable def externalInsertionMixedTimeOrderedVertexComp {E n : ℕ}
+noncomputable def sourceVertexProduct {E n : ℕ}
     (ε : Mode → ℝ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  externalInsertionMixedAtomicOrderSign externalTime σ •
-    ((orderedExternalInsertionTimedEvents externalTime σ).map
-      (externalInsertionTimedEventOperator ε externalLabel externalTime q σ)).prod
+  sourceOrderSign externalTime σ •
+    ((Combinatorics.stableEventOrder externalTime σ).map
+      (vertexEventOperator ε externalLabel externalTime q σ)).prod
 
 /-- A uniform energy shift contributes exactly the product of the external field
 factors. The number-conserving interaction vertices and the ordering sign are unchanged. -/
-theorem externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion {E n : ℕ}
+theorem sourceVertexProduct_eq_shiftedDispersion {E n : ℕ}
     (ε : Mode → ℝ) (μ : ℝ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
-    externalInsertionMixedTimeOrderedVertexComp ε externalLabel externalTime q σ =
+    sourceVertexProduct ε externalLabel externalTime q σ =
       externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime •
-        externalInsertionMixedTimeOrderedVertexComp
+        sourceVertexProduct
           (fun k => ε k - μ) externalLabel externalTime q σ := by
   let a : (Fin (2 * E) ⊕ Fin n) → ℂ
     | .inl e => externalFieldChemicalPotentialFactor μ (externalTime e) (externalLabel e)
     | .inr _ => 1
   have hevent (e : (Fin (2 * E) ⊕ Fin n)) :
-      externalInsertionTimedEventOperator ε externalLabel externalTime q σ e =
-        a e • externalInsertionTimedEventOperator
+      vertexEventOperator ε externalLabel externalTime q σ e =
+        a e • vertexEventOperator
           (fun k => ε k - μ) externalLabel externalTime q σ e := by
     cases e with
     | inl e =>
@@ -81,15 +81,15 @@ theorem externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion {E n : 
           (fun η => imaginaryTimeEvolve_create η (σ v))
           (fun η => imaginaryTimeEvolve_annihilate η (σ v))
   have hscalar :
-      ((orderedExternalInsertionTimedEvents externalTime σ).map a).prod =
+      ((Combinatorics.stableEventOrder externalTime σ).map a).prod =
         externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime := by
-    rw [prod_orderedExternalInsertionTimedEvents, Fintype.prod_sum_type]
+    rw [Combinatorics.prod_stableEventOrder, Fintype.prod_sum_type]
     simp [a, externalFieldFamilyChemicalPotentialFactor]
-  unfold externalInsertionMixedTimeOrderedVertexComp
+  unfold sourceVertexProduct
   rw [funext hevent]
   rw [List.prod_hom₂ _ (fun (c : ℂ) (T : Module.End ℂ (OccupationFock Mode)) => c • T)
     mul_smul_mul_comm (one_smul _ _) a _, hscalar,
-    smul_comm (externalInsertionMixedAtomicOrderSign externalTime σ)]
+    smul_comm (sourceOrderSign externalTime σ)]
 
 /-- Exchange prefactor from reversing the two odd fermionic external fields in the Common stable
 mixed-event order. -/
@@ -102,18 +102,18 @@ and multiply by the external-field exchange sign. -/
 noncomputable def mixedTimeOrderedVertexComp {n : ℕ} (ε : Mode → ℝ) (i j : Mode)
     (τ τ' : ℝ) (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  externalInsertionMixedTimeOrderedVertexComp (E := 1) ε
+  sourceVertexProduct (E := 1) ε
     (Common.twoPointExternalLabels i j) (twoPointExternalTimes τ τ') q σ
 
 /-- The general atomic-order sign specializes to the two-point external-field
 exchange sign, independently of the interaction times. -/
-theorem externalInsertionMixedAtomicOrderSign_twoPoint
+theorem sourceOrderSign_twoPoint
     {n : ℕ} (τ τ' : ℝ) (σ : Fin n → ℝ) :
-    externalInsertionMixedAtomicOrderSign (E := 1) (twoPointExternalTimes τ τ') σ =
+    sourceOrderSign (E := 1) (twoPointExternalTimes τ τ') σ =
       twoPointExternalOrderSign τ τ' := by
   classical
-  rw [externalInsertionMixedAtomicOrderSign,
-    externalInsertionStandardToMixedAtomicPositionEquiv_sign_twoPoint]
+  rw [sourceOrderSign,
+    legOrderPerm_sign_twoPoint]
   by_cases h : τ < τ'
   · simp [h, twoPointExternalOrderSign, Common.Statistics.zetaInt]
   · simp [h, twoPointExternalOrderSign]
@@ -148,7 +148,7 @@ theorem mixedTimeOrderedVertexComp_eq_shiftedDispersion
       twoPointChemicalPotentialFactor μ τ τ' •
         mixedTimeOrderedVertexComp (fun k => ε k - μ) i j τ τ' q σ := by
   unfold mixedTimeOrderedVertexComp
-  rw [externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion,
+  rw [sourceVertexProduct_eq_shiftedDispersion,
     externalFieldFamilyChemicalPotentialFactor_twoPoint]
 
 /-- With no interaction vertices, the mixed event product is the stable two-field product,
@@ -158,11 +158,11 @@ theorem mixedTimeOrderedVertexComp_zero (ε : Mode → ℝ) (i j : Mode)
     mixedTimeOrderedVertexComp ε i j τ τ' q σ =
       stableTimeOrderedProduct (-1) τ τ'
         (externalFieldOperator ε τ (.annihilation i)) (externalFieldOperator ε τ' (.creation j)) := by
-  rw [mixedTimeOrderedVertexComp, externalInsertionMixedTimeOrderedVertexComp,
-    externalInsertionMixedAtomicOrderSign_twoPoint, orderedExternalInsertionTimedEvents_two_zero]
+  rw [mixedTimeOrderedVertexComp, sourceVertexProduct,
+    sourceOrderSign_twoPoint, stableEventOrder_two_zero]
   by_cases h : τ < τ' <;>
     simp [stableTimeOrderedProduct, twoPointExternalOrderSign, h,
-      externalInsertionTimedEventOperator]
+      vertexEventOperator]
 
 /-- The stable two-point ordering retains half the CAR contact term at a tie in the same
 mode. There is no correction at distinct times or between distinct modes. -/

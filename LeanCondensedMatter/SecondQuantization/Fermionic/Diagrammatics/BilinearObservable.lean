@@ -1,12 +1,13 @@
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.TimeOrder
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import Mathlib.LinearAlgebra.Multilinear.Curry
 import Mathlib.Logic.Equiv.Fin.Basic
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexProduct
 
 set_option linter.style.header false
 
@@ -57,20 +58,20 @@ product is the ordinary stable time-ordered product of two even bilinear
 events and the full quartic interaction vertices. No fermionic sign is
 attached to exchanging the composite events. At equal observable times this
 identity uses the stable fixed-block order, not symmetric observable ordering. -/
-theorem externalInsertionMixedTimeOrderedVertexComp_eq_pairedObservableProduct
+theorem sourceVertexProduct_eq_pairedObservableProduct
     {n : ℕ} (ε : Mode → ℝ) (τ τ' : ℝ) (i j k l : Mode)
     (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
-    externalInsertionMixedTimeOrderedVertexComp (E := 2) ε
+    sourceVertexProduct (E := 2) ε
         (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') q σ =
-      ((Common.orderedExternalInsertionTimedEvents (E := 1)
+      ((Combinatorics.stableEventOrder (m := 2)
           (fun e => if e = 0 then τ else τ') σ).map
         (pairedObservableTimedEventOperator ε τ τ' i j k l q σ)).prod := by
-  unfold externalInsertionMixedTimeOrderedVertexComp
-  rw [Common.orderedExternalInsertionTimedEvents_paired]
-  have hsign : externalInsertionMixedAtomicOrderSign (E := 2)
+  unfold sourceVertexProduct
+  rw [Common.stableEventOrder_paired]
+  have hsign : sourceOrderSign (E := 2)
       (Common.pairedExternalTimes τ τ') σ = 1 := by
-    simp [externalInsertionMixedAtomicOrderSign,
-      Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign_paired]
+    simp [sourceOrderSign,
+      Common.legOrderPerm_sign_paired]
   rw [hsign, one_smul]
   rw [List.map_flatMap]
   simp only [List.flatMap_def, List.prod_flatten, List.map_map, Function.comp_def]
@@ -81,10 +82,10 @@ theorem externalInsertionMixedTimeOrderedVertexComp_eq_pairedObservableProduct
       fin_cases e <;>
         simp [Common.pairedExternalEventBlock, pairedObservableTimedEventOperator,
           pairedObservableExternalLabels, Common.pairedExternalTimes,
-          externalInsertionTimedEventOperator]
+          vertexEventOperator]
   | inr v =>
       simp [Common.pairedExternalEventBlock, pairedObservableTimedEventOperator,
-        externalInsertionTimedEventOperator]
+        vertexEventOperator]
 
 /-- The two full observable insertions and unchanged interaction-picture vertices
 in the stable composite-event ordering. -/
@@ -105,17 +106,17 @@ The equal-observable-time convention is stable, not half-symmetrized. -/
 theorem bilinearObservableTimedEventProduct_eq_four_fields {n : ℕ}
     (ε : Mode → ℝ) (τ τ' : ℝ) (leftKernel rightKernel : Mode → Mode → ℂ)
     (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
-    ((Common.orderedExternalInsertionTimedEvents (E := 1)
+    ((Combinatorics.stableEventOrder (m := 2)
         (fun e => if e = 0 then τ else τ') σ).map
       (bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ)).prod =
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
-        (leftKernel i j * rightKernel k l) • externalInsertionMixedTimeOrderedVertexComp (E := 2) ε
+        (leftKernel i j * rightKernel k l) • sourceVertexProduct (E := 2) ε
           (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') q σ := by
   classical
   let times := Common.twoPointExternalTimes τ τ'
   let A := Module.End ℂ (OccupationFock Mode)
   let P : (Fin 2 → A) →ₘₗ[ℂ] (Fin n → A) →ₘₗ[ℂ] A :=
-    (Common.externalInsertionTimedEventProduct ℂ A (E := 1) times σ).currySum
+    (Common.timeOrderedVertexProduct ℂ A (m := 2) times σ).currySum
   let vertex (v : Fin n) := Common.interactionPicture (fermionEnergy ε)
     (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q v)) (σ v)
   let weight (e : Fin 2) (p : Mode × Mode) :=
@@ -141,26 +142,26 @@ theorem bilinearObservableTimedEventProduct_eq_four_fields {n : ℕ}
   have h := congrArg (fun f => f vertex) (P.map_sum (fun e p => weight e p • field e p))
   rw [sum_apply, ← (finTwoArrowEquiv (Mode × Mode)).symm.sum_comp] at h
   simp only [MultilinearMap.map_smul_univ, RingHom.id_apply, smul_apply, Fin.prod_univ_two] at h
-  simp only [P, MultilinearMap.currySum_apply', Common.externalInsertionTimedEventProduct_apply,
+  simp only [P, MultilinearMap.currySum_apply', Common.timeOrderedVertexProduct_apply,
     ← hfull, hfixed] at h
   simp only [Fintype.sum_prod_type] at h
-  simp_rw [externalInsertionMixedTimeOrderedVertexComp_eq_pairedObservableProduct]
+  simp_rw [sourceVertexProduct_eq_pairedObservableProduct]
   exact h
 
 /-- Independent quartic-vertex label sums reconstruct the full signed
 interaction-picture product for any fixed external operators. -/
-theorem externalInsertionTimedEvents_prod_sum_eq_interaction {E n : ℕ}
+theorem stableEventOrder_prod_sum_eq_interaction {E n : ℕ}
     (ε : Mode → ℝ) (times : Fin (2 * E) → ℝ)
     (ext : Fin (2 * E) → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode)
     (g : Common.QuarticVertexLabel Mode → ℂ) (σ : Fin n → ℝ) :
     (-1 : ℂ) ^ n •
       (∑ q : Fin n → Common.QuarticVertexLabel Mode,
         (∏ i, g (q i)) •
-          ((Common.orderedExternalInsertionTimedEvents times σ).map
+          ((Combinatorics.stableEventOrder times σ).map
             (Sum.elim ext (fun i => Common.interactionPicture (fermionEnergy ε)
               (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q i))
               (σ i)))).prod) =
-      ((Common.orderedExternalInsertionTimedEvents times σ).map
+      ((Combinatorics.stableEventOrder times σ).map
         (Sum.elim ext
           (fun i => -Common.interactionPicture (fermionEnergy ε)
             (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)
@@ -184,8 +185,8 @@ theorem externalInsertionTimedEvents_prod_sum_eq_interaction {E n : ℕ}
       _ = _ := by simp only [Finset.prod_mul_distrib, Finset.prod_const,
         Finset.card_univ, Fintype.card_fin]
   simp only [hfull]
-  have hexp := Common.orderedExternalInsertionTimedEvents_prod_sum
-    (R := ℂ) (A := Module.End ℂ (OccupationFock Mode)) (E := E) (n := n)
+  have hexp := Common.stableEventOrder_prod_sum
+    (R := ℂ) (A := Module.End ℂ (OccupationFock Mode)) (m := 2 * E) (n := n)
     times σ ext vertex (fun q => -g q)
   simpa only [hweight, Finset.smul_sum, smul_smul, vertex] using hexp.symm
 
@@ -199,10 +200,10 @@ theorem bilinearObservableTimedEventProduct_sum_eq_interaction {n : ℕ}
     (-1 : ℂ) ^ n •
       (∑ q : Fin n → Common.QuarticVertexLabel Mode,
         (∏ i, g (q i)) •
-          ((Common.orderedExternalInsertionTimedEvents (E := 1)
+          ((Combinatorics.stableEventOrder (m := 2)
               (Common.twoPointExternalTimes τ τ') σ).map
             (bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ)).prod) =
-      ((Common.orderedExternalInsertionTimedEvents (E := 1)
+      ((Combinatorics.stableEventOrder (m := 2)
           (Common.twoPointExternalTimes τ τ') σ).map
         (Sum.elim
           (fun e => if e = 0 then bilinearObservableInsertion ε τ leftKernel
@@ -220,7 +221,7 @@ theorem bilinearObservableTimedEventProduct_sum_eq_interaction {n : ℕ}
     funext e
     cases e <;> rfl
   simpa only [hfixed, ext] using
-    externalInsertionTimedEvents_prod_sum_eq_interaction (E := 1)
+    stableEventOrder_prod_sum_eq_interaction (E := 1)
       ε (Common.twoPointExternalTimes τ τ') ext g σ
 
 /-- The stable composite-observable Dyson integrand, with physical
@@ -233,7 +234,7 @@ noncomputable def bilinearObservableDysonIntegrand
     ∑ q : Fin n → Common.QuarticVertexLabel Mode,
       (∏ i : Fin n, g (q i)) *
         Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-          (((Common.orderedExternalInsertionTimedEvents (E := 1)
+          (((Combinatorics.stableEventOrder (m := 2)
               (Common.twoPointExternalTimes τ τ') σ).map
             (bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ)).prod)
 
@@ -256,7 +257,7 @@ private theorem bilinearObservableDysonIntegrand_eq_four_fields
             ∑ q : Fin n → Common.QuarticVertexLabel Mode,
               (∏ i : Fin n, g (q i)) *
                 Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-                  (externalInsertionMixedTimeOrderedVertexComp (E := 2) ε
+                  (sourceVertexProduct (E := 2) ε
                     (pairedObservableExternalLabels p.1.1 p.1.2 p.2.1 p.2.2)
                     (Common.pairedExternalTimes τ τ') q σ)) := by
   classical
@@ -283,7 +284,7 @@ theorem measurableLocallyBounded_bilinearObservableDysonIntegrand
   exact intervalIntegral.MeasurableLocallyBounded.finsetSum Finset.univ _ (fun p _ =>
     (intervalIntegral.measurableLocallyBounded_const
       (leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)).mul
-      (measurableLocallyBounded_externalInsertionVertexDysonIntegrand (E := 2) ε β μ g
+      (measurableLocallyBounded_sourceVertexDysonIntegrand (E := 2) ε β μ g
         (pairedObservableExternalLabels p.1.1 p.1.2 p.2.1 p.2.2)
         (Common.pairedExternalTimes τ τ')))
 
@@ -295,7 +296,7 @@ theorem bilinearObservableDysonCoefficient_eq_four_fields
     bilinearObservableDysonCoefficient ε β μ τ τ' g leftKernel rightKernel n =
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
         (leftKernel i j * rightKernel k l) *
-          externalInsertionVertexDysonCoefficient (E := 2) ε β μ g
+          sourceVertexDysonCoefficient (E := 2) ε β μ g
             (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') n := by
   classical
   unfold bilinearObservableDysonCoefficient
@@ -306,11 +307,11 @@ theorem bilinearObservableDysonCoefficient_eq_four_fields
       intro p _
       exact (intervalIntegral.measurableLocallyBounded_const
         (leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)).mul
-        (measurableLocallyBounded_externalInsertionVertexDysonIntegrand (E := 2) ε β μ g
+        (measurableLocallyBounded_sourceVertexDysonIntegrand (E := 2) ε β μ g
           (pairedObservableExternalLabels p.1.1 p.1.2 p.2.1 p.2.2)
           (Common.pairedExternalTimes τ τ')))]
   simp_rw [intervalIntegral.orderedSimplexIntegral_smul]
-  simp only [Fintype.sum_prod_type, externalInsertionVertexDysonCoefficient,
+  simp only [Fintype.sum_prod_type, sourceVertexDysonCoefficient,
     intervalIntegral.orderedSimplexIntegral_smul]
 
 
@@ -337,7 +338,7 @@ theorem bilinearObservableDysonCoefficient_eq_shiftedDispersion
     bilinearObservableDysonCoefficient_eq_four_fields]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
     Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
-  have h := externalInsertionVertexDysonCoefficient_eq_shiftedDispersion (E := 2)
+  have h := sourceVertexDysonCoefficient_eq_shiftedDispersion (E := 2)
     ε β μ g (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') n
   rw [externalFieldFamilyChemicalPotentialFactor_pairedObservable μ τ τ' i j k l, one_mul] at h
   exact congrArg (fun z : ℂ => (leftKernel i j * rightKernel k l) * z) h
@@ -356,11 +357,11 @@ theorem bilinearObservableDysonSeries_eq_four_fields
     bilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel =
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
         PowerSeries.C (leftKernel i j * rightKernel k l) *
-          externalInsertionVertexDysonSeries (E := 2) ε β μ g
+          sourceVertexDysonSeries (E := 2) ε β μ g
             (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') := by
   ext n
   simp only [bilinearObservableDysonSeries, map_sum, PowerSeries.coeff_mk,
-    PowerSeries.coeff_C_mul, externalInsertionVertexDysonSeries]
+    PowerSeries.coeff_C_mul, sourceVertexDysonSeries]
   exact bilinearObservableDysonCoefficient_eq_four_fields ε β μ τ τ' g leftKernel rightKernel n
 
 /-- Vacuum normalization uses the same free-state-normalized partition series
@@ -383,13 +384,13 @@ theorem partitionFunctionNormalizedBilinearObservableDysonSeries_eq_vacuumFree
     partitionFunctionNormalizedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel =
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
         PowerSeries.C (leftKernel i j * rightKernel k l) *
-          vacuumFreeExternalInsertionDysonSeries (E := 2) (fun m => ε m - μ) β g
+          vacuumFreeSourceDysonSeries (E := 2) (fun m => ε m - μ) β g
             (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') := by
   rw [partitionFunctionNormalizedBilinearObservableDysonSeries,
     Common.mul_inv_normalizedDysonTraceSeries_eq_iff]
   rw [bilinearObservableDysonSeries_eq_four_fields]
   simp only [Finset.sum_mul]
-  simp only [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
+  simp only [sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
     (E := 2) ε β μ hβ g, externalFieldFamilyChemicalPotentialFactor_pairedObservable (Mode := Mode) μ τ τ',
     map_one, one_mul, mul_assoc]
 
@@ -409,7 +410,7 @@ fully externally connected diagrams coincide. -/
 noncomputable def singleObservableDiagramSeries
     (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
     (τ : ℝ) (i j : Mode) : PowerSeries ℂ :=
-  connectedExternalInsertionDysonSeries (K := 1) ε β g
+  connectedSourceDysonSeries (K := 1) ε β g
     (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ)
 
 private theorem observableSubsetConnected_pair
@@ -417,7 +418,7 @@ private theorem observableSubsetConnected_pair
     (labels : Fin 4 → Common.FieldLabel Mode) (times : Fin 4 → ℝ)
     (a b : Fin 4) (hab : a < b) :
     externalSubsetConnectedDiagramSeries (E := 2) ε β g labels times {a, b} =
-      connectedExternalInsertionDysonSeries (K := 1) ε β g
+      connectedSourceDysonSeries (K := 1) ε β g
         (fun e => labels (if e = 0 then a else b))
         (fun e => times (if e = 0 then a else b)) := by
   refine (externalSubsetSeries_eq_of_enumeration (E := 2)
@@ -435,7 +436,7 @@ with two fermion-connected components, are retained with their signs. -/
 theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β) (g : Common.QuarticVertexLabel Mode → ℂ)
     (τ τ' : ℝ) (i j k l : Mode) :
-    vacuumFreeExternalInsertionDysonSeries (E := 2) ε β g
+    vacuumFreeSourceDysonSeries (E := 2) ε β g
         (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') -
       singleObservableDiagramSeries ε β g τ i j * singleObservableDiagramSeries ε β g τ' k l =
       ∑ π ∈ (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin 4)))).erase
@@ -487,7 +488,7 @@ theorem normalizedSingleObservableDysonSeries_eq_normalizedVertexSeries
     (ε : Mode → ℝ) (β μ τ : ℝ) (hβ : 0 ≤ β)
     (g : Common.QuarticVertexLabel Mode → ℂ) (j : Mode → Mode → ℂ) :
     (∑ i : Mode, ∑ k : Mode, PowerSeries.C (j i k) *
-      externalInsertionVertexDysonSeries (E := 1) ε β μ g
+      sourceVertexDysonSeries (E := 1) ε β μ g
         (fun e => if e = 0 then .creation i else .annihilation k) (fun _ => τ)) *
       (PowerSeries.normalizeByConstantCoeff
         (Common.dysonTraceSeries (fermionEnergy (fun m => ε m - μ)) β
@@ -499,14 +500,14 @@ theorem normalizedSingleObservableDysonSeries_eq_normalizedVertexSeries
   intro i _
   apply Finset.sum_congr rfl
   intro k _
-  rw [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
+  rw [sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
     (E := 1) ε β μ hβ]
   have hfactor : externalFieldFamilyChemicalPotentialFactor μ
       (fun e : Fin 2 => if e = 0 then Common.FieldLabel.creation i else .annihilation k)
       (fun _ => τ) = 1 := by
     simp [externalFieldFamilyChemicalPotentialFactor, Fin.prod_univ_two,
       externalFieldChemicalPotentialFactor, ← Complex.exp_add]
-  rw [hfactor, map_one, one_mul, vacuumFreeExternalInsertionDysonSeries_eq_connected_two,
+  rw [hfactor, map_one, one_mul, vacuumFreeSourceDysonSeries_eq_connected_two,
     mul_assoc]
 
 /-- Connected composite-observable response: subtract the product of the

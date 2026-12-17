@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
 import Mathlib.Logic.Equiv.Sum
@@ -16,19 +16,12 @@ import Mathlib.Data.Fintype.Sets
 set_option linter.style.header false
 
 /-!
-# Restricting components of external-insertion diagrams
+# Restriction to external/internal graph components
 
-This module extracts the external and interaction sectors belonging to one connected component and
-restricts the ambient pairing to its legs. The generic restriction is again an
-`ExternalInsertionDiagram` on the component-local external and interaction sectors, including
-components with no external insertions. The canonical vacuum-complement quartic diagram is
-constructed separately by the external-support slot split.
-
-The construction is statistics-independent. Partner-invariant pairing restriction is owned by
-`Combinatorics.PerfectPairing.Restriction`, while external/vacuum component predicates are owned by
-the shared external-component layer. This module supplies the increasing leg reindexing and the canonical component shuffle.
-The induced simple graph is used only for connectivity; restriction keeps the actual paired
-legs, including parallel lines and pairs incident to the same vertex.
+Each component restricts to its vertices and their partner-closed leg fiber.
+The increasing restriction preserves external and interaction slots, including
+an empty external sector for vacuum components. The underlying simple graph
+determines components; the pairing retains loops and parallel contractions.
 -/
 
 namespace SecondQuantization
@@ -62,9 +55,9 @@ end
 
 variable {ExternalLabel InternalLabel : Type*} {E N : ℕ}
 
-private theorem ExternalInsertionDiagram.mem_component_iff_partner
+private theorem QuarticDiagram.mem_component_iff_partner
     {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (d : QuarticDiagram ExternalLabel InternalLabel E N S)
     (B : d.vertexGraph.componentPartition.parts) (p : Fin (2 * (2 * S.card + E))) :
     (FiniteIndex.singletonBlockVertex (r := 2)) p ∈ B.1 ↔
       (FiniteIndex.singletonBlockVertex (r := 2)) (d.pairing.partner p) ∈ B.1 := by
@@ -74,11 +67,11 @@ private theorem ExternalInsertionDiagram.mem_component_iff_partner
   simp only [← d.vertexGraph.componentBlock_eq_iff_mem B.2, h]
 
 /-- Every connected component contains an even number of external insertions. -/
-theorem ExternalInsertionDiagram.externalSector_card_even {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+theorem QuarticDiagram.externalSector_card_even {S : Finset (Fin N)}
+    (d : QuarticDiagram ExternalLabel InternalLabel E N S)
     (B : d.vertexGraph.componentPartition.parts) :
     Even (Finset.toLeft
-      (B : Finset (ExternalInsertionVertex E S))).card := by
+      (B : Finset ((Fin (2 * E) ⊕ ↥S)))).card := by
   classical
   let P := d.pairing.restrictAlongEquiv _ (d.mem_component_iff_partner B)
     (componentLegDataEquiv (FiniteIndex.singletonBlockEquiv (r := 2) E S) B.1)
@@ -87,9 +80,9 @@ theorem ExternalInsertionDiagram.externalSector_card_even {S : Finset (Fin N)}
     exact Nat.even_mul.mpr (Or.inr (show Even 4 from ⟨2, rfl⟩)))
 
 /-- All blocks of the induced external partition have even cardinality. -/
-theorem ExternalInsertionDiagram.externalComponentPartition_block_card_even
+theorem QuarticDiagram.externalComponentPartition_block_card_even
     {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (d : QuarticDiagram ExternalLabel InternalLabel E N S)
     (B : Finset (Fin (2 * E)))
     (hB : B ∈ (externalComponentPartition d.vertexGraph).parts) :
     Even B.card := by
@@ -106,9 +99,9 @@ theorem ExternalInsertionDiagram.externalComponentPartition_block_card_even
 the two external vertices necessarily lie in the same component.
 
 This holds even if separate pure-vacuum components are present. -/
-theorem ExternalInsertionDiagram.allExternalVerticesConnected_two
+theorem QuarticDiagram.allExternalVerticesConnected_two
     {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S) :
+    (d : QuarticDiagram ExternalLabel InternalLabel 1 N S) :
     AllExternalVerticesConnected d.vertexGraph := by
   apply (allExternalVerticesConnected_iff_reachable_anchor
     d.vertexGraph (0 : Fin 2)).2
@@ -121,38 +114,38 @@ theorem ExternalInsertionDiagram.allExternalVerticesConnected_two
 /-- For exactly two external insertions, a diagram is fully connected
 if and only if it has no vacuum component. This need not hold for four
 or more external insertions. -/
-theorem ExternalInsertionDiagram.preconnected_iff_hasNoVacuumComponent_two
+theorem QuarticDiagram.preconnected_iff_hasNoVacuumComponent_two
     {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S) :
+    (d : QuarticDiagram ExternalLabel InternalLabel 1 N S) :
     d.vertexGraph.Preconnected ↔ HasNoVacuumComponent d.vertexGraph := by
   rw [preconnected_iff_hasNoVacuumComponent_and_allExternalVerticesConnected]
   simp [d.allExternalVerticesConnected_two]
 
 /-- The local external-sector parameter: half the number of one-legged external insertions
 carried by one connected component. -/
-noncomputable abbrev ExternalInsertionDiagram.externalPairCount {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+noncomputable abbrev QuarticDiagram.externalPairCount {S : Finset (Fin N)}
+    (d : QuarticDiagram ExternalLabel InternalLabel E N S)
     (B : d.vertexGraph.componentPartition.parts) : ℕ :=
   (Finset.toLeft
-    (B : Finset (ExternalInsertionVertex E S))).card / 2
+    (B : Finset ((Fin (2 * E) ⊕ ↥S)))).card / 2
 
 
 /-- A pure-vacuum connected component has no local external pairs. -/
-theorem ExternalInsertionDiagram.externalPairCount_eq_zero_of_vacuum
+theorem QuarticDiagram.externalPairCount_eq_zero_of_vacuum
     {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (d : QuarticDiagram ExternalLabel InternalLabel E N S)
     (B : d.vertexGraph.componentPartition.parts)
-    (hB : ComponentIsVacuum (B : Finset (ExternalInsertionVertex E S))) :
+    (hB : ComponentIsVacuum (B : Finset ((Fin (2 * E) ⊕ ↥S)))) :
     d.externalPairCount B = 0 := by
   have hEmpty : B.1.toLeft = ∅ :=
     Finset.eq_empty_iff_forall_notMem.mpr fun e he => hB ⟨e, Finset.mem_toLeft.mp he⟩
-  simp [ExternalInsertionDiagram.externalPairCount, hEmpty]
+  simp [QuarticDiagram.externalPairCount, hEmpty]
 
 /-- The canonical order-preserving shuffle of component-local external insertions into the
 ambient external-insertion order. -/
-noncomputable def ExternalInsertionDiagram.componentExternalShuffle
+noncomputable def QuarticDiagram.componentExternalShuffle
     {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
+    (d : QuarticDiagram ExternalLabel InternalLabel E N S) :
     FamilySlotShuffleTo
       (fun B : d.vertexGraph.componentPartition.parts => 2 * d.externalPairCount B)
       (2 * E) :=
@@ -163,12 +156,12 @@ noncomputable def ExternalInsertionDiagram.componentExternalShuffle
 
 
 /-- The occupied external slots of a component are exactly its external vertices. -/
-theorem ExternalInsertionDiagram.componentExternalShuffle_blockSlotSet
+theorem QuarticDiagram.componentExternalShuffle_blockSlotSet
     {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (d : QuarticDiagram ExternalLabel InternalLabel E N S)
     (B : d.vertexGraph.componentPartition.parts) :
     d.componentExternalShuffle.blockSlotSet B =
-      (B.1 : Finset (ExternalInsertionVertex E S)).toLeft := by
+      (B.1 : Finset ((Fin (2 * E) ⊕ ↥S))).toLeft := by
   classical
   ext e
   let o := (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).toEquiv
@@ -178,9 +171,9 @@ theorem ExternalInsertionDiagram.componentExternalShuffle_blockSlotSet
 
 /-- The increasing inclusion of the component's flattened legs into the ambient
 leg fiber. Its vertex map preserves physical slots and local leg indices. -/
-private noncomputable def ExternalInsertionDiagram.componentBlockLegEquiv
+private noncomputable def QuarticDiagram.componentBlockLegEquiv
     {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (d : QuarticDiagram ExternalLabel InternalLabel E N S)
     (B : d.vertexGraph.componentPartition.parts) :
     Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B)) ≃
       {leg : Fin (2 * (2 * S.card + E)) //
@@ -191,9 +184,9 @@ private noncomputable def ExternalInsertionDiagram.componentBlockLegEquiv
       (componentLegDataEquiv (FiniteIndex.singletonBlockEquiv (r := 2) E S) B.1).symm
 
 /-- The component-local leg inclusions form a shuffle onto the ambient flattened legs. -/
-noncomputable def ExternalInsertionDiagram.componentLegShuffle
+noncomputable def QuarticDiagram.componentLegShuffle
     {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
+    (d : QuarticDiagram ExternalLabel InternalLabel E N S) :
     FamilySlotShuffleTo
       (fun B : d.vertexGraph.componentPartition.parts =>
         2 * (2 * (interactionSector B.1).card + d.externalPairCount B))
@@ -204,88 +197,88 @@ noncomputable def ExternalInsertionDiagram.componentLegShuffle
       refine FiniteIndex.singletonBlockMap_strictMono (interactionSector_subset B.1) _ _
         (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).strictMono ?_ ?_
       · intro e
-        simp only [ExternalInsertionDiagram.componentBlockLegEquiv, FiniteIndex.singletonIndex,
+        simp only [QuarticDiagram.componentBlockLegEquiv, FiniteIndex.singletonIndex,
           Equiv.trans_apply, Equiv.apply_symm_apply]
         rfl
       · intro v l
-        simp only [ExternalInsertionDiagram.componentBlockLegEquiv, FiniteIndex.blockIndex,
+        simp only [QuarticDiagram.componentBlockLegEquiv, FiniteIndex.blockIndex,
           Equiv.trans_apply, Equiv.apply_symm_apply]
         rfl)
 
 /-- An external leg uses the increasing enumeration of the component's external sector. -/
 @[simp]
-theorem ExternalInsertionDiagram.componentLegShuffle_singletonIndex
+theorem QuarticDiagram.componentLegShuffle_singletonIndex
     {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (d : QuarticDiagram ExternalLabel InternalLabel E N S)
     (B : d.vertexGraph.componentPartition.parts) (e : Fin (2 * d.externalPairCount B)) :
     d.componentLegShuffle.slotEquiv ⟨B,
         FiniteIndex.singletonIndex (r := 2) (d.externalPairCount B) (interactionSector B.1) e⟩ =
       FiniteIndex.singletonIndex (r := 2) E S ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1 := by
   change (d.componentBlockLegEquiv B _).1 = _
-  simp only [ExternalInsertionDiagram.componentBlockLegEquiv, FiniteIndex.singletonIndex,
+  simp only [QuarticDiagram.componentBlockLegEquiv, FiniteIndex.singletonIndex,
     Equiv.trans_apply, Equiv.apply_symm_apply]
   rfl
 
 /-- A quartic leg retains its original interaction vertex and local leg index. -/
 @[simp]
-theorem ExternalInsertionDiagram.componentLegShuffle_blockIndex
+theorem QuarticDiagram.componentLegShuffle_blockIndex
     {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (d : QuarticDiagram ExternalLabel InternalLabel E N S)
     (B : d.vertexGraph.componentPartition.parts)
     (v : ↥(interactionSector B.1)) (l : Fin 4) :
     d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.blockIndex (r := 2) (E := d.externalPairCount B) v l⟩ =
       FiniteIndex.blockIndex (r := 2) (E := E)
         ⟨v.1, interactionSector_subset B.1 v.2⟩ l := by
   change (d.componentBlockLegEquiv B _).1 = _
-  simp only [ExternalInsertionDiagram.componentBlockLegEquiv, FiniteIndex.blockIndex,
+  simp only [QuarticDiagram.componentBlockLegEquiv, FiniteIndex.blockIndex,
     Equiv.trans_apply, Equiv.apply_symm_apply]
   rfl
 
 /-- Restrict one connected component to a standalone external-insertion diagram on its local
 external and interaction sectors. -/
-noncomputable def ExternalInsertionDiagram.restrictComponent {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+noncomputable def QuarticDiagram.restrictComponent {S : Finset (Fin N)}
+    (d : QuarticDiagram ExternalLabel InternalLabel E N S)
     (B : d.vertexGraph.componentPartition.parts) :
-    ExternalInsertionDiagram ExternalLabel InternalLabel (d.externalPairCount B) N
+    QuarticDiagram ExternalLabel InternalLabel (d.externalPairCount B) N
       (interactionSector
-        (B : Finset (ExternalInsertionVertex E S))) :=
-  ExternalInsertionDiagram.ofData
+        (B : Finset ((Fin (2 * E) ⊕ ↥S)))) :=
+  QuarticDiagram.ofData
     (fun e => d.externalLabel ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1)
     (fun v => d.vertexLabel ⟨v.1, interactionSector_subset
-      (B : Finset (ExternalInsertionVertex E S)) v.2⟩)
+      (B : Finset ((Fin (2 * E) ⊕ ↥S))) v.2⟩)
     (d.pairing.restrictAlongEquiv _ (d.mem_component_iff_partner B) (d.componentBlockLegEquiv B).symm)
 
 /-- The restricted component pairing partner, transported back to ambient flattened-leg
 coordinates, agrees with the ambient pairing partner. -/
-theorem ExternalInsertionDiagram.componentLegShuffle_restrictComponent_partner
+theorem QuarticDiagram.componentLegShuffle_restrictComponent_partner
     {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (d : QuarticDiagram ExternalLabel InternalLabel E N S)
     (B : d.vertexGraph.componentPartition.parts)
     (p : Fin (2 * (2 * (interactionSector
-      (B : Finset (ExternalInsertionVertex E S))).card + d.externalPairCount B))) :
+      (B : Finset ((Fin (2 * E) ⊕ ↥S)))).card + d.externalPairCount B))) :
     d.componentLegShuffle.slotEquiv ⟨B, (d.restrictComponent B).pairing.partner p⟩ =
       d.pairing.partner (d.componentLegShuffle.slotEquiv ⟨B, p⟩) := by
   change (d.componentBlockLegEquiv B _).1 = d.pairing.partner (d.componentBlockLegEquiv B p).1
-  simpa only [ExternalInsertionDiagram.restrictComponent, ofData_pairing, Equiv.symm_symm] using
+  simpa only [QuarticDiagram.restrictComponent, ofData_pairing, Equiv.symm_symm] using
     d.pairing.restrictAlongEquiv_partner_symm_val _ (d.mem_component_iff_partner B)
       (d.componentBlockLegEquiv B).symm p
 
 /-- The restricted diagram has the induced graph of its ambient component and is connected. -/
-theorem ExternalInsertionDiagram.restrictComponent_preconnected
+theorem QuarticDiagram.restrictComponent_preconnected
     {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (d : QuarticDiagram ExternalLabel InternalLabel E N S)
     (B : d.vertexGraph.componentPartition.parts) :
     (d.restrictComponent B).vertexGraph.Preconnected := by
   classical
   let T := interactionSector B.1
   let vLeft : Fin (2 * d.externalPairCount B) ≃
-      {v : Fin (2 * E) // (Sum.inl v : ExternalInsertionVertex E S) ∈ B.1} :=
+      {v : Fin (2 * E) // (Sum.inl v : (Fin (2 * E) ⊕ ↥S)) ∈ B.1} :=
     (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).toEquiv.trans
       ((Equiv.refl _).subtypeEquiv fun _ => Finset.mem_toLeft)
   let vRight := (componentInteractionEquiv B.1).symm
-  let vEquiv : ExternalInsertionVertex (d.externalPairCount B) T ≃ ↥B.1 :=
+  let vEquiv : (Fin (2 * d.externalPairCount B) ⊕ ↥T) ≃ ↥B.1 :=
     (Equiv.sumCongr vLeft vRight).trans
-      (Equiv.subtypeSum (p := fun v : ExternalInsertionVertex E S => v ∈ B.1)).symm
+      (Equiv.subtypeSum (p := fun v : (Fin (2 * E) ⊕ ↥S) => v ∈ B.1)).symm
   have hv (p : Fin (2 * (2 * T.card + d.externalPairCount B))) :
       (vEquiv ((FiniteIndex.singletonBlockVertex (r := 2)) p)).1 =
         (FiniteIndex.singletonBlockVertex (r := 2)) (d.componentLegShuffle.slotEquiv ⟨B, p⟩) := by
@@ -297,11 +290,11 @@ theorem ExternalInsertionDiagram.restrictComponent_preconnected
         FiniteIndex.singletonBlockVertex_blockIndex]
       rfl
   have iso : (d.restrictComponent B).vertexGraph ≃g
-      d.vertexGraph.induce (↑B.1 : Set (ExternalInsertionVertex E S)) := by
-    simp only [ExternalInsertionDiagram.vertexGraph_eq_ordered,
-      ExternalInsertionDiagram.restrictComponent, ofData_pairing]
+      d.vertexGraph.induce (↑B.1 : Set ((Fin (2 * E) ⊕ ↥S))) := by
+    simp only [QuarticDiagram.vertexGraph_eq_ordered,
+      QuarticDiagram.restrictComponent, ofData_pairing]
     exact d.pairing.vertexGraphRestrictAlongEquivIso
-      (s := (↑B.1 : Set (ExternalInsertionVertex E S))) (FiniteIndex.singletonBlockVertex (r := 2))
+      (s := (↑B.1 : Set ((Fin (2 * E) ⊕ ↥S)))) (FiniteIndex.singletonBlockVertex (r := 2))
       (FiniteIndex.singletonBlockVertex (r := 2)) (d.mem_component_iff_partner B)
       (d.componentBlockLegEquiv B).symm vEquiv (fun p => (hv p).symm)
   obtain ⟨v, -, hvB⟩ := d.vertexGraph.componentPartition.part_surjOn B.2
@@ -309,9 +302,9 @@ theorem ExternalInsertionDiagram.restrictComponent_preconnected
 
 /-- The total ordered inter-component inversion parity of the full component-leg shuffle is exactly
 the parity of the external-only component shuffle. -/
-theorem ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external
+theorem QuarticDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external
     {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (d : QuarticDiagram ExternalLabel InternalLabel E N S)
     (blockOrder :
       d.vertexGraph.componentPartition.parts ≃
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :

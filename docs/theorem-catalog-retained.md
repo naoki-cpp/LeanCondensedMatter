@@ -310,7 +310,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Real.tendsto_integral_radialQuadraticLorentzian_atTop` — For nonzero radial
   scale and positive width, the radial quadratic Lorentzian integral converges as the upper cutoff
   tends to `+∞`.
-- `SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPositionShuffle` —
+- `SecondQuantization.Common.QuarticDiagram.pairingInMixedOrder_partner_componentMixedPositionShuffle` —
   The component-local and ambient mixed partner maps intertwine for arbitrary external arity.
 - `SecondQuantization.Common.continuousDiagonalEvolution_comp_neg` — canonical right-inverse law for the transported finite-dimensional free evolution; it complements the used left-inverse rule and preserves the symmetric evolution API.
 - `SecondQuantization.Common.operatorIntervalIntegral_add` — additive linearity of coefficientwise finite-dimensional operator integration under the explicit matrix-coefficient integrability hypotheses; retain as a reusable integration law.
@@ -328,18 +328,18 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.support_interactionPicture_apply_subset_reachableSupport_succ` —
   Applying an interaction-picture insertion to a vector supported at one reachable order produces
   only configurations reachable at the next order.
-- `SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum` —
+- `SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum` —
   At arbitrary time assignments, if all external vertices are in one component, the signed
   amplitude factors into the standalone external component amplitude and the standalone vacuum
   component amplitudes. Includes the two-external case without a strict-time assumption.
 - `SecondQuantization.Fermionic.annihilate_comp_self` — `cᵢ cᵢ = 0`: the same-mode consequence of
   `{cᵢ, cᵢ} = 0`.
-- `SecondQuantization.Common.ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber` — The finite diagram sum decomposes by the actual external-support slot fibers, with vacuum-free external pieces and complementary quartic vacuum pieces, for arbitrary external arity.
-- `SecondQuantization.Common.ExternalInsertionDiagram.sum_leftSlotSet_standardizedSupportFiber` — Fixed-cardinality external-support fibers can be reindexed by standardized external and vacuum data.
-- `SecondQuantization.Fermionic.externalInsertionAssembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal` — The full Dyson-signed amplitude factors into standalone external-support and zero-external diagrams at arbitrary times.
-- `SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp_eq_atomicProduct` — The stable vertex-order product becomes the ordered atomic product with the fermionic permutation sign, including time ties.
-- `SecondQuantization.Fermionic.sum_fixedExternalInsertionWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation` — Pointwise free-Gibbs pairing expansion at fixed external labels, before any Dyson factor or time integration.
-- `SecondQuantization.Fermionic.externalInsertionVertexDysonCoefficient_eq_externalInsertionDysonCoefficient` — At zero chemical potential the full vertex-operator coefficient equals the finite integrated Wick-diagram coefficient, without assuming continuity across time-ordering chambers.
+- `SecondQuantization.Common.QuarticDiagram.sum_eq_sum_externalSupportFiber` — The finite diagram sum decomposes by the actual external-support slot fibers, with vacuum-free external pieces and complementary quartic vacuum pieces, for arbitrary external arity.
+- `SecondQuantization.Common.QuarticDiagram.sum_leftSlotSet_standardizedSupportFiber` — Fixed-cardinality external-support fibers can be reindexed by standardized external and vacuum data.
+- `SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal` — The full Dyson-signed amplitude factors into standalone external-support and zero-external diagrams at arbitrary times.
+- `SecondQuantization.Fermionic.sourceVertexProduct_eq_atomicProduct` — The stable vertex-order product becomes the ordered atomic product with the fermionic permutation sign, including time ties.
+- `SecondQuantization.Fermionic.sum_fixedQuarticWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation` — Pointwise free-Gibbs pairing expansion at fixed external labels, before any Dyson factor or time integration.
+- `SecondQuantization.Fermionic.sourceVertexDysonCoefficient_eq_sourceDysonCoefficient` — At zero chemical potential the full vertex-operator coefficient equals the finite integrated Wick-diagram coefficient, without assuming continuity across time-ordering chambers.
 - `LinearMap.bondOperator_swap` — canonical
   orientation-reversal law for the one-particle bond-current operator.
 - `LinearMap.lie_matrixUnit_self` —
@@ -355,7 +355,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `ContinuousLinearMap.IsTraceClass.traceNorm_nonneg` — Canonical nonnegativity of the trace norm of a general trace-class operator. Although its proof reuses Hilbert–Schmidt norm-square, the trace-norm invariant deserves its own operator-facing API.
 - `ContinuousLinearMap.innerHS_eq_of_isHilbertSchmidt` — Hilbert-basis independence of the Hilbert–Schmidt inner product, independently meaningful even when its current consumer is the private basis-independence proof for trace.
 - `LinearPMap.mem_compOnNaturalDomain_domain_iff` — Canonical operator-product domain-membership statement. It exposes the standard product domain directly through the composition, without an independent domain definition.
-- `SecondQuantization.Common.ExternalInsertionDiagram.restrictComponent_preconnected` — Coordinate-independent connectedness of the restricted component graph, including pure-vacuum components.
+- `SecondQuantization.Common.QuarticDiagram.restrictComponent_preconnected` — Coordinate-independent connectedness of the restricted component graph, including pure-vacuum components.
 - `ContinuousLinearMap.IsTraceClass.norm_trace_le_traceNorm` — Fundamental trace-ideal inequality `‖Tr T‖ ≤ ‖T‖₁`, valid for general trace-class bounded operators; retain as an independently useful analytic bound.
 - `ContinuousLinearMap.IsTraceClass.traceNorm_comp_right_le` — The trace norm is bounded under composition with an arbitrary bounded right factor; this is the trace-ideal inequality rather than a consumer-specific estimate.
 - `LinearPMap.compOnNaturalDomain_apply` — Canonical evaluation rule for partial-map composition on its natural domain. The equation expresses the public composition API even when its proof is definitional.
@@ -368,8 +368,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.matrixCoeff_annihilate` — Occupation-basis matrix-element formula, including the fermionic sign and the removal-support condition; the matrix-coefficient presentation is a physical operator API.
 - `SecondQuantization.Fermionic.matrixCoeff_create` — Occupation-basis matrix-element formula for fermionic creation, including its Pauli-exclusion branch and sign; retain alongside the annihilation formula.
 - `QuantumTheory.Transport.continuous_resolvent_spectralParameterOfRegulator_energy` — Continuity of the self-adjoint resolvent along the real-energy axis at fixed nonzero signed regulator, a reusable spectral regularity result.
-- `SecondQuantization.Fermionic.ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components` — Fermionic pairing-level factorization of the relative shuffle sign and mixed contraction values into the external-component sign and component products, without conflating it with the full amplitude.
-- `SecondQuantization.Common.ExternalInsertionDiagram.relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components` — Permutation-sign factorization relating the relative shuffle, global mixed-time order, and component-local orders; retain as the independent sign bridge.
+- `SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components` — Fermionic pairing-level factorization of the relative shuffle sign and mixed contraction values into the external-component sign and component products, without conflating it with the full amplitude.
+- `SecondQuantization.Common.QuarticDiagram.relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components` — Permutation-sign factorization relating the relative shuffle, global mixed-time order, and component-local orders; retain as the independent sign bridge.
 - `PowerSeries.coeff_one_logOf` — The first coefficient of the formal logarithm of a normalized complex power series equals its first original coefficient; retain as a general power-series identity.
 - `Combinatorics.PairingOn.isSplit_inr` — intrinsic closure of the right part of a split pairing, derived from the left-closure definition and the involutive partner map; retain this symmetric mathematical consequence as an independently usable split-pairing fact.
 - `Combinatorics.singleCycleContribution_univ_eq_sum_isCycleOn` — intrinsic finite-permutation formula identifying the connected contribution on the full index set with the sum over full cycles. Retain the combinatorial identity independently of its current private assignment-to-trace bridge.
@@ -501,10 +501,10 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.finiteContinuousOperator_dysonCoeff_eq_coeff` — finite-configuration bridge between algebraic Fock Dyson coefficients and the generic continuous-operator Dyson coefficients; retain the comparison rather than conflating the two constructions.
 - `SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_create` — orthonormal-basis adjointness of the finite-Hilbert realizations of creation and annihilation, a substantive operator-theoretic endpoint used by the isometry construction.
 
-- `SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPairEquiv_apply` — Canonical evaluation of the general component-local normalized-pair equivalence into the ambient mixed pairing.
+- `SecondQuantization.Common.QuarticDiagram.componentMixedPairEquiv_apply` — Canonical evaluation of the general component-local normalized-pair equivalence into the ambient mixed pairing.
 
-- `SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_vertexWeight` — Statistics-independent, commutative-monoid factorization of interaction-vertex weights across the external and vacuum sectors; the Dyson-sign identity builds on this more general result.
-- `SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_pairing` — Canonical `@[simp]` computation rule exposing the binary pairing assembled from the external and vacuum sectors, rather than a disposable proof-only forwarding lemma.
+- `SecondQuantization.Common.QuarticDiagram.assembleExternalVacuum_vertexWeight` — Statistics-independent, commutative-monoid factorization of interaction-vertex weights across the external and vacuum sectors; the Dyson-sign identity builds on this more general result.
+- `SecondQuantization.Common.QuarticDiagram.assembleExternalVacuum_pairing` — Canonical `@[simp]` computation rule exposing the binary pairing assembled from the external and vacuum sectors, rather than a disposable proof-only forwarding lemma.
 
 - `AddAction.exists_finite_orbit_representatives` — Finite orbit quotient implies a finite orbit-covering set without assuming a free action; the existence statement is strictly more general than the unique normal-form result.
 - `AddAction.exists_finite_orbit_normal_form` — Free additive actions with finite orbit quotient admit unique group-element/representative decompositions; this is the general mathematical endpoint for lattice/motif normal forms.
@@ -659,10 +659,10 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_fermion` — Exposes the fermionic crossing sign for the grand-canonical Gibbs pairing sum.
 - `SecondQuantization.Common.BlochDeDominicis.four_position_pairings_and_weights` — Checks exhaustiveness and the adjacent, crossing and nested weights (1, ζ, 1) in the four-point formula.
 - `SecondQuantization.Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq` — Reduces statistics phases modulo two in Gibbs recursion, in particular from 2m + 1 to 1.
-- `SecondQuantization.Common.ExternalInsertion.blockLegEmbedding_strictMono` — Strict monotonicity of the full flattened Wick-leg embedding fixes the canonical order of both sources and quartic legs, not just the sources.
-- `SecondQuantization.Common.ExternalInsertion.componentPartition_assembleDiagram` — Identifies the actual graph component partition of assembled connected diagrams with the assigned vertex partition, enabling recovery of blocks from connectivity.
-- `SecondQuantization.Common.ExternalInsertion.legEquiv_symm_externalLeg` — The inverse leg equivalence embeds a local external leg at its canonical ambient source index, independently of quartic-vertex coordinates.
-- `SecondQuantization.Common.ExternalInsertion.legEquiv_symm_interactionLeg` — The inverse leg equivalence transports the interaction vertex while preserving its Fin 4 slot, distinguishing vertex relabeling from leg permutation.
+- `SecondQuantization.Common.ComponentAssembly.blockLegEmbedding_strictMono` — Strict monotonicity of the full flattened Wick-leg embedding fixes the canonical order of both sources and quartic legs, not just the sources.
+- `SecondQuantization.Common.ComponentAssembly.componentPartition_assembleDiagram` — Identifies the actual graph component partition of assembled connected diagrams with the assigned vertex partition, enabling recovery of blocks from connectivity.
+- `Combinatorics.FiniteIndex.singletonBlockFamilyEquiv_singletonIndex` — The source equivalence sends each singleton leg to its prescribed block and local index.
+- `Combinatorics.FiniteIndex.singletonBlockFamilyEquiv_blockIndex` — Relabeling a vertex preserves the incident leg’s slot for any block width 2r, including quartic interactions.
 - `SecondQuantization.Common.grandCanonicalEnergy_vacuum` — The vacuum simp rule normalizes the grand-canonical generator without unfolding particle number.
 - `SecondQuantization.Common.grandCanonicalGibbsDensityOperator_shift_invariant` — The normalized full-Fock state is independent of a common energy and chemical-potential shift under explicit summability.
 - `SecondQuantization.Common.grandCanonicalGibbsSummable_shift_iff` — The equivalence transports the existence hypothesis required to construct the shifted Gibbs state.
@@ -860,8 +860,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_partitionSum` — Subtracting the product of one-observable moments removes the separated partition rather than imposing full four-field connectivity.
 - `SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum` — The finite positive-time transition sum separates the occupied initial mode from the unoccupied final mode before Fourier integration.
 - `SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt` — The strictly ordered connected free bubble fixes the overall minus sign and the opposite orientations of the two propagators.
-- `SecondQuantization.Fermionic.connectedExternalInsertionDysonCoefficient_eq_topPartitionFiber` — Selects the top partition in the vacuum-free Wick sum, including the empty external sector without asserting a one-block cumulant.
-- `SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp_eq_pairedObservableProduct` — Stable block order makes exchange of the two even events sign-free, including at coincident times.
+- `SecondQuantization.Fermionic.connectedSourceDysonCoefficient_eq_topPartitionFiber` — Selects the top partition in the vacuum-free Wick sum, including the empty external sector without asserting a one-block cumulant.
+- `SecondQuantization.Fermionic.sourceVertexProduct_eq_pairedObservableProduct` — Stable block order makes exchange of the two even events sign-free, including at coincident times.
 - `SecondQuantization.Fermionic.externalPartitionOrderSign_eq_of_blockOrder` — Even source blocks make the regrouping parity independent of block order on an arbitrary external subset.
 - `SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree` — Identifies the partition source sign with the physical graph sign for vacuum-free Wick diagrams by matching occupied external slots.
 - `SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_separated` — Order separation together with even block sizes forces positive source sign; interleaved even blocks need not have positive sign.
@@ -1127,7 +1127,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.hasSum_grandCanonicalGibbsDensityOperator_totalNumber_diagonal` — The diagonal matrix elements of the Gibbs density composed with the unbounded total-number operator converge to the real spectral number expectation under free Gibbs summability.
 - `SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationConjugate_dGamma_eq_bilinearObservableInsertion` — Identifies free imaginary-time conjugation of the one-body lift with the finite ordered-basis bilinear insertion, without assuming that the kernel is Hermitian.
 - `SecondQuantization.Fermionic.integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode` — The free bilinear Matsubara bubble at periodic frequency splits into the regular complex-energy response and a zero-frequency equal-energy covariance, retaining off-diagonal degenerate transitions.
-- `SecondQuantization.Fermionic.partitionFunctionNormalizedExternalInsertionDysonSeries_eq_vacuumFreeExternalInsertionDysonSeries` — Dividing the finite quartic Dyson series by its normalized partition series removes pure-vacuum components for an arbitrary even external family at β ≥ 0; external components need not be mutually connected.
+- `SecondQuantization.Fermionic.partitionFunctionNormalizedSourceDysonSeries_eq_vacuumFreeSourceDysonSeries` — Dividing the finite quartic Dyson series by its normalized partition series removes pure-vacuum components for an arbitrary even external family at β ≥ 0; external components need not be mutually connected.
 - `SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation` — Finite-mode Gibbs expectation functionals converge in dual norm on a fixed completed Fock space under Boltzmann summability, uniformly on the operator unit ball rather than merely pointwise.
 - `SecondQuantization.Fermionic.symmetricTimeOrderedProduct_bilinearObservableInsertion_eq_four_fields` — Even bilinear vertices exchange with positive parity at distinct times and obey the symmetric tie convention at equal time, while preserving the order inside each vertex.
 - `SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate` — The totalized free-boson trace ratio rotates one concrete ladder field with the Gibbs energy shift εᵢ−μ; this algebraic KMS identity does not assert summability of arbitrary observables.

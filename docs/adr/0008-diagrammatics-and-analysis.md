@@ -10,8 +10,10 @@ Ordering and reindexing are semantic data whenever they determine crossing signs
 
 Combinatorial factorization alone establishes neither a physical amplitude nor convergence, evaluation, or a higher-point linked-cluster theorem. Those require separate consumer bridges and hypotheses. Permutation connected-cycle algebra is statistics-independent, while grand-partition constructions and the analytic obligations of Bose/Fermi occupation spaces belong in second quantization. Formal identities imply neither evaluation at `t = 1` nor convergence; bosonic convergence and fermionic finite-mode partition formulas remain statistics-specific endpoints.
 
-Keep arbitrary-external-insertion diagrams separate from the mature two-point representation.
-Shared combinatorics does not justify changing their definitional normal forms; introduce a
-representation bridge only for a concrete consumer.
+Use the same quartic diagram data for two external legs and for general even external
+arity. Keep the two-point Dyson and 1PI endpoints in `TwoPoint` and the signed
+subset moment and cumulant identities in `LinkedCluster.SourceCumulants`. The
+generic event order knows neither arity nor statistics; quartic leg order and
+multilinear vertex products are separate Common consumers.
 
-Evidence: [connected-decomposition mathematics](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/ConnectedDecomposition.lean), [generic external-insertion diagrams](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/Core/Diagram.lean), [general one-particle irreducibility](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/Core/Diagram.lean), [diagrammatics architecture](../architecture/second-quantization.md), [layer graph](../../scripts/architecture/second_quantization.json), and [analytic linked-cluster endpoint](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/Analytic.lean).
+Evidence: [connected-decomposition mathematics](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/ConnectedDecomposition.lean), [stable finite event order](../../LeanCondensedMatter/Math/Combinatorics/Order/StableEvents.lean), [quartic diagram data and 1PI predicate](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/QuarticDiagram.lean), [time-ordered vertex products](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VertexProduct.lean), and [analytic linked-cluster endpoint](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/Analytic.lean).

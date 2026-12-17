@@ -3,28 +3,25 @@ import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalCompo
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.QuarticDiagram
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
 import Mathlib.Data.Set.PowersetCard
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Logic.Equiv.Basic
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram
 import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
 
 set_option linter.style.header false
 
 /-!
-# Vacuum component decomposition and support fibers
+# External support and vacuum components
 
-Split an external-insertion diagram into the components meeting external vertices
-and the complementary vacuum diagram. Pairings respect this partition, the two
-pieces reconstruct the original diagram, and reachability is preserved within
-both sides. The external-bearing piece has no vacuum components, but need not
-be fully connected. This is the combinatorial boundary for vacuum-bubble
-cancellation in normalized correlators; see David Tong, *Quantum Field Theory*,
-§3.7.1, Eq. (3.304) (https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S3.html).
-Fixing the support subset yields a fiber equivalence with the vacuum-free external
-piece and an arbitrary quartic complement; finite sums use this same equivalence.
+Split a diagram into the components meeting external vertices and the
+complementary quartic vacuum diagram. The two pieces reconstruct exactly the
+original pairing and preserve reachability within each side. The supported
+piece is vacuum-free, not necessarily connected. This decomposition is the
+combinatorial boundary for vacuum-bubble cancellation in normalized correlators
+(Tong, [*Quantum Field Theory*](https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S3.html),
+§3.7.1, Eq. 3.304).
 -/
 
 namespace SecondQuantization
@@ -38,7 +35,7 @@ variable {ExternalLabel InternalLabel : Type*} {E N : ℕ}
 
 /-- The ambient external-insertion legs presented as the legs of `T`, including every external
 leg, together with the quartic legs of `S \ T`. -/
-noncomputable def externalInsertionSupportLegEquiv
+noncomputable def supportLegEquiv
     {S T : Finset (Fin N)} (h : T ⊆ S) :
     Fin (2 * (2 * T.card + E)) ⊕ (Σ _ : ↥(S \ T), Fin 4) ≃ Fin (2 * (2 * S.card + E)) :=
   (Equiv.sumCongr (FiniteIndex.singletonBlockEquiv (r := 2) E T)
@@ -51,88 +48,88 @@ noncomputable def externalInsertionSupportLegEquiv
 
 /-- External legs land on the left side unchanged. -/
 @[simp]
-theorem externalInsertionSupportLegEquiv_external
+theorem supportLegEquiv_external
     {S T : Finset (Fin N)} (h : T ⊆ S) (e : Fin (2 * E)) :
-    externalInsertionSupportLegEquiv (E := E) h
+    supportLegEquiv (E := E) h
         (Sum.inl ((FiniteIndex.singletonBlockEquiv (r := 2) E T).symm (Sum.inl e))) =
       (FiniteIndex.singletonBlockEquiv (r := 2) E S).symm (Sum.inl e) := by
-  simp [externalInsertionSupportLegEquiv]
+  simp [supportLegEquiv]
 
 /-- A left interaction leg lands on the corresponding ambient interaction leg. -/
 @[simp]
-theorem externalInsertionSupportLegEquiv_left_interaction
+theorem supportLegEquiv_left_interaction
     {S T : Finset (Fin N)} (h : T ⊆ S)
     (v : ↥T) (l : Fin 4) :
-    externalInsertionSupportLegEquiv (E := E) h
+    supportLegEquiv (E := E) h
         (Sum.inl ((FiniteIndex.singletonBlockEquiv (r := 2) E T).symm (Sum.inr (v, l)))) =
       (FiniteIndex.singletonBlockEquiv (r := 2) E S).symm
         (Sum.inr (⟨v.1, h v.2⟩, l)) := by
-  simp [externalInsertionSupportLegEquiv]
+  simp [supportLegEquiv]
 
 /-- A right quartic leg lands on the ambient leg with the same vertex and local index. -/
 @[simp]
-theorem externalInsertionSupportLegEquiv_right_interaction
+theorem supportLegEquiv_right_interaction
     {S T : Finset (Fin N)} (h : T ⊆ S)
     (v : ↥(S \ T)) (l : Fin 4) :
-    externalInsertionSupportLegEquiv (E := E) h (Sum.inr ⟨v, l⟩) =
+    supportLegEquiv (E := E) h (Sum.inr ⟨v, l⟩) =
       FiniteIndex.blockIndex (r := 2) (E := E)
         ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩ l := by
-  simp [externalInsertionSupportLegEquiv, FiniteIndex.blockIndex]
+  simp [supportLegEquiv, FiniteIndex.blockIndex]
 
 /-- Reconstruct an external-insertion diagram from an external-bearing piece and a quartic
 complementary piece. -/
-noncomputable def ExternalInsertionDiagram.assembleExternalVacuum
+noncomputable def QuarticDiagram.assembleExternalVacuum
     {S T : Finset (Fin N)} (h : T ⊆ S)
-    (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
+    (ext : QuarticDiagram ExternalLabel InternalLabel E N T)
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)) :
-    ExternalInsertionDiagram ExternalLabel InternalLabel E N S :=
-  ExternalInsertionDiagram.ofData ext.externalLabel
+    QuarticDiagram ExternalLabel InternalLabel E N S :=
+  QuarticDiagram.ofData ext.externalLabel
     (Sum.elim ext.vertexLabel vac.vertexLabel ∘ (subsetSumSdiffEquiv h).symm)
-    (PairingOn.ofSplit (externalInsertionSupportLegEquiv (E := E) h)
+    (PairingOn.ofSplit (supportLegEquiv (E := E) h)
       ext.pairing vac.pairing)
 
 @[simp]
-theorem ExternalInsertionDiagram.assembleExternalVacuum_pairing
+theorem QuarticDiagram.assembleExternalVacuum_pairing
     {S T : Finset (Fin N)} (h : T ⊆ S)
-    (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
+    (ext : QuarticDiagram ExternalLabel InternalLabel E N T)
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)) :
-    (ExternalInsertionDiagram.assembleExternalVacuum h ext vac).pairing =
-      PairingOn.ofSplit (externalInsertionSupportLegEquiv (E := E) h)
+    (QuarticDiagram.assembleExternalVacuum h ext vac).pairing =
+      PairingOn.ofSplit (supportLegEquiv (E := E) h)
         ext.pairing vac.pairing :=
-  ExternalInsertionDiagram.ofData_pairing _ _ _
+  QuarticDiagram.ofData_pairing _ _ _
 
-theorem ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_mem
+theorem QuarticDiagram.assembleExternalVacuum_vertexLabel_of_mem
     {S T : Finset (Fin N)} (h : T ⊆ S)
-    (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
+    (ext : QuarticDiagram ExternalLabel InternalLabel E N T)
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))
     (v : ↥S) (hv : (v : Fin N) ∈ T) :
-    (ExternalInsertionDiagram.assembleExternalVacuum h ext vac).vertexLabel v =
+    (QuarticDiagram.assembleExternalVacuum h ext vac).vertexLabel v =
       ext.vertexLabel ⟨v, hv⟩ := by
   exact congrArg (Sum.elim ext.vertexLabel vac.vertexLabel)
     ((subsetSumSdiffEquiv h).symm_apply_apply (Sum.inl ⟨v.1, hv⟩))
 
-theorem ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_not_mem
+theorem QuarticDiagram.assembleExternalVacuum_vertexLabel_of_not_mem
     {S T : Finset (Fin N)} (h : T ⊆ S)
-    (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
+    (ext : QuarticDiagram ExternalLabel InternalLabel E N T)
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))
     (v : ↥S) (hv : (v : Fin N) ∉ T) :
-    (ExternalInsertionDiagram.assembleExternalVacuum h ext vac).vertexLabel v =
+    (QuarticDiagram.assembleExternalVacuum h ext vac).vertexLabel v =
       vac.vertexLabel ⟨v, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩ := by
   exact congrArg (Sum.elim ext.vertexLabel vac.vertexLabel)
     ((subsetSumSdiffEquiv h).symm_apply_apply (Sum.inr ⟨v.1, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩))
 
 /-- Reassembling disjoint external-support and vacuum diagrams multiplies their local
 interaction-vertex weights, independently of the pairings or particle statistics. -/
-theorem ExternalInsertionDiagram.assembleExternalVacuum_vertexWeight
+theorem QuarticDiagram.assembleExternalVacuum_vertexWeight
     {M : Type*} [CommMonoid M]
     {S T : Finset (Fin N)} (h : T ⊆ S)
-    (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
+    (ext : QuarticDiagram ExternalLabel InternalLabel E N T)
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))
     (w : InternalLabel → M) :
-    (ExternalInsertionDiagram.assembleExternalVacuum h ext vac).vertexWeight w =
+    (QuarticDiagram.assembleExternalVacuum h ext vac).vertexWeight w =
       ext.vertexWeight w * vac.vertexWeight w := by
   classical
-  unfold ExternalInsertionDiagram.vertexWeight VertexDiagram.vertexWeight
+  unfold QuarticDiagram.vertexWeight VertexDiagram.vertexWeight
   change (∏ v : ↥S, w (Sum.elim ext.vertexLabel vac.vertexLabel
       ((subsetSumSdiffEquiv h).symm v))) = _
   rw [← Equiv.prod_comp (subsetSumSdiffEquiv h)]
@@ -142,7 +139,7 @@ variable {S T : Finset (Fin N)}
 
 /-- The external-bearing and vacuum vertex sectors partition the ambient vertices. -/
 private noncomputable def supportVertexEquiv (h : T ⊆ S) :
-    (ExternalInsertionVertex E T ⊕ ↥(S \ T)) ≃ ExternalInsertionVertex E S :=
+    ((Fin (2 * E) ⊕ ↥T) ⊕ ↥(S \ T)) ≃ (Fin (2 * E) ⊕ ↥S) :=
   (Equiv.sumAssoc (Fin (2 * E)) ↥T ↥(S \ T)).trans
     (Equiv.sumCongr (Equiv.refl (Fin (2 * E))) (subsetSumSdiffEquiv h))
 
@@ -150,36 +147,36 @@ private noncomputable def supportVertexEquiv (h : T ⊆ S) :
 private theorem supportVertex_of_left_leg (h : T ⊆ S)
     (i : Fin (2 * (2 * T.card + E))) :
     (FiniteIndex.singletonBlockVertex (r := 2))
-        (externalInsertionSupportLegEquiv (E := E) h (Sum.inl i)) =
+        (supportLegEquiv (E := E) h (Sum.inl i)) =
       supportVertexEquiv h (Sum.inl ((FiniteIndex.singletonBlockVertex (r := 2)) i)) := by
   cases i using FiniteIndex.singletonBlock_cases (r := 2) (S := T) (E := E) <;>
     simp [FiniteIndex.singletonIndex, FiniteIndex.blockIndex,
-      FiniteIndex.singletonBlockVertex, supportVertexEquiv, externalInsertionSupportLegEquiv]
+      FiniteIndex.singletonBlockVertex, supportVertexEquiv, supportLegEquiv]
 
 /-- Right legs retain their incident vertices under the dependent splitting. -/
 private theorem supportVertex_of_right_leg (h : T ⊆ S)
     (i : Σ _ : ↥(S \ T), Fin 4) :
     (FiniteIndex.singletonBlockVertex (r := 2))
-        (externalInsertionSupportLegEquiv (E := E) h (Sum.inr i)) =
+        (supportLegEquiv (E := E) h (Sum.inr i)) =
       supportVertexEquiv (E := E) h (Sum.inr i.1) := by
   rcases i with ⟨v, l⟩
-  rw [externalInsertionSupportLegEquiv_right_interaction]
+  rw [supportLegEquiv_right_interaction]
   exact FiniteIndex.singletonBlockVertex_blockIndex (r := 2) (E := E) (S := S) _ l
 
 /-- The canonical external-support partition is respected by the ambient pairing. -/
-private theorem ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
+private theorem QuarticDiagram.pairing_isSplit_externallySupportedInteractionPart
+    (d : QuarticDiagram ExternalLabel InternalLabel E N S) :
     d.pairing.IsSplit
-      (externalInsertionSupportLegEquiv (E := E)
+      (supportLegEquiv (E := E)
         (externallySupportedInteractionPart_subset d.vertexGraph)) := by
   classical
   let U := externallySupportedInteractionPart d.vertexGraph
   let hU : U ⊆ S := externallySupportedInteractionPart_subset d.vertexGraph
   apply d.pairing.isSplit_of_vertex_reachable_closed
-    (FiniteIndex.singletonBlockVertex (r := 2) (E := E)) (externalInsertionSupportLegEquiv (E := E) hU)
+    (FiniteIndex.singletonBlockVertex (r := 2) (E := E)) (supportLegEquiv (E := E) hU)
     (fun v => ∃ e : Fin (2 * E), d.vertexGraph.Reachable (.inl e) v)
     (fun _ _ ⟨e, he⟩ h => ⟨e, he.trans (by rwa [d.vertexGraph_eq_ordered])⟩)
-  let split := externalInsertionSupportLegEquiv (E := E) hU
+  let split := supportLegEquiv (E := E) hU
   intro leg
   obtain ⟨x, rfl⟩ := split.surjective leg
   rcases x with i | ⟨v, l⟩
@@ -198,26 +195,26 @@ private theorem ExternalInsertionDiagram.pairing_isSplit_externallySupportedInte
 /-- A split external-insertion diagram has the disjoint sum of its external-bearing
 and vacuum vertex graphs. -/
 private noncomputable def supportVertexGraphIso (h : T ⊆ S)
-    (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
+    (ext : QuarticDiagram ExternalLabel InternalLabel E N T)
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)) :
     (ext.vertexGraph ⊕g vac.vertexGraph) ≃g
-      (ExternalInsertionDiagram.assembleExternalVacuum h ext vac).vertexGraph where
+      (QuarticDiagram.assembleExternalVacuum h ext vac).vertexGraph where
   toEquiv := supportVertexEquiv h
   map_rel_iff' := by
     intro u v
-    simp only [ExternalInsertionDiagram.vertexGraph_eq_ordered, ExternalInsertionDiagram.assembleExternalVacuum_pairing]
-    exact (PairingOn.vertexGraphOfSplitIso (externalInsertionSupportLegEquiv (E := E) h)
+    simp only [QuarticDiagram.vertexGraph_eq_ordered, QuarticDiagram.assembleExternalVacuum_pairing]
+    exact (PairingOn.vertexGraphOfSplitIso (supportLegEquiv (E := E) h)
       ext.pairing vac.pairing (FiniteIndex.singletonBlockVertex (r := 2) (E := E) (S := T)) Sigma.fst
       (supportVertexEquiv h) (FiniteIndex.singletonBlockVertex (r := 2) (E := E) (S := S))
       (supportVertex_of_left_leg h) (supportVertex_of_right_leg h)).map_rel_iff'
 
 /-- Assembly preserves exactly the interaction slots of the external piece that
 are connected to external vertices, independently of its vacuum-freeness. -/
-private theorem ExternalInsertionDiagram.externallySupportedInteractionPart_assembleExternalVacuum
+private theorem QuarticDiagram.externallySupportedInteractionPart_assembleExternalVacuum
     (h : T ⊆ S)
-    (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
+    (ext : QuarticDiagram ExternalLabel InternalLabel E N T)
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)) :
-    externallySupportedInteractionPart (ExternalInsertionDiagram.assembleExternalVacuum h ext vac).vertexGraph =
+    externallySupportedInteractionPart (QuarticDiagram.assembleExternalVacuum h ext vac).vertexGraph =
       externallySupportedInteractionPart ext.vertexGraph := by
   classical
   let φ := supportVertexGraphIso h ext vac
@@ -244,12 +241,12 @@ private theorem ExternalInsertionDiagram.externallySupportedInteractionPart_asse
 
 /-- Split labels and pairings independently, before imposing the support condition.
 A split alone does not rule out vacuum bubbles on the left. -/
-private noncomputable def ExternalInsertionDiagram.splitDataEquiv (h : T ⊆ S) :
-    {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S //
-      d.pairing.IsSplit (externalInsertionSupportLegEquiv (E := E) h)} ≃
-      ExternalInsertionDiagram ExternalLabel InternalLabel E N T ×
+private noncomputable def QuarticDiagram.splitDataEquiv (h : T ⊆ S) :
+    {d : QuarticDiagram ExternalLabel InternalLabel E N S //
+      d.pairing.IsSplit (supportLegEquiv (E := E) h)} ≃
+      QuarticDiagram ExternalLabel InternalLabel E N T ×
         VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T) := by
-  let legs := externalInsertionSupportLegEquiv (E := E) h
+  let legs := supportLegEquiv (E := E) h
   let vertices := ((subsetSumSdiffEquiv h).symm.arrowCongr (Equiv.refl InternalLabel)).trans
     (Equiv.sumArrowEquivProdArrow _ _ _)
   let labels := (Equiv.prodCongr (Equiv.refl (Fin (2 * E) → ExternalLabel)) vertices).trans
@@ -257,39 +254,39 @@ private noncomputable def ExternalInsertionDiagram.splitDataEquiv (h : T ⊆ S) 
   let vacuum : VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T) ≃
       (↥(S \ T) → InternalLabel) × PairingOn (Σ _ : ↥(S \ T), Fin 4) :=
     VertexDiagram.equivSigma.trans (Equiv.sigmaEquivProd _ _)
-  refine (Equiv.subtypeEquiv (ExternalInsertionDiagram.equivData.trans (Equiv.prodComm _ _))
+  refine (Equiv.subtypeEquiv (QuarticDiagram.equivData.trans (Equiv.prodComm _ _))
     (q := fun x => x.1.IsSplit legs) (fun _ => Iff.rfl)).trans ?_
   exact Equiv.prodSubtypeFstEquivSubtypeProd.trans <|
     (Equiv.prodComm _ _).trans <|
     (Equiv.prodCongr labels (PairingOn.splitEquiv legs)).trans <|
     (Equiv.prodProdProdComm _ _ _ _).trans
-      (Equiv.prodCongr ExternalInsertionDiagram.equivData.symm vacuum.symm)
+      (Equiv.prodCongr QuarticDiagram.equivData.symm vacuum.symm)
 
 /-- Fiber over a chosen externally supported interaction-slot subset.
 
 The inverse assembles the two diagrams without joining their pairings. Vacuum-freeness of the
 external piece ensures that no supported slot is lost upon reassembly. -/
-noncomputable def ExternalInsertionDiagram.externalSupportFiberEquiv
+noncomputable def QuarticDiagram.externalSupportFiberEquiv
     (h : T ⊆ S) :
-    {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S //
+    {d : QuarticDiagram ExternalLabel InternalLabel E N S //
       (externallySupportedInteractionPart d.vertexGraph) = T} ≃
-      {ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T //
+      {ext : QuarticDiagram ExternalLabel InternalLabel E N T //
         HasNoVacuumComponent ext.vertexGraph} ×
         Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T) := by
   refine (Equiv.subtypeSubtypeEquivSubtype
-    (p := fun d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S =>
-      d.pairing.IsSplit (externalInsertionSupportLegEquiv (E := E) h)) ?_).symm.trans ?_
+    (p := fun d : QuarticDiagram ExternalLabel InternalLabel E N S =>
+      d.pairing.IsSplit (supportLegEquiv (E := E) h)) ?_).symm.trans ?_
   · intro d hd
     subst T
     exact d.pairing_isSplit_externallySupportedInteractionPart
   refine Equiv.trans ?_ Equiv.prodSubtypeFstEquivSubtypeProd
   symm
-  apply Equiv.subtypeEquiv (ExternalInsertionDiagram.splitDataEquiv h).symm
+  apply Equiv.subtypeEquiv (QuarticDiagram.splitDataEquiv h).symm
   intro p
   change HasNoVacuumComponent p.1.vertexGraph ↔
     externallySupportedInteractionPart
-      (ExternalInsertionDiagram.assembleExternalVacuum h p.1 p.2).vertexGraph = T
-  rw [ExternalInsertionDiagram.externallySupportedInteractionPart_assembleExternalVacuum,
+      (QuarticDiagram.assembleExternalVacuum h p.1 p.2).vertexGraph = T
+  rw [QuarticDiagram.externallySupportedInteractionPart_assembleExternalVacuum,
     hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq]
 
 /-! ## Finite sums over support fibers -/
@@ -300,45 +297,45 @@ supported interaction slots and the corresponding vacuum-free / quartic diagram 
 
 The supported slot subsets are indexed by a subtype rather than a dependent `Sigma`
 equivalence, so each fiber can be reindexed independently. -/
-theorem ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber
+theorem QuarticDiagram.sum_eq_sum_externalSupportFiber
     [Fintype ExternalLabel] [Fintype InternalLabel]
     (S : Finset (Fin N)) {M : Type*} [AddCommMonoid M]
-    (F : ExternalInsertionDiagram ExternalLabel InternalLabel E N S → M) :
-    (∑ d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S, F d) =
+    (F : QuarticDiagram ExternalLabel InternalLabel E N S → M) :
+    (∑ d : QuarticDiagram ExternalLabel InternalLabel E N S, F d) =
       ∑ T : {T : Finset (Fin N) // T ⊆ S},
-        ∑ p : {ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T.1 //
+        ∑ p : {ext : QuarticDiagram ExternalLabel InternalLabel E N T.1 //
             HasNoVacuumComponent ext.vertexGraph} ×
               Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T.1),
-          F ((ExternalInsertionDiagram.externalSupportFiberEquiv T.2).symm p).1 := by
+          F ((QuarticDiagram.externalSupportFiberEquiv T.2).symm p).1 := by
   classical
-  let g (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
+  let g (d : QuarticDiagram ExternalLabel InternalLabel E N S) :
       {T : Finset (Fin N) // T ⊆ S} :=
     ⟨(externallySupportedInteractionPart d.vertexGraph), (externallySupportedInteractionPart_subset d.vertexGraph)⟩
   rw [← Fintype.sum_fiberwise g F]
   refine Finset.sum_congr rfl fun T _ => ?_
-  let e : {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S //
+  let e : {d : QuarticDiagram ExternalLabel InternalLabel E N S //
         (externallySupportedInteractionPart d.vertexGraph) = T.1} ≃ {d // g d = T} :=
     (Equiv.refl _).subtypeEquiv (fun d => by
       change (externallySupportedInteractionPart d.vertexGraph) = T.1 ↔ g d = T
       exact ⟨fun h => Subtype.ext h, fun h => congrArg (fun t => t.1) h⟩)
   exact (Equiv.sum_comp
-    ((ExternalInsertionDiagram.externalSupportFiberEquiv T.2).symm.trans e)
+    ((QuarticDiagram.externalSupportFiberEquiv T.2).symm.trans e)
     (fun d => F d.1)).symm
 
 /-- Standardize both halves of a shuffle fiber: vacuum-free external insertions and
 ordered quartic vacuum data. The vacuum complement uses the canonical quartic API. -/
-noncomputable def ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
+noncomputable def QuarticDiagram.standardizedSupportFiberDataEquiv
     {m k : ℕ} (shuffle : SlotShuffle m k) :
-    ({ext : ExternalInsertionDiagram ExternalLabel InternalLabel E (m + k)
+    ({ext : QuarticDiagram ExternalLabel InternalLabel E (m + k)
           shuffle.leftSlots // HasNoVacuumComponent ext.vertexGraph} ×
       Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4)
         ((Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots)) ≃
-    ({ext : ExternalInsertionDiagram ExternalLabel InternalLabel E m
+    ({ext : QuarticDiagram ExternalLabel InternalLabel E m
           (Finset.univ : Finset (Fin m)) //
           HasNoVacuumComponent ext.vertexGraph} ×
       Combinatorics.VertexDiagram.OrderedData (fun _ : InternalLabel => Fin 4) k) :=
   Equiv.prodCongr
-    (ExternalInsertionDiagram.vacuumFreeSlotCongrEquiv
+    (QuarticDiagram.vacuumFreeSlotCongrEquiv
         (standardSlotEquivOfCardEq shuffle.leftSlots (show shuffle.leftSlots.card = m by simp)))
     (Combinatorics.VertexDiagram.orderedDataEquiv shuffle.sdiffLeftSlotsOrderEquiv)
 
@@ -347,33 +344,33 @@ noncomputable def ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
 open Classical in
 /-- Reindex a fixed-cardinality external-support sum by shuffles and standardized,
 shuffle-independent diagram data. -/
-theorem ExternalInsertionDiagram.sum_leftSlotSet_standardizedSupportFiber
+theorem QuarticDiagram.sum_leftSlotSet_standardizedSupportFiber
     [Fintype ExternalLabel] [Fintype InternalLabel]
     {E m k : ℕ} {R : Type*} [AddCommMonoid R]
-    (F : ExternalInsertionDiagram ExternalLabel InternalLabel E (m + k)
+    (F : QuarticDiagram ExternalLabel InternalLabel E (m + k)
       (Finset.univ : Finset (Fin (m + k))) → R) :
     (∑ T : Set.powersetCard (Fin (m + k)) m,
-      ∑ p : {ext : ExternalInsertionDiagram ExternalLabel InternalLabel E (m + k)
+      ∑ p : {ext : QuarticDiagram ExternalLabel InternalLabel E (m + k)
           T.1 // HasNoVacuumComponent ext.vertexGraph} ×
         Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4)
           ((Finset.univ : Finset (Fin (m + k))) \ T.1),
-        F ((ExternalInsertionDiagram.externalSupportFiberEquiv
+        F ((QuarticDiagram.externalSupportFiberEquiv
             (Finset.subset_univ T.1)).symm p).1) =
       ∑ shuffle : SlotShuffle m k,
-        ∑ q : {ext : ExternalInsertionDiagram ExternalLabel InternalLabel E m
+        ∑ q : {ext : QuarticDiagram ExternalLabel InternalLabel E m
               (Finset.univ : Finset (Fin m)) //
               HasNoVacuumComponent ext.vertexGraph} ×
             Combinatorics.VertexDiagram.OrderedData (fun _ : InternalLabel => Fin 4) k,
-          F ((ExternalInsertionDiagram.externalSupportFiberEquiv
+          F ((QuarticDiagram.externalSupportFiberEquiv
               (Finset.subset_univ shuffle.leftSlots)).symm
-              ((ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
+              ((QuarticDiagram.standardizedSupportFiberDataEquiv
                 (E := E) shuffle).symm q)).1 := by
   classical
   rw [sum_leftSlotSet]
   refine Finset.sum_congr rfl fun shuffle _ => ?_
   exact (Equiv.sum_comp
-    (ExternalInsertionDiagram.standardizedSupportFiberDataEquiv (E := E) shuffle).symm
-    (fun p => F ((ExternalInsertionDiagram.externalSupportFiberEquiv
+    (QuarticDiagram.standardizedSupportFiberDataEquiv (E := E) shuffle).symm
+    (fun p => F ((QuarticDiagram.externalSupportFiberEquiv
       (Finset.subset_univ shuffle.leftSlots)).symm p).1)).symm
 
 end Common
