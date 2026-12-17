@@ -75,42 +75,26 @@ def eventLegs {E n : ℕ} (e : (Fin (2 * E) ⊕ Fin n)) :
     List (Fin (2 * E) ⊕ (Fin n × Fin 4)) :=
   List.ofFn fun l => singletonBlockLegEquiv 4 ⟨e, l⟩
 
-/-- Atomic leg identities in mixed-time event order. -/
-noncomputable def timeOrderedLegs {E n : ℕ}
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
-    List (Fin (2 * E) ⊕ (Fin n × Fin 4)) :=
-  (stableEventOrder externalTime σ).flatMap
-    eventLegs
-
-/-- Relabeling commutes with expansion into legs, before imposing any
-hypotheses on how the slot maps transport ties. -/
-private theorem timeOrderedLegs_map
+/-- Expanding a single event commutes with relabeling its slots, independently of times or ties. -/
+private theorem map_eventLegs
     (f : Fin (2 * E₁) → Fin (2 * E₂)) (g : Fin m → Fin n)
-    (times : Fin (2 * E₁) → ℝ) (σ : Fin m → ℝ) :
-    (timeOrderedLegs times σ).map (Sum.map f (Prod.map g id)) =
-      ((stableEventOrder times σ).map (Sum.map f g)).flatMap
-        eventLegs := by
-  rw [timeOrderedLegs, List.map_flatMap, List.flatMap_map]
-  congr 1
-  funext event
-  unfold eventLegs
-  cases event <;> rw [List.map_ofFn] <;> rfl
+    (e : Fin (2 * E₁) ⊕ Fin m) :
+    (eventLegs e).map (Sum.map f (Prod.map g id)) = eventLegs (Sum.map f g e) := by
+  cases e <;> rw [eventLegs, List.map_ofFn] <;> rfl
 
-/-- The mixed-time atomic leg enumeration agrees with the event-level
-flattened list. This is the interface needed to identify products of full
-time-ordered vertices with products of their individual atomic fields. -/
-theorem timeOrderedLegs_eq_ofFn {E n : ℕ}
+/-- Enumerating the mixed-position equivalence expands each event in stable order,
+without choosing a second order on atomic legs. -/
+theorem ofFn_timeOrderedLegEquiv {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
-    timeOrderedLegs externalTime σ =
-      List.ofFn (timeOrderedLegEquiv externalTime σ) := by
+    List.ofFn (timeOrderedLegEquiv externalTime σ) =
+      (stableEventOrder externalTime σ).flatMap eventLegs := by
   let order := stableEventEquiv externalTime σ
   let iso := eventBlockSlots externalTime σ
   let block := singletonBlockLegEquiv (A := Fin (2 * E)) (B := Fin n) 4
-  change _ = List.ofFn (fun p => block ⟨order (ofLex (iso.toEquiv p)).1,
-    (ofLex (iso.toEquiv p)).2⟩)
-  rw [Combinatorics.FiniteIndex.ofFn_dependentBlockOrderIso iso (fun i l => block ⟨order i, l⟩)]
-  rw [timeOrderedLegs, ← ofFn_stableEventEquiv,
-    List.flatMap_def, List.map_ofFn]
+  change List.ofFn (fun p => block ⟨order (ofLex (iso.toEquiv p)).1,
+    (ofLex (iso.toEquiv p)).2⟩) = _
+  rw [Combinatorics.FiniteIndex.ofFn_dependentBlockOrderIso iso (fun i l => block ⟨order i, l⟩),
+    ← ofFn_stableEventEquiv, List.flatMap_def, List.map_ofFn]
   rfl
 
 /-- The mixed position occupied by a canonical external-insertion leg identity. -/
@@ -129,12 +113,12 @@ theorem timeOrderedLegEquiv_position {E n : ℕ}
 
 /-- Reading off the mixed positions along the atomic list gives a strictly
 increasing sequence. This order restricts to every sublist. -/
-private theorem timeOrderedLegs_pairwise_position
+private theorem pairwise_legPosition
     {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
-    (timeOrderedLegs externalTime σ).Pairwise (fun a b =>
+    ((stableEventOrder externalTime σ).flatMap eventLegs).Pairwise (fun a b =>
       timeOrderedLegPosition externalTime σ a <
       timeOrderedLegPosition externalTime σ b) := by
-  rw [timeOrderedLegs_eq_ofFn, List.pairwise_ofFn]
+  rw [← ofFn_timeOrderedLegEquiv, List.pairwise_ofFn]
   intro i j hij
   simpa only [timeOrderedLegPosition,
     Equiv.symm_apply_apply] using hij
@@ -168,10 +152,13 @@ private theorem timeOrderedLegPosition_reindex
     (hn.subperm fun e _ => stableEventOrder_all_mem externalTime σ e)
     ((stableEventOrder_pairwise t τ).map (Sum.map f g) horder)
     (stableEventOrder_pairwise externalTime σ)
-  have h := (timeOrderedLegs_pairwise_position externalTime σ).sublist
+  have h := (pairwise_legPosition externalTime σ).sublist
     (hs.flatMap eventLegs)
-  rw [← timeOrderedLegs_map, timeOrderedLegs_eq_ofFn,
-    List.map_ofFn, List.pairwise_ofFn] at h
+  have hmap := List.map_ofFn (f := timeOrderedLegEquiv t τ) (g := Sum.map f (Prod.map g id))
+  rw [ofFn_timeOrderedLegEquiv, List.map_flatMap] at hmap
+  simp only [List.flatMap_map] at h
+  simp only [map_eventLegs] at hmap
+  rw [hmap, List.pairwise_ofFn] at h
   exact h
 
 /-- Increasing reindexings of the external and interaction slots embed the local mixed atomic
@@ -200,10 +187,9 @@ theorem timeOrderedLegPosition_zero_strictMono_of_strictAnti
         (Sum.inr
           ((Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).1,
             (Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).2))) := by
-  have h := timeOrderedLegs_pairwise_position
+  have h := pairwise_legPosition
     (E := 0) (Fin.elim0 : Fin 0 → ℝ) σ
-  rw [timeOrderedLegs,
-    stableEventOrder_of_antitone _ σ hσ.antitone,
+  rw [stableEventOrder_of_antitone _ σ hσ.antitone,
     List.ofFn_zero, List.foldr_nil, List.flatMap_def, List.map_ofFn] at h
   let g : Fin n → Fin 4 → Fin 0 ⊕ (Fin n × Fin 4) := fun i j => Sum.inr (i, j)
   change (List.ofFn fun i => List.ofFn (g i)).flatten.Pairwise _ at h
@@ -400,13 +386,9 @@ theorem timeOrderedLegEquiv_eq_of_comparisons
     have heq := eq_iff_eq_of_lt_iff_lt_of_gt_iff_gt (h a b) (h b a)
     simp only [eventPrecedes_iff]
     rw [h b a, heq]
-  apply Equiv.ext
-  have hlegs : List.ofFn (timeOrderedLegEquiv externalTime σ) =
-      List.ofFn (timeOrderedLegEquiv externalTime υ) := by
-    simp only [← timeOrderedLegs_eq_ofFn,
-      timeOrderedLegs, stableEventOrder]
-    rw [hrel]
-  exact congrFun (List.ofFn_injective hlegs)
+  exact Equiv.ext (congrFun (List.ofFn_injective (by
+    simp only [ofFn_timeOrderedLegEquiv, stableEventOrder]
+    rw [hrel])))
 
 /-- An interaction-slot permutation on a strict chamber induces an increasing
 self-map of the finite atomic positions, hence fixes every position. External

@@ -69,11 +69,8 @@ theorem sourceVertexProduct_eq_atomicProduct {E n : ℕ}
         map_list_prod, List.map_ofFn, Function.comp_def]
   change _ = sourceOrderSign externalTime σ •
     (List.ofFn (f ∘ timeOrderedLegEquiv externalTime σ)).prod
-  have h := congrArg (List.map f) (timeOrderedLegs_eq_ofFn externalTime σ)
-  rw [List.map_ofFn] at h
-  rw [← h]
-  unfold sourceVertexProduct timeOrderedLegs
-  rw [List.map_flatMap]
+  rw [← List.map_ofFn, ofFn_timeOrderedLegEquiv, List.map_flatMap]
+  unfold sourceVertexProduct
   simp only [List.flatMap_def, List.prod_flatten, List.map_map, Function.comp_def, hprod]
 
 end VertexProduct
