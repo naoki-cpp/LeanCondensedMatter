@@ -63,10 +63,8 @@ theorem ExternalInsertionWickDiagram.orderedDysonAmplitude_slotCongr
   unfold ExternalInsertionWickDiagram.orderedDysonAmplitude
   refine intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti _ β hβ _ _ ?_
   intro τ hτ _
-  unfold ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
-  exact (congrArg (fun a : ℂ => (-1 : ℂ) ^ n * a)
-    (d.slotCongr_fixedTimeAmplitude_eq_of_injective e ε β g externalTime
-      (τ ∘ order.symm) (hτ.injective.comp order.symm.injective))).symm
+  exact (d.slotCongr_fixedTimeAmplitude_eq_of_injective e ε β (fun q => (-1 : ℂ) * g q)
+    externalTime (τ ∘ order.symm) (hτ.injective.comp order.symm.injective)).symm
 
 open Classical in
 /-- Summing all labelled interaction orders in a finite family closed

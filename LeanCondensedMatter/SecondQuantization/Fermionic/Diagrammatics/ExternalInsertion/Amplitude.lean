@@ -98,13 +98,25 @@ noncomputable def ExternalInsertionWickDiagram.fixedTimeAmplitude {E n : ℕ}
     d.vertexWeight g *
       d.mixedPairingValue ε β externalTime σ
 
-/-- Dyson-signed fixed-time amplitude. The perturbative factor `(-1)^n` is kept separate from
-the mixed-time ordering sign carried by `fixedTimeAmplitude`. -/
+/-- The Dyson-signed amplitude uses the negative coupling at each interaction vertex.
+The external ordering sign is independent of the coupling. -/
 noncomputable def ExternalInsertionWickDiagram.dysonFixedTimeAmplitude {E n : ℕ}
     (d : ExternalInsertionWickDiagram Mode E n)
     (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) : ℂ :=
-  (-1 : ℂ) ^ n * d.fixedTimeAmplitude ε β g externalTime σ
+  d.fixedTimeAmplitude ε β (fun q => (-1 : ℂ) * g q) externalTime σ
+
+/-- A product of Dyson signs over interaction vertices is the usual order-`n` sign. -/
+theorem ExternalInsertionWickDiagram.dysonFixedTimeAmplitude_eq_sign_mul {E n : ℕ}
+    (d : ExternalInsertionWickDiagram Mode E n)
+    (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
+    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    d.dysonFixedTimeAmplitude ε β g externalTime σ =
+      (-1 : ℂ) ^ n * d.fixedTimeAmplitude ε β g externalTime σ := by
+  simp only [ExternalInsertionWickDiagram.dysonFixedTimeAmplitude,
+    ExternalInsertionWickDiagram.fixedTimeAmplitude, ExternalInsertionDiagram.vertexWeight,
+    Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_coe, Fintype.card_fin]
+  ring
 
 /-- The complete fixed-time physical Wick diagram amplitude, including
 its fermionic ordering sign, interaction coupling product, and oriented
@@ -145,15 +157,15 @@ theorem ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmpl
   let legEquiv := externalInsertionFullSlotLegEquiv E n
   let pairing (order : Fin (2 * (2 * n + E)) ≃ Fin (2 * E) ⊕ (Fin n × Fin 4)) :=
     d.pairing.transport (order.trans legEquiv.symm)
-  let factor := externalInsertionMixedAtomicOrderSign externalTime (0 : Fin n → ℝ) * d.vertexWeight g
+  let factor := externalInsertionMixedAtomicOrderSign externalTime (0 : Fin n → ℝ) *
+    d.vertexWeight (fun q => (-1 : ℂ) * g q)
   let fields (order : Fin (2 * (2 * n + E)) ≃ Fin (2 * E) ⊕ (Fin n × Fin 4))
       (σ : Fin n → ℝ) (a : Fin (2 * (2 * n + E))) :=
     orderedExternalInsertionLegField d.externalLabel externalTime d.vertexLabelSequence σ (order a)
   apply intervalIntegral.measurableLocallyBounded_of_finite_continuous_signature
     (signature := externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime)
-    (branch := fun order σ => (-1 : ℂ) ^ n *
-      (factor * (pairing order).evaluation ((pairing order).weight .fermion)
-        (fun a b => grandCanonicalTimedFieldPairContraction ε β 0 (fields order σ a) (fields order σ b))))
+    (branch := fun order σ => factor * (pairing order).evaluation ((pairing order).weight .fermion)
+      (fun a b => grandCanonicalTimedFieldPairContraction ε β 0 (fields order σ a) (fields order σ b)))
   · intro order
     refine intervalIntegral.measurableSet_preimage_of_finite_comparisons
       (fun σ (a : Fin (2 * E) ⊕ Fin n) => Sum.elim externalTime σ a) ?_
@@ -163,7 +175,7 @@ theorem ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmpl
     · exact measurable_const
     · exact measurable_pi_apply v
   · intro order
-    refine continuous_const.mul (continuous_const.mul ?_)
+    refine continuous_const.mul ?_
     have htime (a : Fin (2 * (2 * n + E))) :
         Continuous (fun σ : Fin n → ℝ => (fields order σ a).time) := by
       dsimp only [fields]

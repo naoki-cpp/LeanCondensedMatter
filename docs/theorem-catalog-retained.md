@@ -337,6 +337,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber` — The finite diagram sum decomposes by the actual external-support slot fibers, with vacuum-free external pieces and complementary quartic vacuum pieces, for arbitrary external arity.
 - `SecondQuantization.Common.ExternalInsertionDiagram.sum_leftSlotSet_standardizedSupportFiber` — Fixed-cardinality external-support fibers can be reindexed by standardized external and vacuum data.
 - `SecondQuantization.Fermionic.externalInsertionAssembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal` — The full Dyson-signed amplitude factors into standalone external-support and zero-external diagrams at arbitrary times.
+- `SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp_eq_atomicProduct` — The stable vertex-order product becomes the ordered atomic product with the fermionic permutation sign, including time ties.
+- `SecondQuantization.Fermionic.sum_fixedExternalInsertionWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation` — Pointwise free-Gibbs pairing expansion at fixed external labels, before any Dyson factor or time integration.
+- `SecondQuantization.Fermionic.externalInsertionVertexDysonCoefficient_eq_externalInsertionDysonCoefficient` — At zero chemical potential the full vertex-operator coefficient equals the finite integrated Wick-diagram coefficient, without assuming continuity across time-ordering chambers.
 - `LinearMap.bondOperator_swap` — canonical
   orientation-reversal law for the one-particle bond-current operator.
 - `LinearMap.lie_matrixUnit_self` —
