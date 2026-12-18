@@ -158,7 +158,7 @@ theorem configurationTwoGreenTrace_fourthOrder
     congr 1
     · apply Finset.sum_congr rfl
       intro q hq
-      simp only [pow_add, mul_assoc]
+      simp only [pow_add, mul_assoc]; rfl
     · rw [← mul_assoc, ← pow_add, hp']
 
 /-- Exact two-Green Středa trace of the averaged ordered insertion.
