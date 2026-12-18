@@ -49,14 +49,15 @@ structure FiniteConductivityTable (ι : Type*) where
 
 /-- Evaluate finite electrical conductivity from a scalar Lehmann table and contact value.
 
-For `J = -∂H/∂A`, the contact is `⟨-∂²H/∂A²⟩` (Benfatto et al.,
-arXiv:cond-mat/0407443, Eqs. (2.8)–(2.11)). The table does not impose this coupling. -/
+For `J = -∂H/∂A`, the contact is `⟨-∂²H/∂A²⟩`; see
+[Benfatto et al., Eqs. (2.8)–(2.11)](https://arxiv.org/pdf/cond-mat/0407443#page=4).
+The table does not impose this coupling. -/
 noncomputable def finiteConductivityTableValue
     {ι : Type*} [Fintype ι]
     (volume : PositiveVolume)
     (hbar omega eta : ℝ) (table : FiniteConductivityTable ι) : ℂ :=
-  (finiteLehmannTableResponse hbar omega eta table.lehmann + table.contact) *
-    finiteVolumeConductivityNormalization volume omega eta
+  finiteVolumeConductivityFromVectorPotential volume omega eta
+    (finiteLehmannTableResponse hbar omega eta table.lehmann + table.contact)
 
 /-- Separate the regular Kubo–Greenwood-type sum, the zero-gap pole and the
 static residual. The first term has an unshifted gap and a shifted gap.
@@ -82,7 +83,8 @@ theorem finiteConductivityTableValue_eq_subtractedLehmann
   have hq := (mul_ne_zero_iff.mp
     (finiteVolumeConductivityDenominator_ne_zero volume ω η (Or.inr hη.ne'))).2
   have hsub := finiteLehmannTableResponse_sub_static hbar ω η table.lehmann hhbar hη
-  rw [finiteConductivityTableValue, sub_eq_iff_eq_add.mp hsub,
+  rw [finiteConductivityTableValue, finiteVolumeConductivityFromVectorPotential,
+    sub_eq_iff_eq_add.mp hsub,
     ← adiabaticElectricFieldFactor, add_assoc, add_assoc, add_mul,
     finiteVolumeConductivityNormalization,
     ← div_eq_mul_inv, mul_comm (adiabaticElectricFieldFactor ω η), mul_div_mul_right _ _ hq]

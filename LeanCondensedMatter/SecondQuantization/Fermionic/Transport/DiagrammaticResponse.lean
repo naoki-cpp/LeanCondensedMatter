@@ -298,7 +298,6 @@ theorem finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable
   rw [peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
     b geometry measured source K ε β μ q hbar hβ m g,
     ite_eq_right hm.ne', zero_mul, add_zero,
-    QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential,
     QuantumTheory.Transport.finiteConductivityTableValue,
     finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hhbar.ne',
     Complex.ofReal_zero, mul_zero, zero_add, ← Complex.ofReal_mul,

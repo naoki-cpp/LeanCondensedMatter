@@ -36,22 +36,6 @@ noncomputable def finiteConductivityTableOfEigenbasis
   lehmann := finiteLehmannTableOfEigenbasis system data channel.measured channel.source
   contact := eigenbasisNormalizedFunctional system data channel.observableVariation
 
-/-- Generic table evaluation preserves the aggregate eigenbasis response, contact, and the
-explicit volume/electric-field normalization. -/
-theorem finiteConductivityTableValue_ofEigenbasis
-    [Fintype ι]
-    (volume : PositiveVolume)
-    (system : BoundedFreeSystem H)
-    (data : EnergyEigenbasisLehmannData system ι)
-    (channel : ResponseChannel H) (omega eta : ℝ) :
-    finiteConductivityTableValue volume system.hbar omega eta
-        (finiteConductivityTableOfEigenbasis system data channel) =
-      (eigenbasisLehmannSeries system data channel.measured channel.source omega eta +
-        eigenbasisNormalizedFunctional system data channel.observableVariation) *
-        finiteVolumeConductivityNormalization volume omega eta := by
-  unfold finiteConductivityTableValue finiteConductivityTableOfEigenbasis
-  rw [finiteLehmannTableResponse_ofEigenbasis]
-
 /-- At positive switching rate the normalized infinite-observation-time response
 of any channel in a finite eigenbasis state is the Lehmann response plus the
 explicit contact, with the same normalization. No static subtraction or
@@ -67,11 +51,11 @@ theorem infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable
         system.hbar (eigenbasisNormalizedFunctional system data) ω η) =
       finiteConductivityTableValue volume system.hbar ω η
         (finiteConductivityTableOfEigenbasis system data channel) := by
-  rw [finiteVolumeConductivityFromVectorPotential, finiteConductivityTableValue_ofEigenbasis,
-    ResponseChannel.infiniteTimeAdiabaticResponse,
-    infiniteTimeAdiabaticTransform_commutator_eq_susceptibility,
-    adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
-      system data _ _ ω η hη]
+  rw [ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse
+    channel system data ω η hη]
+  unfold finiteConductivityTableValue finiteConductivityTableOfEigenbasis
+  rw [finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ system.hbar_pos.ne']
+  rfl
 
 /-- The normalized response of a displacement derivative in a stationary state
 is minus its displacement/source susceptibility per physical volume. The
