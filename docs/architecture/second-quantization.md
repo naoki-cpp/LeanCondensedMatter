@@ -250,8 +250,8 @@ SecondQuantization.Fermionic.Diagrammatics / Bosonic.Diagrammatics
 `Combinatorics.VertexDiagram.Data` stores labels and one pairing on the dependent sum of
 the vertices' legs. `VertexDiagram` lets each label determine the vertex arity.
 `VertexDiagram.EvenBlocks r` uses separate labels for `2 * E` one-legged
-external vertices and interaction vertices of valence `2 * r`. Quartic Wick amplitudes use
-`r = 2`; the two-point series also takes `E = 1`. The subset moment and connected diagram
+external vertices and interaction vertices of valence `2 * r`. Wick amplitudes are
+generic in `r`; quartic interactions take `r = 2`, and the two-point series takes `E = 1`. The subset moment and connected diagram
 series are defined as zero on odd subsets. In contrast, the contribution of a partition
 with an odd block vanishes by proof: no vacuum-free diagram has that partition.
 The fixed flattened order is external-first, then increasing ambient interaction slots and
@@ -372,7 +372,7 @@ interactions of arbitrary even width and keeps the chemical-potential factor of 
   and performs Koszul-signed inversion on selected external subsets for any real `μ`. The inversion
   assumes `0 ≤ β` only for even selected supports of size at least four. The empty
   subset has moment one and connected contribution zero.
-- `Fermionic.Diagrammatics.TwoPoint` specializes the same quartic series to two external
+- `Fermionic.Diagrammatics.TwoPoint` specializes the same even-width interaction series to two external
   fields. Partition normalization equals the connected two-point series for `0 ≤ β`;
   the formal two-external source cumulant equals that connected series for any `β`.
   This does not identify either formal series with an analytic Green function.
