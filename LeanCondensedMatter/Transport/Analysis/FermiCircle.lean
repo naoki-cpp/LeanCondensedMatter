@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Transport.Analysis.RelaxationTime
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 
 set_option linter.style.header false
@@ -37,15 +38,11 @@ theorem circleCollision_eq_gain_sub
     (W f : ℝ → ℝ) (hW : Continuous W) (hf : Continuous f) (φ : ℝ) :
     circleCollision W f φ =
       circleGain W f φ - AngularHarmonics.circleMean W * f φ := by
-  have hg : IntervalIntegrable (fun θ => W θ * f (φ + θ))
-      volume 0 (2 * Real.pi) :=
-    (hW.mul (hf.comp (continuous_const.add continuous_id))).intervalIntegrable _ _
-  have hl : IntervalIntegrable (fun θ => W θ * f φ) volume 0 (2 * Real.pi) :=
-    (hW.mul continuous_const).intervalIntegrable _ _
   unfold circleCollision circleGain AngularHarmonics.circleMean
   simp_rw [mul_sub]
-  rw [intervalIntegral.integral_sub hg hl, intervalIntegral.integral_mul_const]
-  ring
+  rw [intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
+    (Continuous.intervalIntegrable (by fun_prop) _ _), intervalIntegral.integral_mul_const,
+    sub_div, mul_div_right_comm]
 
 /-- At nonzero total scattering rate, the stationary shell collision equation
 is equivalent to a fixed-point equation for the normalized angular gain.
@@ -148,10 +145,7 @@ theorem circleCollision_stationary_electricField
     (charge * field * speed * τ.lifetime) 0 φ
   simp only [zero_mul, add_zero] at h
   rw [h]
-  calc
-    _ = -(prefactor * circleTransportRate W * τ.lifetime) *
-        (charge * field * speed * Real.cos φ) := by ring
-    _ = _ := by rw [hτ]; ring
+  linear_combination -(charge * field * speed * Real.cos φ) * hτ
 
 /-- The longitudinal current of the stationary first-harmonic response is
 the applied electric field times the existing Fermi-surface conductivity.

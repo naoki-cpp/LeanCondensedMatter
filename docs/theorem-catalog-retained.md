@@ -587,7 +587,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.LinearResponse.tendsto_adiabaticFrequencyPhase_mul_of_bounded` — Vanishing boundary term for an arbitrary bounded complex function times a positively damped phase.
 - `QuantumTheory.Models.MassiveDirac.bastinXYBandBlockTrace_opposite_source_radial` — Explicit purely imaginary radial interband current trace.
 - `QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonRadialGreenEntryKernel` — Entrywise momentum continuity on the real line at finite regulator, stronger than integrability on a fixed cutoff interval.
-- `QuantumTheory.Models.MassiveDirac.continuumBornUpperBandCollision_firstHarmonic` — The finite-circle collision eigenvalue on arbitrary first angular harmonics is minus the transport rate.
 - `QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight` — Normalization bridge between the single-particle rate and its Fermi-circle angular weight.
 - `QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportLifetime_eq_factor_mul_singleParticleLifetime` — Explicit lifetime ratio independently of a ladder approximation, used to identify the weak-disorder vertex coefficient.
 - `QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate` — Rate comparison without division by a scattering rate, valid at zero disorder strength.
