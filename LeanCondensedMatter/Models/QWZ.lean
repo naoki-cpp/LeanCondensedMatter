@@ -12,7 +12,8 @@ import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Measure.Prod
-import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
+import Mathlib.LinearAlgebra.Span.Basic
+import Mathlib.Algebra.Order.Archimedean.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -197,6 +198,21 @@ def gappedBlochSystem : GappedBlochSystem (H := EuclideanSpace ℂ (Fin 2)) reci
 
 open MeasureTheory
 
+private def reciprocalTranslationEquiv : ℤ × ℤ ≃ reciprocalLattice :=
+  let e : ℤ ≃ (ℤ ∙ (2 * π) : Submodule ℤ ℝ) :=
+    (LinearEquiv.toSpanNonzeroSingleton ℤ ℝ (2 * π) Real.two_pi_pos.ne').toEquiv
+  (e.prodCongr e).trans (Submodule.prodEquiv _ _).symm.toEquiv
+
+private theorem fundamentalDomain_angleCell (a b : ℝ) :
+    IsAddFundamentalDomain reciprocalLattice (Set.Ico a (a + 2 * π) ×ˢ Set.Ico b (b + 2 * π)) volume := by
+  refine IsAddFundamentalDomain.mk' (measurableSet_Ico.prod measurableSet_Ico).nullMeasurableSet
+    fun ⟨x, y⟩ => reciprocalTranslationEquiv.bijective.existsUnique_iff.mpr ?_
+  obtain ⟨i, hi, hi'⟩ := existsUnique_add_zsmul_mem_Ico Real.two_pi_pos x a
+  obtain ⟨j, hj, hj'⟩ := existsUnique_add_zsmul_mem_Ico Real.two_pi_pos y b
+  change ∃! n : ℤ × ℤ, (n.1 • (2 * π) + x, n.2 • (2 * π) + y) ∈ _
+  simp only [Set.mem_prod, add_comm _ x, add_comm _ y]
+  exact ⟨(i, j), ⟨hi, hj⟩, fun n hn => Prod.ext (hi' n.1 hn.1) (hj' n.2 hn.2)⟩
+
 /-- The curvature is integrable on the half-open angle cell; the cover need
 not admit a global periodic eigenvector. -/
 theorem integrableOn_berryCurvature (band : TwoBand) :
@@ -241,18 +257,11 @@ theorem bhz_chernIntegrals :
     let C := (bhzBlocks hgap).1.occupiedProjector.chernIntegral F
     let C' := (bhzBlocks hgap).2.occupiedProjector.chernIntegral F
     C + C' = 0 ∧ C - C' = 2 * C := by
-  let G : reciprocalLattice := ⟨(2 * π, 2 * π), Submodule.mem_prod.mpr
-    ⟨Submodule.mem_span_singleton_self _, Submodule.mem_span_singleton_self _⟩⟩
+  letI : Countable reciprocalLattice := reciprocalTranslationEquiv.symm.injective.countable
   intro F C C'
-  have hF : (fun k => (G : ℝ × ℝ) - k) ⁻¹' F = Set.Ioc 0 (2 * π) ×ˢ Set.Ioc 0 (2 * π) := by
-    ext ⟨x, y⟩
-    simp [F, G, Set.mem_Ico, Set.mem_Ioc, sub_nonneg, sub_lt_self_iff, and_comm]
-  have he : Set.Ioc 0 (2 * π) =ᵐ[volume] Set.Ico 0 (2 * π) :=
-    Ioc_ae_eq_Icc.trans Ico_ae_eq_Icc.symm
   have h : C' = -C := (gappedBlochSystem hgap).chernIntegral_timeReversed
-    (EuclideanSpace.coordinateConjugation (Fin 2)) G (F := F) (by
-      rw [hF]
-      exact Measure.set_prod_ae_eq he he)
+    (EuclideanSpace.coordinateConjugation (Fin 2)) (by
+      simpa only [F, zero_add] using fundamentalDomain_angleCell 0 0)
   rw [h]
   constructor <;> ring
 

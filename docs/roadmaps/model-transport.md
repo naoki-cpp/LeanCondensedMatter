@@ -20,8 +20,9 @@ or a single energy pole requires a different benchmark.
 - **Bernevig–Hughes–Zhang.** In the [decoupled lattice model](https://arxiv.org/pdf/cond-mat/0611399#page=6)
   with `A = 1`, `B = 1/2`, `M = m + 2` and `C = D = 0`, `QWZ.bhzBlocks` pairs
   the same QWZ model with its complex conjugate at reversed momentum. Both blocks
-  occupy the **lower** band. On the same cell, `QWZ.bhz_chernIntegrals` gives zero
-  for the sum and twice the first occupied integral for the difference. Derive
+  occupy the **lower** band. Momentum inversion preserves the reciprocal torus,
+  not necessarily the chosen fundamental cell. On `[0,2π)²`, `QWZ.bhz_chernIntegrals`
+  gives zero for the sum and twice the first occupied integral for the difference. Derive
   charge Hall cancellation from the response formula and specify the measured
   spin observable before interpreting the difference as spin transport.
 - **Weyl node.** For the [untilted cone](../../LeanCondensedMatter/Models/Weyl.lean)
