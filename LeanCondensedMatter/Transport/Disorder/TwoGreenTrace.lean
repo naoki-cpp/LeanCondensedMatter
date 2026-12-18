@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
-import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Transport.Disorder.Resolvent
 import LeanCondensedMatter.Transport.Disorder.TwoGreen
@@ -26,8 +25,6 @@ derives the coherent potential approximation, or takes a DC limit.
 namespace QuantumTheory
 namespace Transport
 
-open scoped BigOperators
-
 noncomputable section
 
 variable {H Ω : Type*}
@@ -38,32 +35,16 @@ namespace FiniteDisorderEnsemble
 
 variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
 
-/-- Average of the canonical two-Green trace kernel equals the trace of the canonical exact
-two-operator insertion. This is valid for arbitrary operator families and a fixed source vertex. -/
-theorem average_twoGreenVertexTraceKernel_eq_trace_insertion
-    (measuredVertex sourceVertex : H →L[ℂ] H)
-    (left right : Ω → H →L[ℂ] H) :
-    ensemble.average (fun ω =>
-        twoGreenVertexTraceKernel measuredVertex (left ω) sourceVertex (right ω)) =
-      ContinuousLinearMap.finiteDimensionalOperatorTrace
-        (measuredVertex * ensemble.averagedOperatorInsertion left right sourceVertex) := by
-  simpa [twoGreenVertexTraceKernel, averagedOperatorInsertion, FiniteDisorderEnsemble.average,
-    LinearMap.finiteWeightedAverage, mul_assoc] using
-    (LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ))
-      ((ContinuousLinearMap.finiteDimensionalOperatorTrace (H := H)).toLinearMap.comp
-        ((LinearMap.mul ℂ (H →L[ℂ] H)) measuredVertex))
-      (fun ω => left ω * sourceVertex * right ω)).symm
-
-/-- Exact ensemble average of the supplied two-Green Středa trace block. It is not a
-conductivity and does not discard same-side or sea response terms. -/
+/-- Exact two-Green Středa trace of the averaged ordered insertion.
+Linearity of the trace gives the ensemble average of the configuration traces, not
+the trace of products of the mean propagators. This is not a conductivity. -/
 noncomputable def averagedTwoGreenVertexTraceKernelOfRegulators
     (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
     (measuredVertex sourceVertex : H →L[ℂ] H) : ℂ :=
-  ensemble.average (fun ω =>
-    twoGreenVertexTraceKernel measuredVertex
-      (ensemble.configurationGreenOfRegulator energyLeft regulatorLeft ω)
-      sourceVertex
-      (ensemble.configurationGreenOfRegulator energyRight regulatorRight ω))
+  ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (measuredVertex * ensemble.averagedOperatorInsertion
+      (ensemble.configurationGreenOfRegulator energyLeft regulatorLeft)
+      (ensemble.configurationGreenOfRegulator energyRight regulatorRight) sourceVertex)
 
 /-- Exact decomposition of the averaged two-Green trace into the trace of mean Green operators
 and the trace of the connected disorder insertion, with noncommutative operator order intact.
@@ -80,10 +61,7 @@ theorem averagedTwoGreenVertexTraceKernelOfRegulators_eq_mean_add_connected
       ContinuousLinearMap.finiteDimensionalOperatorTrace
         (measuredVertex * ensemble.connectedTwoGreenInsertionOfRegulators
           energyLeft regulatorLeft energyRight regulatorRight sourceVertex) := by
-  unfold averagedTwoGreenVertexTraceKernelOfRegulators
-  rw [ensemble.average_twoGreenVertexTraceKernel_eq_trace_insertion measuredVertex sourceVertex
-    (ensemble.configurationGreenOfRegulator energyLeft regulatorLeft)
-    (ensemble.configurationGreenOfRegulator energyRight regulatorRight),
+  rw [averagedTwoGreenVertexTraceKernelOfRegulators,
     ensemble.averagedOperatorInsertion_eq_mean_add_connected]
   simp only [mul_add, map_add, twoGreenVertexTraceKernel, mul_assoc, averagedGreenOfRegulator,
     connectedTwoGreenInsertionOfRegulators]
