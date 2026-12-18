@@ -470,7 +470,8 @@ private theorem constantCoeff_sourceVertexDysonSeries_observablePair
     sourceOrderSign_twoPoint, Common.stableEventOrder_two_zero]
   simp [twoPointExternalOrderSign, vertexEventOperator]
 
-private theorem constantCoeff_normalizedSingleObservableDysonSeries
+/-- The constant coefficient of the normalized single insertion is the free Gibbs mean. -/
+theorem constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs
     (ε : Mode → ℝ) (β μ τ : ℝ) (hβ : 0 ≤ β)
     (g : Common.QuarticVertexLabel Mode → ℂ) (j : Mode → Mode → ℂ) :
     PowerSeries.constantCoeff (normalizedSingleObservableDysonSeries ε β μ τ g j) =
@@ -501,8 +502,8 @@ theorem constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs
         Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
           (bilinearObservableInsertion ε τ' rightKernel) := by
   rw [connectedBilinearObservableDysonSeries, map_sub, map_mul,
-    constantCoeff_normalizedSingleObservableDysonSeries ε β μ τ hβ,
-    constantCoeff_normalizedSingleObservableDysonSeries ε β μ τ' hβ,
+    constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs ε β μ τ hβ,
+    constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs ε β μ τ' hβ,
     partitionFunctionNormalizedBilinearObservableDysonSeries, map_mul,
     PowerSeries.constantCoeff_inv,
     Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries,
