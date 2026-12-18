@@ -12,7 +12,9 @@ set_option linter.style.header false
 
 Square-integrable wavefunctions are embedded as tempered distributions, and the kinetic domain is
 the Bessel-potential Sobolev space `H²`: an `L²` wavefunction belongs to the domain exactly when
-its associated tempered distribution has Sobolev regularity two.
+its associated tempered distribution has Sobolev regularity two. For the free Hamiltonian see
+[Teschl, §7.2, Eq. (7.23)](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=179).
+The domain-density result here concerns the ambient `L²` norm, not the graph norm in Lemma 7.9.
 
 On this domain, the distributional Laplacian has Sobolev order zero and therefore a unique `L²`
 representative. Combining the kinetic term with bounded multiplication operators gives the partial
@@ -72,6 +74,21 @@ noncomputable def continuumSobolevDomain1D (s : ℝ) :
       (l2ToTemperedDistribution1D (c • ψ))
     rw [map_smul]
     exact TemperedDistribution.MemSobolev.smul c hψ
+
+/-- Every Schwartz wavefunction belongs to the physical Sobolev domain at any real order. -/
+theorem schwartz_toLp_mem_continuumSobolevDomain1D (s : ℝ) (f : 𝓢(ℝ, ℂ)) :
+    f.toLp 2 (volume : Measure ℝ) ∈ continuumSobolevDomain1D s := by
+  change TemperedDistribution.MemSobolev s 2 (l2ToTemperedDistribution1D _)
+  simpa [l2ToTemperedDistribution1D] using (f.memSobolev (s := s) (p := 2))
+
+/-- The physical Sobolev domain of every real order is dense in the ambient `L²` norm.
+This does not assert density in an operator graph norm. -/
+theorem continuumSobolevDomain1D_dense (s : ℝ) :
+    Dense (continuumSobolevDomain1D s : Set ContinuumL2Wavefunction1D) := by
+  apply Dense.mono ?_ (SchwartzMap.denseRange_toLpCLM (E := ℝ) (F := ℂ) (p := 2)
+    (μ := (volume : Measure ℝ)) (by simp))
+  rintro _ ⟨f, rfl⟩
+  exact schwartz_toLp_mem_continuumSobolevDomain1D s f
 
 /-- The natural kinetic domain is the Sobolev submodule of order two. -/
 noncomputable def continuumH2Domain1D : Submodule ℂ ContinuumL2Wavefunction1D :=

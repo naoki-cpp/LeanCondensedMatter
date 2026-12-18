@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.Adjoint
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Multiplication1D
-import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.DenseDomain1D
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.LaplacianSelfAdjoint1D
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Symmetry1D
 import Mathlib.Tactic.FieldSimp
@@ -51,8 +50,7 @@ theorem continuumRealPotentialSchrodingerHamiltonian1D_adjoint_domain_le
   refine ⟨-((κ : ℂ)⁻¹) • (wH - M u), ?_⟩
   intro ψ
   have hadj :=
-    LinearPMap.adjoint_isFormalAdjoint
-      (continuumRealPotentialSchrodingerHamiltonian1D_denseDomain κ potential hpotential)
+    LinearPMap.adjoint_isFormalAdjoint (T := H) (continuumSobolevDomain1D_dense 2)
       uAdj ψ
   change
     inner ℂ wH (ψ : ContinuumL2Wavefunction1D) =
@@ -85,7 +83,7 @@ theorem continuumRealPotentialSchrodingerHamiltonian1D_isSelfAdjoint
     IsSelfAdjoint (continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential) := by
   apply (LinearPMap.isSelfAdjoint_iff_adjoint_domain_le_of_isFormalAdjoint
     (A := continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential)
-    (continuumRealPotentialSchrodingerHamiltonian1D_denseDomain κ potential hpotential)
+    (continuumSobolevDomain1D_dense 2)
     (continuumRealPotentialSchrodingerHamiltonian1D_isFormalAdjoint κ potential hpotential)).mpr
   simpa only [continuumRealPotentialSchrodingerHamiltonian1D_domain] using
     continuumRealPotentialSchrodingerHamiltonian1D_adjoint_domain_le κ potential hpotential hκ

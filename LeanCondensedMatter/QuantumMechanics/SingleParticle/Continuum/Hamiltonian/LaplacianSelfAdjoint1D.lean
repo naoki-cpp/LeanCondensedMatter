@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.Adjoint
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Closed1D
-import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.DenseDomain1D
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.LaplacianSymmetry1D
 import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 import Mathlib.Analysis.RCLike.Lemmas
@@ -48,7 +47,7 @@ private theorem laplacian_schwartzConj1D (f : SchwartzMap ℝ ℂ) :
 Schwartz Laplacian. -/
 theorem continuumH2Laplacian1D_schwartz_toLp (f : SchwartzMap ℝ ℂ) :
     continuumH2LaplacianPMap1D
-        ⟨f.toLp 2 (volume : Measure ℝ), schwartz_toLp_mem_continuumH2Domain1D f⟩ =
+        ⟨f.toLp 2 (volume : Measure ℝ), schwartz_toLp_mem_continuumSobolevDomain1D 2 f⟩ =
       (Δ f).toLp 2 (volume : Measure ℝ) := by
   apply l2ToTemperedDistribution1D_injective
   rw [l2ToTemperedDistribution1D_continuumH2Laplacian1D]
@@ -81,19 +80,19 @@ theorem continuumH2LaplacianPMap1D_adjoint_domain_le :
     ← laplacian_schwartzConj1D]
   let f := schwartzConj1D g
   let gCore : continuumH2LaplacianPMap1D.domain :=
-    ⟨f.toLp 2 (volume : Measure ℝ), schwartz_toLp_mem_continuumH2Domain1D f⟩
+    ⟨f.toLp 2 (volume : Measure ℝ), schwartz_toLp_mem_continuumSobolevDomain1D 2 f⟩
   have hvalue : continuumH2LaplacianPMap1D gCore = (Δ f).toLp 2 (volume : Measure ℝ) :=
     continuumH2Laplacian1D_schwartz_toLp f
   rw [← hvalue]
   exact ((LinearPMap.adjoint_isFormalAdjoint (T := continuumH2LaplacianPMap1D)
-    continuumH2Domain1D_dense).symm gCore uAdj).symm
+    (continuumSobolevDomain1D_dense 2)).symm gCore uAdj).symm
 
 /-- The free distributional Laplacian on `H²(ℝ)` is self-adjoint on physical `L²(ℝ, ℂ)`. -/
 theorem continuumH2LaplacianPMap1D_isSelfAdjoint :
     IsSelfAdjoint continuumH2LaplacianPMap1D := by
   apply (LinearPMap.isSelfAdjoint_iff_adjoint_domain_le_of_isFormalAdjoint
     (A := continuumH2LaplacianPMap1D)
-    continuumH2Domain1D_dense continuumH2LaplacianPMap1D_isFormalAdjoint).mpr
+    (continuumSobolevDomain1D_dense 2) continuumH2LaplacianPMap1D_isFormalAdjoint).mpr
   simpa only [continuumH2LaplacianPMap1D_domain] using
     continuumH2LaplacianPMap1D_adjoint_domain_le
 
