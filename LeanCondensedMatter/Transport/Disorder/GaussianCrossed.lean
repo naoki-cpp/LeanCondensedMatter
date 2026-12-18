@@ -126,7 +126,7 @@ theorem average_fourth_impurityTraceWord_eq_noncrossing_add_crossed
     cases diagram <;> simp only [W, impurityTraceWord, gaussianCrossedTraceKernel, h]
   have hcross (a b c d : S) :
       C a c * C b d * W a b c d =
-        if c = a then if d = b then (variance : ℂ) ^ 2 * W a b a b else 0 else 0 := by
+        if d = b then if c = a then (variance : ℂ) ^ 2 * W a b a b else 0 else 0 := by
     change ens.scalarPairMoment u a c * ens.scalarPairMoment u b d * _ = _
     by_cases hc : c = a
     · subst c
@@ -135,6 +135,9 @@ theorem average_fourth_impurityTraceWord_eq_noncrossing_add_crossed
         simp [hpair, pow_two]
       · simp [hpair, hd]
     · simp [hpair, hc]
+  have hsum (b : S) (z : ℂ) : (∑ d : S, if d = b then z else 0) = z := by
+    simpa only [Finset.mem_univ, ite_true] using
+      Finset.sum_ite_eq' Finset.univ b (fun _ => z)
   have haverage (a b c d : S) :
       ens.average (fun ω => ((u ω a : ℂ) * u ω b * u ω c * u ω d) * W a b c d) =
         (C a b * C c d + C a d * C b c) * W a b c d +
@@ -152,8 +155,7 @@ theorem average_fourth_impurityTraceWord_eq_noncrossing_add_crossed
   change ens.average (fun ω => ∑ a, ∑ b, ∑ c, ∑ d,
     ((u ω a : ℂ) * u ω b * u ω c * u ω d) * W a b c d) = _
   rw [hpull]
-  simp only [map_sum, haverage, Finset.sum_add_distrib, hcross,
-    Finset.sum_ite_eq', Finset.mem_univ, if_true, hcollapse]
+  simp only [map_sum, haverage, Finset.sum_add_distrib, hcross, hsum, hcollapse]
 
 /-- The four-matrix trace is bilinear in the two current insertions.
 Rotating these two source currents by opposite plane-vector axes produces a
