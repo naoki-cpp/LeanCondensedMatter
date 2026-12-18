@@ -215,7 +215,7 @@ private theorem continuous_fermiWeight (β μ : ℝ) :
     (fun u => ne_of_gt (by change 0 < Real.exp (β * (u - μ)) + 1; positivity))
 
 private theorem residueAt_zero_oneBody (ε : Mode → ℝ) (n : ℝ → ℝ)
-     (A B : OneBody →L[ℂ] OneBody) :
+    (A B : OneBody →L[ℂ] OneBody) :
     (oneBodyLehmannTable ε (fun i => n (ε i)) A B).residueAt 0 = 0 := by
   unfold FiniteLehmannTable.residueAt
   apply Finset.sum_eq_zero
@@ -317,8 +317,9 @@ theorem tendsto_quadraticConductivity_sub_swap_sub_bastin
     refine Finset.sum_congr rfl fun p _ => ?_
     simp only [T, oneBodyLehmannTable, FiniteLehmannTable.transitionNumerator, Equiv.prodComm_apply,
       Prod.swap_fst, Prod.swap_snd, Complex.ofReal_sub]
-    rw [← neg_sub (f (ε p.1) : ℂ), ← neg_sub (ε p.1 : ℂ)]
-    ring
+    rw [← neg_sub (f (ε p.1) : ℂ) (f (ε p.2) : ℂ),
+      ← neg_sub (ε p.2 : ℂ) (ε p.1 : ℂ)]
+    simp only [neg_mul, neg_div_neg_eq, mul_right_comm]
   have hlim (X Y : OneBody →L[ℂ] OneBody) := tendsto_finiteConductivityTableValue_re_zero_rate
     vol one.hbar ⟨T X Y, -S X Y⟩ one.hbar_pos (residueAt_zero_oneBody ε f X Y) (add_neg_cancel _)
   have hs := ((hlim A B).sub (hlim B A)).comp hη

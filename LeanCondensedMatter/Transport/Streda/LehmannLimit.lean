@@ -177,7 +177,7 @@ theorem tendsto_regularizedTracedBastinEnergyIntegral_of_interband
 
 /-- For the *difference* of the two ordinary traces, the entire equal-energy sector
 cancels under interchange of its two eigenbasis indices, at every positive width.
-There is no zero-current or nondegeneracy assumption. The unsymmetrized difference
+There is no zero-current or nondegeneracy assumption. The unhalved difference
 is twice the antisymmetric projection in Bonbien–Manchon, Eq. (15). -/
 theorem tendsto_regularizedTracedBastinEnergyIntegral_sub_swap
     {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -206,7 +206,6 @@ theorem tendsto_regularizedTracedBastinEnergyIntegral_sub_swap
       (T X Y) f (fun _ => rfl) hf hr hgap hl hu
   apply ((hlim A B).sub (hlim B A)).congr'
   filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)] with Γ hΓ
-  simp only [Pi.sub_apply]
   rw [← mul_sub, tracedBastin_re_eq_sum_pairs b K A B ε f hK he hf Γ lower upper hΓ,
     tracedBastin_re_eq_sum_pairs b K B A ε f hK he hf Γ lower upper hΓ]
   congr 1
