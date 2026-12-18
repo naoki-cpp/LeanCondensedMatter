@@ -352,9 +352,8 @@ between these regularizations.
   [Efrat–Schwartz, §III, Eqs. (5)–(7)](https://arxiv.org/pdf/cond-mat/0212602#page=6)
   for the quenched order in a scalar spin example. A four-leg expansion requires additional input.
 - **Exact resolvents.** For nonzero signed regulator,
-  `Disorder.Resolvent` gives configuration Dyson identities and
-  `Disorder.AveragedSelfEnergy` constructs the inverse of the averaged Green
-  operator on a complex Hilbert space. `Disorder.TwoGreen` keeps the connected
+  `Disorder.Resolvent` gives configuration Dyson identities and constructs the
+  inverse of the averaged Green operator on a complex Hilbert space. `Disorder.TwoGreen` keeps the connected
   insertion. Only the [trace comparison](../roadmaps/transport.md#dressed-traces-and-conductivity)
   requires finite dimension here.
 - **Approximations.** `Disorder.Moments` supplies the raw second moment
