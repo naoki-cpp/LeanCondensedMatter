@@ -347,8 +347,8 @@ integrands agree with shuffled local products. Bosonic
 `Diagrammatics.DysonDiagramExpansion.Pairing` uses the shared amplitude for its thermal
 pairing expansion.
 
-The fermionic `DysonDiagramExpansion.Amplitude` module supplies `QuarticWickDiagram`,
-mixed-time Wick weights and single-diagram integrals. The vertex Dyson weight `−g`
+The fermionic `DysonDiagramExpansion.Amplitude` module supplies `WickDiagram`,
+mixed-time Wick weights and single-diagram integrals for interaction vertices of width `2 * r`. The vertex Dyson weight `−g`
 belongs to the interaction, not to an external field.
 `DysonDiagramExpansion.VertexCoefficients` gives the stable, fixed-time Wick expansion
 for arbitrary event widths of even total size. Its integrated source series uses neutral

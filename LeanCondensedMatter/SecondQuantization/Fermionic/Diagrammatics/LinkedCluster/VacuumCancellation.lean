@@ -215,9 +215,9 @@ variable {Mode : Type*}
 
 /-- Regard ordered quartic vacuum data as a diagram with zero external legs. The
 pairing is transported through the canonical incident-vertex leg equivalence. -/
-noncomputable def QuarticWickDiagram.ofOrderedVacuum {k : ℕ}
+noncomputable def WickDiagram.ofOrderedVacuum {k : ℕ}
     (x : VertexDiagram.OrderedData (fun _ : NumberConservingVertexLabel Mode 2 => Fin 4) k) :
-    QuarticWickDiagram Mode 0 k :=
+    WickDiagram Mode 2 0 k :=
   VertexDiagram.EvenBlocks.ofData (Fin.elim0 : Fin 0 → Common.FieldLabel Mode)
     (fun v => x.1 v.1)
     (x.2.transport ((FiniteIndex.singletonBlockUnivEquiv 0 k).trans
@@ -226,10 +226,10 @@ noncomputable def QuarticWickDiagram.ofOrderedVacuum {k : ℕ}
 private theorem orderedQuarticVacuum_pairingInMixedOrder {k : ℕ}
     (x : VertexDiagram.OrderedData (fun _ : NumberConservingVertexLabel Mode 2 => Fin 4) k)
     (σ : Fin k → ℝ) :
-    (QuarticWickDiagram.ofOrderedVacuum x).pairingInMixedOrder
+    (WickDiagram.ofOrderedVacuum x).pairingInMixedOrder
         (Fin.elim0 : Fin 0 → ℝ) σ =
       x.2.transport (orderedQuarticVacuumMixedPositionEquiv σ).symm := by
-  simp only [QuarticWickDiagram.ofOrderedVacuum,
+  simp only [WickDiagram.ofOrderedVacuum,
     VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.ofData_pairing,
     PairingOn.transport_trans]
   congr 1
@@ -251,7 +251,7 @@ private theorem orderedQuarticVacuumMixedPositionEquiv_strictMono {k : ℕ}
 private theorem orderedQuarticVacuum_vertexWeight {k : ℕ}
     (x : VertexDiagram.OrderedData (fun _ : NumberConservingVertexLabel Mode 2 => Fin 4) k)
     (g : NumberConservingVertexLabel Mode 2 → ℂ) :
-    (QuarticWickDiagram.ofOrderedVacuum x).vertexWeight g =
+    (WickDiagram.ofOrderedVacuum x).vertexWeight g =
       ∏ q : Fin k, g (x.1 q) := by
   exact Equiv.prod_comp
     (Equiv.subtypeUnivEquiv (fun q : Fin k => Finset.mem_univ q))
@@ -268,14 +268,14 @@ variable [LinearOrder Mode] [Fintype Mode]
 
 /-- On the ordered time chamber, the usual oriented vacuum integrand is the
 zero-external specialization of the general fixed-time Dyson amplitude. -/
-theorem QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
+theorem WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
     {k : ℕ} (x : VertexDiagram.OrderedData (fun _ : NumberConservingVertexLabel Mode 2 => Fin 4) k)
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (σ : Fin k → ℝ) (hσ : StrictAnti σ) :
-    (QuarticWickDiagram.ofOrderedVacuum x).dysonFixedTimeAmplitude
+    (WickDiagram.ofOrderedVacuum x).dysonFixedTimeAmplitude
         ε β g (Fin.elim0 : Fin 0 → ℝ) σ =
       orderedVacuumDysonIntegrand Common.NumberConservingVertexLabel.localLeg ε β g x σ := by
-  let d := QuarticWickDiagram.ofOrderedVacuum x
+  let d := WickDiagram.ofOrderedVacuum x
   let e := orderedQuarticVacuumMixedPositionEquiv σ
   let P := d.pairingInMixedOrder (Fin.elim0 : Fin 0 → ℝ) σ
   let K := timeOrderedPairValue ε β d.externalLabel
@@ -304,8 +304,8 @@ theorem QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
     funext a b
     exact hkernel a b
   change d.dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ) σ = _
-  rw [QuarticWickDiagram.dysonFixedTimeAmplitude_eq_sign_mul]
-  unfold QuarticWickDiagram.fixedTimeAmplitude orderedVacuumDysonIntegrand
+  rw [WickDiagram.dysonFixedTimeAmplitude_eq_sign_mul]
+  unfold WickDiagram.fixedTimeAmplitude orderedVacuumDysonIntegrand
   rw [heval, orderedQuarticVacuum_vertexWeight x g,
     sourceOrderSign_zero, one_mul]
   ring
@@ -323,12 +323,12 @@ private theorem assembleExternalVacuum_mixedPairingEvaluation_eq_mul
     let order : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
     let f : Fin S.card → Fin n := fun i => (S.orderIsoOfFin rfl i).1
     let fT : Fin T.card → Fin n := fun i => (T.orderIsoOfFin rfl i).1
-    let d : QuarticWickDiagram Mode E n :=
+    let d : WickDiagram Mode 2 E n :=
       VertexDiagram.EvenBlocks.assembleExternalVacuum (Finset.subset_univ T) ext vac
-    let dVac : QuarticWickDiagram Mode 0 S.card :=
-      QuarticWickDiagram.ofOrderedVacuum (VertexDiagram.orderedDataEquiv order vac)
+    let dVac : WickDiagram Mode 2 0 S.card :=
+      WickDiagram.ofOrderedVacuum (VertexDiagram.orderedDataEquiv order vac)
     d.mixedPairingValue ε β externalTime σ =
-      QuarticWickDiagram.mixedPairingValue (ext.slotCongr (standardSlotEquiv T))
+      WickDiagram.mixedPairingValue (ext.slotCongr (standardSlotEquiv T))
         ε β externalTime (σ ∘ fT) *
       dVac.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) := by
   intro S order f fT d dVac
@@ -421,7 +421,7 @@ private theorem assembleExternalVacuum_mixedPairingEvaluation_eq_mul
     kernel leftKernel rightKernel hleftMono hrightMono hleft hright
   rw [Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq Common.Statistics.fermion
     (b := 0) heven, pow_zero, one_mul] at h
-  simp only [QuarticWickDiagram.mixedPairingValue]
+  simp only [WickDiagram.mixedPairingValue]
   rw [hpairing]
   exact h
 
@@ -442,18 +442,18 @@ theorem assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExt
     let f : Fin k → Fin n := fun i => (S.orderIsoOfFin hk i).1
     let fT : Fin m → Fin n := fun i => (T.orderIsoOfFin hm i).1
     let e := standardSlotEquivOfCardEq T hm
-    let d : QuarticWickDiagram Mode E n :=
+    let d : WickDiagram Mode 2 E n :=
       VertexDiagram.EvenBlocks.assembleExternalVacuum (Finset.subset_univ T) ext vac
-    let dVac : QuarticWickDiagram Mode 0 k :=
-      QuarticWickDiagram.ofOrderedVacuum (VertexDiagram.orderedDataEquiv order vac)
+    let dVac : WickDiagram Mode 2 0 k :=
+      WickDiagram.ofOrderedVacuum (VertexDiagram.orderedDataEquiv order vac)
     d.dysonFixedTimeAmplitude ε β g externalTime σ =
-      QuarticWickDiagram.dysonFixedTimeAmplitude
+      WickDiagram.dysonFixedTimeAmplitude
         (ext.slotCongr e) ε β g externalTime (σ ∘ fT) *
       dVac.dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) := by
   cases hm
   cases hk
   intro S order f fT e d dVac
-  let dExt : QuarticWickDiagram Mode E T.card := ext.slotCongr e
+  let dExt : WickDiagram Mode 2 E T.card := ext.slotCongr e
   have hpair : d.mixedPairingValue ε β externalTime σ =
       dExt.mixedPairingValue ε β externalTime (σ ∘ fT) *
         dVac.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) :=
@@ -468,7 +468,7 @@ theorem assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExt
   change d.fixedTimeAmplitude ε β w externalTime σ =
     dExt.fixedTimeAmplitude ε β w externalTime (σ ∘ fT) *
       dVac.fixedTimeAmplitude ε β w (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f)
-  unfold QuarticWickDiagram.fixedTimeAmplitude
+  unfold WickDiagram.fixedTimeAmplitude
   rw [hpair, sourceOrderSign_zero, hweight, one_mul]
   ac_rfl
 
@@ -491,18 +491,18 @@ private theorem standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
       (E := E) shuffle).symm q
     let d := (VertexDiagram.EvenBlocks.externalSupportFiberEquiv
       (Finset.subset_univ shuffle.leftSlots)).symm p
-    QuarticWickDiagram.dysonAmplitude d.1 ε β g externalTime =
+    WickDiagram.dysonAmplitude d.1 ε β g externalTime =
       intervalIntegral.orderedSimplexIntegral (m + k) β
         (shuffle.integrand
-          (fun σ => QuarticWickDiagram.dysonFixedTimeAmplitude q.1.1 ε β g externalTime σ)
-          (fun σ => (QuarticWickDiagram.ofOrderedVacuum q.2).dysonFixedTimeAmplitude
+          (fun σ => WickDiagram.dysonFixedTimeAmplitude q.1.1 ε β g externalTime σ)
+          (fun σ => (WickDiagram.ofOrderedVacuum q.2).dysonFixedTimeAmplitude
             ε β g (Fin.elim0 : Fin 0 → ℝ) σ)) := by
   classical
   obtain ⟨p, rfl⟩ := (VertexDiagram.EvenBlocks.standardizedSupportFiberDataEquiv
     (ExternalLabel := Common.FieldLabel Mode) (InternalLabel := NumberConservingVertexLabel Mode 2)
     (E := E) shuffle).surjective q
   dsimp only
-  rw [Equiv.symm_apply_apply, QuarticWickDiagram.dysonAmplitude]
+  rw [Equiv.symm_apply_apply, WickDiagram.dysonAmplitude]
   apply intervalIntegral.orderedSimplexIntegral_congr
   intro σ
   simp only [SlotShuffle.integrand, ← shuffle.leftSlots_orderEmbOfFin,
@@ -519,16 +519,16 @@ the physical external-component partition. -/
 theorem sum_vacuumFreeFixedQuarticWickDiagram_eq_sum_if
     {E m : ℕ} {M : Type*} [AddCommMonoid M]
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
-    [Fintype (VacuumFreeFixedQuarticWickDiagram Mode E m externalLabel)]
-    (weight : QuarticWickDiagram Mode E m → M) :
-    (∑ d : VacuumFreeFixedQuarticWickDiagram Mode E m externalLabel,
+    [Fintype (VacuumFreeFixedWickDiagram Mode 2 E m externalLabel)]
+    (weight : WickDiagram Mode 2 E m → M) :
+    (∑ d : VacuumFreeFixedWickDiagram Mode 2 E m externalLabel,
       weight d.1.1) =
-      ∑ ext : {d : QuarticWickDiagram Mode E m //
+      ∑ ext : {d : WickDiagram Mode 2 E m //
         HasNoVacuumComponent d.vertexGraph},
         if ext.1.externalLabel = externalLabel then weight ext.1 else 0 := by
   classical
-  let L (d : QuarticWickDiagram Mode E m) := d.externalLabel = externalLabel
-  let V (d : QuarticWickDiagram Mode E m) := HasNoVacuumComponent d.vertexGraph
+  let L (d : WickDiagram Mode 2 E m) := d.externalLabel = externalLabel
+  let V (d : WickDiagram Mode 2 E m) := HasNoVacuumComponent d.vertexGraph
   rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
   exact Fintype.sum_equiv
     ((Equiv.subtypeSubtypeEquivSubtypeInter L V).trans
@@ -539,14 +539,14 @@ theorem sum_vacuumFreeFixedQuarticWickDiagram_eq_sum_if
 private theorem orderedQuarticVacuum_dysonAmplitude_eq_orderedContribution
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β) (g : NumberConservingVertexLabel Mode 2 → ℂ)
     {k : ℕ} (x : VertexDiagram.OrderedData (fun _ : NumberConservingVertexLabel Mode 2 => Fin 4) k) :
-    (QuarticWickDiagram.ofOrderedVacuum x).dysonAmplitude
+    (WickDiagram.ofOrderedVacuum x).dysonAmplitude
         ε β g (Fin.elim0 : Fin 0 → ℝ) =
       (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
         intervalIntegral.orderedSimplexIntegral k β
           (orderedVacuumPairingEvaluation Common.NumberConservingVertexLabel.localLeg ε β x) := by
-  rw [QuarticWickDiagram.dysonAmplitude, ← intervalIntegral.orderedSimplexIntegral_smul]
+  rw [WickDiagram.dysonAmplitude, ← intervalIntegral.orderedSimplexIntegral_smul]
   exact intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti k β hβ _ _
-    (fun σ hσ _ => QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude x ε β g σ hσ)
+    (fun σ hσ _ => WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude x ε β g σ hσ)
 
 open Classical in
 /-- The sum over all fixed-cardinality external-support fibers is one factor
@@ -563,10 +563,10 @@ theorem fixedSupportFiberSum_eq_cauchyFactor
         Combinatorics.VertexDiagram (fun _ : NumberConservingVertexLabel Mode 2 => Fin 4)
           ((Finset.univ : Finset (Fin (m + k))) \ T),
         if p.1.1.externalLabel = externalLabel then
-          QuarticWickDiagram.dysonAmplitude
+          WickDiagram.dysonAmplitude
             (((VertexDiagram.EvenBlocks.externalSupportFiberEquiv
               (Finset.subset_univ T)).symm p).1 :
-                QuarticWickDiagram Mode E (m + k))
+                WickDiagram Mode 2 E (m + k))
             ε β g externalTime
         else 0) =
       vacuumFreeSourceDysonCoefficient
@@ -580,7 +580,7 @@ theorem fixedSupportFiberSum_eq_cauchyFactor
     (Finset.powersetCard m (Finset.univ : Finset (Fin (m + k))))
     (fun T => by simp)]
   refine (VertexDiagram.EvenBlocks.sum_leftSlotSet_standardizedSupportFiber
-    (r := 2) (E := E) (m := m) (k := k) (F := fun d : QuarticWickDiagram Mode E (m + k) =>
+    (r := 2) (E := E) (m := m) (k := k) (F := fun d : WickDiagram Mode 2 E (m + k) =>
       if d.externalLabel = externalLabel then d.dysonAmplitude ε β g externalTime else 0)).trans ?_
   -- Sum shuffles for each fixed pair before separating the two diagram sums.
   unfold vacuumFreeSourceDysonCoefficient
@@ -592,8 +592,8 @@ theorem fixedSupportFiberSum_eq_cauchyFactor
   refine Finset.sum_congr rfl fun ext _ => ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun x _ => ?_
-  let d : QuarticWickDiagram Mode E m := ext.1
-  let v := QuarticWickDiagram.ofOrderedVacuum x
+  let d : WickDiagram Mode 2 E m := ext.1
+  let v := WickDiagram.ofOrderedVacuum x
   calc
     _ = ∑ shuffle : SlotShuffle m k,
           if ext.1.externalLabel = externalLabel then
@@ -628,9 +628,9 @@ theorem sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoe
           PowerSeries.coeff (n - m) (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))) := by
   classical
   have hfixed :
-      (∑ d : FixedQuarticWickDiagram Mode E n externalLabel,
+      (∑ d : FixedWickDiagram Mode 2 E n externalLabel,
         d.1.dysonAmplitude ε β g externalTime) =
-        ∑ d : QuarticWickDiagram Mode E n,
+        ∑ d : WickDiagram Mode 2 E n,
           if d.externalLabel = externalLabel then
             d.dysonAmplitude ε β g externalTime
           else 0 := by
@@ -649,7 +649,7 @@ theorem sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoe
         (NumberConservingVertexLabel Mode 2) E n T // HasNoVacuumComponent ext.vertexGraph} ×
         VertexDiagram (fun _ : NumberConservingVertexLabel Mode 2 => Fin 4) (Finset.univ \ T),
       if p.1.1.externalLabel = externalLabel then
-        QuarticWickDiagram.dysonAmplitude
+        WickDiagram.dysonAmplitude
           ((VertexDiagram.EvenBlocks.externalSupportFiberEquiv (Finset.subset_univ T)).symm p).1
           ε β g externalTime
       else 0)).trans ?_
