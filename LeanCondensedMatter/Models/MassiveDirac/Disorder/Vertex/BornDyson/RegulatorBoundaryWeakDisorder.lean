@@ -5,6 +5,7 @@ import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.Damping
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.Rung
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryIntegral
+import Mathlib.Order.Filter.Curry
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
@@ -17,8 +18,9 @@ set_option linter.style.header false
 # Weak-disorder limit after current-rung regulator removal
 
 The canonical fixed-cutoff zero-broadening source-`x` rung is reduced privately to the shared
-quadratic Lorentzian and then sent through the separate one-sided `W → 0⁺` limit. No exact radial
-normal-form API, cutoff limit, or simultaneous broadening/disorder limit is exposed.
+quadratic Lorentzian and then sent through the separate one-sided `W → 0⁺` limit. The longitudinal
+rung also normalizes the positive finite-width shell mass. There is no cutoff removal or simultaneous
+broadening/disorder limit.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
@@ -338,6 +340,148 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
     center, width, scale] using
     (currentRungBoundary_eq_lorentzianIntegral
       output v m probeEnergy disorderStrength hbar pMax hvelocity hhbar).symm
+
+/-- Positive radial mass controlling a finite-cutoff Fourier Green sandwich:
+one disorder line, the full angular measure, and the squared modulus of the actual
+retarded denominator. For `W,P ≥ 0` the density on `[0,P]` is nonnegative. -/
+def finiteCutoffBornDysonWeightedShellMass (v m E η W hbar P : ℝ) : ℝ :=
+  (2 * Real.pi * weightedMomentumMeasurePrefactor W hbar) *
+    ∫ p in (0 : ℝ)..P, p / Complex.normSq
+      (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P)
+
+/-- The normalized positive shell mass is fixed by the *computed* longitudinal rung,
+not an adjustable normalization or an assumed bound on a Fourier current. The
+undivided identity is valid even when the real numerator vanishes. -/
+theorem finiteCutoffBornDyson_longitudinalRung_eq_numerator_mul_shellMass
+    (v m E η W hbar P : ℝ) (hη : η ≠ 0) :
+    finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar P 0 =
+      finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator 0 0 v m E η W hbar P *
+        (finiteCutoffBornDysonWeightedShellMass v m E η W hbar P : ℂ) := by
+  let D := fun p : ℝ => finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P
+  have hd (p : ℝ) : finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
+      v m p E η W hbar P = (Complex.normSq (D p) : ℂ) := by
+    have hs : star (D p) = finiteCutoffContinuumBornDysonDenominator .advanced v m p 0 E η W hbar P :=
+      star_finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P hη
+    rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul, ← hs]
+    exact Complex.mul_conj _
+  unfold finiteCutoffContinuumBornDysonCurrentRungVector
+    finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient
+    finiteCutoffBornDysonWeightedShellMass
+  rw [Complex.ofReal_mul, ← intervalIntegral.integral_ofReal, ← mul_assoc,
+    ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro p _
+  dsimp only
+  rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
+    finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm, hd]
+  dsimp [D]
+  push_cast
+  ring
+
+private theorem tendsto_ordered_of_boundaries {X : Type*} [TopologicalSpace X]
+    {l : Filter ℝ} {f : ℝ → ℝ → X} {b : ℝ → X} {x : X}
+    (inner : ∀ᶠ W in l, Tendsto (f W) l (nhds (b W))) (outer : Tendsto b l (nhds x)) :
+    Tendsto (fun q : ℝ × ℝ => f q.1 q.2) (l.curry l) (nhds x) := by
+  rw [tendsto_nhds]
+  intro s hs hx
+  change ∀ᶠ q : ℝ × ℝ in l.curry l, f q.1 q.2 ∈ s
+  rw [eventually_curry_iff]
+  filter_upwards [inner, outer (hs.mem_nhds hx)] with W hW hb
+  exact hW (hs.mem_nhds hb)
+
+/-- The longitudinal rung and the spectral coefficients which form the Dirac Fourier
+numerator have concrete metallic limits in the order `η→0⁺` at fixed `W`, then `W→0⁺`.
+In particular the retarded and advanced numerators become equal; this is not a hypothesis
+on either dressed current. -/
+theorem finiteCutoffBornDyson_ordered_fourierData
+    (v m E hbar P : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonCurrentRungVector
+      v m E q.2 q.1 hbar P 0) (l.curry l)
+      (nhds (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E : ℂ)) ∧
+    ∀ s, Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornEffectiveEnergy
+      s v m E q.2 q.1 hbar P) (l.curry l) (nhds (E : ℂ)) ∧
+      Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornEffectiveMass
+        s v m E q.2 q.1 hbar P) (l.curry l) (nhds (m : ℂ)) := by
+  intro l
+  have hl : l ≤ nhds 0 := inf_le_left
+  constructor
+  · let Rb W := finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary v m E W hbar P 0
+    have hren : Tendsto (fun W => finiteCutoffContinuumBornBoundaryRealRenormalization
+        v m E W hbar P) l (nhds 0) := by
+      have h : ContinuousAt (fun W => finiteCutoffContinuumBornBoundaryRealRenormalization
+          v m E W hbar P) 0 := by unfold finiteCutoffContinuumBornBoundaryRealRenormalization; fun_prop
+      simpa [finiteCutoffContinuumBornBoundaryRealRenormalization] using h.tendsto.mono_left hl
+    apply tendsto_ordered_of_boundaries (l := l) (b := Rb)
+      (f := fun W η => finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar P 0)
+    · filter_upwards [self_mem_nhdsWithin, hren.eventually (Iio_mem_nhds zero_lt_one)] with W hW hrenW
+      let regime : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, hbar, P, hP, hv, hh, hW, hmetal, hcut⟩
+      exact tendsto_pi_nhds.mp
+        (tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one
+          regime hrenW) 0
+    · exact tendsto_pi_nhds.mp
+        (tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero
+          v m E hbar P hv hh hmetal hcut) 0
+  · intro s
+    constructor
+    · let b W := finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary s v m E W hbar P
+      apply tendsto_ordered_of_boundaries (l := l) (b := b)
+        (f := fun W η => finiteCutoffContinuumBornEffectiveEnergy s v m E η W hbar P)
+      · exact .of_forall fun W => tendsto_finiteCutoffContinuumBornEffectiveEnergy_broadening_zero
+          s v m E W hbar P hv hmetal hcut
+      · have h : ContinuousAt b 0 := by unfold b finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary; fun_prop
+        simpa [b, finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary] using h.tendsto.mono_left hl
+    · let b W := finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary s v m E W hbar P
+      apply tendsto_ordered_of_boundaries (l := l) (b := b)
+        (f := fun W η => finiteCutoffContinuumBornEffectiveMass s v m E η W hbar P)
+      · exact .of_forall fun W => tendsto_finiteCutoffContinuumBornEffectiveMass_broadening_zero
+          s v m E W hbar P hv hmetal hcut
+      · have h : ContinuousAt b 0 := by unfold b finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary; fun_prop
+        simpa [b, finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary] using h.tendsto.mono_left hl
+
+/-- The finite-cutoff positive shell mass has an actual finite limit as `η→0⁺`
+first and then `W→0⁺`; the curried filter does **not** permit diagonal paths.
+The limit is `κ/(E²−m²)` with `κ=(E²−m²)/(2(E²+m²))`, hence controls
+the total variation of the normalized Fourier weight even at the moving pole. -/
+theorem tendsto_finiteCutoffBornDysonWeightedShellMass_ordered
+    (v m E hbar P : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    Tendsto (fun q : ℝ × ℝ => finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P)
+      (l.curry l) (nhds ((2 * (E ^ 2 + m ^ 2))⁻¹)) := by
+  intro l
+  let N η W := finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator 0 0 v m E η W hbar P
+  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E
+  have hE : 0 < E := (abs_nonneg m).trans_lt hmetal
+  have hgap : 0 < E ^ 2 - m ^ 2 := by
+    rw [← sq_abs m]; nlinarith [abs_nonneg m]
+  have hsum : 0 < E ^ 2 + m ^ 2 := by positivity
+  obtain ⟨hr, hd⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hv hh hP hmetal hcut
+  have hn : Tendsto (fun q : ℝ × ℝ => N q.2 q.1) (l.curry l) (nhds ((E ^ 2 - m ^ 2 : ℝ) : ℂ)) := by
+    have h := ((hd .retarded).1.mul (hd .advanced).1).sub ((hd .retarded).2.mul (hd .advanced).2)
+    simpa only [N, finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
+      inPlaneIsotropicMatrix_apply_x_x, InternalSpace.pauliSandwichInPlaneCoefficients,
+      Matrix.cons_val_zero, Complex.ofReal_sub, Complex.ofReal_pow, pow_two, Complex.ofReal_mul] using h
+  have hg : ((E ^ 2 - m ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hgap.ne'
+  have hη : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.2 :=
+    eventually_curry_iff.mpr (.of_forall fun _ => self_mem_nhdsWithin)
+  have hmass : Tendsto (fun q : ℝ × ℝ => (finiteCutoffBornDysonWeightedShellMass
+      v m E q.2 q.1 hbar P : ℂ)) (l.curry l) (nhds (κ / ((E ^ 2 - m ^ 2 : ℝ) : ℂ))) := by
+    apply (hr.div hn hg).congr'
+    filter_upwards [hη, hn.eventually_ne hg] with q hηq hnq
+    exact (div_eq_iff hnq).mpr (by
+      rw [mul_comm]; exact finiteCutoffBornDyson_longitudinalRung_eq_numerator_mul_shellMass
+        v m E q.2 q.1 hbar P hηq.ne')
+  have he : κ / ((E ^ 2 - m ^ 2 : ℝ) : ℂ) = (((2 * (E ^ 2 + m ^ 2))⁻¹ : ℝ) : ℂ) := by
+    have hreal : continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E /
+        (E ^ 2 - m ^ 2) = (2 * (E ^ 2 + m ^ 2))⁻¹ := by
+      unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
+      field_simp [hgap.ne', hsum.ne']
+    simpa only [κ, Complex.ofReal_div] using congrArg (fun x : ℝ => (x : ℂ)) hreal
+  rw [he] at hmass
+  exact Complex.continuous_re.continuousAt.tendsto.comp hmass
+
 
 end
 
