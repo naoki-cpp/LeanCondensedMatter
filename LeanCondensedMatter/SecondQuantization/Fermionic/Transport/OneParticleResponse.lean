@@ -10,7 +10,7 @@ A normalized eigenvector of the one-body Hamiltonian defines a physical
 rank-one stationary state of the second-quantized Hamiltonian. The
 one-particle restriction of bounded second quantization and its Lie
 homomorphism property identify the full-Fock causal kernel with the
-one-particle kernel. For a supplied finite energy eigenbasis with one
+one-particle kernel, with [Panhans–Ortmann, Eq. (3)](https://arxiv.org/pdf/2104.08608#page=2) written measured-first. For a finite energy eigenbasis with one
 occupied level, the existing Lehmann table evaluates this response.
 No diagonalization or thermodynamic limit is assumed.
 -/
@@ -103,19 +103,30 @@ theorem finiteSecondQuantization_heisenbergEvolution
   have hgen : schrodingerGenerator many =
       finiteSecondQuantization (schrodingerGenerator one) := by
     simp only [schrodingerGenerator, hhbar, hH, map_smul]
-  simp only [heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp, hgen]
-  have hone (s : ℝ) : (s : ℂ) • schrodingerGenerator one =
-      s • schrodingerGenerator one :=
-    (RCLike.real_smul_eq_coe_smul (K := ℂ) s (schrodingerGenerator one)).symm
-  have hmany (s : ℝ) :
-      (s : ℂ) • finiteSecondQuantization (schrodingerGenerator one) =
-        s • finiteSecondQuantization (schrodingerGenerator one) :=
-    (RCLike.real_smul_eq_coe_smul (K := ℂ) s
-      (finiteSecondQuantization (schrodingerGenerator one))).symm
-  rw [hone (-t), hone t, hmany (-t), hmany t]
-  simpa only [neg_smul, neg_neg] using
+  simpa only [heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp, hgen,
+    RCLike.real_smul_eq_coe_smul, neg_smul, neg_neg] using
     finiteSecondQuantization_exp_conjugate (b := Common.finiteHilbertOrthonormalBasis (Config := Site))
       (schrodingerGenerator one) A (-t)
+
+/-- The two-time commutator kernel restricts to the one-electron sector.
+This holds for any normalized initial vector, not only an energy eigenvector. -/
+theorem commutatorSusceptibility_oneParticleFock
+    (one : BoundedFreeSystem (EuclideanSpace ℂ Site))
+    (many : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
+    (hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1)
+    (hhbar : many.hbar = one.hbar) (ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1))
+    (A B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) (t s : ℝ) :
+    commutatorSusceptibility (freePropagatorGroup many) many.hbar
+      (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedFunctional
+      (finiteSecondQuantization A) (finiteSecondQuantization B) t s =
+    commutatorSusceptibility (freePropagatorGroup one) one.hbar (QuantumTheory.pure ψ).toNormalizedFunctional A B t s := by
+  rw [commutatorSusceptibility, commutatorSusceptibility, hhbar,
+    ← finiteSecondQuantization_heisenbergEvolution one many hH hhbar A t,
+    ← finiteSecondQuantization_heisenbergEvolution one many hH hhbar B s,
+    ← finiteSecondQuantization_lie (b := Common.finiteHilbertOrthonormalBasis (Config := Site))]
+  simp only [DensityOperator.toNormalizedFunctional_apply, DensityOperator.expectation_pure]
+  exact congrArg ((Complex.I / (one.hbar : ℂ)) * ·)
+    (inner_finiteSecondQuantization_oneParticle _ ψ.1 ψ.1)
 
 /-- The full-Fock susceptibility of any normalized one-particle state
 equals the original one-particle susceptibility. This is a pointwise
@@ -135,32 +146,8 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock
       (finiteSecondQuantization A) (finiteSecondQuantization B) ω η =
       adiabaticFrequencyDomainSusceptibility (freePropagatorGroup one) one.hbar
         (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).toNormalizedFunctional A B ω η := by
-  let ψmany := oneParticleFockState (Site := Site) ψ
-  let ρmany : NormalizedFunctional (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)) :=
-    (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site)) ψmany).toNormalizedFunctional
-  let ρone : NormalizedFunctional (EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) :=
-    (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).toNormalizedFunctional
-  change adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
-    ρmany (finiteSecondQuantization (Mode := Site) A) (finiteSecondQuantization (Mode := Site) B) ω η =
-      adiabaticFrequencyDomainSusceptibility (freePropagatorGroup one) one.hbar ρone A B ω η
-  have hexpect (C : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) :
-      ρmany (finiteSecondQuantization (Mode := Site) C) = ρone C := by
-    change (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site)) ψmany).expectation
-        (finiteSecondQuantization (Mode := Site) C) =
-      (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).expectation C
-    rw [DensityOperator.expectation_pure ψmany, DensityOperator.expectation_pure ψ]
-    exact inner_finiteSecondQuantization_oneParticle (b := Common.finiteHilbertOrthonormalBasis (Config := Site)) C ψ.1 ψ.1
-  have hkernel (t : ℝ) :
-      retardedSusceptibility (freePropagatorGroup many) many.hbar
-        ρmany (finiteSecondQuantization (Mode := Site) A) (finiteSecondQuantization (Mode := Site) B) t 0 =
-      retardedSusceptibility (freePropagatorGroup one) one.hbar ρone A B t 0 := by
-    simp only [retardedSusceptibility,
-      commutatorSusceptibility, heisenbergEvolution_zero, hhbar]
-    rw [← finiteSecondQuantization_heisenbergEvolution (Site := Site) one many hH hhbar A t,
-      ← finiteSecondQuantization_lie (b := Common.finiteHilbertOrthonormalBasis (Config := Site))]
-    rw [hexpect]
-  unfold adiabaticFrequencyDomainSusceptibility adiabaticFrequencySusceptibilityIntegrand
-  simp_rw [hkernel]
+  simp only [adiabaticFrequencyDomainSusceptibility, adiabaticFrequencySusceptibilityIntegrand,
+    retardedSusceptibility, commutatorSusceptibility_oneParticleFock one many hH hhbar ψ A B]
 
 /-- The full-Fock fixed-rate mixed susceptibility of a single-electron
 state is the existing finite one-particle Lehmann table, for a supplied
