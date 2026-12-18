@@ -2557,7 +2557,7 @@
         "LeanCondensedMatter.Transport.Analysis.RelaxationTime",
         "LeanCondensedMatter.Transport.Core.ScatteringRate"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.InfiniteCutoff",
@@ -6908,7 +6908,7 @@
         "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
         "LeanCondensedMatter.Transport.Analysis.RelaxationTime"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Transport.Analysis.IntrinsicHall",
@@ -7000,18 +7000,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Transport.Disorder.AveragedSelfEnergy",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/AveragedSelfEnergy.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
-        "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
-        "LeanCondensedMatter.Transport.Disorder.Resolvent",
-        "LeanCondensedMatter.Transport.Resolvent.Basic",
-        "LeanCondensedMatter.Transport.Resolvent.SelfEnergy"
-      ],
-      "externalImportCount": 3
-    },
-    {
       "name": "LeanCondensedMatter.Transport.Disorder.Born",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/Born.lean",
       "imports": [
@@ -7047,15 +7035,6 @@
         "LeanCondensedMatter.Transport.Disorder.TwoGreen"
       ],
       "externalImportCount": 7
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.Disorder.ConnectedCorrelation",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/ConnectedCorrelation.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Algebra.ConnectedCorrelation",
-        "LeanCondensedMatter.Transport.Disorder.Finite"
-      ],
-      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.Finite",
@@ -7133,11 +7112,12 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
+        "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.Finite",
         "LeanCondensedMatter.Transport.Resolvent.Basic",
         "LeanCondensedMatter.Transport.Resolvent.SelfEnergy"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.SCBA",
@@ -7173,7 +7153,6 @@
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/TwoGreenTrace.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
-        "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.TwoGreen",
@@ -7194,11 +7173,9 @@
       "name": "LeanCondensedMatter.Transport.Disorder",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder.lean",
       "imports": [
-        "LeanCondensedMatter.Transport.Disorder.AveragedSelfEnergy",
         "LeanCondensedMatter.Transport.Disorder.Born",
         "LeanCondensedMatter.Transport.Disorder.BornCoherence",
         "LeanCondensedMatter.Transport.Disorder.BornLadder",
-        "LeanCondensedMatter.Transport.Disorder.ConnectedCorrelation",
         "LeanCondensedMatter.Transport.Disorder.Finite",
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
