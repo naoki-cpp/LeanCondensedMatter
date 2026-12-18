@@ -2179,7 +2179,6 @@
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity",
         "LeanCondensedMatter.QuantumTheory.PlanckConstant",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Analysis.IntrinsicHall",
         "LeanCondensedMatter.Transport.Streda.ConductivityNormalization"
       ],
       "externalImportCount": 1
@@ -2233,8 +2232,7 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/Intrinsic/Conductivity.lean",
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Model.Berry.Occupation",
-        "LeanCondensedMatter.QuantumTheory.PlanckConstant",
-        "LeanCondensedMatter.Transport.Analysis.IntrinsicHall"
+        "LeanCondensedMatter.QuantumTheory.PlanckConstant"
       ],
       "externalImportCount": 1
     },
@@ -6911,15 +6909,6 @@
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.Transport.Analysis.IntrinsicHall",
-      "sourceFile": "LeanCondensedMatter/Transport/Analysis/IntrinsicHall.lean",
-      "imports": [
-        "LeanCondensedMatter.QuantumTheory.PlanckConstant",
-        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
-      ],
-      "externalImportCount": 1
-    },
-    {
       "name": "LeanCondensedMatter.Transport.Analysis.PolarFourier",
       "sourceFile": "LeanCondensedMatter/Transport/Analysis/PolarFourier.lean",
       "imports": [
@@ -6947,7 +6936,6 @@
         "LeanCondensedMatter.Transport.Analysis.BornTransitionRate",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
         "LeanCondensedMatter.Transport.Analysis.FermiCircle",
-        "LeanCondensedMatter.Transport.Analysis.IntrinsicHall",
         "LeanCondensedMatter.Transport.Analysis.PolarFourier",
         "LeanCondensedMatter.Transport.Analysis.RadialDensityOfStates",
         "LeanCondensedMatter.Transport.Analysis.RelaxationTime"
@@ -7091,7 +7079,6 @@
       "name": "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/QuantumKinetics.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
@@ -7421,7 +7408,7 @@
       "name": "LeanCondensedMatter.Transport.Streda.TraceSpectral",
       "sourceFile": "LeanCondensedMatter/Transport/Streda/TraceSpectral.lean",
       "imports": [
-        "LeanCondensedMatter.Transport.Resolvent.Spectral",
+        "LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin",
         "LeanCondensedMatter.Transport.Streda.TraceRepresentation"
       ],
       "externalImportCount": 1
