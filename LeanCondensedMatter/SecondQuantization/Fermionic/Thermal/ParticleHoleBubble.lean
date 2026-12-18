@@ -155,6 +155,37 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
     simp [Ne.symm hk]
   · simp
 
+/-- A single free level at `ε = μ = 0) is a regression for two different meanings
+of connectedness. The signed truncated four-field moment vanishes, but the two
+unit-kernel number bilinears have connected expectation `1/4`: the diagonal
+Fermi factor is `f(1-f)`, not zero. For `0 < τ` the displayed order is the
+strict imaginary-time order. At `τ = 0` it is the fixed operator product, not
+a product of midpoint Green functions. This is a free Gibbs state, not an
+average over random impurities. -/
+theorem oneMode_fourFieldCumulant_zero_and_bilinearCovariance_eq_quarter (β τ : ℝ) :
+    let ε : Fin 1 → ℝ := fun _ => 0
+    let w := Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - 0)) β
+    let a := externalFieldOperator ε τ (.creation 0)
+    let b := externalFieldOperator ε τ (.annihilation 0)
+    let c := externalFieldOperator ε 0 (.creation 0)
+    let d := externalFieldOperator ε 0 (.annihilation 0)
+    (w ((a * b) * (c * d)) - w (a * b) * w (c * d) + w (a * c) * w (b * d) -
+        w (a * d) * w (b * c) = 0) ∧
+      connectedCorrelation w (bilinearObservableInsertion ε τ (fun _ _ => 1))
+        (bilinearObservableInsertion ε 0 (fun _ _ => 1)) = (1 : ℂ) / 4 := by
+  intro ε w a b c d
+  constructor
+  · have hcc : w (a * c) = 0 := by
+      change grandCanonicalTimedFieldPairContraction ε β 0 ⟨τ, .creation 0⟩
+        ⟨0, .creation 0⟩ = 0
+      simp [grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue,
+        Common.freeThermalPairValue]
+    have hw := connected_four_fields_eq_mixed_contractions ε β 0 0 0 0 0 τ 0
+    change w ((a * b) * (c * d)) - w (a * b) * w (c * d) = w (a * d) * w (b * c) at hw
+    rw [hw, hcc, zero_mul, add_zero, sub_self]
+  · rw [connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum]
+    norm_num [ε, Fin.sum_univ_one, Common.thermalOccupation, Common.Statistics.zetaInt_fermion]
+
 omit [LinearOrder Mode] [Fintype Mode] in
 private theorem fermiDirac_pair_matsubara_numerator (ε : Mode → ℝ) (β μ : ℝ)
     (i j : Mode) :
