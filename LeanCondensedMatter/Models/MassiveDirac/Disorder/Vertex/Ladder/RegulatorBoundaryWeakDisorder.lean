@@ -221,7 +221,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeni
   have hdetInv :
       (inPlaneLadderDeterminant targetRung)⁻¹ =
         (((2 * (probeEnergy ^ 2 + m ^ 2) / (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)) ^ 2 := by
-    simpa [targetRung, κ, inPlaneLadderDeterminant, inPlaneCoefficientVector, inv_pow] using
+    simpa [targetRung, κ, inPlaneLadderDeterminant, inPlaneCoefficientVector, ← inv_pow] using
       congrArg (fun x : ℝ => ((x : ℂ) ^ 2))
         (inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
           m probeEnergy (ne_of_gt hden))
