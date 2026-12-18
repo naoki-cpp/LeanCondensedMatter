@@ -426,40 +426,73 @@ Annotated reference list. One entry per source: full citation, what it is used f
 - **J. Bellissard, A. van Elst, and H. Schulz-Baldes.** “The noncommutative geometry of the
   quantum Hall effect.” *Journal of Mathematical Physics* **35**, 5373–5451 (1994). DOI:
   [10.1063/1.530758](https://doi.org/10.1063/1.530758).
-  - **Roadmap use:** Primary source for covariant trace per unit volume, noncommutative integration,
-    and quantum-Hall response.
-  - **Caveat:** The repository's current response APIs are finite-system constructions and do not
-    yet provide the covariant observable algebra or thermodynamic trace required by this source.
+  - **Source:** In two dimensions, with magnetic-translation covariance and an invariant
+    ergodic disorder law, [Prop. 1, Eq. (32)](https://arxiv.org/pdf/cond-mat/9411052#page=27)
+    identifies the disorder trace of a test observable in `A₀` with its almost-sure trace
+    per area over expanding centered squares. In Thm. 1 the noninteracting Hall formula
+    takes infinite volume, infinite relaxation time and zero temperature; quantization
+    requires the Fermi projection in the noncommutative Sobolev space. The authors give
+    the full proof for the lattice, not for the continuum.
+  - **R032 interpretation:** Their `∂ⱼ A = −i[Xⱼ,A]` (Eq. (18)) and trace per area enter the
+    Hall conductance in units of `e²/h`. Compressing a fixed infinite-volume observable is
+    not the same as constructing it from the finite-box Hamiltonian in the
+    [transport roadmap](roadmaps/transport.md#open-targets).
 
 - **J.-M. Bouclet, F. Germinet, A. Klein, and J. H. Schenker.** “Linear response theory for
   magnetic Schrödinger operators in disordered media.” *Journal of Functional Analysis* **226**(2),
   301–372 (2005). DOI: [10.1016/j.jfa.2005.02.002](https://doi.org/10.1016/j.jfa.2005.02.002).
-  - **Roadmap use:** Rigorous covariant magnetic linear response and the localization-regime
-    Kubo–Středa formula for trace-per-volume and unbounded magnetic response.
-  - **Caveat:** Its ergodic Schrödinger hypotheses and measurable covariant-operator spaces are not
-    present in the current finite bounded declarations.
+  - **Source:** On `L²(ℝᵈ)` with ergodic `ℤᵈ` action and covariant magnetic Schrödinger
+    Hamiltonians satisfying the Leinfelder–Simader conditions (Assumption 4.1),
+    [Prop. 3.20](https://arxiv.org/pdf/math-ph/0408028#page=37) gives the almost-sure cube
+    average for `A ∈ 𝒦₁`: `𝒯(A) = 𝔼 Tr(χ₀ A χ₀)` with `χ₀` the unit-cell projection.
+    Thms. 1.2–1.3 differentiate current at zero field and fixed switching rate `η > 0`
+    under Assumption 5.1. For the zero-temperature Fermi projection satisfying
+    `𝔼 ‖x P_F χ₀‖²_HS < ∞` (Eq. (5.2)), the subsequent `η → 0⁺` gives Eq. (1.25).
+  - **Domains and gauge:** Eqs. (2.23)–(2.25) define velocity as twice the closure of
+    `−i∇−A` on smooth compactly supported functions, controlled on the shifted form
+    domain. Position has multiplication domain `{ψ : xⱼψ ∈ L²}`. For spatially uniform
+    continuous electric field `E = F′`, Prop. 2.5 gives a common Hamiltonian domain
+    in the vector gauge. Multiplication by `exp(−iF(t)·x)` sends its solutions to
+    length-gauge **weak** solutions tested on that core (Eqs. (2.56)–(2.64)), not
+    necessarily strong solutions in both gauges.
+  - **R032 interpretation:** `𝒯` is not a finite Hilbert-space trace, and switching
+    `η` is not spectral broadening. Neither the [bounded Kubo formula](../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/KuboFormula.lean)
+    nor finite traced Středa identities verify these domain or localization estimates.
 
 - **Barry Simon.** “Notes on infinite determinants of Hilbert space operators.” *Advances in
   Mathematics* **24**(3), 244–273 (1977). DOI:
   [10.1016/0001-8708(77)90057-3](https://doi.org/10.1016/0001-8708(77)90057-3).
-  - **Roadmap use:** Primary analytic reference for Lidskii's theorem, trace ideals, Fredholm
-    determinants, and regularized determinants.
-  - **Caveat:** Current determinant APIs are finite or explicitly diagonal and are not claimed to
-    define a determinant on arbitrary trace-class operators.
+  - **Source:** For operators in the trace ideal on a separable complex Hilbert space,
+    [Thms. 3.5, 3.8–3.9 and Cor. 4.3](https://math.caltech.edu/SimonPapers/74.pdf#page=12)
+    give trace-norm continuity, multiplication of determinants of `I+A` and `I+B`
+    (the correction is `A+B+AB`), nonvanishing iff invertible, and equality of the
+    trace to the sum of eigenvalues with algebraic multiplicity.
+  - **R025–R027 interpretation:** The ideal condition is summability of the singular
+    values, not just square summability. A finite Grassmann coefficient identity
+    supplies neither an operator in this ideal nor convergence of an analytic expansion.
 
 - **Folkmar Bornemann.** [On the Numerical Evaluation of Fredholm Determinants](https://arxiv.org/abs/0804.2543).
-  - **Roadmap use:** [Section 3, Eqs. (3.1)–(3.5)](https://arxiv.org/pdf/0804.2543#page=10)
-    relates the eigenvalue product, finite-rank approximation and local trace-log formula.
-  - **Scope:** The ordinary determinant requires trace-class input. For Hilbert–Schmidt
-    data the regularized determinant removes the linear term in the trace-log series.
+  - **Source:** For trace-class `A`, [§3, Eqs. (3.1)–(3.5)](https://arxiv.org/pdf/0804.2543#page=10)
+    identify `det(I+zA)` with the eigenvalue product, the locally uniform limit of
+    finite-rank determinants under trace-norm approximation, and the exterior-power
+    series. The trace-log expansion is local about zero; the Hilbert–Schmidt
+    regularization `det₂` instead omits the linear trace term.
+  - **R025–R027 interpretation:** [`diagonalDet`](roadmaps/fredholm-determinant.md)
+    at summable diagonal coefficients is the product at `z=1`. Neither it nor a
+    finite matrix determinant constructs this analytic function for a general kernel.
 
 - **G. Panati, H. Spohn, and S. Teufel.** “Effective Dynamics for Bloch Electrons: Peierls
   Substitution and Beyond.” *Communications in Mathematical Physics* **242**, 547–578 (2003).
   DOI: [10.1007/s00220-003-0950-1](https://doi.org/10.1007/s00220-003-0950-1).
-  - **Roadmap use:** Companion reference for the domain-sensitive, gauge/Peierls-covariant
-    effective-dynamics boundary.
-  - **Caveat:** No current theorem is attributed to this paper; it identifies the assumptions needed
-    before extending finite bounded response to continuum Bloch Hamiltonians.
+  - **Source:** The unitary Zak transform maps maximal-domain position `Q` to
+    `i∇ₖ` on the equivariant Sobolev domain, not on arbitrary periodic functions
+    ([§2, Eqs. (9), (12)–(13)](https://arxiv.org/pdf/math-ph/0212041#page=6)).
+    Assumption A1 makes the full Hamiltonian self-adjoint on `H²(ℝᵈ)`; Thm. 3 treats
+    effective dynamics for an isolated band family with the frame condition A2.
+  - **R032 interpretation:** This is a periodic Bloch representation and effective-band
+    comparison, not the time-dependent gauge equivalence for disordered Kubo response
+    above. A finite position matrix carries neither the equivariant boundary condition
+    nor an error estimate for Peierls dynamics.
 
 ## Magnetism and spin waves
 

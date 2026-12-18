@@ -35,14 +35,14 @@ or a single energy pole requires a different benchmark.
 - **Rashba–exchange.** At fixed nondegenerate momentum and positive broadening,
   [interval-integrable occupation](../../LeanCondensedMatter/Models/RashbaExchange/Bastin/ResponseBridge.lean)
   suffices to combine the two ordered energy integrals; diagonal band pairs cancel
-  identically. On a window of positive radius smaller than the band separation
-  and centered on band `b`, the real
-  [ordered pair](../../LeanCondensedMatter/Models/RashbaExchange/Bastin/Pole.lean)
-  with target `b` tends to `−2π q² Ω_b f(E_b)` for a real occupation `f`
-  continuous on the window. This is not a conductivity. The reversed pair
-  has a resonant source double pole: prove its integrated contribution tends
-  to zero before taking the full Hall limit. Treat Fermi steps, endpoint poles
-  and windows containing both bands separately.
+  identically. For a real occupation continuous on the closed energy window, the
+  [real part of the full Hall projection](../../LeanCondensedMatter/Models/RashbaExchange/Bastin/Pole.lean)
+  tends to `−2π q² Ω_b f(E_b)` on a positive-radius window centered on band `b`
+  that excludes the opposite band. The reversed, source-resonant pair vanishes only
+  after energy integration. If the window contains disjoint positive-radius
+  neighborhoods of *both* bands, the limit sums the two weighted curvatures.
+  Neither result includes conductivity prefactors, a momentum integral, endpoint
+  poles or a discontinuous Fermi edge.
 
 ## Massive Dirac response
 
@@ -87,7 +87,13 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    in [Eq. (2), Fig. 1](https://arxiv.org/pdf/cond-mat/0605580#page=2) has mass parameter
    \(-\Delta_0\) and Pauli coefficients rotated by \(+\pi/2\). The scalar term
    \(p^2/(2m_\mathrm{eff})\) shifts the band energies but not the projectors or
-   interband curvature. In the [shared dispersion](../../LeanCondensedMatter/Models/RashbaExchange/Model/Dispersion.lean),
+   interband curvature. At finite positive mass the two Hamiltonians coincide
+   only at the crossing momentum. The pure cone is recovered at every fixed
+   momentum as the effective mass tends to infinity at fixed velocity and gap,
+   not by setting the mass to zero. For occupation one must use the local
+   threshold \(\mu-p^2/(2m_\mathrm{eff})\) in the rotated pure cone.
+   This pointwise limit does not transfer a momentum integral or scaling law.
+   In the [shared dispersion](../../LeanCondensedMatter/Models/RashbaExchange/Model/Dispersion.lean),
    the Fermi contour is quadratic in \(p^2\) with a branch sign condition. Writing \(L=m_\mathrm{eff} v^2\), the exact lower continuum
    edge is \(-\Delta_0\) for \(L\le\Delta_0\) and
    \(-(L^2+\Delta_0^2)/(2L)\) otherwise. The upper edge is \(\Delta_0\);

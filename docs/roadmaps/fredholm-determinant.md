@@ -42,6 +42,13 @@ prove the local trace-log identity
 `log D(0) = 0`. Only the determinant, not this logarithm, should extend
 through zeros. See [Bornemann, Eqs. (3.1)–(3.5)](https://arxiv.org/pdf/0804.2543#page=10).
 
+For the [analytic source functional](linked-cluster-theorem.md#analytic-source-functional),
+a finite source polynomial needs no infinite determinant. To identify an actual
+source response with `det(I+A)`, construct its kernel, prove trace-ideal membership
+and prove that the determinant coefficients equal the response coefficients.
+Trace-norm convergence of the finite kernels is additionally needed **if** the
+finite-rank approximation route is used. See the [source audit](../references.md#analytic-foundations-and-roadmap-boundaries).
+
 ## Open work
 
 - For summable `|aᵢ|` with `1 + aᵢ ≠ 0`, prove that `I + diagonalOp b a`
