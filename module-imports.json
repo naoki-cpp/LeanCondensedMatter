@@ -518,6 +518,14 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Lorentzian/DoublePole.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole"
+      ],
+      "externalImportCount": 2
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Lorentzian/Kernel.lean",
       "imports": [],
@@ -552,6 +560,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.Lorentzian",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Lorentzian.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Radial",
@@ -6618,6 +6627,7 @@
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction"
       ],
       "externalImportCount": 0
@@ -6689,7 +6699,10 @@
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble",
+        "LeanCondensedMatter.Transport.FiniteConductivityTable"
       ],
       "externalImportCount": 0
     },
@@ -7414,6 +7427,15 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.Transport.Streda.InterbandIntegral",
+      "sourceFile": "LeanCondensedMatter/Transport/Streda/InterbandIntegral.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole",
+        "LeanCondensedMatter.Transport.Streda.InterbandPole"
+      ],
+      "externalImportCount": 4
+    },
+    {
       "name": "LeanCondensedMatter.Transport.Streda.InterbandPole",
       "sourceFile": "LeanCondensedMatter/Transport/Streda/InterbandPole.lean",
       "imports": [
@@ -7428,6 +7450,7 @@
       "imports": [
         "LeanCondensedMatter.Transport.FiniteConductivityTable",
         "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
+        "LeanCondensedMatter.Transport.Streda.InterbandIntegral",
         "LeanCondensedMatter.Transport.Streda.InterbandPole"
       ],
       "externalImportCount": 3
@@ -7492,6 +7515,7 @@
         "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
         "LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin",
         "LeanCondensedMatter.Transport.Streda.Integration",
+        "LeanCondensedMatter.Transport.Streda.InterbandIntegral",
         "LeanCondensedMatter.Transport.Streda.InterbandPole",
         "LeanCondensedMatter.Transport.Streda.LehmannLimit",
         "LeanCondensedMatter.Transport.Streda.OperatorKernel",

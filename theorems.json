@@ -45569,6 +45569,7 @@
     "dependents": [
       "Lorentzian.integral_radialCubic_mul_spectralKernel",
       "Lorentzian.intervalIntegrable_spectralKernel",
+      "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero",
       "QuantumTheory.Transport.tendsto_radial_integral_regularizedBornRate",
       "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.continuousOn_regularFactorErrorIntegrand",
       "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.integral_spectralKernel_mul_eq_error_add_mass_smul_pole"
@@ -45579,11 +45580,12 @@
     "compiledConsumers": [
       "Lorentzian.integral_radialCubic_mul_spectralKernel",
       "Lorentzian.intervalIntegrable_spectralKernel",
+      "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero",
       "QuantumTheory.Transport.tendsto_radial_integral_regularizedBornRate",
       "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.continuousOn_regularFactorErrorIntegrand",
       "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.integral_spectralKernel_mul_eq_error_add_mass_smul_pole"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -46499,6 +46501,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWindow",
       "QuantumTheory.Transport.tendsto_integral_regularizedBornRate",
       "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered"
@@ -46509,11 +46512,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWindow",
       "QuantumTheory.Transport.tendsto_integral_regularizedBornRate",
       "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -46604,6 +46608,54 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (factor : ℝ × ℝ → ℂ) (s radius : ℝ),\n  s ^ 2 = 1 →\n    0 < radius →\n      (∃ ηMax, 0 < ηMax ∧ ContinuousOn factor (Set.Icc (-radius) radius ×ˢ Set.Icc 0 ηMax)) →\n        Filter.Tendsto (fun η => ∫ (x : ℝ) in -radius..radius, ↑η * (↑x + ↑(s * η) * Complex.I)⁻¹ ^ 2 * factor (x, η))\n          (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero",
+    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole",
+    "externalAxioms": [],
+    "docString": "A width-scaled squared complex inverse, on either spectral side, has\nvanishing fixed-window integral against a continuous regular factor. The\nabsolute kernel is the Lorentzian, but the complex integral of a constant\nfactor tends to zero; continuity controls the remaining factor error.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentered_zero"
+    ],
+    "dependencies": [
+      "Lorentzian.continuous_spectralKernel_fixed_broadening",
+      "Lorentzian.tendsto_integral_spectralKernel_mul",
+      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.continuous_doublePole",
+      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.norm_doublePole",
+      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.tendsto_integral_doublePole_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentered_zero"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -46715,9 +46767,9 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Lorentzian.tendsto_width_mul_integral_offShell_zero",
@@ -46727,7 +46779,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_zero"
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_zero",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero"
     ],
     "dependencies": [
       "Lorentzian.norm_width_mul_integral_offShell_le"
@@ -46735,9 +46788,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_zero"
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_zero",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54260,7 +54314,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -54272,15 +54326,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PowerSeries.taylorSeries_inv"
+      "PowerSeries.taylorSeries_inv",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PowerSeries.taylorSeries_inv"
+      "PowerSeries.taylorSeries_inv",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -66314,7 +66370,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -66326,15 +66382,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode"
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode"
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -66631,7 +66689,8 @@
     "dependents": [
       "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse",
       "QuantumTheory.LinearResponse.finiteLehmannTableResponse_sub_static",
-      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility"
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
+      "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.orderedLehmannTransitionData_frequencyTerm_eq_energy"
@@ -66641,9 +66700,10 @@
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse",
       "QuantumTheory.LinearResponse.finiteLehmannTableResponse_sub_static",
-      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility"
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
+      "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -104323,7 +104383,8 @@
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum",
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "QuantumTheory.Transport.spectralResolvent_mul_spectralShift",
-      "QuantumTheory.Transport.spectralShift_mul_spectralResolvent"
+      "QuantumTheory.Transport.spectralShift_mul_spectralResolvent",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_interband"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -104346,9 +104407,10 @@
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum",
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "QuantumTheory.Transport.spectralResolvent_mul_spectralShift",
-      "QuantumTheory.Transport.spectralShift_mul_spectralResolvent"
+      "QuantumTheory.Transport.spectralShift_mul_spectralResolvent",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_interband"
     ],
-    "compiledConsumerCount": 18,
+    "compiledConsumerCount": 19,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -105391,6 +105453,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.radialBastinMassWindowMargin_le_abs_gap_add_offset",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentered_zero",
       "_private.LeanCondensedMatter.Transport.Streda.InterbandPole.0.QuantumTheory.Transport.continuousOn_interbandPoleRegularFactor"
     ],
     "dependencies": [],
@@ -105398,9 +105461,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.radialBastinMassWindowMargin_le_abs_gap_add_offset",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentered_zero",
       "_private.LeanCondensedMatter.Transport.Streda.InterbandPole.0.QuantumTheory.Transport.continuousOn_interbandPoleRegularFactor"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -105850,8 +105914,8 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -105863,6 +105927,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero",
       "_private.LeanCondensedMatter.Transport.Streda.InterbandPole.0.QuantumTheory.Transport.continuousOn_interbandPoleRegularFactor"
     ],
     "dependencies": [
@@ -105874,9 +105939,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero",
       "_private.LeanCondensedMatter.Transport.Streda.InterbandPole.0.QuantumTheory.Transport.continuousOn_interbandPoleRegularFactor"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -105911,6 +105977,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.continuousAt_interbandPoleRegularFactor",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_interband",
       "QuantumTheory.Transport.tendsto_scalarResolventCoefficient_spectralParameter_zero"
     ],
     "dependencies": [],
@@ -105918,9 +105985,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.continuousAt_interbandPoleRegularFactor",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_interband",
       "QuantumTheory.Transport.tendsto_scalarResolventCoefficient_spectralParameter_zero"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -108581,7 +108649,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -108593,15 +108661,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Transport.tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient",
       "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered_re"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Transport.tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient",
       "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered_re"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -110247,6 +110317,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.integral_weighted_scalarBastinBandPairContribution_targetCentered",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialCleanLimit.0.QuantumTheory.Models.MassiveDirac.stronglyMeasurable_targetCenteredInterbandBastinPairIntegral_radial"
     ],
     "dependencies": [
@@ -110257,9 +110328,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.integral_weighted_scalarBastinBandPairContribution_targetCentered",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialCleanLimit.0.QuantumTheory.Models.MassiveDirac.stronglyMeasurable_targetCenteredInterbandBastinPairIntegral_radial"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -110573,7 +110645,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -110585,15 +110657,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.scalarBastinBandPairContribution_targetCentered"
+      "QuantumTheory.Transport.scalarBastinBandPairContribution_targetCentered",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentered_zero"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.scalarBastinBandPairContribution_targetCentered"
+      "QuantumTheory.Transport.scalarBastinBandPairContribution_targetCentered",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentered_zero"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -110615,7 +110689,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -110627,7 +110701,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.scalarBastinBandPairContribution_targetCentered"
+      "QuantumTheory.Transport.scalarBastinBandPairContribution_targetCentered",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentered_zero"
     ],
     "dependencies": [
       "Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel",
@@ -110637,9 +110712,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.scalarBastinBandPairContribution_targetCentered"
+      "QuantumTheory.Transport.scalarBastinBandPairContribution_targetCentered",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentered_zero"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -110915,6 +110991,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.green_dissipative_iff_selfEnergy_dissipative",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.scbaStep_dissipative",
       "QuantumTheory.Transport.continuousAt_interbandPoleRegularFactor",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_interband",
       "_private.LeanCondensedMatter.Transport.Disorder.SCBA.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_green_le_of_scbaShift_mul_eq_one",
       "_private.LeanCondensedMatter.Transport.Disorder.SCBA.0.QuantumTheory.Transport.FiniteDisorderEnsemble.scbaShift_isUnit_of_dissipative"
     ],
@@ -110930,10 +111007,11 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.green_dissipative_iff_selfEnergy_dissipative",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.scbaStep_dissipative",
       "QuantumTheory.Transport.continuousAt_interbandPoleRegularFactor",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_interband",
       "_private.LeanCondensedMatter.Transport.Disorder.SCBA.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_green_le_of_scbaShift_mul_eq_one",
       "_private.LeanCondensedMatter.Transport.Disorder.SCBA.0.QuantumTheory.Transport.FiniteDisorderEnsemble.scbaShift_isUnit_of_dissipative"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -111752,7 +111830,8 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.norm_radialSpectatorResolvent_le_inv_margin",
       "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_radial_eq",
-      "QuantumTheory.Transport.norm_targetCenteredSourceCoefficient_le_inv"
+      "QuantumTheory.Transport.norm_targetCenteredSourceCoefficient_le_inv",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentered_zero"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -111760,9 +111839,10 @@
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.norm_radialSpectatorResolvent_le_inv_margin",
       "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_radial_eq",
-      "QuantumTheory.Transport.norm_targetCenteredSourceCoefficient_le_inv"
+      "QuantumTheory.Transport.norm_targetCenteredSourceCoefficient_le_inv",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentered_zero"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -111799,6 +111879,47 @@
     "dependencies": [
       "QuantumTheory.Transport.finiteConductivityTableValue_eq_subtractedLehmann",
       "_private.LeanCondensedMatter.Transport.FiniteConductivityTable.0.QuantumTheory.Transport.tendsto_regularLehmannPair_zero_rate"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (volume : QuantumTheory.Transport.PositiveVolume) (hbar lower upper radius : ℝ)\n  (table : QuantumTheory.LinearResponse.FiniteLehmannTable ι) (occupation : ℝ → ℝ),\n  (∀ (i : ι), table.probability i = occupation (table.energy i)) →\n    Continuous occupation →\n      0 < radius →\n        (∀ (m n : ι), table.energy m ≠ table.energy n → 2 * radius < |table.energy m - table.energy n|) →\n          (∀ (i : ι), lower ≤ table.energy i - radius) →\n            (∀ (i : ι), table.energy i + radius ≤ upper) →\n              Filter.Tendsto\n                (fun Γ =>\n                  QuantumTheory.Transport.bastinStredaTraceConductivityPrefactor hbar / volume.volume *\n                    ∑ mn,\n                      if table.energy mn.1 = table.energy mn.2 then 0\n                      else\n                        (∫ (E : ℝ) in lower..upper,\n                            ↑(occupation E) *\n                              QuantumTheory.Transport.scalarBastinBandPairContribution (table.energy mn.2)\n                                (table.energy mn.1) E Γ (table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1)\n                                (table.matrixA mn.2 mn.1 * table.matrixB mn.1 mn.2)).re)\n                (nhdsWithin 0 (Set.Ioi 0))\n                (nhds (QuantumTheory.Transport.finiteLehmannDCSpectralCoefficient volume hbar table))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient",
+    "module": "LeanCondensedMatter.Transport.Streda.LehmannLimit",
+    "externalAxioms": [],
+    "docString": "The complete finite-window sum of non-equal-energy Bastin pairs converges\nto the same real DC spectral coefficient as the isolated target poles.\nThe cutoff contains disjoint neighborhoods of every pair of distinct energies.\nEqual-energy terms are excluded, not evaluated by a zero-width substitution.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Transport.interbandPoleRegularFactor_zero",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_interband"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -112046,7 +112167,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (sourceEnergy targetEnergy radius : ℝ) (forward reverse : ℂ) (weight : ℝ → ℂ),\n  0 < radius →\n    radius < |targetEnergy - sourceEnergy| →\n      ContinuousOn weight (Set.Icc (-radius) radius) →\n        Filter.Tendsto\n          (fun broadening =>\n            ∫ (offset : ℝ) in -radius..radius,\n              weight offset *\n                QuantumTheory.Transport.scalarBastinBandPairContribution sourceEnergy targetEnergy\n                  (targetEnergy + offset) broadening forward reverse)\n          (nhdsWithin 0 (Set.Ioi 0))\n          (nhds\n            (-2 * Complex.I *\n              Real.pi •\n                (weight 0 *\n                  QuantumTheory.Transport.interbandPoleRegularFactor (targetEnergy - sourceEnergy) forward reverse\n                    (0, 0))))",
+    "statement": "∀ (source target lower upper radius : ℝ) (forward reverse : ℂ) (weight : ℝ → ℂ),\n  0 < radius →\n    2 * radius < |source - target| →\n      lower ≤ min source target - radius →\n        max source target + radius ≤ upper →\n          Continuous weight →\n            Filter.Tendsto\n              (fun Γ =>\n                ∫ (E : ℝ) in lower..upper,\n                  weight E * QuantumTheory.Transport.scalarBastinBandPairContribution source target E Γ forward reverse)\n              (nhdsWithin 0 (Set.Ioi 0))\n              (nhds\n                (-2 * Complex.I *\n                  Real.pi •\n                    (weight target *\n                      QuantumTheory.Transport.interbandPoleRegularFactor (target - source) forward reverse (0, 0))))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -112058,6 +112179,149 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
+    "name": "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_interband",
+    "module": "LeanCondensedMatter.Transport.Streda.InterbandIntegral",
+    "externalAxioms": [],
+    "docString": "The complete finite energy window containing two distinct poles\nhas the same complex zero-width limit as the isolated target pole. The\nwindow must contain disjoint positive-radius neighborhoods of both poles.\nA continuous weight suffices; no equal-energy or infinite-window claim\nis made.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient"
+    ],
+    "dependencies": [
+      "QuantumTheory.Transport.SpectralSide.regulator_ne_zero",
+      "QuantumTheory.Transport.continuousAt_scalarResolventCoefficient",
+      "QuantumTheory.Transport.spectralParameter_im",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentered_zero",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (source target lower upper δ : ℝ) (forward reverse : ℂ) (weight : ℝ → ℂ),\n  lower ≤ upper →\n    0 < δ →\n      (∀ E ∈ Set.Icc lower upper, δ ≤ |E - target|) →\n        (∀ E ∈ Set.Icc lower upper, E ≠ source) →\n          ContinuousOn weight (Set.Icc lower upper) →\n            Filter.Tendsto\n              (fun Γ =>\n                ∫ (E : ℝ) in lower..upper,\n                  weight E * QuantumTheory.Transport.scalarBastinBandPairContribution source target E Γ forward reverse)\n              (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero",
+    "module": "LeanCondensedMatter.Transport.Streda.InterbandIntegral",
+    "externalAxioms": [],
+    "docString": "A finite interval uniformly separated from both interband poles has\nvanishing weighted complex Bastin integral. Compactness of the rectangle of probe offsets and\nbounded widths provides the uniform source-resolvent bound.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_interband"
+    ],
+    "dependencies": [
+      "Lorentzian.tendsto_width_mul_integral_offShell_zero",
+      "QuantumTheory.Transport.continuousAt_interbandPoleRegularFactor",
+      "QuantumTheory.Transport.scalarBastinBandPairContribution_targetCentered"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_interband"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (source target radius : ℝ) (forward reverse : ℂ) (weight : ℝ → ℂ),\n  0 < radius →\n    radius < |source - target| →\n      ContinuousOn weight (Set.Icc (-radius) radius) →\n        Filter.Tendsto\n          (fun Γ =>\n            ∫ (x : ℝ) in -radius..radius,\n              weight x *\n                QuantumTheory.Transport.scalarBastinBandPairContribution source target (source + x) Γ forward reverse)\n          (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentered_zero",
+    "module": "LeanCondensedMatter.Transport.Streda.InterbandIntegral",
+    "externalAxioms": [],
+    "docString": "The complementary source-centered interband window has vanishing\ncomplex Bastin integral as broadening tends to zero from above. The target\npole must lie outside the window; a continuous weight is sufficient because\nthe width-scaled squared source resolvent has cancelling complex mass.\nThis is not a statement about equal-energy pairs.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_interband"
+    ],
+    "dependencies": [
+      "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero",
+      "QuantumTheory.Transport.abs_gap_sub_radius_le_abs_gap_add_offset",
+      "QuantumTheory.Transport.scalarResolventCoefficient_targetCentered",
+      "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian",
+      "QuantumTheory.Transport.targetCenteredSourceCoefficient_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_interband"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (sourceEnergy targetEnergy radius : ℝ) (forward reverse : ℂ) (weight : ℝ → ℂ),\n  0 < radius →\n    radius < |targetEnergy - sourceEnergy| →\n      ContinuousOn weight (Set.Icc (-radius) radius) →\n        Filter.Tendsto\n          (fun broadening =>\n            ∫ (offset : ℝ) in -radius..radius,\n              weight offset *\n                QuantumTheory.Transport.scalarBastinBandPairContribution sourceEnergy targetEnergy\n                  (targetEnergy + offset) broadening forward reverse)\n          (nhdsWithin 0 (Set.Ioi 0))\n          (nhds\n            (-2 * Complex.I *\n              Real.pi •\n                (weight 0 *\n                  QuantumTheory.Transport.interbandPoleRegularFactor (targetEnergy - sourceEnergy) forward reverse\n                    (0, 0))))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
     "name": "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered",
     "module": "LeanCondensedMatter.Transport.Streda.InterbandPole",
     "externalAxioms": [],
@@ -112065,6 +112329,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_interband",
       "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered_re"
     ],
     "dependencies": [
@@ -112075,9 +112340,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_interband",
       "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered_re"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -112112,8 +112378,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature",
-      "QuantumTheory.Models.RashbaExchange.tendsto_integral_weighted_targetCenteredBastinBandPairContribution_re_berryCurvature",
-      "QuantumTheory.Transport.tendsto_isolatedInterbandBastinSum_eq_lehmannDCSpectralCoefficient"
+      "QuantumTheory.Models.RashbaExchange.tendsto_integral_weighted_targetCenteredBastinBandPairContribution_re_berryCurvature"
     ],
     "dependencies": [
       "QuantumTheory.Transport.interbandPoleRegularFactor_zero",
@@ -112123,50 +112388,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature",
-      "QuantumTheory.Models.RashbaExchange.tendsto_integral_weighted_targetCenteredBastinBandPairContribution_re_berryCurvature",
-      "QuantumTheory.Transport.tendsto_isolatedInterbandBastinSum_eq_lehmannDCSpectralCoefficient"
+      "QuantumTheory.Models.RashbaExchange.tendsto_integral_weighted_targetCenteredBastinBandPairContribution_re_berryCurvature"
     ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (volume : QuantumTheory.Transport.PositiveVolume) (hbar radius : ℝ)\n  (table : QuantumTheory.LinearResponse.FiniteLehmannTable ι) (occupation : ℝ → ℝ),\n  (∀ (i : ι), table.probability i = occupation (table.energy i)) →\n    Continuous occupation →\n      0 < radius →\n        (∀ (m n : ι), table.energy m ≠ table.energy n → radius < |table.energy m - table.energy n|) →\n          Filter.Tendsto\n            (fun Γ =>\n              QuantumTheory.Transport.bastinStredaTraceConductivityPrefactor hbar / volume.volume *\n                ∑ mn,\n                  if table.energy mn.1 = table.energy mn.2 then 0\n                  else\n                    (∫ (x : ℝ) in -radius..radius,\n                        ↑(occupation (table.energy mn.1 + x)) *\n                          QuantumTheory.Transport.scalarBastinBandPairContribution (table.energy mn.2)\n                            (table.energy mn.1) (table.energy mn.1 + x) Γ\n                            (table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1)\n                            (table.matrixA mn.2 mn.1 * table.matrixB mn.1 mn.2)).re)\n            (nhdsWithin 0 (Set.Ioi 0))\n            (nhds (QuantumTheory.Transport.finiteLehmannDCSpectralCoefficient volume hbar table))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.tendsto_isolatedInterbandBastinSum_eq_lehmannDCSpectralCoefficient",
-    "module": "LeanCondensedMatter.Transport.Streda.LehmannLimit",
-    "externalAxioms": [],
-    "docString": "The sum of isolated target-pole Bastin integrals tends to the real regular\nLehmann DC spectral coefficient when the occupations are sampled from a continuous\nenergy weight. Each nonzero gap has a window that excludes the source pole.\nThis is a sum of local contributions, not the full Bastin energy integral.\nThe common coefficient is also the limit of the real finite conductivity\nunder the hypotheses of `tendsto_finiteConductivityTableValue_re_zero_rate`.\nThe ordered pole formula is the scalar kernel of Bonbien–Manchon,\narXiv:2005.04678, Eq. (5).\nThe normalization is the Bastin trace prefactor divided by the physical volume\n(Bastin et al., DOI:10.1016/S0022-3697(71)80147-6).",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered_re"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -133158,7 +133382,7 @@
       "SecondQuantization.Common.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_coeff",
       "SecondQuantization.Common.mul_inv_normalizedDysonTraceSeries_eq_iff",
       "SecondQuantization.Fermionic.constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries"
+      "SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs"
     ],
     "dependencies": [
       "PowerSeries.constantCoeff_normalizeByConstantCoeff",
@@ -133170,7 +133394,7 @@
       "SecondQuantization.Common.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_coeff",
       "SecondQuantization.Common.mul_inv_normalizedDysonTraceSeries_eq_iff",
       "SecondQuantization.Fermionic.constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries"
+      "SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -147761,7 +147985,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -147773,7 +147997,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse"
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
     ],
     "dependencies": [
       "PowerSeries.hasFPowerSeriesAt_coeff_iff",
@@ -147785,9 +148010,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse"
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148199,6 +148425,47 @@
   },
   {
     "terminal": true,
+    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  [inst_2 : AddCommGroup E] [inst_3 : _root_.Module ℝ E] (volume : QuantumTheory.Transport.PositiveVolume)\n  (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)\n  (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Mode → ℝ) (β μ q hbar : ℝ),\n  0 < β →\n    0 < hbar →\n      ∀ (m : ℤ),\n        0 < m →\n          ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ),\n            have ν := 2 * Real.pi * ↑m / β;\n            QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume 0 (ν / hbar)\n                (SecondQuantization.Fermionic.Transport.peierlsThermalResponse b geometry measured source K ε β μ q hbar\n                  m g 0) =\n              QuantumTheory.Transport.finiteConductivityTableValue volume hbar 0 (ν / hbar)\n                (SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable b geometry measured source K ε β μ\n                  q hbar)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
+    "externalAxioms": [],
+    "docString": "At positive Matsubara energy the zero-coupling Peierls response,\nafter the canonical finite-volume electric-field normalization, is\nthe ordinary one-particle conductivity table. No Ward subtraction or\nzero-rate limit is imposed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.finiteLehmannTableResponse_eq_complexEnergyResponse",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
     "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  [inst_2 : AddCommGroup E] [inst_3 : _root_.Module ℝ E] {Ω : Type u_4} {ι : Type u_5} [inst_4 : Fintype Ω] [Finite ι]\n  [Nonempty ι] (weight : Ω → ℂ) (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)\n  (measured source : E →ₗ[ℝ] ℝ) (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ),\n  0 < β →\n    ∀ (n : ℤ),\n      0 < n →\n        ∀ (g : Ω → SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (lam : ℂ)\n          (system :\n            Ω →\n              QuantumTheory.LinearResponse.BoundedFreeSystem\n                (SecondQuantization.Common.FiniteHilbertFock (SecondQuantization.Fermionic.Occupation Mode))),\n          (∀ (ω : Ω), (system ω).hbar = hbar) →\n            (∀ (ω : Ω) (i : Mode), (K ω) ((b ω) i) = ↑(ε ω i) • (b ω) i) →\n              (∀ (ω : Ω),\n                  ↑(system ω).hamiltonian =\n                    SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n                      ((SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate (b ω))\n                          (SecondQuantization.Fermionic.AlgebraicFock.dGamma (Site →₀ ℂ) (K ω - ↑μ • LinearMap.id)) +\n                        lam •\n                          SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                            SecondQuantization.Fermionic.annihilate SecondQuantization.Common.quarticLocalLeg (g ω))) →\n                ∀ (data : (ω : Ω) → QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData (system ω) ι),\n                  (∀ (ω : Ω) (m : ι),\n                      (data ω).probability m = QuantumTheory.eigenbasisGibbsProbability (data ω).energy β m) →\n                    have J := LinearMap.oneParticleDirectionalCurrent geometry ↑hbar ↑q;\n                    have channel := fun ω =>\n                      {\n                        measured :=\n                          (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma (b ω)) ((J (K ω)) measured),\n                        source :=\n                          (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma (b ω)) ((J (K ω)) source),\n                        observableVariation :=\n                          (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma (b ω))\n                            ((J (-(J (K ω)) source)) measured) };\n                    have ν := 2 * Real.pi * ↑n / β;\n                    ((LinearMap.finiteWeightedSum weight) fun ω =>\n                        SecondQuantization.Fermionic.Transport.peierlsThermalResponse (b ω) geometry measured source\n                          (K ω) (ε ω) β μ q hbar n (g ω) lam) =\n                      (LinearMap.finiteWeightedSum weight) fun ω =>\n                        (channel ω).infiniteTimeAdiabaticResponse\n                          (QuantumTheory.LinearResponse.freePropagatorGroup (system ω)) hbar\n                          (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional (system ω) (data ω)) 0 (ν / hbar)",
     "standardAxioms": [
       "Classical.choice",
@@ -148261,6 +148528,44 @@
     "dependencies": [
       "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode"
     ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : Fintype Mode] [inst_1 : AddCommGroup E]\n  [inst_2 : _root_.Module ℝ E] (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)\n  (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Mode → ℝ) (β μ q hbar : ℝ),\n  (SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable b geometry measured source K ε β μ q\n            hbar).lehmann.residueAt\n      0 =\n    0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable_residueAt_zero",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
+    "externalAxioms": [],
+    "docString": "Fermi occupations agree throughout an equal-energy block, so the\nregular one-particle Peierls response has no zero-energy pole. This does\nnot remove the zero Matsubara covariance or the conductivity's independent\nstatic contact residual.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -148498,6 +148803,56 @@
       "SecondQuantization.Fermionic.Transport.integral_peierlsThermalTrace_eq_channelResponse"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  [inst_2 : AddCommGroup E] [inst_3 : _root_.Module ℝ E] (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)\n  (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Mode → ℝ) (β μ q hbar : ℝ),\n  0 < β →\n    ∀ (m : ℤ) (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ),\n      have T :=\n        SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable b geometry measured source K ε β μ q hbar;\n      have ν := 2 * Real.pi * ↑m / β;\n      SecondQuantization.Fermionic.Transport.peierlsThermalResponse b geometry measured source K ε β μ q hbar m g 0 =\n        QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse T.lehmann (Complex.I * ↑ν) + T.contact +\n          (if m = 0 then ↑β else 0) *\n            SecondQuantization.Fermionic.freeBilinearZeroModeCovariance ε β μ T.lehmann.matrixA T.lehmann.matrixB",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
+    "externalAxioms": [],
+    "docString": "The zeroth coupling response, on the entire Matsubara grid, is the\none-particle Lehmann function plus the occupation-weighted contact and the\nfree equal-energy covariance at zero index. The latter is a particle-hole\ncovariance, not the covariance of a normalized one-particle state.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable"
+    ],
+    "dependencies": [
+      "PowerSeries.constantCoeff_taylorSeries",
+      "QuantumTheory.LinearResponse.exp_bosonicMatsubaraEnergy_mul_beta",
+      "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse",
+      "SecondQuantization.Fermionic.constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs",
+      "SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_bilinearObservableInsertion_zero",
+      "SecondQuantization.Fermionic.integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -151851,16 +152206,18 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_four_fields",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries"
+      "SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_bilinearObservableInsertion_zero"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_four_fields",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries"
+      "SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_bilinearObservableInsertion_zero"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -154802,7 +155159,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ),\n      PowerSeries.constantCoeff\n          (SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel) =\n        (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ)\n              β)\n            (if τ < τ' then\n              SecondQuantization.Fermionic.bilinearObservableInsertion ε τ' rightKernel *\n                SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel\n            else\n              SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel *\n                SecondQuantization.Fermionic.bilinearObservableInsertion ε τ' rightKernel) -\n          (SecondQuantization.Common.finiteGibbsExpectation\n                (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ) β)\n              (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel) *\n            (SecondQuantization.Common.finiteGibbsExpectation\n                (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ) β)\n              (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ' rightKernel)",
     "standardAxioms": [
       "Classical.choice",
@@ -154810,7 +155167,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -154821,16 +155178,69 @@
     "docString": "At zero perturbative order the normalized connected two-observable series\nis the stable time-ordered free grand-canonical Gibbs cumulant. This uses\nphysical time evolution at the unshifted dispersion and the thermal energy\nshifted by the chemical potential.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
+    ],
     "dependencies": [
       "SecondQuantization.Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_bilinearObservableDysonSeries",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries"
+      "SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_bilinearObservableDysonSeries"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ τ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (j : Mode → Mode → ℂ),\n      PowerSeries.constantCoeff (SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries ε β μ τ g j) =\n        (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ)\n            β)\n          (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ j)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal",
+    "externalAxioms": [],
+    "docString": "The constant coefficient of the normalized single insertion is the free Gibbs mean.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode",
+      "SecondQuantization.Fermionic.constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries",
+      "SecondQuantization.Fermionic.bilinearObservable_expectation_eq_two_fields",
+      "SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries_eq_normalizedVertexSeries",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_sourceVertexDysonSeries_observablePair"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode",
+      "SecondQuantization.Fermionic.constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -156814,6 +157224,51 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] [inst_1 : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (kernel : Mode → Mode → ℂ),\n  (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ) β)\n      (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 kernel) =\n    ∑ i,\n      kernel i i *\n        ↑(SecondQuantization.Common.thermalOccupation SecondQuantization.Common.Statistics.fermion (fun k => ε k - μ) β\n            i)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.finiteGibbsExpectation_bilinearObservableInsertion_zero",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
+    "externalAxioms": [],
+    "docString": "At zero imaginary time, a bilinear insertion has the ordinary\noccupation-weighted one-body mean in its mode coordinates.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.bilinearObservable_expectation_eq_two_fields",
+      "SecondQuantization.Fermionic.grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {Label : Type u_2} [inst_2 : Fintype Label]\n  {width : Label → ℕ} (legs : (q : Label) → Fin (width q) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ)\n  (energy : SecondQuantization.Fermionic.Occupation Mode → ℝ) (β : ℝ) (g : Label → ℂ) (n : ℕ) (t : ℝ),\n  (SecondQuantization.Common.finiteGibbsExpectation energy β)\n      (SecondQuantization.Common.dysonCoeff (SecondQuantization.Fermionic.fermionEnergy ε)\n        (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n          SecondQuantization.Fermionic.annihilate legs g)\n        n t) =\n    (-1) ^ n *\n      ∑ q,\n        (∏ i, g (q i)) *\n          intervalIntegral.orderedSimplexIntegral n t fun τ =>\n            (SecondQuantization.Common.finiteGibbsExpectation energy β)\n              (SecondQuantization.Common.sequenceInteractionPicture (SecondQuantization.Fermionic.fermionEnergy ε)\n                (SecondQuantization.Common.fieldVertexOperator SecondQuantization.Fermionic.create\n                  SecondQuantization.Fermionic.annihilate legs)\n                q τ)",
     "standardAxioms": [
       "Classical.choice",
@@ -158278,6 +158733,7 @@
     "dependents": [
       "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum",
       "SecondQuantization.Fermionic.continuous_grandCanonicalTimedFieldPairingEvaluation",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_bilinearObservableInsertion_zero",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_mixed_contractions"
     ],
     "dependencies": [
@@ -158290,9 +158746,10 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum",
       "SecondQuantization.Fermionic.continuous_grandCanonicalTimedFieldPairingEvaluation",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_bilinearObservableInsertion_zero",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_mixed_contractions"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -158736,7 +159193,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ ν : ℝ),\n  Complex.exp (Complex.I * ↑ν * ↑β) = 1 →\n    ∀ (leftKernel rightKernel : Mode → Mode → ℂ),\n      ∫ (τ : ℝ) in 0..β,\n          Complex.exp (Complex.I * ↑ν * ↑τ) *\n            connectedCorrelation\n              (⇑(SecondQuantization.Common.finiteGibbsExpectation\n                  (SecondQuantization.Fermionic.fermionEnergy fun x => ε x - μ) β))\n              (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel)\n              (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 rightKernel) =\n        QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse\n            { energy := ε,\n              probability :=\n                SecondQuantization.Common.thermalOccupation SecondQuantization.Common.Statistics.fermion\n                  (fun k => ε k - μ) β,\n              matrixA := leftKernel, matrixB := rightKernel }\n            (Complex.I * ↑ν) +\n          (if ν = 0 then ↑β else 0) *\n            SecondQuantization.Fermionic.freeBilinearZeroModeCovariance ε β μ leftKernel rightKernel",
     "standardAxioms": [
       "Classical.choice",
@@ -158744,7 +159201,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -158755,15 +159212,19 @@
     "docString": "Every periodic bosonic Fourier mode of the connected free-fermion bubble gives the\ncomplex-energy Lehmann response plus `β C` only at zero frequency. The static term is\nthe free bilinear specialization of Watzenböck et al., arXiv:2112.02903, Eqs. (30)–(31).\nThe physical Matsubara interval has `β > 0`; the fixed-order finite-mode identity\nholds for the oriented integral for all real `β`. It is not a retarded boundary limit.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
+    ],
     "dependencies": [
       "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.integral_fermiDirac_sum_eq_response_add_zeroMode"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -159493,8 +159954,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries_eq_traceSeries_mul_inv",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries"
+      "SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs",
+      "SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries_eq_traceSeries_mul_inv"
     ],
     "dependencies": [
       "SecondQuantization.Common.mul_inv_normalizedDysonTraceSeries_eq_iff",
@@ -159504,8 +159965,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries_eq_traceSeries_mul_inv",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries"
+      "SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs",
+      "SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries_eq_traceSeries_mul_inv"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -166396,6 +166857,227 @@
     "completedMention": false,
     "compiledConsumers": [
       "_private.LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppProduct.0.Finsupp.hasSum_prod_fin"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (s η : ℝ), s ^ 2 = 1 → η ≠ 0 → Continuous fun x => Lorentzian.doublePole✝ s x η",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.continuous_doublePole",
+    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero",
+      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.integral_doublePole"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.doublePole_den_ne_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero",
+      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.integral_doublePole"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (s x η : ℝ), s ^ 2 = 1 → η ≠ 0 → ↑x + ↑(s * η) * Complex.I ≠ 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.doublePole_den_ne_zero",
+    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.continuous_doublePole",
+      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.integral_doublePole"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.continuous_doublePole",
+      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.integral_doublePole"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (s radius η : ℝ),\n  s ^ 2 = 1 →\n    η ≠ 0 →\n      ∫ (x : ℝ) in -radius..radius, Lorentzian.doublePole✝ s x η =\n        ↑η * ((↑(-radius) + ↑(s * η) * Complex.I)⁻¹ - (↑radius + ↑(s * η) * Complex.I)⁻¹)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.integral_doublePole",
+    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.tendsto_integral_doublePole_zero"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.continuous_doublePole",
+      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.doublePole_den_ne_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.tendsto_integral_doublePole_zero"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (s x η : ℝ), s ^ 2 = 1 → 0 < η → ‖Lorentzian.doublePole✝ s x η‖ = Lorentzian.spectralKernel x η",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.norm_doublePole",
+    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (s radius : ℝ),\n  s ^ 2 = 1 →\n    0 < radius →\n      Filter.Tendsto (fun η => ∫ (x : ℝ) in -radius..radius, Lorentzian.doublePole✝ s x η) (nhdsWithin 0 (Set.Ioi 0))\n        (nhds 0)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.tendsto_integral_doublePole_zero",
+    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.integral_doublePole"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -185003,60 +185685,13 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ τ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (j : Mode → Mode → ℂ),\n      PowerSeries.constantCoeff (SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries ε β μ τ g j) =\n        (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ)\n            β)\n          (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ j)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries",
-      "SecondQuantization.Fermionic.bilinearObservable_expectation_eq_two_fields",
-      "SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries_eq_normalizedVertexSeries",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_sourceVertexDysonSeries_observablePair"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ τ : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (i j : Mode),\n  PowerSeries.constantCoeff\n      (SecondQuantization.Fermionic.sourceVertexDysonSeries ε β μ g\n        (fun e =>\n          if e = 0 then SecondQuantization.Common.FieldLabel.creation i\n          else SecondQuantization.Common.FieldLabel.annihilation j)\n        fun x => τ) =\n    (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ) β)\n      (SecondQuantization.Fermionic.externalFieldOperator ε τ (SecondQuantization.Common.FieldLabel.creation i) *\n        SecondQuantization.Fermionic.externalFieldOperator ε τ (SecondQuantization.Common.FieldLabel.annihilation j))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
@@ -185069,7 +185704,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries"
+      "SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs"
     ],
     "dependencies": [
       "SecondQuantization.Common.stableEventOrder_two_zero",
@@ -185081,7 +185716,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries"
+      "SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
