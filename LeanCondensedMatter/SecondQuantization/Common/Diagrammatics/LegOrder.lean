@@ -568,7 +568,7 @@ def timedLegField {E n k : ℕ}
     (q : Fin n → Common.NumberConservingVertexLabel Mode k) (σ : Fin n → ℝ) :
     Fin (2 * E) ⊕ (Fin n × Fin (2 * k)) → TimedField Mode
   | .inl e => ⟨externalTime e, externalLabel e⟩
-  | .inr leg => ⟨σ leg.1, Common.NumberConservingVertexLabel.localLeg (q leg.1) (Fin.cast (two_mul k) leg.2)⟩
+  | .inr leg => ⟨σ leg.1, Common.NumberConservingVertexLabel.localLeg (q leg.1) leg.2⟩
 
 /-- Mixed-time atomic field family obtained by reading the canonical leg represented at each mixed
 position. -/

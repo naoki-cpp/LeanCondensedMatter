@@ -279,7 +279,7 @@ private theorem sum_vacuumFreeFixedQuarticWickDiagram_partition
           d.1.vertexGraph.componentPartitionAlong Sum.inl = π},
         if d.1.1.externalLabel = labels then weight d.1.1 else 0 := by
   classical
-  rw [sum_vacuumFreeFixedQuarticWickDiagram_eq_sum_if
+  rw [sum_vacuumFreeFixedWickDiagram_eq_sum_if
     (Mode := Mode) labels
       (fun d : WickDiagram Mode 2 K n =>
         if d.vertexGraph.componentPartitionAlong Sum.inl = π then weight d else 0)]
@@ -475,7 +475,7 @@ private theorem sum_preconnectedDyson_eq_connectedCoefficient
     _ = ∑ d : {d : X // V d}, if L d.1 then (if C d.1 then w d.1 else 0) else 0 := by
       rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
     _ = _ :=
-      (sum_vacuumFreeFixedQuarticWickDiagram_eq_sum_if
+      (sum_vacuumFreeFixedWickDiagram_eq_sum_if
         labels (fun d : X => if C d then w d else 0)).symm
 
 /-- The fixed-label connected Dyson coefficient is the top external-partition
