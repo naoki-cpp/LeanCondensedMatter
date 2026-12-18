@@ -130,7 +130,10 @@ theorem finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect
     rw [← finiteSiteGaussianCrossedTraceKernel_eq_model_add_blockDefect,
       ← gaussianCrossed_smul_blocks]
     cases d <;> simp only [gaussianCrossedTraceKernel, ← hneg, hphys]
-  simp_rw [hmodel]
+  change ((g / a : ℝ) : ℂ)^2 / (((Fintype.card (AddChar K ℂ) : ℝ) * a : ℝ) : ℂ) *
+    (∑ s, ∑ t, (gaussianCrossedTraceKernel .x (kernel R) (kernel A) J (s - t) +
+      gaussianCrossedTraceKernel .psi (kernel R) (kernel A) J (s - t))) = _
+  simp_rw [hmodel .x, hmodel .psi]
   simpa only [sum_gaussianCrossedDiagram, mul_add] using
     finiteSiteCrossed_whiteNoise_tracePerArea (fun s t : AddChar K ℂ => s - t)
       (fun s => (Equiv.subLeft s).bijective) g a ha (fun s => ∑ d : GaussianCrossedDiagram,
