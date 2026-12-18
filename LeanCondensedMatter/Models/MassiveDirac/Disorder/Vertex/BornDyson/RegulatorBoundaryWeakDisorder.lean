@@ -360,8 +360,9 @@ theorem finiteCutoffBornDyson_longitudinalRung_eq_numerator_mul_shellMass
   let D := fun p : ℝ => finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P
   have hd (p : ℝ) : finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
       v m p E η W hbar P = (Complex.normSq (D p) : ℂ) := by
-    rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul,
-      ← star_finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P hη]
+    have hs : star (D p) = finiteCutoffContinuumBornDysonDenominator .advanced v m p 0 E η W hbar P :=
+      star_finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P hη
+    rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul, ← hs]
     exact Complex.mul_conj _
   unfold finiteCutoffContinuumBornDysonCurrentRungVector
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient
@@ -370,6 +371,7 @@ theorem finiteCutoffBornDyson_longitudinalRung_eq_numerator_mul_shellMass
     ← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro p _
+  dsimp only
   rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm, hd]
   dsimp [D]
@@ -411,7 +413,8 @@ theorem finiteCutoffBornDyson_ordered_fourierData
       have h : ContinuousAt (fun W => finiteCutoffContinuumBornBoundaryRealRenormalization
           v m E W hbar P) 0 := by unfold finiteCutoffContinuumBornBoundaryRealRenormalization; fun_prop
       simpa [finiteCutoffContinuumBornBoundaryRealRenormalization] using h.tendsto.mono_left hl
-    apply tendsto_ordered_of_boundaries (b := Rb)
+    apply tendsto_ordered_of_boundaries (l := l) (b := Rb)
+      (f := fun W η => finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar P 0)
     · filter_upwards [self_mem_nhdsWithin, hren.eventually (Iio_mem_nhds zero_lt_one)] with W hW hrenW
       let regime : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, hbar, P, hP, hv, hh, hW, hmetal, hcut⟩
       exact tendsto_pi_nhds.mp
@@ -423,13 +426,15 @@ theorem finiteCutoffBornDyson_ordered_fourierData
   · intro s
     constructor
     · let b W := finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary s v m E W hbar P
-      apply tendsto_ordered_of_boundaries (b := b)
+      apply tendsto_ordered_of_boundaries (l := l) (b := b)
+        (f := fun W η => finiteCutoffContinuumBornEffectiveEnergy s v m E η W hbar P)
       · exact .of_forall fun W => tendsto_finiteCutoffContinuumBornEffectiveEnergy_broadening_zero
           s v m E W hbar P hv hmetal hcut
       · have h : ContinuousAt b 0 := by unfold b finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary; fun_prop
         simpa [b, finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary] using h.tendsto.mono_left hl
     · let b W := finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary s v m E W hbar P
-      apply tendsto_ordered_of_boundaries (b := b)
+      apply tendsto_ordered_of_boundaries (l := l) (b := b)
+        (f := fun W η => finiteCutoffContinuumBornEffectiveMass s v m E η W hbar P)
       · exact .of_forall fun W => tendsto_finiteCutoffContinuumBornEffectiveMass_broadening_zero
           s v m E W hbar P hv hmetal hcut
       · have h : ContinuousAt b 0 := by unfold b finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary; fun_prop
@@ -457,7 +462,7 @@ theorem tendsto_finiteCutoffBornDysonWeightedShellMass_ordered
     have h := ((hd .retarded).1.mul (hd .advanced).1).sub ((hd .retarded).2.mul (hd .advanced).2)
     simpa only [N, finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
       inPlaneIsotropicMatrix_apply_x_x, InternalSpace.pauliSandwichInPlaneCoefficients,
-      Matrix.cons_val_zero, Complex.ofReal_sub, Complex.ofReal_pow, pow_two] using h
+      Matrix.cons_val_zero, Complex.ofReal_sub, Complex.ofReal_pow, pow_two, Complex.ofReal_mul] using h
   have hg : ((E ^ 2 - m ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hgap.ne'
   have hη : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.2 :=
     eventually_curry_iff.mpr (.of_forall fun _ => self_mem_nhdsWithin)

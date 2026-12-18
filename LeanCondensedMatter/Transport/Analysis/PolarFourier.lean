@@ -77,7 +77,7 @@ theorem finiteCutoffMomentumPolarInverseFourier_sub
   let a (p θ : ℝ) := (p : ℂ) * Complex.exp (Complex.I *
     ((dotProduct (polarPoint2D p θ) r / hbar : ℝ) : ℂ))
   have ha : Continuous (Function.uncurry a) := by
-    simp only [Function.uncurry, a, dotProduct, Fin.sum_univ_two, polarPoint2D,
+    simp only [a, dotProduct, Fin.sum_univ_two, polarPoint2D,
       Matrix.cons_val_zero, Matrix.cons_val_one]
     fun_prop
   let F p θ := a p θ * f p θ
