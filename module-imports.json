@@ -2806,6 +2806,7 @@
         "LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion",
         "LeanCondensedMatter.Models.RashbaExchange.Model.Interband",
         "LeanCondensedMatter.Models.RashbaExchange.Model.Spectral",
+        "LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
       ],
       "externalImportCount": 2
@@ -3358,10 +3359,11 @@
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands",
         "LeanCondensedMatter.Models.RashbaExchange.Bastin.Berry",
+        "LeanCondensedMatter.Models.RashbaExchange.Bastin.ResponseBridge",
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.Models.RashbaExchange.Model.Interband",
         "LeanCondensedMatter.QuantumTheory.TwoBand",
-        "LeanCondensedMatter.Transport.Streda.InterbandPole"
+        "LeanCondensedMatter.Transport.Streda.InterbandIntegral"
       ],
       "externalImportCount": 0
     },
@@ -3667,7 +3669,7 @@
       "name": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/AngularMomentum/Orbital.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
+        "LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra",
         "LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator"
       ],
       "externalImportCount": 11
@@ -6689,7 +6691,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble",
-        "LeanCondensedMatter.Transport.FiniteConductivityTable"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticResponse"
       ],
       "externalImportCount": 0
     },
@@ -6730,7 +6732,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse",
         "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
-        "LeanCondensedMatter.Transport.FiniteConductivityTable"
+        "LeanCondensedMatter.Transport.Streda.LehmannLimit"
       ],
       "externalImportCount": 1
     },
@@ -7025,9 +7027,21 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
+      "sourceFile": "LeanCondensedMatter/Transport/Disorder/FiniteSiteTrace.lean",
+      "imports": [
+        "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
+        "LeanCondensedMatter.Transport.Disorder.Ladder",
+        "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/GaussianCrossed.lean",
-      "imports": [],
+      "imports": [
+        "LeanCondensedMatter.Transport.Disorder.Moments"
+      ],
       "externalImportCount": 4
     },
     {
@@ -7054,7 +7068,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Transport.Disorder.Finite"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.PauliRung",
@@ -7136,7 +7150,7 @@
         "LeanCondensedMatter.Transport.Disorder.TwoGreen",
         "LeanCondensedMatter.Transport.Streda.RetardedAdvanced"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.Ward",
@@ -7155,6 +7169,7 @@
         "LeanCondensedMatter.Transport.Disorder.BornCoherence",
         "LeanCondensedMatter.Transport.Disorder.BornLadder",
         "LeanCondensedMatter.Transport.Disorder.Finite",
+        "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
@@ -7348,7 +7363,8 @@
         "LeanCondensedMatter.Transport.FiniteConductivityTable",
         "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
         "LeanCondensedMatter.Transport.Streda.InterbandIntegral",
-        "LeanCondensedMatter.Transport.Streda.InterbandPole"
+        "LeanCondensedMatter.Transport.Streda.InterbandPole",
+        "LeanCondensedMatter.Transport.Streda.TraceSpectral"
       ],
       "externalImportCount": 3
     },
