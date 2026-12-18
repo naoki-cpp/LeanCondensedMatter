@@ -7255,9 +7255,9 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Combinatorics.FiniteIndex.local_add_block_mul_lt_iff",
@@ -7267,7 +7267,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.FiniteIndex.blockEquiv_lt_iff"
+      "Combinatorics.FiniteIndex.blockEquiv_lt_iff",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.fixedEventSlotEquiv_lt_iff"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block.0.Combinatorics.FiniteIndex.local_add_block_mul_lt_of_block_lt"
@@ -7275,9 +7276,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.FiniteIndex.blockEquiv_lt_iff"
+      "Combinatorics.FiniteIndex.blockEquiv_lt_iff",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.fixedEventSlotEquiv_lt_iff"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14096,7 +14098,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E n Finset.univ)\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)\n  (pr :\n    Combinatorics.PairingOn.NormalizedPair\n      ((d.componentOrderedDiagram B).pairingInMixedOrder (d.componentExternalTime externalTime B)\n        (d.componentInteractionTime σ B))),\n  ↑((d.componentMixedPairEquiv externalTime σ) ⟨B, pr⟩) =\n    ((d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, (↑pr).1⟩,\n      (d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, (↑pr).2⟩)",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n Finset.univ)\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)\n  (pr :\n    Combinatorics.PairingOn.NormalizedPair\n      ((d.componentOrderedDiagram B).pairingInMixedOrder (d.componentExternalTime externalTime B)\n        (d.componentInteractionTime σ B))),\n  ↑((d.componentMixedPairEquiv externalTime σ) ⟨B, pr⟩) =\n    ((d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, (↑pr).1⟩,\n      (d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, (↑pr).2⟩)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14142,7 +14144,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E n Finset.univ)\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)\n  (p : Fin (2 * (2 * (SecondQuantization.Common.interactionSector ↑B).card + d.externalPairCount B))),\n  (d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, p⟩ =\n    SecondQuantization.Common.timeOrderedLegPosition externalTime σ\n      (Sum.map (fun e => ↑(((↑B).toLeft.evenOrderIso ⋯) e))\n        (Prod.map (fun v => ↑(((SecondQuantization.Common.interactionSector ↑B).orderIsoOfFin ⋯) v)) id)\n        ((SecondQuantization.Common.timeOrderedLegEquiv (d.componentExternalTime externalTime B)\n            (d.componentInteractionTime σ B))\n          p))",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n Finset.univ)\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)\n  (p : Fin (2 * (r * (SecondQuantization.Common.interactionSector ↑B).card + d.externalPairCount B))),\n  (d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, p⟩ =\n    SecondQuantization.Common.timeOrderedLegPosition externalTime σ\n      (Sum.map (fun e => ↑(((↑B).toLeft.evenOrderIso ⋯) e))\n        (Prod.map (fun v => ↑(((SecondQuantization.Common.interactionSector ↑B).orderIsoOfFin ⋯) v)) id)\n        ((SecondQuantization.Common.timeOrderedLegEquiv (d.componentExternalTime externalTime B)\n            (d.componentInteractionTime σ B))\n          p))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14512,7 +14514,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E n Finset.univ)\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)\n  (p : Fin (2 * (2 * (SecondQuantization.Common.interactionSector ↑B).card + d.externalPairCount B))),\n  (d.pairingInMixedOrder externalTime σ).partner ((d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, p⟩) =\n    (d.componentMixedPositionShuffle externalTime σ).slotEquiv\n      ⟨B,\n        ((d.componentOrderedDiagram B).pairingInMixedOrder (d.componentExternalTime externalTime B)\n              (d.componentInteractionTime σ B)).partner\n          p⟩",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n Finset.univ)\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)\n  (p : Fin (2 * (r * (SecondQuantization.Common.interactionSector ↑B).card + d.externalPairCount B))),\n  (d.pairingInMixedOrder externalTime σ).partner ((d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, p⟩) =\n    (d.componentMixedPositionShuffle externalTime σ).slotEquiv\n      ⟨B,\n        ((d.componentOrderedDiagram B).pairingInMixedOrder (d.componentExternalTime externalTime B)\n              (d.componentInteractionTime σ B)).partner\n          p⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14559,7 +14561,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E n Finset.univ)\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  Equiv.Perm.sign (d.relativeComponentShuffle externalTime σ) =\n    Equiv.Perm.sign (SecondQuantization.Common.legOrderPerm externalTime σ) *\n      ∏ B,\n        Equiv.Perm.sign\n          (SecondQuantization.Common.legOrderPerm (d.componentExternalTime externalTime B)\n            (d.componentInteractionTime σ B))",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n Finset.univ)\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  Equiv.Perm.sign (d.relativeComponentShuffle externalTime σ) =\n    Equiv.Perm.sign (SecondQuantization.Common.legOrderPerm externalTime σ) *\n      ∏ B,\n        Equiv.Perm.sign\n          (SecondQuantization.Common.legOrderPerm (d.componentExternalTime externalTime B)\n            (d.componentInteractionTime σ B))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14740,7 +14742,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E n Finset.univ)\n  (e : ↥Finset.univ ≃ ↥Finset.univ) (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  Function.Injective σ →\n    (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e d).pairingInMixedOrder externalTime\n        (σ ∘ fun v => ↑(e.symm ⟨v, ⋯⟩)) =\n      d.pairingInMixedOrder externalTime σ",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n Finset.univ)\n  (e : ↥Finset.univ ≃ ↥Finset.univ) (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  Function.Injective σ →\n    (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e d).pairingInMixedOrder externalTime\n        (σ ∘ fun v => ↑(e.symm ⟨v, ⋯⟩)) =\n      d.pairingInMixedOrder externalTime σ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14787,7 +14789,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E n Finset.univ)\n  (e : ↥Finset.univ ≃ ↥Finset.univ) (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e d).pairingInMixedOrder externalTime\n      (σ ∘ fun v => ↑(e.symm ⟨v, ⋯⟩)) =\n    Combinatorics.PairingOn.transport (d.pairingInMixedOrder externalTime σ)\n      (SecondQuantization.Common.mixedPositionSlotCongr e externalTime σ).symm",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n Finset.univ)\n  (e : ↥Finset.univ ≃ ↥Finset.univ) (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e d).pairingInMixedOrder externalTime\n      (σ ∘ fun v => ↑(e.symm ⟨v, ⋯⟩)) =\n    Combinatorics.PairingOn.transport (d.pairingInMixedOrder externalTime σ)\n      (SecondQuantization.Common.mixedPositionSlotCongr e externalTime σ).symm",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14966,7 +14968,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_3} {InternalLabel : Type u_4} {E N : ℕ} (T : Finset (Fin N))\n  (d : Combinatorics.VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N T) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin N → ℝ),\n  have e := Combinatorics.standardSlotEquiv T;\n  have σT := σ ∘ fun i => ↑((T.orderIsoOfFin ⋯) i);\n  (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e d).pairingInMixedOrder externalTime σT =\n    Combinatorics.PairingOn.transport d.pairing (Equiv.symm (SecondQuantization.Common.legOrderPerm externalTime σT))",
+    "statement": "∀ {ExternalLabel : Type u_3} {InternalLabel : Type u_4} {r E N : ℕ} (T : Finset (Fin N))\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin N → ℝ),\n  have e := Combinatorics.standardSlotEquiv T;\n  have σT := σ ∘ fun i => ↑((T.orderIsoOfFin ⋯) i);\n  (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e d).pairingInMixedOrder externalTime σT =\n    Combinatorics.PairingOn.transport d.pairing (Equiv.symm (SecondQuantization.Common.legOrderPerm externalTime σT))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -132876,7 +132878,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (leg : Fin (2 * E) ⊕ Fin n × Fin 4),\n  (SecondQuantization.Common.ambientLegPositionEquiv externalTime σ)\n      (SecondQuantization.Common.timeOrderedLegPosition externalTime σ leg) =\n    (Combinatorics.FiniteIndex.singletonBlockUnivEquiv E n).symm leg",
+    "statement": "∀ {r E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (leg : Fin (2 * E) ⊕ Fin n × Fin (2 * r)),\n  (SecondQuantization.Common.ambientLegPositionEquiv externalTime σ)\n      (SecondQuantization.Common.timeOrderedLegPosition externalTime σ leg) =\n    (Combinatorics.FiniteIndex.singletonBlockUnivEquiv E n).symm leg",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -141382,7 +141384,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  Equiv.Perm.sign (SecondQuantization.Common.legOrderPerm externalTime σ) =\n    (-1) ^ ∑ a, ∑ b, if ↑a < ↑b ∧ externalTime a < externalTime b then 1 else 0",
+    "statement": "∀ {r E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  Equiv.Perm.sign (SecondQuantization.Common.legOrderPerm externalTime σ) =\n    (-1) ^ ∑ a, ∑ b, if ↑a < ↑b ∧ externalTime a < externalTime b then 1 else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -141397,13 +141399,13 @@
     "name": "SecondQuantization.Common.legOrderPerm_sign",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder",
     "externalAxioms": [],
-    "docString": "The full mixed atomic permutation has the sign of the inversions among\nthe one-legged external events alone. Interactions contribute four consecutive\nlegs each, so every inversion involving an interaction block is even. This\nholds for every time assignment, including ties.",
+    "docString": "The full mixed atomic permutation has the sign of the inversions among\nthe one-legged external events alone. Interactions contribute `2 * r` consecutive\nlegs each, so every inversion involving an interaction block is even. This\nholds for every time assignment, including ties.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.legOrderPerm_sign_of_even_blocks",
       "SecondQuantization.Common.legOrderPerm_sign_twoPoint",
-      "SecondQuantization.Fermionic.sourceOrderSign_eq_of_externalTimes",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.QuarticWickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.sourceOrderSign_zero"
     ],
     "dependencies": [
@@ -141416,7 +141418,7 @@
     "compiledConsumers": [
       "SecondQuantization.Common.legOrderPerm_sign_of_even_blocks",
       "SecondQuantization.Common.legOrderPerm_sign_twoPoint",
-      "SecondQuantization.Fermionic.sourceOrderSign_eq_of_externalTimes",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.QuarticWickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.sourceOrderSign_zero"
     ],
     "compiledConsumerCount": 4,
@@ -141434,7 +141436,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : LinearOrder ι] [Finite ι] {E n : ℕ} (owner : Fin (2 * E) → ι),\n  Monotone owner →\n    (∀ (v : ι), 2 ∣ Fintype.card { a // owner a = v }) →\n      ∀ (time : ι → ℝ) (σ : Fin n → ℝ), Equiv.Perm.sign (SecondQuantization.Common.legOrderPerm (time ∘ owner) σ) = 1",
+    "statement": "∀ {r : ℕ} {ι : Type u_1} [inst : LinearOrder ι] [Finite ι] {E n : ℕ} (owner : Fin (2 * E) → ι),\n  Monotone owner →\n    (∀ (v : ι), 2 ∣ Fintype.card { a // owner a = v }) →\n      ∀ (time : ι → ℝ) (σ : Fin n → ℝ), Equiv.Perm.sign (SecondQuantization.Common.legOrderPerm (time ∘ owner) σ) = 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -141479,7 +141481,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {n : ℕ} (τ τ' : ℝ) (σ : Fin n → ℝ),\n  Equiv.Perm.sign (SecondQuantization.Common.legOrderPerm (SecondQuantization.Common.pairedExternalTimes τ τ') σ) = 1",
+    "statement": "∀ {r n : ℕ} (τ τ' : ℝ) (σ : Fin n → ℝ),\n  Equiv.Perm.sign (SecondQuantization.Common.legOrderPerm (SecondQuantization.Common.pairedExternalTimes τ τ') σ) = 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -141525,7 +141527,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {n : ℕ} (τ τ' : ℝ) (σ : Fin n → ℝ),\n  Equiv.Perm.sign (SecondQuantization.Common.legOrderPerm (SecondQuantization.Common.twoPointExternalTimes τ τ') σ) =\n    if τ < τ' then -1 else 1",
+    "statement": "∀ {r n : ℕ} (τ τ' : ℝ) (σ : Fin n → ℝ),\n  Equiv.Perm.sign (SecondQuantization.Common.legOrderPerm (SecondQuantization.Common.twoPointExternalTimes τ τ') σ) =\n    if τ < τ' then -1 else 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142361,7 +142363,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (e : ↥Finset.univ ≃ ↥Finset.univ) (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  Function.Injective σ →\n    SecondQuantization.Common.mixedPositionSlotCongr e externalTime σ = Equiv.refl (Fin (2 * (2 * n + E)))",
+    "statement": "∀ {r E n : ℕ} (e : ↥Finset.univ ≃ ↥Finset.univ) (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  Function.Injective σ →\n    SecondQuantization.Common.mixedPositionSlotCongr e externalTime σ = Equiv.refl (Fin (2 * (r * n + E)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142913,7 +142915,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  List.ofFn ⇑(SecondQuantization.Common.timeOrderedLegEquiv externalTime σ) =\n    List.flatMap SecondQuantization.Common.eventLegs (Combinatorics.stableEventOrder externalTime σ)",
+    "statement": "∀ {r E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  List.ofFn ⇑(SecondQuantization.Common.timeOrderedLegEquiv externalTime σ) =\n    List.flatMap SecondQuantization.Common.eventLegs (Combinatorics.stableEventOrder externalTime σ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -143462,7 +143464,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (p : Fin (2 * (2 * n + E))),\n  (Combinatorics.FiniteIndex.singletonBlockUnivEquiv E n)\n      ((SecondQuantization.Common.ambientLegPositionEquiv externalTime σ) p) =\n    (SecondQuantization.Common.timeOrderedLegEquiv externalTime σ) p",
+    "statement": "∀ {r E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (p : Fin (2 * (r * n + E))),\n  (Combinatorics.FiniteIndex.singletonBlockUnivEquiv E n)\n      ((SecondQuantization.Common.ambientLegPositionEquiv externalTime σ) p) =\n    (SecondQuantization.Common.timeOrderedLegEquiv externalTime σ) p",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144460,7 +144462,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} {E n : ℕ} (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode)\n  (externalTime : Fin (2 * E) → ℝ) (q : Fin n → SecondQuantization.Common.NumberConservingVertexLabel Mode 2)\n  (σ : Fin n → ℝ),\n  Function.Injective σ →\n    ∀ (p : Equiv.Perm (Fin n)),\n      SecondQuantization.Common.timeOrderedFields externalLabel externalTime (q ∘ ⇑(Equiv.symm p))\n          (σ ∘ ⇑(Equiv.symm p)) =\n        SecondQuantization.Common.timeOrderedFields externalLabel externalTime q σ",
+    "statement": "∀ {Mode : Type u_1} {E n k : ℕ} (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode)\n  (externalTime : Fin (2 * E) → ℝ) (q : Fin n → SecondQuantization.Common.NumberConservingVertexLabel Mode k)\n  (σ : Fin n → ℝ),\n  Function.Injective σ →\n    ∀ (p : Equiv.Perm (Fin n)),\n      SecondQuantization.Common.timeOrderedFields externalLabel externalTime (q ∘ ⇑(Equiv.symm p))\n          (σ ∘ ⇑(Equiv.symm p)) =\n        SecondQuantization.Common.timeOrderedFields externalLabel externalTime q σ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144505,7 +144507,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ υ : Fin n → ℝ),\n  (∀ (a b : Fin (2 * E) ⊕ Fin n),\n      Sum.elim externalTime σ a < Sum.elim externalTime σ b ↔ Sum.elim externalTime υ a < Sum.elim externalTime υ b) →\n    SecondQuantization.Common.timeOrderedLegEquiv externalTime σ =\n      SecondQuantization.Common.timeOrderedLegEquiv externalTime υ",
+    "statement": "∀ {r E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ υ : Fin n → ℝ),\n  (∀ (a b : Fin (2 * E) ⊕ Fin n),\n      Sum.elim externalTime σ a < Sum.elim externalTime σ b ↔ Sum.elim externalTime υ a < Sum.elim externalTime υ b) →\n    SecondQuantization.Common.timeOrderedLegEquiv externalTime σ =\n      SecondQuantization.Common.timeOrderedLegEquiv externalTime υ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144549,7 +144551,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  Function.Injective σ →\n    ∀ (p : Equiv.Perm (Fin n)) (i : Fin (2 * (2 * n + E))),\n      (SecondQuantization.Common.timeOrderedLegEquiv externalTime (σ ∘ ⇑(Equiv.symm p))) i =\n        Sum.map id (Prod.map (⇑p) id) ((SecondQuantization.Common.timeOrderedLegEquiv externalTime σ) i)",
+    "statement": "∀ {r E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  Function.Injective σ →\n    ∀ (p : Equiv.Perm (Fin n)) (i : Fin (2 * (r * n + E))),\n      (SecondQuantization.Common.timeOrderedLegEquiv externalTime (σ ∘ ⇑(Equiv.symm p))) i =\n        Sum.map id (Prod.map (⇑p) id) ((SecondQuantization.Common.timeOrderedLegEquiv externalTime σ) i)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144595,7 +144597,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (leg : Fin (2 * E) ⊕ Fin n × Fin 4),\n  (SecondQuantization.Common.timeOrderedLegEquiv externalTime σ)\n      (SecondQuantization.Common.timeOrderedLegPosition externalTime σ leg) =\n    leg",
+    "statement": "∀ {r E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (leg : Fin (2 * E) ⊕ Fin n × Fin (2 * r)),\n  (SecondQuantization.Common.timeOrderedLegEquiv externalTime σ)\n      (SecondQuantization.Common.timeOrderedLegPosition externalTime σ leg) =\n    leg",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144639,7 +144641,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (v : Fin n) (a : Fin (2 * E) ⊕ Fin n × Fin 4),\n  (∀ (l : Fin 4), a ≠ Sum.inr (v, l)) →\n    ∀ (k l : Fin 4),\n      SecondQuantization.Common.timeOrderedLegPosition externalTime σ (Sum.inr (v, k)) <\n          SecondQuantization.Common.timeOrderedLegPosition externalTime σ a ↔\n        SecondQuantization.Common.timeOrderedLegPosition externalTime σ (Sum.inr (v, l)) <\n          SecondQuantization.Common.timeOrderedLegPosition externalTime σ a",
+    "statement": "∀ {r E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (v : Fin n) (a : Fin (2 * E) ⊕ Fin n × Fin (2 * r)),\n  (∀ (l : Fin (2 * r)), a ≠ Sum.inr (v, l)) →\n    ∀ (k l : Fin (2 * r)),\n      SecondQuantization.Common.timeOrderedLegPosition externalTime σ (Sum.inr (v, k)) <\n          SecondQuantization.Common.timeOrderedLegPosition externalTime σ a ↔\n        SecondQuantization.Common.timeOrderedLegPosition externalTime σ (Sum.inr (v, l)) <\n          SecondQuantization.Common.timeOrderedLegPosition externalTime σ a",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144683,7 +144685,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E₁ E₂ m n : ℕ} {fExternal : Fin (2 * E₁) → Fin (2 * E₂)} {fInteraction : Fin m → Fin n},\n  StrictMono fExternal →\n    StrictMono fInteraction →\n      ∀ (externalTime : Fin (2 * E₂) → ℝ) (σ : Fin n → ℝ),\n        StrictMono fun p =>\n          SecondQuantization.Common.timeOrderedLegPosition externalTime σ\n            (Sum.map fExternal (Prod.map fInteraction id)\n              ((SecondQuantization.Common.timeOrderedLegEquiv (externalTime ∘ fExternal) (σ ∘ fInteraction)) p))",
+    "statement": "∀ {E₁ E₂ m n r : ℕ} {fExternal : Fin (2 * E₁) → Fin (2 * E₂)} {fInteraction : Fin m → Fin n},\n  StrictMono fExternal →\n    StrictMono fInteraction →\n      ∀ (externalTime : Fin (2 * E₂) → ℝ) (σ : Fin n → ℝ),\n        StrictMono fun p =>\n          SecondQuantization.Common.timeOrderedLegPosition externalTime σ\n            (Sum.map fExternal (Prod.map fInteraction id)\n              ((SecondQuantization.Common.timeOrderedLegEquiv (externalTime ∘ fExternal) (σ ∘ fInteraction)) p))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144728,7 +144730,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {n : ℕ} (σ : Fin n → ℝ),\n  StrictAnti σ →\n    StrictMono fun q =>\n      SecondQuantization.Common.timeOrderedLegPosition Fin.elim0 σ\n        (Sum.inr\n          (((Combinatorics.FiniteIndex.evenBlockEquiv 2 n) q).1, ((Combinatorics.FiniteIndex.evenBlockEquiv 2 n) q).2))",
+    "statement": "∀ {r n : ℕ} (σ : Fin n → ℝ),\n  StrictAnti σ →\n    StrictMono fun q =>\n      SecondQuantization.Common.timeOrderedLegPosition Fin.elim0 σ\n        (Sum.inr\n          (((Combinatorics.FiniteIndex.evenBlockEquiv r n) q).1, ((Combinatorics.FiniteIndex.evenBlockEquiv r n) q).2))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144743,7 +144745,7 @@
     "name": "SecondQuantization.Common.timeOrderedLegPosition_zero_strictMono_of_strictAnti",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder",
     "externalAxioms": [],
-    "docString": "On an ordered vacuum-only time chamber, the canonical quartic leg order\nagrees with mixed-time atomic positions.",
+    "docString": "On an ordered vacuum-only time chamber, the canonical even-width leg order\nagrees with mixed-time atomic positions.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -144820,7 +144822,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} {E₁ E₂ m n k : ℕ} (fExternal : Fin (2 * E₁) → Fin (2 * E₂)) (fInteraction : Fin m → Fin n)\n  (externalLabel : Fin (2 * E₂) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E₂) → ℝ)\n  (q : Fin n → SecondQuantization.Common.NumberConservingVertexLabel Mode k) (σ : Fin n → ℝ)\n  (leg : Fin (2 * E₁) ⊕ Fin m × Fin (k + k)),\n  SecondQuantization.Common.timedLegField (externalLabel ∘ fExternal) (externalTime ∘ fExternal) (q ∘ fInteraction)\n      (σ ∘ fInteraction) leg =\n    SecondQuantization.Common.timedLegField externalLabel externalTime q σ\n      (Sum.map fExternal (Prod.map fInteraction id) leg)",
+    "statement": "∀ {Mode : Type u_1} {E₁ E₂ m n k : ℕ} (fExternal : Fin (2 * E₁) → Fin (2 * E₂)) (fInteraction : Fin m → Fin n)\n  (externalLabel : Fin (2 * E₂) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E₂) → ℝ)\n  (q : Fin n → SecondQuantization.Common.NumberConservingVertexLabel Mode k) (σ : Fin n → ℝ)\n  (leg : Fin (2 * E₁) ⊕ Fin m × Fin (2 * k)),\n  SecondQuantization.Common.timedLegField (externalLabel ∘ fExternal) (externalTime ∘ fExternal) (q ∘ fInteraction)\n      (σ ∘ fInteraction) leg =\n    SecondQuantization.Common.timedLegField externalLabel externalTime q σ\n      (Sum.map fExternal (Prod.map fInteraction id) leg)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -150139,7 +150141,6 @@
     "dependencies": [
       "SecondQuantization.Common.timeOrderedLegEquiv_eq_of_comparisons",
       "SecondQuantization.Fermionic.continuous_grandCanonicalTimedFieldPairingEvaluation",
-      "SecondQuantization.Fermionic.sourceOrderSign_eq_of_externalTimes",
       "intervalIntegral.measurableLocallyBounded_of_finite_continuous_signature",
       "intervalIntegral.measurableSet_preimage_of_finite_comparisons"
     ],
@@ -150337,8 +150338,7 @@
     "dependencies": [
       "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
       "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_vertexWeight",
-      "SecondQuantization.Common.timeOrderedFields_perm_slots",
-      "SecondQuantization.Fermionic.sourceOrderSign_eq_of_externalTimes"
+      "SecondQuantization.Common.timeOrderedFields_perm_slots"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -154497,7 +154497,6 @@
       "Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexWeight",
       "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_vertexWeight",
       "Combinatorics.VertexDiagram.vertexWeight_eq_prod_vertexLabel_order",
-      "SecondQuantization.Fermionic.sourceOrderSign_eq_of_externalTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedQuarticVacuum_vertexWeight",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.sourceOrderSign_zero"
@@ -163416,55 +163415,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n m : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (υ : Fin m → ℝ),\n  SecondQuantization.Fermionic.sourceOrderSign externalTime σ =\n    SecondQuantization.Fermionic.sourceOrderSign externalTime υ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.sourceOrderSign_eq_of_externalTimes",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
-    "externalAxioms": [],
-    "docString": "The atomic ordering sign is independent of all interaction times, even\nwhen their order changes or they coincide. Only external inversions contribute.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective",
-      "SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.legOrderPerm_sign"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective",
-      "SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {n : ℕ} (τ τ' : ℝ) (σ : Fin n → ℝ),\n  SecondQuantization.Fermionic.sourceOrderSign (SecondQuantization.Common.twoPointExternalTimes τ τ') σ =\n    SecondQuantization.Fermionic.twoPointExternalOrderSign τ τ'",
+    "statement": "∀ (τ τ' : ℝ),\n  SecondQuantization.Fermionic.sourceOrderSign (SecondQuantization.Common.twoPointExternalTimes τ τ') =\n    SecondQuantization.Fermionic.twoPointExternalOrderSign τ τ'",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163805,7 +163756,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {E n : ℕ} (ε : Mode → ℝ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n  (q : Fin n → SecondQuantization.Common.NumberConservingVertexLabel Mode 2) (σ : Fin n → ℝ),\n  SecondQuantization.Fermionic.sourceVertexProduct ε externalLabel externalTime q σ =\n    SecondQuantization.Fermionic.sourceOrderSign externalTime σ •\n      (List.ofFn fun p =>\n          SecondQuantization.Fermionic.timedFieldOperator ε\n            (SecondQuantization.Common.timeOrderedFields externalLabel externalTime q σ p)).prod",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {E n : ℕ} (ε : Mode → ℝ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n  (q : Fin n → SecondQuantization.Common.NumberConservingVertexLabel Mode 2) (σ : Fin n → ℝ),\n  SecondQuantization.Fermionic.sourceVertexProduct ε externalLabel externalTime q σ =\n    SecondQuantization.Fermionic.sourceOrderSign externalTime •\n      (List.ofFn fun p =>\n          SecondQuantization.Fermionic.timedFieldOperator ε\n            (SecondQuantization.Common.timeOrderedFields externalLabel externalTime q σ p)).prod",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -164240,7 +164191,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  ∑ d, (↑d).fixedTimeAmplitude ε β g externalTime σ =\n    SecondQuantization.Fermionic.sourceOrderSign externalTime σ *\n      ∑ q,\n        (∏ i, g (q i)) *\n          (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy ε) β)\n            (List.ofFn fun p =>\n                SecondQuantization.Fermionic.timedFieldOperator ε\n                  (SecondQuantization.Common.timeOrderedFields externalLabel externalTime q σ p)).prod",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  ∑ d, (↑d).fixedTimeAmplitude ε β g externalTime σ =\n    SecondQuantization.Fermionic.sourceOrderSign externalTime *\n      ∑ q,\n        (∏ i, g (q i)) *\n          (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy ε) β)\n            (List.ofFn fun p =>\n                SecondQuantization.Fermionic.timedFieldOperator ε\n                  (SecondQuantization.Common.timeOrderedFields externalLabel externalTime q σ p)).prod",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -186819,7 +186770,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (a b : Fin (2 * E) ⊕ Fin n),\n  a ≠ b →\n    ∀ (p : Fin (Combinatorics.VertexDiagram.singletonBlockSize 4 a))\n      (q : Fin (Combinatorics.VertexDiagram.singletonBlockSize 4 b)),\n      (SecondQuantization.Common.eventBlockShuffle✝ externalTime σ).slotEquiv ⟨a, p⟩ <\n          (SecondQuantization.Common.eventBlockShuffle✝ externalTime σ).slotEquiv ⟨b, q⟩ ↔\n        Combinatorics.eventKey externalTime σ a < Combinatorics.eventKey externalTime σ b",
+    "statement": "∀ {r E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (a b : Fin (2 * E) ⊕ Fin n),\n  a ≠ b →\n    ∀ (p : Fin (Combinatorics.VertexDiagram.singletonBlockSize (2 * r) a))\n      (q : Fin (Combinatorics.VertexDiagram.singletonBlockSize (2 * r) b)),\n      (SecondQuantization.Common.eventBlockShuffle✝ externalTime σ).slotEquiv ⟨a, p⟩ <\n          (SecondQuantization.Common.eventBlockShuffle✝ externalTime σ).slotEquiv ⟨b, q⟩ ↔\n        Combinatorics.eventKey externalTime σ a < Combinatorics.eventKey externalTime σ b",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -186868,7 +186819,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (E n : ℕ), ∑ e, Combinatorics.VertexDiagram.singletonBlockSize 4 e = 2 * (2 * n + E)",
+    "statement": "∀ {r : ℕ} (E n : ℕ), ∑ e, Combinatorics.VertexDiagram.singletonBlockSize (2 * r) e = 2 * (r * n + E)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -186906,7 +186857,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (e : Fin (2 * E)) (p : Fin 1), ↑((SecondQuantization.Common.fixedEventSlotEquiv✝ E n) ⟨Sum.inl e, p⟩) = ↑e",
+    "statement": "∀ {r E n : ℕ} (e : Fin (2 * E)) (p : Fin 1), ↑((SecondQuantization.Common.fixedEventSlotEquiv✝ E n) ⟨Sum.inl e, p⟩) = ↑e",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -186950,7 +186901,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (v : Fin n) (p : Fin 4),\n  ↑((SecondQuantization.Common.fixedEventSlotEquiv✝ E n) ⟨Sum.inr v, p⟩) = 2 * E + ↑p + 4 * ↑v",
+    "statement": "∀ {r E n : ℕ} (v : Fin n) (p : Fin (2 * r)),\n  ↑((SecondQuantization.Common.fixedEventSlotEquiv✝ E n) ⟨Sum.inr v, p⟩) = 2 * E + ↑p + 2 * r * ↑v",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -186995,7 +186946,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (a b : Fin (2 * E) ⊕ Fin n) (p : Fin (Combinatorics.VertexDiagram.singletonBlockSize 4 a))\n  (q : Fin (Combinatorics.VertexDiagram.singletonBlockSize 4 b)),\n  (SecondQuantization.Common.fixedEventSlotEquiv✝ E n) ⟨a, p⟩ <\n      (SecondQuantization.Common.fixedEventSlotEquiv✝ E n) ⟨b, q⟩ ↔\n    Combinatorics.eventRank a < Combinatorics.eventRank b ∨ a = b ∧ ↑p < ↑q",
+    "statement": "∀ {r E n : ℕ} (a b : Fin (2 * E) ⊕ Fin n) (p : Fin (Combinatorics.VertexDiagram.singletonBlockSize (2 * r) a))\n  (q : Fin (Combinatorics.VertexDiagram.singletonBlockSize (2 * r) b)),\n  (SecondQuantization.Common.fixedEventSlotEquiv✝ E n) ⟨a, p⟩ <\n      (SecondQuantization.Common.fixedEventSlotEquiv✝ E n) ⟨b, q⟩ ↔\n    Combinatorics.eventRank a < Combinatorics.eventRank b ∨ a = b ∧ ↑p < ↑q",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -187017,6 +186968,7 @@
       "SecondQuantization.Common.legOrderPerm_sign"
     ],
     "dependencies": [
+      "Combinatorics.FiniteIndex.local_add_block_mul_lt_iff",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.fixedEventSlotEquiv_inl_val",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder.0.SecondQuantization.Common.fixedEventSlotEquiv_inr_val"
     ],
@@ -187040,7 +186992,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E₁ E₂ m n : ℕ} (f : Fin (2 * E₁) → Fin (2 * E₂)) (g : Fin m → Fin n) (e : Fin (2 * E₁) ⊕ Fin m),\n  List.map (Sum.map f (Prod.map g id)) (SecondQuantization.Common.eventLegs e) =\n    SecondQuantization.Common.eventLegs (Sum.map f g e)",
+    "statement": "∀ {E₁ E₂ m n r : ℕ} (f : Fin (2 * E₁) → Fin (2 * E₂)) (g : Fin m → Fin n) (e : Fin (2 * E₁) ⊕ Fin m),\n  List.map (Sum.map f (Prod.map g id)) (SecondQuantization.Common.eventLegs e) =\n    SecondQuantization.Common.eventLegs (Sum.map f g e)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -187173,7 +187125,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  List.Pairwise\n    (fun a b =>\n      SecondQuantization.Common.timeOrderedLegPosition externalTime σ a <\n        SecondQuantization.Common.timeOrderedLegPosition externalTime σ b)\n    (List.flatMap SecondQuantization.Common.eventLegs (Combinatorics.stableEventOrder externalTime σ))",
+    "statement": "∀ {r E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  List.Pairwise\n    (fun a b =>\n      SecondQuantization.Common.timeOrderedLegPosition externalTime σ a <\n        SecondQuantization.Common.timeOrderedLegPosition externalTime σ b)\n    (List.flatMap SecondQuantization.Common.eventLegs (Combinatorics.stableEventOrder externalTime σ))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -187219,7 +187171,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E₁ E₂ m n : ℕ} {f : Fin (2 * E₁) → Fin (2 * E₂)} {g : Fin m → Fin n} {t : Fin (2 * E₁) → ℝ} {τ : Fin m → ℝ},\n  Function.Injective f →\n    Function.Injective g →\n      ∀ (externalTime : Fin (2 * E₂) → ℝ) (σ : Fin n → ℝ),\n        externalTime ∘ f = t →\n          σ ∘ g = τ →\n            (∀ (a b : Fin (2 * E₁) ⊕ Fin m),\n                Sum.elim t τ a = Sum.elim t τ b →\n                  Combinatorics.eventRank a ≤ Combinatorics.eventRank b →\n                    Combinatorics.eventRank (Sum.map f g a) ≤ Combinatorics.eventRank (Sum.map f g b)) →\n              StrictMono fun p =>\n                SecondQuantization.Common.timeOrderedLegPosition externalTime σ\n                  (Sum.map f (Prod.map g id) ((SecondQuantization.Common.timeOrderedLegEquiv t τ) p))",
+    "statement": "∀ {E₁ E₂ m n r : ℕ} {f : Fin (2 * E₁) → Fin (2 * E₂)} {g : Fin m → Fin n} {t : Fin (2 * E₁) → ℝ} {τ : Fin m → ℝ},\n  Function.Injective f →\n    Function.Injective g →\n      ∀ (externalTime : Fin (2 * E₂) → ℝ) (σ : Fin n → ℝ),\n        externalTime ∘ f = t →\n          σ ∘ g = τ →\n            (∀ (a b : Fin (2 * E₁) ⊕ Fin m),\n                Sum.elim t τ a = Sum.elim t τ b →\n                  Combinatorics.eventRank a ≤ Combinatorics.eventRank b →\n                    Combinatorics.eventRank (Sum.map f g a) ≤ Combinatorics.eventRank (Sum.map f g b)) →\n              StrictMono fun p =>\n                SecondQuantization.Common.timeOrderedLegPosition externalTime σ\n                  (Sum.map f (Prod.map g id) ((SecondQuantization.Common.timeOrderedLegEquiv t τ) p))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -187271,7 +187223,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E n Finset.univ)\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)\n  (p : Fin (2 * (2 * (SecondQuantization.Common.interactionSector ↑B).card + d.externalPairCount B))),\n  (Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv✝ d externalTime σ) ⟨B, p⟩ =\n    SecondQuantization.Common.timeOrderedLegPosition externalTime σ\n      (Sum.map (fun e => ↑(((↑B).toLeft.evenOrderIso ⋯) e))\n        (Prod.map (fun v => ↑(((SecondQuantization.Common.interactionSector ↑B).orderIsoOfFin ⋯) v)) id)\n        ((SecondQuantization.Common.timeOrderedLegEquiv (d.componentExternalTime externalTime B)\n            (d.componentInteractionTime σ B))\n          p))",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n Finset.univ)\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)\n  (p : Fin (2 * (r * (SecondQuantization.Common.interactionSector ↑B).card + d.externalPairCount B))),\n  (Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv✝ d externalTime σ) ⟨B, p⟩ =\n    SecondQuantization.Common.timeOrderedLegPosition externalTime σ\n      (Sum.map (fun e => ↑(((↑B).toLeft.evenOrderIso ⋯) e))\n        (Prod.map (fun v => ↑(((SecondQuantization.Common.interactionSector ↑B).orderIsoOfFin ⋯) v)) id)\n        ((SecondQuantization.Common.timeOrderedLegEquiv (d.componentExternalTime externalTime B)\n            (d.componentInteractionTime σ B))\n          p))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -187286,7 +187238,7 @@
     "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components",
     "externalAxioms": [],
-    "docString": "In mixed-time coordinates, a component leg denotes its original ambient\nsource or interaction vertex and the same local quartic index.",
+    "docString": "In mixed-time coordinates, a component leg denotes its original ambient\nsource or interaction vertex and the same local interaction index.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -189641,7 +189593,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ}\n  (d : SecondQuantization.Fermionic.QuarticWickDiagram Mode E n) (ε : Mode → ℝ) (β : ℝ) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ)\n  (blockOrder :\n    ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n      Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n  SecondQuantization.Fermionic.sourceOrderSign externalTime σ * d.mixedPairingValue ε β externalTime σ =\n    SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder *\n      ∏ B,\n        SecondQuantization.Fermionic.sourceOrderSign\n            (Combinatorics.VertexDiagram.EvenBlocks.componentExternalTime d externalTime B)\n            (Combinatorics.VertexDiagram.EvenBlocks.componentInteractionTime d σ B) *\n          SecondQuantization.Fermionic.QuarticWickDiagram.mixedPairingValue\n            (Combinatorics.VertexDiagram.EvenBlocks.componentOrderedDiagram d B) ε β\n            (Combinatorics.VertexDiagram.EvenBlocks.componentExternalTime d externalTime B)\n            (Combinatorics.VertexDiagram.EvenBlocks.componentInteractionTime d σ B)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ}\n  (d : SecondQuantization.Fermionic.QuarticWickDiagram Mode E n) (ε : Mode → ℝ) (β : ℝ) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ)\n  (blockOrder :\n    ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n      Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n  SecondQuantization.Fermionic.sourceOrderSign externalTime * d.mixedPairingValue ε β externalTime σ =\n    SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder *\n      ∏ B,\n        SecondQuantization.Fermionic.sourceOrderSign\n            (Combinatorics.VertexDiagram.EvenBlocks.componentExternalTime d externalTime B) *\n          SecondQuantization.Fermionic.QuarticWickDiagram.mixedPairingValue\n            (Combinatorics.VertexDiagram.EvenBlocks.componentOrderedDiagram d B) ε β\n            (Combinatorics.VertexDiagram.EvenBlocks.componentExternalTime d externalTime B)\n            (Combinatorics.VertexDiagram.EvenBlocks.componentInteractionTime d σ B)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -189664,6 +189616,7 @@
     ],
     "dependencies": [
       "Combinatorics.VertexDiagram.EvenBlocks.relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components",
+      "SecondQuantization.Common.legOrderPerm_sign",
       "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "crossModuleDirectWrapper": false,
@@ -190535,7 +190488,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {k : ℕ} (σ : Fin k → ℝ), SecondQuantization.Fermionic.sourceOrderSign Fin.elim0 σ = 1",
+    "statement": "SecondQuantization.Fermionic.sourceOrderSign Fin.elim0 = 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",

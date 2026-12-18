@@ -5443,7 +5443,7 @@
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components",
