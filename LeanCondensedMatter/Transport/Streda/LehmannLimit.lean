@@ -50,7 +50,7 @@ theorem tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient
   let d (mn : ι × ι) := table.energy mn.1 - table.energy mn.2
   let F (mn : ι × ι) := table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1
   let p (mn : ι × ι) := table.probability mn.1
-  let s (mn : ι × ι) : ι × ι := (mn.2, mn.1)
+  let s := Equiv.prodComm ι ι
   let L (mn : ι × ι) := 2 * Real.pi * ((F mn - F (s mn)).im / d mn ^ 2) * p mn
   have hlim : Tendsto (fun Γ : ℝ => ∑ mn : ι × ι,
       if table.energy mn.1 = table.energy mn.2 then 0 else
@@ -69,45 +69,28 @@ theorem tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient
         (by rw [← min_sub_sub_right]; exact le_min (hlower _) (hlower _))
         (by rw [← max_add_add_right]; exact max_le (hupper _) (hupper _))
         (Complex.continuous_ofReal.comp hcont)
-      have h := Complex.continuous_re.continuousAt.tendsto.comp hf
-      have him : (interbandPoleRegularFactor (d mn) (F mn) (F (s mn)) (0, 0)).im =
-          (F mn - F (s mn)).im / d mn ^ 2 := by
-        rw [interbandPoleRegularFactor_zero, Complex.div_ofReal_im]
-      have hpole : (((-2 * Complex.I) * (Real.pi • ((occupation (table.energy mn.1) : ℂ) *
-          interbandPoleRegularFactor (d mn) (F mn) (F (s mn)) (0, 0)))).re) = L mn := by
-        simp [L, p, hweight, Complex.mul_re, Complex.mul_im, him]
-        ring
-      change Tendsto _ _ (nhds (((-2 * Complex.I) * (Real.pi •
-        ((occupation (table.energy mn.1) : ℂ) *
-          interbandPoleRegularFactor (d mn) (F mn) (F (s mn)) (0, 0)))).re)) at h
-      rw [hpole] at h
-      exact h
+      simpa only [Function.comp_def, interbandPoleLimit_re, L, d, p, hweight] using
+        Complex.continuous_re.continuousAt.tendsto.comp hf
+  have hd (mn : ι × ι) : d (s mn) ^ 2 = d mn ^ 2 := by
+    dsimp [s, d]
+    ring
   have hswap : (∑ mn : ι × ι, p mn * (F (s mn)).im / d mn ^ 2) =
       ∑ mn : ι × ι, p (s mn) * (F mn).im / d mn ^ 2 := by
     calc
       _ = ∑ mn : ι × ι, p (s (s mn)) * (F (s mn)).im / d (s mn) ^ 2 := by
-        apply Finset.sum_congr rfl
-        intro mn _
-        dsimp [s, d]
-        rw [show table.energy mn.2 - table.energy mn.1 =
-          -(table.energy mn.1 - table.energy mn.2) by ring, neg_sq]
-      _ = _ := Equiv.sum_comp (Equiv.prodComm ι ι)
-        (fun mn => p (s mn) * (F mn).im / d mn ^ 2)
+        exact Finset.sum_congr rfl fun mn _ => by rw [hd]; rfl
+      _ = _ := Equiv.sum_comp s (fun mn => p (s mn) * (F mn).im / d mn ^ 2)
   have hsum : (∑ mn, L mn) = 2 * Real.pi * ∑ mn : ι × ι,
       (p mn - p (s mn)) * (F mn).im / d mn ^ 2 := by
-    simp only [L, Complex.sub_im, Finset.mul_sum]
     calc
-      _ = (2 * Real.pi) * ((∑ mn : ι × ι, p mn * (F mn).im / d mn ^ 2) -
-          ∑ mn : ι × ι, p mn * (F (s mn)).im / d mn ^ 2) := by
-        rw [← Finset.sum_sub_distrib, Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro mn _
+      _ = 2 * Real.pi * ∑ mn : ι × ι,
+          (p mn * (F mn).im / d mn ^ 2 - p mn * (F (s mn)).im / d mn ^ 2) := by
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun mn _ => ?_
+        simp only [L, Complex.sub_im]
         ring
       _ = _ := by
-        rw [hswap, ← Finset.sum_sub_distrib, Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro mn _
-        ring
+        simp_rw [sub_mul, sub_div, Finset.sum_sub_distrib, hswap]
   have hn := hlim.const_mul (bastinStredaTraceConductivityPrefactor hbar / volume.volume)
   rw [hsum] at hn
   have hnorm : bastinStredaTraceConductivityPrefactor hbar / volume.volume *
