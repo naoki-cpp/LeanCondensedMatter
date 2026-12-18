@@ -330,7 +330,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.support_interactionPicture_apply_subset_reachableSupport_succ` —
   Applying an interaction-picture insertion to a vector supported at one reachable order produces
   only configurations reachable at the next order.
-- `SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum` —
+- `SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum` —
   At arbitrary time assignments, if all external vertices are in one component, the signed
   amplitude factors into the standalone external component amplitude and the standalone vacuum
   component amplitudes. Includes the two-external case without a strict-time assumption.
@@ -370,7 +370,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.matrixCoeff_annihilate` — Occupation-basis matrix-element formula, including the fermionic sign and the removal-support condition; the matrix-coefficient presentation is a physical operator API.
 - `SecondQuantization.Fermionic.matrixCoeff_create` — Occupation-basis matrix-element formula for fermionic creation, including its Pauli-exclusion branch and sign; retain alongside the annihilation formula.
 - `QuantumTheory.Transport.continuous_spectralResolvent_energy` — Continuity of either self-adjoint spectral resolvent along the real-energy axis at fixed nonzero signed broadening.
-- `SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components` — Fermionic pairing-level factorization of the relative shuffle sign and mixed contraction values into the external-component sign and component products, without conflating it with the full amplitude.
+- `SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components` — Fermionic pairing-level factorization of the relative shuffle sign and mixed contraction values into the external-component sign and component products, without conflating it with the full amplitude.
 - `Combinatorics.VertexDiagram.EvenBlocks.relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components` — Permutation-sign factorization relating the relative shuffle, global mixed-time order, and component-local orders; retain as the independent sign bridge.
 - `PowerSeries.coeff_one_logOf` — The first coefficient of the formal logarithm of a normalized complex power series equals its first original coefficient; retain as a general power-series identity.
 - `Combinatorics.PairingOn.isSplit_inr` — intrinsic closure of the right part of a split pairing, derived from the left-closure definition and the involutive partner map; retain this symmetric mathematical consequence as an independently usable split-pairing fact.

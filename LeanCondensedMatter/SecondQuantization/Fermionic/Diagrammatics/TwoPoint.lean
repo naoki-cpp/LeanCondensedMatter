@@ -138,7 +138,7 @@ noncomputable def unamputatedOneParticleIrreducibleTwoPointDysonSeries
     (i j : Mode) (τ τ' : ℝ) : PowerSeries ℂ := by
   classical
   exact PowerSeries.mk fun n =>
-    ∑ d : FixedQuarticWickDiagram Mode 1 n (twoPointExternalLabels i j),
+    ∑ d : FixedWickDiagram Mode 2 1 n (twoPointExternalLabels i j),
       if IsOneParticleIrreducible d.1.pairing
           (FiniteIndex.singletonBlockVertex (r := 2) (E := 1) (S := (Finset.univ : Finset (Fin n)))) then
         d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ') else 0
@@ -164,7 +164,7 @@ theorem coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries
       (unamputatedOneParticleIrreducibleTwoPointDysonSeries ε β g i j τ τ') =
       connectedTwoPointDysonCoefficient ε β 0 g i j τ τ' 1 := by
   classical
-  let D := FixedQuarticWickDiagram Mode 1 1 (twoPointExternalLabels i j)
+  let D := FixedWickDiagram Mode 2 1 1 (twoPointExternalLabels i j)
   let V (d : D) := HasNoVacuumComponent d.1.vertexGraph
   let C (d : D) := d.1.vertexGraph.PairwiseReachable Sum.inl
   let w (d : D) := d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ')

@@ -45,9 +45,9 @@ variable [LinearOrder Mode] [Fintype Mode]
 mixed-time component-leg order leaves the fixed external-component sign times the component-local
 mixed pairing values. This is a pairing-level identity; it does not assert factorization of the
 full fixed-time amplitude. -/
-theorem QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components
-    {E n : ℕ}
-    (d : QuarticWickDiagram Mode E n)
+theorem WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components
+    {r E n : ℕ}
+    (d : WickDiagram Mode r E n)
     (ε : Mode → ℝ) (β : ℝ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (blockOrder : d.vertexGraph.componentPartition.parts ≃
@@ -56,13 +56,13 @@ theorem QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq
         d.mixedPairingValue ε β externalTime σ =
       componentExternalOrderSign d blockOrder *
         ∏ B : d.vertexGraph.componentPartition.parts,
-          QuarticWickDiagram.mixedPairingValue (d.componentOrderedDiagram B) ε β
+          WickDiagram.mixedPairingValue (d.componentOrderedDiagram B) ε β
             (d.componentExternalTime externalTime B)
             (d.componentInteractionTime σ B) := by
   let fixedShuffle :=
     FamilySlotShuffleTo.castTotalEquiv
-      (m := 2 * (2 * (Finset.univ : Finset (Fin n)).card + E))
-      (n := 2 * (2 * n + E)) (by simp) d.componentLegShuffle
+      (m := 2 * (r * (Finset.univ : Finset (Fin n)).card + E))
+      (n := 2 * (r * n + E)) (by simp) d.componentLegShuffle
   have hfixed :=
     d.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external blockOrder
   change fixedShuffle.orderedBlockInversionCount blockOrder % 2 =
@@ -151,9 +151,9 @@ theorem QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq
         (E₁ := d.externalPairCount B) ε β fExternal fInteraction
         d.externalLabel externalTime d.vertexLabelSequence σ pr.1.1 pr.1.2)
 
-private theorem QuarticWickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components
-    {E n : ℕ}
-    (d : QuarticWickDiagram Mode E n)
+private theorem WickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components
+    {r E n : ℕ}
+    (d : WickDiagram Mode r E n)
     (ε : Mode → ℝ) (β : ℝ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (blockOrder : d.vertexGraph.componentPartition.parts ≃
@@ -163,7 +163,7 @@ private theorem QuarticWickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq
       componentExternalOrderSign d blockOrder *
         ∏ B : d.vertexGraph.componentPartition.parts,
           sourceOrderSign (d.componentExternalTime externalTime B) *
-            QuarticWickDiagram.mixedPairingValue (d.componentOrderedDiagram B) ε β
+            WickDiagram.mixedPairingValue (d.componentOrderedDiagram B) ε β
               (d.componentExternalTime externalTime B)
               (d.componentInteractionTime σ B) := by
   classical
@@ -171,11 +171,11 @@ private theorem QuarticWickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq
     sourceOrderSign (d.componentExternalTime externalTime B)
   have hglobalUnits :
       Equiv.Perm.sign
-          (legOrderPerm (r := 2) externalTime σ) =
+          (legOrderPerm (r := r) externalTime σ) =
         Equiv.Perm.sign (d.relativeComponentShuffle externalTime σ) *
           ∏ B : d.vertexGraph.componentPartition.parts,
             Equiv.Perm.sign
-              (legOrderPerm (r := 2)
+              (legOrderPerm (r := r)
                 (d.componentExternalTime externalTime B)
                 (d.componentInteractionTime σ B)) := by
     rw [d.relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components,
@@ -198,61 +198,40 @@ private theorem QuarticWickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq
 
 /-- The Dyson-signed fixed-time amplitude factors into the fixed external regrouping sign and the
 product of the standalone Dyson-signed component amplitudes. -/
-theorem QuarticWickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components
-    {E n : ℕ}
-    (d : QuarticWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+theorem WickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components
+    {r E n : ℕ}
+    (d : WickDiagram Mode r E n)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (blockOrder : d.vertexGraph.componentPartition.parts ≃
       Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
     d.dysonFixedTimeAmplitude ε β g externalTime σ =
       componentExternalOrderSign d blockOrder *
         ∏ B : d.vertexGraph.componentPartition.parts,
-          QuarticWickDiagram.dysonFixedTimeAmplitude (d.componentOrderedDiagram B) ε β g
+          WickDiagram.dysonFixedTimeAmplitude (d.componentOrderedDiagram B) ε β g
             (d.componentExternalTime externalTime B)
             (d.componentInteractionTime σ B) := by
   classical
   have horderPairing :=
     d.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components ε β externalTime σ blockOrder
-  unfold QuarticWickDiagram.dysonFixedTimeAmplitude QuarticWickDiagram.fixedTimeAmplitude
+  unfold WickDiagram.dysonFixedTimeAmplitude WickDiagram.fixedTimeAmplitude
   rw [mul_right_comm, horderPairing, d.vertexWeight_eq_prod_componentOrderedDiagram]
   simp only [Finset.prod_mul_distrib]
   ac_rfl
-
-/-- At arbitrary time assignments, split the connected-component amplitude product into
-externally supported and vacuum components. The residual fermionic regrouping sign is
-determined entirely by the external sector, even when several components meet it. -/
-theorem QuarticWickDiagram.dysonFixedTimeAmplitude_eq_supported_mul_prod_vacuum
-    {E n : ℕ} (d : QuarticWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (blockOrder : d.vertexGraph.componentPartition.parts ≃
-      Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
-    let f := fun B : d.vertexGraph.componentPartition.parts =>
-      QuarticWickDiagram.dysonFixedTimeAmplitude (d.componentOrderedDiagram B)
-        ε β g (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)
-    d.dysonFixedTimeAmplitude ε β g externalTime σ =
-      (componentExternalOrderSign d blockOrder *
-        (d.vertexGraph.markedComponentParts Sum.inl).prod f) *
-        ((d.vertexGraph.markedComponentParts Sum.inl)ᶜ).prod f := by
-  intro f
-  rw [d.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components
-    ε β g externalTime σ blockOrder, mul_assoc,
-    Finset.prod_mul_prod_compl (d.vertexGraph.markedComponentParts Sum.inl) f]
 
 /-- If all external vertices belong to a single component, the full Dyson
 amplitude is its standalone amplitude times the standalone amplitudes of
 the vacuum components. This holds at arbitrary time assignments, including
 coincident times; no ordered chamber or injectivity assumption is needed. -/
-theorem QuarticWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum
-    {E n : ℕ} (d : QuarticWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+theorem WickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum
+    {r E n : ℕ} (d : WickDiagram Mode r E n)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (anchor : Fin (2 * E))
     (hconnected : d.vertexGraph.PairwiseReachable Sum.inl) :
     let A := d.vertexGraph.componentPart (Sum.inl anchor)
     let f := fun B : d.vertexGraph.componentPartition.parts =>
-      QuarticWickDiagram.dysonFixedTimeAmplitude (d.componentOrderedDiagram B)
+      WickDiagram.dysonFixedTimeAmplitude (d.componentOrderedDiagram B)
         ε β g (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)
     d.dysonFixedTimeAmplitude ε β g externalTime σ =
       f A * ((d.vertexGraph.markedComponentParts Sum.inl)ᶜ).prod f := by
@@ -260,9 +239,11 @@ theorem QuarticWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum
   intro A f
   dsimp only [A, f]
   let order := Fintype.equivFin d.vertexGraph.componentPartition.parts
-  rw [d.dysonFixedTimeAmplitude_eq_supported_mul_prod_vacuum ε β g externalTime σ order,
+  rw [d.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components
+      ε β g externalTime σ order,
     componentExternalOrderSign_eq_one_of_allExternalVerticesConnected
       d anchor hconnected order, one_mul,
+    ← Finset.prod_mul_prod_compl (d.vertexGraph.markedComponentParts Sum.inl) f,
     (d.vertexGraph.pairwiseReachable_iff_markedComponentParts_eq_singleton Sum.inl anchor).mp hconnected,
     Finset.prod_singleton]
 
@@ -276,16 +257,16 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 finite support. The full selected-time integral factors into the ordinary
 ordered Dyson amplitudes of the actual standardized connected components,
 with the external source regrouping sign. No factorial normalization is included. -/
-theorem QuarticWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals
-    {E n : ℕ} (d : QuarticWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+theorem WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals
+    {r E n : ℕ} (d : WickDiagram Mode r E n)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (externalTime : Fin (2 * E) → ℝ)
     (blockOrder : d.vertexGraph.componentPartition.parts ≃
       Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
     (∑ order, d.orderedDysonAmplitude ε β g externalTime order) =
       componentExternalOrderSign d blockOrder *
         ∏ B : d.vertexGraph.componentPartition.parts,
-          ∑ order, QuarticWickDiagram.orderedDysonAmplitude
+          ∑ order, WickDiagram.orderedDysonAmplitude
             (d.componentOrderedDiagram B) ε β g (d.componentExternalTime externalTime B) order := by
   classical
   let size := fun B : d.vertexGraph.componentPartition.parts => (interactionSector B.1).card
@@ -298,7 +279,7 @@ theorem QuarticWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegr
     (by simpa only [Finset.card_univ, Fintype.card_fin] using sum_interactionSector_card_eq d.vertexGraph)
     slots β
     (fun order τ => d.dysonFixedTimeAmplitude ε β g externalTime (τ ∘ order.symm))
-    (fun B order τ => QuarticWickDiagram.dysonFixedTimeAmplitude
+    (fun B order τ => WickDiagram.dysonFixedTimeAmplitude
       (d.componentOrderedDiagram B) ε β g (d.componentExternalTime externalTime B) (τ ∘ order.symm))
     (componentExternalOrderSign d blockOrder) ?_ ?_
   · intro orders shuffle
@@ -308,7 +289,7 @@ theorem QuarticWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegr
     apply congrArg (componentExternalOrderSign d blockOrder * ·)
     unfold FamilySlotShuffleTo.ambientIntegrand
     refine Finset.prod_congr rfl (fun B _ => ?_)
-    apply congrArg (QuarticWickDiagram.dysonFixedTimeAmplitude
+    apply congrArg (WickDiagram.dysonFixedTimeAmplitude
       (d.componentOrderedDiagram B) ε β g (d.componentExternalTime externalTime B))
     funext j
     have h := assembleFamilyOrderOfSize_symm_apply (fun B => Fin (size B)) size slots orders
@@ -316,7 +297,7 @@ theorem QuarticWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegr
     rw [Equiv.apply_symm_apply] at h
     exact congrArg τ h
   · intro B order
-    exact (QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude
+    exact (WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude
       (d.componentOrderedDiagram B) ε β g (d.componentExternalTime externalTime B)
       ).comp_finCoordinateSelection order.symm
 

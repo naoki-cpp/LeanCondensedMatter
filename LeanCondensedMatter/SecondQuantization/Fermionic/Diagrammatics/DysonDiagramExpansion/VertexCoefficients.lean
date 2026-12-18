@@ -108,9 +108,9 @@ pairing in the actual mixed-time atomic field order. -/
 private noncomputable def fixedQuarticWickDiagramEquivMixedData
     {E n : ℕ} (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
-    FixedQuarticWickDiagram Mode E n externalLabel ≃
+    FixedWickDiagram Mode 2 E n externalLabel ≃
       (Fin n → NumberConservingVertexLabel Mode 2) × Pairing (2 * n + E) := by
-  let coords : QuarticWickDiagram Mode E n ≃ _ :=
+  let coords : WickDiagram Mode 2 E n ≃ _ :=
     VertexDiagram.EvenBlocks.equivData.trans (Equiv.prodAssoc _ _ _)
   -- Restrict the canonical data equivalence to the specified external labels.
   exact (coords.subtypeEquivOfSubtype (p := fun x => x.1 = externalLabel)).trans <|
@@ -129,7 +129,7 @@ theorem sum_fixedQuarticWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation
     (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
-    (∑ d : FixedQuarticWickDiagram Mode E n externalLabel,
+    (∑ d : FixedWickDiagram Mode 2 E n externalLabel,
       d.1.fixedTimeAmplitude ε β g externalTime σ) =
       sourceOrderSign externalTime *
         ∑ q : Fin n → NumberConservingVertexLabel Mode 2,
@@ -153,8 +153,8 @@ theorem sum_fixedQuarticWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation
     have hweight : d.1.vertexWeight g = ∏ i : Fin n, g (d.1.vertexLabelSequence i) :=
       (Equiv.prod_comp (Equiv.subtypeUnivEquiv (fun i : Fin n => Finset.mem_univ i)).symm
         (fun v => g (d.1.vertexLabel v))).symm
-    simp only [QuarticWickDiagram.fixedTimeAmplitude,
-      QuarticWickDiagram.mixedPairingValue, hweight, d.2]
+    simp only [WickDiagram.fixedTimeAmplitude,
+      WickDiagram.mixedPairingValue, hweight, d.2]
     rfl
   rw [Fintype.sum_prod_type, Finset.mul_sum]
   refine Finset.sum_congr rfl fun q _ => ?_
@@ -217,14 +217,14 @@ private theorem sourceVertexDysonIntegrand_eq_sum
           Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β
             (sourceVertexProduct ε externalLabel externalTime q σ)) =
       externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime *
-        ∑ d : FixedQuarticWickDiagram Mode E n externalLabel,
+        ∑ d : FixedWickDiagram Mode 2 E n externalLabel,
           d.1.dysonFixedTimeAmplitude (fun k => ε k - μ) β g externalTime σ := by
   classical
   let δ : Mode → ℝ := fun k => ε k - μ
   let c := externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime
-  change _ = c * ∑ d : FixedQuarticWickDiagram Mode E n externalLabel,
+  change _ = c * ∑ d : FixedWickDiagram Mode 2 E n externalLabel,
     d.1.dysonFixedTimeAmplitude δ β g externalTime σ
-  simp only [QuarticWickDiagram.dysonFixedTimeAmplitude_eq_sign_mul, ← Finset.mul_sum,
+  simp only [WickDiagram.dysonFixedTimeAmplitude_eq_sign_mul, ← Finset.mul_sum,
     sum_fixedQuarticWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation]
   rw [mul_left_comm c ((-1 : ℂ) ^ n)]
   apply congrArg (fun z : ℂ => (-1 : ℂ) ^ n * z)
@@ -282,7 +282,7 @@ theorem sourceVertexDysonCoefficient_eq_sourceDysonCoefficient
   refine (intervalIntegral.orderedSimplexIntegral_congr ?_).trans
     (intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded
       Finset.univ n β
-      (fun d : FixedQuarticWickDiagram Mode E n externalLabel =>
+      (fun d : FixedWickDiagram Mode 2 E n externalLabel =>
         d.1.dysonFixedTimeAmplitude ε β g externalTime)
       (fun d _ => d.1.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g externalTime))
   intro σ
