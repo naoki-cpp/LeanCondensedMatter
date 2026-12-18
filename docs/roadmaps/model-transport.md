@@ -35,14 +35,14 @@ or a single energy pole requires a different benchmark.
 - **Rashba–exchange.** At fixed nondegenerate momentum and positive broadening,
   [interval-integrable occupation](../../LeanCondensedMatter/Models/RashbaExchange/Bastin/ResponseBridge.lean)
   suffices to combine the two ordered energy integrals; diagonal band pairs cancel
-  identically. On a window of positive radius smaller than the band separation
-  and centered on band `b`, the real
-  [ordered pair](../../LeanCondensedMatter/Models/RashbaExchange/Bastin/Pole.lean)
-  with target `b` tends to `−2π q² Ω_b f(E_b)` for a real occupation `f`
-  continuous on the window. This is not a conductivity. The reversed pair
-  has a resonant source double pole: prove its integrated contribution tends
-  to zero before taking the full Hall limit. Treat Fermi steps, endpoint poles
-  and windows containing both bands separately.
+  identically. For a real occupation continuous on the closed energy window, the
+  [real part of the full Hall projection](../../LeanCondensedMatter/Models/RashbaExchange/Bastin/Pole.lean)
+  tends to `−2π q² Ω_b f(E_b)` on a positive-radius window centered on band `b`
+  that excludes the opposite band. The reversed, source-resonant pair vanishes only
+  after energy integration. If the window contains disjoint positive-radius
+  neighborhoods of *both* bands, the limit sums the two weighted curvatures.
+  Neither result includes conductivity prefactors, a momentum integral, endpoint
+  poles or a discontinuous Fermi edge.
 
 ## Massive Dirac response
 
