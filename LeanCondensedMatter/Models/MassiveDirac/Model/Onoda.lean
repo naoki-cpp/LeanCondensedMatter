@@ -4,6 +4,7 @@ import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion
 import LeanCondensedMatter.Models.RashbaExchange.Model.Interband
 import LeanCondensedMatter.Models.RashbaExchange.Model.Spectral
+import LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -19,8 +20,10 @@ At fixed longitudinal physical momentum p_z, the in-plane p is measured
 from the unperturbed crossing. Thus p = ℏ(k − k₀) in wave-vector coordinates
 and the velocity is ∂H/∂pᵢ with no additional ℏ factor.
 The existing Rashba–exchange API realizes the same matrix with independent
-physical parameter names; the impurity potential and its average are not part
-of the clean band model.
+physical parameter names. Eq. (2)'s impurity strength v_imp and the areal density
+n_imp enter the separate finite-cutoff `RashbaExchange.selfConsistentTMatrix_iff`
+as u and n; neither is a clean band parameter. Dropping the scalar dispersion
+everywhere means zero inverse mass, not zero effective mass.
 
 The papers label the lower energy branch ε₊ and the upper ε₋ in the
 definition of E_res; Lean's `TwoBand.bandSign` is the sign of the energy
@@ -68,6 +71,42 @@ theorem hamiltonian_eq_parabolic_add_dirac (px py : ℝ) :
     RashbaExchange.kineticEnergy, toRashba, InternalSpace.pauliCombination_eq_components,
     MassiveDirac.hamiltonian]
 
+/-- At finite positive mass the full matrix agrees with the rotated pure cone only
+at the crossing momentum. A common band projector does not imply equal Hamiltonians. -/
+theorem hamiltonian_eq_dirac_iff (px py : ℝ) :
+    RashbaExchange.hamiltonian s.toRashba px py =
+      MassiveDirac.hamiltonian s.velocity (-s.halfGap) (-py) px ↔ px = 0 ∧ py = 0 := by
+  rw [hamiltonian_eq_parabolic_add_dirac, add_eq_right]
+  constructor
+  · intro h
+    have h00 := congrArg (fun A : Matrix2 => (A 0 0).re) h
+    have hz : (px ^ 2 + py ^ 2) / (2 * s.effectiveMass) = 0 := by
+      simpa using h00
+    have hsum := (div_eq_zero_iff.mp hz).resolve_right (by positivity)
+    exact ⟨sq_eq_zero_iff.mp (by linarith [sq_nonneg px, sq_nonneg py]),
+      sq_eq_zero_iff.mp (by linarith [sq_nonneg px, sq_nonneg py])⟩
+  · rintro ⟨rfl, rfl⟩
+    simp
+
+open Filter Topology in
+/-- With fixed slice label, velocity and gap, taking positive mass to infinity
+removes the scalar term at each fixed momentum. This is not a uniform limit on
+the unbounded plane or an interchange with any transport integral. -/
+theorem tendsto_hamiltonian_atTop_effectiveMass (px py : ℝ) :
+    Tendsto (fun m : ℝ => RashbaExchange.hamiltonian {s.toRashba with effectiveMass := m} px py)
+      atTop (𝓝 (MassiveDirac.hamiltonian s.velocity (-s.halfGap) (-py) px)) := by
+  have hk : Tendsto (fun m : ℝ => (px ^ 2 + py ^ 2) / (2 * m)) atTop (𝓝 0) :=
+    (tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 2)).const_div_atTop _
+  have hc := (Complex.continuous_ofReal.tendsto 0).comp hk
+  have hlim := (hc.smul_const (1 : Matrix2)).add_const
+    (MassiveDirac.hamiltonian s.velocity (-s.halfGap) (-py) px)
+  apply (show Tendsto (fun m : ℝ => (((px ^ 2 + py ^ 2) / (2 * m) : ℝ) : ℂ) •
+      (1 : Matrix2) + MassiveDirac.hamiltonian s.velocity (-s.halfGap) (-py) px)
+      atTop _ from by simpa using hlim).congr'
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with m hm
+  let t : Slice := {s with effectiveMass := m, effectiveMass_pos := hm}
+  exact (t.hamiltonian_eq_parabolic_add_dirac px py).symm
+
 private theorem spinOrbitEnergy_eq (px py : ℝ) :
     RashbaExchange.spinOrbitEnergy s.toRashba px py =
       energy s.velocity (-s.halfGap) (-py) px := by
@@ -82,6 +121,15 @@ theorem bandEnergy_eq_parabolic_add_dirac (b : TwoBand) (px py : ℝ) :
       RashbaExchange.kineticEnergy s.toRashba px py +
         MassiveDirac.bandEnergy b s.velocity (-s.halfGap) (-py) px := by
   rw [RashbaExchange.bandEnergy, spinOrbitEnergy_eq, MassiveDirac.bandEnergy]
+
+/-- The strict Fermi step for either band is the pure-cone step at a
+momentum-dependent chemical potential. Equality at the shifted threshold is empty. -/
+theorem zeroTemperatureOccupation_eq_dirac (b : TwoBand) (px py μ : ℝ) :
+    zeroTemperatureOccupation μ (RashbaExchange.bandEnergy s.toRashba b px py) =
+      zeroTemperatureOccupation (μ - RashbaExchange.kineticEnergy s.toRashba px py)
+        (MassiveDirac.bandEnergy b s.velocity (-s.halfGap) (-py) px) := by
+  rw [bandEnergy_eq_parabolic_add_dirac]
+  simp only [zeroTemperatureOccupation, lt_sub_iff_add_lt', add_comm]
 
 /-- The eigenprojectors of the full quadratic model are those of the rotated cone.
 The scalar term does not enter the spectral projector at any momentum. -/
