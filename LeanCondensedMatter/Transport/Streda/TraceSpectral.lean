@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Transport.Streda.TraceRepresentation
-import LeanCondensedMatter.Transport.Resolvent.Spectral
+import LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 set_option linter.style.header false
@@ -11,7 +11,8 @@ The ordinary trace runs over an orthonormal eigenbasis, counting degeneracies.
 It is not a normalized expectation. Occupation weights only the energy integral;
 see García, Covaci and Rappoport, arXiv:1410.8140v2, Eq. (1) and the spectral
 resolution (8). We use the exact finite sum at positive broadening, not their
-Chebyshev approximation. Vertex order follows Bonbien–Manchon, Eq. (5).
+Chebyshev approximation. This is the rank-one specialization of the finite-projector
+Bastin trace, with vertex order from Bonbien–Manchon, Eq. (5).
 
 No contact cancellation, physical normalization or zero-broadening limit is assumed.
 -/
@@ -28,28 +29,15 @@ variable {H ι : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 variable [Fintype ι]
 
-/-- Matrix elements of a product with two diagonal factors in any finite orthonormal basis. -/
-private theorem inner_mul_diagonal_mul_mul_diagonal
-    (b : OrthonormalBasis ι ℂ H)
-    (left middle right terminal : H →L[ℂ] H)
-    (middleFactor terminalFactor : ι → ℂ)
-    (hmiddle : ∀ n, middle (b n) = middleFactor n • b n)
-    (hterminal : ∀ n, terminal (b n) = terminalFactor n • b n)
-    (m k : ι) :
-    inner ℂ (b m) ((left * middle * right * terminal) (b k)) =
-      terminalFactor k * ∑ n : ι,
-        middleFactor n * inner ℂ (b m) (left (b n)) * inner ℂ (b n) (right (b k)) := by
-  change inner ℂ (b m) (left (middle (right (terminal (b k))))) = _
-  rw [hterminal]
-  simp only [map_smul, inner_smul_right]
-  congr 1
-  have hrepr := b.sum_repr' (right (b k))
-  conv_lhs => rw [← hrepr]
-  simp only [map_sum, map_smul, inner_sum, inner_smul_right]
-  apply Finset.sum_congr rfl
-  intro n _
-  rw [hmiddle n, map_smul, inner_smul_right]
-  ring_nf
+/-- Regroup ordered source/target pairs by their common target spectral weight. -/
+private theorem sum_orderedSpectralPairs (r a : ι → ℂ) (x y : ι → ι → ℂ) :
+    (∑ s, ∑ t, (r s ^ 2 * (r t - a t) * x t s - a s ^ 2 * (r t - a t) * y t s)) =
+      ∑ t, (r t - a t) * ((∑ s, r s ^ 2 * x t s) - ∑ s, a s ^ 2 * y t s) := by
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun t _ => ?_
+  conv_rhs => rw [mul_sub, Finset.mul_sum, Finset.mul_sum]
+  rw [Finset.sum_sub_distrib]
+  congr 1 <;> refine Finset.sum_congr rfl fun s _ => ?_ <;> ring
 
 variable (basis : OrthonormalBasis ι ℂ H) (eigenvalue : ι → ℝ)
   (current₁ current₂ : H →L[ℂ] H)
@@ -92,46 +80,36 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
         hamiltonian current₁ current₂ energy broadening =
       regularizedBastinSpectralTraceSum
         basis eigenvalue current₁ current₂ energy broadening := by
-  unfold regularizedBastinTraceIntegrand
-  rw [finiteDimensionalOperatorTrace_apply,
-    LinearMap.trace_eq_sum_inner _ basis]
-  simp only [ContinuousLinearMap.coe_coe]
-  unfold regularizedBastinSpectralTraceSum
-  apply Finset.sum_congr rfl
-  intro m _
-  rw [regularizedBastinOperatorIntegrand, bastinOperatorKernelFromPropagators,
-    ← retardedAdvancedResolventDifference, sub_mul, sub_apply, inner_sub_right]
-  have hside (side : SpectralSide) (n : ι) :
-      spectralResolvent side hamiltonian energy broadening (basis n) =
-        scalarResolventCoefficient (spectralParameter side energy broadening) (eigenvalue n) • basis n := by
-    exact resolvent_spectralParameterOfRegulator_apply_eigenvector
-      hamiltonian hself (hdiag n) energy (side.regulator broadening)
+  classical
+  let P (i : ι) := InnerProductSpace.rankOne ℂ (basis i) (basis i)
+  have hP : OrthogonalIdempotents P := by
+    refine OrthogonalIdempotents.iff_mul_eq.mpr fun i j => ?_
+    simp only [P, ContinuousLinearMap.mul_def, InnerProductSpace.rankOne_comp_rankOne,
+      basis.inner_eq_ite, ite_smul, one_smul, zero_smul]
+    by_cases h : i = j <;> simp [h]
+  have haction (i : ι) : hamiltonian * P i = (eigenvalue i : ℂ) • P i := by
+    apply ContinuousLinearMap.ext
+    intro x
+    change hamiltonian (inner ℂ (basis i) x • basis i) =
+      (eigenvalue i : ℂ) • (inner ℂ (basis i) x • basis i)
+    rw [map_smul, hdiag]
+    simp only [smul_smul, mul_comm (inner ℂ (basis i) x)]
+  have hside (side : SpectralSide) : spectralResolvent side hamiltonian energy broadening =
+      spectralProjectorResolvent (spectralParameter side energy broadening) P eigenvalue :=
+    resolvent_spectralParameterOfRegulator_eq_sum hamiltonian hself P eigenvalue
+      basis.sum_rankOne_eq_id haction energy (side.regulator broadening)
       (side.regulator_ne_zero hbroadening.ne')
-  have hmiddle (side : SpectralSide) (n : ι) :
-      ((spectralResolvent side hamiltonian energy broadening) ^ 2) (basis n) =
-        (scalarResolventCoefficient (spectralParameter side energy broadening) (eigenvalue n)) ^ 2 • basis n := by
-    rw [pow_two]
-    change spectralResolvent side hamiltonian energy broadening
-      (spectralResolvent side hamiltonian energy broadening (basis n)) = _
-    rw [hside side n, map_smul, hside side n, smul_smul, pow_two]
-  have hterminal : ∀ n : ι,
-      retardedAdvancedResolventDifference hamiltonian energy broadening
-          (basis n) =
-        (scalarResolventCoefficient (spectralParameter .retarded energy broadening) (eigenvalue n) -
-          scalarResolventCoefficient (spectralParameter .advanced energy broadening) (eigenvalue n)) • basis n := by
-    intro n
-    unfold retardedAdvancedResolventDifference
-    rw [sub_apply]
-    change spectralResolvent .retarded hamiltonian energy broadening (basis n) -
-      spectralResolvent .advanced hamiltonian energy broadening (basis n) = _
-    rw [hside .retarded n, hside .advanced n, sub_smul]
-  rw [inner_mul_diagonal_mul_mul_diagonal basis current₁
-        ((retardedResolvent hamiltonian energy broadening) ^ 2) current₂ _ _ _
-        (hmiddle .retarded) hterminal m m,
-      inner_mul_diagonal_mul_mul_diagonal basis current₂
-        ((advancedResolvent hamiltonian energy broadening) ^ 2) current₁ _ _ _
-        (hmiddle .advanced) hterminal m m]
-  ring
+  unfold regularizedBastinTraceIntegrand regularizedBastinOperatorIntegrand
+    retardedResolvent advancedResolvent
+  rw [hside .retarded, hside .advanced]
+  unfold spectralProjectorResolvent bastinOperatorKernelFromPropagators
+  let r i := scalarResolventCoefficient (spectralParameter .retarded energy broadening) (eigenvalue i)
+  let a i := scalarResolventCoefficient (spectralParameter .advanced energy broadening) (eigenvalue i)
+  refine (finiteProjectorBastinTrace_eq_band_sum P hP r a current₁ current₂).trans ?_
+  simpa only [P, r, a, projectorBlockTrace_rankOne_self, regularizedBastinSpectralTraceSum,
+    mul_assoc] using sum_orderedSpectralPairs r a
+      (fun t s => inner ℂ (basis t) (current₁ (basis s)) * inner ℂ (basis s) (current₂ (basis t)))
+      (fun t s => inner ℂ (basis t) (current₂ (basis s)) * inner ℂ (basis s) (current₁ (basis t)))
 
 /-- At positive broadening, the canonical traced Bastin energy integral is exactly its finite
 eigenbasis spectral energy integral. -/

@@ -62,15 +62,7 @@ theorem forceMatrixTraceNumerator_eq_hamiltonianDerivativeMatrixElements
   rw [bandProjectorOperator_eq_rankOne_pointwiseEigenbasis
       (oppositeBand band) v m px py hE]
   rw [bandProjectorOperator_eq_rankOne_pointwiseEigenbasis band v m px py hE]
-  change
-    finiteDimensionalOperatorTrace
-        (InnerProductSpace.rankOne ℂ opposite opposite * velocityOperator μ v *
-          InnerProductSpace.rankOne ℂ current current * velocityOperator ν v) =
-      inner ℂ opposite (velocityOperator μ v current) *
-        inner ℂ current (velocityOperator ν v opposite)
-  simp [finiteDimensionalOperatorTrace_apply, ContinuousLinearMap.mul_def,
-    InnerProductSpace.comp_rankOne, InnerProductSpace.rankOne_comp,
-    InnerProductSpace.trace_rankOne, ContinuousLinearMap.adjoint_inner_left]
+  exact projectorBlockTrace_rankOne_self opposite current (velocityOperator μ v) (velocityOperator ν v)
 
 /-- The real two-band force-matrix Berry-curvature expression obtained from the Hall component of
 the generic formula `2 Im(Fˣ_mn Fʸ_nm)/(E_n-E_m)²` after using that the energy denominator is real. -/

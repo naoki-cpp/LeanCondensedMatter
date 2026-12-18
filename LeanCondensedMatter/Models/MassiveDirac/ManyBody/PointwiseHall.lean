@@ -227,14 +227,10 @@ theorem cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature
         (bandProjectorOperator source v m px py) (currentOperator nu e v) =
         inner ℂ (data.eigenbasis target) (currentOperator mu e v (data.eigenbasis source)) *
           inner ℂ (data.eigenbasis source) (currentOperator nu e v (data.eigenbasis target)) := by
-    unfold Algebra.projectorBlockTrace
     rw [bandProjectorOperator_eq_rankOne_pointwiseEigenbasis target v m px py hE,
       bandProjectorOperator_eq_rankOne_pointwiseEigenbasis source v m px py hE]
-    simp [finiteDimensionalOperatorTrace_apply, ContinuousLinearMap.mul_def,
-      InnerProductSpace.comp_rankOne, InnerProductSpace.rankOne_comp,
-      InnerProductSpace.trace_rankOne, ContinuousLinearMap.adjoint_inner_left]
-    simp only [data, inner_smul_right_eq_smul, Complex.real_smul]
-    ring
+    exact projectorBlockTrace_rankOne_self (data.eigenbasis target) (data.eigenbasis source)
+      (currentOperator mu e v) (currentOperator nu e v)
   have hmat (mu nu : Fin 2) (i j : Fin 2) :
       pointwiseFockCurrentMatrix mu e v m px py hE i j *
         pointwiseFockCurrentMatrix nu e v m px py hE j i =

@@ -99,6 +99,18 @@ variable [InnerProductSpace ℂ H] [FiniteDimensional ℂ H]
 
 local instance : CompleteSpace H := FiniteDimensional.completeSpace ℂ H
 
+/-- A rank-one trace block is the ordered product of the two matrix elements.
+No normalization, orthogonality, or adjoint relation between the vertices is assumed. -/
+theorem projectorBlockTrace_rankOne_self
+    (target source : H) (measured perturbation : H →L[ℂ] H) :
+    Algebra.projectorBlockTrace (finiteDimensionalOperatorTrace (H := H))
+      (InnerProductSpace.rankOne ℂ target target) measured
+      (InnerProductSpace.rankOne ℂ source source) perturbation =
+      inner ℂ target (measured source) * inner ℂ source (perturbation target) := by
+  simp [Algebra.projectorBlockTrace, finiteDimensionalOperatorTrace_apply, mul_def,
+    InnerProductSpace.comp_rankOne, InnerProductSpace.rankOne_comp,
+    InnerProductSpace.trace_rankOne, adjoint_inner_left]
+
 /-- The ordinary finite trace is bounded by the Hilbert-space dimension times the
 operator norm. The dimension factor is explicit (as opposed to an opaque trace-functional
 norm) and applies to any finite-dimensional complex Hilbert space. -/
