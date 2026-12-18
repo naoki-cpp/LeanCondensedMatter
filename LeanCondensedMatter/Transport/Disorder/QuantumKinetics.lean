@@ -11,7 +11,6 @@ import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.FieldSimp
-import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
@@ -189,21 +188,10 @@ theorem fluctuation_interactionPicture_eq_initial_add_integral
       (fun s => heisenbergEvolution (freePropagatorGroup system) s (F s))
       MeasureTheory.volume t₀ t :=
     (continuous_heisenberg_source system F hsource).intervalIntegrable t₀ t
-  let a := schrodingerGenerator system
-  have hg (s : ℝ) : HasDerivAt g (a * g s - g s * a + F s) s := by
-    have hd := ensemble.hasDerivAt_fluctuation_of_vonNeumann hcentered hbar X s (hX s) ω
-    convert hd using 1
-    dsimp only [a, schrodingerGenerator, system, g, F]
-    simp only [LieRing.of_associative_ring_bracket, smul_mul_assoc, mul_smul_comm,
-      smul_sub, smul_add]
-    abel
-  have hevol (s : ℝ) (Y : Op) :
-      heisenbergEvolution (freePropagatorGroup system) s Y =
-        NormedSpace.exp (s • (-a)) * Y * NormedSpace.exp (s • a) := by
-    simp only [heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp,
-      a, Complex.coe_smul, neg_smul, smul_neg]
-  simp_rw [hevol] at hF ⊢
-  exact exp_conjugate_eq_initial_add_integral_of_forced_commutator a g F t₀ t hg hF
+  refine heisenbergEvolution_eq_add_integral_of_vonNeumann_source system g F t₀ t
+    (fun s => ?_) hF
+  simpa only [system, g, F, smul_add, smul_sub, add_sub_assoc] using
+    ensemble.hasDerivAt_fluctuation_of_vonNeumann hcentered hbar X s (hX s) ω
 
 /-- Exact separation of the first impurity insertion in the fluctuation
 from its initial value and the remaining centered fluctuation source.
@@ -1158,7 +1146,6 @@ theorem norm_average_sub_free_backward_le
   intro system m
   let E := heisenbergEvolution (freePropagatorGroup system)
   let c : ℂ := -(Complex.I / (hbar : ℂ))
-  let a := schrodingerGenerator system
   let g := fun ξ u => X ξ u - m u
   let F : ℝ → Op := fun u => c • ensemble.average (fun ξ =>
     ⁅(ensemble.impurityPotential ξ).1, g ξ u⁆)
@@ -1169,25 +1156,14 @@ theorem norm_average_sub_free_backward_le
     (ensemble.continuous_average_operators
       (fun ξ u => ⁅(ensemble.impurityPotential ξ).1, g ξ u⁆)
       (fun ξ => ensemble.continuous_impurity_lie ξ _ ((hcont ξ).sub hm))).const_smul c
-  have hevol (u : ℝ) (Y : Op) :
-      E u Y = NormedSpace.exp (u • (-a)) * Y * NormedSpace.exp (u • a) := by
-    simp only [E, heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp,
-      a, Complex.coe_smul, neg_smul, smul_neg]
-  have hx (u : ℝ) : HasDerivAt m (a * m u - m u * a + F u) u := by
-    have h := ensemble.hasDerivAt_average_of_vonNeumann hcentered hbar X u (hX u)
-    convert h using 1
-    dsimp only [a, schrodingerGenerator, system, F, g, m, c]
-    simp only [LieRing.of_associative_ring_bracket, smul_mul_assoc, mul_smul_comm,
-      smul_sub, smul_add]
   have hi : IntervalIntegrable (fun u => E u (F u)) MeasureTheory.volume s t :=
     (continuous_heisenberg_source system F hF).intervalIntegrable s t
   have hFTC : (∫ u in s..t, E u (F u)) = E t (m t) - E s (m s) := by
-    have h : E t (m t) = E s (m s) + ∫ u in s..t, E u (F u) := by
-      simpa only [hevol] using
-        exp_conjugate_eq_initial_add_integral_of_forced_commutator a m F s t hx
-          (by simpa only [hevol] using hi)
-    rw [h]
-    abel
+    have h := heisenbergEvolution_eq_add_integral_of_vonNeumann_source system m F s t
+      (fun u => by
+        simpa only [system, m, g, F, c, smul_add] using
+          ensemble.hasDerivAt_average_of_vonNeumann hcentered hbar X u (hX u)) hi
+    rw [show E t (m t) = _ from h, add_sub_cancel_left]
   have hM : 0 ≤ M := ensemble.uniformPotentialBound_nonneg M hpotential
   let C : ℝ := 12 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t
   have hbound (u : ℝ) (hu : u ∈ Set.uIoc s t) : ‖E u (F u)‖ ≤ C := by
