@@ -349,8 +349,6 @@ theorem finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable
     rw [finiteHilbertDgamma_eq_bilinearObservableInsertion_zero Finsupp.basisSingleOne _ ε,
       finiteHilbertDgamma_eq_bilinearObservableInsertion_zero b _ ε]
     congr 2
-    funext i j
-    exact congrArg (fun v : Mode →₀ ℂ => v i) (ha X j)
   have hdiag (i : Mode) : one.hamiltonian.1 (B i) = (ε i : ℂ) • B i := by
     rw [hOne, show B i = Common.finiteHilbertBasisState i from rfl, Common.finiteHilbertOperator_basisState]
     change Common.finiteHilbertFockEquiv (coord K (Common.basisState i)) = _
@@ -359,8 +357,25 @@ theorem finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable
   have h := finiteVolumeConductivity_finiteGrandCanonicalGibbs_eq_finiteTable vol one many
     (hMany.trans (by rw [hOne]; exact (hD K).symm)) hh ε hdiag β μ
     (U (J measured)) (U (J source)) (U C) ω η hη
-  simp only [hD] at h
-  simpa only [oneBodyLehmannTable, hmat, freePeierlsConductivityTable, peierlsResponseChannel] using h
+  have hchannel :
+      (⟨AlgebraicFock.finiteSecondQuantization (U (J measured)),
+        AlgebraicFock.finiteSecondQuantization (U (J source)),
+        AlgebraicFock.finiteSecondQuantization (U C)⟩ : ResponseChannel _) =
+        peierlsResponseChannel b geometry measured source K one.hbar q := by
+    change _ = ⟨AlgebraicFock.finiteHilbertDgamma b (J measured),
+      AlgebraicFock.finiteHilbertDgamma b (J source), AlgebraicFock.finiteHilbertDgamma b C⟩
+    rw [hD (J measured), hD (J source), hD C]
+  rw [hchannel] at h
+  let n := Common.thermalOccupation .fermion (fun i => ε i - μ) β
+  let T := freePeierlsConductivityTable b geometry measured source K ε β μ q one.hbar
+  have ht : oneBodyLehmannTable ε n (U (J measured)) (U (J source)) = T.lehmann :=
+    congrArg₂ (fun a c : Mode → Mode → ℂ => (⟨ε, n, a, c⟩ : FiniteLehmannTable Mode))
+      (funext fun i => funext fun j => hmat (J measured) i j)
+      (funext fun i => funext fun j => hmat (J source) i j)
+  have hc : (∑ i, inner ℂ (B i) (U C (B i)) * (n i : ℂ)) = T.contact :=
+    Finset.sum_congr rfl fun i _ => congrArg (· * (n i : ℂ)) (hmat C i i)
+  exact h.trans (congrArg (QuantumTheory.Transport.finiteConductivityTableValue vol one.hbar ω η)
+    (congrArg₂ QuantumTheory.Transport.FiniteConductivityTable.mk ht hc))
 
 /-- At every coupling order, the Taylor coefficient of the finite quenched
 Peierls response is the weighted sum of the integrated connected diagram
