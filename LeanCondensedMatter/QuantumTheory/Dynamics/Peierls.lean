@@ -37,6 +37,15 @@ noncomputable def oneParticleDirectionalCurrent {E : Type*} [AddCommGroup E] [Mo
     (((peierlsCoupling ℏ q) •
       (LinearMap.id : ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) →ₗ[ℂ] _)).restrictScalars ℝ)
 
+/-- Mixed Peierls contact, the variation of the measured current along the source.
+It is the negative mixed source derivative of the one-particle hopping, independent
+of the choice of one-particle basis or Fock realization. -/
+noncomputable def oneParticleMixedDirectionalContact {E : Type*} [AddCommGroup E] [Module ℝ E]
+    (geometry : Site → E) (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
+    (E →ₗ[ℝ] ℝ) →ₗ[ℝ] (E →ₗ[ℝ] ℝ) →ₗ[ℝ] ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :=
+  let J := oneParticleDirectionalCurrent geometry ℏ q
+  (J.compl₁₂ (-(J K)) LinearMap.id).flip
+
 /-- The two oriented hopping terms on a link with opposite Peierls phases.
 
 This is the link contribution, not the full hopping Hamiltonian. Link variables remain separate
