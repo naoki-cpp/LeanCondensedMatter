@@ -46,7 +46,7 @@ theorem adiabaticFrequencyDomainSusceptibility_eq_finiteLehmannResolventSum
   apply Finset.sum_congr rfl
   intro mn _
   exact eigenbasisTransitionData_frequencyTerm_eq_lehmannResolventTerm
-    system data measured source omega eta heta mn
+    system data measured source omega eta heta.ne' mn
 
 /-- Lehmann sum including the contact expectation. -/
 noncomputable def finiteLehmannResolventResponse

@@ -85,28 +85,24 @@
       "sourceRoots": [
         "LeanCondensedMatter/QuantumTheory/LinearResponse",
         "LeanCondensedMatter/Transport/Resolvent",
-        "LeanCondensedMatter/Transport/Spectral",
         "LeanCondensedMatter/Transport/LehmannResolvent",
         "LeanCondensedMatter/Transport/Streda"
       ],
       "coveragePrefixes": [
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann",
         "LeanCondensedMatter.Transport.Resolvent.Spectral",
-        "LeanCondensedMatter.Transport.Spectral.Eigenbasis",
         "LeanCondensedMatter.Transport.LehmannResolvent.Eigenbasis",
         "LeanCondensedMatter.Transport.Streda.TraceSpectral"
       ],
       "layers": [
         {"id": "lehmann", "modulePrefixes": ["LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann"]},
         {"id": "resolventSpectral", "modulePrefixes": ["LeanCondensedMatter.Transport.Resolvent.Spectral"]},
-        {"id": "eigenbasisAdapter", "modulePrefixes": ["LeanCondensedMatter.Transport.Spectral.Eigenbasis"]},
         {"id": "lehmannResolventEigenbasis", "modulePrefixes": ["LeanCondensedMatter.Transport.LehmannResolvent.Eigenbasis"]},
         {"id": "stredaTraceSpectral", "modulePrefixes": ["LeanCondensedMatter.Transport.Streda.TraceSpectral"]}
       ],
       "edges": [
-        {"upstream": "lehmann", "downstream": "eigenbasisAdapter"},
-        {"upstream": "resolventSpectral", "downstream": "eigenbasisAdapter"},
-        {"upstream": "eigenbasisAdapter", "downstream": "lehmannResolventEigenbasis"},
+        {"upstream": "lehmann", "downstream": "lehmannResolventEigenbasis"},
+        {"upstream": "resolventSpectral", "downstream": "lehmannResolventEigenbasis"},
         {"upstream": "resolventSpectral", "downstream": "stredaTraceSpectral"}
       ]
     },

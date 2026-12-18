@@ -1,5 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain
-import LeanCondensedMatter.Transport.Spectral.Eigenbasis
+import LeanCondensedMatter.Transport.Resolvent.Spectral
 
 set_option linter.style.header false
 
@@ -47,21 +47,22 @@ noncomputable def lehmannResolventTerm
     lehmannResolventFactor
       system data measured source omega eta mn
 
-/-- At positive switching rate the scalar frequency term agrees with the operator resolvent. -/
+/-- The scalar frequency term agrees with the operator resolvent for either sign of nonzero
+broadening. Only the positive sign gives the causal susceptibility. -/
 theorem eigenbasisTransitionData_frequencyTerm_eq_lehmannResolventTerm
     (measured source : H →L[ℂ] H)
-    (omega eta : ℝ) (heta : 0 < eta) (mn : ι × ι) :
+    (omega eta : ℝ) (heta : eta ≠ 0) (mn : ι × ι) :
     (eigenbasisTransitionData system data measured source mn).frequencyTerm omega eta =
       lehmannResolventTerm
         system data measured source omega eta mn := by
   have hhbar : system.hbar ≠ 0 := ne_of_gt system.hbar_pos
-  have hregulator : system.hbar * eta ≠ 0 := mul_ne_zero hhbar heta.ne'
+  have hregulator : system.hbar * eta ≠ 0 := mul_ne_zero hhbar heta
   rw [eigenbasisTransitionData, orderedLehmannTransitionData_frequencyTerm_eq_energy
     _ _ _ _ _ _ _ _ _ hhbar]
   unfold lehmannResolventTerm lehmannResolventFactor
   rw [retardedResolvent, spectralResolvent_retarded_ofRegulator,
-    resolvent_spectralParameterOfRegulator_apply_energyEigenbasis_at_energy
-      system data _ _ hregulator mn.2, inner_smul_right,
+    resolvent_spectralParameterOfRegulator_apply_eigenvector _ system.hamiltonian.2
+      (data.hamiltonian_apply_basis mn.2) _ _ hregulator, inner_smul_right,
     show ((data.energy mn.1 - data.energy mn.2 : ℝ) : ℂ) +
       (system.hbar : ℂ) * (omega : ℂ) + Complex.I * ((system.hbar : ℂ) * (eta : ℂ)) =
       spectralParameterOfRegulator
