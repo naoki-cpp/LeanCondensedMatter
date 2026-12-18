@@ -24,6 +24,36 @@ noncomputable def pure (ψ : ↥(Metric.sphere (0 : H) 1)) : DensityOperator H w
     rw [(isTraceClass_rankOne_self ψ.1).trace_rankOne, inner_self_eq_norm_sq_to_K, (norm_eq_of_mem_sphere ψ)]
     norm_num
 
+/-- A trace-one density that fixes a unit vector is the projector onto that ray.
+No Hamiltonian or diagonalizing basis is required. -/
+theorem DensityOperator.eq_pure_of_apply_eq_self (ρ : DensityOperator H)
+    (ψ : ↥(Metric.sphere (0 : H) 1)) (hψ : ρ.op ψ.1 = ψ.1) : ρ = pure ψ := by
+  let P := (pure ψ).op
+  have hP : IsSelfAdjoint P := (pure ψ).isSelfAdjoint
+  have hPP : P * P = P :=
+    InnerProductSpace.isIdempotentElem_rankOne_self (𝕜 := ℂ) (norm_eq_of_mem_sphere ψ)
+  have hρP : ρ.op * P = P := by
+    change ρ.op ∘L InnerProductSpace.rankOne ℂ ψ.1 ψ.1 = _
+    rw [InnerProductSpace.comp_rankOne, hψ]
+    rfl
+  have hPρ : P * ρ.op = P := by
+    simpa only [star_mul, hP.star_eq, ρ.isSelfAdjoint.star_eq] using congrArg star hρP
+  have hpos : (ρ.op - P).IsPositive := by
+    have h : (adjointConjugate (1 - P) ρ.op).IsPositive := by
+      simpa only [adjointConjugate, ContinuousLinearMap.mul_def, star_eq_adjoint, comp_assoc]
+        using ρ.pos.conj_adjoint (1 - P)
+    simpa only [adjointConjugate, star_sub, star_one, hP.star_eq, sub_mul, mul_sub,
+      one_mul, mul_one, hρP, hPρ, hPP, sub_self, sub_zero] using h
+  apply DensityOperator.ext ∘ sub_eq_zero.mp
+  by_contra hn
+  let R : traceClassSubmodule (H := H) := ⟨ρ.op, ρ.isTraceClass⟩
+  let S : traceClassSubmodule (H := H) := ⟨P, (pure ψ).isTraceClass⟩
+  have hd : IsTraceClass (ρ.op - P) := (R - S).property
+  have hz : hd.trace = 0 := (map_sub traceClassTrace R S).trans
+    (sub_eq_zero.mpr (ρ.trace_eq_one.trans (pure ψ).trace_eq_one.symm))
+  exact (hd.realTrace_pos hpos hn).ne' (Complex.ofReal_injective <| by
+    rw [hd.coe_realTrace, hz, Complex.ofReal_zero])
+
 /-- A density operator is physically pure when it is represented by a normalized state vector. -/
 def IsPureDensity (ρ : DensityOperator H) : Prop :=
   ∃ ψ : ↥(Metric.sphere (0 : H) 1), ρ = pure ψ
