@@ -72,7 +72,8 @@ of replacing the history by clean backward evolution. With `M = λ M₀` and
   as `η → 0⁺` for a supplied continuous weight on `[−R,R]`, `R, ℏ > 0`.
   `tendsto_radial_integral_regularizedBornRate` derives the radial Jacobian
   for a continuous weight on an increasing branch spanning that window, with
-  positive continuous slope and continuous inverse. Neither limit replaces
+  positive continuous slope, evaluated at the specified on-shell momentum.
+  The branch inverse follows from these hypotheses. Neither limit replaces
   a discrete level sum by a continuum integral.
 
 ## Single-particle versus transport lifetime
