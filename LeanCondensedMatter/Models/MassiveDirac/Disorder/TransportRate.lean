@@ -5,6 +5,7 @@ import LeanCondensedMatter.Transport.Analysis.FermiCircle
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -38,9 +39,7 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open MeasureTheory
 open QuantumTheory.Transport
-open scoped Interval
 
 /-- Upper-band overlap factor in the single-particle Born rate. -/
 def isotropicUpperBandSingleParticleAngularWeight
@@ -71,11 +70,14 @@ theorem isotropicUpperBandTransportAngularWeight_eq
     (m fermiEnergy : ℝ) :
     isotropicUpperBandTransportAngularWeight m fermiEnergy =
       (1 + 3 * (m ^ 2 / fermiEnergy ^ 2)) / 4 := by
-  unfold isotropicUpperBandTransportAngularWeight circleTransportRate
+  rw [isotropicUpperBandTransportAngularWeight,
+    circleTransportRate_eq_mean_sub_cos (diracFactor m fermiEnergy) (by unfold diracFactor; fun_prop),
+    ← isotropicUpperBandSingleParticleAngularWeight, isotropicUpperBandSingleParticleAngularWeight_eq]
   unfold diracFactor
-  have h (θ : ℝ) : 1 - Real.cos θ = 1 + (-1) * Real.cos θ := by ring
-  simp_rw [h]
-  rw [AngularHarmonics.circleMean_mul_affineCosine]
+  have hc := AngularHarmonics.circleMean_mul_affineCosine
+    ((1 + m ^ 2 / fermiEnergy ^ 2) / 2) ((1 - m ^ 2 / fermiEnergy ^ 2) / 2) 0 1
+  simp only [zero_add, one_mul] at hc
+  rw [hc]
   ring
 
 /-- Common continuum Born Fermi-circle rate prefactor after isolating the dimensionless projector
@@ -107,26 +109,6 @@ def continuumBornUpperBandTransportScatteringRate
   continuumBornUpperBandFermiCircleRatePrefactor
       v fermiEnergy disorderStrength hbar *
     isotropicUpperBandTransportAngularWeight m fermiEnergy
-
-/-- The microscopic Fermi-circle collision acts on every first angular
-harmonic with the negative transport scattering rate. The prefactor is the
-same one checked against single-particle Born damping above. -/
-theorem continuumBornUpperBandCollision_firstHarmonic
-    (v m fermiEnergy disorderStrength hbar a b φ : ℝ) :
-    continuumBornUpperBandFermiCircleRatePrefactor v fermiEnergy disorderStrength hbar *
-      circleCollision (diracFactor m fermiEnergy)
-        (fun θ => a * Real.cos θ + b * Real.sin θ) φ =
-      -continuumBornUpperBandTransportScatteringRate v m fermiEnergy disorderStrength hbar *
-        (a * Real.cos φ + b * Real.sin φ) := by
-  have hW : Continuous (diracFactor m fermiEnergy) := by
-    exact continuous_const.add (continuous_const.mul Real.continuous_cos)
-  have hsym : ∀ θ, diracFactor m fermiEnergy (2 * Real.pi - θ) =
-      diracFactor m fermiEnergy θ := by
-    intro θ
-    simp only [diracFactor, Real.cos_two_pi_sub]
-  rw [circleCollision_firstHarmonic _ hW hsym]
-  unfold continuumBornUpperBandTransportScatteringRate isotropicUpperBandTransportAngularWeight
-  ring
 
 /-- Closed physical-momentum expression for the upper-band Born transport scattering rate. -/
 theorem continuumBornUpperBandTransportScatteringRate_eq
