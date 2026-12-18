@@ -99,9 +99,16 @@ linear maps and the Banach algebra of continuous functions on a compact interval
 it to the thermal trace with the second insertion fixed at zero.
 `coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries` expresses the
 coefficient as an integral of the connected bilinear diagram coefficient with a
-continuous weight, including the bosonic Matsubara phase. The order of limits for
-real-frequency continuation, DC response, and the extension to arbitrary
-insertion counts with charged-field factors remain separate targets.
+continuous weight, including the bosonic Matsubara phase.
+The finite Peierls response includes a separately normalized one-body contact.
+`coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse` combines the integrated
+connected diagram coefficient and contact coefficient at each configuration before
+averaging. `finiteWeightedSum_peierlsThermalResponse_eq_channelResponse` identifies the
+same average with the compatible positive-Matsubara Gibbs response channels.
+Nonnegative normalized real weights (embedded in ℂ) give the quenched ensemble;
+the Taylor parameter is the quartic coupling, not the static disorder strength.
+Real-frequency continuation, zero-frequency/degenerate static terms, the Kubo–Bastin
+boundary, DC limits, and arbitrary charged-field insertion counts remain separate targets.
 
 ## Statistics-independent moment boundary
 
