@@ -159,7 +159,8 @@ Annotated reference list. One entry per source: full citation, what it is used f
   Frequency Distribution in Any Number of Variables.” *Biometrika* **12**(1–2), 134–139
   (1918). [DOI:10.1093/biomet/12.1-2.134](https://doi.org/10.1093/biomet/12.1-2.134).
   - **Project use:** [Page 134, Eq. (1)](https://zenodo.org/records/1431593/files/article.pdf#page=1)
-    gives the three covariance products for a centered normal fourth moment. The
+    gives the standardized three-term fourth moment; undoing the standardization
+    expresses it as three covariance products. The
     [finite-site impurity expansion](../LeanCondensedMatter/Transport/Disorder/FiniteSiteTrace.lean)
     takes the corresponding fourth-moment identity as a separate hypothesis, without
     assuming that the finite-support ensemble is Gaussian or that its covariance
