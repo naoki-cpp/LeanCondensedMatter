@@ -622,7 +622,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Observable.integral_spectralMeasure` — Identifies the scalar spectral integral of a continuous test function with the density-state expectation of its continuous functional calculus.
 - `QuantumTheory.Observable.measurementExpectation_eq_discrete` — Connects the general spectral mean to the finite eigenbasis measurement via integration against the pushed-forward distribution.
 - `QuantumTheory.Observable.measurementExpectation_spectralOperatorIntegral` — Represents Born means of bounded measurable functions by spectral operator integrals without assuming continuity.
-- `QuantumTheory.Transport.FiniteDisorderEnsemble.isUnit_one_sub_freeGreenLadder_of_smallPotential` — Passes from a microscopic small-potential bound to invertibility of the free-Green ladder.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.norm_retardedAdvancedLadderCLM_le` — Bounds the supplied-Green ladder by the actual second-moment norm and the two propagator norms.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.norm_secondMoment_le` — Bounds the raw second-moment map by the probability-weighted mean squared potential norm.
 - `QuantumTheory.Transport.inPlaneLadderCLM_apply` — Normalizes the bounded ladder operator to its vector action for coordinate simplification.
