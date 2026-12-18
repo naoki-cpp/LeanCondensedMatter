@@ -108,50 +108,6 @@ theorem scalarSpectralDifferenceCoefficient_eq_lorentzian
     Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel
       (probeEnergy - targetEnergy) broadening
 
-/-- Source-band scalar resolvent in coordinates centered at the target-band pole. -/
-noncomputable def targetCenteredSourceCoefficient
-    (side : SpectralSide) (gap offset broadening : ℝ) : ℂ :=
-  scalarResolventCoefficient
-    (spectralParameter side offset broadening) (-gap)
-
-/-- Target-centered source denominator in the explicit `gap + offset + iγ` form. -/
-theorem targetCenteredSourceCoefficient_eq
-    (side : SpectralSide) (gap offset broadening : ℝ) :
-    targetCenteredSourceCoefficient side gap offset broadening =
-      ((((gap + offset : ℝ) : ℂ) +
-        ((side.regulator broadening : ℝ) : ℂ) * Complex.I))⁻¹ := by
-  unfold targetCenteredSourceCoefficient scalarResolventCoefficient
-    spectralParameter spectralParameterOfRegulator
-  congr 1
-  push_cast
-  ring
-
-/-- A positive lower bound for the real source denominator controls either spectral-side
-resolvent, independently of broadening. -/
-theorem norm_targetCenteredSourceCoefficient_le_inv
-    (side : SpectralSide) (gap offset broadening margin : ℝ)
-    (hmargin : 0 < margin) (hsep : margin ≤ |gap + offset|) :
-    ‖targetCenteredSourceCoefficient side gap offset broadening‖ ≤ margin⁻¹ := by
-  rw [targetCenteredSourceCoefficient_eq, norm_inv]
-  have hden : margin ≤
-      ‖((gap + offset : ℝ) : ℂ) + (side.regulator broadening : ℂ) * Complex.I‖ :=
-    hsep.trans (by
-      simpa using (Complex.abs_re_le_norm
-        (((gap + offset : ℝ) : ℂ) + (side.regulator broadening : ℂ) * Complex.I)))
-  exact (inv_le_inv₀ (hmargin.trans_le hden) hmargin).2 hden
-
-/-- Shifting the energy origin to the target pole leaves only the target-source gap. -/
-theorem scalarResolventCoefficient_targetCentered
-    (side : SpectralSide) (sourceEnergy targetEnergy offset broadening : ℝ) :
-    scalarResolventCoefficient
-        (spectralParameter side (targetEnergy + offset) broadening) sourceEnergy =
-      targetCenteredSourceCoefficient side (targetEnergy - sourceEnergy) offset broadening := by
-  unfold targetCenteredSourceCoefficient scalarResolventCoefficient
-    spectralParameter spectralParameterOfRegulator
-  congr 1
-  push_cast
-  ring
-
 /-- If `|offset| ≤ radius`, a real shifted gap stays at least `|gap| - radius` away from zero. -/
 theorem abs_gap_sub_radius_le_abs_gap_add_offset
     (gap offset radius : ℝ) (hoffset : |offset| ≤ radius) :
@@ -164,10 +120,8 @@ theorem abs_gap_sub_radius_le_abs_gap_add_offset
 /-- Regular opposite-source interband current factor in target-centered coordinates. -/
 noncomputable def interbandPoleRegularFactor
     (gap : ℝ) (forward reverse : ℂ) (offsetBroadening : ℝ × ℝ) : ℂ :=
-  let r := targetCenteredSourceCoefficient
-    .retarded gap offsetBroadening.1 offsetBroadening.2
-  let a := targetCenteredSourceCoefficient
-    .advanced gap offsetBroadening.1 offsetBroadening.2
+  let r := (spectralParameter .retarded (gap + offsetBroadening.1) offsetBroadening.2)⁻¹
+  let a := (spectralParameter .advanced (gap + offsetBroadening.1) offsetBroadening.2)⁻¹
   r ^ 2 * forward - a ^ 2 * reverse
 
 /-- The ordered Bastin pair at target-centered energy
@@ -181,10 +135,10 @@ theorem scalarBastinBandPairContribution_targetCentered
           (offset, broadening) := by
   unfold scalarBastinBandPairContribution interbandPoleRegularFactor
   dsimp
-  rw [scalarSpectralDifferenceCoefficient_eq_lorentzian,
-    scalarResolventCoefficient_targetCentered .retarded,
-    scalarResolventCoefficient_targetCentered .advanced]
-  rw [show targetEnergy + offset - targetEnergy = offset by ring]
+  simp only [scalarSpectralDifferenceCoefficient_eq_lorentzian,
+    scalarResolventCoefficient_spectralParameter,
+    show targetEnergy + offset - targetEnergy = offset by ring,
+    show targetEnergy + offset - sourceEnergy = targetEnergy - sourceEnergy + offset by ring]
   ring
 
 /-- Arbitrary scalar weighting preserves the exact finite-window Bastin pole factorization. -/
@@ -233,8 +187,7 @@ theorem interbandPoleRegularFactor_zero
     (gap : ℝ) (forward reverse : ℂ) :
     interbandPoleRegularFactor gap forward reverse (0, 0) =
       (forward - reverse) / ((gap ^ 2 : ℝ) : ℂ) := by
-  unfold interbandPoleRegularFactor targetCenteredSourceCoefficient
-    scalarResolventCoefficient spectralParameter spectralParameterOfRegulator
+  unfold interbandPoleRegularFactor spectralParameter spectralParameterOfRegulator
   simp [SpectralSide.regulator, div_eq_mul_inv, sub_mul, mul_comm]
 
 /-- Real part of the ordered pole coefficient for a real target weight, from the Bastin
@@ -257,16 +210,14 @@ theorem continuousAt_interbandPoleRegularFactor
     (h : gap + p.1 ≠ 0 ∨ p.2 ≠ 0) :
     ContinuousAt (interbandPoleRegularFactor gap forward reverse) p := by
   have hside (side : SpectralSide) : ContinuousAt
-      (fun q : ℝ × ℝ => targetCenteredSourceCoefficient side gap q.1 q.2) p := by
-    apply continuousAt_scalarResolventCoefficient
-      (z := fun q : ℝ × ℝ => spectralParameter side q.1 q.2) (ε := fun _ => -gap)
-    · unfold spectralParameter spectralParameterOfRegulator SpectralSide.regulator
-      fun_prop
-    · exact continuousAt_const
-    · intro e
-      rcases h with h | h
-      · exact h (by rw [show p.1 = -gap by simpa using congrArg Complex.re e, add_neg_cancel])
-      · exact side.regulator_ne_zero h (by simpa using congrArg Complex.im e)
+      (fun q : ℝ × ℝ => (spectralParameter side (gap + q.1) q.2)⁻¹) p := by
+    refine (show Continuous (fun q : ℝ × ℝ => spectralParameter side (gap + q.1) q.2) by
+      unfold spectralParameter spectralParameterOfRegulator SpectralSide.regulator
+      fun_prop).continuousAt.inv₀ ?_
+    intro e
+    rcases h with h | h
+    · exact h (by simpa using congrArg Complex.re e)
+    · exact side.regulator_ne_zero h (by simpa using congrArg Complex.im e)
   exact (((hside .retarded).pow 2).mul continuousAt_const).sub
     (((hside .advanced).pow 2).mul continuousAt_const)
 

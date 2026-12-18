@@ -63,12 +63,7 @@ theorem targetCenteredInterbandSpectatorCurrentFactor_radial_eq
           (broadening : ℂ) * Complex.I)⁻¹) ^ 2) *
         radialInterbandCurrentAmplitude band e v m p := by
   rw [targetCenteredInterbandSpectatorCurrentFactor]
-  unfold interbandPoleRegularFactor
-  dsimp
-  rw [targetCenteredSourceCoefficient_eq
-      .retarded (interbandEnergyGap band v m p 0) offset broadening,
-    targetCenteredSourceCoefficient_eq
-      .advanced (interbandEnergyGap band v m p 0) offset broadening]
+  unfold interbandPoleRegularFactor spectralParameter spectralParameterOfRegulator
   have hxyOpp :=
     bastinXYBandBlockTrace_opposite_source_radial (oppositeBand band) e v m p hE
   simp only [oppositeBand_oppositeBand, bandSign_oppositeBand] at hxyOpp
@@ -124,9 +119,8 @@ theorem norm_radialSpectatorResolvent_le_inv_margin
     ‖((((interbandEnergyGap band v m p 0 + offset : ℝ) : ℂ) +
         (((side.regulator broadening : ℝ) : ℂ) * Complex.I))⁻¹)‖ ≤
       (radialBastinMassWindowMargin m radius)⁻¹ := by
-  simpa only [targetCenteredSourceCoefficient_eq] using
-    norm_targetCenteredSourceCoefficient_le_inv side
-      (interbandEnergyGap band v m p 0) offset broadening
+  exact norm_inv_spectralParameter_le_inv side
+      (interbandEnergyGap band v m p 0 + offset) broadening
       (radialBastinMassWindowMargin m radius) (sub_pos.mpr hradius)
       (radialBastinMassWindowMargin_le_abs_gap_add_offset band v m p offset radius hoffset)
 
