@@ -327,6 +327,15 @@ Check that swapping the axes flips both signs on a lattice model with
   for the Hall projection and [`tendsto_disorder_mul_conductivity_born_rta`](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/FiniteBroadeningBornLadderLongitudinalWeakDisorder.lean)
   for the scaled longitudinal benchmark below. These are not joint limits
   or exact disorder-averaged results.
+- **Finite-site fourth-order RA trace.** At fixed positive regulator the
+  [finite-site expansion](../../LeanCondensedMatter/Transport/Disorder/FiniteSiteTrace.lean)
+  derives all five placements of a local scalar potential, retaining the two words
+  with all impurities on one propagator. Diagonal pair moments and a separate fourth
+  Wick identity give the two noncrossing contractions and the opposite-site contraction.
+  For self-adjoint local insertions and currents, separation-dependent internal matrix
+  blocks identify the three mixed-branch crossed terms with X and Ψ; the source block
+  is `R Y A`, whereas the measured block is `A X R`. This finite-site identity does not
+  construct the dressed continuum massive-Dirac propagators or their conductivity measure.
 - **Massive Dirac Gaussian crossed terms.** Both [regulated X and Ψ contributions](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossed.lean)
   reduce to radial moment integrals for nonzero broadening, nonnegative
   disorder strength and nonnegative momentum cutoff. [`adoCrossedXConcreteBesselReference_tendsto_benchmark`](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossedBenchmark.lean)

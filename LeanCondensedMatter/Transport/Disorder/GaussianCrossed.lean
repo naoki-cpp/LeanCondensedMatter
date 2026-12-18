@@ -91,14 +91,11 @@ def impurityTraceWord {S R : Type*} (diagram : GaussianCrossedDiagram)
 
 open scoped BigOperators
 
-/-- With an explicitly supplied fourth-moment Wick identity, the two noncrossing pairings
-of four cyclic positions retain their own trace weights. The crossing `(13)(24)` for
-site-diagonal pair moments instead identifies opposite positions and evaluates the
-existing X or Ψ kernel. This is a finite fourth-order trace calculation with supplied
-propagators, not an equality with a resummed ladder or the full conductivity. -/
-theorem average_fourth_impurityTraceWord_eq_noncrossing_add_crossed
-    {H Ω S R : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    [Fintype Ω] [Fintype S] [DecidableEq S] [Neg R]
+/-- The three distinct Wick contractions of an arbitrary ordered four-site weight.
+Site-diagonal pair moments identify opposite positions only in the crossing term. -/
+theorem average_fourth_siteWord_eq_noncrossing_add_crossed
+    {H Ω S : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [Fintype Ω] [Fintype S] [DecidableEq S]
     (ens : FiniteDisorderEnsemble (H := H) (Ω := Ω))
     (u : Ω → S → ℝ) (variance : ℝ)
     (hpair : ∀ a b, ens.scalarPairMoment u a b = if b = a then (variance : ℂ) else 0)
@@ -107,23 +104,15 @@ theorem average_fourth_impurityTraceWord_eq_noncrossing_add_crossed
         ens.scalarPairMoment u a b * ens.scalarPairMoment u c d +
           ens.scalarPairMoment u a c * ens.scalarPairMoment u b d +
           ens.scalarPairMoment u a d * ens.scalarPairMoment u b c)
-    (diagram : GaussianCrossedDiagram) (separation : S → S → R)
-    (hsep : ∀ a b, separation b a = -separation a b)
-    (greenR greenA : R → Matrix ι ι ℂ) (current : Fin 2 → R → Matrix ι ι ℂ) :
-    let W := impurityTraceWord diagram separation greenR greenA current
+    (W : S → S → S → S → ℂ) :
     let C := ens.scalarPairMoment u
     ens.average (fun ω => ∑ a, ∑ b, ∑ c, ∑ d,
         ((u ω a : ℂ) * u ω b * u ω c * u ω d) * W a b c d) =
       (∑ a, ∑ b, ∑ c, ∑ d, (C a b * C c d + C a d * C b c) * W a b c d) +
         ∑ a, ∑ b, (variance : ℂ) ^ 2 *
-          gaussianCrossedTraceKernel diagram greenR greenA current (separation a b) := by
+          W a b a b := by
   dsimp only
-  let W := impurityTraceWord diagram separation greenR greenA current
   let C := ens.scalarPairMoment u
-  have hcollapse (a b : S) :
-      W a b a b = gaussianCrossedTraceKernel diagram greenR greenA current (separation a b) := by
-    have h := hsep a b
-    cases diagram <;> simp only [W, impurityTraceWord, gaussianCrossedTraceKernel, h]
   have hcross (a b c d : S) :
       C a c * C b d * W a b c d =
         if d = b then if c = a then (variance : ℂ) ^ 2 * W a b a b else 0 else 0 := by
@@ -155,8 +144,41 @@ theorem average_fourth_impurityTraceWord_eq_noncrossing_add_crossed
   change ens.average (fun ω => ∑ a, ∑ b, ∑ c, ∑ d,
     ((u ω a : ℂ) * u ω b * u ω c * u ω d) * W a b c d) = _
   rw [hpull]
-  simp only [map_sum, haverage, Finset.sum_add_distrib, hcross, hsum, hcollapse]
+  simp only [map_sum, haverage, Finset.sum_add_distrib, hcross, hsum]
   rfl
+
+/-- With an explicitly supplied fourth-moment Wick identity, the two noncrossing pairings
+of four cyclic positions retain their own trace weights. The crossing `(13)(24)` for
+site-diagonal pair moments instead identifies opposite positions and evaluates the
+existing X or Ψ kernel. This is a finite fourth-order trace calculation with supplied
+propagators, not an equality with a resummed ladder or the full conductivity. -/
+theorem average_fourth_impurityTraceWord_eq_noncrossing_add_crossed
+    {H Ω S R : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [Fintype Ω] [Fintype S] [DecidableEq S] [Neg R]
+    (ens : FiniteDisorderEnsemble (H := H) (Ω := Ω))
+    (u : Ω → S → ℝ) (variance : ℝ)
+    (hpair : ∀ a b, ens.scalarPairMoment u a b = if b = a then (variance : ℂ) else 0)
+    (hfour : ∀ a b c d,
+      ens.average (fun ω => (u ω a : ℂ) * u ω b * u ω c * u ω d) =
+        ens.scalarPairMoment u a b * ens.scalarPairMoment u c d +
+          ens.scalarPairMoment u a c * ens.scalarPairMoment u b d +
+          ens.scalarPairMoment u a d * ens.scalarPairMoment u b c)
+    (diagram : GaussianCrossedDiagram) (separation : S → S → R)
+    (hsep : ∀ a b, separation b a = -separation a b)
+    (greenR greenA : R → Matrix ι ι ℂ) (current : Fin 2 → R → Matrix ι ι ℂ) :
+    let W := impurityTraceWord diagram separation greenR greenA current
+    let C := ens.scalarPairMoment u
+    ens.average (fun ω => ∑ a, ∑ b, ∑ c, ∑ d,
+        ((u ω a : ℂ) * u ω b * u ω c * u ω d) * W a b c d) =
+      (∑ a, ∑ b, ∑ c, ∑ d, (C a b * C c d + C a d * C b c) * W a b c d) +
+        ∑ a, ∑ b, (variance : ℂ) ^ 2 *
+          gaussianCrossedTraceKernel diagram greenR greenA current (separation a b) := by
+  let W := impurityTraceWord diagram separation greenR greenA current
+  have h (a b : S) :
+      W a b a b = gaussianCrossedTraceKernel diagram greenR greenA current (separation a b) := by
+    cases diagram <;> simp only [W, impurityTraceWord, gaussianCrossedTraceKernel, hsep a b]
+  simpa only [h] using
+    average_fourth_siteWord_eq_noncrossing_add_crossed ens u variance hpair hfour W
 
 /-- The four-matrix trace is bilinear in the two current insertions.
 Rotating these two source currents by opposite plane-vector axes produces a
