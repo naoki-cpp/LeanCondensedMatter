@@ -177,7 +177,11 @@ Annotated reference list. One entry per source: full citation, what it is used f
   - **Crossed diagrams:** `Transport.Disorder.GaussianCrossed` gives the finite-matrix X and Ψ
     trace kernels of [Eqs. (13a,b)–(14)](https://arxiv.org/pdf/1504.03658#page=4). The
     insertions are Fourier-transformed current blocks, not local ladder vertices. MassiveDirac
-    supplies the two-band realization and its regulators. In the [Rashba calculation,
+    supplies the two-band realization and its regulators. Its finite circular-cutoff Dirac
+    Fourier transform reverses the Green legs by a reflected transpose, not by equating
+    the two orientations. The paragraph following Eq. (14) justifies retaining the
+    diagonal dressed vertex at *leading weak disorder*, not in a bare finite-width bubble.
+    In the [Rashba calculation,
     Eqs. (6a,b)–(7)](https://arxiv.org/pdf/1511.07413#page=3), the Ψ prefactor is double
     the X prefactor and multiplies a real part: this is the same pairing as `z + conj z`
     with a common prefactor. The physical weights are model-specific.
