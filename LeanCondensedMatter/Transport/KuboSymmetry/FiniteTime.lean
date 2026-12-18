@@ -43,8 +43,8 @@ positive-volume vector-potential-to-electric-field normalization.
 The operator families must be supplied by a physical current and
 vector-potential coupling model for the components to be conductivities.
 For physical electric-field conversion require `0 ≤ T` and
-`ω ≠ 0 ∨ η ≠ 0`; the latter guarantees a nonzero denominator by
-`finiteVolumeConductivityDenominator_ne_zero`. At `ω = η = 0` the totalized
+`ω ≠ 0 ∨ η ≠ 0`; the latter guarantees a nonzero normalization by
+`finiteVolumeConductivityNormalization_eq_zero_iff`. At `ω = η = 0` the totalized
 inverse returns zero, not a physical DC conductivity.
 There is no new tensor representation or normalization convention. -/
 noncomputable def finiteTimeVectorPotentialConductivityTensor

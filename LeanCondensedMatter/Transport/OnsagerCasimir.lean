@@ -98,19 +98,19 @@ noncomputable def conductivityFamily
     M → ConductivityTensor d :=
   fun m =>
     { component := fun i j =>
-        (finiteTimeAdiabaticTransform
-          (fun t => commutatorSusceptibility
-            (freePropagatorGroup (data.system m)) (data.system m).hbar
-            (data.density m).toNormalizedFunctional
-            (data.observable m i).1 (data.observable m j).1 t 0)
-          omega eta duration +
-          (data.density m).expectation (contact m i j).1) *
-        finiteVolumeConductivityNormalization volume omega eta }
+        finiteVolumeConductivityFromVectorPotential volume omega eta
+          (finiteTimeAdiabaticTransform
+            (fun t => commutatorSusceptibility
+              (freePropagatorGroup (data.system m)) (data.system m).hbar
+              (data.density m).toNormalizedFunctional
+              (data.observable m i).1 (data.observable m j).1 t 0)
+            omega eta duration + (data.density m).expectation (contact m i j).1) }
 
 /-- At a nonzero field normalization, signed Onsager–Casimir exchange holds
 exactly when the contact expectations transform with the same parity product.
-The instantaneous term is a mean, not the operator itself (Shimizu–Yuge,
-arXiv:1101.1585, Eqs. (16)–(18)). At `ω = η = 0` the totalized inverse
+The instantaneous term is a mean, not the operator itself
+([Shimizu–Yuge, Eqs. (16)–(18)](https://arxiv.org/pdf/1101.1585#page=3)).
+At `ω = η = 0` the totalized inverse
 sets both coefficients to zero; that branch is not a DC limit. -/
 theorem conductivityFamily_reverse_iff
     (volume : PositiveVolume) (ω η T : ℝ) (m : M) (i j : d) :
@@ -121,18 +121,16 @@ theorem conductivityFamily_reverse_iff
         ((data.parity i * data.parity j : ℝ) : ℂ) *
           (data.density (data.reverse m)).expectation (contact (data.reverse m) j i).1 ∨
       ω = 0 ∧ η = 0 := by
-  by_cases h : ω = 0 ∧ η = 0
-  · rcases h with ⟨rfl, rfl⟩
-    simp [conductivityFamily, finiteVolumeConductivityNormalization, adiabaticElectricFieldFactor]
-  have hN : finiteVolumeConductivityNormalization volume ω η ≠ 0 :=
-    inv_ne_zero (finiteVolumeConductivityDenominator_ne_zero volume ω η (not_and_or.mp h))
+  rw [← finiteVolumeConductivityNormalization_eq_zero_iff volume ω η]
+  by_cases h : finiteVolumeConductivityNormalization volume ω η = 0
+  · simp [conductivityFamily, finiteVolumeConductivityFromVectorPotential, h]
   have hphase (t : ℝ) (z : ℂ) : adiabaticFrequencyPhase ω η t *
       (((data.parity i * data.parity j : ℝ) : ℂ) * z) =
       ((data.parity i * data.parity j : ℝ) : ℂ) * (adiabaticFrequencyPhase ω η t * z) :=
     mul_left_comm ..
-  simp only [conductivityFamily, finiteTimeAdiabaticTransform,
+  simp only [conductivityFamily, finiteVolumeConductivityFromVectorPotential, finiteTimeAdiabaticTransform,
     data.commutatorSusceptibility_reverse m i j, hphase]
-  rw [intervalIntegral.integral_const_mul, ← mul_assoc, mul_add, mul_left_inj' hN,
+  rw [intervalIntegral.integral_const_mul, ← mul_assoc, mul_add, mul_left_inj' h,
     add_right_inj, or_iff_left h]
 
 /-- Under signed Onsager–Casimir exchange, the *unsigned* tensor law holds
@@ -207,7 +205,8 @@ theorem eventually_hallComponent_ne_zero
     rw [← mul_neg, ← map_neg, lie_skew]
   have hslope : (K i j 0 * N - K j i 0 * N) / 2 ≠ 0 := by
     rw [hswap, neg_mul, sub_neg_eq_add, ← two_mul, mul_div_cancel_left₀ _ two_ne_zero]
-    exact mul_ne_zero hK (inv_ne_zero (finiteVolumeConductivityDenominator_ne_zero volume ω η hrate))
+    exact mul_ne_zero hK
+      (mt (finiteVolumeConductivityNormalization_eq_zero_iff volume ω η).mp (not_and_or.mpr hrate))
   have h := ((hd i j).sub (hd j i)).div_const 2
   exact (h.eventually_ne (c := 0) hslope).filter_mono
     (nhdsWithin_mono _ (fun _ ht => ne_of_gt ht))

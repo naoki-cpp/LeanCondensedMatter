@@ -48,16 +48,16 @@ noncomputable def finiteVolumeConductivityNormalization
     (volume : PositiveVolume) (ω η : ℝ) : ℂ :=
   (((volume.volume : ℂ) * adiabaticElectricFieldFactor ω η))⁻¹
 
-/-- The finite-volume normalization denominator is nonzero whenever the driving frequency and
-switching rate are not both zero. -/
-theorem finiteVolumeConductivityDenominator_ne_zero
-    (volume : PositiveVolume) (ω η : ℝ) (hrate : ω ≠ 0 ∨ η ≠ 0) :
-    (volume.volume : ℂ) * adiabaticElectricFieldFactor ω η ≠ 0 := by
-  apply mul_ne_zero
-  · exact_mod_cast ne_of_gt volume.volume_pos
-  · intro hz
-    have h : η = 0 ∧ ω = 0 := by simpa [adiabaticElectricFieldFactor, Complex.ext_iff] using hz
-    exact hrate.elim (· h.2) (· h.1)
+/-- The electric-field factor vanishes exactly at zero frequency and zero switching. -/
+theorem adiabaticElectricFieldFactor_eq_zero_iff (ω η : ℝ) :
+    adiabaticElectricFieldFactor ω η = 0 ↔ ω = 0 ∧ η = 0 := by
+  simp [adiabaticElectricFieldFactor, Complex.ext_iff, and_comm]
+
+/-- Totalization makes the normalization zero precisely at singular conversion, not at a DC limit. -/
+theorem finiteVolumeConductivityNormalization_eq_zero_iff (volume : PositiveVolume) (ω η : ℝ) :
+    finiteVolumeConductivityNormalization volume ω η = 0 ↔ ω = 0 ∧ η = 0 := by
+  simp [finiteVolumeConductivityNormalization, volume.volume_pos.ne',
+    adiabaticElectricFieldFactor_eq_zero_iff]
 
 /-- Convert a total-current response coefficient with respect to vector potential into an
 intensive electric-field conductivity. -/
@@ -75,18 +75,9 @@ theorem finiteVolumeConductivityFromVectorPotential_neg_factor
     finiteVolumeConductivityFromVectorPotential volume ω η
       (-adiabaticElectricFieldFactor ω η * χ) =
         -χ / (volume.volume : ℂ) := by
-  have hz := (mul_ne_zero_iff.mp
-    (finiteVolumeConductivityDenominator_ne_zero volume ω η hrate)).2
+  have hz := mt (adiabaticElectricFieldFactor_eq_zero_iff ω η).mp (not_and_or.mpr hrate)
   rw [finiteVolumeConductivityFromVectorPotential, finiteVolumeConductivityNormalization,
     ← div_eq_mul_inv, mul_comm _ χ, ← neg_mul_eq_mul_neg, ← neg_mul, mul_div_mul_right _ _ hz]
-
-/-- At zero frequency, the electric-field normalization keeps the finite switching rate and volume
-explicit. -/
-theorem finiteVolumeConductivityNormalization_zero_frequency
-    (convention : PositiveVolume) (eta : ℝ) :
-    finiteVolumeConductivityNormalization convention 0 eta =
-      (((convention.volume : ℂ) * (-(eta : ℂ))))⁻¹ := by
-  simp [finiteVolumeConductivityNormalization, adiabaticElectricFieldFactor]
 
 end Transport
 end QuantumTheory

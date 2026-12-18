@@ -81,8 +81,8 @@ a common energy axis. Neither result identifies this integral with the static Ba
 `finiteVolumeConductivityFromVectorPotential` to either side of a response equality.
 Setting the driving frequency to zero at positive switching is not a zero-switching or DC limit.
 The normalization is a totalized inverse: at `ω = η = 0` it is zero by Lean's inverse convention,
-not a physical DC conductivity. `finiteVolumeConductivityDenominator_ne_zero` requires
-`ω ≠ 0 ∨ η ≠ 0`.
+not a physical DC conductivity. `finiteVolumeConductivityNormalization_eq_zero_iff`
+identifies this as the only zero of the normalization.
 
 The main semantic boundaries are:
 
