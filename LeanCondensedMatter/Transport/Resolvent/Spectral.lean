@@ -71,15 +71,9 @@ theorem resolvent_spectralParameterOfRegulator_apply_eigenvector
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
     resolvent hamiltonian (spectralParameterOfRegulator energy regulator) v =
       (spectralParameterOfRegulator energy regulator - (eigenvalue : ℂ))⁻¹ • v := by
-  apply QuantumTheory.resolvent_apply_eigenvector
-  · exact QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
-      hamiltonian hself (spectralParameterOfRegulator energy regulator)
-        (by
-          rw [spectralParameterOfRegulator_im]
-          exact hregulator)
-  · exact spectralParameterOfRegulator_sub_real_ne_zero
-      energy regulator eigenvalue hregulator
-  · exact hv
+  exact QuantumTheory.resolvent_apply_eigenvector hamiltonian _ _
+    (spectralParameterOfRegulator_not_mem_spectrum hamiltonian hself energy regulator hregulator)
+    (spectralParameterOfRegulator_sub_real_ne_zero energy regulator eigenvalue hregulator) hv
 
 /-- A finite real-energy projector expansion equals the canonical resolvent at every nonzero
 signed regulator. Model adapters supply only completeness and the Hamiltonian's diagonal action. -/
@@ -92,15 +86,10 @@ theorem resolvent_spectralParameterOfRegulator_eq_sum
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
     resolvent hamiltonian (spectralParameterOfRegulator energy regulator) =
       spectralProjectorResolvent (spectralParameterOfRegulator energy regulator) P eigenvalue := by
-  unfold spectralProjectorResolvent
-  apply Algebra.resolvent_eq_sum_inv_smul_of_diagonal_action
-    hamiltonian P (fun i => (eigenvalue i : ℂ)) hcomplete haction
-  · apply QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
-      hamiltonian hself
-    rw [spectralParameterOfRegulator_im]
-    exact hregulator
-  · intro i
-    exact spectralParameterOfRegulator_sub_real_ne_zero energy regulator (eigenvalue i) hregulator
+  exact Algebra.resolvent_eq_sum_inv_smul_of_diagonal_action
+    hamiltonian P (fun i => (eigenvalue i : ℂ)) hcomplete haction _
+    (spectralParameterOfRegulator_not_mem_spectrum hamiltonian hself energy regulator hregulator)
+    (fun i => spectralParameterOfRegulator_sub_real_ne_zero energy regulator (eigenvalue i) hregulator)
 
 end
 end Transport

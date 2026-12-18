@@ -19,8 +19,8 @@ half-plane. The `SpectralSide` API
 packages these two physical branches through `side.regulator η`, while the underlying algebraic
 results are stated for any nonzero signed regulator.
 
-Because the spectrum of a self-adjoint bounded operator is real, every spectral parameter with
-nonzero imaginary part lies in the resolvent set. This module defines the signed and side-indexed
+The spectrum of a bounded self-adjoint operator is real (Teschl, §2.4,
+Theorem 2.18). This module defines the signed and side-indexed
 spectral parameters and resolvents, and proves their basic opposite-side, adjoint, inverse, and
 resolvent identities without a finite-dimensional assumption.
 
@@ -156,6 +156,14 @@ theorem star_spectralParameter (side : SpectralSide) (energy broadening : ℝ) :
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
+/-- Any nonzero signed regulator gives a resolvent point for a self-adjoint Hamiltonian. -/
+theorem spectralParameterOfRegulator_not_mem_spectrum
+    (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
+    (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
+    spectralParameterOfRegulator energy regulator ∉ spectrum ℂ hamiltonian :=
+  QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero hamiltonian hself _
+    (by simpa only [spectralParameterOfRegulator_im] using hregulator)
+
 /-- For an arbitrary nonzero signed regulator, the spectral shift multiplied by its resolvent is
 the identity. -/
 theorem spectralShift_mul_resolvent_spectralParameterOfRegulator
@@ -164,8 +172,7 @@ theorem spectralShift_mul_resolvent_spectralParameterOfRegulator
     (algebraMap ℂ (H →L[ℂ] H) (spectralParameterOfRegulator energy regulator) - hamiltonian) *
         resolvent hamiltonian (spectralParameterOfRegulator energy regulator) = 1 := by
   exact Ring.mul_inverse_cancel _ (spectrum.notMem_iff.mp
-    (QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero hamiltonian hself
-      (spectralParameterOfRegulator energy regulator) (by simpa using hregulator)))
+    (spectralParameterOfRegulator_not_mem_spectrum hamiltonian hself energy regulator hregulator))
 
 /-- For an arbitrary nonzero signed regulator, its resolvent multiplied by the spectral shift is
 the identity. -/
@@ -176,8 +183,7 @@ theorem resolvent_spectralParameterOfRegulator_mul_spectralShift
         (algebraMap ℂ (H →L[ℂ] H) (spectralParameterOfRegulator energy regulator) - hamiltonian) =
       1 := by
   exact Ring.inverse_mul_cancel _ (spectrum.notMem_iff.mp
-    (QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero hamiltonian hself
-      (spectralParameterOfRegulator energy regulator) (by simpa using hregulator)))
+    (spectralParameterOfRegulator_not_mem_spectrum hamiltonian hself energy regulator hregulator))
 
 /-- Uniform resolvent norm bound for a bounded self-adjoint Hamiltonian at any nonzero
 signed regulator: no spectral gap or finite-dimensionality is needed. -/
