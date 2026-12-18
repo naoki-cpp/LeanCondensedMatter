@@ -176,30 +176,34 @@ endpoint words are retained. [Ado et al., Eqs. (13)–(14)](https://arxiv.org/pd
 motivate the loop topology, not an equality of the two differently ordered vertices. -/
 theorem crossing_eq_endpoints_add_displacement_sum (X R Y : K → Matrix ι ι ℂ)
     (hX : ∀ k, (X k).IsHermitian) (hY : ∀ k, (Y k).IsHermitian) :
-    let A := fun k => (R k).conjTranspose
-    let P := fun s => (embedding (ι := ι) s).comp (embedding s).adjoint
-    let J := ![kernel (fun k => A k * X k * R k), kernel (fun k => R k * Y k * A k)]
-    (∑ a, ∑ b, quarticTwoGreenSiteWord P (multiplier X) (multiplier R)
-      (multiplier Y) (multiplier A) a b a b) =
-      (∑ a, ∑ b, (fourSiteTrace P (multiplier A * multiplier X * multiplier R *
-          multiplier Y * multiplier A) (multiplier A) (multiplier A) (multiplier A) a b a b +
-        fourSiteTrace P (multiplier R * multiplier Y * multiplier A * multiplier X *
-          multiplier R) (multiplier R) (multiplier R) (multiplier R) a b a b)) +
-      (Fintype.card (AddChar K ℂ) : ℂ) * ∑ s,
+    let A : K → Matrix ι ι ℂ := fun k => (R k).conjTranspose
+    let X' := multiplier X
+    let R' := multiplier R
+    let Y' := multiplier Y
+    let A' := multiplier A
+    let P := fun s : AddChar K ℂ => (embedding (ι := ι) s).comp (embedding s).adjoint
+    let J : Fin 2 → AddChar K ℂ → Matrix ι ι ℂ :=
+      ![kernel (fun k => A k * X k * R k), kernel (fun k => R k * Y k * A k)]
+    (∑ a : AddChar K ℂ, ∑ b : AddChar K ℂ, quarticTwoGreenSiteWord P X' R' Y' A' a b a b) =
+      (∑ a : AddChar K ℂ, ∑ b : AddChar K ℂ,
+        (fourSiteTrace P (A' * X' * R' * Y' * A') A' A' A' a b a b +
+         fourSiteTrace P (R' * Y' * A' * X' * R') R' R' R' a b a b)) +
+      (Fintype.card (AddChar K ℂ) : ℂ) * ∑ s : AddChar K ℂ,
         (gaussianCrossedTraceKernel .x (kernel R) (kernel A) J s +
          gaussianCrossedTraceKernel .psi (kernel R) (kernel A) J s) := by
   let A := fun k => (R k).conjTranspose
   let J := ![kernel (fun k => A k * X k * R k), kernel (fun k => R k * Y k * A k)]
-  let f := fun s => gaussianCrossedTraceKernel .x (kernel R) (kernel A) J s +
+  let f := fun s : AddChar K ℂ => gaussianCrossedTraceKernel .x (kernel R) (kernel A) J s +
                     gaussianCrossedTraceKernel .psi (kernel R) (kernel A) J s
   have h := quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
     (embedding (K := K) (ι := ι)) (fun s => (embedding s).adjoint) selfAdjoint_siteProjection
     (multiplier X) (multiplier R) (multiplier Y) (multiplier A)
     (selfAdjoint_multiplier X hX) (selfAdjoint_multiplier Y hY) (star_multiplier R)
-    (· - ·) (fun a b => (neg_sub a b).symm) (kernel R) (kernel A) J
+    (· - ·) (fun (a b : AddChar K ℂ) => (neg_sub a b).symm) (kernel R) (kernel A) J
     (siteMatrixBlock_multiplier R) (siteMatrixBlock_multiplier A)
     (block_triple A X R) (block_triple R Y A)
-  exact h.trans (congrArg (_ + ·) (sum_displacements f))
+  apply h.trans
+  exact congrArg (fun t : ℂ => _ + t) (sum_displacements f)
 
 end
 end QuantumTheory.Transport.FiniteSiteFourier
