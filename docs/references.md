@@ -156,6 +156,19 @@ Annotated reference list. One entry per source: full citation, what it is used f
   - **Scope:** Exchanging the resolvent sides transposes the Bastin vertices without magnetic-field
     reversal. No nonlinear response theorem, distributional boundary value or DC limit is used.
 
+### Static disorder moments
+
+- **L. Isserlis.** “On a Formula for the Product-Moment Coefficient of Any Order of a Normal
+  Frequency Distribution in Any Number of Variables.” *Biometrika* **12**(1–2), 134–139
+  (1918). [DOI:10.1093/biomet/12.1-2.134](https://doi.org/10.1093/biomet/12.1-2.134).
+  - **Project use:** [Page 134, Eq. (1)](https://zenodo.org/records/1431593/files/article.pdf#page=1)
+    gives the standardized three-term fourth moment; undoing the standardization
+    expresses it as three covariance products. The
+    [finite-site impurity expansion](../LeanCondensedMatter/Transport/Disorder/FiniteSiteTrace.lean)
+    takes the corresponding fourth-moment identity as a separate hypothesis, without
+    assuming that the finite-support ensemble is Gaussian or that its covariance
+    determines higher moments. These contractions are not the signed fermionic pairings.
+
 ### Massive-Dirac mechanisms and the Smrčka–Středa bridge
 
 - **I. A. Ado, I. A. Dmitriev, P. M. Ostrovsky, and M. Titov.** “Anomalous Hall effect with
