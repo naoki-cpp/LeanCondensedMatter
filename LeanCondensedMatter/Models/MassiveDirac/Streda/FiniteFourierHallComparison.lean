@@ -121,25 +121,25 @@ theorem finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect
       (a : ℂ) • phys F (lift s) = F s := by
     change (a : ℂ) • ((a : ℂ)⁻¹ • F (Function.invFun lift (lift s))) = F s
     rw [Function.leftInverse_invFun hinj s, smul_smul, mul_inv_cancel₀ ha', one_smul]
+  let out (d : GaussianCrossedDiagram) (s : AddChar K ℂ) :=
+    finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel d v m μ η g hbar pMax (lift s) +
+      finiteSiteGaussianCrossedBlockDefect d v m μ η g hbar pMax
+        (phys (kernel R)) (phys (kernel A)) (fun i => phys (J i)) (lift s)
   have hmodel (d : GaussianCrossedDiagram) (s : AddChar K ℂ) :
       gaussianCrossedTraceKernel d (kernel R) (kernel A) J s =
-        (a : ℂ)^4 *
-          (finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel d v m μ η g hbar pMax (lift s) +
-            finiteSiteGaussianCrossedBlockDefect d v m μ η g hbar pMax
-              (phys (kernel R)) (phys (kernel A)) (fun i => phys (J i)) (lift s)) := by
+        (a : ℂ)^4 * out d s := by
+    dsimp only [out]
     rw [← finiteSiteGaussianCrossedTraceKernel_eq_model_add_blockDefect,
       ← gaussianCrossed_smul_blocks]
     cases d <;> simp only [gaussianCrossedTraceKernel, ← hneg, hphys]
   change ((g / a : ℝ) : ℂ)^2 / (((Fintype.card (AddChar K ℂ) : ℝ) * a : ℝ) : ℂ) *
     (∑ s, ∑ t, (gaussianCrossedTraceKernel .x (kernel R) (kernel A) J (s - t) +
-      gaussianCrossedTraceKernel .psi (kernel R) (kernel A) J (s - t))) = _
+      gaussianCrossedTraceKernel .psi (kernel R) (kernel A) J (s - t))) =
+    (g : ℂ)^2 * ∑ s, (a : ℂ) * ∑ d, out d s
   simp_rw [hmodel .x, hmodel .psi]
   simpa only [sum_gaussianCrossedDiagram, mul_add] using
     finiteSiteCrossed_whiteNoise_tracePerArea (fun s t : AddChar K ℂ => s - t)
-      (fun s => (Equiv.subLeft s).bijective) g a ha (fun s => ∑ d : GaussianCrossedDiagram,
-        finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel d v m μ η g hbar pMax (lift s) +
-          finiteSiteGaussianCrossedBlockDefect d v m μ η g hbar pMax
-            (phys (kernel R)) (phys (kernel A)) (fun i => phys (J i)) (lift s))
+      (fun s => (Equiv.subLeft s).bijective) g a ha (fun s => ∑ d, out d s)
 
 
 /-- With cutoff, width, and displacement fixed, Cartesian momentum quadrature
