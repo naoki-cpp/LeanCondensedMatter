@@ -1065,8 +1065,12 @@ private theorem norm_weightedFourier_current_le_shellMass
         ((N s + S) * V * (N s.opposite + S)) := by
     dsimp only [G]
     simp only [greenMatrix_eq_split_numerator, smul_mul_assoc, mul_smul_comm, smul_smul]
-    change ((D s.opposite)⁻¹ * (D s)⁻¹) • _ = _
-    cases s <;> simpa only [SpectralSide.opposite, mul_comm (D .advanced)⁻¹ (D .retarded)⁻¹, hw]
+    change ((D s.opposite)⁻¹ * (D s)⁻¹) • ((N s + S) * V * (N s.opposite + S)) = _
+    have hs : (D s.opposite)⁻¹ * (D s)⁻¹ = ((Complex.normSq (D .retarded) : ℂ))⁻¹ := by
+      cases s with
+      | retarded => exact (mul_comm _ _).trans hw
+      | advanced => exact hw
+    rw [hs]
   rw [hprod]
   simp only [Matrix.smul_apply, smul_eq_mul, norm_mul, norm_inv, Complex.norm_real,
     Real.norm_eq_abs, abs_of_nonneg (Complex.normSq_nonneg _)]
@@ -1081,7 +1085,11 @@ private theorem norm_weightedFourier_current_le_shellMass
     _ ≤ _ := mul_le_mul (mul_le_mul_of_nonneg_right (hn s) (norm_nonneg _)) (hn s.opposite)
       (norm_nonneg _) (mul_nonneg ((norm_nonneg _).trans (hn s)) (norm_nonneg _))
   apply (Matrix.norm_apply_le_linfty_opNorm _ i j).trans
-  cases s <;> simpa only [SpectralSide.opposite, mul_comm, mul_left_comm, mul_assoc] using h
+  cases s with
+  | retarded => exact h
+  | advanced =>
+    exact h.trans_eq (show (‖N .advanced‖ + c) * ‖V‖ * (‖N .retarded‖ + c) =
+      (‖N .retarded‖ + c) * ‖V‖ * (‖N .advanced‖ + c) by ring)
 
 /-- On the whole displacement plane, both disorder-normalized, diagonally dressed
 current orientations are uniformly bounded, and the *unweighted* orientation error is
@@ -1147,6 +1155,7 @@ theorem eventually_uniformly_bounded_fourier_current_and_orientation
     have h := norm_weightedFourier_orientation_le_shellMass v m E q.2 q.1 hbar P (V q)
       r i j hposq.2.ne' hposq.1.le hP
     dsimp only at h ht
+    simp only [Matrix.sub_apply] at h
     rw [ht, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hposq.1] at h
     apply le_trans _ ((le_max_right (B q) (B' q)).trans hq)
     apply le_of_mul_le_mul_left _ hposq.1
