@@ -102,6 +102,37 @@ theorem finiteCutoffMomentumPolarInverseFourier_sub
   simp_rw [hinner]
   rw [intervalIntegral.integral_sub (hF.intervalIntegrable _ _) (hG.intervalIntegrable _ _), mul_sub]
 
+/-- The Fourier phase has modulus one, so the same integrable radial envelope controls
+every displacement. The prefactor includes the full angular measure. -/
+theorem norm_finiteCutoffMomentumPolarInverseFourier_le_radialIntegral
+    (hbar P : ℝ) (f : ℝ → ℝ → ℂ) (b : ℝ → ℝ) (r : Fin 2 → ℝ)
+    (hP : 0 ≤ P) (hb : IntervalIntegrable (fun p => p * b p) volume 0 P)
+    (hf : ∀ p ∈ Set.Icc 0 P, ∀ θ : ℝ, ‖f p θ‖ ≤ b p) :
+    ‖finiteCutoffMomentumPolarInverseFourier hbar P f r‖ ≤
+      fullAngleMomentumMeasurePrefactor hbar * ∫ p in (0 : ℝ)..P, p * b p := by
+  let g (p θ : ℝ) := ((p : ℂ) * Complex.exp
+    (Complex.I * ((dotProduct (polarPoint2D p θ) r / hbar : ℝ) : ℂ))) * f p θ
+  have hμ : 0 ≤ momentumMeasurePrefactor hbar := by unfold momentumMeasurePrefactor; positivity
+  have ha (p : ℝ) (hp : p ∈ Set.Ioc 0 P) :
+      ‖∫ θ in (0 : ℝ)..2 * Real.pi, g p θ‖ ≤ (2 * Real.pi) * (p * b p) := by
+    have h := intervalIntegral.norm_integral_le_of_norm_le_const (f := g p)
+      (a := (0 : ℝ)) (b := 2 * Real.pi) (C := p * b p) (by
+        intro θ _
+        simp only [g, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hp.1.le,
+          Complex.norm_exp_I_mul_ofReal, mul_one]
+        exact mul_le_mul_of_nonneg_left (hf p ⟨hp.1.le, hp.2⟩ θ) hp.1.le)
+    simpa only [sub_zero, abs_of_nonneg (mul_nonneg (by norm_num : (0:ℝ) ≤ 2) Real.pi_pos.le),
+      mul_comm (p * b p)] using h
+  have hr : ‖∫ p in (0 : ℝ)..P, ∫ θ in (0 : ℝ)..2 * Real.pi, g p θ‖ ≤
+      (2 * Real.pi) * ∫ p in (0 : ℝ)..P, p * b p := by
+    rw [← intervalIntegral.integral_const_mul]
+    exact intervalIntegral.norm_integral_le_of_norm_le hP (.of_forall ha) (hb.const_mul _)
+  change ‖(momentumMeasurePrefactor hbar : ℂ) * _‖ ≤ _
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hμ]
+  apply (mul_le_mul_of_nonneg_left hr hμ).trans_eq
+  unfold fullAngleMomentumMeasurePrefactor
+  ring
+
 
 end
 
