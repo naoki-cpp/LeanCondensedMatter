@@ -1,5 +1,7 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Data
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
 
 set_option linter.style.header false
 
@@ -48,6 +50,47 @@ theorem finiteLehmannTableResponse_ofEigenbasis
       eigenbasisLehmannSeries system data A B omega eta := by
   rw [eigenbasisLehmannSeries_eq_finite_sum]
   simp [finiteLehmannTableResponse, LehmannTransitionData.frequencyTerm]
+
+/-- The complex-energy spectral response of a channel includes the
+frequency-independent measured-observable variation. The same finite
+rational function supplies its positive Matsubara and regulated real-frequency
+values; evaluation at a pole is not a boundary limit. -/
+def ResponseChannel.finiteComplexEnergyResponse
+    [Fintype ι] (channel : ResponseChannel H)
+    (system : BoundedFreeSystem H)
+    (data : EnergyEigenbasisLehmannData system ι) (z : ℂ) : ℂ :=
+  finiteLehmannTableComplexEnergyResponse
+    (finiteLehmannTableOfEigenbasis system data channel.measured channel.source) z +
+      eigenbasisNormalizedFunctional system data channel.observableVariation
+
+/-- The contact term preserves holomorphy in the open upper half-plane. -/
+theorem ResponseChannel.analyticOnNhd_finiteComplexEnergyResponse
+    [Fintype ι] (channel : ResponseChannel H)
+    (system : BoundedFreeSystem H)
+    (data : EnergyEigenbasisLehmannData system ι) :
+    AnalyticOnNhd ℂ (channel.finiteComplexEnergyResponse system data) {z : ℂ | 0 < z.im} := by
+  intro z hz
+  exact (analyticOnNhd_finiteLehmannTableComplexEnergyResponse
+    (finiteLehmannTableOfEigenbasis system data channel.measured channel.source) z hz).add
+      analyticAt_const
+
+/-- At every real frequency and positive switching rate the channel's
+complex-energy function equals its causal adiabatic response. -/
+theorem ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse
+    [Fintype ι] (channel : ResponseChannel H)
+    (system : BoundedFreeSystem H)
+    (data : EnergyEigenbasisLehmannData system ι) (ω η : ℝ) (hη : 0 < η) :
+    channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
+        (eigenbasisNormalizedFunctional system data) ω η =
+      channel.finiteComplexEnergyResponse system data
+        ((system.hbar : ℂ) * (ω : ℂ) + Complex.I * ((system.hbar : ℂ) * (η : ℂ))) := by
+  rw [ResponseChannel.infiniteTimeAdiabaticResponse,
+    infiniteTimeAdiabaticTransform_commutator_eq_susceptibility,
+    adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
+      system data channel.measured channel.source ω η hη,
+    ← finiteLehmannTableResponse_ofEigenbasis, finiteLehmannTableResponse_eq_complexEnergyResponse
+      _ _ _ _ system.hbar_pos.ne']
+  rfl
 
 end
 end LinearResponse

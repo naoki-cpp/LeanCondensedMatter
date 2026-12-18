@@ -3,6 +3,8 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearOb
 import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent
 
 set_option linter.style.header false
@@ -49,6 +51,49 @@ def peierlsThermalResponse
     Common.analyticConnectedTwoInsertionTrace energy V A B β t 0 z) +
     Common.analyticNormalizedOneInsertionTrace energy V D β z
 
+/-- The full Matsubara grid of the interacting Peierls response is the
+channel's finite complex-energy function plus the zero-index covariance.
+The contact is included in the regular function, not in the covariance. -/
+theorem peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode
+    {ι : Type*} [Fintype ι] [Nonempty ι]
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ))
+    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+    (ε : Mode → ℝ) (β μ q : ℝ) (hβ : β ≠ 0) (n : ℤ)
+    (g : Common.QuarticVertexLabel Mode → ℂ) (lam : ℂ)
+    (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
+    (hK : ∀ i, K (b i) = (ε i : ℂ) • b i)
+    (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
+      (AlgebraicFock.occupationConjugate b
+        (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
+        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))
+    (data : EnergyEigenbasisLehmannData system ι)
+    (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
+    let J := LinearMap.oneParticleDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ)
+    let C := J (-(J K source)) measured
+    let channel : ResponseChannel (Common.FiniteHilbertFock (Occupation Mode)) :=
+      ⟨AlgebraicFock.finiteHilbertDgamma b (J K measured),
+        AlgebraicFock.finiteHilbertDgamma b (J K source), AlgebraicFock.finiteHilbertDgamma b C⟩
+    let ν := 2 * Real.pi * (n : ℝ) / β
+    peierlsThermalResponse b geometry measured source K ε β μ q system.hbar n g lam =
+      channel.finiteComplexEnergyResponse system data (Complex.I * (ν : ℂ)) +
+        (if n = 0 then (β : ℂ) else 0) *
+          (finiteLehmannTableOfEigenbasis system data channel.measured channel.source).zeroModeCovariance := by
+  have hdiag : AlgebraicFock.occupationConjugate b
+      (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) =
+      Finsupp.diagonalOperator (fun c => (fermionEnergy (fun k => ε k - μ) c : ℂ)) := by
+    rw [AlgebraicFock.occupationConjugate_dGamma_eq_diagonalOperator b _
+      (fun i => ((ε i - μ : ℝ) : ℂ))]
+    · simp only [fermionEnergy_eq_sum, Complex.ofReal_sum]
+    · intro i
+      simp only [LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply, hK,
+        Complex.ofReal_sub, sub_smul]
+  rw [hdiag] at hH
+  dsimp only [peierlsThermalResponse]
+  apply Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode
+    _ _ _ _ _ β hβ n lam system hH data hp
+  all_goals exact finiteHilbertDgamma_eq_bilinearObservableInsertion_zero b _ ε
+
 /-- For a source-independent interaction and the one-body Peierls vertices,
 the positive Matsubara channel response is the connected two-insertion
 thermal trace plus the normalized one-insertion contact. The one-particle
@@ -78,20 +123,17 @@ theorem integral_peierlsThermalTrace_eq_channelResponse
     peierlsThermalResponse b geometry measured source K ε β μ q system.hbar n g lam =
       channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
         (eigenbasisNormalizedFunctional system data) 0 (ν / system.hbar) := by
-  have hdiag : AlgebraicFock.occupationConjugate b
-      (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) =
-      Finsupp.diagonalOperator (fun c => (fermionEnergy (fun k => ε k - μ) c : ℂ)) := by
-    rw [AlgebraicFock.occupationConjugate_dGamma_eq_diagonalOperator b _
-      (fun i => ((ε i - μ : ℝ) : ℂ))]
-    · simp only [fermionEnergy_eq_sum, Complex.ofReal_sum]
-    · intro i
-      simp only [LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply, hK,
-        Complex.ofReal_sub, sub_smul]
-  rw [hdiag] at hH
-  dsimp only [peierlsThermalResponse]
-  apply Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse
-    _ _ _ _ _ β hβ n hn lam system hH data hp
-  all_goals exact finiteHilbertDgamma_eq_bilinearObservableInsertion_zero b _ ε
+  let _ := Fintype.ofFinite ι
+  dsimp only
+  rw [peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode
+    b geometry measured source K ε β μ q hβ.ne' n g lam system hK hH data hp,
+    ite_eq_right hn.ne', zero_mul, add_zero]
+  let ν := 2 * Real.pi * (n : ℝ) / β
+  have hν : 0 < ν := by unfold ν; positivity
+  rw [ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse
+    _ system data 0 (ν / system.hbar) (div_pos hν system.hbar_pos),
+    Complex.ofReal_zero, mul_zero, zero_add, ← Complex.ofReal_mul,
+    mul_div_cancel₀ _ system.hbar_pos.ne']
 
 /-- Every coupling Taylor coefficient of the Peierls thermal response is
 the integrated connected diagram coefficient plus the normalized contact
@@ -186,6 +228,46 @@ theorem coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse
     LinearMap.map_finiteWeightedSum]
   exact congrArg (LinearMap.finiteWeightedSum weight (E := ℂ))
     (funext fun ω => (h ω).2)
+
+/-- The quenched Peierls response on the complete Matsubara grid has a
+configuration-wise regular spectral part and a separately averaged static
+covariance, with the same normalized contact at each configuration. -/
+theorem finiteWeightedSum_peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode
+    {Ω ι : Type*} [Fintype Ω] [Fintype ι] [Nonempty ι] (weight : Ω → ℂ)
+    (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ))
+    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+    (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ) (hβ : β ≠ 0) (n : ℤ)
+    (g : Ω → Common.QuarticVertexLabel Mode → ℂ) (lam : ℂ)
+    (system : Ω → BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
+    (hhbar : ∀ ω, (system ω).hbar = hbar)
+    (hK : ∀ ω i, K ω (b ω i) = (ε ω i : ℂ) • b ω i)
+    (hH : ∀ ω, (system ω).hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
+      (AlgebraicFock.occupationConjugate (b ω)
+        (AlgebraicFock.dGamma (Site →₀ ℂ) (K ω - (μ : ℂ) • LinearMap.id)) +
+        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg (g ω)))
+    (data : ∀ ω, EnergyEigenbasisLehmannData (system ω) ι)
+    (hp : ∀ ω m, (data ω).probability m = eigenbasisGibbsProbability (data ω).energy β m) :
+    let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
+    let channel := fun ω : Ω =>
+      (⟨AlgebraicFock.finiteHilbertDgamma (b ω) (J (K ω) measured),
+        AlgebraicFock.finiteHilbertDgamma (b ω) (J (K ω) source),
+        AlgebraicFock.finiteHilbertDgamma (b ω) (J (-(J (K ω) source)) measured)⟩ :
+          ResponseChannel (Common.FiniteHilbertFock (Occupation Mode)))
+    let ν := 2 * Real.pi * (n : ℝ) / β
+    LinearMap.finiteWeightedSum weight (fun ω =>
+      peierlsThermalResponse (b ω) geometry measured source (K ω) (ε ω) β μ q hbar n (g ω) lam) =
+      LinearMap.finiteWeightedSum weight (fun ω =>
+        (channel ω).finiteComplexEnergyResponse (system ω) (data ω) (Complex.I * (ν : ℂ)) +
+          (if n = 0 then (β : ℂ) else 0) *
+            (finiteLehmannTableOfEigenbasis (system ω) (data ω)
+              (channel ω).measured (channel ω).source).zeroModeCovariance) := by
+  dsimp only
+  apply congrArg (LinearMap.finiteWeightedSum weight (E := ℂ))
+  funext ω
+  simpa only [hhbar ω] using
+    (peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode (b ω) geometry measured source
+      (K ω) (ε ω) β μ q hβ n (g ω) lam (system ω) (hK ω) (hH ω) (data ω) (hp ω))
 
 /-- The finite weighted average of the normalized thermal responses equals
 the average of their physical positive-Matsubara response channels.
