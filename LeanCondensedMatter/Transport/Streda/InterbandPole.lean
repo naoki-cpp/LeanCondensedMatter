@@ -237,6 +237,19 @@ theorem interbandPoleRegularFactor_zero
     scalarResolventCoefficient spectralParameter spectralParameterOfRegulator
   simp [SpectralSide.regulator, div_eq_mul_inv, sub_mul, mul_comm]
 
+/-- Real part of the ordered pole coefficient for a real target weight, from the Bastin
+ordering in [Bonbien–Manchon, Eq. (5)](https://arxiv.org/pdf/2005.04678#page=2).
+This algebraic evaluation does not assert a coalescing-pole limit. -/
+theorem interbandPoleLimit_re (gap : ℝ) (forward reverse : ℂ) (occupation : ℝ) :
+    (((-2 * Complex.I) * (Real.pi • ((occupation : ℂ) *
+      interbandPoleRegularFactor gap forward reverse (0, 0)))).re) =
+      2 * Real.pi * ((forward - reverse).im / gap ^ 2) * occupation := by
+  have him : (interbandPoleRegularFactor gap forward reverse (0, 0)).im =
+      (forward - reverse).im / gap ^ 2 := by
+    rw [interbandPoleRegularFactor_zero, Complex.div_ofReal_im]
+  simp [Complex.mul_re, Complex.mul_im, him]
+  ring
+
 /-- The source factor is regular off the actual pole, including at real-part
 resonance when the regulator is nonzero. No boundary limit there is implied. -/
 theorem continuousAt_interbandPoleRegularFactor
@@ -327,22 +340,10 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentere
     refine hoccupation.comp (continuous_const.add continuous_id).continuousOn ?_
     intro offset hoffset
     exact ⟨by linarith [hoffset.1], by linarith [hoffset.2]⟩
-  have h := Complex.continuous_re.continuousAt.tendsto.comp
-    (tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered
-      source target radius forward reverse weight hradiusPos hradius hweight)
-  have hpole :
-      (((-2 * Complex.I) * (Real.pi • (weight 0 *
-        interbandPoleRegularFactor (target - source) forward reverse (0, 0)))).re) =
-        2 * Real.pi * ((forward - reverse).im / (target - source) ^ 2) *
-          occupation target := by
-    have him :
-        (interbandPoleRegularFactor (target - source) forward reverse (0, 0)).im =
-          (forward - reverse).im / (target - source) ^ 2 := by
-      rw [interbandPoleRegularFactor_zero, Complex.div_ofReal_im]
-    simp [weight, Complex.mul_re, Complex.mul_im, him]
-    ring
-  rw [hpole] at h
-  exact h
+  simpa only [Function.comp_def, weight, add_zero, interbandPoleLimit_re] using
+    Complex.continuous_re.continuousAt.tendsto.comp
+      (tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered
+        source target radius forward reverse weight hradiusPos hradius hweight)
 
 end
 end Transport
