@@ -128,7 +128,8 @@ theorem integral_momentumDisk_eq_polar (R : ℝ) (hR : 0 ≤ R)
 /-- Displacement quadrature on the physical mesh of spacing `c/n`. Scaling the
 unit Cartesian disk grid by `c>0` contributes one area Jacobian `c²`; the polar
 integral on the right is taken over the original, unscaled physical radius. -/
-theorem tendsto_cutoffMomentumGrid_scaledPolarIntegral (c R : ℝ) (hc : 0 < c) (hR : 0 ≤ R) (f : (Fin 2 → ℝ) → ℂ) (hf : Continuous f) :
+theorem tendsto_cutoffMomentumGrid_scaledPolarIntegral (c R : ℝ) (hc : 0 < c) (hR : 0 ≤ R)
+    (f : (Fin 2 → ℝ) → ℂ) (hf : Continuous f) :
     Tendsto (fun n : ℕ => ((c : ℂ) / n) ^ 2 *
       ∑' q : cutoffMomentumGrid (R / c) n, f (c • q.val)) atTop
       (𝓝 (∫ p in (0 : ℝ)..R, ∫ θ in (0 : ℝ)..(2 * Real.pi), (p : ℂ) * f (polarPoint2D p θ))) := by
@@ -146,7 +147,7 @@ theorem tendsto_cutoffMomentumGrid_scaledPolarIntegral (c R : ℝ) (hc : 0 < c) 
     field_simp [Complex.ofReal_ne_zero.mpr hc.ne']
   simp_rw [hinner] at h
   rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_mul_left F hc.ne',
-    mul_zero, mul_div_cancel₀ R hc.ne', RCLike.real_smul_eq_coe_mul, RCLike.ofReal_inv] at h
+    mul_zero, mul_div_cancel₀ R hc.ne', Complex.real_smul, Complex.ofReal_inv] at h
   have hcancel : (c : ℂ)^2 * ((c : ℂ)⁻¹ * ((c : ℂ)⁻¹ * (∫ p in (0 : ℝ)..R, F p))) =
       ∫ p in (0 : ℝ)..R, F p := by field_simp [Complex.ofReal_ne_zero.mpr hc.ne']
   rw [hcancel] at h
