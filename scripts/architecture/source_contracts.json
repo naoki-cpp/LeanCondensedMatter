@@ -131,7 +131,7 @@
     {
       "id": "transportDisorderUmbrella",
       "path": "LeanCondensedMatter/Transport/Disorder.lean",
-      "modules": ["LeanCondensedMatter.Transport.Disorder.AveragedSelfEnergy"]
+      "modules": ["LeanCondensedMatter.Transport.Disorder.Resolvent"]
     },
     {
       "id": "massiveDiracModelUmbrella",

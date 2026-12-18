@@ -150,7 +150,7 @@ resolvent is invertible off the real axis, even in infinite dimension.
 For a [normalized finite ensemble](../../LeanCondensedMatter/Transport/Disorder/Finite.lean)
 with bounded self-adjoint `H₀, Vω`, write `Gω = (z − H₀ − Vω)⁻¹`,
 `Ḡ = E[Gω]` and `G₀ = (z − H₀)⁻¹` for `z = E + iγ`, `γ ≠ 0`.
-[`averagedGreenOfRegulator_isUnit`](../../LeanCondensedMatter/Transport/Disorder/AveragedSelfEnergy.lean)
+[`averagedGreenOfRegulator_isUnit`](../../LeanCondensedMatter/Transport/Disorder/Resolvent.lean)
 allows the exact self-energy definition `Σ = G₀⁻¹ − Ḡ⁻¹`.
 At this width, `Im ⟨Ḡv, ΣḠv⟩ = −γ E[‖Gωv − Ḡv‖²]`. Surjectivity of
 `Ḡ` gives the signed dissipative inequality for every vector
