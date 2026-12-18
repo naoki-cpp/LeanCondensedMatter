@@ -30,7 +30,7 @@
   "R029": "Causal response. The bounded Kubo formula is a first variation at zero coupling under the stated differentiability, integrability and a.e. self-adjointness assumptions. The observable derivative…",
   "R030": "For a finite ensemble of bounded self-adjoint Hamiltonians, the averaged resolvent is invertible off the real axis, even in infinite dimension.",
   "R031": "A pointwise two-Green trace is one term of a conductivity calculation. Its error depends separately on both propagators and the dressed source.",
-  "R032": "Identify the covariant trace per unit volume with a spatial average under explicit ergodicity and integrability assumptions. Control the volume-normalized error at fixed regulators. Specify the…",
+  "R032": "Identify the covariant trace per unit volume with a spatial average under explicit ergodicity and integrability assumptions. Bellissard et al. Prop. 1 and Bouclet et al. Prop. 3.20 compress an…",
   "R033": "A finite spin response to an electric source does not establish inverse response to a spin force, edge accumulation or a device spin Hall angle. See transport for bulk limits.",
   "R034": "Sohn et al. treat a perturbative p-orbital rate at fixed momentum magnitude. The spherical t₂g crossover below assumes a different orbital basis and scattering model.",
   "R035": "For a real diagonal free Hamiltonian on any configuration set, conjugation multiplies the matrix entry from n to m by exp(τ(Eₘ − Eₙ)). If each factor evolves with multiplier exp(τδᵢ) at the same…",
