@@ -7060,6 +7060,14 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Transport.Disorder.FiniteSiteCrossedLimit",
+      "sourceFile": "LeanCondensedMatter/Transport/Disorder/FiniteSiteCrossedLimit.lean",
+      "imports": [
+        "LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/FiniteSiteFourier.lean",
       "imports": [
@@ -7220,6 +7228,7 @@
         "LeanCondensedMatter.Transport.Disorder.BornCoherence",
         "LeanCondensedMatter.Transport.Disorder.BornLadder",
         "LeanCondensedMatter.Transport.Disorder.Finite",
+        "LeanCondensedMatter.Transport.Disorder.FiniteSiteCrossedLimit",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
