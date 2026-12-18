@@ -101,37 +101,6 @@ theorem eigenbasisExpectation_mul_eq_tsum
   simpa only [ContinuousLinearMap.adjoint_inner_left, eigenbasisForwardWeight, mul_assoc]
     using (hinner.mul_left (data.probability m : ℂ)).tsum_eq.symm
 
-/-- Probability one at a single basis state already forces all other weights
-to vanish. The canonical diagonal expectation is the pure vector expectation. -/
-theorem eigenbasisNormalizedFunctional_eq_pure_of_single
-    (data : EnergyEigenbasisLehmannData system ι) (occupied : ι)
-    (hoccupied : data.probability occupied = 1) :
-    eigenbasisNormalizedFunctional system data =
-      (pure ⟨data.basis occupied, by simpa using data.basis.orthonormal.1 occupied⟩).toNormalizedFunctional := by
-  classical
-  have hzero (i : ι) (hi : i ≠ occupied) : data.probability i = 0 := by
-    have hle := data.probability_hasSum.summable.sum_le_tsum
-      ({i, occupied} : Finset ι) (fun j _ => data.probability_nonneg j)
-    rw [data.probability_hasSum.tsum_eq] at hle
-    have hnonpos : data.probability i ≤ 0 := by
-      simpa [hi, hoccupied] using hle
-    exact le_antisymm hnonpos (data.probability_nonneg i)
-  apply NormalizedFunctional.ext
-  apply ContinuousLinearMap.ext
-  intro A
-  let ψ : ↥(Metric.sphere (0 : H) 1) := ⟨data.basis occupied, by simpa using data.basis.orthonormal.1 occupied⟩
-  change eigenbasisNormalizedFunctional system data A = (pure ψ).toNormalizedFunctional A
-  calc
-    eigenbasisNormalizedFunctional system data A =
-        inner ℂ (data.basis occupied) (A (data.basis occupied)) := by
-      rw [eigenbasisNormalizedFunctional_apply, tsum_eq_single occupied]
-      · simp [hoccupied]
-      · intro i hi
-        simp [hzero i hi]
-    _ = (pure ψ).toNormalizedFunctional A := by
-      change inner ℂ ψ.1 (A ψ.1) = (pure ψ).expectation A
-      exact (DensityOperator.expectation_pure ψ A).symm
-
 /-- The canonical eigenbasis density expectation is stationary under the free dynamics. -/
 theorem isStationary_eigenbasisNormalizedFunctional
     (data : EnergyEigenbasisLehmannData system ι) :

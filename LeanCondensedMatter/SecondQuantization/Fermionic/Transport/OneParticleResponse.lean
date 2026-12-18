@@ -182,8 +182,11 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannT
       (finiteSecondQuantization A) (finiteSecondQuantization B) ω η =
       finiteLehmannTableResponse one.hbar ω η (finiteLehmannTableOfEigenbasis one data A B) := by
   intro ψ
+  have hρ : eigenbasisDensityOperator one data = QuantumTheory.pure ψ := by
+    apply QuantumTheory.DensityOperator.eq_pure_of_apply_eq_self
+    simp only [ψ, eigenbasisDensityOperator_apply_basis, hoccupied, Complex.ofReal_one, one_smul]
   rw [adiabaticFrequencyDomainSusceptibility_oneParticleFock one many hH hhbar,
-    ← eigenbasisNormalizedFunctional_eq_pure_of_single one data occupied hoccupied,
+    ← hρ,
     finiteLehmannTableResponse_ofEigenbasis]
   exact adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
     one data A B ω η hη

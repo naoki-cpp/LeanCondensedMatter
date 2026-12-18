@@ -73,26 +73,14 @@ theorem isPureDensity_iff_purity_eq_one (ρ : DensityOperator H) :
     exact purity_pure ψ
   · intro hpurity
     classical
-    obtain ⟨a0, ha0, huniq⟩ := Real.exists_unique_index_of_hasSum_sq_eq_one
+    obtain ⟨a, ha, _⟩ := Real.exists_unique_index_of_hasSum_sq_eq_one
       (fun a : EigenvectorIndex ρ.op => a.1.1)
       (fun a => lt_of_le_of_ne (eigenvalue_nonneg_of_isPositive ρ.pos a) (Ne.symm a.1.2))
       ρ.hasSum_eigenvalues_eq_one (hpurity ▸ ρ.hasSum_eigenvalue_sq)
-    letI : Unique (EigenvectorIndex ρ.op) := { default := a0, uniq := huniq }
-    let ψ : ↥(Metric.sphere (0 : H) 1) :=
-      ⟨eigenvectorFamily ρ.isTraceClass.isCompact (default : EigenvectorIndex ρ.op),
-        by simpa only [Metric.mem_sphere, dist_zero_right] using
-          (orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric).1 (default : EigenvectorIndex ρ.op)⟩
-    refine ⟨ψ, ?_⟩
-    apply DensityOperator.ext
-    change ρ.op = InnerProductSpace.rankOne ℂ ψ.1 ψ.1
-    ext x
-    simp only [InnerProductSpace.rankOne_apply]
-    have hsum := hasSum_eigenvectorFamily
-      ρ.isTraceClass.isCompact ρ.isSymmetric x
-    rw [← hsum.tsum_eq]
-    rw [tsum_eq_single (default : EigenvectorIndex ρ.op) (fun b hb =>
-      absurd (Subsingleton.elim b (default : EigenvectorIndex ρ.op)) hb)]
-    rw [show (default : EigenvectorIndex ρ.op).1.1 = 1 from ha0]
-    simp [ψ]
+    let ψ : ↥(Metric.sphere (0 : H) 1) := ⟨eigenvectorFamily ρ.isTraceClass.isCompact a,
+      by simpa only [Metric.mem_sphere, dist_zero_right] using
+        (orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric).1 a⟩
+    refine ⟨ψ, ρ.eq_pure_of_apply_eq_self ψ ?_⟩
+    simpa [ψ, ha] using apply_eigenvectorFamily ρ.isTraceClass.isCompact a
 
 end QuantumTheory
