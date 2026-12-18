@@ -336,7 +336,9 @@ Check that swapping the axes flips both signs on a lattice model with
   of two Born insertions and the second iterate of the finite RA ladder.
   For self-adjoint local insertions and currents, separation-dependent internal matrix
   blocks identify the three mixed-branch crossed terms with X and Ψ; the source block
-  is `R Y A`, whereas the measured block is `A X R`. This finite-site identity does not
+  is `R Y A`, whereas the measured block is `A X R`. On a [finite Fourier lattice](../../LeanCondensedMatter/Transport/Disorder/FiniteSiteFourier.lean)
+  these blocks are normalized inverse Fourier sums of the two distinct momentum products;
+  the unrestricted pair sum carries one factor of the site count per displacement. The finite identity does not
   construct the dressed continuum massive-Dirac propagators or their conductivity measure.
 - **Massive Dirac Gaussian crossed terms.** Both [regulated X and Ψ contributions](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossed.lean)
   reduce to radial moment integrals for nonzero broadening, nonnegative
