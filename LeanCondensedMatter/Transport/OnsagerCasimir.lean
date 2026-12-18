@@ -44,9 +44,11 @@ no separate contact covariance or commutativity of displacements is assumed.
 In particular, a symmetric position/angular-momentum displacement gives the
 proper current (form the displacement before a one-body Lie realization).
 The parities here belong to the displacements; both derivative parities flip,
-so their product is the same. The common volume normalization is for force,
-not vector potential. The observation-time limit is taken at positive eta;
-no DC or thermodynamic limit is asserted. -/
+so their product is the same. The common normalization divides by volume for a
+force source, not by the vector-potential electric-field factor (compare the
+force coupling and current-density example in Panhans–Ortmann, arXiv:2104.08608).
+The signed reversal parallels [Casimir, §2(b)](https://doi.org/10.1103/RevModPhys.17.343).
+No DC or thermodynamic limit is taken. -/
 theorem displacementForceResponse_reverse
     (volume : PositiveVolume) (ω η : ℝ) (hη : 0 < η)
     (m : M) (i j : d) :
@@ -64,17 +66,9 @@ theorem displacementForceResponse_reverse
           (data.density n).toNormalizedFunctional
           (data.observable n a).1 (data.observable n b).1 ω η) /
         (volume.volume : ℂ) := by
-    dsimp only [R]
-    rw [ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement
-      _ (data.system n) (data.density n).toNormalizedFunctional
-      (isStationary_toNormalizedFunctional_of_commute_hamiltonian
-        (data.system n) (data.density n) (data.density_stationary n))
-      (data.observable n a).1 rfl
-      (by simp only [ResponseChannel.ofDisplacement, Complex.ofReal_one, one_smul,
-      QuantumTheory.ConservationLaw.heisenbergDerivation_apply,
-      QuantumTheory.ConservationLaw.heisenbergScale])
-      ω η hη]
-    rfl
+    rw [R, ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement
+      _ _ (isStationary_toNormalizedFunctional_of_commute_hamiltonian
+        (data.system n) (data.density n) (data.density_stationary n)) _ _ ω η hη]
   rw [hresponse m i j, hresponse (data.reverse m) j i,
     data.adiabaticFrequencyDomainSusceptibility_reverse m i j ω η, mul_left_comm, mul_div_assoc]
 

@@ -89,8 +89,7 @@ theorem displacementConductivity_eq
       -adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system)
         system.hbar expectation D B ω η / (volume.volume : ℂ) := by
   rw [ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement
-    _ system expectation hstationary D rfl
-    (by simp [ResponseChannel.ofDisplacement, ConservationLaw.heisenbergScale]) ω η hη,
+    system expectation hstationary D B ω η hη,
     sub_eq_add_neg, add_comm (Complex.I * (ω : ℂ)), ← adiabaticElectricFieldFactor]
   exact finiteVolumeConductivityFromVectorPotential_neg_factor volume ω η (Or.inr hη.ne') _
 
