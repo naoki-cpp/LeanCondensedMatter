@@ -6,6 +6,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable
 
 set_option linter.style.header false
 
@@ -58,6 +59,23 @@ theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantiz
   simp only [map_sum, map_smul, Module.End.mul_eq_comp, h, smul_eq_mul, mul_ite,
     mul_zero, Fintype.sum_ite_eq]
   rfl
+
+/-- At zero imaginary time, a bilinear insertion has the ordinary
+occupation-weighted one-body mean in its mode coordinates. -/
+theorem finiteGibbsExpectation_bilinearObservableInsertion_zero
+    [LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ) (kernel : Mode → Mode → ℂ) :
+    Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
+      (bilinearObservableInsertion ε 0 kernel) =
+      ∑ i, kernel i i * (Common.thermalOccupation .fermion (fun j => ε j - μ) β i : ℂ) := by
+  rw [bilinearObservable_expectation_eq_two_fields]
+  have h (i j : Mode) :
+      Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β
+        (externalFieldOperator ε 0 (.creation i) * externalFieldOperator ε 0 (.annihilation j)) =
+        Common.freeThermalPairValue .fermion (fun k => ε k - μ) β (.creation i) (.annihilation j) := by
+    change grandCanonicalTimedFieldPairContraction ε β μ ⟨0, .creation i⟩ ⟨0, .annihilation j⟩ = _
+    rw [grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue]
+    simp
+  simp only [h, Common.freeThermalPairValue, mul_ite, mul_zero, Fintype.sum_ite_eq]
 
 end
 end SecondQuantization.Fermionic

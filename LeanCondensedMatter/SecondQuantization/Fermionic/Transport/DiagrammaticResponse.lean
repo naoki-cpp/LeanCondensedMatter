@@ -6,6 +6,9 @@ import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonG
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation
+import LeanCondensedMatter.Transport.FiniteConductivityTable
 
 set_option linter.style.header false
 
@@ -22,6 +25,7 @@ supply interaction-induced source vertices for a general quartic coupling.
 namespace SecondQuantization.Fermionic.Transport
 
 open QuantumTheory QuantumTheory.LinearResponse
+open scoped BigOperators
 
 noncomputable section
 
@@ -192,6 +196,117 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
       ε β μ hβ.le g a c w hw n)
     (congrArg (fun S : PowerSeries ℂ => PowerSeries.coeff n S)
       (PowerSeries.hasFPowerSeriesAt_coeff_iff.mp hh).2)
+
+/-- The zero-coupling one-particle evaluation table for the same Peierls
+vertices, including the Fermi-occupation contact expectation. -/
+def freePeierlsConductivityTable
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ))
+    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) : QuantumTheory.Transport.FiniteConductivityTable Mode :=
+  let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
+  let C := J (-(J K source)) measured
+  ⟨{ energy := ε
+     probability := Common.thermalOccupation .fermion (fun i => ε i - μ) β
+     matrixA := fun i j => b.repr (J K measured (b j)) i
+     matrixB := fun i j => b.repr (J K source (b j)) i },
+    ∑ i, b.repr (C (b i)) i * (Common.thermalOccupation .fermion (fun j => ε j - μ) β i : ℂ)⟩
+
+omit [LinearOrder Mode] in
+/-- Fermi occupations agree throughout an equal-energy block, so the
+regular one-particle Peierls response has no zero-energy pole. This does
+not remove the zero Matsubara covariance or the conductivity's independent
+static contact residual. -/
+theorem freePeierlsConductivityTable_residueAt_zero
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ))
+    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) :
+    (freePeierlsConductivityTable b geometry measured source K ε β μ q hbar).lehmann.residueAt 0 = 0 := by
+  unfold FiniteLehmannTable.residueAt
+  apply Finset.sum_eq_zero
+  intro mn hm
+  have he : ε mn.1 = ε mn.2 := by
+    simpa [freePeierlsConductivityTable, sub_eq_zero] using (Finset.mem_filter.mp hm).2
+  simp [FiniteLehmannTable.transitionNumerator, freePeierlsConductivityTable, Common.thermalOccupation, he]
+
+/-- The zeroth coupling response, on the entire Matsubara grid, is the
+one-particle Lehmann function plus the occupation-weighted contact and the
+free equal-energy covariance at zero index. The latter is a particle-hole
+covariance, not the covariance of a normalized one-particle state. -/
+theorem peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ))
+    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (m : ℤ)
+    (g : Common.QuarticVertexLabel Mode → ℂ) :
+    let T := freePeierlsConductivityTable b geometry measured source K ε β μ q hbar
+    let ν := 2 * Real.pi * (m : ℝ) / β
+    peierlsThermalResponse b geometry measured source K ε β μ q hbar m g 0 =
+      finiteLehmannTableComplexEnergyResponse T.lehmann (Complex.I * (ν : ℂ)) +
+        T.contact + (if m = 0 then (β : ℂ) else 0) *
+          freeBilinearZeroModeCovariance ε β μ T.lehmann.matrixA T.lehmann.matrixB := by
+  let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
+  let a := fun i j => b.repr (J K measured (b j)) i
+  let c := fun i j => b.repr (J K source (b j)) i
+  let d := fun i j => b.repr (J (-(J K source)) measured (b j)) i
+  let ν := 2 * Real.pi * (m : ℝ) / β
+  have h := (analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
+    b geometry measured source K ε β μ q hbar hβ m g 0).2
+  simp only [PowerSeries.coeff_zero_eq_constantCoeff, PowerSeries.constantCoeff_taylorSeries] at h
+  dsimp only at h ⊢
+  rw [h]
+  rw [constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs ε β μ 0 hβ.le g,
+    finiteGibbsExpectation_bilinearObservableInsertion_zero]
+  have hb : (∫ t in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ)) *
+      PowerSeries.constantCoeff (connectedBilinearObservableDysonSeries ε β μ t 0 g a c)) =
+      (∫ t in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ)) *
+        connectedCorrelation
+          (Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β)
+          (bilinearObservableInsertion ε t a) (bilinearObservableInsertion ε 0 c)) := by
+    apply intervalIntegral.integral_congr
+    intro t ht
+    rw [Set.uIcc_of_le hβ.le] at ht
+    dsimp only
+    rw [constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs ε β μ t 0 hβ.le g,
+      ite_eq_right (not_lt_of_ge ht.1)]
+    rfl
+  change (∫ t in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ)) *
+      PowerSeries.constantCoeff (connectedBilinearObservableDysonSeries ε β μ t 0 g a c)) +
+        (∑ i, d i i * (Common.thermalOccupation .fermion (fun j => ε j - μ) β i : ℂ)) = _
+  rw [hb, integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode
+    ε β μ ν (exp_bosonicMatsubaraEnergy_mul_beta β hβ.ne' m) a c]
+  have hn : ν = 0 ↔ m = 0 := by simp [ν, div_eq_zero_iff, Real.pi_ne_zero, hβ.ne']
+  rw [show (if ν = 0 then (β : ℂ) else 0) = (if m = 0 then (β : ℂ) else 0) by simp [hn]]
+  dsimp only [freePeierlsConductivityTable]
+  change _ + _ + _ = _
+  abel
+
+/-- At positive Matsubara energy the zero-coupling Peierls response,
+after the canonical finite-volume electric-field normalization, is
+the ordinary one-particle conductivity table. No Ward subtraction or
+zero-rate limit is imposed. -/
+theorem finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable
+    (volume : QuantumTheory.Transport.PositiveVolume)
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ))
+    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (hhbar : 0 < hbar)
+    (m : ℤ) (hm : 0 < m) (g : Common.QuarticVertexLabel Mode → ℂ) :
+    let ν := 2 * Real.pi * (m : ℝ) / β
+    QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume 0 (ν / hbar)
+      (peierlsThermalResponse b geometry measured source K ε β μ q hbar m g 0) =
+      QuantumTheory.Transport.finiteConductivityTableValue volume hbar 0 (ν / hbar)
+        (freePeierlsConductivityTable b geometry measured source K ε β μ q hbar) := by
+  dsimp only
+  rw [peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
+    b geometry measured source K ε β μ q hbar hβ m g,
+    ite_eq_right hm.ne', zero_mul, add_zero,
+    QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential,
+    QuantumTheory.Transport.finiteConductivityTableValue,
+    finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hhbar.ne',
+    Complex.ofReal_zero, mul_zero, zero_add, ← Complex.ofReal_mul,
+    mul_div_cancel₀ _ hhbar.ne']
 
 /-- At every coupling order, the Taylor coefficient of the finite quenched
 Peierls response is the weighted sum of the integrated connected diagram
