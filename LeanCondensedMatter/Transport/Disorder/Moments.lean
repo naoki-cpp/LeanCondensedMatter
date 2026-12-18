@@ -69,6 +69,32 @@ it is the covariance (no centering is assumed here). -/
 noncomputable def scalarPairMoment {S : Type*} (u : Ω → S → ℝ) (a b : S) : ℂ :=
   ensemble.average (fun ω => (u ω a : ℂ) * (u ω b : ℂ))
 
+/-- A site-diagonal scalar pair moment reduces the canonical second-moment operation to
+a weighted sum of local compressions. Site fibers need not have rank one. -/
+theorem secondMoment_eq_diagonal_site_sum {S : Type*} [Fintype S] [DecidableEq S]
+    (P : S → H →L[ℂ] H) (u : Ω → S → ℝ) (variance : ℝ)
+    (hV : ∀ ω, (ensemble.impurityPotential ω).1 = ∑ a, (u ω a : ℂ) • P a)
+    (hpair : ∀ a b, ensemble.scalarPairMoment u a b = if b = a then (variance : ℂ) else 0)
+    (M : H →L[ℂ] H) :
+    ensemble.secondMoment M = ∑ a, (variance : ℂ) • (P a * M * P a) := by
+  let z := fun (a b : S) (ω : Ω) => (u ω a : ℂ) * u ω b
+  let T := fun a b => P a * M * P b
+  have hv : (fun ω => (ensemble.impurityPotential ω).1 * M * (ensemble.impurityPotential ω).1) =
+      ∑ a, ∑ b, fun ω => z a b ω • T a b := by
+    funext ω
+    simp only [hV, Finset.sum_apply, Finset.sum_mul, Finset.mul_sum, smul_mul_assoc,
+      mul_smul_comm, Finset.smul_sum, smul_smul, T, z]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+    rw [mul_comm]
+  have ha (a b) : ensemble.average (fun ω => z a b ω • T a b) =
+      ensemble.scalarPairMoment u a b • T a b := by
+    simp only [z, scalarPairMoment, average, LinearMap.finiteWeightedAverage,
+      LinearMap.finiteWeightedSum_apply, Finset.sum_smul, smul_smul, smul_eq_mul]
+  rw [secondMoment_eq_average, hv]
+  simp only [map_sum, ha, hpair, ite_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ,
+    ite_true, T]
+
 /-- For scalar local disorder the canonical second-moment map on a rank-one site
 block multiplies it by the scalar pair moment. The vectors can carry extra internal
 degrees of freedom and need not form a complete basis. -/
