@@ -335,6 +335,27 @@ private theorem norm_op_lie_le (V Y : Op) (M B : ℝ)
         (mul_le_mul hB hM (norm_nonneg _) ((norm_nonneg _).trans hB))
     _ = _ := by ring
 
+private theorem norm_average_impurity_lie_le
+    (Y : Ω → Op) (M D : ℝ)
+    (hV : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
+    (hY : ∀ ω, ‖Y ω‖ ≤ D) :
+    ‖ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, Y ω⁆)‖ ≤ 2 * M * D :=
+  LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
+    ensemble.probability_nonneg ensemble.probability_sum _ _
+    (fun ω => norm_op_lie_le _ _ M D (hV ω) (hY ω))
+
+private theorem norm_impurity_source_le
+    (ω : Ω) (X : Op) (Y : Ω → Op) (c : ℂ) (M B D : ℝ)
+    (hV : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
+    (hX : ‖X‖ ≤ B) (hY : ∀ ξ, ‖Y ξ‖ ≤ D) :
+    ‖c • (⁅(ensemble.impurityPotential ω).1, X⁆ -
+      ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, Y ξ⁆))‖ ≤
+      ‖c‖ * (2 * M * B + 2 * M * D) := by
+  rw [norm_smul]
+  exact mul_le_mul_of_nonneg_left
+    ((norm_sub_le _ _).trans (add_le_add (norm_op_lie_le _ _ M B (hV ω) hX)
+      (ensemble.norm_average_impurity_lie_le Y M D hV hY))) (norm_nonneg _)
+
 /-- For a configuration-independent initial operator, unitary evolution bounds
 the microscopic trajectories. The exact disorder fluctuation is first order in
 the uniform impurity norm on every fixed finite time interval. -/
@@ -360,36 +381,19 @@ theorem norm_fluctuation_le_of_common_initial
   let c : ℂ := -(Complex.I / (hbar : ℂ))
   let F : ℝ → Op := fun s => c • (⁅(ensemble.impurityPotential ω).1, X ω s⁆ -
     ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))
-  have hg₀ (ξ : Ω) : ‖g ξ 0‖ = 0 := by
-    dsimp only [g]
-    simp only [hinit, ensemble.average_const, sub_self, norm_zero]
   have hg (ξ : Ω) (s : ℝ) : ‖g ξ s‖ ≤ 2 * B := by
     exact LinearMap.norm_sub_finiteWeightedAverage_le_of_forall
       ensemble.probability ensemble.probability_nonneg ensemble.probability_sum
       (fun ζ => X ζ s) 0 B
       (fun ζ => by simpa only [sub_zero] using htrajectory s ζ) ξ
   have hsource (s : ℝ) : ‖E s (F s)‖ ≤ 6 * ‖c‖ * M * B := by
-    have havg : ‖ensemble.average (fun ξ =>
-        ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆)‖ ≤ 2 * M * (2 * B) :=
-      LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
-        ensemble.probability_nonneg ensemble.probability_sum _ _
-        (fun ξ => norm_op_lie_le _ _ M (2 * B) (hpotential ξ) (hg ξ s))
     rw [show ‖E s (F s)‖ = ‖F s‖ from norm_heisenbergEvolution _ _ _]
-    dsimp only [F]
-    rw [norm_smul]
-    calc
-      _ ≤ ‖c‖ * (‖⁅(ensemble.impurityPotential ω).1, X ω s⁆‖ +
-          ‖ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆)‖) :=
-        mul_le_mul_of_nonneg_left (norm_sub_le _ _) (norm_nonneg _)
-      _ ≤ ‖c‖ * (2 * M * B + 2 * M * (2 * B)) :=
-        mul_le_mul_of_nonneg_left
-          (add_le_add (norm_op_lie_le _ _ M B (hpotential ω)
-            (htrajectory s ω)) havg) (norm_nonneg _)
-      _ = _ := by ring
+    exact (ensemble.norm_impurity_source_le ω (X ω s) (fun ξ => g ξ s) c
+      M B (2 * B) hpotential (htrajectory s ω) (fun ξ => hg ξ s)).trans_eq (by ring)
   have h := ensemble.fluctuation_interactionPicture_eq_initial_add_integral
     hcentered hbar hbar_pos X hX ω 0 t
   change E t (g ω t) = E 0 (g ω 0) + ∫ s in (0 : ℝ)..t, E s (F s) at h
-  have hz : g ω 0 = 0 := norm_eq_zero.mp (hg₀ ω)
+  have hz : g ω 0 = 0 := by simp only [g, hinit, ensemble.average_const, sub_self]
   rw [hz, map_zero, zero_add] at h
   have hint := intervalIntegral.norm_integral_le_of_norm_le_const
     (a := (0 : ℝ)) (b := t) (C := 6 * ‖c‖ * M * B)
@@ -425,16 +429,10 @@ theorem norm_born_remainder_le
   have hM : 0 ≤ M := ensemble.uniformPotentialBound_nonneg M hpotential
   let D : ℝ := 6 * ‖c‖ * M * B * |t|
   have hg (ξ : Ω) (s : ℝ) (hs : s ∈ Set.uIoc 0 t) : ‖g ξ s‖ ≤ D := by
-    have hsAbs : |s| ≤ |t| := by
-      have hmem := Set.uIoc_subset_uIcc hs
-      by_cases ht : 0 ≤ t
-      · rw [Set.uIcc_of_le ht] at hmem
-        rw [abs_of_nonneg hmem.1, abs_of_nonneg ht]
-        exact hmem.2
-      · have ht' : t ≤ 0 := le_of_not_ge ht
-        rw [Set.uIcc_of_ge ht'] at hmem
-        rw [abs_of_nonpos hmem.2, abs_of_nonpos ht']
-        exact neg_le_neg hmem.1
+    have hm : min 0 t ≤ s ∧ s ≤ max 0 t := Set.uIoc_subset_uIcc hs
+    have hsAbs : |s| ≤ |t| :=
+      abs_le.mpr ⟨(le_min (neg_nonpos.mpr (abs_nonneg t)) (neg_abs_le t)).trans hm.1,
+        hm.2.trans (max_le (abs_nonneg t) (le_abs_self t))⟩
     have h := ensemble.norm_fluctuation_le_of_common_initial hcentered hbar hbar_pos
       X hX X₀ hinit M hpotential ξ s
     change ‖g ξ s‖ ≤ _ at h
@@ -447,35 +445,16 @@ theorem norm_born_remainder_le
       ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))
     have hsource (s : ℝ) (hs : s ∈ Set.uIoc 0 t) :
         ‖E s (F s)‖ ≤ 4 * ‖c‖ * M * D := by
-      have havg : ‖ensemble.average (fun ξ =>
-          ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆)‖ ≤ 2 * M * D :=
-        LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
-          ensemble.probability_nonneg ensemble.probability_sum _ _
-          (fun ξ => norm_op_lie_le _ _ M D (hpotential ξ) (hg ξ s hs))
       rw [show ‖E s (F s)‖ = ‖F s‖ from norm_heisenbergEvolution _ _ _]
-      dsimp only [F]
-      rw [norm_smul]
-      calc
-        _ ≤ ‖c‖ * (‖⁅(ensemble.impurityPotential ω).1, g ω s⁆‖ +
-            ‖ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆)‖) :=
-          mul_le_mul_of_nonneg_left (norm_sub_le _ _) (norm_nonneg _)
-        _ ≤ ‖c‖ * (2 * M * D + 2 * M * D) :=
-          mul_le_mul_of_nonneg_left
-            (add_le_add (norm_op_lie_le _ _ M D (hpotential ω)
-              (hg ω s hs)) havg) (norm_nonneg _)
-        _ = _ := by ring
+      exact (ensemble.norm_impurity_source_le ω (g ω s) (fun ξ => g ξ s) c
+        M D D hpotential (hg ω s hs) (fun ξ => hg ξ s hs)).trans_eq (by ring)
     change ‖E (-t) (∫ s in (0 : ℝ)..t, E s (F s))‖ ≤ _
     rw [show ‖E (-t) (∫ s in (0 : ℝ)..t, E s (F s))‖ =
       ‖∫ s in (0 : ℝ)..t, E s (F s)‖ from norm_heisenbergEvolution _ _ _]
     simpa only [sub_zero] using intervalIntegral.norm_integral_le_of_norm_le_const
       (a := (0 : ℝ)) (b := t) (C := 4 * ‖c‖ * M * D)
       (f := fun s => E s (F s)) hsource
-  have havg : ‖ensemble.average (fun ω =>
-      ⁅(ensemble.impurityPotential ω).1, remainder ω⁆)‖ ≤
-        2 * M * ((4 * ‖c‖ * M * D) * |t|) :=
-    LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
-      ensemble.probability_nonneg ensemble.probability_sum _ _
-      (fun ω => norm_op_lie_le _ _ M _ (hpotential ω) (hrem ω))
+  have havg := ensemble.norm_average_impurity_lie_le remainder M _ hpotential hrem
   rw [norm_smul]
   calc
     _ ≤ ‖c‖ * (2 * M * ((4 * ‖c‖ * M * D) * |t|)) :=
@@ -922,11 +901,8 @@ theorem norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le
       simp [Complex.norm_exp, -neg_mul,
         integral_mul_const, integral_exp_mul_Ioi (neg_lt_zero.mpr hη)]
     exact he.le.trans (mul_le_mul_of_nonneg_left (hpotential ω) (by positivity))
-  have havg : ‖ensemble.average (fun ω => ⁅V ω, ⁅W ω, X - A⁆⁆)‖ ≤
-      2 * M * (2 * ((1 / η) * M) * ‖X - A‖) :=
-    LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
-      ensemble.probability_nonneg ensemble.probability_sum _ _ (fun ω =>
-        norm_op_lie_le _ _ _ _ (hpotential ω) (norm_op_lie_le _ _ _ _ (hw ω) le_rfl))
+  have havg := ensemble.norm_average_impurity_lie_le (fun ω => ⁅W ω, X - A⁆) M
+    (2 * (1 / η * M) * ‖X - A‖) hpotential (fun ω => norm_op_lie_le _ _ _ _ (hw ω) le_rfl)
   let K := ensemble.regularizedBornCollisionIntegral hbar hbar_pos η
   rw [← sub_neg_eq_add, ← ensemble.inner_regularizedBornCollisionIntegral_diag
     hbar hbar_pos η hη b energy heigen A occupation hdiag m, ← inner_sub_right]
@@ -1222,11 +1198,7 @@ theorem norm_average_sub_free_backward_le
       simpa only [g, m, D, c, norm_neg, abs_of_nonneg hu₀] using
         ensemble.norm_fluctuation_le_of_common_initial hcentered hbar hbar_pos
           X hX X₀ hinit M hpotential ξ u
-    have havg : ‖ensemble.average (fun ξ =>
-        ⁅(ensemble.impurityPotential ξ).1, g ξ u⁆)‖ ≤ 2 * M * D :=
-      LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
-        ensemble.probability_nonneg ensemble.probability_sum _ _
-        (fun ξ => norm_op_lie_le _ _ M D (hpotential ξ) (hg ξ))
+    have havg := ensemble.norm_average_impurity_lie_le (fun ξ => g ξ u) M D hpotential hg
     rw [show ‖E u (F u)‖ = ‖F u‖ from norm_heisenbergEvolution _ _ _]
     dsimp only [F]
     rw [norm_smul]
