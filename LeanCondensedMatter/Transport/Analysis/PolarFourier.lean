@@ -46,16 +46,7 @@ theorem finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics
         (fun p θ => (coefficients p).eval θ) (polarPoint2D radius angle) =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
-          (p : ℂ) *
-            (polarFourierZerothAngularKernel (p * radius / hbar) * (coefficients p).constant +
-              polarFourierFirstCosineAngularKernel (p * radius / hbar) *
-                (((Real.cos angle : ℝ) : ℂ) * (coefficients p).firstCosine +
-                  ((Real.sin angle : ℝ) : ℂ) * (coefficients p).firstSine) +
-              polarFourierSecondCosineAngularKernel (p * radius / hbar) *
-                (((((Real.cos angle : ℝ) : ℂ) ^ 2) -
-                    (((Real.sin angle : ℝ) : ℂ) ^ 2)) * (coefficients p).secondCosine +
-                  (((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ)) *
-                    (coefficients p).secondMixed)) := by
+          (p : ℂ) * polarFourierHarmonicKernel (coefficients p) (p * radius / hbar) angle := by
   unfold finiteCutoffMomentumPolarInverseFourier
   apply congrArg (((momentumMeasurePrefactor hbar : ℝ) : ℂ) * ·)
   apply intervalIntegral.integral_congr

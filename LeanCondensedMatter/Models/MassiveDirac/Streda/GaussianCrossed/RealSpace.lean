@@ -407,16 +407,8 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEnt
   let retarded := finiteCutoffContinuumBornDysonRadialPauliData
     .retarded v m p probeEnergy broadening disorderStrength hbar pMax
   let harmonics := polarPauliInPlaneHarmonics advanced.scalar advanced.x advanced.z retarded.scalar retarded.x retarded.z coefficients
-  (p : ℂ) *
-    (polarFourierZerothAngularKernel (p * radius / hbar) * harmonics.constant i j +
-      polarFourierFirstCosineAngularKernel (p * radius / hbar) *
-        ((((Real.cos angle : ℝ) : ℂ)) * harmonics.firstCosine i j +
-          (((Real.sin angle : ℝ) : ℂ)) * harmonics.firstSine i j) +
-      polarFourierSecondCosineAngularKernel (p * radius / hbar) *
-        ((((((Real.cos angle : ℝ) : ℂ) ^ 2) -
-            (((Real.sin angle : ℝ) : ℂ) ^ 2))) * harmonics.secondCosine i j +
-          (((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ)) *
-            harmonics.secondMixed i j))
+  (p : ℂ) * polarFourierHarmonicKernel
+    (harmonics.map (Matrix.entryLinearMap ℂ ℂ i j)) (p * radius / hbar) angle
 
 /-- The full-angle `K0/K1/K2` crossed-current Fourier integrand is
 the spinor conjugate of the corresponding rotated Cartesian source at
@@ -454,7 +446,8 @@ private theorem gaussianCrossedAngularCurrentEntryKernel_sourceRotation
         1 - (((Real.sin angle : ℝ) : ℂ) ^ 2) := by
     exact_mod_cast Real.cos_sq' angle
   simp only [finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel,
-    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel]
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
+    polarFourierHarmonicKernel, AngularHarmonicCoefficients.map, Matrix.entryLinearMap_apply]
   generalize finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
     v m probeEnergy broadening disorderStrength hbar pMax = factor
   generalize finiteCutoffContinuumBornDysonRadialPauliData
@@ -596,6 +589,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radia
   intro p _
   simp [finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel,
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
+    polarFourierHarmonicKernel, AngularHarmonicCoefficients.map, Matrix.entryLinearMap_apply,
     Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, mul_add]
 
 /-- The exact finite-cutoff Gaussian-crossed real-space current is covariant

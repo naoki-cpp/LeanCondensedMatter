@@ -393,22 +393,24 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients
       simp [polarFourierZerothAngularKernel, polarFourierFirstCosineAngularKernel,
         polarFourierSecondCosineAngularKernel]
 
+/-- Dimensionless angular contribution of harmonics through order two at a
+relative polar angle. The radial Jacobian and momentum measure are separate. -/
+noncomputable def polarFourierHarmonicKernel
+    (coefficients : AngularHarmonicCoefficients ℂ) (z angle : ℝ) : ℂ :=
+  let c : ℂ := Real.cos angle
+  let s : ℂ := Real.sin angle
+  polarFourierZerothAngularKernel z * coefficients.constant +
+    polarFourierFirstCosineAngularKernel z * (c * coefficients.firstCosine + s * coefficients.firstSine) +
+    polarFourierSecondCosineAngularKernel z *
+      ((c ^ 2 - s ^ 2) * coefficients.secondCosine + (c * s) * coefficients.secondMixed)
+
 /-- Phase-weighted full-angle reduction of canonical harmonic coefficients at an arbitrary
 real-space polar angle. -/
 theorem integral_polarFourierRadialPhase_harmonicCoefficients_shifted
     (coefficients : AngularHarmonicCoefficients ℂ) (z p angle : ℝ) :
     (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
       ((p : ℂ) * polarFourierRadialPhase z (θ - angle)) * coefficients.eval θ) =
-      (p : ℂ) *
-        (polarFourierZerothAngularKernel z * coefficients.constant +
-          polarFourierFirstCosineAngularKernel z *
-            (((Real.cos angle : ℝ) : ℂ) * coefficients.firstCosine +
-              ((Real.sin angle : ℝ) : ℂ) * coefficients.firstSine) +
-          polarFourierSecondCosineAngularKernel z *
-            (((((Real.cos angle : ℝ) : ℂ) ^ 2) -
-                (((Real.sin angle : ℝ) : ℂ) ^ 2)) * coefficients.secondCosine +
-              (((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ)) *
-                coefficients.secondMixed)) := by
+      (p : ℂ) * polarFourierHarmonicKernel coefficients z angle := by
   let f : ℝ → ℂ := fun α =>
     ((p : ℂ) * polarFourierRadialPhase z α) * coefficients.eval (α + angle)
   have hf : Function.Periodic f (2 * Real.pi) := by
@@ -453,7 +455,7 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients_shifted
       push_cast
       ring
     _ = _ := by
-      simpa only [shifted] using
+      simpa only [shifted, polarFourierHarmonicKernel] using
         integral_polarFourierRadialPhase_harmonicCoefficients shifted z p
 
 /-- Angular integration by parts: the first Fourier harmonic is constrained by the
