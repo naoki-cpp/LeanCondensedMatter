@@ -37,11 +37,8 @@ theorem hasDerivAt_resolvent_spectralParameterOfRegulator_energy
       (fun x : ℝ => resolvent hamiltonian (spectralParameterOfRegulator x regulator))
       (-(resolvent hamiltonian (spectralParameterOfRegulator energy regulator)) ^ 2)
       energy := by
-  have hz : spectralParameterOfRegulator energy regulator ∈ resolventSet ℂ hamiltonian :=
-    spectrum.notMem_iff.mp
-      (QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
-        hamiltonian hself (spectralParameterOfRegulator energy regulator)
-        (by rw [spectralParameterOfRegulator_im]; exact hregulator))
+  have hz := spectrum.notMem_iff.mp
+    (spectralParameterOfRegulator_not_mem_spectrum hamiltonian hself energy regulator hregulator)
   have hpath : HasDerivAt (fun x : ℝ => spectralParameterOfRegulator x regulator)
       (1 : ℂ) energy := by
     simpa only [spectralParameterOfRegulator, Complex.ofRealCLM_apply, Complex.ofReal_one] using
