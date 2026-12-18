@@ -18,7 +18,7 @@ weak-disorder limit.
 
 namespace QuantumTheory.Models.MassiveDirac
 
-open QuantumTheory.Transport QuantumTheory.Transport.FiniteSiteFourier Filter
+open QuantumTheory.Transport QuantumTheory.Transport.FiniteSiteFourier ContinuousLinearMap Filter
 open scoped BigOperators Topology
 
 noncomputable section
@@ -32,6 +32,15 @@ private theorem gaussianCrossed_smul_blocks {D : Type*} [Neg D]
   cases d <;> simp only [gaussianCrossedTraceKernel, smul_mul_assoc, mul_smul_comm,
     smul_smul, Matrix.trace_smul, smul_eq_mul, map_mul, Complex.conj_ofReal, mul_add]
   all_goals ring
+
+private theorem star_fourierMultiplier {K : Type*} [Fintype K] [DecidableEq K]
+    (B : K → Matrix (Fin 2) (Fin 2) ℂ) :
+    star (multiplier B) = multiplier (fun k => (B k).conjTranspose) := by
+  change star (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin 2 × K) (Matrix.blockDiagonal B)) =
+    Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin 2 × K) _
+  rw [← map_star]
+  exact congrArg (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin 2 × K))
+    (Matrix.blockDiagonal_conjTranspose B)
 
 /-- Per-area opposite-site fourth-order contraction with the two endpoint words
 subtracted explicitly. The finite kernels are computed from the supplied
@@ -65,7 +74,29 @@ theorem finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect
             finiteSiteGaussianCrossedBlockDefect d v m μ η g hbar pMax
               (phys (kernel R)) (phys (kernel A)) (fun i => phys (J i)) (lift s)) := by
   intro A P J phys
-  rw [crossing_eq_endpoints_add_displacement_sum X R Y hX hY, add_sub_cancel_left]
+  have hP (s : AddChar K ℂ) : IsSelfAdjoint (P s) := by
+    change IsSelfAdjoint ((embedding (ι := Fin 2) s).comp (embedding s).adjoint)
+    rw [IsSelfAdjoint, star_eq_adjoint, adjoint_comp, adjoint_adjoint]
+  have hXX : IsSelfAdjoint (multiplier X) :=
+    (star_fourierMultiplier X).trans (congrArg multiplier (funext hX))
+  have hYY : IsSelfAdjoint (multiplier Y) :=
+    (star_fourierMultiplier Y).trans (congrArg multiplier (funext hY))
+  have hx (s t : AddChar K ℂ) :
+      siteMatrixBlock embedding (fun u => (embedding u).adjoint)
+        (multiplier A * multiplier X * multiplier R) s t = J 0 (s - t) := by
+    rw [← map_mul multiplier, ← map_mul multiplier]
+    exact siteMatrixBlock_multiplier (A * X * R) s t
+  have hy (s t : AddChar K ℂ) :
+      siteMatrixBlock embedding (fun u => (embedding u).adjoint)
+        (multiplier R * multiplier Y * multiplier A) s t = J 1 (s - t) := by
+    rw [← map_mul multiplier, ← map_mul multiplier]
+    exact siteMatrixBlock_multiplier (R * Y * A) s t
+  rw [quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
+      (embedding (K := K) (ι := Fin 2)) (fun s => (embedding s).adjoint)
+      hP (multiplier X) (multiplier R) (multiplier Y) (multiplier A)
+      hXX hYY (star_fourierMultiplier R) (· - ·) (fun s t => (neg_sub s t).symm)
+      (kernel R) (kernel A) J (siteMatrixBlock_multiplier R) (siteMatrixBlock_multiplier A) hx hy,
+    add_sub_cancel_left]
   have ha' : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha
   have hphys (F : AddChar K ℂ → Matrix (Fin 2) (Fin 2) ℂ) (s : AddChar K ℂ) :
       (a : ℂ) • phys F (lift s) = F s := by
@@ -81,11 +112,12 @@ theorem finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect
       ← gaussianCrossed_smul_blocks]
     cases d <;> simp only [gaussianCrossedTraceKernel, ← hneg, hphys]
   simp_rw [hmodel]
-  simp only [sum_gaussianCrossedDiagram, ← mul_add, ← Finset.mul_sum]
-  push_cast
-  have hn : (Fintype.card (AddChar K ℂ) : ℂ) ≠ 0 := by
-    exact_mod_cast Fintype.card_ne_zero
-  field_simp
+  simpa only [sum_gaussianCrossedDiagram, mul_add] using
+    finiteSiteCrossed_whiteNoise_tracePerArea (fun s t : AddChar K ℂ => s - t)
+      (fun s => (Equiv.subLeft s).bijective) g a ha (fun s => ∑ d : GaussianCrossedDiagram,
+        finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel d v m μ η g hbar pMax (lift s) +
+          finiteSiteGaussianCrossedBlockDefect d v m μ η g hbar pMax
+            (phys (kernel R)) (phys (kernel A)) (fun i => phys (J i)) (lift s))
 
 
 /-- With cutoff, width, and displacement fixed, Cartesian momentum quadrature
