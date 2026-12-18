@@ -1039,6 +1039,55 @@ theorem tendsto_disorderInv_smul_zeroMomentumNumerator_jump
   rw [eqB] at h
   exact h (hU.mem_nhds hx)
 
+private theorem green_current_eq_normSq_inv_smul
+    (v m E η W hbar P p θ : ℝ) (s : SpectralSide) (V : Matrix2) (hη : η ≠ 0) :
+    let G := fun t => finiteCutoffContinuumBornDysonGreenMatrix t v m
+      (p * Real.cos θ) (p * Real.sin θ) E η W hbar P
+    let N := fun t => finiteCutoffBornDysonZeroMomentumNumerator t v m E η W hbar P
+    let D := fun t => finiteCutoffContinuumBornDysonDenominator t v m p 0 E η W hbar P
+    let S := momentumSpinorPart v p θ
+    G s * V * G s.opposite =
+      ((Complex.normSq (D .retarded) : ℂ))⁻¹ • ((N s + S) * V * (N s.opposite + S)) := by
+  intro G N D S
+  have hstar : star (D .retarded) = D .advanced :=
+    star_finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P hη
+  have hw : (D .retarded)⁻¹ * (D .advanced)⁻¹ = ((Complex.normSq (D .retarded) : ℂ))⁻¹ := by
+    rw [← hstar, ← mul_inv]
+    exact congrArg Inv.inv (Complex.mul_conj _)
+  have hs : (D s.opposite)⁻¹ * (D s)⁻¹ = ((Complex.normSq (D .retarded) : ℂ))⁻¹ := by
+    cases s with
+    | retarded => exact (mul_comm _ _).trans hw
+    | advanced => exact hw
+  dsimp only [G]
+  rw [greenMatrix_eq_split_numerator, greenMatrix_eq_split_numerator]
+  simp only [smul_mul_assoc, mul_smul_comm, smul_smul]
+  change ((D s.opposite)⁻¹ * (D s)⁻¹) • ((N s + S) * V * (N s.opposite + S)) = _
+  rw [hs]
+
+private theorem norm_scaled_current_entry
+    (N : SpectralSide → Matrix2) (s : SpectralSide) (V S : Matrix2) (d c : ℝ)
+    (i j : Fin 2) (hd : 0 ≤ d) (hS : ‖S‖ ≤ c) :
+    ‖(((d : ℂ)⁻¹ • ((N s + S) * V * (N s.opposite + S))) : Matrix2) i j‖ ≤
+      ((‖N .retarded‖ + c) * ‖V‖ * (‖N .advanced‖ + c)) / d := by
+  simp only [Matrix.smul_apply, smul_eq_mul, norm_mul, norm_inv, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_nonneg hd]
+  rw [div_eq_inv_mul]
+  apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr hd)
+  have hn (t : SpectralSide) : ‖N t + S‖ ≤ ‖N t‖ + c :=
+    (norm_add_le _ _).trans (add_le_add_left hS _)
+  have h : ‖(N s + S) * V * (N s.opposite + S)‖ ≤
+      (‖N s‖ + c) * ‖V‖ * (‖N s.opposite‖ + c) := calc
+    _ ≤ ‖N s + S‖ * ‖V‖ * ‖N s.opposite + S‖ :=
+      (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
+    _ ≤ _ := mul_le_mul (mul_le_mul_of_nonneg_right (hn s) (norm_nonneg _)) (hn s.opposite)
+      (norm_nonneg _) (mul_nonneg ((norm_nonneg _).trans (hn s)) (norm_nonneg _))
+  apply (Matrix.norm_apply_le_linfty_opNorm _ i j).trans
+  cases s with
+  | retarded => exact h
+  | advanced =>
+    exact h.trans_eq (show (‖N .advanced‖ + c) * ‖V‖ * (‖N .retarded‖ + c) =
+      (‖N .retarded‖ + c) * ‖V‖ * (‖N .advanced‖ + c) by ring)
+
 private theorem norm_weightedFourier_current_le_shellMass
     (v m E η W hbar P : ℝ) (s : SpectralSide) (V : Matrix2) (r : Fin 2 → ℝ) (i j : Fin 2)
     (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
@@ -1053,43 +1102,10 @@ private theorem norm_weightedFourier_current_le_shellMass
   intro G N c
   apply norm_weightedFourier_le_shellMass _ _ _ _ _ _ _ _ _ _ hη hW hP
   intro p hp θ
-  let D := fun t => finiteCutoffContinuumBornDysonDenominator t v m p 0 E η W hbar P
-  let S := momentumSpinorPart v p θ
-  have hstar : star (D .retarded) = D .advanced :=
-    star_finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P hη
-  have hw : (D .retarded)⁻¹ * (D .advanced)⁻¹ = ((Complex.normSq (D .retarded) : ℂ))⁻¹ := by
-    rw [← hstar, ← mul_inv]
-    exact congrArg Inv.inv (Complex.mul_conj _)
-  have hprod : G s p θ * V * G s.opposite p θ =
-      ((Complex.normSq (D .retarded) : ℂ))⁻¹ •
-        ((N s + S) * V * (N s.opposite + S)) := by
-    dsimp only [G]
-    simp only [greenMatrix_eq_split_numerator, smul_mul_assoc, mul_smul_comm, smul_smul]
-    change ((D s.opposite)⁻¹ * (D s)⁻¹) • ((N s + S) * V * (N s.opposite + S)) = _
-    have hs : (D s.opposite)⁻¹ * (D s)⁻¹ = ((Complex.normSq (D .retarded) : ℂ))⁻¹ := by
-      cases s with
-      | retarded => exact (mul_comm _ _).trans hw
-      | advanced => exact hw
-    rw [hs]
-  rw [hprod]
-  simp only [Matrix.smul_apply, smul_eq_mul, norm_mul, norm_inv, Complex.norm_real,
-    Real.norm_eq_abs, abs_of_nonneg (Complex.normSq_nonneg _)]
-  rw [div_eq_inv_mul]
-  apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr (Complex.normSq_nonneg _))
-  have hn (t : SpectralSide) : ‖N t + S‖ ≤ ‖N t‖ + c :=
-    (norm_add_le _ _).trans (add_le_add_left (momentumSpinorPart_norm_le v p θ P hp) _)
-  have h : ‖(N s + S) * V * (N s.opposite + S)‖ ≤
-      (‖N s‖ + c) * ‖V‖ * (‖N s.opposite‖ + c) := calc
-    _ ≤ ‖N s + S‖ * ‖V‖ * ‖N s.opposite + S‖ :=
-      (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
-    _ ≤ _ := mul_le_mul (mul_le_mul_of_nonneg_right (hn s) (norm_nonneg _)) (hn s.opposite)
-      (norm_nonneg _) (mul_nonneg ((norm_nonneg _).trans (hn s)) (norm_nonneg _))
-  apply (Matrix.norm_apply_le_linfty_opNorm _ i j).trans
-  cases s with
-  | retarded => exact h
-  | advanced =>
-    exact h.trans_eq (show (‖N .advanced‖ + c) * ‖V‖ * (‖N .retarded‖ + c) =
-      (‖N .retarded‖ + c) * ‖V‖ * (‖N .advanced‖ + c) by ring)
+  rw [show G s p θ * V * G s.opposite p θ = _ from
+    green_current_eq_normSq_inv_smul v m E η W hbar P p θ s V hη]
+  exact norm_scaled_current_entry N s V (momentumSpinorPart v p θ) _ c i j
+    (Complex.normSq_nonneg _) (momentumSpinorPart_norm_le v p θ P hp)
 
 /-- On the whole displacement plane, both disorder-normalized, diagonally dressed
 current orientations are uniformly bounded, and the *unweighted* orientation error is
