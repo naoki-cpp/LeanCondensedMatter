@@ -299,8 +299,10 @@ or a rule for unequal slot representations.
 
 ## Static response and regularization boundary
 
-`finiteConductivityTableValue_eq_subtractedLehmann` and its eigenbasis
-specialization separate three contributions for `η > 0`. The regular
+`finiteConductivityTableValue_eq_subtractedLehmann` separates three contributions for
+`η > 0`. For an operator response, first rewrite with
+`infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable` and then apply the scalar
+decomposition to the resulting eigenbasis table. The regular
 Kubo–Greenwood term pairs an unshifted gap with a shifted gap. Before
 electric-field normalization, the other two terms are:
 

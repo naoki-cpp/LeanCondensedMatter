@@ -70,9 +70,7 @@ theorem finiteConductivityTableValue_eq_subtractedLehmann
     (hhbar : 0 < hbar) (hη : 0 < η) :
     finiteConductivityTableValue volume hbar ω η table =
       (∑ mn : ι × ι,
-        Complex.I * (hbar : ℂ) *
-          ((table.lehmann.probability mn.2 - table.lehmann.probability mn.1 : ℝ) : ℂ) *
-          table.lehmann.matrixA mn.1 mn.2 * table.lehmann.matrixB mn.2 mn.1 /
+        Complex.I * (hbar : ℂ) * table.lehmann.transitionNumerator mn.1 mn.2 /
           ((((table.lehmann.energy mn.1 - table.lehmann.energy mn.2 : ℝ) : ℂ)) *
             (((table.lehmann.energy mn.1 - table.lehmann.energy mn.2 : ℝ) : ℂ) +
               (hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))))) /
@@ -88,7 +86,6 @@ theorem finiteConductivityTableValue_eq_subtractedLehmann
     ← adiabaticElectricFieldFactor, add_assoc, add_assoc, add_mul,
     finiteVolumeConductivityNormalization,
     ← div_eq_mul_inv, mul_comm (adiabaticElectricFieldFactor ω η), mul_div_mul_right _ _ hq]
-  simp only [FiniteLehmannTable.transitionNumerator, mul_assoc]
 
 /-- Real regular interband DC spectral coefficient, with the physical volume
 and current-vertex normalization. Equal-energy pairs contribute zero by
@@ -134,9 +131,7 @@ theorem tendsto_finiteConductivityTableValue_re_zero_rate
   unfold finiteLehmannDCSpectralCoefficient
   let T := table.lehmann
   let d (mn : ι × ι) := T.energy mn.1 - T.energy mn.2
-  let N (mn : ι × ι) := Complex.I * (hbar : ℂ) *
-    ((T.probability mn.2 - T.probability mn.1 : ℝ) : ℂ) *
-    T.matrixA mn.1 mn.2 * T.matrixB mn.2 mn.1
+  let N (mn : ι × ι) := Complex.I * (hbar : ℂ) * T.transitionNumerator mn.1 mn.2
   have hlim : Tendsto (fun η : ℝ => ∑ mn : ι × ι,
       N mn / ((d mn : ℂ) * ((d mn : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)))))
       (nhdsWithin 0 (Set.Ioi 0)) (nhds (∑ mn, N mn / (d mn : ℂ) ^ 2)) := by
@@ -158,7 +153,7 @@ theorem tendsto_finiteConductivityTableValue_re_zero_rate
     rw [← Complex.ofReal_pow]
     change (N mn / ((d mn ^ 2 : ℝ) : ℂ)).re / volume.volume = _
     rw [Complex.div_ofReal_re]
-    simp only [N, Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+    simp only [N, FiniteLehmannTable.transitionNumerator, Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
       Complex.I_re, Complex.I_im]
     ring
   rw [heq] at hreal
