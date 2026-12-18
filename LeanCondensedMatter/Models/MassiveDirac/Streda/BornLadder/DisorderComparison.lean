@@ -150,16 +150,33 @@ private def currentColumn (source : Fin 2) (e v : ℝ) :
     InPlaneCoefficientVector →ₗ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) where
   toFun z := inPlaneCurrentOperator e v ((inPlaneIsotropicMatrix z).transpose source)
   map_add' x y := by
-    fin_cases source <;>
-      simp only [inPlaneCurrentOperator, Matrix.transpose_apply, inPlaneIsotropicMatrix_apply_x_x,
-        inPlaneIsotropicMatrix_apply_y_x, inPlaneIsotropicMatrix_apply_x_y,
-        inPlaneIsotropicMatrix_apply_y_y, Pi.add_apply, neg_add_rev, add_smul] <;> abel
+    let jx := currentOperator 0 e v
+    let jy := currentOperator 1 e v
+    fin_cases source
+    · change (x 0 + y 0) • jx + (x 1 + y 1) • jy =
+        (x 0 • jx + x 1 • jy) + (y 0 • jx + y 1 • jy)
+      simp only [add_smul]
+      abel
+    · change (-(x 1 + y 1)) • jx + (x 0 + y 0) • jy =
+        ((-x 1) • jx + x 0 • jy) + ((-y 1) • jx + y 0 • jy)
+      simp only [neg_add_rev, add_smul]
+      abel
   map_smul' k x := by
-    fin_cases source <;>
-      simp only [inPlaneCurrentOperator, Matrix.transpose_apply, inPlaneIsotropicMatrix_apply_x_x,
-        inPlaneIsotropicMatrix_apply_y_x, inPlaneIsotropicMatrix_apply_x_y,
-        inPlaneIsotropicMatrix_apply_y_y, Pi.smul_apply, smul_eq_mul, ← mul_neg,
-        mul_smul, smul_add, RingHom.id_apply]
+    let jx := currentOperator 0 e v
+    let jy := currentOperator 1 e v
+    fin_cases source
+    · change (k * x 0) • jx + (k * x 1) • jy = k • (x 0 • jx + x 1 • jy)
+      rw [smul_add, mul_smul, mul_smul]
+    · change (-(k * x 1)) • jx + (k * x 0) • jy = k • ((-x 1) • jx + x 0 • jy)
+      rw [← mul_neg, smul_add, mul_smul, mul_smul]
+
+private theorem currentColumn_bare (source : Fin 2) (e v : ℝ) :
+    currentColumn source e v inPlaneLadderBareXSource = currentOperator source e v := by
+  fin_cases source
+  · change (1 : ℂ) • _ + (0 : ℂ) • _ = _
+    rw [one_smul, zero_smul, add_zero]
+  · change (-(0 : ℂ)) • _ + (1 : ℂ) • _ = _
+    rw [neg_zero, zero_smul, one_smul, zero_add]
 
 /-- Two impurities on each branch of the fixed-regulator trace: the adjacent and nested site
 pairings compared to the actual Born–Dyson propagators and the two-component dressed source.
@@ -236,10 +253,7 @@ theorem two_two_site_pairings_eq_bornDyson_terms_with_residuals
     abel
   have hadd (x y : InPlaneCoefficientVector) : J (x + y) = J x + J y :=
     (currentColumn source e v).map_add _ _
-  have hb : J b = Y := by
-    fin_cases source <;>
-      simp [J, b, Y, Matrix.transpose_apply, inPlaneLadderBareXSource, inPlaneCoefficientVector,
-        inPlaneCurrentOperator]
+  have hb : J b = Y := currentColumn_bare source e v
   have hc : c = b + K c := inPlaneLadderSolvedVector_fixedPoint r hdet
   have h₀ := congrArg J hc
   have h₁ := congrArg (fun z => J (K z)) hc
@@ -252,6 +266,47 @@ theorem two_two_site_pairings_eq_bornDyson_terms_with_residuals
     abel
   rw [hB, hB, hsource]
   exact ensemble.two_two_noncrossing_site_pairings_eq_born_and_ladder P u variance hV hpair X R Y A
+
+private theorem norm_resummed_sub_column_le
+    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [CompleteSpace V]
+    (j : InPlaneCoefficientVector →ₗ[ℂ] V) (r : InPlaneCoefficientVector)
+    (hdet : inPlaneLadderDeterminant r ≠ 0) (L : V →L[ℂ] V) (hsmall : ‖L‖ < 1) :
+    let c := inPlaneLadderSolvedVector r
+    let d : InPlaneCoefficientVector →ₗ[ℂ] V := j.comp (inPlaneLadderCLM r).toLinearMap -
+      L.toLinearMap.comp j
+    ‖resummedLadderVertex L (isUnit_one_sub_of_norm_lt_one hsmall) (j inPlaneLadderBareXSource) -
+      j c‖ ≤ (‖c 0‖ * ‖d (inPlaneCoefficientVector 1 0)‖ +
+        ‖c 1‖ * ‖d (inPlaneCoefficientVector 0 1)‖) / (1 - ‖L‖) := by
+  intro c d
+  let b := inPlaneLadderBareXSource
+  let t := inPlaneCoefficientVector 0 1
+  let K := inPlaneLadderCLM r
+  let Y := j b
+  let U := resummedLadderVertex L (isUnit_one_sub_of_norm_lt_one hsmall) Y
+  have hdec : c = c 0 • b + c 1 • t := by
+    funext i
+    fin_cases i <;> simp [b, t, inPlaneLadderBareXSource, inPlaneCoefficientVector]
+  have hgap : ‖d c‖ ≤ ‖c 0‖ * ‖d b‖ + ‖c 1‖ * ‖d t‖ := by
+    calc
+      ‖d c‖ = ‖c 0 • d b + c 1 • d t‖ := congrArg norm
+        ((congrArg d hdec).trans (by rw [map_add, map_smul, map_smul]))
+      _ ≤ _ := by simpa only [norm_smul] using norm_add_le (c 0 • d b) (c 1 • d t)
+  have hc : j c = Y + j (K c) := by
+    have h := congrArg j (inPlaneLadderSolvedVector_fixedPoint r hdet)
+    exact h.trans (j.map_add _ _)
+  have hU : U = Y + L U := resummedLadderVertex_fixedPoint _ _ _
+  have hdiff : U - j c = L (U - j c) - d c := by
+    change U - j c = L (U - j c) - (j (K c) - L (j c))
+    rw [map_sub]
+    calc
+      U - j c = (Y + L U) - (Y + j (K c)) := congrArg₂ (· - ·) hU hc
+      _ = _ := by abel
+  have hnorm : ‖U - j c‖ ≤ ‖L‖ * ‖U - j c‖ + ‖d c‖ :=
+    (congrArg norm hdiff).le.trans ((norm_sub_le _ _).trans
+      (add_le_add_right (L.le_opNorm _) _))
+  change ‖U - j c‖ ≤ (‖c 0‖ * ‖d b‖ + ‖c 1‖ * ‖d t‖) / (1 - ‖L‖)
+  apply (le_div_iff₀ (sub_pos.mpr hsmall)).2
+  linarith only [hnorm, hgap]
 
 /-- All-rung stability against the two *bare-column* mismatches. The finite rung uses the
 ensemble's actual second moment and its free retarded and advanced propagators; the model
@@ -278,41 +333,9 @@ theorem norm_resummedFreeLadder_sub_bornDysonDressedSource_le_column_gaps
         (‖c 0‖ * ‖gap (inPlaneCoefficientVector 1 0)‖ +
           ‖c 1‖ * ‖gap (inPlaneCoefficientVector 0 1)‖) / (1 - ‖L‖) := by
   intro R A L r K J gap c hsmall
-  let b := inPlaneCoefficientVector 1 0
-  let t := inPlaneCoefficientVector 0 1
-  let Y := currentOperator source e v
-  let U := resummedLadderVertex L (isUnit_one_sub_of_norm_lt_one hsmall) Y
-  let j := currentColumn source e v
-  let d : InPlaneCoefficientVector →ₗ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) :=
-    j.comp K.toLinearMap - L.toLinearMap.comp j
-  have hb : j b = Y := by
-    fin_cases source <;> simp [j, currentColumn, b, Y, Matrix.transpose_apply,
-      inPlaneCurrentOperator, inPlaneCoefficientVector]
-  have hdec : c = c 0 • b + c 1 • t := by
-    funext i
-    fin_cases i <;> simp [b, t, inPlaneCoefficientVector]
-  have hgap : ‖d c‖ ≤ ‖c 0‖ * ‖d b‖ + ‖c 1‖ * ‖d t‖ := by
-    calc
-      ‖d c‖ = ‖c 0 • d b + c 1 • d t‖ := congrArg norm
-        ((congrArg d hdec).trans (by rw [map_add, map_smul, map_smul]))
-      _ ≤ _ := by simpa only [norm_smul] using norm_add_le (c 0 • d b) (c 1 • d t)
-  have hc : j c = Y + j (K c) := by
-    have h := congrArg j (inPlaneLadderSolvedVector_fixedPoint r hdet)
-    exact h.trans ((j.map_add _ _).trans (congrArg (· + j (K c)) hb))
-  have hU : U = Y + L U := resummedLadderVertex_fixedPoint _ _ _
-  have hdiff : U - j c = L (U - j c) - d c := by
-    change U - j c = L (U - j c) - (j (K c) - L (j c))
-    rw [map_sub]
-    calc
-      U - j c = (Y + L U) - (Y + j (K c)) := congrArg₂ (· - ·) hU hc
-      _ = _ := by abel
-  have hnorm : ‖U - j c‖ ≤ ‖L‖ * ‖U - j c‖ + ‖d c‖ :=
-    (congrArg norm hdiff).le.trans ((norm_sub_le _ _).trans
-      (add_le_add_right (L.le_opNorm _) _))
-  change ‖U - j c‖ ≤ (‖c 0‖ * ‖d b‖ + ‖c 1‖ * ‖d t‖) / (1 - ‖L‖)
-  apply (le_div_iff₀ (sub_pos.mpr hsmall)).2
-  linarith only [hnorm, hgap]
-
+  have h := norm_resummed_sub_column_le (currentColumn source e v) r hdet L hsmall
+  rw [currentColumn_bare] at h
+  exact h
 
 end
 
