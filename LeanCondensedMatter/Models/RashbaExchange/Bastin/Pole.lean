@@ -119,9 +119,11 @@ private theorem pointResponse_eq_pairIntegrals (params : Parameters) (b : TwoBan
     ← intervalIntegral.integral_add (hi b) (hi _)]
   apply intervalIntegral.integral_congr
   intro E _
+  have hJ (i : Fin 2) : currentBoundedOperator { params with broadening := Γ } i px py =
+      currentBoundedOperator params i px py := rfl
   simp only [interbandBastinTraceContribution, sum_band_eq_add_oppositeBand _ b,
     bastinBandPairContribution, hallPair, scalarBastinBandPairContribution,
-    hallBlock, oppositeBand_oppositeBand]
+    hallBlock, oppositeBand_oppositeBand, hJ]
   ring
 
 /-- On a target-centered window excluding the opposite band, the real part of the **full**
@@ -228,7 +230,7 @@ theorem tendsto_antisymmetricCleanBastinPointResponse_bothBands
     apply intervalIntegral.integral_congr
     intro x hx
     rw [Set.uIcc_of_le hab] at hx
-    rw [heq hx]
+    exact congrArg (· * hallPair params b px py Γ x) (heq hx)
   rw [show -2 * Real.pi * params.signedCharge ^ 2 *
       (∑ b : TwoBand, berryCurvature params b px py * f (bandEnergy params b px py)) =
       -2 * Real.pi * (params.signedCharge ^ 2 * berryCurvature params .lower px py) * f (e .lower) +
@@ -238,7 +240,7 @@ theorem tendsto_antisymmetricCleanBastinPointResponse_bothBands
     ring]
   apply ((hb .lower).add (hb .upper)).congr'
   filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)] with Γ hΓ
-  rw [pointResponse_eq_pairIntegrals params .lower _ _ _ _ _ _ hE hΓ hab hf, Complex.add_re]
+  rw [pointResponse_eq_pairIntegrals params .lower _ _ _ _ _ _ hE hΓ hab hf, Complex.add_re, oppositeBand_lower]
 
 end
 
