@@ -66,7 +66,8 @@ theorem displacementForceResponse_reverse
           (data.density n).toNormalizedFunctional
           (data.observable n a).1 (data.observable n b).1 ω η) /
         (volume.volume : ℂ) := by
-    rw [R, ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement
+    dsimp only [R]
+    rw [ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement
       _ _ (isStationary_toNormalizedFunctional_of_commute_hamiltonian
         (data.system n) (data.density n) (data.density_stationary n)) _ _ ω η hη]
   rw [hresponse m i j, hresponse (data.reverse m) j i,
