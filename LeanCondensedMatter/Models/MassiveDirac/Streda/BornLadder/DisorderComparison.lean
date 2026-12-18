@@ -144,6 +144,23 @@ theorem norm_averagedTwoGreenTrace_sub_bornDysonSurface_le_residuals
       probeEnergy broadening probeEnergy (-broadening) (neg_ne_zero.mpr hbroadening)
       measuredCurrent sourceCurrent retarded dressed advanced
 
+/-- Realize a coefficient column on the two physical currents. Rotating the source also
+rotates its transverse component, so the y-source column starts with a minus sign. -/
+private def currentColumn (source : Fin 2) (e v : ℝ) :
+    InPlaneCoefficientVector →ₗ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) where
+  toFun z := inPlaneCurrentOperator e v ((inPlaneIsotropicMatrix z).transpose source)
+  map_add' x y := by
+    fin_cases source <;>
+      simp only [inPlaneCurrentOperator, Matrix.transpose_apply, inPlaneIsotropicMatrix_apply_x_x,
+        inPlaneIsotropicMatrix_apply_y_x, inPlaneIsotropicMatrix_apply_x_y,
+        inPlaneIsotropicMatrix_apply_y_y, Pi.add_apply, neg_add_rev, add_smul] <;> abel
+  map_smul' k x := by
+    fin_cases source <;>
+      simp only [inPlaneCurrentOperator, Matrix.transpose_apply, inPlaneIsotropicMatrix_apply_x_x,
+        inPlaneIsotropicMatrix_apply_y_x, inPlaneIsotropicMatrix_apply_x_y,
+        inPlaneIsotropicMatrix_apply_y_y, Pi.smul_apply, smul_eq_mul, ← mul_neg,
+        mul_smul, smul_add, RingHom.id_apply]
+
 /-- Two impurities on each branch of the fixed-regulator trace: the adjacent and nested site
 pairings compared to the actual Born–Dyson propagators and the two-component dressed source.
 Subtracting the second Dyson remainder on each branch isolates its single insertion. Subtracting
@@ -217,18 +234,8 @@ theorem two_two_site_pairings_eq_bornDyson_terms_with_residuals
     change G s - g s - (g s * sigmaB s)^2 * G s + g s * (ensemble.secondMoment (g s) - sigmaB s) * g s = _
     rw [hfirst, mul_sub, sub_mul]
     abel
-  have hadd (x y : InPlaneCoefficientVector) : J (x + y) = J x + J y := by
-    let jx := currentOperator 0 e v
-    let jy := currentOperator 1 e v
-    fin_cases source
-    · change (x 0 + y 0) • jx + (x 1 + y 1) • jy =
-        (x 0 • jx + x 1 • jy) + (y 0 • jx + y 1 • jy)
-      simp only [add_smul]
-      abel
-    · change (-(x 1 + y 1)) • jx + (x 0 + y 0) • jy =
-        ((-x 1) • jx + x 0 • jy) + ((-y 1) • jx + y 0 • jy)
-      simp only [neg_add_rev, add_smul]
-      abel
+  have hadd (x y : InPlaneCoefficientVector) : J (x + y) = J x + J y :=
+    (currentColumn source e v).map_add _ _
   have hb : J b = Y := by
     fin_cases source <;>
       simp [J, b, Y, Matrix.transpose_apply, inPlaneLadderBareXSource, inPlaneCoefficientVector,
@@ -245,6 +252,67 @@ theorem two_two_site_pairings_eq_bornDyson_terms_with_residuals
     abel
   rw [hB, hB, hsource]
   exact ensemble.two_two_noncrossing_site_pairings_eq_born_and_ladder P u variance hV hpair X R Y A
+
+/-- All-rung stability against the two *bare-column* mismatches. The finite rung uses the
+ensemble's actual second moment and its free retarded and advanced propagators; the model
+rung uses the cutoff transverse Born–Dyson momentum integral. They need not agree, nor
+must the finite rung preserve the in-plane span. The two tests include errors *outside*
+that span. A unit continuum determinant and strict **finite** contraction suffice.
+The factor `(1 - ‖L‖)⁻¹` is not a uniform DC or weak-disorder bound. -/
+theorem norm_resummedFreeLadder_sub_bornDysonDressedSource_le_column_gaps
+    (source : Fin 2) (e v m energy η strength hbar pMax : ℝ)
+    (hdet : inPlaneLadderDeterminant
+      (finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax) ≠ 0) :
+    let R := ensemble.freeGreenOfRegulator energy η
+    let A := ensemble.freeGreenOfRegulator energy (-η)
+    let L := ensemble.retardedAdvancedLadderCLM R A
+    let r := finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax
+    let K := inPlaneLadderCLM r
+    let J := fun z => inPlaneCurrentOperator e v ((inPlaneIsotropicMatrix z).transpose source)
+    let gap := fun z => J (K z) - L (J z)
+    let c := inPlaneLadderSolvedVector r
+    ∀ hsmall : ‖L‖ < 1,
+      ‖resummedLadderVertex L (isUnit_one_sub_of_norm_lt_one hsmall) (currentOperator source e v) -
+        finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
+          source e v m energy η strength hbar pMax‖ ≤
+        (‖c 0‖ * ‖gap (inPlaneCoefficientVector 1 0)‖ +
+          ‖c 1‖ * ‖gap (inPlaneCoefficientVector 0 1)‖) / (1 - ‖L‖) := by
+  intro R A L r K J gap c hsmall
+  let b := inPlaneCoefficientVector 1 0
+  let t := inPlaneCoefficientVector 0 1
+  let Y := currentOperator source e v
+  let U := resummedLadderVertex L (isUnit_one_sub_of_norm_lt_one hsmall) Y
+  let j := currentColumn source e v
+  let d : InPlaneCoefficientVector →ₗ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) :=
+    j.comp K.toLinearMap - L.toLinearMap.comp j
+  have hb : j b = Y := by
+    fin_cases source <;> simp [j, currentColumn, b, Y, Matrix.transpose_apply,
+      inPlaneCurrentOperator, inPlaneCoefficientVector]
+  have hdec : c = c 0 • b + c 1 • t := by
+    funext i
+    fin_cases i <;> simp [b, t, inPlaneCoefficientVector]
+  have hgap : ‖d c‖ ≤ ‖c 0‖ * ‖d b‖ + ‖c 1‖ * ‖d t‖ := by
+    calc
+      ‖d c‖ = ‖c 0 • d b + c 1 • d t‖ := congrArg norm
+        ((congrArg d hdec).trans (by rw [map_add, map_smul, map_smul]))
+      _ ≤ _ := by simpa only [norm_smul] using norm_add_le (c 0 • d b) (c 1 • d t)
+  have hc : j c = Y + j (K c) := by
+    have h := congrArg j (inPlaneLadderSolvedVector_fixedPoint r hdet)
+    exact h.trans ((j.map_add _ _).trans (congrArg (· + j (K c)) hb))
+  have hU : U = Y + L U := resummedLadderVertex_fixedPoint _ _ _
+  have hdiff : U - j c = L (U - j c) - d c := by
+    change U - j c = L (U - j c) - (j (K c) - L (j c))
+    rw [map_sub]
+    calc
+      U - j c = (Y + L U) - (Y + j (K c)) := congrArg₂ (· - ·) hU hc
+      _ = _ := by abel
+  have hnorm : ‖U - j c‖ ≤ ‖L‖ * ‖U - j c‖ + ‖d c‖ :=
+    (congrArg norm hdiff).le.trans ((norm_sub_le _ _).trans
+      (add_le_add_right (L.le_opNorm _) _))
+  change ‖U - j c‖ ≤ (‖c 0‖ * ‖d b‖ + ‖c 1‖ * ‖d t‖) / (1 - ‖L‖)
+  apply (le_div_iff₀ (sub_pos.mpr hsmall)).2
+  linarith only [hnorm, hgap]
+
 
 end
 
