@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace
 import Mathlib.Analysis.Fourier.FiniteAbelian.Orthogonality
 import Mathlib.Data.Matrix.Block
@@ -65,6 +66,25 @@ theorem square_torus_fourier_weight (N : ℕ) [NeZero N] (a ℏ : ℝ) (ha : a �
   simp only [Fintype.card_prod, ZMod.card, Nat.cast_mul]
   field_simp [ha, hℏ, hN, Real.pi_ne_zero]
 
+omit [DecidableEq ι] [Fintype ι] in
+/-- Actual square-lattice coefficient with its integer-site phase and physical
+momentum mesh. Changing either integer representative by a period gives the same
+site character. No refinement or removal of the Brillouin zone is asserted. -/
+theorem kernel_square_torus (N : ℕ) [NeZero N] (a ℏ : ℝ) (ha : a ≠ 0) (hℏ : ℏ ≠ 0)
+    (B : ZMod N × ZMod N → Matrix ι ι ℂ) (x y : ℤ) :
+    kernel B (ZMod.rectangularFourierEquiv N N ((x : ZMod N), (y : ZMod N))) =
+      ((a ^ 2 * (2 * Real.pi * ℏ / (N * a)) ^ 2 / (2 * Real.pi * ℏ) ^ 2 : ℝ) : ℂ) •
+        ∑ k, Complex.exp (2 * Real.pi * Complex.I *
+          ((x : ℂ) * k.1.val / N + (y : ℂ) * k.2.val / N)) • B k := by
+  have weight := congrArg (fun r : ℝ => (r : ℂ)) (square_torus_fourier_weight N a ℏ ha hℏ)
+  rw [kernel, show (Fintype.card (ZMod N × ZMod N) : ℂ)⁻¹ = _ from
+    (by simpa only [Complex.ofReal_inv, Complex.ofReal_natCast] using weight)]
+  congr 1
+  refine Finset.sum_congr rfl fun k _ => ?_
+  have phase := ZMod.rectangularFourierEquiv_intCast N N x y (k.1.val : ℤ) (k.2.val : ℤ)
+  simp only [Int.cast_natCast, ZMod.natCast_zmod_val] at phase
+  rw [phase]
+
 private def siteColumn (s : AddChar K ℂ) : Matrix (ι × K) ι ℂ :=
   fun p j => if p.1 = j then (Real.sqrt (Fintype.card K) : ℂ)⁻¹ * s (-p.2) else 0
 
@@ -82,9 +102,12 @@ private theorem entry_product (B : K → Matrix ι ι ℂ) (a b : AddChar K ℂ)
     rw [← pow_two, inv_pow, ← Complex.ofReal_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
     rfl
   ext i j
-  simp [siteColumn, Matrix.mul_apply, Matrix.blockDiagonal_apply, Fintype.sum_prod_type,
+  suffices h : (∑ k, (Real.sqrt (Fintype.card K) : ℂ)⁻¹ * a k *
+      (B k i j * ((Real.sqrt (Fintype.card K) : ℂ)⁻¹ * conj (b k)))) =
+      ∑ k, (Fintype.card K : ℂ)⁻¹ * (a k * conj (b k) * B k i j) by
+    simpa [siteColumn, Matrix.mul_apply, Matrix.blockDiagonal_apply, Fintype.sum_prod_type,
     Matrix.conjTranspose_apply, kernel, apply_ite, Matrix.sum_apply, Matrix.smul_apply,
-    AddChar.sub_apply, AddChar.map_neg_eq_conj, ite_mul, Finset.mul_sum]
+    AddChar.sub_apply, AddChar.map_neg_eq_conj, ite_mul, Finset.mul_sum] using h
   apply Finset.sum_congr rfl
   intro k _
   linear_combination (a k * (B k i j) * conj (b k)) * hsq
@@ -121,7 +144,31 @@ theorem adjoint_embedding_comp_embedding (a b : AddChar K ℂ) :
     · simp
   rw [hsum, siteMatrixBlock, h1] at h
   have h' := (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι)).symm_apply_eq.mp h
-  simpa [apply_ite] using h'
+  have idb : (1 : EuclideanSpace ℂ (ι × K) →L[ℂ] EuclideanSpace ℂ (ι × K)).comp
+      (embedding (ι := ι) b) = embedding b := rfl
+  rw [idb] at h'
+  by_cases hab : a = b <;> simpa [hab] using h'
+
+omit [DecidableEq K] in
+private theorem selfAdjoint_siteProjection (s : AddChar K ℂ) :
+    IsSelfAdjoint ((embedding (ι := ι) s).comp (embedding s).adjoint) := by
+  rw [IsSelfAdjoint, star_eq_adjoint, adjoint_comp, adjoint_adjoint]
+
+omit [AddCommGroup K] in
+private theorem selfAdjoint_multiplier (B : K → Matrix ι ι ℂ) (hB : ∀ k, (B k).IsHermitian) :
+    IsSelfAdjoint (multiplier B) := (star_multiplier B).trans (congrArg multiplier (funext hB))
+
+private theorem block_triple (B C D : K → Matrix ι ι ℂ) (a b : AddChar K ℂ) :
+    siteMatrixBlock embedding (fun s => (embedding s).adjoint)
+      (multiplier B * multiplier C * multiplier D) a b =
+      kernel (fun k => B k * C k * D k) (a - b) := by
+  rw [← map_mul multiplier B C, ← map_mul multiplier (B * C) D]
+  exact siteMatrixBlock_multiplier (B * C * D) a b
+
+private theorem sum_displacements {S : Type*} [Fintype S] [AddCommGroup S] (f : S → ℂ) :
+    (∑ a, ∑ b, f (a - b)) = Fintype.card S * ∑ s, f s := by
+  simp_rw [show ∀ a, (∑ b, f (a - b)) = ∑ s, f s from fun a => (Equiv.subLeft a).sum_comp f]
+  simp
 
 /-- On the finite Fourier lattice the mixed-branch part of the opposite-site
 contraction is exactly X plus Ψ, including the site multiplicity. The two unmixed
@@ -141,29 +188,18 @@ theorem crossing_eq_endpoints_add_displacement_sum (X R Y : K → Matrix ι ι �
       (Fintype.card (AddChar K ℂ) : ℂ) * ∑ s,
         (gaussianCrossedTraceKernel .x (kernel R) (kernel A) J s +
          gaussianCrossedTraceKernel .psi (kernel R) (kernel A) J s) := by
-  classical
-  dsimp only
   let A := fun k => (R k).conjTranspose
-  have sa (B : K → Matrix ι ι ℂ) (hB : ∀ k, (B k).IsHermitian) :
-      IsSelfAdjoint (multiplier B) := (star_multiplier B).trans (congrArg multiplier (funext hB))
-  have collect (f : AddChar K ℂ → ℂ) :
-      (∑ a, ∑ b, f (a - b)) = Fintype.card (AddChar K ℂ) * ∑ s, f s := by
-    simp_rw [show ∀ a, (∑ b, f (a - b)) = ∑ s, f s from fun a => (Equiv.subLeft a).sum_comp f]
-    simp
-  have hP (s : AddChar K ℂ) : IsSelfAdjoint ((embedding (ι := ι) s).comp (embedding s).adjoint) := by
-    rw [IsSelfAdjoint, star_eq_adjoint, adjoint_comp, adjoint_adjoint]
-  have triple (B C D : K → Matrix ι ι ℂ) (a b : AddChar K ℂ) :
-      siteMatrixBlock embedding (fun s => (embedding s).adjoint)
-        (multiplier B * multiplier C * multiplier D) a b =
-        kernel (fun k => B k * C k * D k) (a - b) := by
-    rw [← map_mul, ← map_mul]
-    exact siteMatrixBlock_multiplier (B * C * D) a b
-  rw [← collect]
-  exact quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed embedding
-    (fun s => (embedding s).adjoint) hP _ _ _ _ (sa X hX) (sa Y hY) (star_multiplier R)
-    (· - ·) (fun a b => (neg_sub a b).symm) (kernel R) (kernel A)
-    ![kernel (fun k => A k * X k * R k), kernel (fun k => R k * Y k * A k)]
-    (siteMatrixBlock_multiplier R) (siteMatrixBlock_multiplier A) (triple A X R) (triple R Y A)
+  let J := ![kernel (fun k => A k * X k * R k), kernel (fun k => R k * Y k * A k)]
+  let f := fun s => gaussianCrossedTraceKernel .x (kernel R) (kernel A) J s +
+                    gaussianCrossedTraceKernel .psi (kernel R) (kernel A) J s
+  have h := quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
+    (embedding (K := K) (ι := ι)) (fun s => (embedding s).adjoint) selfAdjoint_siteProjection
+    (multiplier X) (multiplier R) (multiplier Y) (multiplier A)
+    (selfAdjoint_multiplier X hX) (selfAdjoint_multiplier Y hY) (star_multiplier R)
+    (· - ·) (fun a b => (neg_sub a b).symm) (kernel R) (kernel A) J
+    (siteMatrixBlock_multiplier R) (siteMatrixBlock_multiplier A)
+    (block_triple A X R) (block_triple R Y A)
+  exact h.trans (congrArg (_ + ·) (sum_displacements f))
 
 end
 end QuantumTheory.Transport.FiniteSiteFourier
