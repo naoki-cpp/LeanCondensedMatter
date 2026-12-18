@@ -343,6 +343,9 @@ Check that swapping the axes flips both signs on a lattice model with
   samples exactly the same points as the Cartesian cutoff disk, with physical normalization
   after division by the position-cell area. The finite identity does not
   construct the dressed continuum massive-Dirac propagators or their conductivity measure.
+  For the actual regulated massive-Dirac symbols, the [iterated finite-window limit](../../LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/DisplacementGrid.lean)
+  first refines momentum and then displacement with cell area `(2πℏ/M)²`. Its target is the
+  mixed-order X or Ψ integral on the fixed physical disk; no displacement tail or regulator is removed.
 - **Massive Dirac Gaussian crossed terms.** Both [regulated X and Ψ contributions](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossed.lean)
   reduce to radial moment integrals for nonzero broadening, nonnegative
   disorder strength and nonnegative momentum cutoff. [`adoCrossedXConcreteBesselReference_tendsto_benchmark`](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossedBenchmark.lean)
