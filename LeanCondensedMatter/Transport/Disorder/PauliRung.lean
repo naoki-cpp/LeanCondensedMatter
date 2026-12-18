@@ -22,7 +22,6 @@ open scoped Interval
 def pauliRungAngularCoefficient (aR aA dR dA : ℂ) : InPlaneCoefficientVector :=
   fun i => ((2 * Real.pi : ℝ) : ℂ) * pauliSandwichInPlaneCoefficients aR aA dR dA i
 
-open scoped Matrix.Norms.L2Operator in
 /-- The full-angle retarded-advanced polar Pauli rung acts through the canonical in-plane ladder
 action, preserving the complete coefficient vector until the operator boundary. -/
 theorem integral_inPlanePauliRung
@@ -34,21 +33,19 @@ theorem integral_inPlanePauliRung
       inPlanePauliOperator
         (inPlaneLadderAction (pauliRungAngularCoefficient aR aA dR dA) coefficients) := by
   let H := polarPauliInPlaneHarmonics aR bR dR aA bA dA coefficients
-  let L : PauliMatrix →ₗᵢ[ℂ] PauliOperator :=
-    { (Matrix.toEuclideanCLM : PauliMatrix ≃⋆ₐ[ℂ] PauliOperator).toAlgEquiv.toLinearEquiv.toLinearMap with
-      norm_map' := fun A => Matrix.l2_opNorm_toEuclideanCLM A }
+  let L := (Matrix.toEuclideanCLM : PauliMatrix ≃⋆ₐ[ℂ] PauliOperator).toAlgEquiv.toLinearEquiv.toLinearMap
   calc
-    _ = ∫ θ in (0 : ℝ)..(2 * Real.pi), L (H.eval θ) := by
+    _ = ∫ θ in (0 : ℝ)..(2 * Real.pi), (H.map L).eval θ := by
       apply intervalIntegral.integral_congr
       intro θ _
+      rw [H.eval_map]
       change _ = (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (H.eval θ)
       simp only [polarPauliOperator, inPlanePauliOperator_eq_toEuclideanCLM, ← map_mul]
       rw [polarPauliMatrix_inPlane_sandwich_eq_harmonics]
-    _ = L ((2 * Real.pi : ℝ) • H.constant) := by
-      rw [L.intervalIntegral_comp_comm H.eval, H.integral_eval]
     _ = _ := by
-      rw [inPlanePauliOperator_eq_toEuclideanCLM]
-      change L (((2 * Real.pi : ℝ) : ℂ) • H.constant) = L _
+      rw [(H.map L).integral_eval, inPlanePauliOperator_eq_toEuclideanCLM]
+      change (((2 * Real.pi : ℝ) : ℂ) • L H.constant) = L _
+      rw [← map_smul]
       apply congrArg L
       simp [H, polarPauliInPlaneHarmonics, pauliRungAngularCoefficient, pauliSandwichInPlaneCoefficients,
         inPlaneLadderAction_apply_x, inPlaneLadderAction_apply_y, smul_add, smul_smul]
@@ -78,15 +75,12 @@ theorem integral_trace_inPlanePauliRung
   let L : PauliOperator →L[ℂ] ℂ :=
     finiteDimensionalOperatorTrace.comp
       (ContinuousLinearMap.mul ℂ PauliOperator (q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (inPlanePauli measured)))
-  trans (∫ θ in (0 : ℝ)..(2 * Real.pi), L (rung θ))
-  · apply intervalIntegral.integral_congr
-    intro θ _
-    simp only [L, rung, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply', mul_assoc]
-  rw [L.intervalIntegral_comp_comm hrungIntegrable]
-  dsimp only [rung]
-  rw [integral_inPlanePauliRung]
-  exact trace_inPlanePauliOperator measured q
-    (inPlaneLadderAction (pauliRungAngularCoefficient aL aR dL dR) coefficients)
+  convert L.intervalIntegral_comp_comm hrungIntegrable using 1
+  · simp only [L, rung, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply', mul_assoc]
+  · dsimp only [rung]
+    rw [integral_inPlanePauliRung]
+    exact (trace_inPlanePauliOperator measured q
+      (inPlaneLadderAction (pauliRungAngularCoefficient aL aR dL dR) coefficients)).symm
 
 end
 end QuantumTheory.Transport
