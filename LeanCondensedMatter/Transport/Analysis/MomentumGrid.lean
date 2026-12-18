@@ -2,6 +2,7 @@ import LeanCondensedMatter.Transport.Analysis.PolarFourier
 import Mathlib.Analysis.BoxIntegral.UnitPartition
 import Mathlib.Analysis.SpecialFunctions.PolarCoord
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Topology.ContinuousMap.Compact
 
 set_option linter.style.header false
 
@@ -151,5 +152,86 @@ theorem momentumMeasurePrefactor_mul_mesh_sq (hbar a : ℝ) (N : ℕ)
       (1 / (N : ℝ) ^ 2) / a ^ 2 := by
   unfold momentumMeasurePrefactor
   field_simp [Real.pi_ne_zero, hh, ha, Nat.cast_ne_zero.mpr hN]
+
+/-- A jointly continuous disk integrand may be evaluated at parameters that
+vary with the momentum mesh, provided they tend to the specified parameter. -/
+theorem tendsto_cutoffMomentumGrid_integral_of_tendsto {X : Type*} [TopologicalSpace X]
+    (R : ℝ) (F : X × (Fin 2 → ℝ) → ℂ) (hF : Continuous F)
+    {x : ℕ → X} {x₀ : X} (hx : Tendsto x atTop (𝓝 x₀)) :
+    Tendsto (fun n : ℕ => (∑' k : cutoffMomentumGrid R n, F (x n, k)) / (n : ℂ) ^ 2)
+      atTop (𝓝 (∫ k in momentumDisk R, F (x₀, k))) := by
+  let K := momentumDisk R
+  have hs : IsCompact K := isCompact_momentumDisk R
+  letI : CompactSpace K := isCompact_iff_compactSpace.mp hs
+  let G : C(X × K, ℂ) := ⟨fun q => F (q.1, q.2), hF.comp
+    (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd))⟩
+  let d n := ‖G.curry (x n) - G.curry x₀‖
+  have hd : Tendsto d atTop (𝓝 0) := by
+    simpa [d] using ((G.curry.continuous.continuousAt.tendsto.comp hx).sub_const (G.curry x₀)).norm
+  let mass (n : ℕ) : ℂ := (∑' _ : cutoffMomentumGrid R n, (1 : ℂ)) / (n : ℂ) ^ 2
+  have hm := (tendsto_cutoffMomentumGrid_integral R (fun _ => (1 : ℂ)) continuous_const).norm
+  let s (p : X) (n : ℕ) := (∑' k : cutoffMomentumGrid R n, F (p, k)) / (n : ℂ) ^ 2
+  have hdiff : Tendsto (fun n => s (x n) n - s x₀ n) atTop (𝓝 0) := by
+    apply tendsto_zero_iff_norm_tendsto_zero.mpr
+    refine squeeze_zero' (.of_forall fun _ => norm_nonneg _) ?_
+      (show Tendsto (fun n => ‖mass n‖ * d n) atTop (𝓝 0) from by simpa only [mass, mul_zero] using hm.mul hd)
+    filter_upwards [eventually_ne_atTop 0] with n hn
+    letI := (finite_cutoffMomentumGrid R hn).fintype
+    have hle : ‖∑ k : cutoffMomentumGrid R n, (F (x n, k) - F (x₀, k))‖ ≤
+        (Fintype.card (cutoffMomentumGrid R n) : ℝ) * d n := by
+      refine (norm_sum_le _ _).trans ?_
+      calc
+        _ ≤ ∑ _ : cutoffMomentumGrid R n, d n := by
+          apply Finset.sum_le_sum
+          intro k _
+          exact (G.curry (x n) - G.curry x₀).norm_coe_le_norm ⟨k, k.property.1⟩
+        _ = _ := by simp
+    simp only [s, mass, tsum_fintype, ← sub_div, ← Finset.sum_sub_distrib, norm_div, norm_pow,
+      Complex.norm_natCast, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
+    rw [div_mul_eq_mul_div]
+    exact div_le_div_of_nonneg_right hle (by positivity)
+  simpa [s] using hdiff.add
+    (tendsto_cutoffMomentumGrid_integral R (fun k => F (x₀, k)) (hF.comp (continuous_const.prodMk continuous_id)))
+
+/-- Continuity of a disk-truncated Fourier block in physical displacement. -/
+theorem continuous_finiteCutoffMomentumPolarInverseFourier
+    (hbar R : ℝ) (hR : 0 ≤ R) (field : (Fin 2 → ℝ) → ℂ) (hf : Continuous field) :
+    Continuous (finiteCutoffMomentumPolarInverseFourier hbar R
+      (fun p θ => field (polarPoint2D p θ))) := by
+  let F (r k : Fin 2 → ℝ) := Complex.exp (Complex.I * (((dotProduct k r / hbar : ℝ) : ℂ))) * field k
+  have hc (r) : Continuous (F r) := by dsimp [F, dotProduct]; fun_prop (disch := assumption)
+  have hs := isCompact_momentumDisk R
+  have hi : Continuous (fun r => ∫ k in momentumDisk R, F r k) := by
+    apply continuous_of_dominated (bound := fun k => ‖field k‖)
+    · exact fun r => (hc r).aestronglyMeasurable
+    · intro r
+      exact .of_forall fun k => by
+        change ‖Complex.exp (Complex.I * (((dotProduct k r / hbar : ℝ) : ℂ))) * field k‖ ≤ ‖field k‖
+        rw [norm_mul, Complex.norm_exp_I_mul_ofReal, one_mul]
+    · exact hf.norm.continuousOn.integrableOn_compact hs
+    · exact .of_forall fun k => by dsimp [F, dotProduct]; fun_prop
+  convert (continuous_const (y := (momentumMeasurePrefactor hbar : ℂ))).mul hi using 1
+  ext1 r
+  change _ = (momentumMeasurePrefactor hbar : ℂ) * ∫ k in momentumDisk R, F r k
+  rw [integral_momentumDisk_eq_polar R hR _ (hc r)]
+  simp only [finiteCutoffMomentumPolarInverseFourier, F, mul_assoc]
+
+/-- The sampled site may approach the target through physical lattice positions.
+Neither the momentum cutoff nor the regulator is removed. -/
+theorem tendsto_cutoffMomentumGrid_inverseFourier_of_tendsto
+    (hbar R : ℝ) (hR : 0 ≤ R) (field : (Fin 2 → ℝ) → ℂ) (hf : Continuous field)
+    {r : ℕ → Fin 2 → ℝ} {r₀ : Fin 2 → ℝ} (hr : Tendsto r atTop (𝓝 r₀)) :
+    Tendsto (fun n : ℕ => (momentumMeasurePrefactor hbar : ℂ) *
+      ((∑' k : cutoffMomentumGrid R n,
+        Complex.exp (Complex.I * (((dotProduct (k : Fin 2 → ℝ) (r n) / hbar : ℝ) : ℂ))) * field k) /
+        (n : ℂ) ^ 2)) atTop
+      (𝓝 (finiteCutoffMomentumPolarInverseFourier hbar R (fun p θ => field (polarPoint2D p θ)) r₀)) := by
+  let F (q : (Fin 2 → ℝ) × (Fin 2 → ℝ)) :=
+    Complex.exp (Complex.I * (((dotProduct q.2 q.1 / hbar : ℝ) : ℂ))) * field q.2
+  have hF : Continuous F := by dsimp [F, dotProduct]; fun_prop (disch := assumption)
+  have h := (tendsto_cutoffMomentumGrid_integral_of_tendsto R F hF hr).const_mul
+    (momentumMeasurePrefactor hbar : ℂ)
+  rw [integral_momentumDisk_eq_polar R hR (fun k => F (r₀, k)) (hF.comp (continuous_const.prodMk continuous_id))] at h
+  simpa only [finiteCutoffMomentumPolarInverseFourier, F, mul_assoc] using h
 
 end QuantumTheory.Transport
