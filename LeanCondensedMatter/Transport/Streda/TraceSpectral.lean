@@ -31,11 +31,12 @@ variable [Fintype ι]
 
 /-- Regroup ordered source/target pairs by their common target spectral weight. -/
 private theorem sum_orderedSpectralPairs (r a : ι → ℂ) (x y : ι → ι → ℂ) :
-    (∑ s, ∑ t, r s ^ 2 * (r t - a t) * x t s - a s ^ 2 * (r t - a t) * y t s) =
+    (∑ s, ∑ t, (r s ^ 2 * (r t - a t) * x t s - a s ^ 2 * (r t - a t) * y t s)) =
       ∑ t, (r t - a t) * ((∑ s, r s ^ 2 * x t s) - ∑ s, a s ^ 2 * y t s) := by
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun t _ => ?_
-  rw [mul_sub, Finset.mul_sum, Finset.mul_sum, Finset.sum_sub_distrib]
+  conv_rhs => rw [mul_sub, Finset.mul_sum, Finset.mul_sum]
+  rw [Finset.sum_sub_distrib]
   congr 1 <;> refine Finset.sum_congr rfl fun s _ => ?_ <;> ring
 
 variable (basis : OrthonormalBasis ι ℂ H) (eigenvalue : ι → ℝ)
