@@ -24,7 +24,7 @@ For `H = dΓ(h)`, the commutator of two one-body observables is again one-body.
 Only its one-particle mean is needed, not Wick factorization or stationarity
 of the full state. Compare Panhans and Ortmann (arXiv:2104.08608, Eqs. (1)–(3))
 for the source `−F B`. The grand-canonical specialization uses `H − μN`
-only for the weights.
+only for the weights, as distinguished in [Sasagawa–Tanaka, Eqs. (14), (19)](https://arxiv.org/pdf/1105.1423#page=3).
 -/
 
 namespace SecondQuantization.Fermionic.Transport
@@ -63,46 +63,33 @@ theorem isStationary_finiteGrandCanonicalGibbsDensityOperator
   apply isStationary_toNormalizedFunctional_of_commute_hamiltonian
   let E := Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ
   let bF : HilbertBasis (Occupation Mode) ℂ Fock := Common.finiteHilbertBasis
-  have hdiag : many.hamiltonian.1 =
-      Common.finiteHilbertOperatorAlgEquiv (freeHamiltonian ε) := by
-    have hop : finiteSecondQuantization one.hamiltonian.1 =
-        AlgebraicFock.finiteHilbertOperatorAlgEquiv Finsupp.basisSingleOne
-          (AlgebraicFock.dGamma _ (Common.finiteHilbertOperatorAlgEquiv.symm one.hamiltonian.1)) := by
-      simpa only [AlgEquiv.apply_symm_apply] using
-        finiteSecondQuantization_ofAlgebraic (Common.finiteHilbertOperatorAlgEquiv.symm one.hamiltonian.1)
-    rw [hH, hop]
+  obtain ⟨K, hK⟩ := Common.finiteHilbertOperatorAlgEquiv.surjective one.hamiltonian.1
+  have hdiag : many.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv (freeHamiltonian ε) := by
+    rw [hH, ← hK, finiteSecondQuantization_ofAlgebraic]
     change Common.finiteHilbertOperatorAlgEquiv
-      (AlgebraicFock.occupationConjugate Finsupp.basisSingleOne (AlgebraicFock.dGamma _
-        (Common.finiteHilbertOperatorAlgEquiv.symm one.hamiltonian.1))) =
-      Common.finiteHilbertOperatorAlgEquiv (freeHamiltonian ε)
+      (AlgebraicFock.occupationConjugate Finsupp.basisSingleOne (AlgebraicFock.dGamma _ K)) = _
     congr 1
     rw [AlgebraicFock.occupationConjugate_dGamma_eq_diagonalOperator
       Finsupp.basisSingleOne _ (fun i => (ε i : ℂ))]
     · simp only [freeHamiltonian, fermionEnergy_eq_sum, Complex.ofReal_sum]
     · intro i
       apply (Common.finiteHilbertFockEquiv (Config := Mode)).injective
-      have h := Common.finiteHilbertOperator_basisState
-        (Common.finiteHilbertOperatorAlgEquiv.symm one.hamiltonian.1) i
-      rw [AlgEquiv.apply_symm_apply] at h
-      change Common.finiteHilbertFockEquiv
-          ((Common.finiteHilbertOperatorAlgEquiv.symm one.hamiltonian.1)
-            (Common.basisState i)) = Common.finiteHilbertFockEquiv ((ε i : ℂ) • Common.basisState i)
-      rw [← h, map_smul, Common.finiteHilbertFockEquiv_basisState]
+      change Common.finiteHilbertFockEquiv (K (Common.basisState i)) =
+        Common.finiteHilbertFockEquiv ((ε i : ℂ) • Common.basisState i)
+      rw [← Common.finiteHilbertOperator_basisState, hK, map_smul, Common.finiteHilbertFockEquiv_basisState]
       exact heigen i
   have hamiltonian (n : Occupation Mode) :
       many.hamiltonian.1 (bF n) = (fermionEnergy ε n : ℂ) • bF n := by
     simp only [hdiag, bF, Common.finiteHilbertBasis_apply, Common.finiteHilbertOperator_basisState,
       freeHamiltonian_basisState, map_smul, Common.finiteHilbertFockEquiv_basisState]
-  have state (n : Occupation Mode) :
-      (finiteGrandCanonicalGibbsDensityOperator ε β μ).op (bF n) =
-        (eigenbasisGibbsProbability E β n : ℂ) • bF n :=
-    eigenbasisGibbsDensityOperator_apply_basis bF E β _ n
   change many.hamiltonian.1 * (finiteGrandCanonicalGibbsDensityOperator ε β μ).op =
     (finiteGrandCanonicalGibbsDensityOperator ε β μ).op * many.hamiltonian.1
-  apply ContinuousLinearMap.ext_on
-    (Submodule.dense_iff_topologicalClosure_eq_top.mpr bF.dense_span)
-  rintro _ ⟨n, rfl⟩
-  simp only [mul_apply_eq_comp, state, map_smul, hamiltonian, smul_smul, mul_comm]
+  symm
+  unfold finiteGrandCanonicalGibbsDensityOperator
+  simpa only [zero_mul, Complex.ofReal_zero, Complex.exp_zero, one_smul] using
+    eigenbasisGibbsDensityOperator_comp_eq_smul_comp_of_basis_shift bF E β 0
+      (eigenbasisGibbsSummable_of_finite E β) many.hamiltonian.1
+      (fun n => .inr ⟨n, (fermionEnergy ε n : ℂ), hamiltonian n, sub_self _⟩)
 
 /-- In the energy basis of a diagonal one-particle density, the two-time
 commutator depends only on the lag. Its ordered weight is
