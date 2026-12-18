@@ -81,10 +81,10 @@ theorem hamiltonian_eq_dirac_iff (px py : ℝ) :
   · intro h
     have h00 := congrArg (fun A : Matrix2 => (A 0 0).re) h
     have hz : (px ^ 2 + py ^ 2) / (2 * s.effectiveMass) = 0 := by
-      simpa using h00
-    have hsum := (div_eq_zero_iff.mp hz).resolve_right (by positivity)
-    exact ⟨sq_eq_zero_iff.mp (by linarith [sq_nonneg px, sq_nonneg py]),
-      sq_eq_zero_iff.mp (by linarith [sq_nonneg px, sq_nonneg py])⟩
+      simpa only [Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one,
+        Matrix.zero_apply, Complex.ofReal_re, Complex.zero_re] using h00
+    exact sq_add_sq_eq_zero.mp ((div_eq_zero_iff.mp hz).resolve_right
+      (mul_ne_zero (by norm_num) s.effectiveMass_pos.ne'))
   · rintro ⟨rfl, rfl⟩
     simp
 
@@ -97,12 +97,11 @@ theorem tendsto_hamiltonian_atTop_effectiveMass (px py : ℝ) :
       atTop (𝓝 (MassiveDirac.hamiltonian s.velocity (-s.halfGap) (-py) px)) := by
   have hk : Tendsto (fun m : ℝ => (px ^ 2 + py ^ 2) / (2 * m)) atTop (𝓝 0) :=
     (tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 2)).const_div_atTop _
+  let D := MassiveDirac.hamiltonian s.velocity (-s.halfGap) (-py) px
   have hc := (Complex.continuous_ofReal.tendsto 0).comp hk
-  have hlim := (hc.smul_const (1 : Matrix2)).add_const
-    (MassiveDirac.hamiltonian s.velocity (-s.halfGap) (-py) px)
-  apply (show Tendsto (fun m : ℝ => (((px ^ 2 + py ^ 2) / (2 * m) : ℝ) : ℂ) •
-      (1 : Matrix2) + MassiveDirac.hamiltonian s.velocity (-s.halfGap) (-py) px)
-      atTop _ from by simpa using hlim).congr'
+  refine Tendsto.congr' ?_ (show Tendsto (fun m : ℝ =>
+    (((px ^ 2 + py ^ 2) / (2 * m) : ℝ) : ℂ) • (1 : Matrix2) + D) atTop (𝓝 D) from
+    by simpa using (hc.smul_const (1 : Matrix2)).add_const D)
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with m hm
   let t : Slice := {s with effectiveMass := m, effectiveMass_pos := hm}
   exact (t.hamiltonian_eq_parabolic_add_dirac px py).symm
@@ -129,7 +128,7 @@ theorem zeroTemperatureOccupation_eq_dirac (b : TwoBand) (px py μ : ℝ) :
       zeroTemperatureOccupation (μ - RashbaExchange.kineticEnergy s.toRashba px py)
         (MassiveDirac.bandEnergy b s.velocity (-s.halfGap) (-py) px) := by
   rw [bandEnergy_eq_parabolic_add_dirac]
-  simp only [zeroTemperatureOccupation, lt_sub_iff_add_lt', add_comm]
+  simp only [zeroTemperatureOccupation, lt_sub_iff_add_lt']
 
 /-- The eigenprojectors of the full quadratic model are those of the rotated cone.
 The scalar term does not enter the spectral projector at any momentum. -/
