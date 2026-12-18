@@ -31,6 +31,25 @@ representation-independent scalar factor that appears in every finite-projector 
 noncomputable def scalarResolventCoefficient (z : ℂ) (eigenvalue : ℝ) : ℂ :=
   (z - (eigenvalue : ℂ))⁻¹
 
+/-- A real scalar spectral value shifts only the real part of the inverse denominator. -/
+theorem scalarResolventCoefficient_spectralParameter
+    (side : SpectralSide) (energy eigenvalue broadening : ℝ) :
+    scalarResolventCoefficient (spectralParameter side energy broadening) eigenvalue =
+      (spectralParameter side (energy - eigenvalue) broadening)⁻¹ := by
+  unfold scalarResolventCoefficient
+  congr 1
+  apply Complex.ext <;> simp
+
+/-- Real separation bounds the inverse spectral denominator for either sign of broadening. -/
+theorem norm_inv_spectralParameter_le_inv
+    (side : SpectralSide) (energy broadening margin : ℝ)
+    (hmargin : 0 < margin) (hsep : margin ≤ |energy|) :
+    ‖(spectralParameter side energy broadening)⁻¹‖ ≤ margin⁻¹ := by
+  have hden : margin ≤ ‖spectralParameter side energy broadening‖ :=
+    hsep.trans (by simpa using Complex.abs_re_le_norm (spectralParameter side energy broadening))
+  rw [norm_inv]
+  exact (inv_le_inv₀ (hmargin.trans_le hden) hmargin).2 hden
+
 /-- Finite spectral sum of scalar resolvent coefficients against supplied projectors.
 This algebraic candidate is defined even at poles; equality with the analytic
 resolvent requires a spectral resolution and a resolvent-set hypothesis. -/
