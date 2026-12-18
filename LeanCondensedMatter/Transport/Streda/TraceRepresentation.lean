@@ -134,26 +134,15 @@ theorem regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders :
   let A (E : ℝ) := advancedResolvent hamiltonian E broadening
   let ra (E : ℝ) := occupationDerivative E * twoGreenVertexTraceKernel X (R E) Y (A E)
   let ss (E : ℝ) := occupationDerivative E * sameSideVertexTraceRemainder X Y (R E) (A E)
-  have hR : Continuous R := by
-    simpa [R, retardedResolvent] using
-      continuous_resolvent_spectralParameterOfRegulator_energy hamiltonian
-        data.hamiltonian_selfAdjoint broadening data.broadening_pos.ne'
-  have hA : Continuous A := by
-    simpa [A, advancedResolvent] using
-      continuous_resolvent_spectralParameterOfRegulator_energy hamiltonian
-        data.hamiltonian_selfAdjoint (-broadening)
-        (neg_ne_zero.mpr data.broadening_pos.ne')
-  have htrace (P Q : H →L[ℂ] H) {L M : ℝ → H →L[ℂ] H}
-      (hL : Continuous L) (hM : Continuous M) :
-      Continuous (fun E => twoGreenVertexTraceKernel P (L E) Q (M E)) := by
-    unfold twoGreenVertexTraceKernel
-    exact (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := H)).continuous.comp
-      (((continuous_const.mul hL).mul continuous_const).mul hM)
+  have hG (side : SpectralSide) := continuous_spectralResolvent_energy side
+    hamiltonian data.hamiltonian_selfAdjoint broadening data.broadening_pos.ne'
+  have hR : Continuous R := hG .retarded
+  have hA : Continuous A := hG .advanced
   have hss : Continuous (fun E => sameSideVertexTraceRemainder X Y (R E) (A E)) := by
     unfold sameSideVertexTraceRemainder
-    exact continuous_const.mul ((htrace X Y hR hR).add (htrace Y X hA hA))
+    exact continuous_const.mul ((continuous_twoGreenVertexTraceKernel X Y hR hR).add (continuous_twoGreenVertexTraceKernel Y X hA hA))
   have hraInt : IntervalIntegrable ra volume a b :=
-    data.occupationDerivative_intervalIntegrable.mul_continuousOn (htrace X Y hR hA).continuousOn
+    data.occupationDerivative_intervalIntegrable.mul_continuousOn (continuous_twoGreenVertexTraceKernel X Y hR hA).continuousOn
   have hssInt : IntervalIntegrable ss volume a b :=
     data.occupationDerivative_intervalIntegrable.mul_continuousOn hss.continuousOn
   have hpoint : (fun E => occupationDerivative E *

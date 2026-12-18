@@ -42,21 +42,11 @@ theorem tendsto_integral_neg_deriv_fermiDiracOccupation_RA
       Filter.atTop (𝓝 (twoGreenVertexTraceKernel X
         (retardedResolvent hamiltonian μ broadening) Y
         (advancedResolvent hamiltonian μ broadening))) := by
-  let R (E : ℝ) := retardedResolvent hamiltonian E broadening
-  let A (E : ℝ) := advancedResolvent hamiltonian E broadening
-  let K (E : ℝ) := twoGreenVertexTraceKernel X (R E) Y (A E)
-  have hR : Continuous R := by
-    simpa [R, retardedResolvent] using
-      continuous_resolvent_spectralParameterOfRegulator_energy hamiltonian
-        hself broadening hbroadening.ne'
-  have hA : Continuous A := by
-    simpa [A, advancedResolvent] using
-      continuous_resolvent_spectralParameterOfRegulator_energy hamiltonian
-        hself (-broadening) (neg_ne_zero.mpr hbroadening.ne')
-  have hK : Continuous K := by
-    unfold K twoGreenVertexTraceKernel
-    exact (finiteDimensionalOperatorTrace (H := H)).continuous.comp
-      (((continuous_const.mul hR).mul continuous_const).mul hA)
+  let K (E : ℝ) := twoGreenVertexTraceKernel X (retardedResolvent hamiltonian E broadening)
+    Y (advancedResolvent hamiltonian E broadening)
+  have hG (side : SpectralSide) :=
+    continuous_spectralResolvent_energy side hamiltonian hself broadening hbroadening.ne'
+  have hK : Continuous K := continuous_twoGreenVertexTraceKernel X Y (hG .retarded) (hG .advanced)
   simpa only [Complex.real_smul] using
     (SecondQuantization.Fermionic.tendsto_integral_neg_deriv_fermiDiracOccupation_smul
       μ K hk hK.continuousAt)

@@ -15,8 +15,9 @@ dG(z) / dz = -G(z)^2
 is owned by `OperatorTheory.Spectral.Resolvent`. The Středa energy integral instead
 differentiates real-energy paths at fixed imaginary regulator. This module records that the
 signed-regulator spectral parameter `E ↦ E + iγ` has derivative one and proves the corresponding
-resolvent derivative and continuity directly for arbitrary nonzero `γ`. Physical retarded and
-advanced consumers specialize `γ` at their use sites.
+resolvent derivative for arbitrary nonzero `γ`; see the derivative rule
+[after Eq. (A10) of Crépieux–Bruno](https://arxiv.org/pdf/cond-mat/0101376#page=12).
+Energy continuity is stated for a spectral side with nonzero signed width.
 
 The result remains dimension-independent and contains no trace, conductivity, zero-broadening,
 or thermodynamic-limit statement.
@@ -47,17 +48,14 @@ theorem hasDerivAt_resolvent_spectralParameterOfRegulator_energy
     HasDerivAt.scomp (𝕜 := ℝ) (𝕜' := ℂ) (F := H →L[ℂ] H) energy
       (spectrum.hasDerivAt_resolvent_const_left hz) hpath
 
-/-- At fixed nonzero signed regulator, the resolvent is continuous along the real-energy axis. -/
-theorem continuous_resolvent_spectralParameterOfRegulator_energy
-    (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
-    (regulator : ℝ) (hregulator : regulator ≠ 0) :
-    Continuous (fun energy : ℝ =>
-      resolvent hamiltonian (spectralParameterOfRegulator energy regulator)) := by
-  rw [continuous_iff_continuousAt]
-  intro energy
-  exact
-    (hasDerivAt_resolvent_spectralParameterOfRegulator_energy
-      hamiltonian hself energy regulator hregulator).continuousAt
+/-- At fixed nonzero signed broadening, either spectral side is continuous in real energy. -/
+theorem continuous_spectralResolvent_energy
+    (side : SpectralSide) (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
+    (broadening : ℝ) (hη : broadening ≠ 0) :
+    Continuous (fun E : ℝ => spectralResolvent side hamiltonian E broadening) :=
+  continuous_iff_continuousAt.mpr fun E =>
+    (hasDerivAt_resolvent_spectralParameterOfRegulator_energy hamiltonian hself
+      E (side.regulator broadening) (side.regulator_ne_zero hη)).continuousAt
 
 end
 

@@ -77,20 +77,6 @@ theorem hasDerivAt_regularizedStredaSurfacePrimitiveOperator
     Pi.smul_def, Pi.mul_def, Pi.sub_def] using
       (hvertex.mul (hretarded.sub hadvanced)).const_smul (-(1 / 2 : ℂ))
 
-/-- Shared energy continuity of the retarded and advanced resolvents. -/
-private theorem continuous_retardedAdvancedResolvents_energy
-    (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
-    (broadening : ℝ) (hbroadening : 0 < broadening) :
-    Continuous (fun energy : ℝ => retardedResolvent hamiltonian energy broadening) ∧
-    Continuous (fun energy : ℝ => advancedResolvent hamiltonian energy broadening) := by
-  constructor
-  · simpa [retardedResolvent] using
-      continuous_resolvent_spectralParameterOfRegulator_energy
-        hamiltonian hself broadening (ne_of_gt hbroadening)
-  · simpa [advancedResolvent] using
-      continuous_resolvent_spectralParameterOfRegulator_energy
-        hamiltonian hself (-broadening) (neg_ne_zero.mpr (ne_of_gt hbroadening))
-
 /-- At fixed positive broadening, the exact surface-primitive derivative is continuous in energy. -/
 theorem continuous_regularizedStredaSurfacePrimitiveOperatorDerivative_energy
     (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
@@ -99,8 +85,8 @@ theorem continuous_regularizedStredaSurfacePrimitiveOperatorDerivative_energy
     Continuous (fun energy : ℝ =>
       regularizedStredaSurfacePrimitiveOperatorDerivative
         hamiltonian current₁ current₂ energy broadening) := by
-  obtain ⟨hretarded, hadvanced⟩ :=
-    continuous_retardedAdvancedResolvents_energy hamiltonian hself broadening hbroadening
+  have hretarded := continuous_spectralResolvent_energy .retarded hamiltonian hself broadening hbroadening.ne'
+  have hadvanced := continuous_spectralResolvent_energy .advanced hamiltonian hself broadening hbroadening.ne'
   have hdifference := hretarded.sub hadvanced
   have hdifferenceDerivative := (hretarded.pow 2).neg.sub ((hadvanced.pow 2).neg)
   have hleftDerivative :
@@ -165,8 +151,8 @@ theorem continuous_regularizedBastinOperatorIntegrand_energy
     Continuous (fun energy : ℝ =>
       regularizedBastinOperatorIntegrand
         hamiltonian current₁ current₂ energy broadening) := by
-  obtain ⟨hretarded, hadvanced⟩ :=
-    continuous_retardedAdvancedResolvents_energy hamiltonian hself broadening hbroadening
+  have hretarded := continuous_spectralResolvent_energy .retarded hamiltonian hself broadening hbroadening.ne'
+  have hadvanced := continuous_spectralResolvent_energy .advanced hamiltonian hself broadening hbroadening.ne'
   unfold regularizedBastinOperatorIntegrand bastinOperatorKernelFromPropagators
   exact (((continuous_const.mul (hretarded.pow 2)).mul continuous_const).sub
     ((continuous_const.mul (hadvanced.pow 2)).mul continuous_const)).mul (hretarded.sub hadvanced)
