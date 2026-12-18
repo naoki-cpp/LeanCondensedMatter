@@ -130,21 +130,15 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
         fun θ : ℝ => ra θ - (1 / 2 : ℂ) * (rr θ + aa θ) := by
     funext θ
     unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge
-      sameSideVertexTraceRemainder twoGreenVertexTraceKernel
+      sameSideVertexTraceRemainder
+    rw [twoGreenVertexTraceKernel_swap_pairs
+      (currentOperator source e v) _ (currentOperator measured e v)]
+    unfold twoGreenVertexTraceKernel
     rw [hmeasured, hbareInPlane]
     unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
     simp only [hcurrent]
     rw [finiteCutoffContinuumBornDysonGreenOperator_polar_eq,
       finiteCutoffContinuumBornDysonGreenOperator_polar_eq]
-    have hcyclic (J B A : DiracOperator) :
-        finiteDimensionalOperatorTrace (B * A * J * A) =
-          finiteDimensionalOperatorTrace (J * A * B * A) := by
-      simpa only [mul_assoc] using
-        (finiteDimensionalOperatorTrace_mul_comm (B * A) (J * A))
-    rw [hcyclic
-      (q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (inPlanePauli measured))
-      (inPlanePauliOperator (q • bare))
-      (polarPauliOperator aA bA dA θ)]
   unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral
   have hrr := hIntegrable aR aR bR bR dR dR (q • bare)
   have haa := hIntegrable aA aA bA bA dA dA (q • bare)
