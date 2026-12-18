@@ -21,38 +21,40 @@ private theorem tendsto_besselJ_low :
     ∀ n : Fin 3, Tendsto (fun z : ℝ => Complex.besselJ (n : ℕ) z) atTop (𝓝 0) := by
   let J (n : ℕ) (z : ℝ) := (Complex.besselJ n z).re
   have hc (n : ℕ) (z : ℝ) : (J n z : ℂ) = Complex.besselJ n z := besselJ_nat_ofReal_re n z
+  have hreal0 (z : ℝ) : (J 0 z : ℂ) = Complex.besselJ 0 z := by simpa using hc 0 z
+  have hreal1 (z : ℝ) : (J 1 z : ℂ) = Complex.besselJ 1 z := by simpa using hc 1 z
   have he : Tendsto (fun z : ℝ => J 0 z ^ 2 + J 1 z ^ 2) atTop (𝓝 0) := by
     have h := Complex.continuous_re.continuousAt.tendsto.comp
       BesselRadialMoments.besselJ_zero_sq_add_one_sq_tendsto_zero
     change Tendsto (fun z : ℝ => (Complex.besselJ 0 z ^ 2 + Complex.besselJ 1 z ^ 2).re) _ _ at h
-    simpa only [← hc, Nat.cast_zero, Nat.cast_one, ← Complex.ofReal_pow, ← Complex.ofReal_add,
+    simpa only [← hreal0, ← hreal1, ← Complex.ofReal_pow, ← Complex.ofReal_add,
       Complex.ofReal_re, Complex.zero_re] using h
   have h0 : Tendsto (J 0) atTop (𝓝 0) := by
     apply (tendsto_zero_iff_abs_tendsto_zero _).mpr
     have h := (squeeze_zero (fun z => sq_nonneg (J 0 z)) (fun z => le_add_of_nonneg_right (sq_nonneg (J 1 z))) he).sqrt
-    simpa using h
+    simpa only [Function.comp_def, Real.sqrt_sq_eq_abs, Real.sqrt_zero] using h
   have h1 : Tendsto (J 1) atTop (𝓝 0) := by
     apply (tendsto_zero_iff_abs_tendsto_zero _).mpr
     have h := (squeeze_zero (fun z => sq_nonneg (J 1 z)) (fun z => le_add_of_nonneg_left (sq_nonneg (J 0 z))) he).sqrt
-    simpa using h
+    simpa only [Function.comp_def, Real.sqrt_sq_eq_abs, Real.sqrt_zero] using h
   have hc0 : Tendsto (fun z : ℝ => Complex.besselJ 0 z) atTop (𝓝 0) := by
-    simpa only [hc, Nat.cast_zero, Complex.ofReal_zero] using
+    simpa only [Function.comp_def, hreal0, Complex.ofReal_zero] using
       (Complex.continuous_ofReal.tendsto 0).comp h0
   have hc1 : Tendsto (fun z : ℝ => Complex.besselJ 1 z) atTop (𝓝 0) := by
-    simpa only [hc, Nat.cast_one, Complex.ofReal_zero] using
+    simpa only [Function.comp_def, hreal1, Complex.ofReal_zero] using
       (Complex.continuous_ofReal.tendsto 0).comp h1
   intro n
   fin_cases n
   · exact hc0
   · exact hc1
   · have hi : Tendsto (fun z : ℝ => ((z⁻¹ : ℝ) : ℂ)) atTop (𝓝 0) := by
-      simpa using (Complex.continuous_ofReal.tendsto 0).comp tendsto_inv_atTop_zero
+      simpa only [Function.comp_def, Complex.ofReal_zero] using (Complex.continuous_ofReal.tendsto 0).comp tendsto_inv_atTop_zero
     have ht := ((hc1.const_mul 2).mul hi).sub hc0
     apply (show Tendsto (fun z : ℝ => 2 * Complex.besselJ 1 z * ((z⁻¹ : ℝ) : ℂ) -
       Complex.besselJ 0 z) atTop (𝓝 0) by simpa using ht).congr'
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with z hz
     have h := besselJ_nat_recurrence 0 (z : ℂ)
-    simp only [Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, zero_add, one_mul, add_zero] at h
+    simp only [Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, zero_add] at h
     have hn : (z : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hz.ne'
     push_cast
     field_simp
@@ -67,11 +69,14 @@ theorem eventually_small_polarFourierAngularKernels (ε : ℝ) (hε : 0 < ε) :
   have h1 := (tendsto_besselJ_low 1).const_mul (((2 * Real.pi : ℝ) : ℂ) * Complex.I)
   have h2 := ((tendsto_besselJ_low 2).const_mul ((2 * Real.pi : ℝ) : ℂ)).neg
   have hK0 : Tendsto polarFourierZerothAngularKernel atTop (𝓝 0) := by
-    simpa only [polarFourierZerothAngularKernel_eq_besselJ, Fin.val_zero, Nat.cast_zero, mul_zero] using h0
+    rw [funext polarFourierZerothAngularKernel_eq_besselJ]
+    simpa using h0
   have hK1 : Tendsto polarFourierFirstCosineAngularKernel atTop (𝓝 0) := by
-    simpa only [polarFourierFirstCosineAngularKernel_eq_besselJ, Fin.val_one, Nat.cast_one, mul_zero] using h1
+    rw [funext polarFourierFirstCosineAngularKernel_eq_besselJ]
+    simpa using h1
   have hK2 : Tendsto polarFourierSecondCosineAngularKernel atTop (𝓝 0) := by
-    simpa [polarFourierSecondCosineAngularKernel_eq_besselJ] using h2
+    rw [funext polarFourierSecondCosineAngularKernel_eq_besselJ]
+    simpa using h2
   filter_upwards [(tendsto_zero_iff_norm_tendsto_zero.mp hK0).eventually_lt_const hε,
     (tendsto_zero_iff_norm_tendsto_zero.mp hK1).eventually_lt_const hε,
     (tendsto_zero_iff_norm_tendsto_zero.mp hK2).eventually_lt_const hε] with z h0 h1 h2
@@ -103,8 +108,8 @@ theorem eventually_norm_shell_harmonic_integral_le
       linarith
     _ ≤ p * r := mul_le_mul_of_nonneg_right hp.1.le ((le_max_left _ _).trans hr)
   obtain ⟨K0, K1, K2⟩ := hZ (p * r) hz
-  have hco : ‖((Real.cos θ : ℝ) : ℂ)‖ ≤ 1 := by simpa using Real.abs_cos_le_one θ
-  have hsi : ‖((Real.sin θ : ℝ) : ℂ)‖ ≤ 1 := by simpa using Real.abs_sin_le_one θ
+  have hco : ‖((Real.cos θ : ℝ) : ℂ)‖ ≤ 1 := by simpa only [Complex.norm_real, Real.norm_eq_abs] using Real.abs_cos_le_one θ
+  have hsi : ‖((Real.sin θ : ℝ) : ℂ)‖ ≤ 1 := by simpa only [Complex.norm_real, Real.norm_eq_abs] using Real.abs_sin_le_one θ
   have cs : ‖((Real.cos θ : ℝ) : ℂ) ^ 2 - ((Real.sin θ : ℝ) : ℂ) ^ 2‖ ≤ 2 := by
     refine (norm_sub_le _ _).trans ?_
     rw [norm_pow, norm_pow]
