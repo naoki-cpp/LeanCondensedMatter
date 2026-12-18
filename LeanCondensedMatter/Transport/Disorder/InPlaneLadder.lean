@@ -110,34 +110,18 @@ theorem inPlaneLadderAction_integrable_and_integral_eq
       MeasureTheory.volume a b ∧
     (∫ p in a..b, inPlaneLadderAction (rung p) coefficients direction) =
       inPlaneLadderAction (fun i => ∫ p in a..b, rung p i) coefficients direction := by
-  have hcomm (r : InPlaneCoefficientVector) :
-      inPlaneLadderAction r coefficients direction = inPlaneLadderAction coefficients r direction := by
-    fin_cases direction <;> simp only [Fin.zero_eta, Fin.mk_one,
-      inPlaneLadderAction_apply_x, inPlaneLadderAction_apply_y] <;> ring
-  simp_rw [hcomm]
-  simp only [inPlaneLadderAction, Matrix.mulVec, dotProduct]
-  have hint (i : Fin 2) : IntervalIntegrable
-      (fun p => inPlaneIsotropicMatrix coefficients direction i * rung p i)
-      MeasureTheory.volume a b := (hrung i).const_mul _
-  exact ⟨by simpa only [Finset.sum_fn] using
-    (IntervalIntegrable.sum Finset.univ (fun i _ => hint i)), by
-    rw [intervalIntegral.integral_finsetSum (fun i _ => hint i)]
-    simp only [intervalIntegral.integral_const_mul]⟩
+  fin_cases direction <;> simp only [Fin.zero_eta, Fin.mk_one,
+    inPlaneLadderAction_apply_x, inPlaneLadderAction_apply_y]
+  · exact ⟨((hrung 0).mul_const _).sub ((hrung 1).mul_const _), by
+      rw [intervalIntegral.integral_sub ((hrung 0).mul_const _) ((hrung 1).mul_const _),
+        intervalIntegral.integral_mul_const, intervalIntegral.integral_mul_const]⟩
+  · exact ⟨((hrung 1).mul_const _).add ((hrung 0).mul_const _), by
+      rw [intervalIntegral.integral_add ((hrung 1).mul_const _) ((hrung 0).mul_const _),
+        intervalIntegral.integral_mul_const, intervalIntegral.integral_mul_const]⟩
 
 /-- Determinant of the shifted two-component ladder equation `I - L`. -/
 def inPlaneLadderDeterminant (rung : InPlaneCoefficientVector) : ℂ :=
   (1 - rung 0) ^ 2 + (rung 1) ^ 2
-
-/-- Matrix form of the shifted ladder operator `I - L`. -/
-def inPlaneShiftMatrix (rung : InPlaneCoefficientVector) : Matrix (Fin 2) (Fin 2) ℂ :=
-  1 - inPlaneIsotropicMatrix rung
-
-/-- The closed scalar ladder denominator is the determinant of the shifted matrix. -/
-@[simp] theorem inPlaneShiftMatrix_det (rung : InPlaneCoefficientVector) :
-    (inPlaneShiftMatrix rung).det = inPlaneLadderDeterminant rung := by
-  rw [Matrix.det_fin_two]
-  simp [inPlaneShiftMatrix, inPlaneIsotropicMatrix, inPlaneLadderDeterminant]
-  ring
 
 /-- The shifted ladder endomorphism is invertible exactly when its matrix determinant is nonzero. -/
 theorem inPlaneLadderShift_isUnit_iff
@@ -148,8 +132,12 @@ theorem inPlaneLadderShift_isUnit_iff
     Matrix.toLinAlgEquiv'.trans (Module.End.toContinuousLinearMap InPlaneCoefficientVector)
   change IsUnit (1 - E (inPlaneIsotropicMatrix rung)) ↔ inPlaneLadderDeterminant rung ≠ 0
   rw [← map_one E, ← map_sub E, isUnit_map_iff E]
-  change IsUnit (inPlaneShiftMatrix rung) ↔ _
-  rw [Matrix.isUnit_iff_isUnit_det, inPlaneShiftMatrix_det, isUnit_iff_ne_zero]
+  rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, Matrix.det_fin_two]
+  suffices (1 - inPlaneIsotropicMatrix rung) 0 0 * (1 - inPlaneIsotropicMatrix rung) 1 1 -
+      (1 - inPlaneIsotropicMatrix rung) 0 1 * (1 - inPlaneIsotropicMatrix rung) 1 0 =
+        inPlaneLadderDeterminant rung by rw [this]
+  simp [inPlaneLadderDeterminant]
+  ring
 
 /-- Convergence of rung vectors propagates to the shifted-ladder determinant. -/
 theorem tendsto_inPlaneLadderDeterminant
@@ -158,10 +146,8 @@ theorem tendsto_inPlaneLadderDeterminant
     (hrung : Tendsto rung l (nhds rung₀)) :
     Tendsto (fun a => inPlaneLadderDeterminant (rung a)) l
       (nhds (inPlaneLadderDeterminant rung₀)) := by
-  have hshift : Continuous inPlaneShiftMatrix :=
-    continuous_const.sub continuous_inPlaneIsotropicMatrix
-  simpa only [Function.comp_def, inPlaneShiftMatrix_det] using
-    (hshift.matrix_det.tendsto rung₀).comp hrung
+  have hc := tendsto_pi_nhds.mp hrung
+  exact ((tendsto_const_nhds.sub (hc 0)).pow 2).add ((hc 1).pow 2)
 
 /-- First Cartesian basis vector as the bare source. -/
 def inPlaneLadderBareXSource : InPlaneCoefficientVector :=
@@ -234,17 +220,14 @@ theorem inPlaneLadderSolvedVector_sub_firstOrder
     simp [F, inPlaneCoefficientVector] <;>
     field_simp [hx, hdet] <;> unfold inPlaneLadderDeterminant <;> ring
 
-/-- With no transverse rung mixing, the vector solution reduces to the scalar ladder factor in the
-longitudinal component and zero in the transverse component. -/
-theorem inPlaneLadderSolvedVector_zero_transverse
-    (x : ℂ) (hx : 1 - x ≠ 0) :
+/-- With no transverse mixing, the explicit formula reduces to the scalar longitudinal
+factor. At `x = 1` both expressions are totalized to zero, not a solution of the
+singular ladder equation. -/
+theorem inPlaneLadderSolvedVector_zero_transverse (x : ℂ) :
     inPlaneLadderSolvedVector (inPlaneCoefficientVector x 0) =
       inPlaneCoefficientVector (1 - x)⁻¹ 0 := by
   funext direction
-  fin_cases direction
-  · simp [inPlaneLadderSolvedVector, inPlaneCoefficientVector, inPlaneLadderDeterminant]
-    field_simp [hx]
-  · simp [inPlaneLadderSolvedVector, inPlaneCoefficientVector]
+  fin_cases direction <;> simp [inPlaneCoefficientVector, inPlaneLadderDeterminant, pow_two]
 
 end
 

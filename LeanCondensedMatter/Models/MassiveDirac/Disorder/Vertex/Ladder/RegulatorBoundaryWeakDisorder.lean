@@ -106,8 +106,6 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 :=
     ne_of_gt (by positivity)
-  have hκ : 1 - κ ≠ 0 := by
-    simpa [κ] using weakDisorderTargetOneMinusRung_ne_zero m probeEnergy hmetal
   have hfactorReal :=
     inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
       m probeEnergy hden
@@ -123,7 +121,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
         inPlaneCoefficientVector
           (((2 * (probeEnergy ^ 2 + m ^ 2) /
             (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)) 0 := by
-    simpa only [targetRung, inPlaneLadderSolvedVector_zero_transverse κ hκ, hfactor]
+    simpa only [targetRung, inPlaneLadderSolvedVector_zero_transverse, hfactor]
   simpa only [htarget] using hsolved
 
 /-- The longitudinal action of the canonical zero-broadening solved ladder has the explicit
