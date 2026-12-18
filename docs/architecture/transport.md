@@ -325,9 +325,16 @@ radius smaller than every nonzero gap, and the trace prefactor `ℏ/(2πV)`, its
 sum over ordered nonzero-gap pairs tends to the same coefficient as the resolvent
 broadening tends to zero from above. Pair exchange converts the target occupation
 times the difference of the two vertex orderings into the occupation difference.
-This only accounts for isolated target windows; the source-resonant pieces,
-equal-energy Bastin sectors and remainder of the energy integral are not controlled
-by this result.
+The [finite-window interband theorem](../../LeanCondensedMatter/Transport/Streda/InterbandIntegral.lean)
+controls the remaining regions: the width-scaled complex source double pole has
+zero limiting integral against a continuous regular factor, and the intervals
+separated from both poles have zero limiting integral by the uniform off-shell
+bound. The full finite-window contribution for distinct energies therefore
+equals the target-pole limit.
+[`tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient`](../../LeanCondensedMatter/Transport/Streda/LehmannLimit.lean)
+sums these contributions on a cutoff containing disjoint neighborhoods of all
+distinct spectral pairs. Equal-energy Bastin sectors are excluded, and the
+full traced Bastin Hall integral remains a separate target.
 
 Do not equate this exact finite-rate response to the separately regularized traced
 Bastin kernel merely by identifying its single-particle broadening with `ℏη`.
