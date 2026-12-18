@@ -114,7 +114,7 @@ private theorem pointResponse_eq_pairIntegrals (params : Parameters) (b : TwoBan
     unfold hallPair scalarBastinBandPairContribution scalarSpectralDifferenceCoefficient
     exact (((((hg _ _).pow 2).mul ((hg _ _).sub (hg _ _))).mul continuous_const).sub
       ((((hg _ _).pow 2).mul ((hg _ _).sub (hg _ _))).mul continuous_const)).continuousOn
-  rw [antisymmetricCleanBastinPointResponse_eq_integral_interband_sub _ _ _ _ _ _ _ _ hE hΓ
+  rw [antisymmetricCleanBastinPointResponse_eq_integral_interband_sub { params with broadening := Γ } 0 1 px py lower upper _ hE hΓ
     hc.intervalIntegrable, ← intervalIntegral.integral_const_mul,
     ← intervalIntegral.integral_add (hi b) (hi _)]
   apply intervalIntegral.integral_congr
@@ -160,7 +160,7 @@ theorem tendsto_antisymmetricCleanBastinPointResponse_targetCentered
     (nhds (2 * Real.pi * ((hallBlock params b px py - -hallBlock params b px py).im /
       interbandEnergyGap params b px py ^ 2) * f e)) at ht
   rw [hallBlock_gap params b px py hE] at ht
-  simp only [mul_neg, ← neg_mul] at ht
+  rw [show ∀ z : ℝ, 2 * Real.pi * -z = -2 * Real.pi * z by intro z; ring] at ht
   simp only [Function.comp_def, Complex.zero_re] at hs
   have ha (Γ : ℝ) (a : TwoBand) : (∫ x in -radius..radius,
       (f (e + x) : ℂ) * hallPair params a px py Γ (e+x)) =
@@ -198,7 +198,7 @@ theorem tendsto_antisymmetricCleanBastinPointResponse_bothBands
     linarith
   have hab : lower ≤ upper := by linarith [hlo .lower, hhi .lower]
   let w := Set.IccExtend hab (fun x : Set.Icc lower upper => (f x : ℂ))
-  have hw : Continuous w := (Complex.continuous_ofReal.comp hf.restrict).Icc_extend'
+  have hw : Continuous w := (Complex.continuous_ofReal.comp hf.domRestrict).Icc_extend'
   have heq {x : ℝ} (hx : x ∈ Set.Icc lower upper) : w x = (f x : ℂ) :=
     Set.IccExtend_of_mem _ _ hx
   have hb (b : TwoBand) : Tendsto (fun Γ : ℝ => (∫ E in lower..upper,
@@ -221,7 +221,7 @@ theorem tendsto_antisymmetricCleanBastinPointResponse_bothBands
       _ (nhds (2 * Real.pi * ((hallBlock params b px py - -hallBlock params b px py).im /
         interbandEnergyGap params b px py ^ 2) * f (e b))) at ht
     rw [hallBlock_gap params b px py hE] at ht
-    simp only [mul_neg, ← neg_mul] at ht
+    rw [show ∀ z : ℝ, 2 * Real.pi * -z = -2 * Real.pi * z by intro z; ring] at ht
     apply ht.congr'
     filter_upwards [] with Γ
     apply congrArg Complex.re
@@ -229,15 +229,16 @@ theorem tendsto_antisymmetricCleanBastinPointResponse_bothBands
     intro x hx
     rw [Set.uIcc_of_le hab] at hx
     rw [heq hx]
-  have ht := (hb .lower).add (hb .upper)
-  convert ht.congr' ?_ using 1
-  · congr 1
+  rw [show -2 * Real.pi * params.signedCharge ^ 2 *
+      (∑ b : TwoBand, berryCurvature params b px py * f (bandEnergy params b px py)) =
+      -2 * Real.pi * (params.signedCharge ^ 2 * berryCurvature params .lower px py) * f (e .lower) +
+      -2 * Real.pi * (params.signedCharge ^ 2 * berryCurvature params .upper px py) * f (e .upper) by
     rw [sum_band]
     dsimp [e]
-    ring
+    ring]
+  apply ((hb .lower).add (hb .upper)).congr'
   filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)] with Γ hΓ
   rw [pointResponse_eq_pairIntegrals params .lower _ _ _ _ _ _ hE hΓ hab hf, Complex.add_re]
-  rfl
 
 end
 
