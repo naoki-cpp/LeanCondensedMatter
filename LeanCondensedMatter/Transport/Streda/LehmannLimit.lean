@@ -155,7 +155,7 @@ theorem tendsto_regularizedTracedBastinEnergyIntegral_of_interband
   refine Finset.sum_congr rfl fun p _ => ?_
   by_cases h : ε p.1 = ε p.2
   · simp [T, h, g, F, hblock _ _ h, hblock _ _ h.symm, scalarBastinBandPairContribution]
-  · simp only [T, h, if_false, g, F]
+  · simp only [T, h, ite_false, g, F]
 
 end
 end QuantumTheory.Transport

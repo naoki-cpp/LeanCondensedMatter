@@ -355,16 +355,12 @@ theorem finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable
     rw [hOne, show B i = Common.finiteHilbertBasisState i from rfl, Common.finiteHilbertOperator_basisState]
     change Common.finiteHilbertFockEquiv (coord K (Common.basisState i)) = _
     rw [ha, hK, map_smul, b.repr_self, map_smul]
-    rfl
+    exact congrArg ((ε i : ℂ) • ·) (Common.finiteHilbertFockEquiv_basisState i)
   have h := finiteVolumeConductivity_finiteGrandCanonicalGibbs_eq_finiteTable vol one many
     (hMany.trans (by rw [hOne]; exact (hD K).symm)) hh ε hdiag β μ
     (U (J measured)) (U (J source)) (U C) ω η hη
   simp only [hD] at h
-  convert h using 1
-  congr 1
-  exact congrArg₂ QuantumTheory.Transport.FiniteConductivityTable.mk
-    (by congr 1 <;> funext i j <;> exact (hmat _ _ _).symm)
-    (Finset.sum_congr rfl fun i _ => congrArg (· * _) (hmat C i i).symm)
+  simpa only [oneBodyLehmannTable, hmat, freePeierlsConductivityTable, peierlsResponseChannel] using h
 
 /-- At every coupling order, the Taylor coefficient of the finite quenched
 Peierls response is the weighted sum of the integrated connected diagram

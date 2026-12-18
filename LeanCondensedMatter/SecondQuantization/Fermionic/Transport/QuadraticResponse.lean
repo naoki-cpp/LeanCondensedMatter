@@ -241,8 +241,9 @@ theorem tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin
   have hf : Continuous f := by
     unfold f Common.thermalOccupation
     simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, sub_neg_eq_add]
-    exact (continuous_const.mul (continuous_id.sub continuous_const) |>.exp.add continuous_const).inv₀
-      (fun u => ne_of_gt (by positivity))
+    have hlin : Continuous (fun u : ℝ => β * (u - μ)) := continuous_const.mul (continuous_id.sub continuous_const)
+    exact ((Real.continuous_exp.comp hlin).add continuous_const).inv₀
+      (fun u => ne_of_gt (by change 0 < Real.exp (β * (u - μ)) + 1; positivity))
   conv_rhs => rw [← Finset.sum_const_zero (s := (Finset.univ : Finset Ω))]
   apply tendsto_finsetSum
   intro s _
