@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Transport.Analysis.PolarFourier
 import Mathlib.Analysis.BoxIntegral.UnitPartition
 import Mathlib.Analysis.SpecialFunctions.PolarCoord
+import Mathlib.MeasureTheory.Integral.Prod
 
 set_option linter.style.header false
 
@@ -53,7 +54,7 @@ theorem finite_cutoffMomentumGrid (R : ℝ) {n : ℕ} (hn : n ≠ 0) :
 /-- With cell area `1/n²`, an unweighted complex-valued disk mesh converges to
 the two-dimensional Lebesgue integral. The same result applies in displacement coordinates. -/
 theorem tendsto_cutoffMomentumGrid_integral (R : ℝ) (f : (Fin 2 → ℝ) → ℂ) (hf : Continuous f) :
-    Tendsto (fun n : ℕ => (∑' k : cutoffMomentumGrid R n, f k) / (n : ℂ)^2)
+    Tendsto (fun n : ℕ => (∑' k : cutoffMomentumGrid R n, f k) / (n : ℂ) ^ 2)
       atTop (𝓝 (∫ k in momentumDisk R, f k)) := by
   have hs := isCompact_momentumDisk R
   have hr := tendsto_tsum_div_pow_atTop_integral (momentumDisk R) (fun k => (f k).re)
@@ -65,11 +66,12 @@ theorem tendsto_cutoffMomentumGrid_integral (R : ℝ) (f : (Fin 2 → ℝ) → �
   rw [← setIntegral_re_add_im (hf.continuousOn.integrableOn_compact hs)]
   apply h.congr'
   filter_upwards [eventually_ne_atTop 0] with n hn
-  haveI : Finite (cutoffMomentumGrid R n) := (finite_cutoffMomentumGrid R hn).to_subtype
-  change ((↑((∑' k : cutoffMomentumGrid R n, (f k).re) / (n : ℝ)^Fintype.card (Fin 2)) : ℂ) +
-    ↑((∑' k : cutoffMomentumGrid R n, (f k).im) / (n : ℝ)^Fintype.card (Fin 2)) * Complex.I) = _
+  letI := (finite_cutoffMomentumGrid R hn).fintype
+  have hsum := (hasSum_fintype (fun k : cutoffMomentumGrid R n => f k)).summable
+  change ((↑((∑' k : cutoffMomentumGrid R n, (f k).re) / (n : ℝ) ^ Fintype.card (Fin 2)) : ℂ) +
+    ↑((∑' k : cutoffMomentumGrid R n, (f k).im) / (n : ℝ) ^ Fintype.card (Fin 2)) * Complex.I) = _
   simp only [Fintype.card_fin, Complex.ofReal_div, Complex.ofReal_pow, Complex.ofReal_natCast,
-    ← Complex.re_tsum (summable_of_finite _), ← Complex.im_tsum (summable_of_finite _)]
+    ← Complex.re_tsum hsum, ← Complex.im_tsum hsum]
   rw [div_mul_eq_mul_div, ← add_div, Complex.re_add_im]
 
 /-- Cartesian and polar integrals over the same cutoff disk. The radial Jacobian occurs once. -/
@@ -93,16 +95,15 @@ theorem integral_momentumDisk_eq_polar (R : ℝ) (hR : 0 ≤ R)
     _ = ∫ q in polarCoord.target, cut.indicator g q := by
       apply setIntegral_congr_fun polarCoord.open_target.measurableSet
       intro q hq
+      change q.1 • (Metric.closedBall (0 : ℂ) R).indicator
+        (fun x => f (Complex.measurableEquivPi x)) (Complex.polarCoord.symm q) = cut.indicator g q
       have hpos : 0 < q.1 := hq.1
       have hmem : Complex.polarCoord.symm q ∈ Metric.closedBall (0 : ℂ) R ↔ q.1 ≤ R := by
-        simp [Metric.mem_closedBall, Complex.norm_polarCoord_symm, abs_of_pos hpos]
+        simp [Metric.mem_closedBall, abs_of_pos hpos]
       by_cases hc : q.1 ≤ R
       · rw [Set.indicator_of_mem (hmem.mpr hc), Set.indicator_of_mem (show q ∈ cut from hc)]
-        have hcoord : Complex.measurableEquivPi (Complex.polarCoord.symm q) =
-            polarPoint2D q.1 q.2 := by
-          simp [Complex.polarCoord_symm_apply, polarPoint2D, Complex.add_re, Complex.add_im,
-            Complex.mul_re, Complex.mul_im]
-        simp [g, hcoord, Complex.real_smul]
+        change q.1 • f (polarPoint2D q.1 q.2) = (q.1 : ℂ) * f (polarPoint2D q.1 q.2)
+        exact RCLike.real_smul_eq_coe_mul _ _
       · rw [Set.indicator_of_notMem (mt hmem.mp hc),
           Set.indicator_of_notMem (show q ∉ cut from hc), smul_zero]
     _ = ∫ q in Set.Ioc (0 : ℝ) R ×ˢ Set.Ioo (-Real.pi) Real.pi, g q := by
@@ -115,6 +116,7 @@ theorem integral_momentumDisk_eq_polar (R : ℝ) (hR : 0 ≤ R)
       rw [intervalIntegral.integral_of_le hR]
       apply setIntegral_congr_fun measurableSet_Ioc
       intro p _
+      change (∫ θ in Set.Ioo (-Real.pi) Real.pi, g (p, θ)) = ∫ θ in (0 : ℝ)..(2 * Real.pi), g (p, θ)
       have hperiod : Function.Periodic (fun θ => g (p, θ)) (2 * Real.pi) := by
         intro θ
         simp [g, polarPoint2D, Real.cos_add_two_pi, Real.sin_add_two_pi]
@@ -131,7 +133,7 @@ theorem tendsto_cutoffMomentumGrid_inverseFourier
     Tendsto (fun n : ℕ => (momentumMeasurePrefactor hbar : ℂ) *
       ((∑' k : cutoffMomentumGrid R n,
         Complex.exp (Complex.I * (((dotProduct (k : Fin 2 → ℝ) r / hbar : ℝ) : ℂ))) * field k) /
-        (n : ℂ)^2)) atTop
+        (n : ℂ) ^ 2)) atTop
       (𝓝 (finiteCutoffMomentumPolarInverseFourier hbar R (fun p θ => field (polarPoint2D p θ)) r)) := by
   let f (k : Fin 2 → ℝ) := Complex.exp (Complex.I * (((dotProduct k r / hbar : ℝ) : ℂ))) * field k
   have hc : Continuous f := by
@@ -145,8 +147,8 @@ theorem tendsto_cutoffMomentumGrid_inverseFourier
 physical weight `1/(Na)²`, not the unitary site's `1/N²`. -/
 theorem momentumMeasurePrefactor_mul_mesh_sq (hbar a : ℝ) (N : ℕ)
     (hh : hbar ≠ 0) (ha : a ≠ 0) (hN : N ≠ 0) :
-    momentumMeasurePrefactor hbar * (2 * Real.pi * hbar / (N * a))^2 =
-      (1 / (N : ℝ)^2) / a^2 := by
+    momentumMeasurePrefactor hbar * (2 * Real.pi * hbar / (N * a)) ^ 2 =
+      (1 / (N : ℝ) ^ 2) / a ^ 2 := by
   unfold momentumMeasurePrefactor
   field_simp [Real.pi_ne_zero, hh, ha, Nat.cast_ne_zero.mpr hN]
 
