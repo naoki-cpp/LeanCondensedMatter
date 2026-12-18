@@ -517,6 +517,8 @@
     "coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries",
     "coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
     "finiteWeightedSum_peierlsThermalResponse_eq_channelResponse",
+    "finiteWeightedSum_peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode",
+    "ResponseChannel.finiteComplexEnergyResponse",
     "SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
     "Math.Analysis.PowerSeries.AnalyticTaylor",
     "Math.Analysis.Dyson.OrderedSimplex",
