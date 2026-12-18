@@ -4,6 +4,7 @@ import LeanCondensedMatter.Transport.Disorder.Resolvent
 import LeanCondensedMatter.Transport.Disorder.TwoGreen
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 import Mathlib.Analysis.Normed.Ring.Basic
+import Mathlib.Analysis.Normed.Ring.Units
 import Mathlib.Tactic.Abel
 
 set_option linter.style.header false
@@ -25,6 +26,8 @@ derives the coherent potential approximation, or takes a DC limit.
 namespace QuantumTheory
 namespace Transport
 
+open scoped BigOperators
+
 noncomputable section
 
 variable {H Ω : Type*}
@@ -34,6 +37,115 @@ variable [FiniteDimensional ℂ H] [Fintype Ω]
 namespace FiniteDisorderEnsemble
 
 variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
+
+private theorem finiteDysonTruncation {B : Type*} [Ring B] [Algebra ℂ B]
+    (z : ℂ) (P F G : B) (h : G = F + z • (P * G)) (n : ℕ) :
+    G = (∑ k ∈ Finset.range n, z ^ k • (P ^ k * F)) + z ^ n • (P ^ n * G) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    calc
+      G = (∑ k ∈ Finset.range n, z ^ k • (P ^ k * F)) +
+          z ^ n • (P ^ n * (F + z • (P * G))) := by
+            exact ih.trans (congrArg (fun g => _ + z ^ n • (P ^ n * g)) h)
+      _ = _ := by
+        simp only [Finset.sum_range_succ, mul_add, smul_add, mul_smul_comm, smul_smul,
+          pow_succ, mul_assoc, add_assoc]
+
+private noncomputable def scaleImpurities
+    (t : ℝ) : FiniteDisorderEnsemble (H := H) (Ω := Ω) :=
+  { ensemble with impurityPotential := fun ω => t • ensemble.impurityPotential ω }
+
+private theorem continuous_scaledConfigurationGreen (energy regulator : ℝ)
+    (hγ : regulator ≠ 0) (ω : Ω) :
+    Continuous (fun t : ℝ =>
+      (scaleImpurities ensemble t).configurationGreenOfRegulator energy regulator ω) := by
+  let z := spectralParameterOfRegulator energy regulator
+  let f := fun t : ℝ =>
+    algebraMap ℂ (H →L[ℂ] H) z -
+      (ensemble.baseHamiltonian.1 + t • (ensemble.impurityPotential ω).1)
+  have hf : Continuous f := continuous_const.sub
+    (continuous_const.add (continuous_id.smul continuous_const))
+  refine continuous_iff_continuousAt.mpr (fun t => ?_)
+  have hu : IsUnit (f t) := spectrum.notMem_iff.mp
+    (spectralParameterOfRegulator_not_mem_spectrum
+      ((scaleImpurities ensemble t).configurationHamiltonian ω).1
+      ((scaleImpurities ensemble t).configurationHamiltonian ω).2 energy regulator hγ)
+  obtain ⟨u, hu⟩ := hu
+  have h := NormedRing.inverse_continuousAt u
+  rw [hu] at h
+  exact h.comp hf.continuousAt
+
+/-- Fourth-order coefficient of the canonical ordered two-Green trace along a real scaling of
+one disorder configuration. The term multiplying the fourth power is continuous at zero, so
+its value there selects the coefficient rather than just naming five formal words. For the RA
+sector use opposite signed regulators; the endpoint words with all four insertions on the same
+branch are retained. This is not the full Bastin kernel or a dressed-ladder formula. -/
+theorem configurationTwoGreenTrace_fourthOrder
+    (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
+    (hL : regulatorLeft ≠ 0) (hR : regulatorRight ≠ 0) (ω : Ω)
+    (X Y : H →L[ℂ] H) :
+    let V := (ensemble.impurityPotential ω).1
+    let L := ensemble.freeGreenOfRegulator energyLeft regulatorLeft
+    let R := ensemble.freeGreenOfRegulator energyRight regulatorRight
+    let C := fun p q : ℕ =>
+      twoGreenVertexTraceKernel X ((L * V) ^ p * L) Y ((R * V) ^ q * R)
+    ∃ rem : ℝ → ℂ, ContinuousAt rem 0 ∧
+      rem 0 = ∑ p ∈ Finset.range 5, C p (4 - p) ∧
+      ∀ t : ℝ,
+        twoGreenVertexTraceKernel X
+          (resolvent (ensemble.baseHamiltonian.1 + t • V)
+            (spectralParameterOfRegulator energyLeft regulatorLeft)) Y
+          (resolvent (ensemble.baseHamiltonian.1 + t • V)
+            (spectralParameterOfRegulator energyRight regulatorRight)) =
+        (∑ p ∈ Finset.range 4, ∑ q ∈ Finset.range (4 - p),
+          (t : ℂ) ^ (p + q) * C p q) + (t : ℂ) ^ 4 * rem t := by
+  let V := (ensemble.impurityPotential ω).1
+  let L := ensemble.freeGreenOfRegulator energyLeft regulatorLeft
+  let R := ensemble.freeGreenOfRegulator energyRight regulatorRight
+  let C := fun p q : ℕ =>
+    twoGreenVertexTraceKernel X ((L * V) ^ p * L) Y ((R * V) ^ q * R)
+  let L' := fun t : ℝ =>
+    (scaleImpurities ensemble t).configurationGreenOfRegulator energyLeft regulatorLeft ω
+  let R' := fun t : ℝ =>
+    (scaleImpurities ensemble t).configurationGreenOfRegulator energyRight regulatorRight ω
+  let rem := fun t : ℝ =>
+    (∑ p ∈ Finset.range 4, twoGreenVertexTraceKernel X
+      ((L * V) ^ p * L) Y ((R * V) ^ (4 - p) * R' t)) +
+    twoGreenVertexTraceKernel X ((L * V) ^ 4 * L' t) Y (R' t)
+  refine ⟨rem, ?_, ?_, fun t => ?_⟩
+  · have hl := continuous_scaledConfigurationGreen ensemble energyLeft regulatorLeft hL ω
+    have hr := continuous_scaledConfigurationGreen ensemble energyRight regulatorRight hR ω
+    exact ((continuous_finsetSum _ fun p _ => continuous_twoGreenVertexTraceKernel X Y
+      continuous_const (continuous_const.mul hr)).add
+        (continuous_twoGreenVertexTraceKernel X Y (continuous_const.mul hl) hr)).continuousAt
+  · simp [rem, C, L', R', L, R, scaleImpurities, configurationGreenOfRegulator,
+      freeGreenOfRegulator, configurationHamiltonian, Finset.sum_range_succ]
+  · have hlt : L' t = L + (t : ℂ) • ((L * V) * L' t) := by
+      simpa [L, L', V, scaleImpurities, mul_smul_comm, smul_mul_assoc, RCLike.real_smul_eq_coe_smul (K := ℂ)]
+        using ((scaleImpurities ensemble t).configurationGreenOfRegulator_isSelfEnergy
+          energyLeft regulatorLeft hL ω).leftDyson
+    have hrt : R' t = R + (t : ℂ) • ((R * V) * R' t) := by
+      simpa [R, R', V, scaleImpurities, mul_smul_comm, smul_mul_assoc, RCLike.real_smul_eq_coe_smul (K := ℂ)]
+        using ((scaleImpurities ensemble t).configurationGreenOfRegulator_isSelfEnergy
+          energyRight regulatorRight hR ω).leftDyson
+    change twoGreenVertexTraceKernel X (L' t) Y (R' t) = _ + _ * rem t
+    nth_rw 1 [finiteDysonTruncation _ _ _ _ hlt 4]
+    simp only [twoGreenVertexTraceKernel, mul_add, add_mul, map_add, Finset.mul_sum,
+      Finset.sum_mul, map_sum, mul_smul_comm, smul_mul_assoc, map_smul, smul_eq_mul, rem]
+    congr 1
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro p hp
+    nth_rw 1 [finiteDysonTruncation _ _ _ _ hrt (4 - p)]
+    have hp' : p + (4 - p) = 4 := Nat.add_sub_of_le (Nat.le_of_lt (Finset.mem_range.mp hp))
+    simp only [mul_add, map_add, Finset.mul_sum, map_sum, mul_smul_comm, map_smul, smul_eq_mul]
+    congr 1
+    · apply Finset.sum_congr rfl
+      intro q hq
+      unfold C twoGreenVertexTraceKernel
+      simp only [pow_add, mul_assoc]
+    · rw [← mul_assoc, ← pow_add, hp']
 
 /-- Exact two-Green Středa trace of the averaged ordered insertion.
 Linearity of the trace gives the ensemble average of the configuration traces, not
