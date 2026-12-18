@@ -272,13 +272,13 @@ private def retainedDeclarationNames (text : String) : Array String := Id.run do
   return names
 
 private structure NameIndex where
-  exact : Std.HashSet String := {}
+  fullNames : Std.HashSet String := {}
   byBase : Std.HashMap String (Array String) := {}
 
 private def nameIndex (names : Array String) : NameIndex :=
   names.foldl (init := {}) fun idx name =>
     let base := declarationBaseName name
-    { exact := idx.exact.insert name,
+    { fullNames := idx.fullNames.insert name,
       byBase := idx.byBase.insert base ((idx.byBase[base]?).getD #[] |>.push name) }
 
 private structure Dispositions where
@@ -292,7 +292,7 @@ private def resolveDispositions (idx : NameIndex) (tokens : Array String)
   let mut result : Dispositions := {}
   for token in tokens.toList.mergeSort.eraseDups do
     let candidates := ((idx.byBase[declarationBaseName token]?).getD #[]).qsort (· < ·)
-    let resolved := if idx.exact.contains token then some token else
+    let resolved := if idx.fullNames.contains token then some token else
       if token == declarationBaseName token && candidates.size == 1 then candidates[0]? else none
     match resolved with
     | some name =>
@@ -304,8 +304,8 @@ private def resolveDispositions (idx : NameIndex) (tokens : Array String)
       if token == declarationBaseName token && candidates.size > 1 then "ambiguous" else "missing"
     let display := if candidates.isEmpty then "none" else
       String.intercalate ", " <| candidates.toList.map fun name => s!"`{name}`"
-    result := { result with diagnostics := result.diagnostics.push
-      s!"- `{token}` — {status}; candidates: {display}\n" }
+    let message := s!"- `{token}` — {status}; candidates: {display}\n"
+    result := { result with diagnostics := result.diagnostics.push message }
   return result
 
 private def sortedConsumers
