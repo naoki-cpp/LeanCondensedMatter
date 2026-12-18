@@ -194,6 +194,14 @@ theorem inPlaneLadderSolvedVector_fixedPoint
   · unfold inPlaneLadderDeterminant; ring
   · ring
 
+/-- With no transverse bare source, the transverse action equals the solved coordinate.
+This is an algebraic property of the totalized formula, even at a singular rung. -/
+theorem inPlaneLadderAction_solved_apply_y (rung : InPlaneCoefficientVector) :
+    inPlaneLadderAction rung (inPlaneLadderSolvedVector rung) 1 =
+      inPlaneLadderSolvedVector rung 1 := by
+  rw [inPlaneLadderAction_apply_y, inPlaneLadderSolvedVector_apply_x, inPlaneLadderSolvedVector_apply_y]
+  ring
+
 /-- The explicit two-component solution is the generic algebraically resummed ladder vertex. -/
 theorem inPlaneLadderSolvedVector_eq_resummedLadderVertex
     (rung : InPlaneCoefficientVector) (hunit : IsUnit (1 - inPlaneLadderCLM rung)) :

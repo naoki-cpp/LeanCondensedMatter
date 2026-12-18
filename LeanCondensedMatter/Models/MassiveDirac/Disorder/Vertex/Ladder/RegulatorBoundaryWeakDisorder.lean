@@ -210,12 +210,6 @@ theorem tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeni
     simpa [rung, l, targetRung, κ] using
       tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero
         v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
-  have hOneMinus :
-      1 - κ = (probeEnergy ^ 2 + 3 * m ^ 2) /
-        (2 * (probeEnergy ^ 2 + m ^ 2)) := by
-    simpa only [κ] using
-      one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-        m probeEnergy (ne_of_gt hsum)
   have hdet0 : inPlaneLadderDeterminant targetRung ≠ 0 := by
     simpa only [targetRung, κ] using
       weakDisorderTargetLadderDeterminant_ne_zero m probeEnergy hmetal
@@ -224,12 +218,13 @@ theorem tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeni
     tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
   have hclosed := hslope.mul (hdet.inv₀ hdet0)
-  have hdetEq :
-      inPlaneLadderDeterminant targetRung =
-        (((((probeEnergy ^ 2 + 3 * m ^ 2) /
-          (2 * (probeEnergy ^ 2 + m ^ 2))) ^ 2 : ℝ) : ℂ)) := by
-    simpa [targetRung, inPlaneLadderDeterminant, inPlaneCoefficientVector] using
-      congrArg (fun x : ℝ => ((x : ℂ) ^ 2)) hOneMinus
+  have hdetInv :
+      (inPlaneLadderDeterminant targetRung)⁻¹ =
+        (((2 * (probeEnergy ^ 2 + m ^ 2) / (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)) ^ 2 := by
+    simpa [targetRung, κ, inPlaneLadderDeterminant, inPlaneCoefficientVector, inv_pow] using
+      congrArg (fun x : ℝ => ((x : ℂ) ^ 2))
+        (inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
+          m probeEnergy (ne_of_gt hden))
   have htarget :
       (((Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m /
           (v ^ 2 * (probeEnergy ^ 2 + m ^ 2)) : ℝ) : ℂ)) *
@@ -237,25 +232,16 @@ theorem tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeni
         (((4 * Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m *
           (probeEnergy ^ 2 + m ^ 2) /
           (v ^ 2 * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) := by
-    rw [hdetEq]
-    exact_mod_cast (show
-      (Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m /
-          (v ^ 2 * (probeEnergy ^ 2 + m ^ 2))) *
-          (((probeEnergy ^ 2 + 3 * m ^ 2) /
-            (2 * (probeEnergy ^ 2 + m ^ 2))) ^ 2)⁻¹ =
-        4 * Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m *
-          (probeEnergy ^ 2 + m ^ 2) /
-          (v ^ 2 * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) by
-      field_simp [hvelocity, ne_of_gt hsum, ne_of_gt hden]
-      ring)
+    rw [hdetInv, ← Complex.ofReal_pow, ← Complex.ofReal_mul]
+    congr 1
+    field_simp [hvelocity, ne_of_gt hsum, ne_of_gt hden]
+    ring
   rw [htarget] at hclosed
   apply Tendsto.congr' ?_ hclosed
   filter_upwards with disorderStrength
-  simp only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary]
-  rw [inPlaneLadderAction_apply_y]
-  simp only [inPlaneLadderSolvedVector_apply_x, inPlaneLadderSolvedVector_apply_y]
-  dsimp [rung]
-  field_simp
+  simp only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
+    inPlaneLadderAction_solved_apply_y, inPlaneLadderSolvedVector_apply_y]
+  dsimp only [rung]
   ring
 
 /-- The transverse component of the zero-broadening dressed-current vector carries the same first
@@ -281,12 +267,8 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
   have haction :=
     tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeningBoundary_div_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
-  apply Tendsto.congr' ?_ haction
-  filter_upwards with disorderStrength
-  simp only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary]
-  rw [inPlaneLadderAction_apply_y]
-  simp only [inPlaneLadderSolvedVector_apply_x, inPlaneLadderSolvedVector_apply_y]
-  ring
+  simpa only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
+    inPlaneLadderAction_solved_apply_y] using haction
 
 end
 
