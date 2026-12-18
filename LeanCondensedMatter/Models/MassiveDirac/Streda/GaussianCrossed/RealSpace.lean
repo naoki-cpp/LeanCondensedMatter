@@ -210,6 +210,7 @@ theorem finiteCutoffContinuumBornDysonFourierVertex_smul
   simp only [finiteCutoffContinuumBornDysonFourierVertex, finiteCutoffMomentumPolarInverseFourier,
     mul_smul_comm, smul_mul_assoc, Matrix.smul_apply, smul_eq_mul]
   simp_rw [mul_left_comm _ c, intervalIntegral.integral_const_mul]
+  exact mul_left_comm _ _ _
 
 /-- Even the clean massive Dirac propagator has a finite-regulator orientation defect
 before Fourier transformation. At zero momentum the bare y-current difference is purely
@@ -227,7 +228,8 @@ theorem clean_zeroMomentum_yCurrent_orientation_defect
       finiteCutoffContinuumBornDysonGreenMatrix s v m 0 0 E η 0 hbar pMax = (D s)⁻¹ • N s := by
     simp [finiteCutoffContinuumBornDysonGreenMatrix, finiteCutoffContinuumBornDysonScalarCoefficient,
       finiteCutoffContinuumBornDysonPauliCoefficient, pauliAxisComponent, N, D, smul_add,
-      smul_smul, finiteCutoffContinuumBornEffectiveEnergy, finiteCutoffContinuumBornEffectiveMass]
+      smul_smul, finiteCutoffContinuumBornEffectiveEnergy, finiteCutoffContinuumBornEffectiveMass,
+      -Complex.coe_smul]
   have hN : N .retarded * sigmaY * N .advanced - N .advanced * sigmaY * N .retarded =
       (-4 * (m : ℂ) * η) • sigmaX := by
     ext i j
@@ -275,7 +277,7 @@ theorem finiteCutoffContinuumBornDysonFourierVertex_opposite
     finiteCutoffMomentumPolarInverseFourier hbar pMax
       (fun p θ => (G side p θ * V.transpose * G side.opposite p θ) j i) ![r 0, -r 1]
   unfold finiteCutoffMomentumPolarInverseFourier
-  congr 1
+  apply congrArg (((momentumMeasurePrefactor hbar : ℝ) : ℂ) * ·)
   apply intervalIntegral.integral_congr
   intro p _
   let f θ := ((p : ℂ) * Complex.exp (Complex.I *
@@ -839,6 +841,15 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
     r
 
 
+private theorem crossedTrace_right_defect {R : Type*} [Neg R] (d : GaussianCrossedDiagram)
+    (G A : R → Matrix2) (J : Fin 2 → R → Matrix2) (Y Z : R → Matrix2) (r : R)
+    (hY : ∀ ρ, Y ρ = Z ρ) :
+    gaussianCrossedTraceKernel d G A (fun s ρ => if s = 0 then J 0 ρ else Y ρ) r =
+      gaussianCrossedTraceKernel d G A J r +
+        gaussianCrossedTraceKernel d G A
+          (fun s ρ => if s = 0 then J 0 ρ else Z ρ - J 1 ρ) r := by
+  cases d <;> simp [gaussianCrossedTraceKernel, hY, Matrix.mul_sub, Matrix.sub_mul, Matrix.trace_sub] <;> abel
+
 /-- Exact finite-cutoff comparison of the mixed ordered bubble with the published X/Ψ
 kernel. Both vertices here are scaled by the *same diagonal factor* to isolate orientation
 from dressing: `FourierVertex_smul` recovers the corresponding factors on bare blocks.
@@ -876,9 +887,7 @@ theorem gaussianCrossed_mixedOrientation_eq_ado_add_defect
       finiteCutoffContinuumBornDysonFourierVertex_opposite, hV,
       finiteCutoffContinuumBornDysonFourierVertex_smul]
     simp [J, finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock, F]
-  cases diagram <;>
-    simp [finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel, gaussianCrossedTraceKernel,
-      ← hY, J, F, Matrix.mul_sub, Matrix.sub_mul, Matrix.trace_sub] <;> abel
+  exact crossedTrace_right_defect diagram _ _ J _ _ r hY
 
 /-- In the finite-broadening finite-cutoff regime, the radial Gaussian-crossed current scalar
 coefficient is the momentum-measure prefactor times the integral of its explicit pointwise
