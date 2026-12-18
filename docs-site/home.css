@@ -43,6 +43,18 @@
 }
 .home figcaption span { color: #ffda8f; }
 .home figcaption > span { font: italic 1.06rem var(--reading-font); }
+.home-actions .discord-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding-inline: 16px;
+  border-radius: 5px;
+  background: #505ade;
+  color: white;
+  white-space: nowrap;
+}
+.home-actions .discord-button:hover { background: #414ac4; color: white; text-decoration: none; }
+.home-actions .discord-button:focus-visible { outline: 2px solid white; outline-offset: 4px; }
 .home-research { padding-block: clamp(36px, 4vw, 60px) 80px; }
 .home-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
 .home-heading h2 { margin: 0; font: 500 clamp(1.8rem, 3vw, 2.5rem)/1.2 var(--heading-font); letter-spacing: -.03em; }
