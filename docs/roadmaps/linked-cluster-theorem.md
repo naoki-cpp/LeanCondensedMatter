@@ -107,8 +107,15 @@ averaging. `finiteWeightedSum_peierlsThermalResponse_eq_channelResponse` identif
 same average with the compatible positive-Matsubara Gibbs response channels.
 Nonnegative normalized real weights (embedded in ℂ) give the quenched ensemble;
 the Taylor parameter is the quartic coupling, not the static disorder strength.
-Real-frequency continuation, zero-frequency/degenerate static terms, the Kubo–Bastin
-boundary, DC limits, and arbitrary charged-field insertion counts remain separate targets.
+`finiteWeightedSum_peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode` extends
+this identification to every integer Matsubara index: at zero index the regular
+response plus contact differs by β times the averaged connected equal-energy
+covariance. `ResponseChannel.finiteComplexEnergyResponse` is holomorphic in the
+open upper half-plane and its value at ℏω + iℏη (η > 0) equals the causal
+adiabatic channel response. This uses the same finite spectral data at both
+frequencies, not uniqueness of analytic continuation from a discrete grid.
+The continuation of individual coupling coefficients, the Kubo–Bastin boundary,
+DC limits, and arbitrary charged-field insertion counts remain separate targets.
 
 ## Statistics-independent moment boundary
 
