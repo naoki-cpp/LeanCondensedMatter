@@ -176,7 +176,7 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angul
             probeEnergy broadening disorderStrength hbar pMax i j)
         (polarPoint2D radius angle) = _
   simp_rw [hentry i j]
-  simpa [finiteCutoffContinuumBornDysonAngularGreenEntryKernel,
+  simpa [finiteCutoffContinuumBornDysonAngularGreenEntryKernel, polarFourierHarmonicKernel,
     entryHarmonics, AngularHarmonicCoefficients.map, harmonics, data,
     finiteCutoffContinuumBornDysonRadialPauliData, Matrix.zero_apply,
     smul_eq_mul] using
