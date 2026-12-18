@@ -32,7 +32,7 @@ Transport/
 ├── OnsagerCasimir.lean   signed reciprocity of normalized transport coefficients
 ├── KuboSymmetry/  unitary spatial covariance of finite-time conductivity
 ├── Resolvent/     signed spectral regulator, physical spectral sides, self-energy algebra
-├── Spectral/      response-neutral adapters from supplied spectral data to resolvent algebra
+├── Resolvent/Spectral.lean  regulated eigenvector and finite-projector resolvent formulas
 ├── Analysis/      continuum measure, radial DOS, polar Fourier, Born rates, relaxation time
 ├── LehmannResolvent/  one retarded pole per transition and finite spectral sums
 ├── Streda/        static response kernels, traces, integration, permutation decomposition
@@ -45,9 +45,12 @@ handles the reciprocal cell up to null boundaries. The model supplies the antiun
 
 `QuantumTheory.LinearResponse.TimeReversal` derives signed exchange of the Kubo
 susceptibility from antiunitary covariance and stationarity, without a transport model.
-`Transport.OnsagerCasimir` applies it to normalized finite-time conductivities. The finite-time proof
-assumes signed covariance of the independent contacts. Unsigned reciprocity holds exactly when nonzero
-coefficients connect equal parities, including the all-odd charge-current case.
+`Transport.OnsagerCasimir` applies it to normalized finite-time conductivities. Away from `ω = η = 0`, signed reciprocity
+holds exactly when the **expectations** of the independent contacts obey signed exchange.
+Microscopic operator covariance suffices but is not necessary. At `ω = η = 0` the totalized
+normalization makes both coefficients zero; this is not a DC limit. With signed contact
+expectations, unsigned reciprocity holds exactly when nonzero coefficients connect equal
+parities, including the all-odd charge-current case.
 For displacement-conjugate forces, `displacementForceResponse_reverse` instead derives
 the contact from the measured displacement and source using `ResponseChannel.ofDisplacement`.
 The equal-time boundary cancels, and the fixed-positive-rate force response is reciprocal
