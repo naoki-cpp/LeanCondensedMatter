@@ -126,7 +126,10 @@ Annotated reference list. One entry per source: full citation, what it is used f
     For the full ordinary trace, a sufficient extra condition is that the measured vertex
     vanish within every equal-energy block. The quenched quadratic Fock comparison in
     [`QuadraticResponse`](../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/QuadraticResponse.lean)
-    also requires cancellation of the sample's static response and supplied contact.
+    also requires cancellation of the sample's static response and supplied contact for a single ordering.
+    For the difference of the two orderings ([Eq. (15)](https://arxiv.org/pdf/2005.04678#page=3)),
+    index exchange cancels the equal-energy trace and the static Lehmann difference. A common
+    contact cancels without assuming either sampled response vanishes.
     The switching rate and resolvent width tend to zero independently, not at fixed equal regulators.
   - **Current order:** In [arXiv:2005.04678v1, Eq. (7)](https://arxiv.org/pdf/2005.04678v1#page=2)
     the advanced pair reads `Tr[Y A′ X A − Y A X A′]`, the negative of the pair in Eq. (A10)
@@ -153,6 +156,19 @@ Annotated reference list. One entry per source: full citation, what it is used f
   - **Scope:** Exchanging the resolvent sides transposes the Bastin vertices without magnetic-field
     reversal. No nonlinear response theorem, distributional boundary value or DC limit is used.
 
+### Static disorder moments
+
+- **L. Isserlis.** “On a Formula for the Product-Moment Coefficient of Any Order of a Normal
+  Frequency Distribution in Any Number of Variables.” *Biometrika* **12**(1–2), 134–139
+  (1918). [DOI:10.1093/biomet/12.1-2.134](https://doi.org/10.1093/biomet/12.1-2.134).
+  - **Project use:** [Page 134, Eq. (1)](https://zenodo.org/records/1431593/files/article.pdf#page=1)
+    gives the standardized three-term fourth moment; undoing the standardization
+    expresses it as three covariance products. The
+    [finite-site impurity expansion](../LeanCondensedMatter/Transport/Disorder/FiniteSiteTrace.lean)
+    takes the corresponding fourth-moment identity as a separate hypothesis, without
+    assuming that the finite-support ensemble is Gaussian or that its covariance
+    determines higher moments. These contractions are not the signed fermionic pairings.
+
 ### Massive-Dirac mechanisms and the Smrčka–Středa bridge
 
 - **I. A. Ado, I. A. Dmitriev, P. M. Ostrovsky, and M. Titov.** “Anomalous Hall effect with
@@ -164,8 +180,8 @@ Annotated reference list. One entry per source: full citation, what it is used f
     also enter the skew-scattering mechanism at leading order and are treated separately
     in the paper's Eqs. (17–18) and documented in
     `Models/MassiveDirac/Conductivity/Hall/NonCrossingMechanismClassification.lean`.
-  - **Finite topology:** [Eq. (2) and Eqs. (13a,b)–(14)](https://arxiv.org/abs/1504.03658)
-    supply the local pair weight and the X/Ψ trace order. In the
+  - **Finite topology:** [Eq. (1b) and Eqs. (13a,b)–(14)](https://arxiv.org/pdf/1504.03658)
+    supply the local pair weight and the X/Ψ trace order; Eq. (2) fixes the conductivity convention. In the
     [finite trace comparison](../LeanCondensedMatter/Transport/Disorder/GaussianCrossed.lean),
     Kronecker deltas replace Dirac deltas and the fourth Wick moment is an independent
     hypothesis. The `(13)(24)` impurity pairing is not a fermionic pairing.
@@ -174,7 +190,11 @@ Annotated reference list. One entry per source: full citation, what it is used f
   - **Crossed diagrams:** `Transport.Disorder.GaussianCrossed` gives the finite-matrix X and Ψ
     trace kernels of [Eqs. (13a,b)–(14)](https://arxiv.org/pdf/1504.03658#page=4). The
     insertions are Fourier-transformed current blocks, not local ladder vertices. MassiveDirac
-    supplies the two-band realization and its regulators. In the [Rashba calculation,
+    supplies the two-band realization and its regulators. Its finite circular-cutoff Dirac
+    Fourier transform reverses the Green legs by a reflected transpose, not by equating
+    the two orientations. The paragraph following Eq. (14) justifies retaining the
+    diagonal dressed vertex at *leading weak disorder*, not in a bare finite-width bubble.
+    In the [Rashba calculation,
     Eqs. (6a,b)–(7)](https://arxiv.org/pdf/1511.07413#page=3), the Ψ prefactor is double
     the X prefactor and multiplies a real part: this is the same pairing as `z + conj z`
     with a common prefactor. The physical weights are model-specific.

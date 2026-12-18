@@ -6,7 +6,7 @@ import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Dys
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Pole
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Radial
-import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryTransverseWeakDisorder
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.GCongr
@@ -167,6 +167,115 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Gr
   rw [← hgap]
   push_cast
   ring
+
+/-- At coincident sites the entire angular factor of the transverse Fourier current is
+`K₀(0)=2π`. The reversed y-current has the opposite x component, so this AR coefficient
+has the *same* sign as the RA transverse rung with source x. The single disorder-line
+factor is on the left; there is no division by `W` and no second angular measure. -/
+theorem disorder_mul_gaussianCrossed_transverseCurrent_origin
+    (v m E η W hbar pMax : ℝ) (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ pMax) :
+    (W : ℂ) * finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
+        .x 1 v m E η W hbar pMax 0 =
+      finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E η W hbar pMax *
+        finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar pMax 1 := by
+  rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
+    .x 1 v m E η W hbar pMax 0 hη hW hP]
+  unfold finiteCutoffContinuumBornDysonCurrentRungVector
+    finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient
+  rw [← mul_assoc, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro p _
+  simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
+    finiteCutoffContinuumBornDysonRadialPauliData,
+    finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
+    finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient,
+    finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
+    weightedMomentumMeasurePrefactor, pauliRungAngularCoefficient,
+    InternalSpace.pauliSandwichInPlaneCoefficients]
+  ring
+
+/-- At the origin the x component of the reversed-minus-original y current is bounded
+in the *ordered* metallic limit: it tends to an explicit signed constant. Thus one power
+of `W` suppresses this orientation error even though the unscaled correction generally
+does **not** tend to zero. The two x/y signs are the transpose and the odd y vertex;
+there is no assertion at nonzero separation, or after the position integral. -/
+theorem gaussianCrossed_origin_signedOrientation_ordered_limit
+    (v m E hbar pMax : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ pMax)
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    let J := fun η W : ℝ => finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
+      1 v m E η W hbar pMax 0
+    let δ := fun W : ℝ => limUnder l fun η =>
+      InternalSpace.pauliVectorCoefficient (-(J η W).transpose - J η W) .x
+    let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E
+    let B : ℂ := ((Real.pi * fullAngleMomentumMeasurePrefactor hbar * E * m /
+      (v ^ 2 * (E ^ 2 + m ^ 2)) : ℝ) : ℂ)
+    Tendsto δ l (nhds (-2 * (1 - κ)⁻¹ * B)) ∧ Tendsto (fun W : ℝ => (W : ℂ) * δ W) l (nhds 0) := by
+  intro l J δ κ B
+  let R := fun η W : ℝ => finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar pMax
+  let Rb := fun W : ℝ => finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
+    v m E W hbar pMax
+  have hl : l ≤ nhds 0 := inf_le_left
+  have hR := tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero
+    v m E hbar pMax hv hh hmetal hcut
+  have hRx : Tendsto (fun W => Rb W 0) l (nhds κ) := by
+    simpa only [Rb, l, κ, inPlaneCoefficientVector, Matrix.cons_val_zero] using
+      tendsto_pi_nhds.mp hR 0
+  have hQ : Tendsto (fun W : ℝ => Rb W 1 / (W : ℂ)) l (nhds B) :=
+    tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero
+      v m E hbar pMax hv hh hmetal hcut
+  have hE : 0 < E := (abs_nonneg m).trans_lt hmetal
+  have hk : (1 : ℂ) - κ ≠ 0 := by
+    have hh1 : 1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E ≠ 0 := by
+      unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
+      have hs : 0 < E ^ 2 + m ^ 2 := by positivity
+      rw [ne_eq, sub_eq_zero, eq_div_iff (by positivity : 2 * (E ^ 2 + m ^ 2) ≠ 0)]
+      nlinarith [sq_pos_of_pos hE, sq_nonneg m]
+    simpa [κ] using Complex.ofReal_ne_zero.mpr hh1
+  have hden : Tendsto (fun W => (1 : ℂ) - Rb W 0) l (nhds (1 - κ)) :=
+    tendsto_const_nhds.sub hRx
+  have hren : Tendsto (fun W => finiteCutoffContinuumBornBoundaryRealRenormalization
+      v m E W hbar pMax) l (nhds 0) := by
+    have h : ContinuousAt (fun W => finiteCutoffContinuumBornBoundaryRealRenormalization
+        v m E W hbar pMax) 0 := by
+      unfold finiteCutoffContinuumBornBoundaryRealRenormalization
+      fun_prop
+    simpa [finiteCutoffContinuumBornBoundaryRealRenormalization] using h.tendsto.mono_left hl
+  have hcoord (η W : ℝ) :
+      InternalSpace.pauliVectorCoefficient (-(J η W).transpose - J η W) .x =
+        -2 * finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
+          .x 1 v m E η W hbar pMax 0 := by
+    change _ = -2 * InternalSpace.pauliVectorCoefficient (J η W) .x
+    simp only [InternalSpace.pauliVectorCoefficient_eq_entries, Matrix.sub_apply, Matrix.neg_apply,
+      Matrix.transpose_apply]
+    ring
+  have hδ : Tendsto δ l (nhds (-2 * (1 - κ)⁻¹ * B)) := by
+    apply ((hden.inv₀ hk).const_mul (-2) |>.mul hQ).congr'
+    filter_upwards [self_mem_nhdsWithin, hden.eventually_ne hk,
+      hren.eventually (Iio_mem_nhds zero_lt_one)] with W hW hd hr
+    have hWp : 0 < W := hW
+    have hWc : (W : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hWp.ne'
+    let regime : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, hbar, pMax, hP, hv, hh, hWp, hmetal, hcut⟩
+    have hrung : Tendsto (fun η => R η W) l (nhds (Rb W)) :=
+      tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one
+        regime hr
+    have hf := (tendsto_const_nhds.sub (tendsto_pi_nhds.mp hrung 0)).inv₀ hd
+    have hy := (tendsto_pi_nhds.mp hrung 1).div_const (W : ℂ)
+    symm
+    apply Filter.Tendsto.limUnder_eq
+    apply ((hf.const_mul (-2)).mul hy).congr'
+    filter_upwards [self_mem_nhdsWithin] with η hη
+    rw [hcoord]
+    have he := disorder_mul_gaussianCrossed_transverseCurrent_origin
+      v m E η W hbar pMax (ne_of_gt hη) hWp.le hP
+    change (W : ℂ) * _ = (1 - R η W 0)⁻¹ * R η W 1 at he
+    have hj := (eq_div_iff hWc).mpr ((mul_comm _ (W : ℂ)).trans he)
+    rw [hj]
+    ring
+  refine ⟨hδ, ?_⟩
+  have hw : Tendsto (fun W : ℝ => (W : ℂ)) l (nhds 0) :=
+    Complex.continuous_ofReal.continuousAt.tendsto.mono_left hl
+  simpa only [zero_mul] using hw.mul hδ
 
 /-- Physical diagonal source-x and source-y Pauli trace: the K0
 part of the full current is an *exact* Green-generator difference.

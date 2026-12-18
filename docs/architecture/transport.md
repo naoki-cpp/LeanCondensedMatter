@@ -331,8 +331,25 @@ both poles have zero limiting integrals for a continuous weight. Thus
 directly sums the complete finite-window limits over distinct energy pairs
 with continuous sampled occupations, disjoint pole windows and the trace
 prefactor `ℏ/(2πV)`. Pair exchange converts the difference of current orderings
-weighted by target occupation into the occupation difference. Equal-energy
-Bastin sectors and the full traced Hall integral remain separate targets.
+weighted by target occupation into the occupation difference. In the difference of
+the full traces under vertex exchange, the equal-energy sector cancels as a
+block trace even when its individual contributions do not vanish. For the
+corresponding quadratic Fock channel with common contact, this gives the same
+antisymmetric limit without assuming either ordered static response vanishes.
+
+For the finite exact-difference Peierls coupling, the sites have two commuting
+coordinate operators `X,Y` and the vertices are proportional to `i[K,X], i[K,Y]`.
+Writing `pᵢ=f(Eᵢ)`, at nonzero gap the two current factors cancel the squared
+spectral denominator, leaving a common real factor times
+`(pᵢ−pⱼ) Im(Xᵢⱼ Yⱼᵢ)`. The [finite-coordinate coefficient theorem](../../LeanCondensedMatter/Transport/Streda/LehmannLimit.lean)
+can now include equal-energy pairs because their
+weight difference is zero. Exchanging indices in the second term gives
+`Im Tr(f(K)[X,Y]) = 0`. For example, conjugate the diagonal site coordinates
+`(0,1,2,3)` and `(3,−1,2,1)` by the normalized four-site discrete Fourier matrix.
+With energies `(0,0,2,5)`, sample weights `(1,1,1/2,1/4)` (not a Fermi–Dirac fit), and unit current scaling,
+the nonzero ordered-pair terms are `9/32, −3/16, −3/16, −3/32, 9/32, −3/32`:
+their exact sum vanishes, not each term. Sending the widths to zero in this
+fixed system therefore cannot establish a nonzero metallic Hall benchmark.
 
 Do not equate this exact finite-rate response to the separately regularized traced
 Bastin kernel merely by identifying its single-particle broadening with `ℏη`.

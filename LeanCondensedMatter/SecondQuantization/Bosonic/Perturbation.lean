@@ -1,5 +1,4 @@
 import LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.DysonGibbsSeries
-import LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.QuarticVertexBound
 import LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.FieldDysonExpansion
 
 set_option linter.style.header false
@@ -7,7 +6,6 @@ set_option linter.style.header false
 /-!
 # Bosonic perturbation theory
 
-Finite-order Dyson expansions for finitely supported field interactions, occupation-weight
-bounds, and Gibbs summability on the infinite occupation space.
+Finite-order Dyson expansions for finitely supported field interactions, and Gibbs summability on the infinite occupation space.
 No interchange of an infinite Gibbs sum with the operator-valued Dyson integral is assumed.
 -/

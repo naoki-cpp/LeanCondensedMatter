@@ -1,7 +1,6 @@
 import Mathlib.Data.Fintype.Sum
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.DeriveFintype
-import Mathlib.Tactic.FinCases
 import Mathlib.Algebra.BigOperators.Fin
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
@@ -87,20 +86,6 @@ theorem NumberConservingVertexLabel.totalEnergyShift_sub_chemicalPotential {k : 
   simp only [neg_sub, Finset.sum_sub_distrib, Finset.sum_neg_distrib,
     Fin.sum_const, nsmul_eq_mul]
   ring
-
-/-- A two-body interaction vertex is the k = 2 specialization. -/
-abbrev QuarticVertexLabel (Mode : Type*) := NumberConservingVertexLabel Mode 2
-
-/-- The four semantic local legs of a two-body vertex. -/
-abbrev quarticLocalLeg (q : QuarticVertexLabel Mode) : Fin 4 → FieldLabel Mode :=
-  q.localLeg
-
-@[simp]
-theorem NumberConservingVertexLabel.localLeg_two (q : QuarticVertexLabel Mode) :
-    q.localLeg = ![.creation (q.creationModes 0), .creation (q.creationModes 1),
-      .annihilation (q.annihilationModes 1), .annihilation (q.annihilationModes 0)] := by
-  funext l
-  fin_cases l <;> rfl
 
 /-- Ordered product for a vertex described by a finite family of ladder fields, whose width may depend on its label. -/
 noncomputable abbrev fieldVertexOperator {Label : Type*} {width : Label → ℕ}

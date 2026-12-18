@@ -125,9 +125,34 @@ Fermi occupations, the normalized one-body contact and the free particle-hole
 zero-mode covariance. `finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable`
 uses the existing electric-field normalization at positive Matsubara energies.
 The free table has vanishing zero-energy residue, but the static contact residual
-may persist. Matching the real-frequency one-particle and full-Fock functions,
-continuation of individual higher coupling coefficients, the static Kubo–Bastin
-boundary, DC limits, and arbitrary charged-field insertion counts remain separate targets.
+may persist. At zero coupling,
+[`finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticResponse.lean)
+identifies the causal full-Fock and one-particle responses at real frequency and
+positive switching rate. The [finite quenched Bastin comparison](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/QuadraticResponse.lean)
+then proves convergence of the difference to zero for independent positive
+switching rates and resolvent widths tending to zero at fixed finite volume.
+It needs static contact cancellation, a vanishing equal-energy measured-current
+block, and isolated spectral neighborhoods inside the integration window.
+It is not an equality of the two regulated functions at a common nonzero rate.
+
+**Static impurity diagram comparison.**
+In the [finite-site fourth-order response](../../LeanCondensedMatter/Transport/Disorder/FiniteSiteTrace.lean),
+the sampled Gaussian fourth-moment rule is an independent hypothesis, not a
+consequence of the site covariance or of fermionic Wick. The two noncrossing
+two-plus-two contractions give one Born correction on each branch and two
+applications of the RA rung. In the crossing contraction, three mixed placements
+give X and Ψ from the differently ordered current blocks `A X R` and `R Y A`.
+The two placements with all four insertions on one branch are also retained.
+The [finite-site Hall comparison](../../LeanCondensedMatter/Models/MassiveDirac/Streda/FiniteSiteHallComparison.lean)
+uses the same configuration Hamiltonians in the strict-step Bastin integral
+and its fourth-order RA expansion. Antisymmetrizing cancels the equal-energy
+RR/AA primitive, but retains the lower cutoff and sea terms. Its X/Ψ model
+comparison keeps the difference in each Fourier block visible, including the
+source-vertex order. The finite white-noise factor `g/a` with cell area `a`
+and trace per area yields a single separation weight `g² a`.
+No zero-temperature limit of the finite-`β` bridge, bare-to-dressed or
+thermodynamic limit, crossing power counting or full metallic benchmark
+follows from this finite comparison.
 
 ## Statistics-independent moment boundary
 

@@ -265,6 +265,7 @@
   "docs/roadmaps/transport.md#proved-clean-response-chain": [
     "infiniteTimeAdiabaticResponse_eq_lehmannResolvent",
     "infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable",
+    "finiteLehmannDCSpectralCoefficient",
     "TracedStredaKernelFacts",
     "QuantumTheory.LinearResponse.Response.KuboFormula",
     "QuantumTheory.LinearResponse.Frequency.InfiniteTime",
@@ -272,6 +273,8 @@
     "Transport.LehmannResolvent.Occupation",
     "Transport.FiniteConductivityTable.Eigenbasis",
     "QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Limits",
+    "Transport.FiniteConductivityTable",
+    "Transport.Streda.LehmannLimit",
     "Transport.Streda.TraceRepresentation",
     "Transport.Streda.PermutationDecomposition",
     "QuantumTheory.LinearResponse.Response.Channel"
@@ -416,6 +419,7 @@
     "finiteGibbsExpectation_prod_eq_sum_pairing",
     "ScalarExchange.peelSum",
     "indexedPeel_sum_eq_firstPair",
+    "ExpectationPairingRecursion.ofIndexedPeel",
     "FieldLabel.kmsFactor",
     "Common.Thermal.Occupation",
     "Common.normalizedTsumTrace_eq_peel_div",
@@ -426,9 +430,10 @@
     "finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
     "Fermionic.Thermal.GrandCanonicalEntropy",
     "Fermionic.Thermal.Completed.BlochDeDominicis",
+    "CompletedThermalLadder.hasSum_weightedCanonicalGibbsExpectation_eq_sum_pairing",
     "Fermionic.grandCanonicalFreeGreenFunction",
     "Common.symmetricTimeOrderedProduct_self_time",
-    "grandCanonicalFreeGreenFunction_eq",
+    "grandCanonicalFreeGreenFunction_equalTime_jump",
     "mixedTimeOrderedVertexComp_zero",
     "stableTimeOrderedProduct_eq_symmetric_add",
     "integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode",
@@ -460,7 +465,7 @@
     "norm_one_sub_completedParticleNumberTruncation"
   ],
   "docs/roadmaps/second-quantization.md#bosonic-line": [
-    "SecondQuantization.Bosonic.Diagrammatics.DysonDiagramExpansion.Pairing",
+    "SecondQuantization.Bosonic.Perturbation.FieldDysonExpansion",
     "SecondQuantization.Bosonic.Diagrammatics.LinkedCluster",
     "SecondQuantization.Bosonic.Perturbation.DysonGibbsSeries"
   ],
@@ -519,6 +524,7 @@
     "ResponseChannel.finiteComplexEnergyResponse",
     "peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode",
     "finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable",
+    "finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable",
     "SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
     "Math.Analysis.PowerSeries.AnalyticTaylor",
     "Math.Analysis.Dyson.OrderedSimplex",
@@ -528,7 +534,12 @@
     "SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
     "SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal",
     "SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
-    "SecondQuantization.Common.Perturbation.DysonTraceSeries"
+    "SecondQuantization.Common.Perturbation.DysonTraceSeries",
+    "SecondQuantization.Fermionic.Thermal.ParticleHoleBubble",
+    "SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
+    "SecondQuantization.Fermionic.Transport.QuadraticResponse",
+    "Transport.Disorder.FiniteSiteTrace",
+    "Models.MassiveDirac.Streda.FiniteSiteHallComparison"
   ],
   "docs/roadmaps/research-dependencies.md#planar-bravais-types": [
     "Crystal.LatticePointGroup.PlanarStabilizer",
@@ -662,6 +673,7 @@
     "Models.MagneticTriangle"
   ],
   "docs/roadmaps/transport.md#orbital-currents-and-local-balance": [
+    "orbitalTransport_eq_symmetrizedCurrentFlux_comp_iff",
     "Models.OrbitalTransport.TwoSite",
     "SecondQuantization.Fermionic.Validation.TwoSiteOrbitalResponse",
     "QuantumMechanics.AngularMomentum.Orbital",

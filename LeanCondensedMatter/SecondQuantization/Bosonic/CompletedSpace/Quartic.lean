@@ -34,7 +34,7 @@ variable {Mode : Type*}
 
 /-- The ordered bosonic quartic vertex as a partially defined linear operator on completed Fock
 space.  Its domain is the exact iterated composition domain of the four ladder operators. -/
-noncomputable def completedQuarticVertexOperator (q : Common.QuarticVertexLabel Mode) :
+noncomputable def completedQuarticVertexOperator (q : Common.NumberConservingVertexLabel Mode 2) :
     CompletedFockSpace Mode →ₗ.[ℂ] CompletedFockSpace Mode :=
   (completedCreate (q.creationModes 0)).compOnNaturalDomain
     ((completedCreate (q.creationModes 1)).compOnNaturalDomain
@@ -60,9 +60,9 @@ private theorem AgreesOnFiniteSupport.comp
   refine ⟨(LinearPMap.mem_compOnNaturalDomain_domain_iff T U _).2 ⟨hUmem, hTU⟩, ?_⟩
   exact (congrArg T.toFun (Subtype.ext hUeq)).trans hTeq
 
-private theorem quartic_agreesOnFiniteSupport (q : Common.QuarticVertexLabel Mode) :
+private theorem quartic_agreesOnFiniteSupport (q : Common.NumberConservingVertexLabel Mode 2) :
     AgreesOnFiniteSupport (completedQuarticVertexOperator q)
-      (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg q) := by
+      (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg q) := by
   have hCreate (i : Mode) : AgreesOnFiniteSupport (completedCreate i) (create i) :=
     fun y => ⟨Common.algebraicToCompleted_mem_completedDiagonalDomain _ y,
       LinearMap.congr_fun (completedCreate_comp_algebraicCore i) y⟩
@@ -75,18 +75,18 @@ private theorem quartic_agreesOnFiniteSupport (q : Common.QuarticVertexLabel Mod
 /-- Every finite-support algebraic bosonic Fock vector lies in the exact domain of every completed
 quartic vertex. -/
 theorem algebraicToCompleted_mem_completedQuarticVertexOperator_domain
-    (q : Common.QuarticVertexLabel Mode) (x : FockSpace Mode) :
+    (q : Common.NumberConservingVertexLabel Mode 2) (x : FockSpace Mode) :
     algebraicToCompleted x ∈ (completedQuarticVertexOperator q).domain :=
   (quartic_agreesOnFiniteSupport q x).choose
 
 /-- The completed quartic vertex agrees with the algebraic quartic vertex on the finite-support
 core. -/
 theorem completedQuarticVertexOperator_algebraicCore
-    (q : Common.QuarticVertexLabel Mode) (x : FockSpace Mode) :
+    (q : Common.NumberConservingVertexLabel Mode 2) (x : FockSpace Mode) :
     completedQuarticVertexOperator q
         ⟨algebraicToCompleted x,
           algebraicToCompleted_mem_completedQuarticVertexOperator_domain q x⟩ =
-      algebraicToCompleted (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg q x) := by
+      algebraicToCompleted (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg q x) := by
   exact (quartic_agreesOnFiniteSupport q x).choose_spec
 
 private theorem dense_of_contains_finiteSupport {D : Submodule ℂ (CompletedFockSpace Mode)}
@@ -97,28 +97,28 @@ private theorem dense_of_contains_finiteSupport {D : Submodule ℂ (CompletedFoc
 
 /-- The exact domain of every completed quartic vertex is dense. -/
 theorem completedQuarticVertexOperator_denseDomain
-    (q : Common.QuarticVertexLabel Mode) :
+    (q : Common.NumberConservingVertexLabel Mode 2) :
     Dense (((completedQuarticVertexOperator q).domain :
       Submodule ℂ (CompletedFockSpace Mode)) : Set (CompletedFockSpace Mode)) :=
   dense_of_contains_finiteSupport (algebraicToCompleted_mem_completedQuarticVertexOperator_domain q)
 
 /-- Common domain of a finite family of completed quartic vertices. -/
 noncomputable def completedQuarticInteractionDomain
-    (support : Finset (Common.QuarticVertexLabel Mode)) :
+    (support : Finset (Common.NumberConservingVertexLabel Mode 2)) :
     Submodule ℂ (CompletedFockSpace Mode) :=
   ⨅ q : support, (completedQuarticVertexOperator q.1).domain
 
 /-- Membership in the finite common quartic-interaction domain means membership in every supported
 quartic-vertex domain. -/
 theorem mem_completedQuarticInteractionDomain_iff
-    (support : Finset (Common.QuarticVertexLabel Mode))
+    (support : Finset (Common.NumberConservingVertexLabel Mode 2))
     (ψ : CompletedFockSpace Mode) :
     ψ ∈ completedQuarticInteractionDomain support ↔
       ∀ q : support, ψ ∈ (completedQuarticVertexOperator q.1).domain := by
   simp [completedQuarticInteractionDomain, Submodule.mem_iInf]
 
 private noncomputable def completedQuarticVertexOnInteractionDomain
-    (support : Finset (Common.QuarticVertexLabel Mode)) (q : support) :
+    (support : Finset (Common.NumberConservingVertexLabel Mode 2)) (q : support) :
     completedQuarticInteractionDomain support →ₗ[ℂ] CompletedFockSpace Mode :=
   (completedQuarticVertexOperator q.1).toFun.comp
     (Submodule.inclusion (iInf_le (fun r : support => (completedQuarticVertexOperator r.1).domain) q))
@@ -127,8 +127,8 @@ private noncomputable def completedQuarticVertexOnInteractionDomain
 pair-counting factor, e.g. `1/2` for the ordered-pair convention in *Second Quantization of
 Identical Bosons* (UT Austin), Eqs. (37)–(38). -/
 noncomputable def completedQuarticInteractionOn
-    (support : Finset (Common.QuarticVertexLabel Mode))
-    (g : Common.QuarticVertexLabel Mode → ℂ) :
+    (support : Finset (Common.NumberConservingVertexLabel Mode 2))
+    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) :
     CompletedFockSpace Mode →ₗ.[ℂ] CompletedFockSpace Mode where
   domain := completedQuarticInteractionDomain support
   toFun :=
@@ -136,8 +136,8 @@ noncomputable def completedQuarticInteractionOn
 
 @[simp]
 theorem completedQuarticInteractionOn_domain
-    (support : Finset (Common.QuarticVertexLabel Mode))
-    (g : Common.QuarticVertexLabel Mode → ℂ) :
+    (support : Finset (Common.NumberConservingVertexLabel Mode 2))
+    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) :
     (completedQuarticInteractionOn support g).domain =
       completedQuarticInteractionDomain support :=
   rfl
@@ -145,7 +145,7 @@ theorem completedQuarticInteractionOn_domain
 /-- Every algebraic finite-support bosonic Fock vector lies in the common domain of every finite
 completed quartic interaction. -/
 theorem algebraicToCompleted_mem_completedQuarticInteractionDomain
-    (support : Finset (Common.QuarticVertexLabel Mode)) (x : FockSpace Mode) :
+    (support : Finset (Common.NumberConservingVertexLabel Mode 2)) (x : FockSpace Mode) :
     algebraicToCompleted x ∈ completedQuarticInteractionDomain support := by
   rw [mem_completedQuarticInteractionDomain_iff]
   intro q
@@ -153,7 +153,7 @@ theorem algebraicToCompleted_mem_completedQuarticInteractionDomain
 
 /-- The domain of every finite completed quartic interaction is dense. -/
 theorem completedQuarticInteractionDomain_dense
-    (support : Finset (Common.QuarticVertexLabel Mode)) :
+    (support : Finset (Common.NumberConservingVertexLabel Mode 2)) :
     Dense ((completedQuarticInteractionDomain support :
       Submodule ℂ (CompletedFockSpace Mode)) : Set (CompletedFockSpace Mode)) :=
   dense_of_contains_finiteSupport (algebraicToCompleted_mem_completedQuarticInteractionDomain support)
@@ -161,12 +161,12 @@ theorem completedQuarticInteractionDomain_dense
 /-- The finite completed quartic interaction agrees with the algebraic quartic interaction on the
 finite-support core. -/
 theorem completedQuarticInteractionOn_algebraicCore
-    (support : Finset (Common.QuarticVertexLabel Mode))
-    (g : Common.QuarticVertexLabel Mode → ℂ) (x : FockSpace Mode) :
+    (support : Finset (Common.NumberConservingVertexLabel Mode 2))
+    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (x : FockSpace Mode) :
     completedQuarticInteractionOn support g
         ⟨algebraicToCompleted x,
           algebraicToCompleted_mem_completedQuarticInteractionDomain support x⟩ =
-      algebraicToCompleted (Common.fieldInteractionOn support create annihilate Common.quarticLocalLeg g x) := by
+      algebraicToCompleted (Common.fieldInteractionOn support create annihilate Common.NumberConservingVertexLabel.localLeg g x) := by
   classical
   change
     (∑ q ∈ support.attach, g q.1 •

@@ -42,7 +42,7 @@ theorem sourceVertexProduct_eq_atomicProduct {E n : ℕ}
     (ε : Mode → ℝ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
-    (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
+    (q : Fin n → NumberConservingVertexLabel Mode 2) (σ : Fin n → ℝ) :
     sourceVertexProduct ε externalLabel externalTime q σ =
       sourceOrderSign externalTime σ •
         (List.ofFn (fun p : Fin (2 * (2 * n + E)) =>
@@ -62,9 +62,9 @@ theorem sourceVertexProduct_eq_atomicProduct {E n : ℕ}
       unfold eventLegs
       rw [List.map_ofFn]
       change (List.ofFn (fun l : Fin 4 => Common.heisenbergEvolve (fermionEnergy ε) (σ v)
-        ((Common.quarticLocalLeg (q v) l).ladderOperator create annihilate))).prod =
+        ((Common.NumberConservingVertexLabel.localLeg (q v) l).ladderOperator create annihilate))).prod =
         Common.heisenbergEvolve (fermionEnergy ε) (σ v)
-          (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q v))
+          (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v))
       simp only [Common.fieldVertexOperator, Common.orderedOperatorProduct,
         map_list_prod, List.map_ofFn, Function.comp_def]
   change _ = sourceOrderSign externalTime σ •
@@ -109,7 +109,7 @@ private noncomputable def fixedQuarticWickDiagramEquivMixedData
     {E n : ℕ} (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     FixedQuarticWickDiagram Mode E n externalLabel ≃
-      (Fin n → QuarticVertexLabel Mode) × Pairing (2 * n + E) := by
+      (Fin n → NumberConservingVertexLabel Mode 2) × Pairing (2 * n + E) := by
   let coords : QuarticWickDiagram Mode E n ≃ _ :=
     VertexDiagram.EvenBlocks.equivData.trans (Equiv.prodAssoc _ _ _)
   -- Restrict the canonical data equivalence to the specified external labels.
@@ -118,7 +118,7 @@ private noncomputable def fixedQuarticWickDiagramEquivMixedData
     (Equiv.uniqueProd _ {a // a = externalLabel}).trans <|
       Equiv.prodCongr
         (Equiv.arrowCongr (Equiv.subtypeUnivEquiv (fun i : Fin n => Finset.mem_univ i))
-          (Equiv.refl (QuarticVertexLabel Mode)))
+          (Equiv.refl (NumberConservingVertexLabel Mode 2)))
         (PairingOn.transportEquiv (ambientLegPositionEquiv externalTime σ))
 
 /-- The fixed-external Wick-diagram sum is the vertex-weighted zero-μ finite Gibbs
@@ -126,13 +126,13 @@ expectation of the mixed-time atomic operator product, with the fermionic
 permutation sign restoring the canonical external/interaction leg order. -/
 theorem sum_fixedQuarticWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation
     {E n : ℕ} (ε : Mode → ℝ) (β : ℝ)
-    (g : QuarticVertexLabel Mode → ℂ)
+    (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     (∑ d : FixedQuarticWickDiagram Mode E n externalLabel,
       d.1.fixedTimeAmplitude ε β g externalTime σ) =
       sourceOrderSign externalTime σ *
-        ∑ q : Fin n → QuarticVertexLabel Mode,
+        ∑ q : Fin n → NumberConservingVertexLabel Mode 2,
           (∏ i : Fin n, g (q i)) *
             Common.finiteGibbsExpectation (fermionEnergy ε) β
               (List.prod (List.ofFn (fun p : Fin (2 * (2 * n + E)) =>
@@ -141,7 +141,7 @@ theorem sum_fixedQuarticWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation
                     externalLabel externalTime q σ p)))) := by
   classical
   let sign := sourceOrderSign externalTime σ
-  let F : ((Fin n → QuarticVertexLabel Mode) × Pairing (2 * n + E)) → ℂ :=
+  let F : ((Fin n → NumberConservingVertexLabel Mode 2) × Pairing (2 * n + E)) → ℂ :=
     fun x => sign * (∏ i : Fin n, g (x.1 i)) *
       x.2.evaluation (x.2.weight Common.Statistics.fermion)
         (timeOrderedPairValue ε β
@@ -175,12 +175,12 @@ The Gibbs state is the normalized grand-canonical finite Gibbs expectation
 with explicit μ; physical imaginary-time evolution remains at ε. The Dyson (-1)^n
 factor is distinct from the fermionic mixed-time ordering sign. -/
 noncomputable def sourceVertexDysonCoefficient {E : ℕ}
-    (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) : ℂ :=
   intervalIntegral.orderedSimplexIntegral n β
     (fun σ => (-1 : ℂ) ^ n *
-      ∑ q : Fin n → QuarticVertexLabel Mode,
+      ∑ q : Fin n → NumberConservingVertexLabel Mode 2,
         (∏ i : Fin n, g (q i)) *
           Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
             (sourceVertexProduct
@@ -189,7 +189,7 @@ noncomputable def sourceVertexDysonCoefficient {E : ℕ}
 /-- Physical-H Dyson coefficients at explicit μ are transported to the effective
 dispersion with a scalar independent of the integration coordinates and order. -/
 theorem sourceVertexDysonCoefficient_eq_shiftedDispersion {E : ℕ}
-    (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
     sourceVertexDysonCoefficient ε β μ g externalLabel externalTime n =
@@ -208,11 +208,11 @@ theorem sourceVertexDysonCoefficient_eq_shiftedDispersion {E : ℕ}
 chemical-potential factor on the external fields. -/
 private theorem sourceVertexDysonIntegrand_eq_sum
     {E n : ℕ} (ε : Mode → ℝ) (β μ : ℝ)
-    (g : QuarticVertexLabel Mode → ℂ)
+    (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     (-1 : ℂ) ^ n *
-      (∑ q : Fin n → QuarticVertexLabel Mode,
+      (∑ q : Fin n → NumberConservingVertexLabel Mode 2,
         (∏ i : Fin n, g (q i)) *
           Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β
             (sourceVertexProduct ε externalLabel externalTime q σ)) =
@@ -252,12 +252,12 @@ Wick diagram amplitudes at the shifted dispersion, not from continuity
 across time-ordering chambers. -/
 theorem measurableLocallyBounded_sourceVertexDysonIntegrand
     {E n : ℕ} (ε : Mode → ℝ) (β μ : ℝ)
-    (g : QuarticVertexLabel Mode → ℂ)
+    (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
     intervalIntegral.MeasurableLocallyBounded (fun σ : Fin n → ℝ =>
       (-1 : ℂ) ^ n *
-        ∑ q : Fin n → QuarticVertexLabel Mode,
+        ∑ q : Fin n → NumberConservingVertexLabel Mode 2,
           (∏ i : Fin n, g (q i)) *
             Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
               (sourceVertexProduct ε externalLabel externalTime q σ)) := by
@@ -271,7 +271,7 @@ theorem measurableLocallyBounded_sourceVertexDysonIntegrand
 integrated Wick-diagram coefficient at each finite perturbative order. -/
 theorem sourceVertexDysonCoefficient_eq_sourceDysonCoefficient
     {E : ℕ} (ε : Mode → ℝ) (β : ℝ)
-    (g : QuarticVertexLabel Mode → ℂ)
+    (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
     sourceVertexDysonCoefficient
@@ -291,7 +291,7 @@ theorem sourceVertexDysonCoefficient_eq_sourceDysonCoefficient
 
 /-- Formal series of explicit-μ free-Gibbs interaction-picture vertex Dyson coefficients. -/
 noncomputable def sourceVertexDysonSeries {E : ℕ}
-    (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) : PowerSeries ℂ :=
   PowerSeries.mk (sourceVertexDysonCoefficient
@@ -299,7 +299,7 @@ noncomputable def sourceVertexDysonSeries {E : ℕ}
 
 /-- Series-level physical-H transport at arbitrary chemical potential. -/
 theorem sourceVertexDysonSeries_eq_shiftedDispersion {E : ℕ}
-    (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
     sourceVertexDysonSeries ε β μ g externalLabel externalTime =
@@ -315,7 +315,7 @@ theorem sourceVertexDysonSeries_eq_shiftedDispersion {E : ℕ}
 diagrammatic external-insertion series. -/
 theorem sourceVertexDysonSeries_eq_sourceDysonSeries
     {E : ℕ} (ε : Mode → ℝ) (β : ℝ)
-    (g : QuarticVertexLabel Mode → ℂ)
+    (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
     sourceVertexDysonSeries ε β 0 g externalLabel externalTime =
