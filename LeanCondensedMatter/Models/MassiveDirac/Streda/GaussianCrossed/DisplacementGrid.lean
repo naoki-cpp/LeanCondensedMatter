@@ -168,7 +168,7 @@ private theorem scaledDisk (c R : ℝ) (hc : 0 < c) (hR : 0 ≤ R) (f : (Fin 2 �
       ∑' q : cutoffMomentumGrid (R / c) n, f (c • q.val)) atTop
       (𝓝 (∫ p in (0 : ℝ)..R, ∫ θ in (0 : ℝ)..(2 * Real.pi), (p : ℂ) * f (polarPoint2D p θ))) := by
   let F (p : ℝ) := ∫ θ in (0 : ℝ)..(2 * Real.pi), (p : ℂ) * f (polarPoint2D p θ)
-  have hcf : Continuous (fun q : Fin 2 → ℝ => f (c • q)) := hf.comp (continuous_const.smul continuous_id)
+  have hcf : Continuous (fun q : Fin 2 → ℝ => f (c • q)) := hf.comp (continuous_const_smul c)
   have h := (tendsto_cutoffMomentumGrid_integral (R / c) _ hcf).const_mul ((c : ℂ) ^ 2)
   rw [integral_momentumDisk_eq_polar (R / c) (div_nonneg hR hc.le) _ hcf] at h
   have hpoint (p θ : ℝ) : c • polarPoint2D p θ = polarPoint2D (c * p) θ := by
@@ -178,7 +178,7 @@ private theorem scaledDisk (c R : ℝ) (hc : 0 < c) (hR : 0 ≤ R) (f : (Fin 2 �
       (c : ℂ)⁻¹ * F (c * p) := by
     simp_rw [hpoint]
     simp only [F, intervalIntegral.integral_const_mul, Complex.ofReal_mul]
-    rw [← mul_assoc, ← mul_assoc, inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hc.ne'), one_mul]
+    field_simp [Complex.ofReal_ne_zero.mpr hc.ne']
   simp_rw [hinner] at h
   rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_mul_left F hc.ne',
     mul_zero, mul_div_cancel₀ R hc.ne', RCLike.real_smul_eq_coe_mul, Complex.ofReal_inv] at h
@@ -207,7 +207,7 @@ private theorem displacementIndex_spec (c R : ℝ) (M : ℕ) (hM : M ≠ 0) (q :
       rw [← mul_assoc, mul_inv_cancel₀ (Nat.cast_ne_zero.mpr hM), one_mul, hz]
     rw [hm, Int.floor_intCast]
   funext j
-  fin_cases j <;> simp [displacementIndex, hh, div_mul_eq_mul_div, Nat.cast_ne_zero.mpr hM]
+  fin_cases j <;> simp [displacementIndex, hh] <;> field_simp [Nat.cast_ne_zero.mpr hM]
 
 private def mixedBornDysonTrace (d : GaussianCrossedDiagram) (Vx Vy : Matrix2)
     (v m μ η g ℏ P : ℝ) : (Fin 2 → ℝ) → ℂ :=
@@ -274,12 +274,23 @@ private theorem inner_finiteSiteMixedCrossedDisplacementSum
     change w * T (pos z) = w * gaussianCrossedTraceKernel d (B' (G .retarded)) (B' (G .advanced))
       ![B' (G .advanced * (fun _ => Vx) * G .retarded), B' (G .retarded * (fun _ => Vy) * G .advanced)] z
     cases d <;> simp only [T, mixedBornDysonTrace, gaussianCrossedTraceKernel, B',
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Fin.isValue, if_pos rfl,
-      one_ne_zero, if_false, hneg] <;> rfl
+      Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue, one_ne_zero, ite_false, hneg] <;> rfl
   change Tendsto (fun n => w * ∑' q : D, B n (displacementIndex (M+1) q)) atTop
     (𝓝 (w * ∑' q : D, T (c • q.val)))
   simp only [tsum_fintype, Finset.mul_sum]
   exact tendsto_finsetSum Finset.univ (fun q _ => point q)
+
+private theorem continuous_mixedBornDysonTrace
+    (d : GaussianCrossedDiagram) (Vx Vy : Matrix2) (v m μ η g ℏ P : ℝ)
+    (hη : η ≠ 0) (hg : 0 ≤ g) (hP : 0 ≤ P) :
+    Continuous (mixedBornDysonTrace d Vx Vy v m μ η g ℏ P) := by
+  let G (s : SpectralSide) := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m μ η g ℏ P
+  let J (i : Fin 2) := finiteCutoffContinuumBornDysonFourierVertex
+    (if i = 0 then .advanced else .retarded) (if i = 0 then Vx else Vy) v m μ η g ℏ P
+  exact continuous_crossedTrace d G J
+    (fun s => continuous_bornDysonRealSpaceGreen s v m μ η g ℏ P hη hg hP)
+    (fun i => continuous_finiteCutoffContinuumBornDysonFourierVertex
+      (if i = 0 then .advanced else .retarded) (if i = 0 then Vx else Vy) v m μ η g ℏ P hη hg hP)
 
 /-- Sequential torus-to-continuum limit of the mixed crossed traces at fixed nonzero
 broadening, fixed momentum cutoff and fixed physical displacement radius. The measured vertex
@@ -298,10 +309,7 @@ theorem tendsto_finiteSiteMixedCrossedDisplacementSum_iterated
   let c : ℝ := 2 * Real.pi * ℏ
   let T := mixedBornDysonTrace d Vx Vy v m μ η g ℏ P
   have hc : 0 < c := by dsimp [c]; positivity
-  have hT : Continuous T := continuous_crossedTrace d _ _
-    (fun s => continuous_bornDysonRealSpaceGreen s _ _ _ _ _ _ _ hη hg hP)
-    (fun i => continuous_finiteCutoffContinuumBornDysonFourierVertex
-      (if i = 0 then .advanced else .retarded) (if i = 0 then Vx else Vy) _ _ _ _ _ _ _ hη hg hP)
+  have hT := continuous_mixedBornDysonTrace d Vx Vy v m μ η g ℏ P hη hg hP
   have h := ((scaledDisk c rMax hc hr T hT).comp (Filter.tendsto_add_atTop_nat 1)).const_mul
     ((g ^ 2 : ℝ) : ℂ)
   apply h.congr'
