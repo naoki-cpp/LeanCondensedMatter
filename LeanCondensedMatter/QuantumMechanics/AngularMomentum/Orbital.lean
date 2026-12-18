@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
+import LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra
 import LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.LinearAlgebra.Alternating.Basic
@@ -101,6 +101,63 @@ theorem lie_orbitalAngularMomentum_of_commutes_position
       (X u).comp (⁅M, P v⁆) - (X v).comp (⁅M, P u⁆) := by
   rw [lie_orbitalAngularMomentum, hXu, hXv]
   simp
+
+section LocalizedTransport
+
+open ConservationLaw
+
+variable {Test OneForm : Type*}
+variable [AddCommGroup Test] [Module ℂ Test] [AddCommGroup OneForm] [Module ℂ OneForm]
+variable (X P : E →ₗ[ℂ] (V →ₗ[ℂ] V)) (u v : E) (ℏ : ℝ)
+
+/-- For multiplication by a test localizer, `P = -iℏ ∂` gives the *positive*
+coefficient in `[M,P] = iℏ ∂M`. The two derivative actions on the chosen
+invariant domain are hypotheses, not unbounded operator identities. -/
+theorem lie_orbitalAngularMomentum_of_derivative_localizers
+    (M Du Dv : V →ₗ[ℂ] V) (hXu : ⁅M, X u⁆ = 0) (hXv : ⁅M, X v⁆ = 0)
+    (hPu : ⁅M, P u⁆ = (Complex.I * (ℏ : ℂ)) • Du)
+    (hPv : ⁅M, P v⁆ = (Complex.I * (ℏ : ℂ)) • Dv) :
+    ⁅M, orbitalAngularMomentum X P ![u, v]⁆ =
+      (Complex.I * (ℏ : ℂ)) • ((X u).comp Dv - (X v).comp Du) := by
+  rw [lie_orbitalAngularMomentum_of_commutes_position M X P u v hXu hXv,
+    hPu, hPv, smul_sub, LinearMap.comp_smul, LinearMap.comp_smul]
+
+/-- The derivative-localizer contribution to the existing orbital current flux.
+A nonzero inner commutator need not survive the outer velocity commutator. -/
+theorem localizationCorrectionCurrentFlux_orbitalAngularMomentum
+    (velocity : V →ₗ[ℂ] V) (N : OneForm →ₗ[ℂ] (V →ₗ[ℂ] V)) (α : OneForm)
+    (Du Dv : V →ₗ[ℂ] V) (hXu : ⁅N α, X u⁆ = 0) (hXv : ⁅N α, X v⁆ = 0)
+    (hPu : ⁅N α, P u⁆ = (Complex.I * (ℏ : ℂ)) • Du)
+    (hPv : ⁅N α, P v⁆ = (Complex.I * (ℏ : ℂ)) • Dv) :
+    localizationCorrectionCurrentFlux velocity (orbitalAngularMomentum X P ![u, v]) N α =
+      ((1 / 4 : ℂ) * (Complex.I * (ℏ : ℂ))) • ⁅velocity, (X u).comp Dv - (X v).comp Du⁆ := by
+  rw [localizationCorrectionCurrentFlux_apply,
+    lie_orbitalAngularMomentum_of_derivative_localizers X P u v ℏ (N α) Du Dv hXu hXv hPu hPv,
+    lie_smul, smul_smul]
+
+/-- For nonzero `ℏ`, the conventional representative agrees with canonical weak
+transport exactly when velocity commutes with the angular derivative on every
+*exact differential*. Taking `L = δₕ ∘ M` gives the Heisenberg transport
+functional. This does not select a unique current on all one-forms. -/
+theorem orbitalTransport_eq_symmetrizedCurrentFlux_comp_iff
+    (hℏ : ℏ ≠ 0) (velocity : V →ₗ[ℂ] V) (L : Test →ₗ[ℂ] (V →ₗ[ℂ] V))
+    (d : Test →ₗ[ℂ] OneForm) (N : OneForm →ₗ[ℂ] (V →ₗ[ℂ] V))
+    (hvelocity : L = (localizedQuantityFunctional N velocity).comp d)
+    (Du Dv : Test → (V →ₗ[ℂ] V))
+    (hXu : ∀ f, ⁅N (d f), X u⁆ = 0) (hXv : ∀ f, ⁅N (d f), X v⁆ = 0)
+    (hPu : ∀ f, ⁅N (d f), P u⁆ = (Complex.I * (ℏ : ℂ)) • Du f)
+    (hPv : ∀ f, ⁅N (d f), P v⁆ = (Complex.I * (ℏ : ℂ)) • Dv f) :
+    localizedQuantityFunctional L (orbitalAngularMomentum X P ![u, v]) =
+        (symmetrizedCurrentFlux velocity (orbitalAngularMomentum X P ![u, v]) N).comp d ↔
+      ∀ f, ⁅velocity, (X u).comp (Dv f) - (X v).comp (Du f)⁆ = 0 := by
+  rw [nestedSymmetrizedCurrentFlux_eq_comp L _ velocity d N hvelocity,
+    nestedSymmetrizedCurrentFlux_eq_symmetrized_add_correction, LinearMap.ext_iff]
+  simp only [LinearMap.comp_apply, LinearMap.add_apply, add_eq_left,
+    fun f => localizationCorrectionCurrentFlux_orbitalAngularMomentum X P u v ℏ velocity N
+      (d f) (Du f) (Dv f) (hXu f) (hXv f) (hPu f) (hPv f)]
+  simp [hℏ]
+
+end LocalizedTransport
 
 /-- Canonical position-momentum commutators identify the orbital generator's infinitesimal
 action on a position component. In orthonormal Cartesian directions the scalars are the
