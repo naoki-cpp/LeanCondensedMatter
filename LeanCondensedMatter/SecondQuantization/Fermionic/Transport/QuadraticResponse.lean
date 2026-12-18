@@ -74,8 +74,10 @@ theorem isStationary_finiteGrandCanonicalGibbsDensityOperator
     · simp only [freeHamiltonian, fermionEnergy_eq_sum, Complex.ofReal_sum]
     · intro i
       apply (Common.finiteHilbertFockEquiv (Config := Mode)).injective
-      simpa only [map_smul, Common.finiteHilbertFockEquiv_basisState,
-        ← Common.finiteHilbertOperator_basisState, hK] using heigen i
+      change Common.finiteHilbertFockEquiv (K (Common.basisState i)) =
+        Common.finiteHilbertFockEquiv ((ε i : ℂ) • Common.basisState i)
+      rw [← Common.finiteHilbertOperator_basisState, hK, map_smul, Common.finiteHilbertFockEquiv_basisState]
+      exact heigen i
   have hamiltonian (n : Occupation Mode) :
       many.hamiltonian.1 (bF n) = (fermionEnergy ε n : ℂ) • bF n := by
     simp only [hdiag, bF, Common.finiteHilbertBasis_apply, Common.finiteHilbertOperator_basisState,
