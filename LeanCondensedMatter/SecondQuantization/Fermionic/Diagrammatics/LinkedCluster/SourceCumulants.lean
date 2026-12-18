@@ -44,13 +44,13 @@ theorem externalSubsetSourceCumulantSeries_empty
 
 end
 
-variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {E : ℕ}
+variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {r E : ℕ}
 
 /-- Physical, vacuum-normalized moment assigned to an external subset.
 The odd-subset branch is set to zero by the fermion-parity convention; the
 empty normalized moment is one. -/
 noncomputable def externalSubsetMomentSeries
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) : PowerSeries ℂ := by
@@ -85,7 +85,7 @@ private theorem externalPartitionSourceSign_reindex {K : ℕ}
 subsets contribute zero. This is defined from the actual integrated diagrams,
 not by a formal inversion of the moment function. -/
 noncomputable def externalSubsetConnectedDiagramSeries
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) : PowerSeries ℂ := by
@@ -101,7 +101,7 @@ noncomputable def externalSubsetConnectedDiagramSeries
 enumeration of its slots. This is reindexing of fields and times, not
 permutation invariance of Dyson integrals. -/
 theorem externalSubsetSeries_eq_of_enumeration
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)
     {S : Finset (Fin (2 * E))} {K : ℕ} (hc : S.card = 2 * K) (hK : 0 < K)
     (f : Fin (2 * K) → Fin (2 * E)) (hf : StrictMono f)
@@ -127,7 +127,7 @@ theorem externalSubsetSeries_eq_of_enumeration
 /-- Odd external subsets carry neither a normalized moment nor a connected
 Wick-diagram contribution. -/
 theorem externalSubsetSeries_eq_zero_of_odd
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) (hodd : ¬ Even S.card) :
@@ -139,7 +139,7 @@ theorem externalSubsetSeries_eq_zero_of_odd
 /-- The Koszul-signed external-partition moment transform of fully
 connected physical Dyson diagram contributions. -/
 noncomputable def externalSubsetSignedConnectedMomentSeries
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) : PowerSeries ℂ :=
@@ -153,7 +153,7 @@ vacuum-free Dyson moment equals the Koszul-signed partition transform
 of fully connected diagram series. -/
 private theorem externalSubsetMomentSeries_eq_signedConnected_nonempty_even
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) (hS : S ≠ ∅) (heven : Even S.card) :
@@ -194,7 +194,7 @@ private theorem externalSubsetMomentSeries_eq_signedConnected_nonempty_even
 
 @[simp]
 theorem externalSubsetMomentSeries_empty
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ) :
     externalSubsetMomentSeries ε β g labels times ∅ = 1 := by
@@ -202,7 +202,7 @@ theorem externalSubsetMomentSeries_empty
 
 @[simp]
 theorem externalSubsetConnectedDiagramSeries_empty
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ) :
     externalSubsetConnectedDiagramSeries ε β g labels times ∅ = 0 := by
@@ -213,7 +213,7 @@ vacuum normalization as the physical subset Dyson moment: it is one at
 the empty source set, without assigning an empty connected diagram. -/
 @[simp]
 theorem externalSubsetSignedConnectedMomentSeries_empty
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ) :
     externalSubsetSignedConnectedMomentSeries ε β g labels times ∅ = 1 := by
@@ -225,7 +225,7 @@ theorem externalSubsetSignedConnectedMomentSeries_empty
 an odd number of source insertions gives zero term by term. No hypothesis
 identifying the diagrammatic moments with the partition expression is used. -/
 theorem externalSubsetSignedConnectedMomentSeries_eq_zero_of_odd
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) (hodd : ¬ Even S.card) :
@@ -241,7 +241,7 @@ theorem externalSubsetSignedConnectedMomentSeries_eq_zero_of_odd
 slots can require factorization into distinct nonempty even blocks. With two
 slots, every vacuum-free diagram connects the pair, for any real `β`. -/
 theorem externalSubsetMomentSeries_eq_signedConnected
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) (hβ : 4 ≤ S.card ∧ Even S.card → 0 ≤ β) :
@@ -278,7 +278,7 @@ theorem externalSubsetMomentSeries_eq_signedConnected
 `S`. There is no sign condition on inverse temperature for a pair or any odd
 support, even inside a larger external family. -/
 theorem externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) (hβ : 4 ≤ S.card ∧ Even S.card → 0 ≤ β) :
@@ -300,7 +300,7 @@ theorem externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries
 The effective-dispersion diagram series is multiplied by exactly the product of
 the physical external-field factors; empty and odd subsets retain their normalization. -/
 noncomputable def grandCanonicalExternalSubsetMomentSeries
-    (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) : PowerSeries ℂ :=
@@ -311,7 +311,7 @@ noncomputable def grandCanonicalExternalSubsetMomentSeries
 The external factors multiply the actual effective-dispersion connected diagram
 sum, rather than defining connectivity through moment inversion. -/
 noncomputable def grandCanonicalExternalSubsetConnectedDiagramSeries
-    (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) : PowerSeries ℂ :=
@@ -323,7 +323,7 @@ the original numbering up to the cardinality cast. The grand-canonical
 connected subset series is therefore the scalar-weighted connected series. -/
 theorem grandCanonicalExternalSubsetConnectedDiagramSeries_univ
     (hE : 0 < E) (ε : Mode → ℝ) (β μ : ℝ)
-    (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ) :
     grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times Finset.univ =
@@ -346,7 +346,7 @@ vacuum-free diagram series (with the physical external-field scalar) and normali
 grand-canonical vacuum series. No new Wick or shuffle expansion is required. -/
 theorem sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
     (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
-    (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    (g : NumberConservingVertexLabel Mode r → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
     sourceVertexDysonSeries ε β μ g externalLabel externalTime =
@@ -356,8 +356,7 @@ theorem sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitio
         PowerSeries.normalizeByConstantCoeff
           (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
             (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)) := by
-  rw [sourceVertexDysonSeries_eq_shiftedDispersion,
-    sourceVertexDysonSeries_eq_sourceDysonSeries,
+  rw [sourceVertexDysonSeries_eq_shiftedSourceDysonSeries,
     sourceDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries
       (fun k => ε k - μ) β hβ, mul_assoc]
 
@@ -367,7 +366,7 @@ vacuum series. This identifies the physical normalization independently of the
 signed partition formula. -/
 theorem grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries
     (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
-    (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) (hS : S ≠ ∅) (heven : Even S.card) :
@@ -394,7 +393,7 @@ theorem grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vert
 /-- External-field factors at arbitrary chemical potential respect the signed
 partition identity on each support. -/
 theorem grandCanonicalExternalSubsetMomentSeries_eq_signedConnected
-    (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) (hβ : 4 ≤ S.card ∧ Even S.card → 0 ≤ β) :
@@ -410,7 +409,7 @@ theorem grandCanonicalExternalSubsetMomentSeries_eq_signedConnected
 /-- The physical-H source cumulant at explicit `μ` is the connected
 grand-canonical diagram series on the selected support. -/
 theorem grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries
-    (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) (hβ : 4 ≤ S.card ∧ Even S.card → 0 ≤ β) :

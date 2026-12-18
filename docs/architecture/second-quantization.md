@@ -351,8 +351,8 @@ The fermionic `DysonDiagramExpansion.Amplitude` module supplies `WickDiagram`,
 mixed-time Wick weights and single-diagram integrals for interaction vertices of width `2 * r`. The vertex Dyson weight `−g`
 belongs to the interaction, not to an external field.
 `DysonDiagramExpansion.VertexCoefficients` gives the stable, fixed-time Wick expansion
-for arbitrary event widths of even total size. Its integrated source series uses neutral
-quartic interactions and keeps the chemical-potential factor of the physical fields explicit.
+for arbitrary event widths of even total size. Its integrated source series uses number-conserving
+interactions of arbitrary even width and keeps the chemical-potential factor of the physical fields explicit.
 `DysonDiagramExpansion.Series` defines the formal source series and its vacuum-normalized form.
 
 - `LinkedCluster.ComponentSign` and `LinkedCluster.ComponentFactorization` combine the
