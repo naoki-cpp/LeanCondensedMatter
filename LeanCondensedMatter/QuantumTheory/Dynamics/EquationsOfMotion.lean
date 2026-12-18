@@ -28,6 +28,7 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 noncomputable section
 
 open ContinuousLinearMap
+open scoped Interval
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable (system : BoundedFreeSystem H)
@@ -74,6 +75,30 @@ theorem heisenbergEquation_initial (A : H →L[ℂ] H) (t : ℝ) :
   simpa only [ConservationLaw.heisenbergDerivation_apply, ConservationLaw.heisenbergScale, map_smul, LieRing.of_associative_ring_bracket, map_sub, map_mul, hH] using
     (heisenbergEquation system A t)
 
+/-- Finite-time Duhamel formula for the forced bounded von Neumann equation in the
+interaction picture. The source must be integrable after conjugation, and the initial
+operator is retained at either orientation of the interval. -/
+theorem heisenbergEvolution_eq_add_integral_of_vonNeumann_source
+    (X F : ℝ → H →L[ℂ] H) (t₀ t : ℝ)
+    (hX : ∀ s, HasDerivAt X
+      ((-(Complex.I / (system.hbar : ℂ))) • ⁅system.hamiltonian.1, X s⁆ + F s) s)
+    (hF : IntervalIntegrable (fun s =>
+      heisenbergEvolution (freePropagatorGroup system) s (F s)) MeasureTheory.volume t₀ t) :
+    heisenbergEvolution (freePropagatorGroup system) t (X t) =
+      heisenbergEvolution (freePropagatorGroup system) t₀ (X t₀) +
+        ∫ s in t₀..t, heisenbergEvolution (freePropagatorGroup system) s (F s) := by
+  let a := schrodingerGenerator system
+  have hevol (s : ℝ) (Y : H →L[ℂ] H) :
+      heisenbergEvolution (freePropagatorGroup system) s Y =
+        NormedSpace.exp (s • (-a)) * Y * NormedSpace.exp (s • a) := by
+    simp only [heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp,
+      a, Complex.coe_smul, neg_smul, smul_neg]
+  have hx (s : ℝ) : HasDerivAt X (a * X s - X s * a + F s) s := by
+    simpa only [a, schrodingerGenerator, LieRing.of_associative_ring_bracket,
+      smul_mul_assoc, mul_smul_comm, smul_sub] using hX s
+  simp_rw [hevol] at hF ⊢
+  exact exp_conjugate_eq_initial_add_integral_of_forced_commutator a X F t₀ t hx hF
+
 /-- Every norm-differentiable solution of the bounded von Neumann equation
 is the unitary orbit of its initial operator, even without positivity or
 trace-class assumptions. -/
@@ -83,22 +108,12 @@ theorem eq_heisenbergEvolution_neg_of_vonNeumann
       ((-(Complex.I / (system.hbar : ℂ))) • ⁅system.hamiltonian.1, X s⁆) s)
     (t : ℝ) :
     X t = heisenbergEvolution (freePropagatorGroup system) (-t) (X 0) := by
-  let a := schrodingerGenerator system
   let E := heisenbergEvolution (freePropagatorGroup system)
-  have hevol (s : ℝ) (Y : H →L[ℂ] H) :
-      E s Y = NormedSpace.exp (s • (-a)) * Y * NormedSpace.exp (s • a) := by
-    simp only [E, heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp,
-      a, Complex.coe_smul, neg_smul, smul_neg]
-  have hx (s : ℝ) : HasDerivAt X (a * X s - X s * a + 0) s := by
-    convert hX s using 1
-    simp only [add_zero, a, schrodingerGenerator, LieRing.of_associative_ring_bracket,
-      smul_mul_assoc, mul_smul_comm, smul_sub]
-  have hconst := exp_conjugate_eq_initial_add_integral_of_forced_commutator
-    a X (fun _ => 0) 0 t hx (by simp)
-  simp only [mul_zero, zero_mul, intervalIntegral.integral_zero, add_zero, ← hevol] at hconst
-  have he := congrArg (E (-t)) hconst
-  simpa only [E, heisenbergEvolution_heisenbergEvolution, add_neg_cancel,
-    zero_add, heisenbergEvolution_zero] using he
+  have h := heisenbergEvolution_eq_add_integral_of_vonNeumann_source system X (fun _ => 0) 0 t
+    (fun s => by simpa only [add_zero] using hX s) (by simp)
+  simp only [map_zero, intervalIntegral.integral_zero, add_zero] at h
+  simpa only [E, heisenbergEvolution_heisenbergEvolution, add_neg_cancel, zero_add,
+    heisenbergEvolution_zero] using congrArg (E (-t)) h
 
 /-- Explicit bounded von Neumann equation
 `dρ/dt = -(i/ℏ) [H₀, ρ]`. -/
