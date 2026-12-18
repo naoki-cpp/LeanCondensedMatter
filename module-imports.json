@@ -6680,6 +6680,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticResponse.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor",
+        "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",

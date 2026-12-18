@@ -39648,6 +39648,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_mul_of_commutes",
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
       "SecondQuantization.Fermionic.coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_partitionSum"
     ],
     "dependencies": [],
@@ -39662,9 +39663,10 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_mul_of_commutes",
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
       "SecondQuantization.Fermionic.coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_partitionSum"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 10,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54542,7 +54544,7 @@
     "dependents": [
       "SecondQuantization.Common.hasFPowerSeriesAt_analyticConnectedTwoInsertionTrace",
       "SecondQuantization.Common.hasFPowerSeriesAt_analyticNormalizedOneInsertionTrace",
-      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_peierlsThermalResponse",
+      "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse",
       "SecondQuantization.Fermionic.coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries",
       "SecondQuantization.Fermionic.taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace"
     ],
@@ -54554,7 +54556,7 @@
     "compiledConsumers": [
       "SecondQuantization.Common.hasFPowerSeriesAt_analyticConnectedTwoInsertionTrace",
       "SecondQuantization.Common.hasFPowerSeriesAt_analyticNormalizedOneInsertionTrace",
-      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_peierlsThermalResponse",
+      "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse",
       "SecondQuantization.Fermionic.coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries",
       "SecondQuantization.Fermionic.taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace"
     ],
@@ -54979,7 +54981,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_peierlsThermalResponse"
+      "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse"
     ],
     "dependencies": [
       "PowerSeries.egfCoeff_taylorSeries",
@@ -54988,7 +54990,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_peierlsThermalResponse"
+      "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -55063,7 +55065,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -55075,6 +55077,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
       "SecondQuantization.Fermionic.taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace"
     ],
     "dependencies": [
@@ -55084,9 +55087,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
       "SecondQuantization.Fermionic.taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -130020,7 +130024,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_peierlsThermalResponse",
+      "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse",
       "SecondQuantization.Fermionic.coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries"
     ],
     "dependencies": [
@@ -130031,7 +130035,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_peierlsThermalResponse",
+      "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse",
       "SecondQuantization.Fermionic.coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries"
     ],
     "compiledConsumerCount": 2,
@@ -147620,6 +147624,54 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": false,
+    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  [inst_2 : AddCommGroup E] [inst_3 : _root_.Module ℝ E] (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)\n  (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Mode → ℝ) (β μ q hbar : ℝ),\n  0 < β →\n    ∀ (m : ℤ) (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (n : ℕ),\n      have J := LinearMap.oneParticleDirectionalCurrent geometry ↑hbar ↑q;\n      have C := (J (-(J K) source)) measured;\n      have a := fun i j => (b.repr (((J K) measured) (b j))) i;\n      have c := fun i j => (b.repr (((J K) source) (b j))) i;\n      have d := fun i j => (b.repr (C (b j))) i;\n      have w := fun t => Complex.exp (Complex.I * ↑(2 * Real.pi * ↑m / β) * ↑t);\n      AnalyticAt ℂ\n          (SecondQuantization.Fermionic.Transport.peierlsThermalResponse b geometry measured source K ε β μ q hbar m g)\n          0 ∧\n        (PowerSeries.coeff n)\n            (PowerSeries.taylorSeries\n              (SecondQuantization.Fermionic.Transport.peierlsThermalResponse b geometry measured source K ε β μ q hbar m\n                g)) =\n          (∫ (t : ℝ) in 0..β,\n              w t *\n                (PowerSeries.coeff n)\n                  (SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries ε β μ t 0 g a c)) +\n            (PowerSeries.coeff n) (SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries ε β μ 0 g d)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
+    "externalAxioms": [],
+    "docString": "Every coupling Taylor coefficient of the Peierls thermal response is\nthe integrated connected diagram coefficient plus the normalized contact\ncoefficient. The current and contact vertices are fixed as coupling varies;\nthe identity with the channel response holds at compatible Gibbs systems\nby `integral_peierlsThermalTrace_eq_channelResponse`.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse"
+    ],
+    "dependencies": [
+      "PowerSeries.hasFPowerSeriesAt_coeff_iff",
+      "PowerSeries.taylorSeries_add",
+      "SecondQuantization.Common.analyticAt_and_coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace",
+      "SecondQuantization.Fermionic.coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries",
+      "SecondQuantization.Fermionic.hasFPowerSeriesAt_normalizedSingleObservableDysonSeries"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": true,
     "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ)\n  (hbar q : ℝ),\n  { measured := (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑hbar) (↑q) K) measured,\n      source := (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑hbar) (↑q) K) source,\n      observableVariation :=\n        ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (↑hbar) (↑q) K) measured)\n          source } =\n    QuantumTheory.LinearResponse.ResponseChannel.ofDisplacement hbar\n      (SecondQuantization.Fermionic.boundedOneBodyOperator K)\n      (SecondQuantization.Fermionic.boundedOneBodyOperator (↑q • (SiteGeometry.directionalPosition geometry) measured))\n      ((SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑hbar) (↑q) K) source) 1",
     "standardAxioms": [
@@ -147661,7 +147713,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  [inst_2 : AddCommGroup E] [inst_3 : _root_.Module ℝ E] (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)\n  (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Mode → ℝ) (β μ q hbar : ℝ),\n  0 < β →\n    ∀ (m : ℤ) (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (n : ℕ),\n      have J := LinearMap.oneParticleDirectionalCurrent geometry ↑hbar ↑q;\n      have C := (J (-(J K) source)) measured;\n      have a := fun i j => (b.repr (((J K) measured) (b j))) i;\n      have c := fun i j => (b.repr (((J K) source) (b j))) i;\n      have d := fun i j => (b.repr (C (b j))) i;\n      have energy := SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ;\n      have V :=\n        SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n          SecondQuantization.Fermionic.annihilate SecondQuantization.Common.quarticLocalLeg g;\n      have A :=\n        SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n          (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 a);\n      have B :=\n        SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n          (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 c);\n      have D :=\n        SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n          (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 d);\n      have ν := 2 * Real.pi * ↑m / β;\n      have w := fun t => Complex.exp (Complex.I * ↑ν * ↑t);\n      (PowerSeries.coeff n)\n          (PowerSeries.taylorSeries fun z =>\n            (∫ (t : ℝ) in 0..β,\n                w t * SecondQuantization.Common.analyticConnectedTwoInsertionTrace energy V A B β t 0 z) +\n              SecondQuantization.Common.analyticNormalizedOneInsertionTrace energy V D β z) =\n        (∫ (t : ℝ) in 0..β,\n            w t *\n              (PowerSeries.coeff n)\n                (SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries ε β μ t 0 g a c)) +\n          (PowerSeries.coeff n) (SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries ε β μ 0 g d)",
+    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  [inst_2 : AddCommGroup E] [inst_3 : _root_.Module ℝ E] {Ω : Type u_4} [inst_4 : Fintype Ω] (weight : Ω → ℂ)\n  (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)\n  (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ),\n  0 < β →\n    ∀ (m : ℤ) (g : Ω → SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (n : ℕ),\n      have J := LinearMap.oneParticleDirectionalCurrent geometry ↑hbar ↑q;\n      have a := fun ω i j => ((b ω).repr (((J (K ω)) measured) ((b ω) j))) i;\n      have c := fun ω i j => ((b ω).repr (((J (K ω)) source) ((b ω) j))) i;\n      have d := fun ω i j => ((b ω).repr (((J (-(J (K ω)) source)) measured) ((b ω) j))) i;\n      have w := fun t => Complex.exp (Complex.I * ↑(2 * Real.pi * ↑m / β) * ↑t);\n      (PowerSeries.coeff n)\n          (PowerSeries.taylorSeries fun z =>\n            (LinearMap.finiteWeightedSum weight) fun ω =>\n              SecondQuantization.Fermionic.Transport.peierlsThermalResponse (b ω) geometry measured source (K ω) (ε ω) β\n                μ q hbar m (g ω) z) =\n        (LinearMap.finiteWeightedSum weight) fun ω =>\n          (∫ (t : ℝ) in 0..β,\n              w t *\n                (PowerSeries.coeff n)\n                  (SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries (ε ω) β μ t 0 (g ω) (a ω)\n                    (c ω))) +\n            (PowerSeries.coeff n)\n              (SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries (ε ω) β μ 0 (g ω) (d ω))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147673,19 +147725,17 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_peierlsThermalResponse",
+    "name": "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
     "externalAxioms": [],
-    "docString": "Every coupling Taylor coefficient of the Peierls thermal response is\nthe integrated connected diagram coefficient plus the normalized contact\ncoefficient. The current and contact vertices are fixed as coupling varies;\nthe identity with the channel response holds at compatible Gibbs systems\nby `integral_peierlsThermalTrace_eq_channelResponse`.",
+    "docString": "At every coupling order, the Taylor coefficient of the finite quenched\nPeierls response is the weighted sum of the integrated connected diagram\ncoefficient and the normalized contact coefficient at each configuration.\nNo ensemble-averaged partition denominator is introduced.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "PowerSeries.hasFPowerSeriesAt_coeff_iff",
-      "PowerSeries.taylorSeries_add",
-      "SecondQuantization.Common.analyticAt_and_coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace",
-      "SecondQuantization.Fermionic.coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries",
-      "SecondQuantization.Fermionic.hasFPowerSeriesAt_normalizedSingleObservableDysonSeries"
+      "LinearMap.map_finiteWeightedSum",
+      "PowerSeries.taylorSeries_finiteWeightedSum",
+      "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -148019,6 +148069,46 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  [inst_2 : AddCommGroup E] [inst_3 : _root_.Module ℝ E] {Ω : Type u_4} {ι : Type u_5} [inst_4 : Fintype Ω] [Finite ι]\n  [Nonempty ι] (weight : Ω → ℂ) (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)\n  (measured source : E →ₗ[ℝ] ℝ) (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ),\n  0 < β →\n    ∀ (n : ℤ),\n      0 < n →\n        ∀ (g : Ω → SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (lam : ℂ)\n          (system :\n            Ω →\n              QuantumTheory.LinearResponse.BoundedFreeSystem\n                (SecondQuantization.Common.FiniteHilbertFock (SecondQuantization.Fermionic.Occupation Mode))),\n          (∀ (ω : Ω), (system ω).hbar = hbar) →\n            (∀ (ω : Ω) (i : Mode), (K ω) ((b ω) i) = ↑(ε ω i) • (b ω) i) →\n              (∀ (ω : Ω),\n                  ↑(system ω).hamiltonian =\n                    SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n                      ((SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate (b ω))\n                          (SecondQuantization.Fermionic.AlgebraicFock.dGamma (Site →₀ ℂ) (K ω - ↑μ • LinearMap.id)) +\n                        lam •\n                          SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                            SecondQuantization.Fermionic.annihilate SecondQuantization.Common.quarticLocalLeg (g ω))) →\n                ∀ (data : (ω : Ω) → QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData (system ω) ι),\n                  (∀ (ω : Ω) (m : ι),\n                      (data ω).probability m = QuantumTheory.eigenbasisGibbsProbability (data ω).energy β m) →\n                    have J := LinearMap.oneParticleDirectionalCurrent geometry ↑hbar ↑q;\n                    have channel := fun ω =>\n                      {\n                        measured :=\n                          (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma (b ω)) ((J (K ω)) measured),\n                        source :=\n                          (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma (b ω)) ((J (K ω)) source),\n                        observableVariation :=\n                          (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma (b ω))\n                            ((J (-(J (K ω)) source)) measured) };\n                    have ν := 2 * Real.pi * ↑n / β;\n                    ((LinearMap.finiteWeightedSum weight) fun ω =>\n                        SecondQuantization.Fermionic.Transport.peierlsThermalResponse (b ω) geometry measured source\n                          (K ω) (ε ω) β μ q hbar n (g ω) lam) =\n                      (LinearMap.finiteWeightedSum weight) fun ω =>\n                        (channel ω).infiniteTimeAdiabaticResponse\n                          (QuantumTheory.LinearResponse.freePropagatorGroup (system ω)) hbar\n                          (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional (system ω) (data ω)) 0 (ν / hbar)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Transport.finiteWeightedSum_peierlsThermalResponse_eq_channelResponse",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
+    "externalAxioms": [],
+    "docString": "The finite weighted average of the normalized thermal responses equals\nthe average of their physical positive-Matsubara response channels.\nThe compatible Gibbs data and grand-canonical Hamiltonian are supplied\nfor every configuration; a common physical Planck constant is required.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SecondQuantization.Fermionic.Transport.integral_peierlsThermalTrace_eq_channelResponse"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  (one : QuantumTheory.LinearResponse.BoundedFreeSystem (EuclideanSpace ℂ Mode))\n  (many :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Common.FiniteHilbertFock (SecondQuantization.Fermionic.Occupation Mode))),\n  ↑many.hamiltonian = SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization ↑one.hamiltonian →\n    many.hbar = one.hbar →\n      ∀ (ε : Mode → ℝ),\n        (∀ (i : Mode),\n            ↑one.hamiltonian (SecondQuantization.Common.finiteHilbertOrthonormalBasis i) =\n              ↑(ε i) • SecondQuantization.Common.finiteHilbertOrthonormalBasis i) →\n          ∀\n            (ρ :\n              QuantumTheory.DensityOperator\n                (SecondQuantization.Common.FiniteHilbertFock (SecondQuantization.Fermionic.Occupation Mode)))\n            (n : Mode → ℝ),\n            (∀ (X : EuclideanSpace ℂ Mode →L[ℂ] EuclideanSpace ℂ Mode),\n                ρ.expectation (SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization X) =\n                  ∑ i,\n                    inner ℂ (SecondQuantization.Common.finiteHilbertOrthonormalBasis i)\n                        (X (SecondQuantization.Common.finiteHilbertOrthonormalBasis i)) *\n                      ↑(n i)) →\n              ∀ (A B V : EuclideanSpace ℂ Mode →L[ℂ] EuclideanSpace ℂ Mode) (ω η : ℝ),\n                0 < η →\n                  { measured := SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization A,\n                          source := SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization B,\n                          observableVariation :=\n                            SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization\n                              V }.infiniteTimeAdiabaticResponse\n                      (QuantumTheory.LinearResponse.freePropagatorGroup many) many.hbar ρ.toNormalizedFunctional ω η =\n                    QuantumTheory.LinearResponse.finiteLehmannTableResponse one.hbar ω η\n                        (SecondQuantization.Fermionic.Transport.oneBodyLehmannTable ε n A B) +\n                      ∑ i,\n                        inner ℂ (SecondQuantization.Common.finiteHilbertOrthonormalBasis i)\n                            (V (SecondQuantization.Common.finiteHilbertOrthonormalBasis i)) *\n                          ↑(n i)",
     "standardAxioms": [
@@ -148065,15 +148155,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  [inst_2 : AddCommGroup E] [inst_3 : _root_.Module ℝ E] {ι : Type u_4} [Finite ι] [Nonempty ι]\n  (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)\n  (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Mode → ℝ) (β μ q : ℝ),\n  0 < β →\n    ∀ (n : ℤ),\n      0 < n →\n        ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (lam : ℂ)\n          (system :\n            QuantumTheory.LinearResponse.BoundedFreeSystem\n              (SecondQuantization.Common.FiniteHilbertFock (SecondQuantization.Fermionic.Occupation Mode))),\n          (∀ (i : Mode), K (b i) = ↑(ε i) • b i) →\n            ↑system.hamiltonian =\n                SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n                  ((SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate b)\n                      (SecondQuantization.Fermionic.AlgebraicFock.dGamma (Site →₀ ℂ) (K - ↑μ • LinearMap.id)) +\n                    lam •\n                      SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                        SecondQuantization.Fermionic.annihilate SecondQuantization.Common.quarticLocalLeg g) →\n              ∀ (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι),\n                (∀ (m : ι), data.probability m = QuantumTheory.eigenbasisGibbsProbability data.energy β m) →\n                  have J := LinearMap.oneParticleDirectionalCurrent geometry ↑system.hbar ↑q;\n                  have C := (J (-(J K) source)) measured;\n                  have channel :=\n                    { measured := (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma b) ((J K) measured),\n                      source := (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma b) ((J K) source),\n                      observableVariation := (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma b) C };\n                  have energy := SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ;\n                  have V :=\n                    SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                      SecondQuantization.Fermionic.annihilate SecondQuantization.Common.quarticLocalLeg g;\n                  have A :=\n                    SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 fun i j =>\n                      (b.repr (((J K) measured) (b j))) i;\n                  have B :=\n                    SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 fun i j =>\n                      (b.repr (((J K) source) (b j))) i;\n                  have D :=\n                    SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 fun i j => (b.repr (C (b j))) i;\n                  have ν := 2 * Real.pi * ↑n / β;\n                  (∫ (τ : ℝ) in 0..β,\n                        Complex.exp (Complex.I * ↑ν * ↑τ) *\n                          SecondQuantization.Common.analyticConnectedTwoInsertionTrace energy V\n                            (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv A)\n                            (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv B) β τ 0 lam) +\n                      SecondQuantization.Common.analyticNormalizedOneInsertionTrace energy V\n                        (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv D) β lam =\n                    channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system)\n                      system.hbar (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional system data) 0\n                      (ν / system.hbar)",
+    "terminal": false,
+    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  [inst_2 : AddCommGroup E] [inst_3 : _root_.Module ℝ E] {ι : Type u_4} [Finite ι] [Nonempty ι]\n  (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)\n  (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Mode → ℝ) (β μ q : ℝ),\n  0 < β →\n    ∀ (n : ℤ),\n      0 < n →\n        ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (lam : ℂ)\n          (system :\n            QuantumTheory.LinearResponse.BoundedFreeSystem\n              (SecondQuantization.Common.FiniteHilbertFock (SecondQuantization.Fermionic.Occupation Mode))),\n          (∀ (i : Mode), K (b i) = ↑(ε i) • b i) →\n            ↑system.hamiltonian =\n                SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n                  ((SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate b)\n                      (SecondQuantization.Fermionic.AlgebraicFock.dGamma (Site →₀ ℂ) (K - ↑μ • LinearMap.id)) +\n                    lam •\n                      SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                        SecondQuantization.Fermionic.annihilate SecondQuantization.Common.quarticLocalLeg g) →\n              ∀ (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι),\n                (∀ (m : ι), data.probability m = QuantumTheory.eigenbasisGibbsProbability data.energy β m) →\n                  have J := LinearMap.oneParticleDirectionalCurrent geometry ↑system.hbar ↑q;\n                  have C := (J (-(J K) source)) measured;\n                  have channel :=\n                    { measured := (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma b) ((J K) measured),\n                      source := (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma b) ((J K) source),\n                      observableVariation := (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma b) C };\n                  have ν := 2 * Real.pi * ↑n / β;\n                  SecondQuantization.Fermionic.Transport.peierlsThermalResponse b geometry measured source K ε β μ q\n                      system.hbar n g lam =\n                    channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system)\n                      system.hbar (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional system data) 0\n                      (ν / system.hbar)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -148084,7 +148174,9 @@
     "docString": "For a source-independent interaction and the one-body Peierls vertices,\nthe positive Matsubara channel response is the connected two-insertion\nthermal trace plus the normalized one-insertion contact. The one-particle\nbasis can be chosen configuration by configuration; the interacting\nHamiltonian and the Gibbs eigenbasis must match in these coordinates.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.finiteWeightedSum_peierlsThermalResponse_eq_channelResponse"
+    ],
     "dependencies": [
       "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse",
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_diagonalOperator",
@@ -148093,8 +148185,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.finiteWeightedSum_peierlsThermalResponse_eq_channelResponse"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -151998,7 +152092,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_peierlsThermalResponse"
+      "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse"
     ],
     "dependencies": [
       "PowerSeries.hasFPowerSeriesAt_coeff_iff",
@@ -152008,7 +152102,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_peierlsThermalResponse"
+      "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -158107,7 +158201,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_peierlsThermalResponse"
+      "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse"
     ],
     "dependencies": [
       "SecondQuantization.Common.hasFPowerSeriesAt_analyticNormalizedOneInsertionTrace",
@@ -158116,7 +158210,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_peierlsThermalResponse"
+      "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
