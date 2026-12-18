@@ -3,7 +3,6 @@ import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Transport.Disorder.Finite
 import LeanCondensedMatter.Transport.Disorder.Resolvent
 import LeanCondensedMatter.Transport.Disorder.TwoGreen
-import LeanCondensedMatter.Transport.Disorder.LinearizedFluctuation
 import LeanCondensedMatter.Transport.Disorder.TwoGreenTrace
 import LeanCondensedMatter.Transport.Disorder.AveragedSelfEnergy
 import LeanCondensedMatter.Transport.Disorder.Moments
@@ -12,7 +11,6 @@ import LeanCondensedMatter.Transport.Disorder.BornCoherence
 import LeanCondensedMatter.Transport.Disorder.Born
 import LeanCondensedMatter.Transport.Disorder.TMatrix
 import LeanCondensedMatter.Transport.Disorder.PauliTMatrix
-import LeanCondensedMatter.Transport.Disorder.BornNormBound
 import LeanCondensedMatter.Transport.Disorder.Ladder
 import LeanCondensedMatter.Transport.Disorder.LadderConvergence
 import LeanCondensedMatter.Transport.Disorder.BornLadder
