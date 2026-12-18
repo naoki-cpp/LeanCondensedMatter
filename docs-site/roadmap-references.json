@@ -519,6 +519,8 @@
     "finiteWeightedSum_peierlsThermalResponse_eq_channelResponse",
     "finiteWeightedSum_peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode",
     "ResponseChannel.finiteComplexEnergyResponse",
+    "peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode",
+    "finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable",
     "SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
     "Math.Analysis.PowerSeries.AnalyticTaylor",
     "Math.Analysis.Dyson.OrderedSimplex",
