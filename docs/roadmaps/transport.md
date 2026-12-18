@@ -133,10 +133,15 @@ internal moment but not with continuum angular momentum.
 - **Continuum angular momentum.** For [`L_z = X P_y − Y P_x`](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/Orbital.lean)
   and a multiplication localizer `M = N(df)` commuting with both positions on a common
   invariant domain, `[M,L_z] = X[M,P_y] − Y[M,P_x]`. Given a velocity
-  representation of localizer evolution and `P_j = −iℏ ∂_j`, insert the
-  multiplication rule `[M,P_j] = iℏ (∂_j M)` into the [flux correction](../../LeanCondensedMatter/Math/Analysis/ConservationLaw/SymmetricLocalizationAlgebra.lean)
-  `[v,[M,L_z]]/4`. Prove when this vanishes on all exact differentials:
-  `[M,L_z] ≠ 0` alone does not rule out the conventional representative.
+  representation of localizer evolution, nonzero ℏ and `P_j = −iℏ ∂_j`, the
+  multiplication rule `[M,P_j] = iℏ (∂_j M)` rewrites the [flux correction](../../LeanCondensedMatter/Math/Analysis/ConservationLaw/SymmetricLocalizationAlgebra.lean)
+  `[v,[M,L_z]]/4` as `(iℏ/4)[v, X∂_y M − Y∂_x M]`.
+  `orbitalTransport_eq_symmetrizedCurrentFlux_comp_iff` proves the conventional flux
+  represents the weak transport exactly when this outer commutator vanishes for every
+  test `f`. Nonzero `[M,L_z]` rules out the localizer-commutation hypothesis, not
+  necessarily the representative. For example, on Cartesian polynomials in units ℏ = 1,
+  `M = X` gives `[X,L_z] = −iY`: the correction is zero for `v = P_x` but `−I/4`
+  for `v = P_y`. Agreement on exact differentials does not select a unique extension.
 
 For [spin pumping](../architecture/linear-response.md#continuum-exchange-driven-spin-current-response),
 derive the interface flux from regional balance with boundary conditions;
