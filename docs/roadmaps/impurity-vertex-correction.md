@@ -33,7 +33,7 @@ The [ladder](../../LeanCondensedMatter/Transport/Disorder/Ladder.lean)
   abstract map `L = −I` and `J ≠ 0` the solution is `J/2`, but iteration from zero
   alternates between zero and `J`.
 - **Convergence:** with that inverse and `‖L‖ ≤ q < 1`, the
-  [n-rung error](../../LeanCondensedMatter/Transport/Disorder/LadderConvergence.lean)
+  [n-rung error](../../LeanCondensedMatter/Transport/Disorder/BornLadder.lean)
   is at most `q^(n+1) ‖J‖/(1−q)` (`n = 0`: bare vertex).
   Here `‖L‖ ≤ ‖C₂‖ ‖Gᴿ‖ ‖Gᴬ‖` and `‖C₂‖ ≤ E[‖Vω‖²]`.
 - **Clean propagators:** for `‖Vω‖ ≤ M` and independent nonzero signed regulators,
