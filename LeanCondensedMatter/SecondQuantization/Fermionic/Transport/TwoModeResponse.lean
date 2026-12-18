@@ -14,8 +14,10 @@ set_option linter.style.header false
 
 The current vertices are creation-annihilation bilinears on all four occupation states.
 The only off-diagonal transitions are between the two singleton occupations; vacuum and
-double occupation do not contribute to the commutator response. The probabilities below
-are many-body probabilities, not normalized one-particle occupations.
+double occupation do not contribute to the commutator response. The many-body singleton
+probability difference is the difference of mean occupations: double occupation cancels.
+Compare the occupation difference in [Qi, Wu and Zhang, Eq. (4)](https://arxiv.org/pdf/cond-mat/0505308#page=2);
+here the switching rate is finite and no Brillouin-zone integration is assumed.
 -/
 
 namespace SecondQuantization.Fermionic.Transport
@@ -66,13 +68,9 @@ private def twoModeFockEigenbasisData (energy : Fin 2 → ℝ)
   probability_hasSum := hsum
   hamiltonian_apply_basis := by
     intro n
-    change Common.finiteHilbertOperatorAlgEquiv (freeHamiltonian energy)
-      (Common.finiteHilbertBasis n) = _
-    rw [Common.finiteHilbertBasis_apply, Common.finiteHilbertOperator_basisState]
-    have h := freeHamiltonian_basisState energy n
-    change freeHamiltonian energy (Common.basisState n) = _ at h
-    rw [h, map_smul]
-    simp only [basisState, Common.finiteHilbertFockEquiv_basisState]
+    simp only [twoModeFockSystem, Common.finiteHilbertBasis_apply,
+      Common.finiteHilbertOperator_basisState, freeHamiltonian_basisState, map_smul,
+      Common.finiteHilbertFockEquiv_basisState]
 
 /-- The four-state scalar response is supplied by the existing operator-level causal Kubo
 theorem for the bounded creation-annihilation vertices and the normalized diagonal state. -/
@@ -87,17 +85,10 @@ private theorem twoModeFockLehmannTableResponse_eq_kubo
         (eigenbasisNormalizedFunctional S D)
         (Common.finiteHilbertOperatorAlgEquiv (twoModeVertex A))
         (Common.finiteHilbertOperatorAlgEquiv (twoModeVertex B)) omega eta := by
-  dsimp only
-  calc
-    _ = ∑ mn : Occupation (Fin 2) × Occupation (Fin 2),
-        (eigenbasisTransitionData (twoModeFockSystem energy hbar hhbar)
-          (twoModeFockEigenbasisData energy probability hbar hhbar hpos hsum)
-          (Common.finiteHilbertOperatorAlgEquiv (twoModeVertex A))
-          (Common.finiteHilbertOperatorAlgEquiv (twoModeVertex B)) mn).frequencyTerm omega eta := by
-      simp only [finiteLehmannTableResponse, finiteLehmannTableTransitionData,
-        twoModeFockLehmannTable, eigenbasisTransitionData, twoModeFockEigenbasisData,
-        Common.finiteHilbertBasis_apply, Common.inner_finiteHilbertOperator_basisState, twoModeFockSystem]
-    _ = _ := (adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_finite_sum
+  simpa only [finiteLehmannTableResponse, finiteLehmannTableTransitionData,
+    twoModeFockLehmannTable, eigenbasisTransitionData, twoModeFockEigenbasisData,
+    Common.finiteHilbertBasis_apply, Common.inner_finiteHilbertOperator_basisState,
+    twoModeFockSystem] using (adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_finite_sum
       (twoModeFockSystem energy hbar hhbar)
       (twoModeFockEigenbasisData energy probability hbar hhbar hpos hsum)
       (Common.finiteHilbertOperatorAlgEquiv (twoModeVertex A))
@@ -204,13 +195,13 @@ theorem twoModeFockHallKuboResponse_re
         (A 0 1 * B 1 0 - B 0 1 * A 1 0).im /
           ((energy 0 - energy 1) ^ 2 + (hbar * eta) ^ 2) := by
   let gap := energy 0 - energy 1
-  have hhbarC : (hbar : ℂ) ≠ 0 := by exact_mod_cast hhbar.ne'
   have hetaC : (eta : ℂ) ≠ 0 := by exact_mod_cast heta.ne'
-  have hden := lehmannDenominator_ne_zero hbar 0 eta gap heta.ne'
-  have hden' := lehmannDenominator_ne_zero hbar 0 eta (-gap) heta.ne'
-  have hD : 0 < gap ^ 2 + (hbar * eta) ^ 2 :=
-    add_pos_of_nonneg_of_pos (sq_nonneg gap) (sq_pos_of_ne_zero (mul_ne_zero hhbar.ne' heta.ne'))
-  have hDC : ((gap ^ 2 + (hbar * eta) ^ 2 : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hD.ne'
+  have hwidth : hbar * eta ≠ 0 := mul_ne_zero hhbar.ne' heta.ne'
+  have hpole (d : ℝ) : (d : ℂ) + Complex.I * ((hbar * eta : ℝ) : ℂ) ≠ 0 := by
+    intro h
+    exact hwidth (by simpa using congrArg Complex.im h)
+  have hD : ((gap ^ 2 + (hbar * eta) ^ 2 : ℝ) : ℂ) ≠ 0 := by
+    exact_mod_cast (add_pos_of_nonneg_of_pos (sq_nonneg gap) (sq_pos_of_ne_zero hwidth)).ne'
   have hcomplex : twoModeFockHallKuboResponse energy probability A B hbar hhbar hpos hsum eta =
       -(Complex.I * (hbar : ℂ)) * ((probability {0} - probability {1} : ℝ) : ℂ) *
         (A 0 1 * B 1 0 - B 0 1 * A 1 0) /
@@ -220,27 +211,17 @@ theorem twoModeFockHallKuboResponse_re
     rw [← twoModeFockLehmannTableResponse_eq_kubo energy probability A B hbar 0 eta hhbar hpos hsum heta,
       ← twoModeFockLehmannTableResponse_eq_kubo energy probability B A hbar 0 eta hhbar hpos hsum heta]
     rw [twoModeFockLehmannTableResponse_eq, twoModeFockLehmannTableResponse_eq]
-    have hswap : energy 1 - energy 0 = -gap := by dsimp [gap]; ring
-    have hforward : energy 0 - energy 1 = gap := rfl
-    simp only [LehmannTransitionData.frequencyTerm, orderedLehmannTransitionData,
-      lehmannTerm, hswap, hforward]
-    simp only [lehmannDenominator] at hden hden' ⊢
-    push_cast at hden hden' hDC ⊢
-    field_simp [hden, hden', hetaC, hhbarC, hDC]
-    have hminus : (hbar : ℂ) * (eta : ℂ) - Complex.I * (gap : ℂ) ≠ 0 := by
-      intro hz
-      have hr := congrArg Complex.re hz
-      exact (mul_ne_zero hhbar.ne' heta.ne') (by simpa using hr)
-    have hplus : (hbar : ℂ) * (eta : ℂ) + Complex.I * (gap : ℂ) ≠ 0 := by
-      intro hz
-      have hr := congrArg Complex.re hz
-      exact (mul_ne_zero hhbar.ne' heta.ne') (by simpa using hr)
-    field_simp [hminus, hplus, hDC, hhbarC]
+    simp only [orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _ hhbar.ne',
+      Complex.ofReal_zero, mul_zero, add_zero, ← Complex.ofReal_mul]
+    have hswap : energy 1 - energy 0 = -gap := neg_sub _ _ |>.symm
+    simp only [show energy 0 - energy 1 = gap from rfl, hswap]
+    have hp := hpole gap
+    have hm := hpole (-gap)
+    push_cast at hp hm hD ⊢
+    simp only [← mul_assoc, mul_pow] at hp hm hD
+    field_simp [hp, hm, hetaC, hD]
     ring_nf
     norm_num
-    have hDC' : (hbar : ℂ) ^ 2 * (eta : ℂ) ^ 2 + (gap : ℂ) ^ 2 ≠ 0 := by
-      simpa only [mul_pow, add_comm] using hDC
-    field_simp [hDC']
     ring
   rw [hcomplex, Complex.div_ofReal_re]
   simp only [Complex.mul_re, Complex.mul_im, Complex.neg_re, Complex.neg_im,
