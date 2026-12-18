@@ -231,21 +231,8 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_interband
   simp only [zero_add, add_zero] at hlim
   apply hlim.congr'
   filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)] with Γ hΓ
-  have hc (side : SpectralSide) (e : ℝ) :
-      Continuous (fun x : ℝ => scalarResolventCoefficient (spectralParameter side x Γ) e) := by
-    apply continuous_iff_continuousAt.mpr
-    intro x
-    apply continuousAt_scalarResolventCoefficient
-    · unfold spectralParameter spectralParameterOfRegulator
-      fun_prop
-    · exact continuousAt_const
-    · intro hz
-      exact side.regulator_ne_zero hΓ.ne' (by simpa using congrArg Complex.im hz)
-  have hf : Continuous (f Γ) := by
-    unfold f scalarBastinBandPairContribution scalarSpectralDifferenceCoefficient
-    exact hweight.mul ((((hc .retarded source).pow 2).mul
-        ((hc .retarded target).sub (hc .advanced target))).mul continuous_const |>.sub
-      (((hc .advanced source).pow 2).mul ((hc .retarded target).sub (hc .advanced target)) |>.mul continuous_const))
+  have hf : Continuous (f Γ) := hweight.mul
+    (continuous_scalarBastinBandPairContribution_energy source target Γ forward reverse hΓ.ne')
   have hi (a b : ℝ) : IntervalIntegrable (f Γ) MeasureTheory.volume a b := hf.intervalIntegrable a b
   calc
     _ = ((((∫ E in lower..L-radius, f Γ E) + (∫ E in L-radius..L+radius, f Γ E)) +

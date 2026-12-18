@@ -12,7 +12,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse
 import LeanCondensedMatter.Transport.Core.ConductivityNormalization
-import LeanCondensedMatter.Transport.FiniteConductivityTable
+import LeanCondensedMatter.Transport.Streda.LehmannLimit
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -201,6 +201,74 @@ theorem finiteVolumeConductivity_finiteGrandCanonicalGibbs_eq_finiteTable
     infiniteTimeAdiabaticResponse_eq_finiteLehmannTable_of_diagonal_oneBody
       one many hH hhbar ε heigen _ _
       (finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization ε β μ) A B V ω η hη]
+  rfl
+
+open Filter QuantumTheory.Transport
+open scoped Topology
+
+/-- In a finite ensemble of quadratic samples, the real grand-canonical Fock
+conductivity and the normalized ordinary one-particle Bastin trace have the same
+clean limit under independent switching and broadening paths. The currents and
+contact are specified per sample; equal-energy measured-current blocks and the
+static response plus contact must vanish. No cancellation is assumed *between*
+samples. With probability weights this is a quenched, not annealed, comparison. -/
+theorem tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin
+    {Ω α : Type*} [Fintype Ω] (L : Filter α) (η Γ : α → ℝ)
+    (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0))) (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
+    (vol : PositiveVolume) (w : Ω → ℝ) (β μ lower upper radius : ℝ)
+    (one : Ω → BoundedFreeSystem OneBody) (many : Ω → BoundedFreeSystem Fock)
+    (hH : ∀ s, (many s).hamiltonian.1 = finiteSecondQuantization (one s).hamiltonian.1)
+    (hh : ∀ s, (many s).hbar = (one s).hbar)
+    (ε : Ω → Mode → ℝ) (he : ∀ s i, (one s).hamiltonian.1 (basis i) = (ε s i : ℂ) • basis i)
+    (A B V : Ω → OneBody →L[ℂ] OneBody)
+    (hblock : ∀ s i j, ε s i = ε s j → inner ℂ (basis i) (A s (basis j)) = 0)
+    (hr : 0 < radius) (hgap : ∀ s i j, ε s i ≠ ε s j → 2 * radius < |ε s i - ε s j|)
+    (hl : ∀ s i, lower ≤ ε s i - radius) (hu : ∀ s i, ε s i + radius ≤ upper)
+    (hstatic : ∀ s, let n := Common.thermalOccupation .fermion (fun i => ε s i - μ) β
+      finiteLehmannTableResponse (one s).hbar 0 0 (oneBodyLehmannTable (ε s) n (A s) (B s)) +
+        ∑ i, inner ℂ (basis i) (V s (basis i)) * (n i : ℂ) = 0) :
+    Tendsto (fun x => ∑ s, w s *
+      ((finiteVolumeConductivityFromVectorPotential vol 0 (η x)
+        ((⟨finiteSecondQuantization (A s), finiteSecondQuantization (B s),
+            finiteSecondQuantization (V s)⟩ : ResponseChannel Fock).infiniteTimeAdiabaticResponse
+          (freePropagatorGroup (many s)) (many s).hbar
+          (finiteGrandCanonicalGibbsDensityOperator (ε s) β μ).toNormalizedFunctional 0 (η x))).re -
+        bastinStredaTraceConductivityPrefactor (one s).hbar / vol.volume *
+          (regularizedTracedBastinEnergyIntegral (one s).hamiltonian.1 (A s) (B s) (Γ x)
+            lower upper (fun E => (Common.thermalOccupation .fermion (fun u : ℝ => u - μ) β E : ℂ))).re))
+      L (nhds 0) := by
+  let f := Common.thermalOccupation .fermion (fun u : ℝ => u - μ) β
+  have hf : Continuous f := by
+    unfold f Common.thermalOccupation
+    simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, sub_neg_eq_add]
+    have hlin : Continuous (fun u : ℝ => β * (u - μ)) := continuous_const.mul (continuous_id.sub continuous_const)
+    exact ((Real.continuous_exp.comp hlin).add continuous_const).inv₀
+      (fun u => ne_of_gt (by change 0 < Real.exp (β * (u - μ)) + 1; positivity))
+  conv_rhs => rw [← Finset.sum_const_zero (s := (Finset.univ : Finset Ω))]
+  apply tendsto_finsetSum
+  intro s _
+  let T := oneBodyLehmannTable (ε s) (fun i => f (ε s i)) (A s) (B s)
+  let C := ∑ i, inner ℂ (basis i) (V s (basis i)) * (f (ε s i) : ℂ)
+  have hres : T.residueAt 0 = 0 := by
+    unfold FiniteLehmannTable.residueAt
+    apply Finset.sum_eq_zero
+    intro p hp
+    have h : ε s p.1 = ε s p.2 := by
+      simpa [T, oneBodyLehmannTable, sub_eq_zero] using (Finset.mem_filter.mp hp).2
+    simp [FiniteLehmannTable.transitionNumerator, T, oneBodyLehmannTable, h]
+  have htable := tendsto_finiteConductivityTableValue_re_zero_rate vol (one s).hbar
+    ⟨T, C⟩ (one s).hbar_pos hres (hstatic s)
+  have hb := tendsto_regularizedTracedBastinEnergyIntegral_of_interband vol (one s).hbar
+    lower upper radius basis (one s).hamiltonian.1 (A s) (B s) (ε s) f
+    (one s).hamiltonian.2 (he s) (hblock s) hf hr (hgap s) (hl s) (hu s)
+  have hlim := ((htable.comp hη).sub (hb.comp hΓ)).const_mul (w s)
+  change Tendsto _ L (nhds (w s * (finiteLehmannDCSpectralCoefficient vol (one s).hbar T -
+    finiteLehmannDCSpectralCoefficient vol (one s).hbar T))) at hlim
+  rw [sub_self, mul_zero] at hlim
+  apply hlim.congr'
+  filter_upwards [hη.eventually self_mem_nhdsWithin] with x hx
+  rw [finiteVolumeConductivity_finiteGrandCanonicalGibbs_eq_finiteTable
+    vol (one s) (many s) (hH s) (hh s) (ε s) (he s) β μ (A s) (B s) (V s) 0 (η x) hx]
   rfl
 
 end
