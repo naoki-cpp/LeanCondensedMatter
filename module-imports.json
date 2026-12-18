@@ -3538,10 +3538,9 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Disorder.PauliTMatrix",
         "LeanCondensedMatter.Transport.Disorder.TMatrix"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Models.RashbaExchange.VelocityPositionObstruction",
@@ -7041,13 +7040,12 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
-        "LeanCondensedMatter.Transport.Disorder.LadderConvergence",
         "LeanCondensedMatter.Transport.Disorder.LinearizedFluctuation",
         "LeanCondensedMatter.Transport.Disorder.Moments",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.TwoGreen"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.BornNormBound",
@@ -7099,16 +7097,6 @@
       "externalImportCount": 1
     },
     {
-      "name": "LeanCondensedMatter.Transport.Disorder.LadderConvergence",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/LadderConvergence.lean",
-      "imports": [
-        "LeanCondensedMatter.Transport.Disorder.Ladder",
-        "LeanCondensedMatter.Transport.Disorder.Moments",
-        "LeanCondensedMatter.Transport.Disorder.Resolvent"
-      ],
-      "externalImportCount": 5
-    },
-    {
       "name": "LeanCondensedMatter.Transport.Disorder.LinearizedFluctuation",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/LinearizedFluctuation.lean",
       "imports": [
@@ -7137,15 +7125,6 @@
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
       ],
       "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.Disorder.PauliTMatrix",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/PauliTMatrix.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
-        "LeanCondensedMatter.Transport.Disorder.TMatrix"
-      ],
-      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
@@ -7243,11 +7222,9 @@
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
-        "LeanCondensedMatter.Transport.Disorder.LadderConvergence",
         "LeanCondensedMatter.Transport.Disorder.LinearizedFluctuation",
         "LeanCondensedMatter.Transport.Disorder.Moments",
         "LeanCondensedMatter.Transport.Disorder.PauliRung",
-        "LeanCondensedMatter.Transport.Disorder.PauliTMatrix",
         "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.SCBA",

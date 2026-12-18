@@ -35058,7 +35058,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix",
-      "QuantumTheory.Transport.scalarImpuritySelfEnergy_pauliZ_iff",
+      "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic.0.QuantumTheory.Models.MassiveDirac.spectralShift_mul_pauliGreenOperatorOfRegulator",
       "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
     ],
@@ -35067,7 +35067,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix",
-      "QuantumTheory.Transport.scalarImpuritySelfEnergy_pauliZ_iff",
+      "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic.0.QuantumTheory.Models.MassiveDirac.spectralShift_mul_pauliGreenOperatorOfRegulator",
       "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
     ],
@@ -61733,7 +61733,7 @@
       "QuantumTheory.LinearResponse.isStationary_pure_of_eigenvector",
       "QuantumTheory.bornMeasure_pure",
       "QuantumTheory.purity_pure",
-      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock",
+      "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_oneParticleFock",
       "SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation"
     ],
     "dependencies": [
@@ -61749,7 +61749,7 @@
       "QuantumTheory.LinearResponse.isStationary_pure_of_eigenvector",
       "QuantumTheory.bornMeasure_pure",
       "QuantumTheory.purity_pure",
-      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock",
+      "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_oneParticleFock",
       "SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation"
     ],
     "compiledConsumerCount": 6,
@@ -68432,8 +68432,7 @@
       "QuantumTheory.LinearResponse.retardedSusceptibility_sameTime_eq_commutatorVariation",
       "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrent_eq_zero_of_stationarySpin",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.bornScatteringTerm_free_backward_eq_neg_collisionIntegral",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_average_eq_born_add_remainder",
-      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_average_eq_born_add_remainder"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -68452,10 +68451,9 @@
       "QuantumTheory.LinearResponse.retardedSusceptibility_sameTime_eq_commutatorVariation",
       "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrent_eq_zero_of_stationarySpin",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.bornScatteringTerm_free_backward_eq_neg_collisionIntegral",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_average_eq_born_add_remainder",
-      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_average_eq_born_add_remainder"
     ],
-    "compiledConsumerCount": 15,
+    "compiledConsumerCount": 14,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -97351,7 +97349,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.Transport.scalarImpuritySelfEnergy_pauliZ_iff",
+      "InternalSpace.pauliShiftMatrix_mul_closedInverse",
       "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
     ],
     "crossModuleDirectWrapper": false,
@@ -101899,50 +101897,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_2} {Ω : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (energyLeft regulatorLeft energyRight regulatorRight : ℝ),\n  regulatorLeft ≠ 0 →\n    regulatorRight ≠ 0 →\n      ∀ (potentialBound : ℝ),\n        (∀ (ω : Ω), ‖↑(ensemble.impurityPotential ω)‖ ≤ potentialBound) →\n          potentialBound ^ 2 * |regulatorLeft|⁻¹ * |regulatorRight|⁻¹ < 1 →\n            IsUnit\n              (1 -\n                ensemble.retardedAdvancedLadderCLM (ensemble.freeGreenOfRegulator energyLeft regulatorLeft)\n                  (ensemble.freeGreenOfRegulator energyRight regulatorRight))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.isUnit_one_sub_freeGreenLadder_of_smallPotential",
-    "module": "LeanCondensedMatter.Transport.Disorder.LadderConvergence",
-    "externalAxioms": [],
-    "docString": "The microscopic condition `M²/(|γL| |γR|)<1` makes\n`I - L` invertible on the bounded-operator space.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_connectedTwoGreen_sub_resummedFreeLadder_le"
-    ],
-    "dependencies": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_freeGreenLadder_le_uniformPotential_sq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_connectedTwoGreen_sub_resummedFreeLadder_le"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (left kernel : H →L[ℂ] H),\n  (∀ (ω : Ω), Commute (↑(ensemble.impurityPotential ω)) left) →\n    left * ensemble.secondMoment kernel = ensemble.secondMoment (left * kernel)",
     "standardAxioms": [
       "Classical.choice",
@@ -102668,7 +102622,6 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.isUnit_one_sub_freeGreenLadder_of_smallPotential",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_connectedTwoGreen_sub_firstBornRung_le_cubic",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_freeGreenLadder_le_uniformPotential_sq",
       "QuantumTheory.Transport.norm_finiteLadderVertex_sub_resummedLadderVertex_le",
@@ -102880,26 +102833,25 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_2} {Ω : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (energyLeft regulatorLeft energyRight regulatorRight : ℝ),\n  regulatorLeft ≠ 0 →\n    regulatorRight ≠ 0 →\n      ∀ (potentialBound : ℝ),\n        (∀ (ω : Ω), ‖↑(ensemble.impurityPotential ω)‖ ≤ potentialBound) →\n          ‖ensemble.retardedAdvancedLadderCLM (ensemble.freeGreenOfRegulator energyLeft regulatorLeft)\n                (ensemble.freeGreenOfRegulator energyRight regulatorRight)‖ ≤\n            potentialBound ^ 2 * |regulatorLeft|⁻¹ * |regulatorRight|⁻¹",
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (energyLeft regulatorLeft energyRight regulatorRight : ℝ),\n  regulatorLeft ≠ 0 →\n    regulatorRight ≠ 0 →\n      ∀ (potentialBound : ℝ),\n        (∀ (ω : Ω), ‖↑(ensemble.impurityPotential ω)‖ ≤ potentialBound) →\n          ‖ensemble.retardedAdvancedLadderCLM (ensemble.freeGreenOfRegulator energyLeft regulatorLeft)\n                (ensemble.freeGreenOfRegulator energyRight regulatorRight)‖ ≤\n            potentialBound ^ 2 * |regulatorLeft|⁻¹ * |regulatorRight|⁻¹",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_freeGreenLadder_le_uniformPotential_sq",
-    "module": "LeanCondensedMatter.Transport.Disorder.LadderConvergence",
+    "module": "LeanCondensedMatter.Transport.Disorder.BornLadder",
     "externalAxioms": [],
     "docString": "Explicit microscopic fixed-regulator sufficient bound for small ladder norm.\nThe clean resolvents have norms at most the inverse absolute regulators.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.isUnit_one_sub_freeGreenLadder_of_smallPotential",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_connectedTwoGreen_sub_resummedFreeLadder_le"
     ],
     "dependencies": [
@@ -102910,10 +102862,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.isUnit_one_sub_freeGreenLadder_of_smallPotential",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_connectedTwoGreen_sub_resummedFreeLadder_le"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -102972,7 +102923,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_2} {Ω : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (leftGreen rightGreen : H →L[ℂ] H),\n  ‖ensemble.retardedAdvancedLadderCLM leftGreen rightGreen‖ ≤ ‖ensemble.secondMoment‖ * ‖leftGreen‖ * ‖rightGreen‖",
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (leftGreen rightGreen : H →L[ℂ] H),\n  ‖ensemble.retardedAdvancedLadderCLM leftGreen rightGreen‖ ≤ ‖ensemble.secondMoment‖ * ‖leftGreen‖ * ‖rightGreen‖",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -102985,7 +102936,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_retardedAdvancedLadderCLM_le",
-    "module": "LeanCondensedMatter.Transport.Disorder.LadderConvergence",
+    "module": "LeanCondensedMatter.Transport.Disorder.BornLadder",
     "externalAxioms": [],
     "docString": "Retain the actual second-moment norm for the supplied-Green ladder.\nThe RA order is that of Sinitsyn et al., arXiv:cond-mat/0602598, Eq. (11);\nthe bound concerns the finite operator map, not their momentum integral.",
     "directWrapperTargetModule": null,
@@ -108785,7 +108736,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.norm_finiteLadderVertex_sub_resummedLadderVertex_le",
-    "module": "LeanCondensedMatter.Transport.Disorder.LadderConvergence",
+    "module": "LeanCondensedMatter.Transport.Disorder.BornLadder",
     "externalAxioms": [],
     "docString": "After `n` ladder rungs beyond the bare vertex, the error is bounded by\n`q^(n+1) ‖J‖ / (1-q)`. The bare vertex is the first iterate of the affine\nBethe–Salpeter update starting at zero. Invertibility supplies the fixed point;\nthe separate norm bound ensures this iteration approximates it.",
     "directWrapperTargetModule": null,
@@ -110194,50 +110145,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (n u : ℝ) (g₀ gz s₀ sz : ℂ),\n  have G := g₀ • 1 + gz • InternalSpace.pauliZ;\n  have a := 1 - ↑u * g₀;\n  have b := ↑u * gz;\n  have D := a ^ 2 - b ^ 2;\n  (∃ (h : IsUnit (1 - ↑u • G)),\n      s₀ • 1 + sz • InternalSpace.pauliZ = QuantumTheory.Transport.scalarImpuritySelfEnergy n u G h) ↔\n    D ≠ 0 ∧ s₀ = ↑n * ↑u * a / D ∧ sz = ↑n * ↑u * b / D",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.scalarImpuritySelfEnergy_pauliZ_iff",
-    "module": "LeanCondensedMatter.Transport.Disorder.PauliTMatrix",
-    "externalAxioms": [],
-    "docString": "The guarded matrix equation Σ = n T in scalar and axial Pauli coordinates.\nThis is the algebra of Onoda, Sugimoto and Nagaosa, arXiv:0712.0210, (B1a–c);\nboth loop coefficients can be complex and no small-strength expansion is used.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff"
-    ],
-    "dependencies": [
-      "InternalSpace.pauliShiftMatrix_mul_closedInverse"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -111818,7 +111725,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.tendsto_finiteLadderVertex_of_norm_lt_one",
-    "module": "LeanCondensedMatter.Transport.Disorder.LadderConvergence",
+    "module": "LeanCondensedMatter.Transport.Disorder.BornLadder",
     "externalAxioms": [],
     "docString": "Under strict norm contraction, finite ladder sums converge to the\ninverse-defined vertex. No completeness hypothesis is needed when the inverse\nis supplied.",
     "directWrapperTargetModule": null,
@@ -144562,16 +144469,16 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_exp_conjugate",
-      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock",
-      "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody"
+      "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody",
+      "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_oneParticleFock"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_exp_conjugate",
-      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock",
-      "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody"
+      "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody",
+      "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_oneParticleFock"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -144783,7 +144690,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
+      "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_oneParticleFock"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_apply_oneParticle"
@@ -144791,7 +144698,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
+      "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_oneParticleFock"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -147763,11 +147670,7 @@
       "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable"
     ],
     "dependencies": [
-      "QuantumTheory.DensityOperator.expectation_pure",
-      "QuantumTheory.LinearResponse.heisenbergEvolution_zero",
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_lie",
-      "SecondQuantization.Fermionic.AlgebraicFock.inner_finiteSecondQuantization_oneParticle",
-      "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution"
+      "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_oneParticleFock"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -148015,6 +147918,53 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site]\n  (one : QuantumTheory.LinearResponse.BoundedFreeSystem (EuclideanSpace ℂ Site))\n  (many :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Common.FiniteHilbertFock (SecondQuantization.Fermionic.Occupation Site))),\n  ↑many.hamiltonian = SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization ↑one.hamiltonian →\n    many.hbar = one.hbar →\n      ∀ (ψ : ↑(Metric.sphere 0 1)) (A B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) (t s : ℝ),\n        QuantumTheory.LinearResponse.commutatorSusceptibility (QuantumTheory.LinearResponse.freePropagatorGroup many)\n            many.hbar\n            (QuantumTheory.pure (SecondQuantization.Fermionic.Transport.oneParticleFockState ψ)).toNormalizedFunctional\n            (SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization A)\n            (SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization B) t s =\n          QuantumTheory.LinearResponse.commutatorSusceptibility (QuantumTheory.LinearResponse.freePropagatorGroup one)\n            one.hbar (QuantumTheory.pure ψ).toNormalizedFunctional A B t s",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_oneParticleFock",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse",
+    "externalAxioms": [],
+    "docString": "The two-time commutator kernel restricts to the one-electron sector.\nThis holds for any normalized initial vector, not only an energy eigenvector.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
+    ],
+    "dependencies": [
+      "QuantumTheory.DensityOperator.expectation_pure",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_lie",
+      "SecondQuantization.Fermionic.AlgebraicFock.inner_finiteSecondQuantization_oneParticle",
+      "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] {ι : Type u_2} [inst_2 : Fintype ι]\n  (volume : QuantumTheory.Transport.PositiveVolume)\n  (one : QuantumTheory.LinearResponse.BoundedFreeSystem (EuclideanSpace ℂ Site))\n  (many :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Common.FiniteHilbertFock (SecondQuantization.Fermionic.Occupation Site))),\n  ↑many.hamiltonian = SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization ↑one.hamiltonian →\n    many.hbar = one.hbar →\n      ∀ (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData one ι) (occupied : ι),\n        data.probability occupied = 1 →\n          ∀ (D B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) (ω η : ℝ),\n            0 < η →\n              have ψ := ⟨data.basis occupied, ⋯⟩;\n              QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η\n                  ((QuantumTheory.LinearResponse.ResponseChannel.ofDisplacement many.hbar (↑many.hamiltonian)\n                        (SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization D)\n                        (SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization B)\n                        1).infiniteTimeAdiabaticResponse\n                    (QuantumTheory.LinearResponse.freePropagatorGroup many) many.hbar\n                    (QuantumTheory.pure\n                        (SecondQuantization.Fermionic.Transport.oneParticleFockState ψ)).toNormalizedFunctional\n                    ω η) =\n                -QuantumTheory.LinearResponse.finiteLehmannTableResponse one.hbar ω η\n                      (QuantumTheory.LinearResponse.finiteLehmannTableOfEigenbasis one data D B) /\n                  ↑volume.volume",
     "standardAxioms": [
       "Classical.choice",
@@ -148080,8 +148030,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock",
-      "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody"
+      "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody",
+      "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_oneParticleFock"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.freePropagator_eq_exp",
@@ -148091,8 +148041,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock",
-      "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody"
+      "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody",
+      "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_oneParticleFock"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
