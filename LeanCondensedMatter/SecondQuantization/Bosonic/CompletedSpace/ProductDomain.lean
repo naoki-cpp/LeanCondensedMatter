@@ -14,7 +14,7 @@ single-mode number-operator domain. This file proves the required domain inclusi
 as honest linear maps with source `Dom(Nᵢ)`. Their coordinate actions recover `Nᵢ` and
 `Nᵢ + 1`, respectively, so the equal-mode completed CCR is an identity of linear maps on this
 explicit common domain. The number weight here is `nᵢ`, not the total particle number;
-compare the natural-domain definitions in Robinson, arXiv:1204.0712, pp. 3–4.
+compare Robinson, arXiv:1204.0712, p. 3 (natural domains) and p. 5 (single-mode action).
 -/
 
 namespace SecondQuantization
@@ -28,10 +28,10 @@ variable {Mode : Type*}
 
 /-- The number-operator domain lies in the annihilation domain. -/
 theorem completedNumberOperatorDomain_le_completedAnnihilateDomain (i : Mode) :
-    completedNumberOperatorDomain i ≤ completedAnnihilateDomain i := by
+    (completedNumberOperator i).domain ≤ completedAnnihilateDomain i := by
   intro ψ hψ
   rw [Common.mem_completedDiagonalDomain_iff]
-  rw [completedNumberOperatorDomain, Common.mem_completedDiagonalDomain_iff] at hψ
+  change Memℓp (fun n : Occupation Mode => (n i : ℂ) * ψ n) 2 at hψ
   refine hψ.mono' fun n => ?_
   rw [Complex.norm_mul, Complex.norm_mul, Complex.norm_real, Complex.norm_natCast,
     Real.norm_of_nonneg (Real.sqrt_nonneg _)]
@@ -42,13 +42,13 @@ theorem completedNumberOperatorDomain_le_completedAnnihilateDomain (i : Mode) :
 
 /-- The number-operator domain lies in the creation domain. -/
 theorem completedNumberOperatorDomain_le_completedCreateDomain (i : Mode) :
-    completedNumberOperatorDomain i ≤ completedCreateDomain i := by
+    (completedNumberOperator i).domain ≤ completedCreateDomain i := by
   rw [completedCreateDomain_eq_completedAnnihilateDomain]
   exact completedNumberOperatorDomain_le_completedAnnihilateDomain i
 
 /-- On `Dom(Nᵢ)`, annihilation lands in the creation domain. -/
 theorem completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain
-    (i : Mode) (ψ : completedNumberOperatorDomain i) :
+    (i : Mode) (ψ : (completedNumberOperator i).domain) :
     completedAnnihilate i
         ⟨(ψ : CompletedFockSpace Mode),
           completedNumberOperatorDomain_le_completedAnnihilateDomain i ψ.2⟩ ∈
@@ -80,7 +80,7 @@ private theorem weighted_create_on_image (i : Mode) (ψ : (completedCreate i).do
 
 /-- On `Dom(Nᵢ)`, creation lands in the annihilation domain. -/
 theorem completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain
-    (i : Mode) (ψ : completedNumberOperatorDomain i) :
+    (i : Mode) (ψ : (completedNumberOperator i).domain) :
     completedCreate i
         ⟨(ψ : CompletedFockSpace Mode),
           completedNumberOperatorDomain_le_completedCreateDomain i ψ.2⟩ ∈
@@ -131,29 +131,29 @@ private theorem annihilate_create_apply (i : Mode) (ψ : CompletedFockSpace Mode
 /-- The maximal domain of `aᵢ† aᵢ` is exactly the number-operator domain. -/
 theorem mem_completedNumberOperatorDomain_iff_annihilate_mem_completedCreateDomain
     (i : Mode) (ψ : CompletedFockSpace Mode) :
-    ψ ∈ completedNumberOperatorDomain i ↔
+    ψ ∈ (completedNumberOperator i).domain ↔
       ∃ hψ : ψ ∈ completedAnnihilateDomain i,
         completedAnnihilate i ⟨ψ, hψ⟩ ∈ completedCreateDomain i := by
   constructor
   · intro hψ
-    let x : completedNumberOperatorDomain i := ⟨ψ, hψ⟩
+    let x : (completedNumberOperator i).domain := ⟨ψ, hψ⟩
     exact
       ⟨completedNumberOperatorDomain_le_completedAnnihilateDomain i hψ,
         completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain i x⟩
   · rintro ⟨hψ, hout⟩
-    rw [completedNumberOperatorDomain, Common.mem_completedDiagonalDomain_iff]
+    change Memℓp (fun n : Occupation Mode => (n i : ℂ) * ψ n) 2
     convert lp.memℓp (completedCreate i ⟨completedAnnihilate i ⟨ψ, hψ⟩, hout⟩) using 1
     exact (funext (create_annihilate_apply i ψ hψ hout)).symm
 
 /-- The maximal domain of `aᵢ aᵢ†` is exactly the number-operator domain. -/
 theorem mem_completedNumberOperatorDomain_iff_create_mem_completedAnnihilateDomain
     (i : Mode) (ψ : CompletedFockSpace Mode) :
-    ψ ∈ completedNumberOperatorDomain i ↔
+    ψ ∈ (completedNumberOperator i).domain ↔
       ∃ hψ : ψ ∈ completedCreateDomain i,
         completedCreate i ⟨ψ, hψ⟩ ∈ completedAnnihilateDomain i := by
   constructor
   · intro hψ
-    let x : completedNumberOperatorDomain i := ⟨ψ, hψ⟩
+    let x : (completedNumberOperator i).domain := ⟨ψ, hψ⟩
     exact
       ⟨completedNumberOperatorDomain_le_completedCreateDomain i hψ,
         completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain i x⟩
@@ -163,13 +163,14 @@ theorem mem_completedNumberOperatorDomain_iff_create_mem_completedAnnihilateDoma
       rw [Common.mem_completedDiagonalDomain_iff]
       convert lp.memℓp (completedAnnihilate i ⟨completedCreate i ⟨ψ, hψ⟩, hout⟩) using 1
       exact (funext (annihilate_create_apply i ψ hψ hout)).symm
-    simpa only [completedNumberOperatorDomain, add_neg_cancel_right] using
+    change ψ ∈ Common.completedDiagonalDomain (fun n : Occupation Mode => (n i : ℂ))
+    simpa only [add_neg_cancel_right] using
       Common.mem_completedDiagonalDomain_add_const
         (fun n : Occupation Mode => (n i : ℂ) + 1) (-1) hplus
 
 /-- The product `aᵢ† aᵢ` as an honest linear map on `Dom(Nᵢ)`. -/
 noncomputable def completedCreateAfterAnnihilate (i : Mode) :
-    completedNumberOperatorDomain i →ₗ[ℂ] CompletedFockSpace Mode :=
+    (completedNumberOperator i).domain →ₗ[ℂ] CompletedFockSpace Mode :=
   (completedCreate i).toFun.comp <| LinearMap.codRestrict _
     ((completedAnnihilate i).toFun.comp
       (Submodule.inclusion (completedNumberOperatorDomain_le_completedAnnihilateDomain i)))
@@ -177,7 +178,7 @@ noncomputable def completedCreateAfterAnnihilate (i : Mode) :
 
 /-- The product `aᵢ aᵢ†` as an honest linear map on `Dom(Nᵢ)`. -/
 noncomputable def completedAnnihilateAfterCreate (i : Mode) :
-    completedNumberOperatorDomain i →ₗ[ℂ] CompletedFockSpace Mode :=
+    (completedNumberOperator i).domain →ₗ[ℂ] CompletedFockSpace Mode :=
   (completedAnnihilate i).toFun.comp <| LinearMap.codRestrict _
     ((completedCreate i).toFun.comp
       (Submodule.inclusion (completedNumberOperatorDomain_le_completedCreateDomain i)))
@@ -197,9 +198,8 @@ theorem completedCreateAfterAnnihilate_eq_numberOperator (i : Mode) :
 /-- On the common product domain, `aᵢ aᵢ† = 1 + Nᵢ`. -/
 theorem completedAnnihilateAfterCreate_eq_id_add_numberOperator (i : Mode) :
     completedAnnihilateAfterCreate i =
-      (completedNumberOperatorDomain i).subtype +
-        (show completedNumberOperatorDomain i →ₗ[ℂ] CompletedFockSpace Mode from
-          (completedNumberOperator i).toFun) := by
+      (completedNumberOperator i).domain.subtype +
+        (completedNumberOperator i).toFun := by
   apply LinearMap.ext
   intro ψ
   apply lp.ext
@@ -212,7 +212,7 @@ theorem completedAnnihilateAfterCreate_eq_id_add_numberOperator (i : Mode) :
 /-- Equal-mode completed bosonic CCR on the explicit common product domain `Dom(Nᵢ)`. -/
 theorem completedComm_annihilate_create_self (i : Mode) :
     completedAnnihilateAfterCreate i - completedCreateAfterAnnihilate i =
-      (completedNumberOperatorDomain i).subtype := by
+      (completedNumberOperator i).domain.subtype := by
   rw [completedAnnihilateAfterCreate_eq_id_add_numberOperator,
     completedCreateAfterAnnihilate_eq_numberOperator]
   exact add_sub_cancel_right _ _
