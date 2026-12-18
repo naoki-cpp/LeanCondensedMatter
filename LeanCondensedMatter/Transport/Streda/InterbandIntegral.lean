@@ -94,34 +94,37 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentere
   ring
 
 /-- A finite interval uniformly separated from both interband poles has
-vanishing weighted complex Bastin integral. Coordinates are relative to
-the target energy. Compactness of the rectangle of probe offsets and
+vanishing weighted complex Bastin integral. Compactness of the rectangle of probe offsets and
 bounded widths provides the uniform source-resolvent bound. -/
 theorem tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero
     (source target lower upper δ : ℝ) (forward reverse : ℂ) (weight : ℝ → ℂ)
     (hab : lower ≤ upper) (hδ : 0 < δ)
-    (htarget : ∀ x ∈ Set.Icc lower upper, δ ≤ |x|)
-    (hsource : ∀ x ∈ Set.Icc lower upper, target - source + x ≠ 0)
+    (htarget : ∀ E ∈ Set.Icc lower upper, δ ≤ |E - target|)
+    (hsource : ∀ E ∈ Set.Icc lower upper, E ≠ source)
     (hweight : ContinuousOn weight (Set.Icc lower upper)) :
-    Tendsto (fun Γ : ℝ => ∫ x in lower..upper, weight x *
-        scalarBastinBandPairContribution source target (target + x) Γ forward reverse)
+    Tendsto (fun Γ : ℝ => ∫ E in lower..upper, weight E *
+        scalarBastinBandPairContribution source target E Γ forward reverse)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
   let rect := Set.Icc lower upper ×ˢ Set.Icc (0 : ℝ) 1
-  let F (p : ℝ × ℝ) := weight p.1 * (-2 * Complex.I) *
-    interbandPoleRegularFactor (target - source) forward reverse p
-  have hreg : ContinuousOn (interbandPoleRegularFactor (target - source) forward reverse) rect := by
+  let shift (p : ℝ × ℝ) := (p.1 - target, p.2)
+  let R := interbandPoleRegularFactor (target - source) forward reverse
+  let F (p : ℝ × ℝ) := weight p.1 * (-2 * Complex.I) * R (shift p)
+  have hreg : ContinuousOn (fun p => R (shift p)) rect := by
     intro p hp
-    exact (continuousAt_interbandPoleRegularFactor _ _ _ p (Or.inl (hsource _ hp.1))).continuousWithinAt
+    have hs : target - source + (shift p).1 ≠ 0 := by
+      dsimp [shift]
+      rw [show target - source + (p.1 - target) = p.1 - source by ring]
+      exact sub_ne_zero.mpr (hsource _ hp.1)
+    exact ((continuousAt_interbandPoleRegularFactor _ _ _ _ (Or.inl hs)).comp
+      (show ContinuousAt shift p by unfold shift; fun_prop)).continuousWithinAt
   have hw : ContinuousOn (fun p : ℝ × ℝ => weight p.1) rect :=
     hweight.comp continuous_fst.continuousOn (fun _ hp => hp.1)
   have hF : ContinuousOn F rect := (hw.mul continuousOn_const).mul hreg
-  have hcompact : IsCompact rect := isCompact_Icc.prod isCompact_Icc
-  rcases hcompact.exists_bound_of_continuousOn hF with ⟨C, hC⟩
-  have hwidth : Tendsto (fun Γ : ℝ => Γ) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) :=
-    tendsto_id.mono_left nhdsWithin_le_nhds
+  rcases (isCompact_Icc.prod isCompact_Icc : IsCompact rect).exists_bound_of_continuousOn hF
+    with ⟨C, hC⟩
   have hlim := Lorentzian.tendsto_width_mul_integral_offShell_zero
-    (fun Γ x => F (x, Γ)) (fun _ x => x) (fun Γ : ℝ => Γ)
-    lower upper δ C hab hδ hwidth
+    (fun Γ E => F (E, Γ)) (fun _ E => E-target) (fun Γ : ℝ => Γ)
+    lower upper δ C hab hδ (tendsto_id.mono_left nhdsWithin_le_nhds)
     (by
       filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0),
         nhdsWithin_le_nhds (Iio_mem_nhds (show (0 : ℝ) < 1 by norm_num))]
@@ -132,11 +135,14 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero
   filter_upwards [] with Γ
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
-  intro x _
+  intro E _
+  have h := scalarBastinBandPairContribution_targetCentered
+    source target (E-target) Γ forward reverse
+  rw [show target + (E-target) = E by ring] at h
   dsimp only
-  rw [scalarBastinBandPairContribution_targetCentered]
-  simp only [F, Lorentzian.spectralKernel, Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_pow]
-  rw [add_comm ((x : ℂ) ^ 2) ((Γ : ℂ) ^ 2)]
+  rw [h]
+  simp only [F, shift, R, Lorentzian.spectralKernel, Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_pow]
+  rw [add_comm (((E-target : ℝ) : ℂ) ^ 2) ((Γ : ℂ) ^ 2)]
   ring
 
 /-- The complete finite energy window containing two distinct poles
@@ -164,12 +170,7 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_interband
           interbandPoleRegularFactor (target - source) forward reverse (0, 0)))
   have hLU : 2 * radius < U - L := by
     dsimp [L, U]
-    rcases le_total source target with h | h
-    · rw [min_eq_left h, max_eq_right h]
-      rw [abs_of_nonpos (sub_nonpos.mpr h)] at hgap
-      linarith
-    · rw [min_eq_right h, max_eq_left h]
-      rwa [abs_of_nonneg (sub_nonneg.mpr h)] at hgap
+    rwa [max_sub_min_eq_abs, abs_sub_comm]
   have hsr : radius < |source - target| := by linarith
   have htr : radius < |target - source| := by rwa [abs_sub_comm]
   have hS := tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentered_zero
@@ -199,60 +200,33 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_interband
     · simpa only [L, U, min_eq_right h, max_eq_left h, add_zero] using ht.add hs
   have hoff (a b : ℝ) (hab : a ≤ b)
       (hsep : ∀ E ∈ Set.Icc a b, radius ≤ |E - source| ∧ radius ≤ |E - target|) :
-      Tendsto (fun Γ : ℝ => ∫ E in a..b, f Γ E) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
-    have hmem (x : ℝ) (hx : x ∈ Set.Icc (a - target) (b - target)) :
-        target + x ∈ Set.Icc a b := ⟨by linarith [hx.1], by linarith [hx.2]⟩
-    have htarget (x : ℝ) (hx : x ∈ Set.Icc (a - target) (b - target)) : radius ≤ |x| := by
-      simpa only [add_sub_cancel_left] using (hsep _ (hmem x hx)).2
-    have hsource (x : ℝ) (hx : x ∈ Set.Icc (a - target) (b - target)) :
-        target - source + x ≠ 0 := by
-      have h := (hsep _ (hmem x hx)).1
-      rw [show target + x - source = target - source + x by ring] at h
-      intro hz
-      rw [hz, abs_zero] at h
-      linarith
-    have hlim := tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero
-      source target (a-target) (b-target) radius forward reverse (fun x => weight (target+x))
-      (by linarith) hradius htarget hsource (hweight.comp (continuous_const.add continuous_id)).continuousOn
-    apply hlim.congr'
-    filter_upwards [] with Γ
-    change (∫ x in a-target..b-target, f Γ (target+x)) = _
-    rw [intervalIntegral.integral_comp_add_left]
-    rw [show target + (a-target) = a by ring, show target + (b-target) = b by ring]
-  have hsepLeft (E : ℝ) (hE : E ∈ Set.Icc lower (L-radius)) :
-      radius ≤ |E - source| ∧ radius ≤ |E - target| := by
-    have h₁ := min_le_left source target
-    have h₂ := min_le_right source target
-    constructor
-    · rw [abs_of_nonpos (by linarith [hE.2, h₁] : E - source ≤ 0)]
-      linarith [hE.2, h₁]
-    · rw [abs_of_nonpos (by linarith [hE.2, h₂] : E - target ≤ 0)]
-      linarith [hE.2, h₂]
-  have hsepRight (E : ℝ) (hE : E ∈ Set.Icc (U+radius) upper) :
-      radius ≤ |E - source| ∧ radius ≤ |E - target| := by
-    have h₁ := le_max_left source target
-    have h₂ := le_max_right source target
-    constructor
-    · rw [abs_of_nonneg (by linarith [hE.1, h₁] : 0 ≤ E - source)]
-      linarith [hE.1, h₁]
-    · rw [abs_of_nonneg (by linarith [hE.1, h₂] : 0 ≤ E - target)]
-      linarith [hE.1, h₂]
-  have hsepMid (E : ℝ) (hE : E ∈ Set.Icc (L+radius) (U-radius)) :
-      radius ≤ |E - source| ∧ radius ≤ |E - target| := by
+      Tendsto (fun Γ : ℝ => ∫ E in a..b, f Γ E) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) :=
+    tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero
+      source target a b radius forward reverse weight hab hradius
+      (fun E hE => (hsep E hE).2)
+      (fun E hE => by intro he; have h := (hsep E hE).1; simp [he, hradius.not_ge] at h)
+      hweight.continuousOn
+  have h₁ := hoff lower (L-radius) hlower (by
+    intro E hE
+    have hS := min_le_left source target
+    have hT := min_le_right source target
+    exact ⟨le_abs.mpr (Or.inr (by linarith [hE.2, hS])),
+      le_abs.mpr (Or.inr (by linarith [hE.2, hT]))⟩)
+  have h₂ := hoff (L+radius) (U-radius) (by linarith) (by
+    intro E hE
     rcases le_total source target with h | h
     · have h₁ : source + radius ≤ E := by simpa [L, min_eq_left h] using hE.1
       have h₂ : E ≤ target - radius := by simpa [U, max_eq_right h] using hE.2
-      constructor
-      · rw [abs_of_nonneg (by linarith : 0 ≤ E - source)]; linarith
-      · rw [abs_of_nonpos (by linarith : E - target ≤ 0)]; linarith
+      exact ⟨le_abs.mpr (Or.inl (by linarith)), le_abs.mpr (Or.inr (by linarith))⟩
     · have h₁ : target + radius ≤ E := by simpa [L, min_eq_right h] using hE.1
       have h₂ : E ≤ source - radius := by simpa [U, max_eq_left h] using hE.2
-      constructor
-      · rw [abs_of_nonpos (by linarith : E - source ≤ 0)]; linarith
-      · rw [abs_of_nonneg (by linarith : 0 ≤ E - target)]; linarith
-  have h₁ := hoff lower (L-radius) hlower hsepLeft
-  have h₂ := hoff (L+radius) (U-radius) (by linarith) hsepMid
-  have h₃ := hoff (U+radius) upper hupper hsepRight
+      exact ⟨le_abs.mpr (Or.inr (by linarith)), le_abs.mpr (Or.inl (by linarith))⟩)
+  have h₃ := hoff (U+radius) upper hupper (by
+    intro E hE
+    have hS := le_max_left source target
+    have hT := le_max_right source target
+    exact ⟨le_abs.mpr (Or.inl (by linarith [hE.1, hS])),
+      le_abs.mpr (Or.inl (by linarith [hE.1, hT]))⟩)
   have hlim := ((h₁.add hwin).add h₂).add h₃
   simp only [zero_add, add_zero] at hlim
   apply hlim.congr'
@@ -273,19 +247,16 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_interband
         ((hc .retarded target).sub (hc .advanced target))).mul continuous_const |>.sub
       (((hc .advanced source).pow 2).mul ((hc .retarded target).sub (hc .advanced target)) |>.mul continuous_const))
   have hi (a b : ℝ) : IntervalIntegrable (f Γ) MeasureTheory.volume a b := hf.intervalIntegrable a b
-  change ((∫ E in lower..L-radius, f Γ E) +
-      ((∫ E in L-radius..L+radius, f Γ E) + (∫ E in U-radius..U+radius, f Γ E))) +
-      (∫ E in L+radius..U-radius, f Γ E) + (∫ E in U+radius..upper, f Γ E) = _
-  rw [show ((∫ E in lower..L-radius, f Γ E) +
-      ((∫ E in L-radius..L+radius, f Γ E) + (∫ E in U-radius..U+radius, f Γ E))) +
-      (∫ E in L+radius..U-radius, f Γ E) + (∫ E in U+radius..upper, f Γ E) =
-      ((((∫ E in lower..L-radius, f Γ E) + (∫ E in L-radius..L+radius, f Γ E)) +
+  calc
+    _ = ((((∫ E in lower..L-radius, f Γ E) + (∫ E in L-radius..L+radius, f Γ E)) +
         (∫ E in L+radius..U-radius, f Γ E)) + (∫ E in U-radius..U+radius, f Γ E)) +
-        (∫ E in U+radius..upper, f Γ E) by abel]
-  rw [intervalIntegral.integral_add_adjacent_intervals (hi _ _) (hi _ _),
-    intervalIntegral.integral_add_adjacent_intervals (hi _ _) (hi _ _),
-    intervalIntegral.integral_add_adjacent_intervals (hi _ _) (hi _ _),
-    intervalIntegral.integral_add_adjacent_intervals (hi _ _) (hi _ _)]
+        (∫ E in U+radius..upper, f Γ E) := by abel
+    _ = _ := by
+      rw [intervalIntegral.integral_add_adjacent_intervals (hi _ _) (hi _ _),
+        intervalIntegral.integral_add_adjacent_intervals (hi _ _) (hi _ _),
+        intervalIntegral.integral_add_adjacent_intervals (hi _ _) (hi _ _),
+        intervalIntegral.integral_add_adjacent_intervals (hi _ _) (hi _ _)]
+
 
 
 end
