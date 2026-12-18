@@ -108,12 +108,9 @@ theorem averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered
   have hpoint : G = (fun _ => G₀) + (fun ω => G₀ * V ω * G₀) +
       (fun ω => G₀ * (V ω * G₀ * V ω) * G₀) + remainder := by
     funext ω
-    have h₂ := ensemble.configurationGreenOfRegulator_eq_secondOrder_add_exactRemainder_left
-      energy regulator hregulator ω
-    have hr := (ensemble.configurationGreenOfRegulator_isSelfEnergy
-      energy regulator hregulator ω).rightDyson
+    have h := ensemble.configurationGreenOfRegulator_isSelfEnergy energy regulator hregulator ω
     dsimp only [Pi.add_apply, G, G₀, V, remainder]
-    nth_rw 1 [h₂, hr]
+    nth_rw 1 [h.leftDyson_secondOrder, h.rightDyson]
     simp only [mul_add, mul_assoc, add_assoc]
   have hfactor (term : Ω → H →L[ℂ] H) :
       ensemble.average (fun ω => G₀ * term ω * G₀) = G₀ * ensemble.average term * G₀ :=
