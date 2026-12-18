@@ -997,23 +997,110 @@ private theorem signedFourier_current_eq_sub (v m E η W hbar P : ℝ)
     exact (continuous_apply j).comp ((continuous_apply i).comp hm)
   exact finiteCutoffMomentumPolarInverseFourier_sub hbar P r _ _ (hc _ _) (hc _ _)
 
-/-- At a fixed metallic cutoff the diagonal-dressed orientation error is subleading
-uniformly in the displacement: a single external disorder weight kills the Fourier
-transform of the signed RA-minus-AR numerator. This is sequential in the two
-regulators, not a joint limit. Uniform smallness on the plane is not an integrable
-majorant there for the complete X/Ψ diagram. -/
-theorem tendstoUniformly_weightedFourier_currentOrientation_ordered
-    (v m E hbar P : ℝ) (s i j : Fin 2) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+/-- The zero-momentum numerator jump is genuinely linear in disorder after taking the
+external-width boundary at fixed positive disorder. The coefficient is independent of the
+disorder, including the real Born shift; no diagonal path in the two parameters is used. -/
+theorem tendsto_disorderInv_smul_zeroMomentumNumerator_jump
+    (v m E hbar P : ℝ) (hv : v ≠ 0) (hmetal : |m| < E)
+    (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    let J := fun s => finiteCutoffContinuumBornDenominatorIntegralBoundaryValue s v m E P
+    let d := ((fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) * (J .retarded - J .advanced)
+    Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ)⁻¹ •
+      (finiteCutoffBornDysonZeroMomentumNumerator .retarded v m E q.2 q.1 hbar P -
+        finiteCutoffBornDysonZeroMomentumNumerator .advanced v m E q.2 q.1 hbar P))
+      (l.curry l) (nhds ((-d * (E : ℂ)) • (1 : Matrix2) + (d * (m : ℂ)) • sigmaZ)) := by
+  intro l J d
+  rw [tendsto_nhds]
+  intro U hU hx
+  change ∀ᶠ q : ℝ × ℝ in l.curry l, (q.1 : ℂ)⁻¹ •
+    (finiteCutoffBornDysonZeroMomentumNumerator .retarded v m E q.2 q.1 hbar P -
+      finiteCutoffBornDysonZeroMomentumNumerator .advanced v m E q.2 q.1 hbar P) ∈ U
+  rw [eventually_curry_iff]
+  filter_upwards [self_mem_nhdsWithin] with W hW
+  have hW' : (W : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt (show 0 < W from hW))
+  let B s := finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary s v m E W hbar P •
+    (1 : Matrix2) + finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary s v m E W hbar P • sigmaZ
+  have hB (s : SpectralSide) :
+      Tendsto (fun η => finiteCutoffBornDysonZeroMomentumNumerator s v m E η W hbar P) l (nhds (B s)) :=
+    ((tendsto_finiteCutoffContinuumBornEffectiveEnergy_broadening_zero s v m E W hbar P hv hmetal hcut).smul
+      (tendsto_const_nhds (x := (1 : Matrix2)))).add
+      ((tendsto_finiteCutoffContinuumBornEffectiveMass_broadening_zero s v m E W hbar P hv hmetal hcut).smul
+        (tendsto_const_nhds (x := sigmaZ)))
+  have h := (tendsto_const_nhds (x := (W : ℂ)⁻¹)).smul ((hB .retarded).sub (hB .advanced))
+  have eqB : (W : ℂ)⁻¹ • (B .retarded - B .advanced) =
+      (-d * (E : ℂ)) • (1 : Matrix2) + (d * (m : ℂ)) • sigmaZ := by
+    dsimp only [B, finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary,
+      finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary, d, J]
+    rw [show ∀ a b c e : Matrix2, a + b - (c + e) = (a - c) + (b - e) from by intros; abel]
+    rw [← sub_smul, ← sub_smul, smul_add, smul_smul, smul_smul]
+    push_cast
+    congr 2 <;> field_simp <;> ring
+  rw [eqB] at h
+  exact h (hU.mem_nhds hx)
+
+private theorem norm_weightedFourier_current_le_shellMass
+    (v m E η W hbar P : ℝ) (s : SpectralSide) (V : Matrix2) (r : Fin 2 → ℝ) (i j : Fin 2)
+    (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
+    let G := fun t p θ => finiteCutoffContinuumBornDysonGreenMatrix t v m
+      (p * Real.cos θ) (p * Real.sin θ) E η W hbar P
+    let N := fun t => finiteCutoffBornDysonZeroMomentumNumerator t v m E η W hbar P
+    let c := |v| * P * (‖sigmaX‖ + ‖sigmaY‖)
+    ‖(W : ℂ) * finiteCutoffMomentumPolarInverseFourier hbar P
+      (fun p θ => (G s p θ * V * G s.opposite p θ) i j) r‖ ≤
+      ((‖N .retarded‖ + c) * ‖V‖ * (‖N .advanced‖ + c)) *
+        finiteCutoffBornDysonWeightedShellMass v m E η W hbar P := by
+  intro G N c
+  apply norm_weightedFourier_le_shellMass _ _ _ _ _ _ _ _ _ _ hη hW hP
+  intro p hp θ
+  let D := fun t => finiteCutoffContinuumBornDysonDenominator t v m p 0 E η W hbar P
+  let S := momentumSpinorPart v p θ
+  have hstar : star (D .retarded) = D .advanced :=
+    star_finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P hη
+  have hw : (D .retarded)⁻¹ * (D .advanced)⁻¹ = ((Complex.normSq (D .retarded) : ℂ))⁻¹ := by
+    rw [← hstar, ← mul_inv]
+    exact congrArg Inv.inv (Complex.mul_conj _)
+  have hprod : G s p θ * V * G s.opposite p θ =
+      ((Complex.normSq (D .retarded) : ℂ))⁻¹ •
+        ((N s + S) * V * (N s.opposite + S)) := by
+    dsimp only [G]
+    simp only [greenMatrix_eq_split_numerator, smul_mul_assoc, mul_smul_comm, smul_smul]
+    change ((D s.opposite)⁻¹ * (D s)⁻¹) • _ = _
+    cases s <;> simpa only [SpectralSide.opposite, mul_comm (D .advanced)⁻¹ (D .retarded)⁻¹, hw]
+  rw [hprod]
+  simp only [Matrix.smul_apply, smul_eq_mul, norm_mul, norm_inv, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_nonneg (Complex.normSq_nonneg _)]
+  rw [div_eq_inv_mul]
+  apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr (Complex.normSq_nonneg _))
+  have hn (t : SpectralSide) : ‖N t + S‖ ≤ ‖N t‖ + c :=
+    (norm_add_le _ _).trans (add_le_add_left (momentumSpinorPart_norm_le v p θ P hp) _)
+  have h : ‖(N s + S) * V * (N s.opposite + S)‖ ≤
+      (‖N s‖ + c) * ‖V‖ * (‖N s.opposite‖ + c) := calc
+    _ ≤ ‖N s + S‖ * ‖V‖ * ‖N s.opposite + S‖ :=
+      (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
+    _ ≤ _ := mul_le_mul (mul_le_mul_of_nonneg_right (hn s) (norm_nonneg _)) (hn s.opposite)
+      (norm_nonneg _) (mul_nonneg ((norm_nonneg _).trans (hn s)) (norm_nonneg _))
+  apply (Matrix.norm_apply_le_linfty_opNorm _ i j).trans
+  cases s <;> simpa only [SpectralSide.opposite, mul_comm, mul_left_comm, mul_assoc] using h
+
+/-- On the whole displacement plane, both disorder-normalized, diagonally dressed
+current orientations are uniformly bounded, and the *unweighted* orientation error is
+uniformly bounded. The limit order is external width first, then disorder. These
+bounds do not give an integrable spatial tail or a bound for the two remaining Green
+blocks of a crossed trace. -/
+theorem eventually_uniformly_bounded_fourier_current_and_orientation
+    (v m E hbar P : ℝ) (s : Fin 2) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let G := fun (q : ℝ × ℝ) side p θ => finiteCutoffContinuumBornDysonGreenMatrix side v m
       (p * Real.cos θ) (p * Real.sin θ) E q.2 q.1 hbar P
     let V := fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
       v m E q.2 q.1 hbar P • InternalSpace.inPlanePauli s
-    let J := fun (q : ℝ × ℝ) side r => finiteCutoffMomentumPolarInverseFourier hbar P
+    let J := fun (q : ℝ × ℝ) side r (i j : Fin 2) => finiteCutoffMomentumPolarInverseFourier hbar P
       (fun p θ => (G q side p θ * V q * G q side.opposite p θ) i j) r
-    TendstoUniformly (fun q : ℝ × ℝ => fun r => (q.1 : ℂ) * (J q .retarded r - J q .advanced r))
-      (fun _ => 0) (l.curry l) := by
+    ∃ C : ℝ, ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ r i j,
+      (∀ t, ‖(q.1 : ℂ) * J q t r i j‖ ≤ C) ∧
+      ‖J q .retarded r i j - J q .advanced r i j‖ ≤ C := by
   intro l G V J
   let ex (side : SpectralSide) (q : ℝ × ℝ) := finiteCutoffBornDysonZeroMomentumNumerator side v m E q.2 q.1 hbar P
   let S₀ : Matrix2 := (E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ
@@ -1033,27 +1120,71 @@ theorem tendstoUniformly_weightedFourier_currentOrientation_ordered
     ((tendsto_const_nhds.sub hr).inv₀ hk).smul tendsto_const_nhds
   let c := |v| * P * (‖sigmaX‖ + ‖sigmaY‖)
   let M := fun q : ℝ × ℝ => finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P
-  let bound := fun q => (2 * ‖ex .retarded q - ex .advanced q‖ * ‖V q‖ * (‖ex .advanced q‖ + c)) * M q
+  let B := fun q : ℝ × ℝ => ((‖ex .retarded q‖ + c) * ‖V q‖ * (‖ex .advanced q‖ + c)) * M q
+  let B' := fun q : ℝ × ℝ =>
+    (2 * ‖(q.1 : ℂ)⁻¹ • (ex .retarded q - ex .advanced q)‖ * ‖V q‖ * (‖ex .advanced q‖ + c)) * M q
   have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E hbar P hv hh hP hmetal hcut
-  have hbound : Tendsto bound (l.curry l) (nhds 0) := by
-    have hb := (((((hx .retarded).sub (hx .advanced)).norm.const_mul 2).mul hV.norm).mul
-      ((hx .advanced).norm.add_const c)).mul hm
-    simpa only [bound, M, sub_self, norm_zero, mul_zero, zero_mul] using hb
-  rw [Metric.tendstoUniformly_iff]
-  intro ε hε
+  have hjump := tendsto_disorderInv_smul_zeroMomentumNumerator_jump v m E hbar P hv hmetal hcut
+  have hb : Tendsto B (l.curry l) (nhds _) :=
+    (((((hx .retarded).norm.add_const c).mul hV.norm).mul ((hx .advanced).norm.add_const c)).mul hm)
+  have hb' : Tendsto B' (l.curry l) (nhds _) :=
+    ((((hjump.norm.const_mul 2).mul hV.norm).mul ((hx .advanced).norm.add_const c)).mul hm)
+  obtain ⟨C, hC⟩ := (hb.max hb').isBoundedUnder_le
+  change ∀ᶠ q : ℝ × ℝ in l.curry l, max (B q) (B' q) ≤ C at hC
+  refine ⟨C, ?_⟩
   have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
     rw [eventually_curry_iff]
     filter_upwards [self_mem_nhdsWithin] with W hW
     filter_upwards [self_mem_nhdsWithin] with η hη
     exact ⟨hW, hη⟩
-  filter_upwards [hbound.eventually (Iio_mem_nhds hε), hpos] with q hq hqpos
+  filter_upwards [hC, hpos] with q hq hposq
+  intro r i j
+  constructor
+  · intro t
+    exact (norm_weightedFourier_current_le_shellMass v m E q.2 q.1 hbar P t (V q) r i j
+      hposq.2.ne' hposq.1.le hP).trans ((le_max_left (B q) (B' q)).trans hq)
+  · have ht := signedFourier_current_eq_sub v m E q.2 q.1 hbar P (V q) r i j hposq.2.ne' hposq.1.le hP
+    have h := norm_weightedFourier_orientation_le_shellMass v m E q.2 q.1 hbar P (V q)
+      r i j hposq.2.ne' hposq.1.le hP
+    dsimp only at h ht
+    rw [ht, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hposq.1] at h
+    apply le_trans _ ((le_max_right (B q) (B' q)).trans hq)
+    apply le_of_mul_le_mul_left _ hposq.1
+    apply h.trans_eq
+    simp only [B', norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hposq.1]
+    dsimp only [ex, c, M]
+    field_simp [hposq.1.ne'] <;> ring
+
+/-- At a fixed metallic cutoff the diagonal-dressed orientation error is subleading
+uniformly in the displacement: a single external disorder weight kills the Fourier
+transform of the signed RA-minus-AR numerator. This is sequential in the two
+regulators, not a joint limit. Uniform smallness on the plane is not an integrable
+majorant there for the complete X/Ψ diagram. -/
+theorem tendstoUniformly_weightedFourier_currentOrientation_ordered
+    (v m E hbar P : ℝ) (s i j : Fin 2) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    let G := fun (q : ℝ × ℝ) side p θ => finiteCutoffContinuumBornDysonGreenMatrix side v m
+      (p * Real.cos θ) (p * Real.sin θ) E q.2 q.1 hbar P
+    let V := fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
+      v m E q.2 q.1 hbar P • InternalSpace.inPlanePauli s
+    let J := fun (q : ℝ × ℝ) side r => finiteCutoffMomentumPolarInverseFourier hbar P
+      (fun p θ => (G q side p θ * V q * G q side.opposite p θ) i j) r
+    TendstoUniformly (fun q : ℝ × ℝ => fun r => (q.1 : ℂ) * (J q .retarded r - J q .advanced r))
+      (fun _ => 0) (l.curry l) := by
+  intro l G V J
+  obtain ⟨C, hC⟩ := eventually_uniformly_bounded_fourier_current_and_orientation
+    v m E hbar P s hv hh hP hmetal hcut
+  have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) (nhds 0) :=
+    (Filter.tendsto_fst.mono_left Filter.curry_le_prod).mono_right
+      (show l ≤ nhds 0 from inf_le_left)
+  rw [Metric.tendstoUniformly_iff]
+  intro ε hε
+  have hsmall := (hw.norm.mul_const C).eventually (Iio_mem_nhds (by simpa using hε : ‖(0 : ℝ)‖ * C < ε))
+  filter_upwards [hC, hsmall] with q hq hqsmall
   intro r
-  rw [dist_comm, dist_zero_right]
-  have ht := signedFourier_current_eq_sub v m E q.2 q.1 hbar P (V q) r i j hqpos.2.ne' hqpos.1.le hP
-  change _ = J q .retarded r - J q .advanced r at ht
-  rw [← ht]
-  exact (norm_weightedFourier_orientation_le_shellMass v m E q.2 q.1 hbar P
-    (V q) r i j hqpos.2.ne' hqpos.1.le hP).trans_lt hq
+  rw [dist_comm, dist_zero_right, norm_mul, Complex.norm_real]
+  exact (mul_le_mul_of_nonneg_left (hq r i j).2 (norm_nonneg _)).trans_lt hqsmall
 
 end
 
