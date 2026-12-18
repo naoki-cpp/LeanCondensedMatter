@@ -360,8 +360,8 @@ quartic interactions and keeps the chemical-potential factor of the physical fie
   order-preserving local embeddings but does not discard inter-component crossing parity.
   The fixed-time identity holds also at ties, and the integral sum uses the shared
   family shuffle with empty fibers allowed.
-- `LinkedCluster.VacuumCancellation` factors the supported and vacuum amplitudes at
-  all times. Only the vacuum factor uses zero-external pairing transport. On the strict
+- `LinkedCluster.VacuumCancellation` factors supported and vacuum amplitudes for
+  number-conserving vertices of width `2 * r` at all times. Only the vacuum factor uses zero-external pairing transport. On the strict
   interaction chamber it agrees with the ordered vacuum integrand. With `0 ≤ β`,
   the binary simplex integral identity gives the Cauchy product with the vacuum series.
   Dividing by the partition series normalized to constant term one cancels only pure

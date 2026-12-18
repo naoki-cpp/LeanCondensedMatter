@@ -70,9 +70,9 @@ structure NumberConservingVertexLabel (Mode : Type*) (k : ℕ) where
 /-- The normal-ordered fields of a number-conserving vertex, with annihilation modes
 in reverse order so that the first annihilation acts first. -/
 def NumberConservingVertexLabel.localLeg {k : ℕ} (q : NumberConservingVertexLabel Mode k) :
-    Fin (k + k) → FieldLabel Mode :=
-  Fin.addCases (fun i => .creation (q.creationModes i))
-    (fun i => .annihilation (q.annihilationModes i.rev))
+    Fin (2 * k) → FieldLabel Mode :=
+  fun l => Fin.addCases (fun i => .creation (q.creationModes i))
+    (fun i => .annihilation (q.annihilationModes i.rev)) (Fin.cast (two_mul k) l)
 
 /-- Subtracting a uniform chemical potential from the dispersion does not change
 the energy shift of a vertex with equally many creation and annihilation fields. -/
@@ -80,9 +80,15 @@ theorem NumberConservingVertexLabel.totalEnergyShift_sub_chemicalPotential {k : 
     (q : NumberConservingVertexLabel Mode k) (ε : Mode → ℝ) (μ : ℝ) :
     FieldLabel.totalEnergyShift (fun i => ε i - μ) q.localLeg =
       FieldLabel.totalEnergyShift ε q.localLeg := by
-  simp only [FieldLabel.totalEnergyShift, Fin.sum_univ_add,
-    NumberConservingVertexLabel.localLeg, Fin.addCases_left, Fin.addCases_right,
-    FieldLabel.energyShift]
+  let legs : Fin (k + k) → FieldLabel Mode :=
+    Fin.addCases (fun i => .creation (q.creationModes i))
+      (fun i => .annihilation (q.annihilationModes i.rev))
+  have hshift (η : Mode → ℝ) :
+      FieldLabel.totalEnergyShift η q.localLeg = FieldLabel.totalEnergyShift η legs :=
+    Equiv.sum_comp (finCongr (two_mul k)) (fun i => (legs i).energyShift η)
+  rw [hshift, hshift]
+  simp only [FieldLabel.totalEnergyShift, Fin.sum_univ_add, legs,
+    Fin.addCases_left, Fin.addCases_right, FieldLabel.energyShift]
   simp only [neg_sub, Finset.sum_sub_distrib, Finset.sum_neg_distrib,
     Fin.sum_const, nsmul_eq_mul]
   ring
