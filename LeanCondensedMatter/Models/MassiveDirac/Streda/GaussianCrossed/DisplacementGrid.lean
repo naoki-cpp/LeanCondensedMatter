@@ -133,6 +133,25 @@ theorem tendsto_gaussianCrossedDisplacementGrid_weightedRealSpaceIntegral
   rw [integral_momentumDisk_eq_polar rMax hrMax F hF] at h
   exact h
 
+private def mixedBornDysonTrace (d : GaussianCrossedDiagram) (Vx Vy : Matrix2)
+    (v m μ η g ℏ P : ℝ) : (Fin 2 → ℝ) → ℂ :=
+  let G s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m μ η g ℏ P
+  gaussianCrossedTraceKernel d (G .retarded) (G .advanced)
+    (fun axis => finiteCutoffContinuumBornDysonFourierVertex
+      (if axis = 0 then .advanced else .retarded) (if axis = 0 then Vx else Vy) v m μ η g ℏ P)
+
+private theorem continuous_mixedBornDysonTrace
+    (d : GaussianCrossedDiagram) (Vx Vy : Matrix2) (v m μ η g ℏ P : ℝ)
+    (hη : η ≠ 0) (hg : 0 ≤ g) (hP : 0 ≤ P) :
+    Continuous (mixedBornDysonTrace d Vx Vy v m μ η g ℏ P) := by
+  let G (s : SpectralSide) := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m μ η g ℏ P
+  let J (i : Fin 2) := finiteCutoffContinuumBornDysonFourierVertex
+    (if i = 0 then .advanced else .retarded) (if i = 0 then Vx else Vy) v m μ η g ℏ P
+  exact continuous_crossedTrace d G J
+    (fun s => continuous_bornDysonRealSpaceGreen s v m μ η g ℏ P hη hg hP)
+    (fun i => continuous_finiteCutoffContinuumBornDysonFourierVertex
+      (if i = 0 then .advanced else .retarded) (if i = 0 then Vx else Vy) v m μ η g ℏ P hη hg hP)
+
 /-- Sequential outer displacement refinement for the cyclic mixed-order crossed
 trace. The constant vertices may be bare or chosen explicitly; the x
 vertex lies between Gᴬ and Gᴿ, and the y vertex between Gᴿ and Gᴬ.
@@ -151,44 +170,10 @@ theorem tendsto_gaussianCrossedMixedDisplacementGrid_integral
       ((∑' r : cutoffMomentumGrid rMax n, K r) / (n : ℂ) ^ 2)) atTop
       (𝓝 (((g ^ 2 : ℝ) : ℂ) * ∫ ρ in (0 : ℝ)..rMax, ∫ θ in (0 : ℝ)..(2 * Real.pi),
         (ρ : ℂ) * K (polarPoint2D ρ θ))) := by
-  let G (side : SpectralSide) :=
-    finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar pMax
-  let J (axis : Fin 2) := finiteCutoffContinuumBornDysonFourierVertex
-    (if axis = 0 then .advanced else .retarded) (if axis = 0 then Vx else Vy) v m μ η g hbar pMax
-  let K := gaussianCrossedTraceKernel diagram (G .retarded) (G .advanced) J
-  have hK : Continuous K := continuous_crossedTrace diagram G J
-    (fun side => continuous_bornDysonRealSpaceGreen side v m μ η g hbar pMax hη hg hpMax)
-    (fun axis => continuous_finiteCutoffContinuumBornDysonFourierVertex
-      (if axis = 0 then .advanced else .retarded) (if axis = 0 then Vx else Vy)
-      v m μ η g hbar pMax hη hg hpMax)
-  have h := (tendsto_cutoffMomentumGrid_integral rMax K hK).const_mul ((g ^ 2 : ℝ) : ℂ)
-  rwa [integral_momentumDisk_eq_polar rMax hrMax K hK] at h
-private theorem scaledDisk (c R : ℝ) (hc : 0 < c) (hR : 0 ≤ R) (f : (Fin 2 → ℝ) → ℂ) (hf : Continuous f) :
-    Tendsto (fun n : ℕ => ((c : ℂ) / n) ^ 2 *
-      ∑' q : cutoffMomentumGrid (R / c) n, f (c • q.val)) atTop
-      (𝓝 (∫ p in (0 : ℝ)..R, ∫ θ in (0 : ℝ)..(2 * Real.pi), (p : ℂ) * f (polarPoint2D p θ))) := by
-  let F (p : ℝ) := ∫ θ in (0 : ℝ)..(2 * Real.pi), (p : ℂ) * f (polarPoint2D p θ)
-  have hcf : Continuous (fun q : Fin 2 → ℝ => f (c • q)) := hf.comp (continuous_const_smul c)
-  have h := (tendsto_cutoffMomentumGrid_integral (R / c) _ hcf).const_mul ((c : ℂ) ^ 2)
-  rw [integral_momentumDisk_eq_polar (R / c) (div_nonneg hR hc.le) _ hcf] at h
-  have hpoint (p θ : ℝ) : c • polarPoint2D p θ = polarPoint2D (c * p) θ := by
-    funext i
-    fin_cases i <;> simp [polarPoint2D, mul_assoc]
-  have hinner (p : ℝ) : ∫ θ in (0 : ℝ)..(2 * Real.pi), (p : ℂ) * f (c • polarPoint2D p θ) =
-      (c : ℂ)⁻¹ * F (c * p) := by
-    simp_rw [hpoint]
-    simp only [F, intervalIntegral.integral_const_mul, Complex.ofReal_mul]
-    field_simp [Complex.ofReal_ne_zero.mpr hc.ne']
-  simp_rw [hinner] at h
-  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_mul_left F hc.ne',
-    mul_zero, mul_div_cancel₀ R hc.ne', RCLike.real_smul_eq_coe_mul, Complex.ofReal_inv] at h
-  have hcancel : (c : ℂ)^2 * ((c : ℂ)⁻¹ * ((c : ℂ)⁻¹ * (∫ p in (0 : ℝ)..R, F p))) =
-      ∫ p in (0 : ℝ)..R, F p := by field_simp [Complex.ofReal_ne_zero.mpr hc.ne']
-  rw [hcancel] at h
-  convert h using 1
-  funext n
-  simp only [div_pow, div_eq_mul_inv]
-  ring
+  let T := mixedBornDysonTrace diagram Vx Vy v m μ η g hbar pMax
+  have hT := continuous_mixedBornDysonTrace diagram Vx Vy v m μ η g hbar pMax hη hg hpMax
+  have h := (tendsto_cutoffMomentumGrid_integral rMax T hT).const_mul ((g ^ 2 : ℝ) : ℂ)
+  rwa [integral_momentumDisk_eq_polar rMax hrMax T hT] at h
 
 private def displacementIndex (M : ℕ) (q : Fin 2 → ℝ) : ℤ × ℤ :=
   (⌊(M : ℝ) * q 0⌋, ⌊(M : ℝ) * q 1⌋)
@@ -208,13 +193,6 @@ private theorem displacementIndex_spec (c R : ℝ) (M : ℕ) (hM : M ≠ 0) (q :
     rw [hm, Int.floor_intCast]
   funext j
   fin_cases j <;> simp [displacementIndex, hh] <;> field_simp [Nat.cast_ne_zero.mpr hM]
-
-private def mixedBornDysonTrace (d : GaussianCrossedDiagram) (Vx Vy : Matrix2)
-    (v m μ η g ℏ P : ℝ) : (Fin 2 → ℝ) → ℂ :=
-  let G s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m μ η g ℏ P
-  gaussianCrossedTraceKernel d (G .retarded) (G .advanced)
-    (fun axis => finiteCutoffContinuumBornDysonFourierVertex
-      (if axis = 0 then .advanced else .retarded) (if axis = 0 then Vx else Vy) v m μ η g ℏ P)
 
 /-- Mixed crossed trace of the actual square-torus Fourier blocks with displacement window
 `rMax`. The positive outer mesh index is `M+1`; the torus side is `(M+1)(n+1)`.
@@ -280,18 +258,6 @@ private theorem inner_finiteSiteMixedCrossedDisplacementSum
   simp only [tsum_fintype, Finset.mul_sum]
   exact tendsto_finsetSum Finset.univ (fun q _ => point q)
 
-private theorem continuous_mixedBornDysonTrace
-    (d : GaussianCrossedDiagram) (Vx Vy : Matrix2) (v m μ η g ℏ P : ℝ)
-    (hη : η ≠ 0) (hg : 0 ≤ g) (hP : 0 ≤ P) :
-    Continuous (mixedBornDysonTrace d Vx Vy v m μ η g ℏ P) := by
-  let G (s : SpectralSide) := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m μ η g ℏ P
-  let J (i : Fin 2) := finiteCutoffContinuumBornDysonFourierVertex
-    (if i = 0 then .advanced else .retarded) (if i = 0 then Vx else Vy) v m μ η g ℏ P
-  exact continuous_crossedTrace d G J
-    (fun s => continuous_bornDysonRealSpaceGreen s v m μ η g ℏ P hη hg hP)
-    (fun i => continuous_finiteCutoffContinuumBornDysonFourierVertex
-      (if i = 0 then .advanced else .retarded) (if i = 0 then Vx else Vy) v m μ η g ℏ P hη hg hP)
-
 /-- Sequential torus-to-continuum limit of the mixed crossed traces at fixed nonzero
 broadening, fixed momentum cutoff and fixed physical displacement radius. The measured vertex
 is A X R, the source R Y A; the second limit refines displacement *after* the first momentum
@@ -310,7 +276,7 @@ theorem tendsto_finiteSiteMixedCrossedDisplacementSum_iterated
   let T := mixedBornDysonTrace d Vx Vy v m μ η g ℏ P
   have hc : 0 < c := by dsimp [c]; positivity
   have hT := continuous_mixedBornDysonTrace d Vx Vy v m μ η g ℏ P hη hg hP
-  have h := ((scaledDisk c rMax hc hr T hT).comp (Filter.tendsto_add_atTop_nat 1)).const_mul
+  have h := ((tendsto_cutoffMomentumGrid_scaledPolarIntegral c rMax hc hr T hT).comp (Filter.tendsto_add_atTop_nat 1)).const_mul
     ((g ^ 2 : ℝ) : ℂ)
   apply h.congr'
   filter_upwards [(tendsto_natCast_atTop_atTop (R := ℝ)).eventually_gt_atTop (2 * P)] with M hM
