@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Transport.Analysis.BornTransitionRate
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Transport.Analysis.FermiCircle
-import LeanCondensedMatter.Transport.Analysis.IntrinsicHall
 import LeanCondensedMatter.Transport.Analysis.PolarFourier
 import LeanCondensedMatter.Transport.Analysis.RadialDensityOfStates
 import LeanCondensedMatter.Transport.Analysis.RelaxationTime
@@ -12,6 +11,6 @@ set_option linter.style.header false
 # Transport analysis
 
 Physical momentum measures, Cartesian Fourier phases and polar Fourier transforms,
-radial state counts, density of states, intrinsic Hall normalization, Born rates and lifetimes.
+radial state counts, density of states, Born rates and lifetimes.
 Dimensionless radial Fourier kernels are provided by `Analysis.Fourier.PolarRadialKernels`.
 -/

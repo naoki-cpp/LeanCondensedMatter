@@ -2,7 +2,6 @@ import LeanCondensedMatter.Models.MassiveDirac.Bastin.CleanLimit
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
-import LeanCondensedMatter.Transport.Analysis.IntrinsicHall
 import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
 import Mathlib.Tactic.FieldSimp
 
@@ -42,9 +41,12 @@ theorem bastinCleanHallConductivityCutoff_eq_intrinsicHallConductivityCutoff
       intrinsicHallConductivityCutoff e hbar m εF Λ := by
   unfold bastinCleanHallConductivityCutoff
   rw [zeroTemperatureOccupiedCleanInterbandBastinPairCutoff_eq]
-  unfold bastinStredaConductivityNormalization
-    bastinStredaTraceConductivityPrefactor intrinsicHallConductivityCutoff
-    intrinsicHallPrefactor fullAngleMomentumMeasurePrefactor
+  have hnorm : -(e ^ 2 / planckConstantFromReduced hbar) =
+      -(e ^ 2) * (hbar * fullAngleMomentumMeasurePrefactor hbar) := by
+    rw [hbar_mul_fullAngleMomentumMeasurePrefactor, planckConstantFromReduced, one_div, div_eq_mul_inv, neg_mul]
+  rw [intrinsicHallConductivityCutoff, hnorm]
+  unfold bastinStredaConductivityNormalization bastinStredaTraceConductivityPrefactor
+    fullAngleMomentumMeasurePrefactor
   field_simp [Real.pi_ne_zero]
 
 /-- Removing the common positive-energy cutoff from the integrated occupation-weighted clean Bastin-pair

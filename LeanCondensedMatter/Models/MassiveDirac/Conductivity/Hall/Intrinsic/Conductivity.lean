@@ -1,4 +1,3 @@
-import LeanCondensedMatter.Transport.Analysis.IntrinsicHall
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import LeanCondensedMatter.Models.MassiveDirac.Model.Berry.Occupation
 import Mathlib.Topology.Algebra.Order.Field
@@ -10,9 +9,10 @@ set_option linter.style.header false
 
 For `|m| ≤ εF ≤ Λ`, the occupied Berry weight at energy cutoff `Λ` is
 `m / (2 εF) - m / (2 Λ)`. Removing the cutoff and applying the 2D intrinsic Hall
-prefactor gives `σxy = −(e²/2h) m/εF`, as in
+prefactor `−e²/h` gives `σxy = −(e²/2h) m/εF`, as in
 [Sinitsyn et al., Eqs. (57)–(58)](https://arxiv.org/pdf/cond-mat/0608682#page=9)
 and [Ado et al., Eq. (12a)](https://arxiv.org/pdf/1504.03658#page=4).
+The `xy` sign agrees with [Sinitsyn et al., Eq. (32)](https://arxiv.org/pdf/cond-mat/0608682#page=6).
 
 The single-cone weight is not a lattice Chern number. At `m = εF = 0` the
 vanishing density gives zero with totalized division, not a regular band at the crossing.
@@ -22,7 +22,7 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open Filter QuantumTheory.Transport
+open Filter
 
 /-- Metallic occupied-state Berry weight after removing the continuum ultraviolet cutoff. -/
 def metallicBerryWeightUV (m εF : ℝ) : ℝ :=
@@ -44,12 +44,12 @@ theorem tendsto_zeroTemperatureOccupiedBerryWeightCutoff_atTop (m εF : ℝ)
 /-- Finite-cutoff intrinsic Hall conductivity obtained from the canonical zero-temperature
 occupation-derived Berry weight. -/
 def intrinsicHallConductivityCutoff (e hbar m εF Λ : ℝ) : ℝ :=
-  intrinsicHallPrefactor e hbar *
+  -(e ^ 2 / planckConstantFromReduced hbar) *
     zeroTemperatureOccupiedBerryWeightCutoff m εF Λ
 
 /-- Clean metallic intrinsic Hall conductivity after the UV cutoff is removed. -/
 def intrinsicHallConductivity (e hbar m εF : ℝ) : ℝ :=
-  intrinsicHallPrefactor e hbar * metallicBerryWeightUV m εF
+  -(e ^ 2 / planckConstantFromReduced hbar) * metallicBerryWeightUV m εF
 
 /-- The occupation-derived finite-cutoff Hall conductivity converges to the clean metallic intrinsic
 response, including the massless endpoint. -/
@@ -66,7 +66,7 @@ theorem tendsto_intrinsicHallConductivityCutoff_atTop (e hbar m εF : ℝ)
 theorem intrinsicHallConductivity_eq_massiveDirac (e hbar m εF : ℝ) :
     intrinsicHallConductivity e hbar m εF =
       -(e ^ 2 / (2 * planckConstantFromReduced hbar)) * (m / εF) := by
-  rw [intrinsicHallConductivity, intrinsicHallPrefactor_eq]
+  unfold intrinsicHallConductivity
   simp only [metallicBerryWeightUV, div_eq_mul_inv, mul_inv_rev]
   ring
 
