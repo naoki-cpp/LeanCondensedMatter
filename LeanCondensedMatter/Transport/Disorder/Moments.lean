@@ -4,6 +4,7 @@ import LeanCondensedMatter.Transport.Disorder.Finite
 import Mathlib.Algebra.Algebra.Bilinear
 import Mathlib.Algebra.Star.BigOperators
 import Mathlib.Analysis.Normed.Operator.Mul
+import Mathlib.Analysis.InnerProductSpace.LinearMap
 
 set_option linter.style.header false
 
@@ -56,6 +57,44 @@ theorem secondMoment_eq_average
           (ensemble.impurityPotential ω).1) := by
   simp [secondMoment, average, LinearMap.finiteWeightedAverage,
     LinearMap.finiteWeightedSum_apply]
+
+/-- Right multiplication by a fixed scalar commutes with the ensemble average. -/
+theorem average_mul_const (f : Ω → ℂ) (k : ℂ) :
+    ensemble.average (fun ω => f ω * k) = ensemble.average f * k := by
+  simp [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
+    Finset.sum_mul, mul_assoc]
+
+/-- The raw pair moment of two real impurity coordinates. It is a covariance only
+when the relevant means vanish (no centering is assumed here). -/
+noncomputable def scalarPairMoment {S : Type*} (u : Ω → S → ℝ) (a b : S) : ℂ :=
+  ensemble.average (fun ω => (u ω a : ℂ) * (u ω b : ℂ))
+
+/-- For scalar local disorder the canonical second-moment map on a rank-one site
+block multiplies it by the scalar pair moment. The vectors can carry extra internal
+degrees of freedom and need not form a complete basis. -/
+theorem secondMoment_rankOne_of_eigenvectors
+    {S : Type*} (u : Ω → S → ℝ) (a b : S) (v w : H)
+    (hv : ∀ ω, (ensemble.impurityPotential ω).1 v = (u ω a : ℂ) • v)
+    (hw : ∀ ω, (ensemble.impurityPotential ω).1 w = (u ω b : ℂ) • w) :
+    ensemble.secondMoment (InnerProductSpace.rankOne ℂ v w) =
+      ensemble.scalarPairMoment u a b • InnerProductSpace.rankOne ℂ v w := by
+  have h (ω : Ω) :
+      (ensemble.impurityPotential ω).1 * InnerProductSpace.rankOne ℂ v w *
+          (ensemble.impurityPotential ω).1 =
+        ((u ω a : ℂ) * (u ω b : ℂ)) • InnerProductSpace.rankOne ℂ v w := by
+    ext x
+    simp only [ContinuousLinearMap.mul_apply, ContinuousLinearMap.smul_apply,
+      InnerProductSpace.rankOne_apply, map_smul, hv, smul_smul]
+    have hadj := ContinuousLinearMap.adjoint_inner_right
+      (ensemble.impurityPotential ω).1 w x
+    rw [← ContinuousLinearMap.star_eq_adjoint, (ensemble.impurityPotential ω).2.star_eq,
+      hw, inner_smul_left, Complex.star_def, Complex.conj_ofReal] at hadj
+    rw [hadj]
+    congr 1
+    ring
+  rw [secondMoment_eq_average]
+  simp only [h, scalarPairMoment, average, LinearMap.finiteWeightedAverage,
+    LinearMap.finiteWeightedSum_apply, Finset.sum_smul, smul_smul, smul_eq_mul]
 
 /-- The raw second-moment map is bounded by the mean squared potential norm.
 Neither centering nor a uniform potential bound is needed. -/

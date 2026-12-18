@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Disorder.Moments
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.Abel
@@ -68,6 +69,91 @@ def gaussianCrossedTraceKernel {R : Type*} [Neg R]
           (realSpaceCurrentBlock 0 r * greenRetarded (-r) * greenRetarded r *
             realSpaceCurrentBlock 1 (-r))
       amplitude + (starRingEnd ℂ) amplitude
+
+/-- Ordered trace around four impurity positions, before any identification of positions.
+The two current blocks each include one retarded and one advanced leg in Eq. (14);
+the extra propagators come from the placement of the four impurities. In the Ψ case the
+mirror trace is included by conjugation. Impurity amplitudes themselves are real scalars
+and multiply this word outside the internal matrix trace. -/
+def impurityTraceWord {S R : Type*} (diagram : GaussianCrossedDiagram)
+    (separation : S → S → R) (greenR greenA : R → Matrix ι ι ℂ)
+    (current : Fin 2 → R → Matrix ι ι ℂ) (a b c d : S) : ℂ :=
+  match diagram with
+  | .x =>
+      Matrix.trace
+        (current 0 (separation a b) * greenR (separation b c) *
+          current 1 (separation c d) * greenA (separation d a))
+  | .psi =>
+      let amplitude := Matrix.trace
+        (current 0 (separation a b) * greenR (separation b c) *
+          greenR (separation c d) * current 1 (separation d a))
+      amplitude + (starRingEnd ℂ) amplitude
+
+open scoped BigOperators
+
+/-- With an explicitly supplied fourth-moment Wick identity, the two noncrossing pairings
+of four cyclic positions retain their own trace weights. The crossing `(13)(24)` for
+site-diagonal pair moments instead identifies opposite positions and evaluates the
+existing X or Ψ kernel. This is a finite fourth-order trace calculation with supplied
+propagators, not an equality with a resummed ladder or the full conductivity. -/
+theorem average_fourth_impurityTraceWord_eq_noncrossing_add_crossed
+    {H Ω S R : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [Fintype Ω] [Fintype S] [DecidableEq S] [Neg R]
+    (ens : FiniteDisorderEnsemble (H := H) (Ω := Ω))
+    (u : Ω → S → ℝ) (variance : ℝ)
+    (hpair : ∀ a b, ens.scalarPairMoment u a b = if b = a then (variance : ℂ) else 0)
+    (hfour : ∀ a b c d,
+      ens.average (fun ω => (u ω a : ℂ) * u ω b * u ω c * u ω d) =
+        ens.scalarPairMoment u a b * ens.scalarPairMoment u c d +
+          ens.scalarPairMoment u a c * ens.scalarPairMoment u b d +
+          ens.scalarPairMoment u a d * ens.scalarPairMoment u b c)
+    (diagram : GaussianCrossedDiagram) (separation : S → S → R)
+    (hsep : ∀ a b, separation b a = -separation a b)
+    (greenR greenA : R → Matrix ι ι ℂ) (current : Fin 2 → R → Matrix ι ι ℂ) :
+    let W := impurityTraceWord diagram separation greenR greenA current
+    let C := ens.scalarPairMoment u
+    ens.average (fun ω => ∑ a, ∑ b, ∑ c, ∑ d,
+        ((u ω a : ℂ) * u ω b * u ω c * u ω d) * W a b c d) =
+      (∑ a, ∑ b, ∑ c, ∑ d, (C a b * C c d + C a d * C b c) * W a b c d) +
+        ∑ a, ∑ b, (variance : ℂ) ^ 2 *
+          gaussianCrossedTraceKernel diagram greenR greenA current (separation a b) := by
+  dsimp only
+  let W := impurityTraceWord diagram separation greenR greenA current
+  let C := ens.scalarPairMoment u
+  have hcollapse (a b : S) :
+      W a b a b = gaussianCrossedTraceKernel diagram greenR greenA current (separation a b) := by
+    have h := hsep a b
+    cases diagram <;> simp only [W, impurityTraceWord, gaussianCrossedTraceKernel, h]
+  have hcross (a b c d : S) :
+      C a c * C b d * W a b c d =
+        if c = a then if d = b then (variance : ℂ) ^ 2 * W a b a b else 0 else 0 := by
+    change ens.scalarPairMoment u a c * ens.scalarPairMoment u b d * _ = _
+    by_cases hc : c = a
+    · subst c
+      by_cases hd : d = b
+      · subst d
+        simp [hpair, pow_two]
+      · simp [hpair, hd]
+    · simp [hpair, hc]
+  have haverage (a b c d : S) :
+      ens.average (fun ω => ((u ω a : ℂ) * u ω b * u ω c * u ω d) * W a b c d) =
+        (C a b * C c d + C a d * C b c) * W a b c d +
+          C a c * C b d * W a b c d := by
+    rw [ens.average_mul_const, hfour]
+    dsimp only [C]
+    ring
+  have hpull :
+      (fun ω => ∑ a, ∑ b, ∑ c, ∑ d,
+        ((u ω a : ℂ) * u ω b * u ω c * u ω d) * W a b c d) =
+      ∑ a, ∑ b, ∑ c, ∑ d, (fun ω =>
+        ((u ω a : ℂ) * u ω b * u ω c * u ω d) * W a b c d) := by
+    funext ω
+    simp only [Finset.sum_apply]
+  change ens.average (fun ω => ∑ a, ∑ b, ∑ c, ∑ d,
+    ((u ω a : ℂ) * u ω b * u ω c * u ω d) * W a b c d) = _
+  rw [hpull]
+  simp only [map_sum, haverage, Finset.sum_add_distrib, hcross,
+    Finset.sum_ite_eq', Finset.mem_univ, if_true, hcollapse]
 
 /-- The four-matrix trace is bilinear in the two current insertions.
 Rotating these two source currents by opposite plane-vector axes produces a

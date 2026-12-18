@@ -160,6 +160,11 @@ Annotated reference list. One entry per source: full citation, what it is used f
     also enter the skew-scattering mechanism at leading order and are treated separately
     in the paper's Eqs. (17–18) and documented in
     `Models/MassiveDirac/Conductivity/Hall/NonCrossingMechanismClassification.lean`.
+  - **Finite topology:** [Eq. (2) and Eqs. (13a,b)–(14)](https://arxiv.org/abs/1504.03658)
+    supply the local pair weight and the X/Ψ trace order. In the
+    [finite trace comparison](../LeanCondensedMatter/Transport/Disorder/GaussianCrossed.lean),
+    Kronecker deltas replace Dirac deltas and the fourth Wick moment is an independent
+    hypothesis. The `(13)(24)` impurity pairing is not a fermionic pairing.
   - **Caveat:** The project formalizes ordered finite-cutoff ladder expressions, not the paper's
     full diagrammatic calculation or a general equivalence of mechanism decompositions.
   - **Crossed diagrams:** `Transport.Disorder.GaussianCrossed` gives the finite-matrix X and Ψ
