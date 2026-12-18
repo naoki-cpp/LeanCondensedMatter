@@ -362,8 +362,9 @@ theorem finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable
         AlgebraicFock.finiteSecondQuantization (U (J source)),
         AlgebraicFock.finiteSecondQuantization (U C)⟩ : ResponseChannel _) =
         peierlsResponseChannel b geometry measured source K one.hbar q := by
-    change _ = ⟨AlgebraicFock.finiteHilbertDgamma b (J measured),
-      AlgebraicFock.finiteHilbertDgamma b (J source), AlgebraicFock.finiteHilbertDgamma b C⟩
+    change _ = (⟨AlgebraicFock.finiteHilbertDgamma b (J measured),
+      AlgebraicFock.finiteHilbertDgamma b (J source), AlgebraicFock.finiteHilbertDgamma b C⟩ :
+      ResponseChannel (Common.FiniteHilbertFock (Occupation Mode)))
     rw [hD (J measured), hD (J source), hD C]
   rw [hchannel] at h
   let n := Common.thermalOccupation .fermion (fun i => ε i - μ) β
