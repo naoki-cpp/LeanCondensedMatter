@@ -43,13 +43,6 @@ theorem resolvent_multiplier (H : K → Matrix ι ι ℂ) (z : ℂ)
   rw [← hG, hD.map_ringInverse multiplier]
   simp only [D, map_sub, AlgHom.commutes, resolvent]
 
-private theorem star_multiplier (B : K → Matrix ι ι ℂ) :
-    star (multiplier B) = multiplier (fun k => (B k).conjTranspose) := by
-  change star (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι × K) (Matrix.blockDiagonal B)) =
-    Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι × K) _
-  rw [← map_star]
-  exact congrArg (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι × K)) (Matrix.blockDiagonal_conjTranspose B)
-
 variable [AddCommGroup K]
 
 /-- Inverse Fourier coefficient of an internal matrix symbol. -/
@@ -149,61 +142,51 @@ theorem adjoint_embedding_comp_embedding (a b : AddChar K ℂ) :
   rw [idb] at h'
   by_cases hab : a = b <;> simpa [hab] using h'
 
-omit [DecidableEq K] in
-private theorem selfAdjoint_siteProjection (s : AddChar K ℂ) :
-    IsSelfAdjoint ((embedding (ι := ι) s).comp (embedding s).adjoint) := by
-  rw [IsSelfAdjoint, star_eq_adjoint, adjoint_comp, adjoint_adjoint]
-
-omit [AddCommGroup K] in
-private theorem selfAdjoint_multiplier (B : K → Matrix ι ι ℂ) (hB : ∀ k, (B k).IsHermitian) :
-    IsSelfAdjoint (multiplier B) := (star_multiplier B).trans (congrArg multiplier (funext hB))
-
-private theorem block_triple (B C D : K → Matrix ι ι ℂ) (a b : AddChar K ℂ) :
-    siteMatrixBlock embedding (fun s => (embedding s).adjoint)
-      (multiplier B * multiplier C * multiplier D) a b =
-      kernel (fun k => B k * C k * D k) (a - b) := by
-  rw [← map_mul multiplier B C, ← map_mul multiplier (B * C) D]
-  exact siteMatrixBlock_multiplier (B * C * D) a b
+/-- Trace of the actual four local projectors and four Fourier multipliers. The
+matrix product follows the oriented site loop, including its return to the first site. -/
+theorem fourSiteTrace_multipliers (B C D E : K → Matrix ι ι ℂ) (a b c d : AddChar K ℂ) :
+    fourSiteTrace (fun s : AddChar K ℂ => (embedding (ι := ι) s).comp (embedding s).adjoint)
+      (multiplier B) (multiplier C) (multiplier D) (multiplier E) a b c d =
+      Matrix.trace (kernel B (a - b) * kernel C (b - c) * kernel D (c - d) * kernel E (d - a)) := by
+  simpa only [siteMatrixBlock_multiplier] using fourSiteTrace_eq_matrix_trace
+    (embedding (K := K) (ι := ι)) (fun s => (embedding s).adjoint)
+    (multiplier B) (multiplier C) (multiplier D) (multiplier E) a b c d
 
 private theorem sum_displacements {S : Type*} [Fintype S] [AddCommGroup S] (f : S → ℂ) :
     (∑ a, ∑ b, f (a - b)) = Fintype.card S * ∑ s, f s := by
   simp_rw [show ∀ a, (∑ b, f (a - b)) = ∑ s, f s from fun a => (Equiv.subLeft a).sum_comp f]
   simp
 
-/-- On the finite Fourier lattice the mixed-branch part of the opposite-site
-contraction is exactly X plus Ψ, including the site multiplicity. The two unmixed
-endpoint words are retained. [Ado et al., Eqs. (13)–(14)](https://arxiv.org/pdf/1504.03658#page=4)
-motivate the loop topology, not an equality of the two differently ordered vertices. -/
-theorem crossing_eq_endpoints_add_displacement_sum (X R Y : K → Matrix ι ι ℂ)
-    (hX : ∀ k, (X k).IsHermitian) (hY : ∀ k, (Y k).IsHermitian) :
-    let A : K → Matrix ι ι ℂ := fun k => (R k).conjTranspose
-    let X' := multiplier X
-    let R' := multiplier R
-    let Y' := multiplier Y
-    let A' := multiplier A
-    let P := fun s : AddChar K ℂ => (embedding (ι := ι) s).comp (embedding s).adjoint
-    let J : Fin 2 → AddChar K ℂ → Matrix ι ι ℂ :=
-      ![kernel (fun k => A k * X k * R k), kernel (fun k => R k * Y k * A k)]
-    (∑ a : AddChar K ℂ, ∑ b : AddChar K ℂ, quarticTwoGreenSiteWord P X' R' Y' A' a b a b) =
-      (∑ a : AddChar K ℂ, ∑ b : AddChar K ℂ,
-        (fourSiteTrace P (A' * X' * R' * Y' * A') A' A' A' a b a b +
-         fourSiteTrace P (R' * Y' * A' * X' * R') R' R' R' a b a b)) +
+/-- The unweighted crossed-site sum of any four momentum symbols. Each displacement
+occurs once for each possible origin; the remaining sum is over actual lattice
+displacements, not a continuum measure. -/
+theorem opposite_site_sum (B C D E : K → Matrix ι ι ℂ) :
+    (∑ a : AddChar K ℂ, ∑ b : AddChar K ℂ,
+      fourSiteTrace (fun s : AddChar K ℂ => (embedding (ι := ι) s).comp (embedding s).adjoint)
+        (multiplier B) (multiplier C) (multiplier D) (multiplier E) a b a b) =
       (Fintype.card (AddChar K ℂ) : ℂ) * ∑ s : AddChar K ℂ,
-        (gaussianCrossedTraceKernel .x (kernel R) (kernel A) J s +
-         gaussianCrossedTraceKernel .psi (kernel R) (kernel A) J s) := by
-  let A := fun k => (R k).conjTranspose
-  let J := ![kernel (fun k => A k * X k * R k), kernel (fun k => R k * Y k * A k)]
-  let f := fun s : AddChar K ℂ => gaussianCrossedTraceKernel .x (kernel R) (kernel A) J s +
-                    gaussianCrossedTraceKernel .psi (kernel R) (kernel A) J s
-  have h := quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
-    (embedding (K := K) (ι := ι)) (fun s => (embedding s).adjoint) selfAdjoint_siteProjection
-    (multiplier X) (multiplier R) (multiplier Y) (multiplier A)
-    (selfAdjoint_multiplier X hX) (selfAdjoint_multiplier Y hY) (star_multiplier R)
-    (· - ·) (fun (a b : AddChar K ℂ) => (neg_sub a b).symm) (kernel R) (kernel A) J
-    (siteMatrixBlock_multiplier R) (siteMatrixBlock_multiplier A)
-    (block_triple A X R) (block_triple R Y A)
-  apply h.trans
-  exact congrArg (fun t : ℂ => _ + t) (sum_displacements f)
+        Matrix.trace (kernel B s * kernel C (-s) * kernel D s * kernel E (-s)) := by
+  simp only [fourSiteTrace_multipliers]
+  simpa only [neg_sub] using sum_displacements (fun s : AddChar K ℂ =>
+    Matrix.trace (kernel B s * kernel C (-s) * kernel D s * kernel E (-s)))
+
+/-- All five placements of a local scalar impurity in the ordered two-Green trace,
+now with explicit inverse Fourier matrices at every displacement. The measured and
+source current symbols are `A X R` and `R Y A`. The all-on-one-branch terms remain
+at both ends; no continuum or ladder approximation is used.
+[Ado et al., Eqs. (13)–(14)](https://arxiv.org/pdf/1504.03658#page=4)
+motivate the mixed-branch loop topology. -/
+theorem quartic_site_sum (X R Y A : K → Matrix ι ι ℂ) :
+    let P := fun s : AddChar K ℂ => (embedding (ι := ι) s).comp (embedding s).adjoint
+    let Jx := A * X * R
+    let Jy := R * Y * A
+    let F := fun B C D E : K → Matrix ι ι ℂ =>
+      (Fintype.card (AddChar K ℂ) : ℂ) * ∑ s : AddChar K ℂ,
+        Matrix.trace (kernel B s * kernel C (-s) * kernel D s * kernel E (-s))
+    (∑ a : AddChar K ℂ, ∑ b : AddChar K ℂ,
+      quarticTwoGreenSiteWord P (multiplier X) (multiplier R) (multiplier Y) (multiplier A) a b a b) =
+      F (Jx * Y * A) A A A + F Jx Jy A A + F Jx R Jy A + F Jx R R Jy + F (Jy * X * R) R R R := by
+  simp only [quarticTwoGreenSiteWord, Finset.sum_add_distrib, ← map_mul multiplier, opposite_site_sum]
 
 end
 end QuantumTheory.Transport.FiniteSiteFourier
