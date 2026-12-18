@@ -106516,7 +106516,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -106528,7 +106528,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_subtractedLehmann"
+      "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_subtractedLehmann",
+      "QuantumTheory.Transport.tendsto_finiteConductivityTableValue_re_zero_rate"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.finiteLehmannTableResponse_sub_static",
@@ -106537,9 +106538,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_subtractedLehmann"
+      "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_subtractedLehmann",
+      "QuantumTheory.Transport.tendsto_finiteConductivityTableValue_re_zero_rate"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -111775,6 +111777,47 @@
   },
   {
     "terminal": true,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (volume : QuantumTheory.Transport.PositiveVolume) (hbar : ℝ)\n  (table : QuantumTheory.Transport.FiniteConductivityTable ι),\n  0 < hbar →\n    table.lehmann.residueAt 0 = 0 →\n      QuantumTheory.LinearResponse.finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact = 0 →\n        Filter.Tendsto (fun η => (QuantumTheory.Transport.finiteConductivityTableValue volume hbar 0 η table).re)\n          (nhdsWithin 0 (Set.Ioi 0))\n          (nhds (QuantumTheory.Transport.finiteLehmannDCSpectralCoefficient volume hbar table.lehmann))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.tendsto_finiteConductivityTableValue_re_zero_rate",
+    "module": "LeanCondensedMatter.Transport.FiniteConductivityTable",
+    "externalAxioms": [],
+    "docString": "At zero driving frequency the real finite conductivity has a clean\nzero-switching-rate limit if the zero-gap residue and the total static\ncontact residual vanish. This is a finite spectrum result, not a\nthermodynamic or weak-disorder limit.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Transport.finiteConductivityTableValue_eq_subtractedLehmann",
+      "_private.LeanCondensedMatter.Transport.FiniteConductivityTable.0.QuantumTheory.Transport.tendsto_regularLehmannPair_zero_rate"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
     "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℂ V] (ladder : V →L[ℂ] V)\n  (hinvertible : IsUnit (1 - ladder)) (bareVertex : V),\n  ‖ladder‖ < 1 →\n    Filter.Tendsto (QuantumTheory.Transport.finiteLadderVertex ladder bareVertex) Filter.atTop\n      (nhds (QuantumTheory.Transport.resummedLadderVertex ladder hinvertible bareVertex))",
     "standardAxioms": [
       "Classical.choice",
@@ -112069,7 +112112,8 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature",
-      "QuantumTheory.Models.RashbaExchange.tendsto_integral_weighted_targetCenteredBastinBandPairContribution_re_berryCurvature"
+      "QuantumTheory.Models.RashbaExchange.tendsto_integral_weighted_targetCenteredBastinBandPairContribution_re_berryCurvature",
+      "QuantumTheory.Transport.tendsto_isolatedInterbandBastinSum_eq_lehmannDCSpectralCoefficient"
     ],
     "dependencies": [
       "QuantumTheory.Transport.interbandPoleRegularFactor_zero",
@@ -112079,9 +112123,50 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature",
-      "QuantumTheory.Models.RashbaExchange.tendsto_integral_weighted_targetCenteredBastinBandPairContribution_re_berryCurvature"
+      "QuantumTheory.Models.RashbaExchange.tendsto_integral_weighted_targetCenteredBastinBandPairContribution_re_berryCurvature",
+      "QuantumTheory.Transport.tendsto_isolatedInterbandBastinSum_eq_lehmannDCSpectralCoefficient"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (volume : QuantumTheory.Transport.PositiveVolume) (hbar radius : ℝ)\n  (table : QuantumTheory.LinearResponse.FiniteLehmannTable ι) (occupation : ℝ → ℝ),\n  (∀ (i : ι), table.probability i = occupation (table.energy i)) →\n    Continuous occupation →\n      0 < radius →\n        (∀ (m n : ι), table.energy m ≠ table.energy n → radius < |table.energy m - table.energy n|) →\n          Filter.Tendsto\n            (fun Γ =>\n              QuantumTheory.Transport.bastinStredaTraceConductivityPrefactor hbar / volume.volume *\n                ∑ mn,\n                  if table.energy mn.1 = table.energy mn.2 then 0\n                  else\n                    (∫ (x : ℝ) in -radius..radius,\n                        ↑(occupation (table.energy mn.1 + x)) *\n                          QuantumTheory.Transport.scalarBastinBandPairContribution (table.energy mn.2)\n                            (table.energy mn.1) (table.energy mn.1 + x) Γ\n                            (table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1)\n                            (table.matrixA mn.2 mn.1 * table.matrixB mn.1 mn.2)).re)\n            (nhdsWithin 0 (Set.Ioi 0))\n            (nhds (QuantumTheory.Transport.finiteLehmannDCSpectralCoefficient volume hbar table))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.tendsto_isolatedInterbandBastinSum_eq_lehmannDCSpectralCoefficient",
+    "module": "LeanCondensedMatter.Transport.Streda.LehmannLimit",
+    "externalAxioms": [],
+    "docString": "The sum of isolated target-pole Bastin integrals tends to the real regular\nLehmann DC spectral coefficient when the occupations are sampled from a continuous\nenergy weight. Each nonzero gap has a window that excludes the source pole.\nThis is a sum of local contributions, not the full Bastin energy integral.\nThe common coefficient is also the limit of the real finite conductivity\nunder the hypotheses of `tendsto_finiteConductivityTableValue_re_zero_rate`.\nThe ordered pole formula is the scalar kernel of Bonbien–Manchon,\narXiv:2005.04678, Eq. (5).\nThe normalization is the Bastin trace prefactor divided by the physical volume\n(Bastin et al., DOI:10.1016/S0022-3697(71)80147-6).",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered_re"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -187497,6 +187582,48 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.shift_mul_green"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (d hbar : ℝ) (N : ℂ),\n  Filter.Tendsto (fun η => N / (↑d * (↑d + Complex.I * (↑hbar * ↑η)))) (nhdsWithin 0 (Set.Ioi 0)) (nhds (N / ↑d ^ 2))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Transport.FiniteConductivityTable.0.QuantumTheory.Transport.tendsto_regularLehmannPair_zero_rate",
+    "module": "LeanCondensedMatter.Transport.FiniteConductivityTable",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.tendsto_finiteConductivityTableValue_re_zero_rate"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.tendsto_finiteConductivityTableValue_re_zero_rate"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

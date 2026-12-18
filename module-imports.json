@@ -7266,7 +7266,7 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
         "LeanCondensedMatter.Transport.Core.ConductivityNormalization"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime",
@@ -7423,6 +7423,16 @@
       "externalImportCount": 5
     },
     {
+      "name": "LeanCondensedMatter.Transport.Streda.LehmannLimit",
+      "sourceFile": "LeanCondensedMatter/Transport/Streda/LehmannLimit.lean",
+      "imports": [
+        "LeanCondensedMatter.Transport.FiniteConductivityTable",
+        "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
+        "LeanCondensedMatter.Transport.Streda.InterbandPole"
+      ],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.Transport.Streda.OperatorKernel",
       "sourceFile": "LeanCondensedMatter/Transport/Streda/OperatorKernel.lean",
       "imports": [
@@ -7483,6 +7493,7 @@
         "LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin",
         "LeanCondensedMatter.Transport.Streda.Integration",
         "LeanCondensedMatter.Transport.Streda.InterbandPole",
+        "LeanCondensedMatter.Transport.Streda.LehmannLimit",
         "LeanCondensedMatter.Transport.Streda.OperatorKernel",
         "LeanCondensedMatter.Transport.Streda.PermutationDecomposition",
         "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
