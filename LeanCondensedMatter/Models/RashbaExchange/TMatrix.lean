@@ -167,9 +167,10 @@ theorem selfConsistentTMatrix_iff (H : HamiltonianParameters)
   constructor
   · rintro ⟨h, heq⟩
     rw [hchannels h] at heq
-    have hup := congrArg (fun M : PauliMatrix => M 0 0) heq
-    have hdown := congrArg (fun M : PauliMatrix => M 1 1) heq
-    simp [S, pauliZ] at hup hdown
+    have hup : s₀ + sz = n * (u : ℂ) * α / D + n * (u : ℂ) * β / D := by
+      simpa [S, pauliZ] using congrArg (fun M : PauliMatrix => M 0 0) heq
+    have hdown : s₀ - sz = n * (u : ℂ) * α / D - n * (u : ℂ) * β / D := by
+      simpa [S, pauliZ, sub_eq_add_neg] using congrArg (fun M : PauliMatrix => M 1 1) heq
     exact ⟨hunit.mp h, by linear_combination (hup + hdown) / 2,
       by linear_combination (hup - hdown) / 2⟩
   · rintro ⟨hD, hs₀, hsz⟩
