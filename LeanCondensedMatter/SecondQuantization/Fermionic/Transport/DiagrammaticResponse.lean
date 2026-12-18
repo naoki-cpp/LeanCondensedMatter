@@ -48,11 +48,11 @@ def peierlsThermalResponse
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ε : Mode → ℝ) (β μ q hbar : ℝ) (m : ℤ)
-    (g : Common.QuarticVertexLabel Mode → ℂ) (z : ℂ) : ℂ :=
+    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (z : ℂ) : ℂ :=
   let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
   let C := oneParticleMixedDirectionalContact geometry hbar q K measured source
   let energy := fermionEnergy (fun k => ε k - μ)
-  let V := Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g
+  let V := Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
   let A := Common.finiteContinuousOperatorAlgEquiv
     (bilinearObservableInsertion ε 0 (fun i j => b.repr (J K measured (b j)) i))
   let B := Common.finiteContinuousOperatorAlgEquiv
@@ -73,13 +73,13 @@ theorem peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ε : Mode → ℝ) (β μ q : ℝ) (hβ : β ≠ 0) (n : ℤ)
-    (g : Common.QuarticVertexLabel Mode → ℂ) (lam : ℂ)
+    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (lam : ℂ)
     (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
     (hK : ∀ i, K (b i) = (ε i : ℂ) • b i)
     (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate b
         (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))
+        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
     let channel := peierlsResponseChannel b geometry measured source K system.hbar q
@@ -114,13 +114,13 @@ theorem integral_peierlsThermalTrace_eq_channelResponse
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ε : Mode → ℝ) (β μ q : ℝ) (hβ : 0 < β) (n : ℤ) (hn : 0 < n)
-    (g : Common.QuarticVertexLabel Mode → ℂ) (lam : ℂ)
+    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (lam : ℂ)
     (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
     (hK : ∀ i, K (b i) = (ε i : ℂ) • b i)
     (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate b
         (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))
+        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
     let channel := peierlsResponseChannel b geometry measured source K system.hbar q
@@ -150,7 +150,7 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ε : Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (m : ℤ)
-    (g : Common.QuarticVertexLabel Mode → ℂ) (n : ℕ) :
+    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (n : ℕ) :
     let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
     let C := oneParticleMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source
     let a := fun i j => b.repr (J K measured (b j)) i
@@ -166,7 +166,7 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
       PowerSeries.coeff n (normalizedSingleObservableDysonSeries ε β μ 0 g d) := by
   intro J C a c d w
   let energy := fermionEnergy (fun k => ε k - μ)
-  let V := Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g
+  let V := Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
   let A := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 a)
   let B := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 c)
   let D := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 d)
@@ -235,7 +235,7 @@ theorem peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ε : Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (m : ℤ)
-    (g : Common.QuarticVertexLabel Mode → ℂ) :
+    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) :
     let T := freePeierlsConductivityTable b geometry measured source K ε β μ q hbar
     let ν := 2 * Real.pi * (m : ℝ) / β
     peierlsThermalResponse b geometry measured source K ε β μ q hbar m g 0 =
@@ -288,7 +288,7 @@ theorem finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ε : Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (hhbar : 0 < hbar)
-    (m : ℤ) (hm : 0 < m) (g : Common.QuarticVertexLabel Mode → ℂ) :
+    (m : ℤ) (hm : 0 < m) (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) :
     let ν := 2 * Real.pi * (m : ℝ) / β
     QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume 0 (ν / hbar)
       (peierlsThermalResponse b geometry measured source K ε β μ q hbar m g 0) =
@@ -388,7 +388,7 @@ theorem coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (m : ℤ)
-    (g : Ω → Common.QuarticVertexLabel Mode → ℂ) (n : ℕ) :
+    (g : Ω → Common.NumberConservingVertexLabel Mode 2 → ℂ) (n : ℕ) :
     let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
     let a := fun ω i j => (b ω).repr (J (K ω) measured (b ω j)) i
     let c := fun ω i j => (b ω).repr (J (K ω) source (b ω j)) i
@@ -423,14 +423,14 @@ theorem finiteWeightedSum_peierlsThermalResponse_eq_complexEnergyResponse_add_ze
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ) (hβ : β ≠ 0) (n : ℤ)
-    (g : Ω → Common.QuarticVertexLabel Mode → ℂ) (lam : ℂ)
+    (g : Ω → Common.NumberConservingVertexLabel Mode 2 → ℂ) (lam : ℂ)
     (system : Ω → BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
     (hhbar : ∀ ω, (system ω).hbar = hbar)
     (hK : ∀ ω i, K ω (b ω i) = (ε ω i : ℂ) • b ω i)
     (hH : ∀ ω, (system ω).hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate (b ω)
         (AlgebraicFock.dGamma (Site →₀ ℂ) (K ω - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg (g ω)))
+        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg (g ω)))
     (data : ∀ ω, EnergyEigenbasisLehmannData (system ω) ι)
     (hp : ∀ ω m, (data ω).probability m = eigenbasisGibbsProbability (data ω).energy β m) :
     let channel := fun ω => peierlsResponseChannel (b ω) geometry measured source (K ω) hbar q
@@ -459,14 +459,14 @@ theorem finiteWeightedSum_peierlsThermalResponse_eq_channelResponse
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (n : ℤ) (hn : 0 < n)
-    (g : Ω → Common.QuarticVertexLabel Mode → ℂ) (lam : ℂ)
+    (g : Ω → Common.NumberConservingVertexLabel Mode 2 → ℂ) (lam : ℂ)
     (system : Ω → BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
     (hhbar : ∀ ω, (system ω).hbar = hbar)
     (hK : ∀ ω i, K ω (b ω i) = (ε ω i : ℂ) • b ω i)
     (hH : ∀ ω, (system ω).hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate (b ω)
         (AlgebraicFock.dGamma (Site →₀ ℂ) (K ω - (μ : ℂ) • LinearMap.id)) +
-        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg (g ω)))
+        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg (g ω)))
     (data : ∀ ω, EnergyEigenbasisLehmannData (system ω) ι)
     (hp : ∀ ω m, (data ω).probability m = eigenbasisGibbsProbability (data ω).energy β m) :
     let channel := fun ω => peierlsResponseChannel (b ω) geometry measured source (K ω) hbar q

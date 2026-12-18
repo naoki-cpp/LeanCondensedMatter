@@ -552,20 +552,20 @@ theorem legOrderPerm_sign_twoPoint
 variable {Mode : Type*}
 
 /-- Time-labelled field carried by one canonical external-insertion leg. -/
-def timedLegField {E n : ℕ}
+def timedLegField {E n k : ℕ}
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
-    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
-    Fin (2 * E) ⊕ (Fin n × Fin 4) → TimedField Mode
+    (q : Fin n → Common.NumberConservingVertexLabel Mode k) (σ : Fin n → ℝ) :
+    Fin (2 * E) ⊕ (Fin n × Fin (k + k)) → TimedField Mode
   | .inl e => ⟨externalTime e, externalLabel e⟩
-  | .inr leg => ⟨σ leg.1, Common.quarticLocalLeg (q leg.1) leg.2⟩
+  | .inr leg => ⟨σ leg.1, Common.NumberConservingVertexLabel.localLeg (q leg.1) leg.2⟩
 
 /-- Mixed-time atomic field family obtained by reading the canonical leg represented at each mixed
 position. -/
 noncomputable def timeOrderedFields {E n : ℕ}
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
-    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
+    (q : Fin n → Common.NumberConservingVertexLabel Mode 2) (σ : Fin n → ℝ) :
     Fin (2 * (2 * n + E)) → TimedField Mode :=
   fun p => timedLegField externalLabel externalTime q σ
     (timeOrderedLegEquiv externalTime σ p)
@@ -574,13 +574,13 @@ noncomputable def timeOrderedFields {E n : ℕ}
 on each canonical atomic leg. The maps need not be order preserving: this identity
 concerns the identity of the field, not a permutation sign. -/
 theorem timedLegField_map
-    {E₁ E₂ m n : ℕ}
+    {E₁ E₂ m n k : ℕ}
     (fExternal : Fin (2 * E₁) → Fin (2 * E₂))
     (fInteraction : Fin m → Fin n)
     (externalLabel : Fin (2 * E₂) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E₂) → ℝ)
-    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ)
-    (leg : Fin (2 * E₁) ⊕ (Fin m × Fin 4)) :
+    (q : Fin n → Common.NumberConservingVertexLabel Mode k) (σ : Fin n → ℝ)
+    (leg : Fin (2 * E₁) ⊕ (Fin m × Fin (k + k))) :
     timedLegField
         (externalLabel ∘ fExternal) (externalTime ∘ fExternal)
         (q ∘ fInteraction) (σ ∘ fInteraction) leg =
@@ -594,7 +594,7 @@ The external-first tie convention still allows equal external and interaction ti
 theorem timeOrderedFields_perm_slots
     {E n : ℕ} (externalLabel : Fin (2 * E) → FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
-    (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ)
+    (q : Fin n → NumberConservingVertexLabel Mode 2) (σ : Fin n → ℝ)
     (hσ : Function.Injective σ) (p : Equiv.Perm (Fin n)) :
     timeOrderedFields externalLabel externalTime
         (q ∘ p.symm) (σ ∘ p.symm) =

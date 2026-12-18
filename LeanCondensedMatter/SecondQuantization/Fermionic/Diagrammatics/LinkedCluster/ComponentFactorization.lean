@@ -205,7 +205,7 @@ product of the standalone Dyson-signed component amplitudes. -/
 theorem QuarticWickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components
     {E n : ℕ}
     (d : QuarticWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (blockOrder : d.vertexGraph.componentPartition.parts ≃
       Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
@@ -228,7 +228,7 @@ externally supported and vacuum components. The residual fermionic regrouping si
 determined entirely by the external sector, even when several components meet it. -/
 theorem QuarticWickDiagram.dysonFixedTimeAmplitude_eq_supported_mul_prod_vacuum
     {E n : ℕ} (d : QuarticWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (blockOrder : d.vertexGraph.componentPartition.parts ≃
       Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
@@ -250,7 +250,7 @@ the vacuum components. This holds at arbitrary time assignments, including
 coincident times; no ordered chamber or injectivity assumption is needed. -/
 theorem QuarticWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum
     {E n : ℕ} (d : QuarticWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (anchor : Fin (2 * E))
     (hconnected : d.vertexGraph.PairwiseReachable Sum.inl) :
@@ -282,7 +282,7 @@ ordered Dyson amplitudes of the actual standardized connected components,
 with the external source regrouping sign. No factorial normalization is included. -/
 theorem QuarticWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals
     {E n : ℕ} (d : QuarticWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalTime : Fin (2 * E) → ℝ)
     (blockOrder : d.vertexGraph.componentPartition.parts ≃
       Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :

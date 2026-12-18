@@ -8,7 +8,7 @@ recurrence, not separate exported low-order or fermionic diagrammatic declaratio
 Write
 
 ```text
-zₙ = [λⁿ] normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)).
+zₙ = [λⁿ] normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)).
 ```
 
 The formal logarithm satisfies

@@ -31,7 +31,7 @@ section FixedTime
 
 /-- Fermionic external-insertion diagrams with ordered interaction slots. -/
 abbrev QuarticWickDiagram (Mode : Type*) (E n : ℕ) : Type _ :=
-  VertexDiagram.EvenBlocks 2 (Common.FieldLabel Mode) (Common.QuarticVertexLabel Mode)
+  VertexDiagram.EvenBlocks 2 (Common.FieldLabel Mode) (Common.NumberConservingVertexLabel Mode 2)
     E n (Finset.univ : Finset (Fin n))
 
 variable {Mode : Type*} [LinearOrder Mode]
@@ -42,7 +42,7 @@ noncomputable def timeOrderedPairValue
     (ε : Mode → ℝ) (β : ℝ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
-    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ)
+    (q : Fin n → Common.NumberConservingVertexLabel Mode 2) (σ : Fin n → ℝ)
     (a b : Fin (2 * (2 * n + E))) : ℂ :=
   grandCanonicalTimedFieldPairContraction ε β 0
     (timeOrderedFields externalLabel externalTime q σ a)
@@ -59,7 +59,7 @@ theorem timeOrderedPairValue_map
     (fInteraction : Fin m → Fin n)
     (externalLabel : Fin (2 * E₂) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E₂) → ℝ)
-    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ)
+    (q : Fin n → Common.NumberConservingVertexLabel Mode 2) (σ : Fin n → ℝ)
     (a b : Fin (2 * (2 * m + E₁))) :
     let localLeg := timeOrderedLegEquiv
       (externalTime ∘ fExternal) (σ ∘ fInteraction)
@@ -94,7 +94,7 @@ noncomputable def QuarticWickDiagram.mixedPairingValue {E n : ℕ}
 /-- Fixed-time amplitude of a quartic Wick diagram with an even number of external legs. -/
 noncomputable def QuarticWickDiagram.fixedTimeAmplitude {E n : ℕ}
     (d : QuarticWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : Common.NumberConservingVertexLabel Mode 2 → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) : ℂ :=
   sourceOrderSign externalTime σ *
     d.vertexWeight g *
@@ -104,14 +104,14 @@ noncomputable def QuarticWickDiagram.fixedTimeAmplitude {E n : ℕ}
 The external ordering sign is independent of the coupling. -/
 noncomputable def QuarticWickDiagram.dysonFixedTimeAmplitude {E n : ℕ}
     (d : QuarticWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : Common.NumberConservingVertexLabel Mode 2 → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) : ℂ :=
   d.fixedTimeAmplitude ε β (fun q => (-1 : ℂ) * g q) externalTime σ
 
 /-- A product of Dyson signs over interaction vertices is the usual order-`n` sign. -/
 theorem QuarticWickDiagram.dysonFixedTimeAmplitude_eq_sign_mul {E n : ℕ}
     (d : QuarticWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : Common.NumberConservingVertexLabel Mode 2 → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     d.dysonFixedTimeAmplitude ε β g externalTime σ =
       (-1 : ℂ) ^ n * d.fixedTimeAmplitude ε β g externalTime σ := by
@@ -129,7 +129,7 @@ theorem QuarticWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective
     {E n : ℕ} (d : QuarticWickDiagram Mode E n)
     (e : ↥(Finset.univ : Finset (Fin n)) ≃
       ↥(Finset.univ : Finset (Fin n)))
-    (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : Common.NumberConservingVertexLabel Mode 2 → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (hσ : Function.Injective σ) :
     QuarticWickDiagram.fixedTimeAmplitude (d.slotCongr e) ε β g externalTime
@@ -152,7 +152,7 @@ theorem QuarticWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective
 and uniformly bounded on each finite interaction-time cube. -/
 theorem QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude
     {E n : ℕ} (d : QuarticWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : Common.NumberConservingVertexLabel Mode 2 → ℂ)
     (externalTime : Fin (2 * E) → ℝ) :
     intervalIntegral.MeasurableLocallyBounded
       (fun σ : Fin n → ℝ => d.dysonFixedTimeAmplitude ε β g externalTime σ) := by
@@ -205,7 +205,7 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 /-- The physical Dyson amplitude integrates the signed integrand in canonical slot order. -/
 noncomputable def QuarticWickDiagram.dysonAmplitude
     {E n : ℕ} (d : QuarticWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalTime : Fin (2 * E) → ℝ) : ℂ :=
   intervalIntegral.orderedSimplexIntegral n β (d.dysonFixedTimeAmplitude ε β g externalTime)
 
@@ -213,7 +213,7 @@ noncomputable def QuarticWickDiagram.dysonAmplitude
 explicit global interaction order. -/
 noncomputable def QuarticWickDiagram.orderedDysonAmplitude
     {E n : ℕ} (d : QuarticWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalTime : Fin (2 * E) → ℝ)
     (order : Equiv.Perm (Fin n)) : ℂ :=
   intervalIntegral.orderedSimplexIntegral n β
@@ -235,7 +235,7 @@ theorem QuarticWickDiagram.orderedDysonAmplitude_slotCongr
     (e : ↥(Finset.univ : Finset (Fin n)) ≃
       ↥(Finset.univ : Finset (Fin n)))
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ)
+    (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalTime : Fin (2 * E) → ℝ)
     (order : Equiv.Perm (Fin n)) :
     d.orderedDysonAmplitude ε β g externalTime order =
@@ -258,7 +258,7 @@ theorem sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
       ↥(Finset.univ : Finset (Fin n))) → D ≃ D)
     (hrelabel : ∀ e d, diagram (relabel e d) = (diagram d).slotCongr e)
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ)
+    (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     (∑ d : D, if (diagram d).externalLabel = labels then
