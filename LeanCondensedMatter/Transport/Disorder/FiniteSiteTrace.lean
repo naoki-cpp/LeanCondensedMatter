@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
+import LeanCondensedMatter.Transport.Disorder.Ladder
 import LeanCondensedMatter.Transport.Disorder.TwoGreenTrace
 
 set_option linter.style.header false
@@ -173,10 +174,44 @@ theorem quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
   have reorder (e m x t f : ℂ) : e + m + x + t + f = (e + f) + (x + (t + m)) := by abel
   exact reorder _ _ _ _ _
 
-
 namespace FiniteDisorderEnsemble
 
 variable {Ω : Type*} [CompleteSpace H] [Fintype Ω] [Fintype S] [DecidableEq S]
+
+/-- The two noncrossing contractions with two local impurities on each branch,
+in the cyclic site convention of `fourSiteTrace`. Pairing `(bc)(da)` gives one
+second-moment Born insertion on each branch; pairing `(ab)(cd)` gives exactly
+two applications of the retarded–advanced ladder map. These are individual
+fixed-order identities, not a replacement of the full response by a resummation. -/
+theorem two_two_noncrossing_site_pairings_eq_born_and_ladder
+    (ens : FiniteDisorderEnsemble (H := H) (Ω := Ω))
+    (P : S → H →L[ℂ] H) (u : Ω → S → ℝ) (variance : ℝ)
+    (hV : ∀ ω, (ens.impurityPotential ω).1 = ∑ a, (u ω a : ℂ) • P a)
+    (hpair : ∀ a b, ens.scalarPairMoment u a b = if b = a then (variance : ℂ) else 0)
+    (X R Y A : H →L[ℂ] H) :
+    let W := fourSiteTrace P (A * X * R) R (R * Y * A) A
+    let L := ens.retardedAdvancedLadderCLM R A
+    ((∑ a, ∑ b, (variance : ℂ)^2 * W a b b a), (∑ a, ∑ b, (variance : ℂ)^2 * W a a b b)) =
+      (twoGreenVertexTraceKernel X (R * ens.secondMoment R * R) Y (A * ens.secondMoment A * A),
+        twoGreenVertexTraceKernel X R (L (L Y)) A) := by
+  let Jx := A * X * R
+  let Jy := R * Y * A
+  let W := fourSiteTrace P Jx R Jy A
+  have hb (a b) : W a b b a = finiteDimensionalOperatorTrace
+      (X * (R * (P b * R * P b) * R) * Y * (A * (P a * A * P a) * A)) := by
+    simpa only [W, fourSiteTrace, Jx, Jy, mul_assoc] using finiteDimensionalOperatorTrace_mul_comm
+      (P a * A) (X * R * P b * R * P b * R * Y * A * P a * A)
+  have hl (a b) : W a a b b = finiteDimensionalOperatorTrace
+      (X * R * (P a * (R * (P b * (R * Y * A) * P b) * A) * P a) * A) := by
+    simpa only [W, fourSiteTrace, Jx, Jy, mul_assoc] using finiteDimensionalOperatorTrace_mul_comm
+      (P a * A) (X * R * P a * R * P b * R * Y * A * P b * A)
+  change ((∑ a, ∑ b, (variance : ℂ)^2 * W a b b a), (∑ a, ∑ b, (variance : ℂ)^2 * W a a b b)) = _
+  simp only [hb, hl, retardedAdvancedLadderCLM_apply,
+    secondMoment_eq_diagonal_site_sum ens P u variance hV hpair, twoGreenVertexTraceKernel,
+    Finset.sum_mul, Finset.mul_sum, smul_mul_assoc, mul_smul_comm, Finset.smul_sum, map_sum,
+    map_smul, smul_eq_mul, pow_two, mul_assoc]
+  congr 1
+  exact Finset.sum_comm
 
 /-- The fourth-order coefficient of the averaged ordered retarded–advanced trace at fixed
 nonzero regulator, resolved into the two noncrossing contractions and the opposite-site

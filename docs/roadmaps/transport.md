@@ -332,6 +332,8 @@ Check that swapping the axes flips both signs on a lattice model with
   derives all five placements of a local scalar potential, retaining the two words
   with all impurities on one propagator. Diagonal pair moments and a separate fourth
   Wick identity give the two noncrossing contractions and the opposite-site contraction.
+  At two insertions per branch the noncrossing terms are respectively the product
+  of two Born insertions and the second iterate of the finite RA ladder.
   For self-adjoint local insertions and currents, separation-dependent internal matrix
   blocks identify the three mixed-branch crossed terms with X and Ψ; the source block
   is `R Y A`, whereas the measured block is `A X R`. This finite-site identity does not
