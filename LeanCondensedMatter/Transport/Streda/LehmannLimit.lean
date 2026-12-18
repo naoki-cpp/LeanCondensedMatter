@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Transport.Streda.InterbandPole
+import LeanCondensedMatter.Transport.Streda.InterbandIntegral
 import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
 import LeanCondensedMatter.Transport.FiniteConductivityTable
 import Mathlib.Topology.Algebra.Monoid
@@ -10,11 +11,11 @@ set_option linter.style.header false
 /-!
 # Finite interband Bastin and Lehmann clean limits
 
-The isolated target-pole contribution of the Bastin kernel and the regular,
+The non-equal-energy contribution of the Bastin kernel and the regular,
 contact-subtracted finite Lehmann conductivity share a spectral coefficient.
 The positive switching rate and the positive resolvent broadening are separate
-limit parameters. The target windows do not include the source poles;
-equal-energy pairs and the full Bastin energy integral are not identified here.
+limit parameters. Isolated target poles account for the full finite-window
+interband contribution; the equal-energy sector is excluded explicitly.
 -/
 
 namespace QuantumTheory.Transport
@@ -107,6 +108,74 @@ theorem tendsto_isolatedInterbandBastinSum_eq_lehmannDCSpectralCoefficient
     field_simp [Real.pi_ne_zero, volume.volume_pos.ne']
   rw [hnorm] at hn
   exact hn
+
+/-- The complete finite-window sum of non-equal-energy Bastin pairs converges
+to the same real DC spectral coefficient as the isolated target poles.
+The cutoff contains disjoint neighborhoods of every pair of distinct energies.
+Equal-energy terms are excluded, not evaluated by a zero-width substitution. -/
+theorem tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient
+    {ι : Type*} [Fintype ι] (volume : PositiveVolume) (hbar lower upper radius : ℝ)
+    (table : FiniteLehmannTable ι) (occupation : ℝ → ℝ)
+    (hweight : ∀ i, table.probability i = occupation (table.energy i))
+    (hcont : Continuous occupation) (hradius : 0 < radius)
+    (hgap : ∀ m n, table.energy m ≠ table.energy n →
+      2 * radius < |table.energy m - table.energy n|)
+    (hlower : ∀ i, lower ≤ table.energy i - radius)
+    (hupper : ∀ i, table.energy i + radius ≤ upper) :
+    Tendsto (fun Γ : ℝ => bastinStredaTraceConductivityPrefactor hbar / volume.volume *
+      ∑ mn : ι × ι, if table.energy mn.1 = table.energy mn.2 then 0 else
+        (∫ E in lower..upper, (occupation E : ℂ) *
+          scalarBastinBandPairContribution (table.energy mn.2) (table.energy mn.1)
+            E Γ (table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1)
+            (table.matrixA mn.2 mn.1 * table.matrixB mn.1 mn.2)).re)
+      (nhdsWithin 0 (Set.Ioi 0))
+      (nhds (finiteLehmannDCSpectralCoefficient volume hbar table)) := by
+  let F (mn : ι × ι) := table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1
+  let e := table.energy
+  let w (x : ℝ) : ℂ := occupation x
+  let localPair (mn : ι × ι) (Γ : ℝ) :=
+    if e mn.1 = e mn.2 then 0 else
+      (∫ x in -radius..radius, w (e mn.1 + x) *
+        scalarBastinBandPairContribution (e mn.2) (e mn.1) (e mn.1 + x) Γ
+          (F mn) (F (mn.2, mn.1))).re
+  let fullPair (mn : ι × ι) (Γ : ℝ) :=
+    if e mn.1 = e mn.2 then 0 else
+      (∫ E in lower..upper, w E *
+        scalarBastinBandPairContribution (e mn.2) (e mn.1) E Γ
+          (F mn) (F (mn.2, mn.1))).re
+  have hsmall (m n : ι) (h : e m ≠ e n) : radius < |e m - e n| := by
+    have := hgap m n h
+    linarith
+  have hlocal := tendsto_isolatedInterbandBastinSum_eq_lehmannDCSpectralCoefficient
+    volume hbar radius table occupation hweight hcont hradius hsmall
+  change Tendsto (fun Γ => bastinStredaTraceConductivityPrefactor hbar / volume.volume *
+    ∑ mn, localPair mn Γ) _ _ at hlocal
+  have hw : Continuous w := Complex.continuous_ofReal.comp hcont
+  have hdiff (mn : ι × ι) : Tendsto (fun Γ => fullPair mn Γ - localPair mn Γ)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+    by_cases he : e mn.1 = e mn.2
+    · simp [fullPair, localPair, he]
+    · have ht := tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered
+        (e mn.2) (e mn.1) radius (F mn) (F (mn.2, mn.1))
+        (fun x => w (e mn.1 + x)) hradius (hsmall _ _ he)
+        (hw.comp (continuous_const.add continuous_id)).continuousOn
+      have hf := tendsto_integral_weighted_scalarBastinBandPairContribution_interband
+        (e mn.2) (e mn.1) lower upper radius (F mn) (F (mn.2, mn.1)) w hradius
+        (hgap _ _ (Ne.symm he))
+        (by rw [← min_sub_sub_right]; exact le_min (hlower _) (hlower _))
+        (by rw [← max_add_add_right]; exact max_le (hupper _) (hupper _)) hw
+      have h := (Complex.continuous_re.continuousAt.tendsto.comp hf).sub
+        (Complex.continuous_re.continuousAt.tendsto.comp ht)
+      simpa only [fullPair, localPair, ite_eq_right he, Function.comp_def, add_zero, sub_self] using h
+  have hsum := tendsto_finsetSum (Finset.univ : Finset (ι × ι)) (fun mn _ => hdiff mn)
+  simp only [Finset.sum_const_zero] at hsum
+  have h := (hsum.const_mul (bastinStredaTraceConductivityPrefactor hbar / volume.volume)).add hlocal
+  simp only [mul_zero, zero_add] at h
+  apply h.congr'
+  filter_upwards [] with Γ
+  rw [Finset.sum_sub_distrib]
+  change _ = bastinStredaTraceConductivityPrefactor hbar / volume.volume * ∑ mn, fullPair mn Γ
+  ring
 
 end
 end QuantumTheory.Transport
