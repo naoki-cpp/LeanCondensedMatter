@@ -114,8 +114,15 @@ covariance. `ResponseChannel.finiteComplexEnergyResponse` is holomorphic in the
 open upper half-plane and its value at ℏω + iℏη (η > 0) equals the causal
 adiabatic channel response. This uses the same finite spectral data at both
 frequencies, not uniqueness of analytic continuation from a discrete grid.
-The continuation of individual coupling coefficients, the Kubo–Bastin boundary,
-DC limits, and arbitrary charged-field insertion counts remain separate targets.
+At zero coupling, `peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode` reduces
+the diagram response to the canonical finite one-particle conductivity table with
+Fermi occupations, the normalized one-body contact and the free particle-hole
+zero-mode covariance. `finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable`
+uses the existing electric-field normalization at positive Matsubara energies.
+The free table has vanishing zero-energy residue, but the static contact residual
+may persist. Matching the real-frequency one-particle and full-Fock functions,
+continuation of individual higher coupling coefficients, the static Kubo–Bastin
+boundary, DC limits, and arbitrary charged-field insertion counts remain separate targets.
 
 ## Statistics-independent moment boundary
 
