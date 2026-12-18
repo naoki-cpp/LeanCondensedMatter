@@ -210,7 +210,7 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
     let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E
     let B : ℂ := ((Real.pi * fullAngleMomentumMeasurePrefactor hbar * E * m /
       (v ^ 2 * (E ^ 2 + m ^ 2)) : ℝ) : ℂ)
-    Tendsto δ l (nhds (-2 * (1 - κ)⁻¹ * B)) ∧ Tendsto (fun W => (W : ℂ) * δ W) l (nhds 0) := by
+    Tendsto δ l (nhds (-2 * (1 - κ)⁻¹ * B)) ∧ Tendsto (fun W : ℝ => (W : ℂ) * δ W) l (nhds 0) := by
   intro l J δ κ B
   let R := fun η W : ℝ => finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar pMax
   let Rb := fun W : ℝ => finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
@@ -231,7 +231,7 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
       have hs : 0 < E ^ 2 + m ^ 2 := by positivity
       rw [ne_eq, sub_eq_zero, eq_div_iff (by positivity : 2 * (E ^ 2 + m ^ 2) ≠ 0)]
       nlinarith [sq_pos_of_pos hE, sq_nonneg m]
-    exact_mod_cast hh1
+    simpa [κ] using Complex.ofReal_ne_zero.mpr hh1
   have hden : Tendsto (fun W => (1 : ℂ) - Rb W 0) l (nhds (1 - κ)) :=
     tendsto_const_nhds.sub hRx
   have hren : Tendsto (fun W => finiteCutoffContinuumBornBoundaryRealRenormalization
@@ -269,8 +269,9 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
     have he := disorder_mul_gaussianCrossed_transverseCurrent_origin
       v m E η W hbar pMax (ne_of_gt hη) hWp.le hP
     change (W : ℂ) * _ = (1 - R η W 0)⁻¹ * R η W 1 at he
-    field_simp [hWc]
-    linear_combination -2 * he
+    have hj := (eq_div_iff hWc).mpr ((mul_comm _ (W : ℂ)).trans he)
+    rw [hj]
+    ring
   refine ⟨hδ, ?_⟩
   have hw : Tendsto (fun W : ℝ => (W : ℂ)) l (nhds 0) :=
     Complex.continuous_ofReal.continuousAt.tendsto.mono_left hl
