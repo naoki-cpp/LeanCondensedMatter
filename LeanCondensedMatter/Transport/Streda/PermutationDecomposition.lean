@@ -86,7 +86,8 @@ theorem regularizedTracedBastinEnergyIntegral_symm
       IntervalIntegrable (fun energy => occupationDerivative energy * P k l energy)
         volume lowerEnergy upperEnergy :=
     data.occupationDerivative_intervalIntegrable.mul_continuousOn
-      (data.toRegularizedStredaIntegralData k l).surfacePrimitive_continuous
+      (fun E _ => (hasDerivAt_regularizedStredaSurfacePrimitiveTrace hamiltonian
+        data.hamiltonian_selfAdjoint k l E broadening data.broadening_pos).continuousAt.continuousWithinAt)
   have hsplit (k l : H →L[ℂ] H) :
       regularizedTracedBastinEnergyIntegral hamiltonian k l broadening lowerEnergy upperEnergy occupation =
         Δ k l + -(∫ energy in lowerEnergy..upperEnergy, occupationDerivative energy * P k l energy) +
