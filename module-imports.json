@@ -7015,13 +7015,14 @@
       "name": "LeanCondensedMatter.Transport.Disorder.Born",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/Born.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.Moments",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Resolvent.Basic"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.BornCoherence",
@@ -7039,22 +7040,13 @@
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/BornLadder.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
+        "LeanCondensedMatter.Transport.Disorder.Born",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
-        "LeanCondensedMatter.Transport.Disorder.LinearizedFluctuation",
         "LeanCondensedMatter.Transport.Disorder.Moments",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.TwoGreen"
       ],
       "externalImportCount": 7
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.Disorder.BornNormBound",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/BornNormBound.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
-        "LeanCondensedMatter.Transport.Disorder.Born"
-      ],
-      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.ConnectedCorrelation",
@@ -7095,16 +7087,6 @@
         "LeanCondensedMatter.Transport.Disorder.Moments"
       ],
       "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.Disorder.LinearizedFluctuation",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/LinearizedFluctuation.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
-        "LeanCondensedMatter.Transport.Disorder.Moments",
-        "LeanCondensedMatter.Transport.Disorder.Resolvent"
-      ],
-      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.Moments",
@@ -7162,7 +7144,7 @@
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/SCBA.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
-        "LeanCondensedMatter.Transport.Disorder.BornNormBound",
+        "LeanCondensedMatter.Transport.Disorder.Born",
         "LeanCondensedMatter.Transport.Disorder.Moments",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Resolvent.Basic",
@@ -7216,13 +7198,11 @@
         "LeanCondensedMatter.Transport.Disorder.Born",
         "LeanCondensedMatter.Transport.Disorder.BornCoherence",
         "LeanCondensedMatter.Transport.Disorder.BornLadder",
-        "LeanCondensedMatter.Transport.Disorder.BornNormBound",
         "LeanCondensedMatter.Transport.Disorder.ConnectedCorrelation",
         "LeanCondensedMatter.Transport.Disorder.Finite",
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
-        "LeanCondensedMatter.Transport.Disorder.LinearizedFluctuation",
         "LeanCondensedMatter.Transport.Disorder.Moments",
         "LeanCondensedMatter.Transport.Disorder.PauliRung",
         "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
