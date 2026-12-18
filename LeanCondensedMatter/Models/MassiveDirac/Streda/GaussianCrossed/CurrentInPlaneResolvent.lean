@@ -724,21 +724,23 @@ theorem tendstoUniformlyOn_finiteCutoffContinuumBornDysonGaussianCrossedK2_movin
 
 open scoped Matrix.Norms.Operator
 
-private theorem pauliOrientation_numerator_entry_bound
-    (L A V S : Matrix2) (P : ℝ) (hS : ‖S‖ ≤ P) (i j : Fin 2) :
-    ‖(((L + S) * V * (A + S) - (A + S) * V * (L + S)) i j)‖ ≤
+private theorem orientation_numerator_bound {B : Type*} [NormedRing B]
+    (L A V S : B) (P : ℝ) (hS : ‖S‖ ≤ P) :
+    ‖(L + S) * V * (A + S) - (A + S) * V * (L + S)‖ ≤
       2 * ‖L - A‖ * ‖V‖ * (‖A‖ + P) := by
   have hd : (L + S) * V * (A + S) - (A + S) * V * (L + S) =
-      (L - A) * V * (A + S) - (A + S) * V * (L - A) := by noncomm_ring
+      (L - A) * V * (A + S) - (A + S) * V * (L - A) := by
+    simp only [add_mul, mul_add, sub_mul, mul_sub]; abel
+  have ha : ‖A + S‖ ≤ ‖A‖ + P := (norm_add_le _ _).trans (add_le_add_right hS _)
+  have h3 (X Y Z : B) : ‖X * Y * Z‖ ≤ ‖X‖ * ‖Y‖ * ‖Z‖ :=
+    (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
   rw [hd]
-  have ha := (norm_add_le A S).trans (add_le_add_left hS _)
   calc
-    _ ≤ ‖(L - A) * V * (A + S) - (A + S) * V * (L - A)‖ :=
-      Matrix.norm_apply_le_linfty_opNorm _ i j
     _ ≤ ‖(L - A) * V * (A + S)‖ + ‖(A + S) * V * (L - A)‖ := norm_sub_le _ _
-    _ ≤ (‖L - A‖ * ‖V‖) * (‖A‖ + P) + ((‖A‖ + P) * ‖V‖) * ‖L - A‖ := by
-      grw [norm_mul_le, norm_mul_le, norm_mul_le, norm_mul_le, ha]
-    _ = _ := by ring
+    _ ≤ ‖L - A‖ * ‖V‖ * ‖A + S‖ + ‖A + S‖ * ‖V‖ * ‖L - A‖ :=
+      add_le_add (h3 _ _ _) (h3 _ _ _)
+    _ = (2 * ‖L - A‖ * ‖V‖) * ‖A + S‖ := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left ha (by positivity)
 
 private theorem norm_weightedFourier_le_shellMass
     (v m E η W hbar P C : ℝ) (r : Fin 2 → ℝ) (f : ℝ → ℝ → ℂ)
@@ -753,9 +755,9 @@ private theorem norm_weightedFourier_le_shellMass
   have hc : Continuous k := by
     have hd : Continuous D := by unfold D finiteCutoffContinuumBornDysonDenominator; fun_prop
     exact continuous_id.div (Complex.continuous_normSq.comp hd) fun p =>
-      Complex.normSq_ne_zero.mpr (finiteCutoffContinuumBornDysonDenominator_ne_zero
-        .retarded v m p 0 E η W hbar P hη hW hP)
-  let g p θ := ((p : ℂ) * Complex.exp
+      (Complex.normSq_pos.mpr (finiteCutoffContinuumBornDysonDenominator_ne_zero
+        .retarded v m p 0 E η W hbar P hη hW hP)).ne'
+  let g (p θ : ℝ) := ((p : ℂ) * Complex.exp
     (Complex.I * ((dotProduct (polarPoint2D p θ) r / hbar : ℝ) : ℂ))) * f p θ
   have hangle (p : ℝ) (hp : p ∈ Set.Ioc 0 P) :
       ‖∫ θ in (0 : ℝ)..(2 * Real.pi), g p θ‖ ≤ (C * (2 * Real.pi)) * k p := by
@@ -838,21 +840,23 @@ theorem norm_weightedFourier_orientation_le_shellMass
   have hstar : star (D .retarded) = D .advanced :=
     star_finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P hη
   have hw : (D .retarded)⁻¹ * (D .advanced)⁻¹ = ((Complex.normSq (D .retarded) : ℂ))⁻¹ := by
-    rw [← hstar, ← mul_inv, Complex.mul_conj]
+    rw [← hstar, ← mul_inv]
+    exact congrArg Inv.inv (Complex.mul_conj _)
   have hprod : G .retarded p θ * V * G .advanced p θ - G .advanced p θ * V * G .retarded p θ =
       ((Complex.normSq (D .retarded) : ℂ))⁻¹ •
         ((R + S) * V * (A + S) - (A + S) * V * (R + S)) := by
     dsimp only [G]
     rw [greenMatrix_eq_split_numerator, greenMatrix_eq_split_numerator]
     simp only [smul_mul_assoc, mul_smul_comm, smul_smul]
-    change (D .retarded)⁻¹ * (D .advanced)⁻¹ • _ - (D .advanced)⁻¹ * (D .retarded)⁻¹ • _ = _
+    change ((D .advanced)⁻¹ * (D .retarded)⁻¹) • _ - ((D .retarded)⁻¹ * (D .advanced)⁻¹) • _ = _
     rw [mul_comm (D .advanced)⁻¹ (D .retarded)⁻¹, hw, smul_sub]
   rw [hprod]
   simp only [Matrix.smul_apply, smul_eq_mul, norm_mul, norm_inv, Complex.norm_real,
     Real.norm_eq_abs, abs_of_nonneg (Complex.normSq_nonneg _)]
   rw [div_eq_inv_mul]
   exact mul_le_mul_of_nonneg_left
-    (pauliOrientation_numerator_entry_bound R A V S _ (momentumSpinorPart_norm_le v p θ P hp) i j)
+    ((Matrix.norm_apply_le_linfty_opNorm _ i j).trans
+      (orientation_numerator_bound R A V S _ (momentumSpinorPart_norm_le v p θ P hp)))
     (inv_nonneg.mpr (Complex.normSq_nonneg _))
 
 private theorem continuous_greenMatrix_polar (side : SpectralSide) (v m E η W hbar P : ℝ)
