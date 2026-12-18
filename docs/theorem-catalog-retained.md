@@ -10,9 +10,11 @@ The theorem entries in the list below have been semantically reviewed and are in
 when structural audit signals might otherwise suggest removing them. Other structural API contracts are
 listed separately at the end of this document and are not retained theorem exceptions.
 
-`scripts/TheoremCatalog.lean` records full-name mentions and unambiguous
-short-name mentions from this document as the
-`retainedMention` attribute. Retained declarations keep their structural attributes in the full
+Only the leading declaration name of a bullet under **Retained declarations** sets
+`retainedMention`; the completed table uses only its **Lean declaration(s)** column.
+Prefer exact names (including root declarations). A legacy basename qualifies only if
+it identifies a single source declaration in the audit. Missing or ambiguous names
+are listed with candidates in the generated report and do not suppress any queue. Retained declarations keep their structural attributes in the full
 catalog but are omitted from terminal, single-consumer, and direct-wrapper review queues so those
 queues represent unresolved audit work.
 

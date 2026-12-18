@@ -41,9 +41,30 @@ def validate(declarations, theorems):
 
 
 
-def validate_completed_catalog(document, declarations):
+def disposition_resolver(declarations):
+    """Independent integrity check of the Lean audit's source-backed identity rule."""
+    exact = {row["name"] for row in declarations if not row["generated"]}
+    by_base = {}
+    for name in sorted(exact):
+        by_base.setdefault(name.rsplit(".", 1)[-1], []).append(name)
+
+    def resolve(token):
+        if token in exact:
+            return token
+        candidates = by_base.get(token.rsplit(".", 1)[-1], [])
+        if "." not in token and len(candidates) == 1:
+            return candidates[0]
+        status = "ambiguous" if "." not in token and candidates else "missing"
+        raise AssertionError((status, token, candidates))
+
+    return resolve
+
+
+def validate_completed_catalog(document, declarations, theorems=None):
     """Check completed table declaration names and their owning source files."""
     declared = {row["name"]: row for row in declarations if not row["generated"]}
+    resolve = disposition_resolver(declarations)
+    completed = set()
     header = "| Target | Track | Lean declaration(s) | Source |"
     assert document.count(header) == 1, "missing or duplicate completed table"
     rows = document.split(header, 1)[1].splitlines()[2:]
@@ -54,17 +75,21 @@ def validate_completed_catalog(document, declarations):
         columns = line.strip("|").split("|")
         assert len(columns) == 4, ("invalid completed row", line)
         names, sources = (re.findall(r"`([^`]+)`", column) for column in columns[2:])
+        names = [resolve(name) for name in names]
+        completed.update(names)
         assert names and sources, ("missing completed declarations or sources", line)
         assert len(names) == len(set(names)) and len(sources) == len(set(sources)), (
             "duplicate completed declaration or source", line)
-        unknown = sorted(set(names) - set(declared))
-        assert not unknown, ("stale completed declarations", unknown)
         actual_sources = {declared[name]["sourceFile"] for name in names}
         assert actual_sources == set(sources), (
             "completed declaration source mismatch", names,
             sorted(actual_sources), sorted(sources))
         count += 1
     assert count, "empty completed table"
+    if theorems is not None:
+        for row in theorems:
+            assert row["completedMention"] == (row["terminal"] and row["name"] in completed), (
+                "completedMention disagrees with the completed table", row["name"])
 
 
 def validate_retained_catalog(document, declarations, theorems):
@@ -92,6 +117,8 @@ def validate_retained_catalog(document, declarations, theorems):
         assert match is not None, ("invalid non-theorem API entry", line)
         api_names.append(match.group(1))
 
+    resolve = disposition_resolver(declarations)
+    theorem_names = [resolve(token) for token in theorem_names]
     names = theorem_names + api_names
     assert len(names) == len(set(names)), "duplicate retained declaration names"
     declared = {row["name"]: row for row in declarations}
@@ -197,7 +224,7 @@ def main():
     validate_numeral_presentation(declarations)
     validate_trace_presentation(declarations)
     completed = Path("docs/completed.md").read_text(encoding="utf-8")
-    validate_completed_catalog(completed, declarations)
+    validate_completed_catalog(completed, declarations, theorems)
     retained = Path("docs/theorem-catalog-retained.md").read_text(encoding="utf-8")
     validate_retained_catalog(retained, declarations, theorems)
     # Check the canonical mixed-time shuffle and normalized-pair equivalence.

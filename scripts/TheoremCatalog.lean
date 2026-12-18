@@ -61,31 +61,35 @@ private def declarationModule? (env : Environment) (declName : Name) : Option Na
   let imported ← env.header.modules[moduleIdx.toNat]?
   return imported.module
 
+private structure Inputs where
+  candidates : Array Candidate := #[]
+  theoremNames : NameSet := {}
+  projectAxioms : NameSet := {}
+  otherConsumers : Array (Name × Expr) := #[]
+  sourceNames : Array String := #[]
+
 /-- Collect source-backed audit inputs in one environment scan. Theorem-valued
-projections are consumers, not independently proved audit targets. -/
-private def collectInputs :
-    CommandElabM (Array Candidate × NameSet × NameSet × Array (Name × Expr)) := do
+projections are consumers, not independently proved audit targets. Completed
+rows can also cite definitions; they count when resolving declaration names. -/
+private def collectInputs : CommandElabM Inputs := do
   let env ← getEnv
-  env.constants.foldM (init := ((#[] : Array Candidate), NameSet.empty,
-      NameSet.empty, (#[] : Array (Name × Expr)))) fun acc declName info => do
+  env.constants.foldM (init := ({} : Inputs)) fun acc declName info => do
     let some moduleName := declarationModule? env declName | return acc
     unless projectModule? moduleName do return acc
-    unless (← findDeclarationRanges? declName).isSome do return acc
-    let (candidates, theoremNames, projectAxioms, otherConsumers) := acc
+    let sourceBacked := (← findDeclarationRangesCore? declName).isSome
+    unless sourceBacked || (← findDeclarationRanges? declName).isSome do return acc
+    let acc := if sourceBacked then
+      { acc with sourceNames := acc.sourceNames.push declName.toString } else acc
     match info with
     | .thmInfo theoremInfo =>
       if env.isProjectionFn declName then
-        return (candidates, theoremNames, projectAxioms,
-          otherConsumers.push (declName, theoremInfo.value))
+        return { acc with otherConsumers := acc.otherConsumers.push (declName, theoremInfo.value) }
       else
-        return (candidates.push { name := declName, moduleName, theoremInfo },
-          theoremNames.insert declName, projectAxioms, otherConsumers)
-    | .axiomInfo _ =>
-      return (candidates, theoremNames, projectAxioms.insert declName, otherConsumers)
-    | .defnInfo info =>
-      return (candidates, theoremNames, projectAxioms, otherConsumers.push (declName, info.value))
-    | .opaqueInfo info =>
-      return (candidates, theoremNames, projectAxioms, otherConsumers.push (declName, info.value))
+        return { acc with candidates := acc.candidates.push { name := declName, moduleName, theoremInfo },
+                          theoremNames := acc.theoremNames.insert declName }
+    | .axiomInfo _ => return { acc with projectAxioms := acc.projectAxioms.insert declName }
+    | .defnInfo v => return { acc with otherConsumers := acc.otherConsumers.push (declName, v.value) }
+    | .opaqueInfo v => return { acc with otherConsumers := acc.otherConsumers.push (declName, v.value) }
     | _ => return acc
 
 private def directProjectTheoremDependencyNames
@@ -247,26 +251,62 @@ private def collectCompiledConsumers
 private def declarationBaseName (declName : String) : String :=
   (declName.splitOn ".").getLastD declName
 
-private def mentionedInCompleted (completed declName : String) : Bool :=
-  containsSubstring completed declName ||
-    containsSubstring completed s!"`{declarationBaseName declName}`"
+/-- Only the declaration column of the completed table denotes a disposition. -/
+private def completedDeclarationNames (text : String) : Array String := Id.run do
+  let header := "| Target | Track | Lean declaration(s) | Source |"
+  let rows := (text.splitOn "\n").dropWhile (· != header) |>.drop 2
+  let mut result := #[]
+  for row in rows.takeWhile (·.startsWith "|") do
+    if let ["", _, _, decls, _, ""] := row.splitOn "|" then
+      for field in decls.splitOn "," do
+        if let ["", name, ""] := field.trimAscii.toString.splitOn "`" then
+          result := result.push name
+  return result
 
-private def mentionedInRetained
-    (retained : String) (baseNameCounts : Std.HashMap String Nat) (declName : String) : Bool :=
-  let baseName := declarationBaseName declName
-  containsSubstring retained s!"- `{declName}`" ||
-    ((baseNameCounts[baseName]?).getD 0 == 1 &&
-      containsSubstring retained s!"- `{baseName}`")
+private def retainedDeclarationNames (text : String) : Array String := Id.run do
+  let rows := (text.splitOn "\n").dropWhile (· != "## Retained declarations") |>.drop 1
+  let mut names := #[]
+  for row in rows.takeWhile (!·.startsWith "## ") do
+    if let "- " :: name :: _ :: _ := row.splitOn "`" then
+      names := names.push name
+  return names
 
-private def retainedDeclarationNames (retained : String) : Array String :=
-  retained.splitOn "\n" |>.foldl (init := #[]) fun names line =>
-    match line.splitOn "`" with
-    | before :: name :: _ =>
-        if before == "- " && !name.isEmpty && !names.contains name then
-          names.push name
-        else
-          names
-    | _ => names
+private structure NameIndex where
+  exact : Std.HashSet String := {}
+  byBase : Std.HashMap String (Array String) := {}
+
+private def nameIndex (names : Array String) : NameIndex :=
+  names.foldl (init := {}) fun idx name =>
+    let base := declarationBaseName name
+    { exact := idx.exact.insert name,
+      byBase := idx.byBase.insert base ((idx.byBase[base]?).getD #[] |>.push name) }
+
+private structure Dispositions where
+  names : Std.HashSet String := {}
+  diagnostics : Array String := #[]
+
+/-- Qualified misses are never reinterpreted as a different namespace. Candidates
+are suggestions, not selections. An exact root-level name beats a basename. -/
+private def resolveDispositions (idx : NameIndex) (tokens : Array String)
+    (eligible : String → Bool := fun _ => true) : Dispositions := Id.run do
+  let mut result : Dispositions := {}
+  for token in tokens.toList.mergeSort.eraseDups do
+    let candidates := ((idx.byBase[declarationBaseName token]?).getD #[]).qsort (· < ·)
+    let resolved := if idx.exact.contains token then some token else
+      if token == declarationBaseName token && candidates.size == 1 then candidates[0]? else none
+    match resolved with
+    | some name =>
+      if eligible name then
+        result := { result with names := result.names.insert name }
+        continue
+    | none => pure ()
+    let status := if resolved.isSome then "outside theorem audit" else
+      if token == declarationBaseName token && candidates.size > 1 then "ambiguous" else "missing"
+    let display := if candidates.isEmpty then "none" else
+      String.intercalate ", " <| candidates.toList.map fun name => s!"`{name}`"
+    result := { result with diagnostics := result.diagnostics.push
+      s!"- `{token}` — {status}; candidates: {display}\n" }
+  return result
 
 private def sortedConsumers
     (consumers : NameMap (Array String)) (declName : Name) : Array String :=
@@ -275,10 +315,7 @@ private def sortedConsumers
 private def annotateEntries
     (entries : Array Entry)
     (theoremDependents compiledConsumers : NameMap (Array String))
-    (completed retained : String) : Array CatalogEntry :=
-  let baseNameCounts := entries.foldl (init := ({} : Std.HashMap String Nat)) fun counts entry =>
-    let baseName := declarationBaseName entry.name
-    counts.insert baseName ((counts[baseName]?).getD 0 + 1)
+    (completed retained : Dispositions) : Array CatalogEntry :=
   entries.map fun entry =>
     let dependents := sortedConsumers theoremDependents entry.declName
     let compiledConsumers := sortedConsumers compiledConsumers entry.declName
@@ -289,7 +326,7 @@ private def annotateEntries
       | [consumer] => privateDeclarationString? consumer
       | _ => false
     let terminal := dependents.isEmpty
-    let retainedMention := mentionedInRetained retained baseNameCounts entry.name
+    let retainedMention := retained.names.contains entry.name
     let retainedNeedsReview :=
       retainedMention && (terminal || compiledConsumers.isEmpty || singleCompiledConsumer ||
         entry.directWrapperOf.isSome)
@@ -313,7 +350,7 @@ private def annotateEntries
       directWrapperOf := entry.directWrapperOf
       directWrapperTargetModule := entry.directWrapperTargetModule
       crossModuleDirectWrapper := entry.crossModuleDirectWrapper
-      completedMention := terminal && mentionedInCompleted completed entry.name
+      completedMention := terminal && completed.names.contains entry.name
       retainedMention
       retainedNeedsReview
     }
@@ -367,10 +404,6 @@ private def catalogEntry? (entries : Array CatalogEntry) (name : String) : Optio
 private def retainedStructuralAuditSignal (entry : CatalogEntry) : Bool :=
   entry.terminal || entry.compiledConsumers.isEmpty || entry.singleCompiledConsumer ||
     entry.directWrapperOf.isSome
-
-private def missingRetainedDeclarations
-    (entries : Array CatalogEntry) (retainedNames : Array String) : Array String :=
-  retainedNames.filter fun name => (catalogEntry? entries name).isNone
 
 private def retainedWithoutCurrentAuditSignal
     (entries : Array CatalogEntry) : Array CatalogEntry :=
@@ -452,11 +485,9 @@ private def chainText (chain : Array String) : String :=
 
 /-- Render the report and its CI summary from the same review queues. -/
 private def catalogReport
-    (entries : Array CatalogEntry) (chains : Array (Array String)) (retained : String) :
+    (entries : Array CatalogEntry) (chains : Array (Array String)) (completed retained : Dispositions) :
     String × Array String := Id.run do
   let retainedEntries := entries.filter fun entry => entry.retainedMention
-  let retainedNames := retainedDeclarationNames retained
-  let missingRetained := missingRetainedDeclarations entries retainedNames
   let retainedWithoutSignal := retainedWithoutCurrentAuditSignal entries
   let retainedReviewQueue := retainedReviewEntries entries
   let terminals := terminalEntries entries
@@ -493,7 +524,7 @@ private def catalogReport
   output := output ++ s!"Theorems: {entries.size}\n\n"
   output := output ++ s!"Dependency edges: {dependencyEdgeCount entries}\n\n"
   output := output ++ s!"Retained audit declarations: {retainedEntries.size}\n\n"
-  output := output ++ s!"Retained declarations missing from the theorem catalog: {missingRetained.size}\n\n"
+  output := output ++ s!"Unresolved completed/retained declaration names: {completed.diagnostics.size}/{retained.diagnostics.size}\n\n"
   output := output ++ s!"Retained declarations without a current structural audit signal: {retainedWithoutSignal.size}\n\n"
   output := output ++ s!"Retained re-audit queue: {retainedReviewQueue.size}\n\n"
   output := output ++ s!"Terminal theorems: {terminals.size}\n\n"
@@ -523,12 +554,10 @@ private def catalogReport
   output := output ++ "A mention in `docs/completed.md` is evidence that a terminal endpoint is an intentional completed result. A mention in `docs/theorem-catalog-retained.md` is evidence that a declaration surfaced by one or more audit signals was semantically reviewed and intentionally retained. Terminal declarations with neither disposition remain review candidates, except for generated extension declarations that are structural API: compare the remaining statements and modules with `docs/roadmap.md` and the detailed roadmaps to decide whether they are roadmap intermediates that still need a consumer, intentional local endpoints, or unnecessary public theorems.\n\n"
   output := output ++ "## Retained catalog consistency\n\n"
   output := output ++ "This advisory queue checks whether semantic dispositions in `docs/theorem-catalog-retained.md` still correspond to current theorem-catalog structure. It does not reopen retained declarations merely because their original signal remains present; that belongs to the separate retained re-audit queue.\n\n"
-  output := output ++ "### Missing retained declarations\n\n"
-  if missingRetained.isEmpty then
-    output := output ++ "- None.\n"
-  else
-    for name in missingRetained do
-      output := output ++ s!"- `{name}`\n"
+  for (label, disposition) in [("completed", completed), ("retained", retained)] do
+    output := output ++ s!"### Unresolved {label} declaration names\n\n"
+    output := output ++ (if disposition.diagnostics.isEmpty then "- None.\n"
+                         else String.join disposition.diagnostics.toList) ++ "\n"
   output := output ++ "\n### Retained declarations without a current structural audit signal\n\n"
   if retainedWithoutSignal.isEmpty then
     output := output ++ "- None.\n"
@@ -584,7 +613,7 @@ private def catalogReport
     if let some docString := entry.docString then
       output := output ++ docString.trimAscii.toString ++ "\n\n"
   return (output, #[
-    s!"Retained catalog consistency: {missingRetained.size} missing declaration(s); {retainedWithoutSignal.size} retained declaration(s) without a current structural audit signal",
+    s!"Disposition consistency: {completed.diagnostics.size} unresolved completed and {retained.diagnostics.size} unresolved retained name(s); {retainedWithoutSignal.size} retained declaration(s) without a current structural audit signal",
     s!"Retained re-audit queue: {retainedReviewQueue.size} declaration(s)",
     s!"Generated theorem catalog with {entries.size} declarations, {dependencyEdgeCount entries} dependency edges, and {terminals.size} terminal theorems ({retainedEntries.size} retained audit declarations; {completedTerminals.size} terminal theorems mentioned in completed.md; {retainedTerminals.size} retained terminal theorems; {terminalsWithCompiledConsumers.size} terminal theorems with compiled project consumers; {priorityReviewQueue.size} priority terminal review candidates; {retainedSingleConsumers.size} retained single-consumer theorems; {singleConsumerReviewQueue.size} single-consumer review candidates; {privateSingleConsumerReviewQueue.size} priority public non-simp theorems with sole private compiled consumers; {projectAxiomEntries.size} theorems depending on project axioms; {externalAxiomEntries.size} theorems depending on external nonstandard axioms; {directWrappers.size} direct-wrapper candidates; {retainedDirectWrappers.size} retained direct-wrapper candidates; {directWrapperReviewQueue.size} direct-wrapper review candidates; {crossModuleDirectWrappers.size} cross-module direct-wrapper candidates; {crossModuleDirectWrapperReviewQueue.size} cross-module direct-wrapper review candidates; {chains.size} multi-step single-consumer chains)"
   ])
@@ -896,17 +925,21 @@ run_cmd do
     logInfo m!"Generated declaration graph with {(declarations.getArr?.toOption.getD #[]).size} declarations"
     return
   let start ← IO.monoMsNow
-  let (candidates, projectTheorems, projectAxioms, otherConsumers) ← collectInputs
+  let inputs ← collectInputs
   let collected ← IO.monoMsNow
-  let (entries, theoremDependents) ← collectEntries candidates projectTheorems projectAxioms
+  let (entries, theoremDependents) ← collectEntries inputs.candidates inputs.theoremNames inputs.projectAxioms
   let analyzed ← IO.monoMsNow
   logInfo m!"Theorem catalog: collection {collected - start} ms; entry analysis {analyzed - collected} ms."
-  let compiledConsumers := collectCompiledConsumers projectTheorems theoremDependents otherConsumers
+  let compiledConsumers := collectCompiledConsumers inputs.theoremNames theoremDependents inputs.otherConsumers
   let completed ← liftIO <| IO.FS.readFile ("docs" / "completed.md")
   let retained ← liftIO <| IO.FS.readFile ("docs" / "theorem-catalog-retained.md")
+  let idx := nameIndex inputs.sourceNames
+  let completed := resolveDispositions idx (completedDeclarationNames completed)
+  let retained := resolveDispositions idx (retainedDeclarationNames retained)
+    (fun name => inputs.theoremNames.contains name.toName)
   let catalog := annotateEntries entries theoremDependents compiledConsumers completed retained
   let chains := singleConsumerChains catalog
-  let (report, summary) := catalogReport catalog chains retained
+  let (report, summary) := catalogReport catalog chains completed retained
   let outputDir : System.FilePath := "docs" / "generated"
   liftIO <| IO.FS.createDirAll outputDir
   liftIO <| IO.FS.writeFile (outputDir / "theorems.md") report
