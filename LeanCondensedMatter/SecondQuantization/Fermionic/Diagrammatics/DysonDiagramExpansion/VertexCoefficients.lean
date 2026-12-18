@@ -44,7 +44,7 @@ theorem sourceVertexProduct_eq_atomicProduct {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → NumberConservingVertexLabel Mode 2) (σ : Fin n → ℝ) :
     sourceVertexProduct ε externalLabel externalTime q σ =
-      sourceOrderSign externalTime σ •
+      sourceOrderSign externalTime •
         (List.ofFn (fun p : Fin (2 * (2 * n + E)) =>
           timedFieldOperator ε
             (timeOrderedFields
@@ -52,7 +52,7 @@ theorem sourceVertexProduct_eq_atomicProduct {E n : ℕ}
   let f : Fin (2 * E) ⊕ (Fin n × Fin 4) → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
     fun leg => timedFieldOperator ε (timedLegField externalLabel externalTime q σ leg)
   have hprod (event : Fin (2 * E) ⊕ Fin n) :
-      ((eventLegs event).map f).prod =
+      ((eventLegs (r := 2) event).map f).prod =
         vertexEventOperator ε externalLabel externalTime q σ event := by
     cases event with
     | inl e =>
@@ -67,8 +67,8 @@ theorem sourceVertexProduct_eq_atomicProduct {E n : ℕ}
           (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v))
       simp only [Common.fieldVertexOperator, Common.orderedOperatorProduct,
         map_list_prod, List.map_ofFn, Function.comp_def]
-  change _ = sourceOrderSign externalTime σ •
-    (List.ofFn (f ∘ timeOrderedLegEquiv externalTime σ)).prod
+  change _ = sourceOrderSign externalTime •
+    (List.ofFn (f ∘ timeOrderedLegEquiv (r := 2) externalTime σ)).prod
   rw [← List.map_ofFn, ofFn_timeOrderedLegEquiv, List.map_flatMap]
   unfold sourceVertexProduct
   simp only [List.flatMap_def, List.prod_flatten, List.map_map, Function.comp_def, hprod]
@@ -119,7 +119,7 @@ private noncomputable def fixedQuarticWickDiagramEquivMixedData
       Equiv.prodCongr
         (Equiv.arrowCongr (Equiv.subtypeUnivEquiv (fun i : Fin n => Finset.mem_univ i))
           (Equiv.refl (NumberConservingVertexLabel Mode 2)))
-        (PairingOn.transportEquiv (ambientLegPositionEquiv externalTime σ))
+        (PairingOn.transportEquiv (ambientLegPositionEquiv (r := 2) externalTime σ))
 
 /-- The fixed-external Wick-diagram sum is the vertex-weighted zero-μ finite Gibbs
 expectation of the mixed-time atomic operator product, with the fermionic
@@ -131,7 +131,7 @@ theorem sum_fixedQuarticWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     (∑ d : FixedQuarticWickDiagram Mode E n externalLabel,
       d.1.fixedTimeAmplitude ε β g externalTime σ) =
-      sourceOrderSign externalTime σ *
+      sourceOrderSign externalTime *
         ∑ q : Fin n → NumberConservingVertexLabel Mode 2,
           (∏ i : Fin n, g (q i)) *
             Common.finiteGibbsExpectation (fermionEnergy ε) β
@@ -140,7 +140,7 @@ theorem sum_fixedQuarticWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation
                   (timeOrderedFields
                     externalLabel externalTime q σ p)))) := by
   classical
-  let sign := sourceOrderSign externalTime σ
+  let sign := sourceOrderSign externalTime
   let F : ((Fin n → NumberConservingVertexLabel Mode 2) × Pairing (2 * n + E)) → ℂ :=
     fun x => sign * (∏ i : Fin n, g (x.1 i)) *
       x.2.evaluation (x.2.weight Common.Statistics.fermion)

@@ -12,7 +12,7 @@ set_option linter.style.header false
 `Combinatorics.stableEventOrder` orders two finite families. The event product
 allows arbitrary fixed particle-number-conserving vertex arity. Only external
 inversions contribute to the sign, since every interaction has even parity;
-`sourceOrderSign` computes it using the quartic atomic permutation.
+`sourceOrderSign` therefore uses only the external order.
 -/
 
 namespace SecondQuantization
@@ -22,20 +22,11 @@ open Common
 
 variable {Mode : Type*} [LinearOrder Mode]
 
-/-- Fermionic sign of the permutation from fixed flattened atomic order to mixed-time atomic order. -/
-noncomputable def sourceOrderSign {E n : ℕ}
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) : ℂ :=
+/-- Fermionic sign of the stable permutation of the external fields. Even-width
+interaction vertices do not contribute to this sign, by `legOrderPerm_sign`. -/
+noncomputable def sourceOrderSign {E : ℕ} (externalTime : Fin (2 * E) → ℝ) : ℂ :=
   ((Equiv.Perm.sign
-    (legOrderPerm externalTime σ) : ℤ) : ℂ)
-
-/-- The atomic ordering sign is independent of all interaction times, even
-when their order changes or they coincide. Only external inversions contribute. -/
-theorem sourceOrderSign_eq_of_externalTimes {E n m : ℕ}
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (υ : Fin m → ℝ) :
-    sourceOrderSign externalTime σ =
-      sourceOrderSign externalTime υ := by
-  simp only [sourceOrderSign,
-    legOrderPerm_sign]
+    (legOrderPerm (r := 0) externalTime (Fin.elim0 : Fin 0 → ℝ)) : ℤ) : ℂ)
 
 /-- Signed mixed-time-ordered interaction-picture vertex product, with the fermionic sign from
 restoring the fixed external/interaction atomic order. -/
@@ -45,7 +36,7 @@ noncomputable def sourceVertexProduct {E n k : ℕ}
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → NumberConservingVertexLabel Mode k) (σ : Fin n → ℝ) :
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  sourceOrderSign externalTime σ •
+  sourceOrderSign externalTime •
     ((Combinatorics.stableEventOrder externalTime σ).map
       (vertexEventOperator ε externalLabel externalTime q σ)).prod
 
@@ -89,7 +80,7 @@ theorem sourceVertexProduct_eq_shiftedDispersion {E n k : ℕ}
   rw [funext hevent]
   rw [List.prod_hom₂ _ (fun (c : ℂ) (T : Module.End ℂ (OccupationFock Mode)) => c • T)
     mul_smul_mul_comm (one_smul _ _) a _, hscalar,
-    smul_comm (sourceOrderSign externalTime σ)]
+    smul_comm (sourceOrderSign externalTime)]
 
 /-- Exchange prefactor from reversing the two odd fermionic external fields in stable order. -/
 noncomputable def twoPointExternalOrderSign (τ τ' : ℝ) : ℂ :=
@@ -107,8 +98,8 @@ noncomputable def mixedTimeOrderedVertexComp {n k : ℕ} (ε : Mode → ℝ) (i 
 /-- The general atomic-order sign specializes to the two-point external-field
 exchange sign, independently of the interaction times. -/
 theorem sourceOrderSign_twoPoint
-    {n : ℕ} (τ τ' : ℝ) (σ : Fin n → ℝ) :
-    sourceOrderSign (E := 1) (twoPointExternalTimes τ τ') σ =
+    (τ τ' : ℝ) :
+    sourceOrderSign (E := 1) (twoPointExternalTimes τ τ') =
       twoPointExternalOrderSign τ τ' := by
   classical
   rw [sourceOrderSign,

@@ -61,13 +61,13 @@ theorem timeOrderedPairValue_map
     (externalTime : Fin (2 * E₂) → ℝ)
     (q : Fin n → Common.NumberConservingVertexLabel Mode 2) (σ : Fin n → ℝ)
     (a b : Fin (2 * (2 * m + E₁))) :
-    let localLeg := timeOrderedLegEquiv
+    let localLeg := timeOrderedLegEquiv (r := 2)
       (externalTime ∘ fExternal) (σ ∘ fInteraction)
     timeOrderedPairValue ε β
         externalLabel externalTime q σ
-        (timeOrderedLegPosition externalTime σ
+        (timeOrderedLegPosition (r := 2) externalTime σ
           (Sum.map fExternal (Prod.map fInteraction id) (localLeg a)))
-        (timeOrderedLegPosition externalTime σ
+        (timeOrderedLegPosition (r := 2) externalTime σ
           (Sum.map fExternal (Prod.map fInteraction id) (localLeg b))) =
       timeOrderedPairValue ε β
         (externalLabel ∘ fExternal) (externalTime ∘ fExternal)
@@ -96,7 +96,7 @@ noncomputable def QuarticWickDiagram.fixedTimeAmplitude {E n : ℕ}
     (d : QuarticWickDiagram Mode E n)
     (ε : Mode → ℝ) (β : ℝ) (g : Common.NumberConservingVertexLabel Mode 2 → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) : ℂ :=
-  sourceOrderSign externalTime σ *
+  sourceOrderSign externalTime *
     d.vertexWeight g *
       d.mixedPairingValue ε β externalTime σ
 
@@ -136,11 +136,9 @@ theorem QuarticWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective
         (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
       d.fixedTimeAmplitude ε β g externalTime σ := by
   simp only [QuarticWickDiagram.fixedTimeAmplitude,
-    sourceOrderSign_eq_of_externalTimes externalTime
-      (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) σ,
     d.slotCongr_vertexWeight e g, QuarticWickDiagram.mixedPairingValue,
     d.slotCongr_pairingInMixedOrder_eq_of_injective e externalTime σ hσ]
-  apply congrArg (sourceOrderSign externalTime σ * d.vertexWeight g * ·)
+  apply congrArg (sourceOrderSign externalTime * d.vertexWeight g * ·)
   apply congrArg ((d.pairingInMixedOrder externalTime σ).evaluation _)
   exact congrArg (fun fields : Fin (2 * (2 * n + E)) → TimedField Mode =>
       fun a b => grandCanonicalTimedFieldPairContraction ε β 0 (fields a) (fields b))
@@ -159,20 +157,20 @@ theorem QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude
   let legEquiv := FiniteIndex.singletonBlockUnivEquiv (r := 2) E n
   let pairing (order : Fin (2 * (2 * n + E)) ≃ Fin (2 * E) ⊕ (Fin n × Fin 4)) :=
     d.pairing.transport (order.trans legEquiv.symm)
-  let factor := sourceOrderSign externalTime (0 : Fin n → ℝ) *
+  let factor := sourceOrderSign externalTime *
     d.vertexWeight (fun q => (-1 : ℂ) * g q)
   let fields (order : Fin (2 * (2 * n + E)) ≃ Fin (2 * E) ⊕ (Fin n × Fin 4))
       (σ : Fin n → ℝ) (a : Fin (2 * (2 * n + E))) :=
     timedLegField d.externalLabel externalTime d.vertexLabelSequence σ (order a)
   apply intervalIntegral.measurableLocallyBounded_of_finite_continuous_signature
-    (signature := timeOrderedLegEquiv externalTime)
+    (signature := timeOrderedLegEquiv (r := 2) externalTime)
     (branch := fun order σ => factor * (pairing order).evaluation ((pairing order).weight .fermion)
       (fun a b => grandCanonicalTimedFieldPairContraction ε β 0 (fields order σ a) (fields order σ b)))
   · intro order
     refine intervalIntegral.measurableSet_preimage_of_finite_comparisons
       (fun σ (a : Fin (2 * E) ⊕ Fin n) => Sum.elim externalTime σ a) ?_
-      (timeOrderedLegEquiv externalTime)
-      (timeOrderedLegEquiv_eq_of_comparisons externalTime) {order}
+      (timeOrderedLegEquiv (r := 2) externalTime)
+      (timeOrderedLegEquiv_eq_of_comparisons (r := 2) externalTime) {order}
     rintro (e | v)
     · exact measurable_const
     · exact measurable_pi_apply v
@@ -193,7 +191,6 @@ theorem QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude
       (fun a => (fields order 0 a).label) (fun a σ => (fields order σ a).time) htime
   · intro σ
     unfold QuarticWickDiagram.dysonFixedTimeAmplitude QuarticWickDiagram.fixedTimeAmplitude
-    rw [sourceOrderSign_eq_of_externalTimes externalTime σ (0 : Fin n → ℝ)]
     rfl
 
 end FixedTime
