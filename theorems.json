@@ -157999,7 +157999,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ) (n : ℕ),\n  SecondQuantization.Fermionic.connectedSourceDysonCoefficient ε β g labels times n =\n    ∑ d,\n      if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = ⊤ then\n        (↑↑d).dysonAmplitude ε β g times\n      else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ) (n : ℕ),\n  SecondQuantization.Fermionic.connectedSourceDysonCoefficient ε β g labels times n =\n    ∑ d,\n      if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = ⊤ then\n        (↑↑d).dysonAmplitude ε β g times\n      else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -159316,7 +159316,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ),\n  SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times ∅ = 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ),\n  SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times ∅ = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -159360,7 +159360,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ),\n  SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times ∅ = 1",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ),\n  SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times ∅ = 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -159402,7 +159402,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  (4 ≤ S.card ∧ Even S.card → 0 ≤ β) →\n    SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S =\n      SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries ε β g labels times S",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  (4 ≤ S.card ∧ Even S.card → 0 ≤ β) →\n    SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S =\n      SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries ε β g labels times S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -159459,7 +159459,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  {S : Finset (Fin (2 * E))} {K : ℕ},\n  S.card = 2 * K →\n    0 < K →\n      ∀ (f : Fin (2 * K) → Fin (2 * E)),\n        StrictMono f →\n          (∀ (i : Fin (2 * K)), f i ∈ S) →\n            SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S =\n                SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries ε β g (labels ∘ f) (times ∘ f) ∧\n              SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times S =\n                SecondQuantization.Fermionic.connectedSourceDysonSeries ε β g (labels ∘ f) (times ∘ f)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  {S : Finset (Fin (2 * E))} {K : ℕ},\n  S.card = 2 * K →\n    0 < K →\n      ∀ (f : Fin (2 * K) → Fin (2 * E)),\n        StrictMono f →\n          (∀ (i : Fin (2 * K)), f i ∈ S) →\n            SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S =\n                SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries ε β g (labels ∘ f) (times ∘ f) ∧\n              SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times S =\n                SecondQuantization.Fermionic.connectedSourceDysonSeries ε β g (labels ∘ f) (times ∘ f)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -159509,7 +159509,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  ¬Even S.card →\n    SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S = 0 ∧\n      SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times S = 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  ¬Even S.card →\n    SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S = 0 ∧\n      SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times S = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -159557,7 +159557,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ),\n  SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries ε β g labels times ∅ = 1",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ),\n  SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries ε β g labels times ∅ = 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -159602,7 +159602,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  ¬Even S.card → SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries ε β g labels times S = 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  ¬Even S.card → SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries ε β g labels times S = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -159687,7 +159687,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  (4 ≤ S.card ∧ Even S.card → 0 ≤ β) →\n    SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries\n        (SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times) S =\n      SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times S",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  (4 ≤ S.card ∧ Even S.card → 0 ≤ β) →\n    SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries\n        (SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times) S =\n      SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160633,7 +160633,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K n : ℕ} (π : Finpartition Finset.univ)\n  (B : ↥π.parts),\n  ¬Even (↑B).card →\n    ∀ (ε : Mode → ℝ) (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then\n            (↑↑d).dysonAmplitude ε β g times\n          else 0) =\n        0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K n : ℕ} (π : Finpartition Finset.univ)\n  (B : ↥π.parts),\n  ¬Even (↑B).card →\n    ∀ (ε : Mode → ℝ) (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then\n            (↑↑d).dysonAmplitude ε β g times\n          else 0) =\n        0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160721,7 +160721,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ},\n  0 < E →\n    ∀ (ε : Mode → ℝ) (β μ : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n      (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ),\n      SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times Finset.univ =\n        PowerSeries.C (SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor μ labels times) *\n          SecondQuantization.Fermionic.connectedSourceDysonSeries (fun k => ε k - μ) β g labels times",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ},\n  0 < E →\n    ∀ (ε : Mode → ℝ) (β μ : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ),\n      SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times Finset.univ =\n        PowerSeries.C (SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor μ labels times) *\n          SecondQuantization.Fermionic.connectedSourceDysonSeries (fun k => ε k - μ) β g labels times",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160765,7 +160765,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  (4 ≤ S.card ∧ Even S.card → 0 ≤ β) →\n    SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S =\n      Finpartition.weightedPartitionSum\n        (fun x π => PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π))\n        (SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times) S",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  (4 ≤ S.card ∧ Even S.card → 0 ≤ β) →\n    SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S =\n      Finpartition.weightedPartitionSum\n        (fun x π => PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π))\n        (SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times) S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160806,7 +160806,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n      (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n      (S : Finset (Fin (2 * E))),\n      S ≠ ∅ →\n        ∀ (heven : Even S.card),\n          SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S *\n              (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ)\n                  β\n                  (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                    SecondQuantization.Fermionic.annihilate\n                    SecondQuantization.Common.NumberConservingVertexLabel.localLeg g)).normalizeByConstantCoeff =\n            SecondQuantization.Fermionic.sourceVertexDysonSeries ε β μ g (Finset.restrictEvenOrder labels S heven)\n              (Finset.restrictEvenOrder times S heven)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n      (S : Finset (Fin (2 * E))),\n      S ≠ ∅ →\n        ∀ (heven : Even S.card),\n          SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S *\n              (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ)\n                  β\n                  (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                    SecondQuantization.Fermionic.annihilate\n                    SecondQuantization.Common.NumberConservingVertexLabel.localLeg g)).normalizeByConstantCoeff =\n            SecondQuantization.Fermionic.sourceVertexDysonSeries ε β μ g (Finset.restrictEvenOrder labels S heven)\n              (Finset.restrictEvenOrder times S heven)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160846,7 +160846,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  (4 ≤ S.card ∧ Even S.card → 0 ≤ β) →\n    SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries\n        (SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g labels times) S =\n      SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times S",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  (S : Finset (Fin (2 * E))),\n  (4 ≤ S.card ∧ Even S.card → 0 ≤ β) →\n    SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries\n        (SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g labels times) S =\n      SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -161328,7 +161328,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.finiteGibbsExpectation_sequenceInteractionPicture_eq_sum_pairingOn",
-      "SecondQuantization.Fermionic.sum_fixedQuarticWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation"
+      "SecondQuantization.Fermionic.sum_fixedWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation"
     ],
     "dependencies": [
       "Complex.one_add_exp_ofReal_ne_zero",
@@ -161340,7 +161340,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.finiteGibbsExpectation_sequenceInteractionPicture_eq_sum_pairingOn",
-      "SecondQuantization.Fermionic.sum_fixedQuarticWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation"
+      "SecondQuantization.Fermionic.sum_fixedWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -162501,7 +162501,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ),\n  intervalIntegral.MeasurableLocallyBounded fun σ =>\n    (-1) ^ n *\n      ∑ q,\n        (∏ i, g (q i)) *\n          (SecondQuantization.Common.finiteGibbsExpectation\n              (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ) β)\n            (SecondQuantization.Fermionic.sourceVertexProduct ε externalLabel externalTime q σ)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ),\n  intervalIntegral.MeasurableLocallyBounded fun σ =>\n    (-1) ^ n *\n      ∑ q,\n        (∏ i, g (q i)) *\n          (SecondQuantization.Common.finiteGibbsExpectation\n              (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ) β)\n            (SecondQuantization.Fermionic.sourceVertexProduct ε externalLabel externalTime q σ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163619,7 +163619,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ) (n : ℕ),\n  SecondQuantization.Fermionic.sourceVertexDysonCoefficient ε β μ g externalLabel externalTime n =\n    SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime *\n      SecondQuantization.Fermionic.sourceVertexDysonCoefficient (fun k => ε k - μ) β 0 g externalLabel externalTime n",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ) (n : ℕ),\n  SecondQuantization.Fermionic.sourceVertexDysonCoefficient ε β μ g externalLabel externalTime n =\n    SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime *\n      SecondQuantization.Fermionic.sourceVertexDysonCoefficient (fun k => ε k - μ) β 0 g externalLabel externalTime n",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163640,7 +163640,7 @@
     "dependents": [
       "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_eq_shiftedDispersion",
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
-      "SecondQuantization.Fermionic.sourceVertexDysonSeries_eq_shiftedDispersion",
+      "SecondQuantization.Fermionic.sourceVertexDysonSeries_eq_shiftedSourceDysonSeries",
       "SecondQuantization.Fermionic.twoPointDysonCoefficient_eq_shiftedDispersion"
     ],
     "dependencies": [
@@ -163653,7 +163653,7 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_eq_shiftedDispersion",
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
-      "SecondQuantization.Fermionic.sourceVertexDysonSeries_eq_shiftedDispersion",
+      "SecondQuantization.Fermionic.sourceVertexDysonSeries_eq_shiftedSourceDysonSeries",
       "SecondQuantization.Fermionic.twoPointDysonCoefficient_eq_shiftedDispersion"
     ],
     "compiledConsumerCount": 4,
@@ -163671,7 +163671,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ) (n : ℕ),\n  SecondQuantization.Fermionic.sourceVertexDysonCoefficient ε β 0 g externalLabel externalTime n =\n    SecondQuantization.Fermionic.sourceDysonCoefficient ε β g externalLabel externalTime n",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ) (n : ℕ),\n  SecondQuantization.Fermionic.sourceVertexDysonCoefficient ε β 0 g externalLabel externalTime n =\n    SecondQuantization.Fermionic.sourceDysonCoefficient ε β g externalLabel externalTime n",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163690,7 +163690,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.sourceVertexDysonSeries_eq_sourceDysonSeries"
+      "SecondQuantization.Fermionic.sourceVertexDysonSeries_eq_shiftedSourceDysonSeries"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
@@ -163702,7 +163702,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.sourceVertexDysonSeries_eq_sourceDysonSeries"
+      "SecondQuantization.Fermionic.sourceVertexDysonSeries_eq_shiftedSourceDysonSeries"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -163772,7 +163772,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ),\n  SecondQuantization.Fermionic.sourceVertexDysonSeries ε β μ g externalLabel externalTime =\n    PowerSeries.C\n        (SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime) *\n      SecondQuantization.Fermionic.sourceVertexDysonSeries (fun k => ε k - μ) β 0 g externalLabel externalTime",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ),\n  SecondQuantization.Fermionic.sourceVertexDysonSeries ε β μ g externalLabel externalTime =\n    PowerSeries.C\n        (SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime) *\n      SecondQuantization.Fermionic.sourceDysonSeries (fun k => ε k - μ) β g externalLabel externalTime",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163784,17 +163784,18 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.sourceVertexDysonSeries_eq_shiftedDispersion",
+    "name": "SecondQuantization.Fermionic.sourceVertexDysonSeries_eq_shiftedSourceDysonSeries",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients",
     "externalAxioms": [],
-    "docString": "Series-level physical-H transport at arbitrary chemical potential.",
+    "docString": "The explicit-μ physical-H series equals the Wick-diagram series at shifted\ndispersion, with the external-field chemical-potential scalar.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_eq_shiftedDispersion"
+      "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_eq_shiftedDispersion",
+      "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_eq_sourceDysonCoefficient"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -163816,7 +163817,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n      (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ),\n      SecondQuantization.Fermionic.sourceVertexDysonSeries ε β μ g externalLabel externalTime =\n        PowerSeries.C\n              (SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime) *\n            SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries (fun k => ε k - μ) β g externalLabel externalTime *\n          (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ) β\n              (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                g)).normalizeByConstantCoeff",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ),\n      SecondQuantization.Fermionic.sourceVertexDysonSeries ε β μ g externalLabel externalTime =\n        PowerSeries.C\n              (SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime) *\n            SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries (fun k => ε k - μ) β g externalLabel externalTime *\n          (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ) β\n              (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                g)).normalizeByConstantCoeff",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163842,8 +163843,7 @@
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.sourceDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries",
-      "SecondQuantization.Fermionic.sourceVertexDysonSeries_eq_shiftedDispersion",
-      "SecondQuantization.Fermionic.sourceVertexDysonSeries_eq_sourceDysonSeries"
+      "SecondQuantization.Fermionic.sourceVertexDysonSeries_eq_shiftedSourceDysonSeries"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -163868,51 +163868,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ),\n  SecondQuantization.Fermionic.sourceVertexDysonSeries ε β 0 g externalLabel externalTime =\n    SecondQuantization.Fermionic.sourceDysonSeries ε β g externalLabel externalTime",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.sourceVertexDysonSeries_eq_sourceDysonSeries",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients",
-    "externalAxioms": [],
-    "docString": "At μ = 0, the interaction-picture vertex Dyson formal series is the already-proved\ndiagrammatic external-insertion series.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries"
-    ],
-    "dependencies": [
-      "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_eq_sourceDysonCoefficient"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {E n : ℕ} (ε : Mode → ℝ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n  (q : Fin n → SecondQuantization.Common.NumberConservingVertexLabel Mode 2) (σ : Fin n → ℝ),\n  SecondQuantization.Fermionic.sourceVertexProduct ε externalLabel externalTime q σ =\n    SecondQuantization.Fermionic.sourceOrderSign externalTime •\n      (List.ofFn fun p =>\n          SecondQuantization.Fermionic.timedFieldOperator ε\n            (SecondQuantization.Common.timeOrderedFields externalLabel externalTime q σ p)).prod",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {r E n : ℕ} (ε : Mode → ℝ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n  (q : Fin n → SecondQuantization.Common.NumberConservingVertexLabel Mode r) (σ : Fin n → ℝ),\n  SecondQuantization.Fermionic.sourceVertexProduct ε externalLabel externalTime q σ =\n    SecondQuantization.Fermionic.sourceOrderSign externalTime •\n      (List.ofFn fun p =>\n          SecondQuantization.Fermionic.timedFieldOperator ε\n            (SecondQuantization.Common.timeOrderedFields externalLabel externalTime q σ p)).prod",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -164347,7 +164303,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  ∑ d, (↑d).fixedTimeAmplitude ε β g externalTime σ =\n    SecondQuantization.Fermionic.sourceOrderSign externalTime *\n      ∑ q,\n        (∏ i, g (q i)) *\n          (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy ε) β)\n            (List.ofFn fun p =>\n                SecondQuantization.Fermionic.timedFieldOperator ε\n                  (SecondQuantization.Common.timeOrderedFields externalLabel externalTime q σ p)).prod",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  ∑ d, (↑d).fixedTimeAmplitude ε β g externalTime σ =\n    SecondQuantization.Fermionic.sourceOrderSign externalTime *\n      ∑ q,\n        (∏ i, g (q i)) *\n          (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy ε) β)\n            (List.ofFn fun p =>\n                SecondQuantization.Fermionic.timedFieldOperator ε\n                  (SecondQuantization.Common.timeOrderedFields externalLabel externalTime q σ p)).prod",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -164359,7 +164315,7 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.sum_fixedQuarticWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation",
+    "name": "SecondQuantization.Fermionic.sum_fixedWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients",
     "externalAxioms": [],
     "docString": "The fixed-external Wick-diagram sum is the vertex-weighted zero-μ finite Gibbs\nexpectation of the mixed-time atomic operator product, with the fermionic\npermutation sign restoring the canonical external/interaction leg order.",
@@ -164505,7 +164461,7 @@
     "directWrapperOf": null,
     "dependents": [
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_preconnectedDyson_eq_connectedCoefficient",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_vacuumFreeFixedQuarticWickDiagram_partition",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_vacuumFreeFixedWickDiagram_partition",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.fixedSupportFiberSum_eq_cauchyFactor"
     ],
     "dependencies": [],
@@ -164513,7 +164469,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_preconnectedDyson_eq_connectedCoefficient",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_vacuumFreeFixedQuarticWickDiagram_partition",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_vacuumFreeFixedWickDiagram_partition",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.fixedSupportFiberSum_eq_cauchyFactor"
     ],
     "compiledConsumerCount": 3,
@@ -165443,7 +165399,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (labels : Fin 2 → SecondQuantization.Common.FieldLabel Mode) (times : Fin 2 → ℝ),\n  SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries ε β g labels times =\n    SecondQuantization.Fermionic.connectedSourceDysonSeries ε β g labels times",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin 2 → SecondQuantization.Common.FieldLabel Mode) (times : Fin 2 → ℝ),\n  SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries ε β g labels times =\n    SecondQuantization.Fermionic.connectedSourceDysonSeries ε β g labels times",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -165491,7 +165447,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries ε β g labels times =\n        ∑ π,\n          if heven : ∀ (B : ↥π.parts), Even (↑B).card then\n            PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π) *\n              ∏ B,\n                SecondQuantization.Fermionic.connectedSourceDysonSeries ε β g (Finset.restrictEvenOrder labels ↑B ⋯)\n                  (Finset.restrictEvenOrder times ↑B ⋯)\n          else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries ε β g labels times =\n        ∑ π,\n          if heven : ∀ (B : ↥π.parts), Even (↑B).card then\n            PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π) *\n              ∏ B,\n                SecondQuantization.Fermionic.connectedSourceDysonSeries ε β g (Finset.restrictEvenOrder labels ↑B ⋯)\n                  (Finset.restrictEvenOrder times ↑B ⋯)\n          else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -189835,7 +189791,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  (-1) ^ n *\n      ∑ q,\n        (∏ i, g (q i)) *\n          (SecondQuantization.Common.finiteGibbsExpectation\n              (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ) β)\n            (SecondQuantization.Fermionic.sourceVertexProduct ε externalLabel externalTime q σ) =\n    SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime *\n      ∑ d, (↑d).dysonFixedTimeAmplitude (fun k => ε k - μ) β g externalTime σ",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  (-1) ^ n *\n      ∑ q,\n        (∏ i, g (q i)) *\n          (SecondQuantization.Common.finiteGibbsExpectation\n              (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ) β)\n            (SecondQuantization.Fermionic.sourceVertexProduct ε externalLabel externalTime q σ) =\n    SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime *\n      ∑ d, (↑d).dysonFixedTimeAmplitude (fun k => ε k - μ) β g externalTime σ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -189861,7 +189817,7 @@
       "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_sign_mul",
       "SecondQuantization.Fermionic.sourceVertexProduct_eq_atomicProduct",
       "SecondQuantization.Fermionic.sourceVertexProduct_eq_shiftedDispersion",
-      "SecondQuantization.Fermionic.sum_fixedQuarticWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation"
+      "SecondQuantization.Fermionic.sum_fixedWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -189930,7 +189886,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks 2 (SecondQuantization.Common.FieldLabel Mode)\n        (SecondQuantization.Common.NumberConservingVertexLabel Mode 2) ((↑B).card / 2) n\n        (SecondQuantization.Common.ComponentAssembly.interactionBlock σ Finset.univ B)),\n  (∀ (B : ↥π.parts), (Combinatorics.VertexDiagram.Data.vertexGraph (F B)).Preconnected) →\n    ∀ (ε : Mode → ℝ) (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n      (externalTime : Fin (2 * E) → ℝ),\n      have d := SecondQuantization.Common.ComponentAssembly.assembleDiagram π heven σ Finset.univ F;\n      ∑ order, d.orderedDysonAmplitude ε β g externalTime order =\n        SecondQuantization.Fermionic.externalPartitionSourceSign π *\n          ∏ B,\n            ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                (Combinatorics.VertexDiagram.EvenBlocks.slotCongr\n                  (Combinatorics.standardSlotEquiv\n                    (SecondQuantization.Common.ComponentAssembly.interactionBlock σ Finset.univ B))\n                  (F B))\n                ε β g (Finset.restrictEvenOrder externalTime ↑B ⋯) order",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n        (SecondQuantization.Common.NumberConservingVertexLabel Mode r) ((↑B).card / 2) n\n        (SecondQuantization.Common.ComponentAssembly.interactionBlock σ Finset.univ B)),\n  (∀ (B : ↥π.parts), (Combinatorics.VertexDiagram.Data.vertexGraph (F B)).Preconnected) →\n    ∀ (ε : Mode → ℝ) (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (externalTime : Fin (2 * E) → ℝ),\n      have d := SecondQuantization.Common.ComponentAssembly.assembleDiagram π heven σ Finset.univ F;\n      ∑ order, d.orderedDysonAmplitude ε β g externalTime order =\n        SecondQuantization.Fermionic.externalPartitionSourceSign π *\n          ∏ B,\n            ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                (Combinatorics.VertexDiagram.EvenBlocks.slotCongr\n                  (Combinatorics.standardSlotEquiv\n                    (SecondQuantization.Common.ComponentAssembly.interactionBlock σ Finset.univ B))\n                  (F B))\n                ε β g (Finset.restrictEvenOrder externalTime ↑B ⋯) order",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -189988,7 +189944,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) (times : Fin (2 * E) → ℝ),\n      (∑ τ,\n          SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∑ F,\n              ∏ B,\n                if (↑(F B)).externalLabel = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  ∑ order,\n                    SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                      (Combinatorics.VertexDiagram.EvenBlocks.slotCongr\n                        (Combinatorics.standardSlotEquiv\n                          (SecondQuantization.Common.ComponentAssembly.interactionBlock τ Finset.univ B))\n                        ↑(F B))\n                      ε β g (Finset.restrictEvenOrder times ↑B ⋯) order\n                else 0) =\n        ↑n.factorial *\n          (SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∏ B,\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (times : Fin (2 * E) → ℝ),\n      (∑ τ,\n          SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∑ F,\n              ∏ B,\n                if (↑(F B)).externalLabel = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  ∑ order,\n                    SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                      (Combinatorics.VertexDiagram.EvenBlocks.slotCongr\n                        (Combinatorics.standardSlotEquiv\n                          (SecondQuantization.Common.ComponentAssembly.interactionBlock τ Finset.univ B))\n                        ↑(F B))\n                      ε β g (Finset.restrictEvenOrder times ↑B ⋯) order\n                else 0) =\n        ↑n.factorial *\n          (SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∏ B,\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -190033,7 +189989,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then\n            (↑↑d).dysonAmplitude ε β g times\n          else 0) =\n        SecondQuantization.Fermionic.externalPartitionSourceSign π *\n          (PowerSeries.coeff n)\n            (∏ B,\n              SecondQuantization.Fermionic.connectedSourceDysonSeries ε β g (Finset.restrictEvenOrder labels ↑B ⋯)\n                (Finset.restrictEvenOrder times ↑B ⋯))",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then\n            (↑↑d).dysonAmplitude ε β g times\n          else 0) =\n        SecondQuantization.Fermionic.externalPartitionSourceSign π *\n          (PowerSeries.coeff n)\n            (∏ B,\n              SecondQuantization.Fermionic.connectedSourceDysonSeries ε β g (Finset.restrictEvenOrder labels ↑B ⋯)\n                (Finset.restrictEvenOrder times ↑B ⋯))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -190078,7 +190034,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then\n            (↑↑d).dysonAmplitude ε β g times\n          else 0) =\n        ∑ size ∈ Finset.univ.piAntidiag n,\n          SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∏ B,\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then\n            (↑↑d).dysonAmplitude ε β g times\n          else 0) =\n        ∑ size ∈ Finset.univ.piAntidiag n,\n          SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∏ B,\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -190105,7 +190061,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial_mul_signedProduct",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_vacuumFreeFixedQuarticWickDiagram_partition"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_vacuumFreeFixedWickDiagram_partition"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -190127,7 +190083,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K n : ℕ} (π : Finpartition Finset.univ)\n  (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then\n            ∑ order, (↑↑d).orderedDysonAmplitude ε β g times order\n          else 0) =\n        ↑n.factorial *\n          ∑ d,\n            if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then\n              (↑↑d).dysonAmplitude ε β g times\n            else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K n : ℕ} (π : Finpartition Finset.univ)\n  (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then\n            ∑ order, (↑↑d).orderedDysonAmplitude ε β g times order\n          else 0) =\n        ↑n.factorial *\n          ∑ d,\n            if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then\n              (↑↑d).dysonAmplitude ε β g times\n            else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -190150,7 +190106,7 @@
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_vacuumFreeFixedQuarticWickDiagram_partition"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_vacuumFreeFixedWickDiagram_partition"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -190172,7 +190128,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {p q n : ℕ} {S T : Finset (Fin n)}\n  (d₁ :\n    Combinatorics.VertexDiagram.EvenBlocks 2 (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode 2) p n S)\n  (d₂ :\n    Combinatorics.VertexDiagram.EvenBlocks 2 (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode 2) q n T)\n  (t₁ : Fin (2 * p) → ℝ) (t₂ : Fin (2 * q) → ℝ) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) (hp : p = q) (hST : S = T),\n  (∀ (i : Fin (2 * q)), d₁.externalLabel ((finCongr ⋯).symm i) = d₂.externalLabel i) →\n    (∀ (v : ↥T), d₁.vertexLabel ⟨↑v, ⋯⟩ = d₂.vertexLabel v) →\n      Combinatorics.PairingOn.transport d₁.pairing (finCongr ⋯).symm = d₂.pairing →\n        (∀ (i : Fin (2 * q)), t₁ ((finCongr ⋯).symm i) = t₂ i) →\n          ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                (Combinatorics.VertexDiagram.EvenBlocks.slotCongr (Combinatorics.standardSlotEquiv S) d₁) ε β g t₁\n                order =\n            ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                (Combinatorics.VertexDiagram.EvenBlocks.slotCongr (Combinatorics.standardSlotEquiv T) d₂) ε β g t₂ order",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r p q n : ℕ} {S T : Finset (Fin n)}\n  (d₁ :\n    Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode r) p n S)\n  (d₂ :\n    Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode r) q n T)\n  (t₁ : Fin (2 * p) → ℝ) (t₂ : Fin (2 * q) → ℝ) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (hp : p = q) (hST : S = T),\n  (∀ (i : Fin (2 * q)), d₁.externalLabel ((finCongr ⋯).symm i) = d₂.externalLabel i) →\n    (∀ (v : ↥T), d₁.vertexLabel ⟨↑v, ⋯⟩ = d₂.vertexLabel v) →\n      Combinatorics.PairingOn.transport d₁.pairing (finCongr ⋯).symm = d₂.pairing →\n        (∀ (i : Fin (2 * q)), t₁ ((finCongr ⋯).symm i) = t₂ i) →\n          ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                (Combinatorics.VertexDiagram.EvenBlocks.slotCongr (Combinatorics.standardSlotEquiv S) d₁) ε β g t₁\n                order =\n            ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                (Combinatorics.VertexDiagram.EvenBlocks.slotCongr (Combinatorics.standardSlotEquiv T) d₂) ε β g t₂ order",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -190217,7 +190173,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K n : ℕ},\n  0 < K →\n    ∀ (ε : Mode → ℝ) (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = labels then (↑d).dysonAmplitude ε β g times\n          else 0) =\n        SecondQuantization.Fermionic.connectedSourceDysonCoefficient ε β g labels times n",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K n : ℕ},\n  0 < K →\n    ∀ (ε : Mode → ℝ) (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = labels then (↑d).dysonAmplitude ε β g times\n          else 0) =\n        SecondQuantization.Fermionic.connectedSourceDysonCoefficient ε β g labels times n",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -190262,7 +190218,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K n : ℕ} {M : Type u_2}\n  [inst_2 : AddCommMonoid M] (π : Finpartition Finset.univ)\n  (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode)\n  (weight : SecondQuantization.Fermionic.WickDiagram Mode 2 K n → M),\n  (∑ d,\n      if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then weight ↑↑d\n      else 0) =\n    ∑ d, if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑↑d = labels then weight ↑↑d else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K n : ℕ} {M : Type u_2}\n  [inst_2 : AddCommMonoid M] (π : Finpartition Finset.univ)\n  (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode)\n  (weight : SecondQuantization.Fermionic.WickDiagram Mode r K n → M),\n  (∑ d,\n      if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then weight ↑↑d\n      else 0) =\n    ∑ d, if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑↑d = labels then weight ↑↑d else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -190274,7 +190230,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_vacuumFreeFixedQuarticWickDiagram_partition",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_vacuumFreeFixedWickDiagram_partition",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization",
     "externalAxioms": [],
     "docString": "Transfer the external-label restriction to the weight and sum over the\nvacuum-free diagrams in the specified external-partition fiber.",
@@ -190354,7 +190310,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n      (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n      (S : Finset (Fin (2 * E))),\n      S ≠ ∅ →\n        Even S.card →\n          SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S =\n            SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries ε β g labels times S",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n      (S : Finset (Fin (2 * E))),\n      S ≠ ∅ →\n        Even S.card →\n          SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S =\n            SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries ε β g labels times S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
