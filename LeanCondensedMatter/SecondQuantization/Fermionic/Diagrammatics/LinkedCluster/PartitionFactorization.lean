@@ -176,7 +176,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
           else 0) =
       (n.factorial : ℂ) * (externalPartitionSourceSign π *
         ∏ B : π.parts,
-          ∑ d : {d : WickDiagram Mode
+          ∑ d : {d : WickDiagram Mode 2
               ((B : Finset (Fin (2 * E))).card / 2) (size B) //
               d.vertexGraph.Preconnected},
             if d.1.externalLabel =
@@ -345,7 +345,7 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
       ∑ size ∈ (Finset.univ : Finset π.parts).piAntidiag n,
         externalPartitionSourceSign π *
           ∏ B : π.parts,
-            ∑ d : {d : WickDiagram Mode
+            ∑ d : {d : WickDiagram Mode 2
                 ((B : Finset (Fin (2 * K))).card / 2) (size B) //
                 d.vertexGraph.Preconnected},
               if d.1.externalLabel =
