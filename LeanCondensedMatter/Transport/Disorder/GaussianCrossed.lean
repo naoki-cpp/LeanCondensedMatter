@@ -155,7 +155,8 @@ theorem average_fourth_impurityTraceWord_eq_noncrossing_add_crossed
   change ens.average (fun ω => ∑ a, ∑ b, ∑ c, ∑ d,
     ((u ω a : ℂ) * u ω b * u ω c * u ω d) * W a b c d) = _
   rw [hpull]
-  simp only [map_sum, haverage, Finset.sum_add_distrib, hcross, hsum, hcollapse] <;> rfl
+  simp only [map_sum, haverage, Finset.sum_add_distrib, hcross, hsum, hcollapse]
+  rfl
 
 /-- The four-matrix trace is bilinear in the two current insertions.
 Rotating these two source currents by opposite plane-vector axes produces a
