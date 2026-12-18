@@ -163,6 +163,7 @@ theorem mem_completedNumberOperatorDomain_iff_create_mem_completedAnnihilateDoma
       rw [Common.mem_completedDiagonalDomain_iff]
       convert lp.memℓp (completedAnnihilate i ⟨completedCreate i ⟨ψ, hψ⟩, hout⟩) using 1
       exact (funext (annihilate_create_apply i ψ hψ hout)).symm
+    change ψ ∈ Common.completedDiagonalDomain (fun n : Occupation Mode => (n i : ℂ))
     simpa only [add_neg_cancel_right] using
       Common.mem_completedDiagonalDomain_add_const
         (fun n : Occupation Mode => (n i : ℂ) + 1) (-1) hplus
