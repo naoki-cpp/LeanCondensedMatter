@@ -218,10 +218,17 @@ theorem two_two_site_pairings_eq_bornDyson_terms_with_residuals
     rw [hfirst, mul_sub, sub_mul]
     abel
   have hadd (x y : InPlaneCoefficientVector) : J (x + y) = J x + J y := by
-    fin_cases source <;> simp only [J, Matrix.transpose_apply, inPlaneCurrentOperator,
-      inPlaneIsotropicMatrix_apply_x_x, inPlaneIsotropicMatrix_apply_y_x,
-      inPlaneIsotropicMatrix_apply_x_y, inPlaneIsotropicMatrix_apply_y_y,
-      Pi.add_apply, neg_add_rev, add_smul] <;> abel
+    let jx := currentOperator 0 e v
+    let jy := currentOperator 1 e v
+    fin_cases source
+    · change (x 0 + y 0) • jx + (x 1 + y 1) • jy =
+        (x 0 • jx + x 1 • jy) + (y 0 • jx + y 1 • jy)
+      simp only [add_smul]
+      abel
+    · change (-(x 1 + y 1)) • jx + (x 0 + y 0) • jy =
+        ((-x 1) • jx + x 0 • jy) + ((-y 1) • jx + y 0 • jy)
+      simp only [neg_add_rev, add_smul]
+      abel
   have hb : J b = Y := by
     fin_cases source <;>
       simp [J, b, Y, Matrix.transpose_apply, inPlaneLadderBareXSource, inPlaneCoefficientVector,
