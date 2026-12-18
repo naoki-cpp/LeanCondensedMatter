@@ -142,8 +142,11 @@ noncomputable def firstDysonInsertionOfRegulator (energy regulator : ℝ) (ω : 
 /-- Only the mean of the linear term vanishes under centering. -/
 theorem average_firstDysonInsertion_eq_zero (energy regulator : ℝ) (hcentered : ensemble.IsCentered) :
     ensemble.average (ensemble.firstDysonInsertionOfRegulator energy regulator) = 0 := by
-  have hmean : ensemble.average (fun ω => (ensemble.impurityPotential ω).1) = 0 := hcentered
-  simp only [firstDysonInsertionOfRegulator, ensemble.average_sandwich, hmean, mul_zero, zero_mul]
+  let G₀ := ensemble.freeGreenOfRegulator energy regulator
+  let V := fun ω => (ensemble.impurityPotential ω).1
+  have h : ensemble.average (ensemble.firstDysonInsertionOfRegulator energy regulator) =
+      G₀ * ensemble.average V * G₀ := ensemble.average_sandwich G₀ G₀ V
+  rw [h, show ensemble.average V = 0 from hcentered, mul_zero, zero_mul]
 
 /-- Configuration-wise Dyson remainder about the clean propagator, before centering. -/
 theorem norm_configurationGreen_sub_firstDyson_sub_free_le
