@@ -186,41 +186,33 @@ source-normalized finite-time response is the upper boundary minus the
 phase derivative times the displacement transform. The equal-time contact
 cancels the lower integration-by-parts boundary exactly. -/
 theorem finiteTimeAdiabaticResponse_of_displacement
-    (channel : ResponseChannel H) (system : BoundedFreeSystem H)
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (system : BoundedFreeSystem H) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hstationary : IsStationary (freePropagatorGroup system) expectation)
-    (D : H →L[ℂ] H)
-    (hJ : channel.measured =
-      (Complex.I / (system.hbar : ℂ)) • ⁅system.hamiltonian.1, D⁆)
-    (hC : channel.observableVariation =
-      (Complex.I / (system.hbar : ℂ)) • ⁅-channel.source, D⁆)
-    (ω η : ℝ) {T : ℝ} (hT : 0 ≤ T) :
+    (D B : H →L[ℂ] H) (ω η : ℝ) {T : ℝ} (hT : 0 ≤ T) :
     let K := fun τ => commutatorSusceptibility (freePropagatorGroup system)
-      system.hbar expectation D channel.source τ 0
-    channel.finiteTimeAdiabaticResponse (freePropagatorGroup system)
-      system.hbar expectation ω η T =
+      system.hbar expectation D B τ 0
+    (ofDisplacement system.hbar system.hamiltonian.1 D B 1).finiteTimeAdiabaticResponse
+      (freePropagatorGroup system) system.hbar expectation ω η T =
       adiabaticFrequencyPhase ω η T * K T -
         (Complex.I * (ω : ℂ) - (η : ℂ)) *
           finiteTimeAdiabaticTransform K ω η T := by
   let U := freePropagatorGroup system
-  let K := fun τ => commutatorSusceptibility U system.hbar expectation D channel.source τ 0
-  let K' := fun τ => commutatorSusceptibility U system.hbar expectation
-    channel.measured channel.source τ 0
-  have hK (t : ℝ) : HasDerivAt K (K' t) t := by
-    dsimp only [K, K']
-    rw [hJ]
-    exact hasDerivAt_commutatorSusceptibility_lag system expectation D channel.source t
+  let channel := ofDisplacement system.hbar system.hamiltonian.1 D B 1
+  let K := fun τ => commutatorSusceptibility U system.hbar expectation D B τ 0
+  let K' := fun τ => commutatorSusceptibility U system.hbar expectation channel.measured B τ 0
+  have hK (t : ℝ) : HasDerivAt K (K' t) t :=
+    hasDerivAt_commutatorSusceptibility_lag system expectation D B t
   have hK' : Continuous K' :=
     continuous_commutatorSusceptibility_timeDifference U system.hbar expectation
-      channel.measured channel.source (continuous_heisenbergEvolution system channel.measured)
+      channel.measured B (continuous_heisenbergEvolution system channel.measured)
   have hcontact : expectation channel.observableVariation = K 0 := by
     have heq := retardedSusceptibility_sameTime_eq_commutatorVariation U system.hbar
-      expectation D channel.source 1 0
-    rw [one_smul, one_mul, heisenbergEvolution_zero,
-      retardedSusceptibility_eq_commutatorSusceptibility_of_le U system.hbar
-        expectation D channel.source (le_refl (0 : ℝ))] at heq
-    rw [hC]
-    exact heq
+      expectation D B 1 0
+    simpa only [channel, ofDisplacement, Complex.ofReal_one, one_smul, one_mul,
+      ConservationLaw.heisenbergDerivation_apply, ConservationLaw.heisenbergScale,
+      heisenbergEvolution_zero, retardedSusceptibility_eq_commutatorSusceptibility_of_le U
+        system.hbar expectation D B (le_refl (0 : ℝ))] using heq
+  change channel.finiteTimeAdiabaticResponse U system.hbar expectation ω η T = _
   rw [channel.finiteTimeAdiabaticResponse_eq_stationaryLag U system.hbar
     expectation hstationary ω η hT, hcontact]
   exact finiteTimeAdiabaticTransform_derivative_add_initial K K' ω η T

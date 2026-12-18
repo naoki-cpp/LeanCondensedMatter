@@ -536,6 +536,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Eqs. (11), (12), (14) relate bare current to the negative source derivative of the Hamiltonian and contact response to its second derivative. This fixes the relative signs.
   - **Scope and assumptions:** A general parameter-dependent Hamiltonian is not automatically electromagnetic minimal coupling; the source convention must be specified.
 
+- **H. B. G. Casimir.** [On Onsager's Principle of Microscopic Reversibility](https://doi.org/10.1103/RevModPhys.17.343). *Reviews of Modern Physics* **17**, 343–350 (1945).
+  - **Basis and significance:** §2(b), Eqs. (8), (10), (12), and the paragraph following (12) distinguish equal and opposite time-reversal parity and reverse the magnetic field. The final page separates even symmetric and odd antisymmetric parts of the resistance tensor.
+  - **Scope and assumptions:** The fluctuation and steady transport arguments are not a bounded quantum response-channel proof. The force/displacement theorem in [OnsagerCasimir](../LeanCondensedMatter/Transport/OnsagerCasimir.lean) independently uses a signed antiunitary relation for the stationary state and retains positive switching rate.
+
 - **Seemann, Ködderitzsch, Wimmer and Ebert.** [Symmetry-imposed shape of linear response tensors](https://arxiv.org/abs/1507.04947).
   - **Basis and significance:** Eqs. (3), (12), (37), (39) give transformation laws for response tensors, with each observable carrying its own representation. Selection rules follow from covariance.
   - **Scope and assumptions:** Eqs. (4), (13)–(22) treat antiunitary conjugation and slot exchange. The Kubo susceptibility here uses diagonal time-reversal parities and a stationary density; it does not require the full Gibbs correlation formula.

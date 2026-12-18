@@ -249,31 +249,23 @@ theorem infiniteTimeAdiabaticResponse_eq_of_displacement_boundary
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with T hT
   exact (hfinite T hT).symm
 
-attribute [local instance 100] LieRing.ofAssociativeRing
-
 /-- The full stationary response of a bounded displacement derivative, with
-its physical source contact, is minus the adiabatic exponent times the
-displacement susceptibility at positive switching rate. This is the
-infinite-observation-time limit, not the zero-rate or DC limit. -/
+the contact in `ofDisplacement`, is minus the adiabatic phase derivative times
+the displacement susceptibility at positive switching rate. This takes the
+observation time to infinity, not the switching rate or frequency to zero. -/
 theorem infiniteTimeAdiabaticResponse_of_displacement
-    (channel : ResponseChannel H) (system : BoundedFreeSystem H)
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (system : BoundedFreeSystem H) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hstationary : IsStationary (freePropagatorGroup system) expectation)
-    (D : H →L[ℂ] H)
-    (hJ : channel.measured =
-      (Complex.I / (system.hbar : ℂ)) • ⁅system.hamiltonian.1, D⁆)
-    (hC : channel.observableVariation =
-      (Complex.I / (system.hbar : ℂ)) • ⁅-channel.source, D⁆)
-    (ω η : ℝ) (hη : 0 < η) :
-    channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
-      system.hbar expectation ω η =
+    (D B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
+    (ofDisplacement system.hbar system.hamiltonian.1 D B 1).infiniteTimeAdiabaticResponse
+      (freePropagatorGroup system) system.hbar expectation ω η =
       -(Complex.I * (ω : ℂ) - (η : ℂ)) *
         adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system)
-          system.hbar expectation D channel.source ω η :=
-  channel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary system expectation
-    hstationary D ω η hη (fun T hT =>
-      channel.finiteTimeAdiabaticResponse_of_displacement system expectation
-        hstationary D hJ hC ω η (T := T) hT)
+          system.hbar expectation D B ω η :=
+  infiniteTimeAdiabaticResponse_eq_of_displacement_boundary
+    (ofDisplacement system.hbar system.hamiltonian.1 D B 1) system expectation
+      hstationary D ω η hη (fun T hT =>
+        finiteTimeAdiabaticResponse_of_displacement system expectation hstationary D B ω η (T := T) hT)
 
 end ResponseChannel
 
