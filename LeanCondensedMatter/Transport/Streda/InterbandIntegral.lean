@@ -84,8 +84,9 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentere
   dsimp only
   simp only [scalarSpectralDifferenceCoefficient_eq_lorentzian,
     scalarResolventCoefficient_spectralParameter,
-    show source + x - source = x by ring, spectralParameter, spectralParameterOfRegulator,
-    SpectralSide.regulator, SpectralSide.sign, K, F, D, gap,
+    show source + x - source = x by ring]
+  simp only [spectralParameter, spectralParameterOfRegulator, SpectralSide.regulator,
+    SpectralSide.sign, K, F, D, gap,
     one_mul, neg_one_mul, Lorentzian.spectralKernel, Complex.ofReal_div, Complex.ofReal_add,
     Complex.ofReal_pow, Complex.ofReal_neg]
   rw [show source + x - target = source - target + x by ring]
