@@ -196,7 +196,6 @@ The following current simp boundaries are Green:
 - `bandEnergy_lower`
 - `bandEnergy_upper`
 - `retardedAdvancedLadderCLM_apply`
-- `resummedLadderVertex_smul`
 - all current simp rules in `QuantumTheory/Occupation/ZeroTemperature`
 - all current simp rules in `QuantumTheory/Occupation/BandFilling`
 - `pauliGreenDenominatorOfRegulator_neg_momentum`
