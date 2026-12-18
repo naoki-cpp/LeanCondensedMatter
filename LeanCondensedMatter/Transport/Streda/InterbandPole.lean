@@ -56,6 +56,26 @@ noncomputable def scalarBastinBandPairContribution
   let d := scalarSpectralDifferenceCoefficient targetEnergy probeEnergy broadening
   r ^ 2 * d * forward - a ^ 2 * d * reverse
 
+/-- For nonzero resolvent width the ordered pair is continuous across the full
+real energy interval, including coincident source and target energies. -/
+theorem continuous_scalarBastinBandPairContribution_energy
+    (source target Γ : ℝ) (fwd rev : ℂ) (hΓ : Γ ≠ 0) :
+    Continuous (fun x => scalarBastinBandPairContribution source target x Γ fwd rev) := by
+  have hc (side : SpectralSide) (e : ℝ) :
+      Continuous (fun x : ℝ => scalarResolventCoefficient (spectralParameter side x Γ) e) := by
+    apply continuous_iff_continuousAt.mpr
+    intro x
+    apply continuousAt_scalarResolventCoefficient
+    · unfold spectralParameter spectralParameterOfRegulator
+      fun_prop
+    · exact continuousAt_const
+    · intro hz
+      exact side.regulator_ne_zero hΓ (by simpa using congrArg Complex.im hz)
+  unfold scalarBastinBandPairContribution scalarSpectralDifferenceCoefficient
+  exact ((((hc .retarded source).pow 2).mul
+        ((hc .retarded target).sub (hc .advanced target))).mul continuous_const).sub
+    ((((hc .advanced source).pow 2).mul ((hc .retarded target).sub (hc .advanced target))).mul continuous_const)
+
 /-- Pointwise retarded-minus-advanced spectral coefficient vanishes away from a
 real spectral pole. This is a scalar statement; taking a limit before energy integration
 does not represent the distributional Hall response. -/

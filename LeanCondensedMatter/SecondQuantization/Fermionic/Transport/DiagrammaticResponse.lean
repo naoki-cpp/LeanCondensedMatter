@@ -8,7 +8,7 @@ import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara
 import LeanCondensedMatter.QuantumTheory.Dynamics.Peierls
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation
-import LeanCondensedMatter.Transport.FiniteConductivityTable
+import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticResponse
 
 set_option linter.style.header false
 
@@ -302,6 +302,69 @@ theorem finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable
     finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hhbar.ne',
     Complex.ofReal_zero, mul_zero, zero_add, ← Complex.ofReal_mul,
     mul_div_cancel₀ _ hhbar.ne']
+
+
+/-- At zero quartic coupling the physical, real-frequency Peierls channel and
+the thermal diagram endpoint use the very same one-particle table. The hopping
+and both Fock and one-body Hamiltonians are identified in the chosen energy
+coordinates. The contact is the mixed Peierls variation, not a Ward assumption.
+Only positive switching is used; the assertion is not coefficientwise analytic
+continuation. -/
+theorem finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable
+    (vol : QuantumTheory.Transport.PositiveVolume)
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ))
+    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+    (ε : Mode → ℝ) (β μ q ω η : ℝ) (hη : 0 < η)
+    (one : BoundedFreeSystem (EuclideanSpace ℂ Mode))
+    (many : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
+    (hK : ∀ i, K (b i) = (ε i : ℂ) • b i)
+    (hOne : one.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv (b.repr.conjAlgEquiv ℂ K))
+    (hMany : many.hamiltonian.1 = AlgebraicFock.finiteHilbertDgamma b K)
+    (hh : many.hbar = one.hbar) :
+    QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential vol ω η
+      ((peierlsResponseChannel b geometry measured source K one.hbar q).infiniteTimeAdiabaticResponse
+        (freePropagatorGroup many) many.hbar (finiteGrandCanonicalGibbsDensityOperator ε β μ).toNormalizedFunctional ω η) =
+    QuantumTheory.Transport.finiteConductivityTableValue vol one.hbar ω η
+      (freePeierlsConductivityTable b geometry measured source K ε β μ q one.hbar) := by
+  let coord := b.repr.conjAlgEquiv ℂ
+  let U (X : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) := Common.finiteHilbertOperatorAlgEquiv (coord X)
+  let B := Common.finiteHilbertOrthonormalBasis (Config := Mode)
+  let J := LinearMap.oneParticleDirectionalCurrent geometry (one.hbar : ℂ) (q : ℂ) K
+  let C := oneParticleMixedDirectionalContact geometry one.hbar q K measured source
+  have ha (X : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (j : Mode) :
+      coord X (Common.basisState j) = b.repr (X (b j)) := by
+    change b.repr (X (b.repr.symm (Finsupp.single j 1))) = _
+    rw [b.repr_symm_single_one]
+  have hmat (X : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (i j : Mode) :
+      inner ℂ (B i) (U X (B j)) = b.repr (X (b j)) i := by
+    rw [show inner ℂ (B i) (U X (B j)) = Common.matrixCoeff (coord X) i j from
+      Common.inner_finiteHilbertOperator_basisState _ _ _]
+    exact congrArg (fun v : Mode →₀ ℂ => v i) (ha X j)
+  have hD (X : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
+      AlgebraicFock.finiteSecondQuantization (U X) = AlgebraicFock.finiteHilbertDgamma b X := by
+    rw [show U X = Common.finiteHilbertOperatorAlgEquiv (coord X) from rfl,
+      AlgebraicFock.finiteSecondQuantization_ofAlgebraic]
+    change AlgebraicFock.finiteHilbertDgamma Finsupp.basisSingleOne (coord X) = _
+    rw [finiteHilbertDgamma_eq_bilinearObservableInsertion_zero Finsupp.basisSingleOne _ ε,
+      finiteHilbertDgamma_eq_bilinearObservableInsertion_zero b _ ε]
+    congr 2
+    funext i j
+    exact congrArg (fun v : Mode →₀ ℂ => v i) (ha X j)
+  have hdiag (i : Mode) : one.hamiltonian.1 (B i) = (ε i : ℂ) • B i := by
+    rw [hOne, show B i = Common.finiteHilbertBasisState i from rfl, Common.finiteHilbertOperator_basisState]
+    change Common.finiteHilbertFockEquiv (coord K (Common.basisState i)) = _
+    rw [ha, hK, map_smul, b.repr_self, map_smul]
+    rfl
+  have h := finiteVolumeConductivity_finiteGrandCanonicalGibbs_eq_finiteTable vol one many
+    (hMany.trans (by rw [hOne]; exact (hD K).symm)) hh ε hdiag β μ
+    (U (J measured)) (U (J source)) (U C) ω η hη
+  simp only [hD] at h
+  convert h using 1
+  congr 1
+  exact congrArg₂ QuantumTheory.Transport.FiniteConductivityTable.mk
+    (by congr 1 <;> funext i j <;> exact (hmat _ _ _).symm)
+    (Finset.sum_congr rfl fun i _ => congrArg (· * _) (hmat C i i).symm)
 
 /-- At every coupling order, the Taylor coefficient of the finite quenched
 Peierls response is the weighted sum of the integrated connected diagram

@@ -123,7 +123,11 @@ Annotated reference list. One entry per source: full citation, what it is used f
     The ordered kernel in Eq. (5) also supplies the input to
     [`tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient`](../LeanCondensedMatter/Transport/Streda/LehmannLimit.lean):
     the entire finite-window limit for non-equal-energy pairs with continuous occupation.
-    This does not identify the equal-energy sector or give finite-regulator equivalence.
+    For the full ordinary trace, a sufficient extra condition is that the measured vertex
+    vanish within every equal-energy block. The quenched quadratic Fock comparison in
+    [`QuadraticResponse`](../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/QuadraticResponse.lean)
+    also requires cancellation of the sample's static response and supplied contact.
+    The switching rate and resolvent width tend to zero independently, not at fixed equal regulators.
   - **Current order:** In [arXiv:2005.04678v1, Eq. (7)](https://arxiv.org/pdf/2005.04678v1#page=2)
     the advanced pair reads `Tr[Y A′ X A − Y A X A′]`, the negative of the pair in Eq. (A10)
     above by trace cyclicity. The latter agrees with the residual of Eqs. (5)–(6) and the

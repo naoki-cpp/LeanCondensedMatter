@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Streda.TraceSpectral
 import LeanCondensedMatter.Transport.Streda.InterbandPole
 import LeanCondensedMatter.Transport.Streda.InterbandIntegral
 import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
@@ -101,6 +102,60 @@ theorem tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient
     field_simp [Real.pi_ne_zero, volume.volume_pos.ne']
   rw [hnorm] at hn
   exact hn
+
+/-- On the actual finite-dimensional Hamiltonian, a measured vertex with zero matrix
+blocks within each eigenspace makes the *entire* ordinary-trace Bastin integral
+interband. Sufficiency is important: equal Fermi occupations alone do not remove
+equal-energy terms from the Bastin integrand. No static response contact enters this
+one-particle trace. Compare the ordered vertices in Bonbien–Manchon, Eq. (5). -/
+theorem tendsto_regularizedTracedBastinEnergyIntegral_of_interband
+    {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [FiniteDimensional ℂ H] [Fintype ι]
+    (vol : PositiveVolume) (hbar lower upper radius : ℝ) (b : OrthonormalBasis ι ℂ H)
+    (K A B : H →L[ℂ] H) (ε : ι → ℝ) (f : ℝ → ℝ)
+    (hK : IsSelfAdjoint K) (he : ∀ i, K (b i) = (ε i : ℂ) • b i)
+    (hblock : ∀ i j, ε i = ε j → inner ℂ (b i) (A (b j)) = 0)
+    (hf : Continuous f) (hr : 0 < radius)
+    (hgap : ∀ i j, ε i ≠ ε j → 2 * radius < |ε i - ε j|)
+    (hl : ∀ i, lower ≤ ε i - radius) (hu : ∀ i, ε i + radius ≤ upper) :
+    Tendsto (fun Γ : ℝ => bastinStredaTraceConductivityPrefactor hbar / vol.volume *
+      (regularizedTracedBastinEnergyIntegral K A B Γ lower upper (fun E => (f E : ℂ))).re)
+      (nhdsWithin 0 (Set.Ioi 0))
+      (nhds (finiteLehmannDCSpectralCoefficient vol hbar
+        ⟨ε, fun i => f (ε i), fun i j => inner ℂ (b i) (A (b j)),
+          fun i j => inner ℂ (b i) (B (b j))⟩)) := by
+  classical
+  let T : FiniteLehmannTable ι := ⟨ε, fun i => f (ε i),
+    fun i j => inner ℂ (b i) (A (b j)), fun i j => inner ℂ (b i) (B (b j))⟩
+  apply (tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient
+    vol hbar lower upper radius T f (fun _ => rfl) hf hr hgap hl hu).congr'
+  filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)] with Γ hΓ
+  congr 1
+  rw [regularizedTracedBastinEnergyIntegral_eq_spectral b ε A B hK he _ _ _ _ hΓ]
+  let F (i j : ι) := T.matrixA i j * T.matrixB j i
+  let g (p : ι × ι) (E : ℝ) := (f E : ℂ) *
+    scalarBastinBandPairContribution (ε p.2) (ε p.1) E Γ (F p.1 p.2) (F p.2 p.1)
+  have hg (p : ι × ι) : Continuous (g p) := by
+    exact (Complex.continuous_ofReal.comp hf).mul
+      (continuous_scalarBastinBandPairContribution_energy _ _ _ _ _ hΓ.ne')
+  have htrace : regularizedBastinSpectralEnergyIntegral b ε A B Γ lower upper (fun E => (f E : ℂ)) =
+      ∑ p : ι × ι, ∫ E in lower..upper, g p E := by
+    rw [← intervalIntegral.integral_finsetSum (fun p _ => (hg p).intervalIntegrable _ _)]
+    apply intervalIntegral.integral_congr
+    intro E _
+    simp only [regularizedBastinSpectralTraceSum, Fintype.sum_prod_type, g, F, T,
+      scalarBastinBandPairContribution, scalarSpectralDifferenceCoefficient,
+      ← Finset.mul_sum, ← Finset.sum_sub_distrib]
+    congr 1
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    ring
+  rw [htrace, Complex.re_sum]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  by_cases h : ε p.1 = ε p.2
+  · simp [T, h, g, F, hblock _ _ h, hblock _ _ h.symm, scalarBastinBandPairContribution]
+  · simp only [T, h, if_false, g, F]
 
 end
 end QuantumTheory.Transport
