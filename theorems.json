@@ -5498,7 +5498,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.sign_relative_binarySplittings_eq_inversionCounts",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "dependencies": [
       "Combinatorics.finset_sum_offDiag_modEq_of_pair_add_modEq_of_order",
@@ -5511,7 +5511,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.sign_relative_binarySplittings_eq_inversionCounts",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -5765,7 +5765,7 @@
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_add_swap",
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet",
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
       "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.binaryBlockShuffle_orderedBlockInversionCount",
       "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.relativeBlockInversionCount_add_swap_mod_two"
     ],
@@ -5776,7 +5776,7 @@
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_add_swap",
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet",
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
       "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.binaryBlockShuffle_orderedBlockInversionCount",
       "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.relativeBlockInversionCount_add_swap_mod_two"
     ],
@@ -8958,7 +8958,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.crossingCount_eq_sum_orientedComponentCrossingCount",
@@ -8969,7 +8969,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -9421,7 +9421,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.BlochDeDominicis.ExpectationPairingRecursion.bloch_de_dominicis_orderIso",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude"
+      "SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.evaluation_pow_crossingCount_eq_of_partnerEquiv_strictMono",
@@ -9431,7 +9431,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.BlochDeDominicis.ExpectationPairingRecursion.bloch_de_dominicis_orderIso",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude"
+      "SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -9833,7 +9833,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.symmetrizedComponentCrossingCount_mod_two_eq_endpointInversionCount",
@@ -9842,7 +9842,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -10833,7 +10833,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.evaluation_eq_mul_prod_components"
@@ -10841,7 +10841,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -13968,7 +13968,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers",
@@ -13984,7 +13984,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -14117,7 +14117,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply",
@@ -14127,7 +14127,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -14163,7 +14163,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply"
@@ -14171,7 +14171,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -14345,7 +14345,7 @@
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_restrictComponent_partner",
       "Combinatorics.VertexDiagram.EvenBlocks.externalComponentPartition_block_card_even",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_block",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_singleton",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
@@ -14366,7 +14366,7 @@
       "Combinatorics.VertexDiagram.EvenBlocks.externalComponentPartition_block_card_even",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_block",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_singleton",
@@ -14580,7 +14580,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.QuarticWickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.WickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components"
     ],
     "dependencies": [
       "Combinatorics.sign_relative_equiv_trans",
@@ -14589,7 +14589,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.QuarticWickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.WickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -14761,7 +14761,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective"
+      "SecondQuantization.Fermionic.WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.ext",
@@ -14772,7 +14772,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective"
+      "SecondQuantization.Fermionic.WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -14854,7 +14854,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.VertexDiagram.EvenBlocks.vertexWeight_eq_prod_componentOrderedDiagram",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective",
+      "SecondQuantization.Fermionic.WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective",
       "SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal"
     ],
     "dependencies": [],
@@ -14862,7 +14862,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.VertexDiagram.EvenBlocks.vertexWeight_eq_prod_componentOrderedDiagram",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective",
+      "SecondQuantization.Fermionic.WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective",
       "SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal"
     ],
     "compiledConsumerCount": 3,
@@ -15088,7 +15088,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "dependencies": [
       "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_vertexWeight",
@@ -15097,7 +15097,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -15863,14 +15863,14 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.assembleFamilyOrderOfSize_slot",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals"
+      "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.assembleFamilyOrderOfSize_slot",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals"
+      "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -18650,7 +18650,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals"
+      "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.sum_integral_eq_mul_prod",
@@ -18660,7 +18660,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals"
+      "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -141405,7 +141405,7 @@
     "dependents": [
       "SecondQuantization.Common.legOrderPerm_sign_of_even_blocks",
       "SecondQuantization.Common.legOrderPerm_sign_twoPoint",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.QuarticWickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.WickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.sourceOrderSign_zero"
     ],
     "dependencies": [
@@ -141418,7 +141418,7 @@
     "compiledConsumers": [
       "SecondQuantization.Common.legOrderPerm_sign_of_even_blocks",
       "SecondQuantization.Common.legOrderPerm_sign_twoPoint",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.QuarticWickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.WickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.sourceOrderSign_zero"
     ],
     "compiledConsumerCount": 4,
@@ -143898,13 +143898,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals"
+      "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals"
+      "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -144481,7 +144481,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective"
+      "SecondQuantization.Fermionic.WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective"
     ],
     "dependencies": [
       "SecondQuantization.Common.timeOrderedLegEquiv_perm_slots",
@@ -144490,7 +144490,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective"
+      "SecondQuantization.Fermionic.WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -144526,7 +144526,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
+      "SecondQuantization.Fermionic.WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
     ],
     "dependencies": [
       "SecondQuantization.Common.ofFn_timeOrderedLegEquiv"
@@ -144534,7 +144534,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
+      "SecondQuantization.Fermionic.WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -149937,478 +149937,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ}\n  (d : SecondQuantization.Fermionic.QuarticWickDiagram Mode E n) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ)\n  (blockOrder :\n    ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n      Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n  d.dysonFixedTimeAmplitude ε β g externalTime σ =\n    SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder *\n      ∏ B,\n        SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude\n          (Combinatorics.VertexDiagram.EvenBlocks.componentOrderedDiagram d B) ε β g\n          (Combinatorics.VertexDiagram.EvenBlocks.componentExternalTime d externalTime B)\n          (Combinatorics.VertexDiagram.EvenBlocks.componentInteractionTime d σ B)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization",
-    "externalAxioms": [],
-    "docString": "The Dyson-signed fixed-time amplitude factors into the fixed external regrouping sign and the\nproduct of the standalone Dyson-signed component amplitudes.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_supported_mul_prod_vacuum",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals"
-    ],
-    "dependencies": [
-      "Combinatorics.VertexDiagram.EvenBlocks.vertexWeight_eq_prod_componentOrderedDiagram",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.QuarticWickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_supported_mul_prod_vacuum",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ}\n  (d : SecondQuantization.Fermionic.QuarticWickDiagram Mode E n) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ) (anchor : Fin (2 * E)),\n  (Combinatorics.VertexDiagram.Data.vertexGraph d).PairwiseReachable Sum.inl →\n    have A := (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPart (Sum.inl anchor);\n    have f := fun B =>\n      SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude\n        (Combinatorics.VertexDiagram.EvenBlocks.componentOrderedDiagram d B) ε β g\n        (Combinatorics.VertexDiagram.EvenBlocks.componentExternalTime d externalTime B)\n        (Combinatorics.VertexDiagram.EvenBlocks.componentInteractionTime d σ B);\n    d.dysonFixedTimeAmplitude ε β g externalTime σ =\n      f A * ((Combinatorics.VertexDiagram.Data.vertexGraph d).markedComponentParts Sum.inl)ᶜ.prod f",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization",
-    "externalAxioms": [],
-    "docString": "If all external vertices belong to a single component, the full Dyson\namplitude is its standalone amplitude times the standalone amplitudes of\nthe vacuum components. This holds at arbitrary time assignments, including\ncoincident times; no ordered chamber or injectivity assumption is needed.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_supported_mul_prod_vacuum",
-      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_one_of_allExternalVerticesConnected",
-      "SimpleGraph.pairwiseReachable_iff_markedComponentParts_eq_singleton"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ}\n  (d : SecondQuantization.Fermionic.QuarticWickDiagram Mode E n) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ), d.dysonFixedTimeAmplitude ε β g externalTime σ = (-1) ^ n * d.fixedTimeAmplitude ε β g externalTime σ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_sign_mul",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude",
-    "externalAxioms": [],
-    "docString": "A product of Dyson signs over interaction vertices is the usual order-`n` sign.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients.0.SecondQuantization.Fermionic.sourceVertexDysonIntegrand_eq_sum"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients.0.SecondQuantization.Fermionic.sourceVertexDysonIntegrand_eq_sum"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ}\n  (d : SecondQuantization.Fermionic.QuarticWickDiagram Mode E n) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ)\n  (blockOrder :\n    ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n      Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n  have f := fun B =>\n    SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude\n      (Combinatorics.VertexDiagram.EvenBlocks.componentOrderedDiagram d B) ε β g\n      (Combinatorics.VertexDiagram.EvenBlocks.componentExternalTime d externalTime B)\n      (Combinatorics.VertexDiagram.EvenBlocks.componentInteractionTime d σ B);\n  d.dysonFixedTimeAmplitude ε β g externalTime σ =\n    SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder *\n        ((Combinatorics.VertexDiagram.Data.vertexGraph d).markedComponentParts Sum.inl).prod f *\n      ((Combinatorics.VertexDiagram.Data.vertexGraph d).markedComponentParts Sum.inl)ᶜ.prod f",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_supported_mul_prod_vacuum",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization",
-    "externalAxioms": [],
-    "docString": "At arbitrary time assignments, split the connected-component amplitude product into\nexternally supported and vacuum components. The residual fermionic regrouping sign is\ndetermined entirely by the external sector, even when several components meet it.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum"
-    ],
-    "dependencies": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ}\n  (d : SecondQuantization.Fermionic.QuarticWickDiagram Mode E n) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) (externalTime : Fin (2 * E) → ℝ),\n  intervalIntegral.MeasurableLocallyBounded fun σ => d.dysonFixedTimeAmplitude ε β g externalTime σ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude",
-    "externalAxioms": [],
-    "docString": "The arbitrary-external fermionic Dyson fixed-time integrand is measurable\nand uniformly bounded on each finite interaction-time cube.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
-      "SecondQuantization.Fermionic.fixedSupportFiberSum_eq_cauchyFactor",
-      "SecondQuantization.Fermionic.measurableLocallyBounded_sourceVertexDysonIntegrand",
-      "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_eq_sourceDysonCoefficient"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.timeOrderedLegEquiv_eq_of_comparisons",
-      "SecondQuantization.Fermionic.continuous_grandCanonicalTimedFieldPairingEvaluation",
-      "intervalIntegral.measurableLocallyBounded_of_finite_continuous_signature",
-      "intervalIntegral.measurableSet_preimage_of_finite_comparisons"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
-      "SecondQuantization.Fermionic.fixedSupportFiberSum_eq_cauchyFactor",
-      "SecondQuantization.Fermionic.measurableLocallyBounded_sourceVertexDysonIntegrand",
-      "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_eq_sourceDysonCoefficient"
-    ],
-    "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {k : ℕ}\n  (x : Combinatorics.VertexDiagram.OrderedData (fun x => Fin 4) k) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) (σ : Fin k → ℝ),\n  StrictAnti σ →\n    (SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum x).dysonFixedTimeAmplitude ε β g Fin.elim0 σ =\n      SecondQuantization.Fermionic.orderedVacuumDysonIntegrand\n        SecondQuantization.Common.NumberConservingVertexLabel.localLeg ε β g x σ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation",
-    "externalAxioms": [],
-    "docString": "On the ordered time chamber, the usual oriented vacuum integrand is the\nzero-external specialization of the general fixed-time Dyson amplitude.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedQuarticVacuum_dysonAmplitude_eq_orderedContribution"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.evaluation_pow_crossingCount_transport_eq_of_strictMono",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_sign_mul",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedQuarticVacuumMixedPositionEquiv_strictMono",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedQuarticVacuum_pairingInMixedOrder",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedQuarticVacuum_vertexWeight",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.sourceOrderSign_zero"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedQuarticVacuum_dysonAmplitude_eq_orderedContribution"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ}\n  (d : SecondQuantization.Fermionic.QuarticWickDiagram Mode E n) (e : ↥Finset.univ ≃ ↥Finset.univ) (ε : Mode → ℝ)\n  (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) (externalTime : Fin (2 * E) → ℝ)\n      (order : Equiv.Perm (Fin n)),\n      d.orderedDysonAmplitude ε β g externalTime order =\n        SecondQuantization.Fermionic.QuarticWickDiagram.orderedDysonAmplitude\n          (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e d) ε β g externalTime\n          (Equiv.trans order (SecondQuantization.Common.interactionSlotPerm e))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.QuarticWickDiagram.orderedDysonAmplitude_slotCongr",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude",
-    "externalAxioms": [],
-    "docString": "The *integrated* physical Dyson contribution is invariant when\ninteraction-vertex slots are relabeled together with the global\ninteraction order.\n\nThe key input is exact equality of the **full** Dyson-signed Wick\namplitudes on injective-time assignments. On the ordered simplex,\ninjectivity follows from strict antitonicity almost everywhere; the\nstrict-chamber congruence already accounts for the lower-dimensional\ntime-collision set. Importantly, the order must be transported along\n`e`: the canonical-order integral need not be invariant under an\narbitrary permutation when the order is held fixed.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr"
-    ],
-    "dependencies": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective",
-      "intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ}\n  (d : SecondQuantization.Fermionic.QuarticWickDiagram Mode E n) (ε : Mode → ℝ) (β : ℝ) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ)\n  (blockOrder :\n    ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n      Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n  ↑↑(Equiv.Perm.sign (Combinatorics.VertexDiagram.EvenBlocks.relativeComponentShuffle d externalTime σ)) *\n      d.mixedPairingValue ε β externalTime σ =\n    SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder *\n      ∏ B,\n        SecondQuantization.Fermionic.QuarticWickDiagram.mixedPairingValue\n          (Combinatorics.VertexDiagram.EvenBlocks.componentOrderedDiagram d B) ε β\n          (Combinatorics.VertexDiagram.EvenBlocks.componentExternalTime d externalTime B)\n          (Combinatorics.VertexDiagram.EvenBlocks.componentInteractionTime d σ B)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization",
-    "externalAxioms": [],
-    "docString": "Multiplying the mixed pairing value by the sign that carries fixed component-leg order to\nmixed-time component-leg order leaves the fixed external-component sign times the component-local\nmixed pairing values. This is a pairing-level identity; it does not assert factorization of the\nfull fixed-time amplitude.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.QuarticWickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components"
-    ],
-    "dependencies": [
-      "Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add",
-      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_of_ne",
-      "Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter",
-      "Combinatorics.PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions",
-      "Combinatorics.PairingOn.pow_mul_evaluation_pow_crossingCount_eq_prod_components",
-      "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
-      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedPairEquiv_apply",
-      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedPositionShuffle_apply",
-      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
-      "SecondQuantization.Fermionic.timeOrderedPairValue_map"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.QuarticWickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ}\n  (d : SecondQuantization.Fermionic.QuarticWickDiagram Mode E n) (e : ↥Finset.univ ≃ ↥Finset.univ) (ε : Mode → ℝ)\n  (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  Function.Injective σ →\n    SecondQuantization.Fermionic.QuarticWickDiagram.fixedTimeAmplitude\n        (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e d) ε β g externalTime (σ ∘ fun v => ↑(e.symm ⟨v, ⋯⟩)) =\n      d.fixedTimeAmplitude ε β g externalTime σ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.QuarticWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude",
-    "externalAxioms": [],
-    "docString": "The complete fixed-time physical Wick diagram amplitude, including\nits fermionic ordering sign, interaction coupling product, and oriented\nfree-Gibbs pairing evaluation, is invariant under any permutation of\nquartic interaction vertices and their time/label assignments, provided\nthe interaction times are injective.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.orderedDysonAmplitude_slotCongr"
-    ],
-    "dependencies": [
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_vertexWeight",
-      "SecondQuantization.Common.timeOrderedFields_perm_slots"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.orderedDysonAmplitude_slotCongr"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ}\n  (d : SecondQuantization.Fermionic.QuarticWickDiagram Mode E n) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) (externalTime : Fin (2 * E) → ℝ)\n  (blockOrder :\n    ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n      Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n  ∑ order, d.orderedDysonAmplitude ε β g externalTime order =\n    SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder *\n      ∏ B,\n        ∑ order,\n          SecondQuantization.Fermionic.QuarticWickDiagram.orderedDysonAmplitude\n            (Combinatorics.VertexDiagram.EvenBlocks.componentOrderedDiagram d B) ε β g\n            (Combinatorics.VertexDiagram.EvenBlocks.componentExternalTime d externalTime B) order",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.QuarticWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization",
-    "externalAxioms": [],
-    "docString": "Integrate only the interaction vertices, summing over every order on that\nfinite support. The full selected-time integral factors into the ordinary\nordered Dyson amplitudes of the actual standardized connected components,\nwith the external source regrouping sign. No factorial normalization is included.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
-    ],
-    "dependencies": [
-      "Combinatorics.assembleFamilyOrderOfSize_symm_apply",
-      "Combinatorics.sum_order_orderedSimplexIntegral_eq_mul_prod_sum_familyOrders",
-      "SecondQuantization.Common.sum_interactionSector_card_eq",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
-      "intervalIntegral.MeasurableLocallyBounded.comp_finCoordinateSelection"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site]\n  (one : QuantumTheory.LinearResponse.BoundedFreeSystem (EuclideanSpace ℂ Site))\n  (many :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Common.FiniteHilbertFock (SecondQuantization.Fermionic.Occupation Site))),\n  ↑many.hamiltonian = SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization ↑one.hamiltonian →\n    many.hbar = one.hbar →\n      ∀ (ψ : ↑(Metric.sphere 0 1)) (A B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) (ω η : ℝ),\n        QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n            (QuantumTheory.LinearResponse.freePropagatorGroup many) many.hbar\n            (QuantumTheory.pure (SecondQuantization.Fermionic.Transport.oneParticleFockState ψ)).toNormalizedFunctional\n            (SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization A)\n            (SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization B) ω η =\n          QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n            (QuantumTheory.LinearResponse.freePropagatorGroup one) one.hbar\n            (QuantumTheory.pure ψ).toNormalizedFunctional A B ω η",
     "standardAxioms": [
       "Classical.choice",
@@ -154008,6 +153536,434 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ}\n  (d : SecondQuantization.Fermionic.WickDiagram Mode r E n) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ)\n  (blockOrder :\n    ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n      Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n  d.dysonFixedTimeAmplitude ε β g externalTime σ =\n    SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder *\n      ∏ B,\n        SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude\n          (Combinatorics.VertexDiagram.EvenBlocks.componentOrderedDiagram d B) ε β g\n          (Combinatorics.VertexDiagram.EvenBlocks.componentExternalTime d externalTime B)\n          (Combinatorics.VertexDiagram.EvenBlocks.componentInteractionTime d σ B)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization",
+    "externalAxioms": [],
+    "docString": "The Dyson-signed fixed-time amplitude factors into the fixed external regrouping sign and the\nproduct of the standalone Dyson-signed component amplitudes.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum",
+      "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals"
+    ],
+    "dependencies": [
+      "Combinatorics.VertexDiagram.EvenBlocks.vertexWeight_eq_prod_componentOrderedDiagram",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.WickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum",
+      "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ}\n  (d : SecondQuantization.Fermionic.WickDiagram Mode r E n) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ) (anchor : Fin (2 * E)),\n  (Combinatorics.VertexDiagram.Data.vertexGraph d).PairwiseReachable Sum.inl →\n    have A := (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPart (Sum.inl anchor);\n    have f := fun B =>\n      SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude\n        (Combinatorics.VertexDiagram.EvenBlocks.componentOrderedDiagram d B) ε β g\n        (Combinatorics.VertexDiagram.EvenBlocks.componentExternalTime d externalTime B)\n        (Combinatorics.VertexDiagram.EvenBlocks.componentInteractionTime d σ B);\n    d.dysonFixedTimeAmplitude ε β g externalTime σ =\n      f A * ((Combinatorics.VertexDiagram.Data.vertexGraph d).markedComponentParts Sum.inl)ᶜ.prod f",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization",
+    "externalAxioms": [],
+    "docString": "If all external vertices belong to a single component, the full Dyson\namplitude is its standalone amplitude times the standalone amplitudes of\nthe vacuum components. This holds at arbitrary time assignments, including\ncoincident times; no ordered chamber or injectivity assumption is needed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components",
+      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_one_of_allExternalVerticesConnected",
+      "SimpleGraph.pairwiseReachable_iff_markedComponentParts_eq_singleton"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ}\n  (d : SecondQuantization.Fermionic.WickDiagram Mode r E n) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ), d.dysonFixedTimeAmplitude ε β g externalTime σ = (-1) ^ n * d.fixedTimeAmplitude ε β g externalTime σ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_sign_mul",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude",
+    "externalAxioms": [],
+    "docString": "A product of Dyson signs over interaction vertices is the usual order-`n` sign.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients.0.SecondQuantization.Fermionic.sourceVertexDysonIntegrand_eq_sum"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients.0.SecondQuantization.Fermionic.sourceVertexDysonIntegrand_eq_sum"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ}\n  (d : SecondQuantization.Fermionic.WickDiagram Mode r E n) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (externalTime : Fin (2 * E) → ℝ),\n  intervalIntegral.MeasurableLocallyBounded fun σ => d.dysonFixedTimeAmplitude ε β g externalTime σ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude",
+    "externalAxioms": [],
+    "docString": "The arbitrary-external fermionic Dyson fixed-time integrand is measurable\nand uniformly bounded on each finite interaction-time cube.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
+      "SecondQuantization.Fermionic.fixedSupportFiberSum_eq_cauchyFactor",
+      "SecondQuantization.Fermionic.measurableLocallyBounded_sourceVertexDysonIntegrand",
+      "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_eq_sourceDysonCoefficient"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.timeOrderedLegEquiv_eq_of_comparisons",
+      "SecondQuantization.Fermionic.continuous_grandCanonicalTimedFieldPairingEvaluation",
+      "intervalIntegral.measurableLocallyBounded_of_finite_continuous_signature",
+      "intervalIntegral.measurableSet_preimage_of_finite_comparisons"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
+      "SecondQuantization.Fermionic.fixedSupportFiberSum_eq_cauchyFactor",
+      "SecondQuantization.Fermionic.measurableLocallyBounded_sourceVertexDysonIntegrand",
+      "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_eq_sourceDysonCoefficient"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {k : ℕ}\n  (x : Combinatorics.VertexDiagram.OrderedData (fun x => Fin 4) k) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) (σ : Fin k → ℝ),\n  StrictAnti σ →\n    (SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum x).dysonFixedTimeAmplitude ε β g Fin.elim0 σ =\n      SecondQuantization.Fermionic.orderedVacuumDysonIntegrand\n        SecondQuantization.Common.NumberConservingVertexLabel.localLeg ε β g x σ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation",
+    "externalAxioms": [],
+    "docString": "On the ordered time chamber, the usual oriented vacuum integrand is the\nzero-external specialization of the general fixed-time Dyson amplitude.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedQuarticVacuum_dysonAmplitude_eq_orderedContribution"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.evaluation_pow_crossingCount_transport_eq_of_strictMono",
+      "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_sign_mul",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedQuarticVacuumMixedPositionEquiv_strictMono",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedQuarticVacuum_pairingInMixedOrder",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedQuarticVacuum_vertexWeight",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.sourceOrderSign_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedQuarticVacuum_dysonAmplitude_eq_orderedContribution"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ}\n  (d : SecondQuantization.Fermionic.WickDiagram Mode r E n) (e : ↥Finset.univ ≃ ↥Finset.univ) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (externalTime : Fin (2 * E) → ℝ)\n      (order : Equiv.Perm (Fin n)),\n      d.orderedDysonAmplitude ε β g externalTime order =\n        SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n          (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e d) ε β g externalTime\n          (Equiv.trans order (SecondQuantization.Common.interactionSlotPerm e))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude_slotCongr",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude",
+    "externalAxioms": [],
+    "docString": "The *integrated* physical Dyson contribution is invariant when\ninteraction-vertex slots are relabeled together with the global\ninteraction order.\n\nThe key input is exact equality of the **full** Dyson-signed Wick\namplitudes on injective-time assignments. On the ordered simplex,\ninjectivity follows from strict antitonicity almost everywhere; the\nstrict-chamber congruence already accounts for the lower-dimensional\ntime-collision set. Importantly, the order must be transported along\n`e`: the canonical-order integral need not be invariant under an\narbitrary permutation when the order is held fixed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective",
+      "intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ}\n  (d : SecondQuantization.Fermionic.WickDiagram Mode r E n) (ε : Mode → ℝ) (β : ℝ) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ)\n  (blockOrder :\n    ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n      Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n  ↑↑(Equiv.Perm.sign (Combinatorics.VertexDiagram.EvenBlocks.relativeComponentShuffle d externalTime σ)) *\n      d.mixedPairingValue ε β externalTime σ =\n    SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder *\n      ∏ B,\n        SecondQuantization.Fermionic.WickDiagram.mixedPairingValue\n          (Combinatorics.VertexDiagram.EvenBlocks.componentOrderedDiagram d B) ε β\n          (Combinatorics.VertexDiagram.EvenBlocks.componentExternalTime d externalTime B)\n          (Combinatorics.VertexDiagram.EvenBlocks.componentInteractionTime d σ B)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization",
+    "externalAxioms": [],
+    "docString": "Multiplying the mixed pairing value by the sign that carries fixed component-leg order to\nmixed-time component-leg order leaves the fixed external-component sign times the component-local\nmixed pairing values. This is a pairing-level identity; it does not assert factorization of the\nfull fixed-time amplitude.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.WickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components"
+    ],
+    "dependencies": [
+      "Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add",
+      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_of_ne",
+      "Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter",
+      "Combinatorics.PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions",
+      "Combinatorics.PairingOn.pow_mul_evaluation_pow_crossingCount_eq_prod_components",
+      "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedPairEquiv_apply",
+      "Combinatorics.VertexDiagram.EvenBlocks.componentMixedPositionShuffle_apply",
+      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
+      "SecondQuantization.Fermionic.timeOrderedPairValue_map"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.WickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ}\n  (d : SecondQuantization.Fermionic.WickDiagram Mode r E n) (e : ↥Finset.univ ≃ ↥Finset.univ) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  Function.Injective σ →\n    SecondQuantization.Fermionic.WickDiagram.fixedTimeAmplitude (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e d) ε\n        β g externalTime (σ ∘ fun v => ↑(e.symm ⟨v, ⋯⟩)) =\n      d.fixedTimeAmplitude ε β g externalTime σ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude",
+    "externalAxioms": [],
+    "docString": "The complete fixed-time physical Wick diagram amplitude, including\nits fermionic ordering sign, interaction coupling product, and oriented\nfree-Gibbs pairing evaluation, is invariant under any permutation of\nnumber-conserving interaction vertices and their time/label assignments, provided\nthe interaction times are injective.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude_slotCongr"
+    ],
+    "dependencies": [
+      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
+      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_vertexWeight",
+      "SecondQuantization.Common.timeOrderedFields_perm_slots"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude_slotCongr"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ}\n  (d : SecondQuantization.Fermionic.WickDiagram Mode r E n) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (externalTime : Fin (2 * E) → ℝ)\n  (blockOrder :\n    ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n      Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n  ∑ order, d.orderedDysonAmplitude ε β g externalTime order =\n    SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder *\n      ∏ B,\n        ∑ order,\n          SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n            (Combinatorics.VertexDiagram.EvenBlocks.componentOrderedDiagram d B) ε β g\n            (Combinatorics.VertexDiagram.EvenBlocks.componentExternalTime d externalTime B) order",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization",
+    "externalAxioms": [],
+    "docString": "Integrate only the interaction vertices, summing over every order on that\nfinite support. The full selected-time integral factors into the ordinary\nordered Dyson amplitudes of the actual standardized connected components,\nwith the external source regrouping sign. No factorial normalization is included.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+    ],
+    "dependencies": [
+      "Combinatorics.assembleFamilyOrderOfSize_symm_apply",
+      "Combinatorics.sum_order_orderedSimplexIntegral_eq_mul_prod_sum_familyOrders",
+      "SecondQuantization.Common.sum_interactionSector_card_eq",
+      "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components",
+      "SecondQuantization.Fermionic.WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
+      "intervalIntegral.MeasurableLocallyBounded.comp_finCoordinateSelection"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (v : ↥(SecondQuantization.Common.CompletedFock Mode)),\n  (star (SecondQuantization.Fermionic.completedCreateField v))\n      (SecondQuantization.Common.completedBasisState SecondQuantization.Fermionic.vacuum) =\n    0",
     "standardAxioms": [
       "Classical.choice",
@@ -154472,7 +154428,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) {E n m k : ℕ} (T : Finset (Fin n))\n  (hm : T.card = m) (hk : (Finset.univ \\ T).card = k)\n  (ext :\n    Combinatorics.VertexDiagram.EvenBlocks 2 (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode 2) E n T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin hk).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin hk) i);\n  have fT := fun i => ↑((T.orderIsoOfFin hm) i);\n  have e := Combinatorics.standardSlotEquivOfCardEq T hm;\n  have d := Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum ⋯ ext vac;\n  have dVac :=\n    SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum\n      ((Combinatorics.VertexDiagram.orderedDataEquiv order) vac);\n  d.dysonFixedTimeAmplitude ε β g externalTime σ =\n    SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude\n        (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e ext) ε β g externalTime (σ ∘ fT) *\n      dVac.dysonFixedTimeAmplitude ε β g Fin.elim0 (σ ∘ f)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) {E n m k : ℕ} (T : Finset (Fin n))\n  (hm : T.card = m) (hk : (Finset.univ \\ T).card = k)\n  (ext :\n    Combinatorics.VertexDiagram.EvenBlocks 2 (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode 2) E n T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin hk).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin hk) i);\n  have fT := fun i => ↑((T.orderIsoOfFin hm) i);\n  have e := Combinatorics.standardSlotEquivOfCardEq T hm;\n  have d := Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum ⋯ ext vac;\n  have dVac :=\n    SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum ((Combinatorics.VertexDiagram.orderedDataEquiv order) vac);\n  d.dysonFixedTimeAmplitude ε β g externalTime σ =\n    SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude\n        (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e ext) ε β g externalTime (σ ∘ fT) *\n      dVac.dysonFixedTimeAmplitude ε β g Fin.elim0 (σ ∘ f)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -157430,7 +157386,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S)\n  (order₁ order₂ :\n    ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n      Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n  SecondQuantization.Fermionic.componentExternalOrderSign d order₁ =\n    SecondQuantization.Fermionic.componentExternalOrderSign d order₂",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)\n  (order₁ order₂ :\n    ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n      Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n  SecondQuantization.Fermionic.componentExternalOrderSign d order₁ =\n    SecondQuantization.Fermionic.componentExternalOrderSign d order₂",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -157474,7 +157430,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S) (anchor : Fin (2 * E)),\n  (Combinatorics.VertexDiagram.Data.vertexGraph d).PairwiseReachable Sum.inl →\n    ∀\n      (blockOrder :\n        ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n          Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n      SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder = 1",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S) (anchor : Fin (2 * E)),\n  (Combinatorics.VertexDiagram.Data.vertexGraph d).PairwiseReachable Sum.inl →\n    ∀\n      (blockOrder :\n        ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n          Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n      SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder = 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -157493,7 +157449,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum"
+      "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts",
@@ -157502,7 +157458,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum"
+      "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -157519,7 +157475,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S)\n  (blockOrder :\n    ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n      Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n  SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder =\n    ↑SecondQuantization.Common.Statistics.fermion.zetaInt ^\n      ∑ BC ∈ ((Combinatorics.VertexDiagram.Data.vertexGraph d).markedComponentParts Sum.inl).offDiag,\n        if blockOrder BC.1 < blockOrder BC.2 then d.componentExternalShuffle.blockInversionCount BC.1 BC.2 else 0",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)\n  (blockOrder :\n    ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n      Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n  SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder =\n    ↑SecondQuantization.Common.Statistics.fermion.zetaInt ^\n      ∑ BC ∈ ((Combinatorics.VertexDiagram.Data.vertexGraph d).markedComponentParts Sum.inl).offDiag,\n        if blockOrder BC.1 < blockOrder BC.2 then d.componentExternalShuffle.blockInversionCount BC.1 BC.2 else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -157987,7 +157943,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
+      "SecondQuantization.Fermionic.WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
       "SecondQuantization.Fermionic.continuous_orderedVacuumPairingEvaluation",
       "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction_eq_sum_pairing_explicitMu"
     ],
@@ -157997,7 +157953,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
+      "SecondQuantization.Fermionic.WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
       "SecondQuantization.Fermionic.continuous_orderedVacuumPairingEvaluation",
       "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction_eq_sum_pairing_explicitMu"
     ],
@@ -158966,7 +158922,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S),\n  SecondQuantization.Common.HasNoVacuumComponent (Combinatorics.VertexDiagram.Data.vertexGraph d) →\n    ∀\n      (blockOrder :\n        ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n          Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n      SecondQuantization.Fermionic.externalPartitionSourceSign\n          ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionAlong Sum.inl) =\n        SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S),\n  SecondQuantization.Common.HasNoVacuumComponent (Combinatorics.VertexDiagram.Data.vertexGraph d) →\n    ∀\n      (blockOrder :\n        ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n          Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n      SecondQuantization.Fermionic.externalPartitionSourceSign\n          ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionAlong Sum.inl) =\n        SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160471,7 +160427,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n      (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n      (m k : ℕ),\n      (∑ T ∈ Finset.powersetCard m Finset.univ,\n          ∑ p,\n            if (↑p.1).externalLabel = externalLabel then\n              SecondQuantization.Fermionic.QuarticWickDiagram.dysonAmplitude\n                (↑((Combinatorics.VertexDiagram.EvenBlocks.externalSupportFiberEquiv ⋯).symm p)) ε β g externalTime\n            else 0) =\n        SecondQuantization.Fermionic.vacuumFreeSourceDysonCoefficient ε β g externalLabel externalTime m *\n          (PowerSeries.coeff k)\n            (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n                (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                  SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                  g)).normalizeByConstantCoeff",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n      (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n      (m k : ℕ),\n      (∑ T ∈ Finset.powersetCard m Finset.univ,\n          ∑ p,\n            if (↑p.1).externalLabel = externalLabel then\n              SecondQuantization.Fermionic.WickDiagram.dysonAmplitude\n                (↑((Combinatorics.VertexDiagram.EvenBlocks.externalSupportFiberEquiv ⋯).symm p)) ε β g externalTime\n            else 0) =\n        SecondQuantization.Fermionic.vacuumFreeSourceDysonCoefficient ε β g externalLabel externalTime m *\n          (PowerSeries.coeff k)\n            (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n                (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                  SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                  g)).normalizeByConstantCoeff",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160495,7 +160451,7 @@
     "dependencies": [
       "Combinatorics.SlotShuffle.sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded",
       "Combinatorics.VertexDiagram.EvenBlocks.sum_leftSlotSet_standardizedSupportFiber",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
+      "SecondQuantization.Fermionic.WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
       "SecondQuantization.Fermionic.sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff",
       "SecondQuantization.Fermionic.sum_vacuumFreeFixedQuarticWickDiagram_eq_sum_if",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedQuarticVacuum_dysonAmplitude_eq_orderedContribution",
@@ -162369,7 +162325,7 @@
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
+      "SecondQuantization.Fermionic.WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients.0.SecondQuantization.Fermionic.sourceVertexDysonIntegrand_eq_sum",
       "intervalIntegral.MeasurableLocallyBounded.finsetSum",
       "intervalIntegral.MeasurableLocallyBounded.mul",
@@ -163537,7 +163493,7 @@
       "SecondQuantization.Fermionic.sourceVertexDysonSeries_eq_sourceDysonSeries"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
+      "SecondQuantization.Fermionic.WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients.0.SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor_zero",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients.0.SecondQuantization.Fermionic.sourceVertexDysonIntegrand_eq_sum",
       "intervalIntegral.orderedSimplexIntegral_congr",
@@ -164235,7 +164191,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K n : ℕ} {D : Type u_2} [inst_2 : Fintype D]\n  (diagram : D → SecondQuantization.Fermionic.QuarticWickDiagram Mode K n)\n  (relabel : ↥Finset.univ ≃ ↥Finset.univ → D ≃ D),\n  (∀ (e : ↥Finset.univ ≃ ↥Finset.univ) (d : D),\n      diagram ((relabel e) d) = Combinatorics.VertexDiagram.EvenBlocks.slotCongr e (diagram d)) →\n    ∀ (ε : Mode → ℝ) (β : ℝ),\n      0 ≤ β →\n        ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n          (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n          (∑ d,\n              if Combinatorics.VertexDiagram.EvenBlocks.externalLabel (diagram d) = labels then\n                ∑ order, (diagram d).orderedDysonAmplitude ε β g times order\n              else 0) =\n            ↑n.factorial *\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel (diagram d) = labels then\n                  (diagram d).dysonAmplitude ε β g times\n                else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K n : ℕ} {D : Type u_2} [inst_2 : Fintype D]\n  (diagram : D → SecondQuantization.Fermionic.WickDiagram Mode r K n) (relabel : ↥Finset.univ ≃ ↥Finset.univ → D ≃ D),\n  (∀ (e : ↥Finset.univ ≃ ↥Finset.univ) (d : D),\n      diagram ((relabel e) d) = Combinatorics.VertexDiagram.EvenBlocks.slotCongr e (diagram d)) →\n    ∀ (ε : Mode → ℝ) (β : ℝ),\n      0 ≤ β →\n        ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n          (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n          (∑ d,\n              if Combinatorics.VertexDiagram.EvenBlocks.externalLabel (diagram d) = labels then\n                ∑ order, (diagram d).orderedDysonAmplitude ε β g times order\n              else 0) =\n            ↑n.factorial *\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel (diagram d) = labels then\n                  (diagram d).dysonAmplitude ε β g times\n                else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -164259,7 +164215,7 @@
     ],
     "dependencies": [
       "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_externalLabel",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.orderedDysonAmplitude_slotCongr"
+      "SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude_slotCongr"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -164329,7 +164285,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E m : ℕ} {M : Type u_2}\n  [inst_2 : AddCommMonoid M] (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode)\n  [inst_3 : Fintype (SecondQuantization.Fermionic.VacuumFreeFixedQuarticWickDiagram Mode E m externalLabel)]\n  (weight : SecondQuantization.Fermionic.QuarticWickDiagram Mode E m → M),\n  ∑ d, weight ↑↑d =\n    ∑ ext, if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑ext = externalLabel then weight ↑ext else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E m : ℕ} {M : Type u_2}\n  [inst_2 : AddCommMonoid M] (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode)\n  [inst_3 : Fintype (SecondQuantization.Fermionic.VacuumFreeFixedWickDiagram Mode 2 E m externalLabel)]\n  (weight : SecondQuantization.Fermionic.WickDiagram Mode 2 E m → M),\n  ∑ d, weight ↑↑d =\n    ∑ ext, if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑ext = externalLabel then weight ↑ext else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -164725,7 +164681,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E₁ E₂ m n : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (fExternal : Fin (2 * E₁) → Fin (2 * E₂)) (fInteraction : Fin m → Fin n)\n  (externalLabel : Fin (2 * E₂) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E₂) → ℝ)\n  (q : Fin n → SecondQuantization.Common.NumberConservingVertexLabel Mode 2) (σ : Fin n → ℝ)\n  (a b : Fin (2 * (2 * m + E₁))),\n  have localLeg := SecondQuantization.Common.timeOrderedLegEquiv (externalTime ∘ fExternal) (σ ∘ fInteraction);\n  SecondQuantization.Fermionic.timeOrderedPairValue ε β externalLabel externalTime q σ\n      (SecondQuantization.Common.timeOrderedLegPosition externalTime σ\n        (Sum.map fExternal (Prod.map fInteraction id) (localLeg a)))\n      (SecondQuantization.Common.timeOrderedLegPosition externalTime σ\n        (Sum.map fExternal (Prod.map fInteraction id) (localLeg b))) =\n    SecondQuantization.Fermionic.timeOrderedPairValue ε β (externalLabel ∘ fExternal) (externalTime ∘ fExternal)\n      (q ∘ fInteraction) (σ ∘ fInteraction) a b",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E₁ E₂ m n : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (fExternal : Fin (2 * E₁) → Fin (2 * E₂)) (fInteraction : Fin m → Fin n)\n  (externalLabel : Fin (2 * E₂) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E₂) → ℝ)\n  (q : Fin n → SecondQuantization.Common.NumberConservingVertexLabel Mode r) (σ : Fin n → ℝ)\n  (a b : Fin (2 * (r * m + E₁))),\n  have localLeg := SecondQuantization.Common.timeOrderedLegEquiv (externalTime ∘ fExternal) (σ ∘ fInteraction);\n  SecondQuantization.Fermionic.timeOrderedPairValue ε β externalLabel externalTime q σ\n      (SecondQuantization.Common.timeOrderedLegPosition externalTime σ\n        (Sum.map fExternal (Prod.map fInteraction id) (localLeg a)))\n      (SecondQuantization.Common.timeOrderedLegPosition externalTime σ\n        (Sum.map fExternal (Prod.map fInteraction id) (localLeg b))) =\n    SecondQuantization.Fermionic.timeOrderedPairValue ε β (externalLabel ∘ fExternal) (externalTime ∘ fExternal)\n      (q ∘ fInteraction) (σ ∘ fInteraction) a b",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -164744,7 +164700,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul"
     ],
     "dependencies": [
@@ -164754,7 +164710,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul"
     ],
     "compiledConsumerCount": 2,
@@ -165200,7 +165156,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (anchor : Fin (2 * E)) (ε : Mode → ℝ)\n  (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ) (n : ℕ),\n  (SecondQuantization.Fermionic.vacuumFreeExternalComponentPolynomial ε β g externalLabel externalTime n).coeff 1 =\n    ∑ d,\n      if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).PairwiseReachable Sum.inl then\n        (↑↑d).dysonAmplitude ε β g externalTime\n      else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (anchor : Fin (2 * E)) (ε : Mode → ℝ)\n  (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ) (n : ℕ),\n  (SecondQuantization.Fermionic.vacuumFreeExternalComponentPolynomial ε β g externalLabel externalTime n).coeff 1 =\n    ∑ d,\n      if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).PairwiseReachable Sum.inl then\n        (↑↑d).dysonAmplitude ε β g externalTime\n      else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -166271,7 +166227,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum",
+      "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum",
       "SecondQuantization.Fermionic.componentExternalOrderSign_eq_one_of_allExternalVerticesConnected"
     ],
     "dependencies": [
@@ -166282,7 +166238,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum",
+      "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum",
       "SecondQuantization.Fermionic.componentExternalOrderSign_eq_one_of_allExternalVerticesConnected"
     ],
     "compiledConsumerCount": 2,
@@ -189567,7 +189523,7 @@
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_eq_sourceDysonCoefficient"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_sign_mul",
+      "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_sign_mul",
       "SecondQuantization.Fermionic.sourceVertexProduct_eq_atomicProduct",
       "SecondQuantization.Fermionic.sourceVertexProduct_eq_shiftedDispersion",
       "SecondQuantization.Fermionic.sum_fixedQuarticWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation"
@@ -189593,7 +189549,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ}\n  (d : SecondQuantization.Fermionic.QuarticWickDiagram Mode E n) (ε : Mode → ℝ) (β : ℝ) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ)\n  (blockOrder :\n    ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n      Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n  SecondQuantization.Fermionic.sourceOrderSign externalTime * d.mixedPairingValue ε β externalTime σ =\n    SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder *\n      ∏ B,\n        SecondQuantization.Fermionic.sourceOrderSign\n            (Combinatorics.VertexDiagram.EvenBlocks.componentExternalTime d externalTime B) *\n          SecondQuantization.Fermionic.QuarticWickDiagram.mixedPairingValue\n            (Combinatorics.VertexDiagram.EvenBlocks.componentOrderedDiagram d B) ε β\n            (Combinatorics.VertexDiagram.EvenBlocks.componentExternalTime d externalTime B)\n            (Combinatorics.VertexDiagram.EvenBlocks.componentInteractionTime d σ B)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ}\n  (d : SecondQuantization.Fermionic.WickDiagram Mode r E n) (ε : Mode → ℝ) (β : ℝ) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ)\n  (blockOrder :\n    ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts ≃\n      Fin (Fintype.card ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)),\n  SecondQuantization.Fermionic.sourceOrderSign externalTime * d.mixedPairingValue ε β externalTime σ =\n    SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder *\n      ∏ B,\n        SecondQuantization.Fermionic.sourceOrderSign\n            (Combinatorics.VertexDiagram.EvenBlocks.componentExternalTime d externalTime B) *\n          SecondQuantization.Fermionic.WickDiagram.mixedPairingValue\n            (Combinatorics.VertexDiagram.EvenBlocks.componentOrderedDiagram d B) ε β\n            (Combinatorics.VertexDiagram.EvenBlocks.componentExternalTime d externalTime B)\n            (Combinatorics.VertexDiagram.EvenBlocks.componentInteractionTime d σ B)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -189605,24 +189561,24 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.QuarticWickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization.0.SecondQuantization.Fermionic.WickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentFactorization",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "dependencies": [
       "Combinatorics.VertexDiagram.EvenBlocks.relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components",
       "SecondQuantization.Common.legOrderPerm_sign",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -189639,7 +189595,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks 2 (SecondQuantization.Common.FieldLabel Mode)\n        (SecondQuantization.Common.NumberConservingVertexLabel Mode 2) ((↑B).card / 2) n\n        (SecondQuantization.Common.ComponentAssembly.interactionBlock σ Finset.univ B)),\n  (∀ (B : ↥π.parts), (Combinatorics.VertexDiagram.Data.vertexGraph (F B)).Preconnected) →\n    ∀ (ε : Mode → ℝ) (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n      (externalTime : Fin (2 * E) → ℝ),\n      have d := SecondQuantization.Common.ComponentAssembly.assembleDiagram π heven σ Finset.univ F;\n      ∑ order, d.orderedDysonAmplitude ε β g externalTime order =\n        SecondQuantization.Fermionic.externalPartitionSourceSign π *\n          ∏ B,\n            ∑ order,\n              SecondQuantization.Fermionic.QuarticWickDiagram.orderedDysonAmplitude\n                (Combinatorics.VertexDiagram.EvenBlocks.slotCongr\n                  (Combinatorics.standardSlotEquiv\n                    (SecondQuantization.Common.ComponentAssembly.interactionBlock σ Finset.univ B))\n                  (F B))\n                ε β g (Finset.restrictEvenOrder externalTime ↑B ⋯) order",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks 2 (SecondQuantization.Common.FieldLabel Mode)\n        (SecondQuantization.Common.NumberConservingVertexLabel Mode 2) ((↑B).card / 2) n\n        (SecondQuantization.Common.ComponentAssembly.interactionBlock σ Finset.univ B)),\n  (∀ (B : ↥π.parts), (Combinatorics.VertexDiagram.Data.vertexGraph (F B)).Preconnected) →\n    ∀ (ε : Mode → ℝ) (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ)\n      (externalTime : Fin (2 * E) → ℝ),\n      have d := SecondQuantization.Common.ComponentAssembly.assembleDiagram π heven σ Finset.univ F;\n      ∑ order, d.orderedDysonAmplitude ε β g externalTime order =\n        SecondQuantization.Fermionic.externalPartitionSourceSign π *\n          ∏ B,\n            ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                (Combinatorics.VertexDiagram.EvenBlocks.slotCongr\n                  (Combinatorics.standardSlotEquiv\n                    (SecondQuantization.Common.ComponentAssembly.interactionBlock σ Finset.univ B))\n                  (F B))\n                ε β g (Finset.restrictEvenOrder externalTime ↑B ⋯) order",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -189673,7 +189629,7 @@
       "SecondQuantization.Common.componentPartition_eq_externalBlockOwner_fibers_iff",
       "SecondQuantization.Common.hasNoVacuumComponent_of_externalBlockOwner_fibers",
       "SecondQuantization.Common.vacuumFreeComponentsEquivExternalBlocks_apply",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
+      "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
       "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq"
     ],
@@ -189697,7 +189653,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) (times : Fin (2 * E) → ℝ),\n      (∑ τ,\n          SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∑ F,\n              ∏ B,\n                if (↑(F B)).externalLabel = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  ∑ order,\n                    SecondQuantization.Fermionic.QuarticWickDiagram.orderedDysonAmplitude\n                      (Combinatorics.VertexDiagram.EvenBlocks.slotCongr\n                        (Combinatorics.standardSlotEquiv\n                          (SecondQuantization.Common.ComponentAssembly.interactionBlock τ Finset.univ B))\n                        ↑(F B))\n                      ε β g (Finset.restrictEvenOrder times ↑B ⋯) order\n                else 0) =\n        ↑n.factorial *\n          (SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∏ B,\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) (times : Fin (2 * E) → ℝ),\n      (∑ τ,\n          SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∑ F,\n              ∏ B,\n                if (↑(F B)).externalLabel = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  ∑ order,\n                    SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                      (Combinatorics.VertexDiagram.EvenBlocks.slotCongr\n                        (Combinatorics.standardSlotEquiv\n                          (SecondQuantization.Common.ComponentAssembly.interactionBlock τ Finset.univ B))\n                        ↑(F B))\n                      ε β g (Finset.restrictEvenOrder times ↑B ⋯) order\n                else 0) =\n        ↑n.factorial *\n          (SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∏ B,\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -189881,7 +189837,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {p q n : ℕ} {S T : Finset (Fin n)}\n  (d₁ :\n    Combinatorics.VertexDiagram.EvenBlocks 2 (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode 2) p n S)\n  (d₂ :\n    Combinatorics.VertexDiagram.EvenBlocks 2 (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode 2) q n T)\n  (t₁ : Fin (2 * p) → ℝ) (t₂ : Fin (2 * q) → ℝ) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) (hp : p = q) (hST : S = T),\n  (∀ (i : Fin (2 * q)), d₁.externalLabel ((finCongr ⋯).symm i) = d₂.externalLabel i) →\n    (∀ (v : ↥T), d₁.vertexLabel ⟨↑v, ⋯⟩ = d₂.vertexLabel v) →\n      Combinatorics.PairingOn.transport d₁.pairing (finCongr ⋯).symm = d₂.pairing →\n        (∀ (i : Fin (2 * q)), t₁ ((finCongr ⋯).symm i) = t₂ i) →\n          ∑ order,\n              SecondQuantization.Fermionic.QuarticWickDiagram.orderedDysonAmplitude\n                (Combinatorics.VertexDiagram.EvenBlocks.slotCongr (Combinatorics.standardSlotEquiv S) d₁) ε β g t₁\n                order =\n            ∑ order,\n              SecondQuantization.Fermionic.QuarticWickDiagram.orderedDysonAmplitude\n                (Combinatorics.VertexDiagram.EvenBlocks.slotCongr (Combinatorics.standardSlotEquiv T) d₂) ε β g t₂ order",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {p q n : ℕ} {S T : Finset (Fin n)}\n  (d₁ :\n    Combinatorics.VertexDiagram.EvenBlocks 2 (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode 2) p n S)\n  (d₂ :\n    Combinatorics.VertexDiagram.EvenBlocks 2 (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode 2) q n T)\n  (t₁ : Fin (2 * p) → ℝ) (t₂ : Fin (2 * q) → ℝ) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) (hp : p = q) (hST : S = T),\n  (∀ (i : Fin (2 * q)), d₁.externalLabel ((finCongr ⋯).symm i) = d₂.externalLabel i) →\n    (∀ (v : ↥T), d₁.vertexLabel ⟨↑v, ⋯⟩ = d₂.vertexLabel v) →\n      Combinatorics.PairingOn.transport d₁.pairing (finCongr ⋯).symm = d₂.pairing →\n        (∀ (i : Fin (2 * q)), t₁ ((finCongr ⋯).symm i) = t₂ i) →\n          ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                (Combinatorics.VertexDiagram.EvenBlocks.slotCongr (Combinatorics.standardSlotEquiv S) d₁) ε β g t₁\n                order =\n            ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                (Combinatorics.VertexDiagram.EvenBlocks.slotCongr (Combinatorics.standardSlotEquiv T) d₂) ε β g t₂ order",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -189971,7 +189927,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K n : ℕ} {M : Type u_2}\n  [inst_2 : AddCommMonoid M] (π : Finpartition Finset.univ)\n  (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode)\n  (weight : SecondQuantization.Fermionic.QuarticWickDiagram Mode K n → M),\n  (∑ d,\n      if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then weight ↑↑d\n      else 0) =\n    ∑ d, if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑↑d = labels then weight ↑↑d else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K n : ℕ} {M : Type u_2}\n  [inst_2 : AddCommMonoid M] (π : Finpartition Finset.univ)\n  (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode)\n  (weight : SecondQuantization.Fermionic.WickDiagram Mode 2 K n → M),\n  (∑ d,\n      if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then weight ↑↑d\n      else 0) =\n    ∑ d, if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑↑d = labels then weight ↑↑d else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -190111,7 +190067,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ) {E n : ℕ}\n  (T : Finset (Fin n))\n  (ext :\n    Combinatorics.VertexDiagram.EvenBlocks 2 (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode 2) E n T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have fT := fun i => ↑((T.orderIsoOfFin ⋯) i);\n  have d := Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum ⋯ ext vac;\n  have dVac :=\n    SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum\n      ((Combinatorics.VertexDiagram.orderedDataEquiv order) vac);\n  d.mixedPairingValue ε β externalTime σ =\n    SecondQuantization.Fermionic.QuarticWickDiagram.mixedPairingValue\n        (Combinatorics.VertexDiagram.EvenBlocks.slotCongr (Combinatorics.standardSlotEquiv T) ext) ε β externalTime\n        (σ ∘ fT) *\n      dVac.mixedPairingValue ε β Fin.elim0 (σ ∘ f)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ) {E n : ℕ}\n  (T : Finset (Fin n))\n  (ext :\n    Combinatorics.VertexDiagram.EvenBlocks 2 (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode 2) E n T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have fT := fun i => ↑((T.orderIsoOfFin ⋯) i);\n  have d := Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum ⋯ ext vac;\n  have dVac :=\n    SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum ((Combinatorics.VertexDiagram.orderedDataEquiv order) vac);\n  d.mixedPairingValue ε β externalTime σ =\n    SecondQuantization.Fermionic.WickDiagram.mixedPairingValue\n        (Combinatorics.VertexDiagram.EvenBlocks.slotCongr (Combinatorics.standardSlotEquiv T) ext) ε β externalTime\n        (σ ∘ fT) *\n      dVac.mixedPairingValue ε β Fin.elim0 (σ ∘ f)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -190324,7 +190280,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude"
+      "SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude"
     ],
     "dependencies": [
       "Combinatorics.FiniteIndex.evenBlockLexEquiv_strictMono",
@@ -190333,7 +190289,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude"
+      "SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -190350,7 +190306,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) {k : ℕ}\n      (x : Combinatorics.VertexDiagram.OrderedData (fun x => Fin 4) k),\n      (SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum x).dysonAmplitude ε β g Fin.elim0 =\n        ((-1) ^ k * ∏ q, g (x.fst q)) *\n          intervalIntegral.orderedSimplexIntegral k β\n            (SecondQuantization.Fermionic.orderedVacuumPairingEvaluation\n              SecondQuantization.Common.NumberConservingVertexLabel.localLeg ε β x)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) {k : ℕ}\n      (x : Combinatorics.VertexDiagram.OrderedData (fun x => Fin 4) k),\n      (SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum x).dysonAmplitude ε β g Fin.elim0 =\n        ((-1) ^ k * ∏ q, g (x.fst q)) *\n          intervalIntegral.orderedSimplexIntegral k β\n            (SecondQuantization.Fermionic.orderedVacuumPairingEvaluation\n              SecondQuantization.Common.NumberConservingVertexLabel.localLeg ε β x)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -190372,7 +190328,7 @@
       "SecondQuantization.Fermionic.fixedSupportFiberSum_eq_cauchyFactor"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
+      "SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
       "intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti",
       "intervalIntegral.orderedSimplexIntegral_smul"
     ],
@@ -190396,7 +190352,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} {k : ℕ} (x : Combinatorics.VertexDiagram.OrderedData (fun x => Fin 4) k) (σ : Fin k → ℝ),\n  Combinatorics.VertexDiagram.EvenBlocks.pairingInMixedOrder\n      (SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum x) Fin.elim0 σ =\n    x.snd.transport (SecondQuantization.Fermionic.orderedQuarticVacuumMixedPositionEquiv✝ σ).symm",
+    "statement": "∀ {Mode : Type u_1} {k : ℕ} (x : Combinatorics.VertexDiagram.OrderedData (fun x => Fin 4) k) (σ : Fin k → ℝ),\n  Combinatorics.VertexDiagram.EvenBlocks.pairingInMixedOrder\n      (SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum x) Fin.elim0 σ =\n    x.snd.transport (SecondQuantization.Fermionic.orderedQuarticVacuumMixedPositionEquiv✝ σ).symm",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -190415,7 +190371,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
+      "SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul"
     ],
     "dependencies": [
@@ -190426,7 +190382,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
+      "SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul"
     ],
     "compiledConsumerCount": 2,
@@ -190444,7 +190400,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} {k : ℕ} (x : Combinatorics.VertexDiagram.OrderedData (fun x => Fin 4) k)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ),\n  Combinatorics.VertexDiagram.EvenBlocks.vertexWeight\n      (SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum x) g =\n    ∏ q, g (x.fst q)",
+    "statement": "∀ {Mode : Type u_1} {k : ℕ} (x : Combinatorics.VertexDiagram.OrderedData (fun x => Fin 4) k)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ),\n  Combinatorics.VertexDiagram.EvenBlocks.vertexWeight (SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum x) g =\n    ∏ q, g (x.fst q)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -190463,14 +190419,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
+      "SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
       "SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
+      "SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
       "SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal"
     ],
     "compiledConsumerCount": 2,
@@ -190507,7 +190463,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
+      "SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
       "SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal"
     ],
     "dependencies": [
@@ -190516,7 +190472,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
+      "SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude",
       "SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal"
     ],
     "compiledConsumerCount": 2,
@@ -190534,7 +190490,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) {E m k : ℕ}\n  (shuffle : Combinatorics.SlotShuffle m k)\n  (q :\n    { ext // SecondQuantization.Common.HasNoVacuumComponent (Combinatorics.VertexDiagram.Data.vertexGraph ext) } ×\n      Combinatorics.VertexDiagram.OrderedData (fun x => Fin 4) k)\n  (externalTime : Fin (2 * E) → ℝ),\n  have p := (Combinatorics.VertexDiagram.EvenBlocks.standardizedSupportFiberDataEquiv shuffle).symm q;\n  have d := (Combinatorics.VertexDiagram.EvenBlocks.externalSupportFiberEquiv ⋯).symm p;\n  SecondQuantization.Fermionic.QuarticWickDiagram.dysonAmplitude (↑d) ε β g externalTime =\n    intervalIntegral.orderedSimplexIntegral (m + k) β\n      (shuffle.integrand\n        (fun σ => SecondQuantization.Fermionic.QuarticWickDiagram.dysonFixedTimeAmplitude (↑q.1) ε β g externalTime σ)\n        fun σ =>\n        (SecondQuantization.Fermionic.QuarticWickDiagram.ofOrderedVacuum q.2).dysonFixedTimeAmplitude ε β g Fin.elim0 σ)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode 2 → ℂ) {E m k : ℕ}\n  (shuffle : Combinatorics.SlotShuffle m k)\n  (q :\n    { ext // SecondQuantization.Common.HasNoVacuumComponent (Combinatorics.VertexDiagram.Data.vertexGraph ext) } ×\n      Combinatorics.VertexDiagram.OrderedData (fun x => Fin 4) k)\n  (externalTime : Fin (2 * E) → ℝ),\n  have p := (Combinatorics.VertexDiagram.EvenBlocks.standardizedSupportFiberDataEquiv shuffle).symm q;\n  have d := (Combinatorics.VertexDiagram.EvenBlocks.externalSupportFiberEquiv ⋯).symm p;\n  SecondQuantization.Fermionic.WickDiagram.dysonAmplitude (↑d) ε β g externalTime =\n    intervalIntegral.orderedSimplexIntegral (m + k) β\n      (shuffle.integrand\n        (fun σ => SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude (↑q.1) ε β g externalTime σ) fun σ =>\n        (SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum q.2).dysonFixedTimeAmplitude ε β g Fin.elim0 σ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -193811,7 +193767,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.FamilySlotShuffleTo.measurableLocallyBounded_ambientIntegrand",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
+      "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.measurableLocallyBounded_slotShuffleIntegrand"
     ],
     "dependencies": [],
@@ -193819,7 +193775,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.FamilySlotShuffleTo.measurableLocallyBounded_ambientIntegrand",
-      "SecondQuantization.Fermionic.QuarticWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
+      "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.measurableLocallyBounded_slotShuffleIntegrand"
     ],
     "compiledConsumerCount": 3,
@@ -194419,7 +194375,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
+      "SecondQuantization.Fermionic.WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
     ],
     "dependencies": [
       "intervalIntegral.measurableLocallyBounded_of_finite_continuous_selection"
@@ -194427,7 +194383,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
+      "SecondQuantization.Fermionic.WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -194463,13 +194419,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
+      "SecondQuantization.Fermionic.WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
+      "SecondQuantization.Fermionic.WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -194717,7 +194673,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.orderedDysonAmplitude_slotCongr",
+      "SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude_slotCongr",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexIntegral_cut_below",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedQuarticVacuum_dysonAmplitude_eq_orderedContribution",
       "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
@@ -194729,7 +194685,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.QuarticWickDiagram.orderedDysonAmplitude_slotCongr",
+      "SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude_slotCongr",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexIntegral_cut_below",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedQuarticVacuum_dysonAmplitude_eq_orderedContribution",
       "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
