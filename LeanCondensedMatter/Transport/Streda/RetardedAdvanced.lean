@@ -40,6 +40,14 @@ noncomputable def twoGreenVertexTraceKernel
   finiteDimensionalOperatorTrace
     (measuredVertex * leftGreen * sourceVertex * rightGreen)
 
+/-- The supplied two-Green trace is continuous along continuous propagator paths. -/
+theorem continuous_twoGreenVertexTraceKernel {T : Type*} [TopologicalSpace T]
+    (X Y : H →L[ℂ] H) {L M : T → H →L[ℂ] H}
+    (hL : Continuous L) (hM : Continuous M) :
+    Continuous (fun t => twoGreenVertexTraceKernel X (L t) Y (M t)) :=
+  (finiteDimensionalOperatorTrace (H := H)).continuous.comp
+    (((continuous_const.mul hL).mul continuous_const).mul hM)
+
 /-- Cyclicity exchanges the two vertex–Green pairs. Swapping only the vertices is
 therefore a symmetry for equal Green operators, not in general for an RA block. -/
 theorem twoGreenVertexTraceKernel_swap_pairs
