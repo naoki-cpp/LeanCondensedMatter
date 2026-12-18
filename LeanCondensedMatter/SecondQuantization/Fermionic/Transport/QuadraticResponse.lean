@@ -214,6 +214,7 @@ private theorem continuous_fermiWeight (β μ : ℝ) :
   exact ((Real.continuous_exp.comp hlin).add continuous_const).inv₀
     (fun u => ne_of_gt (by change 0 < Real.exp (β * (u - μ)) + 1; positivity))
 
+omit [LinearOrder Mode] in
 private theorem residueAt_zero_oneBody (ε : Mode → ℝ) (n : ℝ → ℝ)
     (A B : OneBody →L[ℂ] OneBody) :
     (oneBodyLehmannTable ε (fun i => n (ε i)) A B).residueAt 0 = 0 := by
@@ -313,7 +314,7 @@ theorem tendsto_quadraticConductivity_sub_swap_sub_bastin
     simp only [S, finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ one.hbar_pos.ne',
       Complex.ofReal_zero, mul_zero, add_zero, finiteLehmannTableComplexEnergyResponse]
     rw [← Equiv.sum_comp (Equiv.prodComm Mode Mode) (fun p : Mode × Mode =>
-      (T B A).transitionNumerator p.1 p.2 / ((ε p.1 - ε p.2 : ℝ) : ℂ))]
+      (T B A).transitionNumerator p.1 p.2 / (((T B A).energy p.1 - (T B A).energy p.2 : ℝ) : ℂ))]
     refine Finset.sum_congr rfl fun p _ => ?_
     obtain ⟨i, j⟩ := p
     simp only [T, oneBodyLehmannTable, FiniteLehmannTable.transitionNumerator, Equiv.prodComm_apply,
@@ -334,12 +335,17 @@ theorem tendsto_quadraticConductivity_sub_swap_sub_bastin
   rw [sub_self] at h
   apply h.congr'
   filter_upwards [hη.eventually self_mem_nhdsWithin] with x hx
-  simp only [Function.comp_apply, Pi.sub_apply, σ, btrace,
+  simp only [Function.comp_apply, σ, btrace,
     finiteVolumeConductivity_finiteGrandCanonicalGibbs_eq_finiteTable vol one many hH hh ε he β μ _ _ V 0 _ hx]
   congr 1
-  simp only [finiteConductivityTableValue, finiteVolumeConductivityFromVectorPotential, add_mul, Complex.add_re, hS]
-  dsimp only [T]
-  ring
+  let C := ∑ i, inner ℂ (basis i) (V (basis i)) * (f (ε i) : ℂ)
+  change (finiteConductivityTableValue vol one.hbar 0 (η x) ⟨T A B, -S A B⟩).re -
+      (finiteConductivityTableValue vol one.hbar 0 (η x) ⟨T B A, -S B A⟩).re =
+    (finiteConductivityTableValue vol one.hbar 0 (η x) ⟨T A B, C⟩).re -
+      (finiteConductivityTableValue vol one.hbar 0 (η x) ⟨T B A, C⟩).re
+  rw [hS]
+  simp only [finiteConductivityTableValue, finiteVolumeConductivityFromVectorPotential, add_mul, Complex.add_re]
+  abel
 
 end
 end SecondQuantization.Fermionic.Transport

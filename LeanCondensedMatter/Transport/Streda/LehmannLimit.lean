@@ -3,6 +3,7 @@ import LeanCondensedMatter.Transport.Streda.InterbandPole
 import LeanCondensedMatter.Transport.Streda.InterbandIntegral
 import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
 import LeanCondensedMatter.Transport.FiniteConductivityTable
+import Mathlib.Data.Matrix.Mul
 import Mathlib.Topology.Algebra.Monoid
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -227,6 +228,39 @@ theorem tendsto_regularizedTracedBastinEnergyIntegral_sub_swap
   rw [hcut, hcut, hswap]
   dsimp only [P]
   ring
+
+/-- Exact-difference finite Peierls currents from commuting coordinates have zero
+regular DC spectral coefficient. Any real charge/Planck scaling can be included in
+the coordinates. This calculation takes the finite-system limit first. -/
+theorem finiteLehmannDCSpectralCoefficient_commuting_positions {ι : Type*} [Fintype ι]
+    (vol : PositiveVolume) (hbar : ℝ) (ε : ι → ℝ) (f : ℝ → ℝ) (X Y : Matrix ι ι ℂ)
+    (hcomm : X * Y = Y * X) :
+    finiteLehmannDCSpectralCoefficient vol hbar
+      ⟨ε, fun i => f (ε i), fun i j => Complex.I * ((ε i - ε j : ℝ) : ℂ) * X i j,
+       fun i j => Complex.I * ((ε i - ε j : ℝ) : ℂ) * Y i j⟩ = 0 := by
+  unfold finiteLehmannDCSpectralCoefficient
+  suffices h : (∑ p : ι × ι, (f (ε p.1) - f (ε p.2)) *
+      ((Complex.I * ((ε p.1 - ε p.2 : ℝ) : ℂ) * X p.1 p.2) *
+       (Complex.I * ((ε p.2 - ε p.1 : ℝ) : ℂ) * Y p.2 p.1)).im / (ε p.1 - ε p.2) ^ 2) = 0 by
+    rw [h, mul_zero]
+  have hpair (i j : ι) : (f (ε i) - f (ε j)) *
+      ((Complex.I * ((ε i - ε j : ℝ) : ℂ) * X i j) *
+       (Complex.I * ((ε j - ε i : ℝ) : ℂ) * Y j i)).im / (ε i - ε j) ^ 2 =
+      (f (ε i) - f (ε j)) * (X i j * Y j i).im := by
+    by_cases h : ε i = ε j
+    · simp [h]
+    · simp only [Complex.mul_im, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
+      field_simp [sub_ne_zero.mpr h]
+      ring
+  simp_rw [hpair, Fintype.sum_prod_type, sub_mul, Finset.sum_sub_distrib]
+  have weighted (U V : Matrix ι ι ℂ) : (∑ i, ∑ j, f (ε i) * (U i j * V j i).im) =
+      ∑ i, f (ε i) * ((U * V) i i).im := by
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [← Finset.mul_sum, Matrix.mul_apply, Complex.im_sum]
+  rw [weighted, Finset.sum_comm (f := fun i j => f (ε j) * (X i j * Y j i).im)]
+  simp_rw [mul_comm (X _ _) (Y _ _)]
+  rw [weighted, hcomm, sub_self]
+
 
 end
 end QuantumTheory.Transport

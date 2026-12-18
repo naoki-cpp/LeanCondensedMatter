@@ -341,7 +341,8 @@ For the finite exact-difference Peierls coupling, the sites have two commuting
 coordinate operators `X,Y` and the vertices are proportional to `i[K,X], i[K,Y]`.
 Writing `pᵢ=f(Eᵢ)`, at nonzero gap the two current factors cancel the squared
 spectral denominator, leaving a common real factor times
-`(pᵢ−pⱼ) Im(Xᵢⱼ Yⱼᵢ)`. One can now include equal-energy pairs because their
+`(pᵢ−pⱼ) Im(Xᵢⱼ Yⱼᵢ)`. The [finite-coordinate coefficient theorem](../../LeanCondensedMatter/Transport/Streda/LehmannLimit.lean)
+can now include equal-energy pairs because their
 weight difference is zero. Exchanging indices in the second term gives
 `Im Tr(f(K)[X,Y]) = 0`. For example, conjugate the diagonal site coordinates
 `(0,1,2,3)` and `(3,−1,2,1)` by the normalized four-site discrete Fourier matrix.
