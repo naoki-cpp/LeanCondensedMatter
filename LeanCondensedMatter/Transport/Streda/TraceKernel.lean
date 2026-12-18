@@ -138,9 +138,9 @@ theorem regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII
   let A : H →L[ℂ] H := advancedResolvent hamiltonian energy broadening
   simp only [regularizedBastinTraceIntegrand, regularizedBastinOperatorIntegrand,
     bastinOperatorKernelFromPropagators, regularizedStredaSurfacePrimitiveTraceDerivative,
-    regularizedStredaSurfacePrimitiveOperatorDerivative, smrckaStredaSurfaceFactorDerivative,
+    regularizedStredaSurfacePrimitiveOperatorDerivative,
     regularizedStredaIITraceKernel, retardedAdvancedResolventDifference,
-    retardedAdvancedResolventDifferenceDerivative, sub_mul, mul_sub, mul_neg, neg_mul,
+    sub_mul, mul_sub, mul_neg, neg_mul,
     map_sub, map_add, map_neg, map_smul, smul_eq_mul]
   rw [trace_rotate current₂ (A ^ 2) current₁ R, trace_rotate current₂ A current₁ (R ^ 2),
     trace_rotate current₂ (A ^ 2) current₁ A, trace_rotate current₂ A current₁ (A ^ 2)]
@@ -179,7 +179,7 @@ theorem regularizedStredaSurfacePrimitiveTrace_antisymm
           advancedResolvent hamiltonian energy broadening) * X) *
           retardedAdvancedResolventDifference hamiltonian energy broadening) := by
   simp only [regularizedStredaSurfacePrimitiveTrace, regularizedStredaSurfacePrimitiveOperator,
-    smrckaStredaSurfaceFactor, map_smul, smul_eq_mul]
+    map_smul, smul_eq_mul]
   rw [← mul_sub, ← map_sub, vertex_sub_swap]
   ring
 
