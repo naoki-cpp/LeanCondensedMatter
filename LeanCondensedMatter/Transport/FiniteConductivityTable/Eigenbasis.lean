@@ -209,34 +209,5 @@ theorem displacement_staticLehmann_add_contact_eq_zero
   simpa only [eigenbasisLehmannSeries, hw, tsum_zero] using
     eq_sub_iff_add_eq.mp (hasSum_displacement_staticLehmann system data D B).tsum_eq
 
-/-- Finite-eigenbasis conductivity with explicit zero-gap residue and contact.
-Equal probabilities on degenerate levels kill the pole without implying
-cancellation of the static residual. No Ward identity is assumed. -/
-theorem infiniteTimeAdiabaticResponse_conductivity_eq_subtractedLehmann
-    [Fintype ι] (volume : PositiveVolume) (system : BoundedFreeSystem H)
-    (data : EnergyEigenbasisLehmannData system ι)
-    (channel : ResponseChannel H) (ω η : ℝ) (hη : 0 < η) :
-    finiteVolumeConductivityFromVectorPotential volume ω η
-      (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
-        system.hbar (eigenbasisNormalizedFunctional system data) ω η) =
-      (∑ mn : ι × ι,
-        Complex.I * (system.hbar : ℂ) *
-          ((data.probability mn.2 - data.probability mn.1 : ℝ) : ℂ) *
-          inner ℂ (data.basis mn.1) (channel.measured (data.basis mn.2)) *
-          inner ℂ (data.basis mn.2) (channel.source (data.basis mn.1)) /
-          ((((data.energy mn.1 - data.energy mn.2 : ℝ) : ℂ)) *
-            (((data.energy mn.1 - data.energy mn.2 : ℝ) : ℂ) +
-              (system.hbar : ℂ) * (ω : ℂ) +
-                Complex.I * ((system.hbar : ℂ) * (η : ℂ))))) / (volume.volume : ℂ) +
-      ((finiteLehmannTableOfEigenbasis system data channel.measured channel.source).residueAt 0 /
-          ((system.hbar : ℂ) * (ω : ℂ) + Complex.I * ((system.hbar : ℂ) * (η : ℂ))) +
-        (eigenbasisLehmannSeries system data channel.measured channel.source 0 0 +
-          eigenbasisNormalizedFunctional system data channel.observableVariation)) *
-        finiteVolumeConductivityNormalization volume ω η := by
-  rw [infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable volume system data channel ω η hη,
-    ← finiteLehmannTableResponse_ofEigenbasis]
-  exact finiteConductivityTableValue_eq_subtractedLehmann volume system.hbar ω η
-    (finiteConductivityTableOfEigenbasis system data channel) system.hbar_pos hη
-
 end
 end QuantumTheory.Transport
