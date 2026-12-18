@@ -1,6 +1,8 @@
 import LeanCondensedMatter.Transport.Analysis.RadialDensityOfStates
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Pole
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import Mathlib.Topology.Order.ProjIcc
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -50,13 +52,7 @@ theorem tendsto_integral_regularizedBornRate
       (fun _ _ => Set.mem_univ _)⟩
   have hwidth : Tendsto (fun η : ℝ => hbar * η)
       (nhdsWithin 0 (Set.Ioi 0)) (nhdsWithin 0 (Set.Ioi 0)) := by
-    rw [tendsto_nhdsWithin_iff]
-    refine ⟨?_, ?_⟩
-    · have hcont : Continuous (fun η : ℝ => hbar * η) := continuous_const.mul continuous_id
-      simpa using (hcont.tendsto 0).mono_left
-        (show nhdsWithin (0 : ℝ) (Set.Ioi 0) ≤ nhds 0 from inf_le_left)
-    · filter_upwards [self_mem_nhdsWithin] with η hη
-      exact mul_pos hhbar hη
+    rw [tendsto_iff_comap, comap_mulLeft_nhdsGT_zero hhbar]
   have hreal := (Complex.continuous_re.tendsto (Real.pi • factor (0, 0))).comp (h.comp hwidth)
   have hbase : Tendsto (fun η : ℝ => ∫ gap in -radius..radius,
       Lorentzian.spectralKernel gap (hbar * η) * weight gap)
@@ -76,27 +72,43 @@ theorem tendsto_integral_regularizedBornRate
   rw [regularizedBornRate_eq_energyWidth hbar η gap (weight gap) hhbar hη, mul_assoc]
 
 /-- On an increasing dispersion branch with symmetric energy endpoints, the radial
-Jacobian gives the on-shell density of states. Angular integration is supplied. -/
+Jacobian gives the density of states at any supplied shell point. Positive slope
+yields the continuous inverse on this branch; no inverse dispersion is input.
+Angular integration is supplied. -/
 theorem tendsto_radial_integral_regularizedBornRate
     (d : ℕ) (coefficient hbar a b radius : ℝ)
     (hhbar : 0 < hbar) (hab : a ≤ b) (hradius : 0 < radius)
-    (gap slope inverse weight : ℝ → ℝ)
+    (gap slope weight : ℝ → ℝ)
     (hderiv : ∀ p ∈ Set.Icc a b, HasDerivAt gap (slope p) p)
     (hslope : ContinuousOn slope (Set.Icc a b))
     (hslopePos : ∀ p ∈ Set.Icc a b, 0 < slope p)
     (hleft : gap a = -radius) (hright : gap b = radius)
-    (hgap : Set.MapsTo gap (Set.Icc a b) (Set.Icc (-radius) radius))
-    (hinverse : ContinuousOn inverse (Set.Icc (-radius) radius))
-    (hinverseMap : Set.MapsTo inverse (Set.Icc (-radius) radius) (Set.Icc a b))
-    (hinverseLeft : ∀ p ∈ Set.Icc a b, inverse (gap p) = p)
+    {pF : ℝ} (hpF : pF ∈ Set.Icc a b) (honShell : gap pF = 0)
     (hweight : ContinuousOn weight (Set.Icc a b)) :
     Tendsto (fun η : ℝ => ∫ p in a..b,
       regularizedBornRate hbar η (gap p) (weight p) *
         (coefficient * ((d : ℝ) * p ^ (d - 1))))
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds ((2 * Real.pi / hbar) *
-        (radialDensityOfStates d coefficient (inverse 0) (slope (inverse 0)) *
-          weight (inverse 0)))) := by
+        (radialDensityOfStates d coefficient pF (slope pF) * weight pF))) := by
+  have hc : ContinuousOn gap (Set.Icc a b) :=
+    fun x hx => (hderiv x hx).continuousAt.continuousWithinAt
+  have hmono := strictMonoOn_of_deriv_pos (convex_Icc a b) hc fun x hx =>
+    (hderiv x (interior_subset hx)).deriv.symm ▸ hslopePos x (interior_subset hx)
+  have himage := hc.image_Icc_of_monotoneOn hab hmono.monotoneOn
+  rw [hleft, hright] at himage
+  have hgap : Set.MapsTo gap (Set.Icc a b) (Set.Icc (-radius) radius) :=
+    Set.mapsTo_iff_image_subset.mpr himage.subset
+  let branch := StrictMono.orderIsoOfSurjective (hgap.restrict gap _ _)
+    (fun x y h => hmono x.property y.property h)
+    (hgap.restrict_surjective_iff.mpr himage.symm.subset)
+  let inverse (E : ℝ) : ℝ := branch.symm (Set.projIcc (-radius) radius (by linarith) E)
+  have hinverse : Continuous inverse :=
+    continuous_subtype_val.comp (branch.symm.continuous.comp continuous_projIcc)
+  have hinverseLeft (p : ℝ) (hp : p ∈ Set.Icc a b) : inverse (gap p) = p := by
+    change (branch.symm (Set.projIcc _ _ _ (gap p)) : ℝ) = _
+    rw [Set.projIcc_of_mem _ (hgap hp)]
+    exact congrArg Subtype.val (branch.symm_apply_apply ⟨p, hp⟩)
   let g : ℝ → ℝ := fun p =>
     coefficient * ((d : ℝ) * p ^ (d - 1) / slope p) * weight p
   let density : ℝ → ℝ := g ∘ inverse
@@ -105,10 +117,11 @@ theorem tendsto_radial_integral_regularizedBornRate
     exact (continuousOn_const.mul
       ((continuousOn_const.mul (continuousOn_id.pow _)).div hslope
         (fun p hp => (hslopePos p hp).ne'))).mul hweight
-  have hdensity : ContinuousOn density (Set.Icc (-radius) radius) := hg.comp hinverse hinverseMap
-  have hzero : (0 : ℝ) ∈ Set.Icc (-radius) radius := ⟨by linarith, hradius.le⟩
-  rw [radialDensityOfStates, abs_of_pos (hslopePos (inverse 0) (hinverseMap hzero))]
+  have hdensity : ContinuousOn density (Set.Icc (-radius) radius) :=
+    hg.comp hinverse.continuousOn (fun _ _ => (branch.symm _).property)
   have hlimit := tendsto_integral_regularizedBornRate hbar radius hhbar hradius density hdensity
+  have hzero : inverse 0 = pF := honShell ▸ hinverseLeft pF hpF
+  rw [radialDensityOfStates, abs_of_pos (hslopePos pF hpF), ← hzero]
   apply hlimit.congr'
   filter_upwards [self_mem_nhdsWithin] with η hη
   let F : ℝ → ℝ := fun x => regularizedBornRate hbar η x (density x)
