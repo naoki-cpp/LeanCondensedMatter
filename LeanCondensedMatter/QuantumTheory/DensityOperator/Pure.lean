@@ -39,7 +39,9 @@ theorem DensityOperator.eq_pure_of_apply_eq_self (ρ : DensityOperator H)
   have hPρ : P * ρ.op = P := by
     simpa only [star_mul, hP.star_eq, ρ.isSelfAdjoint.star_eq] using congrArg star hρP
   have hpos : (ρ.op - P).IsPositive := by
-    have h : (adjointConjugate (1 - P) ρ.op).IsPositive := ρ.pos.conj_adjoint (1 - P)
+    have h : (adjointConjugate (1 - P) ρ.op).IsPositive := by
+      simpa only [adjointConjugate, ContinuousLinearMap.mul_def, star_eq_adjoint, comp_assoc]
+        using ρ.pos.conj_adjoint (1 - P)
     simpa only [adjointConjugate, star_sub, star_one, hP.star_eq, sub_mul, mul_sub,
       one_mul, mul_one, hρP, hPρ, hPP, sub_self, sub_zero] using h
   apply DensityOperator.ext ∘ sub_eq_zero.mp
