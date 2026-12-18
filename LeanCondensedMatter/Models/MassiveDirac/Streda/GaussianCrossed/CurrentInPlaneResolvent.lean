@@ -1,3 +1,5 @@
+import Mathlib.Analysis.Matrix.Normed
+import Mathlib.Tactic.NoncommRing
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient
@@ -7,8 +9,6 @@ import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Pole
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Radial
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.GCongr
@@ -722,7 +722,8 @@ theorem tendstoUniformlyOn_finiteCutoffContinuumBornDysonGaussianCrossedK2_movin
   intro entourage hEntourage
   exact hCenterWithin (hUniform entourage hEntourage)
 
-open scoped Matrix.Norms.Operator in
+open scoped Matrix.Norms.Operator
+
 private theorem pauliOrientation_numerator_entry_bound
     (L A V S : Matrix2) (P : ℝ) (hS : ‖S‖ ≤ P) (i j : Fin 2) :
     ‖(((L + S) * V * (A + S) - (A + S) * V * (L + S)) i j)‖ ≤
@@ -797,7 +798,6 @@ private theorem greenMatrix_eq_split_numerator (s : SpectralSide) (v m E η W hb
     InternalSpace.pauliAxisComponent, smul_add, smul_smul, Complex.ofReal_mul]
   module
 
-open scoped Matrix.Norms.Operator in
 private theorem momentumSpinorPart_norm_le (v p θ P : ℝ) (hp : p ∈ Set.Icc 0 P) :
     ‖momentumSpinorPart v p θ‖ ≤ |v| * P * (‖sigmaX‖ + ‖sigmaY‖) := by
   have h0 := abs_nonneg v
@@ -818,7 +818,6 @@ difference, with any supplied constant vertex. Its absolute bound holds at **eve
 separation, not just at `r=0`: the varying Fourier phase has unit modulus.
 There is one scalar-disorder line in the normalization and no extra angular factor.
 The bound uses the total radial shell mass fixed by the physical longitudinal rung. -/
-open scoped Matrix.Norms.Operator in
 theorem norm_weightedFourier_orientation_le_shellMass
     (v m E η W hbar P : ℝ) (V : Matrix2) (r : Fin 2 → ℝ) (i j : Fin 2)
     (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
@@ -856,12 +855,40 @@ theorem norm_weightedFourier_orientation_le_shellMass
     (pauliOrientation_numerator_entry_bound R A V S _ (momentumSpinorPart_norm_le v p θ P hp) i j)
     (inv_nonneg.mpr (Complex.normSq_nonneg _))
 
+private theorem continuous_greenMatrix_polar (side : SpectralSide) (v m E η W hbar P : ℝ)
+    (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
+    Continuous fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonGreenMatrix side v m
+      (q.1 * Real.cos q.2) (q.1 * Real.sin q.2) E η W hbar P := by
+  simp_rw [greenMatrix_eq_split_numerator]
+  have hd : Continuous fun q : ℝ × ℝ =>
+      finiteCutoffContinuumBornDysonDenominator side v m q.1 0 E η W hbar P := by
+    unfold finiteCutoffContinuumBornDysonDenominator; fun_prop
+  have hS : Continuous fun q : ℝ × ℝ => momentumSpinorPart v q.1 q.2 := by
+    unfold momentumSpinorPart; fun_prop
+  exact (hd.inv₀ fun q => finiteCutoffContinuumBornDysonDenominator_ne_zero
+    side v m q.1 0 E η W hbar P hη hW hP).smul (continuous_const.add hS)
+
+private theorem signedFourier_current_eq_sub (v m E η W hbar P : ℝ)
+    (V : Matrix2) (r : Fin 2 → ℝ) (i j : Fin 2) (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
+    let G := fun s p θ => finiteCutoffContinuumBornDysonGreenMatrix s v m
+      (p * Real.cos θ) (p * Real.sin θ) E η W hbar P
+    let k := fun s t p θ => (G s p θ * V * G t p θ) i j
+    finiteCutoffMomentumPolarInverseFourier hbar P (fun p θ => k .retarded .advanced p θ -
+        k .advanced .retarded p θ) r =
+      finiteCutoffMomentumPolarInverseFourier hbar P (k .retarded .advanced) r -
+        finiteCutoffMomentumPolarInverseFourier hbar P (k .advanced .retarded) r := by
+  intro G k
+  have hc (s t : SpectralSide) : Continuous (Function.uncurry (k s t)) := by
+    have hm := ((continuous_greenMatrix_polar s v m E η W hbar P hη hW hP).mul
+      (continuous_const (y := V))).mul (continuous_greenMatrix_polar t v m E η W hbar P hη hW hP)
+    exact (continuous_apply j).comp ((continuous_apply i).comp hm)
+  exact finiteCutoffMomentumPolarInverseFourier_sub hbar P r _ _ (hc _ _) (hc _ _)
+
 /-- At a fixed metallic cutoff the diagonal-dressed orientation error is subleading
 uniformly in the displacement: a single external disorder weight kills the Fourier
 transform of the signed RA-minus-AR numerator. This is sequential in the two
 regulators, not a joint limit. Uniform smallness on the plane is not an integrable
 majorant there for the complete X/Ψ diagram. -/
-open scoped Matrix.Norms.Operator in
 theorem tendstoUniformly_weightedFourier_currentOrientation_ordered
     (v m E hbar P : ℝ) (s i j : Fin 2) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
@@ -870,12 +897,11 @@ theorem tendstoUniformly_weightedFourier_currentOrientation_ordered
       (p * Real.cos θ) (p * Real.sin θ) E q.2 q.1 hbar P
     let V := fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
       v m E q.2 q.1 hbar P • InternalSpace.inPlanePauli s
-    TendstoUniformly (fun q : ℝ × ℝ => fun r => (q.1 : ℂ) *
-      finiteCutoffMomentumPolarInverseFourier hbar P (fun p θ =>
-        (G q .retarded p θ * V q * G q .advanced p θ -
-         G q .advanced p θ * V q * G q .retarded p θ) i j) r)
+    let J := fun (q : ℝ × ℝ) side r => finiteCutoffMomentumPolarInverseFourier hbar P
+      (fun p θ => (G q side p θ * V q * G q side.opposite p θ) i j) r
+    TendstoUniformly (fun q : ℝ × ℝ => fun r => (q.1 : ℂ) * (J q .retarded r - J q .advanced r))
       (fun _ => 0) (l.curry l) := by
-  intro l G V
+  intro l G V J
   let ex (side : SpectralSide) (q : ℝ × ℝ) := finiteCutoffBornDysonZeroMomentumNumerator side v m E q.2 q.1 hbar P
   let S₀ : Matrix2 := (E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ
   let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E
@@ -910,6 +936,9 @@ theorem tendstoUniformly_weightedFourier_currentOrientation_ordered
   filter_upwards [hbound.eventually (Iio_mem_nhds hε), hpos] with q hq hqpos
   intro r
   rw [dist_comm, dist_zero_right]
+  have ht := signedFourier_current_eq_sub v m E q.2 q.1 hbar P (V q) r i j hqpos.2.ne' hqpos.1.le hP
+  change _ = J q .retarded r - J q .advanced r at ht
+  rw [← ht]
   exact (norm_weightedFourier_orientation_le_shellMass v m E q.2 q.1 hbar P
     (V q) r i j hqpos.2.ne' hqpos.1.le hP).trans_lt hq
 

@@ -65,6 +65,44 @@ theorem finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics
     (p * radius / hbar) p angle
 
 
+/-- Subtraction commutes with the finite polar Fourier integral for continuous symbols.
+Both the angular integrals and the integrated radial functions are integrable on the
+finite intervals; no linearity of an undefined Bochner integral is used. -/
+theorem finiteCutoffMomentumPolarInverseFourier_sub
+    (hbar P : ℝ) (r : Fin 2 → ℝ) (f g : ℝ → ℝ → ℂ)
+    (hf : Continuous (Function.uncurry f)) (hg : Continuous (Function.uncurry g)) :
+    finiteCutoffMomentumPolarInverseFourier hbar P (fun p θ => f p θ - g p θ) r =
+      finiteCutoffMomentumPolarInverseFourier hbar P f r -
+        finiteCutoffMomentumPolarInverseFourier hbar P g r := by
+  let a (p θ : ℝ) := (p : ℂ) * Complex.exp (Complex.I *
+    ((dotProduct (polarPoint2D p θ) r / hbar : ℝ) : ℂ))
+  have ha : Continuous (Function.uncurry a) := by
+    simp only [Function.uncurry, a, dotProduct, Fin.sum_univ_two, polarPoint2D,
+      Matrix.cons_val_zero, Matrix.cons_val_one]
+    fun_prop
+  let F p θ := a p θ * f p θ
+  let G p θ := a p θ * g p θ
+  have hcF : Continuous (Function.uncurry F) := ha.mul hf
+  have hcG : Continuous (Function.uncurry G) := ha.mul hg
+  have hinner (p : ℝ) :
+      (∫ θ in (0 : ℝ)..2 * Real.pi, a p θ * (f p θ - g p θ)) =
+        (∫ θ in (0 : ℝ)..2 * Real.pi, F p θ) - (∫ θ in (0 : ℝ)..2 * Real.pi, G p θ) := by
+    simp only [mul_sub]
+    exact intervalIntegral.integral_sub
+      ((hcF.comp (continuous_const.prodMk continuous_id)).intervalIntegrable _ _)
+      ((hcG.comp (continuous_const.prodMk continuous_id)).intervalIntegrable _ _)
+  have hF : Continuous fun p => ∫ θ in (0 : ℝ)..2 * Real.pi, F p θ :=
+    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hcF _ _
+  have hG : Continuous fun p => ∫ θ in (0 : ℝ)..2 * Real.pi, G p θ :=
+    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hcG _ _
+  change (momentumMeasurePrefactor hbar : ℂ) *
+      (∫ p in (0 : ℝ)..P, ∫ θ in (0 : ℝ)..2 * Real.pi, a p θ * (f p θ - g p θ)) =
+    (momentumMeasurePrefactor hbar : ℂ) * (∫ p in (0 : ℝ)..P, ∫ θ in (0 : ℝ)..2 * Real.pi, F p θ) -
+    (momentumMeasurePrefactor hbar : ℂ) * (∫ p in (0 : ℝ)..P, ∫ θ in (0 : ℝ)..2 * Real.pi, G p θ)
+  simp_rw [hinner]
+  rw [intervalIntegral.integral_sub (hF.intervalIntegrable _ _) (hG.intervalIntegrable _ _), mul_sub]
+
+
 end
 
 end Transport
