@@ -283,7 +283,6 @@
     "Transport.Disorder.Finite",
     "Transport.Disorder.AveragedSelfEnergy",
     "Transport.Disorder.Born",
-    "Transport.Disorder.BornNormBound",
     "Transport.Disorder.TwoGreen",
     "Transport.Disorder.BornLadder",
     "Transport.Disorder.TwoGreenTrace"

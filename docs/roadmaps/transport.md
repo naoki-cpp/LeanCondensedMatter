@@ -160,7 +160,7 @@ At this width, `Im ⟨Ḡv, ΣḠv⟩ = −γ E[‖Gωv − Ḡv‖²]`. Surject
 second moment `C₂(X) = E[V X V]`. Only for `V = u I` on the **whole** space
 does the scalar specialization `bornSelfEnergyOfRegulator_of_scalar` apply
 directly; `E[u²] G₀` uses a variance only for centered amplitudes.
-For `E[V] = 0`, the [second-order expansion](../../LeanCondensedMatter/Transport/Disorder/BornNormBound.lean) satisfies
+For `E[V] = 0`, the [second-order expansion](../../LeanCondensedMatter/Transport/Disorder/Born.lean) satisfies
 
 ```text
 Ḡ = G₀ + G₀ C₂(G₀) G₀ + R₃,     R₃ = E[G₀ V G₀ V Gω V G₀],
