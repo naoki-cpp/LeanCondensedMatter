@@ -46,8 +46,8 @@ variable [LinearOrder Mode]
 /-- Bounded fermionic creation preserves the maximal domain of the completed free Hamiltonian. -/
 theorem completedCreate_mem_completedFreeHamiltonianDomain
     (ε : Mode → ℝ) (i : Mode) {ψ : CompletedFockSpace Mode}
-    (hψ : ψ ∈ completedFreeHamiltonianDomain ε) :
-    completedCreate i ψ ∈ completedFreeHamiltonianDomain ε :=
+    (hψ : ψ ∈ (completedFreeHamiltonian ε).domain) :
+    completedCreate i ψ ∈ (completedFreeHamiltonian ε).domain :=
   Common.mem_completedDiagonalDomain_of_weightedComposition
     (freeHamiltonianWeight ε) (ε i : ℂ) (completedCreate i)
     (completedCreate_apply i) (fun _ h => freeHamiltonianWeight_toggle_of_mem ε h) hψ
@@ -55,8 +55,8 @@ theorem completedCreate_mem_completedFreeHamiltonianDomain
 /-- Bounded fermionic annihilation preserves the maximal domain of the completed free Hamiltonian. -/
 theorem completedAnnihilate_mem_completedFreeHamiltonianDomain
     (ε : Mode → ℝ) (i : Mode) {ψ : CompletedFockSpace Mode}
-    (hψ : ψ ∈ completedFreeHamiltonianDomain ε) :
-    completedAnnihilate i ψ ∈ completedFreeHamiltonianDomain ε :=
+    (hψ : ψ ∈ (completedFreeHamiltonian ε).domain) :
+    completedAnnihilate i ψ ∈ (completedFreeHamiltonian ε).domain :=
   Common.mem_completedDiagonalDomain_of_weightedComposition
     (freeHamiltonianWeight ε) (-(ε i : ℂ)) (completedAnnihilate i)
     (completedAnnihilate_apply i) (fun _ h => freeHamiltonianWeight_toggle_of_not_mem ε h) hψ

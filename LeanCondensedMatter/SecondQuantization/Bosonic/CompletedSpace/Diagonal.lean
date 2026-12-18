@@ -9,9 +9,9 @@ set_option linter.style.header false
 /-!
 # Bosonic diagonal operators on completed Fock space
 
-The single-mode number operator and free Hamiltonian are unbounded on completed bosonic Fock space.
-They are therefore realized as maximal diagonal `LinearPMap` operators on their natural weighted
-`ℓ²` domains, using the statistics-independent completed diagonal infrastructure.
+The single-mode number operator and free Hamiltonian are realized as maximal diagonal
+`LinearPMap` operators on their natural weighted `ℓ²` domains; no boundedness or
+unboundedness assumption on the dispersion is required.
 
 The finite-support algebraic Fock space lies in both domains, and the completed operators agree
 there with the existing algebraic bosonic number operator and free Hamiltonian.
@@ -24,20 +24,10 @@ noncomputable section
 
 variable {Mode : Type*}
 
-/-- Natural weighted `ℓ²` domain of the single-mode bosonic number operator. -/
-noncomputable def completedNumberOperatorDomain (i : Mode) :
-    Submodule ℂ (CompletedFockSpace Mode) :=
-  Common.completedDiagonalDomain fun n : Occupation Mode => (n i : ℂ)
-
 /-- Single-mode bosonic number operator on completed Fock space. -/
 noncomputable def completedNumberOperator (i : Mode) :
     CompletedFockSpace Mode →ₗ.[ℂ] CompletedFockSpace Mode :=
   Common.completedDiagonalOperator fun n : Occupation Mode => (n i : ℂ)
-
-/-- Natural weighted `ℓ²` domain of the completed free bosonic Hamiltonian. -/
-noncomputable def completedFreeHamiltonianDomain (ε : Mode → ℝ) :
-    Submodule ℂ (CompletedFockSpace Mode) :=
-  Common.completedDiagonalDomain fun n : Occupation Mode => (freeEigenvalue ε n : ℂ)
 
 /-- Free bosonic Hamiltonian on completed Fock space. -/
 noncomputable def completedFreeHamiltonian (ε : Mode → ℝ) :

@@ -10,7 +10,7 @@ set_option linter.style.header false
 
 The statistics-independent maximal weighted `ℓ²` diagonal operator is owned by
 `Common.CompletedSpace.Diagonal`. This file keeps only the fermionic free-Hamiltonian and
-total-number weights, domains, and operator specializations.
+total-number weights and operator specializations, with their bundled domains.
 -/
 
 namespace SecondQuantization
@@ -24,11 +24,6 @@ variable {Mode : Type*}
 energy `fermionEnergy`. -/
 noncomputable def freeHamiltonianWeight (ε : Mode → ℝ) (n : Occupation Mode) : ℂ :=
   (fermionEnergy ε n : ℂ)
-
-/-- Natural weighted `ℓ²` domain of the free Hamiltonian. -/
-noncomputable def completedFreeHamiltonianDomain (ε : Mode → ℝ) :
-    Submodule ℂ (CompletedFockSpace Mode) :=
-  Common.completedDiagonalDomain (freeHamiltonianWeight ε)
 
 /-- Free Hamiltonian on completed Fock space, with its natural weighted square-summability domain. -/
 noncomputable def completedFreeHamiltonian (ε : Mode → ℝ) :
