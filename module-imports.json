@@ -2914,7 +2914,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge",
         "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral",
@@ -3884,20 +3884,11 @@
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.DenseDomain1D",
-      "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Hamiltonian/DenseDomain1D.lean",
-      "imports": [
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D"
-      ],
-      "externalImportCount": 1
-    },
-    {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.LaplacianSelfAdjoint1D",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Hamiltonian/LaplacianSelfAdjoint1D.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Adjoint",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Closed1D",
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.DenseDomain1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.LaplacianSymmetry1D"
       ],
       "externalImportCount": 2
@@ -3924,7 +3915,6 @@
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Hamiltonian/SelfAdjoint1D.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Adjoint",
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.DenseDomain1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.LaplacianSelfAdjoint1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Symmetry1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Multiplication1D"
@@ -6764,7 +6754,8 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.FermiSurface",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticResponse"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticResponse",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.TwoModeResponse"
       ],
       "externalImportCount": 0
     },

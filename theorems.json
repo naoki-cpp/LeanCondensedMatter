@@ -20320,6 +20320,7 @@
       "ContinuousLinearMap.IsTraceClass.hasSum_diagonal_weights",
       "ContinuousLinearMap.IsTraceClass.hasSum_realTrace",
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
+      "QuantumTheory.DensityOperator.eq_pure_of_apply_eq_self",
       "QuantumTheory.DensityOperator.realTrace_op_eq_one",
       "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp",
       "QuantumTheory.gibbsPartitionFunction_eq_eigenbasisPartitionFunction"
@@ -20331,11 +20332,12 @@
       "ContinuousLinearMap.IsTraceClass.hasSum_diagonal_weights",
       "ContinuousLinearMap.IsTraceClass.hasSum_realTrace",
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
+      "QuantumTheory.DensityOperator.eq_pure_of_apply_eq_self",
       "QuantumTheory.DensityOperator.realTrace_op_eq_one",
       "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp",
       "QuantumTheory.gibbsPartitionFunction_eq_eigenbasisPartitionFunction"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -21481,6 +21483,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.DensityOperator.eq_pure_of_apply_eq_self",
       "QuantumTheory.gibbsPartitionFunction_pos"
     ],
     "dependencies": [
@@ -21490,10 +21493,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.DensityOperator.eq_pure_of_apply_eq_self",
       "QuantumTheory.DensityOperator.normalizePositive",
       "QuantumTheory.gibbsPartitionFunction_pos"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -22522,7 +22526,8 @@
       "ContinuousLinearMap.hasSum_eigenvectorFamily",
       "LinearPMap.exists_eigenbasis_of_isCompactOperator_lowerResolvent",
       "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
-      "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState"
+      "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
+      "QuantumTheory.isPureDensity_iff_purity_eq_one"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -22534,9 +22539,10 @@
       "ContinuousLinearMap.hasSum_eigenvectorFamily",
       "LinearPMap.exists_eigenbasis_of_isCompactOperator_lowerResolvent",
       "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
-      "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState"
+      "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
+      "QuantumTheory.isPureDensity_iff_purity_eq_one"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -23675,7 +23681,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -23687,8 +23693,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ContinuousLinearMap.hasSum_eigen_expansion_diagonalExpectationValue",
-      "QuantumTheory.isPureDensity_iff_purity_eq_one"
+      "ContinuousLinearMap.hasSum_eigen_expansion_diagonalExpectationValue"
     ],
     "dependencies": [
       "ContinuousLinearMap.apply_eigenvectorFamily",
@@ -23697,10 +23702,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ContinuousLinearMap.hasSum_eigen_expansion_diagonalExpectationValue",
-      "QuantumTheory.isPureDensity_iff_purity_eq_one"
+      "ContinuousLinearMap.hasSum_eigen_expansion_diagonalExpectationValue"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -50057,7 +50061,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -50069,17 +50073,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "NormalizedFunctional.ext_iff",
-      "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_eq_pure_of_single"
+      "NormalizedFunctional.ext_iff"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "NormalizedFunctional.ext_iff",
-      "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_eq_pure_of_single"
+      "NormalizedFunctional.ext_iff"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -52185,7 +52187,6 @@
     "directWrapperOf": null,
     "dependents": [
       "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
-      "PolarRadialKernels.integral_polarFourierZerothAngularKernel_mul_weight_by_parts",
       "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonRadialGreenEntryKernel",
@@ -52197,14 +52198,13 @@
     "completedMention": false,
     "compiledConsumers": [
       "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
-      "PolarRadialKernels.integral_polarFourierZerothAngularKernel_mul_weight_by_parts",
       "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonRadialGreenEntryKernel",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient",
       "RadialResolvent.integrableOn_fourierRemainder"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -52650,7 +52650,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (c a b : ℝ) (weight weight' : ℝ → ℂ),\n  (∀ (p : ℝ), HasDerivAt weight (weight' p) p) →\n    Continuous weight' →\n      Complex.I * ↑c * ∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c) * weight p =\n        ↑b * PolarRadialKernels.polarFourierFirstCosineAngularKernel (b * c) * weight b -\n            ↑a * PolarRadialKernels.polarFourierFirstCosineAngularKernel (a * c) * weight a -\n          ∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) * weight' p",
+    "statement": "∀ (c a b : ℝ) (weight weight' : ℝ → ℂ),\n  (∀ p ∈ Set.uIcc a b, HasDerivWithinAt weight (weight' p) (Set.uIcc a b) p) →\n    IntervalIntegrable weight' MeasureTheory.volume a b →\n      Complex.I * ↑c * ∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c) * weight p =\n        ↑b * PolarRadialKernels.polarFourierFirstCosineAngularKernel (b * c) * weight b -\n            ↑a * PolarRadialKernels.polarFourierFirstCosineAngularKernel (a * c) * weight a -\n          ∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) * weight' p",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -52665,7 +52665,7 @@
     "name": "PolarRadialKernels.integral_polarFourierZerothAngularKernel_mul_weight_by_parts",
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.IntegrationByParts",
     "externalAxioms": [],
-    "docString": "Integration by parts for a finite radial Fourier transform, with no\nrestriction on the (possibly zero or negative) Fourier scale `c`.\nThe first harmonic replaces the zeroth one at the cost of differentiating\nthe radial weight. This is the exact finite-cutoff identity used before\ntaking an improper radial Fourier limit.",
+    "docString": "Integration by parts for a finite radial Fourier transform, with no\nrestriction on the (possibly zero or negative) Fourier scale `c`. The weight\nneeds a derivative only on the integration interval, and that derivative need only be integrable.\nThe first harmonic replaces the zeroth one at the cost of differentiating\nthe radial weight. This is the exact finite-cutoff identity used before\ntaking an improper radial Fourier limit.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -52673,7 +52673,6 @@
       "RadialResolvent.integral_fourierKernel_by_parts"
     ],
     "dependencies": [
-      "PolarRadialKernels.continuous_polarFourierFirstCosineAngularKernel",
       "PolarRadialKernels.continuous_polarFourierZerothAngularKernel",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_radialPrimitive_hasDerivAt"
     ],
@@ -54090,7 +54089,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (c a : ℝ),\n  c ≠ 0 →\n    ∀ (weight weight' : ℝ → ℂ),\n      (∀ (p : ℝ), HasDerivAt weight (weight' p) p) →\n        Continuous weight' →\n          MeasureTheory.IntegrableOn\n              (fun p => ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) * weight' p) (Set.Ioi a)\n              MeasureTheory.volume →\n            Filter.Tendsto (fun b => ↑b * PolarRadialKernels.polarFourierFirstCosineAngularKernel (b * c) * weight b)\n                Filter.atTop (nhds 0) →\n              Filter.Tendsto\n                (fun b => ∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c) * weight p)\n                Filter.atTop\n                (nhds\n                  ((-(↑a * PolarRadialKernels.polarFourierFirstCosineAngularKernel (a * c) * weight a) -\n                      ∫ (p : ℝ) in Set.Ioi a,\n                        ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) * weight' p) /\n                    (Complex.I * ↑c)))",
+    "statement": "∀ (c a : ℝ),\n  c ≠ 0 →\n    ∀ (weight weight' : ℝ → ℂ),\n      (∀ p ∈ Set.Ici a, HasDerivWithinAt weight (weight' p) (Set.Ici a) p) →\n        ContinuousOn weight' (Set.Ici a) →\n          MeasureTheory.IntegrableOn\n              (fun p => ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) * weight' p) (Set.Ioi a)\n              MeasureTheory.volume →\n            Filter.Tendsto (fun b => ↑b * PolarRadialKernels.polarFourierFirstCosineAngularKernel (b * c) * weight b)\n                Filter.atTop (nhds 0) →\n              Filter.Tendsto\n                (fun b => ∫ (p : ℝ) in a..b, ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c) * weight p)\n                Filter.atTop\n                (nhds\n                  ((-(↑a * PolarRadialKernels.polarFourierFirstCosineAngularKernel (a * c) * weight a) -\n                      ∫ (p : ℝ) in Set.Ioi a,\n                        ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) * weight' p) /\n                    (Complex.I * ↑c)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54105,7 +54104,7 @@
     "name": "PolarRadialKernels.tendsto_integral_polarFourierZerothAngularKernel_of_by_parts",
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.IntegrationByParts",
     "externalAxioms": [],
-    "docString": "A convergence bridge for finite radial Fourier transforms. The first\nangular harmonic is a primitive of the zeroth angular harmonic and the\ninfinite-cutoff limit is precisely the integral of the derivative term.\nThe hypotheses concern only the upper boundary and its integrability;\nthey are not silently discharged by the finite-cutoff part-integration law.",
+    "docString": "A convergence bridge for finite radial Fourier transforms. The first\nangular harmonic is a primitive of the zeroth angular harmonic and the\ninfinite-cutoff limit is precisely the integral of the derivative term.\nRegularity is required only on the upper ray. Boundary decay and integrability\nof the remainder are separate assumptions, not consequences of integration by parts.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -56032,56 +56031,6 @@
   },
   {
     "terminal": false,
-    "statement": "Dense ↑QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D_dense",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.DenseDomain1D",
-    "externalAxioms": [],
-    "docString": "The explicit continuum `H²(ℝ)` domain is dense in physical `L²(ℝ, ℂ)`.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_adjoint_domain_le",
-      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_isSelfAdjoint",
-      "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_denseDomain",
-      "QuantumMechanics.SingleParticle.Continuum.continuumSchrodingerHamiltonian1D_denseDomain"
-    ],
-    "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.schwartz_toLp_mem_continuumH2Domain1D"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_adjoint_domain_le",
-      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_isSelfAdjoint",
-      "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_denseDomain",
-      "QuantumMechanics.SingleParticle.Continuum.continuumSchrodingerHamiltonian1D_denseDomain"
-    ],
-    "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D ≤\n  QuantumMechanics.SingleParticle.Continuum.continuumSobolevDomain1D 1",
     "standardAxioms": [
       "Classical.choice",
@@ -56216,7 +56165,7 @@
     "dependencies": [
       "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_continuumH2Laplacian1D",
       "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_injective",
-      "QuantumMechanics.SingleParticle.Continuum.schwartz_toLp_mem_continuumH2Domain1D"
+      "QuantumMechanics.SingleParticle.Continuum.schwartz_toLp_mem_continuumSobolevDomain1D"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -56308,10 +56257,10 @@
       "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_adjoint_domain_le"
     ],
     "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D_dense",
       "QuantumMechanics.SingleParticle.Continuum.continuumH2Laplacian1D_schwartz_toLp",
+      "QuantumMechanics.SingleParticle.Continuum.continuumSobolevDomain1D_dense",
       "QuantumMechanics.SingleParticle.Continuum.mem_continuumH2Domain1D_iff_exists_laplacian",
-      "QuantumMechanics.SingleParticle.Continuum.schwartz_toLp_mem_continuumH2Domain1D",
+      "QuantumMechanics.SingleParticle.Continuum.schwartz_toLp_mem_continuumSobolevDomain1D",
       "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.LaplacianSelfAdjoint1D.0.QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_apply_eq_inner_schwartzConj1D",
       "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.LaplacianSelfAdjoint1D.0.QuantumMechanics.SingleParticle.Continuum.laplacian_schwartzConj1D"
     ],
@@ -56580,9 +56529,9 @@
     "dependents": [],
     "dependencies": [
       "LinearPMap.isSelfAdjoint_iff_adjoint_domain_le_of_isFormalAdjoint",
-      "QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D_dense",
       "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_adjoint_domain_le",
-      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_isFormalAdjoint"
+      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_isFormalAdjoint",
+      "QuantumMechanics.SingleParticle.Continuum.continuumSobolevDomain1D_dense"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -56625,7 +56574,7 @@
     ],
     "dependencies": [
       "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_adjoint_domain_le",
-      "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_denseDomain",
+      "QuantumMechanics.SingleParticle.Continuum.continuumSobolevDomain1D_dense",
       "QuantumMechanics.SingleParticle.Continuum.realL2MultiplicationOperator1D_symmetric"
     ],
     "crossModuleDirectWrapper": false,
@@ -56634,52 +56583,6 @@
       "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_isSelfAdjoint"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (κ : ℝ) (potential : ℝ → ℝ) (hpotential : MeasureTheory.MemLp (fun x => ↑(potential x)) ⊤ MeasureTheory.volume),\n  Dense\n    ↑(QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D κ potential\n          hpotential).domain",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_denseDomain",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.DenseDomain1D",
-    "externalAxioms": [],
-    "docString": "The real bounded-potential specialization is densely defined on the same `H²` domain.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_adjoint_domain_le",
-      "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_isSelfAdjoint"
-    ],
-    "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D_dense"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_adjoint_domain_le",
-      "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_isSelfAdjoint"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56840,8 +56743,8 @@
     "dependencies": [
       "LinearPMap.isSelfAdjoint_iff_adjoint_domain_le_of_isFormalAdjoint",
       "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_adjoint_domain_le",
-      "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_denseDomain",
-      "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_isFormalAdjoint"
+      "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_isFormalAdjoint",
+      "QuantumMechanics.SingleParticle.Continuum.continuumSobolevDomain1D_dense"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -56952,46 +56855,6 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (κ : ℝ) (potential : QuantumMechanics.SingleParticle.Continuum.ContinuumLInfMultiplier1D),\n  Dense ↑(QuantumMechanics.SingleParticle.Continuum.continuumSchrodingerHamiltonian1D κ potential).domain",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.continuumSchrodingerHamiltonian1D_denseDomain",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.DenseDomain1D",
-    "externalAxioms": [],
-    "docString": "The domain-carrying Schrödinger Hamiltonian with bounded complex potential is densely defined.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D_dense"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
     "statement": "∀ (κ : ℝ) (potential : QuantumMechanics.SingleParticle.Continuum.ContinuumLInfMultiplier1D),\n  (QuantumMechanics.SingleParticle.Continuum.continuumSchrodingerHamiltonian1D κ potential).domain =\n    QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D",
     "standardAxioms": [
       "Classical.choice",
@@ -57060,6 +56923,56 @@
       "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_isClosed"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (s : ℝ), Dense ↑(QuantumMechanics.SingleParticle.Continuum.continuumSobolevDomain1D s)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumMechanics.SingleParticle.Continuum.continuumSobolevDomain1D_dense",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D",
+    "externalAxioms": [],
+    "docString": "The physical Sobolev domain of every real order is dense in the ambient `L²` norm.\nThis does not assert density in an operator graph norm.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_adjoint_domain_le",
+      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_isSelfAdjoint",
+      "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_adjoint_domain_le",
+      "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_isSelfAdjoint"
+    ],
+    "dependencies": [
+      "QuantumMechanics.SingleParticle.Continuum.schwartz_toLp_mem_continuumSobolevDomain1D"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_adjoint_domain_le",
+      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_isSelfAdjoint",
+      "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_adjoint_domain_le",
+      "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_isSelfAdjoint"
+    ],
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58973,8 +58886,7 @@
     "dependents": [
       "QuantumMechanics.SingleParticle.Continuum.continuumH1Derivative1D_mem_H1_of_H2",
       "QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D_le_H1",
-      "QuantumMechanics.SingleParticle.Continuum.mem_continuumH2Domain1D_iff_exists_laplacian",
-      "QuantumMechanics.SingleParticle.Continuum.schwartz_toLp_mem_continuumH2Domain1D"
+      "QuantumMechanics.SingleParticle.Continuum.mem_continuumH2Domain1D_iff_exists_laplacian"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -58982,10 +58894,9 @@
     "compiledConsumers": [
       "QuantumMechanics.SingleParticle.Continuum.continuumH1Derivative1D_mem_H1_of_H2",
       "QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D_le_H1",
-      "QuantumMechanics.SingleParticle.Continuum.mem_continuumH2Domain1D_iff_exists_laplacian",
-      "QuantumMechanics.SingleParticle.Continuum.schwartz_toLp_mem_continuumH2Domain1D"
+      "QuantumMechanics.SingleParticle.Continuum.mem_continuumH2Domain1D_iff_exists_laplacian"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60106,7 +60017,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (f : SchwartzMap ℝ ℂ), f.toLp 2 MeasureTheory.volume ∈ QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D",
+    "statement": "∀ (s : ℝ) (f : SchwartzMap ℝ ℂ),\n  f.toLp 2 MeasureTheory.volume ∈ QuantumMechanics.SingleParticle.Continuum.continuumSobolevDomain1D s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60118,26 +60029,24 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.schwartz_toLp_mem_continuumH2Domain1D",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.DenseDomain1D",
+    "name": "QuantumMechanics.SingleParticle.Continuum.schwartz_toLp_mem_continuumSobolevDomain1D",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D",
     "externalAxioms": [],
-    "docString": "Every Schwartz wavefunction, viewed in `L²(ℝ, ℂ)`, belongs to the continuum `H²` domain.",
+    "docString": "Every Schwartz wavefunction belongs to the physical Sobolev domain at any real order.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D_dense",
       "QuantumMechanics.SingleParticle.Continuum.continuumH2Laplacian1D_schwartz_toLp",
-      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_adjoint_domain_le"
+      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_adjoint_domain_le",
+      "QuantumMechanics.SingleParticle.Continuum.continuumSobolevDomain1D_dense"
     ],
-    "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.mem_continuumH2Domain1D_iff"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D_dense",
       "QuantumMechanics.SingleParticle.Continuum.continuumH2Laplacian1D_schwartz_toLp",
-      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_adjoint_domain_le"
+      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_adjoint_domain_le",
+      "QuantumMechanics.SingleParticle.Continuum.continuumSobolevDomain1D_dense"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -61333,6 +61242,55 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.DensityOperator H) (ψ : ↑(Metric.sphere 0 1)), ρ.op ↑ψ = ↑ψ → ρ = QuantumTheory.pure ψ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.DensityOperator.eq_pure_of_apply_eq_self",
+    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.Pure",
+    "externalAxioms": [],
+    "docString": "A trace-one density that fixes a unit vector is the projector onto that ray.\nNo Hamiltonian or diagonalizing basis is required.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.isPureDensity_iff_purity_eq_one",
+      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.coe_realTrace",
+      "ContinuousLinearMap.IsTraceClass.realTrace_pos",
+      "QuantumTheory.DensityOperator.ext",
+      "QuantumTheory.DensityOperator.isSelfAdjoint"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.isPureDensity_iff_purity_eq_one",
+      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.DensityOperator H) (A : H →L[ℂ] H), ρ.expectation A = ⋯.trace",
     "standardAxioms": [
       "Classical.choice",
@@ -61802,7 +61760,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_eq_pure_of_single",
       "QuantumTheory.LinearResponse.isStationary_pure_of_eigenvector",
       "QuantumTheory.bornMeasure_pure",
       "QuantumTheory.purity_pure",
@@ -61818,14 +61775,13 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_eq_pure_of_single",
       "QuantumTheory.LinearResponse.isStationary_pure_of_eigenvector",
       "QuantumTheory.bornMeasure_pure",
       "QuantumTheory.purity_pure",
       "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_oneParticleFock",
       "SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61961,13 +61917,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.DensityOperator.eq_pure_of_apply_eq_self",
       "QuantumTheory.DensityOperator.ext_iff",
       "QuantumTheory.LinearResponse.evolveDensityOperator_eq_self_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.evolveDensityOperator_eq_self_of_isStationary",
       "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode",
       "QuantumTheory.gibbsState_eq_eigenbasisGibbsDensityOperator",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
-      "QuantumTheory.isPureDensity_iff_purity_eq_one",
       "QuantumTheory.pure_smul_of_norm_eq_one",
       "QuantumTheory.unitaryConjugate_pure",
       "SecondQuantization.Common.canonicalFullGibbsDensityOperator_shift_invariant",
@@ -61977,13 +61933,13 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.DensityOperator.eq_pure_of_apply_eq_self",
       "QuantumTheory.DensityOperator.ext_iff",
       "QuantumTheory.LinearResponse.evolveDensityOperator_eq_self_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.evolveDensityOperator_eq_self_of_isStationary",
       "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode",
       "QuantumTheory.gibbsState_eq_eigenbasisGibbsDensityOperator",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
-      "QuantumTheory.isPureDensity_iff_purity_eq_one",
       "QuantumTheory.pure_smul_of_norm_eq_one",
       "QuantumTheory.unitaryConjugate_pure",
       "SecondQuantization.Common.canonicalFullGibbsDensityOperator_shift_invariant",
@@ -62419,6 +62375,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.DensityOperator.eq_pure_of_apply_eq_self",
       "QuantumTheory.DensityOperator.expectation_star",
       "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
@@ -62430,6 +62387,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.DensityOperator.eq_pure_of_apply_eq_self",
       "QuantumTheory.DensityOperator.expectation_star",
       "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
@@ -62437,7 +62395,7 @@
       "QuantumTheory.hasSum_negMulLog_eigenvalues",
       "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_comp_annihilate"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -65967,7 +65925,8 @@
     "dependents": [
       "QuantumTheory.LinearResponse.commute_hamiltonian_eigenbasisDensityOperator",
       "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_apply",
-      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode"
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode",
+      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable"
     ],
     "dependencies": [
       "QuantumTheory.diagonalDensityOperator_apply_basis"
@@ -65977,9 +65936,10 @@
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.commute_hamiltonian_eigenbasisDensityOperator",
       "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_apply",
-      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode"
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode",
+      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -66106,7 +66066,6 @@
     "dependents": [
       "QuantumTheory.LinearResponse.connectedCorrelation_imaginaryTime_eq_finiteLehmannTable",
       "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_eq_tsum",
-      "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_eq_pure_of_single",
       "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode"
     ],
     "dependencies": [
@@ -66119,56 +66078,9 @@
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.connectedCorrelation_imaginaryTime_eq_finiteLehmannTable",
       "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_eq_tsum",
-      "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_eq_pure_of_single",
       "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode"
     ],
-    "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (occupied : ι),\n  data.probability occupied = 1 →\n    QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional system data =\n      (QuantumTheory.pure ⟨data.basis occupied, ⋯⟩).toNormalizedFunctional",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_eq_pure_of_single",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics",
-    "externalAxioms": [],
-    "docString": "Probability one at a single basis state already forces all other weights\nto vanish. The canonical diagonal expectation is the pure vector expectation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable"
-    ],
-    "dependencies": [
-      "NormalizedFunctional.ext",
-      "QuantumTheory.DensityOperator.expectation_pure",
-      "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_apply"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -82924,7 +82836,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (source : Fin 2) (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ)\n  (hunit :\n    IsUnit\n      (1 -\n        QuantumTheory.Transport.inPlaneLadderCLM\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m probeEnergy broadening\n            disorderStrength hbar pMax))),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator source e\n      v m probeEnergy broadening disorderStrength hbar pMax =\n    QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator e v\n      ((QuantumTheory.Transport.inPlaneIsotropicMatrix\n            (QuantumTheory.Transport.resummedLadderVertex\n              (QuantumTheory.Transport.inPlaneLadderCLM\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m probeEnergy\n                  broadening disorderStrength hbar pMax))\n              hunit QuantumTheory.Transport.inPlaneLadderBareXSource)).transpose\n        source)",
+    "statement": "∀ (source : Fin 2) (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ)\n  (hunit :\n    IsUnit\n      (1 -\n        QuantumTheory.Transport.inPlaneLadderCLM\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m probeEnergy broadening\n            disorderStrength hbar pMax))),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator source e\n      v m probeEnergy broadening disorderStrength hbar pMax =\n    QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator e v\n      ((QuantumTheory.Transport.inPlaneIsotropicMatrix\n            ((QuantumTheory.Transport.resummedLadderVertex\n                (QuantumTheory.Transport.inPlaneLadderCLM\n                  (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m probeEnergy\n                    broadening disorderStrength hbar pMax))\n                hunit)\n              QuantumTheory.Transport.inPlaneLadderBareXSource)).transpose\n        source)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -100222,7 +100134,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] {ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble}\n  {eR ηR eA ηA : ℝ} (sR : ensemble.FiniteSCBASolution eR ηR) (sA : ensemble.FiniteSCBASolution eA ηA)\n  (charge : H →L[ℂ] H),\n  ensemble.ChargeSymmetry charge →\n    ∀\n      (hinvertible :\n        IsUnit\n          (1 -\n            ensemble.retardedAdvancedLadderCLM (sR.green QuantumTheory.Transport.SpectralSide.retarded)\n              (sA.green QuantumTheory.Transport.SpectralSide.advanced))),\n      (QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.advanced eA ηA -\n            QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.retarded eR ηR) •\n          (sR.green QuantumTheory.Transport.SpectralSide.retarded *\n              QuantumTheory.Transport.resummedLadderVertex\n                (ensemble.retardedAdvancedLadderCLM (sR.green QuantumTheory.Transport.SpectralSide.retarded)\n                  (sA.green QuantumTheory.Transport.SpectralSide.advanced))\n                hinvertible charge *\n            sA.green QuantumTheory.Transport.SpectralSide.advanced) =\n        sR.green QuantumTheory.Transport.SpectralSide.retarded * charge -\n          charge * sA.green QuantumTheory.Transport.SpectralSide.advanced",
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] {ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble}\n  {eR ηR eA ηA : ℝ} (sR : ensemble.FiniteSCBASolution eR ηR) (sA : ensemble.FiniteSCBASolution eA ηA)\n  (charge : H →L[ℂ] H),\n  ensemble.ChargeSymmetry charge →\n    ∀\n      (hinvertible :\n        IsUnit\n          (1 -\n            ensemble.retardedAdvancedLadderCLM (sR.green QuantumTheory.Transport.SpectralSide.retarded)\n              (sA.green QuantumTheory.Transport.SpectralSide.advanced))),\n      (QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.advanced eA ηA -\n            QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.retarded eR ηR) •\n          (sR.green QuantumTheory.Transport.SpectralSide.retarded *\n              (QuantumTheory.Transport.resummedLadderVertex\n                  (ensemble.retardedAdvancedLadderCLM (sR.green QuantumTheory.Transport.SpectralSide.retarded)\n                    (sA.green QuantumTheory.Transport.SpectralSide.advanced))\n                  hinvertible)\n                charge *\n            sA.green QuantumTheory.Transport.SpectralSide.advanced) =\n        sR.green QuantumTheory.Transport.SpectralSide.retarded * charge -\n          charge * sA.green QuantumTheory.Transport.SpectralSide.advanced",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -100246,8 +100158,7 @@
     "dependencies": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.shift_inverse_pair",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.retardedAdvancedLadderCLM_apply",
-      "QuantumTheory.Transport.eq_resummedLadderVertex_of_fixedPoint",
-      "QuantumTheory.Transport.resummedLadderVertex_smul"
+      "QuantumTheory.Transport.eq_resummedLadderVertex_of_fixedPoint"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -100360,7 +100271,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] {ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble}\n  {ι : Type u_3} {l : Filter ι} {eR ηR eA ηA : ι → ℝ} (sR : (i : ι) → ensemble.FiniteSCBASolution (eR i) (ηR i))\n  (sA : (i : ι) → ensemble.FiniteSCBASolution (eA i) (ηA i)) (charge : H →L[ℂ] H),\n  ensemble.ChargeSymmetry charge →\n    ∀\n      (hinv :\n        ∀ (i : ι),\n          IsUnit\n            (1 -\n              ensemble.retardedAdvancedLadderCLM ((sR i).green QuantumTheory.Transport.SpectralSide.retarded)\n                ((sA i).green QuantumTheory.Transport.SpectralSide.advanced))),\n      Filter.Tendsto\n          (fun i =>\n            QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.advanced (eA i) (ηA i) -\n              QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.retarded (eR i) (ηR i))\n          l (nhds 0) →\n        ∀ {jump : ℝ},\n          0 < jump →\n            (∀ᶠ (i : ι) in l,\n                jump ≤\n                  ‖(sR i).green QuantumTheory.Transport.SpectralSide.retarded * charge -\n                      charge * (sA i).green QuantumTheory.Transport.SpectralSide.advanced‖) →\n              Filter.Tendsto\n                (fun i =>\n                  ‖(sR i).green QuantumTheory.Transport.SpectralSide.retarded *\n                        QuantumTheory.Transport.resummedLadderVertex\n                          (ensemble.retardedAdvancedLadderCLM\n                            ((sR i).green QuantumTheory.Transport.SpectralSide.retarded)\n                            ((sA i).green QuantumTheory.Transport.SpectralSide.advanced))\n                          ⋯ charge *\n                      (sA i).green QuantumTheory.Transport.SpectralSide.advanced‖)\n                l Filter.atTop",
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] {ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble}\n  {ι : Type u_3} {l : Filter ι} {eR ηR eA ηA : ι → ℝ} (sR : (i : ι) → ensemble.FiniteSCBASolution (eR i) (ηR i))\n  (sA : (i : ι) → ensemble.FiniteSCBASolution (eA i) (ηA i)) (charge : H →L[ℂ] H),\n  ensemble.ChargeSymmetry charge →\n    ∀\n      (hinv :\n        ∀ (i : ι),\n          IsUnit\n            (1 -\n              ensemble.retardedAdvancedLadderCLM ((sR i).green QuantumTheory.Transport.SpectralSide.retarded)\n                ((sA i).green QuantumTheory.Transport.SpectralSide.advanced))),\n      Filter.Tendsto\n          (fun i =>\n            QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.advanced (eA i) (ηA i) -\n              QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.retarded (eR i) (ηR i))\n          l (nhds 0) →\n        ∀ {jump : ℝ},\n          0 < jump →\n            (∀ᶠ (i : ι) in l,\n                jump ≤\n                  ‖(sR i).green QuantumTheory.Transport.SpectralSide.retarded * charge -\n                      charge * (sA i).green QuantumTheory.Transport.SpectralSide.advanced‖) →\n              Filter.Tendsto\n                (fun i =>\n                  ‖(sR i).green QuantumTheory.Transport.SpectralSide.retarded *\n                        (QuantumTheory.Transport.resummedLadderVertex\n                            (ensemble.retardedAdvancedLadderCLM\n                              ((sR i).green QuantumTheory.Transport.SpectralSide.retarded)\n                              ((sA i).green QuantumTheory.Transport.SpectralSide.advanced))\n                            ⋯)\n                          charge *\n                      (sA i).green QuantumTheory.Transport.SpectralSide.advanced‖)\n                l Filter.atTop",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -102443,7 +102354,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (energyLeft regulatorLeft energyRight regulatorRight : ℝ) (hregLeft : regulatorLeft ≠ 0)\n  (hregRight : regulatorRight ≠ 0),\n  ensemble.IsCentered →\n    ∀ (vertex : H →L[ℂ] H) (potentialBound : ℝ)\n      (hpotential : ∀ (ω : Ω), ‖↑(ensemble.impurityPotential ω)‖ ≤ potentialBound)\n      (hsmall : potentialBound ^ 2 * |regulatorLeft|⁻¹ * |regulatorRight|⁻¹ < 1),\n      ‖ensemble.connectedTwoGreenInsertionOfRegulators energyLeft regulatorLeft energyRight regulatorRight vertex -\n            ensemble.freeGreenOfRegulator energyLeft regulatorLeft *\n                (QuantumTheory.Transport.resummedLadderVertex\n                    (ensemble.retardedAdvancedLadderCLM (ensemble.freeGreenOfRegulator energyLeft regulatorLeft)\n                      (ensemble.freeGreenOfRegulator energyRight regulatorRight))\n                    ⋯ vertex -\n                  vertex) *\n              ensemble.freeGreenOfRegulator energyRight regulatorRight‖ ≤\n        |regulatorLeft|⁻¹ ^ 3 * potentialBound ^ 2 * ‖vertex‖ * (|regulatorRight|⁻¹ ^ 2 * potentialBound) +\n            |regulatorLeft|⁻¹ ^ 2 * potentialBound * ‖vertex‖ * (|regulatorRight|⁻¹ ^ 3 * potentialBound ^ 2) +\n          |regulatorLeft|⁻¹ * |regulatorRight|⁻¹ *\n            ((potentialBound ^ 2 * |regulatorLeft|⁻¹ * |regulatorRight|⁻¹) ^ 2 /\n                (1 - potentialBound ^ 2 * |regulatorLeft|⁻¹ * |regulatorRight|⁻¹) *\n              ‖vertex‖)",
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (energyLeft regulatorLeft energyRight regulatorRight : ℝ) (hregLeft : regulatorLeft ≠ 0)\n  (hregRight : regulatorRight ≠ 0),\n  ensemble.IsCentered →\n    ∀ (vertex : H →L[ℂ] H) (potentialBound : ℝ)\n      (hpotential : ∀ (ω : Ω), ‖↑(ensemble.impurityPotential ω)‖ ≤ potentialBound)\n      (hsmall : potentialBound ^ 2 * |regulatorLeft|⁻¹ * |regulatorRight|⁻¹ < 1),\n      ‖ensemble.connectedTwoGreenInsertionOfRegulators energyLeft regulatorLeft energyRight regulatorRight vertex -\n            ensemble.freeGreenOfRegulator energyLeft regulatorLeft *\n                ((QuantumTheory.Transport.resummedLadderVertex\n                      (ensemble.retardedAdvancedLadderCLM (ensemble.freeGreenOfRegulator energyLeft regulatorLeft)\n                        (ensemble.freeGreenOfRegulator energyRight regulatorRight))\n                      ⋯)\n                    vertex -\n                  vertex) *\n              ensemble.freeGreenOfRegulator energyRight regulatorRight‖ ≤\n        |regulatorLeft|⁻¹ ^ 3 * potentialBound ^ 2 * ‖vertex‖ * (|regulatorRight|⁻¹ ^ 2 * potentialBound) +\n            |regulatorLeft|⁻¹ ^ 2 * potentialBound * ‖vertex‖ * (|regulatorRight|⁻¹ ^ 3 * potentialBound ^ 2) +\n          |regulatorLeft|⁻¹ * |regulatorRight|⁻¹ *\n            ((potentialBound ^ 2 * |regulatorLeft|⁻¹ * |regulatorRight|⁻¹) ^ 2 /\n                (1 - potentialBound ^ 2 * |regulatorLeft|⁻¹ * |regulatorRight|⁻¹) *\n              ‖vertex‖)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -106280,7 +106191,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℂ V] (ladder : V →L[ℂ] V)\n  (hinvertible : IsUnit (1 - ladder)) (bareVertex dressedVertex : V),\n  dressedVertex = bareVertex + ladder dressedVertex →\n    dressedVertex = QuantumTheory.Transport.resummedLadderVertex ladder hinvertible bareVertex",
+    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℂ V] (ladder : V →L[ℂ] V)\n  (hinvertible : IsUnit (1 - ladder)) (bareVertex dressedVertex : V),\n  dressedVertex = bareVertex + ladder dressedVertex →\n    dressedVertex = (QuantumTheory.Transport.resummedLadderVertex ladder hinvertible) bareVertex",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -107816,7 +107727,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector)\n  (hunit : IsUnit (1 - QuantumTheory.Transport.inPlaneLadderCLM rung)),\n  QuantumTheory.Transport.inPlaneLadderSolvedVector rung =\n    QuantumTheory.Transport.resummedLadderVertex (QuantumTheory.Transport.inPlaneLadderCLM rung) hunit\n      QuantumTheory.Transport.inPlaneLadderBareXSource",
+    "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector)\n  (hunit : IsUnit (1 - QuantumTheory.Transport.inPlaneLadderCLM rung)),\n  QuantumTheory.Transport.inPlaneLadderSolvedVector rung =\n    (QuantumTheory.Transport.resummedLadderVertex (QuantumTheory.Transport.inPlaneLadderCLM rung) hunit)\n      QuantumTheory.Transport.inPlaneLadderBareXSource",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -108572,7 +108483,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℂ V] (ladder : V →L[ℂ] V)\n  (hinvertible : IsUnit (1 - ladder)) (bareVertex : V) (q : ℝ),\n  ‖ladder‖ ≤ q →\n    q < 1 →\n      ∀ (n : ℕ),\n        ‖QuantumTheory.Transport.finiteLadderVertex ladder bareVertex n -\n              QuantumTheory.Transport.resummedLadderVertex ladder hinvertible bareVertex‖ ≤\n          q ^ (n + 1) / (1 - q) * ‖bareVertex‖",
+    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℂ V] (ladder : V →L[ℂ] V)\n  (hinvertible : IsUnit (1 - ladder)) (bareVertex : V) (q : ℝ),\n  ‖ladder‖ ≤ q →\n    q < 1 →\n      ∀ (n : ℕ),\n        ‖QuantumTheory.Transport.finiteLadderVertex ladder bareVertex n -\n              (QuantumTheory.Transport.resummedLadderVertex ladder hinvertible) bareVertex‖ ≤\n          q ^ (n + 1) / (1 - q) * ‖bareVertex‖",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -109790,7 +109701,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℂ V] (ladder : V →L[ℂ] V)\n  (hinvertible : IsUnit (1 - ladder)) (bareVertex : V),\n  QuantumTheory.Transport.resummedLadderVertex ladder hinvertible bareVertex =\n    bareVertex + ladder (QuantumTheory.Transport.resummedLadderVertex ladder hinvertible bareVertex)",
+    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℂ V] (ladder : V →L[ℂ] V)\n  (hinvertible : IsUnit (1 - ladder)) (bareVertex : V),\n  (QuantumTheory.Transport.resummedLadderVertex ladder hinvertible) bareVertex =\n    bareVertex + ladder ((QuantumTheory.Transport.resummedLadderVertex ladder hinvertible) bareVertex)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -109816,48 +109727,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.norm_finiteLadderVertex_sub_resummedLadderVertex_le"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℂ V] (ladder : V →L[ℂ] V)\n  (hinvertible : IsUnit (1 - ladder)) (scalar : ℂ) (bareVertex : V),\n  QuantumTheory.Transport.resummedLadderVertex ladder hinvertible (scalar • bareVertex) =\n    scalar • QuantumTheory.Transport.resummedLadderVertex ladder hinvertible bareVertex",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.resummedLadderVertex_smul",
-    "module": "LeanCondensedMatter.Transport.Disorder.Ladder",
-    "externalAxioms": [],
-    "docString": "Resummed ladder vertices depend complex-linearly on the supplied bare vertex.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_charge_ward_consistency"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_charge_ward_consistency"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -111511,7 +111380,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℂ V] (ladder : V →L[ℂ] V)\n  (hinvertible : IsUnit (1 - ladder)) (bareVertex : V),\n  ‖ladder‖ < 1 →\n    Filter.Tendsto (QuantumTheory.Transport.finiteLadderVertex ladder bareVertex) Filter.atTop\n      (nhds (QuantumTheory.Transport.resummedLadderVertex ladder hinvertible bareVertex))",
+    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℂ V] (ladder : V →L[ℂ] V)\n  (hinvertible : IsUnit (1 - ladder)) (bareVertex : V),\n  ‖ladder‖ < 1 →\n    Filter.Tendsto (QuantumTheory.Transport.finiteLadderVertex ladder bareVertex) Filter.atTop\n      (nhds ((QuantumTheory.Transport.resummedLadderVertex ladder hinvertible) bareVertex))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -116804,10 +116673,10 @@
     "dependents": [],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.isCompact",
+      "ContinuousLinearMap.apply_eigenvectorFamily",
       "ContinuousLinearMap.eigenvalue_nonneg_of_isPositive",
-      "ContinuousLinearMap.hasSum_eigenvectorFamily",
       "ContinuousLinearMap.orthonormal_eigenvectorFamily",
-      "QuantumTheory.DensityOperator.ext",
+      "QuantumTheory.DensityOperator.eq_pure_of_apply_eq_self",
       "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
       "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
       "QuantumTheory.DensityOperator.isSymmetric",
@@ -119501,7 +119370,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v c a : ℝ) (center : ℂ),\n  v ≠ 0 →\n    (∀ (p : ℝ), center - ↑(v ^ 2 * p ^ 2) ≠ 0) →\n      max 1 (2 * ‖center‖ / v ^ 2) ≤ a →\n        MeasureTheory.IntegrableOn\n          (fun p =>\n            ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) *\n              (2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2))\n          (Set.Ioi a) MeasureTheory.volume",
+    "statement": "∀ (v c a : ℝ) (center : ℂ),\n  v ≠ 0 →\n    max 1 (2 * ‖center‖ / v ^ 2) ≤ a →\n      MeasureTheory.IntegrableOn\n        (fun p =>\n          ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) *\n            (2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2))\n        (Set.Ioi a) MeasureTheory.volume",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -119516,7 +119385,7 @@
     "name": "RadialResolvent.integrableOn_fourierRemainder",
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.TailEstimates",
     "externalAxioms": [],
-    "docString": "Integrability on any ultraviolet half-line beyond the explicit\nquadratic-dominance threshold. The complex spectral center is held fixed.",
+    "docString": "Integrability on any ultraviolet half-line beyond the explicit\nquadratic-dominance threshold. The denominator may vanish below the cutoff: the totalized\ninverse is measurable everywhere and ordinary inversion is valid on the estimated tail.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -119641,7 +119510,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v c a b : ℝ) (center : ℂ),\n  (∀ (p : ℝ), center - ↑(v ^ 2 * p ^ 2) ≠ 0) →\n    Complex.I * ↑c *\n        ∫ (p : ℝ) in a..b,\n          ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c) * (center - ↑(v ^ 2 * p ^ 2))⁻¹ =\n      ↑b * PolarRadialKernels.polarFourierFirstCosineAngularKernel (b * c) * (center - ↑(v ^ 2 * b ^ 2))⁻¹ -\n          ↑a * PolarRadialKernels.polarFourierFirstCosineAngularKernel (a * c) * (center - ↑(v ^ 2 * a ^ 2))⁻¹ -\n        ∫ (p : ℝ) in a..b,\n          ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) *\n            (2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2)",
+    "statement": "∀ (v c a b : ℝ) (center : ℂ),\n  (∀ p ∈ Set.uIcc a b, center - ↑(v ^ 2 * p ^ 2) ≠ 0) →\n    Complex.I * ↑c *\n        ∫ (p : ℝ) in a..b,\n          ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c) * (center - ↑(v ^ 2 * p ^ 2))⁻¹ =\n      ↑b * PolarRadialKernels.polarFourierFirstCosineAngularKernel (b * c) * (center - ↑(v ^ 2 * b ^ 2))⁻¹ -\n          ↑a * PolarRadialKernels.polarFourierFirstCosineAngularKernel (a * c) * (center - ↑(v ^ 2 * a ^ 2))⁻¹ -\n        ∫ (p : ℝ) in a..b,\n          ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) *\n            (2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -119665,7 +119534,7 @@
     "dependencies": [
       "PolarRadialKernels.integral_polarFourierZerothAngularKernel_mul_weight_by_parts",
       "RadialResolvent.hasDerivAt_inv",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.IntegrationByParts.0.RadialResolvent.continuous_derivative"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.IntegrationByParts.0.RadialResolvent.continuousOn_derivative"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -120315,7 +120184,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v c a : ℝ) (center : ℂ),\n  c ≠ 0 →\n    (∀ (p : ℝ), center - ↑(v ^ 2 * p ^ 2) ≠ 0) →\n      MeasureTheory.IntegrableOn\n          (fun p =>\n            ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) *\n              (2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2))\n          (Set.Ioi a) MeasureTheory.volume →\n        Filter.Tendsto\n            (fun b =>\n              ↑b * PolarRadialKernels.polarFourierFirstCosineAngularKernel (b * c) * (center - ↑(v ^ 2 * b ^ 2))⁻¹)\n            Filter.atTop (nhds 0) →\n          Filter.Tendsto\n            (fun b =>\n              ∫ (p : ℝ) in a..b,\n                ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c) * (center - ↑(v ^ 2 * p ^ 2))⁻¹)\n            Filter.atTop\n            (nhds\n              ((-(↑a * PolarRadialKernels.polarFourierFirstCosineAngularKernel (a * c) *\n                      (center - ↑(v ^ 2 * a ^ 2))⁻¹) -\n                  ∫ (p : ℝ) in Set.Ioi a,\n                    ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) *\n                      (2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2)) /\n                (Complex.I * ↑c)))",
+    "statement": "∀ (v c a : ℝ) (center : ℂ),\n  c ≠ 0 →\n    (∀ p ∈ Set.Ici a, center - ↑(v ^ 2 * p ^ 2) ≠ 0) →\n      MeasureTheory.IntegrableOn\n          (fun p =>\n            ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) *\n              (2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2))\n          (Set.Ioi a) MeasureTheory.volume →\n        Filter.Tendsto\n            (fun b =>\n              ↑b * PolarRadialKernels.polarFourierFirstCosineAngularKernel (b * c) * (center - ↑(v ^ 2 * b ^ 2))⁻¹)\n            Filter.atTop (nhds 0) →\n          Filter.Tendsto\n            (fun b =>\n              ∫ (p : ℝ) in a..b,\n                ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * c) * (center - ↑(v ^ 2 * p ^ 2))⁻¹)\n            Filter.atTop\n            (nhds\n              ((-(↑a * PolarRadialKernels.polarFourierFirstCosineAngularKernel (a * c) *\n                      (center - ↑(v ^ 2 * a ^ 2))⁻¹) -\n                  ∫ (p : ℝ) in Set.Ioi a,\n                    ↑p * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * c) *\n                      (2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2)) /\n                (Complex.I * ↑c)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -120339,7 +120208,7 @@
     "dependencies": [
       "PolarRadialKernels.tendsto_integral_polarFourierZerothAngularKernel_of_by_parts",
       "RadialResolvent.hasDerivAt_inv",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.IntegrationByParts.0.RadialResolvent.continuous_derivative"
+      "_private.LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.IntegrationByParts.0.RadialResolvent.continuousOn_derivative"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -123001,7 +122870,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (i : Mode),\n  SecondQuantization.Bosonic.completedAnnihilateAfterCreate i =\n    (SecondQuantization.Bosonic.completedNumberOperatorDomain i).subtype +\n      have this := (SecondQuantization.Bosonic.completedNumberOperator i).toFun;\n      this",
+    "statement": "∀ {Mode : Type u_1} (i : Mode),\n  SecondQuantization.Bosonic.completedAnnihilateAfterCreate i =\n    (SecondQuantization.Bosonic.completedNumberOperator i).domain.subtype +\n      (SecondQuantization.Bosonic.completedNumberOperator i).toFun",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -123291,7 +123160,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (i : Mode) (ψ : ↥(SecondQuantization.Bosonic.completedNumberOperatorDomain i)),\n  ↑(SecondQuantization.Bosonic.completedAnnihilate i) ⟨↑ψ, ⋯⟩ ∈ SecondQuantization.Bosonic.completedCreateDomain i",
+    "statement": "∀ {Mode : Type u_1} (i : Mode) (ψ : ↥(SecondQuantization.Bosonic.completedNumberOperator i).domain),\n  ↑(SecondQuantization.Bosonic.completedAnnihilate i) ⟨↑ψ, ⋯⟩ ∈ SecondQuantization.Bosonic.completedCreateDomain i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -123440,7 +123309,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} (i : Mode),\n  SecondQuantization.Bosonic.completedAnnihilateAfterCreate i -\n      SecondQuantization.Bosonic.completedCreateAfterAnnihilate i =\n    (SecondQuantization.Bosonic.completedNumberOperatorDomain i).subtype",
+    "statement": "∀ {Mode : Type u_1} (i : Mode),\n  SecondQuantization.Bosonic.completedAnnihilateAfterCreate i -\n      SecondQuantization.Bosonic.completedCreateAfterAnnihilate i =\n    (SecondQuantization.Bosonic.completedNumberOperator i).domain.subtype",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -123859,7 +123728,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (i : Mode) (ψ : ↥(SecondQuantization.Bosonic.completedNumberOperatorDomain i)),\n  ↑(SecondQuantization.Bosonic.completedCreate i) ⟨↑ψ, ⋯⟩ ∈ SecondQuantization.Bosonic.completedAnnihilateDomain i",
+    "statement": "∀ {Mode : Type u_1} (i : Mode) (ψ : ↥(SecondQuantization.Bosonic.completedNumberOperator i).domain),\n  ↑(SecondQuantization.Bosonic.completedCreate i) ⟨↑ψ, ⋯⟩ ∈ SecondQuantization.Bosonic.completedAnnihilateDomain i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -124011,7 +123880,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (i : Mode),\n  SecondQuantization.Bosonic.completedNumberOperatorDomain i ≤ SecondQuantization.Bosonic.completedAnnihilateDomain i",
+    "statement": "∀ {Mode : Type u_1} (i : Mode),\n  (SecondQuantization.Bosonic.completedNumberOperator i).domain ≤ SecondQuantization.Bosonic.completedAnnihilateDomain i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -124062,7 +123931,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (i : Mode),\n  SecondQuantization.Bosonic.completedNumberOperatorDomain i ≤ SecondQuantization.Bosonic.completedCreateDomain i",
+    "statement": "∀ {Mode : Type u_1} (i : Mode),\n  (SecondQuantization.Bosonic.completedNumberOperator i).domain ≤ SecondQuantization.Bosonic.completedCreateDomain i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -126796,7 +126665,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} (i : Mode) (ψ : ↥(SecondQuantization.Bosonic.CompletedFockSpace Mode)),\n  ψ ∈ SecondQuantization.Bosonic.completedNumberOperatorDomain i ↔\n    ∃ (hψ : ψ ∈ SecondQuantization.Bosonic.completedAnnihilateDomain i),\n      ↑(SecondQuantization.Bosonic.completedAnnihilate i) ⟨ψ, hψ⟩ ∈ SecondQuantization.Bosonic.completedCreateDomain i",
+    "statement": "∀ {Mode : Type u_1} (i : Mode) (ψ : ↥(SecondQuantization.Bosonic.CompletedFockSpace Mode)),\n  ψ ∈ (SecondQuantization.Bosonic.completedNumberOperator i).domain ↔\n    ∃ (hψ : ψ ∈ SecondQuantization.Bosonic.completedAnnihilateDomain i),\n      ↑(SecondQuantization.Bosonic.completedAnnihilate i) ⟨ψ, hψ⟩ ∈ SecondQuantization.Bosonic.completedCreateDomain i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -126818,7 +126687,6 @@
     "dependencies": [
       "SecondQuantization.Bosonic.completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain",
       "SecondQuantization.Bosonic.completedNumberOperatorDomain_le_completedAnnihilateDomain",
-      "SecondQuantization.Common.mem_completedDiagonalDomain_iff",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.ProductDomain.0.SecondQuantization.Bosonic.create_annihilate_apply"
     ],
     "crossModuleDirectWrapper": false,
@@ -126839,7 +126707,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} (i : Mode) (ψ : ↥(SecondQuantization.Bosonic.CompletedFockSpace Mode)),\n  ψ ∈ SecondQuantization.Bosonic.completedNumberOperatorDomain i ↔\n    ∃ (hψ : ψ ∈ SecondQuantization.Bosonic.completedCreateDomain i),\n      ↑(SecondQuantization.Bosonic.completedCreate i) ⟨ψ, hψ⟩ ∈ SecondQuantization.Bosonic.completedAnnihilateDomain i",
+    "statement": "∀ {Mode : Type u_1} (i : Mode) (ψ : ↥(SecondQuantization.Bosonic.CompletedFockSpace Mode)),\n  ψ ∈ (SecondQuantization.Bosonic.completedNumberOperator i).domain ↔\n    ∃ (hψ : ψ ∈ SecondQuantization.Bosonic.completedCreateDomain i),\n      ↑(SecondQuantization.Bosonic.completedCreate i) ⟨ψ, hψ⟩ ∈ SecondQuantization.Bosonic.completedAnnihilateDomain i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -139179,7 +139047,6 @@
       "SecondQuantization.Bosonic.completedCreate_isFormalAdjoint_completedAnnihilate",
       "SecondQuantization.Bosonic.completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain",
       "SecondQuantization.Bosonic.completedNumberOperatorDomain_le_completedAnnihilateDomain",
-      "SecondQuantization.Bosonic.mem_completedNumberOperatorDomain_iff_annihilate_mem_completedCreateDomain",
       "SecondQuantization.Bosonic.mem_completedNumberOperatorDomain_iff_create_mem_completedAnnihilateDomain",
       "SecondQuantization.Common.completedDiagonalOperator_adjoint_eq",
       "SecondQuantization.Common.mem_completedDiagonalDomain_of_weightedComposition",
@@ -139195,13 +139062,12 @@
       "SecondQuantization.Bosonic.completedCreate_isFormalAdjoint_completedAnnihilate",
       "SecondQuantization.Bosonic.completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain",
       "SecondQuantization.Bosonic.completedNumberOperatorDomain_le_completedAnnihilateDomain",
-      "SecondQuantization.Bosonic.mem_completedNumberOperatorDomain_iff_annihilate_mem_completedCreateDomain",
       "SecondQuantization.Bosonic.mem_completedNumberOperatorDomain_iff_create_mem_completedAnnihilateDomain",
       "SecondQuantization.Common.completedDiagonalOperator_adjoint_eq",
       "SecondQuantization.Common.mem_completedDiagonalDomain_of_weightedComposition",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_domain_le_annihilateDomain"
     ],
-    "compiledConsumerCount": 11,
+    "compiledConsumerCount": 10,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147513,8 +147379,9 @@
       "SecondQuantization.Fermionic.Transport.displacementConductivity_oneParticleFock_eq_finiteLehmannTable"
     ],
     "dependencies": [
+      "QuantumTheory.DensityOperator.eq_pure_of_apply_eq_self",
       "QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries",
-      "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_eq_pure_of_single",
+      "QuantumTheory.LinearResponse.eigenbasisDensityOperator_apply_basis",
       "QuantumTheory.LinearResponse.finiteLehmannTableResponse_ofEigenbasis",
       "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
     ],
@@ -152532,7 +152399,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (i : Mode)\n  {ψ : ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode)},\n  ψ ∈ SecondQuantization.Fermionic.completedFreeHamiltonianDomain ε →\n    (SecondQuantization.Fermionic.completedAnnihilate i) ψ ∈\n      SecondQuantization.Fermionic.completedFreeHamiltonianDomain ε",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (i : Mode)\n  {ψ : ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode)},\n  ψ ∈ (SecondQuantization.Fermionic.completedFreeHamiltonian ε).domain →\n    (SecondQuantization.Fermionic.completedAnnihilate i) ψ ∈\n      (SecondQuantization.Fermionic.completedFreeHamiltonian ε).domain",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -153202,7 +153069,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (i : Mode)\n  {ψ : ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode)},\n  ψ ∈ SecondQuantization.Fermionic.completedFreeHamiltonianDomain ε →\n    (SecondQuantization.Fermionic.completedCreate i) ψ ∈ SecondQuantization.Fermionic.completedFreeHamiltonianDomain ε",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (i : Mode)\n  {ψ : ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode)},\n  ψ ∈ (SecondQuantization.Fermionic.completedFreeHamiltonian ε).domain →\n    (SecondQuantization.Fermionic.completedCreate i) ψ ∈\n      (SecondQuantization.Fermionic.completedFreeHamiltonian ε).domain",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -166217,7 +166084,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v : ℝ) (center : ℂ),\n  (∀ (p : ℝ), center - ↑(v ^ 2 * p ^ 2) ≠ 0) → Continuous fun p => 2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2",
+    "statement": "∀ (v : ℝ) (center : ℂ) (s : Set ℝ),\n  (∀ p ∈ s, center - ↑(v ^ 2 * p ^ 2) ≠ 0) →\n    ContinuousOn (fun p => 2 * ↑v ^ 2 * ↑p * (center - ↑(v ^ 2 * p ^ 2))⁻¹ ^ 2) s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -166229,7 +166096,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.IntegrationByParts.0.RadialResolvent.continuous_derivative",
+    "name": "_private.LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.IntegrationByParts.0.RadialResolvent.continuousOn_derivative",
     "module": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.IntegrationByParts",
     "externalAxioms": [],
     "docString": null,
