@@ -100,7 +100,8 @@ theorem finiteSiteBastinHall_fourthOrder_of_site_wick
   refine ⟨fun t => (rx t - ry t) / 2, (hcx.sub hcy).div_const _, ?_, fun t => ?_⟩
   · dsimp only
     rw [hx₀, hy₀, add_sub_add_comm, add_div]
-    simp only [← mul_div_assoc, mul_sub, Finset.sum_sub_distrib, Finset.sum_div]
+    simp only [← mul_div_assoc, mul_sub]
+    simp_rw [← Finset.sum_sub_distrib, Finset.sum_div]
   · have hh (ω : Ω) :
         IsSelfAdjoint (scaleHamiltonian ens t ω) :=
       ens.baseHamiltonian.2.add
@@ -225,7 +226,6 @@ theorem finiteSiteCrossed_whiteNoise_tracePerArea
   have ha' : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha
   have hn : (Fintype.card S : ℂ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   field_simp
-  ring
 
 end
 
