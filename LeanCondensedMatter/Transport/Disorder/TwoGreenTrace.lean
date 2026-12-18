@@ -58,6 +58,7 @@ private noncomputable def scaleImpurities
       ⟨t • (ensemble.impurityPotential ω).1,
         IsSelfAdjoint.smul (show IsSelfAdjoint t from rfl) (ensemble.impurityPotential ω).2⟩ }
 
+omit [FiniteDimensional ℂ H] in
 private theorem continuous_scaledConfigurationGreen (energy regulator : ℝ)
     (hγ : regulator ≠ 0) (ω : Ω) :
     Continuous (fun t : ℝ =>
@@ -146,6 +147,7 @@ theorem configurationTwoGreenTrace_fourthOrder
     nth_rw 1 [finiteDysonTruncation _ _ _ _ hlt 4]
     simp only [twoGreenVertexTraceKernel, mul_add, add_mul, map_add, Finset.mul_sum,
       Finset.sum_mul, map_sum, mul_smul_comm, smul_mul_assoc, map_smul, smul_eq_mul, rem]
+    rw [← add_assoc]
     congr 1
     rw [← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
@@ -156,7 +158,6 @@ theorem configurationTwoGreenTrace_fourthOrder
     congr 1
     · apply Finset.sum_congr rfl
       intro q hq
-      unfold C twoGreenVertexTraceKernel
       simp only [pow_add, mul_assoc]
     · rw [← mul_assoc, ← pow_add, hp']
 
