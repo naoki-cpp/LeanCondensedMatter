@@ -40,6 +40,15 @@ angular reduction. -/
 @[expose] noncomputable def fullAngleMomentumMeasurePrefactor (hbar : ℝ) : ℝ :=
   2 * Real.pi * momentumMeasurePrefactor hbar
 
+/-- Multiplying the full-angle momentum measure by `ℏ` gives one inverse
+factor of `2πℏ`. The identity uses totalized division when `ℏ = 0`. -/
+theorem hbar_mul_fullAngleMomentumMeasurePrefactor (hbar : ℝ) :
+    hbar * fullAngleMomentumMeasurePrefactor hbar = 1 / (2 * Real.pi * hbar) := by
+  rw [fullAngleMomentumMeasurePrefactor, ← mul_assoc, mul_comm hbar, momentumMeasurePrefactor]
+  generalize 2 * Real.pi * hbar = x
+  rw [pow_two, one_div, one_div, mul_inv, ← mul_assoc]
+  rcases eq_or_ne x 0 with rfl | hx <;> simp [*]
+
 /-- The two-dimensional physical-momentum normalization is positive when ℏ is nonzero. -/
 theorem momentumMeasurePrefactor_pos (hbar : ℝ) (hhbar : hbar ≠ 0) :
     0 < momentumMeasurePrefactor hbar := by
