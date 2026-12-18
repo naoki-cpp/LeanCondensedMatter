@@ -317,24 +317,17 @@ provided both the zero-gap residue and static contact residual vanish. The coeff
 by totalized division. This is a genuine conductivity limit, not merely the zero-rate
 susceptibility.
 
-[`tendsto_isolatedInterbandBastinSum_eq_lehmannDCSpectralCoefficient`](../../LeanCondensedMatter/Transport/Streda/LehmannLimit.lean)
-uses the isolated target-pole integral of the Bastin trace (Bastin et al. and
-[Bonbien–Manchon, Eq. (5)](https://arxiv.org/abs/2005.04678)).
-For a continuous real occupation interpolating the table weights, a positive window
-radius smaller than every nonzero gap, and the trace prefactor `ℏ/(2πV)`, its
-sum over ordered nonzero-gap pairs tends to the same coefficient as the resolvent
-broadening tends to zero from above. Pair exchange converts the target occupation
-times the difference of the two vertex orderings into the occupation difference.
 The [finite-window interband theorem](../../LeanCondensedMatter/Transport/Streda/InterbandIntegral.lean)
-controls the remaining regions: the width-scaled complex source double pole has
-zero limiting integral against a continuous regular factor, and the intervals
-separated from both poles have zero limiting integral by the uniform off-shell
-bound. The full finite-window contribution for distinct energies therefore
-equals the target-pole limit.
+uses the target-pole integral of the Bastin trace (Bastin et al. and
+[Bonbien–Manchon, Eq. (5)](https://arxiv.org/abs/2005.04678)).
+The width-scaled complex source double pole and the intervals separated from
+both poles have zero limiting integrals for a continuous weight. Thus
 [`tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient`](../../LeanCondensedMatter/Transport/Streda/LehmannLimit.lean)
-sums these contributions on a cutoff containing disjoint neighborhoods of all
-distinct spectral pairs. Equal-energy Bastin sectors are excluded, and the
-full traced Bastin Hall integral remains a separate target.
+directly sums the complete finite-window limits over distinct energy pairs
+with continuous sampled occupations, disjoint pole windows and the trace
+prefactor `ℏ/(2πV)`. Pair exchange converts the difference of current orderings
+weighted by target occupation into the occupation difference. Equal-energy
+Bastin sectors and the full traced Hall integral remain separate targets.
 
 Do not equate this exact finite-rate response to the separately regularized traced
 Bastin kernel merely by identifying its single-particle broadening with `ℏη`.
