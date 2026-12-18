@@ -82,8 +82,7 @@ noncomputable def boundedMixedDirectionalContact
     (geometry : Site → E) (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
     (E →ₗ[ℝ] ℝ) →ₗ[ℝ] (E →ₗ[ℝ] ℝ) →ₗ[ℝ]
       (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)) :=
-  let J := LinearMap.oneParticleDirectionalCurrent geometry ℏ q
-  ((J.compl₁₂ (-(J K)) LinearMap.id).flip).compr₂
+  (LinearMap.oneParticleMixedDirectionalContact geometry ℏ q K).compr₂
     ((boundedOneBodyOperator (Site := Site)).toLinearMap.restrictScalars ℝ)
 
 /-- The double-commutator contact agrees with the mixed geometric bond sum,

@@ -5,7 +5,7 @@ import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara
-import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent
+import LeanCondensedMatter.QuantumTheory.Dynamics.Peierls
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation
 import LeanCondensedMatter.Transport.FiniteConductivityTable
@@ -16,20 +16,29 @@ set_option linter.style.header false
 # Peierls response in fermionic diagram coordinates
 
 The measured and source currents and mixed contact are the one-body
-Peierls operators (Nourafkan–Tremblay, PRB 98, 165130 (2018),
-Eqs. (11), (12), (14)), transported through the same chosen one-particle
-basis. The interaction is source-independent here: this theorem does not
-supply interaction-induced source vertices for a general quartic coupling.
+Peierls operators in [Nourafkan–Tremblay, Eqs. (11), (12), (14)](https://arxiv.org/pdf/1807.03852#page=4), lifted in the chosen one-particle basis.
+The interaction here is source-independent. The explicit contact is not the zero-frequency
+thermal covariance of [Watzenböck et al., Eq. (27)](https://arxiv.org/pdf/2112.02903#page=8).
 -/
 
 namespace SecondQuantization.Fermionic.Transport
 
 open QuantumTheory QuantumTheory.LinearResponse
+open LinearMap (oneParticleMixedDirectionalContact)
 open scoped BigOperators
 
 noncomputable section
 
 variable {Site Mode E : Type*} [LinearOrder Mode] [Fintype Mode] [AddCommGroup E] [Module ℝ E]
+
+/-- Lift the two directional currents and the mixed source variation in one occupation basis. -/
+def peierlsResponseChannel (b : Module.Basis Mode ℂ (Site →₀ ℂ))
+    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hbar q : ℝ) :
+    ResponseChannel (Common.FiniteHilbertFock (Occupation Mode)) :=
+  let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K
+  ⟨AlgebraicFock.finiteHilbertDgamma b (J measured), AlgebraicFock.finiteHilbertDgamma b (J source),
+    AlgebraicFock.finiteHilbertDgamma b (oneParticleMixedDirectionalContact geometry hbar q K measured source)⟩
 
 /-- The configuration-wise normalized Peierls thermal response at fixed
 one-body current and contact vertices. The quartic coupling varies while
@@ -41,7 +50,7 @@ def peierlsThermalResponse
     (ε : Mode → ℝ) (β μ q hbar : ℝ) (m : ℤ)
     (g : Common.QuarticVertexLabel Mode → ℂ) (z : ℂ) : ℂ :=
   let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
-  let C := J (-(J K source)) measured
+  let C := oneParticleMixedDirectionalContact geometry hbar q K measured source
   let energy := fermionEnergy (fun k => ε k - μ)
   let V := Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g
   let A := Common.finiteContinuousOperatorAlgEquiv
@@ -73,11 +82,7 @@ theorem peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode
         lam • Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
-    let J := LinearMap.oneParticleDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ)
-    let C := J (-(J K source)) measured
-    let channel : ResponseChannel (Common.FiniteHilbertFock (Occupation Mode)) :=
-      ⟨AlgebraicFock.finiteHilbertDgamma b (J K measured),
-        AlgebraicFock.finiteHilbertDgamma b (J K source), AlgebraicFock.finiteHilbertDgamma b C⟩
+    let channel := peierlsResponseChannel b geometry measured source K system.hbar q
     let ν := 2 * Real.pi * (n : ℝ) / β
     peierlsThermalResponse b geometry measured source K ε β μ q system.hbar n g lam =
       channel.finiteComplexEnergyResponse system data (Complex.I * (ν : ℂ)) +
@@ -118,11 +123,7 @@ theorem integral_peierlsThermalTrace_eq_channelResponse
         lam • Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
-    let J := LinearMap.oneParticleDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ)
-    let C := J (-(J K source)) measured
-    let channel : ResponseChannel (Common.FiniteHilbertFock (Occupation Mode)) :=
-      ⟨AlgebraicFock.finiteHilbertDgamma b (J K measured),
-        AlgebraicFock.finiteHilbertDgamma b (J K source), AlgebraicFock.finiteHilbertDgamma b C⟩
+    let channel := peierlsResponseChannel b geometry measured source K system.hbar q
     let ν := 2 * Real.pi * (n : ℝ) / β
     peierlsThermalResponse b geometry measured source K ε β μ q system.hbar n g lam =
       channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
@@ -151,7 +152,7 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
     (ε : Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (m : ℤ)
     (g : Common.QuarticVertexLabel Mode → ℂ) (n : ℕ) :
     let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
-    let C := J (-(J K source)) measured
+    let C := oneParticleMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source
     let a := fun i j => b.repr (J K measured (b j)) i
     let c := fun i j => b.repr (J K source (b j)) i
     let d := fun i j => b.repr (C (b j)) i
@@ -163,17 +164,12 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
       (∫ t in (0 : ℝ)..β, w t * PowerSeries.coeff n
         (connectedBilinearObservableDysonSeries ε β μ t 0 g a c)) +
       PowerSeries.coeff n (normalizedSingleObservableDysonSeries ε β μ 0 g d) := by
-  dsimp only [peierlsThermalResponse]
-  let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
-  let a := fun i j => b.repr (J K measured (b j)) i
-  let c := fun i j => b.repr (J K source (b j)) i
-  let d := fun i j => b.repr (J (-(J K source)) measured (b j)) i
+  intro J C a c d w
   let energy := fermionEnergy (fun k => ε k - μ)
   let V := Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g
   let A := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 a)
   let B := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 c)
   let D := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 d)
-  let w := fun t : ℝ => Complex.exp (Complex.I * ((2 * Real.pi * (m : ℝ) / β : ℝ) : ℂ) * (t : ℂ))
   have hw : Continuous w := by
     dsimp [w]
     fun_prop
@@ -205,7 +201,7 @@ def freePeierlsConductivityTable
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ε : Mode → ℝ) (β μ q hbar : ℝ) : QuantumTheory.Transport.FiniteConductivityTable Mode :=
   let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
-  let C := J (-(J K source)) measured
+  let C := oneParticleMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source
   ⟨{ energy := ε
      probability := Common.thermalOccupation .fermion (fun i => ε i - μ) β
      matrixA := fun i j => b.repr (J K measured (b j)) i
@@ -249,7 +245,7 @@ theorem peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
   let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
   let a := fun i j => b.repr (J K measured (b j)) i
   let c := fun i j => b.repr (J K source (b j)) i
-  let d := fun i j => b.repr (J (-(J K source)) measured (b j)) i
+  let d := fun i j => b.repr (oneParticleMixedDirectionalContact geometry hbar q K measured source (b j)) i
   let ν := 2 * Real.pi * (m : ℝ) / β
   have h := (analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
     b geometry measured source K ε β μ q hbar hβ m g 0).2
@@ -322,7 +318,7 @@ theorem coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse
     let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
     let a := fun ω i j => (b ω).repr (J (K ω) measured (b ω j)) i
     let c := fun ω i j => (b ω).repr (J (K ω) source (b ω j)) i
-    let d := fun ω i j => (b ω).repr (J (-(J (K ω) source)) measured (b ω j)) i
+    let d := fun ω i j => (b ω).repr (oneParticleMixedDirectionalContact geometry hbar q (K ω) measured source (b ω j)) i
     let w := fun t : ℝ =>
       Complex.exp (Complex.I * ((2 * Real.pi * (m : ℝ) / β : ℝ) : ℂ) * (t : ℂ))
     PowerSeries.coeff n (PowerSeries.taylorSeries (fun z =>
@@ -363,12 +359,7 @@ theorem finiteWeightedSum_peierlsThermalResponse_eq_complexEnergyResponse_add_ze
         lam • Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg (g ω)))
     (data : ∀ ω, EnergyEigenbasisLehmannData (system ω) ι)
     (hp : ∀ ω m, (data ω).probability m = eigenbasisGibbsProbability (data ω).energy β m) :
-    let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
-    let channel := fun ω : Ω =>
-      (⟨AlgebraicFock.finiteHilbertDgamma (b ω) (J (K ω) measured),
-        AlgebraicFock.finiteHilbertDgamma (b ω) (J (K ω) source),
-        AlgebraicFock.finiteHilbertDgamma (b ω) (J (-(J (K ω) source)) measured)⟩ :
-          ResponseChannel (Common.FiniteHilbertFock (Occupation Mode)))
+    let channel := fun ω => peierlsResponseChannel (b ω) geometry measured source (K ω) hbar q
     let ν := 2 * Real.pi * (n : ℝ) / β
     LinearMap.finiteWeightedSum weight (fun ω =>
       peierlsThermalResponse (b ω) geometry measured source (K ω) (ε ω) β μ q hbar n (g ω) lam) =
@@ -404,12 +395,7 @@ theorem finiteWeightedSum_peierlsThermalResponse_eq_channelResponse
         lam • Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg (g ω)))
     (data : ∀ ω, EnergyEigenbasisLehmannData (system ω) ι)
     (hp : ∀ ω m, (data ω).probability m = eigenbasisGibbsProbability (data ω).energy β m) :
-    let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
-    let channel := fun ω : Ω =>
-      (⟨AlgebraicFock.finiteHilbertDgamma (b ω) (J (K ω) measured),
-        AlgebraicFock.finiteHilbertDgamma (b ω) (J (K ω) source),
-        AlgebraicFock.finiteHilbertDgamma (b ω) (J (-(J (K ω) source)) measured)⟩ :
-          ResponseChannel (Common.FiniteHilbertFock (Occupation Mode)))
+    let channel := fun ω => peierlsResponseChannel (b ω) geometry measured source (K ω) hbar q
     let ν := 2 * Real.pi * (n : ℝ) / β
     LinearMap.finiteWeightedSum weight (fun ω =>
       peierlsThermalResponse (b ω) geometry measured source (K ω) (ε ω) β μ q hbar n (g ω) lam) =
