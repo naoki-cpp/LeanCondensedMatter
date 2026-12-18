@@ -58,16 +58,16 @@ theorem externalFieldOperator_eq_shiftedDispersion
       externalFieldOperator_creation, imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create,
       smul_smul, ← Complex.exp_add, Complex.ofReal_sub, mul_sub, add_sub_cancel]
 
-/-- One external field or one full quartic interaction-picture vertex. -/
-noncomputable def vertexEventOperator {E n : ℕ}
+/-- One external field or one full number-conserving interaction-picture vertex. -/
+noncomputable def vertexEventOperator {E n k : ℕ}
     (ε : Mode → ℝ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
-    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
+    (q : Fin n → Common.NumberConservingVertexLabel Mode k) (σ : Fin n → ℝ) :
     (Fin (2 * E) ⊕ Fin n) →
       OccupationFock Mode →ₗ[ℂ] OccupationFock Mode
   | .inl e => externalFieldOperator ε (externalTime e) (externalLabel e)
-  | .inr v => Common.interactionPicture (fermionEnergy ε) (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q v)) (σ v)
+  | .inr v => Common.interactionPicture (fermionEnergy ε) (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v)) (σ v)
 
 /-- Time ordering of two odd fields with the symmetric equal-time prescription. -/
 noncomputable def symmetricTimeOrderedExternalFields (ε : Mode → ℝ)

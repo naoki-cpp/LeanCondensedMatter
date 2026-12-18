@@ -216,7 +216,7 @@ variable {Mode : Type*}
 /-- Regard ordered quartic vacuum data as a diagram with zero external legs. The
 pairing is transported through the canonical incident-vertex leg equivalence. -/
 noncomputable def QuarticWickDiagram.ofOrderedVacuum {k : ℕ}
-    (x : VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k) :
+    (x : VertexDiagram.OrderedData (fun _ : NumberConservingVertexLabel Mode 2 => Fin 4) k) :
     QuarticWickDiagram Mode 0 k :=
   VertexDiagram.EvenBlocks.ofData (Fin.elim0 : Fin 0 → Common.FieldLabel Mode)
     (fun v => x.1 v.1)
@@ -224,7 +224,7 @@ noncomputable def QuarticWickDiagram.ofOrderedVacuum {k : ℕ}
       (orderedQuarticVacuumLegEquiv k).symm))
 
 private theorem orderedQuarticVacuum_pairingInMixedOrder {k : ℕ}
-    (x : VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k)
+    (x : VertexDiagram.OrderedData (fun _ : NumberConservingVertexLabel Mode 2 => Fin 4) k)
     (σ : Fin k → ℝ) :
     (QuarticWickDiagram.ofOrderedVacuum x).pairingInMixedOrder
         (Fin.elim0 : Fin 0 → ℝ) σ =
@@ -249,8 +249,8 @@ private theorem orderedQuarticVacuumMixedPositionEquiv_strictMono {k : ℕ}
     σ hσ (he.lt_iff_lt.mp hab)
 
 private theorem orderedQuarticVacuum_vertexWeight {k : ℕ}
-    (x : VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k)
-    (g : QuarticVertexLabel Mode → ℂ) :
+    (x : VertexDiagram.OrderedData (fun _ : NumberConservingVertexLabel Mode 2 => Fin 4) k)
+    (g : NumberConservingVertexLabel Mode 2 → ℂ) :
     (QuarticWickDiagram.ofOrderedVacuum x).vertexWeight g =
       ∏ q : Fin k, g (x.1 q) := by
   exact Equiv.prod_comp
@@ -269,12 +269,12 @@ variable [LinearOrder Mode] [Fintype Mode]
 /-- On the ordered time chamber, the usual oriented vacuum integrand is the
 zero-external specialization of the general fixed-time Dyson amplitude. -/
 theorem QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
-    {k : ℕ} (x : VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k)
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    {k : ℕ} (x : VertexDiagram.OrderedData (fun _ : NumberConservingVertexLabel Mode 2 => Fin 4) k)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (σ : Fin k → ℝ) (hσ : StrictAnti σ) :
     (QuarticWickDiagram.ofOrderedVacuum x).dysonFixedTimeAmplitude
         ε β g (Fin.elim0 : Fin 0 → ℝ) σ =
-      orderedVacuumDysonIntegrand Common.quarticLocalLeg ε β g x σ := by
+      orderedVacuumDysonIntegrand Common.NumberConservingVertexLabel.localLeg ε β g x σ := by
   let d := QuarticWickDiagram.ofOrderedVacuum x
   let e := orderedQuarticVacuumMixedPositionEquiv σ
   let P := d.pairingInMixedOrder (Fin.elim0 : Fin 0 → ℝ) σ
@@ -285,14 +285,14 @@ theorem QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
   have hkernel (a b : Lex (Σ _ : Fin k, Fin 4)) :
       K (e a) (e b) =
         grandCanonicalTimedFieldPairContraction ε β 0
-          ⟨σ a.1, Common.quarticLocalLeg (x.1 a.1) a.2⟩
-          ⟨σ b.1, Common.quarticLocalLeg (x.1 b.1) b.2⟩ := by
+          ⟨σ a.1, Common.NumberConservingVertexLabel.localLeg (x.1 a.1) a.2⟩
+          ⟨σ b.1, Common.NumberConservingVertexLabel.localLeg (x.1 b.1) b.2⟩ := by
     simp only [K, e, orderedQuarticVacuumMixedPositionEquiv, Equiv.trans_apply,
       timeOrderedPairValue,
       timeOrderedFields, Equiv.apply_symm_apply]
     rfl
   have heval : d.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) σ =
-      orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x σ := by
+      orderedVacuumPairingEvaluation Common.NumberConservingVertexLabel.localLeg ε β x σ := by
     unfold orderedVacuumPairingEvaluation
     change P.evaluation (P.weight .fermion) K = _
     have hmono : StrictMono e := orderedQuarticVacuumMixedPositionEquiv_strictMono σ hσ
@@ -315,8 +315,8 @@ vacuum factor is a zero-external diagram, so no vacuum time chamber is needed. -
 private theorem assembleExternalVacuum_mixedPairingEvaluation_eq_mul
     (ε : Mode → ℝ) (β : ℝ) {E n : ℕ} (T : Finset (Fin n))
     (ext : VertexDiagram.EvenBlocks 2 (Common.FieldLabel Mode)
-      (QuarticVertexLabel Mode) E n T)
-    (vac : VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
+      (NumberConservingVertexLabel Mode 2) E n T)
+    (vac : VertexDiagram (fun _ : NumberConservingVertexLabel Mode 2 => Fin 4)
       ((Finset.univ : Finset (Fin n)) \ T))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     let S := (Finset.univ : Finset (Fin n)) \ T
@@ -428,13 +428,13 @@ private theorem assembleExternalVacuum_mixedPairingEvaluation_eq_mul
 /-- The physical Dyson amplitude factors into two standalone diagrams at arbitrary
 times. The vacuum sector is an ordinary external-insertion amplitude with E = 0. -/
 theorem assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
     {E n m k : ℕ} (T : Finset (Fin n))
     (hm : T.card = m)
     (hk : ((Finset.univ : Finset (Fin n)) \ T).card = k)
     (ext : VertexDiagram.EvenBlocks 2 (Common.FieldLabel Mode)
-      (QuarticVertexLabel Mode) E n T)
-    (vac : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
+      (NumberConservingVertexLabel Mode 2) E n T)
+    (vac : Combinatorics.VertexDiagram (fun _ : NumberConservingVertexLabel Mode 2 => Fin 4)
       ((Finset.univ : Finset (Fin n)) \ T))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     let S := (Finset.univ : Finset (Fin n)) \ T
@@ -480,13 +480,13 @@ integral, with the vacuum factor evaluated at correctly oriented pair endpoints.
 This is the bridge from fixed-support integration to the shuffle sum. -/
 private theorem standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
     (ε : Mode → ℝ) (β : ℝ)
-    (g : QuarticVertexLabel Mode → ℂ)
+    (g : NumberConservingVertexLabel Mode 2 → ℂ)
     {E m k : ℕ} (shuffle : SlotShuffle m k)
     (q : {ext : VertexDiagram.EvenBlocks 2
-          (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E m
+          (Common.FieldLabel Mode) (NumberConservingVertexLabel Mode 2) E m
           (Finset.univ : Finset (Fin m)) //
           HasNoVacuumComponent ext.vertexGraph} ×
-        Combinatorics.VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k)
+        Combinatorics.VertexDiagram.OrderedData (fun _ : NumberConservingVertexLabel Mode 2 => Fin 4) k)
     (externalTime : Fin (2 * E) → ℝ) :
     let p := (VertexDiagram.EvenBlocks.standardizedSupportFiberDataEquiv
       (E := E) shuffle).symm q
@@ -500,7 +500,7 @@ private theorem standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
             ε β g (Fin.elim0 : Fin 0 → ℝ) σ)) := by
   classical
   obtain ⟨p, rfl⟩ := (VertexDiagram.EvenBlocks.standardizedSupportFiberDataEquiv
-    (ExternalLabel := Common.FieldLabel Mode) (InternalLabel := QuarticVertexLabel Mode)
+    (ExternalLabel := Common.FieldLabel Mode) (InternalLabel := NumberConservingVertexLabel Mode 2)
     (E := E) shuffle).surjective q
   dsimp only
   rw [Equiv.symm_apply_apply, QuarticWickDiagram.dysonAmplitude]
@@ -538,13 +538,13 @@ theorem sum_vacuumFreeFixedQuarticWickDiagram_eq_sum_if
 
 /-- The ordinary ordered vacuum coefficient is recovered at the integration boundary. -/
 private theorem orderedQuarticVacuum_dysonAmplitude_eq_orderedContribution
-    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β) (g : QuarticVertexLabel Mode → ℂ)
-    {k : ℕ} (x : VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k) :
+    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    {k : ℕ} (x : VertexDiagram.OrderedData (fun _ : NumberConservingVertexLabel Mode 2 => Fin 4) k) :
     (QuarticWickDiagram.ofOrderedVacuum x).dysonAmplitude
         ε β g (Fin.elim0 : Fin 0 → ℝ) =
       (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
         intervalIntegral.orderedSimplexIntegral k β
-          (orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x) := by
+          (orderedVacuumPairingEvaluation Common.NumberConservingVertexLabel.localLeg ε β x) := by
   rw [QuarticWickDiagram.dysonAmplitude, ← intervalIntegral.orderedSimplexIntegral_smul]
   exact intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti k β hβ _ _
     (fun σ hσ _ => QuarticWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude x ε β g σ hσ)
@@ -554,14 +554,14 @@ open Classical in
 of the Cauchy convolution with the normalized vacuum Dyson series. -/
 theorem fixedSupportFiberSum_eq_cauchyFactor
     {E : ℕ} (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ)
+    (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (m k : ℕ) :
     (∑ T ∈ Finset.powersetCard m (Finset.univ : Finset (Fin (m + k))),
       ∑ p : {ext : VertexDiagram.EvenBlocks 2
-        (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E (m + k) T //
+        (Common.FieldLabel Mode) (NumberConservingVertexLabel Mode 2) E (m + k) T //
         HasNoVacuumComponent ext.vertexGraph} ×
-        Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
+        Combinatorics.VertexDiagram (fun _ : NumberConservingVertexLabel Mode 2 => Fin 4)
           ((Finset.univ : Finset (Fin (m + k))) \ T),
         if p.1.1.externalLabel = externalLabel then
           QuarticWickDiagram.dysonAmplitude
@@ -572,7 +572,7 @@ theorem fixedSupportFiberSum_eq_cauchyFactor
         else 0) =
       vacuumFreeSourceDysonCoefficient
           ε β g externalLabel externalTime m *
-        PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))) := by
+        PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))) := by
   classical
   letI : Fintype {T : Finset (Fin (m + k)) // T.card = m} :=
     inferInstanceAs (Fintype (Set.powersetCard (Fin (m + k)) m))
@@ -589,7 +589,7 @@ theorem fixedSupportFiberSum_eq_cauchyFactor
     sum_vacuumFreeFixedQuarticWickDiagram_eq_sum_if
       externalLabel (fun d => d.dysonAmplitude ε β g externalTime),
     ← sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
-      (fun _ => dvd_mul_right 2 2) Common.quarticLocalLeg ε β g k, Finset.sum_mul]
+      (fun _ => dvd_mul_right 2 2) Common.NumberConservingVertexLabel.localLeg ε β g k, Finset.sum_mul]
   refine Finset.sum_congr rfl fun ext _ => ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun x _ => ?_
@@ -619,14 +619,14 @@ open Classical in
 vacuum-free external-insertion coefficients and normalized vacuum coefficients. -/
 theorem sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoeff
     {E : ℕ} (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ)
+    (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
     sourceDysonCoefficient ε β g externalLabel externalTime n =
       ∑ m ∈ Finset.range (n + 1),
         vacuumFreeSourceDysonCoefficient
           ε β g externalLabel externalTime m *
-          PowerSeries.coeff (n - m) (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))) := by
+          PowerSeries.coeff (n - m) (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))) := by
   classical
   have hfixed :
       (∑ d : FixedQuarticWickDiagram Mode E n externalLabel,
@@ -647,8 +647,8 @@ theorem sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoe
       Finset.sum_powerset, Finset.card_univ, Fintype.card_fin]
   refine (regroup (fun T =>
     ∑ p : {ext : VertexDiagram.EvenBlocks 2 (Common.FieldLabel Mode)
-        (QuarticVertexLabel Mode) E n T // HasNoVacuumComponent ext.vertexGraph} ×
-        VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4) (Finset.univ \ T),
+        (NumberConservingVertexLabel Mode 2) E n T // HasNoVacuumComponent ext.vertexGraph} ×
+        VertexDiagram (fun _ : NumberConservingVertexLabel Mode 2 => Fin 4) (Finset.univ \ T),
       if p.1.1.externalLabel = externalLabel then
         QuarticWickDiagram.dysonAmplitude
           ((VertexDiagram.EvenBlocks.externalSupportFiberEquiv (Finset.subset_univ T)).symm p).1
@@ -665,13 +665,13 @@ theorem sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoe
 part and the normalized vacuum partition series. -/
 theorem sourceDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries
     {E : ℕ} (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ)
+    (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
     sourceDysonSeries ε β g externalLabel externalTime =
       vacuumFreeSourceDysonSeries ε β g externalLabel externalTime *
         PowerSeries.normalizeByConstantCoeff
-          (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)) := by
+          (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)) := by
   ext n
   rw [PowerSeries.coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
@@ -685,7 +685,7 @@ removes exactly the pure-vacuum connected components. Distinct components
 meeting the external sector need not be connected to one another. -/
 theorem partitionFunctionNormalizedSourceDysonSeries_eq_vacuumFreeSourceDysonSeries
     {E : ℕ} (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ)
+    (g : NumberConservingVertexLabel Mode 2 → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
     partitionFunctionNormalizedSourceDysonSeries ε β g externalLabel externalTime =
