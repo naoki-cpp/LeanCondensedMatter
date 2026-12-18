@@ -378,7 +378,10 @@ alone does not give this for the exact disordered system.
   before taking limits. A spectral width is not the switching rate of an external field.
 - **R032 — limits:** Identify the [covariant trace per unit volume](../references.md#analytic-foundations-and-roadmap-boundaries)
   with a spatial average under explicit ergodicity and integrability assumptions.
-  Control the volume-normalized error at fixed regulators. Specify the
+  Bellissard et al. Prop. 1 and Bouclet et al. Prop. 3.20 compress an already defined
+  covariant observable. Still needed: bound the difference between its compression
+  and the response computed with a finite-box Hamiltonian, per volume at fixed
+  regulators and with specified boundary conditions. Specify the
   [order of frequency and switching limits](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/LimitOrder.lean)
   and of spectral-width removal. A weak-disorder limit is additional;
   justify any exchange of limits. Gauge changes must transport the domains of the
