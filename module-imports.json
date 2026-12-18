@@ -2662,7 +2662,7 @@
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundary",
@@ -3013,6 +3013,16 @@
       "externalImportCount": 4
     },
     {
+      "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteFourierHallComparison",
+      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/FiniteFourierHallComparison.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteHallComparison",
+        "LeanCondensedMatter.Transport.Analysis.MomentumGrid",
+        "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteHallComparison",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/FiniteSiteHallComparison.lean",
       "imports": [
@@ -3046,7 +3056,17 @@
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics"
       ],
-      "externalImportCount": 8
+      "externalImportCount": 10
+    },
+    {
+      "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid",
+      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/DisplacementGrid.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral",
+        "LeanCondensedMatter.Transport.Analysis.MomentumGrid"
+      ],
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments",
@@ -3143,9 +3163,11 @@
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialIntegrand",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningWeakDisorder",
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteFourierHallComparison",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteHallComparison",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent",
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialTrace",
@@ -6909,7 +6931,7 @@
       "imports": [
         "LeanCondensedMatter.Transport.Analysis.PolarFourier"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Transport.Analysis.PolarFourier",
@@ -7045,6 +7067,15 @@
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace"
       ],
       "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid",
+      "sourceFile": "LeanCondensedMatter/Transport/Disorder/FiniteSiteMomentumGrid.lean",
+      "imports": [
+        "LeanCondensedMatter.Transport.Analysis.MomentumGrid",
+        "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier"
+      ],
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
@@ -7190,6 +7221,7 @@
         "LeanCondensedMatter.Transport.Disorder.BornLadder",
         "LeanCondensedMatter.Transport.Disorder.Finite",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier",
+        "LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
