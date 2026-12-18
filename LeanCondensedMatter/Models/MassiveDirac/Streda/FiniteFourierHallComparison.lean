@@ -42,6 +42,47 @@ private theorem star_fourierMultiplier {K : Type*} [Fintype K] [DecidableEq K]
   exact congrArg (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin 2 × K))
     (Matrix.blockDiagonal_conjTranspose B)
 
+private theorem site_projection_selfAdjoint {K : Type*} [Fintype K] [AddCommGroup K]
+    (s : AddChar K ℂ) :
+    IsSelfAdjoint ((embedding (ι := Fin 2) s).comp (embedding (ι := Fin 2) s).adjoint) := by
+  rw [IsSelfAdjoint, star_eq_adjoint, adjoint_comp, adjoint_adjoint]
+
+private theorem siteBlock_three_multiplier {K : Type*} [Fintype K] [DecidableEq K] [AddCommGroup K]
+    (B C D : K → Matrix (Fin 2) (Fin 2) ℂ) (s t : AddChar K ℂ) :
+    siteMatrixBlock (embedding (ι := Fin 2)) (fun u => (embedding (ι := Fin 2) u).adjoint)
+        (multiplier B * multiplier C * multiplier D) s t =
+      kernel (B * C * D) (s - t) := by
+  rw [← map_mul multiplier B C, ← map_mul multiplier (B * C) D]
+  exact siteMatrixBlock_multiplier (B * C * D) s t
+
+private theorem quarticFourierCrossing_sub_endpoints
+    {K : Type*} [Fintype K] [DecidableEq K] [AddCommGroup K]
+    (X R Y : K → Matrix (Fin 2) (Fin 2) ℂ)
+    (hX : ∀ k, (X k).IsHermitian) (hY : ∀ k, (Y k).IsHermitian) :
+    let A := fun k => (R k).conjTranspose
+    let P := fun s => (embedding (ι := Fin 2) s).comp (embedding (ι := Fin 2) s).adjoint
+    let J := ![kernel (fun k => A k * X k * R k), kernel (fun k => R k * Y k * A k)]
+    (∑ s, ∑ t, quarticTwoGreenSiteWord P (multiplier X) (multiplier R)
+          (multiplier Y) (multiplier A) s t s t) -
+        (∑ s, ∑ t, (fourSiteTrace P (multiplier A * multiplier X * multiplier R *
+            multiplier Y * multiplier A) (multiplier A) (multiplier A) (multiplier A) s t s t +
+          fourSiteTrace P (multiplier R * multiplier Y * multiplier A * multiplier X *
+            multiplier R) (multiplier R) (multiplier R) (multiplier R) s t s t)) =
+      ∑ s, ∑ t, (gaussianCrossedTraceKernel .x (kernel R) (kernel A) J (s - t) +
+        gaussianCrossedTraceKernel .psi (kernel R) (kernel A) J (s - t)) := by
+  intro A P J
+  have hXX : IsSelfAdjoint (multiplier X) :=
+    (star_fourierMultiplier X).trans (congrArg multiplier (funext hX))
+  have hYY : IsSelfAdjoint (multiplier Y) :=
+    (star_fourierMultiplier Y).trans (congrArg multiplier (funext hY))
+  have h := quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
+    (embedding (K := K) (ι := Fin 2)) (fun s => (embedding (ι := Fin 2) s).adjoint)
+    site_projection_selfAdjoint (multiplier X) (multiplier R) (multiplier Y) (multiplier A)
+    hXX hYY (star_fourierMultiplier R) (· - ·) (fun s t => (neg_sub s t).symm)
+    (kernel R) (kernel A) J (siteMatrixBlock_multiplier R) (siteMatrixBlock_multiplier A)
+    (siteBlock_three_multiplier A X R) (siteBlock_three_multiplier R Y A)
+  exact sub_eq_iff_eq_add'.mpr h
+
 /-- Per-area opposite-site fourth-order contraction with the two endpoint words
 subtracted explicitly. The finite kernels are computed from the supplied
 momentum matrices, not assumed equal to the continuum kernels. The lift assigns
@@ -57,7 +98,7 @@ theorem finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect
     (hneg : ∀ s, lift (-s) = -lift s)
     (a v m μ η g hbar pMax : ℝ) (ha : a ≠ 0) :
     let A := fun k => (R k).conjTranspose
-    let P := fun s => (embedding (ι := Fin 2) s).comp (embedding s).adjoint
+    let P := fun s => (embedding (ι := Fin 2) s).comp (embedding (ι := Fin 2) s).adjoint
     let J := ![kernel (fun k => A k * X k * R k), kernel (fun k => R k * Y k * A k)]
     let phys := fun (F : AddChar K ℂ → Matrix (Fin 2) (Fin 2) ℂ) r =>
       ((a : ℂ)⁻¹) • F (Function.invFun lift r)
@@ -74,29 +115,7 @@ theorem finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect
             finiteSiteGaussianCrossedBlockDefect d v m μ η g hbar pMax
               (phys (kernel R)) (phys (kernel A)) (fun i => phys (J i)) (lift s)) := by
   intro A P J phys
-  have hP (s : AddChar K ℂ) : IsSelfAdjoint (P s) := by
-    change IsSelfAdjoint ((embedding (ι := Fin 2) s).comp (embedding s).adjoint)
-    rw [IsSelfAdjoint, star_eq_adjoint, adjoint_comp, adjoint_adjoint]
-  have hXX : IsSelfAdjoint (multiplier X) :=
-    (star_fourierMultiplier X).trans (congrArg multiplier (funext hX))
-  have hYY : IsSelfAdjoint (multiplier Y) :=
-    (star_fourierMultiplier Y).trans (congrArg multiplier (funext hY))
-  have hx (s t : AddChar K ℂ) :
-      siteMatrixBlock embedding (fun u => (embedding u).adjoint)
-        (multiplier A * multiplier X * multiplier R) s t = J 0 (s - t) := by
-    rw [← map_mul multiplier, ← map_mul multiplier]
-    exact siteMatrixBlock_multiplier (A * X * R) s t
-  have hy (s t : AddChar K ℂ) :
-      siteMatrixBlock embedding (fun u => (embedding u).adjoint)
-        (multiplier R * multiplier Y * multiplier A) s t = J 1 (s - t) := by
-    rw [← map_mul multiplier, ← map_mul multiplier]
-    exact siteMatrixBlock_multiplier (R * Y * A) s t
-  rw [quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
-      (embedding (K := K) (ι := Fin 2)) (fun s => (embedding s).adjoint)
-      hP (multiplier X) (multiplier R) (multiplier Y) (multiplier A)
-      hXX hYY (star_fourierMultiplier R) (· - ·) (fun s t => (neg_sub s t).symm)
-      (kernel R) (kernel A) J (siteMatrixBlock_multiplier R) (siteMatrixBlock_multiplier A) hx hy,
-    add_sub_cancel_left]
+  rw [quarticFourierCrossing_sub_endpoints X R Y hX hY]
   have ha' : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha
   have hphys (F : AddChar K ℂ → Matrix (Fin 2) (Fin 2) ℂ) (s : AddChar K ℂ) :
       (a : ℂ) • phys F (lift s) = F s := by
