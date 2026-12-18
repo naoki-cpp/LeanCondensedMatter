@@ -69,23 +69,11 @@ noncomputable def finiteLadderVertex
     (bareVertex : V) (n : ℕ) : V :=
   (fun v : V => bareVertex + ladder v)^[n + 1] 0
 
-/-- Resummed ladder vertex when the shifted ladder endomorphism `I - L` is a unit. -/
+/-- For invertible `I - L`, the resummed vertex is a bounded complex-linear function
+of the bare source. Invertibility alone does not assert convergence of the finite iterates. -/
 noncomputable def resummedLadderVertex
-    (ladder : V →L[ℂ] V)
-    (hinvertible : IsUnit (1 - ladder))
-    (bareVertex : V) : V :=
-  (↑(hinvertible.unit⁻¹) : V →L[ℂ] V) bareVertex
-
-/-- Resummed ladder vertices depend complex-linearly on the supplied bare vertex. -/
-@[simp]
-theorem resummedLadderVertex_smul
-    (ladder : V →L[ℂ] V)
-    (hinvertible : IsUnit (1 - ladder))
-    (scalar : ℂ)
-    (bareVertex : V) :
-    resummedLadderVertex ladder hinvertible (scalar • bareVertex) =
-      scalar • resummedLadderVertex ladder hinvertible bareVertex := by
-  simp [resummedLadderVertex]
+    (ladder : V →L[ℂ] V) (hinvertible : IsUnit (1 - ladder)) : V →L[ℂ] V :=
+  ↑(hinvertible.unit⁻¹)
 
 /-- The conditional resummation satisfies the exact ladder fixed-point equation. -/
 theorem resummedLadderVertex_fixedPoint

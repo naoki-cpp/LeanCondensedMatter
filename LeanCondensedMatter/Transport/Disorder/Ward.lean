@@ -115,7 +115,7 @@ theorem resummedLadderVertex_charge_ward_consistency
       Algebra.algebraMap_eq_smul_one, mul_smul_comm, smul_mul_assoc, one_mul, mul_one, sub_smul]
     abel
   rw [eq_resummedLadderVertex_of_fixedPoint ladder hinvertible _ _ hfixed,
-    resummedLadderVertex_smul] at hinsertion
+    map_smul] at hinsertion
   simpa only [mul_smul_comm, smul_mul_assoc] using hinsertion
 
 open Filter Topology in
