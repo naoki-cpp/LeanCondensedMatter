@@ -110,8 +110,9 @@ theorem tendsto_integral_width_mul_inv_sq_mul_zero
     simp only [Function.comp_def, Complex.zero_re] at hreal
     simpa only [err, ← Complex.ofReal_mul, intervalIntegral.integral_ofReal, Complex.ofReal_re]
       using hreal
-  have herror : Tendsto (fun η : ℝ => ∫ x in -radius..radius,
-      doublePole s x η * (factor (x, η) - factor (0, 0)))
+  have herror : Tendsto (fun η : ℝ => (∫ x in -radius..radius,
+      doublePole s x η * factor (x, η)) -
+        (∫ x in -radius..radius, doublePole s x η) * factor (0, 0))
       (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
     apply tendsto_zero_iff_norm_tendsto_zero.mpr
     refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_ hbound
@@ -120,31 +121,20 @@ theorem tendsto_integral_width_mul_inv_sq_mul_zero
     have hsli : ContinuousOn (fun x : ℝ => factor (x, η)) (Set.uIcc (-radius) radius) := by
       rw [Set.uIcc_of_le (by linarith : -radius ≤ radius)]
       exact hfactor.comp (by fun_prop) (fun x hx => ⟨hx, hη.le, hsmall.le⟩)
+    have hi : ContinuousOn (fun x : ℝ => doublePole s x η) (Set.uIcc (-radius) radius) :=
+      (continuous_doublePole s η hs hη.ne').continuousOn
+    have h₁ : IntervalIntegrable (fun x => doublePole s x η * factor (x, η))
+        volume (-radius) radius := (hi.mul hsli).intervalIntegrable
+    have h₂ : IntervalIntegrable (fun x => doublePole s x η * factor (0, 0))
+        volume (-radius) radius := (hi.mul continuousOn_const).intervalIntegrable
+    rw [← intervalIntegral.integral_mul_const, ← intervalIntegral.integral_sub h₁ h₂]
     apply intervalIntegral.norm_integral_le_of_norm_le (by linarith)
     · filter_upwards with x hx
-      rw [norm_mul, norm_doublePole s x η hs hη]
+      rw [← mul_sub, norm_mul, norm_doublePole s x η hs hη]
     · exact ((continuous_spectralKernel_fixed_broadening η hη.ne').continuousOn.mul
         (hsli.sub continuousOn_const).norm).intervalIntegrable
   have hconst := (tendsto_integral_doublePole_zero s radius hs hradius).mul_const (factor (0, 0))
-  have hsum := herror.add hconst
-  simp only [zero_mul, add_zero] at hsum
-  apply hsum.congr'
-  filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0),
-    nhdsWithin_le_nhds (Iio_mem_nhds hηMax)] with η hη hsmall
-  have hsli : ContinuousOn (fun x : ℝ => factor (x, η)) (Set.uIcc (-radius) radius) := by
-    rw [Set.uIcc_of_le (by linarith : -radius ≤ radius)]
-    exact hfactor.comp (by fun_prop) (fun x hx => ⟨hx, hη.le, hsmall.le⟩)
-  have hi : ContinuousOn (fun x : ℝ => doublePole s x η) (Set.uIcc (-radius) radius) :=
-    (continuous_doublePole s η hs hη.ne').continuousOn
-  have h₁ : IntervalIntegrable (fun x => doublePole s x η * (factor (x, η) - factor (0, 0)))
-      volume (-radius) radius := (hi.mul (hsli.sub continuousOn_const)).intervalIntegrable
-  have h₂ : IntervalIntegrable (fun x => doublePole s x η * factor (0, 0))
-      volume (-radius) radius := (hi.mul continuousOn_const).intervalIntegrable
-  rw [← intervalIntegral.integral_mul_const, ← intervalIntegral.integral_add h₁ h₂]
-  apply intervalIntegral.integral_congr
-  intro x _
-  unfold doublePole
-  ring
+  simpa only [sub_add_cancel, zero_mul, add_zero, doublePole] using herror.add hconst
 
 end
 end Lorentzian
