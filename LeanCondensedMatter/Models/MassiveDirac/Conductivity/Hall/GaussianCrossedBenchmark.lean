@@ -174,7 +174,7 @@ theorem integral_adoPsiBesselIntegrand (Y₀ Y₁ : ℝ → ℂ) (a b : ℝ)
     (h₁ : ∀ s ∈ Set.uIcc a b, HasDerivAt Y₁ (Y₀ s - Y₁ s / (s : ℂ)) s) :
     let J := fun (n : ℕ) (s : ℝ) => Complex.besselJ n (s : ℂ)
     let F := fun s : ℝ =>
-      ((s : ℂ) * ((J 0 s)^2 + (J 1 s)^2) - J 0 s * J 1 s) *
+      ((s : ℂ) * ((J 0 s) ^ 2 + (J 1 s) ^ 2) - J 0 s * J 1 s) *
         ((s : ℂ) * (J 0 s * Y₀ s + J 1 s * Y₁ s) - J 1 s * Y₀ s)
     (∫ s in a..b, adoPsiBesselIntegrand Y₀ Y₁ s) = F b - F a := by
   intro J F
@@ -203,7 +203,7 @@ theorem integral_adoPsiBesselIntegrand (Y₀ Y₁ : ℝ → ℂ) (a b : ℝ)
       field_simp
       ring)
     apply (dA.mul dB).congr_deriv
-    change _ = (J 1 s)^2 * (J 1 s * Y₀ s + J 0 s * Y₁ s) +
+    change _ = (J 1 s) ^ 2 * (J 1 s * Y₀ s + J 0 s * Y₁ s) +
       J 0 s * J 1 s * Y₀ s * (J 0 s - J 2 s)
     simp only [Pi.add_apply, Pi.pow_apply, Pi.mul_apply, Pi.sub_apply]
     field_simp
@@ -224,7 +224,7 @@ data, not an assumed integral value. The auxiliary Bessel cutoffs are not the
 physical momentum cutoff or a proof of replacing the regulated crossed trace. -/
 theorem tendsto_bornLadder_add_adoBesselReferences
     (e v m μ hbar pMax : ℝ) (hv : v ≠ 0) (hh : 0 < hbar) (hm : |m| < μ)
-    (hp : μ^2 - m^2 < v^2 * pMax^2)
+    (hp : μ ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (Y₀ Y₁ : ℝ → ℂ) (hW : RealWronskianCondition Y₀ Y₁)
     (h₀ : ∀ s > 0, HasDerivAt Y₀ (-Y₁ s) s)
     (h₁ : ∀ s > 0, HasDerivAt Y₁ (Y₀ s - Y₁ s / (s : ℂ)) s)
@@ -232,20 +232,20 @@ theorem tendsto_bornLadder_add_adoBesselReferences
     (hl : Tendsto lo atTop (nhdsWithin 0 (Set.Ioi 0)))
     (hu : Tendsto hi atTop atTop) :
     let J := fun (n : ℕ) (s : ℝ) => Complex.besselJ n (s : ℂ)
-    let A := fun s : ℝ => (s : ℂ) * ((J 0 s)^2 + (J 1 s)^2) - J 0 s * J 1 s
+    let A := fun s : ℝ => (s : ℂ) * ((J 0 s) ^ 2 + (J 1 s) ^ 2) - J 0 s * J 1 s
     let B := fun s : ℝ => (s : ℂ) * (J 0 s * Y₀ s + J 1 s * Y₁ s) - J 1 s * Y₀ s
-    let X : ℂ := ((4 * e^2 / planckConstantFromReduced hbar) *
-      (μ * m * (μ^2 - m^2) / (μ^2 + 3 * m^2)^2) : ℝ)
+    let X : ℂ := ((4 * e ^ 2 / planckConstantFromReduced hbar) *
+      (μ * m * (μ ^ 2 - m ^ 2) / (μ ^ 2 + 3 * m ^ 2) ^ 2) : ℝ)
     ∀ c d : ℂ, Tendsto A atTop (𝓝 c) → Tendsto B atTop (𝓝 0) →
       Tendsto B (nhdsWithin 0 (Set.Ioi 0)) (𝓝 d) →
       Tendsto (fun n =>
         (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary
           e v m μ (w n) hbar pMax).hallComponent 0 1 +
         (Real.pi : ℂ) * X * (∫ s in (0 : ℝ)..hi n,
-          (J 1 s)^2 * (J 1 s * Y₀ s - J 0 s * Y₁ s)) +
+          (J 1 s) ^ 2 * (J 1 s * Y₀ s - J 0 s * Y₁ s)) +
         ((Real.pi : ℂ) * X / 2) * (∫ s in lo n..hi n, adoPsiBesselIntegrand Y₀ Y₁ s))
-        atTop (𝓝 ((-(8 * e^2 / planckConstantFromReduced hbar) *
-          (μ * m^3 / (μ^2 + 3 * m^2)^2) : ℝ) : ℂ)) := by
+        atTop (𝓝 ((-(8 * e ^ 2 / planckConstantFromReduced hbar) *
+          (μ * m ^ 3 / (μ ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) := by
   intro J A B X c d hA hB hB₀
   have hA₀ : Tendsto A (nhdsWithin 0 (Set.Ioi 0)) (𝓝 0) := by
     have j (n : ℕ) : Tendsto (J n) (nhdsWithin 0 (Set.Ioi 0)) (𝓝 (J n 0)) :=
@@ -273,7 +273,7 @@ theorem tendsto_bornLadder_add_adoBesselReferences
     e v m μ hbar pMax hv hh hm hp).comp hw
   have H := (hN.add hx).add (hΨ.const_mul ((Real.pi : ℂ) * X / 2))
   have ht : (nonCrossingHallConductivity e hbar m μ : ℂ) + X =
-      ((-(8 * e^2 / planckConstantFromReduced hbar) * (μ * m^3 / (μ^2 + 3 * m^2)^2) : ℝ) : ℂ) := by
+      ((-(8 * e ^ 2 / planckConstantFromReduced hbar) * (μ * m ^ 3 / (μ ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ) := by
     dsimp only [X]
     exact_mod_cast nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark e hbar m μ
   simpa only [J, Nat.cast_zero, Nat.cast_one, Function.comp_apply, mul_zero, add_zero, ht] using H
