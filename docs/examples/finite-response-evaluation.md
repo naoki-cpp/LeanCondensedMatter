@@ -46,11 +46,11 @@ The scalar table and evaluator are representation-independent. Given an energy e
 a response channel, import
 [`Transport.FiniteConductivityTable.Eigenbasis`](../../LeanCondensedMatter/Transport/FiniteConductivityTable/Eigenbasis.lean).
 `QuantumTheory.Transport.finiteConductivityTableOfEigenbasis system data channel` constructs
-the measured/source Lehmann data and observable-variation expectation. The theorem
-`finiteConductivityTableValue_ofEigenbasis` identifies its evaluation with the aggregate eigenbasis
-response plus contact and the explicit conductivity normalization. This construction uses no
-particle-statistics assumption. The fermionic Greenwood conductivity supplies the Peierls
-charge-current channel and uses this same generic construction and evaluator.
+the measured/source Lehmann data and observable-variation expectation. At positive switching rate,
+`infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable` equates the evaluation with the
+normalized channel response, including the supplied contact. This construction uses no
+particle-statistics assumption. A fermionic Peierls charge-current channel can use the same
+scalar construction and evaluator.
 
 The intended vertical path is therefore
 
