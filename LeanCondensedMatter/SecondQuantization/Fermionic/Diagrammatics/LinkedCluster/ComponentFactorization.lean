@@ -158,37 +158,33 @@ private theorem QuarticWickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (blockOrder : d.vertexGraph.componentPartition.parts ≃
       Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
-    sourceOrderSign externalTime σ *
+    sourceOrderSign externalTime *
         d.mixedPairingValue ε β externalTime σ =
       componentExternalOrderSign d blockOrder *
         ∏ B : d.vertexGraph.componentPartition.parts,
-          sourceOrderSign
-              (d.componentExternalTime externalTime B)
-              (d.componentInteractionTime σ B) *
+          sourceOrderSign (d.componentExternalTime externalTime B) *
             QuarticWickDiagram.mixedPairingValue (d.componentOrderedDiagram B) ε β
               (d.componentExternalTime externalTime B)
               (d.componentInteractionTime σ B) := by
   classical
   let localSign : d.vertexGraph.componentPartition.parts → ℂ := fun B =>
-    sourceOrderSign
-      (d.componentExternalTime externalTime B)
-      (d.componentInteractionTime σ B)
+    sourceOrderSign (d.componentExternalTime externalTime B)
   have hglobalUnits :
       Equiv.Perm.sign
-          (legOrderPerm externalTime σ) =
+          (legOrderPerm (r := 2) externalTime σ) =
         Equiv.Perm.sign (d.relativeComponentShuffle externalTime σ) *
           ∏ B : d.vertexGraph.componentPartition.parts,
             Equiv.Perm.sign
-              (legOrderPerm
+              (legOrderPerm (r := 2)
                 (d.componentExternalTime externalTime B)
                 (d.componentInteractionTime σ B)) := by
     rw [d.relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components,
       mul_assoc, Int.units_mul_self, mul_one]
   have hglobal :
-      sourceOrderSign externalTime σ =
+      sourceOrderSign externalTime =
         (((Equiv.Perm.sign (d.relativeComponentShuffle externalTime σ) : ℤ) : ℂ)) *
           ∏ B, localSign B := by
-    simpa only [sourceOrderSign, localSign,
+    simpa only [sourceOrderSign, localSign, legOrderPerm_sign,
       Units.val_mul, Units.coe_prod, Int.cast_mul, Int.cast_prod] using
       congrArg (fun u : ℤˣ => (((u : ℤ) : ℂ))) hglobalUnits
   calc

@@ -264,10 +264,10 @@ slot relabeling and increasing standardization, using the finite-slot equivalenc
   ascending left-first rank at ties. It requires no parity, leg count, operator algebra,
   or expectation.
 - [LegOrder](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/LegOrder.lean)
-  expands that stable order into the singleton and four-leg blocks of a quartic diagram.
+  expands that stable order into singleton source legs and arbitrary even-width interaction blocks.
   `FamilySlotShuffleTo.ofBlockOrder` and `VertexDiagram.singletonBlockLegEquiv` retain
   local leg indices, discarding only the singleton index. By `legOrderPerm_sign` only
-  source inversions contribute to `Fermionic.sourceOrderSign`: quartic blocks have even
+  source inversions contribute to `Fermionic.sourceOrderSign`: interaction blocks have even
   width. `timedLegField` attaches times and labels to the ordered positions.
 - [VertexProduct](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VertexProduct.lean)
   reads the stable event order as a multilinear product without assuming commutativity.
