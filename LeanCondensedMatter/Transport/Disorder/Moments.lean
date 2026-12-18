@@ -64,8 +64,8 @@ theorem average_mul_const (f : Ω → ℂ) (k : ℂ) :
   simp [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
     Finset.sum_mul, mul_assoc]
 
-/-- The raw pair moment of two real impurity coordinates. It is a covariance only
-when the relevant means vanish (no centering is assumed here). -/
+/-- The raw pair moment of two real impurity coordinates. For centered coordinates
+it is the covariance (no centering is assumed here). -/
 noncomputable def scalarPairMoment {S : Type*} (u : Ω → S → ℝ) (a b : S) : ℂ :=
   ensemble.average (fun ω => (u ω a : ℂ) * (u ω b : ℂ))
 
@@ -83,12 +83,13 @@ theorem secondMoment_rankOne_of_eigenvectors
           (ensemble.impurityPotential ω).1 =
         ((u ω a : ℂ) * (u ω b : ℂ)) • InnerProductSpace.rankOne ℂ v w := by
     ext x
-    simp only [ContinuousLinearMap.mul_apply, ContinuousLinearMap.smul_apply,
-      InnerProductSpace.rankOne_apply, map_smul, hv, smul_smul]
+    simp only [mul_apply_eq_comp, smul_apply, InnerProductSpace.rankOne_apply,
+      map_smul, hv, smul_smul]
     have hadj := ContinuousLinearMap.adjoint_inner_right
       (ensemble.impurityPotential ω).1 w x
+    have hreal : (starRingEnd ℂ) (u ω b : ℂ) = (u ω b : ℂ) := by simp
     rw [← ContinuousLinearMap.star_eq_adjoint, (ensemble.impurityPotential ω).2.star_eq,
-      hw, inner_smul_left, Complex.star_def, Complex.conj_ofReal] at hadj
+      hw, inner_smul_left, hreal] at hadj
     rw [hadj]
     congr 1
     ring
