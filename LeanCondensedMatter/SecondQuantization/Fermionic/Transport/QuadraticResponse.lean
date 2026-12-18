@@ -315,10 +315,11 @@ theorem tendsto_quadraticConductivity_sub_swap_sub_bastin
     rw [← Equiv.sum_comp (Equiv.prodComm Mode Mode) (fun p : Mode × Mode =>
       (T B A).transitionNumerator p.1 p.2 / ((ε p.1 - ε p.2 : ℝ) : ℂ))]
     refine Finset.sum_congr rfl fun p _ => ?_
+    obtain ⟨i, j⟩ := p
     simp only [T, oneBodyLehmannTable, FiniteLehmannTable.transitionNumerator, Equiv.prodComm_apply,
-      Prod.swap_fst, Prod.swap_snd, Complex.ofReal_sub]
-    rw [← neg_sub (f (ε p.1) : ℂ) (f (ε p.2) : ℂ),
-      ← neg_sub (ε p.2 : ℂ) (ε p.1 : ℂ)]
+      Prod.swap, Complex.ofReal_sub]
+    rw [← neg_sub (f (ε i) : ℂ) (f (ε j) : ℂ),
+      ← neg_sub (ε j : ℂ) (ε i : ℂ)]
     simp only [neg_mul, neg_div_neg_eq, mul_right_comm]
   have hlim (X Y : OneBody →L[ℂ] OneBody) := tendsto_finiteConductivityTableValue_re_zero_rate
     vol one.hbar ⟨T X Y, -S X Y⟩ one.hbar_pos (residueAt_zero_oneBody ε f X Y) (add_neg_cancel _)

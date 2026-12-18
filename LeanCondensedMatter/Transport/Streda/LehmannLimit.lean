@@ -218,10 +218,10 @@ theorem tendsto_regularizedTracedBastinEnergyIntegral_sub_swap
     calc
       _ = ∑ p : ι × ι, D B A ((Equiv.prodComm ι ι) p) := by
         refine Finset.sum_congr rfl fun p _ => ?_
-        by_cases h : ε p.1 = ε p.2
-        · simp only [D, Equiv.prodComm_apply, Prod.swap_fst, Prod.swap_snd, h, if_true,
-            P, bastinPairIntegral]
-          simp only [Prod.swap_fst, Prod.swap_snd, h, mul_comm]
+        obtain ⟨i, j⟩ := p
+        change D A B (i, j) = D B A (j, i)
+        by_cases h : ε i = ε j
+        · simp [D, P, bastinPairIntegral, h, mul_comm]
         · simp [D, h, Ne.symm h]
       _ = _ := Equiv.sum_comp (Equiv.prodComm ι ι) (D B A)
   rw [hcut, hcut, hswap]
