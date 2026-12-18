@@ -163,29 +163,18 @@ noncomputable def green (side : SpectralSide) : H →L[ℂ] H :=
 noncomputable def selfEnergy (side : SpectralSide) : H →L[ℂ] H :=
   ensemble.secondMoment (solution.green side)
 
-/-- The side-indexed SCBA shift is a left inverse of the side-indexed Green operator. -/
-theorem shift_mul_green (side : SpectralSide) :
-    ensemble.scbaShift side energy broadening (solution.selfEnergy side) *
-        solution.green side = 1 := by
+/-- The side-indexed SCBA shift and Green operator are two-sided inverses.
+Passing to the adjoint side exchanges the two orientations. -/
+theorem shift_inverse_pair (side : SpectralSide) :
+    let shift := ensemble.scbaShift side energy broadening (solution.selfEnergy side)
+    shift * solution.green side = 1 ∧ solution.green side * shift = 1 := by
   cases side with
-  | retarded =>
-      exact solution.retardedShift_mul_green
+  | retarded => exact ⟨solution.retardedShift_mul_green, solution.green_mul_retardedShift⟩
   | advanced =>
-      simpa only [selfEnergy, green, ensemble.secondMoment_star, star_mul, star_one,
-        ensemble.star_scbaShift_retarded] using
-        congrArg star solution.green_mul_retardedShift
-
-/-- The side-indexed Green operator is a left inverse of its side-indexed SCBA shift. -/
-theorem green_mul_shift (side : SpectralSide) :
-    solution.green side *
-        ensemble.scbaShift side energy broadening (solution.selfEnergy side) = 1 := by
-  cases side with
-  | retarded =>
-      exact solution.green_mul_retardedShift
-  | advanced =>
-      simpa only [selfEnergy, green, ensemble.secondMoment_star, star_mul, star_one,
-        ensemble.star_scbaShift_retarded] using
-        congrArg star solution.retardedShift_mul_green
+    simpa only [selfEnergy, green, ensemble.secondMoment_star, star_mul, star_one,
+      ensemble.star_scbaShift_retarded] using
+      And.intro (congrArg star solution.green_mul_retardedShift)
+        (congrArg star solution.retardedShift_mul_green)
 
 /-- At an algebraic SCBA fixed point the signed imaginary quadratic-form conditions for the
 Green operator and self-energy are equivalent on either spectral side. The equivalence does
@@ -202,7 +191,7 @@ theorem green_dissipative_iff_selfEnergy_dissipative (side : SpectralSide) :
       (QuantumTheory.signed_im_inner_rightInverse_nonpos
         ensemble.baseHamiltonian.1 (solution.selfEnergy side) (solution.green side)
         ensemble.baseHamiltonian.2 (spectralParameter side energy broadening)
-        (by simpa only [spectralParameter_im] using h) (solution.shift_mul_green side) ψ)
+        (by simpa only [spectralParameter_im] using h) ((solution.shift_inverse_pair side).1) ψ)
 
 /-- The SCBA self-energy satisfies both abstract Dyson orientations on either spectral side. -/
 theorem isSelfEnergy (side : SpectralSide) :
@@ -210,22 +199,12 @@ theorem isSelfEnergy (side : SpectralSide) :
       (spectralResolvent side ensemble.baseHamiltonian.1 energy broadening)
       (solution.green side)
       (solution.selfEnergy side) := by
-  refine IsSelfEnergy.of_shift
-    (freeShift :=
-      algebraMap ℂ (H →L[ℂ] H) (spectralParameter side energy broadening) -
-        ensemble.baseHamiltonian.1)
-    (dressedShift :=
-      ensemble.scbaShift side energy broadening (solution.selfEnergy side))
-    ?_ ?_ ?_ ?_ ?_
-  · exact spectralResolvent_mul_spectralShift
-      side ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2
-      energy broadening (ne_of_gt solution.broadening_pos)
-  · exact spectralShift_mul_spectralResolvent
-      side ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2
-      energy broadening (ne_of_gt solution.broadening_pos)
-  · exact solution.shift_mul_green side
-  · exact solution.green_mul_shift side
-  · exact (sub_add_cancel _ _).symm
+  have hη := ne_of_gt solution.broadening_pos
+  exact IsSelfEnergy.of_shift
+    (spectralResolvent_mul_spectralShift side _ ensemble.baseHamiltonian.2 energy broadening hη)
+    (spectralShift_mul_spectralResolvent side _ ensemble.baseHamiltonian.2 energy broadening hη)
+    (solution.shift_inverse_pair side).1 (solution.shift_inverse_pair side).2
+    (sub_add_cancel _ _).symm
 
 /-- With the same ensemble at two spectral points, the self-energy jump is the common
 second-moment map applied to the Green jump. This is an SCBA identity. -/
@@ -240,8 +219,8 @@ theorem green_isUnit (side : SpectralSide) :
     IsUnit (solution.green side) := by
   refine ⟨⟨solution.green side,
     ensemble.scbaShift side energy broadening (solution.selfEnergy side),
-    solution.green_mul_shift side,
-    solution.shift_mul_green side⟩, rfl⟩
+    (solution.shift_inverse_pair side).2,
+    (solution.shift_inverse_pair side).1⟩, rfl⟩
 
 /-- A dissipative SCBA fixed point approximates the exact centered finite-disorder Green
 operator to second order in the impurity potential at a fixed nonzero regulator.
@@ -270,7 +249,7 @@ theorem norm_averagedGreen_sub_green_le_of_centered (side : SpectralSide)
   have hG : ‖G‖ ≤ B :=
     ensemble.norm_green_le_of_scbaShift_mul_eq_one hγ
       ((solution.green_dissipative_iff_selfEnergy_dissipative side).mp hdiss)
-      (solution.shift_mul_green side)
+      ((solution.shift_inverse_pair side).1)
   have hdiff : G - G₀ = G₀ * C G * G := by
     apply sub_eq_iff_eq_add'.mpr
     exact (solution.isSelfEnergy side).leftDyson
