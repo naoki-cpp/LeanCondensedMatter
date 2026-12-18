@@ -88,6 +88,11 @@ one-observable moments, excluding only `{0,1} | {2,3}` from the four-field
 partition sum (`connectedBilinearObservableDysonSeries_eq_partitionSum`).
 Its constant term is the free Gibbs cumulant
 (`constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs`).
+The [one-mode free Gibbs regression](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/ParticleHoleBubble.lean)
+checks the distinction on the same four operators: at `ε = μ = 0` the signed
+four-field truncated moment vanishes while the two number bilinears have
+connected expectation `1/4`. The latter includes the cross-contraction
+between the two insertion vertices.
 
 **Normalization and imaginary-time response.**
 `hasFPowerSeriesAt_connectedBilinearObservableDysonSeries` and
