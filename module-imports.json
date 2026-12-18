@@ -342,13 +342,23 @@
       "externalImportCount": 3
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/PolarRadialKernels/ShellDecay.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
+        "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.RadialMoments"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/PolarRadialKernels.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
         "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
         "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative",
-        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.IntegrationByParts"
+        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.IntegrationByParts",
+        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.ShellDecay"
       ],
       "externalImportCount": 0
     },
