@@ -194,11 +194,18 @@ theorem integral_adoPsiBesselIntegrand (Y₀ Y₁ : ℝ → ℂ) (a b : ℝ)
       hJ₁.congr_deriv (by field_simp [hn]; linear_combination hrec)
     have hA := (hr.mul ((hJ₀.pow 2).add (hJ₁'.pow 2))).sub (hJ₀.mul hJ₁')
     have hB := (hr.mul ((hJ₀.mul (h₀ s hs)).add (hJ₁'.mul (h₁ s hs)))).sub (hJ₁'.mul (h₀ s hs))
-    have dA := hA.congr_deriv (show _ = J 0 s * J 1 s / (s : ℂ) by field_simp; ring)
-    have dB := hB.congr_deriv (show _ = J 1 s * Y₀ s / (s : ℂ) by field_simp; ring)
+    have dA := hA.congr_deriv (show _ = J 0 s * J 1 s / (s : ℂ) by
+      simp only [Pi.add_apply, Pi.pow_apply]
+      field_simp
+      ring)
+    have dB := hB.congr_deriv (show _ = J 1 s * Y₀ s / (s : ℂ) by
+      simp only [Pi.add_apply, Pi.mul_apply]
+      field_simp
+      ring)
     apply (dA.mul dB).congr_deriv
     change _ = (J 1 s)^2 * (J 1 s * Y₀ s + J 0 s * Y₁ s) +
       J 0 s * J 1 s * Y₀ s * (J 0 s - J 2 s)
+    simp only [Pi.add_apply, Pi.pow_apply, Pi.mul_apply, Pi.sub_apply]
     field_simp
     linear_combination -J 0 s * J 1 s * Y₀ s * hrec
   apply intervalIntegral.integral_eq_sub_of_hasDerivAt deriv
@@ -241,11 +248,12 @@ theorem tendsto_bornLadder_add_adoBesselReferences
           (μ * m^3 / (μ^2 + 3 * m^2)^2) : ℝ) : ℂ)) := by
   intro J A B X c d hA hB hB₀
   have hA₀ : Tendsto A (nhdsWithin 0 (Set.Ioi 0)) (𝓝 0) := by
-    have j (n : ℕ) : ContinuousAt (J n) 0 :=
-      (besselJ_nat_hasDerivAt n (0 : ℂ)).comp_ofReal.continuousAt
-    have h := (Complex.continuous_ofReal.continuousAt.mul (((j 0).pow 2).add ((j 1).pow 2))).sub
-      ((j 0).mul (j 1))
-    simpa [A, J, Complex.besselJ_zero] using h.tendsto.mono_left nhdsWithin_le_nhds
+    have j (n : ℕ) : Tendsto (J n) (nhdsWithin 0 (Set.Ioi 0)) (𝓝 (J n 0)) :=
+      (besselJ_nat_hasDerivAt n (0 : ℂ)).comp_ofReal.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+    have hr : Tendsto (fun s : ℝ => (s : ℂ)) (nhdsWithin 0 (Set.Ioi 0)) (𝓝 0) := by
+      simpa using (Complex.continuous_ofReal.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
+    simpa [A, J, Complex.besselJ_zero] using
+      (hr.mul (((j 0).pow 2).add ((j 1).pow 2))).sub ((j 0).mul (j 1))
   have hΨ : Tendsto (fun n => ∫ s in lo n..hi n, adoPsiBesselIntegrand Y₀ Y₁ s) atTop (𝓝 0) := by
     have hh' := ((hA.comp hu).mul (hB.comp hu)).sub ((hA₀.comp hl).mul (hB₀.comp hl))
     simp only [mul_zero, zero_mul, sub_zero] at hh'
@@ -266,8 +274,9 @@ theorem tendsto_bornLadder_add_adoBesselReferences
   have H := (hN.add hx).add (hΨ.const_mul ((Real.pi : ℂ) * X / 2))
   have ht : (nonCrossingHallConductivity e hbar m μ : ℂ) + X =
       ((-(8 * e^2 / planckConstantFromReduced hbar) * (μ * m^3 / (μ^2 + 3 * m^2)^2) : ℝ) : ℂ) := by
+    dsimp only [X]
     exact_mod_cast nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark e hbar m μ
-  simpa only [Function.comp_apply, mul_zero, add_zero, ht] using H
+  simpa only [J, Nat.cast_zero, Nat.cast_one, Function.comp_apply, mul_zero, add_zero, ht] using H
 
 end
 
