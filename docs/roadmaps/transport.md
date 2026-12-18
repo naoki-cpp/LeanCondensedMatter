@@ -31,12 +31,13 @@ For a diagonal state in a finite energy eigenbasis:
 
 **Finite DC interband bridge.** [The finite conductivity table](../../LeanCondensedMatter/Transport/FiniteConductivityTable.lean)
 has a real zero-switching-rate limit at zero frequency if its zero-gap residue and
-static contact residual vanish. The [isolated target-pole Bastin sum](../../LeanCondensedMatter/Transport/Streda/LehmannLimit.lean)
+static contact residual vanish. The [complete finite-window interband sum](../../LeanCondensedMatter/Transport/Streda/LehmannLimit.lean)
 converges to the same `finiteLehmannDCSpectralCoefficient` for continuous sampled
-occupations and windows avoiding the source poles. The two limits use independent
-parameters. The full traced Bastin energy integral still requires control of the
-source-pole, equal-energy and complementary-window contributions; no thermodynamic
-or disorder limit follows from the finite interband comparison.
+occupations, using an independent width parameter: the source-centered double-pole contribution
+and off-shell intervals vanish for continuous occupations. The cutoff must
+contain disjoint neighborhoods of distinct energies. The equal-energy sector
+and its treatment in the full traced Hall response remain separate; no
+thermodynamic or disorder limit follows from the finite interband comparison.
 
 **Static Středa representation.** [Integration by parts](../../LeanCondensedMatter/Transport/Streda/Integration.lean)
 gives `[f P]ₐᵇ + I + II`, with `P` the conventional I primitive.
