@@ -173,9 +173,9 @@ private def currentColumn (source : Fin 2) (e v : ℝ) :
 private theorem currentColumn_bare (source : Fin 2) (e v : ℝ) :
     currentColumn source e v inPlaneLadderBareXSource = currentOperator source e v := by
   fin_cases source
-  · change (1 : ℂ) • _ + (0 : ℂ) • _ = _
+  · change (1 : ℂ) • currentOperator 0 e v + (0 : ℂ) • currentOperator 1 e v = currentOperator 0 e v
     rw [one_smul, zero_smul, add_zero]
-  · change (-(0 : ℂ)) • _ + (1 : ℂ) • _ = _
+  · change (-(0 : ℂ)) • currentOperator 0 e v + (1 : ℂ) • currentOperator 1 e v = currentOperator 1 e v
     rw [neg_zero, zero_smul, one_smul, zero_add]
 
 /-- Two impurities on each branch of the fixed-regulator trace: the adjacent and nested site
@@ -303,7 +303,7 @@ private theorem norm_resummed_sub_column_le
       _ = _ := by abel
   have hnorm : ‖U - j c‖ ≤ ‖L‖ * ‖U - j c‖ + ‖d c‖ :=
     (congrArg norm hdiff).le.trans ((norm_sub_le _ _).trans
-      (add_le_add_right (L.le_opNorm _) _))
+      (add_le_add (L.le_opNorm _) le_rfl))
   change ‖U - j c‖ ≤ (‖c 0‖ * ‖d b‖ + ‖c 1‖ * ‖d t‖) / (1 - ‖L‖)
   apply (le_div_iff₀ (sub_pos.mpr hsmall)).2
   linarith only [hnorm, hgap]
