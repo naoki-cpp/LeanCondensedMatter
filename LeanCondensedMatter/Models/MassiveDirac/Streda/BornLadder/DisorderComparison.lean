@@ -149,8 +149,8 @@ pairings compared to the actual Born–Dyson propagators and the two-component d
 Subtracting the second Dyson remainder on each branch isolates its single insertion. Subtracting
 the bare, one-rung, and three-rung remainder from the source isolates its two-rung insertion.
 
-The finite covariance need not be the continuum integral: `δΣ` is its single-branch mismatch
-and `δL` the difference of one rung on physical in-plane currents. Neither is assumed small or
+The finite covariance need not be the continuum integral: `sigmaGap` is its single-branch mismatch
+and `rungGap` the difference of one rung on physical in-plane currents. Neither is assumed small or
 zero. Counting iterations of the *dressed* continuum rung is not a Taylor expansion in disorder
 strength. No other placement in the fourth-order trace, or the same-side remainder of the
 surface response, is discarded by this comparison. -/
@@ -167,10 +167,10 @@ theorem two_two_site_pairings_eq_bornDyson_terms_with_residuals
     let g := fun side : SpectralSide => ensemble.freeGreenOfRegulator energy (side.regulator η)
     let G := fun side => finiteCutoffContinuumBornDysonGreenOperator
       side v m px py energy η strength hbar pMax
-    let ΣB := fun side => finiteCutoffContinuumBornSelfEnergy side v m energy η strength hbar pMax
-    let δΣ := fun side => ensemble.secondMoment (g side) - ΣB side
-    let B := fun side => G side - g side - (g side * ΣB side)^2 * G side +
-      g side * δΣ side * g side
+    let sigmaB := fun side => finiteCutoffContinuumBornSelfEnergy side v m energy η strength hbar pMax
+    let sigmaGap := fun side => ensemble.secondMoment (g side) - sigmaB side
+    let B := fun side => G side - g side - (g side * sigmaB side)^2 * G side +
+      g side * sigmaGap side * g side
     let R := g .retarded
     let A := g .advanced
     let X := currentOperator measured e v
@@ -184,12 +184,12 @@ theorem two_two_site_pairings_eq_bornDyson_terms_with_residuals
     let c := inPlaneLadderSolvedVector r
     let Γ := finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
       source e v m energy η strength hbar pMax
-    let δL := fun z => J (K z) - L (J z)
+    let rungGap := fun z => J (K z) - L (J z)
     ((∑ a, ∑ b, (variance : ℂ)^2 * W a b b a), (∑ a, ∑ b, (variance : ℂ)^2 * W a a b b)) =
       (twoGreenVertexTraceKernel X (B .retarded) Y (B .advanced),
        twoGreenVertexTraceKernel X R
-         (Γ - Y - J (K b) - J (K (K (K c))) - L (δL b) - δL (K b)) A) := by
-  intro g G ΣB δΣ B R A X Y W L r K J b c Γ δL
+         (Γ - Y - J (K b) - J (K (K (K c))) - L (rungGap b) - rungGap (K b)) A) := by
+  intro g G sigmaB sigmaGap B R A X Y W L r K J b c Γ rungGap
   have hB (s : SpectralSide) : B s = g s * ensemble.secondMoment (g s) * g s := by
     let D := algebraMap ℂ (DiracHilbert →L[ℂ] DiracHilbert) (spectralParameter s energy η) -
       hamiltonianOperator v m px py
@@ -198,23 +198,23 @@ theorem two_two_site_pairings_eq_bornDyson_terms_with_residuals
       rw [hbase]
       exact resolvent_spectralParameterOfRegulator_mul_spectralShift _
         (hamiltonianOperator_isSelfAdjoint v m px py) energy (s.regulator η) (s.regulator_ne_zero hη.ne')
-    have hG : (D - ΣB s) * G s = 1 :=
+    have hG : (D - sigmaB s) * G s = 1 :=
       finiteCutoffContinuumBornDysonShiftOperator_mul_greenOperator s v m px py energy η strength
         hbar pMax hη.ne' (finiteCutoffContinuumBornDysonDenominator_ne_zero s v m px py energy η
           strength hbar pMax hη.ne' hstrength hcut)
     have h := congrArg ((g s) * ·) hG
     simp only [sub_mul, mul_sub, ← mul_assoc, hg, one_mul, mul_one] at h
-    have hstep : G s = g s + g s * ΣB s * G s := sub_eq_iff_eq_add.mp h
-    have hnext := congrArg ((g s * ΣB s) * ·) hstep
-    have hfirst : G s - g s - (g s * ΣB s)^2 * G s = g s * ΣB s * g s := by
+    have hstep : G s = g s + g s * sigmaB s * G s := sub_eq_iff_eq_add.mp h
+    have hnext := congrArg ((g s * sigmaB s) * ·) hstep
+    have hfirst : G s - g s - (g s * sigmaB s)^2 * G s = g s * sigmaB s * g s := by
       apply sub_eq_iff_eq_add.mpr
       apply sub_eq_iff_eq_add.mpr
       calc
-        G s = g s + (g s * ΣB s) * G s := hstep
-        _ = g s + (g s * ΣB s) * (g s + (g s * ΣB s) * G s) :=
+        G s = g s + (g s * sigmaB s) * G s := hstep
+        _ = g s + (g s * sigmaB s) * (g s + (g s * sigmaB s) * G s) :=
           congrArg (g s + ·) hnext
         _ = _ := by simp only [mul_add, pow_two, mul_assoc]; abel
-    change G s - g s - (g s * ΣB s)^2 * G s + g s * (ensemble.secondMoment (g s) - ΣB s) * g s = _
+    change G s - g s - (g s * sigmaB s)^2 * G s + g s * (ensemble.secondMoment (g s) - sigmaB s) * g s = _
     rw [hfirst, mul_sub, sub_mul]
     abel
   have hadd (x y : InPlaneCoefficientVector) : J (x + y) = J x + J y := by
@@ -231,7 +231,7 @@ theorem two_two_site_pairings_eq_bornDyson_terms_with_residuals
   have h₁ := congrArg (fun z => J (K z)) hc
   have h₂ := congrArg (fun z => J (K (K z))) hc
   simp only [map_add, hadd, hb] at h₀ h₁ h₂
-  have hsource : Γ - Y - J (K b) - J (K (K (K c))) - L (δL b) - δL (K b) = L (L Y) := by
+  have hsource : Γ - Y - J (K b) - J (K (K (K c))) - L (rungGap b) - rungGap (K b) = L (L Y) := by
     change J c - Y - J (K b) - J (K (K (K c))) - L (J (K b) - L (J b)) -
       (J (K (K b)) - L (J (K b))) = L (L Y)
     rw [h₀, h₁, h₂, hb, map_sub]
