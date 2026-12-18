@@ -121,11 +121,9 @@ Annotated reference list. One entry per source: full citation, what it is used f
     primitive and identifies the surface, overlap and sea projections
     ([Eqs. (5)–(6), (9)–(11)](https://arxiv.org/pdf/2005.04678#page=2)).
     The ordered kernel in Eq. (5) also supplies the input to
-    [`tendsto_isolatedInterbandBastinSum_eq_lehmannDCSpectralCoefficient`](../LeanCondensedMatter/Transport/Streda/LehmannLimit.lean):
-    the isolated target-pole sum, and
-    [`tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient`](../LeanCondensedMatter/Transport/Streda/LehmannLimit.lean)
-    extends it to the entire finite window for non-equal-energy pairs with continuous
-    occupation. Neither result identifies the equal-energy sector or gives finite-regulator equivalence.
+    [`tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient`](../LeanCondensedMatter/Transport/Streda/LehmannLimit.lean):
+    the entire finite-window limit for non-equal-energy pairs with continuous occupation.
+    This does not identify the equal-energy sector or give finite-regulator equivalence.
   - **Current order:** In [arXiv:2005.04678v1, Eq. (7)](https://arxiv.org/pdf/2005.04678v1#page=2)
     the advanced pair reads `Tr[Y A′ X A − Y A X A′]`, the negative of the pair in Eq. (A10)
     above by trace cyclicity. The latter agrees with the residual of Eqs. (5)–(6) and the
