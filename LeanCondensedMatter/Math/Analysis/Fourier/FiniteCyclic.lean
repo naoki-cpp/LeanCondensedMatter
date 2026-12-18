@@ -64,6 +64,40 @@ def fourierBasis : OrthonormalBasis (ZMod N) ℂ (EuclideanSpace ℂ (ZMod N)) :
 theorem fourierBasis_apply (q : ZMod N) : fourierBasis q = fourierMode q := by
   simp [fourierBasis]
 
+/-- Coordinates of all spatial characters for a rectangular periodic momentum lattice.
+The inverse transform uses the positive phase in each cyclic direction. -/
+def rectangularFourierEquiv (M N : ℕ) [NeZero M] [NeZero N] :
+    ZMod M × ZMod N ≃+ AddChar (ZMod M × ZMod N) ℂ := by
+  let e : ZMod M × ZMod N →+ AddChar (ZMod M × ZMod N) ℂ := {
+    toFun := fun s =>
+      ((stdAddChar.mulShift s.1).compAddMonoidHom (AddMonoidHom.fst _ _)) +
+      ((stdAddChar.mulShift s.2).compAddMonoidHom (AddMonoidHom.snd _ _))
+    map_zero' := by ext k; simp [AddChar.add_apply]
+    map_add' := by
+      intro s t
+      ext k
+      simp [AddChar.add_apply, add_mul, AddChar.map_add_eq_mul, mul_mul_mul_comm] }
+  have hinj : Function.Injective e := by
+    intro s t h
+    apply Prod.ext
+    · apply injective_stdAddChar
+      simpa [e, AddChar.add_apply] using DFunLike.congr_fun h ((1, 0) : ZMod M × ZMod N)
+    · apply injective_stdAddChar
+      simpa [e, AddChar.add_apply] using DFunLike.congr_fun h ((0, 1) : ZMod M × ZMod N)
+  exact AddEquiv.ofBijective e ((Fintype.bijective_iff_injective_and_card _).2
+    ⟨hinj, (Fintype.card_le_of_injective _ hinj).antisymm (AddChar.card_addChar_le _ _)⟩)
+
+/-- Positive Cartesian phase in integer representatives; no choice of centered
+Brillouin-zone representative enters the lattice character. -/
+theorem rectangularFourierEquiv_intCast (M N : ℕ) [NeZero M] [NeZero N] (x y p q : ℤ) :
+    rectangularFourierEquiv M N ((x : ZMod M), (y : ZMod N)) ((p : ZMod M), (q : ZMod N)) =
+      Complex.exp (2 * Real.pi * Complex.I * ((x : ℂ) * p / M + (y : ℂ) * q / N)) := by
+  change stdAddChar ((x : ZMod M) * (p : ZMod M)) * stdAddChar ((y : ZMod N) * (q : ZMod N)) = _
+  rw [← Int.cast_mul, ← Int.cast_mul, stdAddChar_coe, stdAddChar_coe, ← Complex.exp_add]
+  push_cast
+  congr 1
+  ring
+
 end
 end ZMod
 
