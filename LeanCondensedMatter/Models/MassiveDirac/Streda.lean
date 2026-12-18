@@ -16,6 +16,7 @@ import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialTrac
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments
 import LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteHallComparison
+import LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteFourierHallComparison
 
 set_option linter.style.header false
 
