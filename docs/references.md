@@ -96,8 +96,8 @@ Annotated reference list. One entry per source: full citation, what it is used f
   Solid State Physics* **15**(22), L717–L721 (1982). DOI:
   [10.1088/0022-3719/15/22/005](https://doi.org/10.1088/0022-3719/15/22/005).
   - **Project use:** Physical source for the Hall-response surface/sea terminology in
-    `Transport/Streda/Integration.lean` and its downstream bridge to a physical conductivity
-    tensor.
+    `Transport/Streda/TraceRepresentation.lean`: the finite-window trace retains
+    its occupation-weighted endpoint term.
   - **Caveat:** Signs and prefactors depend on charge, orientation, volume, and unit conventions.
     The traditional terms must not be presented as individually unique physical observables
     without the Bonbien–Manchon qualification below.

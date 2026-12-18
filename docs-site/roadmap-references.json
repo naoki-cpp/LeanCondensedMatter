@@ -272,7 +272,6 @@
     "Transport.LehmannResolvent.Occupation",
     "Transport.FiniteConductivityTable.Eigenbasis",
     "QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Limits",
-    "Transport.Streda.Integration",
     "Transport.Streda.TraceRepresentation",
     "Transport.Streda.PermutationDecomposition",
     "QuantumTheory.LinearResponse.Response.Channel"

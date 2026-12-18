@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.Calculus.CompactSupportInterval
 import LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature
-import LeanCondensedMatter.Transport.Streda.Integration
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 
 set_option linter.style.header false
@@ -12,6 +12,8 @@ At fixed positive broadening the traced primitive and its derivative are continu
 Only the occupation needs separate regularity assumptions. The weighted endpoint
 term is retained, not assumed zero for every ordered pair. A constant occupation
 can therefore give a nonzero integral even with vanishing conventional II.
+Conventional I/II are not the permutation projections; compare
+[Bonbien–Manchon, Eqs. (5)–(6), (8)–(10)](https://arxiv.org/pdf/2005.04678#page=2).
 
 An identification with a dynamical response, a DC or zero-broadening limit, and
 a trace per unit volume would require separate arguments.
@@ -89,46 +91,6 @@ variable {hamiltonian : H →L[ℂ] H} {broadening a b : ℝ}
   (data : TracedStredaKernelFacts hamiltonian broadening a b occupation occupationDerivative)
   (X Y : H →L[ℂ] H)
 
-/-- Obtain integrability and the primitive derivative for any ordered pair. -/
-noncomputable def toRegularizedStredaIntegralData (data : TracedStredaKernelFacts hamiltonian broadening a b
-    occupation occupationDerivative) (X Y : H →L[ℂ] H) : RegularizedStredaIntegralData where
-  lowerEnergy := a
-  upperEnergy := b
-  occupation := occupation
-  occupationDerivative := occupationDerivative
-  surfacePrimitive := fun energy =>
-    regularizedStredaSurfacePrimitiveTrace
-      hamiltonian X Y energy broadening
-  surfacePrimitiveDerivative := fun energy =>
-    regularizedStredaSurfacePrimitiveTraceDerivative
-      hamiltonian X Y energy broadening
-  seaKernel := fun energy =>
-    regularizedStredaIITraceKernel
-      hamiltonian X Y energy broadening
-  occupation_continuous := data.occupation_continuous
-  surfacePrimitive_continuous := fun energy _ =>
-    (hasDerivAt_regularizedStredaSurfacePrimitiveTrace
-      hamiltonian data.hamiltonian_selfAdjoint X Y
-      energy broadening data.broadening_pos).continuousAt.continuousWithinAt
-  occupation_hasDerivAt := data.occupation_hasDerivAt
-  surfacePrimitive_hasDerivAt := fun energy _ =>
-    hasDerivAt_regularizedStredaSurfacePrimitiveTrace
-      hamiltonian data.hamiltonian_selfAdjoint X Y
-      energy broadening data.broadening_pos
-  occupationDerivative_intervalIntegrable :=
-    data.occupationDerivative_intervalIntegrable
-  surfacePrimitiveDerivative_intervalIntegrable :=
-    ContinuousOn.intervalIntegrable
-      (continuous_regularizedStredaSurfacePrimitiveTraceDerivative_energy
-        hamiltonian data.hamiltonian_selfAdjoint X Y
-        broadening data.broadening_pos).continuousOn
-  seaProduct_intervalIntegrable :=
-    ContinuousOn.intervalIntegrable
-      (data.occupation_continuous.mul
-        (continuous_regularizedStredaIITraceKernel_energy
-          hamiltonian data.hamiltonian_selfAdjoint X Y
-          broadening data.broadening_pos).continuousOn)
-
 include data
 
 /-- The finite-cutoff counterpart of the conventional I/II decomposition.
@@ -139,10 +101,21 @@ theorem regularizedTracedBastinEnergyIntegral_eq_boundary_add_surface_add_sea :
       -(∫ E in a..b, occupationDerivative E *
         regularizedStredaSurfacePrimitiveTrace hamiltonian X Y E broadening) +
       (∫ E in a..b, occupation E * regularizedStredaIITraceKernel hamiltonian X Y E broadening) := by
-  unfold regularizedTracedBastinEnergyIntegral
-  simp_rw [regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII]
-  exact regularizedBastinEnergyIntegral_eq_boundary_add_surface_add_sea
-    (data.toRegularizedStredaIntegralData X Y)
+  have hP := fun E => hasDerivAt_regularizedStredaSurfacePrimitiveTrace hamiltonian
+    data.hamiltonian_selfAdjoint X Y E broadening data.broadening_pos
+  have hP' := (continuous_regularizedStredaSurfacePrimitiveTraceDerivative_energy
+    hamiltonian data.hamiltonian_selfAdjoint X Y broadening data.broadening_pos).intervalIntegrable (μ := volume) a b
+  have hII : ContinuousOn (fun E => occupation E * regularizedStredaIITraceKernel
+      hamiltonian X Y E broadening) (Set.uIcc a b) :=
+    data.occupation_continuous.mul (continuous_regularizedStredaIITraceKernel_energy
+      hamiltonian data.hamiltonian_selfAdjoint X Y broadening data.broadening_pos).continuousOn
+  unfold regularizedTracedBastinEnergyIntegral regularizedTracedStredaBoundaryTerm
+  simp_rw [regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII, mul_add]
+  rw [intervalIntegral.integral_add (hP'.continuousOn_mul data.occupation_continuous)
+    hII.intervalIntegrable, intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt
+      data.occupation_continuous (fun E _ => (hP E).continuousAt.continuousWithinAt)
+      data.occupation_hasDerivAt (fun E _ => hP E) data.occupationDerivative_intervalIntegrable hP',
+    sub_eq_add_neg]
 
 /-- The RA, same-side and conventional II integrals together with the cutoff term.
 Positive broadening ensures integrability of the two-Green kernels. -/
@@ -223,8 +196,7 @@ theorem regularizedTracedBastinEnergyIntegral_eq_boundary_add_stredaII_of_deriva
       (∫ E in a..b, occupation E * regularizedStredaIITraceKernel hamiltonian X Y E broadening) := by
   have hs : -(∫ E in a..b, occupationDerivative E *
       regularizedStredaSurfacePrimitiveTrace hamiltonian X Y E broadening) = 0 :=
-    regularizedStredaFermiSurface_eq_zero_of_occupationDerivative_ae_zero
-      (data.toRegularizedStredaIntegralData X Y) hzero
+    neg_eq_zero.mpr (intervalIntegral.integral_zero_ae (hzero.mono fun E h hE => by rw [h hE, zero_mul]))
   rw [data.regularizedTracedBastinEnergyIntegral_eq_boundary_add_surface_add_sea X Y, hs, add_zero]
 
 end TracedStredaKernelFacts

@@ -39,10 +39,9 @@ contain disjoint neighborhoods of distinct energies. The equal-energy sector
 and its treatment in the full traced Hall response remain separate; no
 thermodynamic or disorder limit follows from the finite interband comparison.
 
-**Static Středa representation.** [Integration by parts](../../LeanCondensedMatter/Transport/Streda/Integration.lean)
-gives `[f P]ₐᵇ + I + II`, with `P` the conventional I primitive.
-[`TracedStredaKernelFacts`](../../LeanCondensedMatter/Transport/Streda/TraceRepresentation.lean)
-requires a finite-dimensional self-adjoint Hamiltonian, positive broadening and
+**Static Středa representation.** [The traced decomposition](../../LeanCondensedMatter/Transport/Streda/TraceRepresentation.lean)
+applies Mathlib integration by parts to the conventional I primitive `P`, giving
+`[f P]ₐᵇ + I + II`. `TracedStredaKernelFacts` requires a finite-dimensional self-adjoint Hamiltonian, positive broadening and
 a continuous occupation with an integrable derivative on the interior.
 The [symmetric projection](../../LeanCondensedMatter/Transport/Streda/PermutationDecomposition.lean)
 retains the **average** cutoff term under vertex exchange; the two terms may
