@@ -304,6 +304,7 @@ theorem finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable
     mul_div_cancel₀ _ hhbar.ne']
 
 
+omit [LinearOrder Mode] [Fintype Mode] in
 private theorem peierlsCurrent_energy_entry
     (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E) (d : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ε : Mode → ℝ) (hbar q : ℝ)
@@ -312,19 +313,35 @@ private theorem peierlsCurrent_energy_entry
       PeierlsPhase.peierlsCoupling hbar q * ((ε i : ℂ) - ε j) *
         b.repr (SiteGeometry.directionalPosition geometry d (b j)) i := by
   classical
-  let M := LinearMap.toMatrixAlgEquiv b
   let X := SiteGeometry.directionalPosition geometry d
   let c := PeierlsPhase.peierlsCoupling (hbar : ℂ) (q : ℂ)
-  have he : M K = Matrix.diagonal (fun i => (ε i : ℂ)) := by
-    ext i j
-    change b.repr (K (b j)) i = _
-    rw [hK, map_smul]
-    by_cases h : i = j <;> simp [h, Module.Basis.repr_self, Matrix.diagonal_apply, eq_comm]
-  change M (c • (K * X - X * K)) i j = c * ((ε i : ℂ) - ε j) * M X i j
-  rw [map_smul, map_sub, map_mul, map_mul, he]
-  simp only [Matrix.smul_apply, smul_eq_mul, Matrix.sub_apply,
-    Matrix.diagonal_mul, Matrix.mul_diagonal]
+  have hk : (b.coord i).comp K = (ε i : ℂ) • b.coord i := by
+    apply b.ext
+    intro k
+    by_cases h : k = i
+    · subst k
+      simp [LinearMap.comp_apply, hK]
+    · simp [LinearMap.comp_apply, hK, Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply, h, Ne.symm h]
+  have hv : b.repr (K (X (b j))) i = (ε i : ℂ) * b.repr (X (b j)) i :=
+    DFunLike.congr_fun hk (X (b j))
+  change b.repr (c • (K (X (b j)) - X (K (b j)))) i = _
+  rw [map_smul, Finsupp.smul_apply, map_sub, Finsupp.sub_apply, hv, hK, map_smul, map_smul,
+    Finsupp.smul_apply]
+  change c * (_ - _) = c * _ * b.repr (X (b j)) i
   ring
+
+omit [LinearOrder Mode] in
+private theorem sum_transition_sub_contact (n : Mode → ℝ) (c : ℂ) (X B : Matrix Mode Mode ℂ) :
+    (∑ p : Mode × Mode, ((n p.2 : ℂ) - n p.1) * c * X p.1 p.2 * B p.2 p.1) +
+      ∑ i, c * ((X * B) i i - (B * X) i i) * n i = 0 := by
+  simp only [Fintype.sum_prod_type, Matrix.mul_apply, sub_mul, mul_sub, Finset.sum_sub_distrib,
+    Finset.mul_sum, Finset.sum_mul]
+  rw [Finset.sum_comm (f := fun i j => (n j : ℂ) * c * X i j * B j i)]
+  simp_rw [show ∀ i j, (n i : ℂ) * c * X j i * B i j =
+      c * (B i j * X j i) * n i by intros; ring,
+    show ∀ i j, (n i : ℂ) * c * X i j * B j i =
+      c * (X i j * B j i) * n i by intros; ring]
+  abel
 
 omit [LinearOrder Mode] in
 /-- For a finite hopping eigenbasis and an exact-difference uniform Peierls source, the
@@ -355,6 +372,7 @@ theorem freePeierlsConductivityTable_static_add_contact
   have hC (i : Mode) : b.repr
       (oneParticleMixedDirectionalContact geometry hbar q K measured source (b i)) i =
       c * ((M X * M B) i i - (M B * M X) i i) := by
+    rw [← LinearMap.toMatrixAlgEquiv_apply b (oneParticleMixedDirectionalContact geometry hbar q K measured source) i i]
     change M (J (-B) measured) i i = _
     rw [hc, map_neg, neg_mul, mul_neg, sub_neg_eq_add]
     simp [add_comm, sub_eq_add_neg]
@@ -362,26 +380,23 @@ theorem freePeierlsConductivityTable_static_add_contact
       T.lehmann.transitionNumerator i j / ((ε i : ℂ) - ε j) =
         ((n j : ℂ) - n i) * c * M X i j * M B j i := by
     change ((n j - n i : ℝ) : ℂ) * b.repr (J K measured (b j)) i *
-      M B j i / ((ε i : ℂ) - ε j) = _
+      b.repr (B (b i)) j / ((ε i : ℂ) - ε j) = _
+    rw [show M B j i = b.repr (B (b i)) j from LinearMap.toMatrixAlgEquiv_apply ..,
+      show M X i j = b.repr (X (b j)) i from LinearMap.toMatrixAlgEquiv_apply ..]
     by_cases h : ε i = ε j
     · have h' : n i = n j := by simp [n, Common.thermalOccupation, h]
       simp [h, h']
     · rw [hA]
       push_cast
-      field_simp [sub_ne_zero.mpr (Complex.ofReal_ne_ofReal.mpr h)]
+      field_simp [sub_ne_zero.mpr (Complex.ofReal_injective.ne h)]
       <;> ring
   rw [finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hhbar]
   simp only [Complex.ofReal_zero, mul_zero, add_zero, finiteLehmannTableComplexEnergyResponse]
   change (∑ p : Mode × Mode, T.lehmann.transitionNumerator p.1 p.2 /
-      ((ε p.1 - ε p.2 : ℝ) : ℂ)) + ∑ i, _ = 0
-  simp_rw [Complex.ofReal_sub, hpair, Fintype.sum_prod_type, hC, Matrix.mul_apply]
-  simp_rw [sub_mul, Finset.sum_sub_distrib, mul_sub, Finset.mul_sum, Finset.sum_mul]
-  rw [Finset.sum_comm (f := fun i j => (n j : ℂ) * c * M X i j * M B j i)]
-  simp_rw [show ∀ i j, (n i : ℂ) * c * M X j i * M B i j =
-      c * (M B i j * M X j i) * n i by intros; ring,
-    show ∀ i j, (n i : ℂ) * c * M X i j * M B j i =
-      c * (M X i j * M B j i) * n i by intros; ring]
-  abel
+      ((ε p.1 - ε p.2 : ℝ) : ℂ)) + ∑ i, b.repr
+        (oneParticleMixedDirectionalContact geometry hbar q K measured source (b i)) i * (n i : ℂ) = 0
+  simp only [Complex.ofReal_sub, hpair, hC]
+  exact sum_transition_sub_contact n c (M X) (M B)
 
 /-- At zero quartic coupling the physical, real-frequency Peierls channel and
 the thermal diagram endpoint use the very same one-particle table. The hopping
@@ -488,12 +503,11 @@ theorem tendsto_freePeierlsConductivity_re_zero
   let P (d : E →ₗ[ℝ] ℝ) := M (SiteGeometry.directionalPosition geometry d)
   let s : ℂ := (q : ℂ) / one.hbar
   have hc : P measured * P source = P source * P measured := by
-    dsimp only [P]
-    rw [← map_mul, ← map_mul]
-    congr 1
-    change Finsupp.diagonalOperator _ * Finsupp.diagonalOperator _ =
-      Finsupp.diagonalOperator _ * Finsupp.diagonalOperator _
-    rw [← map_mul, ← map_mul, mul_comm]
+    let u (d : E →ₗ[ℝ] ℝ) : Site → ℂ := fun x => d (geometry x)
+    have hp : Finsupp.diagonalOperator (u measured) * Finsupp.diagonalOperator (u source) =
+        Finsupp.diagonalOperator (u source) * Finsupp.diagonalOperator (u measured) := by
+      rw [← map_mul Finsupp.diagonalOperator, ← map_mul Finsupp.diagonalOperator, mul_comm]
+    simpa only [map_mul] using congrArg M hp
   have hscale : (s • P measured) * (s • P source) = (s • P source) * (s • P measured) := by
     simp only [smul_mul_assoc, mul_smul_comm, hc]
   let f (e : ℝ) := Common.thermalOccupation .fermion (fun u : ℝ => u - μ) β e
@@ -502,6 +516,7 @@ theorem tendsto_freePeierlsConductivity_re_zero
         Complex.I * ((ε i - ε j : ℝ) : ℂ) * (s • P d) i j := by
     rw [peierlsCurrent_energy_entry b geometry d K ε one.hbar q hK, Complex.ofReal_sub]
     change _ = Complex.I * _ * (s * M _ i j)
+    dsimp only [M]
     rw [LinearMap.toMatrixAlgEquiv_apply]
     dsimp [s, PeierlsPhase.peierlsCoupling]
     ring
