@@ -104,42 +104,6 @@ theorem configurationGreenOfRegulator_isSelfEnergy
         (ensemble.impurityPotential ω).1
     rw [sub_add_eq_sub_sub, sub_add_cancel]
 
-/-- Exact left-oriented second-order Dyson expansion at an arbitrary nonzero signed regulator. -/
-theorem configurationGreenOfRegulator_eq_secondOrder_add_exactRemainder_left
-    (energy regulator : ℝ) (hregulator : regulator ≠ 0) (ω : Ω) :
-    ensemble.configurationGreenOfRegulator energy regulator ω =
-      ensemble.freeGreenOfRegulator energy regulator +
-        ensemble.freeGreenOfRegulator energy regulator *
-          (ensemble.impurityPotential ω).1 *
-            ensemble.freeGreenOfRegulator energy regulator +
-        ensemble.freeGreenOfRegulator energy regulator *
-          (ensemble.impurityPotential ω).1 *
-            ensemble.freeGreenOfRegulator energy regulator *
-              (ensemble.impurityPotential ω).1 *
-                ensemble.configurationGreenOfRegulator energy regulator ω := by
-  have hdyson := (ensemble.configurationGreenOfRegulator_isSelfEnergy
-    energy regulator hregulator ω).leftDyson
-  nth_rw 1 [hdyson, hdyson]
-  noncomm_ring
-
-/-- Exact right-oriented second-order Dyson expansion at an arbitrary nonzero signed regulator. -/
-theorem configurationGreenOfRegulator_eq_secondOrder_add_exactRemainder_right
-    (energy regulator : ℝ) (hregulator : regulator ≠ 0) (ω : Ω) :
-    ensemble.configurationGreenOfRegulator energy regulator ω =
-      ensemble.freeGreenOfRegulator energy regulator +
-        ensemble.freeGreenOfRegulator energy regulator *
-          (ensemble.impurityPotential ω).1 *
-            ensemble.freeGreenOfRegulator energy regulator +
-        ensemble.configurationGreenOfRegulator energy regulator ω *
-          (ensemble.impurityPotential ω).1 *
-            ensemble.freeGreenOfRegulator energy regulator *
-              (ensemble.impurityPotential ω).1 *
-                ensemble.freeGreenOfRegulator energy regulator := by
-  have hdyson := (ensemble.configurationGreenOfRegulator_isSelfEnergy
-    energy regulator hregulator ω).rightDyson
-  nth_rw 1 [hdyson, hdyson]
-  noncomm_ring
-
 /-- A single exact resolvent differs from the clean resolvent by at most a first-order
 impurity contribution, uniformly at a fixed nonzero signed regulator. -/
 theorem norm_configurationGreen_sub_free_le
