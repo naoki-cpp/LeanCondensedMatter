@@ -76,8 +76,10 @@ theorem sourceVertexProduct_eq_pairedObservableProduct
   rw [Common.stableEventOrder_paired]
   have hsign : sourceOrderSign (E := 2)
       (Common.pairedExternalTimes τ τ') = 1 := by
-    simp [sourceOrderSign,
-      Common.legOrderPerm_sign_paired]
+    unfold sourceOrderSign
+    rw [Common.legOrderPerm_sign_paired (r := 0) τ τ'
+      (Fin.elim0 : Fin 0 → ℝ)]
+    simp
   rw [hsign, one_smul]
   rw [List.map_flatMap]
   simp only [List.flatMap_def, List.prod_flatten, List.map_map, Function.comp_def]
