@@ -1,4 +1,3 @@
-import LeanCondensedMatter.Transport.Disorder.ConnectedCorrelation
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Transport.Disorder.Finite
 import LeanCondensedMatter.Transport.Disorder.Resolvent

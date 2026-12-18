@@ -27,3 +27,19 @@ theorem connectedCorrelation_one_right {Obs R : Type*} [MulOneClass Obs]
     [MulOneClass R] [AddGroup R] (f : Obs → R) (hf : f 1 = 1) (a : Obs) :
     connectedCorrelation f a 1 = 0 := by
   simp [connectedCorrelation, hf]
+
+/-- Ordered law of total covariance. Apply the outer additive average only after
+forming the inner connected product; connecting the averaged functions instead
+adds the outer covariance of the two one-point families. No normalization,
+multiplicativity, or commutation of either product is required. -/
+theorem AddMonoidHom.map_connectedCorrelation {Ω Obs R : Type*}
+    [Mul Obs] [AddGroup R] [Mul R] (avg : (Ω → R) →+ R)
+    (f : Ω → Obs → R) (A B : Obs) :
+    avg (fun ω => connectedCorrelation (f ω) A B) =
+      connectedCorrelation (fun X => avg (fun ω => f ω X)) A B -
+        connectedCorrelation avg (fun ω => f ω A) (fun ω => f ω B) := by
+  change avg ((fun ω => f ω (A * B)) - fun ω => f ω A * f ω B) = _
+  rw [map_sub]
+  unfold connectedCorrelation
+  rw [sub_sub_sub_cancel_right]
+  rfl

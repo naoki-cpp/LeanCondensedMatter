@@ -346,10 +346,11 @@ between these regularizations.
 - **Ensemble.** `Disorder.Finite` uses `LinearMap.finiteWeightedAverage` with
   normalized nonnegative weights. It commutes with adjoints, fixed-operator
   multiplication and finite trace, not products of varying observables.
-  `Disorder.ConnectedCorrelation` averages the ordered subtraction
-  `⟨AB⟩ω − ⟨A⟩ω ⟨B⟩ω`. Subtracting the product of averaged one-point
-  functions instead adds their disorder covariance. A four-leg expansion
-  requires additional input.
+  The [ordered law of total covariance](../../LeanCondensedMatter/Math/Algebra/ConnectedCorrelation.lean)
+  applies the ensemble average to `⟨AB⟩ω − ⟨A⟩ω ⟨B⟩ω`. Subtracting the product of
+  averaged one-point functions instead adds their disorder covariance. See
+  [Efrat–Schwartz, §III, Eqs. (5)–(7)](https://arxiv.org/pdf/cond-mat/0212602#page=6)
+  for the quenched order in a scalar spin example. A four-leg expansion requires additional input.
 - **Exact resolvents.** For nonzero signed regulator,
   `Disorder.Resolvent` gives configuration Dyson identities and
   `Disorder.AveragedSelfEnergy` constructs the inverse of the averaged Green
