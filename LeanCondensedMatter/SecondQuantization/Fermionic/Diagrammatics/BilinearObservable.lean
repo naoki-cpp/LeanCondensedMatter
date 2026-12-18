@@ -34,7 +34,7 @@ open scoped BigOperators
 
 noncomputable section
 
-variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
+variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {r : ℕ}
 
 /-- The fixed elementary field labels of two number-conserving bilinears.
 The order is creation, annihilation, creation, annihilation. -/
@@ -47,7 +47,7 @@ interaction vertex. This is the fixed-index integrand before summing the
 observable matrix elements. -/
 noncomputable def pairedObservableTimedEventOperator {n : ℕ}
     (ε : Mode → ℝ) (τ τ' : ℝ) (i j k l : Mode)
-    (q : Fin n → Common.NumberConservingVertexLabel Mode 2) (σ : Fin n → ℝ) :
+    (q : Fin n → Common.NumberConservingVertexLabel Mode r) (σ : Fin n → ℝ) :
     (Fin (2 * 1) ⊕ Fin n) →
       OccupationFock Mode →ₗ[ℂ] OccupationFock Mode
   | .inl e =>
@@ -61,12 +61,12 @@ noncomputable def pairedObservableTimedEventOperator {n : ℕ}
 omit [Fintype Mode] in
 /-- At every perturbative order, the signed four-field interaction-picture
 product is the ordinary stable time-ordered product of two even bilinear
-events and the full quartic interaction vertices. No fermionic sign is
+events and the full number-conserving interaction vertices. No fermionic sign is
 attached to exchanging the composite events. At equal observable times this
 identity uses the stable fixed-block order, not symmetric observable ordering. -/
 theorem sourceVertexProduct_eq_pairedObservableProduct
     {n : ℕ} (ε : Mode → ℝ) (τ τ' : ℝ) (i j k l : Mode)
-    (q : Fin n → Common.NumberConservingVertexLabel Mode 2) (σ : Fin n → ℝ) :
+    (q : Fin n → Common.NumberConservingVertexLabel Mode r) (σ : Fin n → ℝ) :
     sourceVertexProduct (E := 2) ε
         (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') q σ =
       ((Combinatorics.stableEventOrder (m := 2)
@@ -99,7 +99,7 @@ theorem sourceVertexProduct_eq_pairedObservableProduct
 in the stable composite-event ordering. -/
 noncomputable def bilinearObservableTimedEventOperator {n : ℕ}
     (ε : Mode → ℝ) (τ τ' : ℝ) (leftKernel rightKernel : Mode → Mode → ℂ)
-    (q : Fin n → Common.NumberConservingVertexLabel Mode 2) (σ : Fin n → ℝ) :
+    (q : Fin n → Common.NumberConservingVertexLabel Mode r) (σ : Fin n → ℝ) :
     (Fin (2 * 1) ⊕ Fin n) →
       OccupationFock Mode →ₗ[ℂ] OccupationFock Mode
   | .inl e => if e = 0 then bilinearObservableInsertion ε τ leftKernel
@@ -113,7 +113,7 @@ signed four-field products. Each composite observable occurs exactly once.
 The equal-observable-time convention is stable, not half-symmetrized. -/
 theorem bilinearObservableTimedEventProduct_eq_four_fields {n : ℕ}
     (ε : Mode → ℝ) (τ τ' : ℝ) (leftKernel rightKernel : Mode → Mode → ℂ)
-    (q : Fin n → Common.NumberConservingVertexLabel Mode 2) (σ : Fin n → ℝ) :
+    (q : Fin n → Common.NumberConservingVertexLabel Mode r) (σ : Fin n → ℝ) :
     ((Combinatorics.stableEventOrder (m := 2)
         (fun e => if e = 0 then τ else τ') σ).map
       (bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ)).prod =
@@ -156,14 +156,14 @@ theorem bilinearObservableTimedEventProduct_eq_four_fields {n : ℕ}
   simp_rw [sourceVertexProduct_eq_pairedObservableProduct]
   exact h
 
-/-- Independent quartic-vertex label sums reconstruct the full signed
+/-- Independent interaction-vertex label sums reconstruct the full signed
 interaction-picture product for any fixed external operators. -/
 theorem stableEventOrder_prod_sum_eq_interaction {E n : ℕ}
     (ε : Mode → ℝ) (times : Fin (2 * E) → ℝ)
     (ext : Fin (2 * E) → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (σ : Fin n → ℝ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (σ : Fin n → ℝ) :
     (-1 : ℂ) ^ n •
-      (∑ q : Fin n → Common.NumberConservingVertexLabel Mode 2,
+      (∑ q : Fin n → Common.NumberConservingVertexLabel Mode r,
         (∏ i, g (q i)) •
           ((Combinatorics.stableEventOrder times σ).map
             (Sum.elim ext (fun i => Common.interactionPicture (fermionEnergy ε)
@@ -175,18 +175,18 @@ theorem stableEventOrder_prod_sum_eq_interaction {E n : ℕ}
             (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
             (σ i)))).prod := by
   classical
-  let vertex (i : Fin n) (q : Common.NumberConservingVertexLabel Mode 2) :=
+  let vertex (i : Fin n) (q : Common.NumberConservingVertexLabel Mode r) :=
     Common.interactionPicture (fermionEnergy ε)
       (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg q) (σ i)
   have hfull (i : Fin n) :
       -Common.interactionPicture (fermionEnergy ε)
           (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
-          (σ i) = ∑ q : Common.NumberConservingVertexLabel Mode 2, (-g q) • vertex i q := by
+          (σ i) = ∑ q : Common.NumberConservingVertexLabel Mode r, (-g q) • vertex i q := by
     change -(Common.heisenbergEvolve (fermionEnergy ε) (σ i)
       (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)) = _
     simp only [Common.fieldInteractionOn, map_sum, map_smul, vertex, neg_smul,
       ← Finset.sum_neg_distrib, Common.interactionPicture]
-  have hweight (q : Fin n → Common.NumberConservingVertexLabel Mode 2) :
+  have hweight (q : Fin n → Common.NumberConservingVertexLabel Mode r) :
       (∏ i, -g (q i)) = (-1 : ℂ) ^ n * ∏ i, g (q i) := by
     calc
       _ = ∏ i : Fin n, (-1 : ℂ) * g (q i) := by simp only [neg_one_mul]
@@ -204,9 +204,9 @@ two observable insertions. The Dyson sign is carried by the interaction
 factors, leaving the external observables unchanged. -/
 theorem bilinearObservableTimedEventProduct_sum_eq_interaction {n : ℕ}
     (ε : Mode → ℝ) (τ τ' : ℝ) (leftKernel rightKernel : Mode → Mode → ℂ)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (σ : Fin n → ℝ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (σ : Fin n → ℝ) :
     (-1 : ℂ) ^ n •
-      (∑ q : Fin n → Common.NumberConservingVertexLabel Mode 2,
+      (∑ q : Fin n → Common.NumberConservingVertexLabel Mode r,
         (∏ i, g (q i)) •
           ((Combinatorics.stableEventOrder (m := 2)
               (Common.twoPointExternalTimes τ τ') σ).map
@@ -222,7 +222,7 @@ theorem bilinearObservableTimedEventProduct_sum_eq_interaction {n : ℕ}
   classical
   let ext (e : Fin 2) := if e = 0 then bilinearObservableInsertion ε τ leftKernel
     else bilinearObservableInsertion ε τ' rightKernel
-  have hfixed (q : Fin n → Common.NumberConservingVertexLabel Mode 2) :
+  have hfixed (q : Fin n → Common.NumberConservingVertexLabel Mode r) :
       Sum.elim ext (fun i => Common.interactionPicture (fermionEnergy ε)
         (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q i)) (σ i)) =
         bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ := by
@@ -236,10 +236,10 @@ theorem bilinearObservableTimedEventProduct_sum_eq_interaction {n : ℕ}
 time evolution and chemical-potential-shifted free Gibbs weight. -/
 noncomputable def bilinearObservableDysonIntegrand
     {n : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ)
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ)
     (σ : Fin n → ℝ) : ℂ :=
   (-1 : ℂ) ^ n *
-    ∑ q : Fin n → Common.NumberConservingVertexLabel Mode 2,
+    ∑ q : Fin n → Common.NumberConservingVertexLabel Mode r,
       (∏ i : Fin n, g (q i)) *
         Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
           (((Combinatorics.stableEventOrder (m := 2)
@@ -250,19 +250,19 @@ noncomputable def bilinearObservableDysonIntegrand
 Equal observable times use stable block order rather than symmetric time ordering. -/
 noncomputable def bilinearObservableDysonCoefficient
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) : ℂ :=
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) : ℂ :=
   intervalIntegral.orderedSimplexIntegral n β
     (bilinearObservableDysonIntegrand ε β μ τ τ' g leftKernel rightKernel)
 
 private theorem bilinearObservableDysonIntegrand_eq_four_fields
     {n : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ)
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ)
     (σ : Fin n → ℝ) :
     bilinearObservableDysonIntegrand ε β μ τ τ' g leftKernel rightKernel σ =
       ∑ p : (Mode × Mode) × (Mode × Mode),
         (leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2) *
           ((-1 : ℂ) ^ n *
-            ∑ q : Fin n → Common.NumberConservingVertexLabel Mode 2,
+            ∑ q : Fin n → Common.NumberConservingVertexLabel Mode r,
               (∏ i : Fin n, g (q i)) *
                 Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
                   (sourceVertexProduct (E := 2) ε
@@ -285,7 +285,7 @@ private theorem bilinearObservableDysonIntegrand_eq_four_fields
 time crossings, by the finite weighted four-field expansion. -/
 theorem measurableLocallyBounded_bilinearObservableDysonIntegrand
     {n : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
     intervalIntegral.MeasurableLocallyBounded
       (bilinearObservableDysonIntegrand (n := n) ε β μ τ τ' g leftKernel rightKernel) := by
   rw [funext (bilinearObservableDysonIntegrand_eq_four_fields ε β μ τ τ' g leftKernel rightKernel)]
@@ -300,7 +300,7 @@ theorem measurableLocallyBounded_bilinearObservableDysonIntegrand
 the canonical four-external-field Dyson coefficients. -/
 theorem bilinearObservableDysonCoefficient_eq_four_fields
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) :
     bilinearObservableDysonCoefficient ε β μ τ τ' g leftKernel rightKernel n =
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
         (leftKernel i j * rightKernel k l) *
@@ -337,7 +337,7 @@ theorem externalFieldFamilyChemicalPotentialFactor_pairedObservable
 is unchanged when the chemical potential is absorbed into the dispersion. -/
 theorem bilinearObservableDysonCoefficient_eq_shiftedDispersion
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) :
     bilinearObservableDysonCoefficient ε β μ τ τ' g leftKernel rightKernel n =
       bilinearObservableDysonCoefficient (fun i => ε i - μ) β 0 τ τ' g leftKernel rightKernel n := by
   rw [bilinearObservableDysonCoefficient_eq_four_fields,
@@ -352,14 +352,14 @@ theorem bilinearObservableDysonCoefficient_eq_shiftedDispersion
 /-- Formal series of the independently integrated stable two-observable coefficients. -/
 noncomputable def bilinearObservableDysonSeries
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) : PowerSeries ℂ :=
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) : PowerSeries ℂ :=
   PowerSeries.mk (bilinearObservableDysonCoefficient ε β μ τ τ' g leftKernel rightKernel)
 
 /-- The series-level weighted sum follows coefficientwise from the integrated
 four-field identity, without an analytic convergence assumption. -/
 theorem bilinearObservableDysonSeries_eq_four_fields
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
     bilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel =
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
         PowerSeries.C (leftKernel i j * rightKernel k l) *
@@ -374,7 +374,7 @@ theorem bilinearObservableDysonSeries_eq_four_fields
 as the canonical expansion for an even source family. -/
 noncomputable def partitionFunctionNormalizedBilinearObservableDysonSeries
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) : PowerSeries ℂ :=
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) : PowerSeries ℂ :=
   bilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel *
     (PowerSeries.normalizeByConstantCoeff
       (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
@@ -386,7 +386,7 @@ The remaining diagrams may have distinct externally supported components;
 this is not yet the connected composite-observable cumulant. -/
 theorem partitionFunctionNormalizedBilinearObservableDysonSeries_eq_vacuumFree
     (ε : Mode → ℝ) (β μ τ τ' : ℝ) (hβ : 0 ≤ β)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
     partitionFunctionNormalizedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel =
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
         PowerSeries.C (leftKernel i j * rightKernel k l) *
@@ -413,13 +413,13 @@ def observablePairPartition : Finpartition (Finset.univ : Finset (Fin 4)) where
 two-external-leg diagram series. For two external legs, vacuum-free and
 fully externally connected diagrams coincide. -/
 noncomputable def singleObservableDiagramSeries
-    (ε : Mode → ℝ) (β : ℝ) (g : Common.NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : Common.NumberConservingVertexLabel Mode r → ℂ)
     (τ : ℝ) (i j : Mode) : PowerSeries ℂ :=
   connectedSourceDysonSeries (K := 1) ε β g
     (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ)
 
 private theorem observableSubsetConnected_pair
-    (ε : Mode → ℝ) (β : ℝ) (g : Common.NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : Common.NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin 4 → Common.FieldLabel Mode) (times : Fin 4 → ℝ)
     (a b : Fin 4) (hab : a < b) :
     externalSubsetConnectedDiagramSeries (E := 2) ε β g labels times {a, b} =
@@ -439,7 +439,7 @@ single-observable moments deletes exactly the external partition separating
 the observable blocks. Other partitions, including inter-observable pairings
 with two fermion-connected components, are retained with their signs. -/
 theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum
-    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β) (g : Common.NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β) (g : Common.NumberConservingVertexLabel Mode r → ℂ)
     (τ τ' : ℝ) (i j k l : Mode) :
     vacuumFreeSourceDysonSeries (E := 2) ε β g
         (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') -
@@ -482,7 +482,7 @@ theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum
 
 /-- Observable-kernel-weighted single-observable normalized diagram moment. -/
 noncomputable def normalizedSingleObservableDysonSeries
-    (ε : Mode → ℝ) (β μ τ : ℝ) (g : Common.NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β μ τ : ℝ) (g : Common.NumberConservingVertexLabel Mode r → ℂ)
     (j : Mode → Mode → ℂ) : PowerSeries ℂ :=
   ∑ i : Mode, ∑ k : Mode, PowerSeries.C (j i k) *
     singleObservableDiagramSeries (fun m => ε m - μ) β g τ i k
@@ -491,7 +491,7 @@ noncomputable def normalizedSingleObservableDysonSeries
 physical vertex Dyson series for the creation-annihilation pair. -/
 theorem normalizedSingleObservableDysonSeries_eq_normalizedVertexSeries
     (ε : Mode → ℝ) (β μ τ : ℝ) (hβ : 0 ≤ β)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (j : Mode → Mode → ℂ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (j : Mode → Mode → ℂ) :
     (∑ i : Mode, ∑ k : Mode, PowerSeries.C (j i k) *
       sourceVertexDysonSeries (E := 1) ε β μ g
         (fun e => if e = 0 then .creation i else .annihilation k) (fun _ => τ)) *
@@ -518,7 +518,7 @@ theorem normalizedSingleObservableDysonSeries_eq_normalizedVertexSeries
 /-- Connected composite-observable response: subtract the product of the
 two normalized single-observable moments, not the four-field cumulant. -/
 noncomputable def connectedBilinearObservableDysonSeries
-    (ε : Mode → ℝ) (β μ τ τ' : ℝ) (g : Common.NumberConservingVertexLabel Mode 2 → ℂ)
+    (ε : Mode → ℝ) (β μ τ τ' : ℝ) (g : Common.NumberConservingVertexLabel Mode r → ℂ)
     (leftKernel rightKernel : Mode → Mode → ℂ) : PowerSeries ℂ :=
   partitionFunctionNormalizedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel -
     normalizedSingleObservableDysonSeries ε β μ τ g leftKernel *
@@ -528,7 +528,7 @@ noncomputable def connectedBilinearObservableDysonSeries
 vacuum-free four-field series with the separated observable partition removed. -/
 theorem connectedBilinearObservableDysonSeries_eq_partitionSum
     (ε : Mode → ℝ) (β μ τ τ' : ℝ) (hβ : 0 ≤ β)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
     connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel =
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
         PowerSeries.C (leftKernel i j * rightKernel k l) *
@@ -561,7 +561,7 @@ configuration. No probability normalization is needed for the linear interchange
 theorem coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_partitionSum
     {Ω : Type*} [Fintype Ω] (w : Ω → ℂ)
     (ε : Ω → Mode → ℝ) (β μ τ τ' : ℝ) (hβ : 0 ≤ β)
-    (g : Ω → Common.NumberConservingVertexLabel Mode 2 → ℂ)
+    (g : Ω → Common.NumberConservingVertexLabel Mode r → ℂ)
     (leftKernel rightKernel : Ω → Mode → Mode → ℂ) (n : ℕ) :
     PowerSeries.coeff n (LinearMap.finiteWeightedSum w (fun ω =>
       connectedBilinearObservableDysonSeries (ε ω) β μ τ τ' (g ω) (leftKernel ω) (rightKernel ω))) =
