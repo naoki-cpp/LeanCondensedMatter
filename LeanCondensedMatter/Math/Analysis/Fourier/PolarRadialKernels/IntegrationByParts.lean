@@ -10,7 +10,7 @@ set_option linter.style.header false
 
 The exact first-harmonic recurrence and derivative identities imply
 `(z K₁(z))' = i z K₀(z)`. Its scaled version is the integration-by-parts
-identity for weighted radial Fourier integrals. The improper limit follows
+identity for weighted radial Fourier integrals (cf. NIST DLMF 10.6.6, ν = k = 1). The improper limit follows
 when the upper boundary vanishes and the derivative remainder is integrable.
 -/
 
@@ -77,14 +77,15 @@ theorem polarFourierFirstCosineAngularKernel_radialPrimitive_hasDerivAt
         ring
 
 /-- Integration by parts for a finite radial Fourier transform, with no
-restriction on the (possibly zero or negative) Fourier scale `c`.
+restriction on the (possibly zero or negative) Fourier scale `c`. The weight
+needs a derivative only on the integration interval, and that derivative need only be integrable.
 The first harmonic replaces the zeroth one at the cost of differentiating
 the radial weight. This is the exact finite-cutoff identity used before
 taking an improper radial Fourier limit. -/
 theorem integral_polarFourierZerothAngularKernel_mul_weight_by_parts
     (c a b : ℝ) (weight weight' : ℝ → ℂ)
-    (hweight : ∀ p : ℝ, HasDerivAt weight (weight' p) p)
-    (hweight' : Continuous weight') :
+    (hweight : ∀ p ∈ Set.uIcc a b, HasDerivWithinAt weight (weight' p) (Set.uIcc a b) p)
+    (hweight' : IntervalIntegrable weight' MeasureTheory.volume a b) :
     (Complex.I * (c : ℂ)) *
         (∫ p in a..b, (p : ℂ) *
           polarFourierZerothAngularKernel (p * c) * weight p) =
@@ -97,48 +98,14 @@ theorem integral_polarFourierZerothAngularKernel_mul_weight_by_parts
   let u' : ℝ → ℂ := fun p =>
     Complex.I * (c : ℂ) * (p : ℂ) *
       polarFourierZerothAngularKernel (p * c)
-  have hc0 : Continuous (fun p : ℝ => polarFourierZerothAngularKernel (p * c)) :=
-    continuous_polarFourierZerothAngularKernel.comp
-      (continuous_id.mul continuous_const)
-  have hc1 : Continuous (fun p : ℝ => polarFourierFirstCosineAngularKernel (p * c)) :=
-    continuous_polarFourierFirstCosineAngularKernel.comp
-      (continuous_id.mul continuous_const)
-  have hcu : Continuous u :=
-    (Complex.continuous_ofReal.comp continuous_id).mul hc1
-  have hcu' : Continuous u' :=
-    (continuous_const.mul
-      (Complex.continuous_ofReal.comp continuous_id)).mul hc0
-  have hcw : Continuous weight :=
-    continuous_iff_continuousAt.mpr fun p => (hweight p).continuousAt
-  have hfirst : IntervalIntegrable
-      (fun p : ℝ => u' p * weight p) MeasureTheory.volume a b :=
-    (hcu'.mul hcw).intervalIntegrable a b
-  have hsecond : IntervalIntegrable
-      (fun p : ℝ => u p * weight' p) MeasureTheory.volume a b :=
-    (hcu.mul hweight').intervalIntegrable a b
-  have hmain := intervalIntegral.integral_deriv_mul_eq_sub
-    (a := a) (b := b) (u := u) (v := weight)
-    (u' := u') (v' := weight')
-    (fun p _ => polarFourierFirstCosineAngularKernel_radialPrimitive_hasDerivAt c p)
-    (fun p _ => hweight p)
-    (hcu'.intervalIntegrable a b) (hweight'.intervalIntegrable a b)
-  have hsum :
-      (∫ p in a..b, u' p * weight p) +
-        (∫ p in a..b, u p * weight' p) =
-          u b * weight b - u a * weight a := by
-    rw [← intervalIntegral.integral_add hfirst hsecond]
-    exact hmain
-  calc
-    _ = ∫ p in a..b, u' p * weight p := by
-      rw [← intervalIntegral.integral_const_mul]
-      apply intervalIntegral.integral_congr
-      intro p _
-      dsimp [u']
-      ring
-    _ = (u b * weight b - u a * weight a) -
-          (∫ p in a..b, u p * weight' p) :=
-      eq_sub_iff_add_eq.mpr hsum
-    _ = _ := rfl
+  have hu' : Continuous u' := (continuous_const.mul Complex.continuous_ofReal).mul
+    (continuous_polarFourierZerothAngularKernel.comp (continuous_id.mul continuous_const))
+  have h := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivWithinAt
+    (u := weight) (v := u) (u' := weight') (v' := u') hweight
+    (fun p _ => (polarFourierFirstCosineAngularKernel_radialPrimitive_hasDerivAt c p).hasDerivWithinAt)
+    hweight' (hu'.intervalIntegrable a b)
+  rw [← intervalIntegral.integral_const_mul]
+  simpa only [u, u', mul_comm, mul_left_comm, mul_assoc] using h
 
 end
 
@@ -157,13 +124,13 @@ open scoped Interval
 /-- A convergence bridge for finite radial Fourier transforms. The first
 angular harmonic is a primitive of the zeroth angular harmonic and the
 infinite-cutoff limit is precisely the integral of the derivative term.
-The hypotheses concern only the upper boundary and its integrability;
-they are not silently discharged by the finite-cutoff part-integration law. -/
+Regularity is required only on the upper ray. Boundary decay and integrability
+of the remainder are separate assumptions, not consequences of integration by parts. -/
 theorem tendsto_integral_polarFourierZerothAngularKernel_of_by_parts
     (c a : ℝ) (hc : c ≠ 0)
     (weight weight' : ℝ → ℂ)
-    (hweight : ∀ p : ℝ, HasDerivAt weight (weight' p) p)
-    (hweight' : Continuous weight')
+    (hweight : ∀ p ∈ Set.Ici a, HasDerivWithinAt weight (weight' p) (Set.Ici a) p)
+    (hweight' : ContinuousOn weight' (Set.Ici a))
     (hint : IntegrableOn
       (fun p : ℝ => (p : ℂ) *
         polarFourierFirstCosineAngularKernel (p * c) * weight' p)
@@ -198,14 +165,18 @@ theorem tendsto_integral_polarFourierZerothAngularKernel_of_by_parts
   have hfactor : Complex.I * (c : ℂ) ≠ 0 :=
     mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr hc)
   have hlim := hnum.div_const (Complex.I * (c : ℂ))
-  have hrewrite (b : ℝ) :
+  have hrewrite (b : ℝ) (hb : a ≤ b) :
       (∫ p in a..b,
         (p : ℂ) * polarFourierZerothAngularKernel (p * c) * weight p) =
       (boundary b - boundary a - ∫ p in a..b, remainder p) /
         (Complex.I * (c : ℂ)) := by
     apply (eq_div_iff hfactor).2
+    have hsub : Set.uIcc a b ⊆ Set.Ici a := by
+      rw [Set.uIcc_of_le hb]
+      exact Set.Icc_subset_Ici_self
     have h := integral_polarFourierZerothAngularKernel_mul_weight_by_parts
-      c a b weight weight' hweight hweight'
+      c a b weight weight' (fun p hp => (hweight p (hsub hp)).mono hsub)
+      ((hweight'.mono hsub).intervalIntegrable)
     simpa only [boundary, remainder, mul_comm] using h
   change Tendsto
     (fun b : ℝ => ∫ p in a..b,
@@ -213,7 +184,7 @@ theorem tendsto_integral_polarFourierZerothAngularKernel_of_by_parts
     atTop
     (nhds ((-(boundary a) - ∫ p in Set.Ioi a, remainder p) /
       (Complex.I * (c : ℂ))))
-  exact hlim.congr' (Filter.Eventually.of_forall (fun b => (hrewrite b).symm))
+  exact hlim.congr' ((eventually_ge_atTop a).mono fun b hb => (hrewrite b hb).symm)
 
 end
 

@@ -34,24 +34,17 @@ theorem hasDerivAt_inv
   · rw [div_eq_mul_inv, inv_pow]
     ring
 
-private theorem continuous_derivative (v : ℝ) (center : ℂ)
-    (hden : ∀ p : ℝ, center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0) :
-    Continuous (fun p : ℝ =>
+private theorem continuousOn_derivative (v : ℝ) (center : ℂ) (s : Set ℝ)
+    (hden : ∀ p ∈ s, center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0) :
+    ContinuousOn (fun p : ℝ =>
       (2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
-        ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2) := by
-  have hDcont : Continuous
-      (fun p : ℝ => (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) := by
-    fun_prop
-  have hInvCont : Continuous
-      (fun p : ℝ => ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹) :=
-    hDcont.inv₀ hden
-  exact (continuous_const.mul (Complex.continuous_ofReal.comp continuous_id)).mul
-    (hInvCont.pow 2)
+        ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2) s := by
+  fun_prop (disch := assumption)
 
 /-- Integration by parts moves the radial derivative onto the resolvent. -/
 theorem integral_fourierKernel_by_parts
     (v c a b : ℝ) (center : ℂ)
-    (hden : ∀ p : ℝ, (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) ≠ 0) :
+    (hden : ∀ p ∈ Set.uIcc a b, (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) ≠ 0) :
     (Complex.I * (c : ℂ)) *
         (∫ p in a..b, (p : ℂ) *
           polarFourierZerothAngularKernel (p * c) *
@@ -69,8 +62,8 @@ theorem integral_fourierKernel_by_parts
     (fun p : ℝ => ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹)
     (fun p : ℝ => (2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
       ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2)
-    (fun p => hasDerivAt_inv v p center (hden p))
-    (continuous_derivative v center hden)
+    (fun p hp => (hasDerivAt_inv v p center (hden p hp)).hasDerivWithinAt)
+    (continuousOn_derivative v center _ hden).intervalIntegrable
 
 /-- A cutoff limit theorem for a quadratic Fourier resolvent,
 assuming exactly the two ultraviolet conditions isolated by the preceding
@@ -79,7 +72,7 @@ complex spectral center fixed while its radial integration cutoff increases.
 -/
 theorem tendsto_fourierTail_of_integrableOn
     (v c a : ℝ) (center : ℂ) (hc : c ≠ 0)
-    (hden : ∀ p : ℝ, (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) ≠ 0)
+    (hden : ∀ p ∈ Set.Ici a, (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) ≠ 0)
     (hint : IntegrableOn (fun p : ℝ =>
       (p : ℂ) * polarFourierFirstCosineAngularKernel (p * c) *
         ((2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
@@ -107,8 +100,8 @@ theorem tendsto_fourierTail_of_integrableOn
     (fun p : ℝ => ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹)
     (fun p : ℝ => (2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
       ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2)
-    (fun p => hasDerivAt_inv v p center (hden p))
-    (continuous_derivative v center hden) hint hboundary
+    (fun p hp => (hasDerivAt_inv v p center (hden p hp)).hasDerivWithinAt)
+    (continuousOn_derivative v center _ hden) hint hboundary
 
 end
 

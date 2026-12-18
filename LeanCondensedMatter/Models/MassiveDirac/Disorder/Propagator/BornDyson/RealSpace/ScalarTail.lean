@@ -62,7 +62,7 @@ theorem finiteCutoffContinuumBornDysonRadialScalarKernel_by_parts
       side v m probeEnergy broadening disorderStrength hbar pMax) ^ 2 -
       (finiteCutoffContinuumBornEffectiveMass
         side v m probeEnergy broadening disorderStrength hbar pMax) ^ 2)
-    hcenter
+    (fun p _ => hcenter p)
   dsimp only
   simpa only [← finiteCutoffContinuumBornDysonDenominator_eq_radial,
     massiveDiracRadialDenominator] using h

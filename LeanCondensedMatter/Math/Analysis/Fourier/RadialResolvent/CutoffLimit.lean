@@ -61,9 +61,9 @@ theorem tendsto_fourierIntegral_splitIntegral
       ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹
   have htail :=
     tendsto_fourierTail_of_integrableOn
-      v c a center hc hden
+      v c a center hc (fun p _ => hden p)
       (integrableOn_fourierRemainder
-        v c a center hv hden ha)
+        v c a center hv ha)
       (tendsto_firstHarmonicBoundary_zero
         v c center hv)
   have hDcont :

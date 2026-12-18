@@ -162,10 +162,10 @@ theorem norm_fourierRemainder_le
       ring
 
 /-- Integrability on any ultraviolet half-line beyond the explicit
-quadratic-dominance threshold. The complex spectral center is held fixed. -/
+quadratic-dominance threshold. The denominator may vanish below the cutoff: the totalized
+inverse is measurable everywhere and ordinary inversion is valid on the estimated tail. -/
 theorem integrableOn_fourierRemainder
     (v c a : ℝ) (center : ℂ) (hv : v ≠ 0)
-    (hden : ∀ p : ℝ, (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) ≠ 0)
     (ha : max (1 : ℝ)
         (2 * ‖center‖ / v ^ 2) ≤ a) :
     IntegrableOn
@@ -182,24 +182,9 @@ theorem integrableOn_fourierRemainder
       IntegrableOn (fun p : ℝ =>
         (16 * Real.pi / v ^ 2) * p ^ (-2 : ℝ)) (Set.Ioi a) :=
     hpow.const_mul _
-  have hDcont : Continuous
-      (fun p : ℝ => (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) := by
-    fun_prop
-  have hInvCont : Continuous
-      (fun p : ℝ => ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹) :=
-    hDcont.inv₀ hden
-  have hKcont : Continuous
-      (fun p : ℝ => polarFourierFirstCosineAngularKernel (p * c)) :=
-    continuous_polarFourierFirstCosineAngularKernel.comp
-      (continuous_id.mul continuous_const)
-  have hf : Continuous (fun p : ℝ =>
-      (p : ℂ) * polarFourierFirstCosineAngularKernel (p * c) *
-        ((2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
-          ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2)) :=
-    ((Complex.continuous_ofReal.comp continuous_id).mul hKcont).mul
-      ((continuous_const.mul (Complex.continuous_ofReal.comp continuous_id)).mul
-        (hInvCont.pow 2))
-  apply hmajor.mono' hf.aestronglyMeasurable
+  have hK : Measurable (fun p : ℝ => polarFourierFirstCosineAngularKernel (p * c)) :=
+    (continuous_polarFourierFirstCosineAngularKernel.comp (continuous_id.mul continuous_const)).measurable
+  apply hmajor.mono' (Measurable.aestronglyMeasurable (by fun_prop))
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with p hp
   exact norm_fourierRemainder_le v c p center hv
     (ha.trans hp.le)
