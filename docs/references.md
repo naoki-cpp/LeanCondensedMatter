@@ -65,7 +65,7 @@ Annotated reference list. One entry per source: full citation, what it is used f
   - **Project use:** Primary source for the Green-function form motivating the finite-broadening
     static operator kernel `regularizedBastinOperatorIntegrand` and its downstream trace and
     physical-normalization bridges. The [finite interband bridge](../LeanCondensedMatter/Transport/Streda/LehmannLimit.lean)
-    uses this trace prefactor for the sum of isolated target-pole limits; it does not identify
+    uses this trace prefactor for the finite-window non-equal-energy sum; it does not identify
     a finite-width energy integral with an adiabatically switched conductivity.
   - **Caveat:** The paper treats a specific random-impurity fermion gas. The project's abstract
     finite-system normalization and general vertex data are extensions rather than a verbatim
@@ -122,8 +122,10 @@ Annotated reference list. One entry per source: full citation, what it is used f
     ([Eqs. (5)–(6), (9)–(11)](https://arxiv.org/pdf/2005.04678#page=2)).
     The ordered kernel in Eq. (5) also supplies the input to
     [`tendsto_isolatedInterbandBastinSum_eq_lehmannDCSpectralCoefficient`](../LeanCondensedMatter/Transport/Streda/LehmannLimit.lean):
-    a finite sum of isolated target-pole limits with continuous occupation, not a complete
-    zero-broadening Bastin integral or a finite-regulator equivalence.
+    the isolated target-pole sum, and
+    [`tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient`](../LeanCondensedMatter/Transport/Streda/LehmannLimit.lean)
+    extends it to the entire finite window for non-equal-energy pairs with continuous
+    occupation. Neither result identifies the equal-energy sector or gives finite-regulator equivalence.
   - **Current order:** In [arXiv:2005.04678v1, Eq. (7)](https://arxiv.org/pdf/2005.04678v1#page=2)
     the advanced pair reads `Tr[Y A′ X A − Y A X A′]`, the negative of the pair in Eq. (A10)
     above by trace cyclicity. The latter agrees with the residual of Eqs. (5)–(6) and the
