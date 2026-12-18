@@ -304,6 +304,85 @@ theorem finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable
     mul_div_cancel₀ _ hhbar.ne']
 
 
+private theorem peierlsCurrent_energy_entry
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E) (d : E →ₗ[ℝ] ℝ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ε : Mode → ℝ) (hbar q : ℝ)
+    (hK : ∀ i, K (b i) = (ε i : ℂ) • b i) (i j : Mode) :
+    b.repr (LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K d (b j)) i =
+      PeierlsPhase.peierlsCoupling hbar q * ((ε i : ℂ) - ε j) *
+        b.repr (SiteGeometry.directionalPosition geometry d (b j)) i := by
+  classical
+  let M := LinearMap.toMatrixAlgEquiv b
+  let X := SiteGeometry.directionalPosition geometry d
+  let c := PeierlsPhase.peierlsCoupling (hbar : ℂ) (q : ℂ)
+  have he : M K = Matrix.diagonal (fun i => (ε i : ℂ)) := by
+    ext i j
+    change b.repr (K (b j)) i = _
+    rw [hK, map_smul]
+    by_cases h : i = j <;> simp [h, Module.Basis.repr_self, Matrix.diagonal_apply, eq_comm]
+  change M (c • (K * X - X * K)) i j = c * ((ε i : ℂ) - ε j) * M X i j
+  rw [map_smul, map_sub, map_mul, map_mul, he]
+  simp only [Matrix.smul_apply, smul_eq_mul, Matrix.sub_apply,
+    Matrix.diagonal_mul, Matrix.mul_diagonal]
+  ring
+
+omit [LinearOrder Mode] in
+/-- For a finite hopping eigenbasis and an exact-difference uniform Peierls source, the
+one-body Fermi table cancels its actual mixed contact, also for distinct directions.
+This is the bounded-displacement static sum rule (compare the different momentum limit in
+[Benfatto et al., Eq. (2.20)](https://arxiv.org/pdf/cond-mat/0407443#page=6)),
+not the zero Matsubara covariance or a thermodynamic conductivity limit. -/
+theorem freePeierlsConductivityTable_static_add_contact
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ))
+    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ε : Mode → ℝ) (β μ q hbar : ℝ)
+    (hhbar : hbar ≠ 0) (hK : ∀ i, K (b i) = (ε i : ℂ) • b i) :
+    let T := freePeierlsConductivityTable b geometry measured source K ε β μ q hbar
+    finiteLehmannTableResponse hbar 0 0 T.lehmann + T.contact = 0 := by
+  classical
+  intro T
+  let M := LinearMap.toMatrixAlgEquiv b
+  let c := PeierlsPhase.peierlsCoupling (hbar : ℂ) (q : ℂ)
+  let X := SiteGeometry.directionalPosition geometry measured
+  let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
+  let B := J K source
+  let n := Common.thermalOccupation .fermion (fun j => ε j - μ) β
+  have hc (U : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
+      M (J U measured) = c • (M U * M X - M X * M U) := by
+    change M (c • (U * X - X * U)) = _
+    rw [map_smul, map_sub, map_mul, map_mul]
+  have hA := peierlsCurrent_energy_entry b geometry measured K ε hbar q hK
+  have hC (i : Mode) : b.repr
+      (oneParticleMixedDirectionalContact geometry hbar q K measured source (b i)) i =
+      c * ((M X * M B) i i - (M B * M X) i i) := by
+    change M (J (-B) measured) i i = _
+    rw [hc, map_neg, neg_mul, mul_neg, sub_neg_eq_add]
+    simp [add_comm, sub_eq_add_neg]
+  have hpair (i j : Mode) :
+      T.lehmann.transitionNumerator i j / ((ε i : ℂ) - ε j) =
+        ((n j : ℂ) - n i) * c * M X i j * M B j i := by
+    change ((n j - n i : ℝ) : ℂ) * b.repr (J K measured (b j)) i *
+      M B j i / ((ε i : ℂ) - ε j) = _
+    by_cases h : ε i = ε j
+    · have h' : n i = n j := by simp [n, Common.thermalOccupation, h]
+      simp [h, h']
+    · rw [hA]
+      push_cast
+      field_simp [sub_ne_zero.mpr (Complex.ofReal_ne_ofReal.mpr h)]
+      <;> ring
+  rw [finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hhbar]
+  simp only [Complex.ofReal_zero, mul_zero, add_zero, finiteLehmannTableComplexEnergyResponse]
+  change (∑ p : Mode × Mode, T.lehmann.transitionNumerator p.1 p.2 /
+      ((ε p.1 - ε p.2 : ℝ) : ℂ)) + ∑ i, _ = 0
+  simp_rw [Complex.ofReal_sub, hpair, Fintype.sum_prod_type, hC, Matrix.mul_apply]
+  simp_rw [sub_mul, Finset.sum_sub_distrib, mul_sub, Finset.mul_sum, Finset.sum_mul]
+  rw [Finset.sum_comm (f := fun i j => (n j : ℂ) * c * M X i j * M B j i)]
+  simp_rw [show ∀ i j, (n i : ℂ) * c * M X j i * M B i j =
+      c * (M B i j * M X j i) * n i by intros; ring,
+    show ∀ i j, (n i : ℂ) * c * M X i j * M B j i =
+      c * (M X i j * M B j i) * n i by intros; ring]
+  abel
+
 /-- At zero quartic coupling the physical, real-frequency Peierls channel and
 the thermal diagram endpoint use the very same one-particle table. The hopping
 and both Fock and one-body Hamiltonians are identified in the chosen energy
@@ -377,6 +456,65 @@ theorem finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable
     Finset.sum_congr rfl fun i _ => congrArg (· * (n i : ℂ)) (hmat C i i)
   exact h.trans (congrArg (QuantumTheory.Transport.finiteConductivityTableValue vol one.hbar ω η)
     (congrArg₂ QuantumTheory.Transport.FiniteConductivityTable.mk ht hc))
+
+open scoped Topology in
+open Filter in
+/-- For exact site-coordinate differences the physical, quadratic Fock conductivity has
+zero real DC response when the finite system is fixed *before* removing the switching.
+No uniform-in-volume control follows from this result. -/
+theorem tendsto_freePeierlsConductivity_re_zero
+    (vol : QuantumTheory.Transport.PositiveVolume)
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ))
+    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ε : Mode → ℝ) (β μ q : ℝ)
+    (one : BoundedFreeSystem (EuclideanSpace ℂ Mode))
+    (many : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
+    (hK : ∀ i, K (b i) = (ε i : ℂ) • b i)
+    (hOne : one.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv (b.repr.conjAlgEquiv ℂ K))
+    (hMany : many.hamiltonian.1 = AlgebraicFock.finiteHilbertDgamma b K)
+    (hh : many.hbar = one.hbar) :
+    Filter.Tendsto (fun η : ℝ =>
+      (QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential vol 0 η
+        ((peierlsResponseChannel b geometry measured source K one.hbar q).infiniteTimeAdiabaticResponse
+          (freePropagatorGroup many) many.hbar
+          (finiteGrandCanonicalGibbsDensityOperator ε β μ).toNormalizedFunctional 0 η)).re)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+  classical
+  let T := freePeierlsConductivityTable b geometry measured source K ε β μ q one.hbar
+  have ht := QuantumTheory.Transport.tendsto_finiteConductivityTableValue_re_zero_rate vol one.hbar T
+    one.hbar_pos (freePeierlsConductivityTable_residueAt_zero ..)
+    (freePeierlsConductivityTable_static_add_contact b geometry measured source K ε β μ q one.hbar one.hbar_pos.ne' hK)
+  let M := LinearMap.toMatrixAlgEquiv b
+  let P (d : E →ₗ[ℝ] ℝ) := M (SiteGeometry.directionalPosition geometry d)
+  let s : ℂ := (q : ℂ) / one.hbar
+  have hc : P measured * P source = P source * P measured := by
+    dsimp only [P]
+    rw [← map_mul, ← map_mul]
+    congr 1
+    change Finsupp.diagonalOperator _ * Finsupp.diagonalOperator _ =
+      Finsupp.diagonalOperator _ * Finsupp.diagonalOperator _
+    rw [← map_mul, ← map_mul, mul_comm]
+  have hscale : (s • P measured) * (s • P source) = (s • P source) * (s • P measured) := by
+    simp only [smul_mul_assoc, mul_smul_comm, hc]
+  let f (e : ℝ) := Common.thermalOccupation .fermion (fun u : ℝ => u - μ) β e
+  have hm (d : E →ₗ[ℝ] ℝ) (i j : Mode) :
+      b.repr (LinearMap.oneParticleDirectionalCurrent geometry (one.hbar : ℂ) (q : ℂ) K d (b j)) i =
+        Complex.I * ((ε i - ε j : ℝ) : ℂ) * (s • P d) i j := by
+    rw [peierlsCurrent_energy_entry b geometry d K ε one.hbar q hK, Complex.ofReal_sub]
+    change _ = Complex.I * _ * (s * M _ i j)
+    rw [LinearMap.toMatrixAlgEquiv_apply]
+    dsimp [s, PeierlsPhase.peierlsCoupling]
+    ring
+  have hzero := QuantumTheory.Transport.finiteLehmannDCSpectralCoefficient_commuting_positions
+    vol one.hbar ε f (s • P measured) (s • P source) hscale
+  change Filter.Tendsto _ _ (nhds (QuantumTheory.Transport.finiteLehmannDCSpectralCoefficient vol one.hbar
+    ⟨ε, fun i => f (ε i), _, _⟩)) at ht
+  simp_rw [hm] at ht
+  rw [hzero] at ht
+  apply ht.congr'
+  filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)] with η hη
+  rw [finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable vol b geometry measured source K
+    ε β μ q 0 η hη one many hK hOne hMany hh]
 
 /-- At every coupling order, the Taylor coefficient of the finite quenched
 Peierls response is the weighted sum of the integrated connected diagram
