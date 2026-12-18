@@ -104,16 +104,18 @@ theorem chernIntegral_timeReversed {L : Submodule ℤ (ℝ × ℝ)} [Countable L
     (hF : IsAddFundamentalDomain L F volume) :
     (B.timeReversed Θ).occupiedProjector.chernIntegral F =
       -B.occupiedProjector.chernIntegral F := by
-  have hm := Measure.measurePreserving_neg ((volume : Measure ℝ).prod (volume : Measure ℝ))
+  have hm : MeasurePreserving (Neg.neg : ℝ × ℝ → ℝ × ℝ) volume volume :=
+    Measure.measurePreserving_neg ((volume : Measure ℝ).prod (volume : Measure ℝ))
   have hneg : IsAddFundamentalDomain L (Neg.neg ⁻¹' F) volume :=
     hF.preimage_of_equiv hm.quasiMeasurePreserving (Equiv.neg L).bijective
-      (fun g k => show -(-(g : ℝ × ℝ) + k) = (g : ℝ × ℝ) + -k by simp)
+      (fun g k => show -(-(g : ℝ × ℝ) + k) = (g : ℝ × ℝ) + -k by rw [neg_add, neg_neg, add_comm])
   have h := hm.setIntegral_preimage_emb (MeasurableEquiv.neg _).measurableEmbedding
     (fun k => B.occupiedProjector.berryCurvature (-k) (1, 0) (0, 1)) F
   simp only [neg_neg] at h
   calc
     _ = -B.occupiedProjector.chernIntegral (Neg.neg ⁻¹' F) := by
-      simp only [chernIntegral, berryCurvature_timeReversed, integral_neg, neg_neg, ← h, neg_div]
+      simp only [chernIntegral, berryCurvature_timeReversed, integral_neg, neg_neg, neg_div]
+      rw [← h]
     _ = _ := congrArg Neg.neg (B.occupiedProjector.chernIntegral_eq_of_isAddFundamentalDomain hneg hF)
 
 end
