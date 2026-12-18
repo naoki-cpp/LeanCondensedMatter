@@ -147,6 +147,15 @@ private theorem centeredPhase (N n : ℕ) [NeZero N] (hn : 0 < n)
   congr 1
   ring
 
+private theorem sum_indicator_of_equiv {α β : Type*} [Fintype α]
+    (s : Set α) (e : s ≃ β) (g : α → ℂ) (f : β → ℂ) (h : ∀ k : s, g k = f (e k)) :
+    (∑ k, s.indicator g k) = ∑' p, f p := by
+  calc
+    _ = ∑' k, s.indicator g k := (tsum_fintype _).symm
+    _ = ∑' k : s, g k := (tsum_subtype s g).symm
+    _ = ∑' k : s, f (e k) := tsum_congr h
+    _ = _ := e.tsum_eq f
+
 /-- Entrywise identification of the actual zero-padded torus Fourier kernel
 with the same Cartesian sum used in the regulated polar limit. The factor
 `a²` is the position-cell area, not part of the physical momentum measure.
@@ -171,11 +180,8 @@ theorem kernel_cutoffSample {ι : Type*}
   let good : Set (ZMod N × ZMod N) := {k | centeredMomentum n k ∈ momentumDisk R}
   have sums : (∑ k : ZMod N × ZMod N, good.indicator (fun k => f (centeredMomentum n k)) k) =
       ∑' p : cutoffMomentumGrid R n, f p := by
-    calc
-      _ = ∑' k : ZMod N × ZMod N, good.indicator (fun k => f (centeredMomentum n k)) k :=
-        (tsum_fintype _).symm
-      _ = ∑' k : good, f (centeredMomentum n k) := (tsum_subtype good _).symm
-      _ = ∑' p : cutoffMomentumGrid R n, f p := e.tsum_eq (fun p => f p)
+    exact sum_indicator_of_equiv good e (fun k => f (centeredMomentum n k))
+      (fun p => f p) (fun _ => rfl)
   have weight := square_torus_fourier_weight N a ℏ ha hℏ
   rw [← hmesh] at weight
   have wc := congrArg (fun v : ℝ => (v : ℂ)) weight
@@ -240,11 +246,10 @@ theorem tendsto_kernel_cutoffSample {ι : Type*}
     rw [Nat.cast_mul]
     dsimp [a]
     field_simp [hM, hn', hℏ, Real.pi_ne_zero]
-    <;> ring
   have hy : 2 * R * ((n + 1 : ℕ) : ℝ) < (M * (n + 1) : ℕ) := by
     rw [Nat.cast_mul]
     exact mul_lt_mul_of_pos_right hNyquist (Nat.cast_pos.mpr hn)
-  simpa only [mul_assoc] using (kernel_cutoffSample (M * (n + 1)) (n + 1) hn R a ℏ
+  simpa only [Function.comp_apply, mul_assoc] using (kernel_cutoffSample (M * (n + 1)) (n + 1) hn R a ℏ
     ha hℏ hm hy B x y i j).symm
 
 end
