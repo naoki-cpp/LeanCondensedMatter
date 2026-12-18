@@ -61429,7 +61429,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_apply",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse"
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode"
     ],
     "dependencies": [
       "QuantumTheory.DensityOperator.hasSum_expectation_diagonal"
@@ -61438,7 +61438,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_apply",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse"
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -63820,6 +63820,46 @@
   },
   {
     "terminal": true,
+    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] (channel : QuantumTheory.LinearResponse.ResponseChannel H)\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι),\n  AnalyticOnNhd ℂ (channel.finiteComplexEnergyResponse system data) {z | 0 < z.im}",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.ResponseChannel.analyticOnNhd_finiteComplexEnergyResponse",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table",
+    "externalAxioms": [],
+    "docString": "The contact term preserves holomorphy in the open upper half-plane.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.analyticOnNhd_finiteLehmannTableComplexEnergyResponse"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H)\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H)),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        ∀ (f : ℝ → ℝ) (t : ℝ),\n          { measured := Φ channel.measured, source := Φ channel.source,\n                  observableVariation := Φ channel.observableVariation }.causalResponse\n              U hbar expectation f t =\n            channel.causalResponse U hbar expectation f t",
     "standardAxioms": [
       "Classical.choice",
@@ -64346,6 +64386,53 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] (channel : QuantumTheory.LinearResponse.ResponseChannel H)\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (ω η : ℝ),\n  0 < η →\n    channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n        (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional system data) ω η =\n      channel.finiteComplexEnergyResponse system data (↑system.hbar * ↑ω + Complex.I * (↑system.hbar * ↑η))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table",
+    "externalAxioms": [],
+    "docString": "At every real frequency and positive switching rate the channel's\ncomplex-energy function equals its causal adiabatic response.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.integral_peierlsThermalTrace_eq_channelResponse"
+    ],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries",
+      "QuantumTheory.LinearResponse.finiteLehmannTableResponse_eq_complexEnergyResponse",
+      "QuantumTheory.LinearResponse.finiteLehmannTableResponse_ofEigenbasis",
+      "QuantumTheory.LinearResponse.infiniteTimeAdiabaticTransform_commutator_eq_susceptibility"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.integral_peierlsThermalTrace_eq_channelResponse"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (expectation : NormalizedFunctional (H →L[ℂ] H)),\n  QuantumTheory.LinearResponse.IsStationary (QuantumTheory.LinearResponse.freePropagatorGroup system) expectation →\n    ∀ (D : H →L[ℂ] H) (ω η : ℝ),\n      0 < η →\n        (∀ (T : ℝ),\n            0 ≤ T →\n              have K := fun τ =>\n                QuantumTheory.LinearResponse.commutatorSusceptibility\n                  (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar expectation D channel.source τ\n                  0;\n              channel.finiteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n                  expectation ω η T =\n                QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η T * K T -\n                  (Complex.I * ↑ω - ↑η) * QuantumTheory.LinearResponse.finiteTimeAdiabaticTransform K ω η T) →\n          channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n              expectation ω η =\n            -(Complex.I * ↑ω - ↑η) *\n              QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n                (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar expectation D channel.source ω η",
     "standardAxioms": [
       "Classical.choice",
@@ -64551,6 +64638,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse",
       "QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_finite_sum",
       "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
       "QuantumTheory.Transport.displacementConductivity_eq_finiteLehmannTable",
@@ -64566,13 +64654,14 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse",
       "QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_finite_sum",
       "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
       "QuantumTheory.Transport.displacementConductivity_eq_finiteLehmannTable",
       "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable",
       "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -65088,7 +65177,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (table : QuantumTheory.LinearResponse.FiniteLehmannTable ι),\n  AnalyticOnNhd ℂ (QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse table) {z | 0 < z.im}",
     "standardAxioms": [
       "Classical.choice",
@@ -65096,7 +65185,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -65107,14 +65196,18 @@
     "docString": "All finite Lehmann response tables are holomorphic on the open upper half-plane.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.LinearResponse.ResponseChannel.analyticOnNhd_finiteComplexEnergyResponse"
+    ],
     "dependencies": [
       "QuantumTheory.LinearResponse.analyticAt_finiteLehmannTableComplexEnergyResponse_iff_residueAt_eq_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.ResponseChannel.analyticOnNhd_finiteComplexEnergyResponse"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -65885,7 +65978,7 @@
       "QuantumTheory.LinearResponse.connectedCorrelation_imaginaryTime_eq_finiteLehmannTable",
       "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_eq_tsum",
       "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_eq_pure_of_single",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse"
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode"
     ],
     "dependencies": [
       "QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal",
@@ -65898,7 +65991,7 @@
       "QuantumTheory.LinearResponse.connectedCorrelation_imaginaryTime_eq_finiteLehmannTable",
       "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_eq_tsum",
       "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_eq_pure_of_single",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse"
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -66536,6 +66629,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse",
       "QuantumTheory.LinearResponse.finiteLehmannTableResponse_sub_static",
       "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility"
     ],
@@ -66545,10 +66639,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse",
       "QuantumTheory.LinearResponse.finiteLehmannTableResponse_sub_static",
       "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -66582,6 +66677,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse",
       "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
       "QuantumTheory.Transport.displacementConductivity_eq_finiteLehmannTable",
       "QuantumTheory.Transport.finiteConductivityTableValue_ofEigenbasis",
@@ -66594,13 +66690,14 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse",
       "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
       "QuantumTheory.Transport.displacementConductivity_eq_finiteLehmannTable",
       "QuantumTheory.Transport.finiteConductivityTableValue_ofEigenbasis",
       "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_subtractedLehmann",
       "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -68458,10 +68555,10 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse",
       "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary",
       "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable",
-      "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_eq_lehmannResolvent",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_eq_channelResponse"
+      "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_eq_lehmannResolvent"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand_eqOn_Ioi",
@@ -68470,10 +68567,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse",
       "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary",
       "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable",
-      "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_eq_lehmannResolvent",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_eq_channelResponse"
+      "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_eq_lehmannResolvent"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -68868,7 +68965,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -68880,7 +68977,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility"
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode"
     ],
     "dependencies": [
       "QuantumTheory.DensityOperator.ext",
@@ -68895,9 +68993,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility"
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -68911,7 +69010,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {ι : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Finite ι] [inst_4 : Nonempty ι]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) (β : ℝ),\n  0 < β →\n    ∀ (n : ℤ),\n      0 < n →\n        (∀ (m : ι), data.probability m = QuantumTheory.eigenbasisGibbsProbability data.energy β m) →\n          have ν := 2 * Real.pi * ↑n / β;\n          ∫ (τ : ℝ) in 0..β,\n              Complex.exp (Complex.I * ↑ν * ↑τ) *\n                connectedCorrelation\n                  (fun X => (QuantumTheory.eigenbasisGibbsDensityOperator data.basis data.energy β ⋯).expectation X)\n                  (QuantumTheory.LinearResponse.imaginaryTimeEvolution system.hamiltonian τ A) B =\n            QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n              (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n              (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional system data) A B 0 (ν / system.hbar)",
     "standardAxioms": [
       "Classical.choice",
@@ -68919,7 +69018,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -68930,9 +69029,7 @@
     "docString": "The positive Matsubara coefficient of the connected operator Gibbs\ncorrelation equals the physical fixed-rate retarded response. The inverse\ntemperature enters only through the state and the positive Matsubara energy.\nNeither a thermodynamic limit nor a zero-frequency limit is taken.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_eq_channelResponse"
-    ],
+    "dependents": [],
     "dependencies": [
       "QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries",
       "QuantumTheory.LinearResponse.finiteLehmannTableResponse_eq_complexEnergyResponse",
@@ -68942,10 +69039,8 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_eq_channelResponse"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -114292,7 +114387,7 @@
       "QuantumTheory.vonNeumannEntropy_gibbsState",
       "SecondQuantization.Common.canonicalGibbsDensityOperator_apply_basis",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_apply_basis",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse",
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode",
       "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator"
     ],
     "dependencies": [
@@ -114312,7 +114407,7 @@
       "QuantumTheory.vonNeumannEntropy_gibbsState",
       "SecondQuantization.Common.canonicalGibbsDensityOperator_apply_basis",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_apply_basis",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse",
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode",
       "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator"
     ],
     "compiledConsumerCount": 11,
@@ -114712,8 +114807,7 @@
       "SecondQuantization.Common.finiteGibbsExpectation_eq_completed_of_algebraicCore",
       "SecondQuantization.Common.finiteGibbsExpectation_eq_sum",
       "SecondQuantization.Common.finiteGibbsExpectation_id",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_eq_channelResponse",
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode",
       "SecondQuantization.Common.traceFock_diagonalEvolution_ne_zero",
       "SecondQuantization.Fermionic.grandCanonicalPartitionFunction_eq_prod",
       "SecondQuantization.Fermionic.vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac",
@@ -114730,14 +114824,13 @@
       "SecondQuantization.Common.finiteGibbsExpectation_eq_completed_of_algebraicCore",
       "SecondQuantization.Common.finiteGibbsExpectation_eq_sum",
       "SecondQuantization.Common.finiteGibbsExpectation_id",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_eq_channelResponse",
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode",
       "SecondQuantization.Common.traceFock_diagonalEvolution_ne_zero",
       "SecondQuantization.Fermionic.grandCanonicalPartitionFunction_eq_prod",
       "SecondQuantization.Fermionic.vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac",
       "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational.0.QuantumTheory.sum_boltzmannWeight_le_of_lowerBound"
     ],
-    "compiledConsumerCount": 13,
+    "compiledConsumerCount": 12,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -115751,8 +115844,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.vonNeumannEntropy_gibbsState",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_eq_channelResponse"
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode"
     ],
     "dependencies": [
       "QuantumTheory.DensityOperator.ext",
@@ -115765,10 +115857,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.vonNeumannEntropy_gibbsState",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_eq_channelResponse"
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -130072,7 +130163,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_eq_channelResponse"
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode"
     ],
     "dependencies": [
       "QuantumTheory.gibbsOp_mul",
@@ -130084,7 +130175,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_eq_channelResponse"
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -130168,7 +130259,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse"
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode"
     ],
     "dependencies": [
       "QuantumTheory.gibbsState_expectation_eq_trace_mul_inv",
@@ -130179,7 +130270,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse"
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -137921,7 +138012,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [Nonempty Config] {ι : Type u_2} [Finite ι] [Nonempty ι]\n  (energy : Config → ℝ)\n  (V A B C : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (β : ℝ),\n  0 < β →\n    ∀ (n : ℤ),\n      0 < n →\n        ∀ (lam : ℂ)\n          (system :\n            QuantumTheory.LinearResponse.BoundedFreeSystem (SecondQuantization.Common.FiniteHilbertFock Config)),\n          ↑system.hamiltonian =\n              SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n                ((Finsupp.diagonalOperator fun c => ↑(energy c)) + lam • V) →\n            ∀ (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι),\n              (∀ (m : ι), data.probability m = QuantumTheory.eigenbasisGibbsProbability data.energy β m) →\n                ∀\n                  (channel :\n                    QuantumTheory.LinearResponse.ResponseChannel (SecondQuantization.Common.FiniteHilbertFock Config)),\n                  channel.measured = SecondQuantization.Common.finiteHilbertOperatorAlgEquiv A →\n                    channel.source = SecondQuantization.Common.finiteHilbertOperatorAlgEquiv B →\n                      channel.observableVariation = SecondQuantization.Common.finiteHilbertOperatorAlgEquiv C →\n                        have ν := 2 * Real.pi * ↑n / β;\n                        (∫ (τ : ℝ) in 0..β,\n                              Complex.exp (Complex.I * ↑ν * ↑τ) *\n                                SecondQuantization.Common.analyticConnectedTwoInsertionTrace energy V\n                                  (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv A)\n                                  (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv B) β τ 0 lam) +\n                            SecondQuantization.Common.analyticNormalizedOneInsertionTrace energy V\n                              (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv C) β lam =\n                          channel.infiniteTimeAdiabaticResponse\n                            (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n                            (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional system data) 0\n                            (ν / system.hbar)",
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [Nonempty Config] {ι : Type u_2} [inst_2 : Fintype ι] [Nonempty ι]\n  (energy : Config → ℝ)\n  (V A B C : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (β : ℝ),\n  β ≠ 0 →\n    ∀ (n : ℤ) (lam : ℂ)\n      (system : QuantumTheory.LinearResponse.BoundedFreeSystem (SecondQuantization.Common.FiniteHilbertFock Config)),\n      ↑system.hamiltonian =\n          SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n            ((Finsupp.diagonalOperator fun c => ↑(energy c)) + lam • V) →\n        ∀ (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι),\n          (∀ (m : ι), data.probability m = QuantumTheory.eigenbasisGibbsProbability data.energy β m) →\n            ∀\n              (channel :\n                QuantumTheory.LinearResponse.ResponseChannel (SecondQuantization.Common.FiniteHilbertFock Config)),\n              channel.measured = SecondQuantization.Common.finiteHilbertOperatorAlgEquiv A →\n                channel.source = SecondQuantization.Common.finiteHilbertOperatorAlgEquiv B →\n                  channel.observableVariation = SecondQuantization.Common.finiteHilbertOperatorAlgEquiv C →\n                    have ν := 2 * Real.pi * ↑n / β;\n                    (∫ (τ : ℝ) in 0..β,\n                          Complex.exp (Complex.I * ↑ν * ↑τ) *\n                            SecondQuantization.Common.analyticConnectedTwoInsertionTrace energy V\n                              (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv A)\n                              (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv B) β τ 0 lam) +\n                        SecondQuantization.Common.analyticNormalizedOneInsertionTrace energy V\n                          (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv C) β lam =\n                      channel.finiteComplexEnergyResponse system data (Complex.I * ↑ν) +\n                        (if n = 0 then ↑β else 0) *\n                          (QuantumTheory.LinearResponse.finiteLehmannTableOfEigenbasis system data channel.measured\n                              channel.source).zeroModeCovariance",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -137933,76 +138024,29 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse",
+    "name": "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs",
     "externalAxioms": [],
-    "docString": "The same positive Matsubara channel identity with the contact expressed\nas its normalized one-insertion thermal trace. Both traces use the same\ninteracting Hamiltonian and partition function.",
+    "docString": "On the entire integer Matsubara grid, the integrated connected trace\nplus the normalized contact is the channel's complex-energy response\nplus the static covariance at zero index. The covariance includes every\nequal-energy pair, rather than only diagonal matrix elements.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Transport.integral_peierlsThermalTrace_eq_channelResponse"
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode"
     ],
     "dependencies": [
       "QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal",
       "QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_apply",
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode",
       "QuantumTheory.eigenbasisGibbsDensityOperator_apply_basis",
       "QuantumTheory.eigenbasisGibbsSummable_of_finite",
       "QuantumTheory.gibbsState_eq_eigenbasisGibbsDensityOperator",
-      "SecondQuantization.Common.analyticNormalizedOneInsertionTrace_eq_gibbs_expectation",
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_eq_channelResponse"
+      "SecondQuantization.Common.analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation",
+      "SecondQuantization.Common.analyticNormalizedOneInsertionTrace_eq_gibbs_expectation"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.integral_peierlsThermalTrace_eq_channelResponse"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [Nonempty Config] {ι : Type u_2} [Finite ι] [Nonempty ι]\n  (energy : Config → ℝ)\n  (V A B : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) (β : ℝ),\n  0 < β →\n    ∀ (n : ℤ),\n      0 < n →\n        ∀ (lam : ℂ)\n          (system :\n            QuantumTheory.LinearResponse.BoundedFreeSystem (SecondQuantization.Common.FiniteHilbertFock Config)),\n          ↑system.hamiltonian =\n              SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n                ((Finsupp.diagonalOperator fun c => ↑(energy c)) + lam • V) →\n            ∀ (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι),\n              (∀ (m : ι), data.probability m = QuantumTheory.eigenbasisGibbsProbability data.energy β m) →\n                ∀\n                  (channel :\n                    QuantumTheory.LinearResponse.ResponseChannel (SecondQuantization.Common.FiniteHilbertFock Config)),\n                  channel.measured = SecondQuantization.Common.finiteHilbertOperatorAlgEquiv A →\n                    channel.source = SecondQuantization.Common.finiteHilbertOperatorAlgEquiv B →\n                      have ν := 2 * Real.pi * ↑n / β;\n                      (∫ (τ : ℝ) in 0..β,\n                            Complex.exp (Complex.I * ↑ν * ↑τ) *\n                              SecondQuantization.Common.analyticConnectedTwoInsertionTrace energy V\n                                (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv A)\n                                (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv B) β τ 0 lam) +\n                          (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional system\n                                data).toContinuousLinearMap\n                            channel.observableVariation =\n                        channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system)\n                          system.hbar (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional system data) 0\n                          (ν / system.hbar)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_eq_channelResponse",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs",
-    "externalAxioms": [],
-    "docString": "At positive bosonic Matsubara index the Fourier transform of the\ninteracting connected trace plus the explicit channel contact is the\nfixed-rate channel response. The supplied eigenbasis and Gibbs weights\nmust describe the same interacting Hamiltonian. No zero-mode or\nreal-frequency boundary limit is inferred.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.infiniteTimeAdiabaticTransform_commutator_eq_susceptibility",
-      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
-      "QuantumTheory.eigenbasisGibbsSummable_of_finite",
-      "QuantumTheory.gibbsState_eq_eigenbasisGibbsDensityOperator",
-      "SecondQuantization.Common.analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse"
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -144919,8 +144963,8 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_totalNumberOperator",
-      "SecondQuantization.Fermionic.Transport.integral_peierlsThermalTrace_eq_channelResponse",
-      "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator"
+      "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode"
     ],
     "dependencies": [
       "Finsupp.diagonalOperator_single",
@@ -144936,8 +144980,8 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_totalNumberOperator",
-      "SecondQuantization.Fermionic.Transport.integral_peierlsThermalTrace_eq_channelResponse",
-      "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator"
+      "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -148109,6 +148153,46 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  [inst_2 : AddCommGroup E] [inst_3 : _root_.Module ℝ E] {Ω : Type u_4} {ι : Type u_5} [inst_4 : Fintype Ω]\n  [inst_5 : Fintype ι] [Nonempty ι] (weight : Ω → ℂ) (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)\n  (measured source : E →ₗ[ℝ] ℝ) (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ),\n  β ≠ 0 →\n    ∀ (n : ℤ) (g : Ω → SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (lam : ℂ)\n      (system :\n        Ω →\n          QuantumTheory.LinearResponse.BoundedFreeSystem\n            (SecondQuantization.Common.FiniteHilbertFock (SecondQuantization.Fermionic.Occupation Mode))),\n      (∀ (ω : Ω), (system ω).hbar = hbar) →\n        (∀ (ω : Ω) (i : Mode), (K ω) ((b ω) i) = ↑(ε ω i) • (b ω) i) →\n          (∀ (ω : Ω),\n              ↑(system ω).hamiltonian =\n                SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n                  ((SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate (b ω))\n                      (SecondQuantization.Fermionic.AlgebraicFock.dGamma (Site →₀ ℂ) (K ω - ↑μ • LinearMap.id)) +\n                    lam •\n                      SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                        SecondQuantization.Fermionic.annihilate SecondQuantization.Common.quarticLocalLeg (g ω))) →\n            ∀ (data : (ω : Ω) → QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData (system ω) ι),\n              (∀ (ω : Ω) (m : ι),\n                  (data ω).probability m = QuantumTheory.eigenbasisGibbsProbability (data ω).energy β m) →\n                have J := LinearMap.oneParticleDirectionalCurrent geometry ↑hbar ↑q;\n                have channel := fun ω =>\n                  {\n                    measured :=\n                      (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma (b ω)) ((J (K ω)) measured),\n                    source := (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma (b ω)) ((J (K ω)) source),\n                    observableVariation :=\n                      (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma (b ω))\n                        ((J (-(J (K ω)) source)) measured) };\n                have ν := 2 * Real.pi * ↑n / β;\n                ((LinearMap.finiteWeightedSum weight) fun ω =>\n                    SecondQuantization.Fermionic.Transport.peierlsThermalResponse (b ω) geometry measured source (K ω)\n                      (ε ω) β μ q hbar n (g ω) lam) =\n                  (LinearMap.finiteWeightedSum weight) fun ω =>\n                    (channel ω).finiteComplexEnergyResponse (system ω) (data ω) (Complex.I * ↑ν) +\n                      (if n = 0 then ↑β else 0) *\n                        (QuantumTheory.LinearResponse.finiteLehmannTableOfEigenbasis (system ω) (data ω)\n                            (channel ω).measured (channel ω).source).zeroModeCovariance",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Transport.finiteWeightedSum_peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
+    "externalAxioms": [],
+    "docString": "The quenched Peierls response on the complete Matsubara grid has a\nconfiguration-wise regular spectral part and a separately averaged static\ncovariance, with the same normalized contact at each configuration.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  (one : QuantumTheory.LinearResponse.BoundedFreeSystem (EuclideanSpace ℂ Mode))\n  (many :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Common.FiniteHilbertFock (SecondQuantization.Fermionic.Occupation Mode))),\n  ↑many.hamiltonian = SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization ↑one.hamiltonian →\n    many.hbar = one.hbar →\n      ∀ (ε : Mode → ℝ),\n        (∀ (i : Mode),\n            ↑one.hamiltonian (SecondQuantization.Common.finiteHilbertOrthonormalBasis i) =\n              ↑(ε i) • SecondQuantization.Common.finiteHilbertOrthonormalBasis i) →\n          ∀\n            (ρ :\n              QuantumTheory.DensityOperator\n                (SecondQuantization.Common.FiniteHilbertFock (SecondQuantization.Fermionic.Occupation Mode)))\n            (n : Mode → ℝ),\n            (∀ (X : EuclideanSpace ℂ Mode →L[ℂ] EuclideanSpace ℂ Mode),\n                ρ.expectation (SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization X) =\n                  ∑ i,\n                    inner ℂ (SecondQuantization.Common.finiteHilbertOrthonormalBasis i)\n                        (X (SecondQuantization.Common.finiteHilbertOrthonormalBasis i)) *\n                      ↑(n i)) →\n              ∀ (A B V : EuclideanSpace ℂ Mode →L[ℂ] EuclideanSpace ℂ Mode) (ω η : ℝ),\n                0 < η →\n                  { measured := SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization A,\n                          source := SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization B,\n                          observableVariation :=\n                            SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization\n                              V }.infiniteTimeAdiabaticResponse\n                      (QuantumTheory.LinearResponse.freePropagatorGroup many) many.hbar ρ.toNormalizedFunctional ω η =\n                    QuantumTheory.LinearResponse.finiteLehmannTableResponse one.hbar ω η\n                        (SecondQuantization.Fermionic.Transport.oneBodyLehmannTable ε n A B) +\n                      ∑ i,\n                        inner ℂ (SecondQuantization.Common.finiteHilbertOrthonormalBasis i)\n                            (V (SecondQuantization.Common.finiteHilbertOrthonormalBasis i)) *\n                          ↑(n i)",
     "standardAxioms": [
@@ -148178,10 +148262,8 @@
       "SecondQuantization.Fermionic.Transport.finiteWeightedSum_peierlsThermalResponse_eq_channelResponse"
     ],
     "dependencies": [
-      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse",
-      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_diagonalOperator",
-      "SecondQuantization.Fermionic.fermionEnergy_eq_sum",
-      "SecondQuantization.Fermionic.finiteHilbertDgamma_eq_bilinearObservableInsertion_zero"
+      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -148282,6 +148364,55 @@
       "SecondQuantization.Fermionic.Transport.displacementConductivity_oneParticleFock_eq_finiteLehmannTable"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  [inst_2 : AddCommGroup E] [inst_3 : _root_.Module ℝ E] {ι : Type u_4} [inst_4 : Fintype ι] [Nonempty ι]\n  (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)\n  (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Mode → ℝ) (β μ q : ℝ),\n  β ≠ 0 →\n    ∀ (n : ℤ) (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (lam : ℂ)\n      (system :\n        QuantumTheory.LinearResponse.BoundedFreeSystem\n          (SecondQuantization.Common.FiniteHilbertFock (SecondQuantization.Fermionic.Occupation Mode))),\n      (∀ (i : Mode), K (b i) = ↑(ε i) • b i) →\n        ↑system.hamiltonian =\n            SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n              ((SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate b)\n                  (SecondQuantization.Fermionic.AlgebraicFock.dGamma (Site →₀ ℂ) (K - ↑μ • LinearMap.id)) +\n                lam •\n                  SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                    SecondQuantization.Fermionic.annihilate SecondQuantization.Common.quarticLocalLeg g) →\n          ∀ (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι),\n            (∀ (m : ι), data.probability m = QuantumTheory.eigenbasisGibbsProbability data.energy β m) →\n              have J := LinearMap.oneParticleDirectionalCurrent geometry ↑system.hbar ↑q;\n              have C := (J (-(J K) source)) measured;\n              have channel :=\n                { measured := (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma b) ((J K) measured),\n                  source := (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma b) ((J K) source),\n                  observableVariation := (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma b) C };\n              have ν := 2 * Real.pi * ↑n / β;\n              SecondQuantization.Fermionic.Transport.peierlsThermalResponse b geometry measured source K ε β μ q\n                  system.hbar n g lam =\n                channel.finiteComplexEnergyResponse system data (Complex.I * ↑ν) +\n                  (if n = 0 then ↑β else 0) *\n                    (QuantumTheory.LinearResponse.finiteLehmannTableOfEigenbasis system data channel.measured\n                        channel.source).zeroModeCovariance",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
+    "externalAxioms": [],
+    "docString": "The full Matsubara grid of the interacting Peierls response is the\nchannel's finite complex-energy function plus the zero-index covariance.\nThe contact is included in the regular function, not in the covariance.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.finiteWeightedSum_peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode",
+      "SecondQuantization.Fermionic.Transport.integral_peierlsThermalTrace_eq_channelResponse"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode",
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_diagonalOperator",
+      "SecondQuantization.Fermionic.fermionEnergy_eq_sum",
+      "SecondQuantization.Fermionic.finiteHilbertDgamma_eq_bilinearObservableInsertion_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.finiteWeightedSum_peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode",
+      "SecondQuantization.Fermionic.Transport.integral_peierlsThermalTrace_eq_channelResponse"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -156300,8 +156431,8 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseGrandCanonicalFockHallResponse_re",
-      "SecondQuantization.Fermionic.Transport.integral_peierlsThermalTrace_eq_channelResponse",
       "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode",
       "SecondQuantization.Fermionic.eigenbasisBoltzmannWeight_fermionEnergy_eq_prod",
       "SecondQuantization.Fermionic.eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac",
       "SecondQuantization.Fermionic.fermionEnergy_insertOccupation_of_not_mem",
@@ -156312,8 +156443,8 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseGrandCanonicalFockHallResponse_re",
-      "SecondQuantization.Fermionic.Transport.integral_peierlsThermalTrace_eq_channelResponse",
       "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode",
       "SecondQuantization.Fermionic.eigenbasisBoltzmannWeight_fermionEnergy_eq_prod",
       "SecondQuantization.Fermionic.eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac",
       "SecondQuantization.Fermionic.fermionEnergy_insertOccupation_of_not_mem",
@@ -157016,7 +157147,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Transport.integral_peierlsThermalTrace_eq_channelResponse"
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.bilinearObservableInsertion_zero_eq_occupationConjugate_dGamma"
@@ -157024,7 +157155,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.integral_peierlsThermalTrace_eq_channelResponse"
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
