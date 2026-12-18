@@ -42,7 +42,8 @@ open Combinatorics.VertexDiagram (singletonBlockSize singletonBlockLegEquiv)
 private theorem eventBlockSize_sum (E n : ℕ) :
     (∑ e : Fin (2 * E) ⊕ Fin n, singletonBlockSize (2 * r) e) = 2 * (r * n + E) := by
   rw [Fintype.sum_sum_type]
-  simp [singletonBlockSize] <;> ring
+  simp [singletonBlockSize]
+  ring
 
 /-- Only the order isomorphism interface is used; keep its finite enumeration
 opaque so downstream proofs do not unfold the sorting implementation. -/
@@ -239,15 +240,17 @@ private theorem fixedEventSlotEquiv_lt_iff {E n : ℕ}
   change (fixedEventSlotEquiv (r := r) E n ⟨a, p⟩).val <
     (fixedEventSlotEquiv (r := r) E n ⟨b, q⟩).val ↔ _
   rcases a with a | a <;> rcases b with b | b
-  · simp [fixedEventSlotEquiv_inl_val, eventRank, Fin.ext_iff] <;> omega
+  · simp [fixedEventSlotEquiv_inl_val, eventRank, Fin.ext_iff]
   · simp [fixedEventSlotEquiv_inl_val, fixedEventSlotEquiv_inr_val,
-      eventRank, Fin.ext_iff] <;> omega
+      eventRank]
+    omega
   · simp [fixedEventSlotEquiv_inl_val, fixedEventSlotEquiv_inr_val,
-      eventRank, Fin.ext_iff] <;> omega
+      eventRank]
+    omega
   · rw [fixedEventSlotEquiv_inr_val, fixedEventSlotEquiv_inr_val,
       Nat.add_assoc, Nat.add_assoc, Nat.add_lt_add_iff_left,
       FiniteIndex.local_add_block_mul_lt_iff a b p q]
-    simp [eventRank, Fin.ext_iff] <;> omega
+    simp [eventRank, Fin.ext_iff]
 
 private noncomputable def fixedEventShuffle (E n : ℕ) :
     Combinatorics.FamilySlotShuffleTo (singletonBlockSize (A := Fin (2 * E)) (B := Fin n) (2 * r))

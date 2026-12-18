@@ -259,7 +259,10 @@ private theorem orderedQuarticVacuum_vertexWeight {k : ℕ}
 
 private theorem sourceOrderSign_zero :
     sourceOrderSign (E := 0) (Fin.elim0 : Fin 0 → ℝ) = 1 := by
-  simp [sourceOrderSign, legOrderPerm_sign]
+  unfold sourceOrderSign
+  rw [legOrderPerm_sign (r := 0) (E := 0)
+    (Fin.elim0 : Fin 0 → ℝ) (Fin.elim0 : Fin 0 → ℝ)]
+  simp
 
 variable [LinearOrder Mode] [Fintype Mode]
 
