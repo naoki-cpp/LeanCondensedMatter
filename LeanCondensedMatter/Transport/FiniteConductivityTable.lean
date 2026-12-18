@@ -80,8 +80,7 @@ theorem finiteConductivityTableValue_eq_subtractedLehmann
           ((hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) +
         (finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact)) *
         finiteVolumeConductivityNormalization volume ω η := by
-  have hq := (mul_ne_zero_iff.mp
-    (finiteVolumeConductivityDenominator_ne_zero volume ω η (Or.inr hη.ne'))).2
+  have hq := mt (adiabaticElectricFieldFactor_eq_zero_iff ω η).mp (fun h => hη.ne' h.2)
   have hsub := finiteLehmannTableResponse_sub_static hbar ω η table.lehmann hhbar hη
   rw [finiteConductivityTableValue, finiteVolumeConductivityFromVectorPotential,
     sub_eq_iff_eq_add.mp hsub,
