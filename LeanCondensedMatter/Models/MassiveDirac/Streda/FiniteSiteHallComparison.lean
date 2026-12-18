@@ -98,7 +98,8 @@ theorem finiteSiteBastinHall_fourthOrder_of_site_wick
   obtain ⟨ry, hcy, hy₀, hy⟩ := ens.averagedTwoGreenTrace_fourthOrder_of_site_wick
     P u variance hV hpair hfour μ η hη Y X
   refine ⟨fun t => (rx t - ry t) / 2, (hcx.sub hcy).div_const _, ?_, fun t => ?_⟩
-  · rw [hx₀, hy₀, add_sub_add_comm, add_div]
+  · dsimp only
+    rw [hx₀, hy₀, add_sub_add_comm, add_div]
     simp only [← mul_div_assoc, mul_sub, Finset.sum_sub_distrib, Finset.sum_div]
   · have hh (ω : Ω) :
         IsSelfAdjoint (scaleHamiltonian ens t ω) :=
@@ -114,8 +115,11 @@ theorem finiteSiteBastinHall_fourthOrder_of_site_wick
     change ens.average (fun ω => (F X Y ω - F Y X ω) / 2) = _
     have havg : ens.average (fun ω => (F X Y ω - F Y X ω) / 2) =
         (ens.average (F X Y) - ens.average (F Y X)) / 2 := by
-      simpa only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul, div_eq_inv_mul, map_sub] using
-        (ens.average.map_smul ((2 : ℂ)⁻¹) (F X Y - F Y X))
+      have hf : (fun ω => (F X Y ω - F Y X ω) / 2) =
+          ((2 : ℂ)⁻¹) • (F X Y - F Y X) := by
+        funext ω
+        simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul, div_eq_inv_mul]
+      rw [hf, map_smul, map_sub, smul_eq_mul, div_eq_inv_mul]
     rw [havg]
     dsimp only [F, scaleHamiltonian]
     rw [hx, hy]
@@ -167,9 +171,9 @@ theorem finiteSiteGaussianCrossedTraceKernel_eq_model_add_blockDefect
   cases diagram <;>
     simp only [finiteSiteGaussianCrossedBlockDefect,
       finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel, gaussianCrossedTraceKernel,
-      ← trace_four_blocks_sub, map_sub] <;> abel
+      ← trace_four_blocks_sub, map_sub]; abel
 
-
+omit [DecidableEq S] in
 /-- In the finite-site crossing contraction, the existing model kernels account
 for the three mixed placements up to their block defects. The two all-on-one-branch
 endpoint traces do not enter the model X/Ψ kernel. The input block identities
@@ -195,6 +199,7 @@ theorem finiteSiteCrossing_eq_endpoints_add_massiveDiracCrossed
       ∑ a, ∑ b, ∑ d : GaussianCrossedDiagram,
         (finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel d v m μ η g hbar pMax (sep a b) +
           finiteSiteGaussianCrossedBlockDefect d v m μ η g hbar pMax gR gA J (sep a b)) := by
+  dsimp only
   rw [quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
     embed proj hP X R Y A hX hY hA sep hsep gR gA J hr ha hx hy]
   simp only [sum_gaussianCrossedDiagram,
@@ -213,7 +218,7 @@ theorem finiteSiteCrossed_whiteNoise_tracePerArea
       (g : ℂ)^2 * ∑ r, (a : ℂ) * K r := by
   classical
   have he (x : S) : (∑ y, (a : ℂ)^4 * K (sep x y)) = ∑ r, (a : ℂ)^4 * K r :=
-    (Equiv.ofBijective (sep x) (hsep x)).sum_comp _
+    (Equiv.ofBijective (sep x) (hsep x)).sum_comp (fun r => (a : ℂ)^4 * K r)
   simp_rw [he]
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Finset.mul_sum, ← Finset.mul_sum]
   push_cast
