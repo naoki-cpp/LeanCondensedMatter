@@ -310,6 +310,25 @@ electric-field normalization, the other two terms are:
   time integral. Vanishing of this residual requires an independent identity
   for the chosen coupling.
 
+At zero driving frequency, [`tendsto_finiteConductivityTableValue_re_zero_rate`](../../LeanCondensedMatter/Transport/FiniteConductivityTable.lean)
+proves convergence of the real conductivity to `finiteLehmannDCSpectralCoefficient`
+provided both the zero-gap residue and static contact residual vanish. The coefficient is
+`ℏ/V` times the sum of `(pₘ − pₙ) Im(Aₘₙ Bₙₘ)/(Eₘ − Eₙ)²`, with equal-energy terms omitted
+by totalized division. This is a genuine conductivity limit, not merely the zero-rate
+susceptibility.
+
+[`tendsto_isolatedInterbandBastinSum_eq_lehmannDCSpectralCoefficient`](../../LeanCondensedMatter/Transport/Streda/LehmannLimit.lean)
+uses the isolated target-pole integral of the Bastin trace (Bastin et al. and
+[Bonbien–Manchon, Eq. (5)](https://arxiv.org/abs/2005.04678)).
+For a continuous real occupation interpolating the table weights, a positive window
+radius smaller than every nonzero gap, and the trace prefactor `ℏ/(2πV)`, its
+sum over ordered nonzero-gap pairs tends to the same coefficient as the resolvent
+broadening tends to zero from above. Pair exchange converts the target occupation
+times the difference of the two vertex orderings into the occupation difference.
+This only accounts for isolated target windows; the source-resonant pieces,
+equal-energy Bastin sectors and remainder of the energy integral are not controlled
+by this result.
+
 Do not equate this exact finite-rate response to the separately regularized traced
 Bastin kernel merely by identifying its single-particle broadening with `ℏη`.
 The exact spectral measure in the Bastin derivation and a finite Lorentzian replacing it
