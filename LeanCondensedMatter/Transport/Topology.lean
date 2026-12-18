@@ -261,23 +261,14 @@ theorem berryCurvature_orthogonalSum {Lstar : Submodule ℤ K}
       (R.isStarProjection k).isIdempotentElem (S.isStarProjection k).isIdempotentElem
       (R.mul_directionalDerivative_of_orthogonal S hrs k x)
       (by rw [S.mul_directionalDerivative_of_orthogonal R hsr k y, neg_neg])
-  let T := ContinuousLinearMap.finiteDimensionalOperatorTrace (H := H)
-  let R := P.orthogonalSum Q hPQ
-  have total (x y : K) :
-      T (R.projector k * (R.directionalDerivative k x * R.directionalDerivative k y)) =
-        (T (P.projector k * (P.directionalDerivative k x * P.directionalDerivative k y)) -
-          T (Q.projector k * (P.directionalDerivative k y * P.directionalDerivative k x))) +
-        (T (Q.projector k * (Q.directionalDerivative k x * Q.directionalDerivative k y)) -
-          T (Q.projector k * (P.directionalDerivative k x * P.directionalDerivative k y))) := by
-    dsimp only [R, T]
-    rw [h x, h y, show (P.orthogonalSum Q hPQ).projector k = P.projector k + Q.projector k from rfl,
-      add_mul, map_add, (block P Q hPQ hQP x y).1, add_comm (P.directionalDerivative k x) (Q.directionalDerivative k x),
-      add_comm (P.directionalDerivative k y) (Q.directionalDerivative k y), (block Q P hQP hPQ x y).2]
   apply Complex.ofReal_injective
+  have hproj : (P.orthogonalSum Q hPQ).projector k = P.projector k + Q.projector k := rfl
   simp only [Complex.ofReal_add, coe_berryCurvature, BerryGeometry.projectorCurvatureComplex,
-    mul_sub, map_sub]
-  dsimp only [R, T] at total
-  rw [total u v, total v u]
+    hproj, h, mul_sub, map_sub, add_mul (P.projector k) (Q.projector k), map_add]
+  rw [(block P Q hPQ hQP u v).1, (block P Q hPQ hQP v u).1,
+    add_comm (P.directionalDerivative k u) (Q.directionalDerivative k u),
+    add_comm (P.directionalDerivative k v) (Q.directionalDerivative k v),
+    (block Q P hQP hPQ u v).2, (block Q P hQP hPQ v u).2]
   ring
 
 /-- Real projector Berry curvature is antisymmetric in its momentum directions. -/

@@ -555,7 +555,6 @@
     "Transport.Disorder.Moments",
     "Transport.Disorder.SCBA",
     "Transport.Disorder.Ladder",
-    "Transport.Disorder.LadderConvergence",
     "Transport.Disorder.BornLadder",
     "Transport.Disorder.Ward",
     "Transport.Disorder.GaussianCrossed"

@@ -10,10 +10,8 @@ This module records the dimension-independent operator algebra needed before tak
 finite-dimensional trace. At fixed positive broadening it defines:
 
 * the retarded-minus-advanced Green operator;
-* the standard Smrčka–Středa surface factor;
-* a scaled surface primitive compatible with the sign convention used by the integration-by-parts
-  layer;
-* its exact real-energy derivative;
+* the scaled Smrčka–Středa I primitive and its exact real-energy derivative,
+  in the convention `surface = -∫ f' P`;
 * the canonical static Kubo–Bastin operator integrand and its simultaneous-current-sign symmetry.
 
 The conventional Smrčka–Středa II kernel and the permutation-symmetrized split belong to
@@ -34,47 +32,26 @@ noncomputable def retardedAdvancedResolventDifference
   retardedResolvent hamiltonian energy broadening -
     advancedResolvent hamiltonian energy broadening
 
-/-- Real-energy derivative of the retarded-minus-advanced resolvent difference. -/
-noncomputable def retardedAdvancedResolventDifferenceDerivative
-    (hamiltonian : H →L[ℂ] H) (energy broadening : ℝ) : H →L[ℂ] H :=
-  -(retardedResolvent hamiltonian energy broadening) ^ 2 -
-    (-(advancedResolvent hamiltonian energy broadening) ^ 2)
-
-/-- The operator factor multiplying the occupation derivative in the traditional
-Smrčka–Středa `I` contribution, before its overall scalar normalization. -/
-noncomputable def smrckaStredaSurfaceFactor
-    (hamiltonian current₁ current₂ : H →L[ℂ] H)
-    (energy broadening : ℝ) : H →L[ℂ] H :=
-  (current₁ * retardedResolvent hamiltonian energy broadening * current₂ -
-      current₂ * advancedResolvent hamiltonian energy broadening * current₁) *
-    retardedAdvancedResolventDifference hamiltonian energy broadening
-
-/-- Exact real-energy derivative of `smrckaStredaSurfaceFactor`. -/
-noncomputable def smrckaStredaSurfaceFactorDerivative
-    (hamiltonian current₁ current₂ : H →L[ℂ] H)
-    (energy broadening : ℝ) : H →L[ℂ] H :=
-  (current₁ * (-(retardedResolvent hamiltonian energy broadening) ^ 2) * current₂ -
-      current₂ * (-(advancedResolvent hamiltonian energy broadening) ^ 2) * current₁) *
-      retardedAdvancedResolventDifference hamiltonian energy broadening +
-    (current₁ * retardedResolvent hamiltonian energy broadening * current₂ -
-      current₂ * advancedResolvent hamiltonian energy broadening * current₁) *
-      retardedAdvancedResolventDifferenceDerivative hamiltonian energy broadening
-
-/-- Surface primitive with the `-1/2` scaling required by the repository's convention
-`surface = -∫ f' P`. -/
+/-- Conventional I primitive, scaled for `surface = -∫ f' P`.
+See [Bonbien–Manchon, Eq. (6)](https://arxiv.org/pdf/2005.04678#page=2). -/
 noncomputable def regularizedStredaSurfacePrimitiveOperator
-    (hamiltonian current₁ current₂ : H →L[ℂ] H)
-    (energy broadening : ℝ) : H →L[ℂ] H :=
-  (-(1 / 2 : ℂ)) •
-    smrckaStredaSurfaceFactor hamiltonian current₁ current₂ energy broadening
+    (hamiltonian current₁ current₂ : H →L[ℂ] H) (energy broadening : ℝ) : H →L[ℂ] H :=
+  let R := retardedResolvent hamiltonian energy broadening
+  let A := advancedResolvent hamiltonian energy broadening
+  (-(1 / 2 : ℂ)) • ((current₁ * R * current₂ - current₂ * A * current₁) *
+    retardedAdvancedResolventDifference hamiltonian energy broadening)
 
-/-- Exact derivative assigned to `regularizedStredaSurfacePrimitiveOperator`. -/
+/-- Product-rule expression for the derivative of the conventional I primitive. -/
 noncomputable def regularizedStredaSurfacePrimitiveOperatorDerivative
-    (hamiltonian current₁ current₂ : H →L[ℂ] H)
-    (energy broadening : ℝ) : H →L[ℂ] H :=
+    (hamiltonian current₁ current₂ : H →L[ℂ] H) (energy broadening : ℝ) : H →L[ℂ] H :=
+  let R := retardedResolvent hamiltonian energy broadening
+  let A := advancedResolvent hamiltonian energy broadening
+  let R' := -R ^ 2
+  let A' := -A ^ 2
   (-(1 / 2 : ℂ)) •
-    smrckaStredaSurfaceFactorDerivative
-      hamiltonian current₁ current₂ energy broadening
+    ((current₁ * R' * current₂ - current₂ * A' * current₁) *
+      retardedAdvancedResolventDifference hamiltonian energy broadening +
+      (current₁ * R * current₂ - current₂ * A * current₁) * (R' - A'))
 
 /-- The scaled surface primitive has the explicitly stored derivative. -/
 theorem hasDerivAt_regularizedStredaSurfacePrimitiveOperator
@@ -94,9 +71,8 @@ theorem hasDerivAt_regularizedStredaSurfacePrimitiveOperator
   have hvertex := ((hretarded.const_mul current₁).mul_const current₂).sub
     ((hadvanced.const_mul current₂).mul_const current₁)
   simpa only [regularizedStredaSurfacePrimitiveOperator,
-    regularizedStredaSurfacePrimitiveOperatorDerivative, smrckaStredaSurfaceFactor,
-    smrckaStredaSurfaceFactorDerivative, retardedAdvancedResolventDifference,
-    retardedAdvancedResolventDifferenceDerivative, retardedResolvent, advancedResolvent,
+    regularizedStredaSurfacePrimitiveOperatorDerivative, retardedAdvancedResolventDifference,
+    retardedResolvent, advancedResolvent,
     spectralResolvent_retarded_ofRegulator, spectralResolvent_advanced_ofRegulator,
     Pi.smul_def, Pi.mul_def, Pi.sub_def] using
       (hvertex.mul (hretarded.sub hadvanced)).const_smul (-(1 / 2 : ℂ))

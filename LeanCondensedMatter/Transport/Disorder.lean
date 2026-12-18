@@ -10,9 +10,7 @@ import LeanCondensedMatter.Transport.Disorder.QuantumKinetics
 import LeanCondensedMatter.Transport.Disorder.BornCoherence
 import LeanCondensedMatter.Transport.Disorder.Born
 import LeanCondensedMatter.Transport.Disorder.TMatrix
-import LeanCondensedMatter.Transport.Disorder.PauliTMatrix
 import LeanCondensedMatter.Transport.Disorder.Ladder
-import LeanCondensedMatter.Transport.Disorder.LadderConvergence
 import LeanCondensedMatter.Transport.Disorder.BornLadder
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import LeanCondensedMatter.Transport.Disorder.PauliRung

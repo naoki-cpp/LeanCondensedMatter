@@ -80,7 +80,7 @@ theorem regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen
   let R : H →L[ℂ] H := retardedResolvent hamiltonian energy broadening
   let A : H →L[ℂ] H := advancedResolvent hamiltonian energy broadening
   simp only [regularizedStredaSurfacePrimitiveTrace, regularizedStredaSurfacePrimitiveOperator,
-    smrckaStredaSurfaceFactor, retardedAdvancedResolventDifference,
+    retardedAdvancedResolventDifference,
     suppliedGreenStredaIPrimitiveTraceKernel, sameSideVertexTraceRemainder,
     twoGreenVertexTraceKernel, sub_mul, mul_sub, map_smul, map_sub, smul_eq_mul]
   rw [show finiteDimensionalOperatorTrace (sourceVertex * A * measuredVertex * R) =

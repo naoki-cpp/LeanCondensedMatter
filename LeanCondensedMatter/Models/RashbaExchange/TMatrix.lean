@@ -2,9 +2,9 @@ import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
-import LeanCondensedMatter.Transport.Disorder.PauliTMatrix
 import LeanCondensedMatter.Transport.Disorder.TMatrix
 import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 
 set_option linter.style.header false
@@ -141,8 +141,43 @@ theorem selfConsistentTMatrix_iff (H : HamiltonianParameters)
     simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, g₀, gz,
       fullAngleMomentumMeasurePrefactor, Complex.ofReal_mul]
     ring
-  rw [hG]
-  exact scalarImpuritySelfEnergy_pauliZ_iff n u g₀ gz s₀ sz
+  let α : ℂ := 1 - (u : ℂ) * g₀
+  let β : ℂ := (u : ℂ) * gz
+  have hshift : 1 - (u : ℂ) • G = α • (1 : PauliMatrix) - β • pauliZ := by
+    rw [hG]
+    unfold α β
+    module
+  have hunit : IsUnit (1 - (u : ℂ) • G) ↔ D ≠ 0 := by
+    have hdet : (α • (1 : PauliMatrix) - β • pauliZ).det = D := by
+      simp [Matrix.det_fin_two, pauliZ, D, α, β]
+      ring
+    rw [hshift, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, hdet]
+  have hchannels (h : IsUnit (1 - (u : ℂ) • G)) :
+      scalarImpuritySelfEnergy n u G h =
+        (n * (u : ℂ) * α / D) • (1 : PauliMatrix) +
+          (n * (u : ℂ) * β / D) • pauliZ := by
+    have hinv : (↑(h.unit⁻¹) : PauliMatrix) =
+        D⁻¹ • (α • (1 : PauliMatrix) + β • pauliZ) := by
+      apply left_inv_eq_right_inv h.val_inv_mul
+      rw [hshift]
+      simpa [D, α, β] using pauliShiftMatrix_mul_closedInverse α 0 0 β
+        (by simpa [D, α, β] using hunit.mp h)
+    rw [scalarImpuritySelfEnergy, scalarImpurityTMatrix, hinv, div_eq_mul_inv, div_eq_mul_inv]
+    module
+  constructor
+  · rintro ⟨h, heq⟩
+    rw [hchannels h] at heq
+    have hup : s₀ + sz = n * (u : ℂ) * α / D + n * (u : ℂ) * β / D := by
+      simpa [S, pauliZ] using congrArg (fun M : PauliMatrix => M 0 0) heq
+    have hdown : s₀ - sz = n * (u : ℂ) * α / D - n * (u : ℂ) * β / D := by
+      simpa [S, pauliZ, sub_eq_add_neg] using congrArg (fun M : PauliMatrix => M 1 1) heq
+    exact ⟨hunit.mp h, by linear_combination (hup + hdown) / 2,
+      by linear_combination (hup - hdown) / 2⟩
+  · rintro ⟨hD, hs₀, hsz⟩
+    refine ⟨hunit.mpr hD, ?_⟩
+    rw [hchannels]
+    change s₀ • (1 : PauliMatrix) + sz • pauliZ = _
+    rw [← hs₀, ← hsz]
 
 end
 end QuantumTheory.Models.RashbaExchange
