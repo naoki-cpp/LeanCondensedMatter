@@ -1,7 +1,10 @@
 import copy
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
+import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -248,6 +251,82 @@ class CatalogTests(unittest.TestCase):
         rows[0]["generated"] = True
         with self.assertRaises(AssertionError):
             validate_completed_catalog(document, rows)
+
+    def test_completed_legacy_names_do_not_bypass_graph_integrity(self):
+        doc = ("| Target | Track | Lean declaration(s) | Source |\n|---|---|---|---|\n"
+               "| result | A | `shared` | `LeanCondensedMatter/Fixture.lean` |\n")
+        a, b = (dict(fixture()[0], name=f"{ns}.shared") for ns in ["A", "B"])
+        flags = [{"name": a["name"], "terminal": True, "completedMention": True},
+                 {"name": b["name"], "terminal": True, "completedMention": False}]
+        validate_completed_catalog(doc, [a], flags[:1])
+        validate_completed_catalog(doc.replace("`shared`", "`A.shared`"), [b, a], flags)
+        for token, status in [("shared", "ambiguous"), ("Old.shared", "missing")]:
+            with self.assertRaises(AssertionError) as error:
+                validate_completed_catalog(doc.replace("shared", token), [b, a])
+            self.assertEqual(error.exception.args[0], (status, token, ["A.shared", "B.shared"]))
+        with self.assertRaisesRegex(AssertionError, "completedMention disagrees"):
+            validate_completed_catalog(doc, [a], [dict(flags[0], completedMention=False)])
+
+    @unittest.skipUnless(shutil.which("lean"), "compiled disposition fixture needs Lean")
+    def test_dispositions_from_compiled_catalog_through_explorer(self):
+        repo = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            shutil.copy(repo / "lean-toolchain", root)
+            shutil.copy(repo / "scripts/TheoremCatalog.lean", root)
+            (root / "LeanCondensedMatter.lean").write_text(
+                "theorem A.shared : True := trivial\ntheorem B.shared : True := trivial\n"
+                "theorem A.only : True := trivial\ntheorem A.exact : True := trivial\n"
+                "theorem A.exactSuffix : True := trivial\n"
+                "theorem rootResult : True := trivial\ntheorem A.rootResult : True := trivial\n"
+                "def A.value : Nat := 1\n", encoding="utf-8")
+            env = {**os.environ, "LEAN_PATH": str(root), "LCM_CATALOG_MODE": ""}
+            def run(*args):
+                subprocess.run(["lean", *args], cwd=root, env=env, check=True)
+            run("-o", "LeanCondensedMatter.olean", "LeanCondensedMatter.lean")
+            docs = root / "docs"
+            docs.mkdir()
+            completed = ("Prose: `A.exact`.\n"
+                "| Target | Track | Lean declaration(s) | Source |\n|---|---|---|---|\n"
+                "| `B.shared` | C | `A.exactSuffix`, `shared`, `only`, `rootResult`, "
+                "`Old.only`, `gone`, `A.value` | `LeanCondensedMatter.lean` |\n")
+            retained = ("- `B.shared`\n## Retained declarations\n- `shared`\n"
+                "- `A.exact` — compare `B.shared`\n- `absent`\n"
+                "## Other retained API contracts (outside theorem audit)\n- **`A.value`** — data\n")
+            (docs / "completed.md").write_text(completed, encoding="utf-8")
+            (docs / "theorem-catalog-retained.md").write_text(retained, encoding="utf-8")
+            run("TheoremCatalog.lean")
+            directory = docs / "generated"
+            rows = json.loads((directory / "theorems.json").read_text())
+            declarations = json.loads((directory / "declarations.json").read_text())
+            validate(declarations, rows)
+            expected = {"A.exactSuffix", "A.only", "rootResult"}
+            for row in rows:
+                self.assertEqual(row["completedMention"], row["name"] in expected)
+                self.assertEqual(row["retainedMention"], row["name"] == "A.exact")
+            self.assertEqual({row["name"] for row in rows}, expected | {
+                "A.exact", "A.rootResult", "A.shared", "B.shared"})
+            report = (directory / "theorems.md").read_text()
+            self.assertEqual(report.count("- `shared` — ambiguous; candidates: `A.shared`, `B.shared`"), 2)
+            self.assertIn("- `Old.only` — missing; candidates: `A.only`", report)
+            self.assertIn("- `gone` — missing; candidates: none", report)
+            self.assertIn("- `absent` — missing; candidates: none", report)
+            queue = report.split("## Full terminal theorem review queue\n\n")[1].split("\n\n")[0]
+            self.assertIn("- `A.shared`", queue)
+            self.assertIn("- `B.shared`", queue)
+            self.assertNotIn("- `A.exact`", queue)
+            # The graph shards consumed by graph.js must carry exactly the audit flags.
+            destination = root / "explorer"
+            export_explorer_data(declarations, destination)
+            flags = {}
+            for path in (destination / "declaration-regions").glob("*.json"):
+                region = json.loads(path.read_text())
+                for row in region["declarations"]:
+                    if "completedMention" in row:
+                        flags[region["names"][row["name"]]] = (row["completedMention"],
+                                                              row["retainedMention"])
+            self.assertEqual(flags, {r["name"]: (r["completedMention"], r["retainedMention"])
+                                     for r in rows})
 
     def test_retained_catalog_names_match_compiled_kind_and_mentions(self):
         document = (
