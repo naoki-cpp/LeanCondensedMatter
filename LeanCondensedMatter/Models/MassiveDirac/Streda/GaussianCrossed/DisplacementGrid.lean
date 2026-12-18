@@ -46,35 +46,11 @@ private theorem continuous_bornDysonGreen
     ((hi.mul hx).mul continuous_const) |>.add
     ((hi.mul hy).mul continuous_const)).add ((hi.mul continuous_const).mul continuous_const)
 
-/-- At finite momentum cutoff and nonzero broadening the massive-Dirac crossed
-trace is continuous in Cartesian displacement, with the `Ψ` conjugate
-term and every reversal of displacement kept in the kernel. -/
-theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
-    (diagram : GaussianCrossedDiagram) (v m μ η g hbar pMax : ℝ)
-    (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) :
-    Continuous (finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
-      diagram v m μ η g hbar pMax) := by
-  let f (side : SpectralSide) (p : Fin 2 → ℝ) :=
-    finiteCutoffContinuumBornDysonGreenMatrix side v m (p 0) (p 1) μ η g hbar pMax
-  have hf (s : SpectralSide) : Continuous (f s) :=
-    continuous_bornDysonGreen s v m μ η g hbar pMax hη hg hpMax
-  let G (side : SpectralSide) :=
-    finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar pMax
-  have hG (side : SpectralSide) : Continuous (G side) := by
-    apply continuous_matrix
-    intro i j
-    exact continuous_finiteCutoffMomentumPolarInverseFourier hbar pMax hpMax _
-      ((hf side).matrix_elem i j)
-  let J (source : Fin 2) :=
-    finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock source v m μ η g hbar pMax
-  have hJ (source : Fin 2) : Continuous (J source) := by
-    let V : Matrix2 := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
-      v m μ η g hbar pMax • inPlanePauli source
-    have hv : Continuous (fun p => f .advanced p * V * f .retarded p) :=
-      ((hf .advanced).matrix_mul continuous_const).matrix_mul (hf .retarded)
-    apply continuous_matrix
-    intro i j
-    exact continuous_finiteCutoffMomentumPolarInverseFourier hbar pMax hpMax _ (hv.matrix_elem i j)
+private theorem continuous_crossedTrace (diagram : GaussianCrossedDiagram)
+    (G : SpectralSide → (Fin 2 → ℝ) → Matrix2)
+    (J : Fin 2 → (Fin 2 → ℝ) → Matrix2)
+    (hG : ∀ side, Continuous (G side)) (hJ : ∀ source, Continuous (J source)) :
+    Continuous (gaussianCrossedTraceKernel diagram (G .retarded) (G .advanced) J) := by
   have hRn := (hG .retarded).comp (continuous_neg : Continuous fun r : Fin 2 → ℝ => -r)
   have hAn := (hG .advanced).comp (continuous_neg : Continuous fun r : Fin 2 → ℝ => -r)
   cases diagram with
@@ -84,6 +60,54 @@ theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
     have h := ((((hJ 0).matrix_mul hRn).matrix_mul (hG .retarded)).matrix_mul
       ((hJ 1).comp (continuous_neg : Continuous fun r : Fin 2 → ℝ => -r))).matrix_trace
     exact h.add (Complex.continuous_conj.comp h)
+
+private theorem continuous_bornDysonRealSpaceGreen
+    (side : SpectralSide) (v m μ η g hbar pMax : ℝ)
+    (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) :
+    Continuous (finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar pMax) := by
+  apply continuous_matrix
+  intro i j
+  let f (p : Fin 2 → ℝ) :=
+    finiteCutoffContinuumBornDysonGreenMatrix side v m (p 0) (p 1) μ η g hbar pMax i j
+  change Continuous (finiteCutoffMomentumPolarInverseFourier hbar pMax (fun p θ => f (polarPoint2D p θ)))
+  exact continuous_finiteCutoffMomentumPolarInverseFourier hbar pMax hpMax f
+    ((continuous_bornDysonGreen side v m μ η g hbar pMax hη hg hpMax).matrix_elem i j)
+
+/-- An ordered finite-cutoff current Fourier block is continuous in displacement. -/
+theorem continuous_finiteCutoffContinuumBornDysonFourierVertex
+    (side : SpectralSide) (V : Matrix2) (v m μ η g hbar pMax : ℝ)
+    (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) :
+    Continuous (finiteCutoffContinuumBornDysonFourierVertex side V v m μ η g hbar pMax) := by
+  let f (s : SpectralSide) (p : Fin 2 → ℝ) :=
+    finiteCutoffContinuumBornDysonGreenMatrix s v m (p 0) (p 1) μ η g hbar pMax
+  have hf (s : SpectralSide) : Continuous (f s) :=
+    continuous_bornDysonGreen s v m μ η g hbar pMax hη hg hpMax
+  have hv : Continuous (fun p => f side p * V * f side.opposite p) :=
+    ((hf side).matrix_mul continuous_const).matrix_mul (hf side.opposite)
+  apply continuous_matrix
+  intro i j
+  let fᵥ (p : Fin 2 → ℝ) := (f side p * V * f side.opposite p) i j
+  change Continuous (finiteCutoffMomentumPolarInverseFourier hbar pMax (fun p θ => fᵥ (polarPoint2D p θ)))
+  exact continuous_finiteCutoffMomentumPolarInverseFourier hbar pMax hpMax fᵥ (hv.matrix_elem i j)
+
+/-- The massive-Dirac crossed trace is continuous in Cartesian displacement
+at finite momentum cutoff and nonzero broadening. -/
+theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
+    (diagram : GaussianCrossedDiagram) (v m μ η g hbar pMax : ℝ)
+    (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) :
+    Continuous (finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
+      diagram v m μ η g hbar pMax) := by
+  let G (side : SpectralSide) :=
+    finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar pMax
+  let V (source : Fin 2) : Matrix2 :=
+    finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m μ η g hbar pMax • inPlanePauli source
+  let J (source : Fin 2) :=
+    finiteCutoffContinuumBornDysonFourierVertex .advanced (V source) v m μ η g hbar pMax
+  change Continuous (gaussianCrossedTraceKernel diagram (G .retarded) (G .advanced) J)
+  exact continuous_crossedTrace diagram G J
+    (fun side => continuous_bornDysonRealSpaceGreen side v m μ η g hbar pMax hη hg hpMax)
+    (fun source => continuous_finiteCutoffContinuumBornDysonFourierVertex .advanced (V source)
+      v m μ η g hbar pMax hη hg hpMax)
 
 /-- With both cutoffs, the broadening and the disorder strength held fixed,
 the displacement-grid sum of the regulated crossed trace converges to the
@@ -107,6 +131,37 @@ theorem tendsto_gaussianCrossedDisplacementGrid_weightedRealSpaceIntegral
   have h := (tendsto_cutoffMomentumGrid_integral rMax F hF).const_mul ((g ^ 2 : ℝ) : ℂ)
   rw [integral_momentumDisk_eq_polar rMax hrMax F hF] at h
   exact h
+
+/-- Sequential outer displacement refinement for the cyclic mixed-order crossed
+trace. The constant vertices may be bare or chosen explicitly; the x
+vertex lies between Gᴬ and Gᴿ, and the y vertex between Gᴿ and Gᴬ.
+The target is the regulated polar displacement integral of that very trace,
+not an identification with the same-order diagonal model. -/
+theorem tendsto_gaussianCrossedMixedDisplacementGrid_integral
+    (diagram : GaussianCrossedDiagram) (Vx Vy : Matrix2) (v m μ η g hbar pMax rMax : ℝ)
+    (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) (hrMax : 0 ≤ rMax) :
+    let G (side : SpectralSide) :=
+      finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar pMax
+    let K := gaussianCrossedTraceKernel diagram (G .retarded) (G .advanced)
+      (fun axis => finiteCutoffContinuumBornDysonFourierVertex
+        (if axis = 0 then .advanced else .retarded) (if axis = 0 then Vx else Vy)
+        v m μ η g hbar pMax)
+    Tendsto (fun n : ℕ => ((g ^ 2 : ℝ) : ℂ) *
+      ((∑' r : cutoffMomentumGrid rMax n, K r) / (n : ℂ) ^ 2)) atTop
+      (𝓝 (((g ^ 2 : ℝ) : ℂ) * ∫ ρ in (0 : ℝ)..rMax, ∫ θ in (0 : ℝ)..(2 * Real.pi),
+        (ρ : ℂ) * K (polarPoint2D ρ θ))) := by
+  let G (side : SpectralSide) :=
+    finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar pMax
+  let J (axis : Fin 2) := finiteCutoffContinuumBornDysonFourierVertex
+    (if axis = 0 then .advanced else .retarded) (if axis = 0 then Vx else Vy) v m μ η g hbar pMax
+  let K := gaussianCrossedTraceKernel diagram (G .retarded) (G .advanced) J
+  have hK : Continuous K := continuous_crossedTrace diagram G J
+    (fun side => continuous_bornDysonRealSpaceGreen side v m μ η g hbar pMax hη hg hpMax)
+    (fun axis => continuous_finiteCutoffContinuumBornDysonFourierVertex
+      (if axis = 0 then .advanced else .retarded) (if axis = 0 then Vx else Vy)
+      v m μ η g hbar pMax hη hg hpMax)
+  have h := (tendsto_cutoffMomentumGrid_integral rMax K hK).const_mul ((g ^ 2 : ℝ) : ℂ)
+  rwa [integral_momentumDisk_eq_polar rMax hrMax K hK] at h
 
 end
 

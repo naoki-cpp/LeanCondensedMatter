@@ -180,6 +180,120 @@ theorem intervalIntegrable_finiteCutoffContinuumBornDysonGaussianCrossedRadialCu
     source v m probeEnergy broadening disorderStrength hbar pMax radius
     hbroadening hdisorder hpMax i j).intervalIntegrable 0 pMax
 
+/-- Fourier transform of the ordered current sandwich `G_side V G_opposite`. The vertex is
+supplied explicitly: use the bare vertex for a cyclic bare bubble, not a ladder fixed point.
+The finite polar cutoff, positive Fourier phase and `d²p/(2πℏ)²` measure are unchanged. -/
+noncomputable def finiteCutoffContinuumBornDysonFourierVertex
+    (side : SpectralSide) (vertex : Matrix2)
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (r : Fin 2 → ℝ) : Matrix2 :=
+  fun i j =>
+    finiteCutoffMomentumPolarInverseFourier hbar pMax
+      (fun p θ =>
+        (finiteCutoffContinuumBornDysonGreenMatrix
+            side v m (p * Real.cos θ) (p * Real.sin θ)
+            probeEnergy broadening disorderStrength hbar pMax *
+          vertex *
+          finiteCutoffContinuumBornDysonGreenMatrix
+            side.opposite v m (p * Real.cos θ) (p * Real.sin θ)
+            probeEnergy broadening disorderStrength hbar pMax) i j)
+      r
+
+/-- Constant vertex weights factor out before any trace or conjugation, also when the
+weight vanishes. In particular, diagonal ladder dressing is not a change of Fourier measure. -/
+theorem finiteCutoffContinuumBornDysonFourierVertex_smul
+    (side : SpectralSide) (c : ℂ) (V : Matrix2)
+    (v m E η W hbar pMax : ℝ) (r : Fin 2 → ℝ) :
+    finiteCutoffContinuumBornDysonFourierVertex side (c • V) v m E η W hbar pMax r =
+      c • finiteCutoffContinuumBornDysonFourierVertex side V v m E η W hbar pMax r := by
+  ext i j
+  simp only [finiteCutoffContinuumBornDysonFourierVertex, finiteCutoffMomentumPolarInverseFourier,
+    mul_smul_comm, smul_mul_assoc, Matrix.smul_apply, smul_eq_mul]
+  simp_rw [mul_left_comm _ c, intervalIntegral.integral_const_mul]
+  exact mul_left_comm _ _ _
+
+/-- Even the clean massive Dirac propagator has a finite-regulator orientation defect
+before Fourier transformation. At zero momentum the bare y-current difference is purely
+x-polarized, with numerator `−4mη` and the two resolvent denominators. This is a statement
+about the integrand, not a lower bound on the integrated Hall signal. -/
+theorem clean_zeroMomentum_yCurrent_orientation_defect
+    (v m E η hbar pMax : ℝ) :
+    let G := fun s => finiteCutoffContinuumBornDysonGreenMatrix s v m 0 0 E η 0 hbar pMax
+    let D := fun s => finiteCutoffContinuumBornDysonDenominator s v m 0 0 E η 0 hbar pMax
+    G .retarded * sigmaY * G .advanced - G .advanced * sigmaY * G .retarded =
+      ((D .retarded)⁻¹ * (D .advanced)⁻¹ * (-4 * (m : ℂ) * η)) • sigmaX := by
+  let D := fun s => finiteCutoffContinuumBornDysonDenominator s v m 0 0 E η 0 hbar pMax
+  let N := fun s => spectralParameter s E η • (1 : Matrix2) + (m : ℂ) • sigmaZ
+  have hG (s : SpectralSide) :
+      finiteCutoffContinuumBornDysonGreenMatrix s v m 0 0 E η 0 hbar pMax = (D s)⁻¹ • N s := by
+    simp [finiteCutoffContinuumBornDysonGreenMatrix, finiteCutoffContinuumBornDysonScalarCoefficient,
+      finiteCutoffContinuumBornDysonPauliCoefficient, pauliAxisComponent, N, D, smul_add,
+      smul_smul, finiteCutoffContinuumBornEffectiveEnergy, finiteCutoffContinuumBornEffectiveMass,
+      -Complex.coe_smul]
+  have hN : N .retarded * sigmaY * N .advanced - N .advanced * sigmaY * N .retarded =
+      (-4 * (m : ℂ) * η) • sigmaX := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [N, spectralParameterOfRegulator, sigmaX, sigmaY, sigmaZ, pauliX, pauliY, pauliZ,
+        Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf <;> simp [Complex.I_sq]
+  dsimp only
+  rw [hG, hG]
+  simp only [smul_mul_assoc, mul_smul_comm, smul_smul]
+  rw [mul_comm (D .advanced)⁻¹ (D .retarded)⁻¹, ← smul_sub, hN, smul_smul]
+
+private theorem fourierVertex_reflectedGreen
+    (side : SpectralSide) (v m E η W hbar pMax p θ : ℝ) :
+    let G := fun φ : ℝ => finiteCutoffContinuumBornDysonGreenMatrix side v m
+      (p * Real.cos φ) (p * Real.sin φ) E η W hbar pMax
+    G (2 * Real.pi - θ) = (G θ).transpose := by
+  dsimp only
+  rw [finiteCutoffContinuumBornDysonGreenMatrix_polar_eq,
+    finiteCutoffContinuumBornDysonGreenMatrix_polar_eq]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [polarPauliMatrix, pauliX, pauliY, pauliZ, Real.sin_two_pi_sub, Real.cos_two_pi_sub]
+
+/-- Reversing the two Green legs of a massive-Dirac current requires transposing the vertex
+and the result, and reflecting the separation in the x axis. This is a transpose, **not**
+an adjoint: the phase stays positive and a complex dressing factor is not conjugated.
+There is no regulator limit, on-shell replacement, or discarded transverse harmonic. -/
+theorem finiteCutoffContinuumBornDysonFourierVertex_opposite
+    (side : SpectralSide) (V : Matrix2) (v m E η W hbar pMax : ℝ) (r : Fin 2 → ℝ) :
+    finiteCutoffContinuumBornDysonFourierVertex side.opposite V v m E η W hbar pMax r =
+      (finiteCutoffContinuumBornDysonFourierVertex side V.transpose v m E η W hbar pMax
+        ![r 0, -r 1]).transpose := by
+  let G (s : SpectralSide) (p θ : ℝ) := finiteCutoffContinuumBornDysonGreenMatrix s v m
+    (p * Real.cos θ) (p * Real.sin θ) E η W hbar pMax
+  have hG (s : SpectralSide) (p θ : ℝ) :
+      G s p (2 * Real.pi - θ) = (G s p θ).transpose :=
+    fourierVertex_reflectedGreen s v m E η W hbar pMax p θ
+  have hd (p θ : ℝ) :
+      dotProduct (polarPoint2D p (2 * Real.pi - θ)) ![r 0, -r 1] =
+        dotProduct (polarPoint2D p θ) r := by
+    simp [dotProduct, Fin.sum_univ_two, polarPoint2D, Real.cos_two_pi_sub, Real.sin_two_pi_sub]
+  ext i j
+  change finiteCutoffMomentumPolarInverseFourier hbar pMax
+    (fun p θ => (G side.opposite p θ * V * G side.opposite.opposite p θ) i j) r =
+    finiteCutoffMomentumPolarInverseFourier hbar pMax
+      (fun p θ => (G side p θ * V.transpose * G side.opposite p θ) j i) ![r 0, -r 1]
+  unfold finiteCutoffMomentumPolarInverseFourier
+  apply congrArg (((momentumMeasurePrefactor hbar : ℝ) : ℂ) * ·)
+  apply intervalIntegral.integral_congr
+  intro p _
+  let f θ := ((p : ℂ) * Complex.exp (Complex.I *
+    ((dotProduct (polarPoint2D p θ) ![r 0, -r 1] / hbar : ℝ) : ℂ))) *
+    (G side p θ * V.transpose * G side.opposite p θ) j i
+  have hf : (∫ θ in (0 : ℝ)..(2 * Real.pi), f (2 * Real.pi - θ)) =
+      ∫ θ in (0 : ℝ)..(2 * Real.pi), f θ := by
+    simpa using (intervalIntegral.integral_comp_sub_left (f := f)
+      (a := (0 : ℝ)) (b := 2 * Real.pi) (2 * Real.pi))
+  refine Eq.trans ?_ hf
+  apply intervalIntegral.integral_congr
+  intro θ _
+  dsimp only [f]
+  rw [hd, hG, hG, ← Matrix.transpose_mul, ← Matrix.transpose_mul]
+  simp [Matrix.mul_assoc]
+
 /-- Source-indexed finite-cutoff finite-`η` Gaussian-crossed real-space current block.
 
 This is the regularized massive-Dirac realization of the `J_r` object entering the crossed trace
@@ -190,20 +304,10 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentB
     (source : Fin 2)
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
     (r : Fin 2 → ℝ) : Matrix2 :=
-  let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
-    v m probeEnergy broadening disorderStrength hbar pMax
-  let vertex : Matrix2 := factor • inPlanePauli source
-  fun i j =>
-    finiteCutoffMomentumPolarInverseFourier hbar pMax
-      (fun p θ =>
-        (finiteCutoffContinuumBornDysonGreenMatrix
-            .advanced v m (p * Real.cos θ) (p * Real.sin θ)
-            probeEnergy broadening disorderStrength hbar pMax *
-          vertex *
-          finiteCutoffContinuumBornDysonGreenMatrix
-            .retarded v m (p * Real.cos θ) (p * Real.sin θ)
-            probeEnergy broadening disorderStrength hbar pMax) i j)
-      r
+  finiteCutoffContinuumBornDysonFourierVertex .advanced
+    (finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
+      v m probeEnergy broadening disorderStrength hbar pMax • inPlanePauli source)
+    v m probeEnergy broadening disorderStrength hbar pMax r
 
 /-- One-dimensional radial-kernel representation of the Gaussian crossed current block on the
 positive real-space radial axis. Only the zeroth, first-cosine, and second-cosine channels survive. -/
@@ -736,6 +840,55 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
         source v m probeEnergy broadening disorderStrength hbar pMax)
     r
 
+
+private theorem crossedTrace_right_defect {R : Type*} [Neg R] (d : GaussianCrossedDiagram)
+    (G A : R → Matrix2) (J : Fin 2 → R → Matrix2) (Y Z : R → Matrix2) (r : R)
+    (hY : ∀ ρ, Y ρ = Z ρ) :
+    gaussianCrossedTraceKernel d G A (fun s ρ => if s = 0 then J 0 ρ else Y ρ) r =
+      gaussianCrossedTraceKernel d G A J r +
+        gaussianCrossedTraceKernel d G A
+          (fun s ρ => if s = 0 then J 0 ρ else Z ρ - J 1 ρ) r := by
+  cases d <;> simp [gaussianCrossedTraceKernel, hY, Matrix.mul_sub, Matrix.sub_mul, Matrix.trace_sub]
+  abel
+
+/-- Exact finite-cutoff comparison of the mixed ordered bubble with the published X/Ψ
+kernel. Both vertices here are scaled by the *same diagonal factor* to isolate orientation
+from dressing: `FourierVertex_smul` recovers the corresponding factors on bare blocks.
+Only the second leg changes. Its defect is a **signed reflected transpose minus the
+original current**, inside the trace and, for Ψ, also inside its conjugate. Ado et al.,
+[Eqs. (13)–(14)](https://arxiv.org/pdf/1504.03658#page=4), use the same AR current and
+justify diagonal dressing at leading weak disorder. This is not an equality of the bare
+quartic coefficient and a resummed weak-disorder conductivity. -/
+theorem gaussianCrossed_mixedOrientation_eq_ado_add_defect
+    (diagram : GaussianCrossedDiagram) (v m E η W hbar pMax : ℝ) (r : Fin 2 → ℝ) :
+    let G := fun s => finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E η W hbar pMax
+    let F := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E η W hbar pMax
+    let J := fun s => finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock
+      s v m E η W hbar pMax
+    gaussianCrossedTraceKernel diagram (G .retarded) (G .advanced)
+        (fun s ρ => if s = 0 then J 0 ρ else
+          finiteCutoffContinuumBornDysonFourierVertex .retarded (F • inPlanePauli 1)
+            v m E η W hbar pMax ρ) r =
+      finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel diagram v m E η W hbar pMax r +
+        gaussianCrossedTraceKernel diagram (G .retarded) (G .advanced)
+          (fun s ρ => if s = 0 then J 0 ρ else -(J 1 ![ρ 0, -ρ 1]).transpose - J 1 ρ) r := by
+  dsimp only
+  let F := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E η W hbar pMax
+  let J := fun s => finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock
+    s v m E η W hbar pMax
+  have hσ : (inPlanePauli 1).transpose = -inPlanePauli 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [inPlanePauli, inPlanePauliAxis, pauliBasis, pauliY]
+  have hV : (F • inPlanePauli 1).transpose = (-1 : ℂ) • (F • inPlanePauli 1) := by
+    simp [Matrix.transpose_smul, hσ]
+  have hY (ρ : Fin 2 → ℝ) :
+      finiteCutoffContinuumBornDysonFourierVertex .retarded (F • inPlanePauli 1)
+        v m E η W hbar pMax ρ = -(J 1 ![ρ 0, -ρ 1]).transpose := by
+    rw [show SpectralSide.retarded = SpectralSide.advanced.opposite by rfl,
+      finiteCutoffContinuumBornDysonFourierVertex_opposite, hV,
+      finiteCutoffContinuumBornDysonFourierVertex_smul]
+    simp [J, finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock, F]
+  exact crossedTrace_right_defect diagram _ _ J _ _ r hY
 
 /-- In the finite-broadening finite-cutoff regime, the radial Gaussian-crossed current scalar
 coefficient is the momentum-measure prefactor times the integral of its explicit pointwise
