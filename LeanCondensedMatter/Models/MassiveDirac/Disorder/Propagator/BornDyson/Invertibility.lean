@@ -3,6 +3,7 @@ import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.Denominator
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.DysonShift
+import Mathlib.Topology.Instances.Matrix
 import Mathlib.Algebra.Field.Basic
 import Mathlib.Analysis.Normed.Operator.Banach
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
@@ -188,6 +189,33 @@ theorem finiteCutoffContinuumBornDysonRACenterDifference_ne_zero_of_re_pos
   apply him
   apply Complex.conj_eq_iff_im.mp
   exact hstar.trans (sub_eq_zero.mp hgap)
+
+/-- The regulated finite-cutoff Born–Dyson Green matrix is continuous in Cartesian momentum. -/
+theorem continuous_finiteCutoffContinuumBornDysonGreenMatrix
+    (side : SpectralSide) (v m μ η g hbar pMax : ℝ)
+    (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) :
+    Continuous (fun p : Fin 2 → ℝ =>
+      finiteCutoffContinuumBornDysonGreenMatrix side v m (p 0) (p 1) μ η g hbar pMax) := by
+  let D (p : Fin 2 → ℝ) :=
+    finiteCutoffContinuumBornDysonDenominator side v m (p 0) (p 1) μ η g hbar pMax
+  have hd : Continuous D := by
+    unfold D finiteCutoffContinuumBornDysonDenominator
+    fun_prop
+  have hi : Continuous (fun p => (D p)⁻¹) :=
+    hd.inv₀ fun p => finiteCutoffContinuumBornDysonDenominator_ne_zero
+      side v m (p 0) (p 1) μ η g hbar pMax hη hg hpMax
+  have hx : Continuous (fun p : Fin 2 → ℝ => ((v * p 0 : ℝ) : ℂ)) :=
+    Complex.continuous_ofReal.comp (continuous_const.mul (continuous_apply 0))
+  have hy : Continuous (fun p : Fin 2 → ℝ => ((v * p 1 : ℝ) : ℂ)) :=
+    Complex.continuous_ofReal.comp (continuous_const.mul (continuous_apply 1))
+  apply continuous_matrix
+  intro i j
+  simp only [finiteCutoffContinuumBornDysonGreenMatrix, finiteCutoffContinuumBornDysonScalarCoefficient,
+    finiteCutoffContinuumBornDysonPauliCoefficient, InternalSpace.pauliAxisComponent,
+    Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+  exact (((hi.mul continuous_const).mul continuous_const).add
+    ((hi.mul hx).mul continuous_const) |>.add
+    ((hi.mul hy).mul continuous_const)).add ((hi.mul continuous_const).mul continuous_const)
 
 end
 
