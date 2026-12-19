@@ -3,23 +3,37 @@ Copyright (c) 2026 Naoki Yano. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naoki Yano
 -/
-import LeanCondensedMatter.Crystal.AtomicConfiguration
+import Mathlib.Data.Set.Basic
 import Mathlib.Algebra.Pointwise.Stabilizer
 import Mathlib.Topology.MetricSpace.Isometry
 
 /-!
-# Symmetries of atomic configurations
+# Atomic configurations and their symmetries
 
-This file derives the full species-preserving geometric symmetry group of an atomic
-configuration. A symmetry is not stored in the primitive configuration: it is an ambient
-isometry that preserves the set of sites of every species.
+A configuration stores only occupied sites and a label at each site. Compare the separation
+of atomic centers and physical attributes in [Anosova, Kurlin and Senechal, §2, Definition 4](https://journals.iucr.org/m/issues/2024/04/00/gq5017/).
+Unlike their periodic crystals, the primitive data here require neither a metric nor a lattice
+or motif. A geometric symmetry is an ambient isometry preserving each species-resolved site set.
+Uniform separation and local finiteness are separate properties.
 -/
 
 namespace LeanCondensedMatter.Crystal
 
+/-- A labeled set of occupied points in an ambient space `E`.
+
+No discreteness or periodicity hypothesis is bundled into the data. -/
+structure AtomicConfiguration (E : Type*) (Species : Type*) where
+  /-- The occupied points of the configuration. -/
+  occupied : Set E
+  /-- The species label attached to each occupied point. -/
+  species : occupied → Species
+
 namespace AtomicConfiguration
 
 variable {E Species : Type*}
+
+/-- The subtype of sites occupied by a configuration. -/
+abbrev Site (X : AtomicConfiguration E Species) := X.occupied
 
 /-- The ambient points occupied by atoms of species `s`. -/
 def sitesOfSpecies (X : AtomicConfiguration E Species) (s : Species) : Set E :=

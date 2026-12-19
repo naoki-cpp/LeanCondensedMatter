@@ -1221,6 +1221,9 @@ The sources below identify mathematical results, physical modeling choices and n
 
 ### Crystallography, lattice models and magnetism
 
+- **O. Anosova, V. Kurlin, and M. Senechal.** [The importance of definitions in crystallography](https://journals.iucr.org/m/issues/2024/04/00/gq5017/). *IUCrJ* **11**, 453–463 (2024), §2, Definition 4.
+  - **Scope:** The paper distinguishes an ideal periodic set of atomic centers from the same geometry with atomic attributes. The repository's primitive `AtomicConfiguration` retains site labels without presupposing periodicity, and its geometric symmetries preserve the labels.
+
 - [From symmetry operations to dimensional restrictions: a mathematical formalization of unit-cell constraints for the seven crystal systems in crystallography](https://journals.iucr.org/j/issues/2026/01/00/dv5028/). *Journal of Applied Crystallography* (2026).
   - **Basis and significance:** Metric invariance AᵀGA=G expresses preservation of lengths and angles in lattice coordinates and motivates cell constraints.
   - **Scope and assumptions:** An invariant metric alone does not classify space groups; integrality and dimension matter.
