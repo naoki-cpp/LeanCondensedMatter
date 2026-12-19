@@ -322,6 +322,13 @@ theorem nonrealResolvent_mem_domain
     nonrealResolvent A hA z hz y ∈ A.domain :=
   (nonrealShiftInverseDomain A hA z hz y).property
 
+/-- The resolvent characterizes solutions of the shifted equation on the operator domain. -/
+theorem shift_apply_eq_iff_eq_nonrealResolvent
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0)
+    (x : A.domain) (y : H) :
+    z • (x : H) - A x = y ↔ (x : H) = nonrealResolvent A hA z hz y :=
+  (nonrealShiftLinearEquiv A hA z hz).eq_symm_apply.symm.trans Subtype.val_inj.symm
+
 /-- The bounded resolvent is a right inverse of the nonreal shift. -/
 theorem smul_sub_apply_nonrealResolvent
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (y : H) :
@@ -335,7 +342,7 @@ theorem nonrealResolvent_shift_apply
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0)
     (x : A.domain) :
     nonrealResolvent A hA z hz (z • (x : H) - A x) = (x : H) := by
-  exact congrArg Subtype.val ((nonrealShiftLinearEquiv A hA z hz).symm_apply_apply x)
+  exact ((shift_apply_eq_iff_eq_nonrealResolvent A hA z hz x _).mp rfl).symm
 
 /-- A bounded realization agreeing with a self-adjoint operator on its dense domain is
 self-adjoint; this is not an independent assumption on the bounded operator. -/
