@@ -338,11 +338,12 @@ theorem tendstoUniformly_weightedCrossedDressingError (d : GaussianCrossedDiagra
   have hU (r : Fin 2 → ℝ) (j k : Fin 2) : ‖(q.1 : ℂ) * U q 0 r j k‖ ≤ a + b := by
     have h := (hδ 0 r j k)
     have hb0 : 0 ≤ b := (norm_nonneg _).trans h
+    have hδ' : ‖(q.1 : ℂ) * (U q 0 r j k - D q 0 r j k)‖ ≤ b := by
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hW.1]
+      exact (mul_le_mul_of_nonneg_left h hW.1.le).trans (mul_le_of_le_one_left hb0 h1W.le)
     rw [← sub_add_cancel (U q 0 r j k) (D q 0 r j k), mul_add]
-    apply (norm_add_le _ _).trans
-    rw [add_comm, norm_mul (q.1 : ℂ), Complex.norm_real, Real.norm_eq_abs, abs_of_pos hW.1]
-    exact add_le_add ((h0 r j k).trans (le_max_left _ _))
-      ((mul_le_mul_of_nonneg_left h hW.1.le).trans (mul_le_of_le_one_left hb0 h1W.le))
+    exact ((norm_add_le _ _).trans
+      (add_le_add hδ' ((h0 r j k).trans (le_max_left _ _)))).trans_eq (add_comm b a)
   intro r
   rw [dist_comm, dist_zero_right]
   have eU : U q = ![U q 0, U q 1] := by funext i; fin_cases i <;> rfl
