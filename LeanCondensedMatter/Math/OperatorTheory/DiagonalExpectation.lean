@@ -73,6 +73,15 @@ theorem coe_diagonalExpectationValue_right
       coe_diagonalExpectationValue T hT x
     _ = inner ℂ x (T x) := hsym x x
 
+/-- The lossless diagonal expectation in a unit eigenvector is its eigenvalue. -/
+theorem diagonalExpectationValue_of_apply_eq_smul
+    {T : H →L[ℂ] H} (hT : IsSelfAdjoint T) {x : H} {a : ℝ}
+    (hTx : T x = (a : ℂ) • x) (hx : ‖x‖ = 1) :
+    diagonalExpectationValue T hT x = a := by
+  apply Complex.ofReal_injective
+  rw [coe_diagonalExpectationValue_right, hTx, inner_smul_right, inner_self_eq_norm_sq_to_K, hx]
+  simp
+
 /-- The lossless diagonal expectation of the zero operator vanishes. -/
 theorem diagonalExpectationValue_zero
     (h0 : IsSelfAdjoint (0 : H →L[ℂ] H)) (x : H) :

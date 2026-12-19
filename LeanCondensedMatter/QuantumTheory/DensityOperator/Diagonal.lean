@@ -69,12 +69,7 @@ theorem DensityOperator.hasSum_real_expectation_common_eigenbasis (ρ : DensityO
       (Complex.selfAdjointEquiv ⟨ρ.expectation A.1,
         ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩) := by
   refine HasSum.congr_fun (ρ.hasSum_real_expectation_diagonal A b w hρ) fun i => ?_
-  have hdiag : diagonalExpectationValue A.1 A.2 (b i) = E i := by
-    apply Complex.ofReal_injective
-    rw [coe_diagonalExpectationValue_right, hE i, inner_smul_right,
-      inner_self_eq_norm_sq_to_K, b.orthonormal.1 i]
-    simp
-  rw [hdiag]
+  rw [diagonalExpectationValue_of_apply_eq_smul A.2 (hE i) (b.orthonormal.1 i)]
 
 /-- The normalized diagonal density operator acts by its normalized weight. -/
 theorem diagonalDensityOperator_apply_basis (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
