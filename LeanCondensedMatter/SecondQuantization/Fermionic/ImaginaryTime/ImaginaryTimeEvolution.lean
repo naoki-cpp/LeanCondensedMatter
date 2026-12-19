@@ -22,16 +22,10 @@ namespace Fermionic
 
 variable {Mode : Type*} [LinearOrder Mode]
 
-/-- **The imaginary-time evolution operator `e^{τH₀}` for the free Hamiltonian**: the algebraic,
-basis-diagonal realization from `Common.diagonalEvolution`, specialized to `fermionEnergy`. -/
-noncomputable def imaginaryTimeEvolveFree (ε : Mode → ℝ) (τ : ℝ) :
-    OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  Common.diagonalEvolution (fermionEnergy ε) τ
-
 /-! ## Algebraic Heisenberg-type evolution of a general operator -/
 
 /-- **The algebraic imaginary-time conjugation of an operator `A` under the free diagonal
-evolution**: notation `A(τ) := e^{τH₀} A e^{-τH₀}` for the two basis-diagonal realizations above.
+evolution**: notation `A(τ) := e^{τH₀} A e^{-τH₀}` for the common basis-diagonal evolution at times `τ` and `-τ`.
 It is well-defined for *any* algebraic linear map `A`, but this file does not construct analytic
 operators or a completed Hilbert-space conjugation. -/
 noncomputable def imaginaryTimeEvolve (ε : Mode → ℝ) (τ : ℝ)

@@ -92,15 +92,13 @@ theorem FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain
     FreeThermalField.orderedProduct fields ∈ grandCanonicalGibbsDomain ε β μ := by
   let ξ : Mode → ℝ := fun i => ε i - μ
   change Summable (fun n : Occupation Mode =>
-    Common.matrixCoeff ((imaginaryTimeEvolveFree ξ (-β)).comp
+    Common.matrixCoeff ((Common.diagonalEvolution (freeEigenvalue ξ) (-β)).comp
       (FreeThermalField.orderedProduct fields)) n n)
   have hmajorant := summable_shiftedParticleNumberPow_boltzmannWeight
     ξ β hs fields.length fields.length
   apply hmajorant.of_norm_bounded
   intro n
-  rw [show imaginaryTimeEvolveFree ξ (-β) =
-      Common.diagonalEvolution (freeEigenvalue ξ) (-β) by rfl,
-    ← Module.End.mul_eq_comp, Common.matrixCoeff_diagonalEvolution_comp, norm_mul, Complex.norm_exp]
+  rw [← Module.End.mul_eq_comp, Common.matrixCoeff_diagonalEvolution_comp, norm_mul, Complex.norm_exp]
   change boltzmannWeight ξ β n *
       ‖Common.matrixCoeff (FreeThermalField.orderedProduct fields) n n‖ ≤ _
   rw [mul_comm]

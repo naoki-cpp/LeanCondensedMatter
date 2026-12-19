@@ -40,13 +40,13 @@ theorem FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate
     grandCanonicalGibbsExpectation ε β μ (C.operator.comp A) =
       C.kmsFactor (fun i => ε i - μ) β * grandCanonicalGibbsExpectation ε β μ (A.comp C.operator) := by
   let ξ : Mode → ℝ := fun i => ε i - μ
-  let W := imaginaryTimeEvolveFree ξ (-β)
+  let W := Common.diagonalEvolution (freeEigenvalue ξ) (-β)
   have hs : Finsupp.CarriesShift (freeEigenvalue ξ) C.operator (C.energyShift ξ) := by
     cases C with
     | annihilation i => exact carriesEnergyShift_annihilate ξ i
     | creation i => exact carriesEnergyShift_create ξ i
   have hmove : W.comp C.operator = C.kmsFactor ξ β • C.operator.comp W := by
-    simpa only [W, imaginaryTimeEvolveFree, Module.End.mul_eq_comp, FieldLabel.kmsFactor,
+    simpa only [W, Module.End.mul_eq_comp, FieldLabel.kmsFactor,
       neg_mul, Complex.ofReal_mul, Complex.ofReal_neg] using
       Common.diagonalEvolution_comp_of_carriesShift (freeEigenvalue ξ) (C.energyShift ξ) (-β)
         C.operator hs
