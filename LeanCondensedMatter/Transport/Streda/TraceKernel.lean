@@ -105,19 +105,18 @@ theorem regularizedBastinTraceIntegrand_neg_broadening
 /-- Conventional Smrčka–Středa II trace kernel at fixed broadening, with the common
 `ℏ/(2π)` prefactor omitted. The current order follows the second integral of
 Crépieux–Bruno, arXiv:cond-mat/0101376, Eq. (A10), with `R′ = -R²`, `A′ = -A²`.
-It yields the residual of Bonbien–Manchon (arXiv:2005.04678v1), Eqs. (5)–(6);
-their printed Eq. (7) interchanges the two currents in the advanced terms.
-Conventional II is not the overlap-free sea contribution. -/
+Cyclically rotating each differentiated trace gives the retarded minus advanced
+difference of the same vertex-antisymmetric trace. This is the residual of
+Bonbien–Manchon, Eqs. (5)–(6), not the overlap-free sea; their printed Eq. (7)
+interchanges the vertices in the advanced terms. -/
 noncomputable def regularizedStredaIITraceKernel
     (hamiltonian current₁ current₂ : H →L[ℂ] H)
     (energy broadening : ℝ) : ℂ :=
   let R := retardedResolvent hamiltonian energy broadening
   let A := advancedResolvent hamiltonian energy broadening
-  (1 / 2 : ℂ) *
-    (finiteDimensionalOperatorTrace (H := H) (current₁ * R ^ 2 * current₂ * R) -
-      finiteDimensionalOperatorTrace (H := H) (current₁ * R * current₂ * R ^ 2) +
-      finiteDimensionalOperatorTrace (H := H) (current₁ * A * current₂ * A ^ 2) -
-      finiteDimensionalOperatorTrace (H := H) (current₁ * A ^ 2 * current₂ * A))
+  let sided (G : H →L[ℂ] H) :=
+    finiteDimensionalOperatorTrace ((current₁ * G ^ 2 * current₂ - current₂ * G ^ 2 * current₁) * G)
+  (sided R - sided A) / 2
 
 private theorem trace_rotate (P Q U V : H →L[ℂ] H) :
     finiteDimensionalOperatorTrace (P * Q * U * V) =
@@ -143,7 +142,7 @@ theorem regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII
     sub_mul, mul_sub, mul_neg, neg_mul,
     map_sub, map_add, map_neg, map_smul, smul_eq_mul]
   rw [trace_rotate current₂ (A ^ 2) current₁ R, trace_rotate current₂ A current₁ (R ^ 2),
-    trace_rotate current₂ (A ^ 2) current₁ A, trace_rotate current₂ A current₁ (A ^ 2)]
+    trace_rotate current₁ R current₂ (R ^ 2), trace_rotate current₂ A current₁ (A ^ 2)]
   ring
 
 /-- The conventional II trace kernel is antisymmetric in its current vertices. -/
@@ -152,11 +151,7 @@ theorem regularizedStredaIITraceKernel_swap
     (energy broadening : ℝ) :
     regularizedStredaIITraceKernel hamiltonian current₁ current₂ energy broadening =
       -regularizedStredaIITraceKernel hamiltonian current₂ current₁ energy broadening := by
-  let R : H →L[ℂ] H := retardedResolvent hamiltonian energy broadening
-  let A : H →L[ℂ] H := advancedResolvent hamiltonian energy broadening
-  dsimp only [regularizedStredaIITraceKernel]
-  rw [trace_rotate current₁ (R ^ 2) current₂ R, trace_rotate current₁ R current₂ (R ^ 2),
-    trace_rotate current₁ A current₂ (A ^ 2), trace_rotate current₁ (A ^ 2) current₂ A]
+  simp only [regularizedStredaIITraceKernel, sub_mul, map_sub]
   ring
 
 /-- Exchanging current vertices selects the sum of the two middle factors:
