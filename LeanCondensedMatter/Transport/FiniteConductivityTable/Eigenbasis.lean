@@ -74,8 +74,9 @@ theorem displacementConductivity_eq
         system.hbar expectation D B ω η / (volume.volume : ℂ) := by
   rw [ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement
     system expectation hstationary D B ω η hη,
-    sub_eq_add_neg, add_comm (Complex.I * (ω : ℂ)), ← adiabaticElectricFieldFactor]
-  exact finiteVolumeConductivityFromVectorPotential_neg_factor volume ω η (Or.inr hη.ne') _
+    sub_eq_add_neg, add_comm (Complex.I * (ω : ℂ)), ← adiabaticElectricFieldFactor,
+    neg_mul, neg_mul_eq_mul_neg, finiteVolumeConductivityFromVectorPotential,
+    finiteVolumeConductivityNormalization_cancel_factor volume ω η (Or.inr hη.ne')]
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 

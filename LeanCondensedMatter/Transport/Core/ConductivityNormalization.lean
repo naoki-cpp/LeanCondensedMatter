@@ -65,19 +65,15 @@ noncomputable def finiteVolumeConductivityFromVectorPotential
     (volume : PositiveVolume) (ω η : ℝ) (response : ℂ) : ℂ :=
   response * finiteVolumeConductivityNormalization volume ω η
 
-/-- If a response carries minus the electric-field conversion factor, that
-factor cancels exactly, leaving the signed intensive susceptibility.
-In particular this is the normalization of a displacement-derivative
-response at nonzero complex driving rate. -/
-theorem finiteVolumeConductivityFromVectorPotential_neg_factor
-    (volume : PositiveVolume) (ω η : ℝ) (hrate : ω ≠ 0 ∨ η ≠ 0)
-    (χ : ℂ) :
-    finiteVolumeConductivityFromVectorPotential volume ω η
-      (-adiabaticElectricFieldFactor ω η * χ) =
-        -χ / (volume.volume : ℂ) := by
+/-- A response carrying the electric-field factor reduces to its coefficient per volume.
+The conversion must be nonsingular; signs belong to the supplied coefficient. -/
+theorem finiteVolumeConductivityNormalization_cancel_factor
+    (volume : PositiveVolume) (ω η : ℝ) (hrate : ω ≠ 0 ∨ η ≠ 0) (response : ℂ) :
+    (adiabaticElectricFieldFactor ω η * response) *
+      finiteVolumeConductivityNormalization volume ω η = response / (volume.volume : ℂ) := by
   have hz := mt (adiabaticElectricFieldFactor_eq_zero_iff ω η).mp (not_and_or.mpr hrate)
-  rw [finiteVolumeConductivityFromVectorPotential, finiteVolumeConductivityNormalization,
-    ← div_eq_mul_inv, mul_comm _ χ, ← neg_mul_eq_mul_neg, ← neg_mul, mul_div_mul_right _ _ hz]
+  rw [finiteVolumeConductivityNormalization, ← div_eq_mul_inv,
+    mul_comm (adiabaticElectricFieldFactor ω η), mul_div_mul_right _ _ hz]
 
 end Transport
 end QuantumTheory
