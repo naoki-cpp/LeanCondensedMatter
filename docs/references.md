@@ -344,6 +344,10 @@ Annotated reference list. One entry per source: full citation, what it is used f
   - **Scope and assumptions:** The network estimates use approximate configuration averages.
     Neither their numerical values nor a microscopic hopping mechanism follow from the log ratio.
 
+- **M. V. Berry.** [Quantal phase factors accompanying adiabatic changes](https://doi.org/10.1098/rspa.1984.0023). *Proc. R. Soc. Lond. A* **392**, 45–57 (1984).
+  - **Project use:** [p. 47, Eqs. (8)–(10)](https://www.physics.mcgill.ca/~keshav/551/berryphase2.pdf#page=4) relate derivatives of a nondegenerate eigenstate to off-diagonal Hamiltonian derivatives. The phase is the *negative* flux of Berry's field; reversing the order of the matrix elements conjugates the numerator.
+  - **Scope:** The project's pointwise curvature formula uses a finite complete eigenbasis and gaps to the selected band. It does not prove adiabatic evolution or extend the single-band denominator across a degeneracy.
+
 - **Di Xiao, Ming-Che Chang, and Qian Niu.** “Berry Phase Effects on Electronic Properties.”
   *Reviews of Modern Physics* **82**(3), 1959–2007 (2010). DOI:
   [10.1103/RevModPhys.82.1959](https://doi.org/10.1103/RevModPhys.82.1959).
@@ -511,6 +515,10 @@ Annotated reference list. One entry per source: full citation, what it is used f
   - **R025–R027 interpretation:** [`diagonalDet`](roadmaps/fredholm-determinant.md)
     at summable diagonal coefficients is the product at `z=1`. Neither it nor a
     finite matrix determinant constructs this analytic function for a general kernel.
+
+- **J. Ibañez-Azpiroz, F. de Juan, and I. Souza.** [Assessing the role of interatomic position matrix elements in tight-binding calculations of optical properties](https://doi.org/10.21468/SciPostPhys.12.2.070). *SciPost Phys.* **12**, 070 (2022).
+  - **Project use:** [Eqs. (2)–(3)](https://arxiv.org/pdf/1910.06172v4#page=2) distinguish the on-site position from the full Wannier position matrix. The diagonal site operator in `SiteGeometry` keeps only the former.
+  - **Scope:** Dropping the remaining position matrix elements is an approximation, not a change of basis that preserves every optical response.
 
 - **G. Panati, H. Spohn, and S. Teufel.** “Effective Dynamics for Bloch Electrons: Peierls
   Substitution and Beyond.” *Communications in Mathematical Physics* **242**, 547–578 (2003).
@@ -789,6 +797,18 @@ The sources below identify mathematical results, physical modeling choices and n
     channel equations assume an axial trial self-energy; they establish neither a solution
     nor a Hall response.
 
+- **G. F. Torres del Castillo and I. Rubalcava García.** [Transfer matrices for piecewise constant potentials](https://arxiv.org/abs/0706.1036). *Rev. Mex. Fís. E* **52**, 172 (2006).
+  - **Project use:** [Eqs. (12)–(13)](https://arxiv.org/pdf/0706.1036#page=5) propagate the wave function and its derivative right to left. Inverting their matrix gives the left-to-right convention of `KronigPenney.regionTransfer`; at zero wave number the upper-right entry is the positive segment width.
+  - **Scope:** This is a single constant segment; periodic matching and the band condition are separate steps.
+
+- **B. K. Nikolić and L. P. Zârbo.** [Extrinsically vs. intrinsically driven spin Hall effect in disordered mesoscopic multiterminal bars](https://doi.org/10.1209/0295-5075/77/47004). *EPL* **77**, 47004 (2007).
+  - **Project use:** [Eq. (5)](https://arxiv.org/pdf/cond-mat/0603595#page=3) fixes the two square-lattice nearest-neighbor Rashba hopping matrices. Its spin-orbit hopping is α/(2a); with the project's velocity parameter this is ℏα_R/(2a).
+  - **Scope:** This comparison fixes bond and unit conventions, not a continuum equivalence for arbitrary site geometries or a proof of the paper's disordered transport response.
+
+- **E. I. Rashba.** [Spin currents in thermodynamic equilibrium: The challenge of discerning transport currents](https://doi.org/10.1103/PhysRevB.68.241315). *Phys. Rev. B* **68**, 241315(R) (2003).
+  - **Project use:** [Eqs. (1), (3), (6)](https://arxiv.org/pdf/cond-mat/0311110#page=1) specify the wave-vector Hamiltonian, velocity and symmetrized Pauli-current tensor. The project's conventional spin current instead uses the spin operator ℏₛσ/2.
+  - **Scope:** This does not identify an equilibrium Pauli-current expectation with transported spin or with a conserved spin-displacement current.
+
 - **Marsiglio and Pavelich.** [The tight-binding formulation of the Kronig-Penney model](https://doi.org/10.1038/s41598-017-17223-2).
   - **Basis and significance:** The square-barrier relation continues κ→ik above the barrier, converting hyperbolic terms to trigonometric terms and fixing the coefficient sign.
   - **Scope and assumptions:** At κ=0 a limiting or separate formula is necessary; division by zero wave number is invalid.
@@ -810,6 +830,10 @@ The sources below identify mathematical results, physical modeling choices and n
 - **Eduard Johan van Dongen.** [On the theory of one-dimensional spin 1/2 systems](https://www.ilorentz.org/IL-publications/dissertations/sources/vanDongen_1976.pdf#page=53). PhD thesis, [Leiden University](https://ilorentz.org/history/proefschriften/Leiden_recent_theses.html) (1976).
   - **Basis and significance:** Chapter I, Eq. (3.15) uses the upper-triangular two-field contractions, without an endpoint-symmetry hypothesis. Eqs. (8.10)–(8.12) contract the first fermionic operator with a later partner. A partner at position `j + 2` in the one-based list passes `j` intervening operators, giving `(−1)^j` without reordering the remaining slots.
   - **Scope and assumptions:** The combinatorial proof assumes the first-pair recurrence and that the remaining list is admissible after deletion. It does not establish Wick factorization for arbitrary interacting thermal states.
+
+- **V. E. Tarasov.** [Fractional Heisenberg Equation](https://doi.org/10.1016/j.physleta.2008.01.037). *Phys. Lett. A* **372**, 2984–2988 (2008).
+  - **Project use:** [§2, Eq. (1)](https://arxiv.org/pdf/0804.0586#page=3) gives the ordinary generator as `−L_H A = (i/ℏ)[H,A]`, fixing the sign in `QuantumTheory.ConservationLaw`.
+  - **Scope:** Only the integer-order generator convention is used, not a fractional power of the derivation or a result on domains of unbounded operators.
 
 - **Nachtergaele, Sims and Young.** [Quasi-Locality Bounds for Quantum Lattice Systems. Part I. Lieb-Robinson Bounds, Quasi-Local Maps, and Spectral Flow Automorphisms](https://doi.org/10.1063/1.5095769). [arXiv:1810.02428](https://arxiv.org/abs/1810.02428).
   - **Basis and significance:** Eqs. (2.12)–(2.13), (2.39)–(2.40) put later interactions on the left. Proposition 2.2(v) gives unitary evolution for self-adjoint generators on the interval; Eq. (2.51) gives the coupling derivative.
@@ -973,9 +997,21 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Chapter II gives labelled SET constructions including the empty component set, with generating series exp(C). The formal logarithm extracts connected objects.
   - **Scope and assumptions:** Connected objects must have positive size to define the normalized formal logarithm/exponential.
 
+- **F. Huber.** [Positive maps and trace polynomials from the symmetric group](https://doi.org/10.1063/5.0028856). *J. Math. Phys.* **62**, 022203 (2021).
+  - **Project use:** The full trace in [Eq. (30), following Corollary 3](https://arxiv.org/pdf/2002.12887v2#page=9), factors over permutation cycles. For one cycle and identical matrix factors it is a trace of a matrix power, as in the assignment-summed cycle kernel.
+  - **Scope:** Physical indices in the sum may repeat. Counting the distinct full cycles on the abstract labels is a separate combinatorial factor.
+
+- **S. Mano.** [Partition structure and the A-hypergeometric distribution associated with the rational normal curve](https://doi.org/10.1214/17-EJS1361). *Electron. J. Stat.* **11**, 4452–4487 (2017).
+  - **Project use:** [Proposition 2.3](https://arxiv.org/pdf/1607.03569v4#page=4) gives the partial Bell recurrence: joining a distinguished label to `i` others contributes the block weight indexed by `i + 1`.
+  - **Scope:** The project's partition decomposition is finite counting. It requires neither a probability distribution on partitions nor the paper's sampling theory.
+
 - **T. Kyle Petersen and Bridget Eileen Tenner.** [The depth of a permutation](https://arxiv.org/abs/1202.4765). *Journal of Combinatorics* **6** (2015).
   - **Basis and significance:** Section 3, p. 155, identifies transposition reflection length with n minus the number of cycles, including singleton fixed points.
   - **Scope and assumptions:** Reflection length differs from adjacent-transposition inversion length and permutation depth.
+
+- **A. Bonfiglioli and J. Katriel.** [Generating q-Commutator Identities and the q-BCH Formula](https://doi.org/10.1155/2016/9598409). *Adv. Math. Phys.* **2016**, 9598409 (2016).
+  - **Project use:** The definition preceding Eq. (4), restated in Eq. (17), uses the order `ab − qba` in the `QCommutator` module.
+  - **Scope:** The project's finite product-exchange identities are algebraic. They do not require a convergent q-BCH expansion or a quantum-group representation.
 
 - **Brian C. Hall.** [Lie Groups, Lie Algebras, and Representations: An Elementary Introduction](https://arxiv.org/abs/math-ph/0005032).
   - **Basis and significance:** The differential of a Lie representation intertwines brackets, and exponentiation recovers the generated one-parameter subgroup.
