@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from architecture_audit_common import check_direct_import_hygiene, lean_imports, numbered_imports
 from export_module_import_graph import project_import_footprint
 
 
@@ -71,6 +73,62 @@ class ImportFootprintTests(unittest.TestCase):
     def test_visited_set_guards_against_graph_cycle(self) -> None:
         graph = [entry("L.A", ["L.B"]), entry("L.B", ["L.A"])]
         self.assertEqual(project_import_footprint(graph, "L.A")["projectModules"], 2)
+
+
+class ImportHeaderTests(unittest.TestCase):
+    def check_source(self, source):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            package = root / "LeanCondensedMatter"
+            package.mkdir()
+            (package / "Dependency.lean").touch()
+            path = package / "Example.lean"
+            path.write_text(source, encoding="utf-8")
+            diagnostics = []
+            check_direct_import_hygiene(diagnostics, root=root, source_root=package)
+            return lean_imports(path), list(numbered_imports(path)), diagnostics
+
+    def test_declaration_body_is_not_an_import_source(self):
+        names, lines, diagnostics = self.check_source(
+            'module\npublic import LeanCondensedMatter.Dependency\n'
+            'private def tutorial : String := r#"\n'
+            'import LeanCondensedMatter.NotAnImport\n"#\n'
+            '#eval "a public import example"\n'
+        )
+        self.assertEqual(names, ("LeanCondensedMatter.Dependency",))
+        self.assertEqual(lines, [(2, "LeanCondensedMatter.Dependency")])
+        self.assertEqual(diagnostics, [])
+
+    def test_legacy_header_after_nested_comments(self):
+        names, lines, diagnostics = self.check_source(
+            '/- /- nested -/\nimport LeanCondensedMatter.NotAnImport\n-/\n'
+            'import LeanCondensedMatter.Dependency -- comment\n'
+            'set_option pp.universes true\n'
+        )
+        self.assertEqual(names, ("LeanCondensedMatter.Dependency",))
+        self.assertEqual(lines, [(4, "LeanCondensedMatter.Dependency")])
+        self.assertEqual(diagnostics, [])
+
+    def test_import_modifiers_and_prelude(self):
+        names, lines, diagnostics = self.check_source(
+            'module\nprelude\npublic meta import LeanCondensedMatter.Dependency\n'
+            'import all LeanCondensedMatter.Dependency\npublic section\n'
+        )
+        self.assertEqual(names, ("LeanCondensedMatter.Dependency",) * 2)
+        self.assertEqual([line for line, _ in lines], [3, 4])
+        self.assertEqual(diagnostics, [])
+
+    def test_actual_bad_header_imports_stay_visible(self):
+        _, _, diagnostics = self.check_source(
+            'module\nimport LeanCondensedMatter.Missing\nimport LeanCondensedMatter.Example\n'
+            'import LeanCondensedMatter.Dependency\nimport  LeanCondensedMatter.Dependency\n'
+            'public import\n'
+        )
+        self.assertEqual([msg.split(":")[1] for msg in diagnostics], ["2", "3", "5", "6"])
+        self.assertIn("has no source file", diagnostics[0])
+        self.assertIn("imports itself", diagnostics[1])
+        self.assertIn("duplicate import", diagnostics[2])
+        self.assertIn("unsupported Lean import syntax", diagnostics[3])
 
 
 if __name__ == "__main__":

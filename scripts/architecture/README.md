@@ -60,6 +60,10 @@ lake lint
 The primary source audit also checks every project Lean source file, including
 `LeanCondensedMatter.lean`, for duplicate *identical import commands*, imports of the
 module itself, and direct imports of project modules without a matching source file.
+The architecture checker and Explorer graph use the same header-only scan, following
+[Lean's module-header boundary](https://lean-lang.org/doc/reference/latest/Source-Files-and-Modules/#headers).
+The checker expects one header command per line; strings or syntax examples in declaration
+bodies do not add import edges. The Lean compiler remains the authority on full syntax.
 Import modifiers remain significant: for example, `public import A` together with
 `import all A` is not a duplicate command and can be intentional.
 

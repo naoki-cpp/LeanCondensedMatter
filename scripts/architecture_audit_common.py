@@ -143,7 +143,7 @@ def lean_source(path: Path) -> str:
 
 
 def _parse_import_line(line: str) -> tuple[str | None, str | None]:
-    """Parse Lean 4.31 import syntax, returning ``(module, error)``.
+    """Parse the project's line-oriented subset of Lean import syntax.
 
     The supported grammar is ``public? meta? import all? ident``. Import-looking commands that do
     not match this grammar are reported instead of being silently ignored so architecture checks
@@ -182,24 +182,38 @@ def _parse_import_line(line: str) -> tuple[str | None, str | None]:
 
 
 @lru_cache(maxsize=None)
-def _numbered_imports(path: Path) -> tuple[tuple[int, str], ...]:
-    imports: list[tuple[int, str]] = []
+def _header_imports(path: Path) -> tuple[tuple[int, str, str | None, str | None], ...]:
+    """Read import commands only in the module header, not the command body."""
+    imports = []
     for line_no, line in enumerate(lean_source(path).splitlines(), start=1):
-        imported, _ = _parse_import_line(line)
-        if imported is not None:
-            imports.append((line_no, imported))
+        # Ignore comments/blank lines and allow the optional header markers.
+        command = " ".join(line.split())
+        if not command or command in {"module", "prelude"}:
+            continue
+        start = command.partition(" ")[0]
+        if start in {"module", "prelude"}:
+            imports.append((line_no, command, None, f"unsupported Lean header syntax `{command}`"))
+            continue
+        if start not in {"public", "meta", "private", "all", "import"}:
+            break
+        imported, error = _parse_import_line(command)
+        if imported is None and error is None:
+            break
+        imports.append((line_no, command, imported, error))
     return tuple(imports)
 
 
 def numbered_imports(path: Path) -> Iterator[tuple[int, str]]:
-    """Yield cached direct Lean imports with source line numbers after removing comments."""
-    yield from _numbered_imports(path)
+    """Yield cached direct header imports with source line numbers."""
+    for line_no, _, imported, _ in _header_imports(path):
+        if imported is not None:
+            yield line_no, imported
 
 
 @lru_cache(maxsize=None)
 def lean_imports(path: Path) -> tuple[str, ...]:
-    """Return cached direct Lean imports after removing comments."""
-    return tuple(imported for _, imported in _numbered_imports(path))
+    """Return cached direct Lean header imports."""
+    return tuple(imported for _, imported in numbered_imports(path))
 
 
 def check_direct_import_hygiene(errors: list[str], *, root: Path, source_root: Path) -> None:
@@ -216,14 +230,12 @@ def check_direct_import_hygiene(errors: list[str], *, root: Path, source_root: P
     for path in source_files:
         source_module = module_name_from_path(root, path)
         first_seen: dict[str, int] = {}
-        for line_no, line in enumerate(lean_source(path).splitlines(), start=1):
-            imported, error = _parse_import_line(line)
+        for line_no, command, imported, error in _header_imports(path):
             if error is not None:
                 errors.append(f"{relative(root, path)}:{line_no}: {error}")
                 continue
             if imported is None:
                 continue
-            command = " ".join(line.split())
             if command in first_seen:
                 errors.append(
                     f"{relative(root, path)}:{line_no}: duplicate import `{command}` "
