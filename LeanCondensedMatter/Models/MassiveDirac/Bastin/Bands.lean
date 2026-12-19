@@ -59,20 +59,9 @@ theorem regularizedBastinTraceIntegrand_eq_band_sum
         (currentOperator μ e v) (currentOperator ν e v) probeEnergy broadening =
       ∑ source : TwoBand, ∑ target : TwoBand,
         bastinBandPairContribution μ ν source target e v m px py probeEnergy broadening := by
-  let P := fun band : TwoBand => bandProjectorOperator band v m px py
-  let E := fun band : TwoBand => bandEnergy band v m px py
-  have hP := bandProjectorOperator_completeOrthogonalIdempotents v m px py hE
-  rw [QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum
-      _ (hamiltonianOperator_isSelfAdjoint v m px py) P E hP.complete
-      (fun band => hamiltonianOperator_mul_bandProjectorOperator band v m px py hE)
-      _ _ _ _]
-  simpa only [P, E, spectralProjectorResolvent, bastinOperatorKernelFromPropagators,
-    bastinBandPairContribution, scalarBastinBandPairContribution, bandCurrentBlockTrace,
-    scalarSpectralDifferenceCoefficient] using
-    (finiteProjectorBastinTrace_eq_band_sum P hP.toOrthogonalIdempotents
-      (fun band => scalarResolventCoefficient (spectralParameter .retarded probeEnergy broadening) (E band))
-      (fun band => scalarResolventCoefficient (spectralParameter .advanced probeEnergy broadening) (E band))
-      (currentOperator μ e v) (currentOperator ν e v))
+  exact regularizedBastinTraceIntegrand_eq_bandBlockSum _ (hamiltonianOperator_isSelfAdjoint v m px py)
+    _ _ (bandProjectorOperator_completeOrthogonalIdempotents v m px py hE)
+    (fun band => hamiltonianOperator_mul_bandProjectorOperator band v m px py hE) _ _ _ _
 
 /-- Exact finite-broadening separation into diagonal and interband sectors. -/
 theorem regularizedBastinTraceIntegrand_eq_diagonal_add_interband

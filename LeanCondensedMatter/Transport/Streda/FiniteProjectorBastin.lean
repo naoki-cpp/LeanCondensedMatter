@@ -114,6 +114,25 @@ theorem regularizedBastinTraceIntegrand_eq_projectorSum
     retardedResolvent advancedResolvent
   rw [hside .retarded, hside .advanced]
 
+/-- Ordered band-block expansion of the ordinary trace for a finite spectral resolution.
+The retarded square multiplies the forward block, the advanced square the reversed block,
+as in [Bonbien–Manchon, Eq. (5)](https://arxiv.org/pdf/2005.04678#page=2). At literal
+zero width their common difference vanishes; no energy-integral limit is taken. -/
+theorem regularizedBastinTraceIntegrand_eq_bandBlockSum
+    [InnerProductSpace ℂ H] [FiniteDimensional ℂ H] [CompleteSpace H]
+    (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
+    (P : ι → H →L[ℂ] H) (eigenvalue : ι → ℝ) (hP : CompleteOrthogonalIdempotents P)
+    (haction : ∀ i, hamiltonian * P i = (eigenvalue i : ℂ) • P i)
+    (J K : H →L[ℂ] H) (energy width : ℝ) :
+    regularizedBastinTraceIntegrand hamiltonian J K energy width =
+      let c side i := scalarResolventCoefficient (spectralParameter side energy width) (eigenvalue i)
+      let F i j A B := Algebra.projectorBlockTrace (finiteDimensionalOperatorTrace (H := H)) (P i) A (P j) B
+      ∑ s, ∑ t, (c .retarded s ^ 2 * (c .retarded t - c .advanced t) * F t s J K -
+        c .advanced s ^ 2 * (c .retarded t - c .advanced t) * F t s K J) := by
+  rw [regularizedBastinTraceIntegrand_eq_projectorSum hamiltonian hself P eigenvalue hP.complete
+    haction J K energy width]
+  exact finiteProjectorBastinTrace_eq_band_sum P hP.toOrthogonalIdempotents _ _ J K
+
 end
 
 end QuantumTheory.Transport
