@@ -1,5 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 import Mathlib.Algebra.Algebra.Equiv
+import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.LinearAlgebra.Finsupp.Pi
@@ -14,6 +15,8 @@ This module owns the representation-theoretic bridge from a finite algebraic Foc
 canonical Euclidean Hilbert realization. The construction is independent of any thermal state:
 it provides the finite Hilbert basis, the algebraic-to-Hilbert equivalence, and the canonical
 algebra equivalence transporting algebraic endomorphisms to bounded operators.
+Hilbert adjoints of transported operators are characterized by conjugate transposition of the
+same configuration matrices.
 -/
 
 namespace SecondQuantization
@@ -99,6 +102,22 @@ theorem inner_finiteHilbertOperator_basisState
     inner ℂ (finiteHilbertBasisState m) (finiteHilbertOperatorAlgEquiv A (finiteHilbertBasisState n)) =
       matrixCoeff A m n :=
   (EuclideanSpace.basisFun_inner Config ℂ _ m).trans (finiteHilbertOperator_basis_apply A m n)
+
+/-- Adjointness after finite-Hilbert transport is exactly conjugate transposition of the algebraic
+coordinate matrix. -/
+theorem star_finiteHilbertOperator_eq_iff_matrixCoeff
+    (A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
+    star (finiteHilbertOperatorAlgEquiv A) = finiteHilbertOperatorAlgEquiv B ↔
+      ∀ m n : Config, star (matrixCoeff A n m) = matrixCoeff B m n := by
+  classical
+  let b := (finiteHilbertOrthonormalBasis (Config := Config)).toBasis
+  rw [ContinuousLinearMap.star_eq_adjoint, ← ContinuousLinearMap.coe_inj,
+    ← (LinearMap.toMatrix b b).injective.eq_iff,
+    ← ContinuousLinearMap.adjoint_toLinearMap, LinearMap.toMatrix_adjoint, ← Matrix.ext_iff]
+  simp only [Matrix.conjTranspose_apply, LinearMap.toMatrix_apply]
+  change (∀ m n : Config, star (finiteHilbertOperatorAlgEquiv A (finiteHilbertBasisState m) n) =
+    finiteHilbertOperatorAlgEquiv B (finiteHilbertBasisState n) m) ↔ _
+  simp only [finiteHilbertOperator_basis_apply]
 
 end
 end Common
