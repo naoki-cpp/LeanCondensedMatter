@@ -40,6 +40,39 @@ noncomputable def sphericalAverage (r : ℝ) (f : (Fin 3 → ℝ) → ℝ) : ℝ
     (∫ φ in (0 : ℝ)..(2 * Real.pi), f (sphericalMomentum r θ φ)) *
       Real.sin θ) / (4 * Real.pi)
 
+/-- Finite weighted sums of continuous test functions commute with the normalized
+spherical-coordinate average. The coefficients need not be positive or normalized. -/
+theorem sphericalAverage_sum_mul {ι : Type*} [Fintype ι] (r : ℝ) (w : ι → ℝ)
+    (f : ι → (Fin 3 → ℝ) → ℝ) (hf : ∀ l, Continuous (f l)) :
+    sphericalAverage r (fun k => ∑ l, w l * f l k) =
+      ∑ l, w l * sphericalAverage r (f l) := by
+  have hchart : Continuous (fun p : ℝ × ℝ => sphericalMomentum r p.1 p.2) := by
+    apply continuous_pi
+    intro i
+    fin_cases i
+    · exact (continuous_const.mul (Real.continuous_sin.comp continuous_fst)).mul
+        (Real.continuous_cos.comp continuous_snd)
+    · exact (continuous_const.mul (Real.continuous_sin.comp continuous_fst)).mul
+        (Real.continuous_sin.comp continuous_snd)
+    · exact continuous_const.mul (Real.continuous_cos.comp continuous_fst)
+  have hinner (l : ι) : Continuous (fun θ => ∫ φ in (0 : ℝ)..(2 * Real.pi),
+      f l (sphericalMomentum r θ φ)) :=
+    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+      (f := fun θ φ => f l (sphericalMomentum r θ φ))
+      ((hf l).comp hchart) _ _
+  unfold sphericalAverage
+  have hφ (θ : ℝ) : (∫ φ in (0 : ℝ)..(2 * Real.pi), ∑ l, w l * f l (sphericalMomentum r θ φ)) =
+      ∑ l, w l * ∫ φ in (0 : ℝ)..(2 * Real.pi), f l (sphericalMomentum r θ φ) := by
+    rw [intervalIntegral.integral_finsetSum]
+    · simp only [intervalIntegral.integral_const_mul]
+    · intro l _
+      exact ((((hf l).comp hchart).comp (continuous_const.prodMk continuous_id)).const_mul _).intervalIntegrable _ _
+  simp_rw [hφ, Finset.sum_mul, mul_assoc]
+  rw [intervalIntegral.integral_finsetSum, Finset.sum_div]
+  · simp only [intervalIntegral.integral_const_mul, mul_div_assoc]
+  · intro l _
+    exact (((hinner l).mul Real.continuous_sin).const_mul _).intervalIntegrable _ _
+
 /-- The first Cartesian moment of a latitude circle, paired against any direction. -/
 theorem integral_dotProduct_sphericalMomentum (x : Fin 3 → ℝ) (r θ : ℝ) :
     (∫ φ in (0 : ℝ)..(2 * Real.pi), x ⬝ᵥ sphericalMomentum r θ φ) =
@@ -220,7 +253,7 @@ def coordinateMonomial (a b c : ℕ) (k : Fin 3 → ℝ) : ℝ :=
   k 0 ^ a * k 1 ^ b * k 2 ^ c
 
 /-- Factor every latitude integral into its polar monomial and an azimuthal
-constant. This also gives the integrability needed for finite sums. -/
+constant. -/
 theorem integral_coordinateMonomial_sphericalMomentum
     (r θ : ℝ) (a b c : ℕ) :
     (∫ φ in (0 : ℝ)..(2 * Real.pi), coordinateMonomial a b c (sphericalMomentum r θ φ)) =
@@ -478,58 +511,5 @@ theorem sphericalAverage_fourthMoment (r : ℝ) (i j a b : Fin 3) :
   · exact sphericalAverage_fourthMoment_0 r j a b
   · exact sphericalAverage_fourthMoment_1 r j a b
   · exact sphericalAverage_fourthMoment_2 r j a b
-
-/-- A finite linear combination of degree-four coordinate products may
-be integrated term by term. The latitude factors prove integrability
-without a boundedness assumption on arbitrary test functions. -/
-theorem sphericalAverage_sum_fourth {ι : Type*} [Fintype ι]
-    (r : ℝ) (w : ι → ℝ) (i j a b : ι → Fin 3) :
-    sphericalAverage r (fun k => ∑ l, w l * (k (i l) * k (j l) * k (a l) * k (b l))) =
-      ∑ l, w l * sphericalAverage r (fun k => k (i l) * k (j l) * k (a l) * k (b l)) := by
-  let u (θ : ℝ) : Fin 3 → ℝ := ![r * Real.sin θ, r * Real.sin θ, r * Real.cos θ]
-  let v (φ : ℝ) : Fin 3 → ℝ := ![Real.cos φ, Real.sin φ, 1]
-  have hu (d : Fin 3) : Continuous (fun θ => u θ d) := by
-    fin_cases d
-    · exact continuous_const.mul Real.continuous_sin
-    · exact continuous_const.mul Real.continuous_sin
-    · exact continuous_const.mul Real.continuous_cos
-  have hv (d : Fin 3) : Continuous (fun φ => v φ d) := by
-    fin_cases d
-    · exact Real.continuous_cos
-    · exact Real.continuous_sin
-    · exact continuous_const
-  have huv (d : Fin 3) (θ φ : ℝ) : sphericalMomentum r θ φ d = u θ d * v φ d := by
-    fin_cases d <;> simp [sphericalMomentum, u, v]
-  let U (l : ι) (θ : ℝ) := u θ (i l) * u θ (j l) * u θ (a l) * u θ (b l)
-  let V (l : ι) (φ : ℝ) := v φ (i l) * v φ (j l) * v φ (a l) * v φ (b l)
-  have hprod (l : ι) (θ φ : ℝ) :
-      sphericalMomentum r θ φ (i l) * sphericalMomentum r θ φ (j l) *
-        sphericalMomentum r θ φ (a l) * sphericalMomentum r θ φ (b l) =
-        U l θ * V l φ := by simp only [huv, U, V]; ring
-  have hU (l : ι) : Continuous (U l) := by
-    exact (((hu _).mul (hu _)).mul (hu _)).mul (hu _)
-  have hV (l : ι) : Continuous (V l) := by
-    exact (((hv _).mul (hv _)).mul (hv _)).mul (hv _)
-  unfold sphericalAverage
-  simp_rw [hprod]
-  have hφ (θ : ℝ) :
-      (∫ φ in (0 : ℝ)..(2 * Real.pi), ∑ l, w l * (U l θ * V l φ)) =
-        ∑ l, w l * (U l θ * ∫ φ in (0 : ℝ)..(2 * Real.pi), V l φ) := by
-    rw [intervalIntegral.integral_finsetSum]
-    · simp_rw [intervalIntegral.integral_const_mul]
-    · intro l _
-      exact ((hV l).const_mul _ |>.const_mul _).intervalIntegrable _ _
-  simp_rw [hφ, intervalIntegral.integral_const_mul, Finset.sum_mul]
-  have hθ : (∫ θ in (0 : ℝ)..Real.pi, ∑ l, w l *
-      (U l θ * ∫ φ in (0 : ℝ)..(2 * Real.pi), V l φ) * Real.sin θ) =
-      ∑ l, ∫ θ in (0 : ℝ)..Real.pi, w l *
-        (U l θ * ∫ φ in (0 : ℝ)..(2 * Real.pi), V l φ) * Real.sin θ := by
-    apply intervalIntegral.integral_finsetSum
-    intro l _
-    exact (((hU l).mul continuous_const).const_mul _ |>.mul Real.continuous_sin).intervalIntegrable _ _
-  rw [hθ, Finset.sum_div]
-  apply Finset.sum_congr rfl
-  intro l _
-  simp_rw [mul_assoc (w l), intervalIntegral.integral_const_mul, mul_div_assoc]
 
 end SphericalMoments
