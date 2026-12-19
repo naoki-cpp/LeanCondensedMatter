@@ -95,3 +95,17 @@ theorem pow_card_eq_prod_parts (π : Finpartition s) (a : M) :
     Finset.prod_pow_eq_pow_sum, π.sum_card_parts]
 
 end Finpartition
+
+/-- The ambient right vertices are the dependent disjoint union of the right sectors of any partition. -/
+noncomputable def Finpartition.rightSubtypeSectorEquiv
+    {External Vertex : Type*} [DecidableEq External] [Fintype External] [DecidableEq Vertex]
+    {S : Finset Vertex} (π : Finpartition (Finset.univ : Finset (External ⊕ ↥S))) :
+    ↥S ≃ Σ B : π.parts,
+      ↥(Combinatorics.rightSubtypeSector (B : Finset (External ⊕ ↥S))) :=
+  π.equivSigmaSubfinsets S
+    (fun v => (Sum.inr v : External ⊕ ↥S))
+    (fun _ => Finset.mem_univ _)
+    (fun B => Combinatorics.rightSubtypeSector (B : Finset (External ⊕ ↥S)))
+    (fun B => Combinatorics.rightSubtypeSector_subset (B : Finset (External ⊕ ↥S)))
+    (fun B v => Combinatorics.mem_rightSubtypeSector_subtype
+      (B : Finset (External ⊕ ↥S)) v)

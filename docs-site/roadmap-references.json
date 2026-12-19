@@ -398,7 +398,7 @@
     "SecondQuantization.Fermionic.Diagrammatics.TwoPoint",
     "SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
     "SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction",
-    "SecondQuantization.Common.Diagrammatics.InteractionSector",
+    "SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
     "Math.Combinatorics.PerfectPairing.VertexGraph"
   ],
   "docs/roadmaps/thermal-expectation-architecture.md": [
@@ -524,6 +524,14 @@
     "peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode",
     "finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable",
     "finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable",
+    "freePeierlsConductivityTable_static_add_contact",
+    "tendsto_freePeierlsConductivity_re_zero",
+    "tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin",
+    "tendsto_quadraticConductivity_sub_swap_sub_bastin",
+    "secondMoment_rankOne_of_eigenvectors",
+    "finiteSiteBastinHall_fourthOrder_of_site_wick",
+    "two_two_site_pairings_eq_bornDyson_terms_with_residuals",
+    "finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect",
     "SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
     "Math.Analysis.PowerSeries.AnalyticTaylor",
     "Math.Analysis.Dyson.OrderedSimplex",
@@ -537,8 +545,12 @@
     "SecondQuantization.Fermionic.Thermal.ParticleHoleBubble",
     "SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
     "SecondQuantization.Fermionic.Transport.QuadraticResponse",
+    "Transport.Streda.TraceRepresentation",
+    "Transport.Disorder.Moments",
     "Transport.Disorder.FiniteSiteTrace",
-    "Models.MassiveDirac.Streda.FiniteSiteHallComparison"
+    "Models.MassiveDirac.Streda.FiniteSiteHallComparison",
+    "Models.MassiveDirac.Streda.BornLadder.DisorderComparison",
+    "Models.MassiveDirac.Streda.FiniteFourierHallComparison"
   ],
   "docs/roadmaps/research-dependencies.md#planar-bravais-types": [
     "Crystal.LatticePointGroup.PlanarStabilizer",

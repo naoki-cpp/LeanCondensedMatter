@@ -296,7 +296,7 @@ vertices, so a support split is partner-invariant without a valence assumption.
 paths through internal vertices. Its blocks correspond to the marked components of
 the ambient graph; the complementary components are vacuum components. Mutual
 external connectivity means the external partition is top, which has one block for
-a nonempty external sector and no blocks for an empty sector. `HasNoVacuumComponent` is independent: a vacuum-free
+a nonempty external sector and no blocks for an empty sector. `Combinatorics.HasNoVacuumComponent` is independent: a vacuum-free
 diagram can have several externally supported components. It is vacuum-free exactly
 when marking the external vertices covers every connected component. For two external
 legs, parity forces both into the same component.
@@ -308,8 +308,11 @@ and excludes vacuum components without requiring all external vertices to be con
 Component assembly uses this criterion to combine connected even-valence blocks of
 prescribed even external sizes with an independent assignment of interaction slots.
 
-Component restriction obtains the external and interaction sectors using
-`Finset.toLeft` and `interactionSector`. Each component has an even external count
+Component restriction and assembly are owned by
+`Math.Combinatorics.PerfectPairing.EvenBlockComponents`. They obtain the external
+and interaction sectors using `Finset.toLeft` and `Combinatorics.rightSubtypeSector`.
+`Finpartition.rightSubtypeSectorEquiv` decomposes the right sector for any finite partition,
+not only a graph's connected components. Each component has an even external count
 because its restricted pairing has even cardinality and the internal vertices contribute
 an even number of legs each. `Finset.evenOrderIso` and the increasing inclusion of its flattened legs
 define the same embedding used by `componentLegShuffle` and pairing restriction.

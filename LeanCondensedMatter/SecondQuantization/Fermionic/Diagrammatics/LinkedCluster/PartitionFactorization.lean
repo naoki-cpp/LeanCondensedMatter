@@ -1,9 +1,9 @@
+import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockAssembly
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
@@ -113,7 +113,7 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
     have hB : C.1.toLeft = B.1 := by
       change (reindex.symm B).1.toLeft = B.1
       rw [← hblock, Equiv.apply_symm_apply]
-    have hsector : interactionSector C.1 = (ComponentAssembly.interactionBlock σ) S B :=
+    have hsector : rightSubtypeSector C.1 = (ComponentAssembly.interactionBlock σ) S B :=
       ComponentAssembly.componentInteractionSector_eq π σ S d.vertexGraph hfull C B hB
     have hcount : d.externalPairCount C = B.1.card / 2 :=
       congrArg (fun t : Finset (Fin (2 * E)) => t.card / 2) hB
