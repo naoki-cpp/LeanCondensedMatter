@@ -57,8 +57,10 @@ private theorem tendsto_log_sub_endpoint {ι : Type*} {l : Filter ι} (z : ι �
     Complex.mem_slitPlane_iff.mpr (Or.inl ha))).tendsto.comp hz
   have hf := hlog.sub h0
   rw [← Complex.ofReal_log ha.le] at hf
-  convert hf using 2
-  apply Complex.ext <;> simp
+  have hsub (x y t : ℝ) : Complex.mk x y - (t : ℂ) = Complex.mk (x - t) y := by
+    apply Complex.ext <;> simp
+  rw [hsub] at hf
+  exact hf
 
 /-- Upper/lower hard-cutoff boundary of the constant radial numerator for
 any path whose pole center approaches an interior shell from the stated
@@ -123,8 +125,8 @@ theorem tendsto_integral_radial_subtracted {ι : Type*} {l : Filter ι}
     simp only [norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hp.1]
     change p * ‖H p‖ * ‖D q p‖⁻¹ ≤ K * (p / ‖D q p‖)
     rw [div_eq_mul_inv, ← mul_assoc, mul_comm K p]
-    gcongr
-    exact HK p ⟨hp.1.le, hp.2⟩
+    exact mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (HK p ⟨hp.1.le, hp.2⟩) hp.1.le) (inv_nonneg.mpr (norm_nonneg _))
   have herr : Tendsto (fun q => (z q - a) * B q) l (nhds 0) := by
     apply tendsto_zero_iff_norm_tendsto_zero.mpr
     apply squeeze_zero' (.of_forall (fun _ => norm_nonneg _)) _ (by
