@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors
 import LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum
 import LeanCondensedMatter.Models.OrbitalRelaxation.Finite
@@ -6,6 +7,7 @@ import Mathlib.Data.Matrix.Basic
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -16,8 +18,9 @@ set_option linter.style.header false
 The inverse in Manchon et al., arXiv:2512.06355v1, Eq. (4), is algebraic at
 each fixed momentum. Its trace counts one longitudinal and two transverse
 states. At zero momentum or zero splitting the matrix is scalar and only a
-single pole remains. No self-energy, momentum integration or boundary limit
-is assumed.
+single pole remains. At nonzero momentum a scalar width gives the ordered
+finite-width source from the same projectors. No self-energy, momentum
+integration or boundary limit is assumed.
 -/
 
 namespace QuantumTheory.Models.OrbitalRelaxation
@@ -49,6 +52,13 @@ theorem resolvent_t2gHamiltonian (t r : ℝ) (k : Fin 3 → ℝ) (z : ℂ)
   simp only [hH, he]
   exact Algebra.resolvent_smul_one_add_of_mul_self_eq_smul h _ z ht hr
 
+private theorem complex_outer_add_transverse (k : Fin 3 → ℝ) :
+    (Matrix.vecMulVec k k).map Complex.ofReal + (transverse k).map Complex.ofReal =
+      ((k ⬝ᵥ k : ℝ) : ℂ) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
+  let M : OrbitalMatrix →ₐ[ℝ] Matrix (Fin 3) (Fin 3) ℂ := (Algebra.ofId ℝ ℂ).mapMatrix
+  change M (Matrix.vecMulVec k k) + M (transverse k) = _
+  rw [← map_add, outer_add_transverse, map_smul, map_one, ← Complex.coe_smul]
+
 /-- For nonzero momentum, the longitudinal and transverse contributions
 carry the two denominators of Manchon et al., arXiv:2512.06355v1, Eq. (4).
 The complex parameter may be on either side of the real axis. -/
@@ -62,9 +72,7 @@ theorem resolvent_t2gHamiltonian_eq_projectors (t r : ℝ) {k : Fin 3 → ℝ} (
   let q : ℂ := ↑(k ⬝ᵥ k)
   let u : ℂ := z - ↑(t * (k ⬝ᵥ k))
   let v : ℂ := z - ↑((t + r) * (k ⬝ᵥ k))
-  have hsum : M (Matrix.vecMulVec k k) + M (transverse k) = q • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
-    rw [← map_add, outer_add_transverse, map_smul, map_one]
-    exact (Complex.coe_smul _ _).symm
+  have hsum : M (Matrix.vecMulVec k k) + M (transverse k) = q • 1 := complex_outer_add_transverse k
   have hdiff : q * (u⁻¹ * (v⁻¹ * ↑r)) = v⁻¹ - u⁻¹ := by
     have he : u - v = ↑r * q := by dsimp [u, v, q]; push_cast; ring
     rw [inv_sub_inv' hr ht, he]
@@ -98,5 +106,57 @@ theorem trace_resolvent_t2gHamiltonian (t r : ℝ) (k : Fin 3 → ℝ) (z : ℂ)
     Matrix.trace_one, Matrix.trace_smul, htr]
   simp only [smul_eq_mul, Fintype.card_fin, Nat.cast_ofNat]
   linear_combination -2 * hdiff
+
+/-- The finite-width source in the spherical orbital model. The scalar
+term has the longitudinal energy and the two corrections keep their matrix
+order. For positive width, the plus sign is retarded. The algebraic identity
+also holds for negative width, with the half-planes interchanged. -/
+theorem mul_advanced_sub_retarded_mul_t2gHamiltonian
+    (t r ε Γ : ℝ) {k : Fin 3 → ℝ} (hk : k ≠ 0) (hΓ : Γ ≠ 0)
+    (X : Matrix (Fin 3) (Fin 3) ℂ) :
+    let q := k ⬝ᵥ k
+    let P := (↑q : ℂ)⁻¹ • (transverse k).map Complex.ofReal
+    let H := (t2gHamiltonian t r k).map Complex.ofReal
+    let zR : ℂ := ε + (Γ : ℂ) * Complex.I
+    let zA : ℂ := ε - (Γ : ℂ) * Complex.I
+    X * resolvent H zA - resolvent H zR * X =
+      (2 * Complex.I * (Lorentzian.spectralKernel (ε - t * q) Γ : ℂ)) • X +
+        ((zA - ↑((t + r) * q))⁻¹ - (zA - ↑(t * q))⁻¹) • (X * P) -
+        ((zR - ↑((t + r) * q))⁻¹ - (zR - ↑(t * q))⁻¹) • (P * X) := by
+  let q := k ⬝ᵥ k
+  let P := (↑q : ℂ)⁻¹ • (transverse k).map Complex.ofReal
+  let Q := (↑q : ℂ)⁻¹ • (Matrix.vecMulVec k k).map Complex.ofReal
+  let zR : ℂ := ε + (Γ : ℂ) * Complex.I
+  let zA : ℂ := ε - (Γ : ℂ) * Complex.I
+  have hR (e : ℝ) : zR - ↑e ≠ 0 := by
+    intro h; apply hΓ
+    simpa [zR, Complex.mul_im] using congrArg Complex.im h
+  have hA (e : ℝ) : zA - ↑e ≠ 0 := by
+    intro h; apply hΓ
+    simpa [zA, Complex.mul_im] using congrArg Complex.im h
+  have hQP : Q + P = 1 := by
+    change (↑q : ℂ)⁻¹ • (Matrix.vecMulVec k k).map Complex.ofReal +
+      (↑q : ℂ)⁻¹ • (transverse k).map Complex.ofReal = 1
+    rw [← smul_add, complex_outer_add_transverse]
+    exact inv_smul_smul₀ (Complex.ofReal_ne_zero.mpr (mt dotProduct_self_eq_zero.mp hk)) _
+  have hs := Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel (ε - t * q) Γ
+  have he : (zA - ↑(t * q))⁻¹ - (zR - ↑(t * q))⁻¹ =
+      2 * Complex.I * (Lorentzian.spectralKernel (ε - t * q) Γ : ℂ) := by
+    have ha : zA - ↑(t * q) = (↑(ε - t * q) : ℂ) - (Γ : ℂ) * Complex.I := by
+      dsimp [zA]; push_cast; ring
+    have hr : zR - ↑(t * q) = (↑(ε - t * q) : ℂ) + (Γ : ℂ) * Complex.I := by
+      dsimp [zR]; push_cast; ring
+    rw [ha, hr, ← neg_sub, hs]
+    ring
+  have hG (z : ℂ) (ht : z - ↑(t * q) ≠ 0) (hr : z - ↑((t + r) * q) ≠ 0) :
+      resolvent ((t2gHamiltonian t r k).map Complex.ofReal) z =
+        (z - ↑(t * q))⁻¹ • Q + (z - ↑((t + r) * q))⁻¹ • P := by
+    rw [resolvent_t2gHamiltonian_eq_projectors t r hk z ht hr, smul_add,
+      smul_comm (↑q : ℂ)⁻¹ ((z - ↑(t * q))⁻¹),
+      smul_comm (↑q : ℂ)⁻¹ ((z - ↑((t + r) * q))⁻¹)]
+  change X * resolvent _ zA - resolvent _ zR * X = _ + _ • (X * P) - _ • (P * X)
+  rw [hG zA (hA _) (hA _), hG zR (hR _) (hR _), eq_sub_of_add_eq hQP, ← he]
+  simp only [mul_add, add_mul, mul_smul_comm, smul_mul_assoc, mul_sub, sub_mul, mul_one, one_mul]
+  module
 
 end QuantumTheory.Models.OrbitalRelaxation
