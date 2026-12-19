@@ -189,7 +189,9 @@ theorem eigenbasisPVM_map_spectralPoint (A : { T : H →L[ℂ] H // IsSelfAdjoin
         cfcHom_apply_eigenvector A.2 (spectralPoint A m)
           (A.2.isSymmetric.apply_eigenvectorBasis rfl m) f.toContinuousMap)
     apply (POVM.RepresentsFirstMoment.map_iff Measurable.of_discrete f.1.2.stronglyMeasurable).mpr
-    exact hB ▸ (eigenbasisPVM A).toPOVM.firstMoment_represents (fun m => f (spectralPoint A m))
+    change (eigenbasisPVM A).toPOVM.RepresentsFirstMoment (fun m => f (spectralPoint A m)) B
+    rw [← hB]
+    exact (eigenbasisPVM A).toPOVM.firstMoment_represents _
   · exact spectralPVM_represents_continuous A
 
 end ContinuousLinearMap
