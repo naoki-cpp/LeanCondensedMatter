@@ -1143,6 +1143,7 @@ The sources below identify mathematical results, physical modeling choices and n
 
 - **NIST.** [Digital Library of Mathematical Functions](https://dlmf.nist.gov/).
   - **Basis and significance:** Sections 5.4, 10.4, 10.8, 10.9 give harmonic-number/Bessel series, reflection and angular integral formulas; §26.8 gives x^n=ΣS(n,k)(x)_k.
+  - [§1.15(v), Eqs. (1.15.33)–(1.15.35)](https://dlmf.nist.gov/1.15#v) give the real-line Poisson kernel, its mass, and its exterior concentration. The Lean Lorentzian is half this kernel; its limiting mass in a fixed positive symmetric window is π.
   - [Eq. (10.5.2)](https://dlmf.nist.gov/10.5.E2) fixes the positive sign of J₁Y₀−J₀Y₁=2/(πs) for s>0 in the crossed-X moment.
   - [§10.6(i)](https://dlmf.nist.gov/10.6#i) gives the adjacent-order derivatives used for the annular Ψ identity.
     The small-argument [J₀/Y₀](https://dlmf.nist.gov/10.7.E1) and [Y₁](https://dlmf.nist.gov/10.7.E4) behaviors and large-argument
