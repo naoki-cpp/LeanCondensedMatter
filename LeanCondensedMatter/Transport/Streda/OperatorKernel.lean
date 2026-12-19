@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Transport.Resolvent.EnergyDerivative
+import LeanCondensedMatter.Transport.Resolvent.Basic
 import Mathlib.Analysis.Calculus.Deriv.Mul
 
 set_option linter.style.header false

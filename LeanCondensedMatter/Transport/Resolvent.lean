@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Transport.Resolvent.Basic
 import LeanCondensedMatter.Transport.Resolvent.SelfEnergy
 import LeanCondensedMatter.Transport.Resolvent.Spectral
-import LeanCondensedMatter.Transport.Resolvent.EnergyDerivative
 
 set_option linter.style.header false
 
