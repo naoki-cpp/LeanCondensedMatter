@@ -79,14 +79,10 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
       (eigenvalue i : ℂ) • (inner ℂ (basis i) x • basis i)
     rw [map_smul, hdiag]
     simp only [smul_smul, mul_comm (inner ℂ (basis i) x)]
-  rw [regularizedBastinTraceIntegrand_eq_projectorSum hamiltonian hself P eigenvalue
-    basis.sum_rankOne_eq_id haction current₁ current₂ energy broadening]
-  unfold spectralProjectorResolvent bastinOperatorKernelFromPropagators
-  let r i := scalarResolventCoefficient (spectralParameter .retarded energy broadening) (eigenvalue i)
-  let a i := scalarResolventCoefficient (spectralParameter .advanced energy broadening) (eigenvalue i)
-  refine (finiteProjectorBastinTrace_eq_band_sum P hP r a current₁ current₂).trans ?_
+  refine (regularizedBastinTraceIntegrand_eq_bandBlockSum hamiltonian hself P eigenvalue
+    ⟨hP, basis.sum_rankOne_eq_id⟩ haction current₁ current₂ energy broadening).trans ?_
   rw [regularizedBastinSpectralTraceSum, Fintype.sum_prod_type, Finset.sum_comm]
-  simp only [P, r, a, projectorBlockTrace_rankOne_self]
+  simp only [P, projectorBlockTrace_rankOne_self]
   congr 1
   ext i
   refine Finset.sum_congr rfl fun j _ => ?_

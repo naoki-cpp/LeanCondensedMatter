@@ -1,6 +1,8 @@
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Transport.Resolvent.Spectral
-import LeanCondensedMatter.Models.RashbaExchange.Bastin.Berry
+import LeanCondensedMatter.Models.RashbaExchange.Model.OperatorSpectral
+import LeanCondensedMatter.Models.RashbaExchange.Current
+import LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Transport.Streda.InterbandPole
 
@@ -53,42 +55,6 @@ noncomputable def interbandBastinTraceContribution
     bastinBandPairContribution params μ ν band (oppositeBand band)
       px py probeEnergy broadening
 
-/-- Exact ordered source/target band-pair expansion for arbitrary current directions. -/
-theorem projectorBastinTraceIntegrand_eq_band_sum
-    (params : Parameters) (μ ν : Fin 2) (px py probeEnergy broadening : ℝ)
-    (hE : spinOrbitEnergy params px py ≠ 0) :
-    projectorBastinTraceIntegrand params μ ν px py probeEnergy broadening =
-      ∑ source : TwoBand, ∑ target : TwoBand,
-        bastinBandPairContribution params μ ν source target
-          px py probeEnergy broadening := by
-  unfold projectorBastinTraceIntegrand projectorBastinOperatorIntegrand
-    bastinOperatorKernelFromPropagators spectralProjectorResolvent
-  simpa only [bastinBandPairContribution, scalarBastinBandPairContribution, Algebra.projectorBlockTrace,
-    scalarSpectralDifferenceCoefficient] using
-    (finiteProjectorBastinTrace_eq_band_sum
-      (P := fun band : TwoBand => bandProjectorOperator params band px py)
-      (bandProjectorOperator_completeOrthogonalIdempotents params px py hE).toOrthogonalIdempotents
-      (fun band : TwoBand =>
-        scalarResolventCoefficient
-          (spectralParameter .retarded probeEnergy broadening)
-          (bandEnergy params band px py))
-      (fun band : TwoBand =>
-        scalarResolventCoefficient
-          (spectralParameter .advanced probeEnergy broadening)
-          (bandEnergy params band px py))
-      (currentBoundedOperator params μ px py)
-      (currentBoundedOperator params ν px py))
-
-/-- Exact finite-broadening diagonal/interband split of the projector trace. -/
-theorem projectorBastinTraceIntegrand_eq_diagonal_add_interband
-    (params : Parameters) (μ ν : Fin 2) (px py probeEnergy broadening : ℝ)
-    (hE : spinOrbitEnergy params px py ≠ 0) :
-    projectorBastinTraceIntegrand params μ ν px py probeEnergy broadening =
-      diagonalBastinTraceContribution params μ ν px py probeEnergy broadening +
-        interbandBastinTraceContribution params μ ν px py probeEnergy broadening := by
-  exact (projectorBastinTraceIntegrand_eq_band_sum params μ ν px py probeEnergy broadening hE).trans
-    (sum_band_pair_eq_diagonal_add_opposite _)
-
 /-- Direction-indexed canonical Bastin trace equals the ordered band-pair sum. -/
 theorem regularizedBastinTraceIntegrand_eq_band_sum
     (params : Parameters) (μ ν : Fin 2) (px py probeEnergy broadening : ℝ)
@@ -101,10 +67,9 @@ theorem regularizedBastinTraceIntegrand_eq_band_sum
       ∑ source : TwoBand, ∑ target : TwoBand,
         bastinBandPairContribution params μ ν source target
           px py probeEnergy broadening := by
-  rw [regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand
-    params μ ν px py probeEnergy broadening hE]
-  exact projectorBastinTraceIntegrand_eq_band_sum
-    params μ ν px py probeEnergy broadening hE
+  exact regularizedBastinTraceIntegrand_eq_bandBlockSum _ (hamiltonianOperator_isSelfAdjoint params px py)
+    _ _ (bandProjectorOperator_completeOrthogonalIdempotents params px py hE)
+    (fun band => hamiltonianOperator_mul_bandProjectorOperator params band px py hE) _ _ _ _
 
 /-- For a diagonal source/target band, the Bastin pair is symmetric in
 its two current directions at every energy and broadening. This is a
@@ -151,10 +116,8 @@ theorem regularizedBastinTraceIntegrand_eq_diagonal_add_interband
         probeEnergy broadening =
       diagonalBastinTraceContribution params μ ν px py probeEnergy broadening +
         interbandBastinTraceContribution params μ ν px py probeEnergy broadening := by
-  exact (regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand
-    params μ ν px py probeEnergy broadening hE).trans
-    (projectorBastinTraceIntegrand_eq_diagonal_add_interband
-      params μ ν px py probeEnergy broadening hE)
+  exact (regularizedBastinTraceIntegrand_eq_band_sum params μ ν px py probeEnergy broadening hE).trans
+    (sum_band_pair_eq_diagonal_add_opposite _)
 
 end
 
