@@ -37,7 +37,7 @@ open scoped BigOperators
 
 noncomputable section
 
-variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
+variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {r : ℕ}
 
 private theorem interactionPicture_bilinearObservableInsertion_zero
     (ε : Mode → ℝ) (τ : ℝ) (kernel : Mode → Mode → ℂ) :
@@ -54,7 +54,7 @@ trace. The free energy includes the chemical potential, and both insertions
 are number neutral. The ordering is stable, including coincident times. -/
 theorem bilinearObservableDysonCoefficient_mul_partition_eq_trace
     (ε : Mode → ℝ) (β μ τ τ' : ℝ) (h0 : 0 ≤ τ') (horder : τ' ≤ τ) (hβ : τ ≤ β)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) :
     (QuantumTheory.eigenbasisPartitionFunction (fermionEnergy (fun i => ε i - μ)) β : ℂ) *
       bilinearObservableDysonCoefficient ε β μ τ τ' g leftKernel rightKernel n =
       Common.dysonTwoInsertionTraceCoeff (fermionEnergy (fun i => ε i - μ))
@@ -116,7 +116,7 @@ function on the diagrammatic side. The stable order fixes creation before
 annihilation at the same time. -/
 theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
     (ε : Mode → ℝ) (β μ τ : ℝ) (h0 : 0 ≤ τ) (hβ : τ ≤ β)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (i j : Mode) (n : ℕ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (i j : Mode) (n : ℕ) :
     (QuantumTheory.eigenbasisPartitionFunction (fermionEnergy (fun k => ε k - μ)) β : ℂ) *
       sourceVertexDysonCoefficient (E := 1) ε β μ g
         (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ) n =
@@ -139,7 +139,7 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
   rw [sourceVertexDysonCoefficient_eq_shiftedDispersion (E := 1) ε β μ,
     hphase, one_mul]
   let f (σ : Fin n → ℝ) := (-1 : ℂ) ^ n *
-    ∑ q : Fin n → Common.NumberConservingVertexLabel Mode 2,
+    ∑ q : Fin n → Common.NumberConservingVertexLabel Mode r,
       (∏ v, g (q v)) *
         Common.finiteGibbsExpectation energy β
           (sourceVertexProduct (E := 1) δ labels (fun _ => τ) q σ)
@@ -148,7 +148,7 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
       (measurableLocallyBounded_sourceVertexDysonIntegrand (E := 1) (n := n)
         δ β 0 g labels (fun _ => τ))
   change Z * intervalIntegral.orderedSimplexIntegral n β
-    (fun σ => (-1 : ℂ) ^ n * ∑ q : Fin n → Common.NumberConservingVertexLabel Mode 2,
+    (fun σ => (-1 : ℂ) ^ n * ∑ q : Fin n → Common.NumberConservingVertexLabel Mode r,
       (∏ v, g (q v)) * Common.finiteGibbsExpectation (fermionEnergy (fun k => δ k - 0)) β
         (sourceVertexProduct (E := 1) δ labels (fun _ => τ) q σ)) = _
   simp only [sub_zero]
@@ -169,7 +169,7 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
     have ht : (fun _ : Fin 2 => τ) = Common.twoPointExternalTimes τ τ := by
       funext e
       simp [Common.twoPointExternalTimes]
-    have hfixed (q : Fin n → Common.NumberConservingVertexLabel Mode 2) :
+    have hfixed (q : Fin n → Common.NumberConservingVertexLabel Mode r) :
         sourceVertexProduct (E := 1) δ labels (fun _ => τ) q σ =
           (L.map (Sum.elim ext (fun v => Common.interactionPicture energy
             (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v))
@@ -228,7 +228,7 @@ normalization, has the actual one-insertion trace coefficients divided by
 the nonzero free partition function. -/
 theorem singleObservableVertexDysonSeries_mul_partition_eq_traceSeries
     (ε : Mode → ℝ) (β μ τ : ℝ) (h0 : 0 ≤ τ) (hβ : τ ≤ β)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (kernel : Mode → Mode → ℂ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (kernel : Mode → Mode → ℂ) :
     PowerSeries.C (QuantumTheory.eigenbasisPartitionFunction
         (fermionEnergy (fun k => ε k - μ)) β : ℂ) *
       (∑ i : Mode, ∑ j : Mode, PowerSeries.C (kernel i j) *
@@ -254,7 +254,7 @@ theorem singleObservableVertexDysonSeries_mul_partition_eq_traceSeries
 The denominator is the full interacting partition trace series. -/
 theorem normalizedSingleObservableDysonSeries_eq_traceSeries_mul_inv
     (ε : Mode → ℝ) (β μ τ : ℝ) (h0 : 0 ≤ τ) (hβ : τ ≤ β)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (kernel : Mode → Mode → ℂ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (kernel : Mode → Mode → ℂ) :
     normalizedSingleObservableDysonSeries ε β μ τ g kernel =
       PowerSeries.mk (Common.dysonOneInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
         (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
@@ -272,7 +272,7 @@ theorem normalizedSingleObservableDysonSeries_eq_traceSeries_mul_inv
 of the unnormalized interacting insertion and partition trace series. -/
 theorem partitionFunctionNormalizedBilinearObservableDysonSeries_eq_traceSeries_mul_inv
     (ε : Mode → ℝ) (β μ τ τ' : ℝ) (h0 : 0 ≤ τ') (horder : τ' ≤ τ) (hβ : τ ≤ β)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
     partitionFunctionNormalizedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel =
       PowerSeries.mk (Common.dysonTwoInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
         (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
@@ -296,7 +296,7 @@ normalized single-insertion traces, with a common partition denominator.
 The operator ordering remains stable at coincident imaginary times. -/
 theorem connectedBilinearObservableDysonSeries_eq_traceSeries
     (ε : Mode → ℝ) (β μ τ τ' : ℝ) (h0 : 0 ≤ τ') (horder : τ' ≤ τ) (hβ : τ ≤ β)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
     let energy := fermionEnergy (fun k => ε k - μ)
     let V := Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
     let A := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 leftKernel)
@@ -317,7 +317,7 @@ theorem connectedBilinearObservableDysonSeries_eq_traceSeries
 thermal correlation near zero coupling, including coincident times. -/
 theorem hasFPowerSeriesAt_connectedBilinearObservableDysonSeries
     (ε : Mode → ℝ) (β μ τ τ' : ℝ) (h0 : 0 ≤ τ') (horder : τ' ≤ τ) (hβ : τ ≤ β)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
     HasFPowerSeriesAt (Common.analyticConnectedTwoInsertionTrace
       (fermionEnergy (fun k => ε k - μ))
       (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
@@ -333,7 +333,7 @@ integrating the connected linked-cluster diagram coefficient. This
 includes the positive bosonic Matsubara phase as a continuous weight. -/
 theorem coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries
     (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ)
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ)
     (w : ℝ → ℂ) (hw : Continuous w) (n : ℕ) :
     let energy := fermionEnergy (fun k => ε k - μ)
     let V := Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
@@ -358,7 +358,7 @@ theorem coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries
 to the thermal expectation at time zero, including a one-body Peierls contact. -/
 theorem hasFPowerSeriesAt_normalizedSingleObservableDysonSeries
     (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (kernel : Mode → Mode → ℂ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (kernel : Mode → Mode → ℂ) :
     HasFPowerSeriesAt (Common.analyticNormalizedOneInsertionTrace
       (fermionEnergy (fun k => ε k - μ))
       (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
@@ -371,13 +371,13 @@ theorem hasFPowerSeriesAt_normalizedSingleObservableDysonSeries
 /-- Finite configuration averaging commutes with the Taylor series of the
 actual connected thermal correlation. Both the partition denominator and
 the disconnected subtraction are evaluated at each configuration before
-averaging. The coupling is the quartic perturbation parameter, not the
+averaging. The coupling is the interaction perturbation parameter, not the
 strength of the static configuration disorder. -/
 theorem taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace
     {Ω : Type*} [Fintype Ω] (w : Ω → ℂ)
     (ε : Ω → Mode → ℝ) (β μ τ τ' : ℝ)
     (h0 : 0 ≤ τ') (horder : τ' ≤ τ) (hβ : τ ≤ β)
-    (g : Ω → Common.NumberConservingVertexLabel Mode 2 → ℂ)
+    (g : Ω → Common.NumberConservingVertexLabel Mode r → ℂ)
     (leftKernel rightKernel : Ω → Mode → Mode → ℂ) :
     PowerSeries.taylorSeries (fun lam => LinearMap.finiteWeightedSum w (fun ω =>
       Common.analyticConnectedTwoInsertionTrace
@@ -411,7 +411,7 @@ theorem coeff_taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace_
     {Ω : Type*} [Fintype Ω] (w : Ω → ℂ)
     (ε : Ω → Mode → ℝ) (β μ τ τ' : ℝ)
     (h0 : 0 ≤ τ') (horder : τ' ≤ τ) (hβ : τ ≤ β)
-    (g : Ω → Common.NumberConservingVertexLabel Mode 2 → ℂ)
+    (g : Ω → Common.NumberConservingVertexLabel Mode r → ℂ)
     (leftKernel rightKernel : Ω → Mode → Mode → ℂ) (n : ℕ) :
     PowerSeries.coeff n (PowerSeries.taylorSeries (fun lam =>
       LinearMap.finiteWeightedSum w (fun ω =>
@@ -436,13 +436,13 @@ theorem coeff_taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace_
 
 private theorem constantCoeff_bilinearObservableDysonSeries
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
     PowerSeries.constantCoeff (bilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel) =
       Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
         (if τ < τ' then bilinearObservableInsertion ε τ' rightKernel * bilinearObservableInsertion ε τ leftKernel
           else bilinearObservableInsertion ε τ leftKernel * bilinearObservableInsertion ε τ' rightKernel) := by
   classical
-  letI : Unique (Fin 0 → Common.NumberConservingVertexLabel Mode 2) := Pi.uniqueOfIsEmpty _
+  letI : Unique (Fin 0 → Common.NumberConservingVertexLabel Mode r) := Pi.uniqueOfIsEmpty _
   rw [bilinearObservableDysonSeries, PowerSeries.constantCoeff_mk,
     bilinearObservableDysonCoefficient, intervalIntegral.orderedSimplexIntegral_zero]
   unfold bilinearObservableDysonIntegrand
@@ -452,13 +452,13 @@ private theorem constantCoeff_bilinearObservableDysonSeries
   by_cases h : τ < τ' <;> simp [h, bilinearObservableTimedEventOperator]
 
 private theorem constantCoeff_sourceVertexDysonSeries_observablePair
-    (ε : Mode → ℝ) (β μ τ : ℝ) (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (i j : Mode) :
+    (ε : Mode → ℝ) (β μ τ : ℝ) (g : Common.NumberConservingVertexLabel Mode r → ℂ) (i j : Mode) :
     PowerSeries.constantCoeff (sourceVertexDysonSeries (E := 1) ε β μ g
         (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ)) =
       Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β
         ((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j))) := by
   classical
-  letI : Unique (Fin 0 → Common.NumberConservingVertexLabel Mode 2) := Pi.uniqueOfIsEmpty _
+  letI : Unique (Fin 0 → Common.NumberConservingVertexLabel Mode r) := Pi.uniqueOfIsEmpty _
   rw [sourceVertexDysonSeries, PowerSeries.constantCoeff_mk,
     sourceVertexDysonCoefficient, intervalIntegral.orderedSimplexIntegral_zero,
     Fintype.sum_unique]
@@ -473,7 +473,7 @@ private theorem constantCoeff_sourceVertexDysonSeries_observablePair
 /-- The constant coefficient of the normalized single insertion is the free Gibbs mean. -/
 theorem constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs
     (ε : Mode → ℝ) (β μ τ : ℝ) (hβ : 0 ≤ β)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (j : Mode → Mode → ℂ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (j : Mode → Mode → ℂ) :
     PowerSeries.constantCoeff (normalizedSingleObservableDysonSeries ε β μ τ g j) =
       Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
         (bilinearObservableInsertion ε τ j) := by
@@ -492,7 +492,7 @@ physical time evolution at the unshifted dispersion and the thermal energy
 shifted by the chemical potential. -/
 theorem constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs
     (ε : Mode → ℝ) (β μ τ τ' : ℝ) (hβ : 0 ≤ β)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
     PowerSeries.constantCoeff (connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel) =
       Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
         (if τ < τ' then bilinearObservableInsertion ε τ' rightKernel * bilinearObservableInsertion ε τ leftKernel

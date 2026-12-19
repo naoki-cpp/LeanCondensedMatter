@@ -153,7 +153,7 @@ theorem tendsto_cutoffMomentumGrid_scaledPolarIntegral (c R : ℝ) (hc : 0 < c) 
   rw [hcancel] at h
   convert h using 1
   funext n
-  simp only [div_pow, div_eq_mul_inv]
+  simp only [div_eq_mul_inv]
   ring
 
 /-- Genuine disk-truncated Cartesian momentum sums converge entrywise to the
