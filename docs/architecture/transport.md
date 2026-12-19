@@ -77,9 +77,13 @@ independent of operator data and channel construction.
 `infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable` identifies the normalized causal
 response with that finite Kubo–Greenwood table at positive switching rate.
 
-`infiniteTimeAdiabaticResponse_eq_lehmannResolvent` expresses the unnormalized response as
-a finite sum of retarded poles plus contact. With an occupation interpolant,
-`finiteLehmannResolventResponse_eq_integral_add_contact` localizes the transition intervals on
+`LehmannResolvent.Finite` owns both the eigenbasis pole and its finite sum:
+`infiniteTimeAdiabaticResponse_eq_lehmannResolvent` expresses the unnormalized response
+as that sum plus contact. The individual resolvent identity works at either nonzero
+sign of the rate, while the causal susceptibility uses positive switching.
+With an occupation interpolant, `LehmannResolvent.Occupation` uses that sum without
+changing the pole or contact. `finiteLehmannResolventResponse_eq_integral_add_contact`
+localizes the transition intervals on
 a common energy axis. Neither result identifies this integral with the static Bastin trace. Apply
 `finiteVolumeConductivityFromVectorPotential` to either side of a response equality.
 Setting the driving frequency to zero at positive switching is not a zero-switching or DC limit.

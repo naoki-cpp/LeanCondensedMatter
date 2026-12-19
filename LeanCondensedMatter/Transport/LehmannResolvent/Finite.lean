@@ -1,14 +1,22 @@
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain
+import LeanCondensedMatter.Transport.Resolvent.Spectral
+
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
-import LeanCondensedMatter.Transport.LehmannResolvent.Eigenbasis
 
 set_option linter.style.header false
 
 /-!
-# Finite Lehmann sums in resolvent form
+# Retarded resolvent of a finite Lehmann response
 
-The susceptibility contains only the delayed response. Add the explicit variation
-of the measured observable separately, as in Shimizu–Yuge (arXiv:1101.1585,
-Eqs. (16)–(18)). Neither expression includes electric-field normalization.
+For the perturbation `−F B`, use `(pₙ − pₘ) Aₘₙ Bₙₘ` with the denominator
+`Eₘ − Eₙ + ℏ(ω + iη)`; compare Rostami et al. (arXiv:2102.04425,
+Eqs. (5), (7), (39)–(41)) with the opposite source sign.
+Only the causal identification requires `η > 0`. Each transition uses one
+resolvent, not the static Bastin current trace with energy derivatives
+(Bonbien–Manchon, arXiv:2005.04678, Eq. (5)). The finite sum below is
+the delayed response; add the explicit variation of the measured observable
+separately (Shimizu–Yuge, arXiv:1101.1585, Eqs. (16)–(18)).
+Neither expression includes electric-field normalization.
 -/
 
 namespace QuantumTheory.Transport
@@ -19,10 +27,60 @@ noncomputable section
 
 variable {H ι : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-variable [Fintype ι]
+
 variable
   (system : BoundedFreeSystem H)
   (data : EnergyEigenbasisLehmannData system ι)
+
+/-- Ordered matrix elements and the diagonal retarded resolvent at the shifted energy. -/
+noncomputable def lehmannResolventFactor
+    (measured source : H →L[ℂ] H)
+    (omega eta : ℝ) (mn : ι × ι) : ℂ :=
+  inner ℂ (data.basis mn.1) (measured (data.basis mn.2)) *
+    inner ℂ (data.basis mn.2) (source (data.basis mn.1)) *
+    inner ℂ (data.basis mn.2)
+      (retardedResolvent system.hamiltonian.1
+        (data.energy mn.1 + system.hbar * omega)
+        (system.hbar * eta)
+        (data.basis mn.2))
+
+/-- One retarded Lehmann transition including its occupation difference. -/
+noncomputable def lehmannResolventTerm
+    (measured source : H →L[ℂ] H)
+    (omega eta : ℝ) (mn : ι × ι) : ℂ :=
+  -(((data.probability mn.1 - data.probability mn.2 : ℝ) : ℂ)) *
+    lehmannResolventFactor
+      system data measured source omega eta mn
+
+/-- The scalar frequency term agrees with the operator resolvent for either sign of nonzero
+broadening. Only the positive sign gives the causal susceptibility. -/
+theorem eigenbasisTransitionData_frequencyTerm_eq_lehmannResolventTerm
+    (measured source : H →L[ℂ] H)
+    (omega eta : ℝ) (heta : eta ≠ 0) (mn : ι × ι) :
+    (eigenbasisTransitionData system data measured source mn).frequencyTerm omega eta =
+      lehmannResolventTerm
+        system data measured source omega eta mn := by
+  have hhbar : system.hbar ≠ 0 := ne_of_gt system.hbar_pos
+  have hregulator : system.hbar * eta ≠ 0 := mul_ne_zero hhbar heta
+  rw [eigenbasisTransitionData, orderedLehmannTransitionData_frequencyTerm_eq_energy
+    _ _ _ _ _ _ _ _ _ hhbar]
+  unfold lehmannResolventTerm lehmannResolventFactor
+  rw [retardedResolvent, spectralResolvent_retarded_ofRegulator,
+    resolvent_spectralParameterOfRegulator_apply_eigenvector _ system.hamiltonian.2
+      (data.hamiltonian_apply_basis mn.2) _ _ hregulator, inner_smul_right,
+    show ((data.energy mn.1 - data.energy mn.2 : ℝ) : ℂ) +
+      (system.hbar : ℂ) * (omega : ℂ) + Complex.I * ((system.hbar : ℂ) * (eta : ℂ)) =
+      spectralParameterOfRegulator
+        (data.energy mn.1 + system.hbar * omega)
+        (system.hbar * eta) - (data.energy mn.2 : ℂ) by
+    apply Complex.ext <;> simp; ring]
+  simp only [inner_self_eq_norm_sq_to_K, data.basis.orthonormal.norm_eq_one, one_pow,
+    RCLike.ofReal_one, mul_one]
+  push_cast
+  ring
+
+
+variable [Fintype ι]
 
 /-- Finite retarded Lehmann sum without the contact term. -/
 noncomputable def finiteLehmannResolventSum

@@ -116,8 +116,8 @@
       "id": "transportLehmannResolventUmbrella",
       "path": "LeanCondensedMatter/Transport/LehmannResolvent.lean",
       "modules": [
-        "LeanCondensedMatter.Transport.LehmannResolvent.Eigenbasis",
-        "LeanCondensedMatter.Transport.LehmannResolvent.Finite"
+        "LeanCondensedMatter.Transport.LehmannResolvent.Finite",
+        "LeanCondensedMatter.Transport.LehmannResolvent.Occupation"
       ]
     },
     {
@@ -217,9 +217,9 @@
       "modules": ["LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel"]
     },
     {
-      "id": "transportLehmannResolventEigenbasisBoundary",
-      "path": "LeanCondensedMatter/Transport/LehmannResolvent/Eigenbasis.lean",
-      "modules": ["LeanCondensedMatter.Transport.LehmannResolvent.Finite"]
+      "id": "transportLehmannResolventFiniteBoundary",
+      "path": "LeanCondensedMatter/Transport/LehmannResolvent/Finite.lean",
+      "modules": ["LeanCondensedMatter.Transport.LehmannResolvent.Occupation"]
     },
     {
       "id": "transportStredaPermutationDecompositionBoundary",

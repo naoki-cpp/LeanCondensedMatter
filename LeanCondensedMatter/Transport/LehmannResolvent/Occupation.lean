@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Math.Analysis.Calculus.CompactSupportInterval
-import LeanCondensedMatter.Transport.LehmannResolvent.Eigenbasis
 import LeanCondensedMatter.Transport.LehmannResolvent.Finite
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Data
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
