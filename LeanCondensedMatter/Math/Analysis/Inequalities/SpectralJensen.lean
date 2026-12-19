@@ -90,8 +90,9 @@ private theorem diagonalExpectationValue_eq_sum_orthonormal_eigenbasis
       ∑ i, E i * ‖b.repr x i‖ ^ 2 := by
   apply Complex.ofReal_injective
   rw [coe_diagonalExpectationValue_right, Complex.ofReal_sum]
-  simpa only [Complex.ofReal_mul, b.repr_apply_apply] using
-    b.inner_map_eq_sum_of_diagonal (T : H →ₗ[ℂ] H) (fun i => (E i : ℂ)) hE x
+  change inner ℂ x ((T : H →ₗ[ℂ] H) x) = _
+  rw [b.inner_map_eq_sum_of_diagonal (T : H →ₗ[ℂ] H) (fun i => (E i : ℂ)) hE x]
+  simp only [Complex.ofReal_mul, b.repr_apply_apply]
 
 /-- For `β ≠ 0`, a unit vector saturates the finite-dimensional exponential Jensen bound
 exactly when its spectral weight is concentrated at a single eigenvalue. -/
