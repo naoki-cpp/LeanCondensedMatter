@@ -256,7 +256,7 @@ theorem bhz_chernIntegrals :
     C + C' = 0 ∧ C - C' = 2 * C := by
   letI : Countable reciprocalLattice := reciprocalTranslationEquiv.symm.injective.countable
   intro F C C'
-  have h : C' = -C := (gappedBlochSystem hgap).chernIntegral_timeReversed
+  have h : C' = -C := (gappedBlochSystem hgap).occupiedProjector.chernIntegral_timeReversed
     (EuclideanSpace.coordinateConjugation (Fin 2)) (by
       simpa only [F, zero_add] using fundamentalDomain_angleCell 0 0)
   rw [h]
