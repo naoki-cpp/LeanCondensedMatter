@@ -39,6 +39,7 @@ namespace SecondQuantization
 namespace Fermionic
 
 open Combinatorics
+open Combinatorics.VertexDiagram.EvenBlocks (slotCongrEquiv)
 open Common
 
 /-- The vacuum sector has no singleton summand. -/
@@ -327,11 +328,11 @@ private theorem assembleExternalVacuum_mixedPairingEvaluation_eq_mul
     let dVac : WickDiagram Mode r 0 S.card :=
       WickDiagram.ofOrderedVacuum (VertexDiagram.orderedDataEquiv order vac)
     d.mixedPairingValue ε β externalTime σ =
-      WickDiagram.mixedPairingValue (ext.slotCongr (standardSlotEquiv T))
+      WickDiagram.mixedPairingValue (slotCongrEquiv (standardSlotEquiv T) ext)
         ε β externalTime (σ ∘ fT) *
       dVac.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) := by
   intro S order f fT d dVac
-  let dExt := ext.slotCongr (standardSlotEquiv T)
+  let dExt := slotCongrEquiv (standardSlotEquiv T) ext
   let leftPairing := dExt.pairingInMixedOrder externalTime (σ ∘ fT)
   let kernel := timeOrderedPairValue ε β
     d.externalLabel externalTime d.vertexLabelSequence σ
@@ -447,12 +448,12 @@ theorem assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExt
       WickDiagram.ofOrderedVacuum (VertexDiagram.orderedDataEquiv order vac)
     d.dysonFixedTimeAmplitude ε β g externalTime σ =
       WickDiagram.dysonFixedTimeAmplitude
-        (ext.slotCongr e) ε β g externalTime (σ ∘ fT) *
+        (slotCongrEquiv e ext) ε β g externalTime (σ ∘ fT) *
       dVac.dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) := by
   cases hm
   cases hk
   intro S order f fT e d dVac
-  let dExt : WickDiagram Mode r E T.card := ext.slotCongr e
+  let dExt : WickDiagram Mode r E T.card := slotCongrEquiv e ext
   have hpair : d.mixedPairingValue ε β externalTime σ =
       dExt.mixedPairingValue ε β externalTime (σ ∘ fT) *
         dVac.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) :=
@@ -462,7 +463,7 @@ theorem assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExt
     rw [vac.vertexWeight_eq_prod_vertexLabel_order w order]
     exact orderedVacuum_vertexWeight (VertexDiagram.orderedDataEquiv order vac) w
   have hweight : d.vertexWeight w = dExt.vertexWeight w * dVac.vertexWeight w := by
-    rw [hvac, show dExt.vertexWeight w = ext.vertexWeight w from ext.slotCongr_vertexWeight e w]
+    rw [hvac, show dExt.vertexWeight w = ext.vertexWeight w from ext.slotCongrEquiv_vertexWeight e w]
     exact VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexWeight (Finset.subset_univ T) ext vac w
   change d.fixedTimeAmplitude ε β w externalTime σ =
     dExt.fixedTimeAmplitude ε β w externalTime (σ ∘ fT) *

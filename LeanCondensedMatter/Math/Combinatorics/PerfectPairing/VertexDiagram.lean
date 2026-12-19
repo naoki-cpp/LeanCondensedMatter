@@ -686,29 +686,23 @@ noncomputable def slotCongrEquiv (e : ↥T ≃ ↥U) :
       (PairingOn.transportEquiv (FiniteIndex.singletonBlockCongr (r := r) (E := E) e).symm)).trans
         equivData.symm)
 
-/-- Transport a diagram by the interaction-slot equivalence. -/
-noncomputable def slotCongr (e : ↥T ≃ ↥U)
-    (d : EvenBlocks r ExternalLabel InternalLabel E N T) :
-    EvenBlocks r ExternalLabel InternalLabel E M U :=
-  slotCongrEquiv e d
-
 @[simp]
-theorem slotCongr_externalLabel (e : ↥T ≃ ↥U)
+theorem slotCongrEquiv_externalLabel (e : ↥T ≃ ↥U)
     (d : EvenBlocks r ExternalLabel InternalLabel E N T) :
-    (d.slotCongr (M := M) e).externalLabel = d.externalLabel := rfl
+    (slotCongrEquiv (M := M) e d).externalLabel = d.externalLabel := rfl
 
 /-- Relabelling slots transports the flattened pairing by the induced permutation. -/
-@[simp] theorem slotCongr_pairing (e : ↥T ≃ ↥U) (d : EvenBlocks r ExternalLabel InternalLabel E N T) :
-    (d.slotCongr e).pairing = d.pairing.transport (FiniteIndex.singletonBlockCongr (r := r) (E := E) e).symm :=
+@[simp] theorem slotCongrEquiv_pairing (e : ↥T ≃ ↥U) (d : EvenBlocks r ExternalLabel InternalLabel E N T) :
+    (slotCongrEquiv e d).pairing = d.pairing.transport (FiniteIndex.singletonBlockCongr (r := r) (E := E) e).symm :=
   congrArg Prod.snd (equivData.apply_symm_apply _)
 
 /-- Relabeling interaction slots preserves every commutative product of vertex weights.
 The result does not depend on any fermionic or time-ordering conventions. -/
-theorem slotCongr_vertexWeight
+theorem slotCongrEquiv_vertexWeight
     {M : Type*} [CommMonoid M] (e : ↥T ≃ ↥U)
     (d : EvenBlocks r ExternalLabel InternalLabel E N T)
     (w : InternalLabel → M) :
-    (d.slotCongr e).vertexWeight w = d.vertexWeight w := by
+    (slotCongrEquiv e d).vertexWeight w = d.vertexWeight w := by
   classical
   change (∏ v : ↥U, w (d.vertexLabel (e.symm v))) =
     ∏ v : ↥T, w (d.vertexLabel v)
@@ -717,28 +711,17 @@ theorem slotCongr_vertexWeight
 /-- Interaction-slot relabeling induces an isomorphism of vertex graphs. -/
 noncomputable def slotCongrVertexGraphIso (e : ↥T ≃ ↥U)
     (d : EvenBlocks r ExternalLabel InternalLabel E N T) :
-    d.vertexGraph ≃g (d.slotCongr (M := M) e).vertexGraph where
+    d.vertexGraph ≃g (slotCongrEquiv (M := M) e d).vertexGraph where
   toEquiv := Equiv.sumCongr (Equiv.refl (Fin (2 * E))) e
   map_rel_iff' := by
     intro u v
-    simp only [vertexGraph_eq_ordered, slotCongr_pairing]
+    simp only [vertexGraph_eq_ordered, slotCongrEquiv_pairing]
     exact (d.pairing.vertexGraphTransportIso (FiniteIndex.singletonBlockCongr (r := r) (E := E) e)
       (FiniteIndex.singletonBlockVertex (r := r) (E := E) (S := T))
       (FiniteIndex.singletonBlockVertex (r := r) (E := E) (S := U))
       (Equiv.sumCongr (Equiv.refl (Fin (2 * E))) e)
       (fun p => by
         cases p using FiniteIndex.singletonBlock_cases (r := r) (S := T) (E := E) <;> simp)).map_rel_iff'
-
-/-- Slot relabeling preserves the fiber of preconnected diagrams. -/
-noncomputable def preconnectedSlotCongrEquiv
-    (e : ↥T ≃ ↥U) :
-    {d : EvenBlocks r ExternalLabel InternalLabel E N T //
-      d.vertexGraph.Preconnected} ≃
-    {d : EvenBlocks r ExternalLabel InternalLabel E M U //
-      d.vertexGraph.Preconnected} :=
-  Equiv.subtypeEquiv
-    (slotCongrEquiv (E := E) e)
-    (fun d => (d.slotCongrVertexGraphIso (M := M) e).preconnected_iff)
 
 end SlotCongr
 end EvenBlocks

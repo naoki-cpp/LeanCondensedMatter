@@ -16,6 +16,7 @@ namespace SecondQuantization
 namespace Common
 
 open Combinatorics
+open Combinatorics.VertexDiagram.EvenBlocks (slotCongrEquiv)
 
 variable {ExternalLabel InternalLabel : Type*}
 
@@ -57,11 +58,11 @@ theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOr
     (e : ↥(Finset.univ : Finset (Fin n)) ≃
       ↥(Finset.univ : Finset (Fin n)))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
-    (d.slotCongr e).pairingInMixedOrder externalTime
+    (slotCongrEquiv e d).pairingInMixedOrder externalTime
         (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
       (d.pairingInMixedOrder externalTime σ).transport
         (mixedPositionSlotCongr (r := r) e externalTime σ).symm := by
-  simp only [VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.slotCongr_pairing, PairingOn.transport_trans]
+  simp only [VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.slotCongrEquiv_pairing, PairingOn.transport_trans]
   apply congrArg (fun p => d.pairing.transport p)
   refine Equiv.ext fun i => ?_
   simp only [mixedPositionSlotCongr, Equiv.trans_apply, Equiv.symm_trans_apply,
@@ -117,7 +118,7 @@ theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOr
       ↥(Finset.univ : Finset (Fin n)))
     (externalTime : Fin (2 * E) → ℝ)
     (σ : Fin n → ℝ) (hσ : Function.Injective σ) :
-    (d.slotCongr e).pairingInMixedOrder externalTime
+    (slotCongrEquiv e d).pairingInMixedOrder externalTime
         (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
       d.pairingInMixedOrder externalTime σ := by
   rw [d.slotCongr_pairingInMixedOrder_eq_transport,
@@ -137,11 +138,11 @@ theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.supportSlotCongr_pairingIn
       standardSlotEquiv T
     let σT : Fin T.card → ℝ :=
       σ ∘ fun i => (T.orderIsoOfFin rfl i).1
-    (d.slotCongr e).pairingInMixedOrder externalTime σT =
+    (slotCongrEquiv e d).pairingInMixedOrder externalTime σT =
       d.pairing.transport
         (legOrderPerm (r := r) externalTime σT).symm := by
   intro e σT
-  simp only [VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.slotCongr_pairing]
+  simp only [VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.slotCongrEquiv_pairing]
   change (d.pairing.transport (FiniteIndex.singletonBlockCongr (r := r) (E := E) e).symm).transport
     (ambientLegPositionEquiv (r := r) externalTime σT) =
       d.pairing.transport

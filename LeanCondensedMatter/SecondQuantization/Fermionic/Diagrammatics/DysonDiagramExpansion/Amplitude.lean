@@ -25,6 +25,7 @@ namespace SecondQuantization
 namespace Fermionic
 
 open Combinatorics Common
+open Combinatorics.VertexDiagram.EvenBlocks (slotCongrEquiv)
 open scoped BigOperators
 
 section FixedTime
@@ -132,11 +133,11 @@ theorem WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective
     (ε : Mode → ℝ) (β : ℝ) (g : Common.NumberConservingVertexLabel Mode r → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (hσ : Function.Injective σ) :
-    WickDiagram.fixedTimeAmplitude (d.slotCongr e) ε β g externalTime
+    WickDiagram.fixedTimeAmplitude (slotCongrEquiv e d) ε β g externalTime
         (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
       d.fixedTimeAmplitude ε β g externalTime σ := by
   simp only [WickDiagram.fixedTimeAmplitude,
-    d.slotCongr_vertexWeight e g, WickDiagram.mixedPairingValue,
+    d.slotCongrEquiv_vertexWeight e g, WickDiagram.mixedPairingValue,
     d.slotCongr_pairingInMixedOrder_eq_of_injective e externalTime σ hσ]
   apply congrArg (sourceOrderSign externalTime * d.vertexWeight g * ·)
   apply congrArg ((d.pairingInMixedOrder externalTime σ).evaluation _)
@@ -236,7 +237,7 @@ theorem WickDiagram.orderedDysonAmplitude_slotCongr
     (externalTime : Fin (2 * E) → ℝ)
     (order : Equiv.Perm (Fin n)) :
     d.orderedDysonAmplitude ε β g externalTime order =
-      WickDiagram.orderedDysonAmplitude (d.slotCongr e) ε β g externalTime
+      WickDiagram.orderedDysonAmplitude (slotCongrEquiv e d) ε β g externalTime
         (order.trans (interactionSlotPerm e)) := by
   unfold WickDiagram.orderedDysonAmplitude
   refine intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti _ β hβ _ _ ?_
@@ -253,7 +254,7 @@ theorem sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
     (diagram : D → WickDiagram Mode r K n)
     (relabel : (↥(Finset.univ : Finset (Fin n)) ≃
       ↥(Finset.univ : Finset (Fin n))) → D ≃ D)
-    (hrelabel : ∀ e d, diagram (relabel e d) = (diagram d).slotCongr e)
+    (hrelabel : ∀ e d, diagram (relabel e d) = slotCongrEquiv e (diagram d))
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * K) → Common.FieldLabel Mode)
@@ -277,7 +278,7 @@ theorem sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
       ext i; rfl
     symm
     refine Fintype.sum_equiv (relabel e) C _ fun d => ?_
-    rw [hrelabel, VertexDiagram.EvenBlocks.slotCongr_externalLabel]
+    rw [hrelabel, VertexDiagram.EvenBlocks.slotCongrEquiv_externalLabel]
     apply if_congr Iff.rfl _ rfl
     have h := (diagram d).orderedDysonAmplitude_slotCongr e ε β hβ g times (Equiv.refl _)
     rw [he] at h
