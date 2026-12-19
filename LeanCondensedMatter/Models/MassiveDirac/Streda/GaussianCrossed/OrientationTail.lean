@@ -1,6 +1,8 @@
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid
 import Mathlib.MeasureTheory.Function.L2Space
+import LeanCondensedMatter.Math.Analysis.Calculus.CurriedDominatedConvergence
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary
 
 set_option linter.style.header false
 
@@ -426,5 +428,349 @@ theorem tendsto_integral_univ_weightedCrossedDressingError
           (by positivity)) (by positivity)
       _ ≤ _ := mul_le_mul_of_nonneg_right hε' (by positivity)
 
-end QuantumTheory.Models.MassiveDirac
+open scoped ComplexConjugate
 
+private theorem norm_spin_rotation (θ : ℝ) : ‖InternalSpace.inPlaneSpinRotation θ‖ = 1 := by
+  rw [InternalSpace.inPlaneSpinRotation, Matrix.linfty_opNorm_diagonal]
+  let w : Fin 2 → ℂ := ![1, Complex.exp ((θ : ℂ) * Complex.I)]
+  change ‖w‖ = 1
+  have hw (i : Fin 2) : ‖w i‖ = 1 := by
+    fin_cases i <;> simp [w, Complex.norm_exp_ofReal_mul_I]
+  have h : (fun i => ‖w i‖₊) = fun _ => (1 : ℝ≥0) := by
+    funext i
+    exact Subtype.ext (hw i)
+  rw [Pi.norm_def, h, Finset.sup_const Finset.univ_nonempty]
+  rfl
+
+private theorem crossed_cartesian_eq_polar (x : Fin 2 → ℝ) :
+    let z := Complex.measurableEquivPi.symm x
+    x = polarPoint2D ‖z‖ z.arg := by
+  intro z
+  rw [← Complex.measurableEquivPi.apply_symm_apply x]
+  funext i
+  fin_cases i
+  · change z.re = ‖z‖ * Real.cos z.arg
+    exact (Complex.norm_mul_cos_arg z).symm
+  · change z.im = ‖z‖ * Real.sin z.arg
+    exact (Complex.norm_mul_sin_arg z).symm
+
+/-- The clean hard-cutoff Green matrix in the same Cartesian coordinates as the Fourier phase. -/
+def bornDysonCleanFourierGreen (s : SpectralSide) (v m E ℏ P : ℝ) (x : Fin 2 → ℝ) : Matrix2 :=
+  let z := Complex.measurableEquivPi.symm x
+  InternalSpace.inPlaneSpinRotation z.arg *
+    finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P ‖z‖ *
+    InternalSpace.inPlaneSpinRotation (-z.arg)
+
+private def onShellSpinor (v m E θ : ℝ) : Matrix2 :=
+  let p₀ := Real.sqrt ((E ^ 2 - m ^ 2) / v ^ 2)
+  (E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ +
+    (((v * p₀ * Real.cos θ : ℝ) : ℂ) • sigmaX + ((v * p₀ * Real.sin θ : ℝ) : ℂ) • sigmaY)
+
+private def onShellFourierPhase (v m E ℏ : ℝ) (r : Fin 2 → ℝ) (θ : ℝ) : ℂ :=
+  let p₀ := Real.sqrt ((E ^ 2 - m ^ 2) / v ^ 2)
+  Complex.exp (Complex.I * (((dotProduct (polarPoint2D p₀ θ) r / ℏ : ℝ) : ℂ)))
+
+/-- The common RA and AR angular mean of the on-shell weighted current. The shell mass
+and the clean diagonal ladder factor are already included. -/
+def bornDysonOnShellFourierCurrent (v m E ℏ : ℝ) (s : Fin 2) (r : Fin 2 → ℝ) : Matrix2 :=
+  let N := onShellSpinor v m E
+  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E
+  fun i j => ((((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
+    ∫ θ in (0 : ℝ)..(2 * Real.pi),
+      onShellFourierPhase v m E ℏ r θ * (N θ * ((1 - κ)⁻¹ • InternalSpace.inPlanePauli s) * N θ) i j)
+
+private theorem continuous_onShellSpinor (v m E : ℝ) : Continuous (onShellSpinor v m E) := by
+  unfold onShellSpinor
+  dsimp only
+  exact continuous_const.add (((Complex.continuous_ofReal.comp
+    (Real.continuous_cos.const_mul _)).smul continuous_const).add
+    ((Complex.continuous_ofReal.comp (Real.continuous_sin.const_mul _)).smul continuous_const))
+
+private theorem continuous_onShellFourierPhase (v m E ℏ : ℝ) :
+    Continuous (Function.uncurry (onShellFourierPhase v m E ℏ)) := by
+  change Continuous (fun x : (Fin 2 → ℝ) × ℝ => onShellFourierPhase v m E ℏ x.1 x.2)
+  unfold onShellFourierPhase
+  simp only [dotProduct, Fin.sum_univ_two, polarPoint2D, Matrix.cons_val_zero, Matrix.cons_val_one]
+  fun_prop
+
+private theorem continuous_bornDysonOnShellFourierCurrent (v m E ℏ : ℝ) (s : Fin 2) :
+    Continuous (bornDysonOnShellFourierCurrent v m E ℏ s) := by
+  apply continuous_matrix
+  intro i j
+  let N := onShellSpinor v m E
+  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E
+  let V : Matrix2 := (1 - κ)⁻¹ • InternalSpace.inPlanePauli s
+  let A (r : Fin 2 → ℝ) (θ : ℝ) := onShellFourierPhase v m E ℏ r θ * (N θ * V * N θ) i j
+  have hn : Continuous (fun x : (Fin 2 → ℝ) × ℝ => N x.2) :=
+    (continuous_onShellSpinor v m E).comp continuous_snd
+  have hm : Continuous (fun x : (Fin 2 → ℝ) × ℝ => N x.2 * V * N x.2) :=
+    (hn.matrix_mul continuous_const).matrix_mul hn
+  have hA : Continuous (Function.uncurry A) :=
+    (continuous_onShellFourierPhase v m E ℏ).mul (hm.matrix_elem i j)
+  change Continuous (fun r : Fin 2 → ℝ => ((((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
+    ∫ θ in (0 : ℝ)..(2 * Real.pi), A r θ))
+  exact (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+    (μ := volume) hA 0 (2 * Real.pi)).const_mul _
+
+local instance : SecondCountableTopology Matrix2 :=
+  (inferInstance : SecondCountableTopology (Fin 2 → Fin 2 → ℂ))
+/-- Borel measurability for the local matrix norm used in the crossed integrals. -/
+local instance : MeasurableSpace Matrix2 := borel Matrix2
+local instance : BorelSpace Matrix2 := ⟨rfl⟩
+local instance : MeasurableMul₂ Matrix2 :=
+  ⟨(continuous_fst.matrix_mul continuous_snd :
+    Continuous (fun p : Matrix2 × Matrix2 => p.1 * p.2)).measurable⟩
+
+private theorem measurable_bornDysonCleanFourierGreen
+    (s : SpectralSide) (v m E ℏ P : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0)
+    (hP : 0 ≤ P) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    Measurable (bornDysonCleanFourierGreen s v m E ℏ P) := by
+  have hrad : Continuous (finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P) := by
+    apply continuous_iff_continuousAt.mpr
+    intro r
+    let R := |r| + 1
+    exact ((bounded_finiteCutoffBornDysonRadialGreen_ordered v m E ℏ P R hv hh hP hmetal hcut).2 s)
+      |>.continuousAt (Icc_mem_nhds (by dsimp [R]; linarith [neg_abs_le r])
+        (by dsimp [R]; linarith [le_abs_self r]))
+  have hrot : Continuous InternalSpace.inPlaneSpinRotation := by
+    unfold InternalSpace.inPlaneSpinRotation
+    apply Continuous.matrix_diagonal
+    apply continuous_pi
+    intro i
+    fin_cases i
+    · change Continuous (fun _ : ℝ => (1 : ℂ))
+      exact continuous_const
+    · change Continuous (fun θ : ℝ => Complex.exp ((θ : ℂ) * Complex.I))
+      exact Complex.continuous_exp.comp (Complex.continuous_ofReal.mul_const _)
+  have hz := Complex.measurableEquivPi.symm.measurable
+  unfold bornDysonCleanFourierGreen
+  exact ((hrot.measurable.comp (Complex.measurable_arg.comp hz)).mul
+    (hrad.measurable.comp hz.norm)).mul (hrot.measurable.comp (Complex.measurable_arg.comp hz).neg)
+
+private theorem tendsto_weightedFullCurrent_onShell
+    (side : Fin 2 → SpectralSide) (s : Fin 2) (v m E ℏ P : ℝ) (r : Fin 2 → ℝ)
+    (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hmetal : |m| < E)
+    (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) •
+      bornDysonFullDressedFourierCurrent (side s) s v m E q.2 q.1 ℏ P r)
+      (l.curry l) (nhds (bornDysonOnShellFourierCurrent v m E ℏ s r)) := by
+  intro l
+  apply tendsto_pi_nhds.mpr
+  intro i
+  apply tendsto_pi_nhds.mpr
+  intro j
+  have h := tendsto_weightedFourier_current_onShell_ordered v m E ℏ P s i j (side s) r hv hh hP hmetal hcut
+  obtain ⟨C, hC⟩ := eventually_bounded_bornDysonDressedFourierCurrent_sub side v m E ℏ P hv hh hP hmetal hcut
+  let D (q : ℝ × ℝ) := (bornDysonFullDressedFourierCurrent (side s) s v m E q.2 q.1 ℏ P r -
+      bornDysonDiagonalDressedFourierCurrent (side s) s v m E q.2 q.1 ℏ P r) i j
+  have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) (nhds 0) :=
+    (Filter.tendsto_fst.mono_left Filter.curry_le_prod).mono_right inf_le_left
+  have hD : Tendsto (fun q => (q.1 : ℂ) * D q) (l.curry l) (nhds 0) := by
+    apply tendsto_zero_iff_norm_tendsto_zero.mpr
+    apply squeeze_zero' (.of_forall fun _ => norm_nonneg _) _ (by simpa using hw.norm.mul_const (max 0 C))
+    filter_upwards [hC] with q hq
+    rw [norm_mul, Complex.norm_real]
+    exact mul_le_mul_of_nonneg_left ((hq s r i j).trans (le_max_right _ _)) (norm_nonneg _)
+  have hdiag : Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) *
+      bornDysonDiagonalDressedFourierCurrent (side s) s v m E q.2 q.1 ℏ P r i j)
+      (l.curry l) (nhds (bornDysonOnShellFourierCurrent v m E ℏ s r i j)) := h
+  have ht := hdiag.add hD
+  rw [add_zero] at ht
+  apply ht.congr
+  intro q
+  simp only [Matrix.smul_apply, smul_eq_mul, D, Matrix.sub_apply]
+  ring
+
+private theorem eventually_norm_realSpaceGreen_disk (v m E ℏ P R : ℝ)
+    (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hR : 0 ≤ R)
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    let G (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ᶠ q : ℝ × ℝ in l.curry l,
+      ∀ s x, x ∈ momentumDisk R → ‖G q s x‖ ≤ B := by
+  intro l G
+  obtain ⟨B, hB⟩ := (bounded_finiteCutoffBornDysonRadialGreen_ordered v m E ℏ P R hv hh hP hmetal hcut).1
+  refine ⟨max 0 B, le_max_left _ _, ?_⟩
+  filter_upwards [hB] with q hq
+  intro s x hx
+  let z := Complex.measurableEquivPi.symm x
+  have hρ : ‖z‖ ≤ R := by
+    obtain ⟨y, hy, rfl⟩ := hx
+    simpa [z, Metric.mem_closedBall, dist_zero_right] using hy
+  have hr : ‖z‖ ∈ Set.Icc (-R) R := ⟨(neg_nonpos.mpr hR).trans (norm_nonneg _), hρ⟩
+  change ‖finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P x‖ ≤ _
+  have hpol : G q s x = InternalSpace.inPlaneSpinRotation z.arg *
+      finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P ‖z‖ *
+      InternalSpace.inPlaneSpinRotation (-z.arg) :=
+    (congrArg (G q s) (crossed_cartesian_eq_polar x)).trans
+      (finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radial_spinRotation
+        s v m E q.2 q.1 ℏ P ‖z‖ z.arg)
+  rw [show finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P x = _ from hpol]
+  refine (norm_mul_le _ _).trans ((mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _)).trans ?_)
+  rw [norm_spin_rotation, norm_spin_rotation, one_mul, mul_one]
+  exact (hq s ‖z‖ hr).trans (le_max_right _ _)
+
+private theorem eventually_norm_weightedFullCurrent_onPlane
+    (side : Fin 2 → SpectralSide) (v m E ℏ P : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    let J (q : ℝ × ℝ) i x := (q.1 : ℂ) • bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P x
+    ∃ L : ℝ, 0 ≤ L ∧ ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ i x, ‖J q i x‖ ≤ L := by
+  intro l J
+  obtain ⟨D, hD⟩ := eventually_bounded_bornDysonDressedFourierCurrent_sub side v m E ℏ P hv hh hP hmetal hcut
+  obtain ⟨C₀, hC₀⟩ := eventually_uniformly_bounded_fourier_current_and_orientation v m E ℏ P 0 hv hh hP hmetal hcut
+  obtain ⟨C₁, hC₁⟩ := eventually_uniformly_bounded_fourier_current_and_orientation v m E ℏ P 1 hv hh hP hmetal hcut
+  let L := 2 * (max 0 D + max 0 (max C₀ C₁))
+  have hL : 0 ≤ L := by dsimp [L]; positivity
+  have hw : ∀ᶠ q : ℝ × ℝ in l.curry l, ‖q.1‖ ≤ 1 := by
+    have ht := (Filter.tendsto_fst.mono_left Filter.curry_le_prod :
+      Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l).mono_right (show l ≤ nhds 0 from inf_le_left)
+    have hz : ‖(0 : ℝ)‖ < 1 := by norm_num
+    exact (ht.norm.eventually (Iio_mem_nhds hz)).mono (fun _ hq => hq.le)
+  refine ⟨L, hL, ?_⟩
+  filter_upwards [hD, hC₀, hC₁, hw] with q hq h0 h1 hqW
+  intro i x
+  apply crossed_rowNorm_le (by positivity : 0 ≤ max 0 D + max 0 (max C₀ C₁))
+  intro j k
+  let F := bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P x
+  let A := bornDysonDiagonalDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P x
+  have hdiag : ‖(q.1 : ℂ) * A j k‖ ≤ max 0 (max C₀ C₁) := by
+    fin_cases i
+    · exact ((h0 x j k).1 (side 0)).trans ((le_max_left _ _).trans (le_max_right _ _))
+    · exact ((h1 x j k).1 (side 1)).trans ((le_max_right _ _).trans (le_max_right _ _))
+  change ‖(q.1 : ℂ) * F j k‖ ≤ _
+  rw [show (q.1 : ℂ) * F j k = (q.1 : ℂ) * (F - A) j k + (q.1 : ℂ) * A j k by
+    rw [Matrix.sub_apply]; ring]
+  refine (norm_add_le _ _).trans (add_le_add ?_ hdiag)
+  rw [norm_mul, Complex.norm_real]
+  exact (mul_le_mul hqW ((hq i x j k).trans (le_max_right _ _)) (norm_nonneg _) (by positivity))
+    |>.trans_eq (one_mul _)
+
+private theorem norm_crossed_kernel_disk_le (d : GaussianCrossedDiagram)
+    (G A : (Fin 2 → ℝ) → Matrix2) (J : Fin 2 → (Fin 2 → ℝ) → Matrix2)
+    (x : Fin 2 → ℝ) (B L : ℝ) (hB : 0 ≤ B) (hL : 0 ≤ L)
+    (hG : ‖G x‖ ≤ B) (hGn : ‖G (-x)‖ ≤ B) (hAn : ‖A (-x)‖ ≤ B)
+    (hJ : ‖J 0 x‖ ≤ L) (hJy : ‖J 1 x‖ ≤ L) (hJyn : ‖J 1 (-x)‖ ≤ L) :
+    ‖gaussianCrossedTraceKernel d G A J x‖ ≤ 4 * (L * L) * (B * B) := by
+  have h := norm_gaussianCrossedTraceKernel_le d G A J x
+  have hb (R S : Matrix2) (hR : ‖R‖ ≤ B) (hS : ‖S‖ ≤ B) : ‖R‖ * ‖S‖ ≤ B * B :=
+    mul_le_mul hR hS (norm_nonneg _) hB
+  have hj (Y : Matrix2) (hY : ‖Y‖ ≤ L) : ‖J 0 x‖ * ‖Y‖ ≤ L * L :=
+    mul_le_mul hJ hY (norm_nonneg _) hL
+  cases d with
+  | x =>
+    refine h.trans ?_
+    simp only [Fintype.card_fin, Nat.cast_ofNat, one_mul]
+    calc
+      _ ≤ 2 * (L * L) * (B * B) := by
+        exact mul_le_mul (mul_le_mul_of_nonneg_left (hj _ hJy) (by norm_num))
+          (hb _ _ hGn hAn) (by positivity) (by positivity)
+      _ ≤ _ := by gcongr; norm_num
+  | psi =>
+    refine h.trans ?_
+    simp only [Fintype.card_fin, Nat.cast_ofNat]
+    have hleft : (2 * 2 : ℝ) * (‖J 0 x‖ * ‖J 1 (-x)‖) ≤ (2 * 2 : ℝ) * (L * L) :=
+      mul_le_mul_of_nonneg_left (hj _ hJyn) (by norm_num)
+    calc
+      _ ≤ ((2 * 2 : ℝ) * (L * L)) * (B * B) :=
+        mul_le_mul hleft (hb _ _ hGn hG) (by positivity) (by positivity)
+      _ = _ := by ring
+
+/-- The actual full-vertex crossed X and Ψ traces on a fixed displacement disk
+converge to the traces built from the on-shell weighted currents and the clean,
+unweighted, hard-cutoff Green matrices. The per-source `side` keeps the mixed
+ordering available; Ψ retains its conjugate trace. The momentum cutoff stays fixed,
+and the area and regulator limits are not interchanged. -/
+theorem tendsto_integral_disk_weightedBornDysonCrossed_ordered
+    (d : GaussianCrossedDiagram) (side : Fin 2 → SpectralSide) (v m E ℏ P R : ℝ)
+    (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hR : 0 ≤ R)
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    let G (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
+    let J (q : ℝ × ℝ) i x := (q.1 : ℂ) •
+      bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P x
+    let C s := bornDysonCleanFourierGreen s v m E ℏ P
+    let K := bornDysonOnShellFourierCurrent v m E ℏ
+    Tendsto (fun q : ℝ × ℝ => ∫ x in momentumDisk R,
+      gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q) x) (l.curry l)
+      (nhds (∫ x in momentumDisk R, gaussianCrossedTraceKernel d (C .retarded) (C .advanced) K x)) := by
+  intro l G J C K
+  let μ := (volume : Measure (Fin 2 → ℝ)).restrict (momentumDisk R)
+  have hcompact := crossed_isCompact_disk R
+  letI : IsFiniteMeasure μ := ⟨by rw [Measure.restrict_apply_univ]; exact hcompact.measure_lt_top⟩
+  have hG (s : SpectralSide) (x : Fin 2 → ℝ) : Tendsto (fun q => G q s x) (l.curry l) (nhds (C s x)) := by
+    apply (tendsto_finiteCutoffBornDysonRealSpaceGreenMatrix_polarPoint2D_ordered
+      s v m E ℏ P ‖Complex.measurableEquivPi.symm x‖ (Complex.measurableEquivPi.symm x).arg
+      hv hh hP hmetal hcut).congr
+    intro q
+    exact congrArg (G q s) (crossed_cartesian_eq_polar x).symm
+  have hJ (i : Fin 2) (x : Fin 2 → ℝ) : Tendsto (fun q => J q i x) (l.curry l) (nhds (K i x)) :=
+    tendsto_weightedFullCurrent_onShell side i v m E ℏ P x hv hh hP hmetal hcut
+  obtain ⟨B, hB, hbG⟩ := eventually_norm_realSpaceGreen_disk v m E ℏ P R hv hh hP hR hmetal hcut
+  obtain ⟨L, hL, hbJ⟩ := eventually_norm_weightedFullCurrent_onPlane side v m E ℏ P hv hh hP hmetal hcut
+  let F (q : ℝ × ℝ) := gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q)
+  let f := gaussianCrossedTraceKernel d (C .retarded) (C .advanced) K
+  have hmC (s : SpectralSide) : Measurable (C s) :=
+    measurable_bornDysonCleanFourierGreen s v m E ℏ P hv hh hP hmetal hcut
+  have hmK (i : Fin 2) : Measurable (K i) := (continuous_bornDysonOnShellFourierCurrent v m E ℏ i).measurable
+  have ht : Continuous (Matrix.trace : Matrix2 → ℂ) := continuous_id.matrix_trace
+  have hmf : Measurable f := by
+    cases d with
+    | x => exact ht.measurable.comp ((((hmK 0).mul ((hmC .retarded).comp measurable_neg)).mul (hmK 1)).mul
+        ((hmC .advanced).comp measurable_neg))
+    | psi =>
+      have h := ht.measurable.comp ((((hmK 0).mul ((hmC .retarded).comp measurable_neg)).mul (hmC .retarded)).mul
+        ((hmK 1).comp measurable_neg))
+      exact h.add (Complex.continuous_conj.measurable.comp h)
+  have hF : ∀ᶠ q in l.curry l, Measurable (F q) ∧
+      ∀ᵐ x ∂μ, ‖F q x‖ ≤ 4 * (L * L) * (B * B) := by
+    filter_upwards [hbG, hbJ, crossed_eventually_pos] with q hqG hqJ hq
+    have hGc (s : SpectralSide) := continuous_bornDysonRealSpaceGreen s v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le hP
+    have hJc (i : Fin 2) : Continuous (J q i) := by
+      dsimp only [J, bornDysonFullDressedFourierCurrent]
+      exact (continuous_finiteCutoffContinuumBornDysonFourierVertex
+        (side i) _ v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le hP).const_smul (q.1 : ℂ)
+    refine ⟨(continuous_crossedTrace d (G q) (J q) hGc hJc).measurable, ?_⟩
+    filter_upwards [ae_restrict_mem hcompact.measurableSet] with x hx
+    have hneg := crossed_neg_mem_disk hx
+    exact norm_crossed_kernel_disk_le d (G q .retarded) (G q .advanced) (J q) x B L hB hL
+      (hqG .retarded x hx) (hqG .retarded (-x) hneg) (hqG .advanced (-x) hneg)
+      (hqJ 0 x) (hqJ 1 x) (hqJ 1 (-x))
+  apply tendsto_integral_curry_of_norm_le_const (μ := μ) l l F f hmf _ hF
+  apply Eventually.of_forall
+  intro x
+  cases d with
+  | x =>
+    exact ht.continuousAt.tendsto.comp ((((hJ 0 x).mul (hG .retarded (-x))).mul (hJ 1 x)).mul (hG .advanced (-x)))
+  | psi =>
+    have h := ht.continuousAt.tendsto.comp
+      ((((hJ 0 x).mul (hG .retarded (-x))).mul (hG .retarded x)).mul (hJ 1 (-x)))
+    exact h.add (Complex.continuous_conj.continuousAt.tendsto.comp h)
+
+/-- The same disk limit with the two disorder lines written as an external
+factor. In particular `side = ![.advanced, .retarded]` retains the mixed source
+order without replacing it by the same-side approximation. -/
+theorem tendsto_integral_disk_fullBornDysonCrossed_ordered
+    (d : GaussianCrossedDiagram) (side : Fin 2 → SpectralSide) (v m E ℏ P R : ℝ)
+    (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hR : 0 ≤ R)
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    let G (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
+    let J (q : ℝ × ℝ) i := bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P
+    let C s := bornDysonCleanFourierGreen s v m E ℏ P
+    let K := bornDysonOnShellFourierCurrent v m E ℏ
+    Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) ^ 2 * (∫ x in momentumDisk R,
+      gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q) x)) (l.curry l)
+      (nhds (∫ x in momentumDisk R, gaussianCrossedTraceKernel d (C .retarded) (C .advanced) K x)) := by
+  intro l G J C K
+  apply (tendsto_integral_disk_weightedBornDysonCrossed_ordered d side v m E ℏ P R hv hh hP hR hmetal hcut).congr
+  intro q
+  rw [← integral_const_mul]
+  apply integral_congr_ae
+  apply Eventually.of_forall
+  intro x
+  cases d <;> simp only [gaussianCrossedTraceKernel, smul_mul_assoc, mul_smul_comm, smul_smul, Matrix.trace_smul,
+    smul_eq_mul, map_mul, Complex.conj_ofReal, mul_add] <;> ring
+
+end QuantumTheory.Models.MassiveDirac
