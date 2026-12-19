@@ -84,7 +84,7 @@ theorem gaussianCrossedTraceKernel_weighted_source_sub {R : Type*} [Neg R] (d : 
   rw [← hs]
   cases d <;> simp only [gaussianCrossedTraceKernel, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.mul_sub, Matrix.sub_mul, Matrix.trace_sub, smul_mul_assoc, mul_smul_comm, Matrix.trace_smul,
-    smul_smul, smul_eq_mul, map_mul, map_sub, Complex.conj_ofReal] <;> ring
+    smul_smul, smul_eq_mul, map_mul, map_sub, map_pow, Complex.conj_ofReal] <;> ring
 
 /-- Ordered trace around four impurity positions, before any identification of positions.
 The two current blocks each include one retarded and one advanced leg in Eq. (14);
