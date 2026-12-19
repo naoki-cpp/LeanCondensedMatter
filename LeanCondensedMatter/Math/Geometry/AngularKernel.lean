@@ -82,16 +82,13 @@ def degreeTwoRate : ℝ := data.totalRate - data.secondCoefficient
 theorem collision_coordinate (p : Ω) (i : Fin 3) :
     finiteCollision data.kernel (fun q => data.direction q i) p =
       -data.momentumRate * data.direction p i := by
-  rw [momentumRate, neg_sub]
-  exact finiteCollision_of_gain data.kernel _ _ _ p (data.total_moment p)
-    (data.first_moment p i)
+  rw [finiteCollision_eq, data.first_moment, data.total_moment, momentumRate, neg_sub, sub_mul]
 
 /-- The traceless quadratic mode is an eigenfunction of the collision action. -/
 theorem collision_quadrupole (p : Ω) (i j : Fin 3) :
     finiteCollision data.kernel (quadrupoleMode data.direction i j) p =
       -data.degreeTwoRate * quadrupoleMode data.direction i j p := by
-  rw [degreeTwoRate, neg_sub]
-  refine finiteCollision_of_gain data.kernel _ _ _ p (data.total_moment p) ?_
+  rw [finiteCollision_eq, data.total_moment, degreeTwoRate, neg_sub]
   simp only [quadrupoleMode, mul_sub, Finset.sum_sub_distrib]
   rw [← Finset.sum_mul, data.second_moment p i j, data.total_moment p]
   split_ifs <;> ring

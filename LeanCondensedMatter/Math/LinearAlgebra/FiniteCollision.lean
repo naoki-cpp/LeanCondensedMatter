@@ -1,6 +1,6 @@
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Basic.Real.Basic
+import Mathlib.Algebra.Module.Pi
 import Mathlib.Data.Fintype.Basic
 
 set_option linter.style.header false
@@ -8,41 +8,28 @@ set_option linter.style.header false
 /-! # Finite gain-loss collision operators
 
 The gain-minus-loss operator conserves the unweighted sum exactly when
-each state has equal total incoming and outgoing weights.
+each state has equal total incoming and outgoing weights. This is linear algebra
+over a commutative ring; the real transition rates in the kinetic models are special cases.
 -/
 
 open scoped BigOperators
 
-variable {Ω : Type*} [Fintype Ω]
+variable {Ω R : Type*} [Fintype Ω] [CommRing R]
 
 /-- Gain-minus-loss action of a finite transition kernel. -/
-def finiteCollision (kernel : Ω → Ω → ℝ) (f : Ω → ℝ) (p : Ω) : ℝ :=
-  ∑ q, kernel p q * (f q - f p)
+def finiteCollision (kernel : Ω → Ω → R) : (Ω → R) →ₗ[R] (Ω → R) where
+  toFun f p := ∑ q, kernel p q * (f q - f p)
+  map_add' f g := by ext p; simp [add_sub_add_comm, mul_add, Finset.sum_add_distrib]
+  map_smul' c f := by ext p; simp [smul_eq_mul, ← mul_sub, Finset.mul_sum, mul_left_comm]
 
-theorem finiteCollision_eq (kernel : Ω → Ω → ℝ) (f : Ω → ℝ) (p : Ω) :
+theorem finiteCollision_eq (kernel : Ω → Ω → R) (f : Ω → R) (p : Ω) :
     finiteCollision kernel f p =
       (∑ q, kernel p q * f q) - (∑ q, kernel p q) * f p := by
   simp [finiteCollision, mul_sub, Finset.sum_sub_distrib, Finset.sum_mul]
 
-/-- Multiplying the state by a scalar commutes with finite scattering. -/
-theorem finiteCollision_const_mul
-    (kernel : Ω → Ω → ℝ) (c : ℝ) (f : Ω → ℝ) (p : Ω) :
-    finiteCollision kernel (fun q => c * f q) p =
-      c * finiteCollision kernel f p := by
-  simp only [finiteCollision, ← mul_sub, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _
-
-/-- A gain eigenmode with constant loss rate is a collision eigenmode. -/
-theorem finiteCollision_of_gain (kernel : Ω → Ω → ℝ) (f : Ω → ℝ)
-    (total gain : ℝ) (p : Ω)
-    (htotal : ∑ q, kernel p q = total)
-    (hgain : ∑ q, kernel p q * f q = gain * f p) :
-    finiteCollision kernel f p = (gain - total) * f p := by
-  rw [finiteCollision_eq, htotal, hgain, sub_mul]
-
 /-- Conservation for every input is equivalent to balance of the row and
 column sums. Pointwise symmetry suffices but is not necessary. -/
-theorem sum_finiteCollision_eq_zero_iff (kernel : Ω → Ω → ℝ) :
+theorem sum_finiteCollision_eq_zero_iff (kernel : Ω → Ω → R) :
     (∀ f, ∑ p, finiteCollision kernel f p = 0) ↔
       ∀ p, ∑ q, kernel q p = ∑ q, kernel p q := by
   classical
