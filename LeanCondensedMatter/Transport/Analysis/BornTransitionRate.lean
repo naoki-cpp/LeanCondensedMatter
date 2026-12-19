@@ -45,11 +45,10 @@ theorem tendsto_integral_regularizedBornRate
     Tendsto (fun η : ℝ => ∫ gap in -radius..radius,
       regularizedBornRate hbar η gap (weight gap))
       (nhdsWithin 0 (Set.Ioi 0)) (nhds ((2 * Real.pi / hbar) * weight 0)) := by
-  have h := Lorentzian.tendsto_integral_spectralKernel_mul (fun p => weight p.1)
+  have h := Lorentzian.tendsto_integral_spectralKernel_mul_rclike (fun p => weight p.1)
     radius hradius
     ⟨1, by norm_num, hweight.comp continuous_fst.continuousOn (fun _ hp => hp.1)⟩
-  change Tendsto (fun η : ℝ => ∫ gap in -radius..radius,
-    Lorentzian.spectralKernel gap η * weight gap) _ (nhds (Real.pi * weight 0)) at h
+  simp only [RCLike.ofReal_real_eq_id, id_eq, smul_eq_mul] at h
   have hwidth : Tendsto (fun η : ℝ => hbar * η)
       (nhdsWithin 0 (Set.Ioi 0)) (nhdsWithin 0 (Set.Ioi 0)) := by
     rw [tendsto_iff_comap, comap_mulLeft_nhdsGT_zero hhbar]
@@ -57,7 +56,7 @@ theorem tendsto_integral_regularizedBornRate
     (2 / hbar) * (Real.pi * weight 0) by ring]
   refine ((h.comp hwidth).const_mul (2 / hbar)).congr' ?_
   filter_upwards [self_mem_nhdsWithin] with η hη
-  rw [← intervalIntegral.integral_const_mul]
+  rw [Function.comp_apply, ← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro gap _
   exact (mul_assoc (2 / hbar) _ _).symm.trans

@@ -20,7 +20,7 @@ open scoped Interval Topology
 /-- The fixed-window convolution with the Lorentzian spectral kernel extracts the
 real or complex value at the pole for a factor continuous on a compact nonnegative-broadening
 rectangle of some positive width. No negative-broadening continuity is needed. -/
-theorem tendsto_integral_spectralKernel_mul
+theorem tendsto_integral_spectralKernel_mul_rclike
     {𝕜 : Type*} [RCLike 𝕜] (factor : ℝ × ℝ → 𝕜) (radius : ℝ)
     (hradiusPos : 0 < radius)
     (hrectangle : ∃ etaMax : ℝ, 0 < etaMax ∧
@@ -67,5 +67,16 @@ theorem tendsto_integral_spectralKernel_mul
     apply (div_le_iff₀ (add_pos_of_pos_of_nonneg (sq_pos_of_pos hη.1) (sq_nonneg x))).2
     exact hη.2.le.trans (mul_le_mul_of_nonneg_left
       (hxsq.trans (le_add_of_nonneg_left (sq_nonneg η))) hε.le)
+
+/-- Complex form retaining the ordinary complex-cast expressions at existing call sites. -/
+theorem tendsto_integral_spectralKernel_mul
+    (factor : ℝ × ℝ → ℂ) (radius : ℝ) (hradiusPos : 0 < radius)
+    (hrectangle : ∃ etaMax : ℝ, 0 < etaMax ∧
+      ContinuousOn factor (Set.Icc (-radius) radius ×ˢ Set.Icc (0 : ℝ) etaMax)) :
+    Tendsto (fun η : ℝ => ∫ x in -radius..radius,
+      (spectralKernel x η : ℂ) * factor (x, η))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (Real.pi • factor (0, 0))) := by
+  simpa only [RCLike.real_smul_eq_coe_mul, RCLike.ofReal_eq_complex_ofReal, Complex.real_smul]
+    using tendsto_integral_spectralKernel_mul_rclike factor radius hradiusPos hrectangle
 
 end Lorentzian
