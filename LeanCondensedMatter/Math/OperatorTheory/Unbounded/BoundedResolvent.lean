@@ -362,7 +362,7 @@ theorem nonrealResolvent_eq_resolvent_of_apply_eq
   have hi : (algebraMap ℂ (H →L[ℂ] H) z - B) * nonrealResolvent A hA z hz = 1 := by
     ext x
     rw [Algebra.algebraMap_eq_smul_one]
-    change z • _ - B _ = x
+    change z • nonrealResolvent A hA z hz x - B (nonrealResolvent A hA z hz x) = x
     simpa only [hB] using smul_sub_apply_nonrealResolvent A hA z hz x
   exact left_inv_eq_right_inv (Ring.inverse_mul_cancel _ hres) hi |>.symm
 
