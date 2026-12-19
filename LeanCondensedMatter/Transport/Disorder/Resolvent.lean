@@ -48,6 +48,12 @@ noncomputable def freeGreenOfRegulator
     (energy regulator : ℝ) : H →L[ℂ] H :=
   resolvent ensemble.baseHamiltonian.1 (spectralParameterOfRegulator energy regulator)
 
+/-- Uniform clean Green bound at any nonzero signed regulator. -/
+theorem norm_freeGreenOfRegulator_le (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
+    ‖ensemble.freeGreenOfRegulator energy regulator‖ ≤ |regulator|⁻¹ :=
+  norm_resolvent_spectralParameterOfRegulator_le
+    ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy regulator hregulator
+
 /-- Exact Green operator of one disordered configuration at an arbitrary signed regulator. -/
 noncomputable def configurationGreenOfRegulator
     (energy regulator : ℝ) (ω : Ω) : H →L[ℂ] H :=
@@ -119,9 +125,7 @@ theorem norm_configurationGreen_sub_free_le
   let V := (ensemble.impurityPotential ω).1
   let B : ℝ := |regulator|⁻¹
   have hfree : ‖G₀‖ ≤ B :=
-    norm_resolvent_spectralParameterOfRegulator_le
-      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2
-      energy regulator hregulator
+    ensemble.norm_freeGreenOfRegulator_le energy regulator hregulator
   have hconfig : ‖Gω‖ ≤ B :=
     norm_resolvent_spectralParameterOfRegulator_le
       (ensemble.configurationHamiltonian ω).1
