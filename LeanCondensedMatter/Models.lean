@@ -12,7 +12,6 @@ import LeanCondensedMatter.Models.SpinPumping
 import LeanCondensedMatter.Models.Weyl
 import LeanCondensedMatter.Models.OrbitalRelaxation.Finite
 import LeanCondensedMatter.Models.OrbitalRelaxation.Resolvent
-import LeanCondensedMatter.Models.OrbitalRelaxation.FiniteWidthSource
 import LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure
 import LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering
 import LeanCondensedMatter.Models.OrbitalRelaxation.ContinuousZonalScattering

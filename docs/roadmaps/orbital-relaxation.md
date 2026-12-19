@@ -128,8 +128,9 @@ the [scaled-idempotent identity](../../LeanCondensedMatter/Math/RingTheory/Idemp
 proves it directly from `X² = rq X` for `X = r N⊥`, without dividing by `rq`.
 
 **Finite-width source.** For real energy `ε`, nonzero scalar width `Γ`, and
-fixed `k ≠ 0`, [the orbital source](../../LeanCondensedMatter/Models/OrbitalRelaxation/FiniteWidthSource.lean)
-follows directly from the resolvents at `ε ± iΓ`. Write `P = N⊥/q`,
+fixed `k ≠ 0`, [the orbital source](../../LeanCondensedMatter/Models/OrbitalRelaxation/Resolvent.lean)
+follows directly from the resolvents at `ε ± iΓ`. The plus branch is retarded
+for `Γ > 0`; changing the sign of the width exchanges the half-planes. Write `P = N⊥/q`,
 `gⱼᴿ/ᴬ = (ε ± iΓ − Eⱼ)⁻¹`, `Eₜ = tq`, `Eᵣ = (t+r)q`:
 
 ```text
