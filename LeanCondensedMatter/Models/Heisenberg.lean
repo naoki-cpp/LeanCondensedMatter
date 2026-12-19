@@ -119,36 +119,29 @@ theorem finrank_eigenspace_hamiltonian_polarizedEnergy {J : ℝ} (hJ : J ≠ 0) 
       (polarizedEnergy N J : ℂ)) = N + 1 := by
   rw [eigenspace_hamiltonian_polarizedEnergy hJ, finrank_symmetricSubspace, ZMod.card]
 
-variable (hN : 2 < N)
-
-include hN in
-omit [NeZero N] in
-private theorem site_ne_next (i : ZMod N) : i ≠ i + 1 := by
-  simpa only [ne_eq, left_eq_add, ZMod.one_eq_zero_iff] using Nat.ne_of_gt (Nat.lt_trans Nat.one_lt_two hN)
-
-include hN in
-/-- Equality with the dimensionful Heisenberg spin-product Hamiltonian. -/
-theorem hamiltonian_eq_spinSum (J hbar : ℝ) (hhbar : hbar ≠ 0) :
+/-- Equality with the dimensionful spin product when adjacent sites are distinct.
+At two sites the periodic sum counts the same unordered bond twice. -/
+theorem hamiltonian_eq_spinSum (hN : N ≠ 1) (J hbar : ℝ) (hhbar : hbar ≠ 0) :
     hamiltonian (N := N) J =
       (-2 * (J : ℂ) / (hbar : ℂ) ^ 2) •
         ∑ i : ZMod N, spinDot hbar i (i + 1) := by
   rw [Finset.smul_sum]
   apply Finset.sum_congr rfl
   intro i _
-  rw [spinDot_eq_exchange hbar i (i + 1) (site_ne_next hN i)]
+  rw [spinDot_eq_exchange hbar i (i + 1) (by
+    simpa only [ne_eq, left_eq_add, ZMod.one_eq_zero_iff] using hN)]
   have hh : (hbar : ℂ) ≠ 0 := by exact_mod_cast hhbar
   ext ψ c
   simp
   field_simp [hh]
   ring
 
-include hN in
-/-- Exact action on a single reversed spin; neighboring sites are understood modulo N. -/
+/-- Exact action on one reversed spin for every nonempty periodic index set.
+The one-site excitation is zero; the two-site ring retains both indexed bonds. -/
 theorem excitationHamiltonian_oneMagnonKet (J : ℝ) (k : ZMod N) :
     excitationHamiltonian J (oneMagnonKet k) =
       (J : ℂ) • ((oneMagnonKet k - oneMagnonKet (k + 1)) +
         (oneMagnonKet k - oneMagnonKet (k - 1))) := by
-  have hprev : k - 1 ≠ k := by simpa using site_ne_next hN (k - 1)
   have hterm (i : ZMod N) :
       ((LinearMap.id : EuclideanSpace ℂ (ZMod N → Fin 2) →ₗ[ℂ] EuclideanSpace ℂ (ZMod N → Fin 2)) -
         (exchange i (i + 1)).toLinearMap) (oneMagnonKet k) =
@@ -158,17 +151,18 @@ theorem excitationHamiltonian_oneMagnonKet (J : ℝ) (k : ZMod N) :
     rw [exchange_oneMagnonKet]
     by_cases hik : i = k
     · subst i
-      simp [hprev.symm]
+      by_cases he : k - 1 = k
+      · simp [he]
+      · simp [Ne.symm he]
     · by_cases hip : i = k - 1
       · subst i
-        simp [hprev]
+        simp [hik]
       · have hki : k ≠ i + 1 := Ne.symm (mt eq_sub_iff_add_eq.mpr hip)
         simp [Equiv.swap_apply_of_ne_of_ne (Ne.symm hik) hki, hik, hip]
   simp only [excitationHamiltonian, LinearMap.smul_apply, LinearMap.sum_apply]
   simp_rw [hterm]
   simp [Finset.sum_add_distrib]
 
-include hN in
 /-- The exact one-magnon restriction of the full spin Hamiltonian. The embedding is
 isometric, and this identity proves that its range is invariant. -/
 theorem excitationHamiltonian_comp_oneMagnonEmbedding (J : ℝ) :
@@ -181,7 +175,7 @@ theorem excitationHamiltonian_comp_oneMagnonEmbedding (J : ℝ) :
   have hemb (i : ZMod N) : oneMagnonEmbedding (EuclideanSpace.single i 1) =
       oneMagnonKet i := by
     simp [oneMagnonEmbedding_apply, PiLp.single_apply]
-  rw [hemb, excitationHamiltonian_oneMagnonKet hN, ZMod.cyclicLaplacian_single]
+  rw [hemb, excitationHamiltonian_oneMagnonKet, ZMod.cyclicLaplacian_single]
   simp only [map_smul, map_add, map_sub, hemb]
 
 end

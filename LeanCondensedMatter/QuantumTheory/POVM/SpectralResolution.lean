@@ -75,10 +75,9 @@ theorem eigenbasisPVM_bornMeasure_map (A : Observable H) (ρ : DensityOperator H
 theorem measurementExpectation_eq_discrete (A : Observable H) (ρ : DensityOperator H) :
     A.measurementExpectation ρ =
       QuantumTheory.measurementExpectation (eigenbasisPVM A).toPOVM ρ (spectralValue A) := by
-  change (∫ t, (t : ℝ) ∂A.spectralMeasure ρ) = _
-  rw [← eigenbasisPVM_bornMeasure_map A ρ]
-  exact integral_map_of_stronglyMeasurable Measurable.of_discrete
-    continuous_subtype_val.stronglyMeasurable
+  unfold Observable.measurementExpectation
+  rw [← eigenbasisPVM_map_spectralPoint A]
+  exact measurementExpectation_map _ _ _ Measurable.of_discrete _ continuous_subtype_val.stronglyMeasurable
 
 end Observable
 

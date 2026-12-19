@@ -39,17 +39,19 @@ theorem RepresentsFirstMoment.unique {P : POVM H Ω} {f : Ω → ℝ} {A B : { T
   rw [← coe_diagonalExpectationValue A.1 A.2 x,
     ← coe_diagonalExpectationValue B.1 B.2 x, ← (hA x).2, (hB x).2]
 
-/-- A first moment of a relabeled measurement represents the pulled-back function. -/
-theorem RepresentsFirstMoment.comp_map {N : Type*} [MeasurableSpace N]
-    {P : POVM H Ω} {g : Ω → N} {hg : Measurable g} {f : N → ℝ} {A : { T : H →L[ℂ] H // IsSelfAdjoint T }}
-    (hA : (P.map g hg).RepresentsFirstMoment f A) :
-    P.RepresentsFirstMoment (f ∘ g) A := by
+/-- Measurable relabeling transports both integrability and the represented first moment. -/
+theorem RepresentsFirstMoment.map_iff {N : Type*} [MeasurableSpace N]
+    {P : POVM H Ω} {g : Ω → N} (hg : Measurable g) {f : N → ℝ}
+    (hf : StronglyMeasurable f) {A : { T : H →L[ℂ] H // IsSelfAdjoint T }} :
+    (P.map g hg).RepresentsFirstMoment f A ↔ P.RepresentsFirstMoment (f ∘ g) A := by
+  unfold RepresentsFirstMoment
+  apply forall_congr'
   intro x
-  have h := hA x
-  change Integrable f (Measure.map g (P.vectorMeasure x)) ∧
-    (∫ y, f y ∂Measure.map g (P.vectorMeasure x)) = _ at h
-  exact ⟨(integrable_map_measure h.1.aestronglyMeasurable hg.aemeasurable).mp h.1,
-    (integral_map hg.aemeasurable h.1.aestronglyMeasurable).symm.trans h.2⟩
+  change (Integrable f (Measure.map g (P.vectorMeasure x)) ∧
+    (∫ y, f y ∂Measure.map g (P.vectorMeasure x)) = _) ↔ _
+  rw [integrable_map_measure hf.aestronglyMeasurable hg.aemeasurable,
+    integral_map hg.aemeasurable hf.aestronglyMeasurable]
+  rfl
 
 /-- POVMs with regular scalar measures agree if compactly supported
 continuous test functions have common first-moment representations. -/
@@ -106,10 +108,7 @@ namespace PVM
 
 /-- Each finite PVM projection lies in the corresponding eigenspace of the first moment. -/
 theorem firstMoment_mul_effect (P : PVM H M) (f : M → ℝ) (m : M) :
-    (P.toPOVM.firstMoment f).1 * P.toPOVM.E m = (f m : ℂ) • P.toPOVM.E m := by
-  have hP : OrthogonalIdempotents P.toPOVM.E := by
-    exact ⟨P.idempotent, fun _ _ h => P.orthogonal _ _ h⟩
-  exact Algebra.sum_smul_mul_of_orthogonalIdempotents P.toPOVM.E hP
-    (fun n => (f n : ℂ)) m
+    (P.toPOVM.firstMoment f).1 * P.toPOVM.E m = (f m : ℂ) • P.toPOVM.E m :=
+  Algebra.sum_smul_mul_of_orthogonalIdempotents _ P.orthogonalIdempotents (fun n => (f n : ℂ)) m
 
 end PVM

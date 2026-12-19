@@ -108,18 +108,6 @@ theorem grandCanonicalFreeGreenFunction_equalTime_jump (ε : Mode → ℝ)
   rw [rightLim_eq_of_tendsto hr, leftLim_eq_of_tendsto hl]
   split <;> ring
 
-omit [LinearOrder Mode] [Fintype Mode] in
-/-- Fermi particle and hole weights obey detailed balance at the thermal
-dispersion ξ, irrespective of the generator of the physical time evolution. -/
-theorem exp_mul_fermiDiracOccupation (ξ : Mode → ℝ) (β : ℝ) (i : Mode) :
-    Complex.exp ((β * ξ i : ℝ) : ℂ) * (Common.thermalOccupation .fermion ξ β i : ℂ) =
-      1 - (Common.thermalOccupation .fermion ξ β i : ℂ) := by
-  rw [eq_sub_iff_add_eq, ← add_one_mul]
-  simp only [Common.thermalOccupation, Common.Statistics.zetaInt_fermion, Int.cast_neg,
-    Int.cast_one, sub_neg_eq_add, Complex.ofReal_inv, Complex.ofReal_add,
-    Complex.ofReal_one, Complex.ofReal_exp]
-  exact mul_inv_cancel₀ (by rw [add_comm]; exact Complex.one_add_exp_ofReal_ne_zero _)
-
 /-- Crossing the thermal seam in the H-picture contributes the fermion sign
 and the fugacity. The strict time inequalities exclude the symmetric equal-time
 value; compare Sasagawa–Tanaka, arXiv:1105.1423, Eqs. (14)–(16), (25). -/
@@ -137,8 +125,10 @@ theorem grandCanonicalFreeGreenFunction_twistedAntiperiodic (ε : Mode → ℝ)
       dsimp [x]
       push_cast
       ring
-    rw [hphase, Complex.exp_add, Complex.exp_add, mul_assoc _ (Complex.exp (x : ℂ)),
-      exp_mul_fermiDiracOccupation (fun k => ε k - μ) β i]
+    have hb := Common.exp_mul_thermalOccupation .fermion (fun k => ε k - μ) β i (by simp)
+    simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, neg_one_mul,
+      ← sub_eq_add_neg] at hb
+    rw [hphase, Complex.exp_add, Complex.exp_add, mul_assoc _ (Complex.exp (x : ℂ)), hb]
     ring
   · simp [hij]
 

@@ -64,8 +64,8 @@ using a zero-consumer signal as grounds for changing its retention.
 
 - `Dyson.hasSum_intervalIntegral_integrand_of_bound` — generic dominated-convergence result exchanging an interacting Dyson/Volterra series with the Bochner interval integral under explicit continuous bounded-interaction hypotheses; this is an independent analytic endpoint, not a disposable one-consumer proof wrapper.
 - `Dyson.majorant_norm_mul_le_pow_mul_majorant` — independent unit-coupling-ball termwise factorial-majorant inequality factoring out an arbitrary power of coupling; retain the reusable estimate rather than inlining its nontrivial proof into the only current evolution-remainder consumer.
-- `QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed` — Pointwise sign reversal at opposite momenta for an antiunitary partner, without a symmetry assumption on the original system.
-- `QuantumTheory.Transport.Topology.GappedBlochSystem.chernIntegral_timeReversed` — Opposite occupied integrals on any reciprocal fundamental domain; momentum inversion may change the domain, and no integrality is claimed.
+- `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed` — Pointwise sign reversal at opposite momenta for an antiunitary partner, without a symmetry assumption on the original system.
+- `QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_timeReversed` — Opposite projector Chern integrals on any reciprocal fundamental domain; momentum inversion may change the domain, and no integrality is claimed.
 - `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne` — Local rank-one projector/eigenvector Berry-curvature identification under explicit projector and derivative equalities, without assuming a global eigenvector gauge.
 - `QuantumTheory.Models.MassiveDirac.berryCurvature_neg_mass` — Reversal of the massive-Dirac algebraic Berry curvature under reversal of the time-reversal-breaking mass; this is a model symmetry, not curvature geometry at a degeneracy.
 - `QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_berryCurvature` — Nondegenerate-band identification of the physical x-y eigenbasis Berry curvature with the closed massive-Dirac formula; retain the geometric model endpoint.
@@ -420,7 +420,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Models.Heisenberg.finrank_eigenspace_hamiltonian_polarizedEnergy` — The full spin-½ ring has multiplicity N + 1 at the polarized energy for nonzero exchange, independently of the one-magnon spectrum.
 - `Models.Heisenberg.excitationHamiltonian_oneMagnonKet` — the concrete nearest-neighbor one-magnon action of the excitation Hamiltonian; retain this lattice dynamics statement independently of its embedding consumer.
 - `Models.Heisenberg.excitationHamiltonian_comp_oneMagnonEmbedding` — the exact intertwining of the excitation Hamiltonian with the one-magnon discrete Laplacian; retain the invariant-subspace statement despite a single Fourier-mode consumer.
-- `Models.Heisenberg.excitationHamiltonian_fourierMode` — Exact one-magnon Fourier eigenstate of the full spin-1/2 ferromagnetic ring for N ≥ 3, obtained through the isometric one-magnon embedding; retain the physical dispersion endpoint, not just the lattice intertwinement.
+- `Models.Heisenberg.excitationHamiltonian_fourierMode` — Exact one-magnon Fourier eigenstate of the finite periodic exchange sum, with the simple bond-once ring interpretation for N ≥ 3; retain the physical dispersion endpoint, not just the lattice intertwinement.
 - `Models.Heisenberg.tendsto_dispersion_div_sq` — Long-wavelength quadratic magnon dispersion: the continuous finite-ring dispersion expression obeys E(k)/k² → J a² as k → 0 through nonzero k for any real parameter a; it does not establish a thermodynamic or infinite-volume spin-state limit.
 - `Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_sum_fourier` — Exact Fourier-mode number-operator diagonalization of the quadratic ring Hamiltonian on unrestricted algebraic bosonic Fock space; this is an approximation-model identity, not equality with the full spin Hamiltonian.
 - `Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_oneParticle_fourierBasis` — One-boson Fourier eigenstate and dispersion of the quadratic magnon Hamiltonian, following from the canonical one-particle embedding; independently useful for comparison with the exact one-magnon spin sector.
@@ -959,8 +959,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `POVM.effect_univ` — Normalizes the full outcome space to the identity operator by diagonal extensionality.
 - `POVM.map_effect` — Identifies the effect of a measurable event after relabeling with the original preimage effect.
 - `POVM.vectorMeasure_apply` — Recovers the nonnegative extended-real event measure from a bounded effect without assuming a unit vector.
-- `PVM.idempotent` — Sharp singleton effects are idempotent on arbitrary outcome spaces with measurable singletons.
-- `PVM.orthogonal` — Distinct sharp singleton effects have zero product without a countability assumption.
+- `PVM.orthogonalIdempotents` — Bundles idempotence of sharp singleton effects and the zero product for distinct outcomes without a countability assumption.
 - `PolarRadialKernels.polarFourierZerothAngularKernel_eq_tsum_moments` — Identifies the zeroth Fourier kernel with its real cosine-moment expansion before comparison with a special function.
 - `PolarRadialKernels.polarFourierZerothMoments_summable` — Establishes absolute summability of the Fourier moment series for every real argument, independently of the Bessel identification.
 - `PowerSeries.coefficientSum_C_mul` — Multiplication by a constant commutes with the total coefficient sum even for nonsummable coefficient sequences.

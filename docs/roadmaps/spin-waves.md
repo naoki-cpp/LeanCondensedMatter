@@ -46,6 +46,12 @@ Thus `finrank_eigenspace_hamiltonian_polarizedEnergy` gives multiplicity \(N+1\)
 ([Pratt, (3) and Appendix](https://arxiv.org/pdf/quant-ph/0411125)).
 This is the ground multiplet for \(J>0\); at \(J=0\) the entire space is degenerate.
 
+The indexed sum and the simple ring must be distinguished at short lengths.
+At two sites the sum contains the same unordered bond twice; its excitation
+operator is twice the single-bond penalty. At one site the exchange is the
+identity, so the excitation vanishes, but the spin-product identity does not
+extend to a self-bond.
+
 For the isometric one-spin-flip embedding \(U\),
 `Models.Heisenberg.excitationHamiltonian_comp_oneMagnonEmbedding` proves
 
@@ -64,7 +70,7 @@ Section 2.5, pp. 48–49, (2.90)–(2.94).
 uses primitivity of `ZMod.stdAddChar` and `basisOfOrthonormalOfCardEqFinrank`
 for a complete basis of **site amplitudes**. `ZMod.cyclicLaplacian_fourierBasis`
 diagonalizes \(L_J\); [`excitationHamiltonian_fourierMode`](../../LeanCondensedMatter/Models/Heisenberg/SpinWaveSpectrum.lean)
-embeds these modes as exact spin eigenstates for \(N\ge3\). Their shifted energies are
+embeds these modes as exact spin eigenstates of the indexed exchange sum for every \(N\ge1\). Their shifted energies are
 
 \[
 E_q=2J(1-\cos(2\pi q/N)).
