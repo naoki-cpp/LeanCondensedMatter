@@ -37,7 +37,7 @@ theorem schrodinger_weak_continuity_wholeSpace
     (htestDifferentiable : Differentiable ℝ test)
     (hψ : ∀ x ∈ [[a, b]], HasDerivAt ψ (ψx x) x)
     (hψx : ∀ x ∈ [[a, b]], HasDerivAt ψx (ψxx x) x)
-    (hschrodinger : ∀ x,
+    (hschrodinger : ∀ x ∈ [[a, b]],
       Complex.I * (ℏ : ℂ) * ψt x =
         -(κ : ℂ) * ψxx x + (potential x : ℂ) * ψ x)
     (htestDerivIntegrable : IntervalIntegrable (deriv test) volume a b)
@@ -81,7 +81,7 @@ theorem hasDerivAt_wholeSpaceSmearedProbabilityDensity1D_of_schrodinger
       HasDerivAt (fun u => ψ u x) (ψt τ x) τ)
     (hψ : ∀ x ∈ [[a, b]], HasDerivAt (ψ t) (ψx x) x)
     (hψx : ∀ x ∈ [[a, b]], HasDerivAt ψx (ψxx x) x)
-    (hschrodinger : ∀ x,
+    (hschrodinger : ∀ x ∈ [[a, b]],
       Complex.I * (ℏ : ℂ) * ψt t x =
         -(κ : ℂ) * ψxx x + (potential x : ℂ) * ψ t x)
     (htestDerivIntegrable : IntervalIntegrable (deriv test) volume a b)
