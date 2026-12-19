@@ -49352,7 +49352,7 @@
       "Models.Heisenberg.excitationHamiltonian_comp_oneMagnonEmbedding"
     ],
     "dependencies": [
-      "QuantumTheory.SpinHalf.exchange_oneMagnonKet"
+      "QuantumTheory.SpinHalf.oneMagnonKet_sub_exchange"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -102695,13 +102695,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Models.Heisenberg.excitationHamiltonian_oneMagnonKet"
+      "QuantumTheory.SpinHalf.oneMagnonKet_sub_exchange"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Models.Heisenberg.excitationHamiltonian_oneMagnonKet"
+      "QuantumTheory.SpinHalf.oneMagnonKet_sub_exchange"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -102948,6 +102948,50 @@
     "completedMention": false,
     "compiledConsumers": [
       "Models.Heisenberg.excitationHamiltonian_comp_oneMagnonEmbedding"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Site : Type u_1} [inst : Fintype Site] [inst_1 : DecidableEq Site] (i j k : Site),\n  QuantumTheory.SpinHalf.oneMagnonKet k -\n      (QuantumTheory.SpinHalf.exchange i j) (QuantumTheory.SpinHalf.oneMagnonKet k) =\n    (if i = k then QuantumTheory.SpinHalf.oneMagnonKet k - QuantumTheory.SpinHalf.oneMagnonKet j else 0) +\n      if j = k then QuantumTheory.SpinHalf.oneMagnonKet k - QuantumTheory.SpinHalf.oneMagnonKet i else 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.SpinHalf.oneMagnonKet_sub_exchange",
+    "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.SpinHalfManyBody",
+    "externalAxioms": [],
+    "docString": "The one-flip action of an exchange bond, including coincident sites.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Models.Heisenberg.excitationHamiltonian_oneMagnonKet"
+    ],
+    "dependencies": [
+      "QuantumTheory.SpinHalf.exchange_oneMagnonKet"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Models.Heisenberg.excitationHamiltonian_oneMagnonKet"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -109896,7 +109940,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -109908,17 +109952,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.finiteConductivityTableValue_eq_subtractedLehmann",
-      "QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential_neg_factor"
+      "QuantumTheory.Transport.finiteVolumeConductivityNormalization_cancel_factor"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.finiteConductivityTableValue_eq_subtractedLehmann",
-      "QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential_neg_factor"
+      "QuantumTheory.Transport.finiteVolumeConductivityNormalization_cancel_factor"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -110940,7 +110982,7 @@
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement",
-      "QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential_neg_factor"
+      "QuantumTheory.Transport.finiteVolumeConductivityNormalization_cancel_factor"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -111288,7 +111330,7 @@
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.finiteLehmannTableResponse_sub_static",
-      "QuantumTheory.Transport.adiabaticElectricFieldFactor_eq_zero_iff"
+      "QuantumTheory.Transport.finiteVolumeConductivityNormalization_cancel_factor"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -111666,26 +111708,27 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (volume : QuantumTheory.Transport.PositiveVolume) (ω η : ℝ),\n  ω ≠ 0 ∨ η ≠ 0 →\n    ∀ (χ : ℂ),\n      QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η\n          (-QuantumTheory.Transport.adiabaticElectricFieldFactor ω η * χ) =\n        -χ / ↑volume.volume",
+    "statement": "∀ (volume : QuantumTheory.Transport.PositiveVolume) (ω η : ℝ),\n  ω ≠ 0 ∨ η ≠ 0 →\n    ∀ (response : ℂ),\n      QuantumTheory.Transport.adiabaticElectricFieldFactor ω η * response *\n          QuantumTheory.Transport.finiteVolumeConductivityNormalization volume ω η =\n        response / ↑volume.volume",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential_neg_factor",
+    "name": "QuantumTheory.Transport.finiteVolumeConductivityNormalization_cancel_factor",
     "module": "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
     "externalAxioms": [],
-    "docString": "If a response carries minus the electric-field conversion factor, that\nfactor cancels exactly, leaving the signed intensive susceptibility.\nIn particular this is the normalization of a displacement-derivative\nresponse at nonzero complex driving rate.",
+    "docString": "A response carrying the electric-field factor reduces to its coefficient per volume.\nThe conversion must be nonsingular; signs belong to the supplied coefficient.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.displacementConductivity_eq"
+      "QuantumTheory.Transport.displacementConductivity_eq",
+      "QuantumTheory.Transport.finiteConductivityTableValue_eq_subtractedLehmann"
     ],
     "dependencies": [
       "QuantumTheory.Transport.adiabaticElectricFieldFactor_eq_zero_iff"
@@ -111693,9 +111736,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.displacementConductivity_eq"
+      "QuantumTheory.Transport.displacementConductivity_eq",
+      "QuantumTheory.Transport.finiteConductivityTableValue_eq_subtractedLehmann"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -149526,9 +149570,9 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.AlgebraicFock.dGamma_dualRankOne",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.RankOne",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
     "externalAxioms": [],
-    "docString": "The second quantization of an algebraic rank-one map contracts first, then creates.",
+    "docString": "The second quantization of a rank-one map contracts first, then creates. The dual is\nalgebraic: no basis, inner product, or boundedness is required. The proof uses the CAR and\ncreation commutator (Dereziński, arXiv:math-ph/0511030, §5.7, Theorems 17(2), 18(4));\ncompare the kernel bilinear in Fresta–Porta–Schlein, arXiv:2204.07222, §3.1.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
