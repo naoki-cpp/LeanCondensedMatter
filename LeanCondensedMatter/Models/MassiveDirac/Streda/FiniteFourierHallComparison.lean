@@ -23,38 +23,6 @@ open scoped BigOperators Topology
 
 noncomputable section
 
-private theorem gaussianCrossed_smul_blocks {D : Type*} [Neg D]
-    (d : GaussianCrossedDiagram) (a : ℝ) (R A : D → Matrix (Fin 2) (Fin 2) ℂ)
-    (J : Fin 2 → D → Matrix (Fin 2) (Fin 2) ℂ) (r : D) :
-    gaussianCrossedTraceKernel d (fun r => (a : ℂ) • R r) (fun r => (a : ℂ) • A r)
-        (fun i r => (a : ℂ) • J i r) r =
-      (a : ℂ)^4 * gaussianCrossedTraceKernel d R A J r := by
-  cases d <;> simp only [gaussianCrossedTraceKernel, smul_mul_assoc, mul_smul_comm,
-    smul_smul, Matrix.trace_smul, smul_eq_mul, map_mul, Complex.conj_ofReal, mul_add]
-  all_goals ring
-
-private theorem star_fourierMultiplier {K : Type*} [Fintype K] [DecidableEq K]
-    (B : K → Matrix (Fin 2) (Fin 2) ℂ) :
-    star (multiplier B) = multiplier (fun k => (B k).conjTranspose) := by
-  change star (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin 2 × K) (Matrix.blockDiagonal B)) =
-    Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin 2 × K) _
-  rw [← map_star]
-  exact congrArg (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin 2 × K))
-    (Matrix.blockDiagonal_conjTranspose B)
-
-private theorem site_projection_selfAdjoint {K : Type*} [Fintype K] [AddCommGroup K]
-    (s : AddChar K ℂ) :
-    IsSelfAdjoint ((embedding (ι := Fin 2) s).comp (embedding (ι := Fin 2) s).adjoint) := by
-  rw [IsSelfAdjoint, star_eq_adjoint, adjoint_comp, adjoint_adjoint]
-
-private theorem siteBlock_three_multiplier {K : Type*} [Fintype K] [DecidableEq K] [AddCommGroup K]
-    (B C D : K → Matrix (Fin 2) (Fin 2) ℂ) (s t : AddChar K ℂ) :
-    siteMatrixBlock (embedding (ι := Fin 2)) (fun u => (embedding (ι := Fin 2) u).adjoint)
-        (multiplier B * multiplier C * multiplier D) s t =
-      kernel (B * C * D) (s - t) := by
-  rw [← map_mul multiplier B C, ← map_mul multiplier (B * C) D]
-  exact siteMatrixBlock_multiplier (B * C * D) s t
-
 private theorem quarticFourierCrossing_sub_endpoints
     {K : Type*} [Fintype K] [DecidableEq K] [AddCommGroup K]
     (X R Y : K → Matrix (Fin 2) (Fin 2) ℂ)
@@ -72,15 +40,17 @@ private theorem quarticFourierCrossing_sub_endpoints
         gaussianCrossedTraceKernel .psi (kernel R) (kernel A) J (s - t)) := by
   intro A P J
   have hXX : IsSelfAdjoint (multiplier X) :=
-    (star_fourierMultiplier X).trans (congrArg multiplier (funext hX))
+    (star_multiplier X).trans (congrArg multiplier (funext hX))
   have hYY : IsSelfAdjoint (multiplier Y) :=
-    (star_fourierMultiplier Y).trans (congrArg multiplier (funext hY))
+    (star_multiplier Y).trans (congrArg multiplier (funext hY))
   have h := quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
     (embedding (K := K) (ι := Fin 2)) (fun s => (embedding (ι := Fin 2) s).adjoint)
-    site_projection_selfAdjoint (multiplier X) (multiplier R) (multiplier Y) (multiplier A)
-    hXX hYY (star_fourierMultiplier R) (· - ·) (fun s t => (neg_sub s t).symm)
+    (fun _ => by rw [IsSelfAdjoint, star_eq_adjoint, adjoint_comp, adjoint_adjoint])
+    (multiplier X) (multiplier R) (multiplier Y) (multiplier A)
+    hXX hYY (star_multiplier R) (· - ·) (fun s t => (neg_sub s t).symm)
     (kernel R) (kernel A) J (siteMatrixBlock_multiplier R) (siteMatrixBlock_multiplier A)
-    (siteBlock_three_multiplier A X R) (siteBlock_three_multiplier R Y A)
+    (fun s t => by simpa only [map_mul] using siteMatrixBlock_multiplier (A * X * R) s t)
+    (fun s t => by simpa only [map_mul] using siteMatrixBlock_multiplier (R * Y * A) s t)
   exact sub_eq_iff_eq_add'.mpr h
 
 /-- Per-area opposite-site fourth-order contraction with the two endpoint words
@@ -130,7 +100,7 @@ theorem finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect
         (a : ℂ)^4 * out d s := by
     dsimp only [out]
     rw [← finiteSiteGaussianCrossedTraceKernel_eq_model_add_blockDefect,
-      ← gaussianCrossed_smul_blocks]
+      ← gaussianCrossedTraceKernel_smul_real]
     cases d <;> simp only [gaussianCrossedTraceKernel, ← hneg, hphys]
   change ((g / a : ℝ) : ℂ)^2 / (((Fintype.card (AddChar K ℂ) : ℝ) * a : ℝ) : ℂ) *
     (∑ s, ∑ t, (gaussianCrossedTraceKernel .x (kernel R) (kernel A) J (s - t) +
@@ -138,7 +108,7 @@ theorem finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect
     (g : ℂ)^2 * ∑ s, (a : ℂ) * ∑ d, out d s
   simp_rw [hmodel .x, hmodel .psi]
   simpa only [sum_gaussianCrossedDiagram, mul_add] using
-    finiteSiteCrossed_whiteNoise_tracePerArea (fun s t : AddChar K ℂ => s - t)
+    whiteNoise_crossed_tracePerArea (fun s t : AddChar K ℂ => s - t)
       (fun s => (Equiv.subLeft s).bijective) g a ha (fun s => ∑ d, out d s)
 
 
@@ -158,26 +128,8 @@ theorem tendsto_massiveDiracGreenEntry_cutoffMomentumGrid
       (𝓝 (finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar pMax r i j)) := by
   let f := fun k : Fin 2 → ℝ =>
     finiteCutoffContinuumBornDysonGreenMatrix side v m (k 0) (k 1) μ η g hbar pMax i j
-  let D := fun k : Fin 2 → ℝ =>
-    finiteCutoffContinuumBornDysonDenominator side v m (k 0) (k 1) μ η g hbar pMax
-  have hd : Continuous D := by
-    unfold D finiteCutoffContinuumBornDysonDenominator
-    fun_prop
-  have hi : Continuous (fun k => (D k)⁻¹) :=
-    hd.inv₀ fun k => finiteCutoffContinuumBornDysonDenominator_ne_zero
-      side v m (k 0) (k 1) μ η g hbar pMax hη hg hpMax
-  have hx : Continuous (fun k : Fin 2 → ℝ => ((v * k 0 : ℝ) : ℂ)) :=
-    Complex.continuous_ofReal.comp (continuous_const.mul (continuous_apply 0))
-  have hy : Continuous (fun k : Fin 2 → ℝ => ((v * k 1 : ℝ) : ℂ)) :=
-    Complex.continuous_ofReal.comp (continuous_const.mul (continuous_apply 1))
-  have hf : Continuous f := by
-    simp only [f, finiteCutoffContinuumBornDysonGreenMatrix,
-      finiteCutoffContinuumBornDysonScalarCoefficient, finiteCutoffContinuumBornDysonPauliCoefficient,
-      InternalSpace.pauliAxisComponent, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-    exact (((hi.mul continuous_const).mul continuous_const).add
-      ((hi.mul hx).mul continuous_const) |>.add
-      ((hi.mul hy).mul continuous_const)).add ((hi.mul continuous_const).mul continuous_const)
-  exact tendsto_cutoffMomentumGrid_inverseFourier hbar pMax hpMax f hf r
+  exact tendsto_cutoffMomentumGrid_inverseFourier hbar pMax hpMax f
+    ((continuous_finiteCutoffContinuumBornDysonGreenMatrix side v m μ η g hbar pMax hη hg hpMax).matrix_elem i j) r
 
 end
 

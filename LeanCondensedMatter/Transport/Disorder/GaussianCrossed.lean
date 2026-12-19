@@ -88,6 +88,18 @@ theorem gaussianCrossedTraceKernel_weighted_source_sub {R : Type*} [Neg R] (d : 
     Matrix.mul_sub, Matrix.sub_mul, Matrix.trace_sub, smul_mul_assoc, mul_smul_comm, Matrix.trace_smul,
     smul_smul, smul_eq_mul, map_mul, map_sub, map_pow, Complex.conj_ofReal] <;> ring
 
+/-- Scaling all four blocks by a common real factor scales the crossed trace by
+its fourth power, including the conjugate Ψ word. -/
+theorem gaussianCrossedTraceKernel_smul_real {D : Type*} [Neg D]
+    (d : GaussianCrossedDiagram) (a : ℝ) (R A : D → Matrix ι ι ℂ)
+    (J : Fin 2 → D → Matrix ι ι ℂ) (r : D) :
+    gaussianCrossedTraceKernel d (fun r => (a : ℂ) • R r) (fun r => (a : ℂ) • A r)
+        (fun i r => (a : ℂ) • J i r) r =
+      (a : ℂ)^4 * gaussianCrossedTraceKernel d R A J r := by
+  cases d <;> simp only [gaussianCrossedTraceKernel, smul_mul_assoc, mul_smul_comm,
+    smul_smul, Matrix.trace_smul, smul_eq_mul, map_mul, Complex.conj_ofReal, mul_add]
+  all_goals ring
+
 /-- Ordered trace around four impurity positions, before any identification of positions.
 The two current blocks each include one retarded and one advanced leg in Eq. (14);
 the extra propagators come from the placement of the four impurities. In the Ψ case the
