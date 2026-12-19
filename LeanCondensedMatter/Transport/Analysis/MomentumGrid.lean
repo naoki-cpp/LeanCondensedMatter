@@ -125,6 +125,37 @@ theorem integral_momentumDisk_eq_polar (R : ℝ) (hR : 0 ≤ R)
       simpa [g, show -Real.pi + 2 * Real.pi = Real.pi by ring] using
         hperiod.intervalIntegral_add_eq (-Real.pi) 0
 
+/-- Displacement quadrature on the physical mesh of spacing `c/n`. Scaling the
+unit Cartesian disk grid by `c>0` contributes one area Jacobian `c²`; the polar
+integral on the right is taken over the original, unscaled physical radius. -/
+theorem tendsto_cutoffMomentumGrid_scaledPolarIntegral (c R : ℝ) (hc : 0 < c) (hR : 0 ≤ R)
+    (f : (Fin 2 → ℝ) → ℂ) (hf : Continuous f) :
+    Tendsto (fun n : ℕ => ((c : ℂ) / n) ^ 2 *
+      ∑' q : cutoffMomentumGrid (R / c) n, f (c • q.val)) atTop
+      (𝓝 (∫ p in (0 : ℝ)..R, ∫ θ in (0 : ℝ)..(2 * Real.pi), (p : ℂ) * f (polarPoint2D p θ))) := by
+  let F (p : ℝ) := ∫ θ in (0 : ℝ)..(2 * Real.pi), (p : ℂ) * f (polarPoint2D p θ)
+  have hcf : Continuous (fun q : Fin 2 → ℝ => f (c • q)) := hf.comp (continuous_const_smul c)
+  have h := (tendsto_cutoffMomentumGrid_integral (R / c) _ hcf).const_mul ((c : ℂ) ^ 2)
+  rw [integral_momentumDisk_eq_polar (R / c) (div_nonneg hR hc.le) _ hcf] at h
+  have hpoint (p θ : ℝ) : c • polarPoint2D p θ = polarPoint2D (c * p) θ := by
+    funext i
+    fin_cases i <;> simp [polarPoint2D, mul_assoc]
+  have hinner (p : ℝ) : ∫ θ in (0 : ℝ)..(2 * Real.pi), (p : ℂ) * f (c • polarPoint2D p θ) =
+      (c : ℂ)⁻¹ * F (c * p) := by
+    simp_rw [hpoint]
+    simp only [F, intervalIntegral.integral_const_mul, Complex.ofReal_mul]
+    field_simp [Complex.ofReal_ne_zero.mpr hc.ne']
+  simp_rw [hinner] at h
+  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_comp_mul_left F hc.ne',
+    mul_zero, mul_div_cancel₀ R hc.ne', Complex.real_smul, Complex.ofReal_inv] at h
+  have hcancel : (c : ℂ)^2 * ((c : ℂ)⁻¹ * ((c : ℂ)⁻¹ * (∫ p in (0 : ℝ)..R, F p))) =
+      ∫ p in (0 : ℝ)..R, F p := by field_simp [Complex.ofReal_ne_zero.mpr hc.ne']
+  rw [hcancel] at h
+  convert h using 1
+  funext n
+  simp only [div_eq_mul_inv]
+  ring
+
 /-- Genuine disk-truncated Cartesian momentum sums converge entrywise to the
 existing physical polar inverse transform. The field (and hence any regulator)
 is fixed and continuous; `ℏ ≠ 0` is the physical regime. -/
