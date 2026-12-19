@@ -15,8 +15,7 @@ Unless stated otherwise, numbering follows Stancil and Prabhakar,
   [site exchange and one-flip embedding](../../LeanCondensedMatter/QuantumMechanics/AngularMomentum/SpinHalfManyBody.lean)
   via `LinearIsometryEquiv.piLpCongrLeft` and `isometryOfOrthonormal` respectively.
 - [Ladders](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CreationAnnihilation.lean),
-  [CCR](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CCR.lean) and
-  [number operators](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/NumberOperator.lean)
+  [CCR and mode number operators](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CCR.lean)
   are algebraic. [`Common.fieldInteractionOn`](../../LeanCondensedMatter/SecondQuantization/Common/Algebra/FieldLabel.lean)
   can encode quartic vertices, not derive their couplings.
 - For periodic extensions see [lattices](../../LeanCondensedMatter/Crystal/Lattice.lean)

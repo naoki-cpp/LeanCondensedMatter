@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
-import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator
+import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR
 import LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FreeHamiltonian
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal
