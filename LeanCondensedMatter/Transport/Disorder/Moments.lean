@@ -58,12 +58,6 @@ theorem secondMoment_eq_average
   simp [secondMoment, average, LinearMap.finiteWeightedAverage,
     LinearMap.finiteWeightedSum_apply]
 
-/-- Right multiplication by a fixed scalar commutes with the ensemble average. -/
-theorem average_mul_const (f : Ω → ℂ) (k : ℂ) :
-    ensemble.average (fun ω => f ω * k) = ensemble.average f * k := by
-  simp [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
-    Finset.sum_mul, mul_assoc]
-
 /-- The raw pair moment of two real impurity coordinates. For centered coordinates
 it is the covariance (no centering is assumed here). -/
 noncomputable def scalarPairMoment {S : Type*} (u : Ω → S → ℝ) (a b : S) : ℂ :=

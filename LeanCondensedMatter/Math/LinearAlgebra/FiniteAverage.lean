@@ -12,7 +12,8 @@ set_option linter.style.header false
 # Finite weighted averages
 
 The linear weighted sum and its normalized bilinear decomposition are independent
-of Hamiltonians, operator multiplication and positivity of the weights.
+of Hamiltonians, operator multiplication and positivity of the weights. A linear
+functional also suffices to contract a supplied fourth-moment identity against finite site weights.
 -/
 
 namespace LinearMap
@@ -74,6 +75,34 @@ theorem finiteWeightedSum_bilinear_eq_mean_add_centered {E F G : Type*}
     sub_zero, add_sub_cancel]
 
 end ScalarWeights
+
+/-- Evaluate an ordered fourth moment with diagonal pair moments. Of the three
+Isserlis contractions, only `(13)(24)` identifies the two opposite pairs in the
+crossed term. The fourth-moment formula is an explicit assumption, not a
+consequence of a diagonal second moment. See
+[Isserlis, p. 134, Eq. (1)](https://zenodo.org/records/1431593/files/article.pdf#page=1). -/
+theorem map_fourth_moment_sum_of_wick {R Ω S : Type*} [CommSemiring R]
+    [Fintype S] [DecidableEq S] (L : (Ω → R) →ₗ[R] R) (u : Ω → S → R)
+    (C : S → S → R) (v : S → R) (hpair : ∀ a b, C a b = if b = a then v a else 0)
+    (hfour : ∀ a b c d, L (fun ω => u ω a * u ω b * u ω c * u ω d) =
+      C a b * C c d + C a c * C b d + C a d * C b c) (W : S → S → S → S → R) :
+    L (fun ω => ∑ a, ∑ b, ∑ c, ∑ d, (u ω a * u ω b * u ω c * u ω d) * W a b c d) =
+      (∑ a, ∑ b, ∑ c, ∑ d, (C a b * C c d + C a d * C b c) * W a b c d) +
+      ∑ a, ∑ b, (v a * v b) * W a b a b := by
+  let m := fun a b c d ω => u ω a * u ω b * u ω c * u ω d
+  have term (a b c d : S) :
+      L (W a b c d • m a b c d) = (C a b * C c d + C a d * C b c) * W a b c d +
+        C a c * C b d * W a b c d := by
+    rw [map_smul, smul_eq_mul, mul_comm, hfour]
+    simp only [add_mul, add_right_comm]
+  have crossTerm (a b c d : S) : C a c * C b d * W a b c d =
+      if d = b then if c = a then (v a * v b) * W a b a b else 0 else 0 := by
+    by_cases hc : c = a <;> by_cases hd : d = b <;> simp [hc, hd, hpair]
+  calc
+    _ = L (∑ a, ∑ b, ∑ c, ∑ d, W a b c d • m a b c d) :=
+      congrArg L (funext fun ω => by simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, m, mul_comm])
+    _ = _ := by simp only [map_sum, term, Finset.sum_add_distrib, crossTerm, Finset.sum_ite_eq',
+      Finset.mem_univ, ite_true]
 
 variable {Ω : Type*} [Fintype Ω] (w : Ω → ℝ)
 

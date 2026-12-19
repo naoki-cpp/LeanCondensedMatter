@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Transport.Disorder.Ladder
 import LeanCondensedMatter.Transport.Disorder.TwoGreenTrace
@@ -258,7 +259,8 @@ theorem averagedTwoGreenTrace_fourthOrder_of_site_wick
       (hr4 ω).trans (quarticTwoGreenTrace_eq_site_sum (fun a => (u ω a : ℂ)) P
         X R Y A _ (hV ω))
     simp only [he]
-    exact average_fourth_siteWord_eq_noncrossing_add_crossed ens u variance hpair hfour W
+    simpa only [← pow_two] using ens.average.map_fourth_moment_sum_of_wick
+      (fun ω i => (u ω i : ℂ)) (ens.scalarPairMoment u) (fun _ => (variance : ℂ)) hpair hfour W
   · simp only [hr]
     exact (ens.average.map_add _ _).trans (congrArg (_ + ·) (ens.average.map_smul ((t : ℂ)^4) _))
 
