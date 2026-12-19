@@ -530,7 +530,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Finsupp.tsumTrace_diagonalOperator_comp_eq_zero_of_carriesShift` — Grading selection rule: a nonzero homogeneous shift has zero diagonal trace after any diagonal weighting.
 - `SecondQuantization.Bosonic.hasSum_modeOccupation_boltzmannWeight` — Exact unnormalized first moment of a specified mode for finitely many modes with positive scaled energies; distinct from the total particle number.
 - `SecondQuantization.Common.BlochDeDominicis.indexedPeel_sum_eq_firstPair` — Statistics-independent reindexing of the exchange recurrence to the first-pair sum under the explicit scalar exchange-to-pair hypothesis.
-- `SecondQuantization.Common.interactionSector_component_unique` — Uniqueness of the connected component containing an interaction vertex, expressed in terms of the projected interaction sector.
 
 - `Combinatorics.Pairing.sign_eq_of_partner_blockPair` — Permutation sign for any presentation of a normalized pairing, including arbitrary endpoint reversals; separates the within-pair orientation contribution from the crossing parity.
 - `Combinatorics.PairingOn.symmetrizedComponentCrossingCount_mod_two_eq_zero_of_even_fiber` — Representation-independent crossing-parity theorem for distinct components with uniform relative order on even-sized fibers; the quartic diagram is one specialization.
@@ -658,8 +657,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_fermion` — Exposes the fermionic crossing sign for the grand-canonical Gibbs pairing sum.
 - `SecondQuantization.Common.BlochDeDominicis.four_position_pairings_and_weights` — Checks exhaustiveness and the adjacent, crossing and nested weights (1, ζ, 1) in the four-point formula.
 - `SecondQuantization.Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq` — Reduces statistics phases modulo two in Gibbs recursion, in particular from 2m + 1 to 1.
-- `SecondQuantization.Common.ComponentAssembly.blockLegEmbedding_strictMono` — Strict monotonicity of the full flattened Wick-leg embedding fixes the canonical order of both sources and quartic legs, not just the sources.
-- `SecondQuantization.Common.ComponentAssembly.componentPartition_assembleDiagram` — Identifies the actual graph component partition of assembled connected diagrams with the assigned vertex partition, enabling recovery of blocks from connectivity.
+- `Combinatorics.ComponentAssembly.blockLegEmbedding_strictMono` — Strict monotonicity of the full flattened Wick-leg embedding fixes the canonical order of both sources and even-width interaction legs, not just the sources.
+- `Combinatorics.ComponentAssembly.componentPartition_assembleDiagram` — Identifies the actual graph component partition of assembled connected diagrams with the assigned vertex partition, enabling recovery of blocks from connectivity.
 - `Combinatorics.FiniteIndex.singletonBlockFamilyEquiv_singletonIndex` — The source equivalence sends each singleton leg to its prescribed block and local index.
 - `Combinatorics.FiniteIndex.singletonBlockFamilyEquiv_blockIndex` — Relabeling a vertex preserves the incident leg’s slot for any block width 2r, including quartic interactions.
 - `SecondQuantization.Common.grandCanonicalEnergy_vacuum` — The vacuum simp rule normalizes the grand-canonical generator without unfolding particle number.
@@ -670,10 +669,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.hasSum_grandCanonicalParticleNumber_sector` — Regroups the finite mean particle number of a normalizable grand-canonical Gibbs law into the number-weighted sector series.
 - `SecondQuantization.Common.hasSum_grandCanonicalPartitionFunction_sector` — Convergent decomposition of the grand partition function into fugacity-weighted canonical sums, including empty sectors.
 - `SecondQuantization.Common.hasSum_grandCanonicalSectorProbability` — Certifies a unit-mass distribution over particle-number sectors under an explicitly summable Gibbs weight.
-- `SecondQuantization.Common.interactionSectorComponentEquiv_fst` — Identifies the first projection of the sector decomposition with the actual graph component of the ambient interaction vertex.
-- `SecondQuantization.Common.interactionSector_eq_filter` — Converts right-summand membership into the ambient filter used by external insertion block connectivity.
-- `SecondQuantization.Common.prod_eq_prod_interactionSectors` — Factors vertex weights by connected component while preserving their ambient subtype for mixed-order diagrams.
-- `SecondQuantization.Common.sum_interactionSector_card_eq` — Accounts for all ambient interaction vertices when assembling the fermionic component integral.
+- `Combinatorics.rightSubtypeSector_eq_filter` — Converts right-summand membership into the ambient filter used by external insertion block connectivity.
 - `SecondQuantization.Fermionic.Transport.tendsto_twoModeFockHallKuboResponse_re` — The one-sided clean limit for a normalized diagonal Fock state supplies the gapped two-mode input to the massive Dirac pointwise Hall result.
 - `SecondQuantization.Fermionic.Transport.twoModeFockHallKuboResponse_re` — The exact finite-broadening Hall coefficient holds even at a closed gap, unlike the clean limit.
 - `SecondQuantization.Fermionic.completedAnnihilate_mem_completedFreeHamiltonianDomain` — Annihilation preserves the maximal weighted domain, so the unbounded free Hamiltonian can act after lowering occupation.

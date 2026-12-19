@@ -1,4 +1,5 @@
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
 
@@ -20,6 +21,30 @@ namespace SecondQuantization
 namespace Common
 
 open Combinatorics
+
+section InternalCuts
+
+variable {External Internal : Type*}
+
+/-- A proper diagram has an internal vertex and stays connected after each internal-line cut.
+External propagators are never cut (Etingof, *Geometry and Quantum Field Theory*, §3.13). -/
+def IsOneParticleIrreducible {Leg : Type*} (P : Combinatorics.PairingOn Leg)
+    (vertexOf : Leg → External ⊕ Internal) : Prop :=
+  Nonempty Internal ∧ P.IsBridgeFreeOn vertexOf (fun v => ∃ i : Internal, v = Sum.inr i)
+
+/-- With exactly one internal vertex, all eligible internal lines are loops.
+Thus a single-vertex diagram is 1PI precisely when it is connected
+(Etingof, *Geometry and Quantum Field Theory*, §3.13, Def. 3.19 and Fig. 8). -/
+theorem isOneParticleIrreducible_iff_preconnected_of_unique_internal
+    [Nonempty Internal] [Subsingleton Internal] {Leg : Type*} (P : Combinatorics.PairingOn Leg)
+    (vertex : Leg → External ⊕ Internal) :
+    IsOneParticleIrreducible P vertex ↔ (P.vertexGraph vertex).Preconnected := by
+  refine ⟨fun h => h.2.1, fun h => ⟨inferInstance, h, ?_⟩⟩
+  rintro cut ⟨⟨i, hi⟩, ⟨j, hj⟩⟩
+  apply (P.preconnected_withoutPair_iff_reachable_endpoints vertex h cut).2
+  rw [hi, hj, Subsingleton.elim i j]
+
+end InternalCuts
 
 section SupportedInteraction
 

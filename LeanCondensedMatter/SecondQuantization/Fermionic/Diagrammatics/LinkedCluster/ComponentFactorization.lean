@@ -1,12 +1,14 @@
+import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.FamilyShuffle
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
@@ -144,7 +146,7 @@ theorem WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_compon
       let fExternal : Fin (2 * d.externalPairCount B) → Fin (2 * E) :=
         fun e => ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1
       let fInteraction := fun v =>
-        ((interactionSector
+        ((rightSubtypeSector
           (B : Finset ((Fin (2 * E) ⊕ ↥(Finset.univ : Finset (Fin n)))))).orderIsoOfFin
             rfl v).1
       exact timeOrderedPairValue_map
@@ -269,14 +271,14 @@ theorem WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals
           ∑ order, WickDiagram.orderedDysonAmplitude
             (d.componentOrderedDiagram B) ε β g (d.componentExternalTime externalTime B) order := by
   classical
-  let size := fun B : d.vertexGraph.componentPartition.parts => (interactionSector B.1).card
+  let size := fun B : d.vertexGraph.componentPartition.parts => (rightSubtypeSector B.1).card
   let slots : Fin n ≃ Σ B, Fin (size B) :=
     (Equiv.subtypeUnivEquiv (fun i : Fin n => Finset.mem_univ i)).symm.trans
-      ((interactionSectorComponentEquiv d.vertexGraph).trans
-        (Equiv.sigmaCongrRight fun B => ((interactionSector B.1).orderIsoOfFin rfl).symm.toEquiv))
+      ((d.vertexGraph.componentPartition.rightSubtypeSectorEquiv).trans
+        (Equiv.sigmaCongrRight fun B => ((rightSubtypeSector B.1).orderIsoOfFin rfl).symm.toEquiv))
   refine sum_order_orderedSimplexIntegral_eq_mul_prod_sum_familyOrders
     (fun B => Fin (size B)) size (fun B => Fintype.card_fin _)
-    (by simpa only [Finset.card_univ, Fintype.card_fin] using sum_interactionSector_card_eq d.vertexGraph)
+    (by simpa only [Fintype.card_sigma, Fintype.card_fin] using (Fintype.card_congr slots).symm)
     slots β
     (fun order τ => d.dysonFixedTimeAmplitude ε β g externalTime (τ ∘ order.symm))
     (fun B order τ => WickDiagram.dysonFixedTimeAmplitude

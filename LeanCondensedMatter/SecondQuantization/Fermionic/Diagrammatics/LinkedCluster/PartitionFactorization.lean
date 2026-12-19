@@ -1,9 +1,9 @@
+import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockAssembly
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
@@ -17,6 +17,7 @@ import Mathlib.Algebra.Order.Antidiag.Pi
 import Mathlib.Data.Finset.BooleanAlgebra
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.RingTheory.PowerSeries.Basic
+import Mathlib.Tactic.Tauto
 
 set_option linter.style.header false
 
@@ -113,7 +114,7 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
     have hB : C.1.toLeft = B.1 := by
       change (reindex.symm B).1.toLeft = B.1
       rw [← hblock, Equiv.apply_symm_apply]
-    have hsector : interactionSector C.1 = (ComponentAssembly.interactionBlock σ) S B :=
+    have hsector : rightSubtypeSector C.1 = (ComponentAssembly.interactionBlock σ) S B :=
       ComponentAssembly.componentInteractionSector_eq π σ S d.vertexGraph hfull C B hB
     have hcount : d.externalPairCount C = B.1.card / 2 :=
       congrArg (fun t : Finset (Fin (2 * E)) => t.card / 2) hB
@@ -471,7 +472,8 @@ private theorem sum_preconnectedDyson_eq_connectedCoefficient
     _ = ∑ d : X, if V d then (if L d then (if C d then w d else 0) else 0) else 0 := by
       apply Finset.sum_congr rfl
       intro d _
-      simp only [← ite_and, hpre d, and_assoc, and_comm]
+      simp only [← ite_and, hpre d]
+      exact if_congr (by tauto) rfl rfl
     _ = ∑ d : {d : X // V d}, if L d.1 then (if C d.1 then w d.1 else 0) else 0 := by
       rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
     _ = _ :=

@@ -1,4 +1,5 @@
 import Mathlib.Data.Finset.Basic
+import Mathlib.Data.Finset.Sum
 import Mathlib.Logic.Equiv.Set
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Fintype.EquivFin
@@ -51,6 +52,55 @@ theorem subsetSumSdiffEquiv_inr_apply {S T : Finset α} (h : T ⊆ S) (x : ↥(S
       ⟨x.1, (Finset.mem_sdiff.mp x.2).1⟩ := by
   apply Subtype.ext
   rfl
+
+variable {External Vertex : Type*}
+
+open Classical in
+/-- Ambient vertices represented in the right subtype summand of `B`.
+
+Use Mathlib's `Finset.toRight` to identify right-summand membership while retaining
+the ambient `S.filter` normal form. This avoids unfolding an injective `Finset.map`
+when downstream diagram equivalences are checked by definitional equality. -/
+noncomputable def rightSubtypeSector {S : Finset Vertex}
+    (B : Finset (External ⊕ ↥S)) : Finset Vertex :=
+  S.filter fun v => ∃ hv : v ∈ S, (⟨v, hv⟩ : ↥S) ∈ B.toRight
+
+/-- Membership in the right subtype sector is membership of the corresponding right-summand vertex. -/
+theorem mem_rightSubtypeSector {S : Finset Vertex}
+    (B : Finset (External ⊕ ↥S)) (v : Vertex) :
+    v ∈ rightSubtypeSector B ↔
+      ∃ hv : v ∈ S, (Sum.inr ⟨v, hv⟩ : External ⊕ ↥S) ∈ B := by
+  classical
+  simp only [rightSubtypeSector, Finset.mem_filter, Finset.mem_toRight]
+  exact ⟨And.right, fun h => ⟨h.choose, h⟩⟩
+
+/-- Membership form for a vertex already carrying its ambient-membership proof. -/
+@[simp]
+theorem mem_rightSubtypeSector_subtype {S : Finset Vertex}
+    (B : Finset (External ⊕ ↥S)) (v : ↥S) :
+    (v : Vertex) ∈ rightSubtypeSector B ↔
+      (Sum.inr v : External ⊕ ↥S) ∈ B := by
+  rw [mem_rightSubtypeSector]
+  exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨v.2, h⟩⟩
+
+/-- The right subtype sector is contained in its ambient finite set. -/
+theorem rightSubtypeSector_subset {S : Finset Vertex}
+    (B : Finset (External ⊕ ↥S)) :
+    rightSubtypeSector B ⊆ S := by
+  intro v hv
+  exact (mem_rightSubtypeSector B v).1 hv |>.choose
+
+
+/-- The right subtype sector is the ambient vertex set filtered by any
+predicate equivalent to membership of its right-summand vertices. -/
+theorem rightSubtypeSector_eq_filter {S : Finset Vertex}
+    (B : Finset (External ⊕ ↥S)) (p : Vertex → Prop) [DecidablePred p]
+    (h : ∀ v : ↥S, (Sum.inr v : External ⊕ ↥S) ∈ B ↔ p v.1) :
+    rightSubtypeSector B = S.filter p := by
+  ext v
+  rw [mem_rightSubtypeSector, Finset.mem_filter]
+  exact ⟨fun ⟨hv, hm⟩ => ⟨hv, (h ⟨v, hv⟩).1 hm⟩,
+    fun ⟨hv, hp⟩ => ⟨hv, (h ⟨v, hv⟩).2 hp⟩⟩
 
 end Combinatorics
 

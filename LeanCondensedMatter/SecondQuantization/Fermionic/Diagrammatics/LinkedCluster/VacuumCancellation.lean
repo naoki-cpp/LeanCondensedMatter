@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block

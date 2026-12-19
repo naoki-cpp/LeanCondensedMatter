@@ -1,10 +1,12 @@
+import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.EvenBlockRestriction
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing
 import LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign
 import LeanCondensedMatter.Math.Combinatorics.Permutation.SigmaPermutationSign
@@ -36,9 +38,9 @@ noncomputable def componentOrderedDiagram {E n : ℕ}
       (Finset.univ : Finset (Fin n)))
     (B : d.vertexGraph.componentPartition.parts) :
     VertexDiagram.EvenBlocks r ExternalLabel InternalLabel (d.externalPairCount B)
-      (interactionSector B.1).card Finset.univ :=
+      (rightSubtypeSector B.1).card Finset.univ :=
   (d.restrictComponent B).slotCongr
-    (Combinatorics.standardSlotEquiv (interactionSector B.1))
+    (Combinatorics.standardSlotEquiv (rightSubtypeSector B.1))
 
 /-- Vertex weights factor over the standardized connected components in any commutative monoid. -/
 theorem vertexWeight_eq_prod_componentOrderedDiagram
@@ -48,8 +50,9 @@ theorem vertexWeight_eq_prod_componentOrderedDiagram
     d.vertexWeight w = ∏ B : d.vertexGraph.componentPartition.parts,
       (d.componentOrderedDiagram B).vertexWeight w := by
   simp_rw [componentOrderedDiagram, slotCongr_vertexWeight]
-  simpa only [vertexWeight, restrictComponent, ofData_vertexLabel] using
-    (prod_eq_prod_interactionSectors d.vertexGraph (fun v => w (d.vertexLabel v)))
+  let e := d.vertexGraph.componentPartition.rightSubtypeSectorEquiv
+  simpa only [vertexWeight, restrictComponent, ofData_vertexLabel, Fintype.prod_sigma] using!
+    (Equiv.prod_comp e.symm (fun v => w (d.vertexLabel v))).symm
 
 /-- External times of one component in its canonical increasing external-slot order. -/
 noncomputable def componentExternalTime {E n : ℕ}
@@ -65,8 +68,8 @@ noncomputable def componentInteractionTime {E n : ℕ}
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n))) (σ : Fin n → ℝ)
     (B : d.vertexGraph.componentPartition.parts) :
-    Fin (interactionSector B.1).card → ℝ :=
-  σ ∘ fun v => ((interactionSector B.1).orderIsoOfFin rfl v).1
+    Fin (rightSubtypeSector B.1).card → ℝ :=
+  σ ∘ fun v => ((rightSubtypeSector B.1).orderIsoOfFin rfl v).1
 
 section Position
 
@@ -77,7 +80,7 @@ variable {E n : ℕ}
 
 private noncomputable def componentMixedSlotEquiv :
     (Σ B : d.vertexGraph.componentPartition.parts,
-      Fin (2 * (r * (interactionSector B.1).card + d.externalPairCount B))) ≃
+      Fin (2 * (r * (rightSubtypeSector B.1).card + d.externalPairCount B))) ≃
       Fin (2 * (r * n + E)) :=
   (Equiv.sigmaCongrRight fun B =>
     (legOrderPerm (r := r)
@@ -89,14 +92,14 @@ private noncomputable def componentMixedSlotEquiv :
 source or interaction vertex and the same local interaction index. -/
 private theorem componentMixedSlotEquiv_apply
     (B : d.vertexGraph.componentPartition.parts)
-    (p : Fin (2 * (r * (interactionSector B.1).card + d.externalPairCount B))) :
+    (p : Fin (2 * (r * (rightSubtypeSector B.1).card + d.externalPairCount B))) :
     componentMixedSlotEquiv d externalTime σ ⟨B, p⟩ =
       timeOrderedLegPosition (r := r) externalTime σ
         (Sum.map (fun e => ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1)
-          (Prod.map (fun v => ((interactionSector B.1).orderIsoOfFin rfl v).1) id)
+          (Prod.map (fun v => ((rightSubtypeSector B.1).orderIsoOfFin rfl v).1) id)
           (timeOrderedLegEquiv (r := r)
             (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) p)) := by
-  let T := interactionSector B.1
+  let T := rightSubtypeSector B.1
   apply (ambientLegPositionEquiv (r := r) externalTime σ).injective
   simp only [componentMixedSlotEquiv, Equiv.trans_apply, Equiv.sigmaCongrRight_apply,
     Equiv.apply_symm_apply, ambientLegPositionEquiv_legPosition]
@@ -121,7 +124,7 @@ component's order, including the original-slot tie break. -/
 noncomputable def componentMixedPositionShuffle :
     FamilySlotShuffleTo
       (fun B : d.vertexGraph.componentPartition.parts =>
-        2 * (r * (interactionSector B.1).card + d.externalPairCount B))
+        2 * (r * (rightSubtypeSector B.1).card + d.externalPairCount B))
       (2 * (r * n + E)) where
   slotEquiv := componentMixedSlotEquiv d externalTime σ
   strictMono := fun B a b hab => by
@@ -130,18 +133,18 @@ noncomputable def componentMixedPositionShuffle :
     rw [componentMixedSlotEquiv_apply, componentMixedSlotEquiv_apply]
     exact timeOrderedLegPosition_map_strictMono (r := r)
       (fun _ _ h => (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).strictMono h)
-      (fun _ _ h => ((interactionSector B.1).orderIsoOfFin rfl).strictMono h)
+      (fun _ _ h => ((rightSubtypeSector B.1).orderIsoOfFin rfl).strictMono h)
       externalTime σ hab
 
 /-- The mixed shuffle sends each component-local atomic leg to its ambient
 position without changing its represented source or interaction leg. -/
 theorem componentMixedPositionShuffle_apply
     (B : d.vertexGraph.componentPartition.parts)
-    (p : Fin (2 * (r * (interactionSector B.1).card + d.externalPairCount B))) :
+    (p : Fin (2 * (r * (rightSubtypeSector B.1).card + d.externalPairCount B))) :
     (d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, p⟩ =
       timeOrderedLegPosition (r := r) externalTime σ
         (Sum.map (fun e => ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1)
-          (Prod.map (fun v => ((interactionSector B.1).orderIsoOfFin rfl v).1) id)
+          (Prod.map (fun v => ((rightSubtypeSector B.1).orderIsoOfFin rfl v).1) id)
           (timeOrderedLegEquiv (r := r)
             (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) p)) :=
   componentMixedSlotEquiv_apply d externalTime σ B p
@@ -150,7 +153,7 @@ theorem componentMixedPositionShuffle_apply
 preserves each partner. -/
 theorem pairingInMixedOrder_partner_componentMixedPositionShuffle
     (B : d.vertexGraph.componentPartition.parts)
-    (p : Fin (2 * (r * (interactionSector B.1).card + d.externalPairCount B))) :
+    (p : Fin (2 * (r * (rightSubtypeSector B.1).card + d.externalPairCount B))) :
     (d.pairingInMixedOrder externalTime σ).partner
         ((d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, p⟩) =
       (d.componentMixedPositionShuffle externalTime σ).slotEquiv

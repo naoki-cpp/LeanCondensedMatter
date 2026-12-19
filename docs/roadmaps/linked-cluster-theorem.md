@@ -293,7 +293,7 @@ function instead gives `fᵢ − 1/2`.
 
 **One-particle irreducibility.** `unamputatedOneParticleIrreducibleTwoPointDysonSeries`
 takes a single dispersion with no separate `μ` factor. It retains both external
-propagators and [requires a nonempty interaction sector](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/InteractionSector.lean).
+propagators and [requires a nonempty interaction sector](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VacuumDecomposition.lean).
 The **full** graph must be connected before and after removal of any single
 internal pair, keeping other parallel pairs. For a preconnected finite-leg pairing with even
 unmarked arities, [`PairingOn.preconnected_withoutPair_iff_marked_connected`](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VertexGraph.lean)
