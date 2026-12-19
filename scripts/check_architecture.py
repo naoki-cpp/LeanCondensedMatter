@@ -25,7 +25,6 @@ class ArchitectureCheck:
 CHECKS: tuple[ArchitectureCheck, ...] = (
     ArchitectureCheck("declarative architecture graphs", "check_architecture_graphs.py", "all"),
     ArchitectureCheck("declarative source contracts", "check_source_contracts.py", "all"),
-    ArchitectureCheck("transport physical hierarchy", "check_transport_hierarchy.py", "core"),
 )
 
 SCOPES = ("core", "second-quantization", "all")

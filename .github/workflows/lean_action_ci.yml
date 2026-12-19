@@ -45,7 +45,6 @@ jobs:
               - 'scripts/massive_dirac_radial_grid.py'
               - 'scripts/check_architecture_graphs.py'
               - 'scripts/check_source_contracts.py'
-              - 'scripts/check_transport_hierarchy.py'
               - 'scripts/architecture_audit_common.py'
               - 'scripts/architecture_graph_scopes.py'
               - 'scripts/export_module_import_graph.py'

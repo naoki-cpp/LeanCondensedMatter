@@ -54,7 +54,10 @@ def validate_spec(errors: list[str], raw: dict[str, object]) -> None:
                 errors.append(f"source contract `{category}` item {index} must be an object")
                 continue
             missing = [field for field in required_fields if field not in contract]
-            extra = sorted(set(contract) - set(required_fields))
+            allowed = set(required_fields)
+            if category == "forbiddenImportPrefixes":
+                allowed.add("exceptPrefixes")
+            extra = sorted(set(contract) - allowed)
             if missing:
                 errors.append(
                     f"source contract `{category}` item {index} is missing fields: {', '.join(missing)}"
@@ -78,9 +81,20 @@ def validate_spec(errors: list[str], raw: dict[str, object]) -> None:
                 path = contract["path"]
                 if not isinstance(path, str) or not path:
                     errors.append(f"source contract `{contract_id}` requires a nonempty `path`")
-            for field in ("paths", "modules", "prefixes"):
-                if field in required_fields:
+            for field in sorted(allowed - {"id", "path"}):
+                if field in contract:
                     validate_string_list(errors, category, contract_id, field, contract[field])
+            exceptions = contract.get("exceptPrefixes")
+            if category == "forbiddenImportPrefixes" and isinstance(exceptions, list):
+                for prefix in exceptions:
+                    if isinstance(prefix, str) and isinstance(contract["prefixes"], list) and not any(
+                        isinstance(parent, str) and prefix.startswith(parent + ".")
+                        for parent in contract["prefixes"]
+                    ):
+                        errors.append(
+                            f"source contract `{contract_id}` exception `{prefix}` "
+                            "must be a strict descendant of a forbidden prefix"
+                        )
 
 
 def check_required_files(errors: list[str], raw: dict[str, object]) -> None:
@@ -158,6 +172,9 @@ def check_forbidden_import_prefixes(errors: list[str], raw: dict[str, object]) -
         if imports is None:
             continue
         for imported in imports:
+            if any(module_matches_prefix(imported, prefix)
+                   for prefix in contract.get("exceptPrefixes", [])):
+                continue
             for prefix in contract["prefixes"]:
                 if module_matches_prefix(imported, prefix):
                     errors.append(
