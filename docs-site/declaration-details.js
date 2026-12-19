@@ -1,9 +1,7 @@
 import { renderLeanMath, renderLeanSourceFallback } from "./lean-math.js";
 import { catalogData } from "./catalog-data.js";
 import { renderStatement, renderStructuredDefinition } from "./statement-view.js";
-
-const SOURCE_BASE_URL = "https://raw.githubusercontent.com/naoki-cpp/LeanCondensedMatter/";
-const definitionSourceRequests = new Map();
+import { loadRepositorySource, repositorySourcePath } from "./repository-source.js";
 
 function element(tag, className = "", text = "") {
   const node = document.createElement(tag);
@@ -12,32 +10,11 @@ function element(tag, className = "", text = "") {
   return node;
 }
 
-function sourcePath(entry) {
-  const path = entry.sourceFile.split("/").map(encodeURIComponent).join("/");
-  return `${entry.sourceCommit ?? "main"}/${path}`;
-}
-
 function sourceHref(entry) {
   if (!entry.sourceFile) return null;
   const line = entry.sourceLine ? `#L${entry.sourceLine}` : "";
-  return `https://github.com/naoki-cpp/LeanCondensedMatter/blob/${sourcePath(entry)}${line}`;
-}
-
-function loadDefinitionSource(entry) {
-  const path = sourcePath(entry);
-  if (!definitionSourceRequests.has(path)) {
-    const request = fetch(SOURCE_BASE_URL + path, { cache: "no-store" })
-      .then((response) => {
-        if (!response.ok) throw new Error("failed to load Lean source: " + response.status);
-        return response.text();
-      })
-      .catch((error) => {
-        definitionSourceRequests.delete(path);
-        throw error;
-      });
-    definitionSourceRequests.set(path, request);
-  }
-  return definitionSourceRequests.get(path);
+  const path = repositorySourcePath(entry.sourceFile, entry.sourceCommit ?? "main");
+  return `https://github.com/naoki-cpp/LeanCondensedMatter/blob/${path}${line}`;
 }
 
 function findDefinitionAssignment(source) {
@@ -127,7 +104,7 @@ function definitionBody(entry) {
       }
       if (!hasSourceRange) throw new Error("definition source range is unavailable");
       content.textContent = "Loading definition body…";
-      const source = await loadDefinitionSource(entry);
+      const source = await loadRepositorySource(entry.sourceFile, entry.sourceCommit ?? "main");
       const sourceRange = declarationSourceRange(entry, source);
       if (!sourceRange) throw new Error("definition source range is unavailable");
       const body = extractDefinitionBody(sourceRange);

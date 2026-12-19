@@ -1,9 +1,7 @@
-const REPOSITORY_ROOT_URL = "https://raw.githubusercontent.com/naoki-cpp/LeanCondensedMatter/main";
-const SOURCE_ROOT_URL = `${REPOSITORY_ROOT_URL}/${PROJECT_NAME}`;
-
 import { buildDeclarationHierarchy, modulePath, PROJECT_NAME } from "./declaration-hierarchy.js";
 import { createDeclarationVisibility } from "./declaration-visibility.js";
 import { renderResearchMap } from "./research-map.js";
+import { loadRepositorySource, leanModuleDoc } from "./repository-source.js";
 
 function element(tag, className = "", text = "") {
   const node = document.createElement(tag);
@@ -12,16 +10,8 @@ function element(tag, className = "", text = "") {
   return node;
 }
 
-function moduleSourceUrl(moduleName) {
-  if (moduleName === PROJECT_NAME) return `${REPOSITORY_ROOT_URL}/${PROJECT_NAME}.lean`;
-  return `${SOURCE_ROOT_URL}/${modulePath(moduleName).join("/")}.lean`;
-}
-
 function extractModuleDescription(source) {
-  const match = source.match(/\/-!\s*([\s\S]*?)\s*-\//);
-  if (!match) return "";
-
-  const paragraphs = match[1]
+  const paragraphs = leanModuleDoc(source)
     .split(/\n\s*\n/)
     .map((block) => block.trim())
     .filter(Boolean);
@@ -42,21 +32,7 @@ function summaryChip(text) {
 
 export function createModuleOverview({ catalog, modules = [], onOpenDeclaration, onMapStateChange, onMapBack,
   visibleDeclarations = () => createDeclarationVisibility(catalog), onReturnToOverview }) {
-  const moduleDescriptionPromises = new Map();
-
   const tree = buildDeclarationHierarchy(catalog, modules);
-
-  function loadModuleDescription(moduleName) {
-    const canonicalName = modulePath(moduleName).join(".") || PROJECT_NAME;
-    if (!moduleDescriptionPromises.has(canonicalName)) {
-      const descriptionPromise = fetch(moduleSourceUrl(canonicalName), { cache: "no-store" })
-        .then((response) => (response.ok ? response.text() : ""))
-        .then(extractModuleDescription)
-        .catch(() => "");
-      moduleDescriptionPromises.set(canonicalName, descriptionPromise);
-    }
-    return moduleDescriptionPromises.get(canonicalName);
-  }
 
   function renderBreadcrumb(path, browse) {
     const breadcrumb = element("nav", "module-breadcrumb");
@@ -121,7 +97,8 @@ export function createModuleOverview({ catalog, modules = [], onOpenDeclaration,
       breadcrumb.replaceChildren(renderBreadcrumb(modulePath(current.fullName), browseMap));
       showSummary(tree.find(current.fullName), visible?.visibleCounts ?? { definitions: 0, theorems: 0, total: 0 });
       descriptionField.hidden = true;
-      loadModuleDescription(current.fullName).then((text) => {
+      const sourcePath = current.fullName.replaceAll(".", "/") + ".lean";
+      loadRepositorySource(sourcePath).then(extractModuleDescription).catch(() => "").then((text) => {
         if (request !== descriptionRequest) return;
         descriptionField.textContent = text;
         descriptionField.hidden = !text;
