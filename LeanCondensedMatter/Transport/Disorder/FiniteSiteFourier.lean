@@ -180,7 +180,8 @@ theorem whiteNoise_crossed_tracePerArea
         (∑ x, ∑ y, (a : ℂ)^4 * K (sep x y)) =
       (g : ℂ)^2 * ∑ r, (a : ℂ) * K r := by
   classical
-  rw [sum_bijective_rows sep hsep, ← Finset.mul_sum, ← Finset.mul_sum]
+  rw [sum_bijective_rows sep hsep (fun r => (a : ℂ)^4 * K r),
+    ← Finset.mul_sum Finset.univ K ((a : ℂ)^4), ← Finset.mul_sum Finset.univ K (a : ℂ)]
   push_cast
   have ha' : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha
   have hn : (Fintype.card S : ℂ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
