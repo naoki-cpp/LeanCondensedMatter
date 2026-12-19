@@ -34,19 +34,9 @@ variable {Mode : Type*} [LinearOrder Mode]
 
 namespace CompletedThermalLadder
 
-/-- The bounded completed-Fock-space operator represented by a thermal ladder label. -/
-noncomputable def operator : Common.FieldLabel Mode →
-    CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode
-  | .creation i => completedCreate i
-  | .annihilation i => completedAnnihilate i
-
-@[simp]
-theorem operator_create (i : Mode) :
-    operator (Common.FieldLabel.creation i) = completedCreate i := rfl
-
-@[simp]
-theorem operator_annihilate (i : Mode) :
-    operator (Common.FieldLabel.annihilation i) = completedAnnihilate i := rfl
+private abbrev operator (C : Common.FieldLabel Mode) :
+    CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode :=
+  Common.FieldLabel.ladderOperator C completedCreate completedAnnihilate
 
 /-- Uniform completed free-Gibbs intertwining for a creation or annihilation operator.
 Compare Dereziński, §5.7, Theorem 18(1,3), with the Gibbs multiplier on each mode.
@@ -93,7 +83,7 @@ theorem completedAnticomm_operator_operator
       Common.FieldLabel.exchangeValue .fermion C D •
         ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := by
   cases C <;> cases D <;>
-    simp only [operator_create, operator_annihilate, completedAnticomm_create_create,
+    simp only [operator, Common.FieldLabel.ladderOperator, completedAnticomm_create_create,
       completedAnticomm_create_annihilate, completedAnticomm_annihilate_create,
       completedAnticomm_annihilate_annihilate, Common.FieldLabel.exchangeValue,
       Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, neg_neg,

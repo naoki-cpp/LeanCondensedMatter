@@ -44,11 +44,10 @@ noncomputable def exchangeValue [DecidableEq Mode] (s : Statistics) :
   | .annihilation _, .annihilation _ => 0
   | .creation _, .creation _ => 0
 
-/-- Realize a ladder field using arbitrary creation and annihilation maps. -/
+/-- Realize a ladder label in any supplied representation. The selection does not assume
+an operator topology, commutation law, or domain. -/
 @[simp]
-def ladderOperator (leg : FieldLabel Mode)
-    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
-    AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
+def ladderOperator {A : Type*} (leg : FieldLabel Mode) (create annihilate : Mode → A) : A :=
   match leg with
   | .creation i => create i
   | .annihilation i => annihilate i
