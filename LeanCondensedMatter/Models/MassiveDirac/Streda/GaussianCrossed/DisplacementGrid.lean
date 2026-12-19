@@ -21,7 +21,8 @@ open scoped Topology Pointwise
 
 noncomputable section
 
-private theorem continuous_crossedTrace (diagram : GaussianCrossedDiagram)
+/-- The crossed trace of continuous Green and current blocks is continuous in displacement. -/
+theorem continuous_crossedTrace (diagram : GaussianCrossedDiagram)
     (G : SpectralSide → (Fin 2 → ℝ) → Matrix2)
     (J : Fin 2 → (Fin 2 → ℝ) → Matrix2)
     (hG : ∀ side, Continuous (G side)) (hJ : ∀ source, Continuous (J source)) :
@@ -36,7 +37,8 @@ private theorem continuous_crossedTrace (diagram : GaussianCrossedDiagram)
       ((hJ 1).comp (continuous_neg : Continuous fun r : Fin 2 → ℝ => -r))).matrix_trace
     exact h.add (Complex.continuous_conj.comp h)
 
-private theorem continuous_bornDysonRealSpaceGreen
+/-- A regulated Born–Dyson Green matrix at finite momentum cutoff is continuous in displacement. -/
+theorem continuous_bornDysonRealSpaceGreen
     (side : SpectralSide) (v m μ η g hbar pMax : ℝ)
     (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) :
     Continuous (finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar pMax) := by
