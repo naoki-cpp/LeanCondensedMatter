@@ -514,6 +514,7 @@ private theorem continuous_bornDysonOnShellFourierCurrent (v m E ℏ : ℝ) (s :
 
 local instance : SecondCountableTopology Matrix2 :=
   (inferInstance : SecondCountableTopology (Fin 2 → Fin 2 → ℂ))
+/-- Borel measurability for the local matrix norm used in the crossed integrals. -/
 local instance : MeasurableSpace Matrix2 := borel Matrix2
 local instance : BorelSpace Matrix2 := ⟨rfl⟩
 local instance : MeasurableMul₂ Matrix2 :=
