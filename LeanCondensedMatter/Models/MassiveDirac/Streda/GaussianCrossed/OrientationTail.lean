@@ -512,6 +512,8 @@ private theorem continuous_bornDysonOnShellFourierCurrent (v m E ℏ : ℝ) (s :
   exact (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
     (μ := volume) hA 0 (2 * Real.pi)).const_mul _
 
+local instance : SecondCountableTopology Matrix2 :=
+  (inferInstance : SecondCountableTopology (Fin 2 → Fin 2 → ℂ))
 local instance : MeasurableSpace Matrix2 := borel Matrix2
 local instance : BorelSpace Matrix2 := ⟨rfl⟩
 local instance : MeasurableMul₂ Matrix2 :=
@@ -534,7 +536,11 @@ private theorem measurable_bornDysonCleanFourierGreen
     apply Continuous.matrix_diagonal
     apply continuous_pi
     intro i
-    fin_cases i <;> simp <;> fun_prop
+    fin_cases i
+    · change Continuous (fun _ : ℝ => (1 : ℂ))
+      exact continuous_const
+    · change Continuous (fun θ : ℝ => Complex.exp ((θ : ℂ) * Complex.I))
+      exact Complex.continuous_exp.comp (Complex.continuous_ofReal.mul_const _)
   have hz := Complex.measurableEquivPi.symm.measurable
   unfold bornDysonCleanFourierGreen
   exact ((hrot.measurable.comp (Complex.measurable_arg.comp hz)).mul
