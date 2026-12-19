@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 34101)
-Total output lines: 1298
-
 # References
 
 Annotated reference list. One entry per source: full citation, what it is used for in this project, and any caveats about relying on it.
@@ -719,7 +716,35 @@ The sources below identify mathematical results, physical modeling choices and n
 - **Ado, Dmitriev, Ostrovsky and Titov.** [Sensitivity of anomalous Hall effect to disorder correlations](https://doi.org/10.1103/PhysRevB.96.235148).
   - **Basis and significance:** [§II.B, Eqs. (6)–(13)](https://arxiv.org/pdf/1710.09354v1#page=3) give the quadratic denominator width Γ, the pole half-width Γ/(2ε) and the Dirac factor. §III.B, Eqs. (18)–(22), distinguish the normalized first harmonic, transport rate and Drude conductivity.
   - **Scope and assumptions:** The on-shell reduction uses p₀=√(ε²−m²) in the metallic regime, not an exact finite-cutoff identity. For white noise α₁=0 in Eq. (6).
-  - **Sign convention:** In arX…1101 tokens truncated…re derived in the project. They do not establish convergence of the paper's continuum ladder integral or identify clean propagators with disorder-dressed ones.
+  - **Sign convention:** In arXiv v1, Eq. (9) prints only +i/(2τ) under both labels. Use the retarded plus and advanced minus signs of Eq. (7), consistent with the adjoint relation after [Eq. (8) of the earlier paper](https://arxiv.org/pdf/1504.03658#page=3).
+
+- **Culcer, Sekine and MacDonald.** [Inter-band coherence response to electric fields in crystals](https://doi.org/10.1103/PhysRevB.96.035106).
+  - **Basis and significance:** [Sections IV.A–B](https://arxiv.org/pdf/1612.06865#page=5) give the Born double commutator (24) and resolve the switched integral (26) into on-shell (27) and principal-value (28) terms. [Eq. (48)](https://arxiv.org/pdf/1612.06865#page=8) gives the on-shell interband source, not the finite-width decoupling criterion.
+  - **Scope and assumptions:** The finite gain-minus-loss sum conserves occupation for balanced row and column sums. This does not imply detailed balance or a continuum Boltzmann limit.
+
+- **Belinschi, Mai and Speicher.** [Analytic subordination theory of operator-valued free additive convolution and the solution of a general random matrix problem](https://arxiv.org/abs/1303.3196).
+  - **Basis and significance:** [Eqs. (2)–(4)](https://arxiv.org/pdf/1303.3196#page=6) compare the imaginary part of the reciprocal averaged resolvent to that of its argument. With `b = zI − H₀`, their `F_V(b) − b` is minus the exact self-energy.
+  - **Scope and assumptions:** The finite-disorder proof uses normalized nonnegative weights and expresses the sign through the variance of resolvent vectors at fixed nonzero width. It does not use freeness or analytic subordination.
+
+- **Ajanki, Erdős and Krüger.** [Stability of the matrix Dyson equation and random matrices with correlations](https://arxiv.org/abs/1604.08188).
+  - **Basis and significance:** [Eqs. (1.2)–(1.3)](https://arxiv.org/pdf/1604.08188#page=2) use one unknown `M = −G` and a fixed centered self-energy map. Its adjoint compatibility (§2.1) lets the same map act on both spectral sides.
+  - **Scope and assumptions:** The finite ensemble's raw map `C₂(X) = E[V X V]` agrees with this covariance for `E[V] = 0`. The resulting Green operator need not equal the exact finite average.
+
+- **Helton, Rashidi Far and Speicher.** [Operator-valued semicircular elements: solving a quadratic matrix equation with positivity constraints](https://arxiv.org/abs/math/0703510).
+  - **Basis and significance:** With `W = iGᴿ` and `V = −i(zI − H₀)`, [Eqs. (2.1)–(2.2) and Theorem 2.1](https://arxiv.org/pdf/math/0703510#page=4) give a Green-operator iteration and the bound `‖Gᴿ‖ ≤ 1/Im z`.
+  - **Scope and assumptions:** Their analytic map preserves the strict right half-plane. The finite ensemble can have singular `C₂(I)`; the project instead contracts the self-energy on a closed dissipative set when `‖C₂‖ < (Im z)²`.
+
+- **Alt, Erdős and Krüger.** [The Dyson equation with linear self-energy: spectral bands, edges and cusps](https://arxiv.org/abs/1804.07752).
+  - **Basis and significance:** Eq. (1.1) writes −m⁻¹=zI−a+S[m]. With m=−G this becomes G⁻¹=zI−H₀−S[G], separating the linear self-energy map from the nonlinear fixed point.
+  - **Scope and assumptions:** Existence, uniqueness and spectral properties need positivity and half-plane hypotheses.
+
+- **Akzyanov.** [Bulk spin conductivity of three-dimensional topological insulator](https://arxiv.org/abs/2012.15109).
+  - **Basis and significance:** Section III orders the SCBA equations G=G₀+G₀ΣG and Σ=⟨VGV⟩, distinguishing noncommuting Dyson products and covariance closure.
+  - **Scope and assumptions:** Replacing the exact disorder-dependent propagator by an averaged effective propagator is an approximation, not a consequence of centering.
+
+- **N. A. Sinitsyn, J. E. Hill, Hongki Min, Jairo Sinova and A. H. MacDonald.** [Charge and Spin Hall Conductivity in Metallic Graphene](https://doi.org/10.1103/PhysRevLett.97.106804). *Physical Review Letters* **97**, 106804 (2006).
+  - **Basis and significance:** [Fig. 2 and Eq. (11)](https://arxiv.org/pdf/cond-mat/0602598#page=2) place the vertex between retarded and advanced propagators in the order `Gᴿ Υ Gᴬ`. With bare source `J` and ladder map `L`, the dressed vertex is `Υ = J + L(Υ)`; the connected comparison uses only the correction `Υ − J`.
+  - **Scope and assumptions:** The finite-ensemble norm and covariance bounds are derived in the project. They do not establish convergence of the paper's continuum ladder integral or identify clean propagators with disorder-dressed ones.
 
 - **Václav Janiš.** [Parquet approach to nonlocal vertex functions and electrical conductivity of disordered electrons](https://doi.org/10.1103/PhysRevB.64.115115). *Physical Review B* **64**, 115115 (2001).
   - **Basis and significance:** The Velický identity in [Eq. (26a)](https://arxiv.org/pdf/cond-mat/0010044#page=10) fixes the sign: multiplying the contracted two-particle propagator by `zᴬ − zᴿ` gives `Gᴿ − Gᴬ`.
