@@ -3352,7 +3352,7 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal",
         "LeanCondensedMatter.Transport.OnsagerCasimir"
       ],
-      "externalImportCount": 11
+      "externalImportCount": 10
     },
     {
       "name": "LeanCondensedMatter.Models.Parabolic2DEG.Green",

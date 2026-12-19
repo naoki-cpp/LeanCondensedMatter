@@ -39147,7 +39147,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -39159,17 +39159,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.KuboTimeReversalData.transform_freePropagator",
-      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.gibbsState_invariant"
+      "QuantumTheory.LinearResponse.KuboTimeReversalData.transform_freePropagator"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.KuboTimeReversalData.transform_freePropagator",
-      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.gibbsState_invariant"
+      "QuantumTheory.LinearResponse.KuboTimeReversalData.transform_freePropagator"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -119973,6 +119971,47 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : Nontrivial H] [inst_4 : FiniteDimensional ℂ H] (hamiltonian : QuantumTheory.Observable H) (β : ℝ)\n  {A : H →L[ℂ] H}, Commute A ↑hamiltonian → Commute A (QuantumTheory.gibbsState hamiltonian β).op",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.commute_gibbsState_op",
+    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.State",
+    "externalAxioms": [],
+    "docString": "Any bounded operator commuting with the Hamiltonian commutes with its normalized Gibbs\nstate. In particular the Hamiltonian itself does, independently of time-reversal symmetry.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.gibbsOp_eq_exp",
+      "QuantumTheory.gibbsState_op"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ (hbar damping : ℝ), hbar ≠ 0 → damping = hbar / 2 * QuantumTheory.scatteringRateOfDamping hbar damping",
     "standardAxioms": [
@@ -121395,6 +121434,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.commute_gibbsState_op",
+      "QuantumTheory.gibbsOp_fixed_of_hamiltonian_fixed",
       "QuantumTheory.gibbsOp_mul",
       "QuantumTheory.gibbsOp_zero",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.hilbertTransport_exp"
@@ -121403,11 +121444,13 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.commute_gibbsState_op",
+      "QuantumTheory.gibbsOp_fixed_of_hamiltonian_fixed",
       "QuantumTheory.gibbsOp_mul",
       "QuantumTheory.gibbsOp_zero",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.hilbertTransport_exp"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -121422,7 +121465,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (hamiltonian : QuantumTheory.Observable H) (β : ℝ) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H),\n  Φ ↑hamiltonian = ↑hamiltonian → Φ (QuantumTheory.gibbsOp hamiltonian β) = QuantumTheory.gibbsOp hamiltonian β",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (hamiltonian : QuantumTheory.Observable H) (β : ℝ) {F : Type u_2} [inst_3 : FunLike F (H →L[ℂ] H) (H →L[ℂ] H)]\n  [RingHomClass F (H →L[ℂ] H) (H →L[ℂ] H)] (Φ : F),\n  Continuous ⇑Φ →\n    Φ ↑hamiltonian = ↑hamiltonian → Φ (QuantumTheory.gibbsOp hamiltonian β) = QuantumTheory.gibbsOp hamiltonian β",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -121437,13 +121480,15 @@
     "name": "QuantumTheory.gibbsOp_fixed_of_hamiltonian_fixed",
     "module": "LeanCondensedMatter.QuantumTheory.Gibbs.State",
     "externalAxioms": [],
-    "docString": "A complex star-algebra symmetry fixing the Hamiltonian fixes its Gibbs\noperator by functoriality of the real continuous functional calculus.",
+    "docString": "A continuous unital ring endomorphism fixing a bounded Hamiltonian fixes its heat\noperator. Real inverse temperature permits both unitary and antiunitary conjugation.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "QuantumTheory.gibbsOp_eq_exp"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -122004,21 +122049,21 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.commute_gibbsState_op",
       "QuantumTheory.gibbsState_apply_eigenvector",
       "QuantumTheory.gibbsState_eq_eigenbasisGibbsDensityOperator",
       "QuantumTheory.gibbsState_expectation_eq_trace_mul_inv",
-      "QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed",
-      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.gibbsState_invariant"
+      "QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.commute_gibbsState_op",
       "QuantumTheory.gibbsState_apply_eigenvector",
       "QuantumTheory.gibbsState_eq_eigenbasisGibbsDensityOperator",
       "QuantumTheory.gibbsState_expectation_eq_trace_mul_inv",
-      "QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed",
-      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.gibbsState_invariant"
+      "QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -122035,7 +122080,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : Nontrivial H] [inst_4 : FiniteDimensional ℂ H] (hamiltonian : QuantumTheory.Observable H) (β : ℝ)\n  (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H),\n  Φ ↑hamiltonian = ↑hamiltonian →\n    Φ (QuantumTheory.gibbsState hamiltonian β).op = (QuantumTheory.gibbsState hamiltonian β).op",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : Nontrivial H] [inst_4 : FiniteDimensional ℂ H] (hamiltonian : QuantumTheory.Observable H) (β : ℝ)\n  {F : Type u_2} [inst_5 : FunLike F (H →L[ℂ] H) (H →L[ℂ] H)] [RingHomClass F (H →L[ℂ] H) (H →L[ℂ] H)] (Φ : F),\n  Continuous ⇑Φ →\n    Φ ↑hamiltonian = ↑hamiltonian →\n      Φ (QuantumTheory.gibbsState hamiltonian β).op = (QuantumTheory.gibbsState hamiltonian β).op",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -122050,7 +122095,7 @@
     "name": "QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed",
     "module": "LeanCondensedMatter.QuantumTheory.Gibbs.State",
     "externalAxioms": [],
-    "docString": "The normalized Gibbs density operator is fixed by every complex\nstar-algebra symmetry fixing the Hamiltonian. The scalar normalization is\nunchanged, and no nondegeneracy of the Hamiltonian is required.",
+    "docString": "Fixing the Hamiltonian also fixes its finite Gibbs state: the normalization is real.\nThis covers the unitary and antiunitary cases of equilibrium response without assuming\na nondegenerate spectrum (compare [Seemann et al., § II](https://arxiv.org/abs/1507.04947)).",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -188781,47 +188826,6 @@
       "QuantumTheory.Models.OrbitalTransport.TwoSite.reciprocityData"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {K : Type u_1} [inst : NormedAddCommGroup K] [inst_1 : InnerProductSpace ℂ K] [inst_2 : CompleteSpace K]\n  [inst_3 : Nontrivial K] [inst_4 : FiniteDimensional ℂ K] (H : QuantumTheory.Observable K) (Θ : K ≃ₗᵢ⋆[ℂ] K),\n  Θ.conjugateOperator ↑H = ↑H →\n    ∀ (β : ℝ),\n      Commute (↑H) (QuantumTheory.gibbsState H β).op ∧\n        Θ.conjugateOperator (QuantumTheory.gibbsState H β).op = (QuantumTheory.gibbsState H β).op",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.gibbsState_invariant",
-    "module": "LeanCondensedMatter.Models.OrbitalTransport.TwoSite",
-    "externalAxioms": [],
-    "docString": "Both symmetries follow from the real Gibbs exponential; antiunitary\nconjugation fixes the real inverse temperature and normalization.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "LinearIsometryEquiv.conjugateOperator_exp",
-      "QuantumTheory.gibbsState_op"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
