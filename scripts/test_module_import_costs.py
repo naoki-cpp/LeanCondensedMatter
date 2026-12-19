@@ -5,11 +5,13 @@ from __future__ import annotations
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from architecture_audit_common import check_direct_import_hygiene, lean_imports, numbered_imports
+from check_source_contracts import check_forbidden_import_prefixes, validate_spec
 from export_module_import_graph import project_import_footprint
 
 
@@ -129,6 +131,32 @@ class ImportHeaderTests(unittest.TestCase):
         self.assertIn("imports itself", diagnostics[1])
         self.assertIn("duplicate import", diagnostics[2])
         self.assertIn("unsupported Lean import syntax", diagnostics[3])
+
+
+class ImportPrefixContractTests(unittest.TestCase):
+    def test_allowance_applies_only_inside_the_explicit_descendant(self):
+        prefix = "LeanCondensedMatter.Models.MassiveDirac"
+        contract = {"id": "modelOnly", "path": "Example.lean", "prefixes": [prefix],
+                    "exceptPrefixes": [prefix + ".Model"]}
+        spec = {"forbiddenImportPrefixes": [contract]}
+        errors = []
+        validate_spec(errors, spec)
+        self.assertEqual(errors, [])
+        imports = [prefix + suffix for suffix in ["", ".Model", ".Model.Hamiltonian",
+            ".Models", ".Vertex", "Extra.Model"]]
+        with patch("check_source_contracts.imports_for_contract", return_value=imports):
+            check_forbidden_import_prefixes(errors, spec)
+        self.assertEqual(len(errors), 3)
+        for name in [prefix, prefix + ".Models", prefix + ".Vertex"]:
+            self.assertTrue(any(f"must not import `{name}`" in error for error in errors))
+
+    def test_exception_cannot_allow_an_entire_forbidden_prefix(self):
+        errors = []
+        contract = {"id": "modelOnly", "path": "Example.lean", "prefixes": ["L.A"],
+                    "exceptPrefixes": ["L.A", "L", "L.Aux"]}
+        validate_spec(errors, {"forbiddenImportPrefixes": [contract]})
+        self.assertEqual(len(errors), 3)
+        self.assertTrue(all("strict descendant" in error for error in errors))
 
 
 if __name__ == "__main__":

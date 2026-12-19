@@ -239,6 +239,12 @@
   ],
   "forbiddenImportPrefixes": [
     {
+      "id": "massiveDiracPropagatorModelBoundary",
+      "path": "LeanCondensedMatter/Models/MassiveDirac/Propagator/Basic.lean",
+      "prefixes": ["LeanCondensedMatter.Models.MassiveDirac"],
+      "exceptPrefixes": ["LeanCondensedMatter.Models.MassiveDirac.Model"]
+    },
+    {
       "id": "transportConductivityTensorBoundary",
       "path": "LeanCondensedMatter/Transport/Core/ConductivityTensor.lean",
       "prefixes": ["LeanCondensedMatter.Transport.Streda"]

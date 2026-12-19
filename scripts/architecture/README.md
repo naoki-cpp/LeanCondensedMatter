@@ -28,9 +28,8 @@ Run the source audit with:
 python3 scripts/check_architecture.py
 ```
 
-Focused local scopes are available as `--scope core` and `--scope second-quantization`.
-The shared declarative graph audit runs in **both** scopes, since it checks all source DAGs,
-including SecondQuantization. Scopes only filter the additional focused checkers.
+The `--scope core` and `--scope second-quantization` entry points both run the shared DAG and
+source-contract audits. Scopes only filter any explicitly registered focused checkers.
 
 After a successful build, two compiled architecture tools are available for focused local work:
 
@@ -177,7 +176,7 @@ layouts or internal implementation import choices. Supported contracts include:
 
 - required canonical files or directories;
 - required or exact direct imports;
-- forbidden direct imports or import prefixes.
+- forbidden direct imports or import prefixes, with explicit `exceptPrefixes` strictly below a forbidden prefix.
 
 An allowed dependency direction and a required direct edge are different contracts. Do not encode a
 required edge merely by adding a DAG edge. Retired-path absence is not a CI contract: removing a file
