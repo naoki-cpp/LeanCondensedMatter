@@ -169,6 +169,12 @@
       "externalImportCount": 3
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.Calculus.CurriedDominatedConvergence",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/CurriedDominatedConvergence.lean",
+      "imports": [],
+      "externalImportCount": 4
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/EntrywiseIntegral.lean",
       "imports": [],
@@ -444,7 +450,7 @@
         "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Basic",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.SingleResolvent"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.TailEstimates",
@@ -3156,6 +3162,8 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/OrientationTail.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.CurriedDominatedConvergence",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid"
       ],
