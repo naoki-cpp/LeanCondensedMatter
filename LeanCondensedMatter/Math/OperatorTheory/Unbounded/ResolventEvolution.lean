@@ -724,15 +724,15 @@ open MeasureTheory Set in
 of the operator-norm Bochner integral. Both resolvents use the same spectral shift convention. -/
 theorem integral_stoneEvolution_eq_integral_boundedEvolution_apply
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (B : H →L[ℂ] H)
-    (hB : IsSelfAdjoint B) (hAB : ∀ x : A.domain, A x = B (x : H))
-    (z : ℂ) (hz : 0 < z.im) (hres : z ∈ resolventSet ℂ B) (x : H) :
+    (hAB : ∀ x : A.domain, A x = B (x : H))
+    (z : ℂ) (hz : 0 < z.im) (x : H) :
     (∫ t : ℝ in Ioi 0, Complex.exp (t • (I * z)) • stoneEvolution A hA t x) =
       (∫ t : ℝ in Ioi 0, Complex.exp (I * z * (t : ℂ)) • boundedEvolution B t) x := by
   have he := congrArg (fun T : H →L[ℂ] H => T x)
-    (nonrealResolvent_eq_resolvent_of_apply_eq A hA B hAB z (ne_of_gt hz) hres)
+    (nonrealResolvent_eq_resolvent_of_apply_eq A hA B hAB z (ne_of_gt hz))
   change nonrealResolvent A hA z (ne_of_gt hz) x = resolvent B z x at he
   rw [nonrealResolvent_apply_eq_laplace_integral A hA z hz,
-    resolvent_eq_integral_boundedEvolution B hB z hz] at he
+    resolvent_eq_integral_boundedEvolution B (isSelfAdjoint_of_boundedRealization A hA B hAB) z hz] at he
   simpa [smul_smul] using congrArg (fun v : H => I • v) he
 
 /-- Stone evolution multiplies a real-energy eigenvector by its scalar Schrödinger phase. The

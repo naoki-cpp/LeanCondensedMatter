@@ -1,4 +1,6 @@
 import Mathlib.Analysis.InnerProductSpace.LinearPMap
+import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+import Mathlib.Analysis.CStarAlgebra.Spectrum
 import Mathlib.Analysis.Normed.Algebra.Spectrum
 import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 import Mathlib.Analysis.Complex.Norm
@@ -335,29 +337,34 @@ theorem nonrealResolvent_shift_apply
     nonrealResolvent A hA z hz (z • (x : H) - A x) = (x : H) := by
   exact congrArg Subtype.val ((nonrealShiftLinearEquiv A hA z hz).symm_apply_apply x)
 
-/-- The partial-operator and Banach-algebra resolvents agree whenever the partial operator acts as the bounded operator on its domain.
-The domain need not be assumed to be the entire space. -/
+/-- A bounded realization agreeing with a self-adjoint operator on its dense domain is
+self-adjoint; this is not an independent assumption on the bounded operator. -/
+theorem isSelfAdjoint_of_boundedRealization
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (B : H →L[ℂ] H)
+    (hB : ∀ x : A.domain, A x = B (x : H)) : IsSelfAdjoint B := by
+  apply ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr
+  intro x y
+  refine eqOn_closure₂ (s := (A.domain : Set H)) (t := (A.domain : Set H))
+    (f := fun u v => inner ℂ (B u) v) (g := fun u v => inner ℂ u (B v))
+    ?_ (by fun_prop) (by fun_prop) x (hA.dense_domain x) y (hA.dense_domain y)
+  intro u hu v hv
+  simpa only [hB] using formalAdjoint_of_selfAdjoint hA ⟨u, hu⟩ ⟨v, hv⟩
+
+/-- The partial and bounded realizations have the same nonreal resolvent. With the
+convention here both are `(z − A)⁻¹`, opposite to Teschl, §2.4, Eq. (2.66). -/
 theorem nonrealResolvent_eq_resolvent_of_apply_eq
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (B : H →L[ℂ] H)
     (hB : ∀ x : A.domain, A x = B (x : H))
-    (z : ℂ) (hz : z.im ≠ 0) (hres : z ∈ resolventSet ℂ B) :
+    (z : ℂ) (hz : z.im ≠ 0) :
     nonrealResolvent A hA z hz = resolvent B z := by
-  ext x
-  let y : A.domain := ⟨nonrealResolvent A hA z hz x,
-    nonrealResolvent_mem_domain A hA z hz x⟩
-  have hy : z • (y : H) - A y = x :=
-    smul_sub_apply_nonrealResolvent A hA z hz x
-  have hinv : resolvent B z * (algebraMap ℂ (H →L[ℂ] H) z - B) = 1 := by
-    rw [spectrum.resolvent_eq hres]
-    exact hres.val_inv_mul
-  have hshift : (algebraMap ℂ (H →L[ℂ] H) z - B) (y : H) = x := by
+  have hres : z ∈ resolventSet ℂ B := spectrum.notMem_iff.mp
+    fun h => hz ((isSelfAdjoint_of_boundedRealization A hA B hB).im_eq_zero_of_mem_spectrum h)
+  have hi : (algebraMap ℂ (H →L[ℂ] H) z - B) * nonrealResolvent A hA z hz = 1 := by
+    ext x
     rw [Algebra.algebraMap_eq_smul_one]
-    change z • (y : H) - B (y : H) = x
-    rw [← hB y, hy]
-  have he := congrArg (fun T : H →L[ℂ] H => T (y : H)) hinv
-  change resolvent B z ((algebraMap ℂ (H →L[ℂ] H) z - B) (y : H)) = (y : H) at he
-  rw [hshift] at he
-  exact he.symm
+    change z • _ - B _ = x
+    simpa only [hB] using smul_sub_apply_nonrealResolvent A hA z hz x
+  exact left_inv_eq_right_inv (Ring.inverse_mul_cancel _ hres) hi |>.symm
 
 /-- Resolvents commute with applying the generator on its domain in the expected affine form. -/
 theorem nonrealResolvent_apply_operator
@@ -427,20 +434,10 @@ theorem nonrealResolvent_adjoint
     exact shiftDomainMap_nonrealShiftInverseDomain A hA (star z) (star_im_ne_zero hz) x
   have hv : z • (v : H) - A v = y := by
     exact shiftDomainMap_nonrealShiftInverseDomain A hA z hz y
-  have hAu : A u = star z • (u : H) - x := by
-    rw [← hu]
-    abel
-  have hformal := formalAdjoint_of_selfAdjoint hA
   change inner ℂ (u : H) y = inner ℂ x (v : H)
-  calc
-    inner ℂ (u : H) y = inner ℂ (u : H) (z • (v : H) - A v) := by rw [hv]
-    _ = z * inner ℂ (u : H) (v : H) - inner ℂ (u : H) (A v) := by
-      rw [inner_sub_right, inner_smul_right]
-    _ = z * inner ℂ (u : H) (v : H) - inner ℂ (A u) (v : H) := by
-      rw [← hformal u v]
-    _ = z * inner ℂ (u : H) (v : H) -
-          inner ℂ (star z • (u : H) - x) (v : H) := by rw [hAu]
-    _ = inner ℂ x (v : H) := by rw [inner_sub_left, inner_smul_left]; simp
+  rw [← hu, ← hv, inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
+    (formalAdjoint_of_selfAdjoint hA u v)]
+  simp
 
 /-- Cayley transform associated with a nonreal spectral parameter. -/
 noncomputable def cayleyTransform
