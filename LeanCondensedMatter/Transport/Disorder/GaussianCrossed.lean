@@ -101,6 +101,23 @@ theorem gaussianCrossedTraceKernel_smul_real {D : Type*} [Neg D]
     smul_smul, Matrix.trace_smul, smul_eq_mul, map_mul, Complex.conj_ofReal, mul_add]
   all_goals ring
 
+/-- Normalize a two-vertex subtraction by telescoping the left and right
+current differences. The same square-root-disorder factor goes on each single
+propagator, and the remaining weight goes on the current that was not subtracted. -/
+theorem gaussianCrossedTraceKernel_weighted_sub {R : Type*} [Neg R] (d : GaussianCrossedDiagram)
+    (G A X Y U V : R → Matrix ι ι ℂ) (r : R) (W : ℝ) (hW : 0 ≤ W) :
+    (W : ℂ)^2 * (gaussianCrossedTraceKernel d G A ![X,Y] r -
+        gaussianCrossedTraceKernel d G A ![U,V] r) =
+      let R' := fun x => ((√W : ℝ) : ℂ) • G x
+      let A' := fun x => ((√W : ℝ) : ℂ) • A x
+      gaussianCrossedTraceKernel d R' A' ![(fun x => (W : ℂ) • X x), (fun x => Y x - V x)] r +
+      gaussianCrossedTraceKernel d R' A' ![(fun x => X x - U x), (fun x => (W : ℂ) • V x)] r := by
+  have hs : ((√W : ℝ) : ℂ)^2 = (W : ℂ) := by exact_mod_cast Real.sq_sqrt hW
+  rw [← hs]
+  cases d <;> simp only [gaussianCrossedTraceKernel, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.mul_sub, Matrix.sub_mul, Matrix.trace_sub, smul_mul_assoc, mul_smul_comm, Matrix.trace_smul,
+    smul_smul, smul_eq_mul, map_mul, map_sub, map_pow, Complex.conj_ofReal] <;> ring
+
 /-- Ordered trace around four impurity positions, before any identification of positions.
 The two current blocks each include one retarded and one advanced leg in Eq. (14);
 the extra propagators come from the placement of the four impurities. In the Ψ case the
@@ -291,6 +308,25 @@ private theorem norm_trace_four_le (A B C D : Matrix ι ι ℂ) :
         _ ≤ (‖A * B‖ * ‖C‖) * ‖D‖ := by gcongr; apply norm_mul_le
         _ ≤ _ := by gcongr; apply norm_mul_le
 
+/-- Pointwise bound for both crossed words, including the conjugate in Ψ.
+The current product uses the actual evaluation points, including the reflected Ψ source. -/
+theorem norm_gaussianCrossedTraceKernel_le {R : Type*} [Neg R] (d : GaussianCrossedDiagram)
+    (G A : R → Matrix ι ι ℂ) (J : Fin 2 → R → Matrix ι ι ℂ) (r : R) :
+    let S := match d with | .x => A (-r) | .psi => G r
+    let t := match d with | .x => r | .psi => -r
+    let k : ℝ := match d with | .x => 1 | .psi => 2
+    ‖gaussianCrossedTraceKernel d G A J r‖ ≤
+      k * (Fintype.card ι : ℝ) * (‖J 0 r‖ * ‖J 1 t‖) * (‖G (-r)‖ * ‖S‖) := by
+  cases d with
+  | x => exact (norm_trace_four_le (J 0 r) (G (-r)) (J 1 r) (A (-r))).trans_eq (by ring)
+  | psi =>
+    let z := Matrix.trace (J 0 r * G (-r) * G r * J 1 (-r))
+    change ‖z + (starRingEnd ℂ) z‖ ≤ _
+    apply (norm_add_le _ _).trans
+    rw [Complex.norm_conj, ← two_mul]
+    exact ((mul_le_mul_of_nonneg_left
+      (norm_trace_four_le (J 0 r) (G (-r)) (G r) (J 1 (-r))) (by norm_num)).trans_eq (by ring))
+
 /-- Integrated X/Ψ bound for the actual ordered words. The measure may already be restricted to
 a displacement tail. The retarded factor at `-r` is paired by Cauchy–Schwarz with the advanced
 factor at `-r` (X) or the retarded factor at `r` (Ψ); the latter also has its conjugate word.
@@ -318,28 +354,13 @@ theorem integral_norm_gaussianCrossedTraceKernel_le
   have hC : 0 ≤ C := by dsimp only [C]; positivity
   have hb : ∀ᵐ r ∂μ, ‖gaussianCrossedTraceKernel d G A J r‖ ≤ C * (‖G (-r)‖ * ‖S r‖) := by
     filter_upwards [hJ] with r hr
-    obtain ⟨hx, hy⟩ := hr
-    cases d with
-    | x =>
-      change ‖J 1 r‖ ≤ M at hy
-      have h := norm_trace_four_le (J 0 r) (G (-r)) (J 1 r) (A (-r))
-      change _ ≤ 1 * _ * δ * M * (‖G (-r)‖ * ‖A (-r)‖)
-      apply h.trans
-      calc
-        _ ≤ (Fintype.card ι : ℝ) * (δ * ‖G (-r)‖ * M * ‖A (-r)‖) := by gcongr
-        _ = _ := by ring
-    | psi =>
-      change ‖J 1 (-r)‖ ≤ M at hy
-      let z := Matrix.trace (J 0 r * G (-r) * G r * J 1 (-r))
-      have h := norm_trace_four_le (J 0 r) (G (-r)) (G r) (J 1 (-r))
-      change ‖z + (starRingEnd ℂ) z‖ ≤ 2 * _ * δ * M * (‖G (-r)‖ * ‖G r‖)
-      calc
-        _ ≤ ‖z‖ + ‖(starRingEnd ℂ) z‖ := norm_add_le _ _
-        _ = 2 * ‖z‖ := by simp [two_mul]
-        _ ≤ 2 * ((Fintype.card ι : ℝ) * (‖J 0 r‖ * ‖G (-r)‖ * ‖G r‖ * ‖J 1 (-r)‖)) :=
-          mul_le_mul_of_nonneg_left h (by norm_num)
-        _ ≤ 2 * ((Fintype.card ι : ℝ) * (δ * ‖G (-r)‖ * ‖G r‖ * M)) := by gcongr
-        _ = _ := by ring
+    refine (norm_gaussianCrossedTraceKernel_le d G A J r).trans ?_
+    change k * (Fintype.card ι : ℝ) * (‖J 0 r‖ * ‖J 1 (t r)‖) * (‖G (-r)‖ * ‖S r‖) ≤ _
+    calc
+      _ ≤ k * (Fintype.card ι : ℝ) * (δ * M) * (‖G (-r)‖ * ‖S r‖) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
+          (mul_le_mul hr.1 hr.2 (norm_nonneg _) hδ) (by positivity)) (by positivity)
+      _ = _ := by dsimp [C]; ring
   have hi : Integrable (fun r => ‖G (-r)‖ * ‖S r‖) μ := hG.norm.integrable_mul hS.norm
   have hiC := hi.const_mul C
   have hI := hiC.mono' hm hb
@@ -356,6 +377,60 @@ private theorem sqrt_mass_restrict_le {R : Type*} [MeasurableSpace R] {μ : Meas
   apply Real.sqrt_le_sqrt
   exact integral_mono_measure Measure.restrict_le_self (.of_forall fun _ => sq_nonneg _)
     (hF.integrable_norm_pow (p := 2) (by decide))
+
+/-- Vanishing compact-window integrals extend to the whole displacement domain
+when the tail is bounded by an arbitrarily small multiple of the product of
+two functions with bounded product of L² norms. This form also applies to sums
+of crossed words whose small currents occur in different positions. -/
+theorem tendsto_integral_of_window_tail_le_mul_norm
+    {R T : Type*} [MeasurableSpace R] (μ : Measure R) (L : Filter T)
+    (K : T → R → ℂ) (G A : T → R → Matrix ι ι ℂ)
+    (D : ℕ → Set R) (hD : ∀ n, MeasurableSet (D n))
+    (B : ℝ) (hB : 0 ≤ B)
+    (hG : ∀ᶠ u in L, AEStronglyMeasurable (K u) μ ∧ MemLp (G u) 2 μ ∧
+      MemLp (A u) 2 μ ∧
+      Real.sqrt (∫ r, ‖G u r‖ ^ 2 ∂μ) * Real.sqrt (∫ r, ‖A u r‖ ^ 2 ∂μ) ≤ B)
+    (hlocal : ∀ n, (∀ᶠ u in L, IntegrableOn (K u) (D n) μ) ∧
+      Filter.Tendsto (fun u => ∫ r in D n, K u r ∂μ) L (𝓝 0))
+    (htail : ∀ δ > 0, ∃ n, ∀ᶠ u in L, ∀ᵐ r ∂(μ.restrict (D n)ᶜ),
+      ‖K u r‖ ≤ δ * (‖G u r‖ * ‖A u r‖)) :
+    Filter.Tendsto (fun u => ∫ r, K u r ∂μ) L (𝓝 0) := by
+  apply Metric.tendsto_nhds.mpr
+  intro ε hε
+  let δ := (ε / 2) / (B + 1)
+  have hδ : 0 < δ := by dsimp [δ]; positivity
+  obtain ⟨n, hn⟩ := htail δ hδ
+  obtain ⟨hI, hlim⟩ := hlocal n
+  filter_upwards [hG, hI, Metric.tendsto_nhds.mp hlim (ε / 2) (half_pos hε), hn]
+    with u hu hi hsmall hj
+  obtain ⟨hm, hR, hS, hmass⟩ := hu
+  let μ' := μ.restrict (D n)ᶜ
+  have hR' : MemLp (G u) 2 μ' := hR.restrict _
+  have hS' : MemLp (A u) 2 μ' := hS.restrict _
+  have hI' : Integrable (fun r => ‖G u r‖ * ‖A u r‖) μ' :=
+    hR'.norm.integrable_mul hS'.norm
+  have hc : Integrable (K u) μ' := (hI'.const_mul δ).mono' hm.restrict hj
+  have hbound : ‖∫ r in (D n)ᶜ, K u r ∂μ‖ ≤ δ * B := by
+    refine (norm_integral_le_integral_norm _).trans
+      ((integral_mono_ae hc.norm (hI'.const_mul δ) hj).trans ?_)
+    rw [integral_const_mul]
+    apply mul_le_mul_of_nonneg_left _ hδ.le
+    have hR'' : MemLp (G u) (ENNReal.ofReal 2) μ' := by simpa using hR'
+    have hS'' : MemLp (A u) (ENNReal.ofReal 2) μ' := by simpa using hS'
+    calc
+      _ ≤ Real.sqrt (∫ r in (D n)ᶜ, ‖G u r‖ ^ 2 ∂μ) *
+          Real.sqrt (∫ r in (D n)ᶜ, ‖A u r‖ ^ 2 ∂μ) := by
+        simpa [μ', Real.sqrt_eq_rpow] using integral_mul_norm_le_Lp_mul_Lq
+          Real.HolderConjugate.two_two hR'' hS''
+      _ ≤ _ := (mul_le_mul (sqrt_mass_restrict_le hR _) (sqrt_mass_restrict_le hS _)
+        (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)).trans hmass
+  have hi' : Integrable (K u) μ := by
+    simpa only [Set.union_compl_self, integrableOn_univ] using hi.union hc
+  rw [dist_zero_right, ← integral_add_compl (hD n) hi']
+  apply (norm_add_le _ _).trans_lt
+  rw [dist_zero_right] at hsmall
+  have heq : δ * (B + 1) = ε / 2 := div_mul_cancel₀ _ (by linarith : B + 1 ≠ 0)
+  linarith only [hsmall, hbound, heq, hδ]
 
 /-- A finite-window limit extends to the full displacement integral if the first current
 becomes uniformly small outside suitably large windows, the defect current stays bounded
@@ -380,37 +455,27 @@ theorem tendsto_integral_gaussianCrossedTraceKernel_of_window_tail
   intro K S t hG hlocal htail
   let k : ℝ := match d with | .x => 1 | .psi => 2
   have hk : 0 ≤ k := by cases d <;> norm_num [k]
-  let C := k * (Fintype.card ι : ℝ) * M * B
-  have hC : 0 ≤ C := by dsimp [C]; positivity
-  apply Metric.tendsto_nhds.mpr
+  apply tendsto_integral_of_window_tail_le_mul_norm μ L K (fun u r => G u (-r)) S D hD B hB hG hlocal
   intro ε hε
-  let δ := (ε / 2) / (C + 1)
+  let C := k * (Fintype.card ι : ℝ) * M
+  let δ := ε / (C + 1)
+  have hC : 0 ≤ C := by dsimp [C]; positivity
   have hδ : 0 < δ := by dsimp [δ]; positivity
   obtain ⟨n, hn⟩ := htail δ hδ
-  obtain ⟨hI, hlim⟩ := hlocal n
-  filter_upwards [hG, hI, Metric.tendsto_nhds.mp hlim (ε / 2) (half_pos hε), hn]
-    with u hu hi hsmall hj
-  obtain ⟨hm, hR, hS, hmass⟩ := hu
-  obtain ⟨hc, habs⟩ := integral_norm_gaussianCrossedTraceKernel_le (μ.restrict (D n)ᶜ)
-    d (G u) (A u) (J u) δ M hδ.le hM hm.restrict hj (hR.restrict _) (hS.restrict _)
-  have hbound : ‖∫ r in (D n)ᶜ, K u r ∂μ‖ ≤ δ * C := by
-    apply (norm_integral_le_integral_norm _).trans
-    apply habs.trans
-    change k * _ * δ * M * (_ * _) ≤ _
-    calc
-      _ ≤ k * (Fintype.card ι : ℝ) * δ * M *
-          (Real.sqrt (∫ r, ‖G u (-r)‖ ^ 2 ∂μ) * Real.sqrt (∫ r, ‖S u r‖ ^ 2 ∂μ)) := by
-            exact mul_le_mul_of_nonneg_left (mul_le_mul (sqrt_mass_restrict_le hR _)
-              (sqrt_mass_restrict_le hS _) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) (by positivity)
-      _ ≤ k * (Fintype.card ι : ℝ) * δ * M * B := by gcongr
-      _ = _ := by dsimp [C]; ring
-  have hi' : Integrable (K u) μ := by
-    simpa only [Set.union_compl_self, integrableOn_univ] using hi.union hc
-  rw [dist_zero_right, ← integral_add_compl (hD n) hi']
-  apply (norm_add_le _ _).trans_lt
-  rw [dist_zero_right] at hsmall
-  have heq : δ * (C + 1) = ε / 2 := div_mul_cancel₀ _ (by linarith : C + 1 ≠ 0)
-  linarith only [hsmall, hbound, heq, hδ]
+  refine ⟨n, ?_⟩
+  filter_upwards [hn] with u hu
+  filter_upwards [hu] with r hr
+  refine (norm_gaussianCrossedTraceKernel_le d (G u) (A u) (J u) r).trans ?_
+  change k * (Fintype.card ι : ℝ) * (‖J u 0 r‖ * ‖J u 1 (t r)‖) *
+    (‖G u (-r)‖ * ‖S u r‖) ≤ _
+  have heq : δ * (C + 1) = ε := div_mul_cancel₀ _ (by linarith : C + 1 ≠ 0)
+  have hsmall : δ * C ≤ ε := by linarith
+  calc
+    _ ≤ k * (Fintype.card ι : ℝ) * (δ * M) * (‖G u (-r)‖ * ‖S u r‖) :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
+        (mul_le_mul hr.1 hr.2 (norm_nonneg _) hδ.le) (by positivity)) (by positivity)
+    _ = (δ * C) * (‖G u (-r)‖ * ‖S u r‖) := by dsimp [C]; ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right hsmall (by positivity)
 
 end
 
