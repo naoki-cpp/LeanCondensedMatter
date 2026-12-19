@@ -674,9 +674,9 @@
       "sourceFile": "LeanCondensedMatter/Math/Analysis/PowerSeries/AnalyticLog.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor",
-        "LeanCondensedMatter.Math.RingTheory.PowerSeries.Moment"
+        "LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor",
@@ -1918,7 +1918,7 @@
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction",
-        "LeanCondensedMatter.Math.RingTheory.PowerSeries.Moment"
+        "LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization"
       ],
       "externalImportCount": 1
     },
@@ -1927,15 +1927,6 @@
       "sourceFile": "LeanCondensedMatter/Math/RingTheory/PowerSeries/ExponentialGeneratingFunction.lean",
       "imports": [],
       "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.Math.RingTheory.PowerSeries.Moment",
-      "sourceFile": "LeanCondensedMatter/Math/RingTheory/PowerSeries/Moment.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction",
-        "LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization"
-      ],
-      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization",
@@ -1961,7 +1952,6 @@
         "LeanCondensedMatter.Math.RingTheory.FrobeniusWronskian",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction",
-        "LeanCondensedMatter.Math.RingTheory.PowerSeries.Moment",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica"
       ],
@@ -4275,16 +4265,9 @@
         "LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw",
         "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
-        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
-        "LeanCondensedMatter.QuantumTheory.Dynamics.PeierlsPhase"
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw"
       ],
-      "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumTheory.Dynamics.PeierlsPhase",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics/PeierlsPhase.lean",
-      "imports": [],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.Dynamics.Stationarity",
@@ -4313,7 +4296,6 @@
         "LeanCondensedMatter.QuantumTheory.Dynamics.HeisenbergDerivation",
         "LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Peierls",
-        "LeanCondensedMatter.QuantumTheory.Dynamics.PeierlsPhase",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Stationarity",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Unitary"
       ],
@@ -5338,15 +5320,6 @@
       "externalImportCount": 1
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteTrace",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Algebra/FiniteTrace.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace",
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock"
-      ],
-      "externalImportCount": 2
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderExchange",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Algebra/LadderExchange.lean",
       "imports": [
@@ -5718,7 +5691,6 @@
       "imports": [
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteTrace",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate"
       ],
@@ -5882,9 +5854,9 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/FiniteGibbsCoordinate.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteOperatorIntegral",
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteTrace",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge"
       ],
@@ -5941,7 +5913,6 @@
       "imports": [
         "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator",
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteTrace",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalCompatibility",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalFullFock",
@@ -7379,20 +7350,12 @@
       "externalImportCount": 1
     },
     {
-      "name": "LeanCondensedMatter.Transport.LehmannResolvent.Eigenbasis",
-      "sourceFile": "LeanCondensedMatter/Transport/LehmannResolvent/Eigenbasis.lean",
-      "imports": [
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain",
-        "LeanCondensedMatter.Transport.Resolvent.Spectral"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.Transport.LehmannResolvent.Finite",
       "sourceFile": "LeanCondensedMatter/Transport/LehmannResolvent/Finite.lean",
       "imports": [
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
-        "LeanCondensedMatter.Transport.LehmannResolvent.Eigenbasis"
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain",
+        "LeanCondensedMatter.Transport.Resolvent.Spectral"
       ],
       "externalImportCount": 0
     },
@@ -7402,7 +7365,6 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Calculus.CompactSupportInterval",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Data",
-        "LeanCondensedMatter.Transport.LehmannResolvent.Eigenbasis",
         "LeanCondensedMatter.Transport.LehmannResolvent.Finite"
       ],
       "externalImportCount": 1
@@ -7411,7 +7373,6 @@
       "name": "LeanCondensedMatter.Transport.LehmannResolvent",
       "sourceFile": "LeanCondensedMatter/Transport/LehmannResolvent.lean",
       "imports": [
-        "LeanCondensedMatter.Transport.LehmannResolvent.Eigenbasis",
         "LeanCondensedMatter.Transport.LehmannResolvent.Finite",
         "LeanCondensedMatter.Transport.LehmannResolvent.Occupation"
       ],

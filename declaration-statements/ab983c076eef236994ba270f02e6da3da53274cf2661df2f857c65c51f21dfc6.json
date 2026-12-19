@@ -1,1 +1,0 @@
-{"Combinatorics.powerSeriesMomentCoeff_succ_recurrence":"∀ {R : Type u_1} [inst : CommRing R] [inst_1 : Algebra ℚ R] {Z : PowerSeries R},\n  PowerSeries.constantCoeff Z = 1 →\n    ∀ (n : ℕ),\n      Z.egfCoeff (n + 1) = ∑ k ∈ Finset.range (n + 1), ↑(n.choose k) * Z.logOf.egfCoeff (k + 1) * Z.egfCoeff (n - k)"}

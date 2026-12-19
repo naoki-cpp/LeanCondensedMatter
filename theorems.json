@@ -17688,20 +17688,19 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.powerSeriesMomentCoeff_succ_recurrence",
-    "module": "LeanCondensedMatter.Math.RingTheory.PowerSeries.Moment",
+    "module": "LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant",
     "externalAxioms": [],
     "docString": "The factorial-normalized moment and formal-log coefficients satisfy the triangular\nmoment-cumulant recurrence.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.egfCoeff_logOf_eq_cumulantFromMoment",
-      "PowerSeries.iteratedDeriv_clog_eq_factorial_mul_coeff_logOf"
+      "Combinatorics.egfCoeff_logOf_eq_cumulantFromMoment"
     ],
     "dependencies": [
       "PowerSeries.derivative_logOf_mul",
@@ -17711,10 +17710,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.egfCoeff_logOf_eq_cumulantFromMoment",
-      "PowerSeries.iteratedDeriv_clog_eq_factorial_mul_coeff_logOf"
+      "Combinatorics.egfCoeff_logOf_eq_cumulantFromMoment"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -32664,6 +32662,54 @@
       "SecondQuantization.Common.support_dysonCoeff_basisState_subset_reachableSupport"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {K : Type u_1} {Config : Type u_2} [inst : CommSemiring K] [inst_1 : Fintype Config]\n  (A : (Config →₀ K) →ₗ[K] Config →₀ K), (LinearMap.trace K (Config →₀ K)) A = ∑ n, (A (Finsupp.single n 1)) n",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finsupp.trace_eq_sum_diagonal",
+    "module": "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+    "externalAxioms": [],
+    "docString": "The algebraic trace of a finite free-module endomorphism is the sum of its\ndiagonal coefficients in the single-coordinate basis. No topology is required.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.dysonTraceCoeff_eq_trace",
+      "SecondQuantization.Common.finiteGibbsExpectation_eq_trace_div",
+      "SecondQuantization.Common.traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction",
+      "SecondQuantization.Common.tsumTrace_eq_traceFock"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.dysonTraceCoeff_eq_trace",
+      "SecondQuantization.Common.finiteGibbsExpectation_eq_trace_div",
+      "SecondQuantization.Common.traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction",
+      "SecondQuantization.Common.tsumTrace_eq_traceFock"
+    ],
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54897,6 +54943,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "PowerSeries.taylorSeries_clog",
       "PowerSeries.taylorSeries_inv",
       "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
     ],
@@ -54904,10 +54951,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "PowerSeries.taylorSeries_clog",
       "PowerSeries.taylorSeries_inv",
       "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54942,16 +54990,18 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.powerSeriesMomentCoeff_succ_recurrence",
-      "PowerSeries.coeff_one_logOf"
+      "PowerSeries.coeff_one_logOf",
+      "PowerSeries.taylorSeries_clog"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.powerSeriesMomentCoeff_succ_recurrence",
-      "PowerSeries.coeff_one_logOf"
+      "PowerSeries.coeff_one_logOf",
+      "PowerSeries.taylorSeries_clog"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -55028,6 +55078,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.powerSeriesMomentCoeff_succ_recurrence",
+      "PowerSeries.taylorSeries_deriv",
       "_private.LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica.0.Combinatorics.partialBellCoeff_succ_succ"
     ],
     "dependencies": [],
@@ -55035,9 +55086,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.powerSeriesMomentCoeff_succ_recurrence",
+      "PowerSeries.taylorSeries_deriv",
       "_private.LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica.0.Combinatorics.partialBellCoeff_succ_succ"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -55117,25 +55169,27 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PowerSeries.iteratedDeriv_clog_eq_factorial_mul_coeff_logOf",
       "PowerSeries.taylorSeries_add",
+      "PowerSeries.taylorSeries_deriv",
       "PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt",
       "PowerSeries.taylorSeries_finiteWeightedSum",
       "PowerSeries.taylorSeries_mul",
-      "PowerSeries.taylorSeries_sub"
+      "PowerSeries.taylorSeries_sub",
+      "SecondQuantization.Common.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_coeff"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PowerSeries.iteratedDeriv_clog_eq_factorial_mul_coeff_logOf",
       "PowerSeries.taylorSeries_add",
+      "PowerSeries.taylorSeries_deriv",
       "PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt",
       "PowerSeries.taylorSeries_finiteWeightedSum",
       "PowerSeries.taylorSeries_mul",
-      "PowerSeries.taylorSeries_sub"
+      "PowerSeries.taylorSeries_sub",
+      "SecondQuantization.Common.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_coeff"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -55412,52 +55466,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {F : ℂ → ℂ} {P : FormalMultilinearSeries ℂ ℂ ℂ} {Z : PowerSeries ℂ},\n  HasFPowerSeriesAt F P 0 →\n    F 0 = 1 →\n      (∀ (n : ℕ), P.coeff n = (PowerSeries.coeff n) Z) →\n        PowerSeries.constantCoeff Z = 1 →\n          ∀ (n : ℕ), iteratedDeriv n (fun z => Complex.log (F z)) 0 = ↑n.factorial * (PowerSeries.coeff n) Z.logOf",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "PowerSeries.iteratedDeriv_clog_eq_factorial_mul_coeff_logOf",
-    "module": "LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticLog",
-    "externalAxioms": [],
-    "docString": "If an analytic function and a formal power series have the same Taylor coefficients at zero and\nboth are normalized to value/constant coefficient one, then derivatives of the principal analytic\nlogarithm equal the factorial-normalized coefficients of the formal logarithm.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_coeff"
-    ],
-    "dependencies": [
-      "Combinatorics.powerSeriesMomentCoeff_succ_recurrence",
-      "PowerSeries.egfCoeff_taylorSeries",
-      "PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_coeff"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {R : Type u_1} [inst : Field R] {Z D T : PowerSeries R},\n  PowerSeries.constantCoeff Z ≠ 0 →\n    PowerSeries.C (PowerSeries.constantCoeff Z) * D = T → D * Z.normalizeByConstantCoeff⁻¹ = T * Z⁻¹",
     "standardAxioms": [
       "Classical.choice",
@@ -55634,6 +55642,99 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {F : ℂ → ℂ},\n  AnalyticAt ℂ F 0 →\n    F 0 = 1 → (PowerSeries.taylorSeries fun z => Complex.log (F z)) = (PowerSeries.taylorSeries F).logOf",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "PowerSeries.taylorSeries_clog",
+    "module": "LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticLog",
+    "externalAxioms": [],
+    "docString": "For an analytic germ with value one at zero, taking the local principal logarithm\ncorresponds to taking the formal logarithm of its Taylor series.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_coeff"
+    ],
+    "dependencies": [
+      "PowerSeries.constantCoeff_taylorSeries",
+      "PowerSeries.derivative_logOf_mul",
+      "PowerSeries.taylorSeries_deriv",
+      "PowerSeries.taylorSeries_mul"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_coeff"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (f : ℂ → ℂ), PowerSeries.taylorSeries (deriv f) = PowerSeries.derivative (PowerSeries.taylorSeries f)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "PowerSeries.taylorSeries_deriv",
+    "module": "LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor",
+    "externalAxioms": [],
+    "docString": "Taking the formal Taylor series at zero commutes with differentiation.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "PowerSeries.taylorSeries_clog"
+    ],
+    "dependencies": [
+      "PowerSeries.egfCoeff_derivative",
+      "PowerSeries.egfCoeff_taylorSeries",
+      "_private.LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor.0.PowerSeries.ext_of_egfCoeff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "PowerSeries.taylorSeries_clog"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {f : ℂ → ℂ} {p : FormalMultilinearSeries ℂ ℂ ℂ},\n  HasFPowerSeriesAt f p 0 → PowerSeries.taylorSeries f = PowerSeries.mk fun n => p.coeff n",
     "standardAxioms": [
       "Classical.choice",
@@ -55655,8 +55756,8 @@
     "dependents": [
       "PowerSeries.analyticAt_and_coeff_taylorSeries_intervalIntegral",
       "PowerSeries.hasFPowerSeriesAt_coeff_iff",
-      "PowerSeries.iteratedDeriv_clog_eq_factorial_mul_coeff_logOf",
-      "PowerSeries.taylorSeries_mul_inv_of_hasFPowerSeriesAt"
+      "PowerSeries.taylorSeries_mul_inv_of_hasFPowerSeriesAt",
+      "SecondQuantization.Common.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_coeff"
     ],
     "dependencies": [
       "PowerSeries.egfCoeff_taylorSeries",
@@ -55667,8 +55768,8 @@
     "compiledConsumers": [
       "PowerSeries.analyticAt_and_coeff_taylorSeries_intervalIntegral",
       "PowerSeries.hasFPowerSeriesAt_coeff_iff",
-      "PowerSeries.iteratedDeriv_clog_eq_factorial_mul_coeff_logOf",
-      "PowerSeries.taylorSeries_mul_inv_of_hasFPowerSeriesAt"
+      "PowerSeries.taylorSeries_mul_inv_of_hasFPowerSeriesAt",
+      "SecondQuantization.Common.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_coeff"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -55796,6 +55897,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "PowerSeries.taylorSeries_clog",
       "PowerSeries.taylorSeries_inv",
       "PowerSeries.taylorSeries_mul_inv_of_hasFPowerSeriesAt",
       "SecondQuantization.Common.hasFPowerSeriesAt_analyticConnectedTwoInsertionTrace"
@@ -55808,11 +55910,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "PowerSeries.taylorSeries_clog",
       "PowerSeries.taylorSeries_inv",
       "PowerSeries.taylorSeries_mul_inv_of_hasFPowerSeriesAt",
       "SecondQuantization.Common.hasFPowerSeriesAt_analyticConnectedTwoInsertionTrace"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -99961,7 +100064,9 @@
     "dependents": [
       "QuantumTheory.Models.RashbaExchange.finiteCutoffSurfaceDiagnosticComponent_swap"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.RashbaExchange.Response.0.QuantumTheory.Models.RashbaExchange.integrateResponse_neg"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -102256,7 +102361,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.PeierlsPhase.hasDerivAt_peierlsPhase",
-    "module": "LeanCondensedMatter.QuantumTheory.Dynamics.PeierlsPhase",
+    "module": "LeanCondensedMatter.QuantumTheory.Dynamics.Peierls",
     "externalAxioms": [],
     "docString": "The scalar derivative applies at every source and to either signed orientation.",
     "directWrapperTargetModule": null,
@@ -102300,7 +102405,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.PeierlsPhase.peierlsPhase_zero",
-    "module": "LeanCondensedMatter.QuantumTheory.Dynamics.PeierlsPhase",
+    "module": "LeanCondensedMatter.QuantumTheory.Dynamics.Peierls",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -109718,7 +109823,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (measured source : H →L[ℂ] H)\n  (omega eta : ℝ),\n  0 < eta →\n    QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n        (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n        (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional system data) measured source omega eta =\n      QuantumTheory.Transport.finiteLehmannResolventSum system data measured source omega eta",
+    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) [inst_3 : Fintype ι]\n  (measured source : H →L[ℂ] H) (omega eta : ℝ),\n  0 < eta →\n    QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n        (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n        (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional system data) measured source omega eta =\n      QuantumTheory.Transport.finiteLehmannResolventSum system data measured source omega eta",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -110844,7 +110949,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.eigenbasisTransitionData_frequencyTerm_eq_lehmannResolventTerm",
-    "module": "LeanCondensedMatter.Transport.LehmannResolvent.Eigenbasis",
+    "module": "LeanCondensedMatter.Transport.LehmannResolvent.Finite",
     "externalAxioms": [],
     "docString": "The scalar frequency term agrees with the operator resolvent for either sign of nonzero\nbroadening. Only the positive sign gives the causal susceptibility.",
     "directWrapperTargetModule": null,
@@ -112996,7 +113101,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι)\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (omega eta : ℝ),\n  0 < eta →\n    channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n        (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional system data) omega eta =\n      QuantumTheory.Transport.finiteLehmannResolventResponse system data channel omega eta",
+    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) [inst_3 : Fintype ι]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (omega eta : ℝ),\n  0 < eta →\n    channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n        (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional system data) omega eta =\n      QuantumTheory.Transport.finiteLehmannResolventResponse system data channel omega eta",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -138889,7 +138994,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_coeff",
       "SecondQuantization.Common.mul_inv_normalizedDysonTraceSeries_eq_iff",
       "SecondQuantization.Fermionic.constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs",
       "SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs"
@@ -138901,12 +139005,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_coeff",
       "SecondQuantization.Common.mul_inv_normalizedDysonTraceSeries_eq_iff",
       "SecondQuantization.Fermionic.constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs",
       "SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -140502,7 +140605,7 @@
       "SecondQuantization.Common.hasSum_dysonTraceCoeff_analyticDysonPartitionFunction"
     ],
     "dependencies": [
-      "SecondQuantization.Common.traceFock_eq_sum_matrixCoeff"
+      "Finsupp.trace_eq_sum_diagonal"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -141246,9 +141349,9 @@
       "SecondQuantization.Common.finiteGibbsExpectation_eq_summableDiagonalTraceRatioLinear"
     ],
     "dependencies": [
+      "Finsupp.trace_eq_sum_diagonal",
       "SecondQuantization.Common.finiteGibbsExpectation_eq_sum",
-      "SecondQuantization.Common.traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction",
-      "SecondQuantization.Common.traceFock_eq_sum_matrixCoeff"
+      "SecondQuantization.Common.traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -144341,8 +144444,9 @@
       "SecondQuantization.Fermionic.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude"
     ],
     "dependencies": [
-      "PowerSeries.iteratedDeriv_clog_eq_factorial_mul_coeff_logOf",
-      "SecondQuantization.Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries",
+      "PowerSeries.egfCoeff_taylorSeries",
+      "PowerSeries.taylorSeries_clog",
+      "PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt",
       "SecondQuantization.Common.hasFPowerSeriesAt_analyticDysonPartitionFunction",
       "SecondQuantization.Common.normalizedAnalyticDysonPartitionFunction_zero"
     ],
@@ -147926,8 +148030,8 @@
       "SecondQuantization.Common.traceFock_diagonalEvolution_ne_zero"
     ],
     "dependencies": [
-      "SecondQuantization.Common.matrixCoeff_diagonalEvolution_eq_ite",
-      "SecondQuantization.Common.traceFock_eq_sum_matrixCoeff"
+      "Finsupp.trace_eq_sum_diagonal",
+      "SecondQuantization.Common.matrixCoeff_diagonalEvolution_eq_ite"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -148003,54 +148107,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config]\n  (A : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (LinearMap.trace ℂ (SecondQuantization.Common.AlgebraicFock Config)) A =\n    ∑ n, SecondQuantization.Common.matrixCoeff A n n",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.traceFock_eq_sum_matrixCoeff",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteTrace",
-    "externalAxioms": [],
-    "docString": "Coordinate formula for the canonical trace in the occupation basis.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.dysonTraceCoeff_eq_trace",
-      "SecondQuantization.Common.finiteGibbsExpectation_eq_trace_div",
-      "SecondQuantization.Common.traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction",
-      "SecondQuantization.Common.tsumTrace_eq_traceFock"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.dysonTraceCoeff_eq_trace",
-      "SecondQuantization.Common.finiteGibbsExpectation_eq_trace_div",
-      "SecondQuantization.Common.traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction",
-      "SecondQuantization.Common.tsumTrace_eq_traceFock"
-    ],
-    "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)\n  (C1 : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (l :\n    List ((SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) × ℂ)),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C1 = Complex.exp ↑(q1 * -β) • C1 →\n    (∀ p ∈ l, ((ScalarExchange.qCommutator ζ) C1) p.1 = p.2 • 1) →\n      Summable\n          (Function.uncurry fun n k =>\n            SecondQuantization.Common.matrixCoeff\n                (SecondQuantization.Common.diagonalEvolution energy (-β) * (List.map Prod.fst l).prod) n k *\n              SecondQuantization.Common.matrixCoeff C1 k n) →\n        (1 - ζ ^ l.length * Complex.exp ↑(q1 * β)) *\n            Finsupp.tsumTrace\n              (SecondQuantization.Common.diagonalEvolution energy (-β) * (C1 * (List.map Prod.fst l).prod)) =\n          Finsupp.tsumTrace\n            (SecondQuantization.Common.diagonalEvolution energy (-β) * ScalarExchange.peelSum Prod.fst Prod.snd ζ l)",
     "standardAxioms": [
       "Classical.choice",
@@ -148109,9 +148165,9 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.tsumTrace_eq_traceFock",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteTrace",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate",
     "externalAxioms": [],
-    "docString": "On a finite configuration space, the summable diagonal trace agrees with the\ncanonical finite-dimensional trace.",
+    "docString": "On finite configurations, the summability-aware trace reduces to the ordinary algebraic\ntrace. This is not a Hilbert-space trace-class assertion.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -148119,7 +148175,7 @@
       "SecondQuantization.Common.finiteGibbsExpectation_peel_indexed"
     ],
     "dependencies": [
-      "SecondQuantization.Common.traceFock_eq_sum_matrixCoeff"
+      "Finsupp.trace_eq_sum_diagonal"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -173959,6 +174015,7 @@
     "directWrapperOf": null,
     "dependents": [
       "PowerSeries.taylorSeries_add",
+      "PowerSeries.taylorSeries_deriv",
       "PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt",
       "PowerSeries.taylorSeries_finiteWeightedSum",
       "PowerSeries.taylorSeries_mul",
@@ -173969,12 +174026,13 @@
     "completedMention": false,
     "compiledConsumers": [
       "PowerSeries.taylorSeries_add",
+      "PowerSeries.taylorSeries_deriv",
       "PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt",
       "PowerSeries.taylorSeries_finiteWeightedSum",
       "PowerSeries.taylorSeries_mul",
       "PowerSeries.taylorSeries_sub"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -189093,6 +189151,48 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.RashbaExchange.isLeast_lowerBandEnergy"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (f : ℝ → ℝ → ℂ),\n  (QuantumTheory.Models.RashbaExchange.integrateResponse✝ params fun px py => -f px py) =\n    -QuantumTheory.Models.RashbaExchange.integrateResponse✝ params f",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.RashbaExchange.Response.0.QuantumTheory.Models.RashbaExchange.integrateResponse_neg",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.Response",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.finiteCutoffSurfaceHallResponseComponent_swap"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.finiteCutoffSurfaceHallResponseComponent_swap"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
