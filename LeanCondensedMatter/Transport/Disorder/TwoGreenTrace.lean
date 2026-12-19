@@ -68,7 +68,7 @@ private theorem continuous_scaledConfigurationGreen (energy regulator : ℝ)
   refine continuous_iff_continuousAt.mpr fun t => ?_
   have hz := spectralParameterOfRegulator_not_mem_spectrum _
     ((scaleImpurities ensemble t).configurationHamiltonian ω).2 energy regulator hγ
-  exact (spectrum.hasFDerivAt_resolvent (spectrum.notMem_iff.mp hz)).continuousAt.comp hH.continuousAt
+  exact (spectrum.hasFDerivAt_resolvent (spectrum.notMem_iff.mp hz)).continuousAt.comp_of_eq hH.continuousAt rfl
 
 /-- Fourth-order coefficient of the canonical ordered two-Green trace along a real scaling of
 one disorder configuration. The term multiplying the fourth power is continuous at zero, so
