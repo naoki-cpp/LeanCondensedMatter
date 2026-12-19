@@ -41,43 +41,30 @@ noncomputable def completedQuarticVertexOperator (q : Common.NumberConservingVer
       ((completedAnnihilate (q.annihilationModes 1)).compOnNaturalDomain
         (completedAnnihilate (q.annihilationModes 0))))
 
-/-- Domain membership and intertwining on finite-support vectors travel together. -/
-private def AgreesOnFiniteSupport
-    (T : CompletedFockSpace Mode →ₗ.[ℂ] CompletedFockSpace Mode)
-    (a : Module.End ℂ (FockSpace Mode)) : Prop :=
-  ∀ x, ∃ h : algebraicToCompleted x ∈ T.domain,
-    T ⟨algebraicToCompleted x, h⟩ = algebraicToCompleted (a x)
-
-private theorem AgreesOnFiniteSupport.comp
-    {T U : CompletedFockSpace Mode →ₗ.[ℂ] CompletedFockSpace Mode}
-    {a b : Module.End ℂ (FockSpace Mode)}
-    (hT : AgreesOnFiniteSupport T a) (hU : AgreesOnFiniteSupport U b) :
-    AgreesOnFiniteSupport (T.compOnNaturalDomain U) (a.comp b) := by
-  intro x
-  obtain ⟨hUmem, hUeq⟩ := hU x
-  obtain ⟨hTmem, hTeq⟩ := hT (b x)
-  have hTU : U ⟨algebraicToCompleted x, hUmem⟩ ∈ T.domain := hUeq.symm ▸ hTmem
-  refine ⟨(LinearPMap.mem_compOnNaturalDomain_domain_iff T U _).2 ⟨hUmem, hTU⟩, ?_⟩
-  exact (congrArg T.toFun (Subtype.ext hUeq)).trans hTeq
-
-private theorem quartic_agreesOnFiniteSupport (q : Common.NumberConservingVertexLabel Mode 2) :
-    AgreesOnFiniteSupport (completedQuarticVertexOperator q)
-      (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg q) := by
-  have hCreate (i : Mode) : AgreesOnFiniteSupport (completedCreate i) (create i) :=
-    fun y => ⟨Common.algebraicToCompleted_mem_completedDiagonalDomain _ y,
-      LinearMap.congr_fun (completedCreate_comp_algebraicCore i) y⟩
-  have hAnnihilate (i : Mode) : AgreesOnFiniteSupport (completedAnnihilate i) (annihilate i) :=
-    fun y => ⟨Common.algebraicToCompleted_mem_completedDiagonalDomain _ y,
-      LinearMap.congr_fun (completedAnnihilate_comp_algebraicCore i) y⟩
-  exact (hCreate (q.creationModes 0)).comp ((hCreate (q.creationModes 1)).comp
-    ((hAnnihilate (q.annihilationModes 1)).comp (hAnnihilate (q.annihilationModes 0))))
+private theorem quartic_mem_graph (q : Common.NumberConservingVertexLabel Mode 2)
+    (x : FockSpace Mode) :
+    (algebraicToCompleted x, algebraicToCompleted
+      (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg q x)) ∈
+      (completedQuarticVertexOperator q).graph := by
+  have hc (i : Mode) (y : FockSpace Mode) :
+      (algebraicToCompleted y, algebraicToCompleted (create i y)) ∈ (completedCreate i).graph :=
+    (LinearPMap.image_iff (Common.algebraicToCompleted_mem_completedDiagonalDomain _ y)).mp
+      (LinearMap.congr_fun (completedCreate_comp_algebraicCore i) y).symm
+  have ha (i : Mode) (y : FockSpace Mode) :
+      (algebraicToCompleted y, algebraicToCompleted (annihilate i y)) ∈ (completedAnnihilate i).graph :=
+    (LinearPMap.image_iff (Common.algebraicToCompleted_mem_completedDiagonalDomain _ y)).mp
+      (LinearMap.congr_fun (completedAnnihilate_comp_algebraicCore i) y).symm
+  exact LinearPMap.mem_graph_compOnNaturalDomain
+    (LinearPMap.mem_graph_compOnNaturalDomain
+      (LinearPMap.mem_graph_compOnNaturalDomain (ha (q.annihilationModes 0) x) (ha (q.annihilationModes 1) _))
+      (hc (q.creationModes 1) _)) (hc (q.creationModes 0) _)
 
 /-- Every finite-support algebraic bosonic Fock vector lies in the exact domain of every completed
 quartic vertex. -/
 theorem algebraicToCompleted_mem_completedQuarticVertexOperator_domain
     (q : Common.NumberConservingVertexLabel Mode 2) (x : FockSpace Mode) :
     algebraicToCompleted x ∈ (completedQuarticVertexOperator q).domain :=
-  (quartic_agreesOnFiniteSupport q x).choose
+  LinearPMap.mem_domain_of_mem_graph (quartic_mem_graph q x)
 
 /-- The completed quartic vertex agrees with the algebraic quartic vertex on the finite-support
 core. -/
@@ -87,7 +74,7 @@ theorem completedQuarticVertexOperator_algebraicCore
         ⟨algebraicToCompleted x,
           algebraicToCompleted_mem_completedQuarticVertexOperator_domain q x⟩ =
       algebraicToCompleted (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg q x) := by
-  exact (quartic_agreesOnFiniteSupport q x).choose_spec
+  exact ((LinearPMap.image_iff _).mpr (quartic_mem_graph q x)).symm
 
 private theorem dense_of_contains_finiteSupport {D : Submodule ℂ (CompletedFockSpace Mode)}
     (h : ∀ x, algebraicToCompleted x ∈ D) : Dense (D : Set (CompletedFockSpace Mode)) := by

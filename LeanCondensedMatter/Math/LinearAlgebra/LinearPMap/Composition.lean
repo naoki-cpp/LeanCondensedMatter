@@ -27,19 +27,13 @@ variable [AddCommGroup G] [Module R G]
 
 /-- Composition on the natural domain of the operator product:
 `D(g ∘ f) = {x ∈ D(f) | f x ∈ D(g)}`.
-See Teschl, Mathematical Methods in Quantum Mechanics, 2nd ed., §2.2.
+See [Teschl, §2.2, immediately before Eq. (2.15)](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=70).
 Restrict the inner map before using Mathlib's composition. -/
 @[expose] def compOnNaturalDomain (g : F →ₗ.[R] G) (f : E →ₗ.[R] F) : E →ₗ.[R] G := by
   let p := (g.domain.comap f.toFun).map f.domain.subtype
-  have hp : p ≤ f.domain := by
-    rintro x ⟨y, _, rfl⟩
-    exact y.2
+  have hp : p ≤ f.domain := f.domain.map_subtype_le _
   refine g.comp ⟨p, f.toFun.comp (Submodule.inclusion hp)⟩ ?_
-  intro x
-  obtain ⟨y, hy, heq⟩ := x.2
-  change f ⟨(x : E), hp x.2⟩ ∈ g.domain
-  have hxy : (⟨(x : E), hp x.2⟩ : f.domain) = y := Subtype.ext heq.symm
-  rw [hxy]
+  rintro ⟨_, y, hy, rfl⟩
   exact hy
 
 /-- Evaluation of the composition is ordinary function composition on its domain. -/
@@ -59,5 +53,15 @@ theorem mem_compOnNaturalDomain_domain_iff (g : F →ₗ.[R] G) (f : E →ₗ.[R
     exact ⟨y.2, hy⟩
   · rintro ⟨hx, hg⟩
     exact ⟨⟨x, hx⟩, hg, rfl⟩
+
+/-- Two graph elements compose through their shared intermediate value.
+No assumption that the entire inner domain maps into the outer domain is needed. -/
+theorem mem_graph_compOnNaturalDomain {g : F →ₗ.[R] G} {f : E →ₗ.[R] F}
+    {x : E} {y : F} {z : G} (hf : (x, y) ∈ f.graph) (hg : (y, z) ∈ g.graph) :
+    (x, z) ∈ (g.compOnNaturalDomain f).graph := by
+  obtain ⟨u, rfl, rfl⟩ := (mem_graph_iff f).mp hf
+  have hy := mem_domain_of_mem_graph hg
+  apply (image_iff ((mem_compOnNaturalDomain_domain_iff g f _).mpr ⟨u.2, hy⟩)).mp
+  exact (image_iff hy).mpr hg
 
 end LinearPMap
