@@ -44,7 +44,6 @@ private theorem tendsto_log_sub_endpoint {ι : Type*} {l : Filter ι} (z : ι �
       simpa using hq
   have hlog : Tendsto (fun q => Complex.log (z q - (X : ℂ))) l
       (nhds (Complex.mk (Real.log (X - a)) (if upper then Real.pi else -Real.pi))) := by
-
     have e : ‖(a : ℂ) - X‖ = X - a := by
       rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs, abs_of_neg (sub_neg.mpr hx)]
       ring
