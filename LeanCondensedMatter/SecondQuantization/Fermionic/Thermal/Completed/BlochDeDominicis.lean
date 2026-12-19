@@ -5,7 +5,7 @@ import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.Gibbs
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalGrandCanonicalCompatibility
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
 
@@ -48,7 +48,9 @@ theorem operator_create (i : Mode) :
 theorem operator_annihilate (i : Mode) :
     operator (Common.FieldLabel.annihilation i) = completedAnnihilate i := rfl
 
-/-- Uniform completed free-Gibbs intertwining for a creation or annihilation operator. -/
+/-- Uniform completed free-Gibbs intertwining for a creation or annihilation operator.
+Compare Dereziński, §5.7, Theorem 18(1,3), with the Gibbs multiplier on each mode.
+No bounded inverse of the one-particle Gibbs multiplier or full-Fock density is required. -/
 theorem grandCanonicalGibbsDensityOperator_comp_operator
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
@@ -57,13 +59,31 @@ theorem grandCanonicalGibbsDensityOperator_comp_operator
       C.kmsFactor (fun i => ε i - μ) β •
         (operator C *
           (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).op) := by
+  let ξ : Mode → ℝ := fun i => ε i - μ
+  change _ = C.kmsFactor ξ β • _
+  rw [Common.FieldLabel.kmsFactor, mul_comm β, ← neg_mul]
+  apply eigenbasisGibbsDensityOperator_comp_eq_smul_comp_of_basis_shift
+    (Common.completedHilbertBasis (Config := Occupation Mode))
+    (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β (-C.energyShift ξ) hsum
+  intro n
+  simp only [Common.completedHilbertBasis_apply]
   cases C with
   | creation i =>
-      simpa only [operator_create, Common.FieldLabel.kmsFactor, Common.FieldLabel.energyShift,
-        Complex.ofReal_neg, Complex.ofReal_mul, neg_mul] using grandCanonicalGibbsDensityOperator_comp_create ε β μ hsum i
+      by_cases hi : i ∈ n
+      · exact Or.inl (completedCreate_basisState_of_mem hi)
+      · refine Or.inr ⟨insertOccupation i n, (fermionSign i n : ℂ),
+          completedCreate_basisState_of_not_mem hi, ?_⟩
+        simp only [Common.grandCanonicalEnergy_eq_shifted]
+        change fermionEnergy ξ n - fermionEnergy ξ (insertOccupation i n) = -ξ i
+        rw [fermionEnergy_insertOccupation_of_not_mem hi, sub_add_eq_sub_sub, sub_self, zero_sub]
   | annihilation i =>
-      simpa only [operator_annihilate, Common.FieldLabel.kmsFactor, Common.FieldLabel.energyShift,
-        mul_neg, neg_neg, Complex.ofReal_mul] using grandCanonicalGibbsDensityOperator_comp_annihilate ε β μ hsum i
+      by_cases hi : i ∈ n
+      · refine Or.inr ⟨removeOccupation i n, (fermionSign i n : ℂ),
+          completedAnnihilate_basisState_of_mem hi, ?_⟩
+        simp only [Common.grandCanonicalEnergy_eq_shifted]
+        change fermionEnergy ξ n - fermionEnergy ξ (removeOccupation i n) = -(-ξ i)
+        rw [fermionEnergy_removeOccupation_of_mem hi, sub_sub_cancel, neg_neg]
+      · exact Or.inl (completedAnnihilate_basisState_of_not_mem hi)
 
 /-- Uniform completed CAR: the anticommutator of any two thermal ladder operators is their scalar
 coefficient times the identity. -/
