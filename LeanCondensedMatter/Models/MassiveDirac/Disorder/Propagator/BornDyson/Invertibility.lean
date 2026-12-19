@@ -110,6 +110,29 @@ theorem finiteCutoffContinuumBornDysonDenominator_ne_zero
     isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det M).mp hmatrixUnit)
   simpa only [M, finiteCutoffContinuumBornDysonShiftMatrix_det] using hdet
 
+/-- The inverse finite-cutoff Born-Dyson denominator is continuous on the radial momentum axis. -/
+theorem continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
+    (side : SpectralSide)
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
+    (hpMax : 0 ≤ pMax) :
+    Continuous fun p : ℝ =>
+      (finiteCutoffContinuumBornDysonDenominator
+        side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ := by
+  have hden : ∀ p : ℝ,
+      finiteCutoffContinuumBornDysonDenominator
+        side v m p 0 probeEnergy broadening disorderStrength hbar pMax ≠ 0 := by
+    intro p
+    exact finiteCutoffContinuumBornDysonDenominator_ne_zero
+      side v m p 0 probeEnergy broadening disorderStrength hbar pMax
+      hbroadening hdisorder hpMax
+  have hdenContinuous : Continuous fun p : ℝ =>
+      finiteCutoffContinuumBornDysonDenominator
+        side v m p 0 probeEnergy broadening disorderStrength hbar pMax := by
+    unfold finiteCutoffContinuumBornDysonDenominator
+    fun_prop
+  exact hdenContinuous.inv₀ hden
+
 /-- Advanced minus retarded quadratic spectral center, not a band gap.
 It is independent of the radial momentum, even though each Dyson
 spectral parameter depends on the fixed Born reference cutoff. -/
@@ -143,8 +166,7 @@ theorem finiteCutoffContinuumBornDysonRACenterDifference_mul_inv_product
         .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ := by
   have h (side : SpectralSide) := finiteCutoffContinuumBornDysonDenominator_ne_zero
     side v m p 0 probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
-  simpa only [finiteCutoffContinuumBornDysonRACenterDifference, finiteCutoffContinuumBornDysonDenominator,
-    sub_sub_sub_cancel_right, div_eq_mul_inv, mul_inv] using (inv_sub_inv (h .retarded) (h .advanced)).symm
+  exact RadialResolvent.center_sub_mul_inv_mul _ _ _ (h .retarded) (h .advanced)
 
 /-- The finite-broadening retarded and advanced massive-Dirac Dyson spectral
 centers are distinct in the metallic-center region. The real part of the

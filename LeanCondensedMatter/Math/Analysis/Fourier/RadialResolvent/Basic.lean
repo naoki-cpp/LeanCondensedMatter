@@ -30,6 +30,25 @@ theorem sub_ofReal_ne_zero (s : ℂ) (hs : s.im ≠ 0) (x : ℝ) : s - x ≠ 0 :
   intro h
   exact hs (by rw [sub_eq_zero.mp h, Complex.ofReal_im])
 
+/-- The scalar first resolvent identity, without dividing by the separation of the centers.
+Compare [Teschl, §2.4, Eq. (2.81)](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=87):
+the denominator here is `s - x` rather than `x - s`, hence the reversed center difference. -/
+theorem center_sub_mul_inv_mul (s t x : ℂ) (hs : s - x ≠ 0) (ht : t - x ≠ 0) :
+    (t - s) * ((s - x)⁻¹ * (t - x)⁻¹) = (s - x)⁻¹ - (t - x)⁻¹ := by
+  simpa only [sub_sub_sub_cancel_right, div_eq_mul_inv, mul_inv] using (inv_sub_inv hs ht).symm
+
+/-- The first resolvent identity integrated against an arbitrary weight with a common shift.
+No continuity of the weight or division by the center difference is needed for this
+pointwise-to-integral identity; splitting the right-hand integral requires integrability. -/
+theorem center_sub_mul_integral_inv_mul (s t : ℂ) (a b : ℝ) (d f : ℝ → ℂ)
+    (hs : ∀ p, s - d p ≠ 0) (ht : ∀ p, t - d p ≠ 0) :
+    (t - s) * (∫ p in a..b, f p * ((s - d p)⁻¹ * (t - d p)⁻¹)) =
+      ∫ p in a..b, f p * ((s - d p)⁻¹ - (t - d p)⁻¹) := by
+  rw [← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro p _
+  rw [mul_left_comm, center_sub_mul_inv_mul s t (d p) (hs p) (ht p)]
+
 /-- Derivative of the quadratic denominator on a real radial line. -/
 theorem hasDerivAt_denominator (v p : ℝ) (s : ℂ) :
     HasDerivAt (fun q : ℝ => s - ((v ^ 2 * q ^ 2 : ℝ) : ℂ))

@@ -27,29 +27,6 @@ noncomputable section
 open QuantumTheory.Transport
 open PolarRadialKernels
 
-/-- The inverse finite-cutoff Born-Dyson denominator is continuous on the radial momentum axis. -/
-theorem continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
-    (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
-    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
-    (hpMax : 0 ≤ pMax) :
-    Continuous fun p : ℝ =>
-      (finiteCutoffContinuumBornDysonDenominator
-        side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ := by
-  have hden : ∀ p : ℝ,
-      finiteCutoffContinuumBornDysonDenominator
-        side v m p 0 probeEnergy broadening disorderStrength hbar pMax ≠ 0 := by
-    intro p
-    exact finiteCutoffContinuumBornDysonDenominator_ne_zero
-      side v m p 0 probeEnergy broadening disorderStrength hbar pMax
-      hbroadening hdisorder hpMax
-  have hdenContinuous : Continuous fun p : ℝ =>
-      finiteCutoffContinuumBornDysonDenominator
-        side v m p 0 probeEnergy broadening disorderStrength hbar pMax := by
-    unfold finiteCutoffContinuumBornDysonDenominator
-    fun_prop
-  exact hdenContinuous.inv₀ hden
-
 /-- At finite broadening, the radial Born-Dyson scalar coefficient is continuous in radial
 momentum. -/
 theorem continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial
