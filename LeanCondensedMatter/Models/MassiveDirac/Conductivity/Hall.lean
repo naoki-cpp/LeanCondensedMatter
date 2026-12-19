@@ -4,7 +4,6 @@ import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.FiniteBroadenin
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossed
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedBenchmark
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossing
-import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossingDecomposition
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossingMechanismClassification
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.CleanBastin
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic

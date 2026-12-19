@@ -2,7 +2,7 @@ import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.AnalyticWronskian
 import LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.RadialMoments
 import LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.Series
-import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossingDecomposition
+import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossing
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
