@@ -11,6 +11,7 @@ import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroaden
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent
+import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialTrace
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral

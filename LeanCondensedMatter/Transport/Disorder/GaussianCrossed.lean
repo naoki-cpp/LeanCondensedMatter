@@ -72,6 +72,22 @@ def gaussianCrossedTraceKernel {R : Type*} [Neg R]
             realSpaceCurrentBlock 1 (-r))
       amplitude + (starRingEnd ℂ) amplitude
 
+/-- Normalize the difference of two source insertions without losing the conjugate Ψ
+word: one disorder factor goes on the measured vertex and one square root on each
+single propagator. This is exact before taking any limits. -/
+theorem gaussianCrossedTraceKernel_weighted_source_sub {R : Type*} [Neg R] (d : GaussianCrossedDiagram)
+    (G A X Y Z : R → Matrix ι ι ℂ) (r : R) (W : ℝ) (hW : 0 ≤ W) :
+    (W : ℂ)^2 * (gaussianCrossedTraceKernel d G A ![X,Y] r -
+        gaussianCrossedTraceKernel d G A ![X,Z] r) =
+      gaussianCrossedTraceKernel d (fun x => ((√W : ℝ) : ℂ) • G x)
+        (fun x => ((√W : ℝ) : ℂ) • A x)
+        ![(fun x => (W : ℂ) • X x), (fun x => Y x - Z x)] r := by
+  have hs : ((√W : ℝ) : ℂ)^2 = (W : ℂ) := by exact_mod_cast Real.sq_sqrt hW
+  rw [← hs]
+  cases d <;> simp only [gaussianCrossedTraceKernel, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.mul_sub, Matrix.sub_mul, Matrix.trace_sub, smul_mul_assoc, mul_smul_comm, Matrix.trace_smul,
+    smul_smul, smul_eq_mul, map_mul, map_sub, map_pow, Complex.conj_ofReal] <;> ring
+
 /-- Ordered trace around four impurity positions, before any identification of positions.
 The two current blocks each include one retarded and one advanced leg in Eq. (14);
 the extra propagators come from the placement of the four impurities. In the Ψ case the
