@@ -1,4 +1,4 @@
-"""Regression checks for source-graph import-footprint accounting."""
+"""Regression checks for source imports and dependency-footprint accounting."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from architecture_audit_common import check_direct_import_hygiene, lean_imports, numbered_imports
-from check_source_contracts import check_forbidden_import_prefixes, validate_spec
+from check_source_contracts import check_import_contracts, validate_spec
 from export_module_import_graph import project_import_footprint
 
 
@@ -133,19 +133,49 @@ class ImportHeaderTests(unittest.TestCase):
         self.assertIn("unsupported Lean import syntax", diagnostics[3])
 
 
-class ImportPrefixContractTests(unittest.TestCase):
+class ImportContractTests(unittest.TestCase):
+    def check_contracts(self, spec, imports=None):
+        errors = []
+        validate_spec(errors, spec)
+        self.assertEqual(errors, [])
+        with TemporaryDirectory() as tmp, patch("check_source_contracts.ROOT", Path(tmp)):
+            if imports is not None:
+                (Path(tmp) / "Example.lean").write_text(
+                    "".join(f"import {name}\n" for name in imports), encoding="utf-8"
+                )
+            check_import_contracts(errors, spec)
+        return errors
+
+    def test_shared_owner_then_distinct_import_policies(self):
+        path = "Example.lean"
+        entries = [
+            ("requiredImports", "required", "modules", ["L.A", "L.B"]),
+            ("exactImports", "exact", "modules", ["L.A", "L.B"]),
+            ("forbiddenImports", "forbidden", "modules", ["L.A"]),
+            ("forbiddenImportPrefixes", "prefix", "prefixes", ["L.C"]),
+        ]
+        spec = {category: [{"id": name, "path": path, key: modules}]
+                for category, name, key, modules in entries}
+        self.assertEqual(self.check_contracts(spec), [
+            f"source contract `{name}` missing import owner: {path}" for _, name, _, _ in entries
+        ])
+        self.assertEqual(self.check_contracts(spec, ["L.A", "L.A", "L.C.X"]), [
+            "source contract `required`: Example.lean must import `L.B`",
+            "source contract `exact`: Example.lean is missing `L.B`",
+            "source contract `exact`: Example.lean imports unexpected `L.C.X`",
+            "source contract `exact`: Example.lean imports `L.A` 2 times",
+            "source contract `forbidden`: Example.lean must not import `L.A`",
+            "source contract `prefix`: Example.lean must not import `L.C.X` from forbidden prefix `L.C`",
+        ])
+
     def test_allowance_applies_only_inside_the_explicit_descendant(self):
         prefix = "LeanCondensedMatter.Models.MassiveDirac"
         contract = {"id": "modelOnly", "path": "Example.lean", "prefixes": [prefix],
                     "exceptPrefixes": [prefix + ".Model"]}
         spec = {"forbiddenImportPrefixes": [contract]}
-        errors = []
-        validate_spec(errors, spec)
-        self.assertEqual(errors, [])
         imports = [prefix + suffix for suffix in ["", ".Model", ".Model.Hamiltonian",
             ".Models", ".Vertex", "Extra.Model"]]
-        with patch("check_source_contracts.imports_for_contract", return_value=imports):
-            check_forbidden_import_prefixes(errors, spec)
+        errors = self.check_contracts(spec, imports)
         self.assertEqual(len(errors), 3)
         for name in [prefix, prefix + ".Models", prefix + ".Vertex"]:
             self.assertTrue(any(f"must not import `{name}`" in error for error in errors))

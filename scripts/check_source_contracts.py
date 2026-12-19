@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter
+from collections.abc import Iterator
 
 from architecture_audit_common import (
     finish_audit,
@@ -106,81 +107,55 @@ def check_required_files(errors: list[str], raw: dict[str, object]) -> None:
                 errors.append(f"source contract `{contract_id}` missing file: {relative}")
 
 
-def imports_for_contract(errors: list[str], contract_id: str, relative: str) -> tuple[str, ...] | None:
-    path = ROOT / relative
-    if not path.is_file():
-        errors.append(f"source contract `{contract_id}` missing import owner: {relative}")
-        return None
-    return lean_imports(path)
+def required_import_violations(contract: dict, imports: tuple[str, ...]) -> Iterator[str]:
+    imported = set(imports)
+    for module in contract["modules"]:
+        if module not in imported:
+            yield f"must import `{module}`"
 
 
-def check_required_imports(errors: list[str], raw: dict[str, object]) -> None:
-    for contract in raw.get("requiredImports", []):
-        contract_id = contract["id"]
-        relative = contract["path"]
-        imports = imports_for_contract(errors, contract_id, relative)
-        if imports is None:
+def exact_import_violations(contract: dict, imports: tuple[str, ...]) -> Iterator[str]:
+    expected, actual = set(contract["modules"]), set(imports)
+    for module in sorted(expected - actual):
+        yield f"is missing `{module}`"
+    for module in sorted(actual - expected):
+        yield f"imports unexpected `{module}`"
+    for module, count in sorted(Counter(imports).items()):
+        if count > 1:
+            yield f"imports `{module}` {count} times"
+
+
+def forbidden_import_violations(contract: dict, imports: tuple[str, ...]) -> Iterator[str]:
+    for module in contract["modules"]:
+        if module in imports:
+            yield f"must not import `{module}`"
+
+
+def forbidden_prefix_violations(contract: dict, imports: tuple[str, ...]) -> Iterator[str]:
+    for imported in imports:
+        if any(module_matches_prefix(imported, prefix) for prefix in contract.get("exceptPrefixes", [])):
             continue
-        imported_set = set(imports)
-        for module in contract["modules"]:
-            if module not in imported_set:
-                errors.append(
-                    f"source contract `{contract_id}`: {relative} must import `{module}`"
-                )
+        for prefix in contract["prefixes"]:
+            if module_matches_prefix(imported, prefix):
+                yield f"must not import `{imported}` from forbidden prefix `{prefix}`"
 
 
-def check_exact_imports(errors: list[str], raw: dict[str, object]) -> None:
-    for contract in raw.get("exactImports", []):
-        contract_id = contract["id"]
-        relative = contract["path"]
-        imports = imports_for_contract(errors, contract_id, relative)
-        if imports is None:
-            continue
-        expected = set(contract["modules"])
-        actual = set(imports)
-        counts = Counter(imports)
-        for module in sorted(expected - actual):
-            errors.append(f"source contract `{contract_id}`: {relative} is missing `{module}`")
-        for module in sorted(actual - expected):
-            errors.append(f"source contract `{contract_id}`: {relative} imports unexpected `{module}`")
-        for module, count in sorted(counts.items()):
-            if count > 1:
-                errors.append(
-                    f"source contract `{contract_id}`: {relative} imports `{module}` {count} times"
-                )
-
-
-def check_forbidden_imports(errors: list[str], raw: dict[str, object]) -> None:
-    for contract in raw.get("forbiddenImports", []):
-        contract_id = contract["id"]
-        relative = contract["path"]
-        imports = imports_for_contract(errors, contract_id, relative)
-        if imports is None:
-            continue
-        for module in contract["modules"]:
-            if module in imports:
-                errors.append(
-                    f"source contract `{contract_id}`: {relative} must not import `{module}`"
-                )
-
-
-def check_forbidden_import_prefixes(errors: list[str], raw: dict[str, object]) -> None:
-    for contract in raw.get("forbiddenImportPrefixes", []):
-        contract_id = contract["id"]
-        relative = contract["path"]
-        imports = imports_for_contract(errors, contract_id, relative)
-        if imports is None:
-            continue
-        for imported in imports:
-            if any(module_matches_prefix(imported, prefix)
-                   for prefix in contract.get("exceptPrefixes", [])):
+def check_import_contracts(errors: list[str], raw: dict[str, object]) -> None:
+    for category, violations in (
+        ("requiredImports", required_import_violations),
+        ("exactImports", exact_import_violations),
+        ("forbiddenImports", forbidden_import_violations),
+        ("forbiddenImportPrefixes", forbidden_prefix_violations),
+    ):
+        for contract in raw.get(category, []):
+            label = f"source contract `{contract['id']}`"
+            relative = contract["path"]
+            path = ROOT / relative
+            if not path.is_file():
+                errors.append(f"{label} missing import owner: {relative}")
                 continue
-            for prefix in contract["prefixes"]:
-                if module_matches_prefix(imported, prefix):
-                    errors.append(
-                        f"source contract `{contract_id}`: {relative} must not import `{imported}` "
-                        f"from forbidden prefix `{prefix}`"
-                    )
+            errors.extend(f"{label}: {relative} {message}"
+                          for message in violations(contract, lean_imports(path)))
 
 
 def main() -> int:
@@ -193,10 +168,7 @@ def main() -> int:
         validate_spec(errors, raw)
         if not errors:
             check_required_files(errors, raw)
-            check_required_imports(errors, raw)
-            check_exact_imports(errors, raw)
-            check_forbidden_imports(errors, raw)
-            check_forbidden_import_prefixes(errors, raw)
+            check_import_contracts(errors, raw)
 
     return finish_audit(
         errors,
