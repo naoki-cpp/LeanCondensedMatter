@@ -49,8 +49,12 @@ private theorem quarticFourierCrossing_sub_endpoints
     (multiplier X) (multiplier R) (multiplier Y) (multiplier A)
     hXX hYY (star_multiplier R) (· - ·) (fun s t => (neg_sub s t).symm)
     (kernel R) (kernel A) J (siteMatrixBlock_multiplier R) (siteMatrixBlock_multiplier A)
-    (fun s t => by simpa only [map_mul] using siteMatrixBlock_multiplier (A * X * R) s t)
-    (fun s t => by simpa only [map_mul] using siteMatrixBlock_multiplier (R * Y * A) s t)
+    (fun s t => by
+      change _ = kernel (A * X * R) (s - t)
+      simpa only [map_mul] using siteMatrixBlock_multiplier (A * X * R) s t)
+    (fun s t => by
+      change _ = kernel (R * Y * A) (s - t)
+      simpa only [map_mul] using siteMatrixBlock_multiplier (R * Y * A) s t)
   exact sub_eq_iff_eq_add'.mpr h
 
 /-- Per-area opposite-site fourth-order contraction with the two endpoint words
