@@ -124,8 +124,12 @@ class CatalogTests(unittest.TestCase):
             destination = Path(directory)
             export_explorer_data(rows, destination, source_commit="a" * 40)
             summary_path = destination / "module-summary.json"
-            original = summary_path.read_bytes()
-            summary = json.loads(original)
+            all_bytes = {path.relative_to(destination): path.read_bytes()
+                         for path in destination.rglob("*.json")}
+            for path, data in all_bytes.items():
+                if path.parent != Path("."):
+                    self.assertEqual(path.stem, sha256(data).hexdigest())
+            summary = json.loads(all_bytes[Path("module-summary.json")])
             self.assertEqual(summary["sourceCommit"], "a" * 40)
             rebuilt = {}
             for group in summary["groups"]:
@@ -155,7 +159,8 @@ class CatalogTests(unittest.TestCase):
                 self.assertEqual(rebuilt[row["name"]][1:],
                                  (row["statement"], row.get("structuredStatement")))
             export_explorer_data(list(reversed(rows)), destination, source_commit="a" * 40)
-            self.assertEqual(summary_path.read_bytes(), original)
+            self.assertEqual({path.relative_to(destination): path.read_bytes()
+                              for path in destination.rglob("*.json")}, all_bytes)
             export_explorer_data(rows, destination, source_commit="b" * 40)
             self.assertEqual(json.loads(summary_path.read_bytes()), dict(summary, sourceCommit="b" * 40))
             with self.assertRaisesRegex(ValueError, "source commit"):
