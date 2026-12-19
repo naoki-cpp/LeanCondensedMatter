@@ -419,8 +419,9 @@ imports BornDysonLoop directly.
 ## Concrete models
 
 The `Models.RashbaExchange` family owns its clean Rashba-exchange Hamiltonian and spectral
-identities in `Model`, `Model/Spectral`, and `Model/Interband`. The finite-response bundle
-and momentum disk live in `Current`, using `Transport.Core.FiniteResponseParameters`. The clean bounded Hamiltonian and velocity are defined in `Operator`; their band-projector
+identities in `Model`, `Model/Spectral`, and `Model/Interband`. `Current` extends the common
+`Transport.Core.FiniteResponseParameters` bundle; `Response` integrates both point kernels over
+the same finite momentum disk. The clean bounded Hamiltonian and velocity are defined in `Operator`; their band-projector
 spectral identities are in `Model/OperatorSpectral`. The signed charge and bounded current
 vertices, including ordered projector-current traces, live in `Current`; retarded/advanced
 resolvents are in `Green`. Berry/force-matrix bridges and finite Bastin/Středa response stay
