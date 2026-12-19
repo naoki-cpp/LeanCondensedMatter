@@ -925,6 +925,33 @@ private theorem momentumSpinorPart_norm_le (v p θ P : ℝ) (hp : p ∈ Set.Icc 
   · exact hb _ (Real.abs_cos_le_one _)
   · exact hb _ (Real.abs_sin_le_one _)
 
+private theorem norm_greenEntry_le_retarded_shell
+    (s : SpectralSide) (v m E η W hbar P p θ : ℝ) (i j : Fin 2) (hη : η ≠ 0)
+    (hp : p ∈ Set.Icc 0 P) :
+    ‖finiteCutoffContinuumBornDysonGreenMatrix s v m (p * Real.cos θ) (p * Real.sin θ)
+      E η W hbar P i j‖ ≤
+      (‖finiteCutoffBornDysonZeroMomentumNumerator s v m E η W hbar P‖ +
+        |v| * P * (‖sigmaX‖ + ‖sigmaY‖)) /
+      ‖finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P‖ := by
+  let D := fun side => finiteCutoffContinuumBornDysonDenominator side v m p 0 E η W hbar P
+  have hd : ‖D s‖ = ‖D .retarded‖ := by
+    cases s with
+    | retarded => rfl
+    | advanced =>
+      have h : star (D .retarded) = D .advanced :=
+        star_finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P hη
+      rw [← h, norm_star]
+  let G := finiteCutoffContinuumBornDysonGreenMatrix s v m (p * Real.cos θ) (p * Real.sin θ) E η W hbar P
+  let N := finiteCutoffBornDysonZeroMomentumNumerator s v m E η W hbar P
+  change ‖G i j‖ ≤ (‖N‖ + _) / ‖D .retarded‖
+  apply (Matrix.norm_apply_le_linfty_opNorm G i j).trans
+  have hG : G = (D s)⁻¹ • (N + momentumSpinorPart v p θ) :=
+    greenMatrix_eq_split_numerator s v m E η W hbar P p θ
+  rw [hG, norm_smul, norm_inv, hd, div_eq_inv_mul]
+  exact mul_le_mul_of_nonneg_left
+    ((norm_add_le _ _).trans (add_le_add le_rfl (momentumSpinorPart_norm_le v p θ P hp)))
+    (inv_nonneg.mpr (norm_nonneg _))
+
 /-- At fixed metallic momentum cutoff, the disorder-square-root-normalized *single*
 Born-Dyson propagator vanishes uniformly over all Fourier displacements, on either
 spectral side. The external width tends to zero first. The proof uses the finite
@@ -946,9 +973,11 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
   have heq (q : ℝ × ℝ) (p : ℝ) : finiteCutoffContinuumBornDysonDenominator .retarded
       v m p 0 E q.2 q.1 hbar P = D q p := by simp [finiteCutoffContinuumBornDysonDenominator, D, z]
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l := Filter.tendsto_fst.mono_left Filter.curry_le_prod
-  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 :=
-    eventually_curry_iff.mpr (self_mem_nhdsWithin.mono fun W hW => self_mem_nhdsWithin.mono
-      fun η hη => ⟨hW, hη⟩)
+  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
+    rw [eventually_curry_iff]
+    filter_upwards [self_mem_nhdsWithin] with W hW
+    filter_upwards [self_mem_nhdsWithin] with η hη
+    exact ⟨hW, hη⟩
   have hne : ∀ᶠ q in l.curry l, ∀ p, D q p ≠ 0 := by
     filter_upwards [hpos] with q hq p
     rw [← heq]
@@ -980,17 +1009,8 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
   rw [dist_comm, dist_zero_right, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]
   have hd : Continuous (D q) := by unfold D; fun_prop
   have henv (p : ℝ) (hp : p ∈ Set.Icc 0 P) (θ : ℝ) : ‖G q p θ i j‖ ≤ C q / ‖D q p‖ := by
-    have hnorm : ‖finiteCutoffContinuumBornDysonDenominator s v m p 0 E q.2 q.1 hbar P‖ = ‖D q p‖ := by
-      cases s with
-      | retarded => rw [heq]
-      | advanced =>
-        rw [← star_finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P hq.2.ne',
-          norm_star, heq]
-    exact (Matrix.norm_apply_le_linfty_opNorm _ i j).trans (by
-      dsimp only [G]
-      rw [greenMatrix_eq_split_numerator, norm_smul, norm_inv, hnorm, div_eq_inv_mul]
-      apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr (norm_nonneg _))
-      exact (norm_add_le _ _).trans (add_le_add_left (momentumSpinorPart_norm_le v p θ P hp) _))
+    rw [← heq]
+    exact norm_greenEntry_le_retarded_shell s v m E q.2 q.1 hbar P p θ i j hq.2.ne' hp
   have hint : IntervalIntegrable (fun p => p * (C q / ‖D q p‖)) volume 0 P :=
     (continuous_id.mul (continuous_const.div hd.norm (fun p => norm_ne_zero_iff.mpr (hn p)))).intervalIntegrable _ _
   have hf := norm_finiteCutoffMomentumPolarInverseFourier_le_radialIntegral hbar P

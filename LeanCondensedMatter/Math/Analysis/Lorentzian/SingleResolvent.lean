@@ -95,7 +95,7 @@ private theorem radialSingleResolvent_bound
     integral_id] at hint
   have he : b * ((2 * v ^ 2 * δ)⁻¹ * Real.pi) = t * (Real.pi / (2 * v ^ 2)) := by
     dsimp [b, δ]
-    field_simp <;> ring
+    field_simp
   rw [he] at haux
   dsimp only [a, c, δ] at hint
   simp only [zero_pow (by norm_num : 2 ≠ 0), sub_zero] at hint
