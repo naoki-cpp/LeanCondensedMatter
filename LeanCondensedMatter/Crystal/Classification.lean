@@ -181,9 +181,11 @@ private theorem pow_eq_one_iff_toMatrix_pow_eq_one
       (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap) ^ n = 1 := by
   let φ : G →* Matrix ι ι ℝ :=
     (LinearMap.toMatrixAlgEquiv b : Module.End ℝ V →* Matrix ι ι ℝ).comp
-      ⟨fun a => (a : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap, rfl, fun _ _ => rfl⟩
+      { toFun := fun a : G => (a : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap
+        map_one' := rfl, map_mul' := fun _ _ => rfl }
   have hφ : Function.Injective φ := fun _ _ he => Subtype.ext <|
     LinearIsometryEquiv.ext (LinearMap.congr_fun ((LinearMap.toMatrixAlgEquiv b).injective he))
+  change g ^ n = 1 ↔ φ g ^ n = 1
   rw [← map_eq_one_iff φ hφ, map_pow]
 
 /-- For a rank-two periodic crystal, every orientation-preserving point-group element
