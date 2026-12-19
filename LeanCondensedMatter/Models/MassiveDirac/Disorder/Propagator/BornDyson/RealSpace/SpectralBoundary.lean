@@ -305,7 +305,8 @@ private theorem continuous_radialShellDifference (v p₀ : ℝ) (hv : v ≠ 0) (
     Continuous (fun z : ℝ × ℝ => radialShellDifference v p₀ dF z.1 z.2) := by
   have hc : Continuous (fun z : (ℝ × ℝ) × ℝ =>
       dF (z.1.1, p₀ + z.2 * (z.1.2 - p₀))) := hdF.comp (by fun_prop)
-  have hn := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hc 0 1
+  have hn := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+    (f := fun z : ℝ × ℝ => fun t : ℝ => dF (z.1, p₀ + t * (z.2 - p₀))) hc 0 1
   have hd : Continuous (fun z : ℝ × ℝ => ((v ^ 2 * (|z.2| + p₀) : ℝ) : ℂ)) := by fun_prop
   exact hn.div hd (fun z => Complex.ofReal_ne_zero.mpr (mul_ne_zero (pow_ne_zero _ hv)
     (add_pos_of_nonneg_of_pos (abs_nonneg _) hp₀).ne'))
@@ -338,22 +339,17 @@ private theorem radialShellDifference_eq (v a p₀ : ℝ) (hv : v ≠ 0) (hp₀ 
   rw [radialShellDifference, abs_of_nonneg hp, hpoly, mul_assoc, mul_div_cancel₀ _ (Complex.ofReal_ne_zero.mpr hg)]
   exact (eq_add_of_sub_eq h.symm).trans (add_comm _ _)
 
-/-- The actual fixed-cutoff retarded Fourier moment has a uniform bounded-window
-limit when its numerator and momentum derivative are jointly continuous. -/
-private theorem exists_uniform_retarded_radial_moment
-    (v m E hbar P R : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
-    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2)
-    (F dF : ℝ × ℝ → ℂ) (hF : Continuous F) (hdF : Continuous dF)
-    (hdF' : ∀ r p, HasDerivAt (fun t => F (r, t)) (dF (r, p)) p) :
+private theorem retarded_radial_uniform_shell_data (v m E hbar P : ℝ) (hv : v ≠ 0)
+    (hh : hbar ≠ 0) (hP : 0 ≤ P) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
-    ∃ L : ℝ → ℂ, Continuous L ∧
-      TendstoUniformlyOn (fun (q : ℝ × ℝ) r =>
-        ∫ p in (0 : ℝ)..P, (p : ℂ) *
-          (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)⁻¹ * F (r, p))
-        L (l.curry l) (Set.Icc (-R) R) := by
-  intro l
-  let a := E ^ 2 - m ^ 2
-  let z (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P
+    let a := E ^ 2 - m ^ 2
+    let z (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P
+    0 < a ∧ Tendsto z (l.curry l) (nhds (a : ℂ)) ∧
+      (∀ᶠ q in l.curry l, 0 < (z q).im) ∧ Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l ∧
+      (∀ᶠ q in l.curry l, ‖z q - a‖ ≤ 1 * √q.1) ∧
+      (l.curry l).IsBoundedUnder (· ≤ ·) (fun q => q.1 *
+        ∫ p in (0 : ℝ)..P, p / Complex.normSq (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) := by
+  intro l a z
   let D (q : ℝ × ℝ) (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
   have heq (q : ℝ × ℝ) (p : ℝ) : finiteCutoffContinuumBornDysonDenominator .retarded
       v m p 0 E q.2 q.1 hbar P = D q p := by simp [D, z, finiteCutoffContinuumBornDysonDenominator]
@@ -384,6 +380,29 @@ private theorem exists_uniform_retarded_radial_moment
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l := tendsto_fst.mono_left curry_le_prod
   have hc : ∀ᶠ q in l.curry l, ‖z q - a‖ ≤ 1 * √q.1 := by
     simpa only [one_mul] using eventually_pole_drift_le_sqrt v m E hbar P hv hmetal hcut
+  exact ⟨ha, hz, hs, hw, hc, hM⟩
+
+/-- The actual fixed-cutoff retarded Fourier moment has a uniform bounded-window
+limit when its numerator and momentum derivative are jointly continuous. -/
+private theorem exists_uniform_retarded_radial_moment
+    (v m E hbar P R : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2)
+    (F dF : ℝ × ℝ → ℂ) (hF : Continuous F) (hdF : Continuous dF)
+    (hdF' : ∀ r p, HasDerivAt (fun t => F (r, t)) (dF (r, p)) p) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    ∃ L : ℝ → ℂ, Continuous L ∧
+      TendstoUniformlyOn (fun (q : ℝ × ℝ) r =>
+        ∫ p in (0 : ℝ)..P, (p : ℂ) *
+          (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)⁻¹ * F (r, p))
+        L (l.curry l) (Set.Icc (-R) R) := by
+  intro l
+  let a := E ^ 2 - m ^ 2
+  let z (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P
+  let D (q : ℝ × ℝ) (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
+  have heq (q : ℝ × ℝ) (p : ℝ) : finiteCutoffContinuumBornDysonDenominator .retarded
+      v m p 0 E q.2 q.1 hbar P = D q p := by simp [D, z, finiteCutoffContinuumBornDysonDenominator]
+  obtain ⟨ha, hz, hs, hw, hc, hM⟩ :=
+    retarded_radial_uniform_shell_data v m E hbar P hv hh hP hmetal hcut
   let p₀ := √(a / v ^ 2)
   have hp₀ : 0 < p₀ := Real.sqrt_pos.mpr (div_pos ha (sq_pos_of_ne_zero hv))
   have ha₀ : v ^ 2 * p₀ ^ 2 = a := by
@@ -404,7 +423,8 @@ private theorem exists_uniform_retarded_radial_moment
   · have hh : Continuous (fun z : ℝ × ℝ => (z.2 : ℂ) * H z.1 z.2) :=
       (Complex.continuous_ofReal.comp continuous_snd).mul hH
     exact ((hF.comp (continuous_id.prodMk continuous_const)).mul_const _).sub
-      (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hh 0 P)
+      (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+        (f := fun r p => (p : ℂ) * H r p) hh 0 P)
   · rw [Metric.tendstoUniformlyOn_iff] at h ⊢
     intro ε hε
     filter_upwards [h ε hε] with q hq
@@ -456,7 +476,10 @@ private theorem continuous_radial_test_data (hbar : ℝ) :
     have h := ((((hasDerivAt_id' p).div_const hbar).ofReal_comp).const_mul Complex.I).mul
       ((polarFourierFirstCosineAngularKernel_hasDerivAt (p * r / hbar )).scomp p
         (((hasDerivAt_id' p).mul_const r).div_const hbar))
-    simpa only [firstRadialTest, d₁, z, Function.comp_def, id, one_mul, one_div, Complex.real_smul] using h
+    convert h using 1
+    · rfl
+    · dsimp only [d₁, z, Complex.real_smul, one_mul, one_div]
+      ring
 
 private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar P R : ℝ)
     (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)

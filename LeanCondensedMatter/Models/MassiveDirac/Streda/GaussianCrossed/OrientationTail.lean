@@ -432,7 +432,15 @@ open scoped ComplexConjugate
 
 private theorem norm_spin_rotation (θ : ℝ) : ‖InternalSpace.inPlaneSpinRotation θ‖ = 1 := by
   rw [InternalSpace.inPlaneSpinRotation, Matrix.linfty_opNorm_diagonal]
-  simp [Pi.norm_def, Fin.sup_univ_two, Complex.norm_exp]
+  let w : Fin 2 → ℂ := ![1, Complex.exp ((θ : ℂ) * Complex.I)]
+  change ‖w‖ = 1
+  have hw (i : Fin 2) : ‖w i‖ = 1 := by
+    fin_cases i <;> simp [w, Complex.norm_exp]
+  have h : (fun i => ‖w i‖₊) = fun _ => (1 : ℝ≥0) := by
+    funext i
+    exact NNReal.eq (hw i)
+  rw [Pi.norm_def, h]
+  simp
 
 private theorem crossed_cartesian_eq_polar (x : Fin 2 → ℝ) :
     let z := Complex.measurableEquivPi.symm x
@@ -554,10 +562,11 @@ theorem tendsto_integral_disk_weightedBornDysonCrossed_ordered
   have hcompact := crossed_isCompact_disk R
   letI : IsFiniteMeasure μ := ⟨by rw [Measure.restrict_apply_univ]; exact hcompact.measure_lt_top⟩
   have hG (s : SpectralSide) (x : Fin 2 → ℝ) : Tendsto (fun q => G q s x) (l.curry l) (nhds (C s x)) := by
-    convert tendsto_finiteCutoffBornDysonRealSpaceGreenMatrix_polarPoint2D_ordered
+    apply (tendsto_finiteCutoffBornDysonRealSpaceGreenMatrix_polarPoint2D_ordered
       s v m E ℏ P ‖Complex.measurableEquivPi.symm x‖ (Complex.measurableEquivPi.symm x).arg
-      hv hh hP hmetal hcut using 1
-    rw [← crossed_cartesian_eq_polar x]
+      hv hh hP hmetal hcut).congr
+    intro q
+    exact congrArg (G q s) (crossed_cartesian_eq_polar x).symm
   have hJ (i : Fin 2) (x : Fin 2 → ℝ) : Tendsto (fun q => J q i x) (l.curry l) (nhds (K i x)) :=
     tendsto_weightedFullCurrent_onShell side i v m E ℏ P x hv hh hP hmetal hcut
   obtain ⟨B, hB⟩ := (bounded_finiteCutoffBornDysonRadialGreen_ordered v m E ℏ P R hv hh hP hmetal hcut).1
@@ -570,7 +579,13 @@ theorem tendsto_integral_disk_weightedBornDysonCrossed_ordered
       simpa [z, Metric.mem_closedBall, dist_zero_right] using hy
     have hr : ‖z‖ ∈ Set.Icc (-R) R := ⟨(neg_nonpos.mpr hR).trans (norm_nonneg _), hρ⟩
     change ‖finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P x‖ ≤ _
-    rw [crossed_cartesian_eq_polar x, finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radial_spinRotation]
+    have hpol : G q s x = InternalSpace.inPlaneSpinRotation z.arg *
+        finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P ‖z‖ *
+        InternalSpace.inPlaneSpinRotation (-z.arg) :=
+      (congrArg (G q s) (crossed_cartesian_eq_polar x)).trans
+        (finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radial_spinRotation
+          s v m E q.2 q.1 ℏ P ‖z‖ z.arg)
+    rw [show finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P x = _ from hpol]
     refine (norm_mul_le _ _).trans ((mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _)).trans ?_)
     rw [norm_spin_rotation, norm_spin_rotation, one_mul, mul_one]
     exact (hq s ‖z‖ hr).trans (le_max_right _ _)
@@ -640,6 +655,34 @@ theorem tendsto_integral_disk_weightedBornDysonCrossed_ordered
     have h := ht.continuousAt.tendsto.comp
       ((((hJ 0 x).mul (hG .retarded (-x))).mul (hG .retarded x)).mul (hJ 1 (-x)))
     exact h.add (Complex.continuous_conj.continuousAt.tendsto.comp h)
+
+/-- The same disk limit with the two disorder lines written as an external
+factor. In particular `side = ![.advanced, .retarded]` retains the mixed source
+order without replacing it by the same-side approximation. -/
+theorem tendsto_integral_disk_fullBornDysonCrossed_ordered
+    (d : GaussianCrossedDiagram) (side : Fin 2 → SpectralSide) (v m E ℏ P R : ℝ)
+    (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hR : 0 ≤ R)
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    let G (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
+    let J (q : ℝ × ℝ) i := bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P
+    let C s := bornDysonCleanFourierGreen s v m E ℏ P
+    let K := bornDysonOnShellFourierCurrent v m E ℏ
+    Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) ^ 2 * (∫ x in momentumDisk R,
+      gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q) x)) (l.curry l)
+      (nhds (∫ x in momentumDisk R, gaussianCrossedTraceKernel d (C .retarded) (C .advanced) K x)) := by
+  intro l G J C K
+  apply (tendsto_integral_disk_weightedBornDysonCrossed_ordered d side v m E ℏ P R hv hh hP hR hmetal hcut).congr
+  intro q
+  rw [← integral_const_mul]
+  apply integral_congr_ae
+  apply Eventually.of_forall
+  intro x
+  change gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced)
+    (fun i r => (q.1 : ℂ) • J q i r) x =
+      (q.1 : ℂ) ^ 2 * gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q) x
+  cases d <;> simp only [gaussianCrossedTraceKernel, smul_mul_assoc, mul_smul_comm, smul_smul, Matrix.trace_smul,
+    smul_eq_mul, map_mul, Complex.conj_ofReal, mul_add] <;> ring
 
 end QuantumTheory.Models.MassiveDirac
 
