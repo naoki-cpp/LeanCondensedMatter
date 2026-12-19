@@ -1231,7 +1231,6 @@ theorem eventually_uniformly_bounded_subshell_fourier_current
     let D := finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P
     have hDr : D.re = (z q).re - v^2 * p^2 := by
       dsimp [D, finiteCutoffContinuumBornDysonDenominator, z]
-      push_cast
       simp
     have hp2 : v^2 * p^2 ≤ v^2 * a^2 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hp.1 hp.2 2) (sq_nonneg _)
     have hDr' : δ ≤ D.re := by rw [hDr]; change v^2 * a^2 + δ < (z q).re at hq; linarith
