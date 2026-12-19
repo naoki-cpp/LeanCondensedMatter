@@ -31,6 +31,15 @@ def multiplier : (K → Matrix ι ι ℂ) →ₐ[ℂ]
     { Matrix.blockDiagonalRingHom ι K ℂ with
       commutes' := fun z => by simp [Algebra.algebraMap_eq_smul_one] }
 
+/-- The adjoint of a finite Fourier multiplier is the multiplier of the pointwise adjoint symbol. -/
+theorem star_multiplier (B : K → Matrix ι ι ℂ) :
+    star (multiplier B) = multiplier (fun k => (B k).conjTranspose) := by
+  change star (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι × K) (Matrix.blockDiagonal B)) =
+    Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι × K) _
+  rw [← map_star]
+  exact congrArg (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι × K))
+    (Matrix.blockDiagonal_conjTranspose B)
+
 /-- Resolvent of the full translation-invariant Hamiltonian at a common regular
 spectral parameter. A singular block cannot be substituted into this identity. -/
 theorem resolvent_multiplier (H : K → Matrix ι ι ℂ) (z : ℂ)
@@ -152,10 +161,31 @@ theorem fourSiteTrace_multipliers (B C D E : K → Matrix ι ι ℂ) (a b c d : 
     (embedding (K := K) (ι := ι)) (fun s => (embedding s).adjoint)
     (multiplier B) (multiplier C) (multiplier D) (multiplier E) a b c d
 
-private theorem sum_displacements {S : Type*} [Fintype S] [AddCommGroup S] (f : S → ℂ) :
-    (∑ a, ∑ b, f (a - b)) = Fintype.card S * ∑ s, f s := by
-  simp_rw [show ∀ a, (∑ b, f (a - b)) = ∑ s, f s from fun a => (Equiv.subLeft a).sum_comp f]
+private theorem sum_bijective_rows {S : Type*} [Fintype S] (sep : S → S → S)
+    (hsep : ∀ x, Function.Bijective (sep x)) (f : S → ℂ) :
+    (∑ a, ∑ b, f (sep a b)) = (Fintype.card S : ℂ) * ∑ s, f s := by
+  simp_rw [show ∀ a, (∑ b, f (sep a b)) = ∑ s, f s from fun a =>
+    (Equiv.ofBijective (sep a) (hsep a)).sum_comp f]
   simp
+
+/-- The white-noise weight `g/a` per orthonormal site of cell area `a`, trace per area
+`1/(N a)`, and four physical Fourier blocks each scaled by `a` give exactly
+`g² · a` after the `N` translations of each separation are counted. This is a
+finite normalization identity, not a continuum or cell-size limit. -/
+theorem whiteNoise_crossed_tracePerArea
+    {S : Type*} [Fintype S] [Nonempty S] (sep : S → S → S)
+    (hsep : ∀ x, Function.Bijective (sep x))
+    (g a : ℝ) (ha : a ≠ 0) (K : S → ℂ) :
+    ((g / a : ℝ) : ℂ)^2 / (((Fintype.card S : ℝ) * a : ℝ) : ℂ) *
+        (∑ x, ∑ y, (a : ℂ)^4 * K (sep x y)) =
+      (g : ℂ)^2 * ∑ r, (a : ℂ) * K r := by
+  classical
+  rw [sum_bijective_rows sep hsep (fun r => (a : ℂ)^4 * K r),
+    ← Finset.mul_sum Finset.univ K ((a : ℂ)^4), ← Finset.mul_sum Finset.univ K (a : ℂ)]
+  push_cast
+  have ha' : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha
+  have hn : (Fintype.card S : ℂ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+  field_simp
 
 /-- The unweighted crossed-site sum of any four momentum symbols. Each displacement
 occurs once for each possible origin; the remaining sum is over actual lattice
@@ -167,8 +197,9 @@ theorem opposite_site_sum (B C D E : K → Matrix ι ι ℂ) :
       (Fintype.card (AddChar K ℂ) : ℂ) * ∑ s : AddChar K ℂ,
         Matrix.trace (kernel B s * kernel C (-s) * kernel D s * kernel E (-s)) := by
   simp only [fourSiteTrace_multipliers]
-  simpa only [neg_sub] using sum_displacements (fun s : AddChar K ℂ =>
-    Matrix.trace (kernel B s * kernel C (-s) * kernel D s * kernel E (-s)))
+  simpa only [neg_sub] using sum_bijective_rows (fun a b : AddChar K ℂ => a - b)
+    (fun a => (Equiv.subLeft a).bijective)
+    (fun s => Matrix.trace (kernel B s * kernel C (-s) * kernel D s * kernel E (-s)))
 
 /-- All five placements of a local scalar impurity in the ordered two-Green trace,
 now with explicit inverse Fourier matrices at every displacement. The measured and

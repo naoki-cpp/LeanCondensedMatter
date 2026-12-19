@@ -206,27 +206,6 @@ theorem finiteSiteCrossing_eq_endpoints_add_massiveDiracCrossed
   simp only [sum_gaussianCrossedDiagram,
     finiteSiteGaussianCrossedTraceKernel_eq_model_add_blockDefect _ v m μ η g hbar pMax]
 
-/-- The white-noise weight `g/a` per orthonormal site of cell area `a`, trace per area
-`1/(N a)`, and four physical Fourier blocks each scaled by `a` give exactly
-`g² · a` after the `N` translations of each separation are counted. This is a
-finite normalization identity, not a continuum or cell-size limit. -/
-theorem finiteSiteCrossed_whiteNoise_tracePerArea
-    {S : Type*} [Fintype S] [Nonempty S] (sep : S → S → S)
-    (hsep : ∀ x, Function.Bijective (sep x))
-    (g a : ℝ) (ha : a ≠ 0) (K : S → ℂ) :
-    ((g / a : ℝ) : ℂ)^2 / (((Fintype.card S : ℝ) * a : ℝ) : ℂ) *
-        (∑ x, ∑ y, (a : ℂ)^4 * K (sep x y)) =
-      (g : ℂ)^2 * ∑ r, (a : ℂ) * K r := by
-  classical
-  have he (x : S) : (∑ y, (a : ℂ)^4 * K (sep x y)) = ∑ r, (a : ℂ)^4 * K r :=
-    (Equiv.ofBijective (sep x) (hsep x)).sum_comp (fun r => (a : ℂ)^4 * K r)
-  simp_rw [he]
-  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Finset.mul_sum, ← Finset.mul_sum]
-  push_cast
-  have ha' : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha
-  have hn : (Fintype.card S : ℂ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
-  field_simp
-
 end
 
 end QuantumTheory.Models.MassiveDirac
