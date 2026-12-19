@@ -47,6 +47,7 @@ theorem center_sub_mul_integral_inv_mul (s t : ℂ) (a b : ℝ) (d f : ℝ → �
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro p _
+  change (t - s) * (f p * ((s - d p)⁻¹ * (t - d p)⁻¹)) = _
   rw [mul_left_comm, center_sub_mul_inv_mul s t (d p) (hs p) (ht p)]
 
 /-- Derivative of the quadratic denominator on a real radial line. -/
