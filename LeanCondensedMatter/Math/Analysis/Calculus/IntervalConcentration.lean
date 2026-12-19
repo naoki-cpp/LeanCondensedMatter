@@ -9,7 +9,8 @@ set_option linter.style.header false
 # Concentration of positive densities on a compact interval
 
 The total mass need only converge; the continuous test function can vary along a
-parameter trajectory. No specific line shape or pole prescription is assumed.
+parameter trajectory. The same proof works over real or complex scalars.
+No specific line shape or pole prescription is assumed.
 -/
 
 namespace intervalIntegral
@@ -21,17 +22,17 @@ open scoped Interval Topology
 extract the value of a jointly continuous test function there. The parameter of the
 test function may run on a different, converging trajectory of the same filter. -/
 theorem tendsto_integral_mul_of_concentration
-    {ι X : Type*} [TopologicalSpace X] (l : Filter ι) (a b x₀ : ℝ) (hab : a ≤ b)
+    {ι X 𝕜 : Type*} [TopologicalSpace X] [RCLike 𝕜] (l : Filter ι) (a b x₀ : ℝ) (hab : a ≤ b)
     (ρ : ι → ℝ → ℝ) (mass : ℝ)
     (hρ : ∀ᶠ q in l, Continuous (ρ q) ∧ ∀ x ∈ Set.Icc a b, 0 ≤ ρ q x)
     (hmass : Tendsto (fun q => ∫ x in a..b, ρ q x) l (nhds mass))
     (hoff : ∀ δ > 0, ∀ ε > 0, ∀ᶠ q in l, ∀ x ∈ Set.Icc a b, δ ≤ dist x x₀ → ρ q x ≤ ε)
     (u : ι → X) (u₀ : X) (hu : Tendsto u l (nhds u₀))
-    (f : X × ℝ → ℂ) (hf : Continuous f) :
-    Tendsto (fun q => ∫ x in a..b, (ρ q x : ℂ) * f (u q, x)) l
-      (nhds ((mass : ℂ) * f (u₀, x₀))) := by
+    (f : X × ℝ → 𝕜) (hf : Continuous f) :
+    Tendsto (fun q => ∫ x in a..b, (ρ q x : 𝕜) * f (u q, x)) l
+      (nhds ((mass : 𝕜) * f (u₀, x₀))) := by
   let F := f (u₀, x₀)
-  let e (q : ι) (x : ℝ) := (ρ q x : ℂ) * (f (u q, x) - F)
+  let e (q : ι) (x : ℝ) := (ρ q x : 𝕜) * (f (u q, x) - F)
   have hε₀ : Tendsto (fun q => ∫ x in a..b, e q x) l (nhds 0) := by
     rw [Metric.tendsto_nhds]
     intro ε hε
@@ -65,7 +66,7 @@ theorem tendsto_integral_mul_of_concentration
       have hx' : x ∈ Set.Icc a b := ⟨hx.1.le,hx.2⟩
       have hρx := hq.2 x hx'
       have he : ‖e q x‖ = ρ q x * g (u q,x) := by
-        simp only [e, g, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hρx]
+        simp only [e, g, norm_mul, RCLike.norm_ofReal, abs_of_nonneg hρx]
       rw [he]
       by_cases hnear : dist x x₀ < δ
       · exact (mul_le_mul_of_nonneg_left (hUS hUq (hδS hnear)).le hρx).trans
@@ -86,18 +87,18 @@ theorem tendsto_integral_mul_of_concentration
         dsimp only [τ]
         rw [← div_div, div_mul_cancel₀ _ hD.ne']
       _ < ε := by linarith
-  have htarget := hε₀.add ((Complex.continuous_ofReal.tendsto mass).comp hmass |>.mul_const F)
+  have htarget := hε₀.add ((RCLike.continuous_ofReal.tendsto mass).comp hmass |>.mul_const F)
   simp only [Function.comp_def, zero_add] at htarget
   apply htarget.congr'
   filter_upwards [hρ] with q hq
-  have h1 : Continuous fun x : ℝ => (ρ q x : ℂ) := Complex.continuous_ofReal.comp hq.1
+  have h1 : Continuous fun x : ℝ => (ρ q x : 𝕜) := RCLike.continuous_ofReal.comp hq.1
   have h2 : Continuous fun x : ℝ => f (u q,x) := by fun_prop
   simp only [e, mul_sub]
-  have hi1 : IntervalIntegrable (fun x => (ρ q x : ℂ) * f (u q,x)) volume a b :=
+  have hi1 : IntervalIntegrable (fun x => (ρ q x : 𝕜) * f (u q,x)) volume a b :=
     (h1.mul h2).intervalIntegrable a b
-  have hi2 : IntervalIntegrable (fun x => (ρ q x : ℂ) * F) volume a b :=
+  have hi2 : IntervalIntegrable (fun x => (ρ q x : 𝕜) * F) volume a b :=
     (h1.mul_const F).intervalIntegrable a b
   rw [intervalIntegral.integral_sub hi1 hi2, intervalIntegral.integral_mul_const,
-    intervalIntegral.integral_ofReal, sub_add_cancel]
+    RCLike.intervalIntegral_ofReal, sub_add_cancel]
 
 end intervalIntegral

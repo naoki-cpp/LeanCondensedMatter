@@ -97,19 +97,12 @@ theorem tendsto_integral_width_mul_inv_sq_mul_zero
       (η : ℂ) * (((x : ℂ) + ((s * η : ℝ) : ℂ) * Complex.I)⁻¹) ^ 2 * factor (x, η))
       (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
   rcases hrectangle with ⟨ηMax, hηMax, hfactor⟩
-  let err : ℝ × ℝ → ℂ := fun p => (‖factor p - factor (0, 0)‖ : ℂ)
-  have herr : ContinuousOn err (Set.Icc (-radius) radius ×ˢ Set.Icc (0 : ℝ) ηMax) :=
-    Complex.continuous_ofReal.comp_continuousOn (hfactor.sub continuousOn_const).norm
-  have hmajor := tendsto_integral_spectralKernel_mul err radius hradius ⟨ηMax, hηMax, herr⟩
-  have herr0 : err (0, 0) = 0 := by simp [err]
-  rw [herr0, smul_zero] at hmajor
-  have hreal := Complex.continuous_re.continuousAt.tendsto.comp hmajor
   have hbound : Tendsto (fun η : ℝ => ∫ x in -radius..radius,
       spectralKernel x η * ‖factor (x, η) - factor (0, 0)‖)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
-    simp only [Function.comp_def, Complex.zero_re] at hreal
-    simpa only [err, ← Complex.ofReal_mul, intervalIntegral.integral_ofReal, Complex.ofReal_re]
-      using hreal
+    have h := tendsto_integral_spectralKernel_mul_rclike (fun p => ‖factor p - factor (0, 0)‖)
+      radius hradius ⟨ηMax, hηMax, (hfactor.sub continuousOn_const).norm⟩
+    simpa only [RCLike.ofReal_real_eq_id, id_eq, sub_self, norm_zero, smul_zero] using h
   have herror : Tendsto (fun η : ℝ => (∫ x in -radius..radius,
       doublePole s x η * factor (x, η)) -
         (∫ x in -radius..radius, doublePole s x η) * factor (0, 0))
