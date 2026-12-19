@@ -1,13 +1,11 @@
 import LeanCondensedMatter.Models.Weyl.Node
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
-import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Transport.Resolvent.Basic
 import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 import LeanCondensedMatter.Transport.Streda.TraceKernel
 import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Normed.Ring.Units
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 
@@ -71,28 +69,23 @@ def currentOperator (i : PauliAxis) : Op :=
 def green (s : SpectralSide) (q : ℝ × ℝ × ℝ) : Op :=
   spectralResolvent s (p.hamiltonianOperator q) p.chemicalPotential p.broadening
 
-/-- A positive width keeps both Green operators continuous even at the crossing. -/
+/-- At fixed positive width the Green operators are norm-continuous in momentum even at the
+crossing; see [Teschl, Cor. 6.35](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=167)
+for norm-resolvent convergence of bounded self-adjoint operators. -/
 theorem continuous_green (s : SpectralSide) : Continuous (p.green s) := by
   have hH : Continuous p.hamiltonianOperator := by
     unfold hamiltonianOperator
     simp only [Node.hamiltonian, pauliCombination_eq_components,
       Node.coefficients, pauliAxisComponent, map_add, map_smul]
     fun_prop
-  let z := spectralParameter s p.chemicalPotential p.broadening
-  have hz : z.im ≠ 0 := by
-    unfold z
-    rw [spectralParameter_im]
-    exact s.regulator_ne_zero p.broadening_pos.ne'
   refine continuous_iff_continuousAt.mpr fun q => ?_
   have hs : IsSelfAdjoint (p.hamiltonianOperator q) :=
     (pauliCombination_ofReal_isHermitian (p.node.coefficients
       (fun i => p.node.position i + pauliAxisComponent i q.1 q.2.1 q.2.2))).isSelfAdjoint.map
       (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
-  have hu : IsUnit (algebraMap ℂ Op z - p.hamiltonianOperator q) :=
-    spectrum.notMem_iff.mp (not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero _ hs z hz)
-  have hc : Continuous (fun q => algebraMap ℂ Op z - p.hamiltonianOperator q) :=
-    continuous_const.sub hH
-  exact (NormedRing.inverse_continuousAt hu.unit).comp_of_eq hc.continuousAt rfl
+  exact (spectrum.hasFDerivAt_resolvent (spectrum.notMem_iff.mp
+    (spectralParameterOfRegulator_not_mem_spectrum _ hs p.chemicalPotential _
+      (s.regulator_ne_zero p.broadening_pos.ne')))).continuousAt.comp hH.continuousAt
 
 /-- Conventional I weight multiplying −f′ at μ: RA minus the RR/AA half-sum,
 [Bonbien and Manchon, Eq. (6)](https://arxiv.org/pdf/2005.04678#page=2).

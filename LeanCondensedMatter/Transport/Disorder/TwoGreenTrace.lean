@@ -4,7 +4,6 @@ import LeanCondensedMatter.Transport.Disorder.Resolvent
 import LeanCondensedMatter.Transport.Disorder.TwoGreen
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 import Mathlib.Analysis.Normed.Ring.Basic
-import Mathlib.Analysis.Normed.Ring.Units
 import Mathlib.Tactic.Abel
 
 set_option linter.style.header false
@@ -63,21 +62,13 @@ private theorem continuous_scaledConfigurationGreen (energy regulator : ℝ)
     (hγ : regulator ≠ 0) (ω : Ω) :
     Continuous (fun t : ℝ =>
       (scaleImpurities ensemble t).configurationGreenOfRegulator energy regulator ω) := by
-  let z := spectralParameterOfRegulator energy regulator
-  let f := fun t : ℝ =>
-    algebraMap ℂ (H →L[ℂ] H) z -
-      (ensemble.baseHamiltonian.1 + t • (ensemble.impurityPotential ω).1)
-  have hf : Continuous f := continuous_const.sub
-    (continuous_const.add (continuous_id.smul continuous_const))
-  refine continuous_iff_continuousAt.mpr (fun t => ?_)
-  have hu : IsUnit (f t) := spectrum.notMem_iff.mp
-    (spectralParameterOfRegulator_not_mem_spectrum
-      ((scaleImpurities ensemble t).configurationHamiltonian ω).1
-      ((scaleImpurities ensemble t).configurationHamiltonian ω).2 energy regulator hγ)
-  obtain ⟨u, hu⟩ := hu
-  have h := NormedRing.inverse_continuousAt u
-  rw [hu] at h
-  exact h.comp hf.continuousAt
+  have hH : Continuous (fun t : ℝ =>
+      ensemble.baseHamiltonian.1 + t • (ensemble.impurityPotential ω).1) :=
+    continuous_const.add (continuous_id.smul continuous_const)
+  refine continuous_iff_continuousAt.mpr fun t => ?_
+  have hz := spectralParameterOfRegulator_not_mem_spectrum _
+    ((scaleImpurities ensemble t).configurationHamiltonian ω).2 energy regulator hγ
+  exact (spectrum.hasFDerivAt_resolvent (spectrum.notMem_iff.mp hz)).continuousAt.comp_of_eq hH.continuousAt rfl
 
 /-- Fourth-order coefficient of the canonical ordered two-Green trace along a real scaling of
 one disorder configuration. The term multiplying the fourth power is continuous at zero, so
