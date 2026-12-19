@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteTrace
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate
 import Mathlib.RingTheory.PowerSeries.Basic
@@ -32,8 +31,9 @@ noncomputable def dysonTraceCoeff [Finite Config] (energy : Config → ℝ) (β 
 theorem dysonTraceCoeff_eq_trace [Finite Config] (energy : Config → ℝ) (β : ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (n : ℕ) :
     dysonTraceCoeff energy β V n = LinearMap.trace ℂ (AlgebraicFock Config)
-      (diagonalEvolution energy (-β) * dysonCoeff energy V n β) :=
-  (@traceFock_eq_sum_matrixCoeff Config (Fintype.ofFinite Config) _).symm
+      (diagonalEvolution energy (-β) * dysonCoeff energy V n β) := by
+  letI := Fintype.ofFinite Config
+  exact (Finsupp.trace_eq_sum_diagonal _).symm
 
 /-- The formal power series whose coefficients are the finite Dyson trace coefficients. -/
 noncomputable def dysonTraceSeries [Finite Config] (energy : Config → ℝ) (β : ℝ)

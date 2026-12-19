@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteOperatorIntegral
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteTrace
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 
@@ -26,6 +26,14 @@ open QuantumTheory
 
 variable {Config : Type*}
 
+/-- On finite configurations, the summability-aware trace reduces to the ordinary algebraic
+trace. This is not a Hilbert-space trace-class assertion. -/
+theorem tsumTrace_eq_traceFock [Finite Config]
+    (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
+    Finsupp.tsumTrace A = LinearMap.trace ℂ (AlgebraicFock Config) A := by
+  letI := Fintype.ofFinite Config
+  rw [Finsupp.tsumTrace, tsum_fintype, Finsupp.trace_eq_sum_diagonal]
+
 /-- The free trace is the real partition function `Z₀ = Tr exp(-βH₀)` cast to `ℂ`.
 See Shnirman, *Statistical Physics (Part II)*, §II, after (12). -/
 theorem traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction [Finite Config]
@@ -33,7 +41,8 @@ theorem traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction [Finite Confi
     LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β)) =
       (eigenbasisPartitionFunction energy β : ℂ) := by
   letI := Fintype.ofFinite Config
-  rw [traceFock_eq_sum_matrixCoeff, eigenbasisPartitionFunction, tsum_fintype, Complex.ofReal_sum]
+  rw [Finsupp.trace_eq_sum_diagonal, eigenbasisPartitionFunction, tsum_fintype, Complex.ofReal_sum]
+  change (∑ n : Config, matrixCoeff (diagonalEvolution energy (-β)) n n) = _
   simp only [matrixCoeff_diagonalEvolution_eq_ite, ite_true, eigenbasisBoltzmannWeight,
     Complex.ofReal_exp]
 
@@ -55,8 +64,10 @@ theorem finiteGibbsExpectation_eq_trace_div (energy : Config → ℝ) (β : ℝ)
     finiteGibbsExpectation energy β A =
       LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β) * A) /
         LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β)) := by
-  rw [finiteGibbsExpectation_eq_sum, traceFock_eq_sum_matrixCoeff,
-    traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction, div_eq_inv_mul, Finset.mul_sum]
+  rw [finiteGibbsExpectation_eq_sum, Finsupp.trace_eq_sum_diagonal,
+    traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction]
+  change _ = (∑ n : Config, matrixCoeff (diagonalEvolution energy (-β) * A) n n) / _
+  rw [div_eq_inv_mul, Finset.mul_sum]
   simp only [matrixCoeff_diagonalEvolution_comp, eigenbasisGibbsProbability,
     eigenbasisBoltzmannWeight, Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_exp, mul_assoc]
 
