@@ -3,7 +3,6 @@ import LeanCondensedMatter.Transport.Topology.TimeReversal
 import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.QuantumTheory.TwoBand
-import LeanCondensedMatter.Math.RingTheory.Idempotents.Involution
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.CStarAlgebra.Matrix
@@ -162,11 +161,9 @@ theorem trace_bandProjector (band : TwoBand) (k : ℝ × ℝ) :
 theorem hamiltonian_mul_bandProjector (band : TwoBand) (k : ℝ × ℝ) :
     (blochHamiltonian m).hamiltonian k * (bandProjector hgap band).projector k =
       ((band.bandSign * √(energySq m k) : ℝ) : ℂ) • (bandProjector hgap band).projector k := by
-  have h := Algebra.quadratic_shift_mul_signed_half_sum ((blochHamiltonian m).hamiltonian k)
-    (√(energySq m k) : ℂ) 0 (band.bandSign : ℂ) (by exact_mod_cast (energy_pos hgap k).ne')
-    (by rw [← Complex.ofReal_pow, Real.sq_sqrt (energySq_nonneg m k), ← sq, hamiltonian_sq])
-    (by exact_mod_cast band.bandSign_sq)
-  simpa [bandProjector] using h
+  simpa [bandProjector] using TwoBand.shifted_mul_quadraticProjector ((blochHamiltonian m).hamiltonian k)
+    0 (√(energySq m k)) band (energy_pos hgap k).ne'
+    (by rw [Real.sq_sqrt (energySq_nonneg m k), ← sq, hamiltonian_sq])
 
 /-- Clean half-filled QWZ system. For zero in the gap, the lower projector
 selects precisely the negative-energy states (Qi–Wu–Zhang, Eqs. (5)–(6)). -/

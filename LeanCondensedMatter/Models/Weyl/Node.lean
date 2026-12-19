@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Math.Geometry.Berry.Pointwise
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
-import LeanCondensedMatter.Math.RingTheory.Idempotents.Involution
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -96,12 +95,8 @@ theorem bandProjector_completeOrthogonalIdempotents (k : {k // k ≠ n.position}
 theorem hamiltonian_mul_bandProjector (k : {k // k ≠ n.position}) (b : TwoBand) :
     n.hamiltonian k * n.bandProjector k b =
       (n.bandEnergy k b : ℂ) • n.bandProjector k b := by
-  have hE := mt (n.energy_eq_zero_iff k).mp k.property
-  have h := Algebra.quadratic_shift_mul_signed_half_sum (n.hamiltonian k)
-    (n.energy k : ℂ) 0 (bandSign b : ℂ) (by exact_mod_cast hE)
-    (by simpa only [Complex.ofReal_pow] using n.hamiltonian_mul_self k)
-    (by exact_mod_cast bandSign_sq b)
-  simpa [bandProjector, bandEnergy] using h
+  simpa [bandProjector, bandEnergy] using shifted_mul_quadraticProjector (n.hamiltonian k)
+    0 (n.energy k) b (mt (n.energy_eq_zero_iff k).mp k.property) (n.hamiltonian_mul_self k)
 
 /-- Wave-vector derivative, before the factor 1/ℏ in the velocity. -/
 def hamiltonianDerivative (i : PauliAxis) : PauliMatrix :=

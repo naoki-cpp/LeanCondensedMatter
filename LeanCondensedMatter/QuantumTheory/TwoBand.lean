@@ -104,6 +104,17 @@ theorem sum_quadraticProjector_eq_one {A : Type*} [Ring A] [Algebra ℂ A]
   simpa only [sum_band, bandSign_lower, bandSign_upper, Complex.ofReal_div,
     Complex.ofReal_neg, Complex.ofReal_one, neg_div, neg_smul, neg_neg] using h
 
+/-- The scalar shift changes the two energies but not the signed projectors. For the
+two-level Hamiltonian see [Qi–Wu–Zhang, Eqs. (1), (A1)](https://arxiv.org/pdf/cond-mat/0505308#page=7). -/
+theorem shifted_mul_quadraticProjector {A : Type*} [Ring A] [Algebra ℂ A]
+    (H : A) (ε E : ℝ) (band : TwoBand) (hE : E ≠ 0) (hquad : H * H = ((E ^ 2 : ℝ) : ℂ) • (1 : A)) :
+    let P := (1 / 2 : ℂ) • ((1 : A) + ((bandSign band / E : ℝ) : ℂ) • H)
+    ((ε : ℂ) • (1 : A) + H) * P = ((ε + bandSign band * E : ℝ) : ℂ) • P := by
+  simpa only [Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_div] using
+    Algebra.quadratic_shift_mul_signed_half_sum H (E : ℂ) (ε : ℂ) (bandSign band : ℂ)
+      (by exact_mod_cast hE) (by simpa only [Complex.ofReal_pow] using hquad)
+      (by exact_mod_cast bandSign_sq band)
+
 /-- A quadratic element with nonzero splitting gives a complete orthogonal two-band family. -/
 theorem quadraticProjector_completeOrthogonalIdempotents {A : Type*} [Ring A] [Algebra ℂ A]
     (H : A) (E : ℝ) (hE : E ≠ 0) (hquad : H * H = ((E ^ 2 : ℝ) : ℂ) • (1 : A)) :
