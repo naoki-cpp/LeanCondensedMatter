@@ -34,7 +34,7 @@ homomorphic normalization rules:
 - `symmetrizedProduct_one_right`
 - `coe_diagonalExpectationValue_right`
 - `diagonalExpectationValue_add`
-- `FiniteComponents.internalOperator_apply`
+- `FiniteComponents.internalOperatorLinear_apply`
 - `nonrealResolvent_apply`
 - `ConservationLaw.localizationCorrectionCurrentFlux_apply`
 - `ConservationLaw.localizationCorrectionCurrentFlux_smul_one`

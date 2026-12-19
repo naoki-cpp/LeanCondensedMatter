@@ -43,7 +43,7 @@ noncomputable def exchangeCoupling (Jex : ℝ) :
       (SchwartzComponents1D.State (Fin 2) →ₗ[ℂ] SchwartzComponents1D.State (Fin 2)) where
   toFun m := ∑ a : InternalSpace.PauliAxis,
     SchwartzComponents1D.multiplicationLinear (ι := Fin 2) (m a) *
-      FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial)
+      FiniteComponents.internalOperatorLinear (M := SchwartzComponents1D.Spatial)
         (SpinHalf.spinMatrix (2 * Jex) (SpinHalf.cartesianBasisVector a))
   map_add' m n := by
     simp only [Pi.add_apply, map_add, add_mul, Finset.sum_add_distrib]
@@ -61,7 +61,7 @@ theorem exchangeCoupling_lie_localization_eq_zero
       0 := by
   let M := SchwartzComponents1D.multiplicationLinear (ι := Fin 2)
   let S (a : InternalSpace.PauliAxis) :=
-    FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial)
+    FiniteComponents.internalOperatorLinear (M := SchwartzComponents1D.Spatial)
       (SpinHalf.spinMatrix (2 * Jex) (SpinHalf.cartesianBasisVector a))
   apply Commute.lie_eq
   change Commute (∑ a, M (m a) * S a) (M f)
@@ -73,9 +73,8 @@ theorem exchangeCoupling_lie_localization_eq_zero
     funext b
     ext z
     exact mul_left_comm (m a z) (f z) (ψ b z)
-  · rw [Commute.symm_iff, commute_iff_lie_eq]
-    exact FiniteComponents.lie_compLeft_internalOperator_eq_zero
-      (SchwartzKinetic1D.multiplicationLinear f) _
+  · exact (FiniteComponents.compLeft_commute_internalOperatorLinear
+      (SchwartzKinetic1D.multiplicationLinear f) _).symm
 
 /-- The signed perturbation of (S1) lifts by linearity of the existing
 algebraic second quantization, with no boundedness or dimension hypothesis
@@ -129,26 +128,26 @@ theorem dGamma_exchangeTransport_eq_spinCurrent
     dGamma (SchwartzComponents1D.State (Fin 2))
       (heisenbergTransportFunctional ℏ
         ((SchwartzSchrodinger1D.schrodingerOperator κ potential hpotential).compLeft (Fin 2) +
-          (FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) internalH -
+          (FiniteComponents.internalOperatorLinear (M := SchwartzComponents1D.Spatial) internalH -
             exchangeCoupling Jex m))
         (SchwartzComponents1D.multiplicationLinear (ι := Fin 2))
-        (FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) (SpinHalf.spinMatrix ℏ component)) f) =
+        (FiniteComponents.internalOperatorLinear (M := SchwartzComponents1D.Spatial) (SpinHalf.spinMatrix ℏ component)) f) =
     dGamma (SchwartzComponents1D.State (Fin 2))
       (_root_.ConservationLaw.localizedQuantityFunctional
         (SchwartzComponents1D.multiplicationLinear (ι := Fin 2))
         (conventionalCurrent ((SchwartzSchrodinger1D.velocityOperator ℏ κ).compLeft (Fin 2))
-          (FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) (SpinHalf.spinMatrix ℏ component))) (SchwartzMap.derivCLM ℂ ℂ f)) := by
+          (FiniteComponents.internalOperatorLinear (M := SchwartzComponents1D.Spatial) (SpinHalf.spinMatrix ℏ component))) (SchwartzMap.derivCLM ℂ ℂ f)) := by
   have hW (g : SchwartzComponents1D.Spatial) :
-      ⁅FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) internalH -
+      ⁅FiniteComponents.internalOperatorLinear (M := SchwartzComponents1D.Spatial) internalH -
         exchangeCoupling Jex m, SchwartzComponents1D.multiplicationLinear (ι := Fin 2) g⁆ = 0 := by
-    rw [sub_lie, exchangeCoupling_lie_localization_eq_zero, sub_zero, ← lie_skew, neg_eq_zero]
-    exact FiniteComponents.lie_compLeft_internalOperator_eq_zero
-      (SchwartzKinetic1D.multiplicationLinear g) internalH
+    rw [sub_lie, exchangeCoupling_lie_localization_eq_zero, sub_zero]
+    exact (FiniteComponents.compLeft_commute_internalOperatorLinear
+      (SchwartzKinetic1D.multiplicationLinear g) internalH).symm.lie_eq
   unfold heisenbergTransportFunctional
   rw [_root_.ConservationLaw.localizedQuantityFunctional_eq_symmetrizedCurrentFlux_comp
     _ _ _ _ _ (schwartzComponentVelocityLocalizationFlux_eq_comp1D ℏ κ potential hpotential _ hW)
-    (fun g => FiniteComponents.lie_compLeft_internalOperator_eq_zero
-      (SchwartzKinetic1D.multiplicationLinear g) (SpinHalf.spinMatrix ℏ component)),
+    (fun g => (FiniteComponents.compLeft_commute_internalOperatorLinear
+      (SchwartzKinetic1D.multiplicationLinear g) (SpinHalf.spinMatrix ℏ component)).lie_eq),
     LinearMap.comp_apply]
   rfl
 
