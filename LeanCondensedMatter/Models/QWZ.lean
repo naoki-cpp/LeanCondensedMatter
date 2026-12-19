@@ -22,8 +22,8 @@ set_option linter.style.header false
 /-!
 # Qi–Wu–Zhang square-lattice Hamiltonian
 
-Use dimensionless angles in the ordered (x,y) plane, with fundamental cell [0,2π)²
-(normalized cell measure dkₓ dkᵧ / (2π)²). In Qi, Wu and Zhang,
+Use dimensionless angles on [0,2π)². The Chern integral is −∫ Ω dkₓ dkᵧ / (2π),
+not a cell average with normalized measure dkₓ dkᵧ / (2π)². In Qi, Wu and Zhang,
 [arXiv:cond-mat/0505308](https://arxiv.org/abs/cond-mat/0505308), Eqs. (1), (7),
 drop the scalar dispersion, set V = 1, c = −1, eₛ = m + 2 and rotate the Pauli
 coefficient vector by +π/2 about z. This changes (sin kᵧ, −sin kₓ) to (sin kₓ, sin kᵧ).
