@@ -1,14 +1,8 @@
+import { element, summaryChip } from "./ui-elements.js";
 import { buildDeclarationHierarchy, modulePath, PROJECT_NAME } from "./declaration-hierarchy.js";
 import { createDeclarationVisibility } from "./declaration-visibility.js";
 import { renderResearchMap } from "./research-map.js";
 import { loadRepositorySource, leanModuleDoc } from "./repository-source.js";
-
-function element(tag, className = "", text = "") {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  return node;
-}
 
 function extractModuleDescription(source) {
   const paragraphs = leanModuleDoc(source)
@@ -24,10 +18,6 @@ function extractModuleDescription(source) {
     .filter(Boolean)
     .join(" ")
     .replace(/`([^`]+)`/g, "$1");
-}
-
-function summaryChip(text) {
-  return element("span", "summary-chip", text);
 }
 
 export function createModuleOverview({ catalog, modules = [], onOpenDeclaration, onMapStateChange, onMapBack,

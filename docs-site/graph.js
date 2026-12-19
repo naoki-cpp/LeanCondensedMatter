@@ -1,3 +1,4 @@
+import { element, svg, summaryChip, actionButton } from "./ui-elements.js";
 import { bindPinchZoom } from "./pinch-zoom.js";
 import { searchCatalog } from "./catalog-search.js";
 import { buildGraphScene, loadGraphNeighborhood } from "./graph-layout.js";
@@ -20,7 +21,6 @@ import {
   graphNodeRadius,
 } from "./graph-style.js";
 
-const SVG_NS = "http://www.w3.org/2000/svg";
 const SEARCH_LIMIT = 10;
 const MODULES_URL = "https://raw.githubusercontent.com/naoki-cpp/LeanCondensedMatter/graph-data/module-imports.json";
 const graphCamera = createCameraFrames();
@@ -114,18 +114,6 @@ function visibleDeclarations() {
   return visibility;
 }
 
-function svg(tag, attributes = {}) {
-  const node = document.createElementNS(SVG_NS, tag);
-  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
-  return node;
-}
-
-function element(tag, className = "", text = "") {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  return node;
-}
 
 function shortModule(moduleName) {
   const prefix = "LeanCondensedMatter.";
@@ -619,10 +607,7 @@ function renderModuleDetails(entry) {
 
   const actions = element("div", "detail-actions");
   if (entry.name !== state.root) {
-    const focus = element("button", "focus-button", "Focus graph here");
-    focus.type = "button";
-    focus.addEventListener("click", () => focusRoot(entry.name));
-    actions.append(focus);
+    actions.append(actionButton("Focus graph here", () => focusRoot(entry.name), "focus-button"));
   }
   const source = declarationSourceLink(entry);
   if (source) actions.append(source);
@@ -655,10 +640,7 @@ function renderDetails(name) {
 
   const actions = element("div", "declaration-detail-actions");
   if (name !== state.root) {
-    const focus = element("button", "focus-button", "Focus graph here");
-    focus.type = "button";
-    focus.addEventListener("click", () => focusRoot(name));
-    actions.append(focus);
+    actions.append(actionButton("Focus graph here", () => focusRoot(name), "focus-button"));
   }
   const source = declarationSourceLink(entry);
   if (source) actions.append(source);
@@ -751,10 +733,6 @@ function commitRoot(name, { historyEntry = true, fromMap = false, returnMap = nu
   renderGraph();
   if (historyEntry) writeLocation(true);
   if (fromMap) ui.graphMapHeader.heading.focus();
-}
-
-function summaryChip(text) {
-  return element("span", "summary-chip", text);
 }
 
 function regionGroup(moduleName) {

@@ -1,3 +1,4 @@
+import { element, actionButton as button } from "./ui-elements.js";
 import { bindPinchZoom } from "./pinch-zoom.js";
 import { beginModuleTransition, returnToModuleDisk } from "./map-transition.js";
 import { catalogData } from "./catalog-data.js";
@@ -18,19 +19,6 @@ const categories = [
   ["Other declarations", "#dfbd86", () => true],
 ];
 
-function element(tag, className, text = "") {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.textContent = text;
-  return node;
-}
-
-function button(text, action, className = "") {
-  const control = element("button", className, text);
-  control.type = "button";
-  control.addEventListener("click", action);
-  return control;
-}
 
 const narrowMap = () => Boolean(window.matchMedia?.("(max-width: 760px)").matches);
 
