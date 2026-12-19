@@ -284,6 +284,9 @@ Annotated reference list. One entry per source: full citation, what it is used f
 
 ### Current definitions and Berry geometry
 
+- **Diez, Fulga, Pikulin, Wimmer, Akhmerov, and Beenakker.** [Phase-locked magnetoconductance oscillations as a probe of Majorana edge states](https://arxiv.org/pdf/1301.4400v2#page=9), Appendix B, Eqs. (B8)–(B9).
+  Equation (B8) supplies the site-phase conjugation of hopping; (B9) writes the phase as an oriented bond integral. The one-particle exact-difference theorem corresponds to site phases, not to a claim that arbitrary magnetic flux is diagonal conjugation or that superconducting pairing is included.
+
 - **M. I. Dyakonov and V. I. Perel.** “Current-induced spin orientation of
   electrons in semiconductors.” *Physics Letters* **35A**(6), 459–460 (1971).
   DOI: [10.1016/0375-9601(71)90196-4](https://doi.org/10.1016/0375-9601(71)90196-4).

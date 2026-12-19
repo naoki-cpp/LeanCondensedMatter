@@ -1,6 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
-import LeanCondensedMatter.QuantumTheory.Dynamics.PeierlsPhase
 import LeanCondensedMatter.QuantumTheory.Dynamics.Peierls
 import LeanCondensedMatter.QuantumTheory.Dynamics.HeisenbergDerivation
 import LeanCondensedMatter.QuantumTheory.Dynamics.Unitary
