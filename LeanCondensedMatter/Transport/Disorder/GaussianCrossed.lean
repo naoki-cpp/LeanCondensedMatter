@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Transport.Disorder.Moments
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Matrix.Normed
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
@@ -299,8 +299,8 @@ theorem gaussianCrossedTraceKernel_conjugate [DecidableEq ι] {R : Type*} [Neg R
       _ = _ := by rw [Matrix.trace_mul_cycle, hVU, Matrix.one_mul]
   cases diagram <;> simp only [gaussianCrossedTraceKernel, h]
 
-open scoped Matrix.Norms.Operator
-open MeasureTheory
+open scoped Topology Matrix.Norms.Operator
+open Filter MeasureTheory
 
 private theorem norm_trace_four_le (A B C D : Matrix ι ι ℂ) :
     ‖Matrix.trace (A * B * C * D)‖ ≤ (Fintype.card ι : ℝ) * (‖A‖ * ‖B‖ * ‖C‖ * ‖D‖) := by
@@ -376,6 +376,68 @@ theorem integral_norm_gaussianCrossedTraceKernel_le
   have hG' : MemLp (fun r => G (-r)) (ENNReal.ofReal 2) μ := by simpa using hG
   have hS' : MemLp S (ENNReal.ofReal 2) μ := by simpa using hS
   simpa [Real.sqrt_eq_rpow] using integral_mul_norm_le_Lp_mul_Lq Real.HolderConjugate.two_two hG' hS'
+
+private theorem sqrt_mass_restrict_le {R : Type*} [MeasurableSpace R] {μ : Measure R}
+    {F : R → Matrix ι ι ℂ} (hF : MemLp F 2 μ) (s : Set R) :
+    Real.sqrt (∫ r in s, ‖F r‖ ^ 2 ∂μ) ≤ Real.sqrt (∫ r, ‖F r‖ ^ 2 ∂μ) := by
+  apply Real.sqrt_le_sqrt
+  exact integral_mono_measure Measure.restrict_le_self (.of_forall fun _ => sq_nonneg _)
+    (hF.integrable_norm_pow (p := 2) (by decide))
+
+/-- A finite-window limit extends to the full displacement integral if the first current
+becomes uniformly small outside suitably large windows, the defect current stays bounded
+there, and the product of the two global Green L² masses stays bounded. No decay of either
+Green function in displacement is required. The parameter filter may encode ordered limits. -/
+theorem tendsto_integral_gaussianCrossedTraceKernel_of_window_tail
+    {R T : Type*} [Neg R] [MeasurableSpace R] (μ : Measure R) (L : Filter T)
+    (d : GaussianCrossedDiagram) (G A : T → R → Matrix ι ι ℂ)
+    (J : T → Fin 2 → R → Matrix ι ι ℂ) (D : ℕ → Set R) (hD : ∀ n, MeasurableSet (D n))
+    (M B : ℝ) (hM : 0 ≤ M) (hB : 0 ≤ B) :
+    let K := fun u => gaussianCrossedTraceKernel d (G u) (A u) (J u)
+    let S := fun u r => match d with | .x => A u (-r) | .psi => G u r
+    let t := fun r : R => match d with | .x => r | .psi => -r
+    (∀ᶠ u in L, AEStronglyMeasurable (K u) μ ∧ MemLp (fun r => G u (-r)) 2 μ ∧
+      MemLp (S u) 2 μ ∧
+      Real.sqrt (∫ r, ‖G u (-r)‖ ^ 2 ∂μ) * Real.sqrt (∫ r, ‖S u r‖ ^ 2 ∂μ) ≤ B) →
+    (∀ n, (∀ᶠ u in L, IntegrableOn (K u) (D n) μ) ∧
+      Filter.Tendsto (fun u => ∫ r in D n, K u r ∂μ) L (𝓝 0)) →
+    (∀ δ > 0, ∃ n, ∀ᶠ u in L, ∀ᵐ r ∂(μ.restrict (D n)ᶜ),
+      ‖J u 0 r‖ ≤ δ ∧ ‖J u 1 (t r)‖ ≤ M) →
+    Filter.Tendsto (fun u => ∫ r, K u r ∂μ) L (𝓝 0) := by
+  intro K S t hG hlocal htail
+  let k : ℝ := match d with | .x => 1 | .psi => 2
+  have hk : 0 ≤ k := by cases d <;> norm_num [k]
+  let C := k * (Fintype.card ι : ℝ) * M * B
+  have hC : 0 ≤ C := by dsimp [C]; positivity
+  apply Metric.tendsto_nhds.mpr
+  intro ε hε
+  let δ := (ε / 2) / (C + 1)
+  have hδ : 0 < δ := by dsimp [δ]; positivity
+  obtain ⟨n, hn⟩ := htail δ hδ
+  obtain ⟨hI, hlim⟩ := hlocal n
+  filter_upwards [hG, hI, Metric.tendsto_nhds.mp hlim (ε / 2) (half_pos hε), hn]
+    with u hu hi hsmall hj
+  obtain ⟨hm, hR, hS, hmass⟩ := hu
+  obtain ⟨hc, habs⟩ := integral_norm_gaussianCrossedTraceKernel_le (μ.restrict (D n)ᶜ)
+    d (G u) (A u) (J u) δ M hδ.le hM hm.restrict hj (hR.restrict _) (hS.restrict _)
+  have hbound : ‖∫ r in (D n)ᶜ, K u r ∂μ‖ ≤ δ * C := by
+    apply (norm_integral_le_integral_norm _).trans
+    apply habs.trans
+    change k * _ * δ * M * (_ * _) ≤ _
+    calc
+      _ ≤ k * (Fintype.card ι : ℝ) * δ * M *
+          (Real.sqrt (∫ r, ‖G u (-r)‖ ^ 2 ∂μ) * Real.sqrt (∫ r, ‖S u r‖ ^ 2 ∂μ)) := by
+            exact mul_le_mul_of_nonneg_left (mul_le_mul (sqrt_mass_restrict_le hR _)
+              (sqrt_mass_restrict_le hS _) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) (by positivity)
+      _ ≤ k * (Fintype.card ι : ℝ) * δ * M * B := by gcongr
+      _ = _ := by dsimp [C]; ring
+  have hi' : Integrable (K u) μ := by
+    simpa only [Set.union_compl_self, integrableOn_univ] using hi.union hc
+  rw [dist_zero_right, ← integral_add_compl (hD n) hi']
+  apply (norm_add_le _ _).trans_lt
+  rw [dist_zero_right] at hsmall
+  have heq : δ * (C + 1) = ε / 2 := div_mul_cancel₀ _ (by linarith : C + 1 ≠ 0)
+  linarith only [hsmall, hbound, heq, hδ]
 
 end
 
