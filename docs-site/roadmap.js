@@ -1,3 +1,4 @@
+import { svg } from "./ui-elements.js";
 import { loadRoadmap, resolveReferences } from "./roadmap-links.js";
 import { catalogData } from "./catalog-data.js";
 import { mathJaxReady } from "./lean-math.js";
@@ -86,12 +87,6 @@ function progressOf(targets) {
   const proved = steps.filter(step => step.status === "proved").length;
   const percent = steps.length ? Math.round(100 * proved / steps.length) : 0;
   return { steps, proved, percent };
-}
-
-function svg(tag, attributes) {
-  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
-  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
-  return node;
 }
 
 const ring = { center: 150, hole: 63, fieldEdge: 111, targetStart: 114, edge: 148 };

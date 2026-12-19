@@ -1,14 +1,8 @@
+import { element } from "./ui-elements.js";
 import { renderLeanMath, renderLeanSourceFallback } from "./lean-math.js";
 import { catalogData } from "./catalog-data.js";
 import { renderStatement, renderStructuredDefinition } from "./statement-view.js";
 import { loadRepositorySource, repositorySourcePath } from "./repository-source.js";
-
-function element(tag, className = "", text = "") {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  return node;
-}
 
 function sourceHref(entry) {
   if (!entry.sourceFile) return null;
