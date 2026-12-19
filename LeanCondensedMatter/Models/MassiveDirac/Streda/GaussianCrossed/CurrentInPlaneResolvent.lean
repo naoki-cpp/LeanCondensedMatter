@@ -1074,7 +1074,7 @@ private theorem norm_scaled_current_entry
   rw [div_eq_inv_mul]
   apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr hd)
   have hn (t : SpectralSide) : ‖N t + S‖ ≤ ‖N t‖ + c :=
-    (norm_add_le _ _).trans (add_le_add_left hS _)
+    (norm_add_le (N t) S).trans (add_le_add (le_refl ‖N t‖) hS)
   have h : ‖(N s + S) * V * (N s.opposite + S)‖ ≤
       (‖N s‖ + c) * ‖V‖ * (‖N s.opposite‖ + c) := calc
     _ ≤ ‖N s + S‖ * ‖V‖ * ‖N s.opposite + S‖ :=
@@ -1178,7 +1178,7 @@ theorem eventually_uniformly_bounded_fourier_current_and_orientation
     apply h.trans_eq
     simp only [B', norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hposq.1]
     dsimp only [ex, c, M]
-    field_simp [hposq.1.ne'] <;> ring
+    field_simp [hposq.1.ne']
 
 /-- At a fixed metallic cutoff the diagonal-dressed orientation error is subleading
 uniformly in the displacement: a single external disorder weight kills the Fourier

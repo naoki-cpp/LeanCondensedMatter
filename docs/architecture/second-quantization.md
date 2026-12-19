@@ -250,8 +250,8 @@ SecondQuantization.Fermionic.Diagrammatics / Bosonic.Diagrammatics
 `Combinatorics.VertexDiagram.Data` stores labels and one pairing on the dependent sum of
 the vertices' legs. `VertexDiagram` lets each label determine the vertex arity.
 `VertexDiagram.EvenBlocks r` uses separate labels for `2 * E` one-legged
-external vertices and interaction vertices of valence `2 * r`. Quartic Wick amplitudes use
-`r = 2`; the two-point series also takes `E = 1`. The subset moment and connected diagram
+external vertices and interaction vertices of valence `2 * r`. Wick amplitudes are
+generic in `r`; quartic interactions take `r = 2`, and the two-point series takes `E = 1`. The subset moment and connected diagram
 series are defined as zero on odd subsets. In contrast, the contribution of a partition
 with an odd block vanishes by proof: no vacuum-free diagram has that partition.
 The fixed flattened order is external-first, then increasing ambient interaction slots and
@@ -264,10 +264,10 @@ slot relabeling and increasing standardization, using the finite-slot equivalenc
   ascending left-first rank at ties. It requires no parity, leg count, operator algebra,
   or expectation.
 - [LegOrder](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/LegOrder.lean)
-  expands that stable order into the singleton and four-leg blocks of a quartic diagram.
+  expands that stable order into singleton source legs and arbitrary even-width interaction blocks.
   `FamilySlotShuffleTo.ofBlockOrder` and `VertexDiagram.singletonBlockLegEquiv` retain
   local leg indices, discarding only the singleton index. By `legOrderPerm_sign` only
-  source inversions contribute to `Fermionic.sourceOrderSign`: quartic blocks have even
+  source inversions contribute to `Fermionic.sourceOrderSign`: interaction blocks have even
   width. `timedLegField` attaches times and labels to the ordered positions.
 - [VertexProduct](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VertexProduct.lean)
   reads the stable event order as a multilinear product without assuming commutativity.
@@ -347,12 +347,12 @@ integrands agree with shuffled local products. Bosonic
 `Diagrammatics.DysonDiagramExpansion.Pairing` uses the shared amplitude for its thermal
 pairing expansion.
 
-The fermionic `DysonDiagramExpansion.Amplitude` module supplies `QuarticWickDiagram`,
-mixed-time Wick weights and single-diagram integrals. The vertex Dyson weight `−g`
+The fermionic `DysonDiagramExpansion.Amplitude` module supplies `WickDiagram`,
+mixed-time Wick weights and single-diagram integrals for interaction vertices of width `2 * r`. The vertex Dyson weight `−g`
 belongs to the interaction, not to an external field.
 `DysonDiagramExpansion.VertexCoefficients` gives the stable, fixed-time Wick expansion
-for arbitrary event widths of even total size. Its integrated source series uses neutral
-quartic interactions and keeps the chemical-potential factor of the physical fields explicit.
+for arbitrary event widths of even total size. Its integrated source series uses number-conserving
+interactions of arbitrary even width and keeps the chemical-potential factor of the physical fields explicit.
 `DysonDiagramExpansion.Series` defines the formal source series and its vacuum-normalized form.
 
 - `LinkedCluster.ComponentSign` and `LinkedCluster.ComponentFactorization` combine the
@@ -360,8 +360,8 @@ quartic interactions and keeps the chemical-potential factor of the physical fie
   order-preserving local embeddings but does not discard inter-component crossing parity.
   The fixed-time identity holds also at ties, and the integral sum uses the shared
   family shuffle with empty fibers allowed.
-- `LinkedCluster.VacuumCancellation` factors the supported and vacuum amplitudes at
-  all times. Only the vacuum factor uses zero-external pairing transport. On the strict
+- `LinkedCluster.VacuumCancellation` factors supported and vacuum amplitudes for
+  number-conserving vertices of width `2 * r` at all times. Only the vacuum factor uses zero-external pairing transport. On the strict
   interaction chamber it agrees with the ordered vacuum integrand. With `0 ≤ β`,
   the binary simplex integral identity gives the Cauchy product with the vacuum series.
   Dividing by the partition series normalized to constant term one cancels only pure
@@ -372,7 +372,7 @@ quartic interactions and keeps the chemical-potential factor of the physical fie
   and performs Koszul-signed inversion on selected external subsets for any real `μ`. The inversion
   assumes `0 ≤ β` only for even selected supports of size at least four. The empty
   subset has moment one and connected contribution zero.
-- `Fermionic.Diagrammatics.TwoPoint` specializes the same quartic series to two external
+- `Fermionic.Diagrammatics.TwoPoint` specializes the same even-width interaction series to two external
   fields. Partition normalization equals the connected two-point series for `0 ≤ β`;
   the formal two-external source cumulant equals that connected series for any `β`.
   This does not identify either formal series with an analytic Green function.

@@ -31,49 +31,49 @@ open scoped BigOperators
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
-/-- Quartic Wick diagrams for a fixed even family of external fields. -/
-abbrev FixedQuarticWickDiagram
-    (Mode : Type*) (E n : ℕ)
+/-- Wick diagrams for a fixed even family of external fields. -/
+abbrev FixedWickDiagram
+    (Mode : Type*) (r E n : ℕ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode) : Type _ :=
-  {d : QuarticWickDiagram Mode E n // d.externalLabel = externalLabel}
+  {d : WickDiagram Mode r E n // d.externalLabel = externalLabel}
 
 /-- Fixed-external diagrams with no purely vacuum connected component.
 
 Several disconnected components meeting the external sector remain allowed. -/
-abbrev VacuumFreeFixedQuarticWickDiagram
-    (Mode : Type*) (E n : ℕ)
+abbrev VacuumFreeFixedWickDiagram
+    (Mode : Type*) (r E n : ℕ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode) : Type _ :=
-  {d : FixedQuarticWickDiagram Mode E n externalLabel //
+  {d : FixedWickDiagram Mode r E n externalLabel //
     HasNoVacuumComponent d.1.vertexGraph}
 
 /-- Order-`n` integrated diagram coefficient for a fixed even family of external fields. -/
-noncomputable def sourceDysonCoefficient {E : ℕ}
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+noncomputable def sourceDysonCoefficient {r E : ℕ}
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) : ℂ := by
   classical
-  exact ∑ d : FixedQuarticWickDiagram Mode E n externalLabel,
+  exact ∑ d : FixedWickDiagram Mode r E n externalLabel,
     d.1.dysonAmplitude ε β g externalTime
 
 /-- Order-`n` coefficient after discarding diagrams with pure vacuum components. -/
-noncomputable def vacuumFreeSourceDysonCoefficient {E : ℕ}
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+noncomputable def vacuumFreeSourceDysonCoefficient {r E : ℕ}
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) : ℂ := by
   classical
-  exact ∑ d : VacuumFreeFixedQuarticWickDiagram Mode E n externalLabel,
+  exact ∑ d : VacuumFreeFixedWickDiagram Mode r E n externalLabel,
     d.1.1.dysonAmplitude ε β g externalTime
 
 /-- Formal Dyson series for a fixed even family of external fields. -/
-noncomputable def sourceDysonSeries {E : ℕ}
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+noncomputable def sourceDysonSeries {r E : ℕ}
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) : PowerSeries ℂ :=
   PowerSeries.mk (sourceDysonCoefficient ε β g externalLabel externalTime)
 
 /-- Formal Dyson series restricted to diagrams with no pure vacuum connected component. -/
-noncomputable def vacuumFreeSourceDysonSeries {E : ℕ}
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+noncomputable def vacuumFreeSourceDysonSeries {r E : ℕ}
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) : PowerSeries ℂ :=
   PowerSeries.mk (vacuumFreeSourceDysonCoefficient
@@ -86,8 +86,8 @@ connectivity among distinct externally supported components.
 
 The partition series is normalized to constant coefficient one because the diagram amplitudes use
 free Gibbs expectations, exactly as in the two-point expansion. -/
-noncomputable def partitionFunctionNormalizedSourceDysonSeries {E : ℕ}
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+noncomputable def partitionFunctionNormalizedSourceDysonSeries {r E : ℕ}
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) : PowerSeries ℂ :=
   sourceDysonSeries ε β g externalLabel externalTime *
@@ -96,12 +96,12 @@ noncomputable def partitionFunctionNormalizedSourceDysonSeries {E : ℕ}
 
 /-- Order-`n` vacuum-free Wick diagrams with fixed external labels, weighted by
 the number of connected components that meet the external sector. -/
-noncomputable def vacuumFreeExternalComponentPolynomial {E : ℕ}
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+noncomputable def vacuumFreeExternalComponentPolynomial {r E : ℕ}
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) : Polynomial ℂ := by
   classical
-  exact ∑ d : VacuumFreeFixedQuarticWickDiagram Mode E n externalLabel,
+  exact ∑ d : VacuumFreeFixedWickDiagram Mode r E n externalLabel,
     Polynomial.C (d.1.1.dysonAmplitude ε β g externalTime) *
       Polynomial.X ^ (d.1.1.vertexGraph.componentPartitionAlong Sum.inl).parts.card
 
@@ -110,13 +110,13 @@ open Classical in
 the sum of signed amplitudes whose external vertices are mutually connected. Pure vacuum components
 are excluded by the input diagram family, not by taking the linear coefficient. -/
 theorem vacuumFreeExternalComponentPolynomial_coeff_one
-    {E : ℕ} (anchor : Fin (2 * E))
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode 2 → ℂ)
+    {r E : ℕ} (anchor : Fin (2 * E))
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
     (vacuumFreeExternalComponentPolynomial
       ε β g externalLabel externalTime n).coeff 1 =
-      ∑ d : VacuumFreeFixedQuarticWickDiagram Mode E n externalLabel,
+      ∑ d : VacuumFreeFixedWickDiagram Mode r E n externalLabel,
         if d.1.1.vertexGraph.PairwiseReachable Sum.inl then
           d.1.1.dysonAmplitude ε β g externalTime else 0 := by
   classical
