@@ -804,7 +804,8 @@ theorem inner_regularizedBornCollisionIntegral_diag
         occupation m : ℝ) : ℂ) := by
   rw [ensemble.inner_regularizedBornCollisionIntegral_of_diagonal hbar hbar_pos η hη
     b energy heigen A occupation hdiag m m]
-  simp only [finiteCollision, regularizedBornTransitionRate, regularizedBornRate, average,
+  simp only [finiteCollision, LinearMap.coe_mk, AddHom.coe_mk, regularizedBornTransitionRate,
+    regularizedBornRate, average,
     LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
     Complex.ofReal_sum, Complex.ofReal_mul, smul_eq_mul, ← Finset.sum_neg_distrib]
   apply Finset.sum_congr rfl
