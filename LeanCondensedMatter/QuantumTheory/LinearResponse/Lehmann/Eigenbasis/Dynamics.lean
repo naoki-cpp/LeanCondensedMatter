@@ -61,9 +61,7 @@ theorem commute_hamiltonian_eigenbasisDensityOperator
     Commute system.hamiltonian.1 (eigenbasisDensityOperator system data).op := by
   change system.hamiltonian.1 * (eigenbasisDensityOperator system data).op =
     (eigenbasisDensityOperator system data).op * system.hamiltonian.1
-  apply ContinuousLinearMap.ext_on
-    (Submodule.dense_iff_topologicalClosure_eq_top.mpr data.basis.dense_span)
-  rintro _ ⟨i, rfl⟩
+  refine data.basis.ext_continuousLinearMap fun i => ?_
   simp [mul_apply_eq_comp, data.hamiltonian_apply_basis, smul_smul, mul_comm]
 
 /-- The normalized response expectation is the canonical expectation of the eigenbasis density

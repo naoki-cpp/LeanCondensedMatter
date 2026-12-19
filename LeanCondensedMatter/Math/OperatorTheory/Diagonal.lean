@@ -24,6 +24,15 @@ open scoped ComplexOrder
 
 namespace HilbertBasis
 
+/-- Bounded linear maps are determined by their values on a Hilbert basis.
+The span need only be dense; no finite basis or completeness of the target is required.
+Cf. [Teschl, Problem 1.2](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=55). -/
+theorem ext_continuousLinearMap {𝕜 E F ι : Type*} [RCLike 𝕜]
+    [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    (b : HilbertBasis ι 𝕜 E) {S T : E →L[𝕜] F} (h : ∀ i, S (b i) = T (b i)) : S = T :=
+  ContinuousLinearMap.ext_on (Submodule.dense_iff_topologicalClosure_eq_top.mpr b.dense_span)
+    (fun _ ⟨i, hi⟩ => hi ▸ h i)
+
 variable {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- The `i`th rank-one term of a diagonal operator in the Hilbert basis `b`. -/
@@ -50,9 +59,7 @@ theorem hasSum_diagonalTerm_compression (b : HilbertBasis ι ℂ H)
   apply (hasSum_subtype_iff_indicator (s := {i | P i}) (f := b.diagonalTerm a)).2
   apply (hA.mapL L).congr_fun
   intro i
-  apply ContinuousLinearMap.ext_on
-    (Submodule.dense_iff_topologicalClosure_eq_top.mpr b.dense_span)
-  rintro _ ⟨j, rfl⟩
+  refine b.ext_continuousLinearMap fun j => ?_
   change (if P i then b.diagonalTerm a i else 0) (b j) =
     Q (b.diagonalTerm a i (Q (b j)))
   by_cases hij : i = j
