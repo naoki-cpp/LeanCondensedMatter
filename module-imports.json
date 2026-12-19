@@ -558,6 +558,14 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.Lorentzian.SingleResolvent",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Lorentzian/SingleResolvent.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel"
+      ],
+      "externalImportCount": 1
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.Lorentzian.Threshold",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Lorentzian/Threshold.lean",
       "imports": [
@@ -3060,6 +3068,7 @@
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Radial",
+        "LeanCondensedMatter.Math.Analysis.Lorentzian.SingleResolvent",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.DysonShift",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryTransverseWeakDisorder",
@@ -3074,7 +3083,8 @@
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral",
-        "LeanCondensedMatter.Transport.Analysis.MomentumGrid"
+        "LeanCondensedMatter.Transport.Analysis.MomentumGrid",
+        "LeanCondensedMatter.Transport.Disorder.FiniteSiteCrossedLimit"
       ],
       "externalImportCount": 1
     },
@@ -7111,7 +7121,7 @@
       "imports": [
         "LeanCondensedMatter.Transport.Disorder.Moments"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
