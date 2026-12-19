@@ -514,6 +514,9 @@ private theorem continuous_bornDysonOnShellFourierCurrent (v m E ℏ : ℝ) (s :
 
 local instance : MeasurableSpace Matrix2 := borel Matrix2
 local instance : BorelSpace Matrix2 := ⟨rfl⟩
+local instance : MeasurableMul₂ Matrix2 :=
+  ⟨(continuous_fst.matrix_mul continuous_snd :
+    Continuous (fun p : Matrix2 × Matrix2 => p.1 * p.2)).measurable⟩
 
 private theorem measurable_bornDysonCleanFourierGreen
     (s : SpectralSide) (v m E ℏ P : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0)
