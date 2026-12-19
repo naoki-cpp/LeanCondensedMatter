@@ -3,30 +3,24 @@ import LeanCondensedMatter.Transport.FiniteConductivityTable
 set_option linter.style.header false
 
 /-!
-# Exact Lehmann and conductivity benchmark for the two-site dimer
+# Fixed-rate Lehmann and conductivity benchmark for the two-site dimer
 
-This module records the spectral data of the one-particle sector of the unit-hopping two-site dimer
-in its bonding/antibonding energy basis. With `ℏ = 1`, the energies are `-1` and `+1`; the
-zero-temperature ground-state occupation is `(1,0)`; and the continuity-derived oriented current
-has off-diagonal matrix elements `i` and `-i` in this basis.
+The one-particle sector of the unit-hopping dimer has bonding/antibonding energies `(-1,+1)`,
+ground-state occupations `(1,0)`, and oriented current matrix elements `i` and `-i`.
+For unit `ℏ`, the two ordered transitions give `χ_JJ = 4 / (z² + 4)` where `z = η - iω`.
+The ground-state Peierls contact is `-1`, and the electric-field normalization at unit volume
+is `-1 / z`. Thus `σ = z / (z² + 4)` for `η ≠ 0`.
 
-At the explicit regularized point `ω = 0`, `η = 1`, the finite Lehmann current-current response is
-exactly `4/5`. For unit hopping and unit charge, the Peierls contact operator restricted to this
-one-particle sector equals the hopping Hamiltonian, so its ground-state expectation is `-1`.
-With unit physical volume, the existing vector-potential-to-electric-field normalization is `-1`,
-and the resulting finite conductivity is therefore exactly `1/5`.
-
-No floating-point approximation, zero-broadening limit, DC limit, or thermodynamic limit occurs
-here. The table evaluator and normalization are the same public definitions used by the proved
-finite Kubo-Greenwood chain.
+Kubo (1957), §2, Eqs. (2.22b)–(2.24b), gives the commutator and adiabatic transform;
+here the switching rate is kept fixed, and the lattice Peierls contact is supplied separately.
+In particular, `ω = 0`, `η = 1` is a finite-rate benchmark, not a DC or zero-broadening limit.
 -/
 
 namespace SecondQuantization
 namespace Fermionic
 namespace Validation
 
-open QuantumTheory.LinearResponse
-open QuantumTheory.Transport
+open QuantumTheory.LinearResponse QuantumTheory.Transport
 
 noncomputable section
 
@@ -106,49 +100,120 @@ theorem twoSiteDimerGroundStateTransitionWeight_one_zero :
     orderedLehmannTransitionWeight, twoSiteDimerGroundStateLehmannTable,
     twoSiteDimerEnergyBasisCurrent]
 
-/-- At `ℏ = 1`, zero driving frequency, and positive switching rate `η = 1`, the dimer's exact
-finite Lehmann current-current response is `4/5`. -/
-theorem twoSiteDimerGroundState_lehmannResponse_zero_one :
-    finiteLehmannTableResponse 1 0 1 twoSiteDimerGroundStateLehmannTable =
-      (4 : ℂ) / 5 := by
-  simp only [finiteLehmannTableResponse, Fintype.sum_prod_type, Fin.sum_univ_two,
-    LehmannTransitionData.frequencyTerm,
-    finiteLehmannTableTransitionData_energyGap,
-    twoSiteDimerGroundStateLehmannTable_energy_zero, sub_neg_eq_add,
-    twoSiteDimerGroundStateLehmannTable_energy_one, neg_add_cancel,
-    finiteLehmannTableTransitionData_weight_diag,
-    twoSiteDimerGroundStateTransitionWeight_zero_one,
-    twoSiteDimerGroundStateTransitionWeight_one_zero, sub_self]
-  apply Complex.ext <;>
-    norm_num [lehmannTerm, lehmannDenominator, Complex.normSq]
-
 /-- The benchmark contact expectation equals the occupied bonding-state energy. -/
 theorem twoSiteDimerGroundState_contact_eq_groundEnergy :
     twoSiteDimerGroundStateConductivityTable.contact =
       twoSiteDimerGroundStateConductivityTable.lehmann.energy 0 := by
   simp [twoSiteDimerGroundStateConductivityTable]
 
-/-- At unit volume, zero frequency, and `η = 1`, the repository's finite-volume electric-field
-normalization is exactly `-1`. -/
-theorem twoSiteDimerUnitVolume_normalization_zero_one :
-    finiteVolumeConductivityNormalization twoSiteDimerUnitVolume 0 1 = -1 := by
-  norm_num [finiteVolumeConductivityNormalization, adiabaticElectricFieldFactor,
-    twoSiteDimerUnitVolume]
+/-- Common complex fixed-rate variable `z = η - iω` for the unit dimer. -/
+def twoSiteDimerComplexRate (omega eta : ℝ) : ℂ :=
+  (eta : ℂ) - Complex.I * (omega : ℂ)
 
-/-- First exact end-to-end scalar electrical-conductivity benchmark:
+/-- Denominator `z² + 4` of the closed unit-dimer current response. -/
+def twoSiteDimerFrequencyDenominator (omega eta : ℝ) : ℂ :=
+  twoSiteDimerComplexRate omega eta ^ 2 + 4
 
-`current-current = 4/5`, `contact = -1`, and the unit-volume electric-field normalization is `-1`,
-so the fixed-rate conductivity at `ℏ = 1`, `ω = 0`, `η = 1` is exactly `1/5`. -/
+/-- The closed response denominator factors into the two physical transition denominators. -/
+theorem twoSiteDimerFrequencyDenominator_eq_transitionProduct
+    (omega eta : ℝ) :
+    twoSiteDimerFrequencyDenominator omega eta =
+      lehmannDenominator 1 omega eta (-2) *
+        lehmannDenominator 1 omega eta 2 := by
+  apply Complex.ext <;>
+    simp [twoSiteDimerFrequencyDenominator, twoSiteDimerComplexRate,
+      lehmannDenominator, pow_two] <;> ring
+
+/-- Closed finite-frequency current-current Lehmann response of the unit-hopping dimer:
+`χ_JJ = 4 / ((η - iω)² + 4)` at every nonzero switching rate. -/
+theorem twoSiteDimerGroundState_lehmannResponse_frequency
+    (omega eta : ℝ) (heta : eta ≠ 0) :
+    finiteLehmannTableResponse 1 omega eta twoSiteDimerGroundStateLehmannTable =
+      4 * (twoSiteDimerFrequencyDenominator omega eta)⁻¹ := by
+  classical
+  have hminus := lehmannDenominator_ne_zero 1 omega eta (-2) heta
+  have hplus := lehmannDenominator_ne_zero 1 omega eta 2 heta
+  have hgapMinus : ((-1 : ℝ) - 1) = -2 := by norm_num
+  have hgapPlus : ((1 : ℝ) + 1) = 2 := by norm_num
+  unfold finiteLehmannTableResponse
+  rw [Fintype.sum_prod_type]
+  simp only [Fin.sum_univ_two, Fin.isValue, LehmannTransitionData.frequencyTerm,
+    finiteLehmannTableTransitionData_energyGap,
+    twoSiteDimerGroundStateLehmannTable_energy_zero, sub_neg_eq_add,
+    twoSiteDimerGroundStateLehmannTable_energy_one, orderedLehmannEnergyGap,
+    twoSiteDimerGroundStateTransitionWeight_zero_one,
+    twoSiteDimerGroundStateTransitionWeight_one_zero,
+    finiteLehmannTableTransitionData_weight_diag, sub_self]
+  simp only [lehmannTerm, zero_mul, zero_add, add_zero]
+  rw [hgapMinus, hgapPlus]
+  rw [twoSiteDimerFrequencyDenominator_eq_transitionProduct]
+  field_simp [hminus, hplus]
+  apply Complex.ext
+  · simp [lehmannDenominator]
+    ring
+  · simp [lehmannDenominator]
+
+/-- For unit volume, the electric-field normalization is `-1 / (η - iω)`. -/
+theorem twoSiteDimerUnitVolume_normalization_frequency
+    (omega eta : ℝ) :
+    finiteVolumeConductivityNormalization twoSiteDimerUnitVolume omega eta =
+      -(twoSiteDimerComplexRate omega eta)⁻¹ := by
+  have hfactor :
+      adiabaticElectricFieldFactor omega eta =
+        -twoSiteDimerComplexRate omega eta := by
+    unfold adiabaticElectricFieldFactor twoSiteDimerComplexRate
+    ring
+  unfold finiteVolumeConductivityNormalization
+  rw [hfactor]
+  simp [twoSiteDimerUnitVolume]
+
+/-- Closed unit-volume finite-rate electrical conductivity of the unit-hopping dimer:
+
+`σ(ω,η) = (η - iω) / ((η - iω)² + 4)`.
+
+The proof keeps the Lehmann current response, Peierls contact `-1`, and electric-field
+normalization as the existing public definitions and simplifies them only at the final scalar step. -/
+theorem twoSiteDimerGroundState_conductivity_frequency
+    (omega eta : ℝ) (heta : eta ≠ 0) :
+    finiteConductivityTableValue twoSiteDimerUnitVolume 1 omega eta
+        twoSiteDimerGroundStateConductivityTable =
+      twoSiteDimerComplexRate omega eta *
+        (twoSiteDimerFrequencyDenominator omega eta)⁻¹ := by
+  have hz : twoSiteDimerComplexRate omega eta ≠ 0 := by
+    intro hzero
+    have hre : eta = 0 := by
+      simpa [twoSiteDimerComplexRate] using congrArg Complex.re hzero
+    exact heta hre
+  have hden : twoSiteDimerFrequencyDenominator omega eta ≠ 0 := by
+    rw [twoSiteDimerFrequencyDenominator_eq_transitionProduct]
+    exact mul_ne_zero
+      (lehmannDenominator_ne_zero 1 omega eta (-2) heta)
+      (lehmannDenominator_ne_zero 1 omega eta 2 heta)
+  unfold finiteConductivityTableValue
+  change
+    (finiteLehmannTableResponse 1 omega eta twoSiteDimerGroundStateLehmannTable + (-1 : ℂ)) *
+        finiteVolumeConductivityNormalization twoSiteDimerUnitVolume omega eta = _
+  rw [twoSiteDimerGroundState_lehmannResponse_frequency omega eta heta,
+    twoSiteDimerUnitVolume_normalization_frequency]
+  field_simp [hz, hden]
+  unfold twoSiteDimerFrequencyDenominator
+  ring
+
+/-- At zero driving frequency and the fixed switching rate `η = 1`, the dimer's current-current
+response is exactly `4/5`. -/
+theorem twoSiteDimerGroundState_lehmannResponse_zero_one :
+    finiteLehmannTableResponse 1 0 1 twoSiteDimerGroundStateLehmannTable =
+      (4 : ℂ) / 5 := by
+  rw [twoSiteDimerGroundState_lehmannResponse_frequency 0 1 one_ne_zero]
+  norm_num [twoSiteDimerFrequencyDenominator, twoSiteDimerComplexRate, div_eq_mul_inv]
+
+/-- At the same fixed-rate point, the unit-volume conductivity including the contact term is
+exactly `1/5`. -/
 theorem twoSiteDimerGroundState_conductivity_zero_one :
     finiteConductivityTableValue twoSiteDimerUnitVolume 1 0 1
         twoSiteDimerGroundStateConductivityTable = (1 : ℂ) / 5 := by
-  unfold finiteConductivityTableValue
-  change
-    (finiteLehmannTableResponse 1 0 1 twoSiteDimerGroundStateLehmannTable + (-1 : ℂ)) *
-        finiteVolumeConductivityNormalization twoSiteDimerUnitVolume 0 1 = (1 : ℂ) / 5
-  rw [twoSiteDimerGroundState_lehmannResponse_zero_one,
-    twoSiteDimerUnitVolume_normalization_zero_one]
-  norm_num
+  rw [twoSiteDimerGroundState_conductivity_frequency 0 1 one_ne_zero]
+  norm_num [twoSiteDimerFrequencyDenominator, twoSiteDimerComplexRate, div_eq_mul_inv]
 
 end
 end Validation

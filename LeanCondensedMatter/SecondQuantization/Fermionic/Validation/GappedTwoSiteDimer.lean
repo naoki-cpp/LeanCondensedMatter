@@ -1,5 +1,4 @@
-import LeanCondensedMatter.Transport.FiniteConductivityTable
-import LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerFrequency
+import LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerLehmann
 import LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerOperatorBridge
 import Mathlib.Tactic.Module
 
@@ -184,9 +183,9 @@ theorem twoSiteGappedBenchmark_directKuboLehmann_zero_one :
         ((-4 : ℂ) / 5)) *
       finiteVolumeConductivityNormalization twoSiteDimerUnitVolume 0 1 =
         (16 : ℂ) / 145 := by
-  rw [twoSiteDimerUnitVolume_normalization_zero_one]
+  rw [twoSiteDimerUnitVolume_normalization_frequency]
   apply Complex.ext <;>
-    norm_num [lehmannTerm, lehmannDenominator, Complex.normSq]
+    norm_num [twoSiteDimerComplexRate, lehmannTerm, lehmannDenominator, Complex.normSq]
 
 /-- Exact nonzero-gap, nonzero-hopping conductivity benchmark at `ω = 0`, `η = 1`. -/
 theorem twoSiteGappedBenchmark_conductivity_zero_one :
@@ -198,8 +197,8 @@ theorem twoSiteGappedBenchmark_conductivity_zero_one :
         ((-4 : ℂ) / 5)) *
       finiteVolumeConductivityNormalization twoSiteDimerUnitVolume 0 1 = (16 : ℂ) / 145
   rw [twoSiteGappedBenchmark_lehmannResponse_zero_one,
-    twoSiteDimerUnitVolume_normalization_zero_one]
-  norm_num
+    twoSiteDimerUnitVolume_normalization_frequency]
+  norm_num [twoSiteDimerComplexRate]
 
 end
 end Validation
