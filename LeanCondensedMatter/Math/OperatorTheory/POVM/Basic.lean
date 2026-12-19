@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation
 import Mathlib.MeasureTheory.Measure.Map
+import Mathlib.RingTheory.Idempotents
 import Mathlib.MeasureTheory.Measure.Dirac.Def
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
@@ -192,18 +193,15 @@ def map {N : Type*} [MeasurableSpace N] (P : PVM H M)
 
 variable [MeasurableSingletonClass M]
 
-/-- Each singleton effect is a projection. -/
-theorem idempotent (P : PVM H M) (m : M) :
-    P.toPOVM.E m * P.toPOVM.E m = P.toPOVM.E m := by
-  simpa [POVM.E] using P.effect_inter {m} {m}
-    (measurableSet_singleton m) (measurableSet_singleton m)
-
-/-- Distinct singleton effects are orthogonal. -/
-theorem orthogonal (P : PVM H M) (m n : M) (hmn : m ≠ n) :
-    P.toPOVM.E m * P.toPOVM.E n = 0 := by
-  simpa [POVM.E, Set.singleton_inter_eq_empty.mpr
-    (show m ∉ ({n} : Set M) from hmn)] using P.effect_inter {m} {n}
-    (measurableSet_singleton m) (measurableSet_singleton n)
+/-- Singleton effects of a sharp measurement form an orthogonal idempotent family.
+No finiteness or countability of the outcomes is required. -/
+theorem orthogonalIdempotents (P : PVM H M) : OrthogonalIdempotents P.toPOVM.E where
+  idem m := by
+    simpa [POVM.E, IsIdempotentElem] using P.effect_inter {m} {m}
+      (measurableSet_singleton m) (measurableSet_singleton m)
+  ortho m n hmn := by
+    simpa [POVM.E, Set.singleton_inter_eq_empty.mpr (show m ∉ ({n} : Set M) from hmn)]
+      using P.effect_inter {m} {n} (measurableSet_singleton m) (measurableSet_singleton n)
 
 end PVM
 

@@ -959,6 +959,9 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Section 2.3, Proposition 2.40 and Eq. (2.238), provides finite-dimensional operator-calculus conventions for quantum information. The mathematical identities, not a transport model, are relevant.
   - **Scope and assumptions:** Finite-dimensional operator statements need separate extensions to arbitrary trace-class operators.
 
+- **Lüders.** [Concerning the state-change due to the measurement process (1951), translation by K. A. Kirkpatrick](https://arxiv.org/pdf/quant-ph/0403007#page=2), §2, Eqs. (1)–(3).
+  A sharp spectral outcome is an eigenvalue and its projection, which can have rank greater than one; an orthonormal eigenbasis refines these projections before equal labels are merged. The repository's PVM probabilities and means use this distinction without assuming the state-update rule (7).
+
 - **Preskill.** [Quantum Information, Chapter 2](https://www.preskill.caltech.edu/ph219/chap2_15.pdf).
   - **Basis and significance:** Chapter 2, §2.3, Eq. (2.68), expresses density operators as orthogonal spectral mixtures with nonnegative weights summing to one.
   - **Scope and assumptions:** General ensemble decompositions are not unique; orthogonality is a spectral representation property.

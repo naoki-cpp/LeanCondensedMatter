@@ -959,8 +959,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `POVM.effect_univ` — Normalizes the full outcome space to the identity operator by diagonal extensionality.
 - `POVM.map_effect` — Identifies the effect of a measurable event after relabeling with the original preimage effect.
 - `POVM.vectorMeasure_apply` — Recovers the nonnegative extended-real event measure from a bounded effect without assuming a unit vector.
-- `PVM.idempotent` — Sharp singleton effects are idempotent on arbitrary outcome spaces with measurable singletons.
-- `PVM.orthogonal` — Distinct sharp singleton effects have zero product without a countability assumption.
+- `PVM.orthogonalIdempotents` — Bundles idempotence of sharp singleton effects and the zero product for distinct outcomes without a countability assumption.
 - `PolarRadialKernels.polarFourierZerothAngularKernel_eq_tsum_moments` — Identifies the zeroth Fourier kernel with its real cosine-moment expansion before comparison with a special function.
 - `PolarRadialKernels.polarFourierZerothMoments_summable` — Establishes absolute summability of the Fourier moment series for every real argument, independently of the Bessel identification.
 - `PowerSeries.coefficientSum_C_mul` — Multiplication by a constant commutes with the total coefficient sum even for nonsummable coefficient sequences.
