@@ -1,5 +1,7 @@
 import LeanCondensedMatter.Transport.Disorder.Moments
 import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Matrix.Normed
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
@@ -296,6 +298,84 @@ theorem gaussianCrossedTraceKernel_conjugate [DecidableEq ι] {R : Type*} [Neg R
         repeat rw [← Matrix.mul_assoc V U, hVU, Matrix.one_mul]
       _ = _ := by rw [Matrix.trace_mul_cycle, hVU, Matrix.one_mul]
   cases diagram <;> simp only [gaussianCrossedTraceKernel, h]
+
+open scoped Matrix.Norms.Operator
+open MeasureTheory
+
+private theorem norm_trace_four_le (A B C D : Matrix ι ι ℂ) :
+    ‖Matrix.trace (A * B * C * D)‖ ≤ (Fintype.card ι : ℝ) * (‖A‖ * ‖B‖ * ‖C‖ * ‖D‖) := by
+  classical
+  let M := A * B * C * D
+  calc
+    ‖Matrix.trace M‖ ≤ ∑ i, ‖M i i‖ := norm_sum_le _ _
+    _ ≤ ∑ _ : ι, ‖M‖ := Finset.sum_le_sum fun i _ => Matrix.norm_apply_le_linfty_opNorm M i i
+    _ = (Fintype.card ι : ℝ) * ‖M‖ := by simp
+    _ ≤ _ := by
+      dsimp only [M]
+      gcongr
+      calc
+        ‖A * B * C * D‖ ≤ ‖A * B * C‖ * ‖D‖ := norm_mul_le _ _
+        _ ≤ (‖A * B‖ * ‖C‖) * ‖D‖ := by gcongr; apply norm_mul_le
+        _ ≤ _ := by gcongr; apply norm_mul_le
+
+/-- Integrated X/Ψ bound for the actual ordered words. The measure may already be restricted to
+a displacement tail. The retarded factor at `-r` is paired by Cauchy–Schwarz with the advanced
+factor at `-r` (X) or the retarded factor at `r` (Ψ); the latter also has its conjugate word.
+In particular, a uniformly small first current and bounded defect current control the absolute
+integral when the two Green factors are bounded in L². This does not derive the L² norms from
+a momentum-space model or interchange limits. -/
+theorem integral_norm_gaussianCrossedTraceKernel_le
+    {R : Type*} [Neg R] [MeasurableSpace R] (μ : Measure R)
+    (d : GaussianCrossedDiagram) (G A : R → Matrix ι ι ℂ)
+    (J : Fin 2 → R → Matrix ι ι ℂ) (δ M : ℝ) (hδ : 0 ≤ δ) (hM : 0 ≤ M) :
+    let S := fun r : R => match d with | .x => A (-r) | .psi => G r
+    let t := fun r : R => match d with | .x => r | .psi => -r
+    let k : ℝ := match d with | .x => 1 | .psi => 2
+    AEStronglyMeasurable (gaussianCrossedTraceKernel d G A J) μ →
+    (∀ᵐ r ∂μ, ‖J 0 r‖ ≤ δ ∧ ‖J 1 (t r)‖ ≤ M) →
+    MemLp (fun r => G (-r)) 2 μ → MemLp S 2 μ →
+    Integrable (gaussianCrossedTraceKernel d G A J) μ ∧
+      ∫ r, ‖gaussianCrossedTraceKernel d G A J r‖ ∂μ ≤
+        k * (Fintype.card ι : ℝ) * δ * M *
+          (Real.sqrt (∫ r, ‖G (-r)‖ ^ 2 ∂μ) * Real.sqrt (∫ r, ‖S r‖ ^ 2 ∂μ)) := by
+  classical
+  intro S t k hm hJ hG hS
+  let C := k * (Fintype.card ι : ℝ) * δ * M
+  have hk : 0 ≤ k := by cases d <;> norm_num [k]
+  have hC : 0 ≤ C := by dsimp only [C]; positivity
+  have hb : ∀ᵐ r ∂μ, ‖gaussianCrossedTraceKernel d G A J r‖ ≤ C * (‖G (-r)‖ * ‖S r‖) := by
+    filter_upwards [hJ] with r hr
+    obtain ⟨hx, hy⟩ := hr
+    cases d with
+    | x =>
+      change ‖J 1 r‖ ≤ M at hy
+      have h := norm_trace_four_le (J 0 r) (G (-r)) (J 1 r) (A (-r))
+      change _ ≤ 1 * _ * δ * M * (‖G (-r)‖ * ‖A (-r)‖)
+      apply h.trans
+      calc
+        _ ≤ (Fintype.card ι : ℝ) * (δ * ‖G (-r)‖ * M * ‖A (-r)‖) := by gcongr
+        _ = _ := by ring
+    | psi =>
+      change ‖J 1 (-r)‖ ≤ M at hy
+      let z := Matrix.trace (J 0 r * G (-r) * G r * J 1 (-r))
+      have h := norm_trace_four_le (J 0 r) (G (-r)) (G r) (J 1 (-r))
+      change ‖z + (starRingEnd ℂ) z‖ ≤ 2 * _ * δ * M * (‖G (-r)‖ * ‖G r‖)
+      calc
+        _ ≤ ‖z‖ + ‖(starRingEnd ℂ) z‖ := norm_add_le _ _
+        _ = 2 * ‖z‖ := by simp [two_mul]
+        _ ≤ 2 * ((Fintype.card ι : ℝ) * (‖J 0 r‖ * ‖G (-r)‖ * ‖G r‖ * ‖J 1 (-r)‖)) :=
+          mul_le_mul_of_nonneg_left h (by norm_num)
+        _ ≤ 2 * ((Fintype.card ι : ℝ) * (δ * ‖G (-r)‖ * ‖G r‖ * M)) := by gcongr
+        _ = _ := by ring
+  have hi : Integrable (fun r => ‖G (-r)‖ * ‖S r‖) μ := hG.norm.integrable_mul hS.norm
+  have hiC := hi.const_mul C
+  have hI := hiC.mono' hm hb
+  refine ⟨hI, (integral_mono_ae hI.norm hiC hb).trans ?_⟩
+  rw [integral_const_mul]
+  apply mul_le_mul_of_nonneg_left _ hC
+  have hG' : MemLp (fun r => G (-r)) (ENNReal.ofReal 2) μ := by simpa using hG
+  have hS' : MemLp S (ENNReal.ofReal 2) μ := by simpa using hS
+  simpa [Real.sqrt_eq_rpow] using integral_mul_norm_le_Lp_mul_Lq Real.HolderConjugate.two_two hG' hS'
 
 end
 
