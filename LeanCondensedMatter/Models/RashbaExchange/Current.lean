@@ -10,8 +10,8 @@ set_option linter.style.header false
 # Charge-current operators and spectral current blocks of the Rashba-exchange model
 
 The Hamiltonian, velocity operators, and band projectors are defined using clean
-`HamiltonianParameters` upstream. This module owns the finite-response parameter bundle and
-momentum disk, and attaches the signed carrier charge from
+`HamiltonianParameters` upstream. This module owns the finite-response parameter bundle,
+attaches the signed carrier charge from
 `Parameters` to the matrix and bounded current vertices, and forms the ordered
 current-projector trace used by the Bastin/Berry response.
 -/
@@ -34,10 +34,6 @@ instance : Coe Parameters HamiltonianParameters where
 structure Parameters.IsRegular (params : Parameters) : Prop
     extends QuantumTheory.Transport.FiniteResponseParameters.IsRegular params.toFiniteResponseParameters where
   effectiveMass_pos : 0 < params.effectiveMass
-
-/-- Membership in the finite closed momentum disk. -/
-def inMomentumDomain (params : Parameters) (px py : ℝ) : Prop :=
-  px ^ 2 + py ^ 2 ≤ params.momentumCutoff ^ 2
 
 /-- Charge-current matrix operator in the convention j_i = q v_i. -/
 def currentOperator (params : Parameters) (direction : Fin 2) (px py : ℝ) : InternalSpace.PauliMatrix :=

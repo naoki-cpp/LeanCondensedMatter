@@ -121,64 +121,45 @@ noncomputable def antisymmetricCleanSurfaceHallPointKernel
     antisymmetricCleanSurfaceHallPointKernel params direction direction px py = 0 := by
   simp [antisymmetricCleanSurfaceHallPointKernel]
 
-/-- Restrict a point kernel to the explicit finite circular momentum domain. -/
-noncomputable def finiteDiskSurfaceHallIntegrand
-    (params : Parameters) (measured source : Fin 2) (px py : ℝ) : ℂ := by
+/-- Integrate a point response on the model's closed momentum disk with the stored measure. -/
+private def integrateResponse (params : Parameters) (f : ℝ → ℝ → ℂ) : ℂ := by
   classical
-  exact if inMomentumDomain params px py then
-    antisymmetricCleanSurfaceHallPointKernel params measured source px py
-  else 0
+  exact (params.momentumMeasureNormalization : ℂ) *
+    ∫ px : ℝ in (-params.momentumCutoff)..params.momentumCutoff,
+      ∫ py : ℝ in (-params.momentumCutoff)..params.momentumCutoff,
+        if px ^ 2 + py ^ 2 ≤ params.momentumCutoff ^ 2 then f px py else 0
+
+private theorem integrateResponse_neg (params : Parameters) (f : ℝ → ℝ → ℂ) :
+    integrateResponse params (fun px py => -f px py) = -integrateResponse params f := by
+  classical
+  have hn (p : Prop) [Decidable p] (z : ℂ) :
+      (if p then -z else 0) = -(if p then z else 0) := by
+    by_cases h : p <;> simp [h]
+  simp only [integrateResponse, hn, intervalIntegral.integral_neg, mul_neg]
 
 /-- Finite-cutoff raw Hall response over the bounding square, with the disk restriction enforced
 pointwise. The physical-momentum measure normalization is attached exactly once. -/
 noncomputable def finiteCutoffSurfaceHallResponseComponent
     (params : Parameters) (measured source : Fin 2) : ℂ :=
-  ((params.momentumMeasureNormalization : ℝ) : ℂ) *
-    ∫ px : ℝ in (-params.momentumCutoff)..params.momentumCutoff,
-      ∫ py : ℝ in (-params.momentumCutoff)..params.momentumCutoff,
-        finiteDiskSurfaceHallIntegrand params measured source px py
+  integrateResponse params (antisymmetricCleanSurfaceHallPointKernel params measured source)
 
 theorem finiteCutoffSurfaceHallResponseComponent_swap
     (params : Parameters) (measured source : Fin 2) :
     finiteCutoffSurfaceHallResponseComponent params source measured =
       -finiteCutoffSurfaceHallResponseComponent params measured source := by
   unfold finiteCutoffSurfaceHallResponseComponent
-  rw [← mul_neg]
-  apply congrArg (_ * ·)
-  rw [← intervalIntegral.integral_neg]
-  apply intervalIntegral.integral_congr
-  intro px _
-  dsimp only
-  rw [← intervalIntegral.integral_neg]
-  apply intervalIntegral.integral_congr
-  intro py _
-  classical
-  simp only [finiteDiskSurfaceHallIntegrand]
-  split
-  · rw [antisymmetricCleanSurfaceHallPointKernel, antisymmetricCleanSurfaceHallPointKernel,
-      ← mul_neg, neg_sub]
-  · rw [neg_zero]
-
-/-- Restrict one ordered full Bastin point response to the explicit finite circular momentum
-domain. No Hall projection is taken at this stage. -/
-noncomputable def finiteDiskBastinIntegrand
-    (params : Parameters) (measured source : Fin 2) (px py : ℝ)
-    (lowerEnergy upperEnergy : ℝ) (occupation : ℝ → ℂ) : ℂ := by
-  classical
-  exact if inMomentumDomain params px py then
-    cleanBastinPointResponse params measured source px py
-      lowerEnergy upperEnergy occupation
-  else 0
+  rw [← integrateResponse_neg]
+  apply congrArg (integrateResponse params)
+  funext px py
+  unfold antisymmetricCleanSurfaceHallPointKernel
+  rw [← mul_neg, neg_sub]
 
 /-- Finite-cutoff ordered Bastin response component before physical conductivity normalization. -/
 noncomputable def finiteCutoffBastinResponseComponent
     (params : Parameters) (measured source : Fin 2)
     (lowerEnergy upperEnergy : ℝ) (occupation : ℝ → ℂ) : ℂ :=
-  ((params.momentumMeasureNormalization : ℝ) : ℂ) *
-    ∫ px : ℝ in (-params.momentumCutoff)..params.momentumCutoff,
-      ∫ py : ℝ in (-params.momentumCutoff)..params.momentumCutoff,
-        finiteDiskBastinIntegrand params measured source px py
-          lowerEnergy upperEnergy occupation
+  integrateResponse params fun px py =>
+    cleanBastinPointResponse params measured source px py lowerEnergy upperEnergy occupation
 
 /-- Zero Rashba coupling makes the complete finite-cutoff ordered Bastin response symmetric. -/
 theorem finiteCutoffBastinResponseComponent_rashba_zero_swap
@@ -190,17 +171,10 @@ theorem finiteCutoffBastinResponseComponent_rashba_zero_swap
       finiteCutoffBastinResponseComponent params measured source
         lowerEnergy upperEnergy occupation := by
   unfold finiteCutoffBastinResponseComponent
-  apply congrArg (fun z : ℂ => ((params.momentumMeasureNormalization : ℝ) : ℂ) * z)
-  apply intervalIntegral.integral_congr
-  intro px _
-  apply intervalIntegral.integral_congr
-  intro py _
-  classical
-  simp only [finiteDiskBastinIntegrand]
-  split
-  · exact cleanBastinPointResponse_rashba_zero_swap
-      params source measured px py lowerEnergy upperEnergy occupation hAlpha
-  · rfl
+  apply congrArg (integrateResponse params)
+  funext px py
+  exact cleanBastinPointResponse_rashba_zero_swap
+    params source measured px py lowerEnergy upperEnergy occupation hAlpha
 
 /-- Derived finite-cutoff Hall response, defined only after the ordered response components have
 been assembled. -/
