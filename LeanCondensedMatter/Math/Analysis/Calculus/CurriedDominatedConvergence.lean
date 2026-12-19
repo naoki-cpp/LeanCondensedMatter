@@ -97,23 +97,26 @@ theorem tendsto_integral_curry_of_norm_le_const
     obtain ⟨j, hj⟩ := ((hv n).eventually hn).exists
     exact hj.not_ge (hdom n j)
   have hfI : Integrable f μ := (integrable_const C).mono' hf.aestronglyMeasurable hfb
-  let A q x := (‖F q x - f x‖₊ : ℝ≥0∞)
+  let A q x := ENNReal.ofReal ‖F q x - f x‖
   have hAt : Tendsto (fun q => ∫⁻ x, A q x ∂μ) (l.curry k) (𝓝 0) := by
     apply tendsto_lintegral_curry_zero_of_dominated_convergence l k _ (fun _ => ENNReal.ofReal (C + C))
-    · simp
+    · rw [lintegral_const]
+      exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top (measure_ne_top _ _)
     · filter_upwards [hF] with q hq
-      refine ⟨(hq.1.sub hf).nnnorm.ennreal_coe, ?_⟩
+      refine ⟨(hq.1.sub hf).norm.ennreal_ofReal, ?_⟩
       filter_upwards [hq.2, hfb] with x hx h'x
-      rw [← ofReal_norm]
       exact ENNReal.ofReal_le_ofReal ((norm_sub_le _ _).trans (add_le_add hx h'x))
     · filter_upwards [hlim] with x hx
-      simpa [A] using ENNReal.continuous_coe.continuousAt.tendsto.comp ((hx.sub_const (f x)).nnnorm)
+      simpa only [A, Function.comp_def, sub_self, norm_zero, ENNReal.ofReal_zero] using
+        ENNReal.continuous_ofReal.continuousAt.tendsto.comp ((hx.sub_const (f x)).norm)
   rw [Metric.tendsto_nhds]
   intro ε hε
   filter_upwards [hF, hAt.eventually (Iio_mem_nhds (show 0 < ENNReal.ofReal ε by positivity))] with q hq he
   have hqI : Integrable (F q) μ := (integrable_const C).mono' hq.1.aestronglyMeasurable hq.2
   rw [dist_eq_norm, ← integral_sub hqI hfI]
   exact ENNReal.ofReal_lt_ofReal_iff_of_nonneg (norm_nonneg _) |>.mp
-    ((norm_integral_le_lintegral_norm _).trans_lt he)
+    ((by simpa only [A, ← ofReal_norm] using
+      eNorm_integral_le_lintegral_eNorm (μ := μ) (fun x => F q x - f x) :
+        ENNReal.ofReal ‖∫ x, F q x - f x ∂μ‖ ≤ ∫⁻ x, A q x ∂μ).trans_lt he)
 
 end MeasureTheory

@@ -303,15 +303,12 @@ private def radialShellDifference (v p₀ : ℝ) (dF : ℝ × ℝ → ℂ) (r p 
 private theorem continuous_radialShellDifference (v p₀ : ℝ) (hv : v ≠ 0) (hp₀ : 0 < p₀)
     (dF : ℝ × ℝ → ℂ) (hdF : Continuous dF) :
     Continuous (fun z : ℝ × ℝ => radialShellDifference v p₀ dF z.1 z.2) := by
-  unfold radialShellDifference
-  apply Continuous.div
-  · have hc : Continuous (fun z : (ℝ × ℝ) × ℝ =>
-        dF (z.1.1, p₀ + z.2 * (z.1.2 - p₀))) := hdF.comp (by fun_prop)
-    exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hc 0 1
-  · fun_prop
-  · intro z
-    exact Complex.ofReal_ne_zero.mpr (mul_ne_zero (pow_ne_zero _ hv)
-      (add_pos_of_nonneg_of_pos (abs_nonneg _) hp₀).ne')
+  have hc : Continuous (fun z : (ℝ × ℝ) × ℝ =>
+      dF (z.1.1, p₀ + z.2 * (z.1.2 - p₀))) := hdF.comp (by fun_prop)
+  have hn := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hc 0 1
+  have hd : Continuous (fun z : ℝ × ℝ => ((v ^ 2 * (|z.2| + p₀) : ℝ) : ℂ)) := by fun_prop
+  exact hn.div hd (fun z => Complex.ofReal_ne_zero.mpr (mul_ne_zero (pow_ne_zero _ hv)
+    (add_pos_of_nonneg_of_pos (abs_nonneg _) hp₀).ne'))
 
 private theorem radialShellDifference_eq (v a p₀ : ℝ) (hv : v ≠ 0) (hp₀ : 0 < p₀)
     (ha : v ^ 2 * p₀ ^ 2 = a) (F dF : ℝ × ℝ → ℂ) (hdF : Continuous dF)
@@ -321,7 +318,7 @@ private theorem radialShellDifference_eq (v a p₀ : ℝ) (hv : v ≠ 0) (hp₀ 
       ((((v ^ 2 * p ^ 2 : ℝ) : ℂ)) - a) * radialShellDifference v p₀ dF r p := by
   have hder (t : ℝ) : HasDerivAt (fun u => F (r, p₀ + u * (p - p₀)))
       ((p - p₀) • dF (r, p₀ + t * (p - p₀))) t := by
-    have h := (hd r (p₀ + t * (p - p₀))).comp t
+    have h := (hd r (p₀ + t * (p - p₀))).scomp t
       (((hasDerivAt_id' t).mul_const (p - p₀)).const_add p₀)
     simpa only [id, one_mul, Function.comp_def] using h
   have hh : Continuous (fun t : ℝ => dF (r, p₀ + t * (p - p₀))) := hdF.comp (by fun_prop)
@@ -412,12 +409,17 @@ private theorem exists_uniform_retarded_radial_moment
     intro ε hε
     filter_upwards [h ε hε] with q hq
     intro r hr
-    convert hq r hr using 2
-    apply intervalIntegral.integral_congr
-    intro p hp
-    rw [← radialShellDifference_eq v a p₀ hv hp₀ ha₀ F dF hdF hdF' r p
-      ((Set.uIcc_of_le hP ▸ hp).1), heq]
-    ring
+    have eq : (∫ p in (0 : ℝ)..P, (p : ℂ) *
+          (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)⁻¹ * F (r, p)) =
+        ∫ p in (0 : ℝ)..P, (p : ℂ) * (f₀ r + (↑(v ^ 2 * p ^ 2 : ℝ) - a) * H r p) * (D q p)⁻¹ := by
+      apply intervalIntegral.integral_congr
+      intro p hp
+      have hp' : 0 ≤ p := (Set.uIcc_of_le hP ▸ hp).1
+      have e := radialShellDifference_eq v a p₀ hv hp₀ ha₀ F dF hdF hdF' r p hp'
+      change F (r, p) = f₀ r + (↑(v ^ 2 * p ^ 2 : ℝ) - a) * H r p at e
+      rw [← e, heq, mul_right_comm]
+    rw [eq]
+    exact hq r hr
 
 private def zerothRadialTest (hbar : ℝ) (x : ℝ × ℝ) : ℂ :=
   polarFourierZerothAngularKernel (x.2 * x.1 / hbar)
@@ -442,18 +444,18 @@ private theorem continuous_radial_test_data (hbar : ℝ) :
     (fun x => (polarFourierFirstCosineAngularKernel_hasDerivAt x).continuousAt)
   have h2 : Continuous polarFourierSecondCosineAngularKernel :=
     continuous_polarFourierSecondCosineAngularKernel
-  refine ⟨d₀, d₁, h0.comp (by unfold z; fun_prop), ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨d₀, d₁, h0.comp (by fun_prop), ?_, ?_, ?_, ?_, ?_⟩
   · unfold firstRadialTest; fun_prop
   · unfold d₀ z; fun_prop
   · unfold d₁ z; fun_prop
   · intro r p
-    have h := (polarFourierZerothAngularKernel_hasDerivAt (p * r / hbar)).comp p
-      (((hasDerivAt_id p).mul_const r).div_const hbar)
+    have h := (polarFourierZerothAngularKernel_hasDerivAt (p * r / hbar )).scomp p
+      (((hasDerivAt_id' p).mul_const r).div_const hbar)
     simpa only [zerothRadialTest, d₀, z, Function.comp_def, id, one_mul, Complex.real_smul] using h
   · intro r p
-    have h := ((((hasDerivAt_id p).div_const hbar).ofReal_comp).const_mul Complex.I).mul
-      ((polarFourierFirstCosineAngularKernel_hasDerivAt (p * r / hbar)).comp p
-        (((hasDerivAt_id p).mul_const r).div_const hbar))
+    have h := ((((hasDerivAt_id' p).div_const hbar).ofReal_comp).const_mul Complex.I).mul
+      ((polarFourierFirstCosineAngularKernel_hasDerivAt (p * r / hbar )).scomp p
+        (((hasDerivAt_id' p).mul_const r).div_const hbar))
     simpa only [firstRadialTest, d₁, z, Function.comp_def, id, one_mul, one_div, Complex.real_smul] using h
 
 private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar P R : ℝ)
@@ -473,9 +475,8 @@ private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar P R : �
     v m E hbar P R hv hh hP hmetal hcut _ _ hF₁ hd₁ h₁
   let μ : ℂ := momentumMeasurePrefactor hbar
   refine ⟨fun r => μ * L₀ r, fun r => μ * L₁ r, hL₀.const_mul μ, hL₁.const_mul μ, ?_, ?_⟩
-  · have h := hU₀.const_mul μ
-    exact h
-  · have h := hU₁.const_mul μ
+  · exact ((uniformContinuous_id : UniformContinuous (id : ℂ → ℂ)).const_mul' μ).comp_tendstoUniformlyOn hU₀
+  · have h := ((uniformContinuous_id : UniformContinuous (id : ℂ → ℂ)).const_mul' μ).comp_tendstoUniformlyOn hU₁
     rw [Metric.tendstoUniformlyOn_iff] at h ⊢
     intro ε hε
     filter_upwards [h ε hε, eventually_ordered_regulators_pos] with q hq hpos
@@ -509,11 +510,15 @@ theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
   obtain ⟨_, hd⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hv hh hP hmetal hcut
   have hall : ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ s, ‖E' s q‖ ≤ ‖(E : ℂ)‖ + 1 ∧
       ‖m' s q‖ ≤ ‖(m : ℂ)‖ + 1 := by
-    rw [eventually_all]
-    intro s
-    filter_upwards [((hd s).1.norm.eventually (Iio_mem_nhds (lt_add_one _))),
-      ((hd s).2.norm.eventually (Iio_mem_nhds (lt_add_one _)))] with q hq hq'
-    exact ⟨hq.le, hq'.le⟩
+    have hb (s : SpectralSide) : ∀ᶠ q : ℝ × ℝ in l.curry l,
+        ‖E' s q‖ ≤ ‖(E : ℂ)‖ + 1 ∧ ‖m' s q‖ ≤ ‖(m : ℂ)‖ + 1 := by
+      filter_upwards [((hd s).1.norm.eventually (Iio_mem_nhds (lt_add_one _))),
+        ((hd s).2.norm.eventually (Iio_mem_nhds (lt_add_one _)))] with q hq hq'
+      exact ⟨hq.le, hq'.le⟩
+    filter_upwards [hb .retarded, hb .advanced] with q hR hA s
+    cases s
+    · exact hR
+    · exact hA
   let select (s : SpectralSide) (u : ℂ) := match s with
     | .retarded => u
     | .advanced => conj u
@@ -544,9 +549,9 @@ theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
     intro s r hr
     have hnorm : ∀ s, ‖G s q r‖ ≤ b₀ ∧ ‖deriv (G s q) r‖ ≤ b₁ := by
       have hG₀ := (norm_le_of_mem_closedBall (show G .retarded q r ∈ Metric.closedBall (L₀ r) 1 from
-        (dist_comm _ _ ▸ (h0 r hr).le)))
+        (by simpa only [Metric.mem_closedBall, dist_comm] using (h0 r hr).le)))
       have hG₁ := (norm_le_of_mem_closedBall (show deriv (G .retarded q) r ∈ Metric.closedBall (L₁ r) 1 from
-        (dist_comm _ _ ▸ (h1 r hr).le)))
+        (by simpa only [Metric.mem_closedBall, dist_comm] using (h1 r hr).le)))
       have h0' : ‖G .retarded q r‖ ≤ b₀ := by dsimp [b₀]; linarith [hC₀ (Set.mem_image_of_mem _ hr), le_max_right 0 C₀]
       have h1' : ‖deriv (G .retarded q) r‖ ≤ b₁ := by dsimp [b₁]; linarith [hC₁ (Set.mem_image_of_mem _ hr), le_max_right 0 C₁]
       intro s
@@ -562,7 +567,7 @@ theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
     rw [finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator
       s v m E q.2 q.1 hbar P r hh hpos.1.ne' hpos.2 hP]
     refine (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans ?_) ?_)
-    · simp only [norm_smul, norm_mul, C, k]
+    · simp only [norm_smul, norm_mul, k]
       gcongr
       · exact (hq s).1
       · exact (hnorm s).1
@@ -592,6 +597,12 @@ theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
       filter_upwards [eventually_ordered_regulators_pos] with q hq
       exact (finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator
         s v m E q.2 q.1 hbar P r hh hq.1.ne' hq.2 hP).symm
+    letI : NeBot (l.curry l) := by
+      refine ⟨fun hbot => ?_⟩
+      have hf : ∀ᶠ _ in l.curry l, False := eventually_false_iff_eq_bot.mpr hbot
+      rw [eventually_curry_iff] at hf
+      haveI : NeBot l := nhdsWithin_Ioi_neBot le_rfl
+      exact hf.exists.choose_spec.exists.choose_spec
     exact tendsto_nhds_unique (tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
       s v m E hbar P r hv hh hP hmetal hcut) hc'
 

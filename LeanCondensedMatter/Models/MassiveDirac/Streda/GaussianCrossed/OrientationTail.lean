@@ -432,7 +432,7 @@ open scoped ComplexConjugate
 
 private theorem norm_spin_rotation (θ : ℝ) : ‖InternalSpace.inPlaneSpinRotation θ‖ = 1 := by
   rw [InternalSpace.inPlaneSpinRotation, Matrix.linfty_opNorm_diagonal]
-  simp [Fin.sup_univ_two, Complex.norm_exp]
+  simp [Pi.norm_def, Fin.sup_univ_two, Complex.norm_exp]
 
 private theorem crossed_cartesian_eq_polar (x : Fin 2 → ℝ) :
     let z := Complex.measurableEquivPi.symm x
@@ -608,13 +608,14 @@ theorem tendsto_integral_disk_weightedBornDysonCrossed_ordered
   have hmC (s : SpectralSide) : Measurable (C s) :=
     measurable_bornDysonCleanFourierGreen s v m E ℏ P hv hh hP hmetal hcut
   have hmK (i : Fin 2) : Measurable (K i) := (continuous_bornDysonOnShellFourierCurrent v m E ℏ i).measurable
+  have ht : Continuous (Matrix.trace : Matrix2 → ℂ) := continuous_id.matrix_trace
   have hmf : Measurable f := by
     cases d with
-    | x => exact ((((hmK 0).mul ((hmC .retarded).comp measurable_neg)).mul (hmK 1)).mul
-        ((hmC .advanced).comp measurable_neg)).matrix_trace
+    | x => exact ht.measurable.comp ((((hmK 0).mul ((hmC .retarded).comp measurable_neg)).mul (hmK 1)).mul
+        ((hmC .advanced).comp measurable_neg))
     | psi =>
-      have h := ((((hmK 0).mul ((hmC .retarded).comp measurable_neg)).mul (hmC .retarded)).mul
-        ((hmK 1).comp measurable_neg)).matrix_trace
+      have h := ht.measurable.comp ((((hmK 0).mul ((hmC .retarded).comp measurable_neg)).mul (hmC .retarded)).mul
+        ((hmK 1).comp measurable_neg))
       exact h.add (Complex.continuous_conj.measurable.comp h)
   have hF : ∀ᶠ q in l.curry l, Measurable (F q) ∧
       ∀ᵐ x ∂μ, ‖F q x‖ ≤ 4 * (L * L) * (max 0 B * max 0 B) := by
@@ -634,10 +635,11 @@ theorem tendsto_integral_disk_weightedBornDysonCrossed_ordered
   intro x
   cases d with
   | x =>
-    exact ((((hJ 0 x).mul (hG .retarded (-x))).mul (hJ 1 x)).mul (hG .advanced (-x))).matrix_trace
+    exact ht.continuousAt.tendsto.comp ((((hJ 0 x).mul (hG .retarded (-x))).mul (hJ 1 x)).mul (hG .advanced (-x)))
   | psi =>
-    have ht := ((((hJ 0 x).mul (hG .retarded (-x))).mul (hG .retarded x)).mul (hJ 1 (-x))).matrix_trace
-    exact ht.add (Complex.continuous_conj.continuousAt.tendsto.comp ht)
+    have h := ht.continuousAt.tendsto.comp
+      ((((hJ 0 x).mul (hG .retarded (-x))).mul (hG .retarded x)).mul (hJ 1 (-x)))
+    exact h.add (Complex.continuous_conj.continuousAt.tendsto.comp h)
 
 end QuantumTheory.Models.MassiveDirac
 
