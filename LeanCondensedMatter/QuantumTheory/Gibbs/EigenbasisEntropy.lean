@@ -2,7 +2,7 @@ import LeanCondensedMatter.QuantumTheory.Entropy
 import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 
 /-!
-# Entropy and free energy in an energy eigenbasis
+# Entropy in an energy eigenbasis
 
 For a countable pure-point Gibbs state, absolute integrability of the energy series is enough to
 make the entropy series absolutely summable. The resulting von Neumann entropy therefore satisfies
