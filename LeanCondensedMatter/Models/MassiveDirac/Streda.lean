@@ -16,6 +16,7 @@ import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarm
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialTrace
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid
+import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments
 import LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteHallComparison
 import LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteFourierHallComparison
