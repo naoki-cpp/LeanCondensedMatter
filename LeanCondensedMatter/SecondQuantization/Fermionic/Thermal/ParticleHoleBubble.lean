@@ -196,8 +196,10 @@ private theorem fermiDirac_pair_matsubara_numerator (ε : Mode → ℝ) (β μ :
         (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ)) := by
   let f (k : Mode) : ℂ := Common.thermalOccupation .fermion (fun l => ε l - μ) β k
   let q (k : Mode) := Complex.exp ((β * (ε k - μ) : ℝ) : ℂ)
-  have hcomp (k : Mode) : q k * f k = 1 - f k :=
-    exp_mul_fermiDiracOccupation (fun l => ε l - μ) β k
+  have hcomp (k : Mode) : q k * f k = 1 - f k := by
+    simpa only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, neg_one_mul,
+      ← sub_eq_add_neg] using
+      Common.exp_mul_thermalOccupation .fermion (fun l => ε l - μ) β k (by simp)
   have he : Complex.exp (((ε i - ε j : ℝ) : ℂ) * (β : ℂ)) * q j = q i := by
     unfold q
     rw [← Complex.exp_add]
