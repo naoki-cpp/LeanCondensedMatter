@@ -1,5 +1,10 @@
 const BASE_URL = "https://raw.githubusercontent.com/naoki-cpp/LeanCondensedMatter/graph-data/";
 
+function isShardPath(path, directory) {
+  return typeof path === "string" && path.startsWith(directory + "/") &&
+    /^[a-f0-9]{64}\.json$/u.test(path.slice(directory.length + 1));
+}
+
 function decodeSearchIndex(index) {
   if (!index || index.version !== 1 || !Array.isArray(index.moduleNames) ||
       !index.moduleNames.every((name) => typeof name === "string") ||
@@ -28,14 +33,16 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
   const requests = new Map();
   let searchRequest;
 
+  async function readJson(path, cache, subject) {
+    const response = await fetchData(base + path, { cache });
+    if (!response.ok) throw new Error("failed to load " + subject + ": " + response.status);
+    return response.json();
+  }
+
   function search() {
     if (!searchRequest) {
-      searchRequest = fetchData(base + "declaration-search.json", { cache: "no-cache" })
-        .then(async (response) => {
-          if (!response.ok) throw new Error("failed to load declaration search: " + response.status);
-          const index = await response.json();
-          return decodeSearchIndex(index);
-        }).catch((error) => {
+      searchRequest = readJson("declaration-search.json", "no-cache", "declaration search")
+        .then(decodeSearchIndex).catch((error) => {
           searchRequest = undefined;
           throw error;
         });
@@ -44,9 +51,7 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
   }
 
   async function overview() {
-    const response = await fetchData(base + "module-summary.json", { cache: "no-cache" });
-    if (!response.ok) throw new Error("failed to load module summary: " + response.status);
-    const data = await response.json();
+    const data = await readJson("module-summary.json", "no-cache", "module summary");
     if (!data || data.version !== 1 || !Array.isArray(data.groups) ||
         !data.groups.every((group) => group && typeof group.module === "string" &&
           Array.isArray(group.counts) && group.counts.every((row) =>
@@ -55,12 +60,10 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
               Number.isSafeInteger(row[key]) && row[key] >= 0)))) {
       throw new Error("invalid module summary");
     }
-    if (typeof data.directoryPath !== "string" ||
-        !/^declaration-directories\/[a-f0-9]{64}\.json$/u.test(data.directoryPath)) {
+    if (!isShardPath(data.directoryPath, "declaration-directories")) {
       throw new Error("invalid declaration directory path");
     }
-    if (!data.groups.length || !data.groups.every((group) =>
-        typeof group.path === "string" && /^declaration-regions\/[a-f0-9]{64}\.json$/u.test(group.path))) {
+    if (!data.groups.length || !data.groups.every((group) => isShardPath(group.path, "declaration-regions"))) {
       throw new Error("invalid declaration region paths");
     }
     if (data.sourceCommit !== undefined &&
@@ -93,8 +96,9 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
     const reference = (id) => lookup(index.names, id);
     const rows = index.declarations.map((row) => {
       const module = lookup(index.moduleNames, row.module);
+      const originalShard = index.statementModules[module];
       if (!(module === group.module || module.startsWith(group.module + ".")) ||
-          !/^declaration-statements\/[a-f0-9]{64}\.json$/u.test(index.statementModules[module])) {
+          !isShardPath(originalShard, "declaration-statements")) {
         throw new Error("invalid declaration region owner");
       }
       const typeDependencies = (row.typeDependencies ?? []).map(reference);
@@ -111,7 +115,7 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
         directWrapperOf: row.directWrapperOf == null ? null : reference(row.directWrapperOf),
         // Bind statement paths to the region snapshot.
         detailShard: index.modules[module] ?? null,
-        originalShard: index.statementModules[module],
+        originalShard,
       };
     });
     if (new Set(rows.map((row) => row.name)).size !== rows.length) {
@@ -125,16 +129,9 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
   }
 
   async function loadShard(path, directory) {
-    if (typeof path !== "string" || !path.startsWith(directory + "/") ||
-        !/^[a-f0-9]{64}\.json$/u.test(path.slice(directory.length + 1))) {
-      throw new Error("invalid declaration detail path");
-    }
+    if (!isShardPath(path, directory)) throw new Error("invalid declaration detail path");
     if (!requests.has(path)) {
-      const request = fetchData(base + path, { cache: "force-cache" })
-        .then((response) => {
-          if (!response.ok) throw new Error("failed to load declaration details: " + response.status);
-          return response.json();
-        })
+      const request = readJson(path, "force-cache", "declaration details")
         .then((data) => {
           if (!data || typeof data !== "object" || Array.isArray(data)) {
             throw new Error("invalid declaration details");

@@ -28,6 +28,19 @@ test("rejects unsupported region schemas and invalid shard paths", async () => {
   await assert.rejects(unsafe.statement(entry), /invalid declaration detail path/);
 });
 
+test("all catalog readers require a string shard path in the matching folder", async () => {
+  const directoryPath = "declaration-directories/" + "d".repeat(64) + ".json";
+  for (const invalid of [[textPath], regionPath]) {
+    const data = createCatalogData(async () => response({ ...split, statementModules: { M: invalid } }), base);
+    await assert.rejects(data.region(group), /invalid declaration region owner/);
+  }
+  const data = createCatalogData(async () => response({
+    version: 1, directoryPath, groups: [{ module: "M", path: textPath, counts: [] }],
+  }), base);
+  await assert.rejects(data.overview(), /invalid declaration region paths/);
+  await assert.rejects(data.directory(regionPath), /invalid declaration detail path/);
+});
+
 test("decodes regional references and preserves audit status", async () => {
   const compact = {
     ...split, names: ["A", "B", "C", "External.consumer"],
@@ -61,21 +74,23 @@ test("rejects out-of-range region references", async () => {
 
 test("region defers both original and structured statements, sharing module requests", async () => {
   const calls = [];
-  const data = createCatalogData(async (url) => {
-    calls.push(url);
+  const data = createCatalogData(async (url, { cache }) => {
+    calls.push([url, cache]);
     if (url.endsWith(regionPath)) return response(split);
     if (url.endsWith(textPath)) return response({ A: "∀ x, x = x", B: "Nat" });
     return response({ A: structure });
   }, base);
   const [first, second] = await data.region(group);
   assert.equal(first.statement, undefined);
-  assert.deepEqual(calls, [base + regionPath]);
+  assert.deepEqual(calls, [[base + regionPath, "force-cache"]]);
   const presentations = await Promise.all([data.presentation(first), data.presentation(second)]);
   assert.deepEqual(presentations, [
     { statement: "∀ x, x = x", structuredStatement: structure, structuredUnavailable: false },
     { statement: "Nat", structuredStatement: null, structuredUnavailable: false },
   ]);
-  assert.deepEqual(calls, [base + regionPath, base + textPath, base + path]);
+  assert.deepEqual(calls, [
+    [base + regionPath, "force-cache"], [base + textPath, "force-cache"], [base + path, "force-cache"],
+  ]);
 });
 
 test("region preserves the original Lean type when a structured shard fails", async () => {
@@ -110,12 +125,12 @@ test("root overview requests no declaration index", async () => {
   const groups = [{ module: "LeanCondensedMatter.Math", path: "declaration-regions/" + "c".repeat(64) + ".json", counts: [
     { kind: "theorem", generated: false, total: 10, proved: 9, missingAxiomData: 1 },
   ] }];
-  const data = createCatalogData(async (url) => {
-    calls.push(url);
+  const data = createCatalogData(async (url, { cache }) => {
+    calls.push([url, cache]);
     return response({ version: 1, directoryPath, groups });
   }, base);
   assert.deepEqual(await data.overview(), groups.map((group) => ({ ...group, directoryPath, sourceCommit: undefined })));
-  assert.deepEqual(calls, [base + "module-summary.json"]);
+  assert.deepEqual(calls, [[base + "module-summary.json", "no-cache"]]);
 });
 
 test("missing overview rejects without implicitly fetching declarations", async () => {
@@ -137,8 +152,8 @@ test("invalid module summary does not masquerade as an empty catalog", async () 
 
 test("search loads only its own index and shares concurrent requests", async () => {
   const calls = [];
-  const data = createCatalogData(async (url) => {
-    calls.push(url);
+  const data = createCatalogData(async (url, { cache }) => {
+    calls.push([url, cache]);
     return response({ version: 1, moduleNames: ["M", "N"], entries: [
       ["A", 0, "theorem", true, "response"],
       ["B", 1, "def", false],
@@ -150,7 +165,7 @@ test("search loads only its own index and shares concurrent requests", async () 
     { name: "A", module: "M", kind: "theorem", generated: true, docString: "response" },
     { name: "B", module: "N", kind: "def", generated: false },
   ]);
-  assert.deepEqual(calls, [base + "declaration-search.json"]);
+  assert.deepEqual(calls, [[base + "declaration-search.json", "no-cache"]]);
 });
 
 test("search 404 rejects without loading graph data", async () => {
