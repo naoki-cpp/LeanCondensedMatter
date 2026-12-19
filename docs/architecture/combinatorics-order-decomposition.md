@@ -188,10 +188,10 @@ only these reductions, not the sum itself, require an involutive exchange weight
 
 ## List deletion and indexed sums
 
-`FiniteIndex.EraseIdxOfFn` owns the deletion coordinate law for `List.ofFn` and the finite-sum
-reindexing law `List.sum_getElem_eraseIdx_ofFn`. The latter transports a summand depending on the
-entry index, selected entry, and remaining list to the original finite coordinates. Common finite
-Gibbs, Bosonic free Gibbs, and completed Fermionic Gibbs pairing recursions use this law;
+`FiniteIndex.EraseIdxOfFn` identifies erasing one entry of `List.ofFn` with restricting the
+index function along `Fin.succAbove`. The common first-pair recurrence uses this law after
+transporting its sum along the length equality with `Equiv.sum_comp`. Common finite Gibbs,
+Bosonic free Gibbs, and completed Fermionic Gibbs pairing recursions use that recurrence;
 summability, KMS rotation, and trace hypotheses remain with their respective thermal realizations.
 
 ## Repeated-fiber counting
