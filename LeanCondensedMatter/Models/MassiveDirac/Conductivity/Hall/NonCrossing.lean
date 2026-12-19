@@ -16,7 +16,7 @@ This module owns the standard non-crossing massive-Dirac Hall conductivity bench
 EPL 111, 37004 (2015), Eq. (3), and identifies the sequential zero-broadening then weak-disorder
 Hall projection with that closed form. It also proves the algebraic decomposition into the three
 non-crossing terms in [Eqs. (12a–c)](https://arxiv.org/pdf/1504.03658#page=4).
-The physical comparison assumes |m| < ε and ℏ > 0.
+The physical comparison assumes `|m| < ε` and `ℏ > 0`.
 
 Tensor completion, the antisymmetric Hall projection, and the conductivity-level weak-disorder limit
 remain in `FiniteBroadeningBornLadderProjection`; this module only attaches the external benchmark
@@ -37,7 +37,7 @@ def nonCrossingHallConductivity (e hbar m probeEnergy : ℝ) : ℝ :=
     (probeEnergy * m * (probeEnergy ^ 2 + m ^ 2) /
       (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2)
 
-/-- The completed non-crossing Hall benchmarkequals the sum of the three closed expressions in
+/-- The completed non-crossing Hall benchmark equals the sum of the three closed expressions in
 Ado et al., Eq. (12a-c). This is an algebraic regression target; it does not by itself identify the
 second and third terms with particular upstream ladder contributions. -/
 theorem nonCrossingHallConductivity_eq_ado_eq12_sum
