@@ -19,7 +19,7 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 open Filter MeasureTheory QuantumTheory.Transport PolarRadialKernels
-open scoped ComplexConjugate
+open scoped ComplexConjugate Matrix.Norms.Operator
 
 private theorem quadratic_pole_shift (e t j μ w : ℂ) :
     (e - w * μ * (e * j)) ^ 2 - (t + w * μ * (t * j)) ^ 2 - (e ^ 2 - t ^ 2) =
@@ -294,6 +294,306 @@ theorem tendsto_finiteCutoffBornDysonRealSpaceGreenMatrix_polarPoint2D_ordered
   intro q
   exact (finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radial_spinRotation
     side v m E q.2 q.1 hbar P r θ).symm
+
+/-- Removing the simple pole leaves a continuous quotient in the actual momentum variable.
+The integral of the momentum derivative supplies its value on the shell. -/
+private def radialShellDifference (v p₀ : ℝ) (dF : ℝ × ℝ → ℂ) (r p : ℝ) : ℂ :=
+  (∫ t in (0 : ℝ)..1, dF (r, p₀ + t * (p - p₀))) / ((v ^ 2 * (|p| + p₀) : ℝ) : ℂ)
+
+private theorem continuous_radialShellDifference (v p₀ : ℝ) (hv : v ≠ 0) (hp₀ : 0 < p₀)
+    (dF : ℝ × ℝ → ℂ) (hdF : Continuous dF) :
+    Continuous (fun z : ℝ × ℝ => radialShellDifference v p₀ dF z.1 z.2) := by
+  unfold radialShellDifference
+  apply Continuous.div
+  · have hc : Continuous (fun z : (ℝ × ℝ) × ℝ =>
+        dF (z.1.1, p₀ + z.2 * (z.1.2 - p₀))) := hdF.comp (by fun_prop)
+    exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hc 0 1
+  · fun_prop
+  · intro z
+    exact Complex.ofReal_ne_zero.mpr (mul_ne_zero (pow_ne_zero _ hv)
+      (add_pos_of_nonneg_of_pos (abs_nonneg _) hp₀).ne')
+
+private theorem radialShellDifference_eq (v a p₀ : ℝ) (hv : v ≠ 0) (hp₀ : 0 < p₀)
+    (ha : v ^ 2 * p₀ ^ 2 = a) (F dF : ℝ × ℝ → ℂ) (hdF : Continuous dF)
+    (hd : ∀ r p, HasDerivAt (fun t => F (r, t)) (dF (r, p)) p)
+    (r p : ℝ) (hp : 0 ≤ p) :
+    F (r, p) = F (r, p₀) +
+      ((((v ^ 2 * p ^ 2 : ℝ) : ℂ)) - a) * radialShellDifference v p₀ dF r p := by
+  have hder (t : ℝ) : HasDerivAt (fun u => F (r, p₀ + u * (p - p₀)))
+      ((p - p₀) • dF (r, p₀ + t * (p - p₀))) t := by
+    have h := (hd r (p₀ + t * (p - p₀))).comp t
+      (((hasDerivAt_id' t).mul_const (p - p₀)).const_add p₀)
+    simpa only [id, one_mul, Function.comp_def] using h
+  have hh : Continuous (fun t : ℝ => dF (r, p₀ + t * (p - p₀))) := hdF.comp (by fun_prop)
+  have hin : Continuous (fun t : ℝ => (p - p₀) • dF (r, p₀ + t * (p - p₀))) := hh.const_smul (p - p₀)
+  have hint := hin.intervalIntegrable (μ := volume) 0 1
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hder t) hint
+  have hp1 : p₀ + (p - p₀) = p := by ring
+  simp only [zero_mul, add_zero, one_mul, hp1, Complex.real_smul] at h
+  rw [intervalIntegral.integral_const_mul] at h
+  have hg : (v ^ 2 * (p + p₀) : ℝ) ≠ 0 :=
+    mul_ne_zero (pow_ne_zero _ hv) (add_pos_of_nonneg_of_pos hp hp₀).ne'
+  have hpoly : ((v ^ 2 * p ^ 2 : ℝ) : ℂ) - a =
+      ((p - p₀ : ℝ) : ℂ) * ((v ^ 2 * (p + p₀) : ℝ) : ℂ) := by
+    rw [← ha]
+    push_cast
+    ring
+  rw [radialShellDifference, abs_of_nonneg hp, hpoly, mul_assoc, mul_div_cancel₀ _ (Complex.ofReal_ne_zero.mpr hg)]
+  exact (eq_add_of_sub_eq h.symm).trans (add_comm _ _)
+
+/-- The actual fixed-cutoff retarded Fourier moment has a uniform bounded-window
+limit when its numerator and momentum derivative are jointly continuous. -/
+private theorem exists_uniform_retarded_radial_moment
+    (v m E hbar P R : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2)
+    (F dF : ℝ × ℝ → ℂ) (hF : Continuous F) (hdF : Continuous dF)
+    (hdF' : ∀ r p, HasDerivAt (fun t => F (r, t)) (dF (r, p)) p) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    ∃ L : ℝ → ℂ, Continuous L ∧
+      TendstoUniformlyOn (fun (q : ℝ × ℝ) r =>
+        ∫ p in (0 : ℝ)..P, (p : ℂ) *
+          (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)⁻¹ * F (r, p))
+        L (l.curry l) (Set.Icc (-R) R) := by
+  intro l
+  let a := E ^ 2 - m ^ 2
+  let z (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P
+  let D (q : ℝ × ℝ) (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
+  have heq (q : ℝ × ℝ) (p : ℝ) : finiteCutoffContinuumBornDysonDenominator .retarded
+      v m p 0 E q.2 q.1 hbar P = D q p := by simp [D, z, finiteCutoffContinuumBornDysonDenominator]
+  have ha : 0 < a := by dsimp [a]; rw [← sq_abs m]; nlinarith [abs_nonneg m]
+  obtain ⟨_, hd⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hv hh hP hmetal hcut
+  have hz : Tendsto z (l.curry l) (nhds (a : ℂ)) := by
+    simpa [z, finiteCutoffContinuumBornDysonDenominator, a] using
+      (((hd .retarded).1.pow 2).sub ((hd .retarded).2.pow 2))
+  have hs : ∀ᶠ q in l.curry l, 0 < (z q).im := by
+    rw [eventually_curry_iff]
+    have hshell := tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zero
+      v m E hbar P hv hh hmetal hcut
+    filter_upwards [tendsto_nhdsWithin_iff.mp hshell.2.1 |>.2] with W hW
+    have h := tendsto_finiteCutoffContinuumBornDysonDenominator_broadening_zero
+      .retarded v m 0 E W hbar P hv hmetal hcut
+    exact (Complex.continuous_im.continuousAt.tendsto.comp h).eventually (Ioi_mem_nhds hW)
+  let μ := fullAngleMomentumMeasurePrefactor hbar
+  have hμ : 0 < μ := fullAngleMomentumMeasurePrefactor_pos hbar hh
+  have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E hbar P hv hh hP hmetal hcut
+  have hmass (q : ℝ × ℝ) : (finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P) / μ =
+      q.1 * ∫ p in (0 : ℝ)..P, p / Complex.normSq (D q p) := by
+    unfold finiteCutoffBornDysonWeightedShellMass weightedMomentumMeasurePrefactor
+    simp_rw [heq]
+    apply (div_eq_iff hμ.ne').mpr
+    dsimp [μ, fullAngleMomentumMeasurePrefactor]
+    ring
+  have hM := ((hm.div_const μ).congr (fun q => hmass q)).isBoundedUnder_le
+  have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l := tendsto_fst.mono_left curry_le_prod
+  have hc : ∀ᶠ q in l.curry l, ‖z q - a‖ ≤ 1 * √q.1 := by
+    simpa only [one_mul] using eventually_pole_drift_le_sqrt v m E hbar P hv hmetal hcut
+  let p₀ := √(a / v ^ 2)
+  have hp₀ : 0 < p₀ := Real.sqrt_pos.mpr (div_pos ha (sq_pos_of_ne_zero hv))
+  have ha₀ : v ^ 2 * p₀ ^ 2 = a := by
+    dsimp only [p₀]
+    rw [Real.sq_sqrt (by positivity), mul_div_cancel₀ _ (pow_ne_zero _ hv)]
+  let H := radialShellDifference v p₀ dF
+  have hH := continuous_radialShellDifference v p₀ hv hp₀ dF hdF
+  let S := Set.Icc (-R) R
+  have hS : IsCompact S := isCompact_Icc
+  obtain ⟨K, hK⟩ := (hS.prod (isCompact_Icc (a := 0) (b := P))).bddAbove_image hH.norm.continuousOn
+  obtain ⟨L, hL⟩ := hS.bddAbove_image ((hF.comp (continuous_id.prodMk continuous_const)).norm.continuousOn)
+  let f₀ (r : ℝ) := F (r, p₀)
+  have h := RadialResolvent.tendstoUniformlyOn_integral_radial_subtracted S v P a z _ hv hP ha hcut hz
+    true hs hw 1 hc hM f₀ H (fun r _ => hH.comp (continuous_const.prodMk continuous_id))
+    L K (fun r hr => hL (Set.mem_image_of_mem _ hr)) (fun r hr p hp => hK (Set.mem_image_of_mem _ ⟨hr, hp⟩))
+  dsimp only at h
+  refine ⟨_, ?_, ?_⟩
+  · have hh : Continuous (fun z : ℝ × ℝ => (z.2 : ℂ) * H z.1 z.2) :=
+      (Complex.continuous_ofReal.comp continuous_snd).mul hH
+    exact ((hF.comp (continuous_id.prodMk continuous_const)).mul_const _).sub
+      (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hh 0 P)
+  · rw [Metric.tendstoUniformlyOn_iff] at h ⊢
+    intro ε hε
+    filter_upwards [h ε hε] with q hq
+    intro r hr
+    convert hq r hr using 2
+    apply intervalIntegral.integral_congr
+    intro p hp
+    rw [← radialShellDifference_eq v a p₀ hv hp₀ ha₀ F dF hdF hdF' r p
+      ((Set.uIcc_of_le hP ▸ hp).1), heq]
+    ring
+
+private def zerothRadialTest (hbar : ℝ) (x : ℝ × ℝ) : ℂ :=
+  polarFourierZerothAngularKernel (x.2 * x.1 / hbar)
+
+private def firstRadialTest (hbar : ℝ) (x : ℝ × ℝ) : ℂ :=
+  Complex.I * ((x.2 / hbar : ℝ) : ℂ) * polarFourierFirstCosineAngularKernel (x.2 * x.1 / hbar)
+
+private theorem continuous_radial_test_data (hbar : ℝ) :
+    ∃ d₀ d₁ : ℝ × ℝ → ℂ, Continuous (zerothRadialTest hbar) ∧
+      Continuous (firstRadialTest hbar) ∧ Continuous d₀ ∧ Continuous d₁ ∧
+      (∀ r p, HasDerivAt (fun t => zerothRadialTest hbar (r, t)) (d₀ (r, p)) p) ∧
+      (∀ r p, HasDerivAt (fun t => firstRadialTest hbar (r, t)) (d₁ (r, p)) p) := by
+  let z (x : ℝ × ℝ) := x.2 * x.1 / hbar
+  let d₀ (x : ℝ × ℝ) := ((x.1 / hbar : ℝ) : ℂ) * (Complex.I * polarFourierFirstCosineAngularKernel (z x))
+  let d₁ (x : ℝ × ℝ) :=
+    ((x.1 / hbar : ℝ) : ℂ) * ((Complex.I / 2) *
+      (polarFourierZerothAngularKernel (z x) + polarFourierSecondCosineAngularKernel (z x))) *
+        (Complex.I * ((x.2 / hbar : ℝ) : ℂ)) +
+      (Complex.I * (((hbar⁻¹ : ℝ) : ℂ))) * polarFourierFirstCosineAngularKernel (z x)
+  have h0 : Continuous polarFourierZerothAngularKernel := continuous_polarFourierZerothAngularKernel
+  have h1 : Continuous polarFourierFirstCosineAngularKernel := continuous_iff_continuousAt.mpr
+    (fun x => (polarFourierFirstCosineAngularKernel_hasDerivAt x).continuousAt)
+  have h2 : Continuous polarFourierSecondCosineAngularKernel :=
+    continuous_polarFourierSecondCosineAngularKernel
+  refine ⟨d₀, d₁, h0.comp (by unfold z; fun_prop), ?_, ?_, ?_, ?_, ?_⟩
+  · unfold firstRadialTest; fun_prop
+  · unfold d₀ z; fun_prop
+  · unfold d₁ z; fun_prop
+  · intro r p
+    have h := (polarFourierZerothAngularKernel_hasDerivAt (p * r / hbar)).comp p
+      (((hasDerivAt_id p).mul_const r).div_const hbar)
+    simpa only [zerothRadialTest, d₀, z, Function.comp_def, id, one_mul, Complex.real_smul] using h
+  · intro r p
+    have h := ((((hasDerivAt_id p).div_const hbar).ofReal_comp).const_mul Complex.I).mul
+      ((polarFourierFirstCosineAngularKernel_hasDerivAt (p * r / hbar)).comp p
+        (((hasDerivAt_id p).mul_const r).div_const hbar))
+    simpa only [firstRadialTest, d₁, z, Function.comp_def, id, one_mul, one_div, Complex.real_smul] using h
+
+private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar P R : ℝ)
+    (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    let G (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+      .retarded v m E q.2 q.1 hbar P
+    ∃ L₀ L₁ : ℝ → ℂ, Continuous L₀ ∧ Continuous L₁ ∧
+      TendstoUniformlyOn G L₀ (l.curry l) (Set.Icc (-R) R) ∧
+      TendstoUniformlyOn (fun q r => deriv (G q) r) L₁ (l.curry l) (Set.Icc (-R) R) := by
+  intro l G
+  obtain ⟨d₀, d₁, hF₀, hF₁, hd₀, hd₁, h₀, h₁⟩ := continuous_radial_test_data hbar
+  obtain ⟨L₀, hL₀, hU₀⟩ := exists_uniform_retarded_radial_moment
+    v m E hbar P R hv hh hP hmetal hcut _ _ hF₀ hd₀ h₀
+  obtain ⟨L₁, hL₁, hU₁⟩ := exists_uniform_retarded_radial_moment
+    v m E hbar P R hv hh hP hmetal hcut _ _ hF₁ hd₁ h₁
+  let μ : ℂ := momentumMeasurePrefactor hbar
+  refine ⟨fun r => μ * L₀ r, fun r => μ * L₁ r, hL₀.const_mul μ, hL₁.const_mul μ, ?_, ?_⟩
+  · have h := hU₀.const_mul μ
+    exact h
+  · have h := hU₁.const_mul μ
+    rw [Metric.tendstoUniformlyOn_iff] at h ⊢
+    intro ε hε
+    filter_upwards [h ε hε, eventually_ordered_regulators_pos] with q hq hpos
+    intro r hr
+    rw [show deriv (G q) r = _ from
+      (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt .retarded
+        v m E q.2 q.1 hbar P r hpos.1.ne' hpos.2 hP).deriv]
+    exact hq r hr
+
+/-- On every bounded radius interval the unweighted, regulated radial Green
+matrices stay bounded in the ordered clean limit. Their clean boundary is
+continuous on this interval. Neither assertion is an all-space estimate. -/
+theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
+    (v m E hbar P R : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    (∃ C : ℝ, ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ s r, r ∈ Set.Icc (-R) R →
+      ‖finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix s v m E q.2 q.1 hbar P r‖ ≤ C) ∧
+    ∀ s, ContinuousOn (finiteCutoffBornDysonRadialGreenCleanBoundary s v m E hbar P) (Set.Icc (-R) R) := by
+  intro l
+  obtain ⟨L₀, L₁, hL₀, hL₁, hU₀, hU₁⟩ := exists_uniform_retarded_generator_and_deriv
+    v m E hbar P R hv hh hP hmetal hcut
+  let S := Set.Icc (-R) R
+  let G (s : SpectralSide) (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+    s v m E q.2 q.1 hbar P
+  let E' (s : SpectralSide) (q : ℝ × ℝ) := finiteCutoffContinuumBornEffectiveEnergy
+    s v m E q.2 q.1 hbar P
+  let m' (s : SpectralSide) (q : ℝ × ℝ) := finiteCutoffContinuumBornEffectiveMass
+    s v m E q.2 q.1 hbar P
+  let k := -Complex.I * (((hbar * v : ℝ) : ℂ))
+  obtain ⟨_, hd⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hv hh hP hmetal hcut
+  have hall : ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ s, ‖E' s q‖ ≤ ‖(E : ℂ)‖ + 1 ∧
+      ‖m' s q‖ ≤ ‖(m : ℂ)‖ + 1 := by
+    rw [eventually_all]
+    intro s
+    filter_upwards [((hd s).1.norm.eventually (Iio_mem_nhds (lt_add_one _))),
+      ((hd s).2.norm.eventually (Iio_mem_nhds (lt_add_one _)))] with q hq hq'
+    exact ⟨hq.le, hq'.le⟩
+  let select (s : SpectralSide) (u : ℂ) := match s with
+    | .retarded => u
+    | .advanced => conj u
+  have hselect (s) : Continuous (select s) := by cases s <;> first | exact continuous_id | exact Complex.continuous_conj
+  have hlim (s : SpectralSide) (r : ℝ) (hr : r ∈ S) :
+      Tendsto (fun q => G s q r) (l.curry l) (nhds (select s (L₀ r))) ∧
+      Tendsto (fun q => deriv (G s q) r) (l.curry l) (nhds (select s (L₁ r))) := by
+    cases s with
+    | retarded => exact ⟨hU₀.tendsto_at hr, hU₁.tendsto_at hr⟩
+    | advanced =>
+      constructor
+      · apply (Complex.continuous_conj.continuousAt.tendsto.comp (hU₀.tendsto_at hr)).congr'
+        filter_upwards [eventually_ordered_regulators_pos] with q hq
+        exact finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj v m E q.2 q.1 hbar P r hq.1.ne'
+      · apply (Complex.continuous_conj.continuousAt.tendsto.comp (hU₁.tendsto_at hr)).congr'
+        filter_upwards [eventually_ordered_regulators_pos] with q hq
+        exact (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj v m E q.2 q.1 hbar P r hq.1.ne').symm
+  constructor
+  · obtain ⟨C₀, hC₀⟩ := (isCompact_Icc (a := -R) (b := R)).bddAbove_image hL₀.norm.continuousOn
+    obtain ⟨C₁, hC₁⟩ := (isCompact_Icc (a := -R) (b := R)).bddAbove_image hL₁.norm.continuousOn
+    let b₀ := max 0 C₀ + 1
+    let b₁ := max 0 C₁ + 1
+    let C := ((‖(E : ℂ)‖ + 1) * b₀) * ‖(1 : Matrix2)‖ +
+      (‖k‖ * b₁) * ‖InternalSpace.pauliX‖ + ((‖(m : ℂ)‖ + 1) * b₀) * ‖InternalSpace.pauliZ‖
+    refine ⟨C, ?_⟩
+    filter_upwards [hall, Metric.tendstoUniformlyOn_iff.mp hU₀ 1 zero_lt_one,
+      Metric.tendstoUniformlyOn_iff.mp hU₁ 1 zero_lt_one, eventually_ordered_regulators_pos] with q hq h0 h1 hpos
+    intro s r hr
+    have hnorm : ∀ s, ‖G s q r‖ ≤ b₀ ∧ ‖deriv (G s q) r‖ ≤ b₁ := by
+      have hG₀ := (norm_le_of_mem_closedBall (show G .retarded q r ∈ Metric.closedBall (L₀ r) 1 from
+        (dist_comm _ _ ▸ (h0 r hr).le)))
+      have hG₁ := (norm_le_of_mem_closedBall (show deriv (G .retarded q) r ∈ Metric.closedBall (L₁ r) 1 from
+        (dist_comm _ _ ▸ (h1 r hr).le)))
+      have h0' : ‖G .retarded q r‖ ≤ b₀ := by dsimp [b₀]; linarith [hC₀ (Set.mem_image_of_mem _ hr), le_max_right 0 C₀]
+      have h1' : ‖deriv (G .retarded q) r‖ ≤ b₁ := by dsimp [b₁]; linarith [hC₁ (Set.mem_image_of_mem _ hr), le_max_right 0 C₁]
+      intro s
+      cases s with
+      | retarded => exact ⟨h0', h1'⟩
+      | advanced =>
+        rw [show G .advanced q r = conj (G .retarded q r) from
+          (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj v m E q.2 q.1 hbar P r hpos.1.ne').symm,
+          show deriv (G .advanced q) r = conj (deriv (G .retarded q) r) from
+          finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj v m E q.2 q.1 hbar P r hpos.1.ne',
+          Complex.norm_conj, Complex.norm_conj]
+        exact ⟨h0', h1'⟩
+    rw [finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator
+      s v m E q.2 q.1 hbar P r hh hpos.1.ne' hpos.2 hP]
+    refine (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans ?_) ?_)
+    · simp only [norm_smul, norm_mul, C, k]
+      gcongr
+      · exact (hq s).1
+      · exact (hnorm s).1
+      · exact (hnorm s).2
+    · simp only [norm_smul, norm_mul]
+      gcongr
+      · exact (hq s).2
+      · exact (hnorm s).1
+  · intro s
+    let C (r : ℝ) := ((E : ℂ) * select s (L₀ r)) • (1 : Matrix2) +
+      (k * select s (L₁ r)) • InternalSpace.pauliX + ((m : ℂ) * select s (L₀ r)) • InternalSpace.pauliZ
+    have hc : Continuous C := by
+      have h₀ := (hselect s).comp hL₀
+      have h₁ := (hselect s).comp hL₁
+      exact (((h₀.const_mul _).smul continuous_const).add
+        ((h₁.const_mul _).smul continuous_const)).add ((h₀.const_mul _).smul continuous_const)
+    apply hc.continuousOn.congr
+    intro r hr
+    obtain ⟨h0, h1⟩ := hlim s r hr
+    have h := ((((hd s).1.mul h0).smul (tendsto_const_nhds (x := (1 : Matrix2)))).add
+      ((h1.const_mul k).smul (tendsto_const_nhds (x := InternalSpace.pauliX)))).add
+      (((hd s).2.mul h0).smul (tendsto_const_nhds (x := InternalSpace.pauliZ)))
+    have hc' : Tendsto (fun q : ℝ × ℝ =>
+        finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix s v m E q.2 q.1 hbar P r)
+        (l.curry l) (nhds (C r)) := by
+      apply h.congr'
+      filter_upwards [eventually_ordered_regulators_pos] with q hq
+      exact (finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator
+        s v m E q.2 q.1 hbar P r hh hq.1.ne' hq.2 hP).symm
+    exact tendsto_nhds_unique (tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
+      s v m E hbar P r hv hh hP hmetal hcut) hc'
 
 end
 end QuantumTheory.Models.MassiveDirac
