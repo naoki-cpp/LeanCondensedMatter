@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Data.Fintype.EquivFin
@@ -392,6 +393,40 @@ theorem singletonBlockVertex_blockIndex {E : ℕ} {S : Finset (Fin N)}
     singletonBlockVertex (r := r) (blockIndex (r := r) (E := E) v l) =
       (Sum.inr v : (Fin (2 * E) ⊕ ↥S)) := by
   simp [singletonBlockVertex, blockIndex]
+
+/-- Split flattened singleton/block coordinates at a subset of the blocks.
+All singleton coordinates remain in the left sector. -/
+noncomputable def singletonBlockSplitEquiv
+    {S T : Finset (Fin N)} (h : T ⊆ S) :
+    Fin (2 * (r * T.card + E)) ⊕ (Σ _ : ↥(S \ T), Fin (2 * r)) ≃ Fin (2 * (r * S.card + E)) :=
+  (Equiv.sumCongr (singletonBlockEquiv (r := r) E T)
+    (Equiv.sigmaEquivProd ↥(S \ T) (Fin (2 * r)))).trans
+    (((Equiv.sumAssoc (Fin (2 * E)) (↥T × Fin (2 * r)) (↥(S \ T) × Fin (2 * r))).trans
+      (Equiv.sumCongr (Equiv.refl (Fin (2 * E)))
+        ((Equiv.sumProdDistrib (↥T) (↥(S \ T)) (Fin (2 * r))).symm.trans
+          (Equiv.prodCongr (Combinatorics.subsetSumSdiffEquiv h) (Equiv.refl (Fin (2 * r))))))).trans
+      (singletonBlockEquiv (r := r) E S).symm)
+
+/-- Inclusion of either singleton or block coordinates in the left side of the split. -/
+@[simp]
+theorem singletonBlockSplitEquiv_inl
+    {S T : Finset (Fin N)} (h : T ⊆ S)
+    (x : Fin (2 * E) ⊕ (↥T × Fin (2 * r))) :
+    singletonBlockSplitEquiv (r := r) (E := E) h
+        (Sum.inl ((singletonBlockEquiv (r := r) E T).symm x)) =
+      (singletonBlockEquiv (r := r) E S).symm
+        (Sum.map id (Prod.map (fun v : ↥T => (⟨v.1, h v.2⟩ : ↥S)) id) x) := by
+  rcases x with e | ⟨v, l⟩ <;> simp [singletonBlockSplitEquiv]
+
+/-- The right sector preserves both the ambient block and its local index. -/
+@[simp]
+theorem singletonBlockSplitEquiv_inr
+    {S T : Finset (Fin N)} (h : T ⊆ S)
+    (v : ↥(S \ T)) (l : Fin (2 * r)) :
+    singletonBlockSplitEquiv (r := r) (E := E) h (Sum.inr ⟨v, l⟩) =
+      blockIndex (r := r) (E := E)
+        ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩ l := by
+  simp [singletonBlockSplitEquiv, blockIndex]
 
 section Family
 

@@ -76,12 +76,12 @@ private noncomputable def mixedSupportLegEquiv
   let rightFixed := (orderedVacuumMixedPositionEquiv (r := r)
     (σ ∘ fun i : Fin S.card => (order i).1)).symm.trans ordered
   (Equiv.sumCongr localFixed rightFixed).trans
-    ((supportLegEquiv (r := r) (E := E) (Finset.subset_univ T)).trans
+    ((FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) (Finset.subset_univ T)).trans
       (ambientLegPositionEquiv (r := r) externalTime σ).symm)
 
 /-- The increasing vertex order of the vacuum complement gives the exact
 ambient mixed-time position of every ordered even-width vacuum leg. -/
-private theorem supportLegEquiv_right_orderedMixedPosition
+private theorem splitEquiv_right_orderedMixedPosition
     {E N : ℕ} (T : Finset (Fin N))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ)
     (p : Lex (Σ _ : Fin ((Finset.univ : Finset (Fin N)) \ T).card, Fin (2 * r))) :
@@ -96,9 +96,9 @@ private theorem supportLegEquiv_right_orderedMixedPosition
   apply (ambientLegPositionEquiv (r := r) externalTime σ).injective
   simp only [splitting, mixedSupportLegEquiv, Equiv.trans_apply,
     Equiv.sumCongr_apply, Sum.map_inr, Equiv.apply_symm_apply]
-  change supportLegEquiv (r := r) (E := E) (Finset.subset_univ T)
+  change FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) (Finset.subset_univ T)
       (Sum.inr ⟨order (e.symm (e p)).1, (e.symm (e p)).2⟩) = _
-  rw [Equiv.symm_apply_apply, supportLegEquiv_right_interaction,
+  rw [Equiv.symm_apply_apply, FiniteIndex.singletonBlockSplitEquiv_inr,
     ambientLegPositionEquiv_legPosition]
   rfl
 
@@ -135,7 +135,7 @@ private theorem mixedSupportLegEquiv_inversions_mod_two
       split (Sum.inr (e (toLex ⟨w, q⟩))) =
         timeOrderedLegPosition (r := r) externalTime σ
           (Sum.inr (v, q)) :=
-    supportLegEquiv_right_orderedMixedPosition (r := r) T externalTime σ
+    splitEquiv_right_orderedMixedPosition (r := r) T externalTime σ
       (toLex ⟨w, q⟩)
   have ha : timeOrderedLegPosition (r := r) externalTime σ a =
       split (Sum.inl i) := atomic.symm_apply_apply _
@@ -178,9 +178,10 @@ private theorem mixedSupportLegEquiv_left
   simp only [FiniteIndex.singletonBlockCongr, FiniteIndex.singletonBlockUnivEquiv,
     Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]
   rcases leg with e | ⟨v, l⟩
-  · exact (supportLegEquiv_external (r := r) (E := E) (Finset.subset_univ T) e).symm
-  · exact (supportLegEquiv_left_interaction (r := r) (E := E)
-      (Finset.subset_univ T) (T.orderIsoOfFin rfl v) l).symm
+  · exact (FiniteIndex.singletonBlockSplitEquiv_inl (r := r) (E := E)
+      (Finset.subset_univ T) (Sum.inl e)).symm
+  · exact (FiniteIndex.singletonBlockSplitEquiv_inl (r := r) (E := E)
+      (Finset.subset_univ T) (Sum.inr (T.orderIsoOfFin rfl v, l))).symm
 
 /-- Reassemble the pairing in the two standalone mixed-time coordinates. -/
 private theorem assembleExternalVacuum_pairingInMixedOrder_eq_ofSplit_mixedExternal
@@ -203,9 +204,9 @@ private theorem assembleExternalVacuum_pairingInMixedOrder_eq_ofSplit_mixedExter
   let fixed := ambientLegPositionEquiv (r := r) externalTime σ
   let ordered := VertexDiagram.orderedLegEquiv
     (Leg := fun _ : InternalLabel => Fin (2 * r)) vac.vertexLabel order
-  let ambient := (supportLegEquiv (r := r) (E := E) (Finset.subset_univ T)).trans fixed.symm
+  let ambient := (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) (Finset.subset_univ T)).trans fixed.symm
   simp only [VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.assembleExternalVacuum_pairing]
-  change (PairingOn.ofSplit (supportLegEquiv (r := r) (E := E)
+  change (PairingOn.ofSplit (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E)
     (Finset.subset_univ T)) ext.pairing vac.pairing).transport fixed =
       PairingOn.ofSplit ((Equiv.sumCongr localFixed (e.symm.trans ordered)).trans ambient)
         (ext.pairing.transport localFixed) ((vac.pairing.transport ordered).transport e.symm)
@@ -352,7 +353,7 @@ private theorem assembleExternalVacuum_mixedPairingEvaluation_eq_mul
             (timeOrderedLegEquiv (r := r) (E := 0)
               (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) p)) := by
     obtain ⟨q, rfl⟩ := e.surjective p
-    refine (supportLegEquiv_right_orderedMixedPosition (r := r) T externalTime σ q).trans ?_
+    refine (splitEquiv_right_orderedMixedPosition (r := r) T externalTime σ q).trans ?_
     simp only [e, orderedVacuumMixedPositionEquiv, Equiv.trans_apply, Equiv.apply_symm_apply]
     rfl
   have hleftMono : StrictMono (fun p : Fin (2 * (r * T.card + E)) =>
@@ -382,10 +383,8 @@ private theorem assembleExternalVacuum_mixedPairingEvaluation_eq_mul
     rw [hleftPosition pr.1.1, hleftPosition pr.1.2]
     have hvertices : d.vertexLabelSequence ∘ fT = dExt.vertexLabelSequence := by
       funext v
-      exact VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexLabel_of_mem
-        (Finset.subset_univ T) ext vac
-        ⟨(T.orderIsoOfFin rfl v).1, Finset.mem_univ _⟩
-        (T.orderIsoOfFin rfl v).2
+      exact VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexLabel
+        (Finset.subset_univ T) ext vac (Sum.inl (T.orderIsoOfFin rfl v))
     have hmap := timeOrderedPairValue_map (E₁ := E) ε β
       id fT d.externalLabel externalTime d.vertexLabelSequence σ pr.1.1 pr.1.2
     rw [hvertices] at hmap
@@ -398,9 +397,8 @@ private theorem assembleExternalVacuum_mixedPairingEvaluation_eq_mul
     have hvertices : d.vertexLabelSequence ∘ f = dVac.vertexLabelSequence := by
       funext v
       let w := S.orderIsoOfFin rfl v
-      exact VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexLabel_of_not_mem
-        (Finset.subset_univ T) ext vac
-        ⟨w.1, Finset.mem_univ _⟩ (Finset.mem_sdiff.mp w.2).2
+      exact VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexLabel
+        (Finset.subset_univ T) ext vac (Sum.inr w)
     have hlabel : d.externalLabel ∘ (Fin.elim0 : Fin 0 → Fin (2 * E)) =
         dVac.externalLabel := Subsingleton.elim _ _
     have hm := timeOrderedPairValue_map (E₁ := 0) ε β
