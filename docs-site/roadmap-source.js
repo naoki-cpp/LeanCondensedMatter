@@ -1,4 +1,4 @@
-const documents = new Map();
+import { loadRepositorySource, leanModuleDoc } from "./repository-source.js";
 
 export function documentPath(path) {
   return path.split("#")[0].replace(/\/$/, ".lean");
@@ -6,7 +6,7 @@ export function documentPath(path) {
 
 export function readSection(source, path) {
   const anchor = path.split("#")[1];
-  if (documentPath(path).endsWith(".lean")) source = source.match(/\/\-!([\s\S]*?)\-\//)?.[1] ?? "";
+  if (documentPath(path).endsWith(".lean")) source = leanModuleDoc(source);
   const lines = source.replaceAll("\r", "").split("\n");
   const start = lines.findIndex(line => /^#+ /.test(line) && (!anchor ||
     line.replace(/^#+ /, "").trim().toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu, "").replaceAll(" ", "-") === decodeURIComponent(anchor)));
@@ -24,16 +24,5 @@ export function readSection(source, path) {
 }
 
 export async function loadSection(path) {
-  const file = documentPath(path);
-  if (!documents.has(file)) {
-    const url = "https://raw.githubusercontent.com/naoki-cpp/LeanCondensedMatter/main/" + file;
-    documents.set(file, fetch(url).then(response => {
-      if (!response.ok) throw new Error("Source unavailable");
-      return response.text();
-    }).catch(error => {
-      documents.delete(file);
-      throw error;
-    }));
-  }
-  return readSection(await documents.get(file), path);
+  return readSection(await loadRepositorySource(documentPath(path)), path);
 }
