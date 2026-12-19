@@ -43841,7 +43841,9 @@
       "LinearPMap.cayleyTransform_shift_apply",
       "LinearPMap.nonrealResolvent_apply_operator"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "LinearPMap.shift_apply_eq_iff_eq_nonrealResolvent"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -44577,6 +44579,50 @@
     "compiledConsumers": [
       "LinearPMap.nonrealResolvent_adjoint",
       "LinearPMap.smul_sub_apply_nonrealResolvent"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (x : ↥A.domain) (y : H),\n  z • ↑x - ↑A x = y ↔ ↑x = (A.nonrealResolvent hA z hz) y",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.shift_apply_eq_iff_eq_nonrealResolvent",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
+    "externalAxioms": [],
+    "docString": "The resolvent characterizes solutions of the shifted equation on the operator domain.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.nonrealResolvent_shift_apply",
+      "QuantumTheory.Models.SpinPumping.interfaceResolvent_eq_solution"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.nonrealResolvent_shift_apply",
+      "QuantumTheory.Models.SpinPumping.interfaceResolvent_eq_solution"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -45697,6 +45743,7 @@
     "terminal": false,
     "statement": "∀ {α : Type u_1} {m : ℕ} (C : Fin (m + 1) → α) (j : Fin (m + 1)),\n  (List.ofFn C).eraseIdx ↑j = List.ofFn fun i => C (j.succAbove i)",
     "standardAxioms": [
+      "Classical.choice",
       "Quot.sound",
       "propext"
     ],
@@ -45713,16 +45760,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "List.sum_getElem_eraseIdx_ofFn"
+      "SecondQuantization.Common.BlochDeDominicis.indexedPeel_sum_eq_firstPair"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "List.sum_getElem_eraseIdx_ofFn"
+      "SecondQuantization.Common.BlochDeDominicis.indexedPeel_sum_eq_firstPair"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
+      "Classical.choice",
       "Quot.sound",
       "propext"
     ],
@@ -45899,50 +45947,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {M : Type u_2} [inst : AddCommMonoid M] {n : ℕ} (C : Fin (n + 1) → α) (f : ℕ → α → List α → M),\n  ∑ i, f (↑i) (List.ofFn C)[↑i] ((List.ofFn C).eraseIdx ↑i) = ∑ j, f (↑j) (C j) (List.ofFn fun i => C (j.succAbove i))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "List.sum_getElem_eraseIdx_ofFn",
-    "module": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.EraseIdxOfFn",
-    "externalAxioms": [],
-    "docString": "Reindex a sum over entries and their deleted lists from `List.ofFn` to its original finite\ncoordinates.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.BlochDeDominicis.indexedPeel_sum_eq_firstPair"
-    ],
-    "dependencies": [
-      "List.eraseIdx_ofFn_eq_ofFn_succAbove"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.BlochDeDominicis.indexedPeel_sum_eq_firstPair"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ (broadening : ℝ), broadening ≠ 0 → Continuous fun offset => Lorentzian.spectralKernel offset broadening",
     "standardAxioms": [
       "Classical.choice",
@@ -45964,7 +45968,7 @@
     "dependents": [
       "Lorentzian.integral_radialCubic_mul_spectralKernel",
       "Lorentzian.intervalIntegrable_spectralKernel",
-      "Lorentzian.tendsto_integral_spectralKernel_mul",
+      "Lorentzian.tendsto_integral_spectralKernel_mul_rclike",
       "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero",
       "QuantumTheory.Transport.tendsto_radial_integral_regularizedBornRate"
     ],
@@ -45974,7 +45978,7 @@
     "compiledConsumers": [
       "Lorentzian.integral_radialCubic_mul_spectralKernel",
       "Lorentzian.intervalIntegrable_spectralKernel",
-      "Lorentzian.tendsto_integral_spectralKernel_mul",
+      "Lorentzian.tendsto_integral_spectralKernel_mul_rclike",
       "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero",
       "QuantumTheory.Transport.tendsto_radial_integral_regularizedBornRate"
     ],
@@ -46545,7 +46549,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Lorentzian.norm_spectralKernel_mul_le",
-      "Lorentzian.tendsto_integral_spectralKernel_mul",
+      "Lorentzian.tendsto_integral_spectralKernel_mul_rclike",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornTransitionRate_nonneg"
     ],
     "dependencies": [],
@@ -46553,7 +46557,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Lorentzian.norm_spectralKernel_mul_le",
-      "Lorentzian.tendsto_integral_spectralKernel_mul",
+      "Lorentzian.tendsto_integral_spectralKernel_mul_rclike",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornTransitionRate_nonneg"
     ],
     "compiledConsumerCount": 3,
@@ -46865,7 +46869,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (factor : ℝ × ℝ → ℂ) (radius : ℝ),\n  0 < radius →\n    (∃ etaMax, 0 < etaMax ∧ ContinuousOn factor (Set.Icc (-radius) radius ×ˢ Set.Icc 0 etaMax)) →\n      Filter.Tendsto\n        (fun broadening =>\n          ∫ (offset : ℝ) in -radius..radius,\n            ↑(Lorentzian.spectralKernel offset broadening) * factor (offset, broadening))\n        (nhdsWithin 0 (Set.Ioi 0)) (nhds (Real.pi • factor (0, 0)))",
+    "statement": "∀ (factor : ℝ × ℝ → ℂ) (radius : ℝ),\n  0 < radius →\n    (∃ etaMax, 0 < etaMax ∧ ContinuousOn factor (Set.Icc (-radius) radius ×ˢ Set.Icc 0 etaMax)) →\n      Filter.Tendsto (fun η => ∫ (x : ℝ) in -radius..radius, ↑(Lorentzian.spectralKernel x η) * factor (x, η))\n        (nhdsWithin 0 (Set.Ioi 0)) (nhds (Real.pi • factor (0, 0)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -46880,14 +46884,59 @@
     "name": "Lorentzian.tendsto_integral_spectralKernel_mul",
     "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
     "externalAxioms": [],
-    "docString": "The fixed-window convolution with the Lorentzian spectral kernel extracts the\nvalue at the pole for a factor continuous on a compact nonnegative-broadening\nrectangle of some positive width. No negative-broadening continuity is needed.",
+    "docString": "Complex form retaining the ordinary complex-cast expressions at existing call sites.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWindow",
-      "QuantumTheory.Transport.tendsto_integral_regularizedBornRate",
       "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered"
+    ],
+    "dependencies": [
+      "Lorentzian.tendsto_integral_spectralKernel_mul_rclike"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWindow",
+      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {𝕜 : Type u_1} [inst : RCLike 𝕜] (factor : ℝ × ℝ → 𝕜) (radius : ℝ),\n  0 < radius →\n    (∃ etaMax, 0 < etaMax ∧ ContinuousOn factor (Set.Icc (-radius) radius ×ˢ Set.Icc 0 etaMax)) →\n      Filter.Tendsto\n        (fun broadening =>\n          ∫ (offset : ℝ) in -radius..radius,\n            ↑(Lorentzian.spectralKernel offset broadening) * factor (offset, broadening))\n        (nhdsWithin 0 (Set.Ioi 0)) (nhds (Real.pi • factor (0, 0)))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Lorentzian.tendsto_integral_spectralKernel_mul_rclike",
+    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
+    "externalAxioms": [],
+    "docString": "The fixed-window convolution with the Lorentzian spectral kernel extracts the\nreal or complex value at the pole for a factor continuous on a compact nonnegative-broadening\nrectangle of some positive width. No negative-broadening continuity is needed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Lorentzian.tendsto_integral_spectralKernel_mul",
+      "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero",
+      "QuantumTheory.Transport.tendsto_integral_regularizedBornRate"
     ],
     "dependencies": [
       "Lorentzian.continuous_spectralKernel_fixed_broadening",
@@ -46898,12 +46947,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Lorentzian.tendsto_integral_spectralKernel_mul",
       "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWindow",
-      "QuantumTheory.Transport.tendsto_integral_regularizedBornRate",
-      "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered"
+      "QuantumTheory.Transport.tendsto_integral_regularizedBornRate"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -46937,7 +46985,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Lorentzian.tendsto_integral_spectralKernel_mul",
+      "Lorentzian.tendsto_integral_spectralKernel_mul_rclike",
       "Lorentzian.tendsto_integral_weight_mul_spectralKernel_of_ae_eq_const_on",
       "Lorentzian.tendsto_spectralTailMass_zero"
     ],
@@ -46948,7 +46996,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Lorentzian.tendsto_integral_spectralKernel_mul",
+      "Lorentzian.tendsto_integral_spectralKernel_mul_rclike",
       "Lorentzian.tendsto_integral_weight_mul_spectralKernel_of_ae_eq_const_on",
       "Lorentzian.tendsto_spectralTailMass_zero"
     ],
@@ -47031,7 +47079,7 @@
     ],
     "dependencies": [
       "Lorentzian.continuous_spectralKernel_fixed_broadening",
-      "Lorentzian.tendsto_integral_spectralKernel_mul",
+      "Lorentzian.tendsto_integral_spectralKernel_mul_rclike",
       "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.continuous_doublePole",
       "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.norm_doublePole",
       "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole.0.Lorentzian.tendsto_integral_doublePole_zero"
@@ -101677,11 +101725,12 @@
     "name": "QuantumTheory.Models.SpinPumping.interfaceResolvent_eq_solution",
     "module": "LeanCondensedMatter.Models.SpinPumping.Interface",
     "externalAxioms": [],
-    "docString": "The canonical nonreal resolvent of the spin-channel Hamiltonian\nsolves precisely the inhomogeneous longitudinal Schrödinger equation\n(S12) on the Sobolev domain. The right-hand side is an arbitrary L²\nsource, not a delta distribution. This characterizes the resolvent\nwithout introducing a model-specific Green operator or assuming a kernel.",
+    "docString": "The canonical nonreal resolvent of the spin-channel Hamiltonian\nsolves the L²-source counterpart of the longitudinal Green equation\n(S12) on the Sobolev domain. Its source is not the delta distribution\nof the Green kernel. This characterizes the resolvent\nwithout introducing a model-specific Green operator or assuming a kernel.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "LinearPMap.shift_apply_eq_iff_eq_nonrealResolvent",
       "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_isSelfAdjoint",
       "QuantumTheory.Models.SpinPumping.interfacePotential_memLp"
     ],
@@ -117546,7 +117595,7 @@
       "QuantumTheory.Transport.tendsto_radial_integral_regularizedBornRate"
     ],
     "dependencies": [
-      "Lorentzian.tendsto_integral_spectralKernel_mul",
+      "Lorentzian.tendsto_integral_spectralKernel_mul_rclike",
       "QuantumTheory.Transport.regularizedBornRate_eq_energyWidth"
     ],
     "crossModuleDirectWrapper": false,
@@ -135000,7 +135049,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion.0.SecondQuantization.Common.finiteGibbsExpectation_firstPair"
     ],
     "dependencies": [
-      "List.sum_getElem_eraseIdx_ofFn"
+      "List.eraseIdx_ofFn_eq_ofFn_succAbove"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -146951,7 +147000,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.star_finiteHilbertOperator_eq_iff_matrixCoeff",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertSelfAdjoint",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator",
     "externalAxioms": [],
     "docString": "Adjointness after finite-Hilbert transport is exactly conjugate transposition of the algebraic\ncoordinate matrix.",
     "directWrapperTargetModule": null,
@@ -200737,7 +200786,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {X : Type u_2} [inst : TopologicalSpace X] (l : Filter ι) (a b x₀ : ℝ),\n  a ≤ b →\n    ∀ (ρ : ι → ℝ → ℝ) (mass : ℝ),\n      (∀ᶠ (q : ι) in l, Continuous (ρ q) ∧ ∀ x ∈ Set.Icc a b, 0 ≤ ρ q x) →\n        Filter.Tendsto (fun q => ∫ (x : ℝ) in a..b, ρ q x) l (nhds mass) →\n          (∀ δ > 0, ∀ ε > 0, ∀ᶠ (q : ι) in l, ∀ x ∈ Set.Icc a b, δ ≤ dist x x₀ → ρ q x ≤ ε) →\n            ∀ (u : ι → X) (u₀ : X),\n              Filter.Tendsto u l (nhds u₀) →\n                ∀ (f : X × ℝ → ℂ),\n                  Continuous f →\n                    Filter.Tendsto (fun q => ∫ (x : ℝ) in a..b, ↑(ρ q x) * f (u q, x)) l (nhds (↑mass * f (u₀, x₀)))",
+    "statement": "∀ {ι : Type u_1} {X : Type u_2} {𝕜 : Type u_3} [inst : TopologicalSpace X] [inst_1 : RCLike 𝕜] (l : Filter ι)\n  (a b x₀ : ℝ),\n  a ≤ b →\n    ∀ (ρ : ι → ℝ → ℝ) (mass : ℝ),\n      (∀ᶠ (q : ι) in l, Continuous (ρ q) ∧ ∀ x ∈ Set.Icc a b, 0 ≤ ρ q x) →\n        Filter.Tendsto (fun q => ∫ (x : ℝ) in a..b, ρ q x) l (nhds mass) →\n          (∀ δ > 0, ∀ ε > 0, ∀ᶠ (q : ι) in l, ∀ x ∈ Set.Icc a b, δ ≤ dist x x₀ → ρ q x ≤ ε) →\n            ∀ (u : ι → X) (u₀ : X),\n              Filter.Tendsto u l (nhds u₀) →\n                ∀ (f : X × ℝ → 𝕜),\n                  Continuous f →\n                    Filter.Tendsto (fun q => ∫ (x : ℝ) in a..b, ↑(ρ q x) * f (u q, x)) l (nhds (↑mass * f (u₀, x₀)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -200756,14 +200805,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Lorentzian.tendsto_integral_spectralKernel_mul",
+      "Lorentzian.tendsto_integral_spectralKernel_mul_rclike",
       "QuantumTheory.Models.MassiveDirac.tendsto_weightedFourier_current_onShell_ordered"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Lorentzian.tendsto_integral_spectralKernel_mul",
+      "Lorentzian.tendsto_integral_spectralKernel_mul_rclike",
       "QuantumTheory.Models.MassiveDirac.tendsto_weightedFourier_current_onShell_ordered"
     ],
     "compiledConsumerCount": 2,
