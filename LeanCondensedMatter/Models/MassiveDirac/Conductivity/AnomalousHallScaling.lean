@@ -124,10 +124,9 @@ theorem AheScalingParameters.tendsto_finiteBroadeningPair_sxx_broadening_zero
       (fun broadening : ℝ => (params.finiteBroadeningPair broadening).sxx)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (params.zeroBroadeningPairAtDisorder params.disorderStrength).sxx) := by
-  have h :=
-    tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor_component_broadening_zero
-      0 0 params.e params.toFixedCutoffMetallicBornRegime hrenorm hdet
-  exact h.const_mul ((planckConstantFromReduced params.hbar / params.e ^ 2 : ℝ) : ℂ)
+  exact ((dimensionlessSheetConductivity params.e params.hbar).continuous.tendsto _).comp
+    (tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor_component_broadening_zero
+      0 0 params.e params.toFixedCutoffMetallicBornRegime hrenorm hdet)
 
 /-- At fixed positive disorder, the normalized Hall coordinate converges to the Hall projection of
 the zero-broadening tensor boundary. -/
@@ -141,12 +140,11 @@ theorem AheScalingParameters.tendsto_finiteBroadeningPair_sxy_broadening_zero
       (fun broadening : ℝ => (params.finiteBroadeningPair broadening).sxy)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (params.zeroBroadeningPairAtDisorder params.disorderStrength).sxy) := by
-  have h :=
-    tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor_component_broadening_zero
-      0 1 params.e params.toFixedCutoffMetallicBornRegime hrenorm hdet
   simp only [AheScalingParameters.finiteBroadeningPair_sxy,
     AheScalingParameters.zeroBroadeningPairAtDisorder_sxy]
-  exact h.const_mul ((planckConstantFromReduced params.hbar / params.e ^ 2 : ℝ) : ℂ)
+  exact ((dimensionlessSheetConductivity params.e params.hbar).continuous.tendsto _).comp
+    (tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor_component_broadening_zero
+      0 1 params.e params.toFixedCutoffMetallicBornRegime hrenorm hdet)
 
 /-- The normalized Hall coordinate inherits the existing sequential zero-broadening then
 weak-disorder non-crossing limit. No finite-broadening skew contribution is introduced here. -/
@@ -160,11 +158,10 @@ theorem AheScalingParameters.tendsto_zeroBroadeningPairAtDisorder_sxy_disorder_z
         (dimensionlessSheetConductivity params.e params.hbar
           (((nonCrossingHallConductivity
             params.e params.hbar params.m params.probeEnergy : ℝ) : ℂ)))) := by
-  have h :=
-    FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder.tendsto_hallComponent_nonCrossing
+  exact ((dimensionlessSheetConductivity params.e params.hbar).continuous.tendsto _).comp
+    (FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder.tendsto_hallComponent_nonCrossing
       params.e params.v params.m params.probeEnergy params.hbar params.pMax
-      params.velocity_ne_zero params.hbar_pos params.metallic params.cutoff_shell
-  exact h.const_mul ((planckConstantFromReduced params.hbar / params.e ^ 2 : ℝ) : ℂ)
+      params.velocity_ne_zero params.hbar_pos params.metallic params.cutoff_shell)
 
 end
 
