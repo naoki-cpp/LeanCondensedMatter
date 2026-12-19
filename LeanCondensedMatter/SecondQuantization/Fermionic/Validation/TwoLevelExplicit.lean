@@ -38,7 +38,7 @@ theorem twoLevel_scalarCurrent_spectralTraceSum
         (((spectralParameter .retarded energy broadening)⁻¹) ^ 2 -
           ((spectralParameter .advanced energy broadening)⁻¹) ^ 2) := by
   classical
-  simp [regularizedBastinSpectralTraceSum, scalarResolventCoefficient,
+  simp [regularizedBastinSpectralTraceSum, Fintype.sum_prod_type, scalarResolventCoefficient,
     twoLevelScalarCurrent, orthonormal_iff_ite.mp basis.orthonormal]
   ring
 
@@ -57,7 +57,7 @@ theorem twoLevel_scalarCurrent_bastinTrace_one_one :
         0 twoLevelScalarCurrent twoLevelScalarCurrent 1 1 = -2 := by
   rw [regularizedBastinTraceIntegrand_eq_spectral_sum
     (EuclideanSpace.basisFun (Fin 2) ℂ) (fun _ => 0) twoLevelScalarCurrent twoLevelScalarCurrent
-    (hamiltonian := 0) (by simp) (by simp) 1 1 (by norm_num)]
+    (hamiltonian := 0) (by simp) (by simp) 1 1]
   exact twoLevel_scalarCurrent_spectralTraceSum_one_one _
 
 /-- The corresponding Středa surface-derivative plus residual-sea trace evaluates to the same

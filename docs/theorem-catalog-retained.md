@@ -628,7 +628,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Transport.inPlaneLadderCLM_apply` — Normalizes the bounded ladder operator to its vector action for coordinate simplification.
 - `QuantumTheory.Transport.inPlaneLadderSolvedVector_eq_resummedLadderVertex` — Identifies the explicit vector solution with the generic resummed vertex used by the Massive Dirac dressed current.
 - `QuantumTheory.Transport.inPlaneLadderSolvedVector_zero_transverse` — Reduces the unmixed rung to a scalar longitudinal factor and zero transverse response at the weak-disorder boundary.
-- `QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_eq_spectral` — Identifies the occupation-weighted traced Bastin energy integral with its finite eigenbasis integral at positive broadening, without taking a DC limit.
+- `QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_eq_spectral` — Identifies the occupation-weighted traced Bastin energy integral with its finite eigenbasis integral at any fixed signed width; evaluation at zero is not a DC limit.
 - `QuantumTheory.Transport.tendsto_finiteLadderVertex_of_norm_lt_one` — Convergence of finite ladder sums under an explicit inverse and contraction bound without imposing completeness.
 - `QuantumTheory.bandEnergyMeasure_Iio` — The strict cumulative count identifies the pushforward below μ with the occupied-region measure, excluding Fermi-level atoms.
 - `QuantumTheory.bandEnergyMeasure_restrict_Iio_of_strictMonoOn` — On a strictly increasing branch, this identifies the restricted energy count with the momentum interval below the Fermi point.

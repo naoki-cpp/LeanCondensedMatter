@@ -119,7 +119,7 @@ private theorem tracedBastin_re_eq_sum_pairs {H ι : Type*}
     (hf : Continuous f) (Γ lower upper : ℝ) (hΓ : 0 < Γ) :
     (regularizedTracedBastinEnergyIntegral K A B Γ lower upper (fun E => (f E : ℂ))).re =
       ∑ p, bastinPairIntegral b ε A B f Γ lower upper p := by
-  rw [regularizedTracedBastinEnergyIntegral_eq_spectral b ε A B hK he _ _ _ _ hΓ]
+  rw [regularizedTracedBastinEnergyIntegral_eq_spectral b ε A B hK he _ _ _ _]
   let F (i j : ι) := inner ℂ (b i) (A (b j)) * inner ℂ (b j) (B (b i))
   let g (p : ι × ι) (E : ℝ) := (f E : ℂ) *
     scalarBastinBandPairContribution (ε p.2) (ε p.1) E Γ (F p.1 p.2) (F p.2 p.1)
@@ -131,14 +131,8 @@ private theorem tracedBastin_re_eq_sum_pairs {H ι : Type*}
     rw [← intervalIntegral.integral_finsetSum (fun p _ => (hg p).intervalIntegrable _ _)]
     apply intervalIntegral.integral_congr
     intro E _
-    simp only [regularizedBastinSpectralTraceSum, Fintype.sum_prod_type, g, F,
-      scalarBastinBandPairContribution, scalarSpectralDifferenceCoefficient,
-      ← Finset.mul_sum, ← Finset.sum_sub_distrib]
-    congr 1
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    ring
+    simp only [regularizedBastinSpectralTraceSum, g, F, scalarBastinBandPairContribution,
+      scalarSpectralDifferenceCoefficient, Finset.mul_sum]
   rw [htrace, Complex.re_sum]
   rfl
 
