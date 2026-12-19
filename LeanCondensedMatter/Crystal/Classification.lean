@@ -173,24 +173,20 @@ private theorem eq_of_sum_inner_eq_card
   exact ((inner_eq_one_iff_of_norm_eq_one
     ((g.norm_map _).trans (o.norm_eq_one i)) ((f.norm_map _).trans (o.norm_eq_one i))).mp hi).symm
 
-/-- A matrix power identity transfers to any subgroup of linear isometries:
-the group power and the endomorphism power act by the same iterate. -/
-private theorem pow_eq_one_of_toMatrix_pow_eq_one
+/-- A basis matrix realizes the powers of a subgroup of linear isometries faithfully. -/
+private theorem pow_eq_one_iff_toMatrix_pow_eq_one
     {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℝ V)
-    {G : Subgroup (V ≃ₗᵢ[ℝ] V)} {g : G} {n : ℕ}
-    (h : (LinearMap.toMatrix b b
-      (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap) ^ n = 1) :
-    g ^ n = 1 := by
-  rw [LinearMap.toMatrix_pow, ← LinearMap.toMatrix_one b] at h
-  have hpow := (LinearMap.toMatrix b b).injective h
-  apply Subtype.ext
-  apply LinearIsometryEquiv.ext
-  intro x
-  have hiter := hom_coe_pow (fun k : G => ⇑(k : V ≃ₗᵢ[ℝ] V))
-    rfl (fun _ _ => rfl) g n
-  rw [hiter]
-  exact (pow_apply_eq_iterate (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap n x).symm.trans
-    (LinearMap.congr_fun hpow x)
+    {G : Subgroup (V ≃ₗᵢ[ℝ] V)} {g : G} {n : ℕ} :
+    g ^ n = 1 ↔ (LinearMap.toMatrix b b
+      (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap) ^ n = 1 := by
+  let φ : G →* Matrix ι ι ℝ :=
+    (LinearMap.toMatrixAlgEquiv b : Module.End ℝ V →* Matrix ι ι ℝ).comp
+      { toFun := fun a : G => (a : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap
+        map_one' := rfl, map_mul' := fun _ _ => rfl }
+  have hφ : Function.Injective φ := fun _ _ he => Subtype.ext <|
+    LinearIsometryEquiv.ext (LinearMap.congr_fun ((LinearMap.toMatrixAlgEquiv b).injective he))
+  change g ^ n = 1 ↔ φ g ^ n = 1
+  rw [← map_eq_one_iff φ hφ, map_pow]
 
 /-- For a rank-two periodic crystal, every orientation-preserving point-group element
 has an allowed crystallographic rotation power: one, two, three, four, or six.
@@ -221,13 +217,13 @@ theorem pointGroup_rotation_power_of_det_one
     rw [Subgroup.coe_pow, Subgroup.coe_one, sq, hhalf]
     exact LinearIsometryEquiv.ext fun x => neg_neg x
   · right; right; left
-    exact pow_eq_one_of_toMatrix_pow_eq_one o.toBasis
+    exact (pow_eq_one_iff_toMatrix_pow_eq_one o.toBasis).mpr
       (M.pow_three_eq_one_of_trace_neg_one_det_one (by simpa [hz] using htraceM) hdetM)
   · right; right; right; left
-    exact pow_eq_one_of_toMatrix_pow_eq_one o.toBasis
+    exact (pow_eq_one_iff_toMatrix_pow_eq_one o.toBasis).mpr
       (M.pow_four_eq_one_of_trace_zero_det_one (by simpa [hz] using htraceM) hdetM)
   · right; right; right; right
-    exact pow_eq_one_of_toMatrix_pow_eq_one o.toBasis
+    exact (pow_eq_one_iff_toMatrix_pow_eq_one o.toBasis).mpr
       (M.pow_six_eq_one_of_trace_one_det_one (by simpa [hz] using htraceM) hdetM)
   · left
     apply Subtype.ext
@@ -256,7 +252,7 @@ theorem pointGroup_crystallographic_restriction
   · rw [LinearMap.det_toMatrix] at h
     exact X.pointGroup_rotation_power_of_det_one hX g o h
   · right; left
-    exact pow_eq_one_of_toMatrix_pow_eq_one o.toBasis
+    exact (pow_eq_one_iff_toMatrix_pow_eq_one o.toBasis).mpr
       (Matrix.sq_eq_one_of_mul_transpose_eq_one_det_neg_one _
         ((Matrix.mem_orthogonalGroup_iff _ _).mp hM) h)
 
