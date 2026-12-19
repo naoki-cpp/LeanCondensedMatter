@@ -34,6 +34,7 @@ private theorem trace_four_bound (A B C D : Matrix2) {a b c d : ℝ}
     ‖Matrix.trace (A * B * C * D)‖ ≤ 16 * a * b * c * d := by
   have h := entry_mul_bound _ _ (entry_mul_bound _ _ (entry_mul_bound _ _ ha hb) hc) hd
   rw [Matrix.trace, Fin.sum_univ_two]
+  change ‖(A * B * C * D) 0 0 + (A * B * C * D) 1 1‖ ≤ _
   exact (norm_add_le _ _).trans (by linarith only [h 0 0, h 1 1])
 
 private theorem weighted_crossed_sub {R : Type*} [Neg R] (d : GaussianCrossedDiagram)
@@ -45,8 +46,8 @@ private theorem weighted_crossed_sub {R : Type*} [Neg R] (d : GaussianCrossedDia
         ![(fun x => (W : ℂ) • X x), (fun x => Y x - Z x)] r := by
   have hs : ((√W : ℝ) : ℂ)^2 = (W : ℂ) := by exact_mod_cast Real.sq_sqrt hW
   cases d <;> simp [gaussianCrossedTraceKernel, Matrix.mul_sub, Matrix.sub_mul,
-    Matrix.trace_sub, smul_mul_assoc, mul_smul_comm, Matrix.trace_smul, smul_smul]
-  all_goals rw [← hs]; ring
+    Matrix.trace_sub, Matrix.trace_smul, smul_smul]
+  all_goals rw [← hs] <;> first | exact Or.inl (by ring) | ring
 
 private theorem norm_weighted_crossed_sub_le {R : Type*} [Neg R] (d : GaussianCrossedDiagram)
     (G A X Y Z : R → Matrix2) (r : R) (W : ℝ) (hW : 0 ≤ W) (a b t : ℝ)
@@ -69,7 +70,7 @@ private theorem norm_weighted_crossed_sub_le {R : Type*} [Neg R] (d : GaussianCr
     change ‖_ + (starRingEnd ℂ) _‖ ≤ _
     apply (norm_add_le _ _).trans
     rw [Complex.norm_conj]
-    linarith only [h]
+    exact (add_le_add h h).trans_eq (by ring)
 
 /-- The impurity-weighted error from replacing the mixed source orientation by the
 same AR orientation in either diagonal-dressed crossed trace. -/
@@ -109,14 +110,15 @@ theorem tendstoUniformly_weightedCrossedOrientationError (d : GaussianCrossedDia
     exact (h r i j).2
   have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 ≤ q.1 :=
     (Filter.tendsto_fst.mono_left Filter.curry_le_prod : Tendsto Prod.fst (l.curry l) l).eventually
-      (self_mem_nhdsWithin.mono (fun _ h => le_of_lt h))
+      (Filter.Eventually.mono (self_mem_nhdsWithin : ∀ᶠ t : ℝ in l, t ∈ Set.Ioi 0)
+        (fun _ h => le_of_lt h))
   rw [Metric.tendstoUniformly_iff]
   intro ε hε
   have ht : Tendsto (fun t : ℝ => 32 * a * b * t^2) l (nhds 0) := by
     simpa using ((continuous_id.pow 2).const_mul (32 * a * b)).continuousAt.tendsto.mono_left
       (show l ≤ nhds (0 : ℝ) from inf_le_left)
-  obtain ⟨t, htpos, htε⟩ := ((ht.eventually (Iio_mem_nhds hε)).and self_mem_nhdsWithin).exists.imp
-    (fun t h => ⟨h.2, h.1⟩)
+  obtain ⟨t, htε, htpos⟩ := ((ht.eventually (Iio_mem_nhds hε)).and
+    (self_mem_nhdsWithin : ∀ᶠ t : ℝ in l, t ∈ Set.Ioi 0)).exists
   have small (s : SpectralSide) : ∀ᶠ q in l.curry l, ∀ i j r,
       ‖((√q.1 : ℝ) : ℂ) * G q s r i j‖ ≤ t := by
     apply eventually_all.mpr
