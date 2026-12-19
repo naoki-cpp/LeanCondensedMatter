@@ -449,6 +449,11 @@ Annotated reference list. One entry per source: full citation, what it is used f
 
 ### Analytic foundations and roadmap boundaries
 
+- **Mond and Pečarić.** [Convex inequalities in Hilbert space](https://citeseerx.ist.psu.edu/document?doi=994defb646b9348ce0e4bcf6192ed44f29733448&repid=rep1&type=pdf#page=2).
+  [*Houston Journal of Mathematics* **19**, 405–420 (1993)](https://www.math.uh.edu/~hjm/vol19-3.html), Theorem 1, Eq. (2), p. 406:
+  scalar convex Jensen inequality for a unit-vector state of a self-adjoint operator.
+  See also S. S. Dragomir, [*Inequalities for Functions of Selfadjoint Operators on Hilbert Spaces*](https://rgmia.org/monographs/InFuncOp.pdf#page=25), Theorem 31.
+
 - **J. Bellissard, A. van Elst, and H. Schulz-Baldes.** “The noncommutative geometry of the
   quantum Hall effect.” *Journal of Mathematical Physics* **35**, 5373–5451 (1994). DOI:
   [10.1063/1.530758](https://doi.org/10.1063/1.530758).

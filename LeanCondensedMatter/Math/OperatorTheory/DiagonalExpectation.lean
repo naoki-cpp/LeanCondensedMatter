@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.Complex.Module
 
 public section
@@ -14,6 +15,22 @@ discard an imaginary part with `.re`.
 -/
 
 noncomputable section
+
+/-- In a supplied finite orthonormal eigenbasis, the quadratic form of a diagonal operator
+is the sum of its eigenvalues weighted by squared coordinates. The eigenvalues can be complex;
+neither self-adjointness nor normalization of the vector is required. -/
+theorem OrthonormalBasis.inner_map_eq_sum_of_diagonal
+    {ι H : Type*} [Fintype ι] [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (b : OrthonormalBasis ι ℂ H) (T : H →ₗ[ℂ] H) (d : ι → ℂ)
+    (hd : ∀ i, T (b i) = d i • b i) (x : H) :
+    inner ℂ x (T x) = ∑ i, d i * ((‖inner ℂ (b i) x‖ ^ 2 : ℝ) : ℂ) := by
+  have hx : T x = ∑ i, inner ℂ (b i) x • (d i • b i) := by
+    conv_lhs => rw [← b.sum_repr' x]
+    simp only [map_sum, map_smul, hd]
+  rw [hx, inner_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [inner_smul_right, inner_smul_right, mul_left_comm, ← inner_conj_symm x (b i),
+    Complex.mul_conj, Complex.normSq_eq_norm_sq]
 
 namespace ContinuousLinearMap
 
