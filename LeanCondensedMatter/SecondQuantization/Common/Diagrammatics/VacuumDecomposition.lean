@@ -292,6 +292,7 @@ noncomputable def _root_.Combinatorics.VertexDiagram.EvenBlocks.externalSupportF
   change HasNoVacuumComponent p.1.vertexGraph ↔
     (VertexDiagram.EvenBlocks.assembleExternalVacuum h p.1 p.2).vertexGraph.reachableSupport
       Sum.inl Sum.inr = T
+  classical
   rw [VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum,
     hasNoVacuumComponent_iff_reachable_internal, SimpleGraph.reachableSupport, Finset.filter_eq_self]
   exact ⟨fun h v hv => ⟨hv, h ⟨v, hv⟩⟩,
