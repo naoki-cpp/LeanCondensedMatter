@@ -80,13 +80,10 @@ theorem finiteConductivityTableValue_eq_subtractedLehmann
           ((hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) +
         (finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact)) *
         finiteVolumeConductivityNormalization volume ω η := by
-  have hq := mt (adiabaticElectricFieldFactor_eq_zero_iff ω η).mp (fun h => hη.ne' h.2)
-  have hsub := finiteLehmannTableResponse_sub_static hbar ω η table.lehmann hhbar hη
   rw [finiteConductivityTableValue, finiteVolumeConductivityFromVectorPotential,
-    sub_eq_iff_eq_add.mp hsub,
+    sub_eq_iff_eq_add.mp (finiteLehmannTableResponse_sub_static hbar ω η table.lehmann hhbar hη),
     ← adiabaticElectricFieldFactor, add_assoc, add_assoc, add_mul,
-    finiteVolumeConductivityNormalization,
-    ← div_eq_mul_inv, mul_comm (adiabaticElectricFieldFactor ω η), mul_div_mul_right _ _ hq]
+    finiteVolumeConductivityNormalization_cancel_factor volume ω η (Or.inr hη.ne')]
 
 /-- Real regular interband DC spectral coefficient, with the physical volume
 and current-vertex normalization. Equal-energy pairs contribute zero by
