@@ -17,6 +17,7 @@ import Mathlib.Algebra.Order.Antidiag.Pi
 import Mathlib.Data.Finset.BooleanAlgebra
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.RingTheory.PowerSeries.Basic
+import Mathlib.Tactic.Tauto
 
 set_option linter.style.header false
 
@@ -471,9 +472,8 @@ private theorem sum_preconnectedDyson_eq_connectedCoefficient
     _ = ∑ d : X, if V d then (if L d then (if C d then w d else 0) else 0) else 0 := by
       apply Finset.sum_congr rfl
       intro d _
-      by_cases hV : V d <;> by_cases hL : L d <;> by_cases hC : C d <;>
-        simp only [hpre d, hV, hL, hC, true_and, false_and, and_true, and_false,
-          if_true, if_false]
+      simp only [← ite_and, hpre d]
+      exact if_congr (by tauto) rfl rfl
     _ = ∑ d : {d : X // V d}, if L d.1 then (if C d.1 then w d.1 else 0) else 0 := by
       rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
     _ = _ :=
