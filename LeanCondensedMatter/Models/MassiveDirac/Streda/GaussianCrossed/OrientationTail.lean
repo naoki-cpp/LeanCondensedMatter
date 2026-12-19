@@ -398,6 +398,7 @@ theorem tendsto_integral_univ_weightedCrossedDressingError
       cases d
       · exact hx
       · intro hhx
+        change -x ∈ momentumDisk (n : ℝ) at hhx
         exact hx (by simpa only [neg_neg] using crossed_neg_mem_disk hhx)
     have hFull : ‖DF q 0 x‖ ≤ 2 * c := by
       have hf : DF q 0 x = DD q 0 x + (q.1 : ℂ) • Δ q 0 x := by
