@@ -12,7 +12,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from architecture_audit_common import check_direct_import_hygiene, lean_imports, numbered_imports
 from check_source_contracts import check_import_contracts, validate_spec
-from export_module_import_graph import project_import_footprint
+from export_module_import_graph import (
+    import_overlap_candidates, is_import_only_umbrella, project_import_footprint,
+    umbrella_consumer_candidates,
+)
 
 
 def entry(name: str, imports: list[str], external_count: int = 0) -> dict[str, object]:
@@ -75,6 +78,28 @@ class ImportFootprintTests(unittest.TestCase):
     def test_visited_set_guards_against_graph_cycle(self) -> None:
         graph = [entry("L.A", ["L.B"]), entry("L.B", ["L.A"])]
         self.assertEqual(project_import_footprint(graph, "L.A")["projectModules"], 2)
+
+    def test_overlap_stays_advisory_with_an_omitted_module(self) -> None:
+        graph = [entry("L.Root", ["L.A", "L.Missing"]), entry("L.A", ["L.Missing"])]
+        self.assertEqual(import_overlap_candidates(graph), [("L/Root.lean", "L.Missing", "L.A")])
+        with self.assertRaisesRegex(ValueError, "missing imported project module: L.Missing"):
+            project_import_footprint(graph, "L.Root")
+
+    def test_umbrella_classified_once_and_not_reported_as_a_consumer(self) -> None:
+        modules = [entry("L.All", ["L.Core"]), entry("L.Core", []), entry("L.Use", ["L.All"])]
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for module in modules:
+                source = root / module["sourceFile"]
+                source.parent.mkdir(exist_ok=True)
+                source.write_text("import L.Core\n" if module["name"] == "L.All" else "def m := 0\n",
+                                  encoding="utf-8")
+            (root / "L/All").mkdir()
+            with patch("export_module_import_graph.ROOT", root), patch(
+                "export_module_import_graph.is_import_only_umbrella", wraps=is_import_only_umbrella,
+            ) as classify:
+                self.assertEqual(umbrella_consumer_candidates(modules), [("L/Use.lean", "L.All", "L/All.lean")])
+                self.assertEqual(classify.call_count, len(modules))
 
 
 class ImportHeaderTests(unittest.TestCase):

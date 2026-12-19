@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable, Iterable
+from functools import cache
 from pathlib import Path
 
 from architecture_audit_common import lean_files, lean_imports, lean_source, module_name_from_path
@@ -39,6 +41,18 @@ def export_modules() -> dict[str, object]:
     return {"modules": modules}
 
 
+def import_closure(roots: Iterable[str], imports_of: Callable[[str], Iterable[str]]) -> set[str]:
+    """Visit each reachable module once, including the supplied roots."""
+    seen: set[str] = set()
+    pending = list(roots)
+    while pending:
+        module = pending.pop()
+        if module not in seen:
+            seen.add(module)
+            pending.extend(imports_of(module))
+    return seen
+
+
 def project_import_footprint(
     modules: list[dict[str, object]], module_name: str
 ) -> dict[str, int]:
@@ -51,17 +65,12 @@ def project_import_footprint(
     if module_name not in graph:
         raise ValueError(f"unknown project module: {module_name}")
 
-    seen: set[str] = set()
-    pending = [module_name]
-    while pending:
-        name = pending.pop()
-        if name in seen:
-            continue
+    def imports_of(name: str) -> Iterable[str]:
         if name not in graph:
             raise ValueError(f"missing imported project module: {name}")
-        seen.add(name)
-        pending.extend(graph[name]["imports"])
+        return graph[name]["imports"]
 
+    seen = import_closure([module_name], imports_of)
     return {
         "directProjectImports": len(graph[module_name]["imports"]),
         "projectModules": len(seen),
@@ -78,20 +87,10 @@ def import_overlap_candidates(modules: list[dict[str, object]]) -> list[tuple[st
     removed in Lean's module system or that its visibility can be changed.
     """
     graph = {entry["name"]: tuple(entry["imports"]) for entry in modules}
-    reachable_cache: dict[str, set[str]] = {}
 
+    @cache
     def reachable_from(module: str) -> set[str]:
-        if module not in reachable_cache:
-            seen: set[str] = set()
-            remaining = list(graph.get(module, ()))
-            while remaining:
-                imported = remaining.pop()
-                if imported in seen:
-                    continue
-                seen.add(imported)
-                remaining.extend(graph.get(imported, ()))
-            reachable_cache[module] = seen
-        return reachable_cache[module]
+        return import_closure(graph.get(module, ()), lambda name: graph.get(name, ()))
 
     candidates: list[tuple[str, str, str]] = []
     for entry in sorted(modules, key=lambda item: item["name"]):
@@ -152,7 +151,7 @@ def umbrella_consumer_candidates(
     consumers: list[tuple[str, str, str]] = []
     for entry in modules:
         path = entry["sourceFile"]
-        if is_import_only_umbrella(path):
+        if entry["name"] in public_umbrellas:
             continue
         for target in entry["imports"]:
             if target in public_umbrellas:
