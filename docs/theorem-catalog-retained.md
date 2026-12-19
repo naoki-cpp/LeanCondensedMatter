@@ -1071,9 +1071,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Bosonic.freeEigenvalue_add` — Finitely supported occupational addition gives additive bosonic energy without a sign assumption on the dispersion.
 - `SecondQuantization.Bosonic.freeEigenvalue_removeOccupation_of_pos` — Removing one occupied boson subtracts its mode energy, with nonzero occupation excluding truncated subtraction at the vacuum.
 - `SecondQuantization.Bosonic.freeEigenvalue_singleOccupation` — A single occupation recovers its one-particle mode energy for arbitrary dispersion.
-- `SecondQuantization.Bosonic.imaginaryTimeEvolveFree_basisState` — The free algebraic evolution acts diagonally on occupation states without an operator exponential or completion.
-- `SecondQuantization.Bosonic.imaginaryTimeEvolveFree_comp_annihilate` — Transporting an annihilator through free evolution contributes the negative energy exponent before any trace is taken.
-- `SecondQuantization.Bosonic.imaginaryTimeEvolveFree_comp_create` — Transporting a creator through free evolution contributes the positive energy exponent independently of thermal summability.
 - `SecondQuantization.Bosonic.imaginaryTimeEvolve_create` — Conjugation of the creation operator gives the positive imaginary-time energy exponent on algebraic Fock space.
 - `SecondQuantization.Bosonic.matrixCoeff_create` — The occupation-basis selection rule fixes the creation amplitude at the raised configuration and forces every other matrix coefficient to vanish.
 - `SecondQuantization.Common.diagonalEvolution_comp_neg` — Canonical cancellation rule for positive then negative imaginary time in the diagonal evolution automorphism.

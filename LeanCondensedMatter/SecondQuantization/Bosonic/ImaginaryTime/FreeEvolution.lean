@@ -18,16 +18,6 @@ namespace SecondQuantization.Bosonic
 
 variable {Mode : Type*}
 
-/-- The diagonal algebraic realization of `e^{τH₀}`. -/
-noncomputable def imaginaryTimeEvolveFree (ε : Mode → ℝ) (τ : ℝ) :
-    FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
-  Common.diagonalEvolution (freeEigenvalue ε) τ
-
-theorem imaginaryTimeEvolveFree_basisState (ε : Mode → ℝ) (τ : ℝ) (n : Occupation Mode) :
-    imaginaryTimeEvolveFree ε τ (basisState n) =
-      Complex.exp ((τ * freeEigenvalue ε n : ℝ) : ℂ) • basisState n :=
-  Common.diagonalEvolution_basisState (freeEigenvalue ε) τ n
-
 /-- Conjugation by the free diagonal evolution. -/
 noncomputable def imaginaryTimeEvolve (ε : Mode → ℝ) (τ : ℝ)
     (A : FockSpace Mode →ₗ[ℂ] FockSpace Mode) :
@@ -83,22 +73,5 @@ theorem diagonalCoeff_evolve_annihilate_comp_create
     let p : Mode → ℝ := fun k => if k = j then 1 else 0
     exact (((carriesEnergyShift_annihilate p i).smul _).comp
       (carriesEnergyShift_create p j)).diagonal_eq_zero (by simp [p, hij]) n
-
-/-- Move an annihilation operator through the free diagonal evolution. -/
-theorem imaginaryTimeEvolveFree_comp_annihilate (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
-    imaginaryTimeEvolveFree ε τ * annihilate i =
-      Complex.exp (-(τ : ℂ) * (ε i : ℂ)) •
-        (annihilate i * imaginaryTimeEvolveFree ε τ) := by
-  simpa [imaginaryTimeEvolveFree, mul_neg, neg_mul] using
-    Common.diagonalEvolution_comp_of_carriesShift
-      (freeEigenvalue ε) (-ε i) τ (annihilate i) (carriesEnergyShift_annihilate ε i)
-
-/-- Move a creation operator through the free diagonal evolution. -/
-theorem imaginaryTimeEvolveFree_comp_create (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
-    imaginaryTimeEvolveFree ε τ * create i =
-      Complex.exp ((τ : ℂ) * (ε i : ℂ)) •
-        (create i * imaginaryTimeEvolveFree ε τ) :=
-  Common.diagonalEvolution_comp_of_carriesShift
-    (freeEigenvalue ε) (ε i) τ (create i) (carriesEnergyShift_create ε i)
 
 end SecondQuantization.Bosonic
