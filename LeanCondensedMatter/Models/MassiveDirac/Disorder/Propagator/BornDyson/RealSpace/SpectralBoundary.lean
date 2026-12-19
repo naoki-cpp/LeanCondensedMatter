@@ -450,9 +450,12 @@ private theorem exists_uniform_radial_moment_of_derivative
   let H := radialShellDifference v p₀ dF
   let f₀ (r : ℝ) := F (r, p₀)
   have hH : Continuous (Function.uncurry H) := continuous_radialShellDifference v p₀ hv hp₀ dF hdF
-  have hf₀ : Continuous f₀ := hF.comp (continuous_id.prodMk continuous_const)
+  have hpair : Continuous (fun r : ℝ => (r, p₀)) := continuous_id.prodMk continuous_const
+  have hf₀ : Continuous f₀ := hF.comp hpair
   obtain ⟨L, K, hL, hK⟩ := compact_subtractedRadialMoment_data P R f₀ H hf₀ hH
-  have hHr (r : ℝ) : Continuous (H r) := hH.comp (continuous_const.prodMk continuous_id)
+  have hHr (r : ℝ) : Continuous (H r) := by
+    have hpair' : Continuous (fun p : ℝ => (r, p)) := continuous_const.prodMk continuous_id
+    exact hH.comp hpair'
   have h : TendstoUniformlyOn (subtractedRadialMoment v P a z f₀ H)
       (subtractedRadialBoundary v P a f₀ H) l (Set.Icc (-R) R) :=
     RadialResolvent.tendstoUniformlyOn_integral_radial_subtracted (Set.Icc (-R) R)
