@@ -143,7 +143,7 @@ theorem excitationHamiltonian_oneMagnonKet (J : ℝ) (k : ZMod N) :
       (J : ℂ) • ((oneMagnonKet k - oneMagnonKet (k + 1)) +
         (oneMagnonKet k - oneMagnonKet (k - 1))) := by
   simp only [excitationHamiltonian, LinearMap.smul_apply, LinearMap.sum_apply]
-  change (J : ℂ) • (∑ i : ZMod N, oneMagnonKet k - exchange i (i + 1) (oneMagnonKet k)) = _
+  change (J : ℂ) • (∑ i : ZMod N, (oneMagnonKet k - exchange i (i + 1) (oneMagnonKet k))) = _
   simp_rw [oneMagnonKet_sub_exchange, ← eq_sub_iff_add_eq]
   simp [Finset.sum_add_distrib]
 
