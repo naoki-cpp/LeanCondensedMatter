@@ -347,6 +347,35 @@ theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
     ring
 
 
+
+private theorem tendsto_scaled_current_error {ι : Type*} {l : Filter ι}
+    (s : Fin 2) (e v : ℝ) (S : ι → InPlaneCoefficientVector) (F w : ι → ℂ) (k : ℂ)
+    (hx : Tendsto (fun q => (S q 0 - F q) / w q) l (nhds 0))
+    (hy : Tendsto (fun q => S q 1 / w q) l (nhds k)) :
+    Tendsto (fun q => (w q)⁻¹ •
+      (inPlaneCurrentOperator e v ((inPlaneIsotropicMatrix (S q)).transpose s) -
+        F q • currentOperator s e v)) l
+      (nhds (inPlaneCurrentOperator e v
+        ((inPlaneIsotropicMatrix (inPlaneCoefficientVector 0 k)).transpose s))) := by
+  let J := fun i => currentOperator i e v
+  fin_cases s
+  · have h := (hx.smul (tendsto_const_nhds (x := J 0))).add
+      (hy.smul (tendsto_const_nhds (x := J 1)))
+    change Tendsto (fun q => (w q)⁻¹ • ((S q 0 • J 0 + S q 1 • J 1) - F q • J 0))
+      _ (nhds ((0 : ℂ) • J 0 + k • J 1))
+    apply h.congr'
+    filter_upwards with q
+    simp only [sub_div, sub_smul, div_eq_inv_mul, smul_sub, smul_add, smul_smul]
+    abel
+  · have h := (hy.neg.smul (tendsto_const_nhds (x := J 0))).add
+      (hx.smul (tendsto_const_nhds (x := J 1)))
+    change Tendsto (fun q => (w q)⁻¹ • ((-(S q 1) • J 0 + S q 0 • J 1) - F q • J 1))
+      _ (nhds ((-k) • J 0 + (0 : ℂ) • J 1))
+    apply h.congr'
+    filter_upwards with q
+    simp only [sub_div, sub_smul, div_eq_inv_mul, smul_sub, smul_add, smul_smul, mul_neg]
+    abel
+
 /-- In either physical source direction, deleting the transverse ladder channel makes
 an operator-norm error of order `W`. After division by `W` only the perpendicular
 current survives (with opposite signs for the two source columns). This concerns the
@@ -379,25 +408,7 @@ theorem tendsto_bornDysonDressedSource_sub_longitudinal_div_disorder
     filter_upwards [show ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 from hw self_mem_nhdsWithin] with q hq
     change (S q 0 - F q) / (q.1 : ℂ)^2 * (q.1 : ℂ) = _
     field_simp [Complex.ofReal_ne_zero.mpr hq.ne']
-  let J := fun i => currentOperator i e v
-  have hy' : Tendsto (fun q => S q 1 / (q.1 : ℂ)) (l.curry l) (nhds (b / a ^ 2)) := hy
-  fin_cases s
-  · have h := (hx'.smul (tendsto_const_nhds (x := J 0))).add
-      (hy'.smul (tendsto_const_nhds (x := J 1)))
-    change Tendsto (fun q => (q.1 : ℂ)⁻¹ • ((S q 0 • J 0 + S q 1 • J 1) - F q • J 0))
-      _ (nhds ((0 : ℂ) • J 0 + (b / a ^ 2) • J 1))
-    apply h.congr'
-    filter_upwards with q
-    simp only [sub_div, sub_smul, div_eq_inv_mul, smul_sub, smul_add, smul_smul]
-    abel
-  · have h := (hy'.neg.smul (tendsto_const_nhds (x := J 0))).add
-      (hx'.smul (tendsto_const_nhds (x := J 1)))
-    change Tendsto (fun q => (q.1 : ℂ)⁻¹ • ((-(S q 1) • J 0 + S q 0 • J 1) - F q • J 1))
-      _ (nhds ((-(b / a ^ 2)) • J 0 + (0 : ℂ) • J 1))
-    apply h.congr'
-    filter_upwards with q
-    simp only [sub_div, sub_smul, div_eq_inv_mul, smul_sub, smul_add, smul_smul, mul_neg]
-    abel
+  exact tendsto_scaled_current_error s e v S F (fun q => (q.1 : ℂ)) (b / a ^ 2) hx' hy
 
 end
 
