@@ -23,7 +23,7 @@ private theorem tendsto_log_sub_endpoint {ι : Type*} {l : Filter ι} (z : ι �
     (a X : ℝ) (ha : 0 < a) (hx : a < X) (hz : Tendsto z l (nhds (a : ℂ)))
     (upper : Bool) (hs : ∀ᶠ q in l, if upper then 0 < (z q).im else (z q).im < 0) :
     Tendsto (fun q => Complex.log (z q - (X : ℂ)) - Complex.log (z q)) l
-      (nhds (Complex.mk (Real.log (X-a) - Real.log a)
+      (nhds (Complex.mk (Real.log (X - a) - Real.log a)
         (if upper then Real.pi else -Real.pi))) := by
   have hd := hz.sub_const (X : ℂ)
   have hre : ((a : ℂ) - X).re < 0 := by simpa using sub_neg.mpr hx
@@ -43,9 +43,9 @@ private theorem tendsto_log_sub_endpoint {ι : Type*} {l : Filter ι} (z : ι �
       filter_upwards [hs] with q hq
       simpa using hq
   have hlog : Tendsto (fun q => Complex.log (z q - (X : ℂ))) l
-      (nhds (Complex.mk (Real.log (X-a)) (if upper then Real.pi else -Real.pi))) := by
+      (nhds (Complex.mk (Real.log (X - a)) (if upper then Real.pi else -Real.pi))) := by
 
-    have e : ‖(a : ℂ) - X‖ = X-a := by
+    have e : ‖(a : ℂ) - X‖ = X - a := by
       rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs, abs_of_neg (sub_neg.mpr hx)]
       ring
     have hr := hd.norm.log (norm_ne_zero_iff.mpr hn)
@@ -53,23 +53,24 @@ private theorem tendsto_log_sub_endpoint {ι : Type*} {l : Filter ι} (z : ι �
     have h := hr.ofReal.add (harg.ofReal.mul_const Complex.I)
     have he (x y : ℝ) : (x : ℂ) + (y : ℂ) * Complex.I = Complex.mk x y := by apply Complex.ext <;> simp
     simpa only [← Complex.log_re, ← Complex.log_im, Complex.re_add_im, he] using h
-  have h0 := (Complex.continuousAt_clog (show (a : ℂ) ∈ Complex.slitPlane from
+  have h0 := (continuousAt_clog (show (a : ℂ) ∈ Complex.slitPlane from
     Complex.mem_slitPlane_iff.mpr (Or.inl ha))).tendsto.comp hz
   have hf := hlog.sub h0
   rw [← Complex.ofReal_log ha.le] at hf
-  exact hf
+  convert hf using 2
+  apply Complex.ext <;> simp
 
 /-- Upper/lower hard-cutoff boundary of the constant radial numerator for
 any path whose pole center approaches an interior shell from the stated
 half-plane. Its imaginary part has the sign opposite the incoming width. -/
 theorem tendsto_integral_radial_constant_interior {ι : Type*} {l : Filter ι}
-    (v P a : ℝ) (z : ι → ℂ) (hv : v ≠ 0) (ha : 0 < a) (hcut : a < v^2 * P^2)
+    (v P a : ℝ) (z : ι → ℂ) (hv : v ≠ 0) (ha : 0 < a) (hcut : a < v ^ 2 * P ^ 2)
     (hz : Tendsto z l (nhds (a : ℂ))) (upper : Bool)
     (hs : ∀ᶠ q in l, if upper then 0 < (z q).im else (z q).im < 0) :
     Tendsto (fun q => ∫ p in (0 : ℝ)..P,
-      (p : ℂ) * (z q - ((v^2 * p^2 : ℝ) : ℂ))⁻¹) l
-      (nhds (-(((2 : ℂ) * (v : ℂ)^2)⁻¹) *
-        Complex.mk (Real.log (v^2 * P^2 - a) - Real.log a)
+      (p : ℂ) * (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) l
+      (nhds (-(((2 : ℂ) * (v : ℂ) ^ 2)⁻¹) *
+        Complex.mk (Real.log (v ^ 2 * P ^ 2 - a) - Real.log a)
           (if upper then Real.pi else -Real.pi))) := by
   apply ((tendsto_log_sub_endpoint z a _ ha hcut hz upper hs).const_mul _).congr'
   filter_upwards [hs] with q hq
@@ -87,19 +88,19 @@ and that the weighted pair mass be bounded; no convergence of the unweighted
 single *absolute* resolvent is assumed. -/
 theorem tendsto_integral_radial_subtracted {ι : Type*} {l : Filter ι}
     (v P a : ℝ) (z : ι → ℂ) (w : ι → ℝ) (hv : v ≠ 0) (hP : 0 ≤ P)
-    (ha : 0 < a) (hcut : a < v^2 * P^2) (hz : Tendsto z l (nhds (a : ℂ)))
+    (ha : 0 < a) (hcut : a < v ^ 2 * P ^ 2) (hz : Tendsto z l (nhds (a : ℂ)))
     (upper : Bool) (hs : ∀ᶠ q in l, if upper then 0 < (z q).im else (z q).im < 0)
     (hw : Tendsto w l (nhdsWithin 0 (Set.Ioi 0)))
     (C : ℝ) (hC : ∀ᶠ q in l, ‖z q - a‖ ≤ C * √(w q))
     (hM : l.IsBoundedUnder (· ≤ ·) fun q => w q *
-      (∫ p in (0 : ℝ)..P, p / Complex.normSq (z q - ((v^2 * p^2 : ℝ) : ℂ))))
+      (∫ p in (0 : ℝ)..P, p / Complex.normSq (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))))
     (f₀ : ℂ) (H : ℝ → ℂ) (hH : Continuous H) :
     Tendsto (fun q => ∫ p in (0 : ℝ)..P, (p : ℂ) *
-      (f₀ + (((v^2 * p^2 : ℝ) : ℂ) - a) * H p) * (z q - ((v^2 * p^2 : ℝ) : ℂ))⁻¹) l
-      (nhds (f₀ * (-(((2 : ℂ) * (v : ℂ)^2)⁻¹) *
-        Complex.mk (Real.log (v^2 * P^2 - a) - Real.log a)
+      (f₀ + (((v ^ 2 * p ^ 2 : ℝ) : ℂ) - a) * H p) * (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) l
+      (nhds (f₀ * (-(((2 : ℂ) * (v : ℂ) ^ 2)⁻¹) *
+        Complex.mk (Real.log (v ^ 2 * P ^ 2 - a) - Real.log a)
           (if upper then Real.pi else -Real.pi)) - ∫ p in (0 : ℝ)..P, (p : ℂ) * H p)) := by
-  let D q (p : ℝ) := z q - ((v^2 * p^2 : ℝ) : ℂ)
+  let D q (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
   let A q := ∫ p in (0 : ℝ)..P, p / ‖D q p‖
   let B q := ∫ p in (0 : ℝ)..P, (p : ℂ) * H p * (D q p)⁻¹
   have hd : ∀ᶠ q in l, ∀ p, D q p ≠ 0 := by
@@ -110,7 +111,7 @@ theorem tendsto_integral_radial_subtracted {ι : Type*} {l : Filter ι}
     | true => exact LT.lt.ne' hq
   have hsmall := Lorentzian.tendsto_sqrt_mul_radialSingleResolvent_of_bounded_shell
     v P w z hv hP hw hd hM
-  obtain ⟨K,hK⟩ := (isCompact_Icc (a := 0) (b := P)).bddAbove_image hH.norm.continuousOn
+  obtain ⟨K, hK⟩ := (isCompact_Icc (a := 0) (b := P)).bddAbove_image hH.norm.continuousOn
   have HK (p : ℝ) (hp : p ∈ Set.Icc 0 P) : ‖H p‖ ≤ K := hK (Set.mem_image_of_mem _ hp)
   have hDc (q : ι) : Continuous (D q) := by dsimp [D]; fun_prop
   have hB (q : ι) (hq : ∀ p, D q p ≠ 0) : ‖B q‖ ≤ K * A q := by
@@ -120,15 +121,16 @@ theorem tendsto_integral_radial_subtracted {ι : Type*} {l : Filter ι}
       (fun p => norm_ne_zero_iff.mpr (hq p))).const_mul K).intervalIntegrable _ _)
     filter_upwards with p hp
     simp only [norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hp.1]
+    change p * ‖H p‖ * ‖D q p‖⁻¹ ≤ K * (p / ‖D q p‖)
     rw [div_eq_mul_inv, ← mul_assoc, mul_comm K p]
     gcongr
     exact HK p ⟨hp.1.le, hp.2⟩
   have herr : Tendsto (fun q => (z q - a) * B q) l (nhds 0) := by
     apply tendsto_zero_iff_norm_tendsto_zero.mpr
     apply squeeze_zero' (.of_forall (fun _ => norm_nonneg _)) _ (by
-      simpa using (hsmall.const_mul (C * K)) : Tendsto (fun q => C*K*(√(w q)*A q)) l (nhds 0))
-    filter_upwards [hd,hC] with q hq hc
-    rw [norm_mul, show C*K*(√(w q)*A q) = (C*√(w q))*(K*A q) by ring]
+      simpa only [mul_zero] using (hsmall.const_mul (C * K)) : Tendsto (fun q => C * K * (√(w q) * A q)) l (nhds 0))
+    filter_upwards [hd, hC] with q hq hc
+    rw [norm_mul, show C * K * (√(w q) * A q) = (C * √(w q)) * (K * A q) by ring]
     exact mul_le_mul hc (hB q hq) (norm_nonneg _) ((norm_nonneg _).trans hc)
   have hc := tendsto_integral_radial_constant_interior v P a z hv ha hcut hz upper hs
   have ht := ((hc.const_mul f₀).sub_const (∫ p in (0 : ℝ)..P, (p : ℂ) * H p)).add herr
@@ -139,8 +141,10 @@ theorem tendsto_integral_radial_subtracted {ι : Type*} {l : Filter ι}
   let b (p : ℝ) := (p : ℂ) * H p
   have hk : Continuous k := Complex.continuous_ofReal.mul ((hDc q).inv₀ hq)
   have hb : Continuous b := Complex.continuous_ofReal.mul hH
-  have hi := ((hk.const_mul f₀).sub hb).intervalIntegrable (μ := volume) 0 P
-  have hj := (((hb.mul ((hDc q).inv₀ hq)).const_mul (z q-a))).intervalIntegrable (μ := volume) 0 P
+  have hi : IntervalIntegrable (fun p => f₀ * k p - b p) volume 0 P :=
+    ((hk.const_mul f₀).sub hb).intervalIntegrable 0 P
+  have hj : IntervalIntegrable (fun p => (z q - a) * (b p * (D q p)⁻¹)) volume 0 P :=
+    ((hb.mul ((hDc q).inv₀ hq)).const_mul (z q - a)).intervalIntegrable 0 P
   change f₀ * (∫ p in (0 : ℝ)..P, k p) - (∫ p in (0 : ℝ)..P, b p) +
     (z q - a) * (∫ p in (0 : ℝ)..P, b p * (D q p)⁻¹) = _
   rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
@@ -151,7 +155,7 @@ theorem tendsto_integral_radial_subtracted {ι : Type*} {l : Filter ι}
   dsimp [k, b, D]
   have hn := hq p
   dsimp [D] at hn
-  field_simp
+  field_simp [hn]
   ring
 
 end
