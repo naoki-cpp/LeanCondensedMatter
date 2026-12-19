@@ -39,19 +39,12 @@ def interfacePotential (V₀ Jex s : ℝ) : ℝ → ℝ :=
 theorem interfacePotential_memLp (V₀ Jex s : ℝ) :
     MemLp (fun x => (interfacePotential V₀ Jex s x : ℂ)) ∞
       (volume : Measure ℝ) := by
-  have hfun : (fun x => (interfacePotential V₀ Jex s x : ℂ)) =
-      (Set.Iio (0 : ℝ)).indicator (fun _ => ((V₀ - s * Jex : ℝ) : ℂ)) := by
-    funext x
-    by_cases hx : x ∈ Set.Iio (0 : ℝ) <;>
-      simp [interfacePotential, hx]
-  rw [hfun]
-  exact (memLp_top_const ((V₀ - s * Jex : ℝ) : ℂ)).indicator
-    measurableSet_Iio.nullMeasurableSet
+  exact ((memLp_top_const (V₀ - s * Jex)).indicator measurableSet_Iio.nullMeasurableSet).ofReal
 
 /-- The canonical nonreal resolvent of the spin-channel Hamiltonian
-solves precisely the inhomogeneous longitudinal Schrödinger equation
-(S12) on the Sobolev domain. The right-hand side is an arbitrary L²
-source, not a delta distribution. This characterizes the resolvent
+solves the L²-source counterpart of the longitudinal Green equation
+(S12) on the Sobolev domain. Its source is not the delta distribution
+of the Green kernel. This characterizes the resolvent
 without introducing a model-specific Green operator or assuming a kernel. -/
 theorem interfaceResolvent_eq_solution
     (κ V₀ Jex s : ℝ) (hκ : κ ≠ 0) (z : ℂ) (hz : z.im ≠ 0)
@@ -67,20 +60,8 @@ theorem interfaceResolvent_eq_solution
               (interfacePotential_memLp V₀ Jex s))
             (u : ContinuumL2Wavefunction1D)) = f ↔
       (u : ContinuumL2Wavefunction1D) = LinearPMap.nonrealResolvent A hA z hz f := by
-  dsimp only
-  let A := continuumRealPotentialSchrodingerHamiltonian1D κ
-    (interfacePotential V₀ Jex s) (interfacePotential_memLp V₀ Jex s)
-  let hA := continuumRealPotentialSchrodingerHamiltonian1D_isSelfAdjoint κ
-    (interfacePotential V₀ Jex s) (interfacePotential_memLp V₀ Jex s) hκ
-  let e := LinearPMap.nonrealShiftLinearEquiv A hA z hz
-  change e u = f ↔ (u : ContinuumL2Wavefunction1D) =
-    (e.symm f : ContinuumL2Wavefunction1D)
-  constructor
-  · intro hu
-    exact congrArg Subtype.val (e.injective (hu.trans (e.apply_symm_apply f).symm))
-  · intro hu
-    have he : u = e.symm f := Subtype.ext hu
-    rw [he, e.apply_symm_apply]
+  intro A hA
+  exact LinearPMap.shift_apply_eq_iff_eq_nonrealResolvent A hA z hz u f
 
 end
 end QuantumTheory.Models.SpinPumping
