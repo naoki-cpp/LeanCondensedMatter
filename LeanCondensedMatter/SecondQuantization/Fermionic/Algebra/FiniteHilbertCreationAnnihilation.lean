@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertSelfAdjoint
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
 
 set_option linter.style.header false
@@ -9,7 +9,8 @@ set_option linter.unusedFintypeInType false
 
 On a finite mode set, the occupation-subset Fock space has its canonical Euclidean Hilbert
 realization. The explicit signed basis actions of `create i` and `annihilate i` are conjugate
-transposes of one another. Their bounded finite-Hilbert transports are therefore genuine adjoints.
+transposes of one another. Their bounded finite-Hilbert transports are therefore genuine adjoints
+(compare Dereziński, arXiv:math-ph/0511030, §5.7, before Theorem 17).
 
 This is finite-Hilbert representation infrastructure for fermionic ladder operators. It is kept
 below the thermal layer so lattice and other non-thermal models can use the bounded transports and
