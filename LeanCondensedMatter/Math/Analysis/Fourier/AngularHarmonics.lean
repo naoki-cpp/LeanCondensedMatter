@@ -191,6 +191,60 @@ theorem circleMean_mul_affineCosine (a b c d : ℝ) :
     ring
   rw [h, circleMean_quadraticCosine]
 
+
+/-- A uniform bound on the angular field controls all five coefficients. The
+mixed second harmonic uses the `sin θ cos θ` (not `sin 2θ`) convention. -/
+theorem AngularHarmonicCoefficients.norm_sum_le_of_eval (c : AngularHarmonicCoefficients ℂ)
+    (M : ℝ) (h : ∀ θ, ‖c.eval θ‖ ≤ M) :
+    ‖c.constant‖ + ‖c.firstCosine‖ + ‖c.firstSine‖ +
+      2 * ‖c.secondCosine‖ + ‖c.secondMixed‖ ≤ 9 * M := by
+  let a := c.eval 0
+  let b := c.eval Real.pi
+  let d := c.eval (Real.pi/2)
+  let e := c.eval (-(Real.pi/2))
+  have hax : a = c.constant + c.firstCosine + c.secondCosine := by simp [a, AngularHarmonicCoefficients.eval]
+  have hbx : b = c.constant - c.firstCosine + c.secondCosine := by simp [b, AngularHarmonicCoefficients.eval, sub_eq_add_neg]
+  have hdy : d = c.constant + c.firstSine - c.secondCosine := by simp [d, AngularHarmonicCoefficients.eval, sub_eq_add_neg]
+  have hey : e = c.constant - c.firstSine - c.secondCosine := by simp [e, AngularHarmonicCoefficients.eval, sub_eq_add_neg]
+  have h2 (u v w : ℂ) (hu : ‖u‖ ≤ M) (hv : ‖v‖ ≤ M) (hw : 2 * w = u - v) : ‖w‖ ≤ M := by
+    have hn := (congrArg norm hw).le.trans ((norm_sub_le u v).trans (add_le_add hu hv))
+    rw [norm_mul, Complex.norm_ofNat] at hn
+    linarith
+  have h4 (w : ℂ) (hw : 4 * w = a+b+d+e ∨ 4 * w = (a+b)-(d+e)) : ‖w‖ ≤ M := by
+    have hab := (norm_add_le a b).trans (add_le_add (h 0) (h Real.pi))
+    have hde := (norm_add_le d e).trans (add_le_add (h _) (h _))
+    have hn : ‖4*w‖ ≤ (M+M)+(M+M) := by
+      rcases hw with hp | hm
+      · rw [hp, add_assoc (a+b)]
+        exact (norm_add_le _ _).trans (add_le_add hab hde)
+      · rw [hm]
+        exact (norm_sub_le _ _).trans (add_le_add hab hde)
+    rw [norm_mul, Complex.norm_ofNat] at hn
+    linarith
+  have hx := h2 a b c.firstCosine (h _) (h _) (by rw [hax,hbx]; ring)
+  have hy := h2 d e c.firstSine (h _) (h _) (by rw [hdy,hey]; ring)
+  have hc := h4 c.constant (Or.inl (by rw [hax,hbx,hdy,hey]; ring))
+  have hz := h4 c.secondCosine (Or.inr (by rw [hax,hbx,hdy,hey]; ring))
+  let t := Real.pi/4
+  have hsum : c.secondMixed = c.eval t + c.eval (t+Real.pi) - 2*c.constant := by
+    have hs : (((Real.sin t : ℝ) : ℂ) ^ 2) = (1/2 : ℂ) := by
+      have hv : Real.sin t ^ 2 = 1/2 := by
+        rw [show Real.sin t = Real.sqrt 2 / 2 from Real.sin_pi_div_four]
+        nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
+      rw [← Complex.ofReal_pow, hv]
+      norm_num
+    have hcs : Real.cos t = Real.sin t := by simp [t, Real.sin_pi_div_four, Real.cos_pi_div_four]
+    simp only [AngularHarmonicCoefficients.eval, Real.sin_add_pi, Real.cos_add_pi, hcs, Complex.ofReal_neg, smul_eq_mul]
+    linear_combination -(2 * c.secondMixed) * hs
+  have hm : ‖c.secondMixed‖ ≤ 4*M := by
+    rw [hsum]
+    have hn := (norm_sub_le (c.eval t + c.eval (t+Real.pi)) (2*c.constant)).trans
+      (add_le_add (norm_add_le _ _) (le_refl _))
+    rw [norm_mul, Complex.norm_ofNat] at hn
+    linarith [h t,h (t + Real.pi)]
+  linarith
+
+
 end
 
 end AngularHarmonics
