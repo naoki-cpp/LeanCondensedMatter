@@ -65,7 +65,6 @@ private theorem norm_weighted_crossed_sub_le {R : Type*} [Neg R] (d : GaussianCr
     ‖(W : ℂ)^2 * (gaussianCrossedTraceKernel d G A ![X,Y] r -
       gaussianCrossedTraceKernel d G A ![X,Z] r)‖ ≤ 32 * a * b * t^2 := by
   rw [gaussianCrossedTraceKernel_weighted_source_sub _ _ _ _ _ _ _ _ hW]
-
   exact norm_crossed_le_of_entries d _ _ _ _ r a b t hx hy hg ha
 
 /-- The impurity-weighted error from replacing the mixed source orientation by the
