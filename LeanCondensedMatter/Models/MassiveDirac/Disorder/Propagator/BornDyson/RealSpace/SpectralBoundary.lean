@@ -394,6 +394,11 @@ private def subtractedRadialMoment {Q : Type*} (v P a : ℝ) (z : Q → ℂ)
 private def subtractedRadialBoundary (v P a : ℝ) (f₀ : ℝ → ℂ) (H : ℝ → ℝ → ℂ) (r : ℝ) : ℂ :=
   f₀ r * retardedLogMoment v P a - ∫ p in (0 : ℝ)..P, (p : ℂ) * H r p
 
+private theorem continuous_radial_family_slice (H : ℝ → ℝ → ℂ)
+    (hH : Continuous (Function.uncurry H)) (r : ℝ) : Continuous (H r) := by
+  have hpair : Continuous (fun p : ℝ => (r, p)) := continuous_const.prodMk continuous_id
+  simpa only [Function.comp_apply, Function.uncurry] using hH.comp hpair
+
 private theorem continuous_subtractedRadialBoundary (v P a : ℝ) (f₀ : ℝ → ℂ) (H : ℝ → ℝ → ℂ)
     (hf₀ : Continuous f₀) (hH : Continuous (Function.uncurry H)) :
     Continuous (subtractedRadialBoundary v P a f₀ H) := by
@@ -409,8 +414,10 @@ private theorem compact_subtractedRadialMoment_data (P R : ℝ) (f₀ : ℝ → 
   have hS : IsCompact (Set.Icc (-R) R) := isCompact_Icc
   obtain ⟨L, hL⟩ := hS.bddAbove_image hf₀.norm.continuousOn
   obtain ⟨K, hK⟩ := (hS.prod (isCompact_Icc (a := 0) (b := P))).bddAbove_image hH.norm.continuousOn
-  exact ⟨L, K, fun r hr => hL (Set.mem_image_of_mem _ hr),
-    fun r hr p hp => hK (Set.mem_image_of_mem _ ⟨hr, hp⟩)⟩
+  refine ⟨L, K, fun r hr => hL (Set.mem_image_of_mem (fun x : ℝ => ‖f₀ x‖) hr), ?_⟩
+  intro r hr p hp
+  have hrp : (r, p) ∈ (Set.Icc (-R) R).prod (Set.Icc 0 P) := Set.mem_prod.mpr ⟨hr, hp⟩
+  exact hK (Set.mem_image_of_mem (fun x : ℝ × ℝ => ‖H x.1 x.2‖) hrp)
 
 private theorem subtractedRadialMoment_eq_of_derivative {Q : Type*} (v P a p₀ : ℝ) (z : Q → ℂ)
     (hv : v ≠ 0) (hP : 0 ≤ P) (hp₀ : 0 < p₀) (ha : v ^ 2 * p₀ ^ 2 = a)
@@ -453,9 +460,7 @@ private theorem exists_uniform_radial_moment_of_derivative
   have hpair : Continuous (fun r : ℝ => (r, p₀)) := continuous_id.prodMk continuous_const
   have hf₀ : Continuous f₀ := hF.comp hpair
   obtain ⟨L, K, hL, hK⟩ := compact_subtractedRadialMoment_data P R f₀ H hf₀ hH
-  have hHr (r : ℝ) : Continuous (H r) := by
-    have hpair' : Continuous (fun p : ℝ => (r, p)) := continuous_const.prodMk continuous_id
-    exact hH.comp hpair'
+  have hHr := continuous_radial_family_slice H hH
   have h : TendstoUniformlyOn (subtractedRadialMoment v P a z f₀ H)
       (subtractedRadialBoundary v P a f₀ H) l (Set.Icc (-R) R) :=
     RadialResolvent.tendstoUniformlyOn_integral_radial_subtracted (Set.Icc (-R) R)
