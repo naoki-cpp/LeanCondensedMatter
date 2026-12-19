@@ -181,23 +181,25 @@ theorem tendsto_integral_weightedCrossedOrientationError (d : GaussianCrossedDia
   have hu := tendstoUniformly_weightedCrossedOrientationError d v m E ℏ P hv hh hP hmetal hcut
   exact tendsto_integral_polar_of_tendstoUniformly_zero hR hu
 
-private theorem weighted_crossed_dressing_sub {R : Type*} [Neg R] (d : GaussianCrossedDiagram)
-    (G A X Y U V : R → Matrix2) (r : R) (W : ℝ) (hW : 0 ≤ W) :
-    (W : ℂ)^2 * (gaussianCrossedTraceKernel d G A ![X,Y] r -
-        gaussianCrossedTraceKernel d G A ![U,V] r) =
-      let R' := fun x => ((√W : ℝ) : ℂ) • G x
-      let A' := fun x => ((√W : ℝ) : ℂ) • A x
-      gaussianCrossedTraceKernel d R' A' ![(fun x => (W : ℂ) • X x), (fun x => Y x - V x)] r +
-      gaussianCrossedTraceKernel d R' A' ![(fun x => X x - U x), (fun x => (W : ℂ) • V x)] r := by
-  have hs : ((√W : ℝ) : ℂ)^2 = (W : ℂ) := by exact_mod_cast Real.sq_sqrt hW
-  rw [← hs]
-  cases d <;> simp only [gaussianCrossedTraceKernel, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.mul_sub, Matrix.sub_mul, Matrix.trace_sub, smul_mul_assoc, mul_smul_comm, Matrix.trace_smul,
-    smul_smul, smul_eq_mul, map_mul, map_sub, map_pow, Complex.conj_ofReal] <;> ring
-
 private def inPlaneLadderPauliSource (S : InPlaneCoefficientVector) (i : Fin 2) : Matrix2 :=
   ((inPlaneIsotropicMatrix S).transpose i 0) • InternalSpace.inPlanePauli 0 +
     ((inPlaneIsotropicMatrix S).transpose i 1) • InternalSpace.inPlanePauli 1
+
+/-- Fourier sandwich of the full two-component source-indexed RA ladder vertex.
+The chosen spectral side orders the two sandwich propagators; it does not change
+the rung from which the local vertex is obtained. -/
+def bornDysonFullDressedFourierCurrent (s : SpectralSide) (i : Fin 2)
+    (v m E η W ℏ P : ℝ) : (Fin 2 → ℝ) → Matrix2 :=
+  finiteCutoffContinuumBornDysonFourierVertex s
+    (inPlaneLadderPauliSource (finiteCutoffContinuumBornDysonLadderSolvedVector v m E η W ℏ P) i)
+    v m E η W ℏ P
+
+/-- Fourier sandwich with only the diagonal ladder factor, in the same side convention. -/
+def bornDysonDiagonalDressedFourierCurrent (s : SpectralSide) (i : Fin 2)
+    (v m E η W ℏ P : ℝ) : (Fin 2 → ℝ) → Matrix2 :=
+  finiteCutoffContinuumBornDysonFourierVertex s
+    (finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E η W ℏ P •
+      InternalSpace.inPlanePauli i) v m E η W ℏ P
 
 /-- Change both full two-component local ladder vertices to their diagonal
 approximations while keeping the same ordering on each Fourier current leg. The
@@ -205,13 +207,10 @@ choice of spectral side per source permits either the mixed or same-AR pair. -/
 def weightedCrossedDressingError (d : GaussianCrossedDiagram) (side : Fin 2 → SpectralSide)
     (v m E η W ℏ P : ℝ) (r : Fin 2 → ℝ) : ℂ :=
   let G s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E η W ℏ P
-  let S := finiteCutoffContinuumBornDysonLadderSolvedVector v m E η W ℏ P
-  let F := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E η W ℏ P
-  let J i V := finiteCutoffContinuumBornDysonFourierVertex (side i) V v m E η W ℏ P
   (W : ℂ)^2 * (gaussianCrossedTraceKernel d (G .retarded) (G .advanced)
-    (fun i => J i (inPlaneLadderPauliSource S i)) r -
+    (fun i => bornDysonFullDressedFourierCurrent (side i) i v m E η W ℏ P) r -
     gaussianCrossedTraceKernel d (G .retarded) (G .advanced)
-      (fun i => J i (F • InternalSpace.inPlanePauli i)) r)
+      (fun i => bornDysonDiagonalDressedFourierCurrent (side i) i v m E η W ℏ P) r)
 
 private theorem pauliSource_sub_eq_weighted
     (S : InPlaneCoefficientVector) (F w : ℂ) (hw : w ≠ 0) (i : Fin 2) :
@@ -245,24 +244,23 @@ private theorem norm_inPlaneLadderPauliSource_le (x y : ℂ) (i : Fin 2) :
     nlinarith only [mul_nonneg (norm_nonneg x) (norm_nonneg (InternalSpace.inPlanePauli 0)),
       mul_nonneg (norm_nonneg y) (norm_nonneg (InternalSpace.inPlanePauli 1))]
 
-/-- At fixed metallic momentum cutoff the complete impurity-weighted dressing
-error tends uniformly to zero in displacement. Here the transverse vertex
-remainder stays bounded after the two-Green Fourier transform; it is the two
-square-root-disorder Green factors that force the local trace error to zero. -/
-theorem tendstoUniformly_weightedCrossedDressingError (d : GaussianCrossedDiagram)
+/-- The unweighted difference of the full and diagonal Fourier current sandwiches is
+eventually bounded uniformly in displacement. The local dressing correction is O(W)
+and cancels the O(1/W) bound for the two-propagator Fourier map. -/
+theorem eventually_bounded_bornDysonDressedFourierCurrent_sub
     (side : Fin 2 → SpectralSide) (v m E ℏ P : ℝ)
     (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
-    TendstoUniformly (fun q : ℝ × ℝ => weightedCrossedDressingError d side v m E q.2 q.1 ℏ P)
-      (fun _ => 0) (l.curry l) := by
+    ∃ b : ℝ, ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ i r j k,
+      ‖bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P r j k -
+        bornDysonDiagonalDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P r j k‖ ≤ b := by
   intro l
-  let G (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
   let S (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonLadderSolvedVector v m E q.2 q.1 ℏ P
   let F (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E q.2 q.1 ℏ P
   let J (q : ℝ × ℝ) i V := finiteCutoffContinuumBornDysonFourierVertex (side i) V v m E q.2 q.1 ℏ P
-  let D (q : ℝ × ℝ) i := J q i (F q • InternalSpace.inPlanePauli i)
-  let U (q : ℝ × ℝ) i := J q i (inPlaneLadderPauliSource (S q) i)
+  let D (q : ℝ × ℝ) i := bornDysonDiagonalDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P
+  let U (q : ℝ × ℝ) i := bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l :=
     Filter.tendsto_fst.mono_left Filter.curry_le_prod
   have hw0 : Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ)) (l.curry l) (nhds 0) :=
@@ -288,23 +286,47 @@ theorem tendstoUniformly_weightedCrossedDressingError (d : GaussianCrossedDiagra
     (tendsto_const_nhds (x := pM))).isBoundedUnder_le
   obtain ⟨C, hC⟩ := eventually_norm_disorder_mul_fourierVertex_le v m E ℏ P hv hh hP hmetal hcut
   let b := max 0 C * max 0 B
-  have hb : ∀ᶠ q in l.curry l, ∀ i r j k, ‖U q i r j k - D q i r j k‖ ≤ b := by
-    filter_upwards [hpos, hB, hC] with q hp hqb hqc
-    intro i r j k
-    let A := inPlaneLadderPauliSource (inPlaneCoefficientVector (x q) (y q)) i
-    have h := pauliSource_sub_eq_weighted (S q) (F q) (q.1 : ℂ) (Complex.ofReal_ne_zero.mpr hp.1.ne') i
-    have he : U q i r j k - D q i r j k = (q.1 : ℂ) * J q i A r j k := by
-      change (U q i r - D q i r) j k = _
-      rw [show U q i r - D q i r = J q i (inPlaneLadderPauliSource (S q) i -
-          F q • InternalSpace.inPlanePauli i) r from
-        (finiteCutoffContinuumBornDysonFourierVertex_sub (side i) _ _ v m E q.2 q.1 ℏ P r
-          hp.2.ne' hp.1.le hP).symm, show _ = (q.1 : ℂ) • A from h]
-      exact congrArg (fun M : Matrix2 => M j k)
-        (finiteCutoffContinuumBornDysonFourierVertex_smul (side i) (q.1 : ℂ) A v m E q.2 q.1 ℏ P r)
-    rw [he]
-    exact (hqc (side i) A r j k).trans (mul_le_mul (le_max_right _ _)
-      ((norm_inPlaneLadderPauliSource_le (x q) (y q) i).trans (hqb.trans (le_max_right _ _)))
-      (norm_nonneg _) (le_max_left _ _))
+  refine ⟨b, ?_⟩
+  filter_upwards [hpos, hB, hC] with q hp hqb hqc
+  intro i r j k
+  let A := inPlaneLadderPauliSource (inPlaneCoefficientVector (x q) (y q)) i
+  have h := pauliSource_sub_eq_weighted (S q) (F q) (q.1 : ℂ) (Complex.ofReal_ne_zero.mpr hp.1.ne') i
+  have he : U q i r j k - D q i r j k = (q.1 : ℂ) * J q i A r j k := by
+    change (U q i r - D q i r) j k = _
+    rw [show U q i r - D q i r = J q i (inPlaneLadderPauliSource (S q) i -
+        F q • InternalSpace.inPlanePauli i) r from
+      (finiteCutoffContinuumBornDysonFourierVertex_sub (side i) _ _ v m E q.2 q.1 ℏ P r
+        hp.2.ne' hp.1.le hP).symm, show _ = (q.1 : ℂ) • A from h]
+    exact congrArg (fun M : Matrix2 => M j k)
+      (finiteCutoffContinuumBornDysonFourierVertex_smul (side i) (q.1 : ℂ) A v m E q.2 q.1 ℏ P r)
+  rw [he]
+  exact (hqc (side i) A r j k).trans (mul_le_mul (le_max_right _ _)
+    ((norm_inPlaneLadderPauliSource_le (x q) (y q) i).trans (hqb.trans (le_max_right _ _)))
+    (norm_nonneg _) (le_max_left _ _))
+
+/-- At fixed metallic momentum cutoff the complete impurity-weighted dressing
+error tends uniformly to zero in displacement. Here the transverse vertex
+remainder stays bounded after the two-Green Fourier transform; it is the two
+square-root-disorder Green factors that force the local trace error to zero. -/
+theorem tendstoUniformly_weightedCrossedDressingError (d : GaussianCrossedDiagram)
+    (side : Fin 2 → SpectralSide) (v m E ℏ P : ℝ)
+    (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    TendstoUniformly (fun q : ℝ × ℝ => weightedCrossedDressingError d side v m E q.2 q.1 ℏ P)
+      (fun _ => 0) (l.curry l) := by
+  intro l
+  let G (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
+  let D (q : ℝ × ℝ) i := bornDysonDiagonalDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P
+  let U (q : ℝ × ℝ) i := bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P
+  have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l :=
+    Filter.tendsto_fst.mono_left Filter.curry_le_prod
+  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
+    rw [eventually_curry_iff]
+    filter_upwards [self_mem_nhdsWithin] with W hW
+    filter_upwards [self_mem_nhdsWithin] with η hη
+    exact ⟨hW, hη⟩
+  obtain ⟨b, hb⟩ := eventually_bounded_bornDysonDressedFourierCurrent_sub side v m E ℏ P hv hh hP hmetal hcut
   have hD (i : Fin 2) : ∃ a : ℝ, ∀ᶠ q in l.curry l, ∀ r j k, ‖(q.1 : ℂ) * D q i r j k‖ ≤ a := by
     obtain ⟨a, ha⟩ := eventually_uniformly_bounded_fourier_current_and_orientation
       v m E ℏ P i hv hh hP hmetal hcut
@@ -349,7 +371,7 @@ theorem tendstoUniformly_weightedCrossedDressingError (d : GaussianCrossedDiagra
   have eD : D q = ![D q 0, D q 1] := by funext i; fin_cases i <;> rfl
   change ‖(q.1 : ℂ)^2 * (gaussianCrossedTraceKernel d _ _ (U q) r -
     gaussianCrossedTraceKernel d _ _ (D q) r)‖ < ε
-  rw [eU, eD, weighted_crossed_dressing_sub _ _ _ _ _ _ _ _ _ hW.1.le]
+  rw [eU, eD, gaussianCrossedTraceKernel_weighted_sub _ _ _ _ _ _ _ _ _ hW.1.le]
   dsimp only
   apply lt_of_le_of_lt ((norm_add_le _ _).trans (add_le_add ?_ ?_)) htε
   · exact norm_crossed_le_of_entries d _ _ _ _ r (a + b) b t hU (hδ 1)
