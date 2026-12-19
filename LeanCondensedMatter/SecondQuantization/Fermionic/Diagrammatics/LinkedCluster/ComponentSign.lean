@@ -21,7 +21,7 @@ namespace Fermionic
 
 open Combinatorics
 
-variable {ExternalLabel InternalLabel : Type*} {E N : ℕ}
+variable {ExternalLabel InternalLabel : Type*} {r E N : ℕ}
 
 /-- Fermionic Koszul sign for grouping a subset of external insertions by
 partition blocks. The order on the blocks is explicit, because the sign
@@ -49,7 +49,7 @@ theorem externalPartitionOrderSign_eq_of_blockOrder
 preserving the canonical increasing external order inside each component. -/
 noncomputable def componentExternalOrderSign
     {S : Finset (Fin N)}
-    (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S)
+    (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)
     (blockOrder :
       d.vertexGraph.componentPartition.parts ≃
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) : ℂ :=
@@ -63,7 +63,7 @@ Every component carries an even number of external fermion legs, so reversing
 two component blocks changes the inversion count by an even number. -/
 theorem componentExternalOrderSign_eq_of_blockOrder
     {S : Finset (Fin N)}
-    (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S)
+    (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)
     (order₁ order₂ :
       d.vertexGraph.componentPartition.parts ≃
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
@@ -78,7 +78,7 @@ meeting the external sector. Pure-vacuum components may occur anywhere in
 the explicit block order but contribute no inversions. -/
 theorem componentExternalOrderSign_eq_supportedParts
     {S : Finset (Fin N)}
-    (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S)
+    (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)
     (blockOrder :
       d.vertexGraph.componentPartition.parts ≃
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
@@ -103,7 +103,7 @@ The chosen component order is immaterial: all other components carry zero
 external slots and therefore contribute no inter-block inversions. -/
 theorem componentExternalOrderSign_eq_one_of_allExternalVerticesConnected
     {S : Finset (Fin N)}
-    (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S)
+    (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)
     (anchor : Fin (2 * E))
     (hconnected : d.vertexGraph.PairwiseReachable Sum.inl)
     (blockOrder :
@@ -174,7 +174,7 @@ casting between separately indexed local `Fin` types. The occupied sets agree
 by the exact connected-component/external-block equivalence, and the order
 independence uses even external component sizes. -/
 theorem externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree
-    {S : Finset (Fin N)} (d : VertexDiagram.EvenBlocks 2 ExternalLabel InternalLabel E N S)
+    {S : Finset (Fin N)} (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)
     (hVac : HasNoVacuumComponent d.vertexGraph)
     (blockOrder : d.vertexGraph.componentPartition.parts ≃
       Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :

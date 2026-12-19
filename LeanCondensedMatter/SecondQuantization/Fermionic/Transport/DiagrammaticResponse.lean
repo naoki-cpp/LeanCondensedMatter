@@ -29,7 +29,7 @@ open scoped BigOperators
 
 noncomputable section
 
-variable {Site Mode E : Type*} [LinearOrder Mode] [Fintype Mode] [AddCommGroup E] [Module ℝ E]
+variable {Site Mode E : Type*} [LinearOrder Mode] [Fintype Mode] [AddCommGroup E] [Module ℝ E] {r : ℕ}
 
 /-- Lift the two directional currents and the mixed source variation in one occupation basis. -/
 def peierlsResponseChannel (b : Module.Basis Mode ℂ (Site →₀ ℂ))
@@ -41,14 +41,14 @@ def peierlsResponseChannel (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     AlgebraicFock.finiteHilbertDgamma b (oneParticleMixedDirectionalContact geometry hbar q K measured source)⟩
 
 /-- The configuration-wise normalized Peierls thermal response at fixed
-one-body current and contact vertices. The quartic coupling varies while
+one-body current and contact vertices. The interaction coupling varies while
 the one-body vertices remain fixed. -/
 def peierlsThermalResponse
     (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ε : Mode → ℝ) (β μ q hbar : ℝ) (m : ℤ)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (z : ℂ) : ℂ :=
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (z : ℂ) : ℂ :=
   let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
   let C := oneParticleMixedDirectionalContact geometry hbar q K measured source
   let energy := fermionEnergy (fun k => ε k - μ)
@@ -73,7 +73,7 @@ theorem peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ε : Mode → ℝ) (β μ q : ℝ) (hβ : β ≠ 0) (n : ℤ)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (lam : ℂ)
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (lam : ℂ)
     (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
     (hK : ∀ i, K (b i) = (ε i : ℂ) • b i)
     (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
@@ -114,7 +114,7 @@ theorem integral_peierlsThermalTrace_eq_channelResponse
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ε : Mode → ℝ) (β μ q : ℝ) (hβ : 0 < β) (n : ℤ) (hn : 0 < n)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (lam : ℂ)
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (lam : ℂ)
     (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
     (hK : ∀ i, K (b i) = (ε i : ℂ) • b i)
     (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
@@ -150,7 +150,7 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ε : Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (m : ℤ)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) (n : ℕ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (n : ℕ) :
     let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
     let C := oneParticleMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source
     let a := fun i j => b.repr (J K measured (b j)) i
@@ -235,7 +235,7 @@ theorem peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ε : Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (m : ℤ)
-    (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) :
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) :
     let T := freePeierlsConductivityTable b geometry measured source K ε β μ q hbar
     let ν := 2 * Real.pi * (m : ℝ) / β
     peierlsThermalResponse b geometry measured source K ε β μ q hbar m g 0 =
@@ -288,7 +288,7 @@ theorem finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ε : Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (hhbar : 0 < hbar)
-    (m : ℤ) (hm : 0 < m) (g : Common.NumberConservingVertexLabel Mode 2 → ℂ) :
+    (m : ℤ) (hm : 0 < m) (g : Common.NumberConservingVertexLabel Mode r → ℂ) :
     let ν := 2 * Real.pi * (m : ℝ) / β
     QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume 0 (ν / hbar)
       (peierlsThermalResponse b geometry measured source K ε β μ q hbar m g 0) =
@@ -321,7 +321,7 @@ private theorem peierlsCurrent_energy_entry
     by_cases h : k = i
     · subst k
       simp [LinearMap.comp_apply, hK]
-    · simp [LinearMap.comp_apply, hK, Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply, h, Ne.symm h]
+    · simp [LinearMap.comp_apply, hK, Module.Basis.coord_apply, Module.Basis.repr_self, Ne.symm h]
   have hv : b.repr (K (X (b j))) i = (ε i : ℂ) * b.repr (X (b j)) i :=
     DFunLike.congr_fun hk (X (b j))
   change b.repr (c • (K (X (b j)) - X (K (b j)))) i = _
@@ -389,7 +389,7 @@ theorem freePeierlsConductivityTable_static_add_contact
     · rw [hA]
       push_cast
       field_simp [sub_ne_zero.mpr (Complex.ofReal_injective.ne h)]
-      <;> ring
+      ring
   rw [finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hhbar]
   simp only [Complex.ofReal_zero, mul_zero, add_zero, finiteLehmannTableComplexEnergyResponse]
   change (∑ p : Mode × Mode, T.lehmann.transitionNumerator p.1 p.2 /
@@ -398,7 +398,7 @@ theorem freePeierlsConductivityTable_static_add_contact
   simp only [Complex.ofReal_sub, hpair, hC]
   exact sum_transition_sub_contact n c (M X) (M B)
 
-/-- At zero quartic coupling the physical, real-frequency Peierls channel and
+/-- At zero interaction coupling the physical, real-frequency Peierls channel and
 the thermal diagram endpoint use the very same one-particle table. The hopping
 and both Fock and one-body Hamiltonians are identified in the chosen energy
 coordinates. The contact is the mixed Peierls variation, not a Ward assumption.
@@ -507,7 +507,12 @@ theorem tendsto_freePeierlsConductivity_re_zero
     have hp : Finsupp.diagonalOperator (u measured) * Finsupp.diagonalOperator (u source) =
         Finsupp.diagonalOperator (u source) * Finsupp.diagonalOperator (u measured) := by
       rw [← map_mul Finsupp.diagonalOperator, ← map_mul Finsupp.diagonalOperator, mul_comm]
-    simpa only [map_mul] using congrArg M hp
+    have hd (d : E →ₗ[ℝ] ℝ) :
+        SiteGeometry.directionalPosition geometry d = Finsupp.diagonalOperator (u d) := by
+      ext1 v
+      ext x
+      rfl
+    simpa only [P, hd, map_mul] using congrArg M hp
   have hscale : (s • P measured) * (s • P source) = (s • P source) * (s • P measured) := by
     simp only [smul_mul_assoc, mul_smul_comm, hc]
   let f (e : ℝ) := Common.thermalOccupation .fermion (fun u : ℝ => u - μ) β e
@@ -541,7 +546,7 @@ theorem coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (m : ℤ)
-    (g : Ω → Common.NumberConservingVertexLabel Mode 2 → ℂ) (n : ℕ) :
+    (g : Ω → Common.NumberConservingVertexLabel Mode r → ℂ) (n : ℕ) :
     let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
     let a := fun ω i j => (b ω).repr (J (K ω) measured (b ω j)) i
     let c := fun ω i j => (b ω).repr (J (K ω) source (b ω j)) i
@@ -576,7 +581,7 @@ theorem finiteWeightedSum_peierlsThermalResponse_eq_complexEnergyResponse_add_ze
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ) (hβ : β ≠ 0) (n : ℤ)
-    (g : Ω → Common.NumberConservingVertexLabel Mode 2 → ℂ) (lam : ℂ)
+    (g : Ω → Common.NumberConservingVertexLabel Mode r → ℂ) (lam : ℂ)
     (system : Ω → BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
     (hhbar : ∀ ω, (system ω).hbar = hbar)
     (hK : ∀ ω i, K ω (b ω i) = (ε ω i : ℂ) • b ω i)
@@ -612,7 +617,7 @@ theorem finiteWeightedSum_peierlsThermalResponse_eq_channelResponse
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ) (hβ : 0 < β) (n : ℤ) (hn : 0 < n)
-    (g : Ω → Common.NumberConservingVertexLabel Mode 2 → ℂ) (lam : ℂ)
+    (g : Ω → Common.NumberConservingVertexLabel Mode r → ℂ) (lam : ℂ)
     (system : Ω → BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
     (hhbar : ∀ ω, (system ω).hbar = hbar)
     (hK : ∀ ω i, K ω (b ω i) = (ε ω i : ℂ) • b ω i)
