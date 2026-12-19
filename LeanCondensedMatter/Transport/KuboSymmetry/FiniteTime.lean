@@ -172,7 +172,8 @@ theorem finiteTimeGibbsConductivity_linearMixing
     (∑ k, ∑ l, (R i k * S j l) * σ.component k l) = σ.component i j := by
   let ρ := QuantumTheory.gibbsState system.hamiltonian β
   have hρ : W.conjStarAlgEquiv ρ.op = ρ.op :=
-    QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed system.hamiltonian β W.conjStarAlgEquiv hH
+    QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed system.hamiltonian β W.conjStarAlgEquiv
+      W.toContinuousLinearEquiv.conjContinuousAlgEquiv.continuous hH
   have hω (A : H →L[ℂ] H) :
       ρ.toNormalizedFunctional (W.conjStarAlgEquiv A) = ρ.toNormalizedFunctional A := by
     simpa only [QuantumTheory.DensityOperator.toNormalizedFunctional_apply] using

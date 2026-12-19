@@ -12,7 +12,6 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Data.Matrix.Mul
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Reindex
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -302,22 +301,6 @@ private theorem displacement_reverse (i : Fin 2) :
   fin_cases i <;> fin_cases a <;> fin_cases b <;>
     simp [displacementMatrix, chargeProjectorZero, localOrbitalMoment_entries]
 
-/-- Both symmetries follow from the real Gibbs exponential; antiunitary
-conjugation fixes the real inverse temperature and normalization. -/
-private theorem gibbsState_invariant
-    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
-    [Nontrivial K] [FiniteDimensional ℂ K]
-    (H : Observable K) (Θ : K ≃ₗᵢ⋆[ℂ] K)
-    (hT : Θ.conjugateOperator H.1 = H.1) (β : ℝ) :
-    Commute H.1 (gibbsState H β).op ∧
-      Θ.conjugateOperator (gibbsState H β).op = (gibbsState H β).op := by
-  rw [gibbsState_op, gibbsOp, cfc_comp_const_mul (-β) Real.exp H.1 (ha := H.2),
-    CFC.real_exp_eq_normedSpace_exp (IsSelfAdjoint.smul (show IsSelfAdjoint (-β) from rfl) H.2)]
-  constructor
-  · exact ((Commute.refl H.1).smul_right (-β)).exp_right.smul_right _
-  · simp only [RCLike.real_smul_eq_coe_smul (K := ℂ), Θ.conjugateOperator.map_smulₛₗ,
-      Θ.conjugateOperator_exp, RCLike.conj_ofReal, hT]
-
 /-- Microscopic Onsager data of the explicit two-site orbital Hamiltonian
 in its finite Gibbs state, with charge and orbital displacement indices. -/
 noncomputable def reciprocityData (Δ t β : ℝ) :
@@ -327,12 +310,12 @@ noncomputable def reciprocityData (Δ t β : ℝ) :
   hbar := 1
   system_hbar := fun _ => rfl
   density := fun _ => gibbsState (system Δ t).hamiltonian β
-  density_stationary := fun _ => (gibbsState_invariant (system Δ t).hamiltonian
-    (EuclideanSpace.coordinateConjugation (Fin 4)) (hamiltonian_reverse Δ t) β).1
+  density_stationary := fun _ => commute_gibbsState_op _ β (Commute.refl _)
   timeReversal := EuclideanSpace.coordinateConjugation (Fin 4)
   hamiltonian_reverse := fun _ => hamiltonian_reverse Δ t
-  density_reverse := fun _ => (gibbsState_invariant (system Δ t).hamiltonian
-    (EuclideanSpace.coordinateConjugation (Fin 4)) (hamiltonian_reverse Δ t) β).2
+  density_reverse := fun _ => gibbsState_op_fixed_of_hamiltonian_fixed (system Δ t).hamiltonian β
+    (EuclideanSpace.coordinateConjugation (Fin 4)).conjugateOperatorRingHom
+    (EuclideanSpace.coordinateConjugation (Fin 4)).conjugateOperator.continuous (hamiltonian_reverse Δ t)
   observable := fun _ => displacement
   parity := fun i => if i = 0 then 1 else -1
   parity_sign := by intro i; split_ifs <;> simp
