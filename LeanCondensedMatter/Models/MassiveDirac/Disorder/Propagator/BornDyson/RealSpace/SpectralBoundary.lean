@@ -20,6 +20,11 @@ noncomputable section
 open Filter MeasureTheory QuantumTheory.Transport PolarRadialKernels
 open scoped ComplexConjugate
 
+private theorem quadratic_pole_shift (e t j μ w : ℂ) :
+    (e - w * μ * (e * j)) ^ 2 - (t + w * μ * (t * j)) ^ 2 - (e ^ 2 - t ^ 2) =
+      w * (-2 * μ * j * (e ^ 2 + t ^ 2) + w * (μ * j) ^ 2 * (e ^ 2 - t ^ 2)) := by
+  ring
+
 private theorem eventually_pole_drift_le_sqrt
     (v m E hbar P : ℝ) (hv : v ≠ 0) (hmetal : |m| < E)
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
@@ -35,11 +40,14 @@ private theorem eventually_pole_drift_le_sqrt
   let Db (W : ℝ) := finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
     .retarded v m 0 E W hbar P
   have hDb (W : ℝ) : Db W - ((E ^ 2 - m ^ 2 : ℝ) : ℂ) = (W : ℂ) * b W := by
-    simp [Db, b, μ, j, finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary,
+    simp only [Db, finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary,
       finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary,
-      finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary]
-    ring
-  have hcont : Continuous (fun W => √W * ‖b W‖) := by dsimp [b]; fun_prop
+      finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary, zero_pow (by decide : 2 ≠ 0),
+      mul_zero, Complex.ofReal_zero, sub_zero, Complex.ofReal_sub, Complex.ofReal_pow,
+      Complex.ofReal_mul]
+    exact quadratic_pole_shift E m j μ W
+  have hcont : Continuous (fun W => √W * ‖b W‖) := Real.continuous_sqrt.mul
+    (continuous_const.add ((Complex.continuous_ofReal.mul_const _).mul_const _)).norm
   have hlim : Tendsto (fun W => √W * ‖b W‖) l (nhds 0) := by
     simpa only [Real.sqrt_zero, zero_mul] using (hcont.continuousAt (x := 0)).tendsto.mono_left
       (show l ≤ nhds 0 from inf_le_left)
@@ -111,7 +119,7 @@ theorem tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
     (polarFourierZerothAngularKernel_hasDerivAt _).differentiableAt.comp a
       ((((Real.hasDerivAt_sqrt ha.ne').differentiableAt.div_const _).mul_const _).div_const _)
   have hdsl : Continuous (dslope F a) := continuousOn_univ.mp
-    ((continuousOn_dslope Set.univ_mem).mpr ⟨hF.continuousOn, hdF⟩)
+    ((continuousOn_dslope Filter.univ_mem).mpr ⟨hF.continuousOn, hdF⟩)
   let H (p : ℝ) := dslope F a (v ^ 2 * p ^ 2)
   have hH : Continuous H := hdsl.comp (by fun_prop)
   have hlim := RadialResolvent.tendsto_integral_radial_subtracted v P a z _ hv hP ha hcut hz
