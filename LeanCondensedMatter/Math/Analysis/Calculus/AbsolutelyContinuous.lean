@@ -13,7 +13,7 @@ Absolute continuity alone need not give such a derivative in an arbitrary Banach
 
 open MeasureTheory
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The indefinite Bochner integral of an interval-integrable function is absolutely
 continuous. A pointwise bound on the integrand is not required. -/
@@ -34,13 +34,13 @@ theorem IntervalIntegrable.absolutelyContinuousOnInterval_primitive {f : ℝ →
 
 /-- An absolutely continuous Banach-valued function recovers its increments from
 a supplied almost-everywhere derivative. No uniform derivative bound is required. -/
-theorem AbsolutelyContinuousOnInterval.integral_eq_sub_of_ae_hasDerivAt {F F' : ℝ → E}
+theorem AbsolutelyContinuousOnInterval.integral_eq_sub_of_ae_hasDerivAt [CompleteSpace E] {F F' : ℝ → E}
     {a b : ℝ} (hF : AbsolutelyContinuousOnInterval F a b) (hF' : IntervalIntegrable F' volume a b)
     (hderiv : ∀ᵐ x, x ∈ Set.uIcc a b → HasDerivAt F (F' x) x) :
     (∫ x in a..b, F' x) = F b - F a := by
   refine (SeparatingDual.eq_iff_forall_dual_eq (R := ℝ)).2 fun g => ?_
-  have hac := g.lipschitz.comp_absolutelyContinuousOnInterval hF
-  rw [← g.intervalIntegral_comp_comm hF', g.map_sub, ← hac.integral_deriv_eq_sub]
-  apply intervalIntegral.integral_congr_ae
+  have hac := g.lipschitzWith.comp_absolutelyContinuousOnInterval hF
+  rw [← g.intervalIntegral_comp_comm hF', g.map_sub]
+  refine Eq.trans (intervalIntegral.integral_congr_ae (g := deriv (g ∘ F)) ?_) hac.integral_deriv_eq_sub
   filter_upwards [hderiv] with x hx hmem
   exact (g.hasFDerivAt.comp_hasDerivAt x (hx (Set.uIoc_subset_uIcc hmem))).deriv.symm
