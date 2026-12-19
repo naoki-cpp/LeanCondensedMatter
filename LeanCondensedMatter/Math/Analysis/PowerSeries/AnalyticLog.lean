@@ -9,9 +9,9 @@ set_option linter.style.header false
 /-!
 # Analytic logarithms and formal power-series logarithms
 
-This file connects a complex analytic function with a formal power series carrying the same Taylor
-coefficients. If the common constant term is one, derivatives of the principal analytic logarithm at
-the expansion point agree with the factorial-normalized coefficients of the formal logarithm.
+For a complex analytic germ with value one at zero, the Taylor series of its principal
+logarithm is the formal logarithm of its Taylor series. This is a local identity; no global
+branch of the logarithm is required.
 
 The result is independent of any physical realization and supplies the analytic/formal bridge used
 by linked-cluster constructions.
@@ -45,7 +45,7 @@ theorem taylorSeries_clog {F : ℂ → ℂ} (hF : AnalyticAt ℂ F 0) (hF0 : F 0
     rw [derivative_logOf_mul hZ, ← taylorSeries_deriv, ← taylorSeries_deriv,
       ← taylorSeries_mul (hF.clog hslit).deriv hF]
     ext n
-    simp only [taylorSeries, coeff_mk, hderiv.iteratedDeriv_eq n]
+    exact congrArg (· / (n.factorial : ℂ)) (hderiv.iteratedDeriv_eq n)
   ext n
   cases n with
   | zero => simp only [coeff_zero_eq_constantCoeff, constantCoeff_taylorSeries, hF0, Complex.log_one, constantCoeff_logOf hZ]
