@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.WeakDisorder
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder
@@ -269,6 +270,134 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
   simpa only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
     inPlaneLadderAction_solved_apply_y] using haction
+
+
+/-- Relative to the diagonal-only vertex evaluated at the *same* width and disorder,
+the longitudinal feedback is quadratic in disorder and its transverse companion is
+linear. The constants come from the integrated rung, not from the target vertex.
+The curried filter removes the external width first at fixed positive disorder. -/
+theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
+    (v m E ℏ P : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    let S (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonLadderSolvedVector v m E q.2 q.1 ℏ P
+    let F (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor
+      v m E q.2 q.1 ℏ P
+    let a := 1 - (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E : ℂ)
+    let b : ℂ := ((Real.pi * fullAngleMomentumMeasurePrefactor ℏ * E * m /
+      (v ^ 2 * (E ^ 2 + m ^ 2)) : ℝ) : ℂ)
+    Tendsto (fun q => (S q 0 - F q) / (q.1 : ℂ) ^ 2) (l.curry l) (nhds (-b ^ 2 / a ^ 3)) ∧
+      Tendsto (fun q => S q 1 / (q.1 : ℂ)) (l.curry l) (nhds (b / a ^ 2)) := by
+  intro l S F a b
+  let R (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonCurrentRungVector v m E q.2 q.1 ℏ P
+  let A (q : ℝ × ℝ) := 1 - R q 0
+  let D (q : ℝ × ℝ) := inPlaneLadderDeterminant (R q)
+  have ha : a ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
+  have hA : Tendsto A (l.curry l) (nhds a) := tendsto_const_nhds.sub
+    (finiteCutoffBornDyson_ordered_fourierData v m E ℏ P hv hh hP hmetal hcut).1
+  have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l :=
+    Filter.tendsto_fst.mono_left Filter.curry_le_prod
+  have hwpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 := hw self_mem_nhdsWithin
+  have hw0 : Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ)) (l.curry l) (nhds 0) :=
+    Complex.continuous_ofReal.continuousAt.tendsto.comp (hw.mono_right inf_le_left)
+  have hB : Tendsto (fun q => R q 1 / (q.1 : ℂ)) (l.curry l) (nhds b) := by
+    have hren : Tendsto (fun W => finiteCutoffContinuumBornBoundaryRealRenormalization
+        v m E W ℏ P) l (nhds 0) := by
+      have h : ContinuousAt (fun W => finiteCutoffContinuumBornBoundaryRealRenormalization
+          v m E W ℏ P) 0 := by unfold finiteCutoffContinuumBornBoundaryRealRenormalization; fun_prop
+      simpa [finiteCutoffContinuumBornBoundaryRealRenormalization] using h.tendsto.mono_left
+        (show l ≤ nhds 0 from inf_le_left)
+    have hb :=
+      tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero
+        v m E ℏ P hv hh hmetal hcut
+    rw [tendsto_nhds]
+    intro s hs hs0
+    change ∀ᶠ q : ℝ × ℝ in l.curry l, R q 1 / (q.1 : ℂ) ∈ s
+    rw [eventually_curry_iff]
+    filter_upwards [self_mem_nhdsWithin, hren.eventually (Iio_mem_nhds zero_lt_one),
+      hb (hs.mem_nhds hs0)] with W hW hrenW hbW
+    let regime : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, ℏ, P, hP, hv, hh, hW, hmetal, hcut⟩
+    have h := tendsto_pi_nhds.mp
+      (tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one
+        regime hrenW) 1
+    exact (h.div_const (W : ℂ)) (hs.mem_nhds hbW)
+  have hy0 : Tendsto (fun q => R q 1) (l.curry l) (nhds 0) := by
+    have h := hB.mul hw0
+    rw [mul_zero] at h
+    apply h.congr'
+    filter_upwards [hwpos] with q hq
+    exact div_mul_cancel₀ _ (Complex.ofReal_ne_zero.mpr hq.ne')
+  have hD : Tendsto D (l.curry l) (nhds (a ^ 2)) := by
+    simpa only [D, inPlaneLadderDeterminant, A, zero_pow (by decide : 2 ≠ 0), add_zero]
+      using (hA.pow 2).add (hy0.pow 2)
+  have hd := pow_ne_zero 2 ha
+  refine ⟨?_, ?_⟩
+  · have h := ((hB.pow 2).neg).div (hA.mul hD) (mul_ne_zero ha hd)
+    rw [show a * a ^ 2 = a ^ 3 by ring] at h
+    apply h.congr'
+    filter_upwards [hwpos, hA.eventually_ne ha, hD.eventually_ne hd] with q hq hAq hDq
+    change -(R q 1 / (q.1 : ℂ)) ^ 2 / (A q * D q) =
+      (A q / D q - (A q)⁻¹) / (q.1 : ℂ) ^ 2
+    field_simp [hAq, hDq, Complex.ofReal_ne_zero.mpr hq.ne']
+    dsimp only [D, inPlaneLadderDeterminant, A]
+    ring
+  · apply (hB.div hD hd).congr'
+    filter_upwards with q
+    change R q 1 / (q.1 : ℂ) / D q = R q 1 / D q / (q.1 : ℂ)
+    ring
+
+
+/-- In either physical source direction, deleting the transverse ladder channel makes
+an operator-norm error of order `W`. After division by `W` only the perpendicular
+current survives (with opposite signs for the two source columns). This concerns the
+source vertex before insertion between Green functions, not the full Hall integral. -/
+theorem tendsto_bornDysonDressedSource_sub_longitudinal_div_disorder
+    (s : Fin 2) (e v m E ℏ P : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    let Γ (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
+      s e v m E q.2 q.1 ℏ P
+    let F (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor
+      v m E q.2 q.1 ℏ P
+    let a := 1 - (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E : ℂ)
+    let b : ℂ := ((Real.pi * fullAngleMomentumMeasurePrefactor ℏ * E * m /
+      (v ^ 2 * (E ^ 2 + m ^ 2)) : ℝ) : ℂ)
+    Tendsto (fun q => (q.1 : ℂ)⁻¹ • (Γ q - F q • currentOperator s e v)) (l.curry l)
+      (nhds (inPlaneCurrentOperator e v
+        ((inPlaneIsotropicMatrix (inPlaneCoefficientVector 0 (b / a ^ 2))).transpose s))) := by
+  intro l Γ F a b
+  let S (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonLadderSolvedVector v m E q.2 q.1 ℏ P
+  obtain ⟨hx, hy⟩ := tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered v m E ℏ P hv hh hP hmetal hcut
+  have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l :=
+    Filter.tendsto_fst.mono_left Filter.curry_le_prod
+  have hw0 : Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ)) (l.curry l) (nhds 0) :=
+    Complex.continuous_ofReal.continuousAt.tendsto.comp (hw.mono_right inf_le_left)
+  have hx' : Tendsto (fun q => (S q 0 - F q) / (q.1 : ℂ)) (l.curry l) (nhds 0) := by
+    have h := hx.mul hw0
+    rw [mul_zero] at h
+    apply h.congr'
+    filter_upwards [show ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 from hw self_mem_nhdsWithin] with q hq
+    change (S q 0 - F q) / (q.1 : ℂ)^2 * (q.1 : ℂ) = _
+    field_simp [Complex.ofReal_ne_zero.mpr hq.ne']
+  let J := fun i => currentOperator i e v
+  have hy' : Tendsto (fun q => S q 1 / (q.1 : ℂ)) (l.curry l) (nhds (b / a ^ 2)) := hy
+  fin_cases s
+  · have h := (hx'.smul (tendsto_const_nhds (x := J 0))).add
+      (hy'.smul (tendsto_const_nhds (x := J 1)))
+    change Tendsto (fun q => (q.1 : ℂ)⁻¹ • ((S q 0 • J 0 + S q 1 • J 1) - F q • J 0))
+      _ (nhds ((0 : ℂ) • J 0 + (b / a ^ 2) • J 1))
+    apply h.congr'
+    filter_upwards with q
+    simp only [sub_div, sub_smul, div_eq_inv_mul, smul_sub, smul_add, smul_smul]
+    abel
+  · have h := (hy'.neg.smul (tendsto_const_nhds (x := J 0))).add
+      (hx'.smul (tendsto_const_nhds (x := J 1)))
+    change Tendsto (fun q => (q.1 : ℂ)⁻¹ • ((-(S q 1) • J 0 + S q 0 • J 1) - F q • J 1))
+      _ (nhds ((-(b / a ^ 2)) • J 0 + (0 : ℂ) • J 1))
+    apply h.congr'
+    filter_upwards with q
+    simp only [sub_div, sub_smul, div_eq_inv_mul, smul_sub, smul_add, smul_smul, mul_neg]
+    abel
 
 end
 
