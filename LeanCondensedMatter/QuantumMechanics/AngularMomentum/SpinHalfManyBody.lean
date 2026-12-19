@@ -168,11 +168,10 @@ theorem exchange_oneMagnonKet (i j k : Site) :
   simp [exchangeConfiguration, oneDown, Pi.single_apply, Equiv.swap_apply_eq_iff]
 
 /-- The one-flip action of an exchange bond, including coincident sites. -/
-theorem id_sub_exchange_apply_oneMagnonKet (i j k : Site) :
-    (LinearMap.id - (exchange i j).toLinearMap) (oneMagnonKet k) =
+theorem oneMagnonKet_sub_exchange (i j k : Site) :
+    oneMagnonKet k - exchange i j (oneMagnonKet k) =
       (if i = k then oneMagnonKet k - oneMagnonKet j else 0) +
       (if j = k then oneMagnonKet k - oneMagnonKet i else 0) := by
-  change oneMagnonKet k - exchange i j (oneMagnonKet k) = _
   rw [exchange_oneMagnonKet, Equiv.swap_apply_def]
   by_cases hi : i = k <;> by_cases hj : j = k <;> simp_all [eq_comm]
 
