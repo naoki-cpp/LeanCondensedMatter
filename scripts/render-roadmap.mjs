@@ -25,47 +25,47 @@ export function markdown({ tracks, statuses, targets }) {
 }
 
 // Index explicit code references and module links without loading the Lean environment.
-export function references(data) {
-  return Object.fromEntries(data.targets.map(({ details }) => {
-    const path = documentPath(details.path);
-    const source = readFileSync(new URL("../" + path, import.meta.url), "utf8");
-    const text = readSection(source, details.path)?.text ?? "";
-    const names = new Set();
-    for (const [, name] of text.matchAll(/`([\p{L}_][\p{L}\p{N}_'.!?]*)`/gu)) {
-      if (name.includes(".") || name.includes("_") || /[a-z][A-Z]/.test(name)) names.add(name);
-    }
-    for (const [, file] of (path + "\n" + text).matchAll(/LeanCondensedMatter\/([\w/]+)\.lean/g)) {
-      names.add(file.replaceAll("/", "."));
-    }
-    return [details.path, [...names]];
-  }));
+function referenceNames(path, text) {
+  const names = Array.from(text.matchAll(/`([\p{L}_][\p{L}\p{N}_'.!?]*)`/gu), ([, name]) => name)
+    .filter(name => name.includes(".") || name.includes("_") || /[a-z][A-Z]/.test(name));
+  const modules = Array.from((path + "\n" + text).matchAll(/LeanCondensedMatter\/([\w/]+)\.lean/g),
+    ([, file]) => file.replaceAll("/", "."));
+  return [...new Set([...names, ...modules])];
 }
 
-export function summaries(data) {
-  return Object.fromEntries(data.targets.map(({ id, details }) => {
-    const source = readFileSync(new URL("../" + documentPath(details.path), import.meta.url), "utf8");
-    const path = details.summaryAnchor
-      ? documentPath(details.path) + "#" + details.summaryAnchor
-      : details.path;
-    const relevant = readSection(source, path)?.text;
-    if (!relevant) throw new Error("Missing roadmap summary for " + id + " at " + path);
-    const bullet = relevant.split(/\n(?=- )/).find(line => line.startsWith("- **" + id));
-    const paragraph = bullet?.replace(/^- .*?\*\*.*?\*\*\s*/, "") || relevant.split(/\n\s*\n/).find(block => !/^(#|\||~~~|[-*] |[\x60]{3})/.test(block)) || relevant.split(/\n- /)[0].replace(/^- /, "");
-    const plain = paragraph.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, "").replace(/\x60/g, "")
-      .replace(/\s+/g, " ").trim();
-    const limit = 195;
-    if (plain.length <= limit) return [id, plain];
-    let excerpt = plain.slice(0, limit).replace(/\s+\S*$/, "");
-    // Keep inline math intact for the same renderer used by the detail page.
-    const start = excerpt.lastIndexOf("\\(");
-    if (start > excerpt.lastIndexOf("\\)")) excerpt = excerpt.slice(0, start).trimEnd();
-    return [id, excerpt + "…"];
-  }));
+function preview(id, path, relevant) {
+  if (!relevant) throw new Error("Missing roadmap summary for " + id + " at " + path);
+  const bullet = relevant.split(/\n(?=- )/).find(line => line.startsWith("- **" + id));
+  const paragraph = bullet?.replace(/^- .*?\*\*.*?\*\*\s*/, "") || relevant.split(/\n\s*\n/).find(block => !/^(#|\||~~~|[-*] |[\x60]{3})/.test(block)) || relevant.split(/\n- /)[0].replace(/^- /, "");
+  const plain = paragraph.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, "").replace(/\x60/g, "")
+    .replace(/\s+/g, " ").trim();
+  const limit = 195;
+  if (plain.length <= limit) return plain;
+  let excerpt = plain.slice(0, limit).replace(/\s+\S*$/, "");
+  // Keep inline math intact for the same renderer used by the detail page.
+  const start = excerpt.lastIndexOf("\\(");
+  if (start > excerpt.lastIndexOf("\\)")) excerpt = excerpt.slice(0, start).trimEnd();
+  return excerpt + "…";
+}
+
+export function roadmapNotes({ targets }, read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8")) {
+  const sources = new Map(), references = {}, summaries = {};
+  for (const { id, details } of targets) {
+    const file = documentPath(details.path);
+    if (!sources.has(file)) sources.set(file, read(file));
+    const source = sources.get(file);
+    const text = readSection(source, details.path)?.text;
+    const path = details.summaryAnchor ? file + "#" + details.summaryAnchor : details.path;
+    summaries[id] = preview(id, path, path === details.path ? text : readSection(source, path)?.text);
+    references[details.path] = referenceNames(file, text ?? "");
+  }
+  return { summaries, references };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const data = JSON.parse(readFileSync(new URL("../docs-site/roadmap.json", import.meta.url), "utf8"));
-  writeFileSync(new URL("../docs-site/roadmap-summaries.json", import.meta.url), JSON.stringify(summaries(data), null, 2) + "\n");
-  writeFileSync(new URL("../docs-site/roadmap-references.json", import.meta.url), JSON.stringify(references(data), null, 2) + "\n");
+  for (const [kind, rows] of Object.entries(roadmapNotes(data))) {
+    writeFileSync(new URL("../docs-site/roadmap-" + kind + ".json", import.meta.url), JSON.stringify(rows, null, 2) + "\n");
+  }
   writeFileSync(new URL("../docs/roadmap.md", import.meta.url), markdown(data));
 }
