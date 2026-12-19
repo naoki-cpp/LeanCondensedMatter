@@ -1,8 +1,10 @@
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderProjection
+import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -12,21 +14,21 @@ set_option linter.style.header false
 
 This module owns the standard non-crossing massive-Dirac Hall conductivity benchmark of Ado et al.,
 EPL 111, 37004 (2015), Eq. (3), and identifies the sequential zero-broadening then weak-disorder
-Hall projection with that closed form.
+Hall projection with that closed form. It also proves the algebraic decomposition into the three
+non-crossing terms in [Eqs. (12a–c)](https://arxiv.org/pdf/1504.03658#page=4).
+The physical comparison assumes `|m| < ε` and `ℏ > 0`.
 
 Tensor completion, the antisymmetric Hall projection, and the conductivity-level weak-disorder limit
 remain in `FiniteBroadeningBornLadderProjection`; this module only attaches the external benchmark
-normalization `h = 2πℏ` to that result. No crossed `X/Ψ` contribution or exact disorder-average claim
-is introduced here.
+normalization `h = 2πℏ` to that result. Neither this decomposition nor the projection classifies
+individual microscopic ladder terms or includes the crossed `X/Ψ` contribution.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
-
-open Filter QuantumTheory.Transport
+open Filter
 
 /-- Standard non-crossing massive-Dirac Hall conductivity of Ado et al., EPL 111, 37004 (2015),
 Eq. (3), written with `h = 2πℏ`. -/
@@ -35,7 +37,28 @@ def nonCrossingHallConductivity (e hbar m probeEnergy : ℝ) : ℝ :=
     (probeEnergy * m * (probeEnergy ^ 2 + m ^ 2) /
       (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2)
 
+/-- The completed non-crossing Hall benchmark equals the sum of the three closed expressions in
+Ado et al., Eq. (12a-c). This is an algebraic regression target; it does not by itself identify the
+second and third terms with particular upstream ladder contributions. -/
+theorem nonCrossingHallConductivity_eq_ado_eq12_sum
+    (e hbar m probeEnergy : ℝ) (hhbar : hbar ≠ 0) (hprobe : probeEnergy ≠ 0) :
+    nonCrossingHallConductivity e hbar m probeEnergy =
+      intrinsicHallConductivity e hbar m probeEnergy +
+        (-(e ^ 2 / planckConstantFromReduced hbar) *
+          (2 * m * (probeEnergy ^ 2 - m ^ 2) /
+            (probeEnergy * (probeEnergy ^ 2 + 3 * m ^ 2)))) +
+        (-(e ^ 2 / planckConstantFromReduced hbar) *
+          (3 * m * (probeEnergy ^ 2 - m ^ 2) ^ 2 /
+            (2 * probeEnergy * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2))) := by
+  have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by positivity
+  rw [intrinsicHallConductivity_eq_massiveDirac]
+  unfold nonCrossingHallConductivity planckConstantFromReduced
+  field_simp [hhbar, hprobe, hden, Real.pi_ne_zero]
+  ring
+
 namespace FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder
+
+open QuantumTheory.Transport
 
 /-- The sequential zero-broadening then weak-disorder Hall projection reproduces the Ado
 non-crossing conductivity formula. -/
