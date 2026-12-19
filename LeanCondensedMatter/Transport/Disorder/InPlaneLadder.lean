@@ -190,7 +190,11 @@ theorem tendsto_inPlaneLadderSolvedVector_y_div
     {b D : ℂ} (hy : Tendsto (fun q => rung q 1 / scale q) l (nhds b))
     (hdet : Tendsto (fun q => inPlaneLadderDeterminant (rung q)) l (nhds D)) (hD : D ≠ 0) :
     Tendsto (fun q => inPlaneLadderSolvedVector (rung q) 1 / scale q) l (nhds (b / D)) := by
-  simpa only [inPlaneLadderSolvedVector_apply_y, div_div_eq_div_mul, mul_comm] using hy.div hdet hD
+  apply (hy.div hdet hD).congr'
+  filter_upwards with q
+  change rung q 1 / scale q / inPlaneLadderDeterminant (rung q) =
+    rung q 1 / inPlaneLadderDeterminant (rung q) / scale q
+  ring
 
 /-- The explicit coefficient vector solves the two-component ladder fixed-point equation. -/
 theorem inPlaneLadderSolvedVector_fixedPoint
