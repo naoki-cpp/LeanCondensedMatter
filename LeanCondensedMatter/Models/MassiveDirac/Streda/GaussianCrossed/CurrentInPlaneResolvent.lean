@@ -964,7 +964,12 @@ theorem finiteCutoffBornDyson_realSpaceGreen_plancherel
       (∫ r, ‖G r i j‖ ^ 2) = momentumMeasurePrefactor hbar *
         ∫ p in momentumDisk P, ‖finiteCutoffContinuumBornDysonGreenMatrix
           s v m (p 0) (p 1) E η W hbar P i j‖ ^ 2 := by
-  exact integral_norm_sq_finiteCutoffMomentumPolarInverseFourier hbar P hh hP _
+  let f (k : Fin 2 → ℝ) := finiteCutoffContinuumBornDysonGreenMatrix
+    s v m (k 0) (k 1) E η W hbar P i j
+  let g := finiteCutoffMomentumPolarInverseFourier hbar P (fun p θ => f (polarPoint2D p θ))
+  change Integrable (fun r => ‖g r‖ ^ 2) ∧ (∫ r, ‖g r‖ ^ 2) =
+    momentumMeasurePrefactor hbar * ∫ k in momentumDisk P, ‖f k‖ ^ 2
+  exact integral_norm_sq_finiteCutoffMomentumPolarInverseFourier hbar P hh hP f
     ((continuous_finiteCutoffContinuumBornDysonGreenMatrix s v m E η W hbar P hη hW hP).matrix_elem i j)
 
 /-- At finite regulators the full displacement mass of each physical Born–Dyson Green
@@ -985,7 +990,7 @@ theorem disorder_mul_integral_norm_sq_realSpaceGreen_le_shellMass
     (fun p θ => ψ (polarPoint2D p θ)) hη hW hP (by
       intro p hp θ
       have h := norm_greenEntry_le_retarded_shell s v m E η W hbar P p θ i j hη hp
-      simp only [ψ, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+      simp only [ψ, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg (‖f (polarPoint2D p θ)‖))]
       rw [Complex.normSq_eq_norm_sq, ← div_pow]
       exact pow_le_pow_left₀ (norm_nonneg _) h 2)
   have hz : finiteCutoffMomentumPolarInverseFourier hbar P (fun p θ => ψ (polarPoint2D p θ)) 0 =
