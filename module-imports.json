@@ -1693,7 +1693,7 @@
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.POVM.DiscreteMeasure",
@@ -1794,7 +1794,7 @@
       "name": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
       "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Unbounded/BoundedResolvent.lean",
       "imports": [],
-      "externalImportCount": 15
+      "externalImportCount": 17
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.CompactResolvent",

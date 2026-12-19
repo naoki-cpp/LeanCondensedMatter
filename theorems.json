@@ -19111,7 +19111,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.exp_mul_fermiDiracOccupation",
       "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
       "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_mixed_contractions"
@@ -19120,12 +19119,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.exp_mul_fermiDiracOccupation",
       "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
       "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_mixed_contractions"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -22406,7 +22404,7 @@
     "dependents": [
       "QuantumTheory.DensityOperator.expectation_eq_linearMap_trace",
       "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
-      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed",
       "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp"
     ],
     "dependencies": [
@@ -22417,7 +22415,7 @@
     "compiledConsumers": [
       "QuantumTheory.DensityOperator.expectation_eq_linearMap_trace",
       "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
-      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed",
       "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp"
     ],
     "compiledConsumerCount": 4,
@@ -23127,7 +23125,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -23139,10 +23137,12 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map"
+      "QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map",
+      "QuantumTheory.Observable.measurementExpectation_eq_discrete"
     ],
     "dependencies": [
       "ContinuousLinearMap.spectralPVM_represents_continuous",
+      "POVM.RepresentsFirstMoment.map_iff",
       "POVM.eq_of_common_firstMoments",
       "POVM.firstMoment_represents",
       "POVM.vectorMeasure_isFiniteMeasure",
@@ -23153,9 +23153,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map"
+      "QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map",
+      "QuantumTheory.Observable.measurementExpectation_eq_discrete"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -23449,7 +23450,7 @@
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_toEuclideanCLM",
       "ContinuousLinearMap.norm_finiteDimensionalOperatorTrace_le_finrank_mul",
       "ContinuousLinearMap.projectorBlockTrace_rankOne_self",
-      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq",
       "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.trace_eq_trace_hilbertTransport"
@@ -23464,7 +23465,7 @@
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_toEuclideanCLM",
       "ContinuousLinearMap.norm_finiteDimensionalOperatorTrace_le_finrank_mul",
       "ContinuousLinearMap.projectorBlockTrace_rankOne_self",
-      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq",
       "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.trace_eq_trace_hilbertTransport"
@@ -24495,7 +24496,7 @@
     "dependents": [
       "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top",
       "QuantumTheory.DensityOperator.vonNeumannEntropy_toReal_eq_tsum",
-      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed",
       "QuantumTheory.gibbsPartitionFunction_eq_eigenbasisPartitionFunction",
       "QuantumTheory.gibbsPartitionFunction_pos",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
@@ -24510,7 +24511,7 @@
       "QuantumTheory.DensityOperator.ofFiniteDimensional",
       "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top",
       "QuantumTheory.DensityOperator.vonNeumannEntropy_toReal_eq_tsum",
-      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed",
       "QuantumTheory.gibbsPartitionFunction_eq_eigenbasisPartitionFunction",
       "QuantumTheory.gibbsPartitionFunction_pos",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
@@ -25202,7 +25203,7 @@
     "dependents": [],
     "dependencies": [
       "ContinuousLinearMap.spectralPVM_represents_integral",
-      "POVM.RepresentsFirstMoment.comp_map",
+      "POVM.RepresentsFirstMoment.map_iff",
       "POVM.RepresentsFirstMoment.unique",
       "POVM.firstMoment_represents"
     ],
@@ -39190,7 +39191,7 @@
       "QuantumTheory.LinearResponse.KuboTimeReversalData.correlation_reverse",
       "QuantumTheory.LinearResponse.KuboTimeReversalData.expectation_reverse",
       "QuantumTheory.LinearResponse.KuboTimeReversalData.transform_heisenbergEvolution",
-      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed"
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -39200,7 +39201,7 @@
       "QuantumTheory.LinearResponse.KuboTimeReversalData.correlation_reverse",
       "QuantumTheory.LinearResponse.KuboTimeReversalData.expectation_reverse",
       "QuantumTheory.LinearResponse.KuboTimeReversalData.transform_heisenbergEvolution",
-      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed"
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -39237,7 +39238,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.KuboTimeReversalData.expectation_reverse",
-      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed"
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.hasSum_trace",
@@ -39248,7 +39249,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.KuboTimeReversalData.expectation_reverse",
-      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed"
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -42614,7 +42615,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (B : H →L[ℂ] H),\n  IsSelfAdjoint B →\n    (∀ (x : ↥A.domain), ↑A x = B ↑x) →\n      ∀ (z : ℂ),\n        0 < z.im →\n          z ∈ resolventSet ℂ B →\n            ∀ (x : H),\n              ∫ (t : ℝ) in Set.Ioi 0, Complex.exp (t • (Complex.I * z)) • (A.stoneEvolution hA t) x =\n                (∫ (t : ℝ) in Set.Ioi 0, Complex.exp (Complex.I * z * ↑t) • LinearPMap.boundedEvolution B t) x",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (B : H →L[ℂ] H),\n  (∀ (x : ↥A.domain), ↑A x = B ↑x) →\n    ∀ (z : ℂ),\n      0 < z.im →\n        ∀ (x : H),\n          ∫ (t : ℝ) in Set.Ioi 0, Complex.exp (t • (Complex.I * z)) • (A.stoneEvolution hA t) x =\n            (∫ (t : ℝ) in Set.Ioi 0, Complex.exp (Complex.I * z * ↑t) • LinearPMap.boundedEvolution B t) x",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -42634,6 +42635,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "LinearPMap.isSelfAdjoint_of_boundedRealization",
       "LinearPMap.nonrealResolvent_apply_eq_laplace_integral",
       "LinearPMap.nonrealResolvent_eq_resolvent_of_apply_eq",
       "LinearPMap.resolvent_eq_integral_boundedEvolution"
@@ -42733,6 +42735,52 @@
       "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_isSelfAdjoint"
     ],
     "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H), IsSelfAdjoint A → ∀ (B : H →L[ℂ] H), (∀ (x : ↥A.domain), ↑A x = B ↑x) → IsSelfAdjoint B",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.isSelfAdjoint_of_boundedRealization",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
+    "externalAxioms": [],
+    "docString": "A bounded realization agreeing with a self-adjoint operator on its dense domain is\nself-adjoint; this is not an independent assumption on the bounded operator.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.integral_stoneEvolution_eq_integral_boundedEvolution_apply",
+      "LinearPMap.nonrealResolvent_eq_resolvent_of_apply_eq"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.formalAdjoint_of_selfAdjoint"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.integral_stoneEvolution_eq_integral_boundedEvolution_apply",
+      "LinearPMap.nonrealResolvent_eq_resolvent_of_apply_eq"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43623,7 +43671,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (B : H →L[ℂ] H),\n  (∀ (x : ↥A.domain), ↑A x = B ↑x) →\n    ∀ (z : ℂ) (hz : z.im ≠ 0), z ∈ resolventSet ℂ B → A.nonrealResolvent hA z hz = resolvent B z",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (B : H →L[ℂ] H),\n  (∀ (x : ↥A.domain), ↑A x = B ↑x) → ∀ (z : ℂ) (hz : z.im ≠ 0), A.nonrealResolvent hA z hz = resolvent B z",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43638,13 +43686,14 @@
     "name": "LinearPMap.nonrealResolvent_eq_resolvent_of_apply_eq",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
     "externalAxioms": [],
-    "docString": "The partial-operator and Banach-algebra resolvents agree whenever the partial operator acts as the bounded operator on its domain.\nThe domain need not be assumed to be the entire space.",
+    "docString": "The partial and bounded realizations have the same nonreal resolvent. With the\nconvention here both are `(z − A)⁻¹`, opposite to Teschl, §2.4, Eq. (2.66).",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "LinearPMap.integral_stoneEvolution_eq_integral_boundedEvolution_apply"
     ],
     "dependencies": [
+      "LinearPMap.isSelfAdjoint_of_boundedRealization",
       "LinearPMap.nonrealResolvent_mem_domain",
       "LinearPMap.smul_sub_apply_nonrealResolvent"
     ],
@@ -48964,7 +49013,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {N : ℕ} [inst : NeZero N],\n  2 < N →\n    ∀ (J : ℝ),\n      Models.Heisenberg.excitationHamiltonian J ∘ₗ QuantumTheory.SpinHalf.oneMagnonEmbedding.toLinearMap =\n        QuantumTheory.SpinHalf.oneMagnonEmbedding.toLinearMap ∘ₗ ZMod.cyclicLaplacian J",
+    "statement": "∀ {N : ℕ} [inst : NeZero N] (J : ℝ),\n  Models.Heisenberg.excitationHamiltonian J ∘ₗ QuantumTheory.SpinHalf.oneMagnonEmbedding.toLinearMap =\n    QuantumTheory.SpinHalf.oneMagnonEmbedding.toLinearMap ∘ₗ ZMod.cyclicLaplacian J",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -49010,7 +49059,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {N : ℕ} [inst : NeZero N],\n  2 < N →\n    ∀ (J : ℝ) (q : ZMod N),\n      (Models.Heisenberg.excitationHamiltonian J) (QuantumTheory.SpinHalf.oneMagnonEmbedding q.fourierMode) =\n        ↑(ZMod.cyclicLaplacianEigenvalue J q) • QuantumTheory.SpinHalf.oneMagnonEmbedding q.fourierMode",
+    "statement": "∀ {N : ℕ} [inst : NeZero N] (J : ℝ) (q : ZMod N),\n  (Models.Heisenberg.excitationHamiltonian J) (QuantumTheory.SpinHalf.oneMagnonEmbedding q.fourierMode) =\n    ↑(ZMod.cyclicLaplacianEigenvalue J q) • QuantumTheory.SpinHalf.oneMagnonEmbedding q.fourierMode",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -49091,7 +49140,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {N : ℕ} [inst : NeZero N],\n  2 < N →\n    ∀ (J : ℝ) (k : ZMod N),\n      (Models.Heisenberg.excitationHamiltonian J) (QuantumTheory.SpinHalf.oneMagnonKet k) =\n        ↑J •\n          (QuantumTheory.SpinHalf.oneMagnonKet k - QuantumTheory.SpinHalf.oneMagnonKet (k + 1) +\n            (QuantumTheory.SpinHalf.oneMagnonKet k - QuantumTheory.SpinHalf.oneMagnonKet (k - 1)))",
+    "statement": "∀ {N : ℕ} [inst : NeZero N] (J : ℝ) (k : ZMod N),\n  (Models.Heisenberg.excitationHamiltonian J) (QuantumTheory.SpinHalf.oneMagnonKet k) =\n    ↑J •\n      (QuantumTheory.SpinHalf.oneMagnonKet k - QuantumTheory.SpinHalf.oneMagnonKet (k + 1) +\n        (QuantumTheory.SpinHalf.oneMagnonKet k - QuantumTheory.SpinHalf.oneMagnonKet (k - 1)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -49106,15 +49155,14 @@
     "name": "Models.Heisenberg.excitationHamiltonian_oneMagnonKet",
     "module": "LeanCondensedMatter.Models.Heisenberg",
     "externalAxioms": [],
-    "docString": "Exact action on a single reversed spin; neighboring sites are understood modulo N.",
+    "docString": "Exact action on one reversed spin for every nonempty periodic index set.\nThe one-site excitation is zero; the two-site ring retains both indexed bonds.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "Models.Heisenberg.excitationHamiltonian_comp_oneMagnonEmbedding"
     ],
     "dependencies": [
-      "QuantumTheory.SpinHalf.exchange_oneMagnonKet",
-      "_private.LeanCondensedMatter.Models.Heisenberg.0.Models.Heisenberg.site_ne_next"
+      "QuantumTheory.SpinHalf.exchange_oneMagnonKet"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -49221,7 +49269,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {N : ℕ} [inst : NeZero N],\n  2 < N →\n    ∀ (J hbar : ℝ),\n      hbar ≠ 0 →\n        Models.Heisenberg.hamiltonian J = (-2 * ↑J / ↑hbar ^ 2) • ∑ i, QuantumTheory.SpinHalf.spinDot hbar i (i + 1)",
+    "statement": "∀ {N : ℕ} [inst : NeZero N],\n  N ≠ 1 →\n    ∀ (J hbar : ℝ),\n      hbar ≠ 0 →\n        Models.Heisenberg.hamiltonian J = (-2 * ↑J / ↑hbar ^ 2) • ∑ i, QuantumTheory.SpinHalf.spinDot hbar i (i + 1)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -49236,13 +49284,12 @@
     "name": "Models.Heisenberg.hamiltonian_eq_spinSum",
     "module": "LeanCondensedMatter.Models.Heisenberg",
     "externalAxioms": [],
-    "docString": "Equality with the dimensionful Heisenberg spin-product Hamiltonian.",
+    "docString": "Equality with the dimensionful spin product when adjacent sites are distinct.\nAt two sites the periodic sum counts the same unordered bond twice.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.SpinHalf.spinDot_eq_exchange",
-      "_private.LeanCondensedMatter.Models.Heisenberg.0.Models.Heisenberg.site_ne_next"
+      "QuantumTheory.SpinHalf.spinDot_eq_exchange"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -51223,34 +51270,36 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {Ω : Type u_2} [inst_3 : MeasurableSpace Ω] {N : Type u_3} [inst_4 : MeasurableSpace N] {P : POVM H Ω} {g : Ω → N}\n  {hg : Measurable g} {f : N → ℝ} {A : { T // IsSelfAdjoint T }},\n  (P.map g hg).RepresentsFirstMoment f A → P.RepresentsFirstMoment (f ∘ g) A",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {Ω : Type u_2} [inst_3 : MeasurableSpace Ω] {N : Type u_3} [inst_4 : MeasurableSpace N] {P : POVM H Ω} {g : Ω → N}\n  (hg : Measurable g) {f : N → ℝ},\n  MeasureTheory.StronglyMeasurable f →\n    ∀ {A : { T // IsSelfAdjoint T }}, (P.map g hg).RepresentsFirstMoment f A ↔ P.RepresentsFirstMoment (f ∘ g) A",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "POVM.RepresentsFirstMoment.comp_map",
+    "name": "POVM.RepresentsFirstMoment.map_iff",
     "module": "LeanCondensedMatter.Math.OperatorTheory.POVM.Moment",
     "externalAxioms": [],
-    "docString": "A first moment of a relabeled measurement represents the pulled-back function.",
+    "docString": "Measurable relabeling transports both integrability and the represented first moment.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "ContinuousLinearMap.eigenbasisPVM_map_spectralPoint",
       "ContinuousLinearMap.spectralOperatorIntegral_eq_firstMoment_map"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "ContinuousLinearMap.eigenbasisPVM_map_spectralPoint",
       "ContinuousLinearMap.spectralOperatorIntegral_eq_firstMoment_map"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -51430,7 +51479,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PVM.orthogonal"
+      "PVM.orthogonalIdempotents"
     ],
     "dependencies": [
       "POVM.effect_diagonal"
@@ -51438,7 +51487,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PVM.orthogonal"
+      "PVM.orthogonalIdempotents"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -52257,8 +52306,7 @@
     ],
     "dependencies": [
       "Algebra.sum_smul_mul_of_orthogonalIdempotents",
-      "PVM.idempotent",
-      "PVM.orthogonal"
+      "PVM.orthogonalIdempotents"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -52327,48 +52375,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {M : Type u_2} [inst_3 : MeasurableSpace M] [MeasurableSingletonClass M] (P : PVM H M) (m : M), P.E m * P.E m = P.E m",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "PVM.idempotent",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.POVM.Basic",
-    "externalAxioms": [],
-    "docString": "Each singleton effect is a projection.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "PVM.firstMoment_mul_effect"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "PVM.firstMoment_mul_effect"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {M : Type u_2} [inst_3 : MeasurableSpace M] (F : M → H →L[ℂ] H) (hF : ∀ (m : M), (F m).IsPositive)\n  (hnorm : ∀ (x : H), HasSum (fun m => (F m) x) x) (hproj : OrthogonalIdempotents F) [MeasurableSingletonClass M]\n  (m : M), (PVM.ofEffects F hF hnorm hproj).E m = F m",
     "standardAxioms": [
       "Classical.choice",
@@ -52413,7 +52419,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {M : Type u_2} [inst_3 : MeasurableSpace M] [MeasurableSingletonClass M] (P : PVM H M) (m n : M),\n  m ≠ n → P.E m * P.E n = 0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {M : Type u_2} [inst_3 : MeasurableSpace M] [MeasurableSingletonClass M] (P : PVM H M), OrthogonalIdempotents P.E",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -52425,10 +52431,10 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "PVM.orthogonal",
+    "name": "PVM.orthogonalIdempotents",
     "module": "LeanCondensedMatter.Math.OperatorTheory.POVM.Basic",
     "externalAxioms": [],
-    "docString": "Distinct singleton effects are orthogonal.",
+    "docString": "Singleton effects of a sharp measurement form an orthogonal idempotent family.\nNo finiteness or countability of the outcomes is required.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -97719,7 +97725,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.Transport.Topology.GappedBlochSystem.chernIntegral_timeReversed",
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_timeReversed",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.fundamentalDomain_angleCell"
     ],
     "crossModuleDirectWrapper": false,
@@ -101595,7 +101601,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : FiniteDimensional ℂ H] (A : QuantumTheory.Observable H) (ρ : QuantumTheory.DensityOperator H),\n  MeasureTheory.Measure.map (ContinuousLinearMap.spectralPoint A)\n      (QuantumTheory.bornMeasure (ContinuousLinearMap.eigenbasisPVM A).toPOVM ρ) =\n    A.spectralMeasure ρ",
     "standardAxioms": [
       "Classical.choice",
@@ -101603,7 +101609,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -101614,19 +101620,15 @@
     "docString": "The entire Born distribution agrees after merging equal eigenvalue labels.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Observable.measurementExpectation_eq_discrete"
-    ],
+    "dependents": [],
     "dependencies": [
       "ContinuousLinearMap.eigenbasisPVM_map_spectralPoint",
       "QuantumTheory.bornMeasure_map"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Observable.measurementExpectation_eq_discrete"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -101704,7 +101706,8 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map"
+      "ContinuousLinearMap.eigenbasisPVM_map_spectralPoint",
+      "QuantumTheory.measurementExpectation_map"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -108403,100 +108406,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {K : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup K] [inst_1 : NormedSpace ℝ K] [inst_2 : NormedAddCommGroup H]\n  [inst_3 : InnerProductSpace ℂ H] [inst_4 : CompleteSpace H] [inst_5 : FiniteDimensional ℂ H] {Lstar : Submodule ℤ K}\n  (S : QuantumTheory.Transport.Topology.GappedBlochSystem Lstar) (Θ : H ≃ₗᵢ⋆[ℂ] H) (k u v : K),\n  (S.timeReversed Θ).occupiedProjector.berryCurvature k u v = -S.occupiedProjector.berryCurvature (-k) u v",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
-    "module": "LeanCondensedMatter.Transport.Topology.TimeReversal",
-    "externalAxioms": [],
-    "docString": "The two momentum derivative signs cancel; conjugation of the imaginary\ntrace reverses the real Berry curvature.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.Topology.GappedBlochSystem.chernIntegral_timeReversed"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.IsTraceClass.trace_eq_linearMap_trace",
-      "ContinuousLinearMap.finiteDimensionalOperatorTrace_apply",
-      "ContinuousLinearMap.isTraceClass_of_finiteDimensional",
-      "LinearIsometryEquiv.conjugateOperator_mul",
-      "LinearIsometryEquiv.conjugateOperator_trace",
-      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.coe_berryCurvature"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.Topology.GappedBlochSystem.chernIntegral_timeReversed"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : FiniteDimensional ℂ H] (Θ : H ≃ₗᵢ⋆[ℂ] H) {L : Submodule ℤ (ℝ × ℝ)} [Countable ↥L]\n  (B : QuantumTheory.Transport.Topology.GappedBlochSystem L) {F : Set (ℝ × ℝ)},\n  MeasureTheory.IsAddFundamentalDomain (↥L) F MeasureTheory.volume →\n    (B.timeReversed Θ).occupiedProjector.chernIntegral F = -B.occupiedProjector.chernIntegral F",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.Topology.GappedBlochSystem.chernIntegral_timeReversed",
-    "module": "LeanCondensedMatter.Transport.Topology.TimeReversal",
-    "externalAxioms": [],
-    "docString": "Time-reversed partners have opposite Chern integrals on any reciprocal\nfundamental domain. Momentum inversion need not preserve the chosen cell.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.QWZ.bhz_chernIntegrals"
-    ],
-    "dependencies": [
-      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
-      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_eq_of_isAddFundamentalDomain"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.QWZ.bhz_chernIntegrals"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
     "statement": "∀ {K : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup K] [inst_1 : NormedSpace ℝ K] [inst_2 : NormedAddCommGroup H]\n  [inst_3 : InnerProductSpace ℂ H] [inst_4 : CompleteSpace H] {Lstar : Submodule ℤ K}\n  (data : QuantumTheory.Transport.Topology.PeriodicBlochHamiltonian Lstar) {fermiLevel : ℝ},\n  data.IsFermiGapped fermiLevel →\n    ∀ {S : Set K}, IsCompact S → ∃ δ > 0, ∀ k ∈ S, Metric.ball (↑fermiLevel) δ ⊆ resolventSet ℂ (data.hamiltonian k)",
     "standardAxioms": [
@@ -108756,6 +108665,55 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {K : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup K] [inst_1 : NormedSpace ℝ K] [inst_2 : NormedAddCommGroup H]\n  [inst_3 : InnerProductSpace ℂ H] [inst_4 : CompleteSpace H] {Lstar : Submodule ℤ K}\n  (P : QuantumTheory.Transport.Topology.PeriodicBlochProjector Lstar) (Θ : H ≃ₗᵢ⋆[ℂ] H) [inst_5 : FiniteDimensional ℂ H]\n  (k u v : K), (P.timeReversed Θ).berryCurvature k u v = -P.berryCurvature (-k) u v",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed",
+    "module": "LeanCondensedMatter.Transport.Topology.TimeReversal",
+    "externalAxioms": [],
+    "docString": "The two momentum derivative signs cancel; conjugation of the imaginary\ntrace reverses the real Berry curvature. Compare [Panati, Eq. (6)](https://arxiv.org/pdf/math-ph/0601034#page=8)\nfor a projector that is itself invariant under this operation. Here the partner can differ.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_timeReversed"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.trace_eq_linearMap_trace",
+      "ContinuousLinearMap.finiteDimensionalOperatorTrace_apply",
+      "ContinuousLinearMap.isTraceClass_of_finiteDimensional",
+      "LinearIsometryEquiv.conjugateOperator_mul",
+      "LinearIsometryEquiv.conjugateOperator_trace",
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.coe_berryCurvature"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_timeReversed"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : FiniteDimensional ℂ H] {Lstar : Submodule ℤ (ℝ × ℝ)}\n  (P : QuantumTheory.Transport.Topology.PeriodicBlochProjector Lstar) [Countable ↥Lstar] {F G : Set (ℝ × ℝ)},\n  MeasureTheory.IsAddFundamentalDomain (↥Lstar) F MeasureTheory.volume →\n    MeasureTheory.IsAddFundamentalDomain (↥Lstar) G MeasureTheory.volume → P.chernIntegral F = P.chernIntegral G",
     "standardAxioms": [
       "Classical.choice",
@@ -108775,7 +108733,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.Topology.GappedBlochSystem.chernIntegral_timeReversed"
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_timeReversed"
     ],
     "dependencies": [
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_periodic"
@@ -108783,7 +108741,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.Topology.GappedBlochSystem.chernIntegral_timeReversed"
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_timeReversed"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -108840,6 +108798,51 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (Θ : H ≃ₗᵢ⋆[ℂ] H) [inst_3 : FiniteDimensional ℂ H] {L : Submodule ℤ (ℝ × ℝ)} [Countable ↥L]\n  (Q : QuantumTheory.Transport.Topology.PeriodicBlochProjector L) {F : Set (ℝ × ℝ)},\n  MeasureTheory.IsAddFundamentalDomain (↥L) F MeasureTheory.volume →\n    (Q.timeReversed Θ).chernIntegral F = -Q.chernIntegral F",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_timeReversed",
+    "module": "LeanCondensedMatter.Transport.Topology.TimeReversal",
+    "externalAxioms": [],
+    "docString": "Time-reversed partners have opposite Chern integrals on any reciprocal\nfundamental domain. Momentum inversion preserves the planar orientation, not\nnecessarily the cell. No integrality is asserted.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.QWZ.bhz_chernIntegrals"
+    ],
+    "dependencies": [
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed",
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_eq_of_isAddFundamentalDomain"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.QWZ.bhz_chernIntegrals"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {K : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup K] [inst_1 : NormedSpace ℝ K] [inst_2 : NormedAddCommGroup H]\n  [inst_3 : InnerProductSpace ℂ H] [inst_4 : CompleteSpace H] [inst_5 : FiniteDimensional ℂ H] {Lstar : Submodule ℤ K}\n  (data : QuantumTheory.Transport.Topology.PeriodicBlochProjector Lstar) (k u v : K),\n  ↑(data.berryCurvature k u v) =\n    BerryGeometry.projectorCurvatureComplex (data.projector k) (data.directionalDerivative k u)\n      (data.directionalDerivative k v)",
     "standardAxioms": [
       "Classical.choice",
@@ -108859,24 +108862,24 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_complement",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_orthogonalSum",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_periodic",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_swap",
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.continuous_berryCurvature"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.Topology.GappedBlochSystem.berryCurvature_timeReversed",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_complement",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_orthogonalSum",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_periodic",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_swap",
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.continuous_berryCurvature"
     ],
     "compiledConsumerCount": 7,
@@ -122573,7 +122576,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {Ω : Type u_2} [inst_3 : MeasurableSpace Ω] {N : Type u_3} [inst_4 : MeasurableSpace N] (P : POVM H Ω)\n  (ρ : QuantumTheory.DensityOperator H) (g : Ω → N) (hg : Measurable g) (f : N → ℝ),\n  MeasureTheory.StronglyMeasurable f →\n    QuantumTheory.measurementExpectation (P.map g hg) ρ f = QuantumTheory.measurementExpectation P ρ (f ∘ g)",
     "standardAxioms": [
       "Classical.choice",
@@ -122581,7 +122584,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -122592,14 +122595,18 @@
     "docString": "Relabeling outcomes commutes with the probabilistic mean.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Observable.measurementExpectation_eq_discrete"
+    ],
     "dependencies": [
       "QuantumTheory.bornMeasure_map"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Observable.measurementExpectation_eq_discrete"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -134908,6 +134915,8 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_eq_sum_pairing_concrete",
+      "SecondQuantization.Common.exp_mul_thermalOccupation",
+      "SecondQuantization.Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue",
       "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_peel",
       "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_pair_eq_freeThermalPairValue",
       "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair"
@@ -134917,11 +134926,13 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_eq_sum_pairing_concrete",
+      "SecondQuantization.Common.exp_mul_thermalOccupation",
+      "SecondQuantization.Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue",
       "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_peel",
       "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_pair_eq_freeThermalPairValue",
       "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -140131,6 +140142,54 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Mode : Type u_1} (s : SecondQuantization.Common.Statistics) (ε : Mode → ℝ) (β : ℝ) (i : Mode),\n  (s = SecondQuantization.Common.Statistics.boson → β * ε i ≠ 0) →\n    Complex.exp ↑(β * ε i) * ↑(SecondQuantization.Common.thermalOccupation s ε β i) =\n      1 + ↑s.zetaInt * ↑(SecondQuantization.Common.thermalOccupation s ε β i)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.exp_mul_thermalOccupation",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation",
+    "externalAxioms": [],
+    "docString": "Detailed balance for a free mode: the Boltzmann-weighted occupation is\nthe reverse-order weight `1 + ζ f`. Only bosons can hit the zero denominator.\nThis scalar relation does not assert Gibbs summability.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue",
+      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_twistedAntiperiodic",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.fermiDirac_pair_matsubara_numerator"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.FieldLabel.kmsFactor_ne_zetaInt_iff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue",
+      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_twistedAntiperiodic",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.fermiDirac_pair_matsubara_numerator"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {External : Type u_1} {Vertex : Type u_2} {S : Finset Vertex} (G : SimpleGraph (External ⊕ ↥S)),\n  SecondQuantization.Common.externallySupportedInteractionPart G ⊆ S",
     "standardAxioms": [
       "Classical.choice",
@@ -143855,7 +143914,9 @@
       "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair"
     ],
     "dependencies": [
-      "SecondQuantization.Common.Statistics.zeta_sq"
+      "SecondQuantization.Common.FieldLabel.kmsFactor_ne_zetaInt_iff",
+      "SecondQuantization.Common.Statistics.zeta_sq",
+      "SecondQuantization.Common.exp_mul_thermalOccupation"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -161157,52 +161218,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (ξ : Mode → ℝ) (β : ℝ) (i : Mode),\n  Complex.exp ↑(β * ξ i) *\n      ↑(SecondQuantization.Common.thermalOccupation SecondQuantization.Common.Statistics.fermion ξ β i) =\n    1 - ↑(SecondQuantization.Common.thermalOccupation SecondQuantization.Common.Statistics.fermion ξ β i)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.exp_mul_fermiDiracOccupation",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction",
-    "externalAxioms": [],
-    "docString": "Fermi particle and hole weights obey detailed balance at the thermal\ndispersion ξ, irrespective of the generator of the physical time evolution.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_twistedAntiperiodic",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.fermiDirac_pair_matsubara_numerator"
-    ],
-    "dependencies": [
-      "Complex.one_add_exp_ofReal_ne_zero"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_twistedAntiperiodic",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.fermiDirac_pair_matsubara_numerator"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Mode : Type u_1} (μ τ τ' : ℝ) (i j k l : Mode),\n  SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor μ\n      (SecondQuantization.Fermionic.pairedObservableExternalLabels i j k l)\n      (SecondQuantization.Common.pairedExternalTimes τ τ') =\n    1",
     "standardAxioms": [
       "Classical.choice",
@@ -163445,7 +163460,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "SecondQuantization.Fermionic.exp_mul_fermiDiracOccupation",
+      "SecondQuantization.Common.exp_mul_thermalOccupation",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_eq"
     ],
     "crossModuleDirectWrapper": false,
@@ -179433,6 +179448,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "LinearPMap.isSelfAdjoint_of_boundedRealization",
       "LinearPMap.isSelfAdjoint_shiftDomainMap_bijective",
       "LinearPMap.nonrealResolvent_adjoint",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.isSelfAdjoint_shiftDomainMap_range_orthogonal_eq_bot",
@@ -179442,12 +179458,13 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "LinearPMap.isSelfAdjoint_of_boundedRealization",
       "LinearPMap.isSelfAdjoint_shiftDomainMap_bijective",
       "LinearPMap.nonrealResolvent_adjoint",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.isSelfAdjoint_shiftDomainMap_range_orthogonal_eq_bot",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.nonrealShiftLinearEquiv_symm_norm_le"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -181380,50 +181397,6 @@
       "PowerSeries.replicaCoeffPolynomial_coeff_one"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {N : ℕ}, 2 < N → ∀ (i : ZMod N), i ≠ i + 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.Heisenberg.0.Models.Heisenberg.site_ne_next",
-    "module": "LeanCondensedMatter.Models.Heisenberg",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Models.Heisenberg.excitationHamiltonian_oneMagnonKet",
-      "Models.Heisenberg.hamiltonian_eq_spinSum"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Models.Heisenberg.excitationHamiltonian_oneMagnonKet",
-      "Models.Heisenberg.hamiltonian_eq_spinSum"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -194534,7 +194507,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.integral_fermiDirac_sum_eq_response_add_zeroMode"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.exp_mul_fermiDiracOccupation"
+      "SecondQuantization.Common.exp_mul_thermalOccupation"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
