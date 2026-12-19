@@ -1187,6 +1187,72 @@ private theorem norm_scaled_current_entry
     exact h.trans_eq (show (‖N .advanced‖ + c) * ‖V‖ * (‖N .retarded‖ + c) =
       (‖N .retarded‖ + c) * ‖V‖ * (‖N .advanced‖ + c) by ring)
 
+/-- Below the positive metallic shell, the two-Green Fourier current is uniformly
+bounded even *without* multiplying by disorder strength. This is uniform over all
+displacements, matrix entries and both RA orientations. Only the Fourier integral
+is restricted to the sub-shell disk; the propagators still use their full self-energy
+cutoff `P`. Thus a disorder-weighted current from this disk is O(W) for bounded vertices. -/
+theorem eventually_uniformly_bounded_subshell_fourier_current
+    (v m E hbar P a : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (ha : 0 ≤ a) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2)
+    (haShell : v ^ 2 * a ^ 2 < E ^ 2 - m ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    let G (q : ℝ × ℝ) s p θ := finiteCutoffContinuumBornDysonGreenMatrix s v m
+      (p * Real.cos θ) (p * Real.sin θ) E q.2 q.1 hbar P
+    ∃ C : ℝ, ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ (s : SpectralSide) (V : Matrix2) r (i j : Fin 2),
+      ‖finiteCutoffMomentumPolarInverseFourier hbar a
+        (fun p θ => (G q s p θ * V * G q s.opposite p θ) i j) r‖ ≤ C * ‖V‖ := by
+  intro l G
+  let δ := (E ^ 2 - m ^ 2 - v ^ 2 * a ^ 2) / 2
+  have hδ : 0 < δ := by dsimp [δ]; linarith
+  let N (s : SpectralSide) (q : ℝ × ℝ) := finiteCutoffBornDysonZeroMomentumNumerator s v m E q.2 q.1 hbar P
+  let S₀ : Matrix2 := (E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ
+  let c := |v| * a * (‖sigmaX‖ + ‖sigmaY‖)
+  obtain ⟨_, he⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hv hh hP hmetal hcut
+  have hx (s : SpectralSide) : Tendsto (N s) (l.curry l) (nhds S₀) :=
+    (((he s).1.smul (tendsto_const_nhds (x := (1 : Matrix2)))).add
+      ((he s).2.smul (tendsto_const_nhds (x := sigmaZ))))
+  let z (q : ℝ × ℝ) := (finiteCutoffContinuumBornEffectiveEnergy .retarded v m E q.2 q.1 hbar P)^2 -
+    (finiteCutoffContinuumBornEffectiveMass .retarded v m E q.2 q.1 hbar P)^2
+  have hz : Tendsto (fun q => (z q).re) (l.curry l) (nhds (E ^ 2 - m ^ 2)) := by
+    have h := (((he .retarded).1.pow 2).sub ((he .retarded).2.pow 2)).re
+    simpa only [z, ← Complex.ofReal_pow, ← Complex.ofReal_sub, Complex.ofReal_re] using h
+  let B := fun q => (‖N .retarded q‖ + c) * (‖N .advanced q‖ + c)
+  have hb : Tendsto B (l.curry l) (nhds _) := ((hx .retarded).norm.add_const c).mul ((hx .advanced).norm.add_const c)
+  obtain ⟨b, hb⟩ := hb.isBoundedUnder_le
+  have hsep : v^2 * a^2 + δ < E^2 - m^2 := by dsimp [δ]; linarith
+  have hη : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.2 :=
+    eventually_curry_iff.mpr (.of_forall fun _ => self_mem_nhdsWithin)
+  refine ⟨fullAngleMomentumMeasurePrefactor hbar * (∫ p in (0 : ℝ)..a, p) * (b / δ^2), ?_⟩
+  filter_upwards [hb, hz.eventually (Ioi_mem_nhds hsep), hη] with q hB hq hηq
+  intro s V r i j
+  let K := (b / δ^2) * ‖V‖
+  have hen (p : ℝ) (hp : p ∈ Set.Icc 0 a) (θ : ℝ) : ‖(G q s p θ * V * G q s.opposite p θ) i j‖ ≤ K := by
+    let D := finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P
+    have hDr : D.re = (z q).re - v^2 * p^2 := by
+      dsimp [D, finiteCutoffContinuumBornDysonDenominator, z]
+      push_cast
+      simp
+    have hp2 : v^2 * p^2 ≤ v^2 * a^2 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hp.1 hp.2 2) (sq_nonneg _)
+    have hDr' : δ ≤ D.re := by rw [hDr]; change v^2 * a^2 + δ < (z q).re at hq; linarith
+    have hd : δ^2 ≤ Complex.normSq D := by rw [Complex.normSq_apply]; nlinarith [sq_nonneg D.im, sq_le_sq' (by linarith : -D.re ≤ δ) hDr']
+    have hN := norm_scaled_current_entry (fun t => N t q) s V (momentumSpinorPart v p θ) (Complex.normSq D)
+      c i j (Complex.normSq_nonneg _) (momentumSpinorPart_norm_le v p θ a hp)
+    rw [show G q s p θ * V * G q s.opposite p θ = _ from
+      green_current_eq_normSq_inv_smul v m E q.2 q.1 hbar P p θ s V hηq.ne']
+    refine hN.trans ?_
+    calc
+      _ = (B q / Complex.normSq D) * ‖V‖ := by dsimp only [B]; ring
+      _ ≤ K := mul_le_mul_of_nonneg_right (div_le_div₀ (by
+        dsimp only [B, c]; positivity) hB (sq_pos_of_pos hδ) hd) (norm_nonneg _)
+  have bound := norm_finiteCutoffMomentumPolarInverseFourier_le_radialIntegral hbar a
+    (fun p θ => (G q s p θ * V * G q s.opposite p θ) i j) (fun _ => K) r ha
+    ((continuous_id.mul_const K).intervalIntegrable _ _) hen
+  refine bound.trans_eq ?_
+  rw [intervalIntegral.integral_mul_const]
+  dsimp only [K]
+  ring
+
 private theorem norm_weightedFourier_current_le_shellMass
     (v m E η W hbar P : ℝ) (s : SpectralSide) (V : Matrix2) (r : Fin 2 → ℝ) (i j : Fin 2)
     (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
