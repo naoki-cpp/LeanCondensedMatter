@@ -5518,7 +5518,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size N)\n  (S : Finset (Fin N)) (G : SimpleGraph (Fin (2 * E) ⊕ ↥S)),\n  G.componentPartition =\n      Finpartition.fibers (Combinatorics.externalBlockOwner π (Combinatorics.ComponentAssembly.interactionOwner σ S)) →\n    ∀ (C : ↥G.componentPartition.parts) (B : ↥π.parts),\n      (↑C).toLeft = ↑B → Combinatorics.rightSubtypeSector ↑C = Combinatorics.ComponentAssembly.interactionBlock σ S B",
+    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size N)\n  (S : Finset (Fin N)) (G : SimpleGraph (Fin (2 * E) ⊕ ↥S)),\n  G.componentPartition = Finpartition.fibers (Combinatorics.externalBlockOwner π fun v => (σ.slotEquiv.symm ↑v).fst) →\n    ∀ (C : ↥G.componentPartition.parts) (B : ↥π.parts),\n      (↑C).toLeft = ↑B → Combinatorics.rightSubtypeSector ↑C = Combinatorics.ComponentAssembly.interactionBlock σ S B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -5563,7 +5563,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {r E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N))\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel ((↑B).card / 2) N\n        (Combinatorics.ComponentAssembly.interactionBlock σ S B)),\n  (∀ (B : ↥π.parts), (Combinatorics.VertexDiagram.Data.vertexGraph (F B)).Preconnected) →\n    (Combinatorics.VertexDiagram.Data.vertexGraph\n          (Combinatorics.ComponentAssembly.assembleDiagram π heven σ S F)).componentPartition =\n      Finpartition.fibers (Combinatorics.externalBlockOwner π (Combinatorics.ComponentAssembly.interactionOwner σ S))",
+    "statement": "∀ {r E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N))\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel ((↑B).card / 2) N\n        (Combinatorics.ComponentAssembly.interactionBlock σ S B)),\n  (∀ (B : ↥π.parts), (Combinatorics.VertexDiagram.Data.vertexGraph (F B)).Preconnected) →\n    (Combinatorics.VertexDiagram.Data.vertexGraph\n          (Combinatorics.ComponentAssembly.assembleDiagram π heven σ S F)).componentPartition =\n      Finpartition.fibers (Combinatorics.externalBlockOwner π fun v => (σ.slotEquiv.symm ↑v).fst)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -5611,7 +5611,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {r E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N)) (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S),\n  (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition =\n      Finpartition.fibers (Combinatorics.externalBlockOwner π (Combinatorics.ComponentAssembly.interactionOwner σ S)) →\n    ∀ (C : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts) (B : ↥π.parts),\n      (↑C).toLeft = ↑B →\n        ∀\n          (P :\n            Combinatorics.Pairing (r * (Combinatorics.ComponentAssembly.interactionBlock σ S B).card + (↑B).card / 2))\n          (hcards :\n            r * (Combinatorics.rightSubtypeSector ↑C).card + d.externalPairCount C =\n              r * (Combinatorics.ComponentAssembly.interactionBlock σ S B).card + (↑B).card / 2),\n          (∀ (i : Fin (2 * (r * (Combinatorics.ComponentAssembly.interactionBlock σ S B).card + (↑B).card / 2))),\n              d.pairing.partner ((Combinatorics.ComponentAssembly.legEquiv π heven σ S).symm ⟨B, i⟩) =\n                (Combinatorics.ComponentAssembly.legEquiv π heven σ S).symm ⟨B, P.partner i⟩) →\n            Combinatorics.PairingOn.transport (d.restrictComponent C).pairing (finCongr ⋯).symm = P",
+    "statement": "∀ {r E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N)) (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S),\n  (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition =\n      Finpartition.fibers (Combinatorics.externalBlockOwner π fun v => (σ.slotEquiv.symm ↑v).fst) →\n    ∀ (C : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts) (B : ↥π.parts),\n      (↑C).toLeft = ↑B →\n        ∀\n          (P :\n            Combinatorics.Pairing (r * (Combinatorics.ComponentAssembly.interactionBlock σ S B).card + (↑B).card / 2))\n          (hcards :\n            r * (Combinatorics.rightSubtypeSector ↑C).card + d.externalPairCount C =\n              r * (Combinatorics.ComponentAssembly.interactionBlock σ S B).card + (↑B).card / 2),\n          (∀ (i : Fin (2 * (r * (Combinatorics.ComponentAssembly.interactionBlock σ S B).card + (↑B).card / 2))),\n              d.pairing.partner ((Combinatorics.ComponentAssembly.legEquiv π heven σ S).symm ⟨B, i⟩) =\n                (Combinatorics.ComponentAssembly.legEquiv π heven σ S).symm ⟨B, P.partner i⟩) →\n            Combinatorics.PairingOn.transport (d.restrictComponent C).pairing (finCongr ⋯).symm = P",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -15125,7 +15125,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_4} {InternalLabel : Type u_5} {r E N M : ℕ} {T : Finset (Fin N)} {U : Finset (Fin M)}\n  (e : ↥T ≃ ↥U) (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T),\n  (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e d).externalLabel = d.externalLabel",
+    "statement": "∀ {ExternalLabel : Type u_4} {InternalLabel : Type u_5} {r E N M : ℕ} {T : Finset (Fin N)} {U : Finset (Fin M)}\n  (e : ↥T ≃ ↥U) (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T),\n  ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d).externalLabel = d.externalLabel",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -15137,7 +15137,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_externalLabel",
+    "name": "Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv_externalLabel",
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
     "externalAxioms": [],
     "docString": null,
@@ -15167,7 +15167,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_4} {InternalLabel : Type u_5} {r E N M : ℕ} {T : Finset (Fin N)} {U : Finset (Fin M)}\n  (e : ↥T ≃ ↥U) (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T),\n  (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e d).pairing =\n    Combinatorics.PairingOn.transport d.pairing (Combinatorics.FiniteIndex.singletonBlockCongr e).symm",
+    "statement": "∀ {ExternalLabel : Type u_4} {InternalLabel : Type u_5} {r E N M : ℕ} {T : Finset (Fin N)} {U : Finset (Fin M)}\n  (e : ↥T ≃ ↥U) (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T),\n  ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d).pairing =\n    Combinatorics.PairingOn.transport d.pairing (Combinatorics.FiniteIndex.singletonBlockCongr e).symm",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -15179,7 +15179,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairing",
+    "name": "Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv_pairing",
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
     "externalAxioms": [],
     "docString": "Relabelling slots transports the flattened pairing by the induced permutation.",
@@ -15211,7 +15211,53 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n Finset.univ)\n  (e : ↥Finset.univ ≃ ↥Finset.univ) (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  Function.Injective σ →\n    (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e d).pairingInMixedOrder externalTime\n        (σ ∘ fun v => ↑(e.symm ⟨v, ⋯⟩)) =\n      d.pairingInMixedOrder externalTime σ",
+    "statement": "∀ {ExternalLabel : Type u_4} {InternalLabel : Type u_5} {r E N M : ℕ} {T : Finset (Fin N)} {U : Finset (Fin M)}\n  {M_1 : Type u_6} [inst : CommMonoid M_1] (e : ↥T ≃ ↥U)\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T) (w : InternalLabel → M_1),\n  ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d).vertexWeight w = d.vertexWeight w",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv_vertexWeight",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": "Relabeling interaction slots preserves every commutative product of vertex weights.\nThe result does not depend on any fermionic or time-ordering conventions.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.VertexDiagram.EvenBlocks.vertexWeight_eq_prod_componentOrderedDiagram",
+      "SecondQuantization.Fermionic.WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective",
+      "SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.VertexDiagram.EvenBlocks.vertexWeight_eq_prod_componentOrderedDiagram",
+      "SecondQuantization.Fermionic.WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective",
+      "SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n Finset.univ)\n  (e : ↥Finset.univ ≃ ↥Finset.univ) (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  Function.Injective σ →\n    ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d).pairingInMixedOrder externalTime\n        (σ ∘ fun v => ↑(e.symm ⟨v, ⋯⟩)) =\n      d.pairingInMixedOrder externalTime σ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -15258,7 +15304,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n Finset.univ)\n  (e : ↥Finset.univ ≃ ↥Finset.univ) (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e d).pairingInMixedOrder externalTime\n      (σ ∘ fun v => ↑(e.symm ⟨v, ⋯⟩)) =\n    Combinatorics.PairingOn.transport (d.pairingInMixedOrder externalTime σ)\n      (SecondQuantization.Common.mixedPositionSlotCongr e externalTime σ).symm",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E n : ℕ}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E n Finset.univ)\n  (e : ↥Finset.univ ≃ ↥Finset.univ) (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d).pairingInMixedOrder externalTime\n      (σ ∘ fun v => ↑(e.symm ⟨v, ⋯⟩)) =\n    Combinatorics.PairingOn.transport (d.pairingInMixedOrder externalTime σ)\n      (SecondQuantization.Common.mixedPositionSlotCongr e externalTime σ).symm",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -15281,7 +15327,7 @@
     ],
     "dependencies": [
       "Combinatorics.PairingOn.transport_trans",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairing"
+      "Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv_pairing"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -15289,52 +15335,6 @@
       "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_4} {InternalLabel : Type u_5} {r E N M : ℕ} {T : Finset (Fin N)} {U : Finset (Fin M)}\n  {M_1 : Type u_6} [inst : CommMonoid M_1] (e : ↥T ≃ ↥U)\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T) (w : InternalLabel → M_1),\n  (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e d).vertexWeight w = d.vertexWeight w",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_vertexWeight",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
-    "externalAxioms": [],
-    "docString": "Relabeling interaction slots preserves every commutative product of vertex weights.\nThe result does not depend on any fermionic or time-ordering conventions.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.vertexWeight_eq_prod_componentOrderedDiagram",
-      "SecondQuantization.Fermionic.WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective",
-      "SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.vertexWeight_eq_prod_componentOrderedDiagram",
-      "SecondQuantization.Fermionic.WickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective",
-      "SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal"
-    ],
-    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -15437,7 +15437,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_3} {InternalLabel : Type u_4} {r E N : ℕ} (T : Finset (Fin N))\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin N → ℝ),\n  have e := Combinatorics.standardSlotEquiv T;\n  have σT := σ ∘ fun i => ↑((T.orderIsoOfFin ⋯) i);\n  (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e d).pairingInMixedOrder externalTime σT =\n    Combinatorics.PairingOn.transport d.pairing (Equiv.symm (SecondQuantization.Common.legOrderPerm externalTime σT))",
+    "statement": "∀ {ExternalLabel : Type u_3} {InternalLabel : Type u_4} {r E N : ℕ} (T : Finset (Fin N))\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin N → ℝ),\n  have e := Combinatorics.standardSlotEquiv T;\n  have σT := σ ∘ fun i => ↑((T.orderIsoOfFin ⋯) i);\n  ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d).pairingInMixedOrder externalTime σT =\n    Combinatorics.PairingOn.transport d.pairing (Equiv.symm (SecondQuantization.Common.legOrderPerm externalTime σT))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -15462,7 +15462,7 @@
     "dependencies": [
       "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
       "Combinatorics.PairingOn.transport_trans",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairing"
+      "Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv_pairing"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -15560,7 +15560,7 @@
       "SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "dependencies": [
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_vertexWeight"
+      "Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv_vertexWeight"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -74513,7 +74513,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (params : QuantumTheory.Models.MassiveDirac.AheScalingParameters) (broadening : ℝ),\n  (params.finiteBroadeningPair broadening).sxx =\n    QuantumTheory.Transport.dimensionlessSheetConductivity params.e params.hbar\n      ((QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor\n            params.e params.v params.m params.probeEnergy broadening params.disorderStrength params.hbar\n            params.pMax).component\n        0 0)",
+    "statement": "∀ (params : QuantumTheory.Models.MassiveDirac.AheScalingParameters) (broadening : ℝ),\n  (params.finiteBroadeningPair broadening).sxx =\n    (QuantumTheory.Transport.dimensionlessSheetConductivity params.e params.hbar)\n      ((QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor\n            params.e params.v params.m params.probeEnergy broadening params.disorderStrength params.hbar\n            params.pMax).component\n        0 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -74551,7 +74551,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.MassiveDirac.AheScalingParameters) (broadening : ℝ),\n  (params.finiteBroadeningPair broadening).sxy =\n    QuantumTheory.Transport.dimensionlessSheetConductivity params.e params.hbar\n      ((QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor\n            params.e params.v params.m params.probeEnergy broadening params.disorderStrength params.hbar\n            params.pMax).component\n        0 1)",
+    "statement": "∀ (params : QuantumTheory.Models.MassiveDirac.AheScalingParameters) (broadening : ℝ),\n  (params.finiteBroadeningPair broadening).sxy =\n    (QuantumTheory.Transport.dimensionlessSheetConductivity params.e params.hbar)\n      ((QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor\n            params.e params.v params.m params.probeEnergy broadening params.disorderStrength params.hbar\n            params.pMax).component\n        0 1)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -74678,7 +74678,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (params : QuantumTheory.Models.MassiveDirac.AheScalingParameters),\n  Filter.Tendsto (fun disorderStrength => (params.zeroBroadeningPairAtDisorder disorderStrength).sxy)\n    (nhdsWithin 0 (Set.Ioi 0))\n    (nhds\n      (QuantumTheory.Transport.dimensionlessSheetConductivity params.e params.hbar\n        ↑(QuantumTheory.Models.MassiveDirac.nonCrossingHallConductivity params.e params.hbar params.m\n            params.probeEnergy)))",
+    "statement": "∀ (params : QuantumTheory.Models.MassiveDirac.AheScalingParameters),\n  Filter.Tendsto (fun disorderStrength => (params.zeroBroadeningPairAtDisorder disorderStrength).sxy)\n    (nhdsWithin 0 (Set.Ioi 0))\n    (nhds\n      ((QuantumTheory.Transport.dimensionlessSheetConductivity params.e params.hbar)\n        ↑(QuantumTheory.Models.MassiveDirac.nonCrossingHallConductivity params.e params.hbar params.m\n            params.probeEnergy)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -74718,7 +74718,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (params : QuantumTheory.Models.MassiveDirac.AheScalingParameters) (disorderStrength : ℝ),\n  (params.zeroBroadeningPairAtDisorder disorderStrength).sxx =\n    QuantumTheory.Transport.dimensionlessSheetConductivity params.e params.hbar\n      ((QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary\n            params.e params.v params.m params.probeEnergy disorderStrength params.hbar params.pMax).component\n        0 0)",
+    "statement": "∀ (params : QuantumTheory.Models.MassiveDirac.AheScalingParameters) (disorderStrength : ℝ),\n  (params.zeroBroadeningPairAtDisorder disorderStrength).sxx =\n    (QuantumTheory.Transport.dimensionlessSheetConductivity params.e params.hbar)\n      ((QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary\n            params.e params.v params.m params.probeEnergy disorderStrength params.hbar params.pMax).component\n        0 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -74756,7 +74756,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.MassiveDirac.AheScalingParameters) (disorderStrength : ℝ),\n  (params.zeroBroadeningPairAtDisorder disorderStrength).sxy =\n    QuantumTheory.Transport.dimensionlessSheetConductivity params.e params.hbar\n      (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceConductivityZeroBroadeningBoundary\n        params.e params.v params.m params.probeEnergy disorderStrength params.hbar params.pMax)",
+    "statement": "∀ (params : QuantumTheory.Models.MassiveDirac.AheScalingParameters) (disorderStrength : ℝ),\n  (params.zeroBroadeningPairAtDisorder disorderStrength).sxy =\n    (QuantumTheory.Transport.dimensionlessSheetConductivity params.e params.hbar)\n      (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceConductivityZeroBroadeningBoundary\n        params.e params.v params.m params.probeEnergy disorderStrength params.hbar params.pMax)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90781,8 +90781,7 @@
       "QuantumTheory.Models.MassiveDirac.bandProjectorOperator_completeOrthogonalIdempotents",
       "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_isSelfAdjoint",
       "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_mul_bandProjectorOperator",
-      "QuantumTheory.Transport.finiteProjectorBastinTrace_eq_band_sum",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum"
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_bandBlockSum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -100182,7 +100181,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -100194,8 +100193,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.RashbaExchange.projectorBastinTraceIntegrand_eq_band_sum",
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand"
+      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_band_sum"
     ],
     "dependencies": [
       "QuantumTheory.Models.RashbaExchange.bandProjector_completeOrthogonalIdempotents"
@@ -100203,10 +100201,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.projectorBastinTraceIntegrand_eq_band_sum",
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand"
+      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_band_sum"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -101269,7 +101266,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.RashbaExchange.antisymmetricCleanBastinPointResponse_eq_integral_interband_sub",
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand"
+      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_band_sum"
     ],
     "dependencies": [
       "QuantumTheory.Models.RashbaExchange.hamiltonian_isHermitian"
@@ -101278,7 +101275,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.RashbaExchange.antisymmetricCleanBastinPointResponse_eq_integral_interband_sub",
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand"
+      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_band_sum"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -101314,7 +101311,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand"
+      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_band_sum"
     ],
     "dependencies": [
       "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector"
@@ -101322,7 +101319,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand"
+      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_band_sum"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -101699,98 +101696,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (px py probeEnergy broadening : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params.toHamiltonianParameters px py ≠ 0 →\n    QuantumTheory.Models.RashbaExchange.projectorBastinTraceIntegrand params μ ν px py probeEnergy broadening =\n      ∑ source,\n        ∑ target,\n          QuantumTheory.Models.RashbaExchange.bastinBandPairContribution params μ ν source target px py probeEnergy\n            broadening",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.RashbaExchange.projectorBastinTraceIntegrand_eq_band_sum",
-    "module": "LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands",
-    "externalAxioms": [],
-    "docString": "Exact ordered source/target band-pair expansion for arbitrary current directions.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.RashbaExchange.projectorBastinTraceIntegrand_eq_diagonal_add_interband",
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_band_sum"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.RashbaExchange.bandProjectorOperator_completeOrthogonalIdempotents",
-      "QuantumTheory.Transport.finiteProjectorBastinTrace_eq_band_sum"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.projectorBastinTraceIntegrand_eq_diagonal_add_interband",
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_band_sum"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (px py probeEnergy broadening : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params.toHamiltonianParameters px py ≠ 0 →\n    QuantumTheory.Models.RashbaExchange.projectorBastinTraceIntegrand params μ ν px py probeEnergy broadening =\n      QuantumTheory.Models.RashbaExchange.diagonalBastinTraceContribution params μ ν px py probeEnergy broadening +\n        QuantumTheory.Models.RashbaExchange.interbandBastinTraceContribution params μ ν px py probeEnergy broadening",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.RashbaExchange.projectorBastinTraceIntegrand_eq_diagonal_add_interband",
-    "module": "LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands",
-    "externalAxioms": [],
-    "docString": "Exact finite-broadening diagonal/interband split of the projector trace.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_diagonal_add_interband"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.RashbaExchange.projectorBastinTraceIntegrand_eq_band_sum",
-      "QuantumTheory.TwoBand.sum_band_pair_eq_diagonal_add_opposite"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_diagonal_add_interband"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
     "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (hhbar : 0 < params.hbar) (spinScale : ℝ)\n  (n : QuantumTheory.SpinHalf.SpinSpace) (measured source : Fin 2) (px py : ℝ)\n  (expectation : NormalizedFunctional (EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))) (t s : ℝ),\n  (QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel params spinScale n measured source px\n          py).retardedKernel\n      (QuantumTheory.LinearResponse.freePropagatorGroup\n        (QuantumTheory.Models.RashbaExchange.rashbaPointFreeSystem params px py hhbar))\n      params.hbar expectation t s =\n    ↑((if measured = 0 then px else py) / params.effectiveMass) *\n      QuantumTheory.LinearResponse.retardedSusceptibility\n        (QuantumTheory.LinearResponse.freePropagatorGroup\n          (QuantumTheory.Models.RashbaExchange.rashbaPointFreeSystem params px py hhbar))\n        params.hbar expectation (Matrix.toEuclideanCLM ((QuantumTheory.SpinHalf.spinMatrix spinScale) n))\n        (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params source px py) t s",
     "standardAxioms": [
@@ -101941,19 +101846,23 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.RashbaExchange.antisymmetricCleanBastinPointResponse_eq_integral_interband_sub",
-      "QuantumTheory.Models.RashbaExchange.cleanBastinPointResponse_eq_integral_band_sum"
+      "QuantumTheory.Models.RashbaExchange.cleanBastinPointResponse_eq_integral_band_sum",
+      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_diagonal_add_interband"
     ],
     "dependencies": [
-      "QuantumTheory.Models.RashbaExchange.projectorBastinTraceIntegrand_eq_band_sum",
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand"
+      "QuantumTheory.Models.RashbaExchange.bandProjectorOperator_completeOrthogonalIdempotents",
+      "QuantumTheory.Models.RashbaExchange.hamiltonianOperator_isSelfAdjoint",
+      "QuantumTheory.Models.RashbaExchange.hamiltonianOperator_mul_bandProjectorOperator",
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_bandBlockSum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.RashbaExchange.antisymmetricCleanBastinPointResponse_eq_integral_interband_sub",
-      "QuantumTheory.Models.RashbaExchange.cleanBastinPointResponse_eq_integral_band_sum"
+      "QuantumTheory.Models.RashbaExchange.cleanBastinPointResponse_eq_integral_band_sum",
+      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_diagonal_add_interband"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -101990,8 +101899,8 @@
       "QuantumTheory.Models.RashbaExchange.cleanBastinPointResponse_eq_integral_diagonal_add_interband"
     ],
     "dependencies": [
-      "QuantumTheory.Models.RashbaExchange.projectorBastinTraceIntegrand_eq_diagonal_add_interband",
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand"
+      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_band_sum",
+      "QuantumTheory.TwoBand.sum_band_pair_eq_diagonal_add_opposite"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -101999,55 +101908,6 @@
       "QuantumTheory.Models.RashbaExchange.cleanBastinPointResponse_eq_integral_diagonal_add_interband"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (px py probeEnergy broadening : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params.toHamiltonianParameters px py ≠ 0 →\n    QuantumTheory.Transport.regularizedBastinTraceIntegrand\n        (QuantumTheory.Models.RashbaExchange.hamiltonianOperator params.toHamiltonianParameters px py)\n        (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params μ px py)\n        (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params ν px py) probeEnergy broadening =\n      QuantumTheory.Models.RashbaExchange.projectorBastinTraceIntegrand params μ ν px py probeEnergy broadening",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand",
-    "module": "LeanCondensedMatter.Models.RashbaExchange.Bastin.Berry",
-    "externalAxioms": [],
-    "docString": "Away from the band degeneracy, the generic Bastin trace is exactly the\nprojector-expanded Rashba-exchange expression, including the totalized value at zero broadening.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_band_sum",
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_diagonal_add_interband"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.RashbaExchange.bandProjectorOperator_completeOrthogonalIdempotents",
-      "QuantumTheory.Models.RashbaExchange.hamiltonianOperator_isSelfAdjoint",
-      "QuantumTheory.Models.RashbaExchange.hamiltonianOperator_mul_bandProjectorOperator",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_band_sum",
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_diagonal_add_interband"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -112549,7 +112409,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -112561,9 +112421,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.regularizedBastinTraceIntegrand_eq_band_sum",
-      "QuantumTheory.Models.RashbaExchange.projectorBastinTraceIntegrand_eq_band_sum",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum"
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_bandBlockSum"
     ],
     "dependencies": [
       "Algebra.sum_smul_sq_of_orthogonalIdempotents",
@@ -112572,11 +112430,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.regularizedBastinTraceIntegrand_eq_band_sum",
-      "QuantumTheory.Models.RashbaExchange.projectorBastinTraceIntegrand_eq_band_sum",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum"
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_bandBlockSum"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -115585,7 +115441,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : Fintype ι] [inst_2 : InnerProductSpace ℂ H]\n  [inst_3 : FiniteDimensional ℂ H] [inst_4 : CompleteSpace H] (hamiltonian : H →L[ℂ] H),\n  IsSelfAdjoint hamiltonian →\n    ∀ (P : ι → H →L[ℂ] H) (eigenvalue : ι → ℝ),\n      ∑ i, P i = 1 →\n        (∀ (i : ι), hamiltonian * P i = ↑(eigenvalue i) • P i) →\n          ∀ (J K : H →L[ℂ] H) (probeEnergy broadening : ℝ),\n            QuantumTheory.Transport.regularizedBastinTraceIntegrand hamiltonian J K probeEnergy broadening =\n              have r :=\n                QuantumTheory.Transport.spectralProjectorResolvent\n                  (QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.retarded probeEnergy\n                    broadening)\n                  P eigenvalue;\n              have a :=\n                QuantumTheory.Transport.spectralProjectorResolvent\n                  (QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.advanced probeEnergy\n                    broadening)\n                  P eigenvalue;\n              ContinuousLinearMap.finiteDimensionalOperatorTrace\n                (QuantumTheory.Transport.bastinOperatorKernelFromPropagators J K r a)",
+    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : Fintype ι] [inst_2 : InnerProductSpace ℂ H]\n  [inst_3 : FiniteDimensional ℂ H] [inst_4 : CompleteSpace H] (hamiltonian : H →L[ℂ] H),\n  IsSelfAdjoint hamiltonian →\n    ∀ (P : ι → H →L[ℂ] H) (eigenvalue : ι → ℝ),\n      CompleteOrthogonalIdempotents P →\n        (∀ (i : ι), hamiltonian * P i = ↑(eigenvalue i) • P i) →\n          ∀ (J K : H →L[ℂ] H) (energy width : ℝ),\n            QuantumTheory.Transport.regularizedBastinTraceIntegrand hamiltonian J K energy width =\n              have c := fun side i =>\n                QuantumTheory.Transport.scalarResolventCoefficient\n                  (QuantumTheory.Transport.spectralParameter side energy width) (eigenvalue i);\n              have F := fun i j A B =>\n                Algebra.projectorBlockTrace (⇑ContinuousLinearMap.finiteDimensionalOperatorTrace) (P i) A (P j) B;\n              ∑ s,\n                ∑ t,\n                  (c QuantumTheory.Transport.SpectralSide.retarded s ^ 2 *\n                        (c QuantumTheory.Transport.SpectralSide.retarded t -\n                          c QuantumTheory.Transport.SpectralSide.advanced t) *\n                      F t s J K -\n                    c QuantumTheory.Transport.SpectralSide.advanced s ^ 2 *\n                        (c QuantumTheory.Transport.SpectralSide.retarded t -\n                          c QuantumTheory.Transport.SpectralSide.advanced t) *\n                      F t s K J)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -115597,6 +115453,55 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
+    "name": "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_bandBlockSum",
+    "module": "LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin",
+    "externalAxioms": [],
+    "docString": "Ordered band-block expansion of the ordinary trace for a finite spectral resolution.\nThe retarded square multiplies the forward block, the advanced square the reversed block,\nas in [Bonbien–Manchon, Eq. (5)](https://arxiv.org/pdf/2005.04678#page=2). At literal\nzero width their common difference vanishes; no energy-integral limit is taken.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.regularizedBastinTraceIntegrand_eq_band_sum",
+      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_band_sum",
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum"
+    ],
+    "dependencies": [
+      "QuantumTheory.Transport.finiteProjectorBastinTrace_eq_band_sum",
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.regularizedBastinTraceIntegrand_eq_band_sum",
+      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_band_sum",
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : Fintype ι] [inst_2 : InnerProductSpace ℂ H]\n  [inst_3 : FiniteDimensional ℂ H] [inst_4 : CompleteSpace H] (hamiltonian : H →L[ℂ] H),\n  IsSelfAdjoint hamiltonian →\n    ∀ (P : ι → H →L[ℂ] H) (eigenvalue : ι → ℝ),\n      ∑ i, P i = 1 →\n        (∀ (i : ι), hamiltonian * P i = ↑(eigenvalue i) • P i) →\n          ∀ (J K : H →L[ℂ] H) (probeEnergy broadening : ℝ),\n            QuantumTheory.Transport.regularizedBastinTraceIntegrand hamiltonian J K probeEnergy broadening =\n              have r :=\n                QuantumTheory.Transport.spectralProjectorResolvent\n                  (QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.retarded probeEnergy\n                    broadening)\n                  P eigenvalue;\n              have a :=\n                QuantumTheory.Transport.spectralProjectorResolvent\n                  (QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.advanced probeEnergy\n                    broadening)\n                  P eigenvalue;\n              ContinuousLinearMap.finiteDimensionalOperatorTrace\n                (QuantumTheory.Transport.bastinOperatorKernelFromPropagators J K r a)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
     "name": "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum",
     "module": "LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin",
     "externalAxioms": [],
@@ -115604,9 +115509,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.regularizedBastinTraceIntegrand_eq_band_sum",
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum"
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_bandBlockSum"
     ],
     "dependencies": [
       "QuantumTheory.Transport.SpectralSide.regulator_ne_zero",
@@ -115617,11 +115520,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.regularizedBastinTraceIntegrand_eq_band_sum",
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum"
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_bandBlockSum"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -115660,8 +115561,7 @@
     ],
     "dependencies": [
       "ContinuousLinearMap.projectorBlockTrace_rankOne_self",
-      "QuantumTheory.Transport.finiteProjectorBastinTrace_eq_band_sum",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum"
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_bandBlockSum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -116208,44 +116108,6 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteHallComparison.0.QuantumTheory.Models.MassiveDirac.zeroTemperatureBastin_hall_eq_RA_add_cutoff_sea"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {γ referenceEnergy : ℝ},\n  0 < referenceEnergy → (0 < QuantumTheory.Transport.relativeScatteringWidth γ referenceEnergy ↔ 0 < γ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.relativeScatteringWidth_pos_iff",
-    "module": "LeanCondensedMatter.Transport.Core.ConductivityScaling",
-    "externalAxioms": [],
-    "docString": "A positive reference energy preserves the sign test for the scattering width.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -119986,7 +119848,7 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.regularizedBastinTraceIntegrand_eq_diagonal_add_interband",
       "QuantumTheory.Models.RashbaExchange.antisymmetricBastinBandPairSum_eq_interband",
-      "QuantumTheory.Models.RashbaExchange.projectorBastinTraceIntegrand_eq_diagonal_add_interband"
+      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_diagonal_add_interband"
     ],
     "dependencies": [
       "QuantumTheory.TwoBand.sum_band_eq_add_oppositeBand"
@@ -119996,7 +119858,7 @@
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.regularizedBastinTraceIntegrand_eq_diagonal_add_interband",
       "QuantumTheory.Models.RashbaExchange.antisymmetricBastinBandPairSum_eq_interband",
-      "QuantumTheory.Models.RashbaExchange.projectorBastinTraceIntegrand_eq_diagonal_add_interband"
+      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_diagonal_add_interband"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -149319,7 +149181,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.AlgebraicFock.create_apply",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Creation",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Exterior",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -149363,7 +149225,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.AlgebraicFock.create_comp_add_swap",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Creation",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Exterior",
     "externalAxioms": [],
     "docString": "Two smeared creation operators satisfy the creation-creation CAR.",
     "directWrapperTargetModule": null,
@@ -149409,7 +149271,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.AlgebraicFock.create_comp_self",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Creation",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Exterior",
     "externalAxioms": [],
     "docString": "Creating twice in the same one-particle state gives zero.",
     "directWrapperTargetModule": null,
@@ -150850,7 +150712,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.AlgebraicFock.map_create_apply",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Creation",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Exterior",
     "externalAxioms": [],
     "docString": "Exterior transport intertwines creation for any one-particle linear map.",
     "directWrapperTargetModule": null,
@@ -151666,44 +151528,6 @@
     "dependencies": [
       "SecondQuantization.Fermionic.AlgebraicFock.dGamma_lie"
     ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (𝓗₁ : Type u_1) [inst : AddCommGroup 𝓗₁] [inst_1 : _root_.Module ℂ 𝓗₁],\n  SecondQuantization.Fermionic.AlgebraicFock.vacuum 𝓗₁ ≠ 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.AlgebraicFock.vacuum_ne_zero",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Basic",
-    "externalAxioms": [],
-    "docString": "The vacuum is nonzero.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -157066,7 +156890,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ}\n  (d : SecondQuantization.Fermionic.WickDiagram Mode r E n) (e : ↥Finset.univ ≃ ↥Finset.univ) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (externalTime : Fin (2 * E) → ℝ)\n      (order : Equiv.Perm (Fin n)),\n      d.orderedDysonAmplitude ε β g externalTime order =\n        SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n          (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e d) ε β g externalTime\n          (Equiv.trans order (SecondQuantization.Common.interactionSlotPerm e))",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ}\n  (d : SecondQuantization.Fermionic.WickDiagram Mode r E n) (e : ↥Finset.univ ≃ ↥Finset.univ) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (externalTime : Fin (2 * E) → ℝ)\n      (order : Equiv.Perm (Fin n)),\n      d.orderedDysonAmplitude ε β g externalTime order =\n        SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n          ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d) ε β g externalTime\n          (Equiv.trans order (SecondQuantization.Common.interactionSlotPerm e))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -157164,7 +156988,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ}\n  (d : SecondQuantization.Fermionic.WickDiagram Mode r E n) (e : ↥Finset.univ ≃ ↥Finset.univ) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  Function.Injective σ →\n    SecondQuantization.Fermionic.WickDiagram.fixedTimeAmplitude (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e d) ε\n        β g externalTime (σ ∘ fun v => ↑(e.symm ⟨v, ⋯⟩)) =\n      d.fixedTimeAmplitude ε β g externalTime σ",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ}\n  (d : SecondQuantization.Fermionic.WickDiagram Mode r E n) (e : ↥Finset.univ ≃ ↥Finset.univ) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  Function.Injective σ →\n    SecondQuantization.Fermionic.WickDiagram.fixedTimeAmplitude\n        ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d) ε β g externalTime\n        (σ ∘ fun v => ↑(e.symm ⟨v, ⋯⟩)) =\n      d.fixedTimeAmplitude ε β g externalTime σ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -157186,8 +157010,8 @@
       "SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude_slotCongr"
     ],
     "dependencies": [
+      "Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv_vertexWeight",
       "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_vertexWeight",
       "SecondQuantization.Common.timeOrderedFields_perm_slots"
     ],
     "crossModuleDirectWrapper": false,
@@ -157722,7 +157546,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {r : ℕ} {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) {E n m k : ℕ} (T : Finset (Fin n))\n  (hm : T.card = m) (hk : (Finset.univ \\ T).card = k)\n  (ext :\n    Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode r) E n T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin (2 * r)) (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin hk).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin hk) i);\n  have fT := fun i => ↑((T.orderIsoOfFin hm) i);\n  have e := Combinatorics.standardSlotEquivOfCardEq T hm;\n  have d := Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum ⋯ ext vac;\n  have dVac :=\n    SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum ((Combinatorics.VertexDiagram.orderedDataEquiv order) vac);\n  d.dysonFixedTimeAmplitude ε β g externalTime σ =\n    SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude\n        (Combinatorics.VertexDiagram.EvenBlocks.slotCongr e ext) ε β g externalTime (σ ∘ fT) *\n      dVac.dysonFixedTimeAmplitude ε β g Fin.elim0 (σ ∘ f)",
+    "statement": "∀ {r : ℕ} {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) {E n m k : ℕ} (T : Finset (Fin n))\n  (hm : T.card = m) (hk : (Finset.univ \\ T).card = k)\n  (ext :\n    Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode r) E n T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin (2 * r)) (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin hk).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin hk) i);\n  have fT := fun i => ↑((T.orderIsoOfFin hm) i);\n  have e := Combinatorics.standardSlotEquivOfCardEq T hm;\n  have d := Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum ⋯ ext vac;\n  have dVac :=\n    SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum ((Combinatorics.VertexDiagram.orderedDataEquiv order) vac);\n  d.dysonFixedTimeAmplitude ε β g externalTime σ =\n    SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude\n        ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) ext) ε β g externalTime (σ ∘ fT) *\n      dVac.dysonFixedTimeAmplitude ε β g Fin.elim0 (σ ∘ f)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -157745,7 +157569,7 @@
     ],
     "dependencies": [
       "Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexWeight",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_vertexWeight",
+      "Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv_vertexWeight",
       "Combinatorics.VertexDiagram.vertexWeight_eq_prod_vertexLabel_order",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.assembleExternalVacuum_mixedPairingEvaluation_eq_mul",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedVacuum_vertexWeight",
@@ -167248,7 +167072,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K n : ℕ} {D : Type u_2} [inst_2 : Fintype D]\n  (diagram : D → SecondQuantization.Fermionic.WickDiagram Mode r K n) (relabel : ↥Finset.univ ≃ ↥Finset.univ → D ≃ D),\n  (∀ (e : ↥Finset.univ ≃ ↥Finset.univ) (d : D),\n      diagram ((relabel e) d) = Combinatorics.VertexDiagram.EvenBlocks.slotCongr e (diagram d)) →\n    ∀ (ε : Mode → ℝ) (β : ℝ),\n      0 ≤ β →\n        ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n          (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n          (∑ d,\n              if Combinatorics.VertexDiagram.EvenBlocks.externalLabel (diagram d) = labels then\n                ∑ order, (diagram d).orderedDysonAmplitude ε β g times order\n              else 0) =\n            ↑n.factorial *\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel (diagram d) = labels then\n                  (diagram d).dysonAmplitude ε β g times\n                else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K n : ℕ} {D : Type u_2} [inst_2 : Fintype D]\n  (diagram : D → SecondQuantization.Fermionic.WickDiagram Mode r K n) (relabel : ↥Finset.univ ≃ ↥Finset.univ → D ≃ D),\n  (∀ (e : ↥Finset.univ ≃ ↥Finset.univ) (d : D),\n      diagram ((relabel e) d) = (Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) (diagram d)) →\n    ∀ (ε : Mode → ℝ) (β : ℝ),\n      0 ≤ β →\n        ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n          (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n          (∑ d,\n              if Combinatorics.VertexDiagram.EvenBlocks.externalLabel (diagram d) = labels then\n                ∑ order, (diagram d).orderedDysonAmplitude ε β g times order\n              else 0) =\n            ↑n.factorial *\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel (diagram d) = labels then\n                  (diagram d).dysonAmplitude ε β g times\n                else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167271,7 +167095,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul"
     ],
     "dependencies": [
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_externalLabel",
+      "Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv_externalLabel",
       "SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude_slotCongr"
     ],
     "crossModuleDirectWrapper": false,
@@ -168440,15 +168264,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {V : Type u_2} {ι : Type u_3} [inst : Fintype ι] [inst_1 : DecidableEq ι] {W : Type u_4} {H : SimpleGraph W}\n  {G : SimpleGraph V} {f : ι → V} {g : ι → W} (φ : G ≃g H),\n  (∀ (a : ι), φ (f a) = g a) → H.componentPartitionAlong g = G.componentPartitionAlong f",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -168459,15 +168283,19 @@
     "docString": "Transport the partition through a graph isomorphism commuting with the marking.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul"
+    ],
     "dependencies": [
       "Finpartition.eq_of_part_eq_on",
       "SimpleGraph.mem_componentPartitionAlong_part"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -174501,7 +174329,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) (S : Finset (Fin N)) (G : SimpleGraph (Fin (2 * E) ⊕ ↥S)),\n  G.componentPartition =\n      Finpartition.fibers (Combinatorics.externalBlockOwner π (Combinatorics.ComponentAssembly.interactionOwner σ S)) ↔\n    ∀ (a b : Fin (2 * E) ⊕ ↥S),\n      G.Reachable a b ↔\n        ((Combinatorics.ComponentAssembly.vertexEquiv✝ π heven σ S) a).fst =\n          ((Combinatorics.ComponentAssembly.vertexEquiv✝ π heven σ S) b).fst",
+    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) (S : Finset (Fin N)) (G : SimpleGraph (Fin (2 * E) ⊕ ↥S)),\n  G.componentPartition = Finpartition.fibers (Combinatorics.externalBlockOwner π fun v => (σ.slotEquiv.symm ↑v).fst) ↔\n    ∀ (a b : Fin (2 * E) ⊕ ↥S),\n      G.Reachable a b ↔\n        ((Combinatorics.ComponentAssembly.vertexEquiv✝ π heven σ S) a).fst =\n          ((Combinatorics.ComponentAssembly.vertexEquiv✝ π heven σ S) b).fst",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -174546,7 +174374,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size N)\n  (S : Finset (Fin N)) (G : SimpleGraph (Fin (2 * E) ⊕ ↥S)),\n  G.componentPartition =\n      Finpartition.fibers (Combinatorics.externalBlockOwner π (Combinatorics.ComponentAssembly.interactionOwner σ S)) →\n    ∀ (C : ↥G.componentPartition.parts) (B : ↥π.parts),\n      (↑C).toLeft = ↑B →\n        ∀ (v : Fin (2 * E) ⊕ ↥S),\n          v ∈ ↑C ↔ Combinatorics.externalBlockOwner π (Combinatorics.ComponentAssembly.interactionOwner σ S) v = B",
+    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size N)\n  (S : Finset (Fin N)) (G : SimpleGraph (Fin (2 * E) ⊕ ↥S)),\n  G.componentPartition = Finpartition.fibers (Combinatorics.externalBlockOwner π fun v => (σ.slotEquiv.symm ↑v).fst) →\n    ∀ (C : ↥G.componentPartition.parts) (B : ↥π.parts),\n      (↑C).toLeft = ↑B →\n        ∀ (v : Fin (2 * E) ⊕ ↥S), v ∈ ↑C ↔ Combinatorics.externalBlockOwner π (fun v => (σ.slotEquiv.symm ↑v).fst) v = B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -174592,7 +174420,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) (S : Finset (Fin N)) (v : Fin (2 * E) ⊕ ↥S),\n  ((Combinatorics.ComponentAssembly.vertexEquiv✝ π heven σ S) v).fst =\n    Combinatorics.externalBlockOwner π (Combinatorics.ComponentAssembly.interactionOwner σ S) v",
+    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) (S : Finset (Fin N)) (v : Fin (2 * E) ⊕ ↥S),\n  ((Combinatorics.ComponentAssembly.vertexEquiv✝ π heven σ S) v).fst =\n    Combinatorics.externalBlockOwner π (fun v => (σ.slotEquiv.symm ↑v).fst) v",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -194621,7 +194449,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n        (SecondQuantization.Common.NumberConservingVertexLabel Mode r) ((↑B).card / 2) n\n        (Combinatorics.ComponentAssembly.interactionBlock σ Finset.univ B)),\n  (∀ (B : ↥π.parts), (Combinatorics.VertexDiagram.Data.vertexGraph (F B)).Preconnected) →\n    ∀ (ε : Mode → ℝ) (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (externalTime : Fin (2 * E) → ℝ),\n      have d := Combinatorics.ComponentAssembly.assembleDiagram π heven σ Finset.univ F;\n      ∑ order, d.orderedDysonAmplitude ε β g externalTime order =\n        SecondQuantization.Fermionic.externalPartitionSourceSign π *\n          ∏ B,\n            ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                (Combinatorics.VertexDiagram.EvenBlocks.slotCongr\n                  (Combinatorics.standardSlotEquiv (Combinatorics.ComponentAssembly.interactionBlock σ Finset.univ B))\n                  (F B))\n                ε β g (Finset.restrictEvenOrder externalTime ↑B ⋯) order",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n        (SecondQuantization.Common.NumberConservingVertexLabel Mode r) ((↑B).card / 2) n\n        (Combinatorics.ComponentAssembly.interactionBlock σ Finset.univ B)),\n  (∀ (B : ↥π.parts), (Combinatorics.VertexDiagram.Data.vertexGraph (F B)).Preconnected) →\n    ∀ (ε : Mode → ℝ) (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (externalTime : Fin (2 * E) → ℝ),\n      have d := Combinatorics.ComponentAssembly.assembleDiagram π heven σ Finset.univ F;\n      ∑ order, d.orderedDysonAmplitude ε β g externalTime order =\n        SecondQuantization.Fermionic.externalPartitionSourceSign π *\n          ∏ B,\n            ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv\n                    (Combinatorics.standardSlotEquiv\n                      (Combinatorics.ComponentAssembly.interactionBlock σ Finset.univ B)))\n                  (F B))\n                ε β g (Finset.restrictEvenOrder externalTime ↑B ⋯) order",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -194679,7 +194507,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (times : Fin (2 * E) → ℝ),\n      (∑ τ,\n          SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∑ F,\n              ∏ B,\n                if (↑(F B)).externalLabel = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  ∑ order,\n                    SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                      (Combinatorics.VertexDiagram.EvenBlocks.slotCongr\n                        (Combinatorics.standardSlotEquiv\n                          (Combinatorics.ComponentAssembly.interactionBlock τ Finset.univ B))\n                        ↑(F B))\n                      ε β g (Finset.restrictEvenOrder times ↑B ⋯) order\n                else 0) =\n        ↑n.factorial *\n          (SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∏ B,\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (times : Fin (2 * E) → ℝ),\n      (∑ τ,\n          SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∑ F,\n              ∏ B,\n                if (↑(F B)).externalLabel = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  ∑ order,\n                    SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                      ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv\n                          (Combinatorics.standardSlotEquiv\n                            (Combinatorics.ComponentAssembly.interactionBlock τ Finset.univ B)))\n                        ↑(F B))\n                      ε β g (Finset.restrictEvenOrder times ↑B ⋯) order\n                else 0) =\n        ↑n.factorial *\n          (SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∏ B,\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -194841,6 +194669,7 @@
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr",
+      "SimpleGraph.Iso.componentPartitionAlong_eq",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_vacuumFreeFixedWickDiagram_partition"
     ],
     "crossModuleDirectWrapper": false,
@@ -194863,7 +194692,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r p q n : ℕ} {S T : Finset (Fin n)}\n  (d₁ :\n    Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode r) p n S)\n  (d₂ :\n    Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode r) q n T)\n  (t₁ : Fin (2 * p) → ℝ) (t₂ : Fin (2 * q) → ℝ) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (hp : p = q) (hST : S = T),\n  (∀ (i : Fin (2 * q)), d₁.externalLabel ((finCongr ⋯).symm i) = d₂.externalLabel i) →\n    (∀ (v : ↥T), d₁.vertexLabel ⟨↑v, ⋯⟩ = d₂.vertexLabel v) →\n      Combinatorics.PairingOn.transport d₁.pairing (finCongr ⋯).symm = d₂.pairing →\n        (∀ (i : Fin (2 * q)), t₁ ((finCongr ⋯).symm i) = t₂ i) →\n          ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                (Combinatorics.VertexDiagram.EvenBlocks.slotCongr (Combinatorics.standardSlotEquiv S) d₁) ε β g t₁\n                order =\n            ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                (Combinatorics.VertexDiagram.EvenBlocks.slotCongr (Combinatorics.standardSlotEquiv T) d₂) ε β g t₂ order",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r p q n : ℕ} {S T : Finset (Fin n)}\n  (d₁ :\n    Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode r) p n S)\n  (d₂ :\n    Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode r) q n T)\n  (t₁ : Fin (2 * p) → ℝ) (t₂ : Fin (2 * q) → ℝ) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (hp : p = q) (hST : S = T),\n  (∀ (i : Fin (2 * q)), d₁.externalLabel ((finCongr ⋯).symm i) = d₂.externalLabel i) →\n    (∀ (v : ↥T), d₁.vertexLabel ⟨↑v, ⋯⟩ = d₂.vertexLabel v) →\n      Combinatorics.PairingOn.transport d₁.pairing (finCongr ⋯).symm = d₂.pairing →\n        (∀ (i : Fin (2 * q)), t₁ ((finCongr ⋯).symm i) = t₂ i) →\n          ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv (Combinatorics.standardSlotEquiv S)) d₁) ε β g\n                t₁ order =\n            ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv (Combinatorics.standardSlotEquiv T)) d₂) ε β g\n                t₂ order",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -195093,7 +194922,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {r : ℕ} {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ) {E n : ℕ}\n  (T : Finset (Fin n))\n  (ext :\n    Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode r) E n T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin (2 * r)) (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have fT := fun i => ↑((T.orderIsoOfFin ⋯) i);\n  have d := Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum ⋯ ext vac;\n  have dVac :=\n    SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum ((Combinatorics.VertexDiagram.orderedDataEquiv order) vac);\n  d.mixedPairingValue ε β externalTime σ =\n    SecondQuantization.Fermionic.WickDiagram.mixedPairingValue\n        (Combinatorics.VertexDiagram.EvenBlocks.slotCongr (Combinatorics.standardSlotEquiv T) ext) ε β externalTime\n        (σ ∘ fT) *\n      dVac.mixedPairingValue ε β Fin.elim0 (σ ∘ f)",
+    "statement": "∀ {r : ℕ} {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ) {E n : ℕ}\n  (T : Finset (Fin n))\n  (ext :\n    Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.NumberConservingVertexLabel Mode r) E n T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin (2 * r)) (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have fT := fun i => ↑((T.orderIsoOfFin ⋯) i);\n  have d := Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum ⋯ ext vac;\n  have dVac :=\n    SecondQuantization.Fermionic.WickDiagram.ofOrderedVacuum ((Combinatorics.VertexDiagram.orderedDataEquiv order) vac);\n  d.mixedPairingValue ε β externalTime σ =\n    SecondQuantization.Fermionic.WickDiagram.mixedPairingValue\n        ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv (Combinatorics.standardSlotEquiv T)) ext) ε β\n        externalTime (σ ∘ fT) *\n      dVac.mixedPairingValue ε β Fin.elim0 (σ ∘ f)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
