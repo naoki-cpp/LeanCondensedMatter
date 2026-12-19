@@ -10,7 +10,8 @@ set_option linter.style.header false
 
 At unit radius, a direction defines the longitudinal numerator `nnᵀ`
 and the complementary transverse matrix. These are projectors on the
-sphere. The entrywise angular averages separate antisymmetric dipoles
+sphere, as in [Manchon et al., Eq. (4)](https://arxiv.org/pdf/2512.06355v1#page=2).
+The entrywise angular averages separate antisymmetric dipoles
 from symmetric traceless quadrupoles, without a radial or kinetic limit.
 -/
 
@@ -31,7 +32,9 @@ theorem sphericalAverage_longitudinal_mul_mul_longitudinal
     simp only [Fintype.sum_prod_type, Matrix.mul_apply, Matrix.vecMulVec_apply, Fin.sum_univ_three]
     ring
   simp_rw [hpoint]
-  rw [sphericalAverage_sum_fourth]
+  rw [sphericalAverage_sum_mul]
+  rotate_left
+  · intro l; fun_prop
   simp only [sphericalAverage_fourthMoment, Fintype.sum_prod_type, one_pow]
   fin_cases i <;> fin_cases j <;> norm_num [Matrix.trace, Fin.sum_univ_three] <;> ring
 
@@ -56,7 +59,9 @@ theorem sphericalAverage_transverse_mul_mul_longitudinal
       dotProduct, Fin.sum_univ_three]
     ring
   simp_rw [hpoint]
-  rw [sphericalAverage_sum_fourth]
+  rw [sphericalAverage_sum_mul]
+  rotate_left
+  · intro l; fun_prop
   simp only [sphericalAverage_fourthMoment, Fintype.sum_sum_type, Fintype.sum_prod_type, w, W, a, b, c,
     Sum.elim_inl, Sum.elim_inr, one_pow]
   fin_cases i <;> fin_cases j <;> norm_num [Matrix.trace, Fin.sum_univ_three] <;> ring
