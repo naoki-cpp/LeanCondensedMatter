@@ -34,8 +34,9 @@ variable {Mode : Type*} [LinearOrder Mode]
 
 namespace CompletedThermalLadder
 
-local notation "operator" =>
-  (fun C : Common.FieldLabel Mode => C.ladderOperator completedCreate completedAnnihilate)
+private abbrev operator (C : Common.FieldLabel Mode) :
+    CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode :=
+  Common.FieldLabel.ladderOperator C completedCreate completedAnnihilate
 
 /-- Uniform completed free-Gibbs intertwining for a creation or annihilation operator.
 Compare Dereziński, §5.7, Theorem 18(1,3), with the Gibbs multiplier on each mode.
@@ -82,7 +83,7 @@ theorem completedAnticomm_operator_operator
       Common.FieldLabel.exchangeValue .fermion C D •
         ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := by
   cases C <;> cases D <;>
-    simp only [Common.FieldLabel.ladderOperator, completedAnticomm_create_create,
+    simp only [operator, Common.FieldLabel.ladderOperator, completedAnticomm_create_create,
       completedAnticomm_create_annihilate, completedAnticomm_annihilate_create,
       completedAnticomm_annihilate_annihilate, Common.FieldLabel.exchangeValue,
       Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, neg_neg,
