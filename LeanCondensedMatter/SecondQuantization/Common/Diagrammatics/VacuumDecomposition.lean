@@ -292,13 +292,12 @@ noncomputable def _root_.Combinatorics.VertexDiagram.EvenBlocks.externalSupportF
   change HasNoVacuumComponent p.1.vertexGraph ↔
     (VertexDiagram.EvenBlocks.assembleExternalVacuum h p.1 p.2).vertexGraph.reachableSupport
       Sum.inl Sum.inr = T
-  classical
   rw [VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum,
-    hasNoVacuumComponent_iff_reachable_internal, SimpleGraph.reachableSupport, Finset.filter_eq_self]
-  exact ⟨fun h v hv => ⟨hv, h ⟨v, hv⟩⟩,
-    fun h v => by
-      obtain ⟨_, he⟩ := h v.1 v.2
-      exact he⟩
+    hasNoVacuumComponent_iff_reachable_internal]
+  constructor
+  · exact fun h => (p.1.vertexGraph.reachableSupport_subset Sum.inl Sum.inr).antisymm fun v hv =>
+      (p.1.vertexGraph.mem_reachableSupport Sum.inl Sum.inr ⟨v, hv⟩).2 (h ⟨v, hv⟩)
+  · exact fun h v => (p.1.vertexGraph.mem_reachableSupport Sum.inl Sum.inr v).1 (h.symm ▸ v.2)
 
 /-! ## Finite sums over support fibers -/
 
