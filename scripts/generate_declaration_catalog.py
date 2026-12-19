@@ -146,29 +146,39 @@ EXPLORER_FIELDS = (
 )
 
 
-def write_statement_shards(declarations, destination):
-    """Store the original Lean types separately from structured presentations."""
-    directory = destination / "declaration-statements"
+def shard_writer(destination, folder):
+    """Store a deterministic JSON payload and return its path relative to the export root."""
+    directory = destination / folder
     directory.mkdir(parents=True, exist_ok=True)
-    statements = {}
-    for row in declarations:
-        statements.setdefault(row["module"], {})[row["name"]] = row["statement"]
-    modules = {}
-    for module, rows in sorted(statements.items()):
-        payload = compact_json(dict(sorted(rows.items())))
+
+    def write(value):
+        payload = compact_json(value)
         filename = sha256(payload).hexdigest() + ".json"
         (directory / filename).write_bytes(payload)
-        modules[module] = "declaration-statements/" + filename
-    return modules
+        return folder + "/" + filename
+
+    return write
+
+
+def write_module_shards(declarations, destination, folder, field, *, optional=False):
+    groups = {}
+    for row in declarations:
+        value = row.get(field) if optional else row[field]
+        if not optional or value is not None:
+            groups.setdefault(row["module"], {})[row["name"]] = value
+    write = shard_writer(destination, folder)
+    return {module: write(dict(sorted(rows.items()))) for module, rows in sorted(groups.items())}
+
+
+def module_region(module):
+    return ".".join(module.split(".")[:2])
 
 
 def explorer_module_summary(declarations):
     """Aggregate root module regions without exporting declaration identifiers."""
     groups = {}
     for row in declarations:
-        module = row["module"]
-        parts = module.split(".")
-        group = ".".join(parts[:2])
+        group = module_region(row["module"])
         bucket = (row["kind"], bool(row.get("generated")))
         counts = groups.setdefault(group, {})
         value = counts.setdefault(bucket, {"kind": bucket[0], "generated": bucket[1],
@@ -204,10 +214,9 @@ def write_region_indexes(declarations, destination, structured_modules, statemen
     """Partition declarations by top-level region; intern all local and cross-region names."""
     regions = {}
     for row in declarations:
-        region = ".".join(row["module"].split(".")[:2])
+        region = module_region(row["module"])
         regions.setdefault(region, []).append(row)
-    directory = destination / "declaration-regions"
-    directory.mkdir(parents=True, exist_ok=True)
+    write = shard_writer(destination, "declaration-regions")
     paths = {}
     for region, entries in sorted(regions.items()):
         entries = sorted(entries, key=lambda row: row["name"])
@@ -231,15 +240,12 @@ def write_region_indexes(declarations, destination, structured_modules, statemen
             if declaration.get("directWrapperOf") is not None:
                 row["directWrapperOf"] = ids[declaration["directWrapperOf"]]
             rows.append(row)
-        payload = compact_json({
+        paths[region] = write({
             "version": 1, "region": region, "names": names, "moduleNames": owners,
             "modules": {name: structured_modules[name] for name in owners if name in structured_modules},
             "statementModules": {name: statement_modules[name] for name in owners},
             "declarations": rows,
         })
-        filename = sha256(payload).hexdigest() + ".json"
-        (directory / filename).write_bytes(payload)
-        paths[region] = "declaration-regions/" + filename
     return paths
 
 
@@ -247,24 +253,13 @@ def export_explorer_data(declarations, destination, *, source_commit=None):
     """Keep searchable metadata in the index and structured statements in module shards."""
     if source_commit is not None and not re.fullmatch("[0-9a-f]{40}", source_commit):
         raise ValueError("invalid catalog source commit")
-    details = {}
-    for row in declarations:
-        statement = row.get("structuredStatement")
-        if statement is not None:
-            details.setdefault(row["module"], {})[row["name"]] = statement
-
-    directory = destination / "declaration-details"
-    directory.mkdir(parents=True, exist_ok=True)
-    modules = {}
-    for module, statements in sorted(details.items()):
-        payload = compact_json(dict(sorted(statements.items())))
-        filename = sha256(payload).hexdigest() + ".json"
-        (directory / filename).write_bytes(payload)
-        modules[module] = "declaration-details/" + filename
+    modules = write_module_shards(
+        declarations, destination, "declaration-details", "structuredStatement", optional=True,
+    )
 
     # Content-addressed shard names let clients detect a publication change
     # instead of accidentally combining incompatible declaration snapshots.
-    statement_modules = write_statement_shards(declarations, destination)
+    statement_modules = write_module_shards(declarations, destination, "declaration-statements", "statement")
     summary = explorer_module_summary(declarations)
     # Bind Lean source ranges to the published checkout without re-keying unchanged shards.
     if source_commit is not None:
@@ -272,12 +267,8 @@ def export_explorer_data(declarations, destination, *, source_commit=None):
     paths = write_region_indexes(declarations, destination, modules, statement_modules)
     for group in summary["groups"]:
         group["path"] = paths[group["module"]]
-    directory = destination / "declaration-directories"
-    directory.mkdir(parents=True, exist_ok=True)
-    payload = compact_json(explorer_search_index(declarations, include_docs=False))
-    filename = sha256(payload).hexdigest() + ".json"
-    (directory / filename).write_bytes(payload)
-    summary["directoryPath"] = "declaration-directories/" + filename
+    write_directory = shard_writer(destination, "declaration-directories")
+    summary["directoryPath"] = write_directory(explorer_search_index(declarations, include_docs=False))
     (destination / "module-summary.json").write_bytes(compact_json(summary))
     (destination / "declaration-search.json").write_bytes(
         compact_json(explorer_search_index(declarations)))
