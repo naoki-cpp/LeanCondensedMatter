@@ -146,6 +146,12 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.Calculus.AbsolutelyContinuous",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/AbsolutelyContinuous.lean",
+      "imports": [],
+      "externalImportCount": 2
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/AlgebraicDerivative.lean",
       "imports": [
@@ -201,6 +207,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.Calculus",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.AbsolutelyContinuous",
         "LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative",
         "LeanCondensedMatter.Math.Analysis.Calculus.CompactSupportInterval",
         "LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral",
@@ -617,10 +624,11 @@
       "name": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/OrderedSimplex/BinarySlotShuffle.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.AbsolutelyContinuous",
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut",
@@ -3692,14 +3700,13 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
-        "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
         "LeanCondensedMatter.Models.Weyl.Node",
         "LeanCondensedMatter.Transport.Resolvent.Basic",
         "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
         "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
         "LeanCondensedMatter.Transport.Streda.TraceKernel"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Models",
@@ -6780,9 +6787,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/GappedTwoSiteDimer.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerFrequency",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerOperatorBridge",
-        "LeanCondensedMatter.Transport.FiniteConductivityTable"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerLehmann",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerOperatorBridge"
       ],
       "externalImportCount": 1
     },
@@ -6802,15 +6808,6 @@
         "LeanCondensedMatter.QuantumTheory.Dynamics.Free",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoLevelExplicit"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerFrequency",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteDimerFrequency.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerLehmann",
-        "LeanCondensedMatter.Transport.FiniteConductivityTable"
       ],
       "externalImportCount": 0
     },
@@ -6851,7 +6848,6 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoLevelExplicit",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimer",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerFrequency",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerLehmann",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerOperatorBridge",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteOrbitalResponse"
@@ -7213,7 +7209,7 @@
         "LeanCondensedMatter.Transport.Disorder.TwoGreen",
         "LeanCondensedMatter.Transport.Streda.RetardedAdvanced"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.Ward",
