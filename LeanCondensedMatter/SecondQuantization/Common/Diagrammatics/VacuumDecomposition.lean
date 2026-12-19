@@ -46,54 +46,6 @@ theorem isOneParticleIrreducible_iff_preconnected_of_unique_internal
 
 end InternalCuts
 
-section SupportedInteraction
-
-variable {External Vertex : Type*}
-
-open Classical in
-/-- The interaction vertices whose connected components meet at least one external insertion. -/
-noncomputable def externallySupportedInteractionPart
-    {S : Finset Vertex}
-    (G : SimpleGraph (External ⊕ ↥S)) :
-    Finset Vertex :=
-  S.filter fun v => ∃ hv : v ∈ S, ∃ e : External, G.Reachable (.inl e) (.inr ⟨v, hv⟩)
-
-/-- The externally supported interaction slots are ambient interaction slots. -/
-theorem externallySupportedInteractionPart_subset
-    {S : Finset Vertex}
-    (G : SimpleGraph (External ⊕ ↥S)) :
-    externallySupportedInteractionPart G ⊆ S := by
-  classical
-  exact Finset.filter_subset _ _
-
-/-- An interaction vertex belongs to the canonical external-support slot set exactly when its
-connected component meets the external sector. -/
-@[simp]
-theorem mem_externallySupportedInteractionPart
-    {S : Finset Vertex}
-    (G : SimpleGraph (External ⊕ ↥S))
-    (v : ↥S) :
-    v.1 ∈ externallySupportedInteractionPart G ↔
-      ∃ e : External, G.Reachable (.inl e) (.inr v) := by
-  classical
-  rw [externallySupportedInteractionPart, Finset.mem_filter]
-  exact ⟨fun ⟨_, _, h⟩ => h, fun h => ⟨v.2, v.2, h⟩⟩
-
-/-- Vacuum-freeness means precisely that every ambient interaction slot belongs to the canonical
-externally supported slot set. -/
-theorem hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq
-    {S : Finset Vertex}
-    (G : SimpleGraph (External ⊕ ↥S)) :
-    HasNoVacuumComponent G ↔
-      externallySupportedInteractionPart G = S := by
-  rw [hasNoVacuumComponent_iff_reachable_internal]
-  constructor
-  · exact fun h => (externallySupportedInteractionPart_subset G).antisymm fun v hv =>
-      (mem_externallySupportedInteractionPart G ⟨v, hv⟩).2 (h ⟨v, hv⟩)
-  · exact fun h v => (mem_externallySupportedInteractionPart G v).1 (h.symm ▸ v.2)
-
-end SupportedInteraction
-
 variable {ExternalLabel InternalLabel : Type*} {r E N : ℕ}
 
 /-! ## Slot coordinates and diagram reassembly -/
@@ -241,14 +193,14 @@ private theorem supportVertex_of_right_leg (h : T ⊆ S)
   exact FiniteIndex.singletonBlockVertex_blockIndex (r := r) (E := E) (S := S) _ l
 
 /-- The canonical external-support partition is respected by the ambient pairing. -/
-private theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_externallySupportedInteractionPart
+private theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S) :
     d.pairing.IsSplit
       (supportLegEquiv (r := r) (E := E)
-        (externallySupportedInteractionPart_subset d.vertexGraph)) := by
+        (d.vertexGraph.reachableSupport_subset Sum.inl Sum.inr)) := by
   classical
-  let U := externallySupportedInteractionPart d.vertexGraph
-  let hU : U ⊆ S := externallySupportedInteractionPart_subset d.vertexGraph
+  let U := d.vertexGraph.reachableSupport Sum.inl Sum.inr
+  let hU : U ⊆ S := d.vertexGraph.reachableSupport_subset Sum.inl Sum.inr
   apply d.pairing.isSplit_of_vertex_reachable_closed
     (FiniteIndex.singletonBlockVertex (r := r) (E := E)) (supportLegEquiv (r := r) (E := E) hU)
     (fun v => ∃ e : Fin (2 * E), d.vertexGraph.Reachable (.inl e) v)
@@ -261,12 +213,12 @@ private theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_ex
     rw [supportVertex_of_left_leg]
     cases (FiniteIndex.singletonBlockVertex (r := r)) i with
     | inl e => exact ⟨e, .refl _⟩
-    | inr w => exact (mem_externallySupportedInteractionPart d.vertexGraph
+    | inr w => exact (d.vertexGraph.mem_reachableSupport Sum.inl Sum.inr
         ⟨w.1, hU w.2⟩).1 w.2
   · refine iff_of_false (by rintro ⟨i, hi⟩; cases split.injective hi) ?_
     rw [supportVertex_of_right_leg]
     exact fun hmeet => (Finset.mem_sdiff.mp v.2).2
-      ((mem_externallySupportedInteractionPart d.vertexGraph
+      ((d.vertexGraph.mem_reachableSupport Sum.inl Sum.inr
         ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩).2 hmeet)
 
 /-- A split external-insertion diagram has the disjoint sum of its external-bearing
@@ -287,28 +239,28 @@ private noncomputable def supportVertexGraphIso (h : T ⊆ S)
 
 /-- Assembly preserves exactly the interaction slots of the external piece that
 are connected to external vertices, independently of its vacuum-freeness. -/
-private theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.externallySupportedInteractionPart_assembleExternalVacuum
+private theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum
     (h : T ⊆ S)
     (ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T)) :
-    externallySupportedInteractionPart (VertexDiagram.EvenBlocks.assembleExternalVacuum h ext vac).vertexGraph =
-      externallySupportedInteractionPart ext.vertexGraph := by
+    (VertexDiagram.EvenBlocks.assembleExternalVacuum h ext vac).vertexGraph.reachableSupport Sum.inl Sum.inr =
+      ext.vertexGraph.reachableSupport Sum.inl Sum.inr := by
   classical
   let φ := supportVertexGraphIso h ext vac
   ext v
   by_cases hv : v ∈ T
-  · refine (mem_externallySupportedInteractionPart _ (⟨v, h hv⟩ : ↥S)).trans
-      (Iff.trans ?_ (mem_externallySupportedInteractionPart _ (⟨v, hv⟩ : ↥T)).symm)
+  · refine (SimpleGraph.mem_reachableSupport _ Sum.inl Sum.inr (⟨v, h hv⟩ : ↥S)).trans
+      (Iff.trans ?_ (SimpleGraph.mem_reachableSupport _ Sum.inl Sum.inr (⟨v, hv⟩ : ↥T)).symm)
     apply exists_congr
     intro e
     exact (SimpleGraph.Iso.reachable_iff (φ := φ) (u := Sum.inl (Sum.inl e))
       (v := Sum.inl (Sum.inr ⟨v, hv⟩))).trans (SimpleGraph.reachable_sum_inl_iff _ _ _ _)
   · refine iff_of_false ?_ fun hmem =>
-      hv (externallySupportedInteractionPart_subset ext.vertexGraph hmem)
+      hv (ext.vertexGraph.reachableSupport_subset Sum.inl Sum.inr hmem)
     intro hmem
-    let vS : ↥S := ⟨v, externallySupportedInteractionPart_subset _ hmem⟩
+    let vS : ↥S := ⟨v, SimpleGraph.reachableSupport_subset _ Sum.inl Sum.inr hmem⟩
     let w : ↥(S \ T) := ⟨v, Finset.mem_sdiff.mpr ⟨vS.2, hv⟩⟩
-    obtain ⟨e, he⟩ := (mem_externallySupportedInteractionPart _ vS).1 hmem
+    obtain ⟨e, he⟩ := (SimpleGraph.mem_reachableSupport _ Sum.inl Sum.inr vS).1 hmem
     exact SimpleGraph.not_reachable_sum_inl_inr (G := ext.vertexGraph)
       (H := vac.vertexGraph) (Sum.inl e) w
       ((SimpleGraph.Iso.reachable_iff (φ := φ) (u := Sum.inl (Sum.inl e))
@@ -323,7 +275,7 @@ external piece ensures that no supported slot is lost upon reassembly. -/
 noncomputable def _root_.Combinatorics.VertexDiagram.EvenBlocks.externalSupportFiberEquiv
     (h : T ⊆ S) :
     {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S //
-      (externallySupportedInteractionPart d.vertexGraph) = T} ≃
+      (d.vertexGraph.reachableSupport Sum.inl Sum.inr) = T} ≃
       {ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T //
         HasNoVacuumComponent ext.vertexGraph} ×
         Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T) := by
@@ -332,16 +284,20 @@ noncomputable def _root_.Combinatorics.VertexDiagram.EvenBlocks.externalSupportF
       d.pairing.IsSplit (supportLegEquiv (r := r) (E := E) h)) ?_).symm.trans ?_
   · intro d hd
     subst T
-    exact d.pairing_isSplit_externallySupportedInteractionPart
+    exact d.pairing_isSplit_reachableSupport
   refine Equiv.trans ?_ Equiv.prodSubtypeFstEquivSubtypeProd
   symm
   apply Equiv.subtypeEquiv (VertexDiagram.EvenBlocks.splitDataEquiv h).symm
   intro p
   change HasNoVacuumComponent p.1.vertexGraph ↔
-    externallySupportedInteractionPart
-      (VertexDiagram.EvenBlocks.assembleExternalVacuum h p.1 p.2).vertexGraph = T
-  rw [VertexDiagram.EvenBlocks.externallySupportedInteractionPart_assembleExternalVacuum,
-    hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq]
+    (VertexDiagram.EvenBlocks.assembleExternalVacuum h p.1 p.2).vertexGraph.reachableSupport
+      Sum.inl Sum.inr = T
+  rw [VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum,
+    hasNoVacuumComponent_iff_reachable_internal, SimpleGraph.reachableSupport, Finset.filter_eq_self]
+  exact ⟨fun h v hv => ⟨hv, h ⟨v, hv⟩⟩,
+    fun h v => by
+      obtain ⟨_, he⟩ := h v.1 v.2
+      exact he⟩
 
 /-! ## Finite sums over support fibers -/
 
@@ -364,7 +320,8 @@ theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.sum_eq_sum_externalSupport
   classical
   let g (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S) :
       {T : Finset (Fin N) // T ⊆ S} :=
-    ⟨(externallySupportedInteractionPart d.vertexGraph), (externallySupportedInteractionPart_subset d.vertexGraph)⟩
+    ⟨d.vertexGraph.reachableSupport Sum.inl Sum.inr,
+      d.vertexGraph.reachableSupport_subset Sum.inl Sum.inr⟩
   rw [← Fintype.sum_fiberwise g F]
   refine Finset.sum_congr rfl fun T _ => ?_
   exact (Equiv.sum_comp ((VertexDiagram.EvenBlocks.externalSupportFiberEquiv T.2).symm.trans

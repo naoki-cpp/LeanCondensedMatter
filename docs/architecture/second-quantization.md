@@ -290,8 +290,9 @@ The stable order used in the diagrams does not perform symmetric averaging.
 ### External support and connected components
 
 An interaction vertex is externally supported exactly when it is reachable from an
-external vertex in the vertex graph. Paired legs have reachable incident
-vertices, so a support split is partner-invariant without a valence assumption.
+external vertex in the vertex graph. The interaction support is the general
+marked-graph construction `G.reachableSupport Sum.inl Sum.inr`. Paired legs have
+reachable incident vertices, so a support split is partner-invariant without a valence assumption.
 `G.componentPartitionAlong Sum.inl` pulls back full-graph reachability, retaining
 paths through internal vertices. Its blocks correspond to the marked components of
 the ambient graph; the complementary components are vacuum components. Mutual
