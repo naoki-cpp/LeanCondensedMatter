@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
-import LeanCondensedMatter.Transport.Analysis.CutoffPlancherel
+import LeanCondensedMatter.Transport.Analysis.MomentumGrid
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteCrossedLimit
 import Mathlib.Topology.Instances.Matrix
 
@@ -20,45 +20,6 @@ open InternalSpace QuantumTheory.Transport PolarRadialKernels Filter MeasureTheo
 open scoped Topology Pointwise
 
 noncomputable section
-
-private theorem continuous_bornDysonGreen
-    (side : SpectralSide) (v m μ η g hbar pMax : ℝ)
-    (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) :
-    Continuous (fun p : Fin 2 → ℝ =>
-      finiteCutoffContinuumBornDysonGreenMatrix side v m (p 0) (p 1) μ η g hbar pMax) := by
-  let D (p : Fin 2 → ℝ) :=
-    finiteCutoffContinuumBornDysonDenominator side v m (p 0) (p 1) μ η g hbar pMax
-  have hd : Continuous D := by
-    unfold D finiteCutoffContinuumBornDysonDenominator
-    fun_prop
-  have hi : Continuous (fun p => (D p)⁻¹) :=
-    hd.inv₀ fun p => finiteCutoffContinuumBornDysonDenominator_ne_zero
-      side v m (p 0) (p 1) μ η g hbar pMax hη hg hpMax
-  have hx : Continuous (fun p : Fin 2 → ℝ => ((v * p 0 : ℝ) : ℂ)) :=
-    Complex.continuous_ofReal.comp (continuous_const.mul (continuous_apply 0))
-  have hy : Continuous (fun p : Fin 2 → ℝ => ((v * p 1 : ℝ) : ℂ)) :=
-    Complex.continuous_ofReal.comp (continuous_const.mul (continuous_apply 1))
-  apply continuous_matrix
-  intro i j
-  simp only [finiteCutoffContinuumBornDysonGreenMatrix, finiteCutoffContinuumBornDysonScalarCoefficient,
-    finiteCutoffContinuumBornDysonPauliCoefficient, InternalSpace.pauliAxisComponent,
-    Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-  exact (((hi.mul continuous_const).mul continuous_const).add
-    ((hi.mul hx).mul continuous_const) |>.add
-    ((hi.mul hy).mul continuous_const)).add ((hi.mul continuous_const).mul continuous_const)
-
-/-- The squared norm of each regulated Dirac Green entry is integrable over the entire
-displacement plane. Its mass is exactly the momentum-disk mass with the physical measure. -/
-theorem finiteCutoffBornDyson_realSpaceGreen_plancherel
-    (s : SpectralSide) (v m E η W hbar P : ℝ) (i j : Fin 2)
-    (hη : η ≠ 0) (hW : 0 ≤ W) (hh : hbar ≠ 0) (hP : 0 ≤ P) :
-    let G := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E η W hbar P
-    Integrable (fun r => ‖G r i j‖ ^ 2) ∧
-      (∫ r, ‖G r i j‖ ^ 2) = momentumMeasurePrefactor hbar *
-        ∫ p in momentumDisk P, ‖finiteCutoffContinuumBornDysonGreenMatrix
-          s v m (p 0) (p 1) E η W hbar P i j‖ ^ 2 := by
-  exact integral_norm_sq_finiteCutoffMomentumPolarInverseFourier hbar P hh hP _
-    ((continuous_bornDysonGreen s v m E η W hbar P hη hW hP).matrix_elem i j)
 
 private theorem continuous_crossedTrace (diagram : GaussianCrossedDiagram)
     (G : SpectralSide → (Fin 2 → ℝ) → Matrix2)
@@ -85,7 +46,7 @@ private theorem continuous_bornDysonRealSpaceGreen
     finiteCutoffContinuumBornDysonGreenMatrix side v m (p 0) (p 1) μ η g hbar pMax i j
   change Continuous (finiteCutoffMomentumPolarInverseFourier hbar pMax (fun p θ => f (polarPoint2D p θ)))
   exact continuous_finiteCutoffMomentumPolarInverseFourier hbar pMax hpMax f
-    ((continuous_bornDysonGreen side v m μ η g hbar pMax hη hg hpMax).matrix_elem i j)
+    ((continuous_finiteCutoffContinuumBornDysonGreenMatrix side v m μ η g hbar pMax hη hg hpMax).matrix_elem i j)
 
 /-- An ordered finite-cutoff current Fourier block is continuous in displacement. -/
 theorem continuous_finiteCutoffContinuumBornDysonFourierVertex
@@ -95,7 +56,7 @@ theorem continuous_finiteCutoffContinuumBornDysonFourierVertex
   let f (s : SpectralSide) (p : Fin 2 → ℝ) :=
     finiteCutoffContinuumBornDysonGreenMatrix s v m (p 0) (p 1) μ η g hbar pMax
   have hf (s : SpectralSide) : Continuous (f s) :=
-    continuous_bornDysonGreen s v m μ η g hbar pMax hη hg hpMax
+    continuous_finiteCutoffContinuumBornDysonGreenMatrix s v m μ η g hbar pMax hη hg hpMax
   have hv : Continuous (fun p => f side p * V * f side.opposite p) :=
     ((hf side).matrix_mul continuous_const).matrix_mul (hf side.opposite)
   apply continuous_matrix
@@ -245,7 +206,7 @@ private theorem inner_finiteSiteMixedCrossedDisplacementSum
   let w := ((g ^ 2 : ℝ) : ℂ) * (a : ℂ)^2
   let D := cutoffMomentumGrid (rMax/c) (M+1)
   letI := (finite_cutoffMomentumGrid (rMax/c) (Nat.succ_ne_zero M)).fintype
-  have hG (s) : Continuous (G s) := continuous_bornDysonGreen s _ _ _ _ _ _ _ hη hg hP
+  have hG (s) : Continuous (G s) := continuous_finiteCutoffContinuumBornDysonGreenMatrix s _ _ _ _ _ _ _ hη hg hP
   have point (q : D) :
       Tendsto (fun n => w * B n (displacementIndex (M+1) q)) atTop (𝓝 (w * T (c • q.val))) := by
     let z := displacementIndex (M+1) q

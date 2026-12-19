@@ -10,6 +10,7 @@ import LeanCondensedMatter.Math.Analysis.Lorentzian.Pole
 import LeanCondensedMatter.Math.Analysis.Lorentzian.SingleResolvent
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Radial
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryTransverseWeakDisorder
+import LeanCondensedMatter.Transport.Analysis.CutoffPlancherel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.GCongr
@@ -951,6 +952,78 @@ private theorem norm_greenEntry_le_retarded_shell
   exact mul_le_mul_of_nonneg_left
     ((norm_add_le _ _).trans (add_le_add le_rfl (momentumSpinorPart_norm_le v p θ P hp)))
     (inv_nonneg.mpr (norm_nonneg _))
+
+
+/-- The squared norm of each regulated Dirac Green entry is integrable over the entire
+displacement plane. Its mass is exactly the momentum-disk mass with the physical measure. -/
+theorem finiteCutoffBornDyson_realSpaceGreen_plancherel
+    (s : SpectralSide) (v m E η W hbar P : ℝ) (i j : Fin 2)
+    (hη : η ≠ 0) (hW : 0 ≤ W) (hh : hbar ≠ 0) (hP : 0 ≤ P) :
+    let G := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E η W hbar P
+    Integrable (fun r => ‖G r i j‖ ^ 2) ∧
+      (∫ r, ‖G r i j‖ ^ 2) = momentumMeasurePrefactor hbar *
+        ∫ p in momentumDisk P, ‖finiteCutoffContinuumBornDysonGreenMatrix
+          s v m (p 0) (p 1) E η W hbar P i j‖ ^ 2 := by
+  exact integral_norm_sq_finiteCutoffMomentumPolarInverseFourier hbar P hh hP _
+    ((continuous_finiteCutoffContinuumBornDysonGreenMatrix s v m E η W hbar P hη hW hP).matrix_elem i j)
+
+/-- At finite regulators the full displacement mass of each physical Born–Dyson Green
+entry is bounded by the actual weighted retarded shell mass. Neither compact support
+in displacement nor a disorder-independent pointwise pole bound is used. -/
+theorem disorder_mul_integral_norm_sq_realSpaceGreen_le_shellMass
+    (s : SpectralSide) (v m E η W hbar P : ℝ) (i j : Fin 2)
+    (hη : η ≠ 0) (hW : 0 ≤ W) (hh : hbar ≠ 0) (hP : 0 ≤ P) :
+    W * (∫ r, ‖finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E η W hbar P r i j‖ ^ 2) ≤
+      (‖finiteCutoffBornDysonZeroMomentumNumerator s v m E η W hbar P‖ +
+        |v| * P * (‖sigmaX‖ + ‖sigmaY‖)) ^ 2 * finiteCutoffBornDysonWeightedShellMass v m E η W hbar P := by
+  let f (k : Fin 2 → ℝ) := finiteCutoffContinuumBornDysonGreenMatrix s v m (k 0) (k 1) E η W hbar P i j
+  let C := ‖finiteCutoffBornDysonZeroMomentumNumerator s v m E η W hbar P‖ + |v| * P * (‖sigmaX‖ + ‖sigmaY‖)
+  have hc : Continuous f := (continuous_finiteCutoffContinuumBornDysonGreenMatrix s v m E η W hbar P hη hW hP).matrix_elem i j
+  let ψ (k : Fin 2 → ℝ) : ℂ := ↑(‖f k‖^2)
+  have hψ : Continuous ψ := Complex.continuous_ofReal.comp (hc.norm.pow 2)
+  have hb := norm_weightedFourier_le_shellMass v m E η W hbar P (C^2) 0
+    (fun p θ => ψ (polarPoint2D p θ)) hη hW hP (by
+      intro p hp θ
+      have h := norm_greenEntry_le_retarded_shell s v m E η W hbar P p θ i j hη hp
+      simp only [ψ, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+      rw [Complex.normSq_eq_norm_sq, ← div_pow]
+      exact pow_le_pow_left₀ (norm_nonneg _) h 2)
+  have hz : finiteCutoffMomentumPolarInverseFourier hbar P (fun p θ => ψ (polarPoint2D p θ)) 0 =
+      ((momentumMeasurePrefactor hbar * ∫ k in momentumDisk P, ‖f k‖ ^ 2 : ℝ) : ℂ) := by
+    rw [Complex.ofReal_mul, ← integral_complex_ofReal]
+    simp only [finiteCutoffMomentumPolarInverseFourier, dotProduct_zero, zero_div, Complex.ofReal_zero,
+      mul_zero, Complex.exp_zero, mul_one]
+    congr 1
+    exact (integral_momentumDisk_eq_polar P hP ψ hψ).symm
+  rw [hz, ← Complex.ofReal_mul, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (mul_nonneg hW (mul_nonneg (momentumMeasurePrefactor_pos hbar hh).le
+      (integral_nonneg fun _ => sq_nonneg _)))] at hb
+  rw [(finiteCutoffBornDyson_realSpaceGreen_plancherel s v m E η W hbar P i j hη hW hh hP).2]
+  exact hb
+
+/-- In the metallic fixed-cutoff regime, the positive external width may tend to zero
+first and then the positive disorder strength. The disorder-normalized full-plane
+Green mass remains bounded, on either spectral side. -/
+theorem isBoundedUnder_disorder_mul_integral_norm_sq_realSpaceGreen_ordered
+    (v m E hbar P : ℝ) (s : SpectralSide) (i j : Fin 2) (hv : v ≠ 0) (hh : hbar ≠ 0)
+    (hP : 0 ≤ P) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    (l.curry l).IsBoundedUnder (· ≤ ·) fun q : ℝ × ℝ =>
+      q.1 * ∫ r, ‖finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 hbar P r i j‖ ^ 2 := by
+  intro l
+  let C (q : ℝ × ℝ) := ‖finiteCutoffBornDysonZeroMomentumNumerator s v m E q.2 q.1 hbar P‖ +
+    |v| * P * (‖sigmaX‖ + ‖sigmaY‖)
+  obtain ⟨_, hN⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hv hh hP hmetal hcut
+  have hc : Tendsto C (l.curry l) (nhds _) :=
+    ((((hN s).1.smul (tendsto_const_nhds (x := (1 : Matrix2)))).add
+      ((hN s).2.smul (tendsto_const_nhds (x := sigmaZ)))).norm.add_const _)
+  have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E hbar P hv hh hP hmetal hcut
+  apply ((hc.pow 2).mul hm).isBoundedUnder_le.mono_le
+  rw [Filter.EventuallyLE, eventually_curry_iff]
+  filter_upwards [self_mem_nhdsWithin] with W hW
+  filter_upwards [self_mem_nhdsWithin] with η hη
+  exact disorder_mul_integral_norm_sq_realSpaceGreen_le_shellMass s v m E η W hbar P i j
+    (show 0 < η from hη).ne' (show 0 < W from hW).le hh hP
 
 /-- At fixed metallic momentum cutoff, the disorder-square-root-normalized *single*
 Born-Dyson propagator vanishes uniformly over all Fourier displacements, on either

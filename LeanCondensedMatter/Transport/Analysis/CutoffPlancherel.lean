@@ -43,7 +43,7 @@ private theorem cutoff_fourier_repr (h R : ℝ) (hh : h ≠ 0) (hR : 0 ≤ R)
       Matrix.cons_val_zero, Matrix.cons_val_one, RCLike.re_eq_complex_re, Complex.mul_re, Complex.conj_re, Complex.conj_im]
     push_cast
     field_simp [hh, Real.pi_ne_zero]
-    <;> ring
+    ring
   · simp [F, Set.indicator_of_notMem hz]
 
 /-- Plancherel for the physical two-dimensional hard-disk inverse Fourier integral.
@@ -69,7 +69,7 @@ theorem integral_norm_sq_finiteCutoffMomentumPolarInverseFourier (h R : ℝ)
     simp only [Function.comp_def, ht, norm_mul, mul_pow]
     have hm : MemLp (𝓕 F) 2 := (memLp_congr_ae (FourierPlancherel.fourier_ae_eq_L2 F h1 h2)).2 (Lp.memLp _)
     have hs := (memLp_two_iff_integrable_sq_norm hm.aestronglyMeasurable).1 hm
-    exact (hs.comp_smul (R := -(2 * Real.pi * h)⁻¹) (by positivity)).const_mul _
+    exact (hs.comp_smul (R := -(2 * Real.pi * h)⁻¹) (neg_ne_zero.mpr (inv_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) Real.pi_ne_zero) hh)))).const_mul _
   rw [← Complex.volume_preserving_equiv_pi.integral_comp Complex.measurableEquivPi.measurableEmbedding]
   simp_rw [ht, norm_mul, mul_pow]
   rw [integral_const_mul, Measure.integral_comp_smul (μ := volume) (fun z : ℂ => ‖𝓕 F z‖^2),

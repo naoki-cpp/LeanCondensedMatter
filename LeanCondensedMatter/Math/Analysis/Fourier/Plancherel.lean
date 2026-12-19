@@ -34,7 +34,7 @@ theorem fourier_ae_eq_L2 (f : E → ℂ) (h1 : Integrable f) (h2 : MemLp f 2) :
   have test := congrArg (fun D : 𝓢'(E, ℂ) => D t) (Lp.fourier_toTemperedDistribution_eq u)
   simp only [TemperedDistribution.fourier_apply, Lp.toTemperedDistribution_apply] at test
   change (∫ x, (𝓕 t x) • u x) = ∫ x, t x • v x at test
-  have swap := VectorFourier.integral_fourierIntegral_smul_eq_flip (L := innerₗ E)
+  have swap := VectorFourier.integral_fourierIntegral_smul_eq_flip (L := innerₗ E) (ν := volume)
     Real.continuous_fourierChar continuous_inner h1 t.integrable
   rw [flip_innerₗ] at swap
   change (∫ x, 𝓕 f x * t x) = ∫ x, f x * 𝓕 t x at swap
