@@ -70640,7 +70640,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.LinearResponse.norm_lie_heisenbergEvolution_le",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility",
+    "module": "LeanCondensedMatter.QuantumTheory.Dynamics.Unitary",
     "externalAxioms": [],
     "docString": "Unitary Heisenberg orbits give a uniform operator-norm commutator bound.",
     "directWrapperTargetModule": null,
@@ -70650,7 +70650,8 @@
       "QuantumTheory.LinearResponse.norm_commutatorSusceptibility_le"
     ],
     "dependencies": [
-      "QuantumTheory.LinearResponse.norm_heisenbergEvolution"
+      "QuantumTheory.LinearResponse.norm_heisenbergEvolution",
+      "QuantumTheory.LinearResponse.norm_lie_le_of_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -70659,6 +70660,56 @@
       "QuantumTheory.LinearResponse.norm_commutatorSusceptibility_le"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {𝕜 : Type u_1} {E : Type u_2} [inst : NontriviallyNormedField 𝕜] [inst_1 : SeminormedAddCommGroup E]\n  [inst_2 : NormedSpace 𝕜 E] (A B : E →L[𝕜] E) {M N : ℝ}, ‖A‖ ≤ M → ‖B‖ ≤ N → ‖⁅A, B⁆‖ ≤ 2 * M * N",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.norm_lie_le_of_le",
+    "module": "LeanCondensedMatter.QuantumTheory.Dynamics.Unitary",
+    "externalAxioms": [],
+    "docString": "Operator-norm bounds control the ordinary commutator, without requiring self-adjointness\nor an evolution.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.norm_lie_heisenbergEvolution_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornScatteringTerm_sub_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le",
+      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_impurity_lie_le",
+      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_impurity_source_le"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.norm_lie_heisenbergEvolution_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornScatteringTerm_sub_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le",
+      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_impurity_lie_le",
+      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_impurity_source_le"
+    ],
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -96462,7 +96513,7 @@
     "dependents": [],
     "dependencies": [
       "SphericalMoments.sphericalAverage_fourthMoment",
-      "SphericalMoments.sphericalAverage_sum_fourth"
+      "SphericalMoments.sphericalAverage_sum_mul"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -96680,7 +96731,7 @@
     ],
     "dependencies": [
       "SphericalMoments.sphericalAverage_fourthMoment",
-      "SphericalMoments.sphericalAverage_sum_fourth"
+      "SphericalMoments.sphericalAverage_sum_mul"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -105880,9 +105931,9 @@
     "dependencies": [
       "LinearMap.norm_finiteWeightedAverage_le_of_forall",
       "QuantumTheory.LinearResponse.norm_heisenbergEvolution",
+      "QuantumTheory.LinearResponse.norm_lie_le_of_le",
       "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_heisenberg_source",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_impurity_lie",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_op_lie_le"
+      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_impurity_lie"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -106578,10 +106629,10 @@
     "dependents": [],
     "dependencies": [
       "QuantumTheory.LinearResponse.norm_heisenbergEvolution",
+      "QuantumTheory.LinearResponse.norm_lie_le_of_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_eq_laplaceTransform",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_impurity_lie_le",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_op_lie_le"
+      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_impurity_lie_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -120764,46 +120815,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {ι : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Nonempty ι] (b : HilbertBasis ι ℂ H) (E : ι → ℝ) (β : ℝ),\n  β ≠ 0 →\n    ∀ (hsum : QuantumTheory.EigenbasisGibbsSummable E β),\n      QuantumTheory.EigenbasisGibbsEnergyIntegrable E β →\n        QuantumTheory.eigenbasisGibbsEnergyExpectation E β -\n            1 / β * (QuantumTheory.vonNeumannEntropy (QuantumTheory.eigenbasisGibbsDensityOperator b E β hsum)).toReal =\n          -(1 / β) * Real.log (QuantumTheory.eigenbasisPartitionFunction E β)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.eigenbasisGibbs_helmholtzFreeEnergy_eq",
-    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisEntropy",
-    "externalAxioms": [],
-    "docString": "For nonzero inverse temperature, the countable pure-point Gibbs state satisfies the exact\nHelmholtz free-energy identity.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.vonNeumannEntropy_eigenbasisGibbsDensityOperator"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {ι : Type u_1} [Nonempty ι] (E : ι → ℝ) (β : ℝ),\n  QuantumTheory.EigenbasisGibbsSummable E β → 0 < QuantumTheory.eigenbasisPartitionFunction E β",
     "standardAxioms": [
@@ -121865,6 +121876,7 @@
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState"
     ],
     "dependencies": [
+      "QuantumTheory.helmholtzFreeEnergy_eq_iff_entropy_eq",
       "QuantumTheory.vonNeumannEntropy_gibbsState"
     ],
     "crossModuleDirectWrapper": false,
@@ -122092,6 +122104,7 @@
       "QuantumTheory.eigenbasisBoltzmannWeight_pos",
       "QuantumTheory.eigenbasisBoltzmannWeight_summable",
       "QuantumTheory.eigenbasisPartitionFunction_pos",
+      "QuantumTheory.helmholtzFreeEnergy_eq_iff_entropy_eq",
       "Real.tsum_negMulLog_eq_gibbs_iff"
     ],
     "crossModuleDirectWrapper": false,
@@ -122452,6 +122465,52 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": false,
+    "statement": "∀ {β U S Z : ℝ}, β ≠ 0 → (U - 1 / β * S = -(1 / β) * Real.log Z ↔ S = β * U + Real.log Z)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.helmholtzFreeEnergy_eq_iff_entropy_eq",
+    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
+    "externalAxioms": [],
+    "docString": "At nonzero inverse temperature, the Helmholtz identity is the entropy identity\nin another form; no inequality is transferred across a negative inverse temperature.\nSee the convention in [Tong, Eq. (1.36)](https://www.damtp.cam.ac.uk/user/tong/statphys/one.pdf#page=32).",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.gibbsState_helmholtzFreeEnergy_eq",
+      "QuantumTheory.gibbsVariational_helmholtzFreeEnergy_eq_iff_probability_eq",
+      "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.gibbsState_helmholtzFreeEnergy_eq",
+      "QuantumTheory.gibbsVariational_helmholtzFreeEnergy_eq_iff_probability_eq",
+      "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : Nontrivial H] [inst_4 : FiniteDimensional ℂ H] (ρ : QuantumTheory.DensityOperator H)\n  (hamiltonian : QuantumTheory.Observable H) (β : ℝ),\n  β ≠ 0 →\n    (hamiltonian.measurementExpectation ρ - 1 / β * (QuantumTheory.vonNeumannEntropy ρ).toReal =\n        -(1 / β) * Real.log (QuantumTheory.gibbsPartitionFunction hamiltonian β) ↔\n      ρ = QuantumTheory.gibbsState hamiltonian β)",
     "standardAxioms": [
@@ -122486,6 +122545,7 @@
       "QuantumTheory.gibbsOp_isPositive",
       "QuantumTheory.gibbsState_apply_eigenvector",
       "QuantumTheory.gibbsState_helmholtzFreeEnergy_eq",
+      "QuantumTheory.helmholtzFreeEnergy_eq_iff_entropy_eq",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
     "crossModuleDirectWrapper": false,
@@ -124354,7 +124414,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.eigenbasisGibbs_helmholtzFreeEnergy_eq",
       "QuantumTheory.vonNeumannEntropy_gibbsState",
       "SecondQuantization.Fermionic.vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac"
     ],
@@ -124366,11 +124425,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.eigenbasisGibbs_helmholtzFreeEnergy_eq",
       "QuantumTheory.vonNeumannEntropy_gibbsState",
       "SecondQuantization.Fermionic.vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -133357,7 +133415,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Bosonic.numberOperator_basisState",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR",
     "externalAxioms": [],
     "docString": "The number-operator eigenvalue equation `N_i |n⟩ = n_i |n⟩`.",
     "directWrapperTargetModule": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR",
@@ -133370,7 +133428,7 @@
     "dependencies": [
       "SecondQuantization.Bosonic.create_annihilate_basisState_same"
     ],
-    "crossModuleDirectWrapper": true,
+    "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Models.Heisenberg.QuadraticMagnon.exchangeBond_oneParticleEmbedding",
@@ -133405,7 +133463,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Bosonic.numberOperator_eq_diagonalOperator",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR",
     "externalAxioms": [],
     "docString": "The single-mode number operator is the basis-diagonal operator with occupation weight\n`n ↦ n i`. This is the canonical bridge from `aᵢ† aᵢ` to the common diagonal-operator API.",
     "directWrapperTargetModule": null,
@@ -169798,7 +169856,7 @@
     "name": "SphericalMoments.integral_coordinateMonomial_sphericalMomentum",
     "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
     "externalAxioms": [],
-    "docString": "Factor every latitude integral into its polar monomial and an azimuthal\nconstant. This also gives the integrability needed for finite sums.",
+    "docString": "Factor every latitude integral into its polar monomial and an azimuthal\nconstant.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -170108,7 +170166,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (r : ℝ) (w : ι → ℝ) (i j a b : ι → Fin 3),\n  (SphericalMoments.sphericalAverage r fun k => ∑ l, w l * (k (i l) * k (j l) * k (a l) * k (b l))) =\n    ∑ l, w l * SphericalMoments.sphericalAverage r fun k => k (i l) * k (j l) * k (a l) * k (b l)",
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (r : ℝ) (w : ι → ℝ) (f : ι → (Fin 3 → ℝ) → ℝ),\n  (∀ (l : ι), Continuous (f l)) →\n    (SphericalMoments.sphericalAverage r fun k => ∑ l, w l * f l k) =\n      ∑ l, w l * SphericalMoments.sphericalAverage r (f l)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -170120,10 +170178,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SphericalMoments.sphericalAverage_sum_fourth",
+    "name": "SphericalMoments.sphericalAverage_sum_mul",
     "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
     "externalAxioms": [],
-    "docString": "A finite linear combination of degree-four coordinate products may\nbe integrated term by term. The latitude factors prove integrability\nwithout a boundedness assumption on arbitrary test functions.",
+    "docString": "Finite weighted sums of continuous test functions commute with the normalized\nspherical-coordinate average. The coefficients need not be positive or normalized.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -197684,7 +197742,7 @@
     ],
     "dependencies": [
       "LinearMap.norm_finiteWeightedAverage_le_of_forall",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_op_lie_le"
+      "QuantumTheory.LinearResponse.norm_lie_le_of_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -197732,8 +197790,8 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_impurity_lie_le",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_op_lie_le"
+      "QuantumTheory.LinearResponse.norm_lie_le_of_le",
+      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_impurity_lie_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -197742,54 +197800,6 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [CompleteSpace H] (V Y : H →L[ℂ] H)\n  (M B : ℝ), ‖V‖ ≤ M → ‖Y‖ ≤ B → ‖⁅V, Y⁆‖ ≤ 2 * M * B",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_op_lie_le",
-    "module": "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornScatteringTerm_sub_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_impurity_lie_le",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_impurity_source_le"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornScatteringTerm_sub_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_impurity_lie_le",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_impurity_source_le"
-    ],
-    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

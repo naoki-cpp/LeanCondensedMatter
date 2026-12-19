@@ -1991,7 +1991,7 @@
       "name": "LeanCondensedMatter.Models.Heisenberg.QuadraticMagnon",
       "sourceFile": "LeanCondensedMatter/Models/Heisenberg/QuadraticMagnon.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator"
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR"
       ],
       "externalImportCount": 1
     },
@@ -2039,7 +2039,7 @@
       "sourceFile": "LeanCondensedMatter/Models/HolsteinPrimakoff.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator"
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR"
       ],
       "externalImportCount": 2
     },
@@ -4814,6 +4814,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CCR.lean",
       "imports": [
         "LeanCondensedMatter.Math.Algebra.QCommutator",
+        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra"
       ],
@@ -4831,7 +4832,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FiniteModes",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/FiniteModes.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator"
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR"
       ],
       "externalImportCount": 2
     },
@@ -4853,15 +4854,6 @@
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation"
       ],
       "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/NumberOperator.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR"
-      ],
-      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Occupation",
@@ -4894,9 +4886,9 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Algebra.lean",
       "imports": [
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FiniteModes",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FreeHamiltonian",
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Occupation",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.OneParticle",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.ParticleNumberCharge",
@@ -4917,8 +4909,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Diagonal",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/CompletedSpace/Diagonal.lean",
       "imports": [
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FreeHamiltonian",
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator",
         "LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Basic",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal"
