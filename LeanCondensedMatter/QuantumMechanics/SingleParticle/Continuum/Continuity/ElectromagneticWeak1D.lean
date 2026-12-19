@@ -11,7 +11,9 @@ set_option linter.style.header false
 This module connects the pointwise electromagnetic continuity equation to the generic weak,
 time-smeared, and compact-support whole-space machinery developed for the scalar-potential theory.
 The vector potential and its spatial derivative remain explicit inputs, so no smoothness assumption is
-hidden in the current notation.
+hidden in the current notation. The equation of motion is needed only on the integration window.
+The physical local balance and minimally coupled probability current are Eqs. (21.8), (21.11)–(21.12)
+in [Feynman, Leighton and Sands, Vol. III, §21–2](https://www.feynmanlectures.caltech.edu/III_21.html#Ch21-S2).
 -/
 
 namespace QuantumMechanics
@@ -33,7 +35,7 @@ theorem electromagnetic_schrodinger_weak_continuity_interval
       HasDerivAt vectorPotential (vectorPotentialDerivative x) x)
     (hψ : ∀ x ∈ [[a, b]], HasDerivAt ψ (ψx x) x)
     (hψx : ∀ x ∈ [[a, b]], HasDerivAt ψx (ψxx x) x)
-    (hschrodinger : ∀ x,
+    (hschrodinger : ∀ x ∈ [[a, b]],
       Complex.I * (ℏ : ℂ) * ψt x =
         minimallyCoupledSchrodingerRhsValue1D
           q ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (scalarPotential x)
@@ -49,28 +51,15 @@ theorem electromagnetic_schrodinger_weak_continuity_interval
         weightedBoundaryCurrent1D a b test
           (fun x => electromagneticProbabilityCurrentValue1D
             q ℏ mass (vectorPotential x) (ψ x) (ψx x)) := by
-  have hcurrent : ∀ x ∈ [[a, b]],
-      HasDerivAt (fun y => electromagneticProbabilityCurrentValue1D
-        q ℏ mass (vectorPotential y) (ψ y) (ψx y))
-        (electromagneticProbabilityCurrentDivergenceValue1D
-          q ℏ mass (vectorPotential x) (vectorPotentialDerivative x)
-          (ψ x) (ψx x) (ψxx x)) x := by
-    intro x hx
-    exact hasDerivAt_electromagneticProbabilityCurrentValue1D
-      q ℏ mass hℏ hmass (hA x hx) (hψ x hx)
-      (hψx x hx)
+  have hcurrent (x : ℝ) (hx : x ∈ [[a, b]]) :=
+    hasDerivAt_electromagneticProbabilityCurrentValue1D
+      q ℏ mass hℏ hmass (hA x hx) (hψ x hx) (hψx x hx)
   have hweak := ConservationLaw.weak_continuity_interval_of_pointwise
     (ContinuousLinearMap.mul ℝ ℝ) (a := a) (b := b)
-    (test := test) (testDerivative := testDerivative)
-    (current := fun x => electromagneticProbabilityCurrentValue1D
-      q ℏ mass (vectorPotential x) (ψ x) (ψx x))
-    (currentDerivative := fun x => electromagneticProbabilityCurrentDivergenceValue1D
-      q ℏ mass (vectorPotential x) (vectorPotentialDerivative x)
-      (ψ x) (ψx x) (ψxx x))
     (densityTimeDerivative := fun x => probabilityDensityTimeDerivativeValue (ψ x) (ψt x))
-    (fun x => electromagnetic_probability_continuity_balance_of_schrodinger
+    (fun x hx => electromagnetic_probability_continuity_balance_of_schrodinger
       q ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (scalarPotential x)
-      (ψ x) (ψt x) (ψx x) (ψxx x) hℏ hmass (hschrodinger x))
+      (ψ x) (ψt x) (ψx x) (ψxx x) hℏ hmass (hschrodinger x hx))
     htest hcurrent
     (htestIntegrable.mul_continuousOn (HasDerivAt.continuousOn hcurrent))
     (hcurrentIntegrable.continuousOn_mul (HasDerivAt.continuousOn htest))
@@ -102,7 +91,7 @@ theorem hasDerivAt_intervalSmearedProbabilityDensity1D_of_electromagnetic_schrod
       HasDerivAt vectorPotential (vectorPotentialDerivative x) x)
     (hψ : ∀ x ∈ [[a, b]], HasDerivAt (ψ t) (ψx x) x)
     (hψx : ∀ x ∈ [[a, b]], HasDerivAt ψx (ψxx x) x)
-    (hschrodinger : ∀ x,
+    (hschrodinger : ∀ x ∈ [[a, b]],
       Complex.I * (ℏ : ℂ) * ψt t x =
         minimallyCoupledSchrodingerRhsValue1D
           q ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (scalarPotential x)
@@ -140,7 +129,7 @@ theorem electromagnetic_schrodinger_weak_continuity_wholeSpace
       HasDerivAt vectorPotential (vectorPotentialDerivative x) x)
     (hψ : ∀ x ∈ [[a, b]], HasDerivAt ψ (ψx x) x)
     (hψx : ∀ x ∈ [[a, b]], HasDerivAt ψx (ψxx x) x)
-    (hschrodinger : ∀ x,
+    (hschrodinger : ∀ x ∈ [[a, b]],
       Complex.I * (ℏ : ℂ) * ψt x =
         minimallyCoupledSchrodingerRhsValue1D
           q ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (scalarPotential x)
@@ -186,7 +175,7 @@ theorem hasDerivAt_wholeSpaceSmearedProbabilityDensity1D_of_electromagnetic_schr
       HasDerivAt vectorPotential (vectorPotentialDerivative x) x)
     (hψ : ∀ x ∈ [[a, b]], HasDerivAt (ψ t) (ψx x) x)
     (hψx : ∀ x ∈ [[a, b]], HasDerivAt ψx (ψxx x) x)
-    (hschrodinger : ∀ x,
+    (hschrodinger : ∀ x ∈ [[a, b]],
       Complex.I * (ℏ : ℂ) * ψt t x =
         minimallyCoupledSchrodingerRhsValue1D
           q ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (scalarPotential x)

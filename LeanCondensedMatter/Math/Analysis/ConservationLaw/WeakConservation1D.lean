@@ -28,13 +28,14 @@ variable [NormedAddCommGroup G] [NormedSpace ℝ G]
 
 /-- A pointwise conservation equation implies a weak balance for any continuous bilinear
 pairing of test data with currents and density rates. Only the paired derivative terms need
-to be interval integrable; no multiplication on the spaces is required. -/
+to be interval integrable; neither the conservation equation outside the interval nor
+multiplication on the spaces is required. -/
 theorem weak_continuity_interval_of_pointwise
     [CompleteSpace G]
     (B : E →L[ℝ] F →L[ℝ] G) (a b : ℝ)
     {test testDerivative : ℝ → E}
     {current currentDerivative densityTimeDerivative : ℝ → F}
-    (hcontinuity : ∀ x, densityTimeDerivative x + currentDerivative x = 0)
+    (hcontinuity : ∀ x ∈ [[a, b]], densityTimeDerivative x + currentDerivative x = 0)
     (htest : ∀ x ∈ [[a, b]], HasDerivAt test (testDerivative x) x)
     (hcurrent : ∀ x ∈ [[a, b]], HasDerivAt current (currentDerivative x) x)
     (htestPair : IntervalIntegrable (fun x => B (testDerivative x) (current x)) volume a b)
@@ -42,15 +43,15 @@ theorem weak_continuity_interval_of_pointwise
     (∫ x in a..b, B (test x) (densityTimeDerivative x)) =
       (∫ x in a..b, B (testDerivative x) (current x)) -
         (B (test b) (current b) - B (test a) (current a)) := by
-  have hdensity : densityTimeDerivative = fun x => -currentDerivative x :=
-    funext fun x => eq_neg_of_add_eq_zero_left (hcontinuity x)
   have hsum := intervalIntegral.integral_eq_sub_of_hasDerivAt
     (fun x hx => B.hasDerivAt_of_bilinear (fun _ => htest x hx) (fun _ => hcurrent x hx))
     (hcurrentPair.add htestPair)
   rw [intervalIntegral.integral_add hcurrentPair htestPair] at hsum
-  rw [hdensity]
-  simp only [map_neg, intervalIntegral.integral_neg]
-  rw [← hsum]
+  have hdensity : (∫ x in a..b, B (test x) (densityTimeDerivative x)) =
+      ∫ x in a..b, -(B (test x) (currentDerivative x)) :=
+    intervalIntegral.integral_congr fun x hx => by
+      rw [eq_neg_of_add_eq_zero_left (hcontinuity x hx), map_neg]
+  rw [hdensity, intervalIntegral.integral_neg, ← hsum]
   abel
 
 /-- A strict support window removes the boundary term and identifies a weak interval

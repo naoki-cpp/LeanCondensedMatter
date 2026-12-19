@@ -40,7 +40,7 @@ theorem schrodinger_weak_continuity_interval
       HasDerivAt ψ (ψx x) x)
     (hψx : ∀ x ∈ [[a, b]],
       HasDerivAt ψx (ψxx x) x)
-    (hschrodinger : ∀ x,
+    (hschrodinger : ∀ x ∈ [[a, b]],
       Complex.I * (ℏ : ℂ) * ψt x =
         -(κ : ℂ) * ψxx x + (potential x : ℂ) * ψ x)
     (htestIntegrable : IntervalIntegrable testDerivative volume a b)
@@ -50,23 +50,13 @@ theorem schrodinger_weak_continuity_interval
       (∫ x in a..b, testDerivative x * probabilityCurrentValue1D ℏ κ (ψ x) (ψx x)) -
         weightedBoundaryCurrent1D a b test
           (fun x => probabilityCurrentValue1D ℏ κ (ψ x) (ψx x)) := by
-  have hcurrent : ∀ x ∈ [[a, b]],
-      HasDerivAt (fun y => probabilityCurrentValue1D ℏ κ (ψ y) (ψx y))
-        (probabilityCurrentDivergenceValue1D ℏ κ (ψ x) (ψxx x)) x := by
-    intro x hx
-    exact hasDerivAt_probabilityCurrentValue1D ℏ κ
-      (hψ x hx) (hψx x hx)
+  have hcurrent (x : ℝ) (hx : x ∈ [[a, b]]) :=
+    hasDerivAt_probabilityCurrentValue1D ℏ κ (hψ x hx) (hψx x hx)
   have hweak := ConservationLaw.weak_continuity_interval_of_pointwise
     (ContinuousLinearMap.mul ℝ ℝ) (a := a) (b := b)
-    (test := test) (testDerivative := testDerivative)
-    (current := fun x => probabilityCurrentValue1D ℏ κ (ψ x) (ψx x))
-    (currentDerivative := fun x =>
-      probabilityCurrentDivergenceValue1D ℏ κ (ψ x) (ψxx x))
-    (densityTimeDerivative := fun x =>
-      probabilityDensityTimeDerivativeValue (ψ x) (ψt x))
-    (by intro x
-        exact probability_continuity_balance_of_schrodinger
-          ℏ κ (potential x) (ψ x) (ψt x) (ψxx x) hℏ (hschrodinger x))
+    (densityTimeDerivative := fun x => probabilityDensityTimeDerivativeValue (ψ x) (ψt x))
+    (fun x hx => probability_continuity_balance_of_schrodinger
+      ℏ κ (potential x) (ψ x) (ψt x) (ψxx x) hℏ (hschrodinger x hx))
     htest hcurrent
     (htestIntegrable.mul_continuousOn (HasDerivAt.continuousOn hcurrent))
     (hcurrentIntegrable.continuousOn_mul (HasDerivAt.continuousOn htest))
