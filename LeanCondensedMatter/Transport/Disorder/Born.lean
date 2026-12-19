@@ -155,10 +155,7 @@ theorem norm_configurationGreen_sub_firstDyson_sub_free_le
     ‖ensemble.configurationGreenOfRegulator energy regulator ω -
       ensemble.firstDysonInsertionOfRegulator energy regulator ω -
       ensemble.freeGreenOfRegulator energy regulator‖ ≤ |regulator|⁻¹ ^ 3 * potentialBound ^ 2 := by
-  let G₀ := ensemble.freeGreenOfRegulator energy regulator
-  have hfree : ‖G₀‖ ≤ |regulator|⁻¹ :=
-    norm_resolvent_spectralParameterOfRegulator_le
-      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy regulator hregulator
+  have hfree := ensemble.norm_freeGreenOfRegulator_le energy regulator hregulator
   have hdyson := sub_eq_iff_eq_add'.mpr
     (ensemble.configurationGreenOfRegulator_isSelfEnergy energy regulator hregulator ω).leftDyson
   have hdiff := ensemble.norm_configurationGreen_sub_free_le
@@ -216,8 +213,7 @@ theorem norm_exactBornRemainder_le_thirdNormMoment
   let remainder : Ω → H →L[ℂ] H :=
     fun ω => G₀ * V ω * G₀ * V ω * G ω * V ω * G₀
   have hfree : ‖G₀‖ ≤ B :=
-    norm_resolvent_spectralParameterOfRegulator_le
-      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy regulator hregulator
+    ensemble.norm_freeGreenOfRegulator_le energy regulator hregulator
   have hpoint (ω : Ω) : ‖remainder ω‖ ≤ B ^ 4 * ‖V ω‖ ^ 3 := by
     have hconfig : ‖G ω‖ ≤ B :=
       norm_resolvent_spectralParameterOfRegulator_le

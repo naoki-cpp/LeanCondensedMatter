@@ -244,8 +244,7 @@ theorem norm_averagedGreen_sub_green_le_of_centered (side : SpectralSide)
   let P := G₀ + G₀ * C G₀ * G₀
   have hγ : γ ≠ 0 := side.regulator_ne_zero (ne_of_gt solution.broadening_pos)
   have hfree : ‖G₀‖ ≤ B :=
-    norm_resolvent_spectralParameterOfRegulator_le
-      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy γ hγ
+    ensemble.norm_freeGreenOfRegulator_le energy γ hγ
   have hG : ‖G‖ ≤ B :=
     ensemble.norm_green_le_of_scbaShift_mul_eq_one hγ
       ((solution.green_dissipative_iff_selfEnergy_dissipative side).mp hdiss)

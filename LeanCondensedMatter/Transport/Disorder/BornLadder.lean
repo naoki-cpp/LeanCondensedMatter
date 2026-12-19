@@ -117,10 +117,6 @@ theorem norm_freeGreenLadder_le_uniformPotential_sq
       (ensemble.freeGreenOfRegulator energyLeft regulatorLeft)
       (ensemble.freeGreenOfRegulator energyRight regulatorRight)‖ ≤
       potentialBound ^ 2 * |regulatorLeft|⁻¹ * |regulatorRight|⁻¹ := by
-  have hgreen (E γ : ℝ) (hγ : γ ≠ 0) :
-      ‖ensemble.freeGreenOfRegulator E γ‖ ≤ |γ|⁻¹ :=
-    norm_resolvent_spectralParameterOfRegulator_le
-      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 E γ hγ
   have hmoment : ‖ensemble.secondMoment‖ ≤ potentialBound ^ 2 := by
     refine ensemble.norm_secondMoment_le.trans ?_
     calc
@@ -129,8 +125,9 @@ theorem norm_freeGreenLadder_le_uniformPotential_sq
           (pow_le_pow_left₀ (norm_nonneg _) (hpotential ω) 2) (ensemble.probability_nonneg ω)
       _ = _ := by rw [← Finset.sum_mul, ensemble.probability_sum, one_mul]
   refine (ensemble.norm_retardedAdvancedLadderCLM_le _ _).trans ?_
-  exact mul_le_mul (mul_le_mul hmoment (hgreen _ _ hregLeft) (norm_nonneg _) (sq_nonneg _))
-    (hgreen _ _ hregRight) (norm_nonneg _) (by positivity)
+  exact mul_le_mul (mul_le_mul hmoment
+    (ensemble.norm_freeGreenOfRegulator_le _ _ hregLeft) (norm_nonneg _) (sq_nonneg _))
+    (ensemble.norm_freeGreenOfRegulator_le _ _ hregRight) (norm_nonneg _) (by positivity)
 
 /-- First rung from the raw second moment, a covariance for centered disorder.
 This contracts the Born vertex `E[V ⊗ V]`
@@ -208,9 +205,7 @@ theorem norm_connectedTwoGreen_sub_firstBornRung_le_cubic
     abel
   unfold connectedTwoGreenInsertionOfRegulators
   rw [hsplit]
-  have hfree : ‖L₀‖ ≤ |regulatorLeft|⁻¹ :=
-    norm_resolvent_spectralParameterOfRegulator_le
-      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energyLeft regulatorLeft hregLeft
+  have hfree := ensemble.norm_freeGreenOfRegulator_le energyLeft regulatorLeft hregLeft
   have hfirst (ω : Ω) : ‖A ω - 0‖ ≤ |regulatorLeft|⁻¹ ^ 2 * potentialBound := by
     rw [sub_zero, sq, mul_right_comm]
     exact norm_mul_le_of_le (norm_mul_le_of_le hfree (hpotential ω)) hfree
@@ -267,13 +262,9 @@ theorem norm_connectedTwoGreen_sub_resummedFreeLadder_le
   let rightBound : ℝ := |regulatorRight|⁻¹
   let q : ℝ := potentialBound ^ 2 * leftBound * rightBound
   have hleft : ‖freeLeft‖ ≤ leftBound :=
-    norm_resolvent_spectralParameterOfRegulator_le
-      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2
-      energyLeft regulatorLeft hregLeft
+    ensemble.norm_freeGreenOfRegulator_le energyLeft regulatorLeft hregLeft
   have hright : ‖freeRight‖ ≤ rightBound :=
-    norm_resolvent_spectralParameterOfRegulator_le
-      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2
-      energyRight regulatorRight hregRight
+    ensemble.norm_freeGreenOfRegulator_le energyRight regulatorRight hregRight
   have hq : ‖ladder‖ ≤ q :=
     ensemble.norm_freeGreenLadder_le_uniformPotential_sq
       energyLeft regulatorLeft energyRight regulatorRight
