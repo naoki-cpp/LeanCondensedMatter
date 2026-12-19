@@ -265,6 +265,23 @@ section MarkedVertices
 
 variable {V ι : Type*} (G : SimpleGraph V) (f : ι → V)
 
+open Classical in
+/-- Retain the indices whose image under `g` lies in a component meeting the marked family `f`. -/
+noncomputable def reachableSupport {α : Type*} {s : Finset α} (g : ↥s → V) : Finset α :=
+  s.filter fun v => ∃ hv : v ∈ s, ∃ a, G.Reachable (f a) (g ⟨v, hv⟩)
+
+theorem reachableSupport_subset {α : Type*} {s : Finset α} (g : ↥s → V) :
+    G.reachableSupport f g ⊆ s := by
+  classical
+  exact Finset.filter_subset _ _
+
+@[simp]
+theorem mem_reachableSupport {α : Type*} {s : Finset α} (g : ↥s → V) (v : ↥s) :
+    v.1 ∈ G.reachableSupport f g ↔ ∃ a, G.Reachable (f a) (g v) := by
+  classical
+  rw [reachableSupport, Finset.mem_filter]
+  exact ⟨fun ⟨_, _, h⟩ => h, fun h => ⟨v.2, v.2, h⟩⟩
+
 /-- All marked vertices are mutually reachable in the ambient graph. -/
 def PairwiseReachable : Prop := ∀ a b, G.Reachable (f a) (f b)
 
