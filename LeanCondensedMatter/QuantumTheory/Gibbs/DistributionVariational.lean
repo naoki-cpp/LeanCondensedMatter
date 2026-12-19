@@ -97,10 +97,8 @@ theorem gibbsVariational_helmholtzFreeEnergy_eq_iff_probability_eq
     (eigenbasisBoltzmannWeight_pos E β) (eigenbasisPartitionFunction_pos E β hsum)
     (fun i => by simp [eigenbasisBoltzmannWeight])
   calc
-    _ ↔ p.entropy = β * p.energy + Real.log (eigenbasisPartitionFunction E β) := by
-      unfold GibbsVariationalDistribution.helmholtzFreeEnergy
-      field_simp
-      constructor <;> intro h <;> linarith
+    _ ↔ p.entropy = β * p.energy + Real.log (eigenbasisPartitionFunction E β) :=
+      helmholtzFreeEnergy_eq_iff_entropy_eq hβ.ne'
     _ ↔ _ := by
       simpa [eigenbasisGibbsProbability, eigenbasisPartitionFunction,
         div_eq_mul_inv, mul_comm, eigenbasisBoltzmannWeight,

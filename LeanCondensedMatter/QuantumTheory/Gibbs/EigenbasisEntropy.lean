@@ -40,18 +40,4 @@ theorem vonNeumannEntropy_eigenbasisGibbsDensityOperator [Nonempty ι]
   exact ρ.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal
     b p hρ (hasSum_negMulLog_eigenbasisGibbsProbability E β hsum hint)
 
-/-- For nonzero inverse temperature, the countable pure-point Gibbs state satisfies the exact
-Helmholtz free-energy identity. -/
-theorem eigenbasisGibbs_helmholtzFreeEnergy_eq [Nonempty ι]
-    (b : HilbertBasis ι ℂ H) (E : ι → ℝ) (β : ℝ) (hβ : β ≠ 0)
-    (hsum : EigenbasisGibbsSummable E β)
-    (hint : EigenbasisGibbsEnergyIntegrable E β) :
-    eigenbasisGibbsEnergyExpectation E β -
-        (1 / β) * (vonNeumannEntropy
-          (eigenbasisGibbsDensityOperator b E β hsum)).toReal =
-      -(1 / β) * Real.log (eigenbasisPartitionFunction E β) := by
-  rw [(vonNeumannEntropy_eigenbasisGibbsDensityOperator b E β hsum hint).2]
-  field_simp [hβ]
-  ring
-
 end QuantumTheory

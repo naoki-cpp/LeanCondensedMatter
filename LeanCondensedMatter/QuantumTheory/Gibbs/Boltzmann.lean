@@ -209,4 +209,12 @@ theorem eigenbasisGibbsSummable_of_finite [Finite ι] (E : ι → ℝ) (β : ℝ
     EigenbasisGibbsSummable E β := by
   exact Summable.of_finite
 
+/-- At nonzero inverse temperature, the Helmholtz identity is the entropy identity
+in another form; no inequality is transferred across a negative inverse temperature.
+See the convention in [Tong, Eq. (1.36)](https://www.damtp.cam.ac.uk/user/tong/statphys/one.pdf#page=32). -/
+theorem helmholtzFreeEnergy_eq_iff_entropy_eq {β U S Z : ℝ} (hβ : β ≠ 0) :
+    U - (1 / β) * S = -(1 / β) * Real.log Z ↔ S = β * U + Real.log Z := by
+  field_simp [hβ]
+  constructor <;> intro h <;> linarith
+
 end QuantumTheory
