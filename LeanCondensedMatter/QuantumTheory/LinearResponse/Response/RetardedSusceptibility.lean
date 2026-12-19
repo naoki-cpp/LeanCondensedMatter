@@ -71,19 +71,6 @@ theorem continuous_commutatorSusceptibility_timeDifference
     LieRing.of_associative_ring_bracket]
   exact (expectation.toContinuousLinearMap.continuous.comp hcomm).const_mul _
 
-/-- Unitary Heisenberg orbits give a uniform operator-norm commutator bound. -/
-theorem norm_lie_heisenbergEvolution_le (A B : H →L[ℂ] H) (t s : ℝ) :
-    ‖⁅heisenbergEvolution U t A, heisenbergEvolution U s B⁆‖ ≤ 2 * ‖A‖ * ‖B‖ := by
-  change ‖heisenbergEvolution U t A * heisenbergEvolution U s B -
-    heisenbergEvolution U s B * heisenbergEvolution U t A‖ ≤ _
-  calc
-    _ ≤ ‖heisenbergEvolution U t A * heisenbergEvolution U s B‖ +
-        ‖heisenbergEvolution U s B * heisenbergEvolution U t A‖ := norm_sub_le _ _
-    _ ≤ ‖heisenbergEvolution U t A‖ * ‖heisenbergEvolution U s B‖ +
-        ‖heisenbergEvolution U s B‖ * ‖heisenbergEvolution U t A‖ :=
-      add_le_add (norm_mul_le _ _) (norm_mul_le _ _)
-    _ = 2 * ‖A‖ * ‖B‖ := by simp only [norm_heisenbergEvolution]; ring
-
 /-- A unitary group gives uniform scalar commutator bounds without any continuity assumption. -/
 theorem norm_commutatorSusceptibility_le
     (expectation : NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H) (t s : ℝ) :
