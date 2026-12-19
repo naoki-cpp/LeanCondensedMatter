@@ -76,9 +76,8 @@ theorem exp_mul_thermalOccupation {Mode : Type*} (s : Statistics) (ε : Mode →
   have hne := (FieldLabel.kmsFactor_ne_zetaInt_iff s ε β (.annihilation i)).mpr
     (by simpa only [FieldLabel.energyShift, mul_neg, neg_ne_zero] using h)
   rw [← sub_eq_iff_eq_add, ← sub_mul]
-  simpa only [FieldLabel.kmsFactor, FieldLabel.energyShift, mul_neg, neg_neg,
-    thermalOccupation, Complex.ofReal_inv, Complex.ofReal_sub, Complex.ofReal_exp,
-    Complex.ofReal_intCast] using mul_inv_cancel₀ (sub_ne_zero.mpr hne)
+  simpa [FieldLabel.kmsFactor, FieldLabel.energyShift, thermalOccupation] using
+    mul_inv_cancel₀ (sub_ne_zero.mpr hne)
 
 /-- KMS exchange gives the free pair kernel when the rotated field's denominator
 is nonzero. This algebraic identity does not require a normalizable Gibbs state. -/
@@ -93,15 +92,11 @@ theorem kmsRatio_mul_exchangeValue_eq_freeThermalPairValue
     case isFalse => exact mul_zero _
     subst_vars
   · rename_i i
-    rw [mul_one, div_eq_mul_inv]
     have h := (FieldLabel.kmsFactor_ne_zetaInt_iff s ε β (.annihilation i)).mp hne
-    simpa only [FieldLabel.kmsFactor, FieldLabel.energyShift, mul_neg, neg_neg,
-      thermalOccupation, Complex.ofReal_inv, Complex.ofReal_sub, Complex.ofReal_exp,
-      Complex.ofReal_intCast] using
-      exp_mul_thermalOccupation s ε β i (by
-        simpa only [FieldLabel.energyShift, mul_neg, neg_ne_zero] using h)
+    simpa [FieldLabel.kmsFactor, FieldLabel.energyShift, div_eq_mul_inv, thermalOccupation] using
+      exp_mul_thermalOccupation s ε β i (by simpa [FieldLabel.energyShift] using h)
   · rename_i i
-    simp only [FieldLabel.kmsFactor, FieldLabel.energyShift, mul_neg, neg_neg,
+    simp only [FieldLabel.kmsFactor, FieldLabel.energyShift, mul_neg,
       Complex.ofReal_neg, thermalOccupation, Complex.ofReal_inv, Complex.ofReal_sub,
       Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_intCast]
     have hq := Complex.exp_ne_zero ((β : ℂ) * (ε i : ℂ))
