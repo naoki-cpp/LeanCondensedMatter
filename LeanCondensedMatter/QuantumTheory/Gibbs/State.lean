@@ -2,7 +2,6 @@ import LeanCondensedMatter.QuantumTheory.DensityOperator.Basic
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Finite
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
-import Mathlib.Analysis.CStarAlgebra.Hom
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Instances
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
@@ -10,6 +9,7 @@ import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.Normed.Operator.Compact.FiniteDimension
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+import Mathlib.Topology.Instances.RealVectorSpace
 
 attribute [local instance] IsStarNormal.instContinuousFunctionalCalculus
 
@@ -58,19 +58,15 @@ theorem gibbsOp_apply_eigenvector (hamiltonian : Observable H) (β : ℝ) {v : H
     (cfc_apply_eigenvector (T := hamiltonian.1) hamiltonian.2 hv
       (f := fun x : ℝ => Real.exp (-β * x)) (by fun_prop))
 
-/-- A complex star-algebra symmetry fixing the Hamiltonian fixes its Gibbs
-operator by functoriality of the real continuous functional calculus. -/
+/-- A continuous unital ring endomorphism fixing a bounded Hamiltonian fixes its heat
+operator. Real inverse temperature permits both unitary and antiunitary conjugation. -/
 theorem gibbsOp_fixed_of_hamiltonian_fixed
-    (hamiltonian : Observable H) (β : ℝ)
-    (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] (H →L[ℂ] H))
-    (hH : Φ hamiltonian.1 = hamiltonian.1) :
+    (hamiltonian : Observable H) (β : ℝ) {F : Type*}
+    [FunLike F (H →L[ℂ] H) (H →L[ℂ] H)] [RingHomClass F (H →L[ℂ] H) (H →L[ℂ] H)]
+    (Φ : F) (hΦ : Continuous Φ) (hH : Φ hamiltonian.1 = hamiltonian.1) :
     Φ (gibbsOp hamiltonian β) = gibbsOp hamiltonian β := by
-  have hcontinuous : Continuous Φ :=
-    (NonUnitalStarAlgHom.isometry Φ Φ.injective).continuous
-  unfold gibbsOp
-  rw [StarAlgHomClass.map_cfc Φ (fun x : ℝ => Real.exp (-β * x)) hamiltonian.1
-    (hf := by fun_prop) (hφ := hcontinuous) (ha := hamiltonian.2)
-    (hφa := by rw [hH]; exact hamiltonian.2), hH]
+  letI : NormedAlgebra ℚ (H →L[ℂ] H) := NormedAlgebra.restrictScalars ℚ ℂ _
+  rw [gibbsOp_eq_exp, NormedSpace.map_exp Φ hΦ, map_real_smul Φ hΦ, hH]
 
 /-- For bounded Hamiltonians, compactness of the Gibbs operator forces finite dimension. -/
 theorem finiteDimensional_of_gibbsOp_isCompact (hamiltonian : Observable H) (β : ℝ)
@@ -111,17 +107,23 @@ theorem gibbsState_op [Nontrivial H] [FiniteDimensional ℂ H]
       (gibbsPartitionFunction hamiltonian β)⁻¹ • gibbsOp hamiltonian β := by
   rfl
 
-/-- The normalized Gibbs density operator is fixed by every complex
-star-algebra symmetry fixing the Hamiltonian. The scalar normalization is
-unchanged, and no nondegeneracy of the Hamiltonian is required. -/
+/-- Fixing the Hamiltonian also fixes its finite Gibbs state: the normalization is real.
+This covers the unitary and antiunitary cases of equilibrium response without assuming
+a nondegenerate spectrum (compare [Seemann et al., § II](https://arxiv.org/abs/1507.04947)). -/
 theorem gibbsState_op_fixed_of_hamiltonian_fixed
-    [Nontrivial H] [FiniteDimensional ℂ H]
-    (hamiltonian : Observable H) (β : ℝ)
-    (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] (H →L[ℂ] H))
-    (hH : Φ hamiltonian.1 = hamiltonian.1) :
+    [Nontrivial H] [FiniteDimensional ℂ H] (hamiltonian : Observable H) (β : ℝ) {F : Type*}
+    [FunLike F (H →L[ℂ] H) (H →L[ℂ] H)] [RingHomClass F (H →L[ℂ] H) (H →L[ℂ] H)]
+    (Φ : F) (hΦ : Continuous Φ) (hH : Φ hamiltonian.1 = hamiltonian.1) :
     Φ (gibbsState hamiltonian β).op = (gibbsState hamiltonian β).op := by
-  rw [gibbsState_op, RCLike.real_smul_eq_coe_smul (K := ℂ), map_smul,
-    gibbsOp_fixed_of_hamiltonian_fixed hamiltonian β Φ hH]
+  rw [gibbsState_op, map_real_smul Φ hΦ, gibbsOp_fixed_of_hamiltonian_fixed hamiltonian β Φ hΦ hH]
+
+/-- Any bounded operator commuting with the Hamiltonian commutes with its normalized Gibbs
+state. In particular the Hamiltonian itself does, independently of time-reversal symmetry. -/
+theorem commute_gibbsState_op [Nontrivial H] [FiniteDimensional ℂ H]
+    (hamiltonian : Observable H) (β : ℝ) {A : H →L[ℂ] H} (hA : Commute A hamiltonian.1) :
+    Commute A (gibbsState hamiltonian β).op := by
+  rw [gibbsState_op, gibbsOp_eq_exp]
+  exact (hA.smul_right (-β)).exp_right.smul_right _
 
 /-- The normalized Gibbs state acts diagonally on every energy eigenvector. -/
 theorem gibbsState_apply_eigenvector [Nontrivial H] [FiniteDimensional ℂ H]
