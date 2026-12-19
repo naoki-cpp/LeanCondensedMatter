@@ -77,11 +77,8 @@ theorem regularizedTracedBastinEnergyIntegral_symm
     regularizedTracedStredaBoundaryTerm hamiltonian k l broadening lowerEnergy upperEnergy occupation
   have hq : (∫ energy in lowerEnergy..upperEnergy, occupation energy * Q K J energy) =
       -(∫ energy in lowerEnergy..upperEnergy, occupation energy * Q J K energy) := by
-    rw [← intervalIntegral.integral_neg]
-    apply intervalIntegral.integral_congr
-    intro energy _
-    dsimp only [Q]
-    rw [regularizedStredaIITraceKernel_swap, mul_neg]
+    simp only [Q, regularizedStredaIITraceKernel_swap hamiltonian K J,
+      mul_neg, intervalIntegral.integral_neg]
   have hp (k l : H →L[ℂ] H) :
       IntervalIntegrable (fun energy => occupationDerivative energy * P k l energy)
         volume lowerEnergy upperEnergy :=
