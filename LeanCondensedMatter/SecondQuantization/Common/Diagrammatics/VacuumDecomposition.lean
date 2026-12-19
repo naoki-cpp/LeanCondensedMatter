@@ -384,8 +384,10 @@ noncomputable def _root_.Combinatorics.VertexDiagram.EvenBlocks.standardizedSupp
           HasNoVacuumComponent ext.vertexGraph} ×
       Combinatorics.VertexDiagram.OrderedData (fun _ : InternalLabel => Fin (2 * r)) k) :=
   Equiv.prodCongr
-    (VertexDiagram.EvenBlocks.vacuumFreeSlotCongrEquiv
-        (standardSlotEquivOfCardEq shuffle.leftSlots (show shuffle.leftSlots.card = m by simp)))
+    (let e := standardSlotEquivOfCardEq shuffle.leftSlots (show shuffle.leftSlots.card = m by simp)
+      Equiv.subtypeEquiv (VertexDiagram.EvenBlocks.slotCongrEquiv e)
+        (fun d => (d.slotCongrVertexGraphIso e).surjective_componentMk_comp_iff
+          (f := Sum.inl) (g := Sum.inl) (fun _ => rfl)))
     (Combinatorics.VertexDiagram.orderedDataEquiv shuffle.sdiffLeftSlotsOrderEquiv)
 
 /-! ## Standardized sums over support fibers -/
