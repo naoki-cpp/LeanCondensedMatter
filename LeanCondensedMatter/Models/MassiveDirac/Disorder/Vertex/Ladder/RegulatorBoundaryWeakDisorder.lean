@@ -365,16 +365,20 @@ private theorem tendsto_scaled_current_error {ι : Type*} {l : Filter ι}
       _ (nhds ((0 : ℂ) • J 0 + k • J 1))
     apply h.congr'
     filter_upwards with q
-    simp only [sub_div, sub_smul, div_eq_inv_mul, smul_sub, smul_add, smul_smul]
-    abel
+    change ((S q 0 - F q) / w q) • J 0 + (S q 1 / w q) • J 1 =
+      (w q)⁻¹ • ((S q 0 • J 0 + S q 1 • J 1) - F q • J 0)
+    rw [add_sub_right_comm, ← sub_smul, smul_add, smul_smul, smul_smul]
+    simp only [div_eq_inv_mul]
   · have h := (hy.neg.smul (tendsto_const_nhds (x := J 0))).add
       (hx.smul (tendsto_const_nhds (x := J 1)))
     change Tendsto (fun q => (w q)⁻¹ • ((-(S q 1) • J 0 + S q 0 • J 1) - F q • J 1))
       _ (nhds ((-k) • J 0 + (0 : ℂ) • J 1))
     apply h.congr'
     filter_upwards with q
-    simp only [sub_div, sub_smul, div_eq_inv_mul, smul_sub, smul_add, smul_smul, mul_neg]
-    abel
+    change (-(S q 1 / w q)) • J 0 + ((S q 0 - F q) / w q) • J 1 =
+      (w q)⁻¹ • ((-(S q 1) • J 0 + S q 0 • J 1) - F q • J 1)
+    rw [add_sub_assoc, ← sub_smul, smul_add, smul_smul, smul_smul]
+    simp only [div_eq_inv_mul, mul_neg]
 
 /-- In either physical source direction, deleting the transverse ladder channel makes
 an operator-norm error of order `W`. After division by `W` only the perpendicular
