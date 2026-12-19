@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
-import LeanCondensedMatter.Transport.Analysis.MomentumGrid
+import LeanCondensedMatter.Transport.Analysis.CutoffPlancherel
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteCrossedLimit
 import Mathlib.Topology.Instances.Matrix
 
@@ -46,6 +46,19 @@ private theorem continuous_bornDysonGreen
   exact (((hi.mul continuous_const).mul continuous_const).add
     ((hi.mul hx).mul continuous_const) |>.add
     ((hi.mul hy).mul continuous_const)).add ((hi.mul continuous_const).mul continuous_const)
+
+/-- The squared norm of each regulated Dirac Green entry is integrable over the entire
+displacement plane. Its mass is exactly the momentum-disk mass with the physical measure. -/
+theorem finiteCutoffBornDyson_realSpaceGreen_plancherel
+    (s : SpectralSide) (v m E η W hbar P : ℝ) (i j : Fin 2)
+    (hη : η ≠ 0) (hW : 0 ≤ W) (hh : hbar ≠ 0) (hP : 0 ≤ P) :
+    let G := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E η W hbar P
+    Integrable (fun r => ‖G r i j‖ ^ 2) ∧
+      (∫ r, ‖G r i j‖ ^ 2) = momentumMeasurePrefactor hbar *
+        ∫ p in momentumDisk P, ‖finiteCutoffContinuumBornDysonGreenMatrix
+          s v m (p 0) (p 1) E η W hbar P i j‖ ^ 2 := by
+  exact integral_norm_sq_finiteCutoffMomentumPolarInverseFourier hbar P hh hP _
+    ((continuous_bornDysonGreen s v m E η W hbar P hη hW hP).matrix_elem i j)
 
 private theorem continuous_crossedTrace (diagram : GaussianCrossedDiagram)
     (G : SpectralSide → (Fin 2 → ℝ) → Matrix2)
