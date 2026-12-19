@@ -1,6 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationEquivalence
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.RankOne
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 
@@ -10,13 +9,32 @@ set_option linter.style.header false
 # Field operators under the occupation/exterior equivalence
 
 The occupation/exterior equivalence intertwines the ladder operators in
-`OccupationEquivalence`. Here it is applied to the additive second quantization of rank-one,
-general finite-dimensional, and diagonal one-particle operators.
+`OccupationEquivalence`. The algebraic rank-one factorization first identifies a
+creation–annihilation bilinear; its occupation-coordinate transports then give the
+matrix-unit, finite-matrix, and diagonal forms of additive second quantization.
 -/
 
 namespace SecondQuantization.Fermionic.AlgebraicFock
 
 noncomputable section
+
+/-- The second quantization of a rank-one map contracts first, then creates. The dual is
+algebraic: no basis, inner product, or boundedness is required. The proof uses the CAR and
+creation commutator (Dereziński, arXiv:math-ph/0511030, §5.7, Theorems 17(2), 18(4));
+compare the kernel bilinear in Fresta–Porta–Schlein, arXiv:2204.07222, §3.1. -/
+theorem dGamma_dualRankOne (𝓗₁ : Type*) [AddCommGroup 𝓗₁] [Module ℂ 𝓗₁]
+    (f : 𝓗₁) (d : Module.Dual ℂ 𝓗₁) :
+    dGamma 𝓗₁ (d.smulRight f) =
+      create 𝓗₁ f * annihilateDual 𝓗₁ d := by
+  refine dGamma_eq_of_oneParticle_mul 𝓗₁ (fun c => by
+    simp [annihilateDual]) ?_
+  intro g Ψ
+  change create 𝓗₁ f (annihilateDual 𝓗₁ d (create 𝓗₁ g Ψ)) =
+    create 𝓗₁ (d g • f) Ψ + create 𝓗₁ g (create 𝓗₁ f (annihilateDual 𝓗₁ d Ψ))
+  rw [annihilateDual_create_apply, map_sub, map_smul, map_smul, LinearMap.smul_apply]
+  have h := LinearMap.congr_fun (create_comp_add_swap 𝓗₁ f g) (annihilateDual 𝓗₁ d Ψ)
+  simp only [LinearMap.add_apply, mul_apply_eq_comp, LinearMap.zero_apply] at h
+  rw [eq_neg_of_add_eq_zero_left h, sub_neg_eq_add]
 
 variable {Mode : Type*} [LinearOrder Mode]
 variable {𝓗₁ : Type*} [AddCommGroup 𝓗₁] [Module ℂ 𝓗₁]
