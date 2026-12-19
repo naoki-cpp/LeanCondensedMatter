@@ -45,9 +45,10 @@ private theorem weighted_crossed_sub {R : Type*} [Neg R] (d : GaussianCrossedDia
         (fun x => ((√W : ℝ) : ℂ) • A x)
         ![(fun x => (W : ℂ) • X x), (fun x => Y x - Z x)] r := by
   have hs : ((√W : ℝ) : ℂ)^2 = (W : ℂ) := by exact_mod_cast Real.sq_sqrt hW
-  cases d <;> simp [gaussianCrossedTraceKernel, Matrix.mul_sub, Matrix.sub_mul,
-    Matrix.trace_sub, Matrix.trace_smul, smul_smul]
-  all_goals rw [← hs] <;> first | exact Or.inl (by ring) | ring
+  rw [← hs]
+  cases d <;> simp only [gaussianCrossedTraceKernel, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.mul_sub, Matrix.sub_mul, Matrix.trace_sub, smul_mul_assoc, mul_smul_comm, Matrix.trace_smul,
+    smul_smul, smul_eq_mul, map_mul, map_sub, Complex.conj_ofReal] <;> ring
 
 private theorem norm_weighted_crossed_sub_le {R : Type*} [Neg R] (d : GaussianCrossedDiagram)
     (G A X Y Z : R → Matrix2) (r : R) (W : ℝ) (hW : 0 ≤ W) (a b t : ℝ)
@@ -127,7 +128,8 @@ theorem tendstoUniformly_weightedCrossedOrientationError (d : GaussianCrossedDia
     intro j
     have hg := tendstoUniformly_sqrtDisorder_fourierGreen_ordered v m E ℏ P s i j hv hh hP hmetal hcut
     filter_upwards [Metric.tendstoUniformly_iff.mp hg t htpos] with q h r
-    exact le_of_lt (by simpa [dist_comm (0 : ℂ)] using h r)
+    exact le_of_lt (by simpa only [dist_comm (0 : ℂ), dist_zero_right, G,
+      finiteCutoffContinuumBornDysonRealSpaceGreenMatrix] using h r)
   filter_upwards [hx, hy, hpos, small .retarded, small .advanced] with q hX hY hW hG hA
   intro r
   rw [dist_comm, dist_zero_right]
