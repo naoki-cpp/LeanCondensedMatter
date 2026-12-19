@@ -9,6 +9,7 @@ import LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion
 import LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision
+import LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Algebra.Lie.OfAssociative
@@ -604,13 +605,7 @@ private theorem inner_secondMoment_of_diagonal
     let V := (ensemble.impurityPotential ω).1
     change inner ℂ v (V (X (V v))) = _
     rw [← (ensemble.impurityPotential ω).2.isSymmetric.apply_clm]
-    have hX (w : H) : X w = ∑ m, inner ℂ (b m) w • (d m • b m) := by
-      conv_lhs => rw [← b.sum_repr' w]
-      simp only [map_sum, map_smul, hdiag]
-    rw [hX, inner_sum]
-    simp only [inner_smul_right]
-    refine Finset.sum_congr rfl fun m _ => ?_
-    rw [mul_left_comm, ← inner_conj_symm (V v) (b m), Complex.mul_conj, Complex.normSq_eq_norm_sq]
+    exact b.inner_map_eq_sum_of_diagonal (X : H →ₗ[ℂ] H) d hdiag (V v)
   rw [ensemble.secondMoment_eq_average]
   simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
     sum_apply, smul_apply, inner_sum, inner_smul_right, h, Complex.ofReal_sum,

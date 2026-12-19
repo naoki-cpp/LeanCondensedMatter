@@ -15,7 +15,7 @@ set_option linter.style.header false
 /-!
 # Spectral Jensen inequality for a vector state
 
-For a bounded self-adjoint operator and a unit vector, the Mond–Pečarić form of Jensen's
+For a bounded self-adjoint operator and a unit vector, the Mond–Pečarić form (Theorem 1, Eq. (2)) of Jensen's
 inequality compares `g` of the diagonal expectation with the diagonal expectation of `g(T)`.
 It suffices to supply a supporting affine minorant at this expectation on the spectrum.
 Both expectations are real by self-adjointness; no operator convexity is required.
@@ -88,32 +88,10 @@ private theorem diagonalExpectationValue_eq_sum_orthonormal_eigenbasis
     (hE : ∀ i, (T : H →ₗ[ℂ] H) (b i) = (E i : ℂ) • b i) (x : H) :
     diagonalExpectationValue T hT x =
       ∑ i, E i * ‖b.repr x i‖ ^ 2 := by
-  have hcoord (i : ι) : b.repr (T x) i = (E i : ℂ) * b.repr x i := by
-    calc
-      b.repr (T x) i = inner ℂ (b i) (T x) := b.repr_apply_apply (T x) i
-      _ = inner ℂ (T (b i)) x := (hT.isSymmetric (b i) x).symm
-      _ = inner ℂ ((E i : ℂ) • b i) x := by
-        apply congrArg (fun y : H => inner ℂ y x)
-        exact hE i
-      _ = (E i : ℂ) * inner ℂ (b i) x := by
-        rw [inner_smul_left]
-        simp
-      _ = (E i : ℂ) * b.repr x i := by rw [b.repr_apply_apply]
   apply Complex.ofReal_injective
-  rw [coe_diagonalExpectationValue]
-  have hinner := b.repr.inner_map_map (T x) x
-  rw [PiLp.inner_apply] at hinner
-  rw [← hinner]
-  push_cast
-  apply Finset.sum_congr rfl
-  intro i hi
-  rw [hcoord i]
-  change
-    inner ℂ ((E i : ℂ) * b.repr x i) (b.repr x i) =
-      (E i : ℂ) * (‖b.repr x i‖ : ℂ) ^ 2
-  rw [show (E i : ℂ) * b.repr x i = (E i : ℂ) • b.repr x i from rfl]
-  rw [inner_smul_left, inner_self_eq_norm_sq_to_K]
-  simp
+  rw [coe_diagonalExpectationValue_right, Complex.ofReal_sum]
+  simpa only [Complex.ofReal_mul, b.repr_apply_apply] using
+    b.inner_map_eq_sum_of_diagonal (T : H →ₗ[ℂ] H) (fun i => (E i : ℂ)) hE x
 
 /-- For `β ≠ 0`, a unit vector saturates the finite-dimensional exponential Jensen bound
 exactly when its spectral weight is concentrated at a single eigenvalue. -/
