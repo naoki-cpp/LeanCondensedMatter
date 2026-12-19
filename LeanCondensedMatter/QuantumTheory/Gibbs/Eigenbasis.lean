@@ -57,9 +57,7 @@ theorem eigenbasisGibbsDensityOperator_comp_eq_smul_comp_of_basis_shift [Nonempt
     (eigenbasisGibbsDensityOperator b E β hsum).op * T =
       Complex.exp ((q * β : ℝ) : ℂ) •
         (T * (eigenbasisGibbsDensityOperator b E β hsum).op) := by
-  apply ContinuousLinearMap.ext_on
-    (Submodule.dense_iff_topologicalClosure_eq_top.mpr b.dense_span)
-  rintro _ ⟨i, rfl⟩
+  refine b.ext_continuousLinearMap fun i => ?_
   rcases hT i with hi | ⟨j, c, hj, hgap⟩
   · simp [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply, hi]
   · simp only [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply, smul_apply,
@@ -79,9 +77,7 @@ theorem eigenbasisGibbsDensityOperator_intertwines [Nonempty ι]
     (hbasis : ∀ i, F (b i) = c i) :
     F.comp (eigenbasisGibbsDensityOperator b E β hsum).op =
       (eigenbasisGibbsDensityOperator c E β hsum).op.comp F := by
-  apply ContinuousLinearMap.ext_on
-    (Submodule.dense_iff_topologicalClosure_eq_top.mpr b.dense_span)
-  rintro _ ⟨i, rfl⟩
+  refine b.ext_continuousLinearMap fun i => ?_
   simp only [ContinuousLinearMap.comp_apply, eigenbasisGibbsDensityOperator_apply_basis,
     map_smul, hbasis]
 

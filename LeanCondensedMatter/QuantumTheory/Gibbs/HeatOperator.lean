@@ -54,9 +54,7 @@ theorem inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op
     (happly : ∀ i, K (b i) = (eigenbasisBoltzmannWeight E β i : ℂ) • b i) :
     ((eigenbasisPartitionFunction E β)⁻¹ : ℂ) • K =
       (eigenbasisGibbsDensityOperator b E β hsum).op := by
-  apply ContinuousLinearMap.ext_on
-    (Submodule.dense_iff_topologicalClosure_eq_top.mpr b.dense_span)
-  rintro _ ⟨i, rfl⟩
+  refine b.ext_continuousLinearMap fun i => ?_
   rw [smul_apply, happly i, eigenbasisGibbsDensityOperator_apply_basis,
     eigenbasisGibbsProbability, smul_smul]
   apply congrArg (fun z : ℂ => z • b i)

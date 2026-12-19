@@ -236,9 +236,7 @@ theorem integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMo
       eigenbasisGibbsDensityOperator data.basis data.energy β
         (eigenbasisGibbsSummable_of_finite data.energy β) := by
     apply DensityOperator.ext
-    apply ContinuousLinearMap.ext_on
-      (Submodule.dense_iff_topologicalClosure_eq_top.mpr data.basis.dense_span)
-    rintro _ ⟨i, rfl⟩
+    refine data.basis.ext_continuousLinearMap fun i => ?_
     rw [eigenbasisDensityOperator_apply_basis, eigenbasisGibbsDensityOperator_apply_basis, hp]
   dsimp only
   rw [← hρ]
