@@ -58,10 +58,8 @@ theorem gibbsState_helmholtzFreeEnergy_eq [Nontrivial H] [FiniteDimensional ℂ 
     hamiltonian.measurementExpectation (gibbsState hamiltonian β) -
         (1 / β) * (vonNeumannEntropy
           (gibbsState hamiltonian β)).toReal =
-      -(1 / β) * Real.log (gibbsPartitionFunction hamiltonian β) := by
-  rw [(vonNeumannEntropy_gibbsState hamiltonian β).2]
-  field_simp [hβ]
-  ring
+      -(1 / β) * Real.log (gibbsPartitionFunction hamiltonian β) :=
+  (helmholtzFreeEnergy_eq_iff_entropy_eq hβ).mpr (vonNeumannEntropy_gibbsState hamiltonian β).2
 
 /-- Every density operator has Helmholtz free energy at least that of the normalized Gibbs state. -/
 theorem gibbsState_minimizes_helmholtzFreeEnergy [Nontrivial H] [FiniteDimensional ℂ H]
@@ -87,9 +85,8 @@ theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimension
   · intro hfree
     let d := eigenvectorFamily ρ.isTraceClass.isCompact
     obtain ⟨hqsum, hpq, hjensen⟩ :=
-      (vonNeumannEntropy_le_gibbs_and_eq_components ρ hamiltonian β).2.2 (by
-        field_simp [hβ] at hfree
-        linarith)
+      (vonNeumannEntropy_le_gibbs_and_eq_components ρ hamiltonian β).2.2
+        ((helmholtzFreeEnergy_eq_iff_entropy_eq hβ).mp hfree)
     have hd_orth : Orthonormal ℂ d :=
       orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric
     have hcomplete : (Submodule.span ℂ (Set.range d))ᗮ = ⊥ := by
