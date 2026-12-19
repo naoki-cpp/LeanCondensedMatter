@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator
+import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR
 import Mathlib.Data.ZMod.Basic
 
 set_option linter.style.header false

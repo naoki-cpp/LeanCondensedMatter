@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
-import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator
+import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR
 import Mathlib.LinearAlgebra.Finsupp.Supported
 import Mathlib.LinearAlgebra.Span.Basic
 

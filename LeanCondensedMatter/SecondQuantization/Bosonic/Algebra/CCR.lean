@@ -1,15 +1,17 @@
 import LeanCondensedMatter.Math.Algebra.QCommutator
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra
 
 set_option linter.style.header false
 
 /-!
-# Canonical commutation relations
+# Canonical commutation relations and mode occupations
 
 The bosonic creation and annihilation operators satisfy `[a_i,a_j]=0`, `[a_i†,a_j†]=0`, and
 `[a_i,a_j†]=δ_ij`. The occupation-basis proofs establish these relations using the generic
-commutator algebra in `Algebra.ScalarExchange`.
+commutator algebra in `Algebra.ScalarExchange`. The same diagonal ladder product gives the
+single-mode number operator, independently of any choice of dispersion.
 -/
 
 namespace SecondQuantization
@@ -96,6 +98,28 @@ theorem comm_annihilate_create (i j : Mode) :
       createOccupation_apply_ne hij, annihilate_basisState_eq, map_smul, create_basisState_eq,
       removeOccupation_apply_ne hij.symm, removeOccupation_createOccupation_of_ne hij n,
       smul_smul, smul_smul, mul_comm, sub_self]
+
+/-! ## Mode number operator -/
+
+/-- The single-mode number operator `Nᵢ = aᵢ† aᵢ` on algebraic Fock space.
+Compare Lewin–Nam–Rougerie, arXiv:1410.0335, Appendix A (p. 46). -/
+noncomputable def numberOperator (i : Mode) : FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
+  create i * annihilate i
+
+/-- The number-operator eigenvalue equation `N_i |n⟩ = n_i |n⟩`. -/
+theorem numberOperator_basisState (i : Mode) (n : Occupation Mode) :
+    numberOperator i (basisState n) = (n i : ℂ) • basisState n :=
+  create_annihilate_basisState_same i n
+
+/-- The single-mode number operator is the basis-diagonal operator with occupation weight
+`n ↦ n i`. This is the canonical bridge from `aᵢ† aᵢ` to the common diagonal-operator API. -/
+theorem numberOperator_eq_diagonalOperator (i : Mode) :
+    numberOperator i =
+      Finsupp.diagonalOperator (fun n : Occupation Mode => (n i : ℂ)) := by
+  apply Common.linearMap_ext_basisState
+  intro n
+  rw [Finsupp.diagonalOperator_single]
+  exact numberOperator_basisState i n
 
 end
 
