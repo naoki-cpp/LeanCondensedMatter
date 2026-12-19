@@ -81,8 +81,8 @@ theorem grandCanonicalGibbsDensityOperator_comp_operator
       · refine Or.inr ⟨removeOccupation i n, (fermionSign i n : ℂ),
           completedAnnihilate_basisState_of_mem hi, ?_⟩
         simp only [Common.grandCanonicalEnergy_eq_shifted]
-        change fermionEnergy ξ n - fermionEnergy ξ (removeOccupation i n) = ξ i
-        rw [fermionEnergy_removeOccupation_of_mem hi, sub_sub_cancel]
+        change fermionEnergy ξ n - fermionEnergy ξ (removeOccupation i n) = -(-ξ i)
+        rw [fermionEnergy_removeOccupation_of_mem hi, sub_sub_cancel, neg_neg]
       · exact Or.inl (completedAnnihilate_basisState_of_not_mem hi)
 
 /-- Uniform completed CAR: the anticommutator of any two thermal ladder operators is their scalar
