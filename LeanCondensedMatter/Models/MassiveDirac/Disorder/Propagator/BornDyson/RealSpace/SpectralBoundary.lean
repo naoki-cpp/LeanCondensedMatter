@@ -397,7 +397,8 @@ private def subtractedRadialBoundary (v P a : ℝ) (f₀ : ℝ → ℂ) (H : ℝ
 private theorem continuous_radial_family_slice (H : ℝ → ℝ → ℂ)
     (hH : Continuous (Function.uncurry H)) (r : ℝ) : Continuous (H r) := by
   have hpair : Continuous (fun p : ℝ => (r, p)) := continuous_const.prodMk continuous_id
-  simpa only [Function.comp_apply, Function.uncurry] using hH.comp hpair
+  change Continuous ((Function.uncurry H) ∘ (fun p : ℝ => (r, p)))
+  exact hH.comp hpair
 
 private theorem continuous_subtractedRadialBoundary (v P a : ℝ) (f₀ : ℝ → ℂ) (H : ℝ → ℝ → ℂ)
     (hf₀ : Continuous f₀) (hH : Continuous (Function.uncurry H)) :
