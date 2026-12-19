@@ -516,8 +516,9 @@ theorem tendsto_integral_mul_of_concentration
       · have hb := mul_le_mul (hfar x hx' (le_of_not_gt hnear)) (hG x hx').le (norm_nonneg _) (by positivity)
         rw [div_mul_cancel₀ _ hC.ne'] at hb
         exact hb.trans (le_add_of_nonneg_left (mul_nonneg hτ.le hρx))
-    have hi := intervalIntegral.norm_integral_le_of_norm_le hab (.of_forall hd)
-      (((hq.1.const_mul τ).add_const τ).intervalIntegrable a b)
+    have hi : ‖∫ x in a..b, e q x‖ ≤ ∫ x in a..b, τ * ρ q x + τ :=
+      intervalIntegral.norm_integral_le_of_norm_le hab (.of_forall hd)
+        (((hq.1.const_mul τ).add_const τ).intervalIntegrable a b)
     rw [intervalIntegral.integral_add ((hq.1.const_mul τ).intervalIntegrable a b)
       (continuous_const.intervalIntegrable a b), intervalIntegral.integral_const_mul,
       intervalIntegral.integral_const, smul_eq_mul] at hi
