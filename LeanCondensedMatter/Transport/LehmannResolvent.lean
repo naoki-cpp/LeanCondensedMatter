@@ -1,4 +1,3 @@
-import LeanCondensedMatter.Transport.LehmannResolvent.Eigenbasis
 import LeanCondensedMatter.Transport.LehmannResolvent.Finite
 import LeanCondensedMatter.Transport.LehmannResolvent.Occupation
 

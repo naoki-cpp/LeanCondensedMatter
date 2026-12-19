@@ -91,18 +91,18 @@
       "coveragePrefixes": [
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann",
         "LeanCondensedMatter.Transport.Resolvent.Spectral",
-        "LeanCondensedMatter.Transport.LehmannResolvent.Eigenbasis",
+        "LeanCondensedMatter.Transport.LehmannResolvent.Finite",
         "LeanCondensedMatter.Transport.Streda.TraceSpectral"
       ],
       "layers": [
         {"id": "lehmann", "modulePrefixes": ["LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann"]},
         {"id": "resolventSpectral", "modulePrefixes": ["LeanCondensedMatter.Transport.Resolvent.Spectral"]},
-        {"id": "lehmannResolventEigenbasis", "modulePrefixes": ["LeanCondensedMatter.Transport.LehmannResolvent.Eigenbasis"]},
+        {"id": "lehmannResolventFinite", "modulePrefixes": ["LeanCondensedMatter.Transport.LehmannResolvent.Finite"]},
         {"id": "stredaTraceSpectral", "modulePrefixes": ["LeanCondensedMatter.Transport.Streda.TraceSpectral"]}
       ],
       "edges": [
-        {"upstream": "lehmann", "downstream": "lehmannResolventEigenbasis"},
-        {"upstream": "resolventSpectral", "downstream": "lehmannResolventEigenbasis"},
+        {"upstream": "lehmann", "downstream": "lehmannResolventFinite"},
+        {"upstream": "resolventSpectral", "downstream": "lehmannResolventFinite"},
         {"upstream": "resolventSpectral", "downstream": "stredaTraceSpectral"}
       ]
     },
