@@ -1215,8 +1215,8 @@ theorem eventually_uniformly_bounded_subshell_fourier_current
   let z (q : ℝ × ℝ) := (finiteCutoffContinuumBornEffectiveEnergy .retarded v m E q.2 q.1 hbar P)^2 -
     (finiteCutoffContinuumBornEffectiveMass .retarded v m E q.2 q.1 hbar P)^2
   have hz : Tendsto (fun q => (z q).re) (l.curry l) (nhds (E ^ 2 - m ^ 2)) := by
-    have h := (((he .retarded).1.pow 2).sub ((he .retarded).2.pow 2)).re
-    simpa only [z, ← Complex.ofReal_pow, ← Complex.ofReal_sub, Complex.ofReal_re] using h
+    have h := (Complex.continuous_re.tendsto _).comp (((he .retarded).1.pow 2).sub ((he .retarded).2.pow 2))
+    simpa only [Function.comp_def, z, ← Complex.ofReal_pow, ← Complex.ofReal_sub, Complex.ofReal_re] using h
   let B := fun q => (‖N .retarded q‖ + c) * (‖N .advanced q‖ + c)
   have hb : Tendsto B (l.curry l) (nhds _) := ((hx .retarded).norm.add_const c).mul ((hx .advanced).norm.add_const c)
   obtain ⟨b, hb⟩ := hb.isBoundedUnder_le
@@ -1244,7 +1244,7 @@ theorem eventually_uniformly_bounded_subshell_fourier_current
     calc
       _ = (B q / Complex.normSq D) * ‖V‖ := by dsimp only [B]; ring
       _ ≤ K := mul_le_mul_of_nonneg_right (div_le_div₀ (by
-        dsimp only [B, c]; positivity) hB (sq_pos_of_pos hδ) hd) (norm_nonneg _)
+        exact (show 0 ≤ B q from by dsimp [B, c]; positivity).trans hB) hB (sq_pos_of_pos hδ) hd) (norm_nonneg _)
   have bound := norm_finiteCutoffMomentumPolarInverseFourier_le_radialIntegral hbar a
     (fun p θ => (G q s p θ * V * G q s.opposite p θ) i j) (fun _ => K) r ha
     ((continuous_id.mul_const K).intervalIntegrable _ _) hen
