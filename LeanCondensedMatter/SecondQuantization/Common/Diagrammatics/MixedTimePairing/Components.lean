@@ -39,8 +39,8 @@ noncomputable def componentOrderedDiagram {E n : ℕ}
     (B : d.vertexGraph.componentPartition.parts) :
     VertexDiagram.EvenBlocks r ExternalLabel InternalLabel (d.externalPairCount B)
       (rightSubtypeSector B.1).card Finset.univ :=
-  (d.restrictComponent B).slotCongr
-    (Combinatorics.standardSlotEquiv (rightSubtypeSector B.1))
+  slotCongrEquiv (Combinatorics.standardSlotEquiv (rightSubtypeSector B.1))
+    (d.restrictComponent B)
 
 /-- Vertex weights factor over the standardized connected components in any commutative monoid. -/
 theorem vertexWeight_eq_prod_componentOrderedDiagram
@@ -49,7 +49,7 @@ theorem vertexWeight_eq_prod_componentOrderedDiagram
       (Finset.univ : Finset (Fin n))) (w : InternalLabel → M) :
     d.vertexWeight w = ∏ B : d.vertexGraph.componentPartition.parts,
       (d.componentOrderedDiagram B).vertexWeight w := by
-  simp_rw [componentOrderedDiagram, slotCongr_vertexWeight]
+  simp_rw [componentOrderedDiagram, slotCongrEquiv_vertexWeight]
   let e := d.vertexGraph.componentPartition.rightSubtypeSectorEquiv
   simpa only [vertexWeight, restrictComponent, ofData_vertexLabel, Fintype.prod_sigma] using!
     (Equiv.prod_comp e.symm (fun v => w (d.vertexLabel v))).symm
