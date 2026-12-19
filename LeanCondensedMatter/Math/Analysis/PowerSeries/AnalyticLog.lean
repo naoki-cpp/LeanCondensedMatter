@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor
-import LeanCondensedMatter.Math.RingTheory.PowerSeries.Moment
-import Mathlib.Analysis.Analytic.Uniqueness
+import LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
@@ -10,15 +9,15 @@ set_option linter.style.header false
 /-!
 # Analytic logarithms and formal power-series logarithms
 
-This file connects a complex analytic function with a formal power series carrying the same Taylor
-coefficients. If the common constant term is one, derivatives of the principal analytic logarithm at
-the expansion point agree with the factorial-normalized coefficients of the formal logarithm.
+For a complex analytic germ with value one at zero, the Taylor series of its principal
+logarithm is the formal logarithm of its Taylor series. This is a local identity; no global
+branch of the logarithm is required.
 
 The result is independent of any physical realization and supplies the analytic/formal bridge used
 by linked-cluster constructions.
 -/
 
-open scoped BigOperators Topology
+open scoped Topology
 
 namespace PowerSeries
 
@@ -26,99 +25,35 @@ open Filter Set
 
 noncomputable section
 
-/-- If an analytic function and a formal power series have the same Taylor coefficients at zero and
-both are normalized to value/constant coefficient one, then derivatives of the principal analytic
-logarithm equal the factorial-normalized coefficients of the formal logarithm. -/
-theorem iteratedDeriv_clog_eq_factorial_mul_coeff_logOf
-    {F : ℂ → ℂ} {P : FormalMultilinearSeries ℂ ℂ ℂ} {Z : PowerSeries ℂ}
-    (hseries : HasFPowerSeriesAt F P 0)
-    (hF0 : F 0 = 1)
-    (hcoeff : ∀ n : ℕ, P.coeff n = PowerSeries.coeff n Z)
-    (hZ : PowerSeries.constantCoeff Z = 1)
-    (n : ℕ) :
-    iteratedDeriv n (fun z => Complex.log (F z)) 0 =
-      (n.factorial : ℂ) * PowerSeries.coeff n (PowerSeries.logOf Z) := by
-  have hFanalytic : AnalyticAt ℂ F 0 := hseries.analyticAt
-  obtain ⟨r, hseriesBall⟩ := hseries
-  have hTaylor : taylorSeries F = Z := by
-    rw [taylorSeries_eq_mk_of_hasFPowerSeriesAt hseriesBall.hasFPowerSeriesAt]
-    ext n
-    rw [coeff_mk, hcoeff n]
-  have hmoment (m : ℕ) :
-      iteratedDeriv m F 0 = PowerSeries.egfCoeff Z m := by
-    rw [← hTaylor, egfCoeff_taylorSeries]
-  let G : ℂ → ℂ := fun z => Complex.log (F z)
-  have hlog : HasFPowerSeriesAt Complex.log
-      (FormalMultilinearSeries.ofScalars ℂ (fun m => -(-1 : ℂ) ^ m / m)) (F 0) := by
+/-- For an analytic germ with value one at zero, taking the local principal logarithm
+corresponds to taking the formal logarithm of its Taylor series. -/
+theorem taylorSeries_clog {F : ℂ → ℂ} (hF : AnalyticAt ℂ F 0) (hF0 : F 0 = 1) :
+    taylorSeries (fun z => Complex.log (F z)) = logOf (taylorSeries F) := by
+  let G := fun z => Complex.log (F z)
+  have hslit : F 0 ∈ Complex.slitPlane := by
     rw [hF0]
-    exact hasFPowerSeriesAt_clog_one
-  have hGanalytic : AnalyticAt ℂ G 0 := by
-    change AnalyticAt ℂ (fun x => Complex.log (F x)) 0
-    simpa only [Function.comp_def] using (hlog.comp hseriesBall.hasFPowerSeriesAt).analyticAt
-  have hFdiff : ∀ᶠ z in 𝓝 (0 : ℂ), DifferentiableAt ℂ F z := by
-    simpa using hseriesBall.hasFPowerSeriesAt.eventually_differentiableAt
-  have hslit : ∀ᶠ z in 𝓝 (0 : ℂ), F z ∈ Complex.slitPlane := by
-    have hmem : Complex.slitPlane ∈ 𝓝 (F 0) := by
-      rw [hF0]
-      exact Complex.isOpen_slitPlane.mem_nhds Complex.one_mem_slitPlane
-    exact hFanalytic.continuousAt.eventually hmem
-  have hrecurrence (m : ℕ) :
-      iteratedDeriv (m + 1) F 0 =
-        ∑ k ∈ Finset.range (m + 1),
-          (Nat.choose m k : ℂ) *
-            iteratedDeriv (k + 1) G 0 *
-            iteratedDeriv (m - k) F 0 := by
-    have hderiv : (fun z => deriv G z * F z) =ᶠ[𝓝 (0 : ℂ)] deriv F := by
-      filter_upwards [hFdiff, hslit] with z hdiff hz
-      have hclog := (hdiff.hasDerivAt.clog hz).deriv
-      have hG : deriv G z = deriv F z / F z := by
-        change deriv (fun t => Complex.log (F t)) z = deriv F z / F z
-        exact hclog
-      rw [hG]
-      exact div_mul_cancel₀ _ (Complex.slitPlane_ne_zero hz)
-    have hiter := hderiv.iteratedDeriv_eq m
-    change iteratedDeriv m (deriv G * F) 0 = iteratedDeriv m (deriv F) 0 at hiter
-    rw [iteratedDeriv_mul hGanalytic.deriv.contDiffAt hFanalytic.contDiffAt] at hiter
-    simp_rw [← iteratedDeriv_succ'] at hiter
-    exact hiter.symm
-  have hcumulant (m : ℕ) :
-      iteratedDeriv m G 0 = PowerSeries.egfCoeff (PowerSeries.logOf Z) m := by
-    induction m using Nat.strong_induction_on with
-    | ind m ih =>
-        cases m with
-        | zero =>
-            rw [iteratedDeriv_zero]
-            change Complex.log (F 0) =
-              PowerSeries.egfCoeff (PowerSeries.logOf Z) 0
-            rw [hF0, Complex.log_one, PowerSeries.egfCoeff,
-              PowerSeries.coeff_zero_eq_constantCoeff,
-              PowerSeries.constantCoeff_logOf hZ]
-            simp
-        | succ m =>
-            have hA := hrecurrence m
-            rw [hmoment (m + 1)] at hA
-            simp_rw [hmoment] at hA
-            change PowerSeries.egfCoeff Z (m + 1) = _ at hA
-            have hC := Combinatorics.powerSeriesMomentCoeff_succ_recurrence hZ m
-            have hsum := hA.symm.trans hC
-            rw [Finset.sum_range_succ, Finset.sum_range_succ] at hsum
-            have hprefix :
-                (∑ k ∈ Finset.range m,
-                  (Nat.choose m k : ℂ) *
-                    iteratedDeriv (k + 1) G 0 *
-                    PowerSeries.egfCoeff Z (m - k)) =
-                ∑ k ∈ Finset.range m,
-                  (Nat.choose m k : ℂ) *
-                    PowerSeries.egfCoeff (PowerSeries.logOf Z) (k + 1) *
-                    PowerSeries.egfCoeff Z (m - k) := by
-              apply Finset.sum_congr rfl
-              intro k hk
-              have hklt : k < m := Finset.mem_range.mp hk
-              rw [ih (k + 1) (Nat.succ_lt_succ hklt)]
-            rw [hprefix] at hsum
-            have hlast := add_left_cancel hsum
-            simpa [PowerSeries.egfCoeff, hZ] using hlast
-  simpa [G, PowerSeries.egfCoeff] using hcumulant n
+    exact Complex.one_mem_slitPlane
+  have hZ : constantCoeff (taylorSeries F) = 1 := (constantCoeff_taylorSeries F).trans hF0
+  have hderiv : deriv G * F =ᶠ[𝓝 (0 : ℂ)] deriv F := by
+    filter_upwards [hF.eventually_analyticAt.mono (fun _ h => h.differentiableAt),
+      hF.continuousAt.eventually (Complex.isOpen_slitPlane.mem_nhds hslit)] with z hz hs
+    exact (congrArg (· * F z) (hz.hasDerivAt.clog hs).deriv).trans
+      (div_mul_cancel₀ _ (Complex.slitPlane_ne_zero hs))
+  have hlog : derivative (taylorSeries G) = derivative (logOf (taylorSeries F)) := by
+    have hne : taylorSeries F ≠ 0 := fun h => by simp [h] at hZ
+    apply mul_right_cancel₀ hne
+    rw [derivative_logOf_mul hZ, ← taylorSeries_deriv, ← taylorSeries_deriv,
+      ← taylorSeries_mul (hF.clog hslit).deriv hF]
+    ext n
+    simp only [taylorSeries, coeff_mk]
+    exact congrArg (· / (n.factorial : ℂ)) (hderiv.iteratedDeriv_eq n)
+  ext n
+  cases n with
+  | zero => simp only [coeff_zero_eq_constantCoeff, constantCoeff_taylorSeries, hF0, Complex.log_one, constantCoeff_logOf hZ]
+  | succ n =>
+    have h := congrArg (coeff n) hlog
+    rw [coeff_derivative, coeff_derivative] at h
+    exact mul_right_cancel₀ (by exact_mod_cast Nat.succ_ne_zero n) h
 
 end
 

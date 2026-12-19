@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction
-import LeanCondensedMatter.Math.RingTheory.PowerSeries.Moment
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant
 import LeanCondensedMatter.Math.RingTheory.FrobeniusWronskian

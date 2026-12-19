@@ -96,6 +96,13 @@ theorem constantCoeff_taylorSeries (f : ℂ → ℂ) :
   rw [← coeff_zero_eq_constantCoeff, taylorSeries, coeff_mk]
   simp
 
+/-- Taking the formal Taylor series at zero commutes with differentiation. -/
+theorem taylorSeries_deriv (f : ℂ → ℂ) :
+    taylorSeries (deriv f) = derivative (taylorSeries f) := by
+  apply ext_of_egfCoeff
+  intro n
+  rw [egfCoeff_derivative, egfCoeff_taylorSeries, egfCoeff_taylorSeries, iteratedDeriv_succ']
+
 theorem taylorSeries_mul {f g : ℂ → ℂ}
     (hf : AnalyticAt ℂ f 0) (hg : AnalyticAt ℂ g 0) :
     taylorSeries (f * g) = taylorSeries f * taylorSeries g := by
