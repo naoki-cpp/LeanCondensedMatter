@@ -143,11 +143,9 @@ theorem excitationHamiltonian_oneMagnonKet (J : ℝ) (k : ZMod N) :
       (J : ℂ) • ((oneMagnonKet k - oneMagnonKet (k + 1)) +
         (oneMagnonKet k - oneMagnonKet (k - 1))) := by
   simp only [excitationHamiltonian, LinearMap.smul_apply, LinearMap.sum_apply]
-  simp_rw [LinearMap.sub_apply, LinearMap.id_apply, oneMagnonKet_sub_exchange, Finset.sum_add_distrib]
-  rw [show (∑ i : ZMod N, if i + 1 = k then oneMagnonKet k - oneMagnonKet i else 0) =
-      ∑ j : ZMod N, if j = k then oneMagnonKet k - oneMagnonKet (j - 1) else 0 from
-    Fintype.sum_equiv (Equiv.addRight (1 : ZMod N)) _ _ (fun i => by simp)]
-  simp
+  change (J : ℂ) • (∑ i : ZMod N, oneMagnonKet k - exchange i (i + 1) (oneMagnonKet k)) = _
+  simp_rw [oneMagnonKet_sub_exchange, ← eq_sub_iff_add_eq]
+  simp [Finset.sum_add_distrib]
 
 /-- The exact one-magnon restriction of the full spin Hamiltonian. The embedding is
 isometric, and this identity proves that its range is invariant. -/
