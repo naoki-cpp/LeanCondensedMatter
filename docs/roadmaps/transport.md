@@ -347,10 +347,30 @@ Check that swapping the axes flips both signs on a lattice model with
   first refines momentum and then displacement with cell area `(2πℏ/M)²`. Its target is the
   mixed-order X or Ψ integral on the fixed physical disk; no displacement tail or regulator is removed.
 - **Massive Dirac Gaussian crossed terms.** Both [regulated X and Ψ contributions](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossed.lean)
-  reduce to radial moment integrals for nonzero broadening, nonnegative
-  disorder strength and nonnegative momentum cutoff. [`adoCrossedXConcreteBesselReference_tendsto_benchmark`](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossedBenchmark.lean)
-  evaluates a separate reference limit. Matching the physical X integral to
-  that limit and proving Ψ cancellation in the intended regime remain open.
+  reduce to radial moment integrals for nonzero broadening, nonnegative disorder
+  strength and nonnegative momentum cutoff. At fixed metallic momentum cutoff,
+  [`tendsto_weightedFourier_current_onShell_ordered`](../../LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/CurrentInPlaneResolvent.lean)
+  identifies the disorder-weighted diagonal current at fixed displacement with
+  the phase-weighted clean on-shell Pauli sandwich. The shell mass
+  `1/[2(E²+m²)]` and the limiting diagonal vertex factor are included. The same
+  limit holds in both sandwich orders.
+
+  [`tendsto_integral_univ_weightedCrossedOrientationError` and
+  `tendsto_integral_univ_weightedCrossedDressingError`](../../LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/OrientationTail.lean)
+  control the change in the whole-plane X and Ψ integrals from replacing the
+  diagonal source orientation and dropping the transverse part of the full
+  ladder, respectively. These are limits of the differences at fixed metallic
+  momentum cutoff, first removing the external width at positive disorder and
+  then taking weak disorder. The diagonal-current exterior bound and
+  disorder-weighted Green L² bounds control the tails of those differences.
+
+  The [X moment and Ψ annulus primitive](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossedBenchmark.lean)
+  verify the separate Ado reference benchmark with independent Ψ endpoint data.
+  Removing the momentum cutoff and evaluating the **surviving** physical X and Ψ
+  integrals, including justifying their reduction to the reference Bessel
+  expressions, remain [#1269](https://github.com/naoki-cpp/LeanCondensedMatter/issues/1269).
+  Neither the fixed-regulator torus limit nor the above error limits identify
+  that continuum result with a fixed finite-system DC value.
 
 ## Collision and relaxation-time boundary
 
