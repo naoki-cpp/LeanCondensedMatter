@@ -1611,8 +1611,8 @@ theorem eventually_small_exterior_weightedFourier_current_ordered
     _ ≤ τ * K + ε/2 := add_le_add (mul_le_mul_of_nonneg_left (hB.trans (le_max_left b 1)) hτ.le) le_rfl
     _ = ε := by dsimp only [τ]; rw [div_mul_cancel₀ _ hK.ne']; ring
 
-/-- At fixed displacement, the disorder-weighted diagonal Born–Dyson current approaches
-the phase-weighted angular average of the clean on-shell numerator sandwich. Its scale is
+/-- At fixed displacement, the disorder - weighted diagonal Born–Dyson current approaches
+the phase - weighted angular average of the clean on-shell numerator sandwich. Its scale is
 the computed Born shell mass, with the diagonal ladder factor retained in the vertex.
 This is the on-shell structure used in the leading current of
 [Ado et al., Eq. (14)](https://arxiv.org/pdf/1504.03658#page=4), not an identification
@@ -1621,28 +1621,26 @@ fixed and strictly above the positive Fermi momentum. Both RA and AR have this s
 theorem tendsto_weightedFourier_current_onShell_ordered
     (v m E ℏ P : ℝ) (s i j : Fin 2) (t : SpectralSide) (r : Fin 2 → ℝ)
     (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
-    (hmetal : |m| < E) (hcut : E^2 - m^2 < v^2 * P^2) :
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let G (q : ℝ × ℝ) side p θ := finiteCutoffContinuumBornDysonGreenMatrix side v m
       (p * Real.cos θ) (p * Real.sin θ) E q.2 q.1 ℏ P
     let V (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
       v m E q.2 q.1 ℏ P • InternalSpace.inPlanePauli s
-    let p₀ := Real.sqrt ((E^2 - m^2)/v^2)
-    let S (θ : ℝ) := (E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ +
-      (((v*p₀*Real.cos θ : ℝ) : ℂ) • sigmaX + ((v*p₀*Real.sin θ : ℝ) : ℂ) • sigmaY)
+    let p₀ := Real.sqrt ((E ^ 2 - m ^ 2) / v ^ 2)
+    let S (θ : ℝ) := (E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ + (((v * p₀ * Real.cos θ : ℝ) : ℂ) • sigmaX + ((v * p₀ * Real.sin θ : ℝ) : ℂ) • sigmaY)
     let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E
     Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) * finiteCutoffMomentumPolarInverseFourier ℏ P
       (fun p θ => (G q t p θ * V q * G q t.opposite p θ) i j) r)
-      (l.curry l) (nhds ((((2 * (E^2 + m^2))⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
+      (l.curry l) (nhds ((((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
         ∫ θ in (0 : ℝ)..(2 * Real.pi),
-          Complex.exp (Complex.I * (((dotProduct (polarPoint2D p₀ θ) r / ℏ : ℝ) : ℂ))) *
-            (S θ * ((1 - κ)⁻¹ • InternalSpace.inPlanePauli s) * S θ) i j)) := by
+          Complex.exp (Complex.I * (((dotProduct (polarPoint2D p₀ θ) r / ℏ : ℝ) : ℂ))) * (S θ * ((1 - κ)⁻¹ • InternalSpace.inPlanePauli s) * S θ) i j)) := by
   intro l G V p₀ S κ
   have hE : 0 < E := (abs_nonneg m).trans_lt hmetal
-  have hΔ : 0 < E^2 - m^2 := by rw [← sq_abs m]; nlinarith [abs_nonneg m]
+  have hΔ : 0 < E ^ 2 - m ^ 2 := by rw [← sq_abs m]; nlinarith [abs_nonneg m]
   have hv2 := sq_pos_of_ne_zero hv
   have hp₀ : 0 < p₀ := Real.sqrt_pos.2 (div_pos hΔ hv2)
-  have hshell : v^2*p₀^2 = E^2-m^2 := by
+  have hshell : v ^ 2 * p₀ ^ 2 = E ^ 2 - m ^ 2 := by
     dsimp only [p₀]
     rw [Real.sq_sqrt (div_nonneg hΔ.le hv2.le), mul_div_cancel₀ _ hv2.ne']
   let N (u : SpectralSide) (q : ℝ × ℝ) := finiteCutoffBornDysonZeroMomentumNumerator u v m E q.2 q.1 ℏ P
@@ -1665,7 +1663,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
   have hu : Tendsto u (l.curry l) (nhds u₀) := (hn t).prodMk_nhds (hV.prodMk_nhds (hn t.opposite))
   let D (q : ℝ × ℝ) (p : ℝ) := finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 ℏ P
   let A (q : ℝ × ℝ) := (D q 0).re
-  have hA : Tendsto A (l.curry l) (nhds (E^2 - m^2)) := by
+  have hA : Tendsto A (l.curry l) (nhds (E ^ 2 - m ^ 2)) := by
     have hh' := (Complex.continuous_re.tendsto _).comp (((he .retarded).1.pow 2).sub ((he .retarded).2.pow 2))
     simpa [A, D, finiteCutoffContinuumBornDysonDenominator, Function.comp_def,
       ← Complex.ofReal_pow, ← Complex.ofReal_sub] using hh'
@@ -1692,48 +1690,47 @@ theorem tendsto_weightedFourier_current_onShell_ordered
     dsimp only [D, μ]
     field_simp [Real.pi_ne_zero]
   have hm : Tendsto (fun q => ∫ p in (0 : ℝ)..P, ρ q p) (l.curry l)
-      (nhds ((2 * (E^2 + m^2))⁻¹ / (2 * Real.pi))) :=
+      (nhds ((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi))) :=
     ((tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E ℏ P hv hh hP hmetal hcut).div_const
       (2 * Real.pi)).congr' (.of_forall hmass_eq)
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) (nhds 0) :=
     (Filter.tendsto_fst.mono_left Filter.curry_le_prod).mono_right (show l ≤ nhds 0 from inf_le_left)
   have hoff (δ : ℝ) (hδ : 0 < δ) (ε : ℝ) (hε : 0 < ε) :
       ∀ᶠ q in l.curry l, ∀ p ∈ Set.Icc 0 P, δ ≤ dist p p₀ → ρ q p ≤ ε := by
-    let c := (v^2 * p₀ * δ) / 2
+    let c := (v ^ 2 * p₀ * δ) / 2
     have hc : 0 < c := by dsimp [c]; positivity
     have hcenter := hA.eventually (Metric.ball_mem_nhds _ hc)
-    have hsmall : ∀ᶠ q : ℝ × ℝ in l.curry l, q.1 * (μ * (P / c^2)) < ε :=
+    have hsmall : ∀ᶠ q : ℝ × ℝ in l.curry l, q.1 * (μ * (P / c ^ 2)) < ε :=
       (hw.mul_const _).eventually (Iio_mem_nhds (by simpa using hε))
     filter_upwards [hpos, hcenter, hsmall] with q hq haq hsq
     intro p hp hpδ
-    have ha : |A q - (E^2-m^2)| < c := by simpa only [Metric.mem_ball, Real.dist_eq] using haq
-    have hDr : (D q p).re = A q - v^2*p^2 := by
+    have ha : |A q - (E ^ 2 - m ^ 2)| < c := by simpa only [Metric.mem_ball, Real.dist_eq] using haq
+    have hDr : (D q p).re = A q - v ^ 2 * p ^ 2 := by
       dsimp [A, D, finiteCutoffContinuumBornDysonDenominator]
       simp
-    have hg : 2*c ≤ |(E^2-m^2) - v^2*p^2| := by
-      rw [← hshell, show v^2*p₀^2-v^2*p^2 = (v^2 * (p+p₀)) * (p₀-p) by ring, abs_mul,
+    have hg : 2 * c ≤ |(E ^ 2 - m ^ 2) - v ^ 2 * p ^ 2| := by
+      rw [← hshell, show v ^ 2 * p₀ ^ 2 - v ^ 2 * p ^ 2 = (v ^ 2 * (p + p₀)) * (p₀ - p) by ring, abs_mul,
         abs_of_nonneg (mul_nonneg hv2.le (add_nonneg hp.1 hp₀.le)), abs_sub_comm p₀ p]
       rw [Real.dist_eq] at hpδ
       dsimp only [c]
-      have hp' : p₀ ≤ p+p₀ := le_add_of_nonneg_left hp.1
+      have hp' : p₀ ≤ p + p₀ := le_add_of_nonneg_left hp.1
       have hg' := mul_le_mul (mul_le_mul_of_nonneg_left hp' hv2.le) hpδ
         hδ.le (mul_nonneg hv2.le (add_nonneg hp.1 hp₀.le))
       linarith
-    have heq : (E^2-m^2)-v^2*p^2 = ((D q p).re) - (A q - (E^2-m^2)) := by rw [hDr]; ring
+    have heq : (E ^ 2 - m ^ 2) - v ^ 2 * p ^ 2 = ((D q p).re) - (A q - (E ^ 2 - m ^ 2)) := by rw [hDr]; ring
     rw [heq] at hg
     have hre : c ≤ |(D q p).re| := by linarith [hg.trans (abs_sub _ _)]
-    have hnorm : c^2 ≤ Complex.normSq (D q p) := by
+    have hnorm : c ^ 2 ≤ Complex.normSq (D q p) := by
       have hsq' := pow_le_pow_left₀ hc.le hre 2
       rw [sq_abs] at hsq'
       rw [Complex.normSq_apply]
       nlinarith [sq_nonneg (D q p).im]
-    have hquot : p / Complex.normSq (D q p) ≤ P / c^2 := div_le_div₀ hP hp.2 (sq_pos_of_pos hc) hnorm
+    have hquot : p / Complex.normSq (D q p) ≤ P / c ^ 2 := div_le_div₀ hP hp.2 (sq_pos_of_pos hc) hnorm
     exact ((mul_le_mul_of_nonneg_left hquot (mul_nonneg hq.1.le hμ)).trans_eq
       (mul_assoc _ _ _)).trans hsq.le
   let phase (p θ : ℝ) := Complex.exp (Complex.I * (((dotProduct (polarPoint2D p θ) r / ℏ : ℝ) : ℂ)))
   let g (z : (Matrix2 × Matrix2 × Matrix2) × ℝ) (θ : ℝ) :=
-    phase z.2 θ * ((z.1.1 + momentumSpinorPart v z.2 θ) * z.1.2.1 *
-      (z.1.2.2 + momentumSpinorPart v z.2 θ)) i j
+    phase z.2 θ * ((z.1.1 + momentumSpinorPart v z.2 θ) * z.1.2.1 * (z.1.2.2 + momentumSpinorPart v z.2 θ)) i j
   let f (z : (Matrix2 × Matrix2 × Matrix2) × ℝ) := ∫ θ in (0 : ℝ)..(2 * Real.pi), g z θ
   have hf : Continuous f := by
     apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' _ 0 (2 * Real.pi)
@@ -1762,6 +1759,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
   change _ = (ρ q p : ℂ) * ∫ θ in (0 : ℝ)..(2 * Real.pi), g (u q,p) θ
   simp only [ρ, Complex.ofReal_mul, Complex.ofReal_div]
   ring
+
 
 end
 
