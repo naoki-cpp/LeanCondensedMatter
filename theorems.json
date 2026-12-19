@@ -10388,7 +10388,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_externallySupportedInteractionPart"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.vertexGraph_reachable_partner"
@@ -10396,7 +10396,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_externallySupportedInteractionPart"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -15325,7 +15325,7 @@
       "SecondQuantization.Fermionic.sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoeff"
     ],
     "dependencies": [
-      "SecondQuantization.Common.externallySupportedInteractionPart_subset"
+      "SimpleGraph.reachableSupport_subset"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -15462,7 +15462,7 @@
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "SecondQuantization.Fermionic.coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_externallySupportedInteractionPart"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
     ],
     "dependencies": [
       "Combinatorics.FiniteIndex.singletonBlock_cases",
@@ -15475,7 +15475,7 @@
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "SecondQuantization.Fermionic.coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_externallySupportedInteractionPart"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -17401,7 +17401,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -17413,8 +17413,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.hasNoVacuumComponent_of_externalBlockOwner_fibers",
-      "SecondQuantization.Common.hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq"
+      "Combinatorics.hasNoVacuumComponent_of_externalBlockOwner_fibers"
     ],
     "dependencies": [
       "SimpleGraph.surjective_componentMk_comp_iff"
@@ -17422,10 +17421,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.hasNoVacuumComponent_of_externalBlockOwner_fibers",
-      "SecondQuantization.Common.hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq"
+      "Combinatorics.hasNoVacuumComponent_of_externalBlockOwner_fibers"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -141332,54 +141330,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {External : Type u_1} {Vertex : Type u_2} {S : Finset Vertex} (G : SimpleGraph (External ⊕ ↥S)),\n  SecondQuantization.Common.externallySupportedInteractionPart G ⊆ S",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.externallySupportedInteractionPart_subset",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
-    "externalAxioms": [],
-    "docString": "The externally supported interaction slots are ambient interaction slots.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.sum_eq_sum_externalSupportFiber",
-      "SecondQuantization.Common.hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.externallySupportedInteractionPart_assembleExternalVacuum",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_externallySupportedInteractionPart"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.sum_eq_sum_externalSupportFiber",
-      "SecondQuantization.Common.hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.externallySupportedInteractionPart_assembleExternalVacuum",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_externallySupportedInteractionPart"
-    ],
-    "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (n : Config),\n  SecondQuantization.Common.finiteAnalyticFockEquiv (SecondQuantization.Common.basisState n) =\n    SecondQuantization.Common.finiteAnalyticBasis n",
     "standardAxioms": [
       "Classical.choice",
@@ -143330,48 +143280,6 @@
       "SecondQuantization.Common.hasFPowerSeriesAt_analyticConnectedTwoInsertionTrace"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {External : Type u_1} {Vertex : Type u_2} {S : Finset Vertex} (G : SimpleGraph (External ⊕ ↥S)),\n  Combinatorics.HasNoVacuumComponent G ↔ SecondQuantization.Common.externallySupportedInteractionPart G = S",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
-    "externalAxioms": [],
-    "docString": "Vacuum-freeness means precisely that every ambient interaction slot belongs to the canonical\nexternally supported slot set.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Combinatorics.hasNoVacuumComponent_iff_reachable_internal",
-      "SecondQuantization.Common.externallySupportedInteractionPart_subset",
-      "SecondQuantization.Common.mem_externallySupportedInteractionPart"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -145605,52 +145513,6 @@
       "SecondQuantization.Common.completedDiagonalOperator_commutator_of_weightedComposition",
       "SecondQuantization.Fermionic.completedAnnihilate_mem_completedFreeHamiltonianDomain",
       "SecondQuantization.Fermionic.completedCreate_mem_completedFreeHamiltonianDomain"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {External : Type u_1} {Vertex : Type u_2} {S : Finset Vertex} (G : SimpleGraph (External ⊕ ↥S)) (v : ↥S),\n  ↑v ∈ SecondQuantization.Common.externallySupportedInteractionPart G ↔ ∃ e, G.Reachable (Sum.inl e) (Sum.inr v)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.mem_externallySupportedInteractionPart",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
-    "externalAxioms": [],
-    "docString": "An interaction vertex belongs to the canonical external-support slot set exactly when its\nconnected component meets the external sector.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.externallySupportedInteractionPart_assembleExternalVacuum",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_externallySupportedInteractionPart"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.externallySupportedInteractionPart_assembleExternalVacuum",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_externallySupportedInteractionPart"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -168968,6 +168830,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {V : Type u_2} {ι : Type u_3} (G : SimpleGraph V) (f : ι → V) {α : Type u_4} {s : Finset α} (g : ↥s → V) (v : ↥s),\n  ↑v ∈ G.reachableSupport f g ↔ ∃ a, G.Reachable (f a) (g v)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SimpleGraph.mem_reachableSupport",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Internal : Type u_4} [inst : Fintype Internal] [inst_1 : DecidableEq Internal] (G : SimpleGraph (Fin 2 ⊕ Internal)),\n  (∀ (B : ↥G.componentPartition.parts), Even (↑B).toLeft.card) → G.PairwiseReachable Sum.inl",
     "standardAxioms": [
       "Classical.choice",
@@ -169235,6 +169141,52 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {V : Type u_2} {ι : Type u_3} (G : SimpleGraph V) (f : ι → V) {α : Type u_4} {s : Finset α} (g : ↥s → V),\n  G.reachableSupport f g ⊆ s",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SimpleGraph.reachableSupport_subset",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.VertexDiagram.EvenBlocks.sum_eq_sum_externalSupportFiber",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.VertexDiagram.EvenBlocks.sum_eq_sum_externalSupportFiber",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {V : Type u_1} {ι : Type u_2} {W : ι → Type u_3} (G : SimpleGraph V) (e : V ≃ (i : ι) × W i),\n  (∀ (a b : V), G.Adj a b → (e a).fst = (e b).fst) →\n    (∀ (i : ι) (u v : W i), G.Reachable (e.symm ⟨i, u⟩) (e.symm ⟨i, v⟩)) →\n      ∀ (a b : V), G.Reachable a b ↔ (e a).fst = (e b).fst",
     "standardAxioms": [
       "Quot.sound"
@@ -169365,7 +169317,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.externallySupportedInteractionPart_assembleExternalVacuum"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
     ],
     "dependencies": [
       "SimpleGraph.reachable_sum_inr_iff"
@@ -169373,7 +169325,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.externallySupportedInteractionPart_assembleExternalVacuum"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -192086,7 +192038,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin (2 * r)) (S \\ T)),\n  SecondQuantization.Common.externallySupportedInteractionPart\n      (Combinatorics.VertexDiagram.Data.vertexGraph\n        (Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum h ext vac)) =\n    SecondQuantization.Common.externallySupportedInteractionPart (Combinatorics.VertexDiagram.Data.vertexGraph ext)",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S),\n  Combinatorics.PairingOn.IsSplit (SecondQuantization.Common.supportLegEquiv ⋯) d.pairing",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -192098,17 +192050,20 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.externallySupportedInteractionPart_assembleExternalVacuum",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
     "externalAxioms": [],
-    "docString": "Assembly preserves exactly the interaction slots of the external piece that\nare connected to external vertices, independently of its vacuum-freeness.",
+    "docString": "The canonical external-support partition is respected by the ambient pairing.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "SecondQuantization.Common.externallySupportedInteractionPart_subset",
-      "SecondQuantization.Common.mem_externallySupportedInteractionPart",
-      "SimpleGraph.reachable_sum_inl_iff"
+      "Combinatorics.PairingOn.isSplit_of_vertex_reachable_closed",
+      "Combinatorics.VertexDiagram.EvenBlocks.vertexGraph_eq_ordered",
+      "SimpleGraph.mem_reachableSupport",
+      "SimpleGraph.reachableSupport_subset",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_left_leg",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_right_leg"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -192128,7 +192083,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S),\n  Combinatorics.PairingOn.IsSplit (SecondQuantization.Common.supportLegEquiv ⋯) d.pairing",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin (2 * r)) (S \\ T)),\n  (Combinatorics.VertexDiagram.Data.vertexGraph\n          (Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum h ext vac)).reachableSupport\n      Sum.inl Sum.inr =\n    (Combinatorics.VertexDiagram.Data.vertexGraph ext).reachableSupport Sum.inl Sum.inr",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -192140,20 +192095,17 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_externallySupportedInteractionPart",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.reachableSupport_assembleExternalVacuum",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
     "externalAxioms": [],
-    "docString": "The canonical external-support partition is respected by the ambient pairing.",
+    "docString": "Assembly preserves exactly the interaction slots of the external piece that\nare connected to external vertices, independently of its vacuum-freeness.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Combinatorics.PairingOn.isSplit_of_vertex_reachable_closed",
-      "Combinatorics.VertexDiagram.EvenBlocks.vertexGraph_eq_ordered",
-      "SecondQuantization.Common.externallySupportedInteractionPart_subset",
-      "SecondQuantization.Common.mem_externallySupportedInteractionPart",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_left_leg",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_right_leg"
+      "SimpleGraph.mem_reachableSupport",
+      "SimpleGraph.reachableSupport_subset",
+      "SimpleGraph.reachable_sum_inl_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -192192,7 +192144,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_externallySupportedInteractionPart"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
     ],
     "dependencies": [
       "Combinatorics.FiniteIndex.singletonBlock_cases",
@@ -192201,7 +192153,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_externallySupportedInteractionPart"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -192237,7 +192189,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_externallySupportedInteractionPart"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
     ],
     "dependencies": [
       "Combinatorics.FiniteIndex.singletonBlockVertex_blockIndex",
@@ -192246,7 +192198,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_externallySupportedInteractionPart"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
