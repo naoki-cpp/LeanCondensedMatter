@@ -130,11 +130,9 @@ theorem exists_diagonal_hilbertBasis_hasSum_iff
   let g : u → ℝ := fun i => diagonalExpectationValue S hS (b i)
   have hpoint (a : EigenvectorIndex T) : g (j a) = f a.1.1 := by
     change diagonalExpectationValue S hS (b (j a)) = f a.1.1
-    apply Complex.ofReal_injective
-    rw [coe_diagonalExpectationValue_right, hb_j,
-      happly (e a) a.1.1 (apply_eigenvectorFamily hcompact a),
-      inner_smul_right_eq_smul, inner_self_eq_norm_sq_to_K, he.1 a]
-    simp
+    rw [hb_j]
+    exact diagonalExpectationValue_of_apply_eq_smul hS
+      (happly (e a) a.1.1 (apply_eigenvectorFamily hcompact a)) (he.1 a)
   have hzero (x : u) (hx : x ∉ Set.range j) : g x = 0 := by
     change diagonalExpectationValue S hS (b x) = 0
     have hxker := hker x hx

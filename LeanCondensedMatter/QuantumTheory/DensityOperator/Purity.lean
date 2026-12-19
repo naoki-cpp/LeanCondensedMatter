@@ -31,17 +31,10 @@ theorem DensityOperator.expectation_op (ρ : DensityOperator H) :
 /-- The squared spectral eigenvalues sum to the trace purity. -/
 theorem DensityOperator.hasSum_eigenvalue_sq (ρ : DensityOperator H) :
     HasSum (fun a : EigenvectorIndex ρ.op => a.1.1 ^ 2) (purity ρ) := by
-  apply Complex.hasSum_ofReal.mp
-  rw [← ρ.expectation_op]
-  exact HasSum.congr_fun (ρ.hasSum_expectation_term ρ.op) fun a => by
-    have ha :
-        ρ.op (eigenvectorFamily ρ.isTraceClass.isCompact a) =
-          (a.1.1 : ℂ) • eigenvectorFamily ρ.isTraceClass.isCompact a := by
-      simpa using apply_eigenvectorFamily ρ.isTraceClass.isCompact a
-    rw [ha, inner_smul_right, inner_self_eq_norm_sq_to_K,
-      (orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric).1 a]
-    norm_num
-    ring
+  refine HasSum.congr_fun (ρ.hasSum_real_expectation ⟨ρ.op, ρ.isSelfAdjoint⟩) fun a => ?_
+  rw [diagonalExpectationValue_of_apply_eq_smul ρ.isSelfAdjoint
+    (apply_eigenvectorFamily ρ.isTraceClass.isCompact a)
+    ((orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric).1 a), sq]
 
 /-- A normalized density operator has strictly positive purity, even in infinite dimension. -/
 theorem purity_pos (ρ : DensityOperator H) : 0 < purity ρ := by

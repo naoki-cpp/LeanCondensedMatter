@@ -107,10 +107,8 @@ theorem diagonalExpectationValue_abs_of_diagonal (b : HilbertBasis ι ℂ H)
       cfcₙ_eq_cfc Real.continuous_sqrt.continuousOn Real.sqrt_zero]
     simpa only [Real.sqrt_sq (norm_nonneg (w i))] using
       (cfc_apply_eigenvector hnonneg.isSelfAdjoint hsq Real.continuous_sqrt)
-  apply Complex.ofReal_injective
-  rw [ContinuousLinearMap.coe_diagonalExpectationValue_right, habs,
-    inner_smul_right, inner_self_eq_norm_sq_to_K, b.orthonormal.1 i]
-  simp
+  exact ContinuousLinearMap.diagonalExpectationValue_of_apply_eq_smul
+    (CFC.abs_nonneg T).isSelfAdjoint habs (b.orthonormal.1 i)
 
 end HilbertBasis
 
