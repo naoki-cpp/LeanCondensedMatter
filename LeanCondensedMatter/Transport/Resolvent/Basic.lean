@@ -21,8 +21,8 @@ results are stated for any nonzero signed regulator.
 
 The spectrum of a bounded self-adjoint operator is real (Teschl, §2.4,
 Theorem 2.18). This module defines the signed and side-indexed
-spectral parameters and resolvents, and proves their basic opposite-side, adjoint, inverse, and
-resolvent identities without a finite-dimensional assumption.
+spectral parameters and resolvents, and proves their opposite-side, adjoint, inverse, and
+fixed-width real-energy derivative identities without a finite-dimensional assumption.
 
 Trace, trace-class, finite-volume, thermodynamic-limit, disorder, and conductivity statements are
 outside this module.
@@ -249,6 +249,37 @@ noncomputable def retardedResolvent
 noncomputable def advancedResolvent
     (hamiltonian : H →L[ℂ] H) (energy broadening : ℝ) : H →L[ℂ] H :=
   spectralResolvent .advanced hamiltonian energy broadening
+
+/-- A resolvent at fixed nonzero signed regulator differentiates to minus its square along the real
+energy axis. This is the real-energy derivative used by
+[Crépieux–Bruno after Eq. (A10)](https://arxiv.org/pdf/cond-mat/0101376#page=12);
+the holomorphic resolvent derivative belongs to the generic spectral layer. -/
+theorem hasDerivAt_resolvent_spectralParameterOfRegulator_energy
+    (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
+    (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
+    HasDerivAt
+      (fun x : ℝ => resolvent hamiltonian (spectralParameterOfRegulator x regulator))
+      (-(resolvent hamiltonian (spectralParameterOfRegulator energy regulator)) ^ 2)
+      energy := by
+  have hz := spectrum.notMem_iff.mp
+    (spectralParameterOfRegulator_not_mem_spectrum hamiltonian hself energy regulator hregulator)
+  have hpath : HasDerivAt (fun x : ℝ => spectralParameterOfRegulator x regulator)
+      (1 : ℂ) energy := by
+    simpa only [spectralParameterOfRegulator, Complex.ofRealCLM_apply, Complex.ofReal_one] using
+      (Complex.ofRealCLM.hasDerivAt (x := energy)).add_const ((regulator : ℂ) * Complex.I)
+  simpa only [one_smul, Function.comp_def] using
+    HasDerivAt.scomp (𝕜 := ℝ) (𝕜' := ℂ) (F := H →L[ℂ] H) energy
+      (spectrum.hasDerivAt_resolvent_const_left hz) hpath
+
+/-- At fixed nonzero signed broadening, either spectral side is continuous in real energy. -/
+theorem continuous_spectralResolvent_energy
+    (side : SpectralSide) (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
+    (broadening : ℝ) (hη : broadening ≠ 0) :
+    Continuous (fun E : ℝ => spectralResolvent side hamiltonian E broadening) :=
+  continuous_iff_continuousAt.mpr fun E =>
+    (hasDerivAt_resolvent_spectralParameterOfRegulator_energy hamiltonian hself
+      E (side.regulator broadening) (side.regulator_ne_zero hη)).continuousAt
+
 
 /-- Fourier–Laplace form of the retarded/advanced Green operator (Bonbien–Manchon,
 arXiv:2202.05379, Eqs. (E1)–(E3)). For `s = side.sign`, physical time is `ℏ s t` with
