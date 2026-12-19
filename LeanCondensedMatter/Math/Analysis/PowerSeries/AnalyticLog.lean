@@ -45,6 +45,7 @@ theorem taylorSeries_clog {F : ℂ → ℂ} (hF : AnalyticAt ℂ F 0) (hF0 : F 0
     rw [derivative_logOf_mul hZ, ← taylorSeries_deriv, ← taylorSeries_deriv,
       ← taylorSeries_mul (hF.clog hslit).deriv hF]
     ext n
+    simp only [taylorSeries, coeff_mk]
     exact congrArg (· / (n.factorial : ℂ)) (hderiv.iteratedDeriv_eq n)
   ext n
   cases n with
