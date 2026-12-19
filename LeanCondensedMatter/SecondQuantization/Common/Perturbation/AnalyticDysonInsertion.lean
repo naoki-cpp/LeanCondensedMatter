@@ -2,7 +2,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonP
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExponential
 import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor
 import LeanCondensedMatter.Math.Analysis.Dyson.OrderedSimplex
-import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
+import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Data.List.FinRange
@@ -466,13 +466,14 @@ theorem orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff
   rw [intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq n hc hcd hdβ f hf
     branch (fun k m _ => hbranch k m) h]
   calc
-    _ = ∑ k ∈ Finset.range (n + 1), ∑ m ∈ Finset.range (n - k + 1),
+    _ = ∑ k ∈ Finset.range (n + 1), ∑ m ∈ Finset.range (n + 1 - k),
         ContinuousLinearMap.finiteDimensionalOperatorTrace
           (dysonPropagatorCoeff energy V (β - d) k * finiteContinuousOperatorAlgEquiv A *
             (dysonPropagatorCoeff energy V (d - c) m * finiteContinuousOperatorAlgEquiv B *
               dysonPropagatorCoeff energy V c (n - k - m))) := by
       apply Finset.sum_congr rfl
       intro k hk
+      rw [show n - k + 1 = n + 1 - k by have := Finset.mem_range.mp hk; omega]
       apply Finset.sum_congr rfl
       intro m hm
       have hk' := Finset.mem_range.mp hk
@@ -480,7 +481,7 @@ theorem orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff
       have hkm : k + m ≤ n := by omega
       exact orderedSimplexTwoCutIntegral_interactionPicture_trace energy V A B n k m hkm c d β
     _ = _ := by
-      rw [Combinatorics.sum_range_sum_range_sub_eq_sum_range_sum_range_total]
+      rw [← Finset.sum_range_diag_flip]
       unfold dysonTwoInsertionTraceCoeff
       simp only [Finset.sum_mul, map_sum]
       apply Finset.sum_congr rfl

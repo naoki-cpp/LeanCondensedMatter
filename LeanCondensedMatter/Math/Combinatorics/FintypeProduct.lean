@@ -62,28 +62,4 @@ theorem sum_antisymmetric_eq_zero {ι A : Type*} [Fintype ι] [AddCommGroup A]
   · rintro ⟨x, y⟩
     rfl
 
-/-- A triangular sum indexed by two nonnegative parts can instead be
-indexed by their total and the first part. -/
-theorem sum_range_sum_range_sub_eq_sum_range_sum_range_total
-    {A : Type*} [AddCommMonoid A] (n : ℕ) (f : ℕ → ℕ → A) :
-    (∑ k ∈ Finset.range (n + 1), ∑ m ∈ Finset.range (n - k + 1), f k m) =
-      ∑ s ∈ Finset.range (n + 1), ∑ k ∈ Finset.range (s + 1), f k (s - k) := by
-  induction n generalizing f with
-  | zero => simp
-  | succ n ih =>
-      rw [Finset.sum_range_succ'
-        (fun k => ∑ m ∈ Finset.range (n + 1 - k + 1), f k m) (n + 1),
-        Finset.sum_range_succ'
-          (fun s => ∑ k ∈ Finset.range (s + 1), f k (s - k)) (n + 1)]
-      simp only [Nat.succ_sub_succ_eq_sub, Nat.sub_zero, Nat.zero_add, Finset.sum_range_one, Nat.zero_sub]
-      rw [ih (fun k m => f (k + 1) m)]
-      have hrow (s : ℕ) :
-          (∑ k ∈ Finset.range (s + 1 + 1), f k (s + 1 - k)) =
-            (∑ k ∈ Finset.range (s + 1), f (k + 1) (s - k)) + f 0 (s + 1) := by
-        simp only [Finset.sum_range_succ' (fun k => f k (s + 1 - k)) (s + 1),
-          Nat.succ_sub_succ_eq_sub, Nat.sub_zero]
-      simp_rw [hrow]
-      rw [Finset.sum_add_distrib, Finset.sum_range_succ' (f 0) (n + 1)]
-      ac_rfl
-
 end Combinatorics
