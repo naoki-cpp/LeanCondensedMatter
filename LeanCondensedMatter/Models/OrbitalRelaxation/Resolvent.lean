@@ -72,6 +72,7 @@ theorem resolvent_t2gHamiltonian_eq_projectors (t r : ℝ) {k : Fin 3 → ℝ} (
   let q : ℂ := ↑(k ⬝ᵥ k)
   let u : ℂ := z - ↑(t * (k ⬝ᵥ k))
   let v : ℂ := z - ↑((t + r) * (k ⬝ᵥ k))
+  have hsum : M (Matrix.vecMulVec k k) + M (transverse k) = q • 1 := complex_outer_add_transverse k
   have hdiff : q * (u⁻¹ * (v⁻¹ * ↑r)) = v⁻¹ - u⁻¹ := by
     have he : u - v = ↑r * q := by dsimp [u, v, q]; push_cast; ring
     rw [inv_sub_inv' hr ht, he]
@@ -80,7 +81,7 @@ theorem resolvent_t2gHamiltonian_eq_projectors (t r : ℝ) {k : Fin 3 → ℝ} (
   apply (eq_inv_smul_iff₀ (Complex.ofReal_ne_zero.mpr (mt dotProduct_self_eq_zero.mp hk))).mpr
   change q • (u⁻¹ • (1 + v⁻¹ • M (r • transverse k))) =
     u⁻¹ • M (Matrix.vecMulVec k k) + v⁻¹ • M (transverse k)
-  rw [map_smul, ← Complex.coe_smul, smul_add, smul_add, smul_comm q u⁻¹, ← complex_outer_add_transverse k, smul_add,
+  rw [map_smul, ← Complex.coe_smul, smul_add, smul_add, smul_comm q u⁻¹, ← hsum, smul_add,
     smul_smul v⁻¹, smul_smul u⁻¹, smul_smul q, hdiff, sub_smul]
   abel
 
