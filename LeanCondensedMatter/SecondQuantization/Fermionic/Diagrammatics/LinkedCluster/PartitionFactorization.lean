@@ -326,7 +326,10 @@ private theorem sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mu
       (fun d : WickDiagram Mode r K n => d.dysonAmplitude ε β g times)]
   exact sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
     (fun d : P => d.1.1)
-    (fun e => Equiv.subtypeEquiv (VertexDiagram.EvenBlocks.vacuumFreeSlotCongrEquiv e)
+    (fun e => Equiv.subtypeEquiv
+      (Equiv.subtypeEquiv (slotCongrEquiv e)
+        (fun d => (d.slotCongrVertexGraphIso e).surjective_componentMk_comp_iff
+          (f := Sum.inl) (g := Sum.inl) (fun _ => rfl)))
       (fun d => by
         change d.1.vertexGraph.componentPartitionAlong Sum.inl = π ↔
           (slotCongrEquiv e d.1).vertexGraph.componentPartitionAlong Sum.inl = π
@@ -565,7 +568,8 @@ theorem vacuumFreeSourceDysonSeries_eq_connected_two
     PowerSeries.coeff_mk, vacuumFreeSourceDysonCoefficient,
     connectedSourceDysonCoefficient]
   exact Finset.sum_congr (by ext d; simp) fun d _ => by
-    simp only [d.1.1.allExternalVerticesConnected_two, ↓reduceIte]
+    simp only [d.1.1.vertexGraph.pairwiseReachable_finTwo_of_even_left_components
+      d.1.1.externalSector_card_even, ↓reduceIte]
 
 open Classical in
 /-- The physical vacuum-free Dyson series is the finite Koszul-signed

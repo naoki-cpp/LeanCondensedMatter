@@ -83,20 +83,6 @@ theorem externalComponentPartition_block_card_even
     ⟨d.vertexGraph.componentBlock (Sum.inl e),
       d.vertexGraph.componentBlock_mem_componentPartition (Sum.inl e)⟩
 
-/-- In an even-valence diagram with exactly two one-legged external insertions,
-the two external vertices necessarily lie in the same component.
-
-This holds even if separate pure-vacuum components are present. -/
-theorem allExternalVerticesConnected_two
-    (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel 1 N S) :
-    d.vertexGraph.PairwiseReachable Sum.inl := by
-  apply (d.vertexGraph.pairwiseReachable_iff_anchor Sum.inl (0 : Fin 2)).2
-  intro e
-  fin_cases e
-  · exact SimpleGraph.Reachable.refl _
-  · exact SimpleGraph.reachable_finTwo_of_even_left_components
-      d.vertexGraph d.externalSector_card_even
-
 /-- The local external-sector parameter: half the number of one-legged external insertions
 carried by one connected component. -/
 noncomputable abbrev externalPairCount : ℕ :=
@@ -275,27 +261,6 @@ theorem componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external
         ((mem_rightSubtypeSector_subtype C.1 x).1 (h ▸ w.2))))
     simp only [Subtype.mk.injEq, hne, false_and, or_false]
     rfl
-
-end Combinatorics.VertexDiagram.EvenBlocks
-
-namespace Combinatorics.VertexDiagram.EvenBlocks
-
-variable {ExternalLabel InternalLabel : Type*} {r E N M : ℕ}
-    {T : Finset (Fin N)} {U : Finset (Fin M)}
-
-/-- Restrict interaction-slot relabeling to diagrams without purely vacuum components. -/
-noncomputable def vacuumFreeSlotCongrEquiv
-    (e : ↥T ≃ ↥U) :
-    {d : EvenBlocks r ExternalLabel InternalLabel E N T //
-      HasNoVacuumComponent d.vertexGraph} ≃
-    {d : EvenBlocks r ExternalLabel InternalLabel E M U //
-      HasNoVacuumComponent d.vertexGraph} :=
-  Equiv.subtypeEquiv (slotCongrEquiv (E := E) e)
-    (fun d => by
-      rw [hasNoVacuumComponent_iff_reachable_internal, hasNoVacuumComponent_iff_reachable_internal]
-      let φ := d.slotCongrVertexGraphIso (M := M) e
-      exact e.forall_congr fun v => exists_congr fun a =>
-        (SimpleGraph.Iso.reachable_iff (φ := φ) (u := Sum.inl a) (v := Sum.inr v)).symm)
 
 end Combinatorics.VertexDiagram.EvenBlocks
 

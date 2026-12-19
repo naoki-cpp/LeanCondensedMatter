@@ -1085,7 +1085,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part` — Characterizes the ambient partition of a subtype graph by equality of the prescribed part indices.
 - `SimpleGraph.connected_induce_componentBlock` — Establishes connectivity of the graph induced on a finite component block, not just ambient reachability.
 - `SimpleGraph.mem_componentBlock_iff_of_reachable` — Transports membership in an arbitrary rooted block along a reachable pair without assuming a distinguished root.
-- `SimpleGraph.reachable_finTwo_of_even_left_components` — Even incidence at each component forces the two distinguished vertices into one connected component.
+- `SimpleGraph.pairwiseReachable_finTwo_of_even_left_components` — Even incidence at each component forces the two distinguished vertices into one connected component.
 - `SimpleGraph.reachable_iff_same_fiber` — Identifies reachability with equality of dependent fiber indices under edge preservation and within-fiber reachability.
 - `SimpleGraph.reachable_sup_edge_of_reachable` — Adding an edge inside a component preserves reachability even for infinite graphs.
 - `SphericalMoments.sphericalAverage_coordinate_four` — Identifies the normalized continuous fourth moment of any Cartesian axis as r⁴/5, independently of finite cubature.

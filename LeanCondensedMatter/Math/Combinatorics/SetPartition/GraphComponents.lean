@@ -190,27 +190,6 @@ theorem mem_componentBlock_iff_of_reachable [Fintype V]
 
 end FiniteComponents
 
-/-- If every component of a graph with two distinguished left vertices meets the left sector
-in an even number of vertices, those two vertices must lie in the same component. -/
-theorem reachable_finTwo_of_even_left_components
-    {Internal : Type*} [Fintype Internal] [DecidableEq Internal]
-    (G : SimpleGraph (Fin 2 ⊕ Internal))
-    (hEven : ∀ B : G.componentPartition.parts,
-      Even (Finset.toLeft (B : Finset (Fin 2 ⊕ Internal))).card) :
-    G.Reachable (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2)) := by
-  classical
-  by_contra hDisconnected
-  let B : G.componentPartition.parts :=
-    ⟨G.componentBlock (Sum.inl (0 : Fin 2)),
-      G.componentBlock_mem_componentPartition (Sum.inl (0 : Fin 2))⟩
-  have hExternalSector :
-      Finset.toLeft (B : Finset (Fin 2 ⊕ Internal)) = {(0 : Fin 2)} := by
-    ext e
-    fin_cases e
-    · simp [B, Finset.mem_toLeft, G.self_mem_componentBlock]
-    · simpa [B, G.mem_componentBlock, G.reachable_comm] using hDisconnected
-  simpa [hExternalSector] using hEven B
-
 section AmbientFinset
 
 variable {α : Type*} [DecidableEq α] {s : Finset α}
@@ -293,6 +272,31 @@ theorem pairwiseReachable_iff_anchor (a : ι) :
     G.PairwiseReachable f ↔ ∀ b, G.Reachable (f a) (f b) :=
   ⟨fun h => h a, fun h u v => (h u).symm.trans (h v)⟩
 
+/-- If every component of a graph with two distinguished left vertices meets the left sector
+in an even number of vertices, the marked vertices are mutually reachable. -/
+theorem pairwiseReachable_finTwo_of_even_left_components
+    {Internal : Type*} [Fintype Internal] [DecidableEq Internal]
+    (G : SimpleGraph (Fin 2 ⊕ Internal))
+    (hEven : ∀ B : G.componentPartition.parts,
+      Even (Finset.toLeft (B : Finset (Fin 2 ⊕ Internal))).card) :
+    G.PairwiseReachable Sum.inl := by
+  classical
+  apply (G.pairwiseReachable_iff_anchor Sum.inl (0 : Fin 2)).2
+  intro e
+  fin_cases e
+  · exact Reachable.refl _
+  · by_contra hDisconnected
+    let B : G.componentPartition.parts :=
+      ⟨G.componentBlock (Sum.inl (0 : Fin 2)),
+        G.componentBlock_mem_componentPartition (Sum.inl (0 : Fin 2))⟩
+    have hExternalSector :
+        Finset.toLeft (B : Finset (Fin 2 ⊕ Internal)) = {(0 : Fin 2)} := by
+      ext e
+      fin_cases e
+      · simp [B, Finset.mem_toLeft, G.self_mem_componentBlock]
+      · simpa [B, G.mem_componentBlock, G.reachable_comm] using hDisconnected
+    simpa [hExternalSector] using hEven B
+
 /-- The marked vertices hit every connected component precisely when every vertex is reachable
 from some marked vertex. -/
 theorem surjective_componentMk_comp_iff :
@@ -300,6 +304,17 @@ theorem surjective_componentMk_comp_iff :
   unfold Function.Surjective
   rw [ConnectedComponent.forall]
   simp only [Function.comp_apply, ConnectedComponent.eq]
+
+/-- A graph isomorphism commuting with the marking preserves coverage of components. -/
+theorem Iso.surjective_componentMk_comp_iff {W : Type*} {H : SimpleGraph W}
+    {G : SimpleGraph V} {f : ι → V} {g : ι → W} (φ : G ≃g H)
+    (h : ∀ a, φ (f a) = g a) :
+    Function.Surjective (G.connectedComponentMk ∘ f) ↔
+      Function.Surjective (H.connectedComponentMk ∘ g) := by
+  rw [G.surjective_componentMk_comp_iff, H.surjective_componentMk_comp_iff]
+  exact φ.toEquiv.forall_congr fun v => exists_congr fun a => by
+    rw [← h a]
+    exact (Iso.reachable_iff (φ := φ) (u := f a) (v := v)).symm
 
 theorem preconnected_iff_surjective_and_pairwiseReachable [Nonempty ι] :
     G.Preconnected ↔ Function.Surjective (G.connectedComponentMk ∘ f) ∧ G.PairwiseReachable f := by
