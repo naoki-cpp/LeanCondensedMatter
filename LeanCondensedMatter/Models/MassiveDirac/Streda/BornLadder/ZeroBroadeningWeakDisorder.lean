@@ -97,7 +97,7 @@ theorem tendsto_orderedXY_momentumIntegral
   have hmeasure : (momentumMeasurePrefactor hbar : ℂ) ≠ 0 := by
     exact_mod_cast (momentumMeasurePrefactor_pos hbar hhbar).ne'
   have haction :=
-    tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeningBoundary_div_disorder_zero
+    tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
   have hscaled := haction.const_mul ((-2 : ℂ) * q ^ 2 * measure⁻¹)
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
@@ -122,6 +122,8 @@ theorem tendsto_orderedXY_momentumIntegral
   have hdisorderC : (disorderStrength : ℂ) ≠ 0 := by
     exact_mod_cast ne_of_gt hdisorder
   unfold finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary
+  simp only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
+    inPlaneLadderAction_solved_apply_y]
   dsimp [q, measure]
   unfold weightedMomentumMeasurePrefactor
   push_cast

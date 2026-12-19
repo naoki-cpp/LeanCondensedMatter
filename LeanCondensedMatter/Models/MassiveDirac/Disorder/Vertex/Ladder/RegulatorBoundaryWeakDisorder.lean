@@ -175,20 +175,20 @@ theorem tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroade
   simpa only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
     add_comm] using hfixed
 
-/-- At fixed cutoff beyond the metallic shell, the transverse action of the zero-broadening solved
-ladder divided by `W` has a finite one-sided weak-disorder limit. -/
-theorem tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeningBoundary_div_disorder_zero
+/-- The transverse component of the zero-broadening dressed-current vector carries the same first
+nonvanishing weak-disorder coefficient as the transverse ladder action. In the repository
+`Gᴿ Γ Gᴬ` orientation, this is the scaled transverse coefficient entering the dressed-current
+structure compared with Ado et al., EPL 111, 37004 (2015), Eq. (11). The retarded/advanced-order
+sign and disorder-normalization conversion to Ado's `F² B` convention remain downstream. -/
+theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero
     (v m probeEnergy hbar pMax : ℝ)
     (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
       (fun disorderStrength : ℝ =>
-        inPlaneLadderAction
-            (finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
-              v m probeEnergy disorderStrength hbar pMax)
-            (finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary
-              v m probeEnergy disorderStrength hbar pMax) 1 /
+        finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary
+            v m probeEnergy disorderStrength hbar pMax 1 /
           (disorderStrength : ℂ))
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
@@ -218,7 +218,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeni
   have hslope :=
     tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
-  have hclosed := hslope.mul (hdet.inv₀ hdet0)
+  have hclosed := tendsto_inPlaneLadderSolvedVector_y_div hslope hdet hdet0
   have hdetInv :
       (inPlaneLadderDeterminant targetRung)⁻¹ =
         (((2 * (probeEnergy ^ 2 + m ^ 2) / (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)) ^ 2 := by
@@ -228,48 +228,17 @@ theorem tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeni
           m probeEnergy (ne_of_gt hden))
   have htarget :
       (((Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m /
-          (v ^ 2 * (probeEnergy ^ 2 + m ^ 2)) : ℝ) : ℂ)) *
-          (inPlaneLadderDeterminant targetRung)⁻¹ =
+          (v ^ 2 * (probeEnergy ^ 2 + m ^ 2)) : ℝ) : ℂ)) /
+          inPlaneLadderDeterminant targetRung =
         (((4 * Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m *
           (probeEnergy ^ 2 + m ^ 2) /
           (v ^ 2 * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) := by
-    rw [hdetInv, ← Complex.ofReal_pow, ← Complex.ofReal_mul]
+    rw [div_eq_mul_inv, hdetInv, ← Complex.ofReal_pow, ← Complex.ofReal_mul]
     congr 1
     field_simp [hvelocity, ne_of_gt hsum, ne_of_gt hden]
     ring
-  rw [htarget] at hclosed
-  apply Tendsto.congr' ?_ hclosed
-  filter_upwards with disorderStrength
-  simp only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
-    inPlaneLadderAction_solved_apply_y, inPlaneLadderSolvedVector_apply_y]
-  dsimp only [rung]
-  ring
-
-/-- The transverse component of the zero-broadening dressed-current vector carries the same first
-nonvanishing weak-disorder coefficient as the transverse ladder action. In the repository
-`Gᴿ Γ Gᴬ` orientation, this is the scaled transverse coefficient entering the dressed-current
-structure compared with Ado et al., EPL 111, 37004 (2015), Eq. (11). The retarded/advanced-order
-sign and disorder-normalization conversion to Ado's `F² B` convention remain downstream. -/
-theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero
-    (v m probeEnergy hbar pMax : ℝ)
-    (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
-    (hmetal : |m| < probeEnergy)
-    (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
-    Tendsto
-      (fun disorderStrength : ℝ =>
-        finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary
-            v m probeEnergy disorderStrength hbar pMax 1 /
-          (disorderStrength : ℂ))
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds
-        (((4 * Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m *
-          (probeEnergy ^ 2 + m ^ 2) /
-          (v ^ 2 * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ))) := by
-  have haction :=
-    tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeningBoundary_div_disorder_zero
-      v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
-  simpa only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
-    inPlaneLadderAction_solved_apply_y] using haction
+  simpa only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary, rung, htarget]
+    using hclosed
 
 /-- Relative to the diagonal-only vertex evaluated at the *same* width and disorder,
 the longitudinal feedback is quadratic in disorder and its transverse companion is
@@ -340,10 +309,7 @@ theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
     field_simp [hAq, hDq, Complex.ofReal_ne_zero.mpr hq.ne']
     dsimp only [D, inPlaneLadderDeterminant, A]
     ring
-  · apply (hB.div hD hd).congr'
-    filter_upwards with q
-    change R q 1 / (q.1 : ℂ) / D q = R q 1 / D q / (q.1 : ℂ)
-    ring
+  · exact tendsto_inPlaneLadderSolvedVector_y_div hB hD hd
 
 private theorem tendsto_scaled_current_error {ι : Type*} {l : Filter ι}
     (s : Fin 2) (e v : ℝ) (S : ι → InPlaneCoefficientVector) (F w : ι → ℂ) (k : ℂ)
