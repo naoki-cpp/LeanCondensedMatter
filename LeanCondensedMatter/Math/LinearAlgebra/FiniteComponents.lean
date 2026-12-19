@@ -3,7 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.LinearAlgebra.Pi
 public import Mathlib.Algebra.Module.BigOperators
-public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.LinearAlgebra.BilinearMap
 
 public section
 
@@ -23,8 +23,6 @@ noncomputable section
 
 variable {K M ι : Type*}
 
-section Semiring
-
 variable [CommSemiring K] [AddCommMonoid M] [Module K M]
 
 /-- Componentwise application, bundled as a linear map in the endomorphism. -/
@@ -36,62 +34,27 @@ variable [CommSemiring K] [AddCommMonoid M] [Module K M]
 
 variable [Fintype ι]
 
-/-- A finite internal matrix acting on the internal index and leaving the module-valued component intact. -/
-@[expose] noncomputable def internalOperator (S : Matrix ι ι K) : (ι → M) →ₗ[K] (ι → M) where
-  toFun := fun ψ a => ∑ b : ι, S a b • ψ b
-  map_add' := by
-    intro ψ χ
-    funext a
-    simp [smul_add, Finset.sum_add_distrib]
-  map_smul' := by
-    intro c ψ
-    funext a
-    simp [Finset.smul_sum, smul_smul, mul_comm]
+/-- A scalar matrix acting on the internal index of module-valued states, linear in both arguments. -/
+@[expose] def internalOperatorLinear :
+    Matrix ι ι K →ₗ[K] ((ι → M) →ₗ[K] (ι → M)) :=
+  LinearMap.mk₂ K (fun S ψ a => ∑ b, S a b • ψ b)
+    (fun _ _ _ => funext fun _ => by simp [add_smul, Finset.sum_add_distrib])
+    (fun _ _ _ => funext fun _ => by simp [Finset.smul_sum, smul_smul])
+    (fun _ _ _ => funext fun _ => by simp [smul_add, Finset.sum_add_distrib])
+    (fun _ _ _ => funext fun _ => by simp [Finset.smul_sum, smul_smul, mul_comm])
 
 @[simp]
-theorem internalOperator_apply (S : Matrix ι ι K) (ψ : (ι → M)) (a : ι) :
-    internalOperator S ψ a = ∑ b : ι, S a b • ψ b :=
-  rfl
+theorem internalOperatorLinear_apply (S : Matrix ι ι K) (ψ : ι → M) (a : ι) :
+    internalOperatorLinear S ψ a = ∑ b, S a b • ψ b := rfl
 
-/-- The internal-matrix action is linear in the supplied internal matrix. -/
-@[expose] noncomputable def internalOperatorLinear :
-    Matrix ι ι K →ₗ[K] ((ι → M) →ₗ[K] (ι → M)) where
-  toFun := internalOperator
-  map_add' := by
-    intro S T
-    apply LinearMap.ext
-    intro ψ
-    funext a
-    simp [internalOperator, Finset.sum_add_distrib, add_smul]
-  map_smul' := by
-    intro c S
-    apply LinearMap.ext
-    intro ψ
-    funext a
-    simp [internalOperator, Finset.smul_sum, smul_smul]
-
-end Semiring
-
-section Ring
-
-variable [CommRing K] [AddCommGroup M] [Module K M] [Fintype ι]
-
-attribute [local instance 100] LieRing.ofAssociativeRing
-
-/-- Componentwise endomorphisms Lie-commute with internal matrix operators. -/
-theorem lie_compLeft_internalOperator_eq_zero
-    (A : M →ₗ[K] M) (S : Matrix ι ι K) :
-    ⁅A.compLeft ι, internalOperator (M := M) S⁆ = 0 := by
-  simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp, sub_eq_zero]
+/-- A common componentwise endomorphism commutes with the internal matrix action. -/
+theorem compLeft_commute_internalOperatorLinear (A : M →ₗ[K] M) (S : Matrix ι ι K) :
+    Commute (A.compLeft ι) (internalOperatorLinear (M := M) S) := by
   apply LinearMap.ext
   intro ψ
   funext a
-  change A (∑ b : ι, S a b • ψ b) = ∑ b : ι, S a b • A (ψ b)
-  rw [map_sum]
+  change A (∑ b, S a b • ψ b) = ∑ b, S a b • A (ψ b)
   simp
-
-
-end Ring
 
 end
 
