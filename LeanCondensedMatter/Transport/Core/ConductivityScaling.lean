@@ -1,5 +1,6 @@
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
+import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
 
 set_option linter.style.header false
 
@@ -14,9 +15,10 @@ The tensor is already physically normalized. No isotropy, reality or scaling law
 namespace QuantumTheory.Transport
 noncomputable section
 
-/-- Sheet conductivity in units of `e²/h` for nonzero charge and positive ℏ. -/
-def dimensionlessSheetConductivity (e hbar : ℝ) (σ : ℂ) : ℂ :=
-  ((planckConstantFromReduced hbar / e ^ 2 : ℝ) : ℂ) * σ
+/-- Rescale an already-normalized sheet conductivity by `h/e²`. The physical
+unit requires nonzero charge and positive ℏ; the algebraic map is total. -/
+def dimensionlessSheetConductivity (e hbar : ℝ) : ℂ →L[ℂ] ℂ :=
+  ((planckConstantFromReduced hbar / e ^ 2 : ℝ) : ℂ) • ContinuousLinearMap.id ℂ ℂ
 
 /-- Dimensionless longitudinal and antisymmetric Hall coordinates. -/
 structure DimensionlessConductivityPair where
@@ -30,14 +32,6 @@ def ConductivityTensor.dimensionlessPair (e hbar : ℝ) (σ : ConductivityTensor
     DimensionlessConductivityPair :=
   ⟨dimensionlessSheetConductivity e hbar (σ.longitudinal 0),
     dimensionlessSheetConductivity e hbar (σ.hallComponent 0 1)⟩
-
-/-- Relative scattering width, independent of any spectral regulator or specific lifetime. -/
-def relativeScatteringWidth (γ referenceEnergy : ℝ) : ℝ := γ / referenceEnergy
-
-/-- A positive reference energy preserves the sign test for the scattering width. -/
-theorem relativeScatteringWidth_pos_iff {γ referenceEnergy : ℝ} (h : 0 < referenceEnergy) :
-    0 < relativeScatteringWidth γ referenceEnergy ↔ 0 < γ :=
-  div_pos_iff_of_pos_right h
 
 end
 end QuantumTheory.Transport
