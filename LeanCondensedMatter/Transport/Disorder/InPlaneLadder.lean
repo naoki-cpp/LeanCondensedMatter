@@ -182,6 +182,20 @@ theorem tendsto_inPlaneLadderSolvedVector
   · exact (tendsto_const_nhds.sub (hcoord 0)).div hdetLimit hdet
   · exact (hcoord 1).div hdetLimit hdet
 
+/-- A normalized transverse rung limit passes to the dressed transverse
+coefficient by division by the limiting shifted-ladder determinant. Neither
+the normalization scale nor the bare rung needs a separate nonzero limit. -/
+theorem tendsto_inPlaneLadderSolvedVector_y_div
+    {ι : Type*} {l : Filter ι} {rung : ι → InPlaneCoefficientVector} {scale : ι → ℂ}
+    {b D : ℂ} (hy : Tendsto (fun q => rung q 1 / scale q) l (nhds b))
+    (hdet : Tendsto (fun q => inPlaneLadderDeterminant (rung q)) l (nhds D)) (hD : D ≠ 0) :
+    Tendsto (fun q => inPlaneLadderSolvedVector (rung q) 1 / scale q) l (nhds (b / D)) := by
+  apply (hy.div hdet hD).congr'
+  filter_upwards with q
+  change rung q 1 / scale q / inPlaneLadderDeterminant (rung q) =
+    rung q 1 / inPlaneLadderDeterminant (rung q) / scale q
+  ring
+
 /-- The explicit coefficient vector solves the two-component ladder fixed-point equation. -/
 theorem inPlaneLadderSolvedVector_fixedPoint
     (rung : InPlaneCoefficientVector) (hdet : inPlaneLadderDeterminant rung ≠ 0) :
