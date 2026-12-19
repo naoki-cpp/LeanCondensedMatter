@@ -1350,6 +1350,65 @@ private theorem norm_weightedFourier_current_le_shellMass
   exact norm_scaled_current_entry N s V (momentumSpinorPart v p θ) _ c i j
     (Complex.normSq_nonneg _) (momentumSpinorPart_norm_le v p θ P hp)
 
+/-- The finite-cutoff two-propagator Fourier map, multiplied by the disorder
+strength, is eventually bounded uniformly in displacement and in the input vertex.
+The compactness is in the scalar momentum-shell mass, not the displacement. -/
+theorem eventually_norm_disorder_mul_fourierVertex_le
+    (v m E ℏ P : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    ∃ C : ℝ, ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ s V r i j,
+      ‖(q.1 : ℂ) * finiteCutoffContinuumBornDysonFourierVertex s V v m E q.2 q.1 ℏ P r i j‖ ≤
+        C * ‖V‖ := by
+  intro l
+  let N (s : SpectralSide) (q : ℝ × ℝ) := finiteCutoffBornDysonZeroMomentumNumerator s v m E q.2 q.1 ℏ P
+  let c := |v| * P * (‖sigmaX‖ + ‖sigmaY‖)
+  obtain ⟨_, he⟩ := finiteCutoffBornDyson_ordered_fourierData v m E ℏ P hv hh hP hmetal hcut
+  have hn (s : SpectralSide) : Tendsto (N s) (l.curry l)
+      (nhds ((E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ)) :=
+    (((he s).1.smul (tendsto_const_nhds (x := (1 : Matrix2)))).add
+      ((he s).2.smul (tendsto_const_nhds (x := sigmaZ))))
+  have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E ℏ P hv hh hP hmetal hcut
+  let B := fun q : ℝ × ℝ => (‖N .retarded q‖ + c) * (‖N .advanced q‖ + c) *
+    finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 ℏ P
+  obtain ⟨C, hC⟩ := (((((hn .retarded).norm.add_const c).mul
+    ((hn .advanced).norm.add_const c)).mul hm).isBoundedUnder_le)
+  change ∀ᶠ q : ℝ × ℝ in l.curry l, B q ≤ C at hC
+  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
+    rw [eventually_curry_iff]
+    filter_upwards [self_mem_nhdsWithin] with W hW
+    filter_upwards [self_mem_nhdsWithin] with η hη
+    exact ⟨hW, hη⟩
+  refine ⟨max 0 C, ?_⟩
+  filter_upwards [hC, hpos] with q hq hqpos
+  intro s V r i j
+  refine (norm_weightedFourier_current_le_shellMass v m E q.2 q.1 ℏ P s V r i j
+    hqpos.2.ne' hqpos.1.le hP).trans ?_
+  calc
+    _ = B q * ‖V‖ := by dsimp only [B, N, c]; ring
+    _ ≤ max 0 C * ‖V‖ := mul_le_mul_of_nonneg_right (hq.trans (le_max_right _ _)) (norm_nonneg _)
+
+/-- Constant vertex subtraction commutes with the regulated two-Green Fourier map. -/
+theorem finiteCutoffContinuumBornDysonFourierVertex_sub
+    (s : SpectralSide) (U V : Matrix2) (v m E η W ℏ P : ℝ) (r : Fin 2 → ℝ)
+    (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
+    finiteCutoffContinuumBornDysonFourierVertex s (U - V) v m E η W ℏ P r =
+      finiteCutoffContinuumBornDysonFourierVertex s U v m E η W ℏ P r -
+      finiteCutoffContinuumBornDysonFourierVertex s V v m E η W ℏ P r := by
+  let G := fun t p θ => finiteCutoffContinuumBornDysonGreenMatrix t v m
+    (p * Real.cos θ) (p * Real.sin θ) E η W ℏ P
+  ext i j
+  let k := fun (A : Matrix2) p θ => (G s p θ * A * G s.opposite p θ) i j
+  have hc (A : Matrix2) : Continuous (Function.uncurry (k A)) := by
+    have hm := ((continuous_greenMatrix_polar s v m E η W ℏ P hη hW hP).mul
+      (continuous_const (y := A))).mul (continuous_greenMatrix_polar s.opposite v m E η W ℏ P hη hW hP)
+    exact (continuous_apply j).comp ((continuous_apply i).comp hm)
+  change finiteCutoffMomentumPolarInverseFourier ℏ P (k (U - V)) r =
+    finiteCutoffMomentumPolarInverseFourier ℏ P (k U) r -
+      finiteCutoffMomentumPolarInverseFourier ℏ P (k V) r
+  simp only [k, Matrix.mul_sub, Matrix.sub_mul, Matrix.sub_apply]
+  exact finiteCutoffMomentumPolarInverseFourier_sub ℏ P r _ _ (hc U) (hc V)
+
 /-- On the whole displacement plane, both disorder-normalized, diagonally dressed
 current orientations are uniformly bounded, and the *unweighted* orientation error is
 uniformly bounded. The limit order is external width first, then disorder. These
