@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Calculus.AbsolutelyContinuous
 import LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative
 import LeanCondensedMatter.Math.Analysis.Calculus.CompactSupportInterval
 import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation
@@ -11,5 +12,5 @@ set_option linter.style.header false
 /-!
 # Calculus
 
-Algebraic derivatives, compact-support interval identities, positive-kernel concentration, midpoint quadrature, exponential conjugation, and coordinatewise finite-dimensional and finite-support integration.
+Absolute continuity of Bochner primitives, algebraic derivatives, compact-support interval identities, positive-kernel concentration, midpoint quadrature, exponential conjugation, and coordinatewise finite-dimensional and finite-support integration.
 -/
