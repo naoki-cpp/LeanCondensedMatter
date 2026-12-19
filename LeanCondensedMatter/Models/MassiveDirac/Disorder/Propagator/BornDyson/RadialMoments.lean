@@ -98,6 +98,7 @@ theorem finiteCutoffContinuumBornDysonRadial_ra_weighted_moment_mul_center_gap
   have hn (s : SpectralSide) (p : ℝ) :=
     finiteCutoffContinuumBornDysonDenominator_ne_zero s v m p 0 probeEnergy broadening
       disorderStrength hbar pMax hbroadening hdisorder hpMax
+  simp only [finiteCutoffContinuumBornDysonDenominator, zero_pow (by decide : 2 ≠ 0), add_zero] at hn
   simp only [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul, mul_inv,
     finiteCutoffContinuumBornDysonDenominator, zero_pow (by decide : 2 ≠ 0), add_zero]
   exact RadialResolvent.center_sub_mul_integral_inv_mul _ _ 0 pMax

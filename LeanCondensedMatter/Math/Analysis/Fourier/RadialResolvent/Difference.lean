@@ -68,9 +68,11 @@ theorem fourierIntegral_sub
       (t - s) *
         (∫ p in (0 : ℝ)..b,
           resolventProductKernel c s t p) := by
-  have hf := (continuous_radialWeight c).mul (continuous_unitResolvent s hs)
-  have hg := (continuous_radialWeight c).mul (continuous_unitResolvent t ht)
-  rw [← intervalIntegral.integral_sub (hf.intervalIntegrable 0 b) (hg.intervalIntegrable 0 b)]
+  have hi (u : ℂ) (hu : u.im ≠ 0) : IntervalIntegrable
+      (fun p => (p : ℂ) * polarFourierZerothAngularKernel (p * c) * (u - ((p ^ 2 : ℝ) : ℂ))⁻¹)
+      volume 0 b :=
+    ((continuous_radialWeight c).mul (continuous_unitResolvent u hu)).intervalIntegrable 0 b
+  rw [← intervalIntegral.integral_sub (hi s hs) (hi t ht)]
   simp_rw [← mul_sub]
   exact (center_sub_mul_integral_inv_mul s t 0 b (fun p => ((p ^ 2 : ℝ) : ℂ))
     (fun p => (p : ℂ) * polarFourierZerothAngularKernel (p * c))
