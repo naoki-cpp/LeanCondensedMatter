@@ -90,7 +90,7 @@ theorem hasDerivAt_intervalSmearedProbabilityDensity1D_of_schrodinger
     (htest : ∀ x ∈ [[a, b]], HasDerivAt test (testDerivative x) x)
     (hψ : ∀ x ∈ [[a, b]], HasDerivAt (ψ t) (ψx x) x)
     (hψx : ∀ x ∈ [[a, b]], HasDerivAt ψx (ψxx x) x)
-    (hschrodinger : ∀ x,
+    (hschrodinger : ∀ x ∈ [[a, b]],
       Complex.I * (ℏ : ℂ) * ψt t x =
         -(κ : ℂ) * ψxx x + (potential x : ℂ) * ψ t x)
     (htestIntegrable : IntervalIntegrable testDerivative volume a b)

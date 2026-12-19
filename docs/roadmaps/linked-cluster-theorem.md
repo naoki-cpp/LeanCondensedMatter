@@ -124,35 +124,62 @@ the diagram response to the canonical finite one-particle conductivity table wit
 Fermi occupations, the normalized one-body contact and the free particle-hole
 zero-mode covariance. `finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable`
 uses the existing electric-field normalization at positive Matsubara energies.
-The free table has vanishing zero-energy residue, but the static contact residual
-may persist. At zero coupling,
+Vanishing of the zero-energy residue is independent of cancellation of the
+static contact term. At zero coupling,
 [`finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticResponse.lean)
 identifies the causal full-Fock and one-particle responses at real frequency and
-positive switching rate. The [finite quenched Bastin comparison](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/QuadraticResponse.lean)
-then proves convergence of the difference to zero for independent positive
-switching rates and resolvent widths tending to zero at fixed finite volume.
-It needs static contact cancellation, a vanishing equal-energy measured-current
-block, and isolated spectral neighborhoods inside the integration window.
-It is not an equality of the two regulated functions at a common nonzero rate.
+positive switching rate. In the same file, `freePeierlsConductivityTable_static_add_contact`
+derives cancellation of the actual static hopping contact, including degenerate
+energies, and `tendsto_freePeierlsConductivity_re_zero` gives zero real DC
+conductivity with commuting site positions at fixed finite volume.
 
-**Static impurity diagram comparison.**
-In the [finite-site fourth-order response](../../LeanCondensedMatter/Transport/Disorder/FiniteSiteTrace.lean),
-the sampled Gaussian fourth-moment rule is an independent hypothesis, not a
-consequence of the site covariance or of fermionic Wick. The two noncrossing
-two-plus-two contractions give one Born correction on each branch and two
-applications of the RA rung. In the crossing contraction, three mixed placements
-give X and Ψ from the differently ordered current blocks `A X R` and `R Y A`.
-The two placements with all four insertions on one branch are also retained.
+The [finite quenched Bastin comparison](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/QuadraticResponse.lean)
+`tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin` sends positive
+switching rate and resolvent width to zero independently, at fixed finite volume,
+with static contact cancellation, a vanishing equal-energy measured-current
+block, and isolated spectral neighborhoods inside the integration window.
+For the Hall difference, `tendsto_quadraticConductivity_sub_swap_sub_bastin`
+instead cancels the common contact and equal-energy contributions under vertex
+exchange. The [traced Středa split](../../LeanCondensedMatter/Transport/Streda/TraceRepresentation.lean)
+retains the occupation-weighted cutoff term, same-side terms and sea terms.
+No identity at a common nonzero rate, coefficientwise analytic continuation, or
+nonzero thermodynamic DC value follows.
+
+**Static impurity diagram comparison ([#3380](https://github.com/naoki-cpp/LeanCondensedMatter/issues/3380)).**
+The [free one-level regression](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/ParticleHoleBubble.lean)
+shows why composite-current connectedness is not elementary-field connectedness:
+for the same four fields, the signed truncated moment is zero while the two
+number bilinears have covariance `1/4`.
+
+The [finite second-moment action](../../LeanCondensedMatter/Transport/Disorder/Moments.lean)
+`secondMoment_rankOne_of_eigenvectors` realizes the scalar pair moment on rank-one
+site blocks. In the [finite-site fourth-order response](../../LeanCondensedMatter/Transport/Disorder/FiniteSiteTrace.lean),
+the sampled fourth Wick rule is an independent hypothesis, not a consequence of
+that pair moment or of fermionic Wick. The static amplitudes are shared across
+insertions, not independent at different times. No instantaneous quartic
+fermionic interaction or vanishing of general higher impurity cumulants is assumed.
+
 The [finite-site Hall comparison](../../LeanCondensedMatter/Models/MassiveDirac/Streda/FiniteSiteHallComparison.lean)
-uses the same configuration Hamiltonians in the strict-step Bastin integral
-and its fourth-order RA expansion. Antisymmetrizing cancels the equal-energy
-RR/AA primitive, but retains the lower cutoff and sea terms. Its X/Ψ model
-comparison keeps the difference in each Fourier block visible, including the
-source-vertex order. The finite white-noise factor `g/a` with cell area `a`
-and trace per area yields a single separation weight `g² a`.
-No zero-temperature limit of the finite-`β` bridge, bare-to-dressed or
-thermodynamic limit, crossing power counting or full metallic benchmark
-follows from this finite comparison.
+`finiteSiteBastinHall_fourthOrder_of_site_wick` uses the same configuration
+Hamiltonians in the strict-step Bastin integral and its fourth-order RA expansion,
+retaining the lower cutoff primitive and sea terms separately. The
+[model noncrossing comparison](../../LeanCondensedMatter/Models/MassiveDirac/Streda/BornLadder/DisorderComparison.lean)
+`two_two_site_pairings_eq_bornDyson_terms_with_residuals` matches the two
+two-plus-two noncrossing contractions to the existing one-insertion Born and
+two-rung ladder terms, with explicit covariance and rung defects. In the
+crossing contraction, three mixed placements give X and Ψ from the differently
+ordered current blocks `A X R` and `R Y A`; both all-on-one-branch placements
+remain. The [model Fourier comparison](../../LeanCondensedMatter/Models/MassiveDirac/Streda/FiniteFourierHallComparison.lean)
+`finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect` keeps
+each block difference visible; the finite white-noise factor `g/a` with cell
+area `a` yields the single per-separation weight `g² a`.
+
+This is a topology comparison, not identification of either perturbation
+parameter or of the strict step with the finite-temperature occupation. See the
+[transport roadmap](transport.md#proved-model-specific-checkpoints) for
+the subsequent regulator and spatial limits. Evaluating the physical leading
+metallic all-space X and Ψ integrals is tracked by
+[#1269](https://github.com/naoki-cpp/LeanCondensedMatter/issues/1269).
 
 ## Statistics-independent moment boundary
 

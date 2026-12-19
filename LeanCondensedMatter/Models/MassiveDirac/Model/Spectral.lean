@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
-import LeanCondensedMatter.Math.RingTheory.Idempotents.Involution
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
 
@@ -64,12 +63,8 @@ theorem hamiltonian_mul_bandProjector (band : TwoBand) (v m px py : ℝ)
     (hE : energy v m px py ≠ 0) :
     hamiltonian v m px py * bandProjector band v m px py =
       ((bandEnergy band v m px py : ℝ) : ℂ) • bandProjector band v m px py := by
-  have h := Algebra.quadratic_shift_mul_signed_half_sum
-    (hamiltonian v m px py) (((energy v m px py : ℝ) : ℂ))
-    0 (((bandSign band : ℝ) : ℂ)) (by exact_mod_cast hE)
-    (by simpa only [← energy_sq, Complex.ofReal_pow] using hamiltonian_mul_self v m px py)
-    (by exact_mod_cast bandSign_sq band)
-  simpa [bandProjector, bandEnergy] using h
+  simpa [bandProjector, bandEnergy] using shifted_mul_quadraticProjector (hamiltonian v m px py)
+    0 (energy v m px py) band hE (by simpa only [← energy_sq] using hamiltonian_mul_self v m px py)
 
 /-- Away from the Dirac degeneracy, the matrix band projectors are a complete
 orthogonal family. Their completeness also holds at zero energy by

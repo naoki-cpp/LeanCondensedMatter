@@ -305,7 +305,7 @@ private theorem continuous_radialShellDifference (v p₀ : ℝ) (hv : v ≠ 0) (
     Continuous (fun z : ℝ × ℝ => radialShellDifference v p₀ dF z.1 z.2) := by
   have hc : Continuous (fun z : (ℝ × ℝ) × ℝ =>
       dF (z.1.1, p₀ + z.2 * (z.1.2 - p₀))) := hdF.comp (by fun_prop)
-  have hn := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+  have hn := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' (μ := volume)
     (f := fun z : ℝ × ℝ => fun t : ℝ => dF (z.1, p₀ + t * (z.2 - p₀))) hc 0 1
   have hd : Continuous (fun z : ℝ × ℝ => ((v ^ 2 * (|z.2| + p₀) : ℝ) : ℂ)) := by fun_prop
   exact hn.div hd (fun z => Complex.ofReal_ne_zero.mpr (mul_ne_zero (pow_ne_zero _ hv)
@@ -382,6 +382,57 @@ private theorem retarded_radial_uniform_shell_data (v m E hbar P : ℝ) (hv : v 
     simpa only [one_mul] using eventually_pole_drift_le_sqrt v m E hbar P hv hmetal hcut
   exact ⟨ha, hz, hs, hw, hc, hM⟩
 
+
+private theorem exists_uniform_radial_moment_of_derivative
+    {Q : Type*} (l : Filter Q) (v P a R : ℝ) (z : Q → ℂ) (w : Q → ℝ)
+    (hv : v ≠ 0) (hP : 0 ≤ P) (ha : 0 < a) (hcut : a < v ^ 2 * P ^ 2)
+    (hz : Tendsto z l (nhds (a : ℂ))) (hs : ∀ᶠ q in l, 0 < (z q).im)
+    (hw : Tendsto w l (nhdsWithin 0 (Set.Ioi 0))) (C : ℝ)
+    (hc : ∀ᶠ q in l, ‖z q - a‖ ≤ C * √(w q))
+    (hM : l.IsBoundedUnder (· ≤ ·) (fun q => w q *
+      ∫ p in (0 : ℝ)..P, p / Complex.normSq (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))))
+    (F dF : ℝ × ℝ → ℂ) (hF : Continuous F) (hdF : Continuous dF)
+    (hdF' : ∀ r p, HasDerivAt (fun t => F (r, t)) (dF (r, p)) p) :
+    ∃ L : ℝ → ℂ, Continuous L ∧
+      TendstoUniformlyOn (fun q r => ∫ p in (0 : ℝ)..P, (p : ℂ) *
+        (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ * F (r, p))
+        L l (Set.Icc (-R) R) := by
+  let p₀ := √(a / v ^ 2)
+  have hp₀ : 0 < p₀ := Real.sqrt_pos.mpr (div_pos ha (sq_pos_of_ne_zero hv))
+  have ha₀ : v ^ 2 * p₀ ^ 2 = a := by
+    dsimp only [p₀]
+    rw [Real.sq_sqrt (by positivity), mul_div_cancel₀ _ (pow_ne_zero _ hv)]
+  let H := radialShellDifference v p₀ dF
+  have hH := continuous_radialShellDifference v p₀ hv hp₀ dF hdF
+  let S := Set.Icc (-R) R
+  have hS : IsCompact S := isCompact_Icc
+  obtain ⟨K, hK⟩ := (hS.prod (isCompact_Icc (a := 0) (b := P))).bddAbove_image hH.norm.continuousOn
+  obtain ⟨L, hL⟩ := hS.bddAbove_image ((hF.comp (continuous_id.prodMk continuous_const)).norm.continuousOn)
+  let f₀ (r : ℝ) := F (r, p₀)
+  have h := RadialResolvent.tendstoUniformlyOn_integral_radial_subtracted S v P a z _ hv hP ha hcut hz
+    true hs hw C hc hM f₀ H (fun r _ => hH.comp (continuous_const.prodMk continuous_id))
+    L K (fun r hr => hL (Set.mem_image_of_mem _ hr)) (fun r hr p hp => hK (Set.mem_image_of_mem _ ⟨hr, hp⟩))
+
+  let J := -(((2 : ℂ) * (v : ℂ) ^ 2)⁻¹) *
+    Complex.mk (Real.log (v ^ 2 * P ^ 2 - a) - Real.log a) Real.pi
+  let V (r : ℝ) := f₀ r * J - ∫ p in (0 : ℝ)..P, (p : ℂ) * H r p
+  have hF₀ : Continuous f₀ := hF.comp (continuous_id.prodMk continuous_const)
+  have ht : Continuous (fun z : ℝ × ℝ => (z.2 : ℂ) * H z.1 z.2) :=
+    (Complex.continuous_ofReal.comp continuous_snd).mul hH
+  refine ⟨V, (hF₀.mul_const J).sub
+    (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' (μ := volume)
+      (f := fun r p => (p : ℂ) * H r p) ht 0 P), ?_⟩
+  apply h.congr
+  apply Eventually.of_forall
+  intro q r _
+  apply intervalIntegral.integral_congr
+  intro p hp
+  have hp' : 0 ≤ p := (Set.uIcc_of_le hP ▸ hp).1
+  have e := radialShellDifference_eq v a p₀ hv hp₀ ha₀ F dF hdF hdF' r p hp'
+  change F (r, p) = f₀ r + (↑(v ^ 2 * p ^ 2 : ℝ) - a) * H r p at e
+  dsimp only
+  rw [← e, mul_right_comm]
+
 /-- The actual fixed-cutoff retarded Fourier moment has a uniform bounded-window
 limit when its numerator and momentum derivative are jointly continuous. -/
 private theorem exists_uniform_retarded_radial_moment
@@ -403,43 +454,14 @@ private theorem exists_uniform_retarded_radial_moment
       v m p 0 E q.2 q.1 hbar P = D q p := by simp [D, z, finiteCutoffContinuumBornDysonDenominator]
   obtain ⟨ha, hz, hs, hw, hc, hM⟩ :=
     retarded_radial_uniform_shell_data v m E hbar P hv hh hP hmetal hcut
-  let p₀ := √(a / v ^ 2)
-  have hp₀ : 0 < p₀ := Real.sqrt_pos.mpr (div_pos ha (sq_pos_of_ne_zero hv))
-  have ha₀ : v ^ 2 * p₀ ^ 2 = a := by
-    dsimp only [p₀]
-    rw [Real.sq_sqrt (by positivity), mul_div_cancel₀ _ (pow_ne_zero _ hv)]
-  let H := radialShellDifference v p₀ dF
-  have hH := continuous_radialShellDifference v p₀ hv hp₀ dF hdF
-  let S := Set.Icc (-R) R
-  have hS : IsCompact S := isCompact_Icc
-  obtain ⟨K, hK⟩ := (hS.prod (isCompact_Icc (a := 0) (b := P))).bddAbove_image hH.norm.continuousOn
-  obtain ⟨L, hL⟩ := hS.bddAbove_image ((hF.comp (continuous_id.prodMk continuous_const)).norm.continuousOn)
-  let f₀ (r : ℝ) := F (r, p₀)
-  have h := RadialResolvent.tendstoUniformlyOn_integral_radial_subtracted S v P a z _ hv hP ha hcut hz
-    true hs hw 1 hc hM f₀ H (fun r _ => hH.comp (continuous_const.prodMk continuous_id))
-    L K (fun r hr => hL (Set.mem_image_of_mem _ hr)) (fun r hr p hp => hK (Set.mem_image_of_mem _ ⟨hr, hp⟩))
-  dsimp only at h
-  refine ⟨_, ?_, ?_⟩
-  · have hh : Continuous (fun z : ℝ × ℝ => (z.2 : ℂ) * H z.1 z.2) :=
-      (Complex.continuous_ofReal.comp continuous_snd).mul hH
-    exact ((hF.comp (continuous_id.prodMk continuous_const)).mul_const _).sub
-      (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-        (f := fun r p => (p : ℂ) * H r p) hh 0 P)
-  · rw [Metric.tendstoUniformlyOn_iff] at h ⊢
-    intro ε hε
-    filter_upwards [h ε hε] with q hq
-    intro r hr
-    have eq : (∫ p in (0 : ℝ)..P, (p : ℂ) *
-          (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)⁻¹ * F (r, p)) =
-        ∫ p in (0 : ℝ)..P, (p : ℂ) * (f₀ r + (↑(v ^ 2 * p ^ 2 : ℝ) - a) * H r p) * (D q p)⁻¹ := by
-      apply intervalIntegral.integral_congr
-      intro p hp
-      have hp' : 0 ≤ p := (Set.uIcc_of_le hP ▸ hp).1
-      have e := radialShellDifference_eq v a p₀ hv hp₀ ha₀ F dF hdF hdF' r p hp'
-      change F (r, p) = f₀ r + (↑(v ^ 2 * p ^ 2 : ℝ) - a) * H r p at e
-      rw [← e, heq, mul_right_comm]
-    rw [eq]
-    exact hq r hr
+  obtain ⟨L, hL, hlim⟩ := exists_uniform_radial_moment_of_derivative (l.curry l) v P a R z
+    (fun q => q.1) hv hP ha hcut hz hs hw 1 hc hM F dF hF hdF hdF'
+  refine ⟨L, hL, hlim.congr (.of_forall fun q r _ => ?_)⟩
+  apply intervalIntegral.integral_congr
+  intro p _
+  change (p : ℂ) * (D q p)⁻¹ * F (r, p) =
+    (p : ℂ) * (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)⁻¹ * F (r, p)
+  rw [heq]
 
 private def zerothRadialTest (hbar : ℝ) (x : ℝ × ℝ) : ℂ :=
   polarFourierZerothAngularKernel (x.2 * x.1 / hbar)
@@ -476,10 +498,15 @@ private theorem continuous_radial_test_data (hbar : ℝ) :
     have h := ((((hasDerivAt_id' p).div_const hbar).ofReal_comp).const_mul Complex.I).mul
       ((polarFourierFirstCosineAngularKernel_hasDerivAt (p * r / hbar )).scomp p
         (((hasDerivAt_id' p).mul_const r).div_const hbar))
-    convert h using 1
-    · rfl
-    · dsimp only [d₁, z, Complex.real_smul, one_mul, one_div]
+    have e : d₁ (r, p) =
+      Complex.I * ((1 / hbar : ℝ) : ℂ) * polarFourierFirstCosineAngularKernel (p * r / hbar) +
+        Complex.I * ((p / hbar : ℝ) : ℂ) * ((1 * r / hbar) •
+          ((Complex.I / 2) * (polarFourierZerothAngularKernel (p * r / hbar) +
+            polarFourierSecondCosineAngularKernel (p * r / hbar)))) := by
+      simp only [d₁, z, Complex.real_smul, one_mul, one_div]
       ring
+    rw [e]
+    exact h
 
 private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar P R : ℝ)
     (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)

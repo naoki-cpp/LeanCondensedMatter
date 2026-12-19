@@ -1,4 +1,3 @@
-import LeanCondensedMatter.Math.RingTheory.Idempotents.Involution
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import Mathlib.Tactic.Positivity
@@ -95,13 +94,9 @@ theorem hamiltonian_mul_bandProjector
     hamiltonian params px py * bandProjector params band px py =
       (((bandEnergy params band px py : ℝ) : ℂ)) •
         bandProjector params band px py := by
-  have h := Algebra.quadratic_shift_mul_signed_half_sum
-    (spinHamiltonian params px py) (((spinOrbitEnergy params px py : ℝ) : ℂ))
-    (((kineticEnergy params px py : ℝ) : ℂ)) (((bandSign band : ℝ) : ℂ))
-    (by exact_mod_cast hE)
-    (by rw [← Complex.ofReal_pow, spinOrbitEnergy_sq, spinHamiltonian_mul_self])
-    (by exact_mod_cast bandSign_sq band)
-  simpa [hamiltonian, spinHamiltonian, bandProjector, bandEnergy] using h
+  simpa [hamiltonian, spinHamiltonian, bandProjector, bandEnergy] using
+    shifted_mul_quadraticProjector (spinHamiltonian params px py) (kineticEnergy params px py)
+      (spinOrbitEnergy params px py) band hE (by rw [spinOrbitEnergy_sq, spinHamiltonian_mul_self])
 
 /-- Away from the spin-orbit degeneracy, the matrix band projectors are
 a complete orthogonal family. Completeness alone remains valid at zero energy. -/

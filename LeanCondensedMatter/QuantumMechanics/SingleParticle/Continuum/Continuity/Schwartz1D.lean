@@ -54,7 +54,7 @@ theorem schrodinger_weak_continuity_interval_of_schwartz
     {test testDerivative : ℝ → ℝ}
     (ψ : SchwartzMap ℝ ℂ) {ψt : ℝ → ℂ} {potential : ℝ → ℝ}
     (htest : ∀ x ∈ Set.uIcc a b, HasDerivAt test (testDerivative x) x)
-    (hschrodinger : ∀ x,
+    (hschrodinger : ∀ x ∈ [[a, b]],
       Complex.I * (ℏ : ℂ) * ψt x =
         -(κ : ℂ) * SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x +
           (potential x : ℂ) * ψ x)

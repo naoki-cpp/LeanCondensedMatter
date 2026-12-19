@@ -1796,7 +1796,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
     simp only [g, phase, momentumSpinorPart, dotProduct, Fin.sum_univ_two,
       polarPoint2D, Matrix.cons_val_zero, Matrix.cons_val_one]
     fun_prop
-  have H := Lorentzian.tendsto_integral_mul_of_concentration (l.curry l) 0 P p₀ hP ρ _ hρ hm hoff u u₀ hu f hf
+  have H := intervalIntegral.tendsto_integral_mul_of_concentration (l.curry l) 0 P p₀ hP ρ _ hρ hm hoff u u₀ hu f hf
   change Tendsto _ _ (nhds (_ * f (u₀,p₀)))
   apply H.congr'
   filter_upwards [hpos] with q hq

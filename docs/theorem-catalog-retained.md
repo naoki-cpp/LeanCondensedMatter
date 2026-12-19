@@ -628,7 +628,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Transport.inPlaneLadderCLM_apply` — Normalizes the bounded ladder operator to its vector action for coordinate simplification.
 - `QuantumTheory.Transport.inPlaneLadderSolvedVector_eq_resummedLadderVertex` — Identifies the explicit vector solution with the generic resummed vertex used by the Massive Dirac dressed current.
 - `QuantumTheory.Transport.inPlaneLadderSolvedVector_zero_transverse` — Reduces the unmixed rung to a scalar longitudinal factor and zero transverse response at the weak-disorder boundary.
-- `QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_eq_spectral` — Identifies the occupation-weighted traced Bastin energy integral with its finite eigenbasis integral at positive broadening, without taking a DC limit.
+- `QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_eq_spectral` — Identifies the occupation-weighted traced Bastin energy integral with its finite eigenbasis integral at any fixed signed width; evaluation at zero is not a DC limit.
 - `QuantumTheory.Transport.tendsto_finiteLadderVertex_of_norm_lt_one` — Convergence of finite ladder sums under an explicit inverse and contraction bound without imposing completeness.
 - `QuantumTheory.bandEnergyMeasure_Iio` — The strict cumulative count identifies the pushforward below μ with the occupied-region measure, excluding Fermi-level atoms.
 - `QuantumTheory.bandEnergyMeasure_restrict_Iio_of_strictMonoOn` — On a strictly increasing branch, this identifies the restricted energy count with the momentum interval below the Fermi point.
@@ -1071,9 +1071,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Bosonic.freeEigenvalue_add` — Finitely supported occupational addition gives additive bosonic energy without a sign assumption on the dispersion.
 - `SecondQuantization.Bosonic.freeEigenvalue_removeOccupation_of_pos` — Removing one occupied boson subtracts its mode energy, with nonzero occupation excluding truncated subtraction at the vacuum.
 - `SecondQuantization.Bosonic.freeEigenvalue_singleOccupation` — A single occupation recovers its one-particle mode energy for arbitrary dispersion.
-- `SecondQuantization.Bosonic.imaginaryTimeEvolveFree_basisState` — The free algebraic evolution acts diagonally on occupation states without an operator exponential or completion.
-- `SecondQuantization.Bosonic.imaginaryTimeEvolveFree_comp_annihilate` — Transporting an annihilator through free evolution contributes the negative energy exponent before any trace is taken.
-- `SecondQuantization.Bosonic.imaginaryTimeEvolveFree_comp_create` — Transporting a creator through free evolution contributes the positive energy exponent independently of thermal summability.
 - `SecondQuantization.Bosonic.imaginaryTimeEvolve_create` — Conjugation of the creation operator gives the positive imaginary-time energy exponent on algebraic Fock space.
 - `SecondQuantization.Bosonic.matrixCoeff_create` — The occupation-basis selection rule fixes the creation amplitude at the raised configuration and forces every other matrix coefficient to vanish.
 - `SecondQuantization.Common.diagonalEvolution_comp_neg` — Canonical cancellation rule for positive then negative imaginary time in the diagonal evolution automorphism.
