@@ -1638,7 +1638,7 @@
       "name": "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation",
       "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/DiagonalExpectation.lean",
       "imports": [],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
@@ -2545,6 +2545,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.ShellSubtraction",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.Conjugation",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.Green",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder"
       ],
       "externalImportCount": 2
@@ -3072,6 +3073,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/CompactOrientation.lean",
       "imports": [
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent"
       ],
       "externalImportCount": 0
@@ -7167,6 +7169,7 @@
       "name": "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/FiniteSiteTrace.lean",
       "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
         "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace"
@@ -7177,6 +7180,7 @@
       "name": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/GaussianCrossed.lean",
       "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Transport.Disorder.Moments"
       ],
       "externalImportCount": 6
@@ -7223,6 +7227,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
+        "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
         "LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion",
         "LeanCondensedMatter.Transport.Analysis.BornTransitionRate",
