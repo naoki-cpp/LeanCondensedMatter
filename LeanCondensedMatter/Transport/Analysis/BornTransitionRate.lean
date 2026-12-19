@@ -48,6 +48,8 @@ theorem tendsto_integral_regularizedBornRate
   have h := Lorentzian.tendsto_integral_spectralKernel_mul (fun p => weight p.1)
     radius hradius
     ⟨1, by norm_num, hweight.comp continuous_fst.continuousOn (fun _ hp => hp.1)⟩
+  change Tendsto (fun η : ℝ => ∫ gap in -radius..radius,
+    Lorentzian.spectralKernel gap η * weight gap) _ (nhds (Real.pi * weight 0)) at h
   have hwidth : Tendsto (fun η : ℝ => hbar * η)
       (nhdsWithin 0 (Set.Ioi 0)) (nhdsWithin 0 (Set.Ioi 0)) := by
     rw [tendsto_iff_comap, comap_mulLeft_nhdsGT_zero hhbar]

@@ -52,6 +52,7 @@ theorem tendsto_integral_spectralKernel_mul
     (tendsto_integral_spectralKernel_symmetric radius hradiusPos) ?_
     id 0 nhdsWithin_le_nhds f hf
   · rw [heq ⟨by linarith, hradiusPos.le⟩ ⟨le_rfl, hetaMax.le⟩] at h
+    rw [RCLike.real_smul_eq_coe_mul]
     apply h.congr'
     filter_upwards [Ioo_mem_nhdsGT hetaMax] with η hη
     apply intervalIntegral.integral_congr
