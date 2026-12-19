@@ -245,6 +245,14 @@ Annotated reference list. One entry per source: full citation, what it is used f
 
 ### Thermal Wick and linked-cluster structure
 
+- **Alexander Shnirman.** [*Statistical Physics (Part II)*](https://www.tkm.kit.edu/downloads/ss2018_theof_2/script.pdf#page=5),
+  Karlsruhe Institute of Technology lecture notes (2018).
+  - **Project use:** §II, Eqs. (7)–(8) and the zeroth-order formulas after (12), give the normalized
+    Gibbs operator and partition trace used in `Common.Thermal.FiniteGibbsCoordinate`; Eqs. (17)–(20)
+    exhibit their first-order trace application in the imaginary-time Dyson expansion.
+  - **Scope:** The formalization uses finite configurations and does not infer analytic convergence
+    of an infinite Dyson series from these identities.
+
 - **Michel Gaudin.** “Une démonstration simplifiée du théorème de Wick en mécanique statistique.”
   *Nuclear Physics* **15**, 89–91 (1960). DOI:
   [10.1016/0029-5582(60)90285-6](https://doi.org/10.1016/0029-5582(60)90285-6).

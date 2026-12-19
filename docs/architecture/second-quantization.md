@@ -69,10 +69,10 @@ Hamiltonians, convergence assumptions, physical specializations, and final physi
 A declaration should not remain in a statistics-specific layer merely because that is where its proof
 was first developed.
 
-Ordinary finite-dimensional operator trace is owned by `Math.OperatorAlgebra.FiniteTrace`
-for normed spaces; its adjoint law retains the inner-product-space assumption. Common's
-finite analytic Fock adapter owns the occupation-basis formula and algebraic-trace transport,
-while the analytic Dyson partition function uses this mathematical trace directly.
+`Math.OperatorAlgebra.FiniteTrace` owns ordinary finite-dimensional operator trace, including
+the algebraic free-module diagonal formula. Its bounded-operator adjoint law retains the
+inner-product-space assumption. `Common.Thermal.FiniteGibbsCoordinate` identifies the finite
+occupation trace ratio with the Gibbs expectation; no infinite-volume trace is inferred.
 
 `QuantumTheory.Dynamics.Peierls` owns the statistics-independent signed Peierls phase,
 its scalar derivative, and the one-particle hopping, link current, and contact operators.

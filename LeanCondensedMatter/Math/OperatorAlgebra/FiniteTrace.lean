@@ -28,6 +28,19 @@ are introduced here. Downstream physics layers apply these primitives where an o
 is genuinely required.
 -/
 
+namespace Finsupp
+
+/-- The algebraic trace of a finite free-module endomorphism is the sum of its
+diagonal coefficients in the single-coordinate basis. No topology is required. -/
+theorem trace_eq_sum_diagonal {K Config : Type*} [CommSemiring K] [Fintype Config]
+    (A : (Config →₀ K) →ₗ[K] (Config →₀ K)) :
+    LinearMap.trace K (Config →₀ K) A = ∑ n : Config, A (Finsupp.single n 1) n := by
+  classical
+  rw [LinearMap.trace_eq_matrix_trace K (Finsupp.basisSingleOne : Module.Basis Config K _)]
+  simp [Matrix.trace, LinearMap.toMatrix_apply, Finsupp.basisSingleOne]
+
+end Finsupp
+
 namespace Algebra
 
 /-- Trace of the ordered block between two supplied projectors, with independently
