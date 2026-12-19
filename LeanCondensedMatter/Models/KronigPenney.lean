@@ -77,12 +77,6 @@ structure Parameters.IsRegular (params : Parameters) : Prop where
   barrier_below_energyMin : params.barrierHeight < params.energyMin
   energyMin_lt_energyMax : params.energyMin < params.energyMax
 
-/-- The well-bottom energy convention is exactly zero. -/
-def wellPotential (_params : Parameters) : ℝ := 0
-
-/-- The barrier potential in the well-bottom-zero convention. -/
-def barrierPotential (params : Parameters) : ℝ := params.barrierHeight
-
 /-- Membership in the finite energy interval carried by the benchmark. -/
 def inEnergyDomain (params : Parameters) (energy : ℝ) : Prop :=
   energy ∈ Set.Icc params.energyMin params.energyMax
@@ -100,11 +94,11 @@ def waveNumber (params : Parameters) (potential energy : ℝ) : ℝ :=
 
 /-- Wave number in the zero-potential well. -/
 def wellWaveNumber (params : Parameters) (energy : ℝ) : ℝ :=
-  waveNumber params (wellPotential params) energy
+  waveNumber params 0 energy
 
 /-- Wave number in the square barrier. -/
 def barrierWaveNumber (params : Parameters) (energy : ℝ) : ℝ :=
-  waveNumber params (barrierPotential params) energy
+  waveNumber params params.barrierHeight energy
 
 /-- All constant potentials up to the barrier admit propagating modes in the regular window. -/
 theorem waveNumber_pos_of_le_barrier
@@ -146,23 +140,15 @@ theorem regionTransfer_det (q width : ℝ) :
   field_simp [hq]
   exact Real.cos_sq_add_sin_sq _
 
-/-- Transfer through the well part of one cell. -/
-def wellTransfer (params : Parameters) (energy : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  regionTransfer (wellWaveNumber params energy) params.wellWidth
-
-/-- Transfer through the barrier part of one cell. -/
-def barrierTransfer (params : Parameters) (energy : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  regionTransfer (barrierWaveNumber params energy) params.barrierWidth
-
 /-- One-cell transfer matrix for the convention well first, barrier second. -/
 def oneCellTransfer (params : Parameters) (energy : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  barrierTransfer params energy * wellTransfer params energy
+  regionTransfer (barrierWaveNumber params energy) params.barrierWidth *
+    regionTransfer (wellWaveNumber params energy) params.wellWidth
 
 /-- Unimodularity is algebraic. Real wave numbers do not model evanescent waves below a barrier. -/
 theorem oneCellTransfer_det (params : Parameters) (energy : ℝ) :
     (oneCellTransfer params energy).det = 1 := by
-  rw [oneCellTransfer, Matrix.det_mul, barrierTransfer, wellTransfer,
-    regionTransfer_det, regionTransfer_det, one_mul]
+  rw [oneCellTransfer, Matrix.det_mul, regionTransfer_det, regionTransfer_det, one_mul]
 
 /-- Kronig–Penney discriminant with the normalization exposed explicitly as
 `Δ(E) = tr M(E) / 2`. -/
@@ -186,7 +172,7 @@ theorem discriminant_eq_closedForm
     (waveNumber_pos_of_le_barrier params hregular henergy hregular.barrierHeight_nonneg).ne'
   have hb : barrierWaveNumber params energy ≠ 0 :=
     (waveNumber_pos_of_le_barrier params hregular henergy le_rfl).ne'
-  simp [discriminant, oneCellTransfer, barrierTransfer, wellTransfer, regionTransfer,
+  simp [discriminant, oneCellTransfer, regionTransfer,
     Matrix.trace_fin_two, mul_sinc_eq_sin_div hw, mul_sinc_eq_sin_div hb]
   field_simp [hw, hb]
   ring
