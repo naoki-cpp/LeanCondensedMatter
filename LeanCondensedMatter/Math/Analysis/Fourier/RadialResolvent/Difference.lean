@@ -68,23 +68,15 @@ theorem fourierIntegral_sub
       (t - s) *
         (∫ p in (0 : ℝ)..b,
           resolventProductKernel c s t p) := by
-  let f : ℝ → ℂ := fun p =>
-    (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
-      (s - ((p ^ 2 : ℝ) : ℂ))⁻¹
-  let g : ℝ → ℂ := fun p =>
-    (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
-      (t - ((p ^ 2 : ℝ) : ℂ))⁻¹
-  have hf : Continuous f := (continuous_radialWeight c).mul (continuous_unitResolvent s hs)
-  have hg : Continuous g := (continuous_radialWeight c).mul (continuous_unitResolvent t ht)
-  rw [← intervalIntegral.integral_sub (hf.intervalIntegrable 0 b) (hg.intervalIntegrable 0 b),
-    ← intervalIntegral.integral_const_mul]
-  apply intervalIntegral.integral_congr
-  intro p _
-  dsimp only [f, g, resolventProductKernel]
-  rw [← mul_sub, inv_sub_inv (sub_ofReal_ne_zero s hs (p ^ 2))
-    (sub_ofReal_ne_zero t ht (p ^ 2)), sub_sub_sub_cancel_right,
-    div_eq_mul_inv, mul_inv]
-  ring
+  have hi (u : ℂ) (hu : u.im ≠ 0) : IntervalIntegrable
+      (fun p => (p : ℂ) * polarFourierZerothAngularKernel (p * c) * (u - ((p ^ 2 : ℝ) : ℂ))⁻¹)
+      volume 0 b :=
+    ((continuous_radialWeight c).mul (continuous_unitResolvent u hu)).intervalIntegrable 0 b
+  rw [← intervalIntegral.integral_sub (hi s hs) (hi t ht)]
+  simp_rw [← mul_sub]
+  exact (center_sub_mul_integral_inv_mul s t 0 b (fun p => ((p ^ 2 : ℝ) : ℂ))
+    (fun p => (p : ℂ) * polarFourierZerothAngularKernel (p * c))
+    (fun p => sub_ofReal_ne_zero s hs (p ^ 2)) (fun p => sub_ofReal_ne_zero t ht (p ^ 2))).symm
 
 /-- The already-proved Fourier UV limits show that the
 difference of two centers converges to a *single* two-resolvent integral
