@@ -189,6 +189,12 @@
       "externalImportCount": 2
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.Calculus.IntervalConcentration",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/IntervalConcentration.lean",
+      "imports": [],
+      "externalImportCount": 4
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/MidpointRule.lean",
       "imports": [],
@@ -203,6 +209,7 @@
         "LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral",
         "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
         "LeanCondensedMatter.Math.Analysis.Calculus.FinsuppIntegral",
+        "LeanCondensedMatter.Math.Analysis.Calculus.IntervalConcentration",
         "LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule"
       ],
       "externalImportCount": 0
@@ -561,9 +568,10 @@
       "name": "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Lorentzian/Pole.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.IntervalConcentration",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Lorentzian.Radial",
@@ -2886,7 +2894,6 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Model/Spectral.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
-        "LeanCondensedMatter.Math.RingTheory.Idempotents.Involution",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Basic",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
       ],
@@ -3413,7 +3420,6 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
-        "LeanCondensedMatter.Math.RingTheory.Idempotents.Involution",
         "LeanCondensedMatter.QuantumTheory.TwoBand",
         "LeanCondensedMatter.Transport.Topology",
         "LeanCondensedMatter.Transport.Topology.TimeReversal"
@@ -3536,7 +3542,6 @@
       "name": "LeanCondensedMatter.Models.RashbaExchange.Model.Spectral",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Model/Spectral.lean",
       "imports": [
-        "LeanCondensedMatter.Math.RingTheory.Idempotents.Involution",
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
       ],
@@ -3697,7 +3702,6 @@
         "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
-        "LeanCondensedMatter.Math.RingTheory.Idempotents.Involution",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
       ],
       "externalImportCount": 8
@@ -5222,7 +5226,6 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
-        "LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.FreeEvolution",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.PartitionFunction",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution"
       ],

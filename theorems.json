@@ -476,7 +476,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -488,10 +488,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
-      "QuantumTheory.Models.QWZ.hamiltonian_mul_bandProjector",
-      "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector",
-      "QuantumTheory.Models.Weyl.Node.hamiltonian_mul_bandProjector"
+      "QuantumTheory.TwoBand.shifted_mul_quadraticProjector"
     ],
     "dependencies": [
       "Algebra.signed_normalization_mul_self",
@@ -500,12 +497,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
-      "QuantumTheory.Models.QWZ.hamiltonian_mul_bandProjector",
-      "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector",
-      "QuantumTheory.Models.Weyl.Node.hamiltonian_mul_bandProjector"
+      "QuantumTheory.TwoBand.shifted_mul_quadraticProjector"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -19788,7 +19782,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E : Type u_1} {F : Type u_2} {G : Type u_3} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]\n  [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] [inst_4 : NormedAddCommGroup G] [inst_5 : NormedSpace ℝ G]\n  [CompleteSpace G] (B : E →L[ℝ] F →L[ℝ] G) (a b : ℝ) {test testDerivative : ℝ → E}\n  {current currentDerivative densityTimeDerivative : ℝ → F},\n  (∀ (x : ℝ), densityTimeDerivative x + currentDerivative x = 0) →\n    (∀ x ∈ Set.uIcc a b, HasDerivAt test (testDerivative x) x) →\n      (∀ x ∈ Set.uIcc a b, HasDerivAt current (currentDerivative x) x) →\n        IntervalIntegrable (fun x => (B (testDerivative x)) (current x)) MeasureTheory.volume a b →\n          IntervalIntegrable (fun x => (B (test x)) (currentDerivative x)) MeasureTheory.volume a b →\n            ∫ (x : ℝ) in a..b, (B (test x)) (densityTimeDerivative x) =\n              (∫ (x : ℝ) in a..b, (B (testDerivative x)) (current x)) -\n                ((B (test b)) (current b) - (B (test a)) (current a))",
+    "statement": "∀ {E : Type u_1} {F : Type u_2} {G : Type u_3} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E]\n  [inst_2 : NormedAddCommGroup F] [inst_3 : NormedSpace ℝ F] [inst_4 : NormedAddCommGroup G] [inst_5 : NormedSpace ℝ G]\n  [CompleteSpace G] (B : E →L[ℝ] F →L[ℝ] G) (a b : ℝ) {test testDerivative : ℝ → E}\n  {current currentDerivative densityTimeDerivative : ℝ → F},\n  (∀ x ∈ Set.uIcc a b, densityTimeDerivative x + currentDerivative x = 0) →\n    (∀ x ∈ Set.uIcc a b, HasDerivAt test (testDerivative x) x) →\n      (∀ x ∈ Set.uIcc a b, HasDerivAt current (currentDerivative x) x) →\n        IntervalIntegrable (fun x => (B (testDerivative x)) (current x)) MeasureTheory.volume a b →\n          IntervalIntegrable (fun x => (B (test x)) (currentDerivative x)) MeasureTheory.volume a b →\n            ∫ (x : ℝ) in a..b, (B (test x)) (densityTimeDerivative x) =\n              (∫ (x : ℝ) in a..b, (B (testDerivative x)) (current x)) -\n                ((B (test b)) (current b) - (B (test a)) (current a))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -19803,7 +19797,7 @@
     "name": "ConservationLaw.weak_continuity_interval_of_pointwise",
     "module": "LeanCondensedMatter.Math.Analysis.ConservationLaw.WeakConservation1D",
     "externalAxioms": [],
-    "docString": "A pointwise conservation equation implies a weak balance for any continuous bilinear\npairing of test data with currents and density rates. Only the paired derivative terms need\nto be interval integrable; no multiplication on the spaces is required.",
+    "docString": "A pointwise conservation equation implies a weak balance for any continuous bilinear\npairing of test data with currents and density rates. Only the paired derivative terms need\nto be interval integrable; neither the conservation equation outside the interval nor\nmultiplication on the spaces is required.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -45865,10 +45859,9 @@
     "dependents": [
       "Lorentzian.integral_radialCubic_mul_spectralKernel",
       "Lorentzian.intervalIntegrable_spectralKernel",
+      "Lorentzian.tendsto_integral_spectralKernel_mul",
       "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero",
-      "QuantumTheory.Transport.tendsto_radial_integral_regularizedBornRate",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.continuousOn_regularFactorErrorIntegrand",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.integral_spectralKernel_mul_eq_error_add_mass_smul_pole"
+      "QuantumTheory.Transport.tendsto_radial_integral_regularizedBornRate"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -45876,12 +45869,11 @@
     "compiledConsumers": [
       "Lorentzian.integral_radialCubic_mul_spectralKernel",
       "Lorentzian.intervalIntegrable_spectralKernel",
+      "Lorentzian.tendsto_integral_spectralKernel_mul",
       "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero",
-      "QuantumTheory.Transport.tendsto_radial_integral_regularizedBornRate",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.continuousOn_regularFactorErrorIntegrand",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.integral_spectralKernel_mul_eq_error_add_mass_smul_pole"
+      "QuantumTheory.Transport.tendsto_radial_integral_regularizedBornRate"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -46040,7 +46032,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -46052,8 +46044,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Lorentzian.norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_regularFactorErrorIntegral_zero"
+      "Lorentzian.norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound"
     ],
     "dependencies": [
       "Lorentzian.integral_spectralKernel_symmetric"
@@ -46061,10 +46052,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Lorentzian.norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_regularFactorErrorIntegral_zero"
+      "Lorentzian.norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -46128,7 +46118,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -46140,8 +46130,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Lorentzian.norm_integral_le_mul_integral_spectralKernel",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.outer_spectralKernel_integrals_eq_tailMass"
+      "Lorentzian.norm_integral_le_mul_integral_spectralKernel"
     ],
     "dependencies": [
       "Lorentzian.continuous_spectralKernel_fixed_broadening"
@@ -46149,10 +46138,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Lorentzian.norm_integral_le_mul_integral_spectralKernel",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.outer_spectralKernel_integrals_eq_tailMass"
+      "Lorentzian.norm_integral_le_mul_integral_spectralKernel"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -46309,7 +46297,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -46321,9 +46309,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Lorentzian.norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.norm_integral_spectralKernel_mul_regularFactorError_le",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.norm_regularFactorOuterErrorIntegral_le"
+      "Lorentzian.norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound"
     ],
     "dependencies": [
       "Lorentzian.intervalIntegrable_spectralKernel"
@@ -46331,11 +46317,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Lorentzian.norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.norm_integral_spectralKernel_mul_regularFactorError_le",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.norm_regularFactorOuterErrorIntegral_le"
+      "Lorentzian.norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -46357,7 +46341,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -46369,9 +46353,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.norm_integral_weighted_scalarBastinBandPairContribution_targetCentered_le",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.norm_integral_spectralKernel_mul_regularFactorError_le",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.norm_regularFactorOuterErrorIntegral_le"
+      "QuantumTheory.Transport.norm_integral_weighted_scalarBastinBandPairContribution_targetCentered_le"
     ],
     "dependencies": [
       "Lorentzian.spectralKernel_nonneg"
@@ -46379,11 +46361,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.norm_integral_weighted_scalarBastinBandPairContribution_targetCentered_le",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.norm_integral_spectralKernel_mul_regularFactorError_le",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.norm_regularFactorOuterErrorIntegral_le"
+      "QuantumTheory.Transport.norm_integral_weighted_scalarBastinBandPairContribution_targetCentered_le"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -46460,6 +46440,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Lorentzian.norm_spectralKernel_mul_le",
+      "Lorentzian.tendsto_integral_spectralKernel_mul",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornTransitionRate_nonneg"
     ],
     "dependencies": [],
@@ -46467,9 +46448,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Lorentzian.norm_spectralKernel_mul_le",
+      "Lorentzian.tendsto_integral_spectralKernel_mul",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornTransitionRate_nonneg"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -46778,48 +46760,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {X : Type u_2} [inst : TopologicalSpace X] (l : Filter ι) (a b x₀ : ℝ),\n  a ≤ b →\n    ∀ (ρ : ι → ℝ → ℝ) (mass : ℝ),\n      (∀ᶠ (q : ι) in l, Continuous (ρ q) ∧ ∀ x ∈ Set.Icc a b, 0 ≤ ρ q x) →\n        Filter.Tendsto (fun q => ∫ (x : ℝ) in a..b, ρ q x) l (nhds mass) →\n          (∀ δ > 0, ∀ ε > 0, ∀ᶠ (q : ι) in l, ∀ x ∈ Set.Icc a b, δ ≤ dist x x₀ → ρ q x ≤ ε) →\n            ∀ (u : ι → X) (u₀ : X),\n              Filter.Tendsto u l (nhds u₀) →\n                ∀ (f : X × ℝ → ℂ),\n                  Continuous f →\n                    Filter.Tendsto (fun q => ∫ (x : ℝ) in a..b, ↑(ρ q x) * f (u q, x)) l (nhds (↑mass * f (u₀, x₀)))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Lorentzian.tendsto_integral_mul_of_concentration",
-    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
-    "externalAxioms": [],
-    "docString": "Positive densities with known total mass and uniform vanishing away from one point\nextract the value of a jointly continuous test function there. The parameter of the\ntest function may run on a different, converging trajectory of the same filter.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_weightedFourier_current_onShell_ordered"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_weightedFourier_current_onShell_ordered"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ (factor : ℝ × ℝ → ℂ) (radius : ℝ),\n  0 < radius →\n    (∃ etaMax, 0 < etaMax ∧ ContinuousOn factor (Set.Icc (-radius) radius ×ˢ Set.Icc 0 etaMax)) →\n      Filter.Tendsto\n        (fun broadening =>\n          ∫ (offset : ℝ) in -radius..radius,\n            ↑(Lorentzian.spectralKernel offset broadening) * factor (offset, broadening))\n        (nhdsWithin 0 (Set.Ioi 0)) (nhds (Real.pi • factor (0, 0)))",
     "standardAxioms": [
       "Classical.choice",
@@ -46845,7 +46785,10 @@
       "QuantumTheory.Transport.tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_integral_spectralKernel_mul_of_bounded"
+      "Lorentzian.continuous_spectralKernel_fixed_broadening",
+      "Lorentzian.spectralKernel_nonneg",
+      "Lorentzian.tendsto_integral_spectralKernel_symmetric",
+      "intervalIntegral.tendsto_integral_mul_of_concentration"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -46889,9 +46832,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Lorentzian.tendsto_integral_spectralKernel_mul",
       "Lorentzian.tendsto_integral_weight_mul_spectralKernel_of_ae_eq_const_on",
-      "Lorentzian.tendsto_spectralTailMass_zero",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_integral_spectralKernel_mul_of_bounded"
+      "Lorentzian.tendsto_spectralTailMass_zero"
     ],
     "dependencies": [
       "Lorentzian.integral_spectralKernel_symmetric",
@@ -46900,9 +46843,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Lorentzian.tendsto_integral_spectralKernel_mul",
       "Lorentzian.tendsto_integral_weight_mul_spectralKernel_of_ae_eq_const_on",
-      "Lorentzian.tendsto_spectralTailMass_zero",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_integral_spectralKernel_mul_of_bounded"
+      "Lorentzian.tendsto_spectralTailMass_zero"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -47007,15 +46950,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ (innerRadius outerRadius : ℝ),\n  0 < innerRadius →\n    0 < outerRadius →\n      Filter.Tendsto (fun broadening => Lorentzian.spectralTailMass innerRadius outerRadius broadening)\n        (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -47026,18 +46969,14 @@
     "docString": "For any two fixed positive radii, the difference of their Lorentzian\nsymmetric-window masses tends to zero as broadening approaches zero\nfrom the positive side. No nesting condition on the radii is needed.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_regularFactorErrorIntegral_zero"
-    ],
+    "dependents": [],
     "dependencies": [
       "Lorentzian.tendsto_integral_spectralKernel_symmetric"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_regularFactorErrorIntegral_zero"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57751,7 +57690,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (a b q ℏ mass : ℝ),\n  ℏ ≠ 0 →\n    mass ≠ 0 →\n      ∀ {test testDerivative vectorPotential vectorPotentialDerivative : ℝ → ℝ} {ψ ψx ψt ψxx : ℝ → ℂ}\n        {scalarPotential : ℝ → ℝ},\n        (∀ x ∈ Set.uIcc a b, HasDerivAt test (testDerivative x) x) →\n          (∀ x ∈ Set.uIcc a b, HasDerivAt vectorPotential (vectorPotentialDerivative x) x) →\n            (∀ x ∈ Set.uIcc a b, HasDerivAt ψ (ψx x) x) →\n              (∀ x ∈ Set.uIcc a b, HasDerivAt ψx (ψxx x) x) →\n                (∀ (x : ℝ),\n                    Complex.I * ↑ℏ * ψt x =\n                      QuantumMechanics.SingleParticle.Continuum.minimallyCoupledSchrodingerRhsValue1D q ℏ mass\n                        (vectorPotential x) (vectorPotentialDerivative x) (scalarPotential x) (ψ x) (ψx x) (ψxx x)) →\n                  IntervalIntegrable testDerivative MeasureTheory.volume a b →\n                    IntervalIntegrable\n                        (fun x =>\n                          QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentDivergenceValue1D q\n                            ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (ψ x) (ψx x) (ψxx x))\n                        MeasureTheory.volume a b →\n                      ∫ (x : ℝ) in a..b,\n                          test x *\n                            QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ x)\n                              (ψt x) =\n                        (∫ (x : ℝ) in a..b,\n                            testDerivative x *\n                              QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentValue1D q ℏ\n                                mass (vectorPotential x) (ψ x) (ψx x)) -\n                          QuantumMechanics.SingleParticle.Continuum.weightedBoundaryCurrent1D a b test fun x =>\n                            QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentValue1D q ℏ mass\n                              (vectorPotential x) (ψ x) (ψx x)",
+    "statement": "∀ (a b q ℏ mass : ℝ),\n  ℏ ≠ 0 →\n    mass ≠ 0 →\n      ∀ {test testDerivative vectorPotential vectorPotentialDerivative : ℝ → ℝ} {ψ ψx ψt ψxx : ℝ → ℂ}\n        {scalarPotential : ℝ → ℝ},\n        (∀ x ∈ Set.uIcc a b, HasDerivAt test (testDerivative x) x) →\n          (∀ x ∈ Set.uIcc a b, HasDerivAt vectorPotential (vectorPotentialDerivative x) x) →\n            (∀ x ∈ Set.uIcc a b, HasDerivAt ψ (ψx x) x) →\n              (∀ x ∈ Set.uIcc a b, HasDerivAt ψx (ψxx x) x) →\n                (∀ x ∈ Set.uIcc a b,\n                    Complex.I * ↑ℏ * ψt x =\n                      QuantumMechanics.SingleParticle.Continuum.minimallyCoupledSchrodingerRhsValue1D q ℏ mass\n                        (vectorPotential x) (vectorPotentialDerivative x) (scalarPotential x) (ψ x) (ψx x) (ψxx x)) →\n                  IntervalIntegrable testDerivative MeasureTheory.volume a b →\n                    IntervalIntegrable\n                        (fun x =>\n                          QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentDivergenceValue1D q\n                            ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (ψ x) (ψx x) (ψxx x))\n                        MeasureTheory.volume a b →\n                      ∫ (x : ℝ) in a..b,\n                          test x *\n                            QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ x)\n                              (ψt x) =\n                        (∫ (x : ℝ) in a..b,\n                            testDerivative x *\n                              QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentValue1D q ℏ\n                                mass (vectorPotential x) (ψ x) (ψx x)) -\n                          QuantumMechanics.SingleParticle.Continuum.weightedBoundaryCurrent1D a b test fun x =>\n                            QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentValue1D q ℏ mass\n                              (vectorPotential x) (ψ x) (ψx x)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57799,7 +57738,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (a b q ℏ mass : ℝ),\n  ℏ ≠ 0 →\n    mass ≠ 0 →\n      ∀ {test vectorPotential vectorPotentialDerivative : ℝ → ℝ} {ψ ψx ψt ψxx : ℝ → ℂ} {scalarPotential : ℝ → ℝ},\n        tsupport test ⊆ Set.Ioo a b →\n          Differentiable ℝ test →\n            (∀ x ∈ Set.uIcc a b, HasDerivAt vectorPotential (vectorPotentialDerivative x) x) →\n              (∀ x ∈ Set.uIcc a b, HasDerivAt ψ (ψx x) x) →\n                (∀ x ∈ Set.uIcc a b, HasDerivAt ψx (ψxx x) x) →\n                  (∀ (x : ℝ),\n                      Complex.I * ↑ℏ * ψt x =\n                        QuantumMechanics.SingleParticle.Continuum.minimallyCoupledSchrodingerRhsValue1D q ℏ mass\n                          (vectorPotential x) (vectorPotentialDerivative x) (scalarPotential x) (ψ x) (ψx x) (ψxx x)) →\n                    IntervalIntegrable (deriv test) MeasureTheory.volume a b →\n                      IntervalIntegrable\n                          (fun x =>\n                            QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentDivergenceValue1D\n                              q ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (ψ x) (ψx x) (ψxx x))\n                          MeasureTheory.volume a b →\n                        ∫ (x : ℝ),\n                            test x *\n                              QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ x)\n                                (ψt x) =\n                          ∫ (x : ℝ),\n                            deriv test x *\n                              QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentValue1D q ℏ\n                                mass (vectorPotential x) (ψ x) (ψx x)",
+    "statement": "∀ (a b q ℏ mass : ℝ),\n  ℏ ≠ 0 →\n    mass ≠ 0 →\n      ∀ {test vectorPotential vectorPotentialDerivative : ℝ → ℝ} {ψ ψx ψt ψxx : ℝ → ℂ} {scalarPotential : ℝ → ℝ},\n        tsupport test ⊆ Set.Ioo a b →\n          Differentiable ℝ test →\n            (∀ x ∈ Set.uIcc a b, HasDerivAt vectorPotential (vectorPotentialDerivative x) x) →\n              (∀ x ∈ Set.uIcc a b, HasDerivAt ψ (ψx x) x) →\n                (∀ x ∈ Set.uIcc a b, HasDerivAt ψx (ψxx x) x) →\n                  (∀ x ∈ Set.uIcc a b,\n                      Complex.I * ↑ℏ * ψt x =\n                        QuantumMechanics.SingleParticle.Continuum.minimallyCoupledSchrodingerRhsValue1D q ℏ mass\n                          (vectorPotential x) (vectorPotentialDerivative x) (scalarPotential x) (ψ x) (ψx x) (ψxx x)) →\n                    IntervalIntegrable (deriv test) MeasureTheory.volume a b →\n                      IntervalIntegrable\n                          (fun x =>\n                            QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentDivergenceValue1D\n                              q ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (ψ x) (ψx x) (ψxx x))\n                          MeasureTheory.volume a b →\n                        ∫ (x : ℝ),\n                            test x *\n                              QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ x)\n                                (ψt x) =\n                          ∫ (x : ℝ),\n                            deriv test x *\n                              QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentValue1D q ℏ\n                                mass (vectorPotential x) (ψ x) (ψx x)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58198,7 +58137,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (a b t q ℏ mass : ℝ),\n  ℏ ≠ 0 →\n    mass ≠ 0 →\n      ∀ {s : Set ℝ} {bound test testDerivative vectorPotential vectorPotentialDerivative : ℝ → ℝ} {ψ ψt : ℝ → ℝ → ℂ}\n        {ψx ψxx : ℝ → ℂ} {scalarPotential : ℝ → ℝ},\n        s ∈ nhds t →\n          (∀ τ ∈ s,\n              MeasureTheory.AEStronglyMeasurable\n                (fun x => test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψ τ x))\n                (MeasureTheory.volume.restrict (Set.uIoc a b))) →\n            IntervalIntegrable\n                (fun x => test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψ t x))\n                MeasureTheory.volume a b →\n              MeasureTheory.AEStronglyMeasurable\n                  (fun x =>\n                    test x *\n                      QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ t x) (ψt t x))\n                  (MeasureTheory.volume.restrict (Set.uIoc a b)) →\n                (∀ x ∈ Set.uIoc a b,\n                    ∀ τ ∈ s,\n                      ‖test x *\n                            QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ τ x)\n                              (ψt τ x)‖ ≤\n                        bound x) →\n                  IntervalIntegrable bound MeasureTheory.volume a b →\n                    (∀ x ∈ Set.uIoc a b, ∀ τ ∈ s, HasDerivAt (fun u => ψ u x) (ψt τ x) τ) →\n                      (∀ x ∈ Set.uIcc a b, HasDerivAt test (testDerivative x) x) →\n                        (∀ x ∈ Set.uIcc a b, HasDerivAt vectorPotential (vectorPotentialDerivative x) x) →\n                          (∀ x ∈ Set.uIcc a b, HasDerivAt (ψ t) (ψx x) x) →\n                            (∀ x ∈ Set.uIcc a b, HasDerivAt ψx (ψxx x) x) →\n                              (∀ (x : ℝ),\n                                  Complex.I * ↑ℏ * ψt t x =\n                                    QuantumMechanics.SingleParticle.Continuum.minimallyCoupledSchrodingerRhsValue1D q ℏ\n                                      mass (vectorPotential x) (vectorPotentialDerivative x) (scalarPotential x) (ψ t x)\n                                      (ψx x) (ψxx x)) →\n                                IntervalIntegrable testDerivative MeasureTheory.volume a b →\n                                  IntervalIntegrable\n                                      (fun x =>\n                                        QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentDivergenceValue1D\n                                          q ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (ψ t x) (ψx x)\n                                          (ψxx x))\n                                      MeasureTheory.volume a b →\n                                    HasDerivAt\n                                      (fun τ =>\n                                        QuantumMechanics.SingleParticle.Continuum.intervalSmearedProbabilityDensity1D a\n                                          b test (ψ τ))\n                                      ((∫ (x : ℝ) in a..b,\n                                          testDerivative x *\n                                            QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentValue1D\n                                              q ℏ mass (vectorPotential x) (ψ t x) (ψx x)) -\n                                        QuantumMechanics.SingleParticle.Continuum.weightedBoundaryCurrent1D a b test\n                                          fun x =>\n                                          QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentValue1D\n                                            q ℏ mass (vectorPotential x) (ψ t x) (ψx x))\n                                      t",
+    "statement": "∀ (a b t q ℏ mass : ℝ),\n  ℏ ≠ 0 →\n    mass ≠ 0 →\n      ∀ {s : Set ℝ} {bound test testDerivative vectorPotential vectorPotentialDerivative : ℝ → ℝ} {ψ ψt : ℝ → ℝ → ℂ}\n        {ψx ψxx : ℝ → ℂ} {scalarPotential : ℝ → ℝ},\n        s ∈ nhds t →\n          (∀ τ ∈ s,\n              MeasureTheory.AEStronglyMeasurable\n                (fun x => test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψ τ x))\n                (MeasureTheory.volume.restrict (Set.uIoc a b))) →\n            IntervalIntegrable\n                (fun x => test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψ t x))\n                MeasureTheory.volume a b →\n              MeasureTheory.AEStronglyMeasurable\n                  (fun x =>\n                    test x *\n                      QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ t x) (ψt t x))\n                  (MeasureTheory.volume.restrict (Set.uIoc a b)) →\n                (∀ x ∈ Set.uIoc a b,\n                    ∀ τ ∈ s,\n                      ‖test x *\n                            QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ τ x)\n                              (ψt τ x)‖ ≤\n                        bound x) →\n                  IntervalIntegrable bound MeasureTheory.volume a b →\n                    (∀ x ∈ Set.uIoc a b, ∀ τ ∈ s, HasDerivAt (fun u => ψ u x) (ψt τ x) τ) →\n                      (∀ x ∈ Set.uIcc a b, HasDerivAt test (testDerivative x) x) →\n                        (∀ x ∈ Set.uIcc a b, HasDerivAt vectorPotential (vectorPotentialDerivative x) x) →\n                          (∀ x ∈ Set.uIcc a b, HasDerivAt (ψ t) (ψx x) x) →\n                            (∀ x ∈ Set.uIcc a b, HasDerivAt ψx (ψxx x) x) →\n                              (∀ x ∈ Set.uIcc a b,\n                                  Complex.I * ↑ℏ * ψt t x =\n                                    QuantumMechanics.SingleParticle.Continuum.minimallyCoupledSchrodingerRhsValue1D q ℏ\n                                      mass (vectorPotential x) (vectorPotentialDerivative x) (scalarPotential x) (ψ t x)\n                                      (ψx x) (ψxx x)) →\n                                IntervalIntegrable testDerivative MeasureTheory.volume a b →\n                                  IntervalIntegrable\n                                      (fun x =>\n                                        QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentDivergenceValue1D\n                                          q ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (ψ t x) (ψx x)\n                                          (ψxx x))\n                                      MeasureTheory.volume a b →\n                                    HasDerivAt\n                                      (fun τ =>\n                                        QuantumMechanics.SingleParticle.Continuum.intervalSmearedProbabilityDensity1D a\n                                          b test (ψ τ))\n                                      ((∫ (x : ℝ) in a..b,\n                                          testDerivative x *\n                                            QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentValue1D\n                                              q ℏ mass (vectorPotential x) (ψ t x) (ψx x)) -\n                                        QuantumMechanics.SingleParticle.Continuum.weightedBoundaryCurrent1D a b test\n                                          fun x =>\n                                          QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentValue1D\n                                            q ℏ mass (vectorPotential x) (ψ t x) (ψx x))\n                                      t",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58243,7 +58182,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (a b t ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ {s : Set ℝ} {bound test testDerivative : ℝ → ℝ} {ψ ψt : ℝ → ℝ → ℂ} {ψx ψxx : ℝ → ℂ} {potential : ℝ → ℝ},\n      s ∈ nhds t →\n        (∀ τ ∈ s,\n            MeasureTheory.AEStronglyMeasurable\n              (fun x => test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψ τ x))\n              (MeasureTheory.volume.restrict (Set.uIoc a b))) →\n          IntervalIntegrable\n              (fun x => test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψ t x))\n              MeasureTheory.volume a b →\n            MeasureTheory.AEStronglyMeasurable\n                (fun x =>\n                  test x *\n                    QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ t x) (ψt t x))\n                (MeasureTheory.volume.restrict (Set.uIoc a b)) →\n              (∀ x ∈ Set.uIoc a b,\n                  ∀ τ ∈ s,\n                    ‖test x *\n                          QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ τ x)\n                            (ψt τ x)‖ ≤\n                      bound x) →\n                IntervalIntegrable bound MeasureTheory.volume a b →\n                  (∀ x ∈ Set.uIoc a b, ∀ τ ∈ s, HasDerivAt (fun u => ψ u x) (ψt τ x) τ) →\n                    (∀ x ∈ Set.uIcc a b, HasDerivAt test (testDerivative x) x) →\n                      (∀ x ∈ Set.uIcc a b, HasDerivAt (ψ t) (ψx x) x) →\n                        (∀ x ∈ Set.uIcc a b, HasDerivAt ψx (ψxx x) x) →\n                          (∀ (x : ℝ), Complex.I * ↑ℏ * ψt t x = -↑κ * ψxx x + ↑(potential x) * ψ t x) →\n                            IntervalIntegrable testDerivative MeasureTheory.volume a b →\n                              IntervalIntegrable\n                                  (fun x =>\n                                    QuantumMechanics.SingleParticle.Continuum.probabilityCurrentDivergenceValue1D ℏ κ\n                                      (ψ t x) (ψxx x))\n                                  MeasureTheory.volume a b →\n                                HasDerivAt\n                                  (fun τ =>\n                                    QuantumMechanics.SingleParticle.Continuum.intervalSmearedProbabilityDensity1D a b\n                                      test (ψ τ))\n                                  ((∫ (x : ℝ) in a..b,\n                                      testDerivative x *\n                                        QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ t x)\n                                          (ψx x)) -\n                                    QuantumMechanics.SingleParticle.Continuum.weightedBoundaryCurrent1D a b test\n                                      fun x =>\n                                      QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ t x)\n                                        (ψx x))\n                                  t",
+    "statement": "∀ (a b t ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ {s : Set ℝ} {bound test testDerivative : ℝ → ℝ} {ψ ψt : ℝ → ℝ → ℂ} {ψx ψxx : ℝ → ℂ} {potential : ℝ → ℝ},\n      s ∈ nhds t →\n        (∀ τ ∈ s,\n            MeasureTheory.AEStronglyMeasurable\n              (fun x => test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψ τ x))\n              (MeasureTheory.volume.restrict (Set.uIoc a b))) →\n          IntervalIntegrable\n              (fun x => test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψ t x))\n              MeasureTheory.volume a b →\n            MeasureTheory.AEStronglyMeasurable\n                (fun x =>\n                  test x *\n                    QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ t x) (ψt t x))\n                (MeasureTheory.volume.restrict (Set.uIoc a b)) →\n              (∀ x ∈ Set.uIoc a b,\n                  ∀ τ ∈ s,\n                    ‖test x *\n                          QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ τ x)\n                            (ψt τ x)‖ ≤\n                      bound x) →\n                IntervalIntegrable bound MeasureTheory.volume a b →\n                  (∀ x ∈ Set.uIoc a b, ∀ τ ∈ s, HasDerivAt (fun u => ψ u x) (ψt τ x) τ) →\n                    (∀ x ∈ Set.uIcc a b, HasDerivAt test (testDerivative x) x) →\n                      (∀ x ∈ Set.uIcc a b, HasDerivAt (ψ t) (ψx x) x) →\n                        (∀ x ∈ Set.uIcc a b, HasDerivAt ψx (ψxx x) x) →\n                          (∀ x ∈ Set.uIcc a b, Complex.I * ↑ℏ * ψt t x = -↑κ * ψxx x + ↑(potential x) * ψ t x) →\n                            IntervalIntegrable testDerivative MeasureTheory.volume a b →\n                              IntervalIntegrable\n                                  (fun x =>\n                                    QuantumMechanics.SingleParticle.Continuum.probabilityCurrentDivergenceValue1D ℏ κ\n                                      (ψ t x) (ψxx x))\n                                  MeasureTheory.volume a b →\n                                HasDerivAt\n                                  (fun τ =>\n                                    QuantumMechanics.SingleParticle.Continuum.intervalSmearedProbabilityDensity1D a b\n                                      test (ψ τ))\n                                  ((∫ (x : ℝ) in a..b,\n                                      testDerivative x *\n                                        QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ t x)\n                                          (ψx x)) -\n                                    QuantumMechanics.SingleParticle.Continuum.weightedBoundaryCurrent1D a b test\n                                      fun x =>\n                                      QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ t x)\n                                        (ψx x))\n                                  t",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58475,7 +58414,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (a b t q ℏ mass : ℝ),\n  ℏ ≠ 0 →\n    mass ≠ 0 →\n      ∀ {s : Set ℝ} {bound test vectorPotential vectorPotentialDerivative : ℝ → ℝ} {ψ ψt : ℝ → ℝ → ℂ} {ψx ψxx : ℝ → ℂ}\n        {scalarPotential : ℝ → ℝ},\n        tsupport test ⊆ Set.Ioo a b →\n          Differentiable ℝ test →\n            s ∈ nhds t →\n              (∀ τ ∈ s,\n                  MeasureTheory.AEStronglyMeasurable\n                    (fun x => test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψ τ x))\n                    (MeasureTheory.volume.restrict (Set.uIoc a b))) →\n                IntervalIntegrable\n                    (fun x => test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψ t x))\n                    MeasureTheory.volume a b →\n                  MeasureTheory.AEStronglyMeasurable\n                      (fun x =>\n                        test x *\n                          QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ t x)\n                            (ψt t x))\n                      (MeasureTheory.volume.restrict (Set.uIoc a b)) →\n                    (∀ x ∈ Set.uIoc a b,\n                        ∀ τ ∈ s,\n                          ‖test x *\n                                QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ τ x)\n                                  (ψt τ x)‖ ≤\n                            bound x) →\n                      IntervalIntegrable bound MeasureTheory.volume a b →\n                        (∀ x ∈ Set.uIoc a b, ∀ τ ∈ s, HasDerivAt (fun u => ψ u x) (ψt τ x) τ) →\n                          (∀ x ∈ Set.uIcc a b, HasDerivAt vectorPotential (vectorPotentialDerivative x) x) →\n                            (∀ x ∈ Set.uIcc a b, HasDerivAt (ψ t) (ψx x) x) →\n                              (∀ x ∈ Set.uIcc a b, HasDerivAt ψx (ψxx x) x) →\n                                (∀ (x : ℝ),\n                                    Complex.I * ↑ℏ * ψt t x =\n                                      QuantumMechanics.SingleParticle.Continuum.minimallyCoupledSchrodingerRhsValue1D q\n                                        ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (scalarPotential x)\n                                        (ψ t x) (ψx x) (ψxx x)) →\n                                  IntervalIntegrable (deriv test) MeasureTheory.volume a b →\n                                    IntervalIntegrable\n                                        (fun x =>\n                                          QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentDivergenceValue1D\n                                            q ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (ψ t x) (ψx x)\n                                            (ψxx x))\n                                        MeasureTheory.volume a b →\n                                      HasDerivAt\n                                        (fun τ =>\n                                          QuantumMechanics.SingleParticle.Continuum.wholeSpaceSmearedProbabilityDensity1D\n                                            test (ψ τ))\n                                        (∫ (x : ℝ),\n                                          deriv test x *\n                                            QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentValue1D\n                                              q ℏ mass (vectorPotential x) (ψ t x) (ψx x))\n                                        t",
+    "statement": "∀ (a b t q ℏ mass : ℝ),\n  ℏ ≠ 0 →\n    mass ≠ 0 →\n      ∀ {s : Set ℝ} {bound test vectorPotential vectorPotentialDerivative : ℝ → ℝ} {ψ ψt : ℝ → ℝ → ℂ} {ψx ψxx : ℝ → ℂ}\n        {scalarPotential : ℝ → ℝ},\n        tsupport test ⊆ Set.Ioo a b →\n          Differentiable ℝ test →\n            s ∈ nhds t →\n              (∀ τ ∈ s,\n                  MeasureTheory.AEStronglyMeasurable\n                    (fun x => test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψ τ x))\n                    (MeasureTheory.volume.restrict (Set.uIoc a b))) →\n                IntervalIntegrable\n                    (fun x => test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψ t x))\n                    MeasureTheory.volume a b →\n                  MeasureTheory.AEStronglyMeasurable\n                      (fun x =>\n                        test x *\n                          QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ t x)\n                            (ψt t x))\n                      (MeasureTheory.volume.restrict (Set.uIoc a b)) →\n                    (∀ x ∈ Set.uIoc a b,\n                        ∀ τ ∈ s,\n                          ‖test x *\n                                QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ τ x)\n                                  (ψt τ x)‖ ≤\n                            bound x) →\n                      IntervalIntegrable bound MeasureTheory.volume a b →\n                        (∀ x ∈ Set.uIoc a b, ∀ τ ∈ s, HasDerivAt (fun u => ψ u x) (ψt τ x) τ) →\n                          (∀ x ∈ Set.uIcc a b, HasDerivAt vectorPotential (vectorPotentialDerivative x) x) →\n                            (∀ x ∈ Set.uIcc a b, HasDerivAt (ψ t) (ψx x) x) →\n                              (∀ x ∈ Set.uIcc a b, HasDerivAt ψx (ψxx x) x) →\n                                (∀ x ∈ Set.uIcc a b,\n                                    Complex.I * ↑ℏ * ψt t x =\n                                      QuantumMechanics.SingleParticle.Continuum.minimallyCoupledSchrodingerRhsValue1D q\n                                        ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (scalarPotential x)\n                                        (ψ t x) (ψx x) (ψxx x)) →\n                                  IntervalIntegrable (deriv test) MeasureTheory.volume a b →\n                                    IntervalIntegrable\n                                        (fun x =>\n                                          QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentDivergenceValue1D\n                                            q ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (ψ t x) (ψx x)\n                                            (ψxx x))\n                                        MeasureTheory.volume a b →\n                                      HasDerivAt\n                                        (fun τ =>\n                                          QuantumMechanics.SingleParticle.Continuum.wholeSpaceSmearedProbabilityDensity1D\n                                            test (ψ τ))\n                                        (∫ (x : ℝ),\n                                          deriv test x *\n                                            QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentValue1D\n                                              q ℏ mass (vectorPotential x) (ψ t x) (ψx x))\n                                        t",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58516,7 +58455,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (a b t ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ {s : Set ℝ} {bound test : ℝ → ℝ} {ψ ψt : ℝ → ℝ → ℂ} {ψx ψxx : ℝ → ℂ} {potential : ℝ → ℝ},\n      tsupport test ⊆ Set.Ioo a b →\n        Differentiable ℝ test →\n          s ∈ nhds t →\n            (∀ τ ∈ s,\n                MeasureTheory.AEStronglyMeasurable\n                  (fun x => test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψ τ x))\n                  (MeasureTheory.volume.restrict (Set.uIoc a b))) →\n              IntervalIntegrable\n                  (fun x => test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψ t x))\n                  MeasureTheory.volume a b →\n                MeasureTheory.AEStronglyMeasurable\n                    (fun x =>\n                      test x *\n                        QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ t x)\n                          (ψt t x))\n                    (MeasureTheory.volume.restrict (Set.uIoc a b)) →\n                  (∀ x ∈ Set.uIoc a b,\n                      ∀ τ ∈ s,\n                        ‖test x *\n                              QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ τ x)\n                                (ψt τ x)‖ ≤\n                          bound x) →\n                    IntervalIntegrable bound MeasureTheory.volume a b →\n                      (∀ x ∈ Set.uIoc a b, ∀ τ ∈ s, HasDerivAt (fun u => ψ u x) (ψt τ x) τ) →\n                        (∀ x ∈ Set.uIcc a b, HasDerivAt (ψ t) (ψx x) x) →\n                          (∀ x ∈ Set.uIcc a b, HasDerivAt ψx (ψxx x) x) →\n                            (∀ (x : ℝ), Complex.I * ↑ℏ * ψt t x = -↑κ * ψxx x + ↑(potential x) * ψ t x) →\n                              IntervalIntegrable (deriv test) MeasureTheory.volume a b →\n                                IntervalIntegrable\n                                    (fun x =>\n                                      QuantumMechanics.SingleParticle.Continuum.probabilityCurrentDivergenceValue1D ℏ κ\n                                        (ψ t x) (ψxx x))\n                                    MeasureTheory.volume a b →\n                                  HasDerivAt\n                                    (fun τ =>\n                                      QuantumMechanics.SingleParticle.Continuum.wholeSpaceSmearedProbabilityDensity1D\n                                        test (ψ τ))\n                                    (∫ (x : ℝ),\n                                      deriv test x *\n                                        QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ t x)\n                                          (ψx x))\n                                    t",
+    "statement": "∀ (a b t ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ {s : Set ℝ} {bound test : ℝ → ℝ} {ψ ψt : ℝ → ℝ → ℂ} {ψx ψxx : ℝ → ℂ} {potential : ℝ → ℝ},\n      tsupport test ⊆ Set.Ioo a b →\n        Differentiable ℝ test →\n          s ∈ nhds t →\n            (∀ τ ∈ s,\n                MeasureTheory.AEStronglyMeasurable\n                  (fun x => test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψ τ x))\n                  (MeasureTheory.volume.restrict (Set.uIoc a b))) →\n              IntervalIntegrable\n                  (fun x => test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψ t x))\n                  MeasureTheory.volume a b →\n                MeasureTheory.AEStronglyMeasurable\n                    (fun x =>\n                      test x *\n                        QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ t x)\n                          (ψt t x))\n                    (MeasureTheory.volume.restrict (Set.uIoc a b)) →\n                  (∀ x ∈ Set.uIoc a b,\n                      ∀ τ ∈ s,\n                        ‖test x *\n                              QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ τ x)\n                                (ψt τ x)‖ ≤\n                          bound x) →\n                    IntervalIntegrable bound MeasureTheory.volume a b →\n                      (∀ x ∈ Set.uIoc a b, ∀ τ ∈ s, HasDerivAt (fun u => ψ u x) (ψt τ x) τ) →\n                        (∀ x ∈ Set.uIcc a b, HasDerivAt (ψ t) (ψx x) x) →\n                          (∀ x ∈ Set.uIcc a b, HasDerivAt ψx (ψxx x) x) →\n                            (∀ x ∈ Set.uIcc a b, Complex.I * ↑ℏ * ψt t x = -↑κ * ψxx x + ↑(potential x) * ψ t x) →\n                              IntervalIntegrable (deriv test) MeasureTheory.volume a b →\n                                IntervalIntegrable\n                                    (fun x =>\n                                      QuantumMechanics.SingleParticle.Continuum.probabilityCurrentDivergenceValue1D ℏ κ\n                                        (ψ t x) (ψxx x))\n                                    MeasureTheory.volume a b →\n                                  HasDerivAt\n                                    (fun τ =>\n                                      QuantumMechanics.SingleParticle.Continuum.wholeSpaceSmearedProbabilityDensity1D\n                                        test (ψ τ))\n                                    (∫ (x : ℝ),\n                                      deriv test x *\n                                        QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ t x)\n                                          (ψx x))\n                                    t",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60256,7 +60195,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (a b ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ {test testDerivative : ℝ → ℝ} {ψ ψt ψx ψxx : ℝ → ℂ} {potential : ℝ → ℝ},\n      (∀ x ∈ Set.uIcc a b, HasDerivAt test (testDerivative x) x) →\n        (∀ x ∈ Set.uIcc a b, HasDerivAt ψ (ψx x) x) →\n          (∀ x ∈ Set.uIcc a b, HasDerivAt ψx (ψxx x) x) →\n            (∀ (x : ℝ), Complex.I * ↑ℏ * ψt x = -↑κ * ψxx x + ↑(potential x) * ψ x) →\n              IntervalIntegrable testDerivative MeasureTheory.volume a b →\n                IntervalIntegrable\n                    (fun x =>\n                      QuantumMechanics.SingleParticle.Continuum.probabilityCurrentDivergenceValue1D ℏ κ (ψ x) (ψxx x))\n                    MeasureTheory.volume a b →\n                  ∫ (x : ℝ) in a..b,\n                      test x *\n                        QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ x) (ψt x) =\n                    (∫ (x : ℝ) in a..b,\n                        testDerivative x *\n                          QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ x) (ψx x)) -\n                      QuantumMechanics.SingleParticle.Continuum.weightedBoundaryCurrent1D a b test fun x =>\n                        QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ x) (ψx x)",
+    "statement": "∀ (a b ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ {test testDerivative : ℝ → ℝ} {ψ ψt ψx ψxx : ℝ → ℂ} {potential : ℝ → ℝ},\n      (∀ x ∈ Set.uIcc a b, HasDerivAt test (testDerivative x) x) →\n        (∀ x ∈ Set.uIcc a b, HasDerivAt ψ (ψx x) x) →\n          (∀ x ∈ Set.uIcc a b, HasDerivAt ψx (ψxx x) x) →\n            (∀ x ∈ Set.uIcc a b, Complex.I * ↑ℏ * ψt x = -↑κ * ψxx x + ↑(potential x) * ψ x) →\n              IntervalIntegrable testDerivative MeasureTheory.volume a b →\n                IntervalIntegrable\n                    (fun x =>\n                      QuantumMechanics.SingleParticle.Continuum.probabilityCurrentDivergenceValue1D ℏ κ (ψ x) (ψxx x))\n                    MeasureTheory.volume a b →\n                  ∫ (x : ℝ) in a..b,\n                      test x *\n                        QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ x) (ψt x) =\n                    (∫ (x : ℝ) in a..b,\n                        testDerivative x *\n                          QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ x) (ψx x)) -\n                      QuantumMechanics.SingleParticle.Continuum.weightedBoundaryCurrent1D a b test fun x =>\n                        QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ x) (ψx x)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60306,7 +60245,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (a b ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ {test testDerivative : ℝ → ℝ} (ψ : SchwartzMap ℝ ℂ) {ψt : ℝ → ℂ} {potential : ℝ → ℝ},\n      (∀ x ∈ Set.uIcc a b, HasDerivAt test (testDerivative x) x) →\n        (∀ (x : ℝ),\n            Complex.I * ↑ℏ * ψt x =\n              -↑κ * ((SchwartzMap.derivCLM ℂ ℂ) ((SchwartzMap.derivCLM ℂ ℂ) ψ)) x + ↑(potential x) * ψ x) →\n          IntervalIntegrable testDerivative MeasureTheory.volume a b →\n            IntervalIntegrable\n                (fun x =>\n                  QuantumMechanics.SingleParticle.Continuum.probabilityCurrentDivergenceValue1D ℏ κ (ψ x)\n                    (((SchwartzMap.derivCLM ℂ ℂ) ((SchwartzMap.derivCLM ℂ ℂ) ψ)) x))\n                MeasureTheory.volume a b →\n              ∫ (x : ℝ) in a..b,\n                  test x *\n                    QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ x) (ψt x) =\n                (∫ (x : ℝ) in a..b,\n                    testDerivative x *\n                      QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ x)\n                        (((SchwartzMap.derivCLM ℂ ℂ) ψ) x)) -\n                  QuantumMechanics.SingleParticle.Continuum.weightedBoundaryCurrent1D a b test fun x =>\n                    QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ x)\n                      (((SchwartzMap.derivCLM ℂ ℂ) ψ) x)",
+    "statement": "∀ (a b ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ {test testDerivative : ℝ → ℝ} (ψ : SchwartzMap ℝ ℂ) {ψt : ℝ → ℂ} {potential : ℝ → ℝ},\n      (∀ x ∈ Set.uIcc a b, HasDerivAt test (testDerivative x) x) →\n        (∀ x ∈ Set.uIcc a b,\n            Complex.I * ↑ℏ * ψt x =\n              -↑κ * ((SchwartzMap.derivCLM ℂ ℂ) ((SchwartzMap.derivCLM ℂ ℂ) ψ)) x + ↑(potential x) * ψ x) →\n          IntervalIntegrable testDerivative MeasureTheory.volume a b →\n            IntervalIntegrable\n                (fun x =>\n                  QuantumMechanics.SingleParticle.Continuum.probabilityCurrentDivergenceValue1D ℏ κ (ψ x)\n                    (((SchwartzMap.derivCLM ℂ ℂ) ((SchwartzMap.derivCLM ℂ ℂ) ψ)) x))\n                MeasureTheory.volume a b →\n              ∫ (x : ℝ) in a..b,\n                  test x *\n                    QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ x) (ψt x) =\n                (∫ (x : ℝ) in a..b,\n                    testDerivative x *\n                      QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ x)\n                        (((SchwartzMap.derivCLM ℂ ℂ) ψ) x)) -\n                  QuantumMechanics.SingleParticle.Continuum.weightedBoundaryCurrent1D a b test fun x =>\n                    QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ x)\n                      (((SchwartzMap.derivCLM ℂ ℂ) ψ) x)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60346,7 +60285,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (a b ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ {test : ℝ → ℝ} {ψ ψx ψt ψxx : ℝ → ℂ} {potential : ℝ → ℝ},\n      tsupport test ⊆ Set.Ioo a b →\n        Differentiable ℝ test →\n          (∀ x ∈ Set.uIcc a b, HasDerivAt ψ (ψx x) x) →\n            (∀ x ∈ Set.uIcc a b, HasDerivAt ψx (ψxx x) x) →\n              (∀ (x : ℝ), Complex.I * ↑ℏ * ψt x = -↑κ * ψxx x + ↑(potential x) * ψ x) →\n                IntervalIntegrable (deriv test) MeasureTheory.volume a b →\n                  IntervalIntegrable\n                      (fun x =>\n                        QuantumMechanics.SingleParticle.Continuum.probabilityCurrentDivergenceValue1D ℏ κ (ψ x) (ψxx x))\n                      MeasureTheory.volume a b →\n                    ∫ (x : ℝ),\n                        test x *\n                          QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ x) (ψt x) =\n                      ∫ (x : ℝ),\n                        deriv test x *\n                          QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ x) (ψx x)",
+    "statement": "∀ (a b ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ {test : ℝ → ℝ} {ψ ψx ψt ψxx : ℝ → ℂ} {potential : ℝ → ℝ},\n      tsupport test ⊆ Set.Ioo a b →\n        Differentiable ℝ test →\n          (∀ x ∈ Set.uIcc a b, HasDerivAt ψ (ψx x) x) →\n            (∀ x ∈ Set.uIcc a b, HasDerivAt ψx (ψxx x) x) →\n              (∀ x ∈ Set.uIcc a b, Complex.I * ↑ℏ * ψt x = -↑κ * ψxx x + ↑(potential x) * ψ x) →\n                IntervalIntegrable (deriv test) MeasureTheory.volume a b →\n                  IntervalIntegrable\n                      (fun x =>\n                        QuantumMechanics.SingleParticle.Continuum.probabilityCurrentDivergenceValue1D ℏ κ (ψ x) (ψxx x))\n                      MeasureTheory.volume a b →\n                    ∫ (x : ℝ),\n                        test x *\n                          QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ x) (ψt x) =\n                      ∫ (x : ℝ),\n                        deriv test x *\n                          QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ x) (ψx x)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -86660,10 +86599,9 @@
       "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_mul_bandProjectorOperator"
     ],
     "dependencies": [
-      "Algebra.quadratic_shift_mul_signed_half_sum",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_self",
-      "QuantumTheory.TwoBand.bandSign_sq"
+      "QuantumTheory.TwoBand.shifted_mul_quadraticProjector"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -92959,7 +92897,7 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid.0.QuantumTheory.Models.MassiveDirac.inner_finiteSiteMixedCrossedDisplacementSum"
     ],
     "crossModuleDirectWrapper": false,
-    "completedMention": false,
+    "completedMention": true,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
     "axioms": [
@@ -93138,7 +93076,7 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.crossed_weighted_green_pair_mass"
     ],
     "crossModuleDirectWrapper": false,
-    "completedMention": false,
+    "completedMention": true,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
     "axioms": [
@@ -93191,7 +93129,7 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.crossed_weighted_green_pair_mass"
     ],
     "crossModuleDirectWrapper": false,
-    "completedMention": false,
+    "completedMention": true,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
     "axioms": [
@@ -93638,11 +93576,11 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Lorentzian.tendsto_integral_mul_of_concentration",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffBornDyson_ordered_fourierData",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator_ne_zero",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonWeightedShellMass_ordered",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.green_current_eq_normSq_inv_smul"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.green_current_eq_normSq_inv_smul",
+      "intervalIntegral.tendsto_integral_mul_of_concentration"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -97909,10 +97847,9 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Algebra.quadratic_shift_mul_signed_half_sum",
       "QuantumTheory.Models.QWZ.energy_pos",
       "QuantumTheory.Models.QWZ.hamiltonian_sq",
-      "QuantumTheory.TwoBand.bandSign_sq",
+      "QuantumTheory.TwoBand.shifted_mul_quadraticProjector",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.energySq_nonneg"
     ],
     "crossModuleDirectWrapper": false,
@@ -99867,10 +99804,9 @@
       "QuantumTheory.Models.RashbaExchange.hamiltonianOperator_mul_bandProjectorOperator"
     ],
     "dependencies": [
-      "Algebra.quadratic_shift_mul_signed_half_sum",
       "QuantumTheory.Models.RashbaExchange.spinHamiltonian_mul_self",
       "QuantumTheory.Models.RashbaExchange.spinOrbitEnergy_sq",
-      "QuantumTheory.TwoBand.bandSign_sq"
+      "QuantumTheory.TwoBand.shifted_mul_quadraticProjector"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -101373,10 +101309,9 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Algebra.quadratic_shift_mul_signed_half_sum",
       "QuantumTheory.Models.Weyl.Node.energy_eq_zero_iff",
       "QuantumTheory.Models.Weyl.Node.hamiltonian_mul_self",
-      "QuantumTheory.TwoBand.bandSign_sq"
+      "QuantumTheory.TwoBand.shifted_mul_quadraticProjector"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -108210,7 +108145,6 @@
       "QuantumTheory.Transport.continuous_scalarBastinBandPairContribution_energy",
       "QuantumTheory.Transport.continuous_spectralResolvent_energy",
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "QuantumTheory.Transport.spectralResolvent_mul_spectralShift",
       "QuantumTheory.Transport.spectralShift_mul_spectralResolvent",
       "_private.LeanCondensedMatter.Models.RashbaExchange.Bastin.Pole.0.QuantumTheory.Models.RashbaExchange.pointResponse_eq_pairIntegrals"
@@ -108237,12 +108171,11 @@
       "QuantumTheory.Transport.continuous_scalarBastinBandPairContribution_energy",
       "QuantumTheory.Transport.continuous_spectralResolvent_energy",
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "QuantumTheory.Transport.spectralResolvent_mul_spectralShift",
       "QuantumTheory.Transport.spectralShift_mul_spectralResolvent",
       "_private.LeanCondensedMatter.Models.RashbaExchange.Bastin.Pole.0.QuantumTheory.Models.RashbaExchange.pointResponse_eq_pairIntegrals"
     ],
-    "compiledConsumerCount": 22,
+    "compiledConsumerCount": 21,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -113974,7 +113907,8 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.regularizedBastinTraceIntegrand_eq_band_sum",
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand"
+      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand",
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum"
     ],
     "dependencies": [
       "QuantumTheory.Transport.SpectralSide.regulator_ne_zero",
@@ -113986,9 +113920,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.regularizedBastinTraceIntegrand_eq_band_sum",
-      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand"
+      "QuantumTheory.Models.RashbaExchange.regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand",
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -114003,7 +113938,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : Fintype ι]\n  (basis : OrthonormalBasis ι ℂ H) (eigenvalue : ι → ℝ) (current₁ current₂ : H →L[ℂ] H) [inst_3 : CompleteSpace H]\n  [inst_4 : FiniteDimensional ℂ H] {hamiltonian : H →L[ℂ] H},\n  IsSelfAdjoint hamiltonian →\n    (∀ (n : ι), hamiltonian (basis n) = ↑(eigenvalue n) • basis n) →\n      ∀ (energy broadening : ℝ),\n        0 < broadening →\n          QuantumTheory.Transport.regularizedBastinTraceIntegrand hamiltonian current₁ current₂ energy broadening =\n            QuantumTheory.Transport.regularizedBastinSpectralTraceSum basis eigenvalue current₁ current₂ energy\n              broadening",
+    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : Fintype ι]\n  (basis : OrthonormalBasis ι ℂ H) (eigenvalue : ι → ℝ) (current₁ current₂ : H →L[ℂ] H) [inst_3 : CompleteSpace H]\n  [inst_4 : FiniteDimensional ℂ H] {hamiltonian : H →L[ℂ] H},\n  IsSelfAdjoint hamiltonian →\n    (∀ (n : ι), hamiltonian (basis n) = ↑(eigenvalue n) • basis n) →\n      ∀ (energy broadening : ℝ),\n        QuantumTheory.Transport.regularizedBastinTraceIntegrand hamiltonian current₁ current₂ energy broadening =\n          QuantumTheory.Transport.regularizedBastinSpectralTraceSum basis eigenvalue current₁ current₂ energy broadening",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -114027,10 +113962,8 @@
     ],
     "dependencies": [
       "ContinuousLinearMap.projectorBlockTrace_rankOne_self",
-      "QuantumTheory.Transport.SpectralSide.regulator_ne_zero",
       "QuantumTheory.Transport.finiteProjectorBastinTrace_eq_band_sum",
-      "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_eq_sum",
-      "_private.LeanCondensedMatter.Transport.Streda.TraceSpectral.0.QuantumTheory.Transport.sum_orderedSpectralPairs"
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -114460,7 +114393,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : Fintype ι]\n  (basis : OrthonormalBasis ι ℂ H) (eigenvalue : ι → ℝ) (current₁ current₂ : H →L[ℂ] H) [inst_3 : CompleteSpace H]\n  [inst_4 : FiniteDimensional ℂ H] {hamiltonian : H →L[ℂ] H},\n  IsSelfAdjoint hamiltonian →\n    (∀ (n : ι), hamiltonian (basis n) = ↑(eigenvalue n) • basis n) →\n      ∀ (broadening lowerEnergy upperEnergy : ℝ) (occupation : ℝ → ℂ),\n        0 < broadening →\n          QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral hamiltonian current₁ current₂ broadening\n              lowerEnergy upperEnergy occupation =\n            QuantumTheory.Transport.regularizedBastinSpectralEnergyIntegral basis eigenvalue current₁ current₂\n              broadening lowerEnergy upperEnergy occupation",
+    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : Fintype ι]\n  (basis : OrthonormalBasis ι ℂ H) (eigenvalue : ι → ℝ) (current₁ current₂ : H →L[ℂ] H) [inst_3 : CompleteSpace H]\n  [inst_4 : FiniteDimensional ℂ H] {hamiltonian : H →L[ℂ] H},\n  IsSelfAdjoint hamiltonian →\n    (∀ (n : ι), hamiltonian (basis n) = ↑(eigenvalue n) • basis n) →\n      ∀ (broadening lowerEnergy upperEnergy : ℝ) (occupation : ℝ → ℂ),\n        QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral hamiltonian current₁ current₂ broadening\n            lowerEnergy upperEnergy occupation =\n          QuantumTheory.Transport.regularizedBastinSpectralEnergyIntegral basis eigenvalue current₁ current₂ broadening\n            lowerEnergy upperEnergy occupation",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -114475,7 +114408,7 @@
     "name": "QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_eq_spectral",
     "module": "LeanCondensedMatter.Transport.Streda.TraceSpectral",
     "externalAxioms": [],
-    "docString": "At positive broadening, the canonical traced Bastin energy integral is exactly its finite\neigenbasis spectral energy integral.",
+    "docString": "The finite-window occupation-weighted integral obeys the same exact spectral identity\nfor every fixed real width, independently of any limiting procedure.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -114688,7 +114621,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -114700,8 +114633,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum"
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum"
     ],
     "dependencies": [
       "Algebra.resolvent_eq_sum_inv_smul_of_diagonal_action",
@@ -114711,10 +114643,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum"
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -117823,14 +117754,11 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature",
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
-      "QuantumTheory.Models.QWZ.hamiltonian_mul_bandProjector",
       "QuantumTheory.Models.RashbaExchange.bandEnergy_eq_iff",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
-      "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector",
       "QuantumTheory.Models.Weyl.Node.berryCurvature_eq",
-      "QuantumTheory.Models.Weyl.Node.hamiltonian_mul_bandProjector",
-      "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents"
+      "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents",
+      "QuantumTheory.TwoBand.shifted_mul_quadraticProjector"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -117838,16 +117766,13 @@
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature",
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
-      "QuantumTheory.Models.QWZ.hamiltonian_mul_bandProjector",
       "QuantumTheory.Models.RashbaExchange.bandEnergy_eq_iff",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
-      "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector",
       "QuantumTheory.Models.Weyl.Node.berryCurvature_eq",
-      "QuantumTheory.Models.Weyl.Node.hamiltonian_mul_bandProjector",
-      "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents"
+      "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents",
+      "QuantumTheory.TwoBand.shifted_mul_quadraticProjector"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -118175,6 +118100,57 @@
       "QuantumTheory.Models.Weyl.Node.berryCurvature_eq"
     ],
     "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {A : Type u_1} [inst : Ring A] [inst_1 : Algebra ℂ A] (H : A) (ε E : ℝ) (band : QuantumTheory.TwoBand),\n  E ≠ 0 →\n    H * H = ↑(E ^ 2) • 1 →\n      have P := (1 / 2) • (1 + ↑(band.bandSign / E) • H);\n      (↑ε • 1 + H) * P = ↑(ε + band.bandSign * E) • P",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.TwoBand.shifted_mul_quadraticProjector",
+    "module": "LeanCondensedMatter.QuantumTheory.TwoBand",
+    "externalAxioms": [],
+    "docString": "The scalar shift changes the two energies but not the signed projectors. For the\ntwo-level Hamiltonian see [Qi–Wu–Zhang, Eqs. (1), (A1)](https://arxiv.org/pdf/cond-mat/0505308#page=7).",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
+      "QuantumTheory.Models.QWZ.hamiltonian_mul_bandProjector",
+      "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector",
+      "QuantumTheory.Models.Weyl.Node.hamiltonian_mul_bandProjector"
+    ],
+    "dependencies": [
+      "Algebra.quadratic_shift_mul_signed_half_sum",
+      "QuantumTheory.TwoBand.bandSign_sq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
+      "QuantumTheory.Models.QWZ.hamiltonian_mul_bandProjector",
+      "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector",
+      "QuantumTheory.Models.Weyl.Node.hamiltonian_mul_bandProjector"
+    ],
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -128116,7 +128092,6 @@
     "dependents": [
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate",
       "SecondQuantization.Bosonic.diagonalCoeff_evolve_annihilate_comp_create",
-      "SecondQuantization.Bosonic.imaginaryTimeEvolveFree_comp_annihilate",
       "SecondQuantization.Bosonic.imaginaryTimeEvolve_annihilate"
     ],
     "dependencies": [
@@ -128129,10 +128104,9 @@
     "compiledConsumers": [
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate",
       "SecondQuantization.Bosonic.diagonalCoeff_evolve_annihilate_comp_create",
-      "SecondQuantization.Bosonic.imaginaryTimeEvolveFree_comp_annihilate",
       "SecondQuantization.Bosonic.imaginaryTimeEvolve_annihilate"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -128168,7 +128142,6 @@
     "dependents": [
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate",
       "SecondQuantization.Bosonic.diagonalCoeff_evolve_annihilate_comp_create",
-      "SecondQuantization.Bosonic.imaginaryTimeEvolveFree_comp_create",
       "SecondQuantization.Bosonic.imaginaryTimeEvolve_create"
     ],
     "dependencies": [
@@ -128181,10 +128154,9 @@
     "compiledConsumers": [
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate",
       "SecondQuantization.Bosonic.diagonalCoeff_evolve_annihilate_comp_create",
-      "SecondQuantization.Bosonic.imaginaryTimeEvolveFree_comp_create",
       "SecondQuantization.Bosonic.imaginaryTimeEvolve_create"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -132131,128 +132103,6 @@
       "SecondQuantization.Bosonic.hasSum_modeOccupation_boltzmannWeight"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (τ : ℝ) (n : SecondQuantization.Bosonic.Occupation Mode),\n  (SecondQuantization.Bosonic.imaginaryTimeEvolveFree ε τ) (SecondQuantization.Common.basisState n) =\n    Complex.exp ↑(τ * SecondQuantization.Bosonic.freeEigenvalue ε n) • SecondQuantization.Common.basisState n",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Bosonic.imaginaryTimeEvolveFree_basisState",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.FreeEvolution",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
-    "directWrapperOf": "SecondQuantization.Common.diagonalEvolution_basisState",
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.diagonalEvolution_basisState"
-    ],
-    "crossModuleDirectWrapper": true,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (τ : ℝ) (i : Mode),\n  SecondQuantization.Bosonic.imaginaryTimeEvolveFree ε τ * SecondQuantization.Bosonic.annihilate i =\n    Complex.exp (-↑τ * ↑(ε i)) •\n      (SecondQuantization.Bosonic.annihilate i * SecondQuantization.Bosonic.imaginaryTimeEvolveFree ε τ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Bosonic.imaginaryTimeEvolveFree_comp_annihilate",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.FreeEvolution",
-    "externalAxioms": [],
-    "docString": "Move an annihilation operator through the free diagonal evolution.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Bosonic.carriesEnergyShift_annihilate",
-      "SecondQuantization.Common.diagonalEvolution_comp_of_carriesShift"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (τ : ℝ) (i : Mode),\n  SecondQuantization.Bosonic.imaginaryTimeEvolveFree ε τ * SecondQuantization.Bosonic.create i =\n    Complex.exp (↑τ * ↑(ε i)) •\n      (SecondQuantization.Bosonic.create i * SecondQuantization.Bosonic.imaginaryTimeEvolveFree ε τ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Bosonic.imaginaryTimeEvolveFree_comp_create",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.FreeEvolution",
-    "externalAxioms": [],
-    "docString": "Move a creation operator through the free diagonal evolution.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Bosonic.carriesEnergyShift_create",
-      "SecondQuantization.Common.diagonalEvolution_comp_of_carriesShift"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -139544,7 +139394,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -139556,7 +139406,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.imaginaryTimeEvolveFree_basisState",
       "SecondQuantization.Common.continuousDiagonalEvolution_basis_apply"
     ],
     "dependencies": [
@@ -139565,10 +139414,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.imaginaryTimeEvolveFree_basisState",
       "SecondQuantization.Common.continuousDiagonalEvolution_basis_apply"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -139631,7 +139479,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -139643,9 +139491,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate",
-      "SecondQuantization.Bosonic.imaginaryTimeEvolveFree_comp_annihilate",
-      "SecondQuantization.Bosonic.imaginaryTimeEvolveFree_comp_create"
+      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate"
     ],
     "dependencies": [
       "SecondQuantization.Common.diagonalEvolution_mul_of_heisenbergEvolve_eq_smul",
@@ -139654,11 +139500,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate",
-      "SecondQuantization.Bosonic.imaginaryTimeEvolveFree_comp_annihilate",
-      "SecondQuantization.Bosonic.imaginaryTimeEvolveFree_comp_create"
+      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -165514,7 +165358,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_mixed_contractions"
     ],
     "crossModuleDirectWrapper": false,
-    "completedMention": false,
+    "completedMention": true,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
     "axioms": [
@@ -172532,413 +172376,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (factor : ℝ × ℝ → ℂ) (radius broadening : ℝ),\n  ContinuousOn (fun offset => factor (offset, broadening)) (Set.Icc (-radius) radius) →\n    broadening ≠ 0 → ContinuousOn (Lorentzian.regularFactorErrorIntegrand✝ factor broadening) (Set.Icc (-radius) radius)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.continuousOn_regularFactorErrorIntegrand",
-    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.integral_spectralKernel_mul_eq_error_add_mass_smul_pole",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.regularFactorErrorIntegral_eq_outer_add_inner"
-    ],
-    "dependencies": [
-      "Lorentzian.continuous_spectralKernel_fixed_broadening"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.integral_spectralKernel_mul_eq_error_add_mass_smul_pole",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.regularFactorErrorIntegral_eq_outer_add_inner"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (factor : ℝ × ℝ → ℂ) (radius etaMax ε : ℝ),\n  ContinuousWithinAt factor (Set.Icc (-radius) radius ×ˢ Set.Icc 0 etaMax) (0, 0) →\n    0 < ε →\n      ∃ δ > 0,\n        ∀ (offset broadening : ℝ),\n          (offset, broadening) ∈ Set.Icc (-radius) radius ×ˢ Set.Icc 0 etaMax →\n            |offset| < δ → |broadening| < δ → ‖factor (offset, broadening) - factor (0, 0)‖ < ε",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.exists_delta_norm_regularFactor_sub_pole_lt_of_coordinates",
-    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_regularFactorErrorIntegral_zero"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_regularFactorErrorIntegral_zero"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (factor : ℝ × ℝ → ℂ) (radius broadening : ℝ),\n  0 ≤ radius →\n    broadening ≠ 0 →\n      ContinuousOn (fun offset => factor (offset, broadening)) (Set.Icc (-radius) radius) →\n        ∫ (offset : ℝ) in -radius..radius,\n            ↑(Lorentzian.spectralKernel offset broadening) * factor (offset, broadening) =\n          Lorentzian.regularFactorErrorIntegral✝ factor radius broadening +\n            (∫ (offset : ℝ) in -radius..radius, Lorentzian.spectralKernel offset broadening) • factor (0, 0)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.integral_spectralKernel_mul_eq_error_add_mass_smul_pole",
-    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_integral_spectralKernel_mul_of_bounded"
-    ],
-    "dependencies": [
-      "Lorentzian.continuous_spectralKernel_fixed_broadening",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.continuousOn_regularFactorErrorIntegrand"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_integral_spectralKernel_mul_of_bounded"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (factor : ℝ × ℝ → ℂ) (innerRadius broadening tolerance : ℝ),\n  0 ≤ innerRadius →\n    0 < broadening →\n      (∀ (offset : ℝ), |offset| ≤ innerRadius → ‖Lorentzian.regularFactorError✝ factor offset broadening‖ ≤ tolerance) →\n        ‖∫ (offset : ℝ) in -innerRadius..innerRadius,\n              Lorentzian.regularFactorErrorIntegrand✝ factor broadening offset‖ ≤\n          tolerance * ∫ (offset : ℝ) in -innerRadius..innerRadius, Lorentzian.spectralKernel offset broadening",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.norm_integral_spectralKernel_mul_regularFactorError_le",
-    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_regularFactorErrorIntegral_zero"
-    ],
-    "dependencies": [
-      "Lorentzian.norm_integral_le_mul_integral_spectralKernel",
-      "Lorentzian.norm_spectralKernel_mul_le"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_regularFactorErrorIntegral_zero"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (factor : ℝ × ℝ → ℂ) (innerRadius outerRadius broadening C : ℝ),\n  0 ≤ innerRadius →\n    innerRadius ≤ outerRadius →\n      0 < broadening →\n        (∀ (offset : ℝ),\n            innerRadius ≤ |offset| →\n              |offset| ≤ outerRadius → ‖Lorentzian.regularFactorError✝ factor offset broadening‖ ≤ C) →\n          ‖Lorentzian.regularFactorOuterErrorIntegral✝ factor innerRadius outerRadius broadening‖ ≤\n            C * Lorentzian.spectralTailMass innerRadius outerRadius broadening",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.norm_regularFactorOuterErrorIntegral_le",
-    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_regularFactorErrorIntegral_zero"
-    ],
-    "dependencies": [
-      "Lorentzian.norm_integral_le_mul_integral_spectralKernel",
-      "Lorentzian.norm_spectralKernel_mul_le",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.outer_spectralKernel_integrals_eq_tailMass"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_regularFactorErrorIntegral_zero"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (innerRadius outerRadius broadening : ℝ),\n  broadening ≠ 0 →\n    (∫ (offset : ℝ) in -outerRadius..-innerRadius, Lorentzian.spectralKernel offset broadening) +\n        ∫ (offset : ℝ) in innerRadius..outerRadius, Lorentzian.spectralKernel offset broadening =\n      Lorentzian.spectralTailMass innerRadius outerRadius broadening",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.outer_spectralKernel_integrals_eq_tailMass",
-    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
-    "externalAxioms": [],
-    "docString": "The two outer Lorentzian windows together give the mass outside the inner window.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.norm_regularFactorOuterErrorIntegral_le"
-    ],
-    "dependencies": [
-      "Lorentzian.intervalIntegrable_spectralKernel"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.norm_regularFactorOuterErrorIntegral_le"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (factor : ℝ × ℝ → ℂ) (innerRadius outerRadius broadening : ℝ),\n  0 ≤ innerRadius →\n    innerRadius ≤ outerRadius →\n      broadening ≠ 0 →\n        ContinuousOn (fun offset => factor (offset, broadening)) (Set.Icc (-outerRadius) outerRadius) →\n          Lorentzian.regularFactorErrorIntegral✝ factor outerRadius broadening =\n            Lorentzian.regularFactorOuterErrorIntegral✝ factor innerRadius outerRadius broadening +\n              ∫ (offset : ℝ) in -innerRadius..innerRadius,\n                Lorentzian.regularFactorErrorIntegrand✝ factor broadening offset",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.regularFactorErrorIntegral_eq_outer_add_inner",
-    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_regularFactorErrorIntegral_zero"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.continuousOn_regularFactorErrorIntegrand"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_regularFactorErrorIntegral_zero"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (factor : ℝ × ℝ → ℂ) (radius etaMax : ℝ),\n  0 < radius →\n    0 < etaMax →\n      ContinuousWithinAt factor (Set.Icc (-radius) radius ×ˢ Set.Icc 0 etaMax) (0, 0) →\n        (∀ (broadening : ℝ),\n            0 < broadening →\n              broadening ≤ etaMax →\n                ContinuousOn (fun offset => factor (offset, broadening)) (Set.Icc (-radius) radius)) →\n          (∃ C, 0 ≤ C ∧ ∀ p ∈ Set.Icc (-radius) radius ×ˢ Set.Icc 0 etaMax, ‖factor p - factor (0, 0)‖ ≤ C) →\n            Filter.Tendsto\n              (fun broadening =>\n                ∫ (offset : ℝ) in -radius..radius,\n                  ↑(Lorentzian.spectralKernel offset broadening) * factor (offset, broadening))\n              (nhdsWithin 0 (Set.Ioi 0)) (nhds (Real.pi • factor (0, 0)))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_integral_spectralKernel_mul_of_bounded",
-    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
-    "externalAxioms": [],
-    "docString": "A Lorentzian approximate identity extracts the pole value for a complex factor\ncontinuous at the origin relative to a nonnegative-broadening rectangle, with continuous\npositive-broadening energy slices and a uniform bound on that rectangle.\nThe positive upper regulator bound `etaMax` is arbitrary.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Lorentzian.tendsto_integral_spectralKernel_mul"
-    ],
-    "dependencies": [
-      "Lorentzian.tendsto_integral_spectralKernel_symmetric",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.integral_spectralKernel_mul_eq_error_add_mass_smul_pole",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_regularFactorErrorIntegral_zero"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Lorentzian.tendsto_integral_spectralKernel_mul"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (factor : ℝ × ℝ → ℂ) (radius etaMax : ℝ),\n  0 < radius →\n    0 < etaMax →\n      ContinuousWithinAt factor (Set.Icc (-radius) radius ×ˢ Set.Icc 0 etaMax) (0, 0) →\n        (∀ (broadening : ℝ),\n            0 < broadening →\n              broadening ≤ etaMax →\n                ContinuousOn (fun offset => factor (offset, broadening)) (Set.Icc (-radius) radius)) →\n          (∃ C, 0 ≤ C ∧ ∀ p ∈ Set.Icc (-radius) radius ×ˢ Set.Icc 0 etaMax, ‖factor p - factor (0, 0)‖ ≤ C) →\n            Filter.Tendsto (fun broadening => Lorentzian.regularFactorErrorIntegral✝ factor radius broadening)\n              (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_regularFactorErrorIntegral_zero",
-    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_integral_spectralKernel_mul_of_bounded"
-    ],
-    "dependencies": [
-      "Lorentzian.integral_spectralKernel_symmetric_lt_pi",
-      "Lorentzian.tendsto_spectralTailMass_zero",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.exists_delta_norm_regularFactor_sub_pole_lt_of_coordinates",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.norm_integral_spectralKernel_mul_regularFactorError_le",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.norm_regularFactorOuterErrorIntegral_le",
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.regularFactorErrorIntegral_eq_outer_add_inner"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_integral_spectralKernel_mul_of_bounded"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -197475,48 +196912,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_2} [inst : Fintype ι] (r a : ι → ℂ) (x y : ι → ι → ℂ),\n  ∑ s, ∑ t, (r s ^ 2 * (r t - a t) * x t s - a s ^ 2 * (r t - a t) * y t s) =\n    ∑ t, (r t - a t) * (∑ s, r s ^ 2 * x t s - ∑ s, a s ^ 2 * y t s)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Streda.TraceSpectral.0.QuantumTheory.Transport.sum_orderedSpectralPairs",
-    "module": "LeanCondensedMatter.Transport.Streda.TraceSpectral",
-    "externalAxioms": [],
-    "docString": "Regroup ordered source/target pairs by their common target spectral weight.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {K : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup K] [inst_1 : NormedSpace ℝ K] [inst_2 : NormedAddCommGroup H]\n  [inst_3 : InnerProductSpace ℂ H] [inst_4 : CompleteSpace H] {Lstar : Submodule ℤ K}\n  (P Q : QuantumTheory.Transport.Topology.PeriodicBlochProjector Lstar),\n  (∀ (k : K), P.projector k * Q.projector k = 0) →\n    ∀ (k u : K), P.projector k * Q.directionalDerivative k u = -(P.directionalDerivative k u * Q.projector k)",
     "standardAxioms": [
       "Classical.choice",
@@ -199816,6 +199211,50 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} {X : Type u_2} [inst : TopologicalSpace X] (l : Filter ι) (a b x₀ : ℝ),\n  a ≤ b →\n    ∀ (ρ : ι → ℝ → ℝ) (mass : ℝ),\n      (∀ᶠ (q : ι) in l, Continuous (ρ q) ∧ ∀ x ∈ Set.Icc a b, 0 ≤ ρ q x) →\n        Filter.Tendsto (fun q => ∫ (x : ℝ) in a..b, ρ q x) l (nhds mass) →\n          (∀ δ > 0, ∀ ε > 0, ∀ᶠ (q : ι) in l, ∀ x ∈ Set.Icc a b, δ ≤ dist x x₀ → ρ q x ≤ ε) →\n            ∀ (u : ι → X) (u₀ : X),\n              Filter.Tendsto u l (nhds u₀) →\n                ∀ (f : X × ℝ → ℂ),\n                  Continuous f →\n                    Filter.Tendsto (fun q => ∫ (x : ℝ) in a..b, ↑(ρ q x) * f (u q, x)) l (nhds (↑mass * f (u₀, x₀)))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "intervalIntegral.tendsto_integral_mul_of_concentration",
+    "module": "LeanCondensedMatter.Math.Analysis.Calculus.IntervalConcentration",
+    "externalAxioms": [],
+    "docString": "Positive densities with known total mass and uniform vanishing away from one point\nextract the value of a jointly continuous test function there. The parameter of the\ntest function may run on a different, converging trajectory of the same filter.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Lorentzian.tendsto_integral_spectralKernel_mul",
+      "QuantumTheory.Models.MassiveDirac.tendsto_weightedFourier_current_onShell_ordered"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Lorentzian.tendsto_integral_spectralKernel_mul",
+      "QuantumTheory.Models.MassiveDirac.tendsto_weightedFourier_current_onShell_ordered"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
