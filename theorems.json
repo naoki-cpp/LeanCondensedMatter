@@ -14110,52 +14110,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel 1 N S),\n  (Combinatorics.VertexDiagram.Data.vertexGraph d).PairwiseReachable Sum.inl",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.VertexDiagram.EvenBlocks.allExternalVerticesConnected_two",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents",
-    "externalAxioms": [],
-    "docString": "In an even-valence diagram with exactly two one-legged external insertions,\nthe two external vertices necessarily lie in the same component.\n\nThis holds even if separate pure-vacuum components are present.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_connected_two"
-    ],
-    "dependencies": [
-      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
-      "SimpleGraph.pairwiseReachable_iff_anchor",
-      "SimpleGraph.reachable_finTwo_of_even_left_components"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_connected_two"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin (2 * r)) (S \\ T)),\n  (Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum h ext vac).pairing =\n    Combinatorics.PairingOn.ofSplit (SecondQuantization.Common.supportLegEquiv h) ext.pairing vac.pairing",
     "standardAxioms": [
       "Classical.choice",
@@ -14808,13 +14762,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.allExternalVerticesConnected_two",
       "Combinatorics.VertexDiagram.EvenBlocks.componentExternalShuffle_blockSlotSet",
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_restrictComponent_partner",
       "Combinatorics.VertexDiagram.EvenBlocks.externalComponentPartition_block_card_even",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
+      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_connected_two",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_block",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_singleton",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
@@ -14827,7 +14781,6 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.allExternalVerticesConnected_two",
       "Combinatorics.VertexDiagram.EvenBlocks.componentExternalShuffle",
       "Combinatorics.VertexDiagram.EvenBlocks.componentExternalShuffle_blockSlotSet",
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
@@ -14836,6 +14789,7 @@
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
+      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_connected_two",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_block",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_singleton",
@@ -168107,7 +168061,8 @@
       "SecondQuantization.Fermionic.twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries"
     ],
     "dependencies": [
-      "Combinatorics.VertexDiagram.EvenBlocks.allExternalVerticesConnected_two"
+      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
+      "SimpleGraph.pairwiseReachable_finTwo_of_even_left_components"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -168298,6 +168253,48 @@
     "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {V : Type u_2} {ι : Type u_3} {W : Type u_4} {H : SimpleGraph W} {G : SimpleGraph V} {f : ι → V} {g : ι → W}\n  (φ : G ≃g H),\n  (∀ (a : ι), φ (f a) = g a) →\n    (Function.Surjective (G.connectedComponentMk ∘ f) ↔ Function.Surjective (H.connectedComponentMk ∘ g))",
+    "standardAxioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SimpleGraph.Iso.surjective_componentMk_comp_iff",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "externalAxioms": [],
+    "docString": "A graph isomorphism commuting with the marking preserves coverage of components.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul"
+    ],
+    "dependencies": [
+      "SimpleGraph.surjective_componentMk_comp_iff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
       "Quot.sound",
       "propext"
     ],
@@ -168517,7 +168514,7 @@
       "Combinatorics.componentPartition_eq_externalBlockOwner_fibers_iff",
       "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.mem_markedComponentParts",
-      "SimpleGraph.reachable_finTwo_of_even_left_components"
+      "SimpleGraph.pairwiseReachable_finTwo_of_even_left_components"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -168528,7 +168525,7 @@
       "SimpleGraph.componentPart",
       "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.mem_markedComponentParts",
-      "SimpleGraph.reachable_finTwo_of_even_left_components"
+      "SimpleGraph.pairwiseReachable_finTwo_of_even_left_components"
     ],
     "compiledConsumerCount": 6,
     "axioms": [
@@ -168751,7 +168748,7 @@
       "SimpleGraph.connected_induce_componentBlock",
       "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.mem_componentBlock_iff_of_reachable",
-      "SimpleGraph.reachable_finTwo_of_even_left_components",
+      "SimpleGraph.pairwiseReachable_finTwo_of_even_left_components",
       "SimpleGraph.self_mem_componentBlock",
       "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.Combinatorics.HasNoVacuumComponent.exists_mem_part"
     ],
@@ -168767,7 +168764,7 @@
       "SimpleGraph.connected_induce_componentBlock",
       "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.mem_componentBlock_iff_of_reachable",
-      "SimpleGraph.reachable_finTwo_of_even_left_components",
+      "SimpleGraph.pairwiseReachable_finTwo_of_even_left_components",
       "SimpleGraph.self_mem_componentBlock",
       "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.Combinatorics.HasNoVacuumComponent.exists_mem_part"
     ],
@@ -168971,6 +168968,53 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Internal : Type u_4} [inst : Fintype Internal] [inst_1 : DecidableEq Internal] (G : SimpleGraph (Fin 2 ⊕ Internal)),\n  (∀ (B : ↥G.componentPartition.parts), Even (↑B).toLeft.card) → G.PairwiseReachable Sum.inl",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "SimpleGraph.pairwiseReachable_finTwo_of_even_left_components",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "externalAxioms": [],
+    "docString": "If every component of a graph with two distinguished left vertices meets the left sector\nin an even number of vertices, the marked vertices are mutually reachable.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_connected_two"
+    ],
+    "dependencies": [
+      "SimpleGraph.componentBlock_mem_componentPartition",
+      "SimpleGraph.mem_componentBlock",
+      "SimpleGraph.pairwiseReachable_iff_anchor",
+      "SimpleGraph.self_mem_componentBlock"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_connected_two"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {V : Type u_2} {ι : Type u_3} (G : SimpleGraph V) (f : ι → V) (a : ι),\n  G.PairwiseReachable f ↔ ∀ (b : ι), G.Reachable (f a) (f b)",
     "standardAxioms": [],
     "soleCompiledConsumerPrivate": false,
@@ -168986,14 +169030,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.allExternalVerticesConnected_two",
+      "SimpleGraph.pairwiseReachable_finTwo_of_even_left_components",
       "SimpleGraph.pairwiseReachable_iff_markedComponentParts_eq_singleton"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.allExternalVerticesConnected_two",
+      "SimpleGraph.pairwiseReachable_finTwo_of_even_left_components",
       "SimpleGraph.pairwiseReachable_iff_markedComponentParts_eq_singleton"
     ],
     "compiledConsumerCount": 2,
@@ -169177,52 +169221,6 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_preconnectedDyson_eq_connectedCoefficient"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Internal : Type u_2} [inst : Fintype Internal] [inst_1 : DecidableEq Internal] (G : SimpleGraph (Fin 2 ⊕ Internal)),\n  (∀ (B : ↥G.componentPartition.parts), Even (↑B).toLeft.card) → G.Reachable (Sum.inl 0) (Sum.inl 1)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "SimpleGraph.reachable_finTwo_of_even_left_components",
-    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-    "externalAxioms": [],
-    "docString": "If every component of a graph with two distinguished left vertices meets the left sector\nin an even number of vertices, those two vertices must lie in the same component.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.allExternalVerticesConnected_two"
-    ],
-    "dependencies": [
-      "SimpleGraph.componentBlock_mem_componentPartition",
-      "SimpleGraph.mem_componentBlock",
-      "SimpleGraph.self_mem_componentBlock"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.allExternalVerticesConnected_two"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -169494,7 +169492,7 @@
     "dependents": [
       "Combinatorics.PairingOn.preconnected_withoutPair_iff_marked_connected",
       "SimpleGraph.mem_componentBlockOn",
-      "SimpleGraph.reachable_finTwo_of_even_left_components"
+      "SimpleGraph.pairwiseReachable_finTwo_of_even_left_components"
     ],
     "dependencies": [
       "SimpleGraph.mem_componentBlock"
@@ -169504,7 +169502,7 @@
     "compiledConsumers": [
       "Combinatorics.PairingOn.preconnected_withoutPair_iff_marked_connected",
       "SimpleGraph.mem_componentBlockOn",
-      "SimpleGraph.reachable_finTwo_of_even_left_components"
+      "SimpleGraph.pairwiseReachable_finTwo_of_even_left_components"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -169540,6 +169538,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.hasNoVacuumComponent_iff_reachable_internal",
+      "SimpleGraph.Iso.surjective_componentMk_comp_iff",
       "SimpleGraph.preconnected_iff_surjective_and_pairwiseReachable",
       "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.Combinatorics.HasNoVacuumComponent.exists_mem_part"
     ],
@@ -169548,10 +169547,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.hasNoVacuumComponent_iff_reachable_internal",
+      "SimpleGraph.Iso.surjective_componentMk_comp_iff",
       "SimpleGraph.preconnected_iff_surjective_and_pairwiseReachable",
       "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.Combinatorics.HasNoVacuumComponent.exists_mem_part"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -194670,6 +194670,7 @@
     "dependencies": [
       "SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr",
       "SimpleGraph.Iso.componentPartitionAlong_eq",
+      "SimpleGraph.Iso.surjective_componentMk_comp_iff",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_vacuumFreeFixedWickDiagram_partition"
     ],
     "crossModuleDirectWrapper": false,
