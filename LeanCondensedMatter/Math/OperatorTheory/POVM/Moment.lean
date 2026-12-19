@@ -51,6 +51,7 @@ theorem RepresentsFirstMoment.map_iff {N : Type*} [MeasurableSpace N]
     (∫ y, f y ∂Measure.map g (P.vectorMeasure x)) = _) ↔ _
   rw [integrable_map_measure hf.aestronglyMeasurable hg.aemeasurable,
     integral_map hg.aemeasurable hf.aestronglyMeasurable]
+  rfl
 
 /-- POVMs with regular scalar measures agree if compactly supported
 continuous test functions have common first-moment representations. -/
