@@ -15,6 +15,22 @@ namespace QuantumTheory.LinearResponse
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
+/-- Operator-norm bounds control the ordinary commutator, without requiring self-adjointness
+or an evolution. -/
+theorem norm_lie_le_of_le {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
+    [SeminormedAddCommGroup E] [NormedSpace 𝕜 E] (A B : E →L[𝕜] E)
+    {M N : ℝ} (hA : ‖A‖ ≤ M) (hB : ‖B‖ ≤ N) :
+    ‖⁅A, B⁆‖ ≤ 2 * M * N := by
+  change ‖A * B - B * A‖ ≤ _
+  calc
+    _ ≤ ‖A‖ * ‖B‖ + ‖B‖ * ‖A‖ :=
+      (norm_sub_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))
+    _ = 2 * (‖A‖ * ‖B‖) := by rw [mul_comm ‖B‖ ‖A‖, two_mul]
+    _ ≤ _ := by
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left (mul_le_mul hA hB (norm_nonneg _) (norm_nonneg A |>.trans hA))
+        zero_le_two
+
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H))
 
@@ -46,5 +62,10 @@ theorem norm_heisenbergEvolution (A : H →L[ℂ] H) (t : ℝ) :
     ‖heisenbergEvolution U t A‖ = ‖A‖ := by
   rw [Unitary.conjStarAlgAut_star_apply, ← Unitary.coe_star,
     CStarRing.norm_mul_coe_unitary, CStarRing.norm_coe_unitary_mul]
+
+/-- Unitary Heisenberg orbits give a uniform operator-norm commutator bound. -/
+theorem norm_lie_heisenbergEvolution_le (A B : H →L[ℂ] H) (t s : ℝ) :
+    ‖⁅heisenbergEvolution U t A, heisenbergEvolution U s B⁆‖ ≤ 2 * ‖A‖ * ‖B‖ :=
+  norm_lie_le_of_le _ _ (norm_heisenbergEvolution U A t).le (norm_heisenbergEvolution U B s).le
 
 end QuantumTheory.LinearResponse

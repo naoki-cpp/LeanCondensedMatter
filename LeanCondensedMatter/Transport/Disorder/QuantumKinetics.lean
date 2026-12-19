@@ -311,19 +311,6 @@ theorem hasDerivAt_average_eq_born_add_remainder
   convert hd using 1
   abel
 
-private theorem norm_op_lie_le (V Y : Op) (M B : ℝ)
-    (hM : ‖V‖ ≤ M) (hB : ‖Y‖ ≤ B) : ‖⁅V, Y⁆‖ ≤ 2 * M * B := by
-  change ‖V * Y - Y * V‖ ≤ _
-  calc
-    _ ≤ ‖V * Y‖ + ‖Y * V‖ := norm_sub_le _ _
-    _ ≤ ‖V‖ * ‖Y‖ + ‖Y‖ * ‖V‖ :=
-      add_le_add (norm_mul_le _ _) (norm_mul_le _ _)
-    _ ≤ M * B + B * M := by
-      exact add_le_add
-        (mul_le_mul hM hB (norm_nonneg _) ((norm_nonneg _).trans hM))
-        (mul_le_mul hB hM (norm_nonneg _) ((norm_nonneg _).trans hB))
-    _ = _ := by ring
-
 private theorem norm_average_impurity_lie_le
     (Y : Ω → Op) (M D : ℝ)
     (hV : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
@@ -331,7 +318,7 @@ private theorem norm_average_impurity_lie_le
     ‖ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, Y ω⁆)‖ ≤ 2 * M * D :=
   LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
     ensemble.probability_nonneg ensemble.probability_sum _ _
-    (fun ω => norm_op_lie_le _ _ M D (hV ω) (hY ω))
+    (fun ω => norm_lie_le_of_le _ _ (hV ω) (hY ω))
 
 private theorem norm_impurity_source_le
     (ω : Ω) (X : Op) (Y : Ω → Op) (c : ℂ) (M B D : ℝ)
@@ -342,7 +329,7 @@ private theorem norm_impurity_source_le
       ‖c‖ * (2 * M * B + 2 * M * D) := by
   rw [norm_smul]
   exact mul_le_mul_of_nonneg_left
-    ((norm_sub_le _ _).trans (add_le_add (norm_op_lie_le _ _ M B (hV ω) hX)
+    ((norm_sub_le _ _).trans (add_le_add (norm_lie_le_of_le _ _ (hV ω) hX)
       (ensemble.norm_average_impurity_lie_le Y M D hV hY))) (norm_nonneg _)
 
 /-- For a configuration-independent initial operator, unitary evolution bounds
@@ -885,7 +872,7 @@ theorem norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le
         integral_mul_const, integral_exp_mul_Ioi (neg_lt_zero.mpr hη)]
     exact he.le.trans (mul_le_mul_of_nonneg_left (hpotential ω) (by positivity))
   have havg := ensemble.norm_average_impurity_lie_le (fun ω => ⁅W ω, X - A⁆) M
-    (2 * (1 / η * M) * ‖X - A‖) hpotential (fun ω => norm_op_lie_le _ _ _ _ (hw ω) le_rfl)
+    (2 * (1 / η * M) * ‖X - A‖) hpotential (fun ω => norm_lie_le_of_le _ _ (hw ω) le_rfl)
   let K := ensemble.regularizedBornCollisionIntegral hbar hbar_pos η
   rw [← sub_neg_eq_add, ← ensemble.inner_regularizedBornCollisionIntegral_diag
     hbar hbar_pos η hη b energy heigen A occupation hdiag m, ← inner_sub_right]
@@ -1063,7 +1050,7 @@ theorem norm_bornScatteringTerm_sub_le
   have heq : F m - F n = F d := funext hF
   rw [heq, norm_smul, norm_smul]
   have hbound (ω : Ω) : ‖F d ω‖ ≤ 2 * M * ((2 * M * D) * |t|) := by
-    apply norm_op_lie_le _ _ M _ (hpotential ω)
+    apply norm_lie_le_of_le _ _ (hpotential ω)
     rw [show ‖E (-t) (∫ s in (0 : ℝ)..t, E s ⁅(ensemble.impurityPotential ω).1, d s⁆)‖ =
       ‖∫ s in (0 : ℝ)..t, E s ⁅(ensemble.impurityPotential ω).1, d s⁆‖
       from norm_heisenbergEvolution _ _ _]
@@ -1072,7 +1059,7 @@ theorem norm_bornScatteringTerm_sub_le
       (f := fun s => E s ⁅(ensemble.impurityPotential ω).1, d s⁆) (fun s hs => by
         rw [show ‖E s ⁅(ensemble.impurityPotential ω).1, d s⁆‖ =
           ‖⁅(ensemble.impurityPotential ω).1, d s⁆‖ from norm_heisenbergEvolution _ _ _]
-        exact norm_op_lie_le _ _ M D (hpotential ω) (hD s hs))
+        exact norm_lie_le_of_le _ _ (hpotential ω) (hD s hs))
   have havg := LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
     ensemble.probability_nonneg ensemble.probability_sum (F d)
     (2 * M * ((2 * M * D) * |t|)) hbound
