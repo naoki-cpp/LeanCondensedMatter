@@ -37,19 +37,6 @@ private theorem trace_four_bound (A B C D : Matrix2) {a b c d : ℝ}
   change ‖(A * B * C * D) 0 0 + (A * B * C * D) 1 1‖ ≤ _
   exact (norm_add_le _ _).trans (by linarith only [h 0 0, h 1 1])
 
-private theorem weighted_crossed_sub {R : Type*} [Neg R] (d : GaussianCrossedDiagram)
-    (G A X Y Z : R → Matrix2) (r : R) (W : ℝ) (hW : 0 ≤ W) :
-    (W : ℂ)^2 * (gaussianCrossedTraceKernel d G A ![X,Y] r -
-        gaussianCrossedTraceKernel d G A ![X,Z] r) =
-      gaussianCrossedTraceKernel d (fun x => ((√W : ℝ) : ℂ) • G x)
-        (fun x => ((√W : ℝ) : ℂ) • A x)
-        ![(fun x => (W : ℂ) • X x), (fun x => Y x - Z x)] r := by
-  have hs : ((√W : ℝ) : ℂ)^2 = (W : ℂ) := by exact_mod_cast Real.sq_sqrt hW
-  rw [← hs]
-  cases d <;> simp only [gaussianCrossedTraceKernel, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.mul_sub, Matrix.sub_mul, Matrix.trace_sub, smul_mul_assoc, mul_smul_comm, Matrix.trace_smul,
-    smul_smul, smul_eq_mul, map_mul, map_sub, Complex.conj_ofReal] <;> ring
-
 private theorem norm_weighted_crossed_sub_le {R : Type*} [Neg R] (d : GaussianCrossedDiagram)
     (G A X Y Z : R → Matrix2) (r : R) (W : ℝ) (hW : 0 ≤ W) (a b t : ℝ)
     (hx : ∀ r i j, ‖(W : ℂ) * X r i j‖ ≤ a) (hy : ∀ r i j, ‖Y r i j - Z r i j‖ ≤ b)
@@ -57,7 +44,7 @@ private theorem norm_weighted_crossed_sub_le {R : Type*} [Neg R] (d : GaussianCr
     (ha : ∀ r i j, ‖((√W : ℝ) : ℂ) * A r i j‖ ≤ t) :
     ‖(W : ℂ)^2 * (gaussianCrossedTraceKernel d G A ![X,Y] r -
       gaussianCrossedTraceKernel d G A ![X,Z] r)‖ ≤ 32 * a * b * t^2 := by
-  rw [weighted_crossed_sub _ _ _ _ _ _ _ _ hW]
+  rw [gaussianCrossedTraceKernel_weighted_source_sub _ _ _ _ _ _ _ _ hW]
   cases d with
   | x =>
     have h := trace_four_bound ((W : ℂ) • X r) (((√W : ℝ) : ℂ) • G (-r)) (Y r - Z r)
