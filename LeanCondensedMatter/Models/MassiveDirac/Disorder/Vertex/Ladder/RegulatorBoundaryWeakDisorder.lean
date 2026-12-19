@@ -271,7 +271,6 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
   simpa only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
     inPlaneLadderAction_solved_apply_y] using haction
 
-
 /-- Relative to the diagonal-only vertex evaluated at the *same* width and disorder,
 the longitudinal feedback is quadratic in disorder and its transverse companion is
 linear. The constants come from the integrated rung, not from the target vertex.
@@ -346,8 +345,6 @@ theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
     change R q 1 / (q.1 : ℂ) / D q = R q 1 / D q / (q.1 : ℂ)
     ring
 
-
-
 private theorem tendsto_scaled_current_error {ι : Type*} {l : Filter ι}
     (s : Fin 2) (e v : ℝ) (S : ι → InPlaneCoefficientVector) (F w : ι → ℂ) (k : ℂ)
     (hx : Tendsto (fun q => (S q 0 - F q) / w q) l (nhds 0))
@@ -365,8 +362,6 @@ private theorem tendsto_scaled_current_error {ι : Type*} {l : Filter ι}
       _ (nhds ((0 : ℂ) • J 0 + k • J 1))
     apply h.congr'
     filter_upwards with q
-    change ((S q 0 - F q) / w q) • J 0 + (S q 1 / w q) • J 1 =
-      (w q)⁻¹ • ((S q 0 • J 0 + S q 1 • J 1) - F q • J 0)
     rw [add_sub_right_comm, ← sub_smul, smul_add, smul_smul, smul_smul]
     simp only [div_eq_inv_mul]
   · have h := (hy.neg.smul (tendsto_const_nhds (x := J 0))).add
@@ -375,8 +370,6 @@ private theorem tendsto_scaled_current_error {ι : Type*} {l : Filter ι}
       _ (nhds ((-k) • J 0 + (0 : ℂ) • J 1))
     apply h.congr'
     filter_upwards with q
-    change (-(S q 1 / w q)) • J 0 + ((S q 0 - F q) / w q) • J 1 =
-      (w q)⁻¹ • ((-(S q 1) • J 0 + S q 0 • J 1) - F q • J 1)
     rw [add_sub_assoc, ← sub_smul, smul_add, smul_smul, smul_smul]
     simp only [div_eq_inv_mul, mul_neg]
 
