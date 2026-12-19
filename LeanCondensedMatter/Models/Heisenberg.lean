@@ -142,25 +142,9 @@ theorem excitationHamiltonian_oneMagnonKet (J : ℝ) (k : ZMod N) :
     excitationHamiltonian J (oneMagnonKet k) =
       (J : ℂ) • ((oneMagnonKet k - oneMagnonKet (k + 1)) +
         (oneMagnonKet k - oneMagnonKet (k - 1))) := by
-  have hterm (i : ZMod N) :
-      ((LinearMap.id : EuclideanSpace ℂ (ZMod N → Fin 2) →ₗ[ℂ] EuclideanSpace ℂ (ZMod N → Fin 2)) -
-        (exchange i (i + 1)).toLinearMap) (oneMagnonKet k) =
-        (if i = k then oneMagnonKet k - oneMagnonKet (k + 1) else 0) +
-        (if i = k - 1 then oneMagnonKet k - oneMagnonKet (k - 1) else 0) := by
-    change oneMagnonKet k - exchange i (i + 1) (oneMagnonKet k) = _
-    rw [exchange_oneMagnonKet]
-    by_cases hik : i = k
-    · subst i
-      by_cases he : k - 1 = k
-      · simp [he]
-      · simp [Ne.symm he]
-    · by_cases hip : i = k - 1
-      · subst i
-        simp [hik]
-      · have hki : k ≠ i + 1 := Ne.symm (mt eq_sub_iff_add_eq.mpr hip)
-        simp [Equiv.swap_apply_of_ne_of_ne (Ne.symm hik) hki, hik, hip]
   simp only [excitationHamiltonian, LinearMap.smul_apply, LinearMap.sum_apply]
-  simp_rw [hterm]
+  change (J : ℂ) • (∑ i : ZMod N, (oneMagnonKet k - exchange i (i + 1) (oneMagnonKet k))) = _
+  simp_rw [oneMagnonKet_sub_exchange, ← eq_sub_iff_add_eq]
   simp [Finset.sum_add_distrib]
 
 /-- The exact one-magnon restriction of the full spin Hamiltonian. The embedding is
