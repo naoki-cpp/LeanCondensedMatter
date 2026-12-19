@@ -205,7 +205,9 @@ Annotated reference list. One entry per source: full citation, what it is used f
     [Eq. (47)](https://arxiv.org/pdf/1710.09354#page=8). The resulting total agrees with
     Eq. (48) for α(φ)=α₀, not a general correlated disorder kernel.
     The Bessel integral in Eq. (16a) is a reference limit, not a proven reduction of the
-    finite-broadening crossed conductivity.
+    finite-broadening crossed conductivity. The Ψ integral in Eq. (16b) reduces on a positive
+    annulus to an endpoint difference by the Bessel recurrences. Its zero benchmark needs
+    radial endpoint data; it does not make the finite-width Ψ kernel zero.
 
 - **L. Smrčka and P. Středa.** “Transport coefficients in strong magnetic fields.” *Journal of
   Physics C: Solid State Physics* **10**(12), 2153–2161 (1977). DOI:
@@ -1097,6 +1099,9 @@ The sources below identify mathematical results, physical modeling choices and n
 - **NIST.** [Digital Library of Mathematical Functions](https://dlmf.nist.gov/).
   - **Basis and significance:** Sections 5.4, 10.4, 10.8, 10.9 give harmonic-number/Bessel series, reflection and angular integral formulas; §26.8 gives x^n=ΣS(n,k)(x)_k.
   - [Eq. (10.5.2)](https://dlmf.nist.gov/10.5.E2) fixes the positive sign of J₁Y₀−J₀Y₁=2/(πs) for s>0 in the crossed-X moment.
+  - [§10.6(i)](https://dlmf.nist.gov/10.6#i) gives the adjacent-order derivatives used for the annular Ψ identity.
+    The small-argument [J₀/Y₀](https://dlmf.nist.gov/10.7.E1) and [Y₁](https://dlmf.nist.gov/10.7.E4) behaviors and large-argument
+    [J](https://dlmf.nist.gov/10.17.E3) and [Y](https://dlmf.nist.gov/10.17.E4) quadratures supply independent endpoint data, not an identity for a finite-regulator crossed trace.
   - **Scope and assumptions:** Branches, domains, factorial normalizations and analytic convergence must match.
 
 - **Teschl.** [Mathematical Methods in Quantum Mechanics](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf).

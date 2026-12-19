@@ -66,12 +66,12 @@ Hamiltonian `diag(0, λ)` gives `Q(λ) = 1 + exp(-λ)`, which vanishes at `λ = 
   For two insertions, [`Common.stableEventOrder_two_eq_cut`](../../LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VertexProduct.lean)
   splits strictly decreasing interaction times at `d ≥ c`. Insertions precede
   tied interactions and keep their slot order at `d = c`.
-- **Quartic fermions.** For number-conserving vertices, [`measurableLocallyBounded_sourceVertexDysonIntegrand`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/DysonDiagramExpansion/VertexCoefficients.lean)
+- **Number-conserving fermions.** For vertices of arbitrary even width, [`measurableLocallyBounded_sourceVertexDysonIntegrand`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/DysonDiagramExpansion/VertexCoefficients.lean)
   gives regularity even at nonzero `μ`. The [atomic sign and dispersion shift](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/MixedTimeOrdering.lean)
   are known; a trace identification for general charged fields remains open.
 
 **Two neutral bilinears.** On finitely many fermionic modes take
-`K(λ) = H₀ − μN + λV` with number-conserving quartic `V` and real `μ`.
+`K(λ) = H₀ − μN + λV` with number-conserving `V` of fixed even vertex width and real `μ`.
 For `0 ≤ τ′ ≤ τ ≤ β`, let `T(λ)` denote the two-insertion trace above
 with generator `K(λ)`, bare bilinears `A, B` and intervals
 `β − τ, τ − τ′, τ′`. Put `Q(λ) = Tr exp(−βK(λ))`. Then
@@ -111,7 +111,7 @@ connected diagram coefficient and contact coefficient at each configuration befo
 averaging. `finiteWeightedSum_peierlsThermalResponse_eq_channelResponse` identifies the
 same average with the compatible positive-Matsubara Gibbs response channels.
 Nonnegative normalized real weights (embedded in ℂ) give the quenched ensemble;
-the Taylor parameter is the quartic coupling, not the static disorder strength.
+the Taylor parameter is the interaction coupling, not the static disorder strength.
 `finiteWeightedSum_peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode` extends
 this identification to every integer Matsubara index: at zero index the regular
 response plus contact differs by β times the averaged connected equal-energy
@@ -201,8 +201,8 @@ keep the replica and inversion proof imports independent.
 
 ## Arbitrary finite external insertions and source cumulants
 
-Unlike the even-width vacuum theorem, [the finite-mode fermionic external-field results](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/SourceCumulants.lean)
-use **number-conserving quartic** vertices. For `2E` fields the empty subset has
+Like the even-width vacuum theorem, [the finite-mode fermionic external-field results](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/SourceCumulants.lean)
+use **number-conserving vertices of arbitrary fixed even width**. For `2E` fields the empty subset has
 moment one and cumulant zero. Odd subsets have zero moment and connected series
 **by definition**. In contrast, [`fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/PartitionFactorization.lean)
 proves the integrated contribution vanishes for any partition with an odd block:
@@ -248,7 +248,7 @@ convergence in the interaction strength or a path integral.
 ## Two-point series and self-energy
 
 For two fields on finitely many fermionic modes with number-conserving
-quartic vertices, removing vacuum components leaves a connected series.
+vertices of arbitrary fixed even width, removing vacuum components leaves a connected series.
 Both external propagators remain.
 
 [`vacuumFreeSourceDysonSeries_eq_connected_two`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/PartitionFactorization.lean)

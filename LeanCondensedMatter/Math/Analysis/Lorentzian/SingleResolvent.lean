@@ -83,6 +83,7 @@ private theorem radialSingleResolvent_bound
     change √W * (p / ‖D p‖) ≤ a * (p / Complex.normSq (D p)) + b * (p / L p) + c * p
     rw [Complex.normSq_eq_norm_sq]
     dsimp [a, b, c, L]
+    simp only [div_eq_mul_inv, mul_inv_rev] at hh ⊢
     convert hh using 1 <;> ring
   rw [intervalIntegral.integral_add
       (f := fun p => a * (p / Complex.normSq (D p)) + b * (p / L p)) (g := fun p => c * p)

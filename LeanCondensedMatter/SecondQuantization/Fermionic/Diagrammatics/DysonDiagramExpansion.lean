@@ -33,15 +33,6 @@ noncomputable def orderedVacuumPairingEvaluation
     (fun a b => grandCanonicalTimedFieldPairContraction ε β 0
       ⟨σ a.1, legs (x.1 a.1) a.2⟩ ⟨σ b.1, legs (x.1 b.1) b.2⟩)
 
-/-- The Dyson-signed vacuum integrand in dependent ordered data. -/
-noncomputable def orderedVacuumDysonIntegrand
-    {Label : Type*} {Leg : Label → Type*} [∀ q, Fintype (Leg q)] [∀ q, LinearOrder (Leg q)]
-    (legs : ∀ q, Leg q → Common.FieldLabel Mode)
-    (ε : Mode → ℝ) (β : ℝ) (g : Label → ℂ) {k : ℕ}
-    (x : VertexDiagram.OrderedData Leg k) (σ : Fin k → ℝ) : ℂ :=
-  (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
-    orderedVacuumPairingEvaluation legs ε β x σ
-
 /-- The ordered vacuum sum is the normalized partition coefficient for even local widths. -/
 theorem sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
     {Label : Type*} [Fintype Label] {width : Label → ℕ}
