@@ -27890,46 +27890,8 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {K : Type u_1} {M : Type u_2} {ι : Type u_3} [inst : CommSemiring K] [inst_1 : AddCommMonoid M]\n  [inst_2 : _root_.Module K M] [inst_3 : Fintype ι] (S : Matrix ι ι K) (ψ : ι → M) (a : ι),\n  (FiniteComponents.internalOperator S) ψ a = ∑ b, S a b • ψ b",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "FiniteComponents.internalOperator_apply",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.FiniteComponents",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} {M : Type u_2} {ι : Type u_3} [inst : CommRing K] [inst_1 : AddCommGroup M]\n  [inst_2 : _root_.Module K M] [inst_3 : Fintype ι] (A : M →ₗ[K] M) (S : Matrix ι ι K),\n  ⁅A.compLeft ι, FiniteComponents.internalOperator S⁆ = 0",
+    "statement": "∀ {K : Type u_1} {M : Type u_2} {ι : Type u_3} [inst : CommSemiring K] [inst_1 : AddCommMonoid M]\n  [inst_2 : _root_.Module K M] [inst_3 : Fintype ι] (A : M →ₗ[K] M) (S : Matrix ι ι K),\n  Commute (A.compLeft ι) (FiniteComponents.internalOperatorLinear S)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27941,10 +27903,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "FiniteComponents.lie_compLeft_internalOperator_eq_zero",
+    "name": "FiniteComponents.compLeft_commute_internalOperatorLinear",
     "module": "LeanCondensedMatter.Math.LinearAlgebra.FiniteComponents",
     "externalAxioms": [],
-    "docString": "Componentwise endomorphisms Lie-commute with internal matrix operators.",
+    "docString": "A common componentwise endomorphism commutes with the internal matrix action.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -27959,6 +27921,44 @@
       "QuantumTheory.Models.SpinPumping.exchangeCoupling_lie_localization_eq_zero"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {K : Type u_1} {M : Type u_2} {ι : Type u_3} [inst : CommSemiring K] [inst_1 : AddCommMonoid M]\n  [inst_2 : _root_.Module K M] [inst_3 : Fintype ι] (S : Matrix ι ι K) (ψ : ι → M) (a : ι),\n  (FiniteComponents.internalOperatorLinear S) ψ a = ∑ b, S a b • ψ b",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "FiniteComponents.internalOperatorLinear_apply",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.FiniteComponents",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -101630,7 +101630,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (ℏ κ Jex : ℝ) (potential : ℝ → ℂ) (hpotential : Function.HasTemperateGrowth potential)\n  (internalH : InternalSpace.PauliMatrix) (m : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial)\n  (component : QuantumTheory.SpinHalf.SpinSpace) (f : SchwartzComponents1D.Spatial),\n  SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n      ((QuantumTheory.ConservationLaw.heisenbergTransportFunctional ℏ\n          ((QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D.schrodingerOperator κ potential\n                  hpotential).compLeft\n              (Fin 2) +\n            (FiniteComponents.internalOperator internalH - (QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) m))\n          SchwartzComponents1D.multiplicationLinear\n          (FiniteComponents.internalOperator ((QuantumTheory.SpinHalf.spinMatrix ℏ) component)))\n        f) =\n    SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n      (((ConservationLaw.localizedQuantityFunctional SchwartzComponents1D.multiplicationLinear)\n          ((QuantumTheory.ConservationLaw.conventionalCurrent\n              ((QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D.velocityOperator ℏ κ).compLeft (Fin 2)))\n            (FiniteComponents.internalOperator ((QuantumTheory.SpinHalf.spinMatrix ℏ) component))))\n        ((SchwartzMap.derivCLM ℂ ℂ) f))",
+    "statement": "∀ (ℏ κ Jex : ℝ) (potential : ℝ → ℂ) (hpotential : Function.HasTemperateGrowth potential)\n  (internalH : InternalSpace.PauliMatrix) (m : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial)\n  (component : QuantumTheory.SpinHalf.SpinSpace) (f : SchwartzComponents1D.Spatial),\n  SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n      ((QuantumTheory.ConservationLaw.heisenbergTransportFunctional ℏ\n          ((QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D.schrodingerOperator κ potential\n                  hpotential).compLeft\n              (Fin 2) +\n            (FiniteComponents.internalOperatorLinear internalH -\n              (QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) m))\n          SchwartzComponents1D.multiplicationLinear\n          (FiniteComponents.internalOperatorLinear ((QuantumTheory.SpinHalf.spinMatrix ℏ) component)))\n        f) =\n    SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n      (((ConservationLaw.localizedQuantityFunctional SchwartzComponents1D.multiplicationLinear)\n          ((QuantumTheory.ConservationLaw.conventionalCurrent\n              ((QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D.velocityOperator ℏ κ).compLeft (Fin 2)))\n            (FiniteComponents.internalOperatorLinear ((QuantumTheory.SpinHalf.spinMatrix ℏ) component))))\n        ((SchwartzMap.derivCLM ℂ ℂ) f))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -101651,7 +101651,7 @@
     "dependents": [],
     "dependencies": [
       "ConservationLaw.localizedQuantityFunctional_eq_symmetrizedCurrentFlux_comp",
-      "FiniteComponents.lie_compLeft_internalOperator_eq_zero",
+      "FiniteComponents.compLeft_commute_internalOperatorLinear",
       "QuantumMechanics.SingleParticle.Continuum.schwartzComponentVelocityLocalizationFlux_eq_comp1D",
       "QuantumTheory.Models.SpinPumping.exchangeCoupling_lie_localization_eq_zero"
     ],
@@ -101695,7 +101695,7 @@
       "QuantumTheory.Models.SpinPumping.dGamma_exchangeTransport_eq_spinCurrent"
     ],
     "dependencies": [
-      "FiniteComponents.lie_compLeft_internalOperator_eq_zero"
+      "FiniteComponents.compLeft_commute_internalOperatorLinear"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
