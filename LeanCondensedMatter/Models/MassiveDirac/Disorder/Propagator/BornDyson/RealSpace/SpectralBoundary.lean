@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.ShellSubtraction
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.Conjugation
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.Green
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder
 import Mathlib.Analysis.Calculus.DSlope
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -169,6 +170,7 @@ theorem tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
   apply congrArg (_ * ·)
   apply intervalIntegral.integral_congr
   intro p hp
+  dsimp only [Function.comp_apply]
   rw [sqrt_squared_momentum v p hv ((Set.uIcc_of_le hP ▸ hp).1)]
 
 /-- The ordered boundary of the radial derivative at fixed radius. Its numerator
@@ -195,8 +197,7 @@ theorem tendsto_deriv_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
       (Complex.continuous_ofReal.comp (hu.div_const hbar))).mul
     (hcos.continuous.comp ((hu.mul_const r).div_const hbar))
   have hdF : DifferentiableAt ℝ F (E ^ 2 - m ^ 2) :=
-    (differentiableAt_const.mul (Complex.ofRealCLM.differentiableAt.comp _
-      (hdu.div_const hbar))).mul ((hcos _).comp _ ((hdu.mul_const r).div_const hbar))
+    ((Complex.ofRealCLM.differentiableAt.comp _ (hdu.div_const hbar)).const_mul Complex.I).mul ((hcos _).comp _ ((hdu.mul_const r).div_const hbar))
   apply (tendsto_retarded_radial_moment v m E hbar P hv hh hP hmetal hcut F hF hdF).congr'
   filter_upwards [eventually_ordered_regulators_pos] with q hq
   rw [(finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt
@@ -273,6 +274,26 @@ theorem tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
   filter_upwards [eventually_ordered_regulators_pos] with q hq
   exact (finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator
     side v m E q.2 q.1 hbar P r hh hq.1.ne' hq.2 hP).symm
+
+/-- The same ordered clean boundary at any fixed polar displacement, using the actual
+two-dimensional Fourier Green function. The spin rotation is independent of both regulators. -/
+theorem tendsto_finiteCutoffBornDysonRealSpaceGreenMatrix_polarPoint2D_ordered
+    (side : SpectralSide) (v m E hbar P r θ : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonRealSpaceGreenMatrix
+      side v m E q.2 q.1 hbar P (polarPoint2D r θ)) (l.curry l)
+      (nhds (InternalSpace.inPlaneSpinRotation θ *
+        finiteCutoffBornDysonRadialGreenCleanBoundary side v m E hbar P r *
+        InternalSpace.inPlaneSpinRotation (-θ))) := by
+  intro l
+  have h := tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
+    side v m E hbar P r hv hh hP hmetal hcut
+  apply ((h.const_mul (InternalSpace.inPlaneSpinRotation θ)).mul_const
+    (InternalSpace.inPlaneSpinRotation (-θ))).congr
+  intro q
+  exact (finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radial_spinRotation
+    side v m E q.2 q.1 hbar P r θ).symm
 
 end
 end QuantumTheory.Models.MassiveDirac
