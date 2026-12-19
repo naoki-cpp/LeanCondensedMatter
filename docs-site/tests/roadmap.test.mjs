@@ -3,7 +3,7 @@ import { readSection, documentPath } from "../roadmap-source.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { markdown, references, summaries } from "../../scripts/render-roadmap.mjs";
+import { markdown, roadmapNotes } from "../../scripts/render-roadmap.mjs";
 import { filterTargets } from "../roadmap.js";
 
 const data = JSON.parse(readFileSync(new URL("../roadmap.json", import.meta.url), "utf8"));
@@ -26,7 +26,7 @@ test("roadmap targets have valid tracks, scoped progress and local detail pages"
 });
 
 test("roadmap previews use the matching scope of shared notes", () => {
-  const excerpts = summaries(data);
+  const { summaries: excerpts } = roadmapNotes(data);
   assert.ok(data.targets.every(target => excerpts[target.id]?.trim()));
   assert.notEqual(excerpts.R003, excerpts.R004);
   assert.match(excerpts.R032, /trace per unit volume/i);
@@ -36,9 +36,28 @@ test("roadmap previews use the matching scope of shared notes", () => {
 test("summary anchors are independent of milestone wording and reject stale headings", () => {
   const target = data.targets.find(t => t.details.summaryAnchor);
   const targets = [{ ...target, milestones: [] }];
-  assert.deepEqual(summaries({ targets }), summaries({ targets: [target] }));
+  assert.deepEqual(roadmapNotes({ targets }), roadmapNotes({ targets: [target] }));
   targets[0].details = { ...target.details, summaryAnchor: "missing-section" };
-  assert.throws(() => summaries({ targets }), /Missing roadmap summary/);
+  assert.throws(() => roadmapNotes({ targets }), /Missing roadmap summary/);
+});
+
+test("both notes outputs share one file snapshot but retain different anchors", () => {
+  const file = "docs/notes.md";
+  const targets = [
+    { id: "R001", details: { path: file + "#details", summaryAnchor: "preview" } },
+    { id: "R002", details: { path: file + "#other" } },
+  ];
+  let reads = 0;
+  const read = path => {
+    assert.equal(path, file);
+    return "## Details\n`scope_lemma`\n## Preview\nPreview " + (++reads) +
+      " uses `preview_lemma`.\n## Other\nOther `other_lemma`.";
+  };
+  const { summaries, references } = roadmapNotes({ targets }, read);
+  assert.equal(reads, 1);
+  assert.deepEqual(summaries, { R001: "Preview 1 uses preview_lemma.", R002: "Other other_lemma." });
+  assert.deepEqual(references, { [file + "#details"]: ["scope_lemma"], [file + "#other"]: ["other_lemma"] });
+  assert.match(roadmapNotes({ targets }, read).summaries.R001, /^Preview 2 /);
 });
 
 test("Markdown roadmap is generated from the same records as the HTML page", () => {
@@ -83,7 +102,7 @@ test("references link unique names in both directions and skip ambiguous or gene
 
 test("the reference index follows source sections even when roadmap IDs change", () => {
   const target = data.targets.find(item => item.id === "R003");
-  const index = references({ targets: [target] });
+  const { references: index } = roadmapNotes({ targets: [target] });
   const refs = targetReferences([{ ...target, id: "R900" }, { id: "R003", details: { path: "new" } }], index);
   assert.ok(refs.R900.includes("hamiltonian_eq_spinSum"));
   assert.deepEqual(refs.R003, []);
