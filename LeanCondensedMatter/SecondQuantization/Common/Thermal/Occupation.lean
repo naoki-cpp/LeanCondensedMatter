@@ -66,6 +66,20 @@ theorem FieldLabel.kmsFactor_ne_zetaInt_iff {Mode : Type*} (s : Statistics) (ε 
       false_implies, iff_true]
     exact ne_of_gt ((neg_lt_zero.mpr zero_lt_one).trans (Real.exp_pos _))
 
+/-- Detailed balance for a free mode: the Boltzmann-weighted occupation is
+the reverse-order weight `1 + ζ f`. Only bosons can hit the zero denominator.
+This scalar relation does not assert Gibbs summability. -/
+theorem exp_mul_thermalOccupation {Mode : Type*} (s : Statistics) (ε : Mode → ℝ)
+    (β : ℝ) (i : Mode) (h : s = .boson → β * ε i ≠ 0) :
+    Complex.exp ((β * ε i : ℝ) : ℂ) * (thermalOccupation s ε β i : ℂ) =
+      1 + (s.zetaInt : ℂ) * (thermalOccupation s ε β i : ℂ) := by
+  have hne := (FieldLabel.kmsFactor_ne_zetaInt_iff s ε β (.annihilation i)).mpr
+    (by simpa only [FieldLabel.energyShift, mul_neg, neg_ne_zero] using h)
+  rw [← sub_eq_iff_eq_add, ← sub_mul]
+  simpa only [FieldLabel.kmsFactor, FieldLabel.energyShift, mul_neg, neg_neg,
+    thermalOccupation, Complex.ofReal_inv, Complex.ofReal_sub, Complex.ofReal_exp,
+    Complex.ofReal_intCast] using mul_inv_cancel₀ (sub_ne_zero.mpr hne)
+
 /-- KMS exchange gives the free pair kernel when the rotated field's denominator
 is nonzero. This algebraic identity does not require a normalizable Gibbs state. -/
 theorem kmsRatio_mul_exchangeValue_eq_freeThermalPairValue
@@ -78,14 +92,18 @@ theorem kmsRatio_mul_exchangeValue_eq_freeThermalPairValue
     split
     case isFalse => exact mul_zero _
     subst_vars
+  · rename_i i
+    rw [mul_one, div_eq_mul_inv]
+    have h := (FieldLabel.kmsFactor_ne_zetaInt_iff s ε β (.annihilation i)).mp hne
+    simpa only [FieldLabel.kmsFactor, FieldLabel.energyShift, mul_neg, neg_neg,
+      thermalOccupation, Complex.ofReal_inv, Complex.ofReal_sub, Complex.ofReal_exp,
+      Complex.ofReal_intCast] using
+      exp_mul_thermalOccupation s ε β i (by
+        simpa only [FieldLabel.energyShift, mul_neg, neg_ne_zero] using h)
+  · rename_i i
     simp only [FieldLabel.kmsFactor, FieldLabel.energyShift, mul_neg, neg_neg,
       Complex.ofReal_neg, thermalOccupation, Complex.ofReal_inv, Complex.ofReal_sub,
       Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_intCast]
-  · rw [mul_one, div_eq_mul_inv, ← sub_eq_iff_eq_add, ← sub_mul]
-    exact mul_inv_cancel₀ (sub_ne_zero.mpr (by
-      simpa only [FieldLabel.kmsFactor, FieldLabel.energyShift, mul_neg, neg_neg,
-        Complex.ofReal_mul] using hne))
-  · rename_i i
     have hq := Complex.exp_ne_zero ((β : ℂ) * (ε i : ℂ))
     rw [Complex.exp_neg, ← mul_div_mul_right _ _ hq, sub_mul, inv_mul_cancel₀ hq,
       one_div]
