@@ -42,11 +42,6 @@ noncomputable section
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {r : ℕ}
 
-private theorem interactionPicture_occupationDgamma
-    (ε : Mode → ℝ) (τ : ℝ) (kernel : Mode → Mode → ℂ) :
-    Common.interactionPicture (fermionEnergy ε) (occupationDgamma kernel) τ =
-      imaginaryTimeEvolve ε τ (occupationDgamma kernel) := rfl
-
 /-- At every order the free-partition-weighted composite Dyson coefficient
 is the Taylor coefficient of the actual unnormalized two-insertion thermal
 trace. The free energy includes the chemical potential, and both insertions
@@ -101,7 +96,7 @@ theorem bilinearObservableDysonCoefficient_mul_partition_eq_trace
     simp only [map_mul, map_list_prod, List.map_take, List.map_drop, List.map_ofFn,
       Function.comp_def, vertex, map_neg, Common.continuousInteractionPicture, ext,
       ite_eq_left (show (0 : Fin 2) = 0 from rfl), ite_eq_right (show (1 : Fin 2) ≠ 0 by decide),
-      interactionPicture_occupationDgamma, A, B, energy]
+      Common.interactionPicture, imaginaryTimeEvolve, A, B, energy]
 
 /-- The coincident creation-annihilation insertion has the actual
 one-observable thermal trace coefficient, multiplied by the free partition
@@ -474,9 +469,8 @@ theorem constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs
     Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries,
     inv_one, mul_one]
   simp only [map_sum, map_mul, PowerSeries.constantCoeff_C,
-    constantCoeff_sourceVertexDysonSeries_observablePair]
-  exact (expectation_imaginaryTimeEvolve_occupationDgamma_eq_sum ε τ
-    (Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β) j).symm
+    constantCoeff_sourceVertexDysonSeries_observablePair,
+    imaginaryTimeEvolve_occupationDgamma_eq_sum, map_smul, smul_eq_mul]
 
 /-- At zero perturbative order the normalized connected two-observable series
 is the stable time-ordered free grand-canonical Gibbs cumulant. This uses

@@ -338,15 +338,6 @@ def observablePairPartition : Finpartition (Finset.univ : Finset (Fin 4)) where
   sup_parts := by decide
   bot_notMem := by decide
 
-/-- Fixed-index normalized single-observable moment, in the effective-dispersion
-two-external-leg diagram series. For two external legs, vacuum-free and
-fully externally connected diagrams coincide. -/
-noncomputable def singleObservableDiagramSeries
-    (ε : Mode → ℝ) (β : ℝ) (g : Common.NumberConservingVertexLabel Mode r → ℂ)
-    (τ : ℝ) (i j : Mode) : PowerSeries ℂ :=
-  connectedSourceDysonSeries (K := 1) ε β g
-    (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ)
-
 private theorem observableSubsetMoment_pair
     (ε : Mode → ℝ) (β : ℝ) (g : Common.NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin 4 → Common.FieldLabel Mode) (times : Fin 4 → ℝ)
@@ -381,7 +372,10 @@ theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_conn
     (τ τ' : ℝ) (i j k l : Mode) :
     vacuumFreeSourceDysonSeries (E := 2) ε β g
         (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') -
-      singleObservableDiagramSeries ε β g τ i j * singleObservableDiagramSeries ε β g τ' k l =
+      connectedSourceDysonSeries (K := 1) ε β g
+        (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ) *
+      connectedSourceDysonSeries (K := 1) ε β g
+        (fun e => if e = 0 then .creation k else .annihilation l) (fun _ => τ') =
       ∑ π : Finpartition (Finset.univ : Finset (Fin 4)),
         if π.IsConnectedOver observablePairPartition then
           PowerSeries.C (externalPartitionSourceSign (E := 2) π) *
@@ -392,26 +386,17 @@ theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_conn
   classical
   let labels := pairedObservableExternalLabels i j k l
   let times := Common.pairedExternalTimes τ τ'
-  let κ := externalSubsetConnectedDiagramSeries (E := 2) ε β g labels times
-  let F (π : Finpartition (Finset.univ : Finset (Fin 4))) :=
-    PowerSeries.C (externalPartitionSourceSign (E := 2) π) * Finpartition.partitionProduct κ π
   have hm := (externalSubsetSeries_eq_of_enumeration (E := 2) ε β g labels times
     (S := Finset.univ) (K := 2) (by decide) (by decide) id strictMono_id
     (fun _ => Finset.mem_univ _)).1
   simp only [Function.comp_id] at hm
-  change vacuumFreeSourceDysonSeries (E := 2) ε β g labels times - _ = _
-  rw [← hm, externalSubsetMomentSeries_eq_signedConnected (E := 2) ε β g _ _ _ (fun _ => hβ),
-    externalSubsetSignedConnectedMomentSeries, Finpartition.weightedPartitionSum]
-  change (∑ π, F π) - _ = ∑ π, if π.IsConnectedOver observablePairPartition then F π else 0
-  have hsplit : (∑ π ∈ Finset.Iic observablePairPartition, F π) =
-      singleObservableDiagramSeries ε β g τ i j * singleObservableDiagramSeries ε β g τ' k l := by
-    change (∑ π ∈ Finset.Iic observablePairPartition,
-      PowerSeries.C (externalPartitionSourceSign (E := 2) π) *
-        Finpartition.partitionProduct κ π) = _
-    rw [sum_signedConnectedRefinements_eq_partitionProduct_moments ε β g labels times
-      observablePairPartition
-      (externalPartitionSourceSign_eq_one_of_separated (E := 2) observablePairPartition
-        (by decide) (by decide)) (fun _ _ _ => hβ)]
+  have hsplit :
+      Finpartition.partitionProduct (externalSubsetMomentSeries (E := 2) ε β g labels times)
+        observablePairPartition =
+      connectedSourceDysonSeries (K := 1) ε β g
+        (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ) *
+      connectedSourceDysonSeries (K := 1) ε β g
+        (fun e => if e = 0 then .creation k else .annihilation l) (fun _ => τ') := by
     change (∏ B ∈ ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4))),
       externalSubsetMomentSeries (E := 2) ε β g labels times B) = _
     rw [Finset.prod_insert (by decide :
@@ -419,28 +404,22 @@ theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_conn
     simp only [Finset.prod_singleton, labels, times]
     rw [observableSubsetMoment_pair ε β g _ _ 0 1 (by decide),
       observableSubsetMoment_pair ε β g _ _ 2 3 (by decide)]
-    simp only [singleObservableDiagramSeries]
     congr 1 <;> congr 1 <;> funext e <;> fin_cases e <;> rfl
-  have hfilter : (Finset.univ.filter (fun π => π ≤ observablePairPartition)) =
-      Finset.Iic observablePairPartition := by
-    ext π
-    simp
-  have hdecomp := Finset.sum_filter_add_sum_filter_not Finset.univ
-    (fun π => π ≤ observablePairPartition) F
-  rw [hfilter, hsplit] at hdecomp
-  have hconn (π : Finpartition (Finset.univ : Finset (Fin 4))) :
-      π.IsConnectedOver observablePairPartition ↔ ¬π ≤ observablePairPartition :=
-    π.isConnectedOver_iff_not_le_of_parts_pair rfl observablePairPartition_ne_top
-  simp only [hconn]
-  rw [← Finset.sum_filter, ← hdecomp]
-  ring
+  have h := externalSubsetMomentSeries_sub_partitionProduct_eq_sum_connectedOver
+    (E := 2) ε β g labels times observablePairPartition (A := {0, 1}) (B := {2, 3}) rfl
+    observablePairPartition_ne_top
+    (externalPartitionSourceSign_eq_one_of_separated (E := 2) observablePairPartition
+      (by decide) (by decide)) hβ
+  rw [hm, hsplit] at h
+  exact h
 
 /-- Observable-kernel-weighted single-observable normalized diagram moment. -/
 noncomputable def normalizedSingleObservableDysonSeries
     (ε : Mode → ℝ) (β μ τ : ℝ) (g : Common.NumberConservingVertexLabel Mode r → ℂ)
     (j : Mode → Mode → ℂ) : PowerSeries ℂ :=
   ∑ i : Mode, ∑ k : Mode, PowerSeries.C (j i k) *
-    singleObservableDiagramSeries (fun m => ε m - μ) β g τ i k
+    connectedSourceDysonSeries (K := 1) (fun m => ε m - μ) β g
+      (fun e => if e = 0 then .creation i else .annihilation k) (fun _ => τ)
 
 /-- The single-observable diagram moment is also the normalized weighted
 physical vertex Dyson series for the creation-annihilation pair. -/
@@ -455,7 +434,7 @@ theorem normalizedSingleObservableDysonSeries_eq_normalizedVertexSeries
           (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)))⁻¹ =
       normalizedSingleObservableDysonSeries ε β μ τ g j := by
   rw [Common.mul_inv_normalizedDysonTraceSeries_eq_iff]
-  simp only [normalizedSingleObservableDysonSeries, Finset.sum_mul, singleObservableDiagramSeries]
+  simp only [normalizedSingleObservableDysonSeries, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro i _
   apply Finset.sum_congr rfl

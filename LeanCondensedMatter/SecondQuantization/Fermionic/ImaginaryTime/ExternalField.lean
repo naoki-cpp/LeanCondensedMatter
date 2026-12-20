@@ -191,20 +191,6 @@ theorem symmetricTimeOrderedProduct_occupationDgamma_eq_four_fields
   simp_rw [LinearMap.map_sum₂, LinearMap.map_smul₂, map_sum,
     map_smul, Finset.smul_sum, smul_smul]
 
-/-- Any complex-linear expectation of an observable insertion is the finite weighted sum of
-two elementary fermionic fields. -/
-theorem expectation_imaginaryTimeEvolve_occupationDgamma_eq_sum
-    (ε : Mode → ℝ) (τ : ℝ)
-    (expectation : (OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) →ₗ[ℂ] ℂ)
-    (kernel : Mode → Mode → ℂ) :
-    expectation
-        (imaginaryTimeEvolve ε τ (occupationDgamma kernel)) =
-      ∑ i : Mode, ∑ j : Mode,
-        kernel i j *
-          expectation
-            ((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j))) := by
-  simp only [imaginaryTimeEvolve_occupationDgamma_eq_sum, map_sum, map_smul, smul_eq_mul]
-
 /-- The connected two-observable subtraction is a four-field sum with only the
 **disconnected observable-vertex product** removed. Wick contractions joining the
 composite observable vertices survive even if four elementary field legs are not
@@ -225,10 +211,9 @@ theorem connectedCorrelation_occupationDgamma_eq_four_fields
               expectation
                 ((externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)))) := by
   unfold connectedCorrelation
-  rw [imaginaryTimeEvolve_occupationDgamma_mul_eq_four_fields,
-    expectation_imaginaryTimeEvolve_occupationDgamma_eq_sum,
-    expectation_imaginaryTimeEvolve_occupationDgamma_eq_sum]
-  simp only [map_sum, map_smul, smul_eq_mul, mul_sub, Finset.sum_sub_distrib]
+  rw [imaginaryTimeEvolve_occupationDgamma_mul_eq_four_fields]
+  simp only [imaginaryTimeEvolve_occupationDgamma_eq_sum, map_sum, map_smul, smul_eq_mul,
+    mul_sub, Finset.sum_sub_distrib]
   congr 1
   simp_rw [Finset.sum_mul]
   simp_rw [Finset.mul_sum]

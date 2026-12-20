@@ -57,7 +57,8 @@ theorem finiteGibbsExpectation_occupationDgamma
       (occupationDgamma kernel) =
       ∑ i, kernel i i * (Common.thermalOccupation .fermion (fun j => ε j - μ) β i : ℂ) := by
   rw [← imaginaryTimeEvolve_zero ε (occupationDgamma kernel),
-    expectation_imaginaryTimeEvolve_occupationDgamma_eq_sum]
+    imaginaryTimeEvolve_occupationDgamma_eq_sum]
+  simp only [map_sum, map_smul, smul_eq_mul]
   have h (i j : Mode) :
       Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β
         (externalFieldOperator ε 0 (.creation i) * externalFieldOperator ε 0 (.annihilation j)) =
