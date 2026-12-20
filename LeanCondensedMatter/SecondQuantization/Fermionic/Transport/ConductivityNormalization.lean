@@ -216,6 +216,58 @@ theorem finiteTimeCrystalConductivity_pointGroup
   exact finiteTimeGeometricConductivity_linearMixing volume system geometry direction
     K q β ω η T hT hHamiltonian p L (e 0) hposition hK R hDirection
 
+/-- A proper planar rotation of the actual sample forces rotational isotropy
+of its normalized finite-time Gibbs Kubo tensor if the squared linear action
+is not the identity. No angle, coordinate matrix or conductivity covariance
+is assumed: the symmetry lift must preserve the complex hopping amplitudes.
+This covers three-, four- and sixfold rotations but not a half-turn alone.
+The antisymmetric Hall component may remain nonzero. -/
+theorem finiteTimeCrystalConductivity_isPlanarIsotropic_of_rotation
+    {V Species : Type*}
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    (X : LeanCondensedMatter.Crystal.AtomicConfiguration V Species)
+    [LinearOrder X.Site] [Fintype X.Site]
+    (g : X.pointGroup (V := V)) (b : OrthonormalBasis (Fin 2) ℝ V)
+    (volume : PositiveVolume)
+    (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation X.Site)))
+    (K : (X.Site →₀ ℂ) →ₗ[ℂ] (X.Site →₀ ℂ)) (q β ω η T : ℝ) (hT : 0 ≤ T)
+    (hHamiltonian : system.hamiltonian.1 = boundedOneBodyOperator K)
+    (hRotation : LinearMap.det (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap = 1)
+    (hOrder : ((g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap) ^ 2 ≠ 1)
+    (hLift : ∃ s : X.symmetryGroup,
+      X.symmetryLinearPartHom (V := V) s = (g : V ≃ₗᵢ[ℝ] V) ∧
+      ∀ x y : X.Site, K.amplitude (s • x) (s • y) = K.amplitude x y) :
+    (finiteTimeGeometricConductivity volume system Subtype.val b.toBasis.coord
+      K q β ω η T).IsPlanarIsotropic := by
+  let L := (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap
+  let R := LinearMap.toMatrix b.toBasis b.toBasis L
+  let σ := finiteTimeGeometricConductivity volume system Subtype.val b.toBasis.coord
+    K q β ω η T
+  have horth : R * R.transpose = 1 :=
+    (Matrix.mem_orthogonalGroup_iff _ _).mp
+      (LinearIsometryEquiv.toMatrix_mem_unitaryGroup (g : V ≃ₗᵢ[ℝ] V) b b)
+  have hdet : R.det = 1 :=
+    (LinearMap.det_toMatrix b.toBasis L).trans hRotation
+  have hsq : R ^ 2 ≠ 1 := by
+    intro h
+    apply hOrder
+    apply (LinearMap.toMatrix b.toBasis b.toBasis).injective
+    rw [← LinearMap.toMatrix_pow, LinearMap.toMatrix_one]
+    exact h
+  apply (ConductivityTensor.properOrthogonalInvariant_iff_isPlanarIsotropic
+    _ R horth hdet hsq).mp
+  intro i j
+  change (∑ k, ∑ l, ((R i k : ℂ) * (R j l : ℂ)) * σ.component k l) =
+    σ.component i j
+  have hR (a k : Fin 2) :
+      R a k = b.toBasis.coord a ((g : V ≃ₗᵢ[ℝ] V) (b k)) := by
+    change R a k = b.toBasis.coord a (L (b k))
+    rw [Module.Basis.coord_apply]
+    exact LinearMap.toMatrix_apply b.toBasis b.toBasis L a k
+  simpa only [hR] using
+    finiteTimeCrystalConductivity_pointGroup X g b volume system K q β ω η T
+      hT hHamiltonian hLift i j
+
 /-- An orientation-reversing symmetry of the actual planar sample that
 preserves its complex hopping amplitudes forces the antisymmetric part of
 the physically normalized finite-time Gibbs charge conductivity to vanish.

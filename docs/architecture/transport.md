@@ -285,12 +285,14 @@ The finite-dimensional Gibbs covariance theorem
 from Hamiltonian invariance under a unitary conjugation, and derives finite-time
 integrability for nonnegative observation time. Its lattice specialization
 `finiteTimeCrystalConductivity_pointGroup` supplies the microscopic operator
-covariance from a hopping-preserving configuration symmetry. For a planar rotation
-with nonzero sine, `ConductivityTensor.planarRotationInvariant_iff_isPlanarIsotropic`
-identifies that constraint with equal longitudinal and opposite off-diagonal
-components. This covers three-, four- and sixfold rotations. A half-turn alone
-imposes no constraint. A hopping-preserving unitary reflection in the plane
-forces the finite-time Hall component to vanish, including the mixed contact.
+covariance from a hopping-preserving configuration symmetry.
+`finiteTimeCrystalConductivity_isPlanarIsotropic_of_rotation` derives equal
+longitudinal and opposite off-diagonal components from a determinant-one
+linear action whose square is not the identity, in any orthonormal frame.
+This covers three-, four- and sixfold rotations without choosing coordinates
+for the rotation. A half-turn alone imposes no constraint, and a proper
+rotation permits a Hall term. A hopping-preserving unitary reflection in
+the plane forces the finite-time Hall component to vanish, including the mixed contact.
 
 At fixed external controls, [Seemann et al., Eqs. (37)–(40)](https://arxiv.org/pdf/1507.04947#page=6)
 give the same polar action on both charge-current slots, with a slot exchange
