@@ -803,6 +803,15 @@
       "externalImportCount": 5
     },
     {
+      "name": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Product",
+      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Cumulant/Product.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
+        "LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening"
+      ],
+      "externalImportCount": 1
+    },
+    {
       "name": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Replica",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Cumulant/Replica.lean",
       "imports": [
@@ -3460,7 +3469,7 @@
         "LeanCondensedMatter.Transport.Topology",
         "LeanCondensedMatter.Transport.Topology.TimeReversal"
       ],
-      "externalImportCount": 14
+      "externalImportCount": 16
     },
     {
       "name": "LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands",
@@ -6149,6 +6158,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservable.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Product",
         "LeanCondensedMatter.Math.Combinatorics.Order.StableEvents",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder",
