@@ -708,6 +708,7 @@
     "Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra"
   ],
   "docs/roadmaps/model-transport.md#band-benchmarks": [
+    "scalarDispersion_can_destroy_indirectGap",
     "isFermiGapped_iff",
     "QWZ.gappedBlochSystem",
     "isLeast_energySq",
