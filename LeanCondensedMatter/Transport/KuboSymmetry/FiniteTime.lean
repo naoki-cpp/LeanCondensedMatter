@@ -174,14 +174,11 @@ theorem finiteTimeGibbsConductivity_linearMixing
   have hρ : W.conjStarAlgEquiv ρ.op = ρ.op :=
     QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed system.hamiltonian β W.conjStarAlgEquiv
       W.toContinuousLinearEquiv.conjContinuousAlgEquiv.continuous hH
-  have hω (A : H →L[ℂ] H) :
-      ρ.toNormalizedFunctional (W.conjStarAlgEquiv A) = ρ.toNormalizedFunctional A := by
-    simpa only [QuantumTheory.DensityOperator.toNormalizedFunctional_apply] using
-      ρ.expectation_conjStarAlgEquiv_of_fixed W hρ A
   exact finiteTimeVectorPotentialConductivityTensor_linearMixing
     (freePropagatorGroup system) W.conjStarAlgEquiv measured source variation R S
     (freePropagatorGroup_fixed_of_hamiltonian_fixed system W.conjStarAlgEquiv hH)
-    volume system.hbar ω η T ρ.toNormalizedFunctional hω hMeasured hSource hVariation
+    volume system.hbar ω η T ρ.toNormalizedFunctional
+    (ρ.expectation_conjStarAlgEquiv_of_fixed W hρ) hMeasured hSource hVariation
     (fun k l => intervalIntegrable_finiteTimeRetardedIntegrand
       system ρ.toNormalizedFunctional (measured k) (source l) ω η T hT) i j
 
