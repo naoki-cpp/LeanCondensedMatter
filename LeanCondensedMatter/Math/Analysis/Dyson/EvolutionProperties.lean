@@ -70,7 +70,8 @@ For a self-adjoint interaction `V(t)` and a skew-adjoint scalar coupling `c`, th
 evolution is unitary on every compact nonnegative interval where the continuity and boundedness
 hypotheses hold.
 
-The proof uses the Volterra equation and the existing vector-valued Grönwall uniqueness argument.
+The Volterra equation gives the left-unitary identity. Norm continuity then prevents the
+idempotent right defect from leaving zero.
 -/
 
 namespace Dyson
@@ -82,8 +83,8 @@ noncomputable section
 variable {A : Type*} [CStarAlgebra A]
 
 /-- Dyson evolution is unitary when the interaction is self-adjoint on the
-time interval and the scalar coupling is skew-adjoint. The two products
-require separate arguments in a general C⋆-algebra. -/
+time interval and the scalar coupling is skew-adjoint. The left-unitary identity
+alone does not imply the right one in a general C⋆-algebra. -/
 theorem evolution_mem_unitary_of_isSelfAdjoint
     {V : ℝ → A} {β M t : ℝ}
     (hV : ∀ s ∈ Icc (0 : ℝ) β, IsSelfAdjoint (V s))
@@ -101,8 +102,8 @@ theorem evolution_mem_unitary_of_isSelfAdjoint
       HasDerivWithinAt (fun x => star (U x)) (lam • (star (U s) * V s)) (Ici s) s := by
     simpa [hlam, (hV s (Ico_subset_Icc_self hs)).star_eq, star_smul, star_mul]
       using (hUd s hs).star
-  constructor
-  · let q := fun s => star (U s) * U s - 1
+  have hleft (s : ℝ) (hs : s ∈ Icc (0 : ℝ) β) : star (U s) * U s = 1 := by
+    let q := fun s => star (U s) * U s - 1
     have hqderiv : ∀ s ∈ Ico (0 : ℝ) β, HasDerivWithinAt q 0 (Ici s) s := by
       intro s hs
       simpa [q, mul_assoc] using ((hUstar s hs).mul (hUd s hs)).sub_const (1 : A)
@@ -110,42 +111,30 @@ theorem evolution_mem_unitary_of_isSelfAdjoint
       (f := q) (f' := fun _ => (0 : A)) (K := 0) (a := (0 : ℝ)) (b := β)
       ((hUcont.star.mul hUcont).sub continuousOn_const) hqderiv
       (by simp [q, U, evolution_zero]) (by simp)
-    simpa [q, U, sub_eq_zero] using hqzero t ht
-  let q := fun s => U s * star (U s) - 1
-  let q' := fun s => lam • (q s * V s - V s * q s)
-  have hqcont : ContinuousOn q (Icc (0 : ℝ) β) :=
-    (hUcont.mul hUcont.star).sub continuousOn_const
-  have hqderiv : ∀ s ∈ Ico (0 : ℝ) β,
-      HasDerivWithinAt q (q' s) (Ici s) s := by
-    intro s hs
-    have hcomm :
-        -(lam • (V s * U s)) * star (U s) +
-            U s * (lam • (star (U s) * V s)) = q' s := by
-      simp only [q', q]
-      noncomm_ring
-      module
-    rw [← hcomm]
-    exact ((hUd s hs).mul (hUstar s hs)).sub_const (1 : A)
-  have hq0 : q 0 = 0 := by simp [q, U, evolution_zero]
-  have hqbound : ∀ s ∈ Ico (0 : ℝ) β,
-      ‖q' s‖ ≤ (2 * ‖lam‖ * M) * ‖q s‖ := by
-    intro s hs
-    have hVs := h.interaction_norm_le s (Ico_subset_Icc_self hs)
-    rw [show q' s = lam • (q s * V s - V s * q s) by rfl, norm_smul]
-    calc
-      ‖lam‖ * ‖q s * V s - V s * q s‖ ≤
-          ‖lam‖ * (‖q s * V s‖ + ‖V s * q s‖) := by
-        gcongr
-        exact norm_sub_le _ _
-      _ ≤ ‖lam‖ * (‖q s‖ * M + M * ‖q s‖) := by
-        gcongr
-        · exact (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left hVs (norm_nonneg _))
-        · exact (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right hVs (norm_nonneg _))
-      _ = (2 * ‖lam‖ * M) * ‖q s‖ := by ring
-  have hqzero := eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right
-    (f := q) (f' := q') (K := 2 * ‖lam‖ * M)
-    (a := (0 : ℝ)) (b := β) hqcont hqderiv hq0 hqbound
-  simpa [q, U, sub_eq_zero] using hqzero t ht
+    simpa [q, sub_eq_zero] using hqzero s hs
+  refine ⟨hleft t ht, ?_⟩
+  let d := fun s => 1 - U s * star (U s)
+  have hd (s : ℝ) (hs : s ∈ Icc (0 : ℝ) β) : IsIdempotentElem (d s) := by
+    have hp : IsIdempotentElem (U s * star (U s)) := by
+      change (U s * star (U s)) * (U s * star (U s)) = U s * star (U s)
+      rw [← mul_assoc, mul_assoc (U s) (star (U s)) (U s), hleft s hs, mul_one]
+    exact hp.one_sub
+  have hd0 : d 0 = 0 := by simp [d, U, evolution_zero]
+  have hg (s : ℝ) (hs : s ∈ Icc (0 : ℝ) β) (hne : d s ≠ 0) : 1 ≤ ‖d s‖ := by
+    have hmul := norm_mul_le (d s) (d s)
+    rw [show d s * d s = d s from hd s hs] at hmul
+    exact le_of_mul_le_mul_left (by simpa only [mul_one] using hmul) (norm_pos_iff.mpr hne)
+  have hcont : ContinuousOn (fun s => ‖d s‖) (Icc (0 : ℝ) β) :=
+    (continuousOn_const.sub (hUcont.mul hUcont.star)).norm
+  suffices hzero : d t = 0 by exact (sub_eq_zero.mp hzero).symm
+  by_contra hne
+  obtain ⟨s, hs, heq⟩ := isPreconnected_Icc.intermediate_value
+    (left_mem_Icc.mpr (ht.1.trans ht.2)) ht hcont
+    (show (1 / 2 : ℝ) ∈ Icc ‖d 0‖ ‖d t‖ from
+      ⟨by simp [hd0], (by norm_num : (1 / 2 : ℝ) ≤ 1).trans (hg t ht hne)⟩)
+  change ‖d s‖ = 1 / 2 at heq
+  have hsne : d s ≠ 0 := fun hz => by norm_num [hz] at heq
+  exact (by norm_num : ¬ (1 : ℝ) ≤ 1 / 2) (heq ▸ hg s hs hsne)
 
 end
 end Dyson
