@@ -525,7 +525,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppProduct",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/InfiniteSum/FinsuppProduct.lean",
       "imports": [],
-      "externalImportCount": 4
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace",
@@ -1129,19 +1129,11 @@
       "externalImportCount": 4
     },
     {
-      "name": "LeanCondensedMatter.Math.Combinatorics.SetPartition.Mobius",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/SetPartition/Mobius.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.IncidenceAlgebra.Mobius",
-        "LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening"
-      ],
-      "externalImportCount": 1
-    },
-    {
       "name": "LeanCondensedMatter.Math.Combinatorics.SetPartition.MobiusFormula",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/SetPartition/MobiusFormula.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.SetPartition.Mobius",
+        "LeanCondensedMatter.Math.Combinatorics.IncidenceAlgebra.Mobius",
+        "LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Stirling",
         "LeanCondensedMatter.Math.Combinatorics.StirlingPolynomial"
@@ -1186,7 +1178,6 @@
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.DistinguishedBlock",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-        "LeanCondensedMatter.Math.Combinatorics.SetPartition.Mobius",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.MobiusFormula",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Refinement",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing",
@@ -3536,7 +3527,6 @@
       "name": "LeanCondensedMatter.Models.RashbaExchange.Bastin.Pole",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Bastin/Pole.lean",
       "imports": [
-        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands",
         "LeanCondensedMatter.Models.RashbaExchange.Bastin.Berry",
         "LeanCondensedMatter.Models.RashbaExchange.Bastin.ResponseBridge",
@@ -3719,7 +3709,7 @@
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
         "LeanCondensedMatter.Transport.Disorder.TMatrix"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Models.RashbaExchange.VelocityPositionObstruction",
@@ -6807,15 +6797,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.FiniteToys",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/FiniteToys.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded",
-        "LeanCondensedMatter.Transport.Streda.TraceSpectral"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/GappedTwoSiteDimer.lean",
       "imports": [
@@ -6828,8 +6809,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoLevelExplicit",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoLevelExplicit.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.FiniteToys",
-        "LeanCondensedMatter.Transport.Resolvent.Spectral"
+        "LeanCondensedMatter.Transport.Resolvent.Spectral",
+        "LeanCondensedMatter.Transport.Streda.TraceSpectral"
       ],
       "externalImportCount": 0
     },
@@ -6838,8 +6819,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteDimer.lean",
       "imports": [
         "LeanCondensedMatter.QuantumTheory.Dynamics.Free",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoLevelExplicit"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact"
       ],
       "externalImportCount": 0
     },
@@ -6876,7 +6856,6 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.FiniteToys",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoLevelExplicit",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimer",
