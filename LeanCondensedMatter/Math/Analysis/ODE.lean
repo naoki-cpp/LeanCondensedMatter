@@ -250,6 +250,56 @@ end Laplace
 
 end NormedSpace
 
+namespace Real
+
+/-- A stable scalar mode with forcing bounded by `C` has a decaying initial
+layer and an error bounded by `C / d`. Only forward-time bounds and a
+positive damping rate are needed. -/
+theorem abs_le_exp_decay_add_of_hasDerivAt
+    (y f : ℝ → ℝ) {d C t : ℝ} (hd : 0 < d) (ht : 0 ≤ t)
+    (hy : ∀ s, 0 ≤ s → HasDerivAt y (-d * y s + f s) s)
+    (hf : ∀ s, 0 ≤ s → |f s| ≤ C) :
+    |y t| ≤ exp (-(d * t)) * |y 0| + (C / d) * (1 - exp (-(d * t))) := by
+  have upper (u g : ℝ → ℝ)
+      (hu : ∀ s, 0 ≤ s → HasDerivAt u (-d * u s + g s) s)
+      (hg : ∀ s, 0 ≤ s → g s ≤ C) :
+      u t ≤ exp (-(d * t)) * u 0 + (C / d) * (1 - exp (-(d * t))) := by
+    let G (s : ℝ) := exp (d * s) * (u s - C / d)
+    have hG (s : ℝ) (hs : 0 ≤ s) :
+        HasDerivAt G (exp (d * s) * (g s - C)) s := by
+      have h := (((hasDerivAt_id s).const_mul d).exp).mul ((hu s hs).sub_const (C / d))
+      apply h.congr_deriv
+      simp only [id_eq, mul_one]
+      field_simp
+      ring
+    have hanti : AntitoneOn G (Set.Ici 0) := by
+      apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici (0 : ℝ))
+        (f' := fun s => exp (d * s) * (g s - C))
+      · intro s hs
+        exact (hG s hs).continuousAt.continuousWithinAt
+      · intro s hs
+        exact (hG s (interior_subset hs)).hasDerivWithinAt
+      · intro s hs
+        exact mul_nonpos_of_nonneg_of_nonpos (exp_nonneg _) (sub_nonpos.mpr (hg s (interior_subset hs)))
+    have h : exp (d * t) * (u t - C / d) ≤ u 0 - C / d := by
+      simpa only [G, mul_zero, exp_zero, one_mul] using
+        hanti (Set.self_mem_Ici (a := (0 : ℝ))) (show t ∈ Set.Ici 0 from ht) ht
+    have hh := mul_le_mul_of_nonneg_left h (exp_nonneg (-(d * t)))
+    rw [← mul_assoc, ← exp_add, neg_add_cancel, exp_zero, one_mul] at hh
+    nlinarith only [hh]
+  have hpos := upper y f hy (fun s hs => (le_abs_self _).trans (hf s hs))
+  have hneg := upper (fun s => -y s) (fun s => -f s)
+    (fun s hs => ((hy s hs).neg).congr_deriv (by ring))
+    (fun s hs => (neg_le_abs _).trans (hf s hs))
+  rw [abs_le]
+  constructor
+  · have h := mul_le_mul_of_nonneg_left (neg_le_abs (y 0)) (exp_nonneg (-(d * t)))
+    linarith only [hneg, h]
+  · have h := mul_le_mul_of_nonneg_left (le_abs_self (y 0)) (exp_nonneg (-(d * t)))
+    linarith only [hpos, h]
+
+end Real
+
 namespace RadialODE
 
 /-- For the two-component radial first-order system, the corrected energy

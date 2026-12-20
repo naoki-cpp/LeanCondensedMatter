@@ -80,6 +80,21 @@ records the reciprocal ratio printed in supplemental Eqs. (18), (36) and
   `a,c ≥ 0`, `a+c > 0`, the formulas `I₁ = a + c/3`, `I₂ = a + c/5`
   give `3/5 ≤ γₒ ≤ 1`; this is not a bound for arbitrary zonal profiles.
 
+**Controlled two-mode benchmark.** For an integrable nonnegative zonal density
+nonzero on a set of positive angular measure, use `d = I₂ > 0` from the
+continuous loss-rate theorem and let `A = orbitalRate(axis,ℏ,1,c₁,c₂,k) > 0`.
+The [explicit two-mode dynamics](../../LeanCondensedMatter/Models/OrbitalRelaxation/DynamicClosure.lean)
+assume `P′ = −A Q` and `Q′ = P − d Q`. The supplied ODE is not a microscopic
+derivation from Sohn et al., Eq. (3). Since `P² + A Q²` is nonincreasing,
+`M = √(A (P(0)² + A Q(0)²))` bounds `|P′|`. The quadrupole
+error `Q − P/d` has the decaying initial mismatch and a forced term
+bounded by `(M/d²)(1 − exp(−dt))`. With `Q(0)=P(0)/d`, the polarization
+error against `P(0)exp(−(A/d)t)` is at most
+`(M/d)(1 − exp(−(A/d)t))` for all `t ≥ 0`.
+The two rates `d` and `A/d` are distinct; the bound controls the reduction
+when the quadrupole decays rapidly relative to the polarization.
+This does not justify extrapolating to `d → 0` or setting `k = k_F`.
+
 ## Multipolar disorder-dependent target
 
 For the assumed spherical model without spin-orbit or phonon scattering,
@@ -239,8 +254,8 @@ Cubic symmetry alone fixes neither that form nor its coefficients.
 ## Open kinetic work
 
 1. Identify the frame chart with normalized geometric sphere measure and
-   establish frame independence for general observables. Derive the closure
-   from a specified kinetic equation and bound the fast-mode elimination error.
+   establish frame independence for general observables. Justify reduction
+   from a microscopic kinetic equation to the specified two-mode system.
    At fixed positive `γₒ` and fixed nonzero matrix coefficient, test
    `1/Γₒ ∝ 1/τₘ` only within that regime. Check state positivity, Fermi-surface
    weighting and finite temperature separately.
