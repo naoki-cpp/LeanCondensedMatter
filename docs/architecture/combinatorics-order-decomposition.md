@@ -188,9 +188,9 @@ only these reductions, not the sum itself, require an involutive exchange weight
 
 ## List deletion and indexed sums
 
-`FiniteIndex.EraseIdxOfFn` identifies erasing one entry of `List.ofFn` with restricting the
-index function along `Fin.succAbove`. The common first-pair recurrence uses this law after
-transporting its sum along the length equality with `Equiv.sum_comp`. Common finite Gibbs,
+`FiniteIndex.DeletedPositions` identifies erasing one entry of `List.ofFn` with restriction
+along `Fin.succAbove`. Its `List.sum_eraseIdx_ofFn` reindexes the sum over these deletions,
+which the common first-pair recurrence uses without reconstructing the length cast. Common finite Gibbs,
 Bosonic free Gibbs, and completed Fermionic Gibbs pairing recursions use that recurrence;
 summability, KMS rotation, and trace hypotheses remain with their respective thermal realizations.
 

@@ -1,7 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPairRecursion
-import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.EraseIdxOfFn
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.DeletedPositions
 
 set_option linter.style.header false
 
@@ -48,10 +48,9 @@ theorem indexedPeel_sum_eq_firstPair {Operator : Type*}
         expectation ((List.ofFn tail).eraseIdx j) =
       ∑ j : Fin (m + 1), ζ ^ (j : ℕ) * pair (tail j) *
         expectation (List.ofFn fun i : Fin m => tail (j.succAbove i)) := by
-  rw [Finset.mul_sum, ← Equiv.sum_comp (finCongr (List.length_ofFn (f := tail)).symm)]
-  apply Finset.sum_congr rfl
-  intro j _
-  simp only [finCongr_apply, Fin.val_cast, List.getElem_ofFn, List.eraseIdx_ofFn_eq_ofFn_succAbove]
+  rw [Finset.mul_sum, List.sum_eraseIdx_ofFn tail
+    (fun j D rest => ratio * ((ζ ^ j * exchange D) * expectation rest))]
+  refine Finset.sum_congr rfl fun j _ => ?_
   rw [← hpair j, ← mul_assoc, mul_left_comm ratio]
 
 /-- The minimal normalized expectation/first-pair recurrence contract used by the Bloch–de
