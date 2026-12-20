@@ -168,6 +168,13 @@ times. A Hilbert eigenbasis is not assumed. The pinned Mathlib has bounded
 continuous functional calculus but no general calculus for `LinearPMap`;
 this construction only needs the bounded one and does not invoke Stone
 evolution, a spectral measure for `H`, or an unbounded exponential series.
+`LinearPMap.heatOperator_eq_cfc_lowerResolvent` allows any anchor strictly
+below a certified lower bound. For `b ≤ a` the first resolvent identity sends
+`r ↦ r / (1 + (a − b)r)` (Teschl, §2.4, Eq. (2.81)); this preserves
+`a + 1/r` in the energy coordinate and sends zero to zero. In particular
+`heatOperator_eq_of_formLowerBound` shows that the chosen lower bound does not
+change the heat operator.
+
 When a bounded operator `B` agrees with `H` on its domain,
 `LinearPMap.heatOperator_eq_cfc_of_boundedRealization` identifies the result
 with the bounded calculus `cfc (E ↦ exp(−β E)) B`, the definition of
@@ -217,10 +224,9 @@ L-series API fixes natural indices and does not supply this arbitrary-family cri
 
 **Open work.**
 
-- **Functional calculus.** Prove independence of the lower shift, agreement
-  with the bounded exponential, and strong continuity at time zero. The
-  positive-time law does not by itself give these properties or a general
-  calculus for bounded continuous functions without a limit at infinity.
+- **Functional calculus.** Prove strong continuity at time zero. Anchor
+  independence and the bounded overlap do not give a general calculus
+  for bounded continuous functions without a limit at infinity.
 - **Variational principle.** At `β > 0`, specify finite energy via the quadratic
   form of `H − m I`. Prove the free-energy bound for noncommuting density
   operators and characterize equality when the Gibbs state is admissible.
