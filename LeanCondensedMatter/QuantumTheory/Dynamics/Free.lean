@@ -152,20 +152,21 @@ theorem continuous_heisenbergEvolution (A : H →L[ℂ] H) :
   simp_rw [heisenbergEvolution_freePropagatorGroup_apply]
   exact (hneg.mul continuous_const).mul (continuous_freePropagator system)
 
-/-- Laplace transform of backward free Heisenberg evolution. The rate
-`η` is in inverse time units; positive rates give norm integrability. -/
+/-- Backward free Heisenberg orbit with inverse-time switching rate `η`. -/
+noncomputable def backwardHeisenbergLaplaceIntegrand
+    (η : ℝ) (A : H →L[ℂ] H) (τ : ℝ) : H →L[ℂ] H :=
+  Complex.exp (-(η : ℂ) * (τ : ℂ)) • heisenbergEvolution (freePropagatorGroup system) (-τ) A
+
+/-- The half-line Laplace transform of the backward orbit. Positive rates give norm integrability. -/
 noncomputable def backwardHeisenbergLaplaceTransform
     (η : ℝ) (A : H →L[ℂ] H) : H →L[ℂ] H :=
-  ∫ τ in Set.Ioi (0 : ℝ), Complex.exp (-(η : ℂ) * (τ : ℂ)) •
-    heisenbergEvolution (freePropagatorGroup system) (-τ) A
+  ∫ τ in Set.Ioi (0 : ℝ), backwardHeisenbergLaplaceIntegrand system η A τ
 
 /-- Unitary conjugation is uniformly bounded, so exponential damping at
 positive rate makes the backward orbit Bochner integrable. -/
 theorem integrableOn_backwardHeisenbergLaplaceIntegrand
     (η : ℝ) (hη : 0 < η) (A : H →L[ℂ] H) :
-    MeasureTheory.IntegrableOn
-      (fun τ : ℝ => Complex.exp (-(η : ℂ) * (τ : ℂ)) •
-        heisenbergEvolution (freePropagatorGroup system) (-τ) A)
+    MeasureTheory.IntegrableOn (backwardHeisenbergLaplaceIntegrand system η A)
       (Set.Ioi 0) MeasureTheory.volume := by
   let p : ℝ → ℂ := fun τ => Complex.exp (-(η : ℂ) * (τ : ℂ))
   have hp : MeasureTheory.IntegrableOn p (Set.Ioi 0) MeasureTheory.volume :=
@@ -173,12 +174,12 @@ theorem integrableOn_backwardHeisenbergLaplaceIntegrand
       (by simpa using neg_lt_zero.mpr hη) 0
   have hmajor : MeasureTheory.IntegrableOn (fun τ => ‖A‖ * ‖p τ‖)
       (Set.Ioi 0) MeasureTheory.volume := hp.norm.const_mul ‖A‖
-  have hc : Continuous (fun τ => p τ • heisenbergEvolution (freePropagatorGroup system) (-τ) A) :=
+  have hc : Continuous (backwardHeisenbergLaplaceIntegrand system η A) :=
     (show Continuous p by dsimp only [p]; fun_prop).smul
       ((continuous_heisenbergEvolution system A).comp continuous_neg)
   apply hmajor.mono' hc.aestronglyMeasurable
   exact Filter.Eventually.of_forall fun τ => by
-    rw [norm_smul, norm_heisenbergEvolution, mul_comm]
+    rw [backwardHeisenbergLaplaceIntegrand, norm_smul, norm_heisenbergEvolution, mul_comm]
 
 /-- Heisenberg evolution of an observable, bundled with the preserved self-adjointness proof. -/
 noncomputable def heisenbergObservable (A : Observable H) (t : ℝ) : Observable H :=

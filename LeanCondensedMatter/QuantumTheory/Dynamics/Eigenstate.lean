@@ -66,9 +66,7 @@ theorem inner_backwardHeisenbergLaplaceTransform_of_eigenvectors
         inner ℂ final (A initial) := by
   let z : ℂ := (η : ℂ) +
     Complex.I * (((energyFinal - energyInitial) / system.hbar : ℝ) : ℂ)
-  let f : ℝ → H →L[ℂ] H := fun τ =>
-    Complex.exp (-(η : ℂ) * (τ : ℂ)) •
-      heisenbergEvolution (freePropagatorGroup system) (-τ) A
+  let f := backwardHeisenbergLaplaceIntegrand system η A
   let L : (H →L[ℂ] H) →L[ℂ] ℂ :=
     (innerSL ℂ final).comp (ContinuousLinearMap.apply ℂ H initial)
   have hi : MeasureTheory.IntegrableOn f (Set.Ioi 0) MeasureTheory.volume :=
@@ -78,7 +76,7 @@ theorem inner_backwardHeisenbergLaplaceTransform_of_eigenvectors
   have hp (τ : ℝ) :
       L (f τ) = Complex.exp (-z * (τ : ℂ)) * inner ℂ final (A initial) := by
     change inner ℂ final ((f τ) initial) = _
-    simp only [f, smul_apply, inner_smul_right,
+    simp only [f, backwardHeisenbergLaplaceIntegrand, smul_apply, inner_smul_right,
       inner_heisenbergEvolution_of_eigenvectors system initial final
         energyInitial energyFinal hinitial hfinal A (-τ)]
     rw [← mul_assoc, ← Complex.exp_add]
