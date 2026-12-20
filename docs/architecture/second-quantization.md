@@ -482,8 +482,14 @@ the elementary partitions whose join with the observable grouping is top. This i
 [Leonov–Shiryaev selection criterion](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/Product.lean),
 not the stronger requirement of elementary connectedness. In the four-slot term it removes
 the within-observable pair product and keeps the two crossed pair products with their
-original Koszul signs. The general signed criterion assumes the corresponding refinement
-factorization; it does not by itself prove it for arbitrary grouped physical vertices.
+original Koszul signs. For any finite family of separated even source groups, the
+[normalized grouped source-subset cumulant](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/GroupedSourceMoments.lean)
+now discharges the signed refinement-factorization hypothesis: every coarsening has
+outer sign one even if its own blocks interleave. The elementary shuffle signs remain
+inside each coarse block. The two-bilinear Dyson response agrees with this ordinary
+grouped cumulant after kernel weighting. The general identity is for the normalized
+subset series and does not identify arbitrary nonlocal or unequal-time groupings
+with time-local composite operators.
 For finite modes and `0 ≤ τ′ ≤ τ ≤ β`,
 `BilinearObservableThermal` identifies the free constant term and proves convergence to the
 interacting correlation near zero coupling. The basis-coordinate insertion theorem accepts an

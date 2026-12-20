@@ -125,6 +125,69 @@ noncomputable def externalPartitionSourceSign
     {S : Finset (Fin (2 * E))} (π : Finpartition S) : ℂ :=
   externalPartitionOrderSign π (Fintype.equivFin π.parts)
 
+/-- Coarsenings of separated even source blocks have trivial outer Koszul
+sign, even when the coarse blocks themselves interleave. Inversions between
+two original blocks come in whole even-size batches. -/
+theorem externalPartitionSourceSign_eq_one_of_le_of_separated
+    {S : Finset (Fin (2 * E))} (ρ σ : Finpartition S) (hle : ρ ≤ σ)
+    (heven : ∀ A : ρ.parts, Even A.1.card)
+    (hsep : ∀ A B : ρ.parts, A ≠ B →
+      (∀ x ∈ A.1, ∀ y ∈ B.1, x < y) ∨
+      (∀ x ∈ A.1, ∀ y ∈ B.1, y < x)) :
+    externalPartitionSourceSign σ = 1 := by
+  classical
+  let fiber (C : σ.parts) := ρ.parts.filter fun A => A ⊆ C.val
+  have hfiber (C : σ.parts) {A : Finset (Fin (2 * E))} (hA : A ∈ fiber C) :
+      A ∈ ρ.parts ∧ A ⊆ C.val :=
+    Finset.mem_filter.mp hA
+  have hcover (C : σ.parts) : (fiber C).biUnion id = C.val := by
+    ext x
+    constructor
+    · intro h
+      obtain ⟨A, hA, hx⟩ := Finset.mem_biUnion.mp h
+      exact (hfiber C hA).2 hx
+    · intro hx
+      obtain ⟨A, hA, hxA⟩ := ρ.exists_mem (σ.le C.property hx)
+      obtain ⟨D, hD, hAD⟩ := hle hA
+      have hDC : D = C.val := σ.eq_of_mem_parts hD C.property (hAD hxA) hx
+      exact Finset.mem_biUnion.mpr ⟨A, Finset.mem_filter.mpr ⟨hA, hDC ▸ hAD⟩, hxA⟩
+  have hdis (C : σ.parts) : (fiber C : Set (Finset (Fin (2 * E)))).PairwiseDisjoint id :=
+    ρ.disjoint.subset (Finset.coe_subset.mpr (Finset.filter_subset _ _))
+  unfold externalPartitionSourceSign externalPartitionOrderSign
+  rw [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, neg_one_pow_eq_ite]
+  apply ite_eq_left
+  unfold Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount
+  apply Finset.even_sum
+  rintro ⟨C, D⟩ hCD
+  have hne : C ≠ D := (Finset.mem_offDiag.mp hCD).2.2
+  split
+  · rw [Finpartition.shuffleOfIncreasingOrder_blockInversionCount S σ C D hne,
+      ← hcover C, Finset.sum_biUnion (hdis C)]
+    apply Finset.even_sum
+    intro A hA
+    apply Finset.even_sum
+    intro x hx
+    rw [← hcover D, Finset.sum_biUnion (hdis D)]
+    apply Finset.even_sum
+    intro B hB
+    have hd : Disjoint A B := (σ.disjoint C.property D.property (Subtype.val_injective.ne hne)).mono
+      (hfiber C hA).2 (hfiber D hB).2
+    have hAB : A ≠ B := fun h => ρ.ne_bot (hfiber C hA).1
+      (disjoint_self.mp (by subst B; exact hd))
+    change x ∈ A at hx
+    change Even (∑ y ∈ B, if y < x then (1 : ℕ) else 0)
+    rcases hsep ⟨A, (hfiber C hA).1⟩ ⟨B, (hfiber D hB).1⟩
+      (fun h => hAB (congrArg Subtype.val h)) with hab | hba
+    · have hz : (∑ y ∈ B, if y < x then (1 : ℕ) else 0) = 0 :=
+        Finset.sum_eq_zero fun y hy => ite_eq_right (not_lt_of_ge (hab x hx y hy).le)
+      rw [hz]
+      decide
+    · have hc : (∑ y ∈ B, if y < x then (1 : ℕ) else 0) = ∑ _ ∈ B, 1 :=
+        Finset.sum_congr rfl fun y hy => ite_eq_left (hba x hx y hy)
+      rw [hc]
+      simpa using heven ⟨B, (hfiber D hB).1⟩
+  · decide
+
 /-- Regrouping pairwise order-separated even blocks has trivial fermionic sign.
 Even cardinalities alone would not suffice for interleaved blocks. -/
 theorem externalPartitionSourceSign_eq_one_of_separated
@@ -133,25 +196,8 @@ theorem externalPartitionSourceSign_eq_one_of_separated
     (hsep : ∀ B C : π.parts, B ≠ C →
       (∀ x ∈ B.1, ∀ y ∈ C.1, x < y) ∨
       (∀ x ∈ B.1, ∀ y ∈ C.1, y < x)) :
-    externalPartitionSourceSign π = 1 := by
-  classical
-  unfold externalPartitionSourceSign externalPartitionOrderSign
-  rw [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, neg_one_pow_eq_ite]
-  apply ite_eq_left
-  unfold Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount
-  apply Finset.even_sum
-  rintro ⟨B, C⟩ hBC
-  have hne : B ≠ C := (Finset.mem_offDiag.mp hBC).2.2
-  split
-  · rw [Finpartition.shuffleOfIncreasingOrder_blockInversionCount S π B C hne]
-    apply Finset.even_sum
-    intro x hx
-    rcases hsep B C hne with h | h
-    · rw [Finset.sum_eq_zero (fun y hy => ite_eq_right (not_lt_of_ge (h x hx y hy).le))]
-      decide
-    · rw [Finset.sum_congr rfl (fun y hy => ite_eq_left (h x hx y hy))]
-      simpa using heven C
-  · decide
+    externalPartitionSourceSign π = 1 :=
+  externalPartitionSourceSign_eq_one_of_le_of_separated π π le_rfl heven hsep
 
 /-- Grouping an external set into a single source block has trivial
 fermionic shuffle sign. This is the diagonal normalization needed for the
