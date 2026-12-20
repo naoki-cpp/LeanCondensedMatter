@@ -1087,6 +1087,14 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** For a partition with k blocks the Möbius coefficient to the top is (−1)^(k−1)(k−1)!, yielding the ordinary joint-cumulant formula.
   - **Scope and assumptions:** Restricted partition families can have different incidence-algebra inverses.
 
+- **V. P. Leonov and A. N. Shiryaev.** [On a Method of Calculation of Semi-Invariants](https://doi.org/10.1137/1104031). *Theory of Probability and Its Applications* **4** (1959), 319–329.
+  - **Basis and significance:** The original product-cumulant formula keeps elementary partitions that connect the grouped variables.
+  - **Scope and assumptions:** The classical product rule does not determine imaginary-time fermionic signs or justify interchanging composite operators.
+
+- **Benoît Collins, James A. Mingo, Piotr Śniady and Roland Speicher.** [Second Order Freeness and Fluctuations of Random Matrices: III. Higher Order Freeness and Free Cumulants](https://arxiv.org/abs/math/0606431).
+  - **Basis and significance:** [Section 3.4, Eqs. (9)–(11), pp. 16–18](https://arxiv.org/pdf/math/0606431#page=17), gives the classical join-to-top criterion and its two-product example. The example distinguishes the fourth elementary cumulant from the two crossed pair products.
+  - **Scope and assumptions:** The example has classical, unsigned coefficients; the fermionic two-observable endpoint retains the repository's Koszul signs.
+
 - **Arizmendi, Hasebe, Lehner and Vargas.** [Relations between cumulants in noncommutative probability](https://doi.org/10.1016/j.aim.2015.03.029).
   - **Basis and significance:** [Theorem 2.5, (2.3), (2.10) and item (1) after (2.12)](https://arxiv.org/pdf/1408.2977#page=6) relate classical cumulants over all set partitions to the logarithm of the normalized exponential generating function.
   - **Scope and assumptions:** This is not the free-cumulant transform. Connected weights must separately reproduce the moments on every finite label set.

@@ -477,7 +477,14 @@ The charged-field phase shift cancels in the neutral bubble; the separate fermio
 Fourier representation, metallic RA-only approximation, and interacting response are
 not established by this finite identity.
 `Fermionic.Diagrammatics.BilinearObservable` owns the associated normalized connected Dyson
-series and finite weighted configuration sum. For finite modes and `0 ≤ τ′ ≤ τ ≤ β`,
+series and finite weighted configuration sum. Its two-bilinear partition sum retains precisely
+the elementary partitions whose join with the observable grouping is top. This is the
+[Leonov–Shiryaev selection criterion](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/Product.lean),
+not the stronger requirement of elementary connectedness. In the four-slot term it removes
+the within-observable pair product and keeps the two crossed pair products with their
+original Koszul signs. The general signed criterion assumes the corresponding refinement
+factorization; it does not by itself prove it for arbitrary grouped physical vertices.
+For finite modes and `0 ≤ τ′ ≤ τ ≤ β`,
 `BilinearObservableThermal` identifies the free constant term and proves convergence to the
 interacting correlation near zero coupling. The basis-coordinate insertion theorem accepts an
 arbitrary one-particle linear map.
