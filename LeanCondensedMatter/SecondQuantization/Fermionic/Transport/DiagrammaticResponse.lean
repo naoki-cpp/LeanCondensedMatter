@@ -56,9 +56,12 @@ def peierlsThermalResponse
   let C := oneParticleMixedDirectionalContact geometry hbar q K measured source
   let energy := fermionEnergy (fun k => ε k - μ)
   let V := Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
-  let A := AlgebraicFock.finiteHilbertDgamma b (J K measured)
-  let B := AlgebraicFock.finiteHilbertDgamma b (J K source)
-  let D := AlgebraicFock.finiteHilbertDgamma b C
+  let lift (T : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :=
+    Common.finiteContinuousOperatorAlgEquiv
+      (AlgebraicFock.occupationConjugate b (AlgebraicFock.dGamma (Site →₀ ℂ) T))
+  let A := lift (J K measured)
+  let B := lift (J K source)
+  let D := lift C
   let ν := 2 * Real.pi * (m : ℝ) / β
   (∫ t in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ)) *
     Common.analyticConnectedTwoInsertionTrace energy V A B β t 0 z) +
@@ -99,7 +102,7 @@ theorem peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode
         Complex.ofReal_sub, sub_smul]
   rw [hdiag] at hH
   dsimp only [peierlsThermalResponse]
-  simp only [finiteHilbertDgamma_eq_occupationDgamma]
+  simp only [AlgebraicFock.occupationConjugate_dGamma_eq_occupationDgamma]
   apply Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode
     _ _ _ _ _ β hβ n lam system hH data hp
   all_goals exact finiteHilbertDgamma_eq_occupationDgamma b _
@@ -177,7 +180,8 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
   let f := fun z : ℂ => ∫ t in (0 : ℝ)..β, w t *
     Common.analyticConnectedTwoInsertionTrace energy V A B β t 0 z
   let h := Common.analyticNormalizedOneInsertionTrace energy V D β
-  simp only [peierlsThermalResponse, finiteHilbertDgamma_eq_occupationDgamma]
+  unfold peierlsThermalResponse
+  simp only [AlgebraicFock.occupationConjugate_dGamma_eq_occupationDgamma]
   change AnalyticAt ℂ (f + h) 0 ∧
     PowerSeries.coeff n (PowerSeries.taylorSeries (f + h)) =
     (∫ t in (0 : ℝ)..β, w t * PowerSeries.coeff n
