@@ -27,7 +27,7 @@ theorem hasDerivAt_exp_conjugate (a b : A) (t : ℝ) :
       (a * (exp (t • a) * b * exp (-(t • a))) -
         (exp (t • a) * b * exp (-(t • a))) * a) t := by
   simpa only [smul_neg, mul_neg, ← mul_assoc, sub_eq_add_neg] using
-    ((hasDerivAt_exp_smul_const' a t).mul_const b).mul (hasDerivAt_exp_smul_const (-a) t)
+    ((hasDerivAt_exp_smul_const' a t).mul_const b).fun_mul (hasDerivAt_exp_smul_const (-a) t)
 
 /-- Homogeneous commutator dynamics is the exponential conjugation of the initial value. -/
 theorem eq_exp_conjugate_of_hasDerivAt (a : A) (X : ℝ → A)
@@ -49,7 +49,7 @@ private theorem exp_commutator_apply (a b : A) (t : ℝ) :
     change HasDerivAt (fun r : ℝ => exp (r • D) b) ((D * exp (s • D)) b) s
     simpa only [map_zero, add_zero] using
       (hasDerivAt_exp_smul_const' D s).clm_apply (hasDerivAt_const (x := s) b)
-  simpa only [zero_smul, exp_zero] using
+  simpa only [zero_smul, exp_zero, one_apply_eq_self] using
     eq_exp_conjugate_of_hasDerivAt a (fun r => exp (r • D) b) h t
 
 /-- Integrated interaction-picture equation for a forced commutator flow.
