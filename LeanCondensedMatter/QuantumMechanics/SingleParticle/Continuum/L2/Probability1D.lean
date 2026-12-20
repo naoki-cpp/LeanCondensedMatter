@@ -46,8 +46,7 @@ theorem totalProbability1D_l2_coe_eq_norm_sq (ψ : ContinuumL2Wavefunction1D) :
       exact integral_congr_ae (Filter.Eventually.of_forall fun x => by
         simpa only [Complex.ofReal_one, one_mul] using
           (inner_real_mul_self_eq_probabilityDensityValue 1 (ψ x)).symm)
-    _ = ((‖ψ‖ ^ 2 : ℝ) : ℂ) := by
-      simpa using (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) ψ)
+    _ = ((‖ψ‖ ^ 2 : ℝ) : ℂ) := by simp
 
 /-- For a Schwartz wavefunction, the pointwise probability integral is exactly the squared norm of
 its canonical `L²` image. -/
