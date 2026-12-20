@@ -102,7 +102,7 @@ theorem sum_eraseIdx_ofFn {α M : Type*} [AddCommMonoid M] {m : ℕ}
       f j ((List.ofFn C)[(j : ℕ)]'j.isLt) ((List.ofFn C).eraseIdx j)) =
       ∑ j : Fin (m + 1), f j (C j) (List.ofFn fun i : Fin m => C (j.succAbove i)) := by
   rw [← Equiv.sum_comp (finCongr (List.length_ofFn (f := C)).symm)]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  simp only [finCongr_apply, Fin.val_cast, getElem_ofFn, eraseIdx_ofFn_eq_ofFn_succAbove]
+  refine congrArg (Finset.sum (Finset.univ : Finset (Fin (m + 1)))) (funext fun j => ?_)
+  simp only [finCongr_apply, Fin.val_cast, List.getElem_ofFn, eraseIdx_ofFn_eq_ofFn_succAbove]
 
 end List
