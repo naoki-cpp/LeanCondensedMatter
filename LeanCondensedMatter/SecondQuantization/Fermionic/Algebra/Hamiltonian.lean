@@ -102,6 +102,16 @@ theorem fermionEnergy_removeOccupation_of_mem {ε : Mode → ℝ} {i : Mode}
   rw [← fermionEnergy_insertOccupation_of_not_mem (by simp [removeOccupation])]
   simp [insertOccupation, removeOccupation, Finset.insert_erase h]
 
+/-- The change from the toggled occupation to the original one is `+ε i` when
+the original occupation contains `i`, and `−ε i` otherwise. This is the
+occupation-basis energy gap underlying the two commutator signs in
+Dereziński, §5.7, Theorem 18(2,4). No order or sign on the dispersion is needed. -/
+theorem fermionEnergy_eq_toggleOccupation_add (ε : Mode → ℝ) (i : Mode) (n : Occupation Mode) :
+    fermionEnergy ε n = fermionEnergy ε (toggleOccupation i n) + (if i ∈ n then ε i else -ε i) := by
+  by_cases hi : i ∈ n
+  · simp [hi, fermionEnergy_removeOccupation_of_mem hi]
+  · simp [hi, fermionEnergy_insertOccupation_of_not_mem hi]
+
 end OccupationUpdate
 
 /-- **The free (non-interacting) Hamiltonian** for a dispersion `ε : Mode → ℝ`,

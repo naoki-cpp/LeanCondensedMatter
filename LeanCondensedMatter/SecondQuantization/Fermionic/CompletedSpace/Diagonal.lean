@@ -20,15 +20,10 @@ noncomputable section
 
 variable {Mode : Type*}
 
-/-- Complex weight of the completed free Hamiltonian, obtained from the canonical real occupation
-energy `fermionEnergy`. -/
-noncomputable def freeHamiltonianWeight (ε : Mode → ℝ) (n : Occupation Mode) : ℂ :=
-  (fermionEnergy ε n : ℂ)
-
 /-- Free Hamiltonian on completed Fock space, with its natural weighted square-summability domain. -/
 noncomputable def completedFreeHamiltonian (ε : Mode → ℝ) :
     CompletedFockSpace Mode →ₗ.[ℂ] CompletedFockSpace Mode :=
-  Common.completedDiagonalOperator (freeHamiltonianWeight ε)
+  Common.completedDiagonalOperator fun n => (fermionEnergy ε n : ℂ)
 
 /-- Total particle-number operator as an unbounded diagonal partial linear map. -/
 noncomputable def completedTotalNumberOperator :
