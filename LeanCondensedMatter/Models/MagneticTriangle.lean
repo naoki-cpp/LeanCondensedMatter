@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean
-import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 import LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal
@@ -87,6 +86,12 @@ private def uniformVector : ↥(Metric.sphere (0 : Space) 1) :=
     norm_num [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _),
       inv_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]⟩
 
+private theorem uniformWeight :
+    ((Real.sqrt 3 : ℂ)⁻¹) * star ((Real.sqrt 3 : ℂ)⁻¹) = 1 / 3 := by
+  have hs : (Real.sqrt 3 : ℂ) ^ 2 = 3 := by
+    exact_mod_cast Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
+  rw [Complex.star_def, map_inv₀, Complex.conj_ofReal, ← sq, inv_pow, hs, one_div]
+
 private theorem uniform_op :
     (QuantumTheory.pure uniformVector).op = op (Matrix.of fun _ _ => (1 / 3 : ℂ)) := by
   apply ContinuousLinearMap.ext
@@ -99,10 +104,7 @@ private theorem uniform_op :
   rw [Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro j _
-  have hs : (Real.sqrt 3 : ℂ) ^ 2 = 3 := by
-    exact_mod_cast Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
-  rw [Complex.star_def, map_inv₀, Complex.conj_ofReal, mul_assoc, ← sq, inv_pow, hs]
-  ring
+  rw [mul_assoc, mul_comm (star ((Real.sqrt 3 : ℂ)⁻¹)), uniformWeight, mul_comm]
 
 /-- Microscopic time-reversal data for the two Cartesian currents. -/
 def reciprocityData : KuboTimeReversalData ℂ (Fin 2) (EuclideanSpace ℂ (Fin 3)) where
@@ -170,12 +172,14 @@ theorem expectation_current_commutator (z : ℂ) :
         z ^ 2 - star z ^ 2 := by
   let J := velocity (hamiltonian z)
   change (QuantumTheory.pure uniformVector).expectation ⁅op (J 0), op (J 1)⁆ = _
-  rw [DensityOperator.expectation_apply, ContinuousLinearMap.IsTraceClass.trace_eq_linearMap_trace]
-  change ContinuousLinearMap.finiteDimensionalOperatorTrace
-    ((QuantumTheory.pure uniformVector).op * ⁅op (J 0), op (J 1)⁆) = _
-  rw [uniform_op, LieRing.of_associative_ring_bracket, ← map_mul, ← map_mul, ← map_sub,
-    ← map_mul, ContinuousLinearMap.finiteDimensionalOperatorTrace_toEuclideanCLM]
-  simp [Matrix.trace, J, Fin.sum_univ_three, Matrix.mul_apply, velocity_apply, coord, hamiltonian]
+  rw [DensityOperator.expectation_pure, LieRing.of_associative_ring_bracket, ← map_mul,
+    ← map_mul, ← map_sub, EuclideanSpace.inner_eq_star_dotProduct, Matrix.ofLp_toEuclideanCLM]
+  have h : WithLp.ofLp uniformVector.1 = (Real.sqrt 3 : ℂ)⁻¹ • (1 : Fin 3 → ℂ) := by
+    ext i
+    simp [uniformVector]
+  rw [h, star_smul, star_one, Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul, smul_smul, uniformWeight]
+  simp [dotProduct, Matrix.mulVec, J, Fin.sum_univ_three, Matrix.mul_apply, velocity_apply,
+    coord, hamiltonian]
   ring_nf
   simp
 
@@ -199,23 +203,6 @@ theorem eventually_hallComponent_ne_zero (volume : PositiveVolume) (ω η : ℝ)
   reciprocityData.eventually_hallComponent_ne_zero contact volume ω η hrate z 0 1
     (by rw [expectation_current_commutator]; exact sub_ne_zero.mpr hz)
 
-/-- For a unit hopping phase of π/6 the loop has phase π/2 and the commutator
-is i√3. The reverse phase has the opposite sign by the general formula. -/
-theorem eventually_hallComponent_ne_zero_pi_div_six (volume : PositiveVolume) (ω η : ℝ)
-    (hrate : ω ≠ 0 ∨ η ≠ 0) :
-    ∀ᶠ T in 𝓝[>] (0 : ℝ), (reciprocityData.conductivityFamily contact volume ω η T
-      (((Real.sqrt 3 : ℂ) + Complex.I) / 2)).hallComponent 0 1 ≠ 0 := by
-  apply eventually_hallComponent_ne_zero volume ω η hrate
-  apply sub_ne_zero.mp
-  have h (r : ℝ) : (((r : ℂ) + Complex.I) / 2) ^ 2 -
-      star (((r : ℂ) + Complex.I) / 2) ^ 2 = Complex.I * r := by
-    simp only [Complex.star_def, map_div₀, map_add, Complex.conj_ofReal, Complex.conj_I, map_ofNat]
-    ring
-  rw [h]
-  exact mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr
-    (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 3)).ne')
-
-
 /-- At loop phase π/2 the causal Peierls channel has a nonzero Hall coefficient
 that changes sign under flux reversal at the same frequency and switching rate.
 This is the normalized finite-time `ResponseChannel` evaluation, including
@@ -234,8 +221,14 @@ theorem eventually_causal_hallComponent_ne_zero_and_reverse_pi_div_six
       (σ z).hallComponent 0 1 ≠ 0 ∧
         (σ z).hallComponent 0 1 = -(σ (star z)).hallComponent 0 1 := by
   intro z
-  filter_upwards [self_mem_nhdsWithin,
-    eventually_hallComponent_ne_zero_pi_div_six volume ω η hrate] with T (hT : 0 < T) hne
+  have hz : z ^ 2 ≠ star z ^ 2 := by
+    apply sub_ne_zero.mp
+    convert mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr
+      (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 3)).ne') using 1
+    simp only [z, Complex.star_def, map_div₀, map_add, Complex.conj_ofReal, Complex.conj_I, map_ofNat]
+    ring
+  filter_upwards [self_mem_nhdsWithin, eventually_hallComponent_ne_zero volume ω η hrate z hz]
+    with T (hT : 0 < T) hne
   intro σ
   have h (w : ℂ) :
       (reciprocityData.conductivityFamily contact volume ω η T w).hallComponent 0 1 =
