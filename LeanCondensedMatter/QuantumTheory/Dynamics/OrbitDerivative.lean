@@ -1,4 +1,3 @@
-import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -10,30 +9,13 @@ set_option linter.style.header false
 /-!
 # Scaled derivatives of transformation orbits
 
-For a differentiable orbit of a continuous transformation with convention
-`U(s) = exp(-i s Q / ℏ)`, its dimensionful generator is `i ℏ` times the
-derivative at zero. This is independent of whether the parameter is time,
-a displacement, or a rotation angle. The derivative of an arbitrary curve is not an operator generator.
-Self-adjointness, integration to a unitary group, domain questions and
-conservation under the dynamics are separate properties. The Lie algebra
-representation itself preserves brackets; its scalar multiple need not.
+If a differentiable curve has derivative `-i Qx / ℏ` at zero, multiplying
+that derivative by `i ℏ` recovers `Qx`. The parameter may be time,
+displacement or a rotation angle. These identities neither construct an
+operator domain nor imply that the curve comes from a unitary group.
 -/
 
 namespace QuantumTheory
-
-/-- Commuting differential actions combine to a single Lie representation.
-The sum preserves the Lie bracket when the two images commute. -/
-def commutingLieHomSum {𝔤 A : Type*}
-    [LieRing 𝔤] [LieAlgebra ℂ 𝔤] [LieRing A] [LieAlgebra ℂ A]
-    (ρ τ : 𝔤 →ₗ⁅ℂ⁆ A) (h : ∀ a b, ⁅ρ a, τ b⁆ = 0) : 𝔤 →ₗ⁅ℂ⁆ A where
-  toLinearMap := ρ.toLinearMap + τ.toLinearMap
-  map_lie' := by
-    intro a b
-    change ρ ⁅a, b⁆ + τ ⁅a, b⁆ = ⁅ρ a + τ a, ρ b + τ b⁆
-    have hz : ⁅τ a, ρ b⁆ = 0 := by
-      rw [← lie_skew, h, neg_zero]
-    simp only [ρ.map_lie, τ.map_lie, add_lie, lie_add, h, hz, add_zero, zero_add]
-
 
 /-- Recover a physical observable from a derivative normalized by Planck's
 constant. The derivative hypothesis can concern only a vector in an operator

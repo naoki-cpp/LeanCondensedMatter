@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra
-import LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator
+import LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.LinearAlgebra.Alternating.Basic
 import Mathlib.Basic.Complex.Basic
