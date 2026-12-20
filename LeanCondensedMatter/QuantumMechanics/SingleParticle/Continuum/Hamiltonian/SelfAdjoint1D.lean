@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.Adjoint
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Multiplication1D
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.LaplacianSelfAdjoint1D
-import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Symmetry1D
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -15,6 +14,9 @@ This module proves self-adjointness of
 `H = -κ Δ + V`
 
 for nonzero real `κ` and an essentially bounded real multiplication potential `V`.
+Symmetry on the stated `H²(ℝ)` domain does not require `κ ≠ 0`. For the general
+distinction between symmetry and domain-preserving self-adjointness under a
+bounded symmetric perturbation, see [Teschl, §6.1, Theorem 6.4](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=147).
 
 For a vector `u` in the adjoint domain of `H`, the adjoint relation supplies an `L²`
 representative of `H†u`. Subtracting the bounded symmetric potential contribution and dividing by
@@ -31,6 +33,31 @@ noncomputable section
 
 open MeasureTheory
 open scoped ENNReal MeasureTheory InnerProductSpace
+
+/-- The real-potential Schrödinger Hamiltonian is symmetric on its explicit `H²(ℝ)` domain. -/
+theorem continuumRealPotentialSchrodingerHamiltonian1D_isFormalAdjoint
+    (κ : ℝ) (potential : ℝ → ℝ)
+    (hpotential : MemLp (fun x => (potential x : ℂ)) ∞ (volume : Measure ℝ)) :
+    (continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential).IsFormalAdjoint
+      (continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential) := by
+  intro ψ φ
+  change
+    inner ℂ
+        (-(κ : ℂ) • continuumH2LaplacianPMap1D ψ +
+          l2MultiplicationOperator1D (realLInfMultiplier1D potential hpotential)
+            (ψ : ContinuumL2Wavefunction1D))
+        (φ : ContinuumL2Wavefunction1D) =
+      inner ℂ
+        (ψ : ContinuumL2Wavefunction1D)
+        (-(κ : ℂ) • continuumH2LaplacianPMap1D φ +
+          l2MultiplicationOperator1D (realLInfMultiplier1D potential hpotential)
+            (φ : ContinuumL2Wavefunction1D))
+  rw [inner_add_left, inner_add_right]
+  congr 1
+  · rw [inner_smul_left, inner_smul_right, continuumH2Laplacian1D_symmetric]
+    simp
+  · exact realL2MultiplicationOperator1D_symmetric potential hpotential
+      (ψ : ContinuumL2Wavefunction1D) (φ : ContinuumL2Wavefunction1D)
 
 /-- For nonzero kinetic coefficient and bounded real potential, every vector in the adjoint domain
 of `H = -κ Δ + V` already belongs to the explicit `H²(ℝ)` domain. -/
