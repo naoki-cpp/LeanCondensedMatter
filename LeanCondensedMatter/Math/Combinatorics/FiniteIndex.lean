@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.DeletedPositions
-import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.EraseIdxOfFn
 
 set_option linter.style.header false
 

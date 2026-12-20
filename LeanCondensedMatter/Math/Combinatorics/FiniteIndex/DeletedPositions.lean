@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Order.Fin.Basic
 
@@ -8,10 +9,11 @@ public section
 set_option linter.style.header false
 
 /-!
-# Ordered positions after deleting two entries
+# Ordered deletion of finite positions
 
-This module supplies the increasing equivalence from a smaller `Fin` type onto the positions left
-after deleting `0` and one further nonzero position. It is pure finite-index combinatorics.
+Deleting the head and a nonzero position gives an increasing equivalence with the remaining
+positions. In a tail written as `List.ofFn`, deletion and the corresponding sums use the same
+increasing index skip `Fin.succAbove`.
 -/
 
 namespace Combinatorics
@@ -79,3 +81,28 @@ increasingly enumerated remaining positions. -/
 
 end FiniteIndex
 end Combinatorics
+
+namespace List
+
+/-- Erasing an entry from `List.ofFn C` restricts `C` along `Fin.succAbove`. -/
+theorem eraseIdx_ofFn_eq_ofFn_succAbove {α : Type*} {m : ℕ}
+    (C : Fin (m + 1) → α) (j : Fin (m + 1)) :
+    (List.ofFn C).eraseIdx (j : ℕ) = List.ofFn (fun i : Fin m => C (j.succAbove i)) := by
+  apply List.ext_getElem
+  · simp [List.length_eraseIdx, j.isLt]
+  · intro i hi hj
+    simp only [List.getElem_eraseIdx, List.getElem_ofFn, Fin.succAbove, Fin.lt_def, Fin.val_castSucc]
+    split <;> rfl
+
+/-- Reindex a sum over the single-position erasures of an indexed list. The summand can
+use the original index and entry as well as the order-preserving erased list. -/
+theorem sum_eraseIdx_ofFn {α M : Type*} [AddCommMonoid M] {m : ℕ}
+    (C : Fin (m + 1) → α) (f : ℕ → α → List α → M) :
+    (∑ j : Fin (List.ofFn C).length,
+      f j ((List.ofFn C)[(j : ℕ)]'j.isLt) ((List.ofFn C).eraseIdx j)) =
+      ∑ j : Fin (m + 1), f j (C j) (List.ofFn fun i : Fin m => C (j.succAbove i)) := by
+  rw [← Equiv.sum_comp (finCongr (List.length_ofFn (f := C)).symm)]
+  refine congrArg (Finset.sum (Finset.univ : Finset (Fin (m + 1)))) (funext fun j => ?_)
+  simp only [finCongr_apply, Fin.val_cast, List.getElem_ofFn, eraseIdx_ofFn_eq_ofFn_succAbove]
+
+end List
