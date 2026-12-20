@@ -244,7 +244,10 @@ Verified matches continue to populate the existing `mathlibDefinitionallyEquival
 `mathlibReplacementCandidates` fields, so downstream review tooling remains compatible.
 
 The same merged theorem and declaration catalog carries `reviewQueues` and `reviewFindings`.
-The Explorer marks review queues only within the current bounded graph. Its declaration details
+The Explorer's **Semantic review queues** disclosure lets reviewers choose a region and finding
+without starting at a declaration. It reads the same regional catalog rows as the declaration map,
+opens the original declaration graph, and does not fetch other regions or statement details just to list candidates.
+The graph highlight still marks review entries within the current neighborhood. Declaration details
 link verified project candidates to their declaration nodes and distinguish definitionally equal
 statements from checked specialization, and existing proof dependencies from bounded Mathlib
 discovery. Mathlib candidates stay labeled external because the graph's nodes are compiled project

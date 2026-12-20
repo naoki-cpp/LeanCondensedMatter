@@ -175,6 +175,25 @@
           <div class="legend" aria-label="Graph legend" hidden></div>
         </div>
       </div>
+      <details id="review-queue" class="review-queue" hidden>
+        <summary>Semantic review queues</summary>
+        <p class="muted">Browse compiled audit findings. Review candidates are not recommendations to delete an API.</p>
+        <div class="review-filters">
+          <label>Region
+            <select data-review-region>
+              <option value="">Choose a region</option>
+            </select>
+          </label>
+          <label>Finding
+            <select data-review-category disabled>
+              <option value="*">All findings</option>
+            </select>
+          </label>
+        </div>
+        <p data-review-status role="status">Choose a region.</p>
+        <div data-review-results class="relation-list"></div>
+        <div data-review-navigation class="review-filters" role="group" aria-label="Review queue pages" hidden></div>
+      </details>
       <div id="overview" class="overview-panel" aria-live="polite"></div>
       <header id="graph-map-header" hidden></header>
       <div class="graph-toolbar" hidden>

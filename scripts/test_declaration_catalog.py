@@ -508,6 +508,13 @@ opaque chainEnd : (5 : Nat) = 5 := chainMiddle
 
             destination = root / "explorer"
             export_explorer_data(declarations, destination)
+            if shutil.which("node"):
+                subprocess.run(
+                    ["node", "--test", "--test-name-pattern=browses a compiled audit",
+                     "docs-site/tests/review-queue.test.mjs"],
+                    cwd=repo, env={**os.environ, "LCM_COMPILED_REVIEW_EXPLORER": str(destination)},
+                    check=True,
+                )
             overview = json.loads((destination / "module-summary.json").read_text())
             directory = json.loads((destination / overview["directoryPath"]).read_text())
             self.assertEqual({row[0]: row[2] for row in directory["entries"]}["proofDef"], "def")

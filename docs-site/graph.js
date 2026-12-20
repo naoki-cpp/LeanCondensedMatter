@@ -15,6 +15,7 @@ import { renderModuleSummary } from "./module-summary.js";
 import { curvedEdgePath } from "./graph-edge.js";
 import { buildModuleGraphCatalog } from "./module-import-map.js";
 import { declarationRelations, declarationSourceLink, declarationStatement } from "./declaration-details.js";
+import { mountReviewQueue } from "./review-queue.js";
 import {
   graphNodeLabelAttributes,
   graphLabelLines,
@@ -82,6 +83,7 @@ const ui = {
   graph: document.querySelector("#graph"),
   viewport: document.querySelector("#graph-viewport"),
   overview: document.querySelector("#overview"),
+  reviewQueue: document.querySelector("#review-queue"),
   graphToolbar,
   graphMapSearch: addMapSearchSlot(graphToolbar),
   graphStatus: document.querySelector("#graph-status"),
@@ -324,6 +326,7 @@ function setGraphModeChrome(focusTarget) {
   const overview = state.page === "overview";
   const title = overview ? null : modules ? shortModule(state.root) : `Dependency graph for ${state.root}`;
   composition.show(state.page, title, focusTarget);
+  ui.reviewQueue.hidden = !overview || !moduleSummary;
   ui.kindFilter.closest("label").hidden = modules;
   ui.generatedFilter.closest("label").hidden = modules;
   ui.searchLabel.textContent = modules ? "Module" : "Declaration";
@@ -711,7 +714,9 @@ async function focusRoot(name, options = {}) {
   }
 }
 
-function commitRoot(name, { historyEntry = true, fromMap = false, returnMap = null, returnBrowse = null } = {}) {
+function commitRoot(name, {
+  historyEntry = true, fromMap = false, focusGraph = fromMap, returnMap = null, returnBrowse = null,
+} = {}) {
   if (!state.byName.has(name)) return;
   if (state.graphKind === "theorems") {
     if (!historyEntry) {
@@ -734,7 +739,7 @@ function commitRoot(name, { historyEntry = true, fromMap = false, returnMap = nu
   renderDetails(name);
   renderGraph();
   if (historyEntry) writeLocation(true);
-  if (fromMap) ui.graphMapHeader.heading.focus();
+  if (focusGraph) ui.graphMapHeader.heading.focus();
 }
 
 function regionGroup(moduleName) {
@@ -1376,6 +1381,11 @@ async function main() {
     loadModuleImports(),
   ]);
   moduleSummary = summary;
+  if (summary) mountReviewQueue(ui.reviewQueue, {
+    groups: summary,
+    loadRegion: loadRegionRows,
+    onOpenDeclaration: (name) => focusRoot(name, { focusGraph: true }),
+  });
   bindEvents();
   await restoreLocation();
 }
