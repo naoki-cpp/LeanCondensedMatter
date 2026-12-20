@@ -58,18 +58,24 @@ noncomputable def commutatorSusceptibility
       ⁅heisenbergEvolution U t A,
         heisenbergEvolution U s B⁆
 
-/-- A norm-continuous orbit of the measured observable gives a continuous scalar commutator
-kernel. No boundedness assumption on the generator is needed. -/
-theorem continuous_commutatorSusceptibility_timeDifference
+/-- Exchanging both observable and time slots reverses the ungated commutator.
+This is not a symmetry of the retarded kernel's one-sided support. -/
+theorem commutatorSusceptibility_swap (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (A B : H →L[ℂ] H) (t s : ℝ) :
+    commutatorSusceptibility U hbar expectation A B t s =
+      -commutatorSusceptibility U hbar expectation B A s t := by
+  rw [commutatorSusceptibility, commutatorSusceptibility, ← mul_neg, ← map_neg, lie_skew]
+
+/-- Joint continuity along norm-continuous observable orbits in the two time slots.
+Neither stationarity nor continuity of the propagator in operator norm is required. -/
+theorem continuous_commutatorSusceptibility {X : Type*} [TopologicalSpace X] {t s : X → ℝ}
     (expectation : NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H)
-    (hA : Continuous (fun τ : ℝ => heisenbergEvolution U τ A)) :
-    Continuous (fun τ : ℝ => commutatorSusceptibility U hbar expectation A B τ 0) := by
-  have hcomm : Continuous (fun τ : ℝ =>
-      heisenbergEvolution U τ A * B - B * heisenbergEvolution U τ A) :=
-    (hA.mul continuous_const).sub (continuous_const.mul hA)
-  simp only [commutatorSusceptibility, heisenbergEvolution_zero,
-    LieRing.of_associative_ring_bracket]
-  exact (expectation.toContinuousLinearMap.continuous.comp hcomm).const_mul _
+    (hA : Continuous (fun x => heisenbergEvolution U (t x) A))
+    (hB : Continuous (fun x => heisenbergEvolution U (s x) B)) :
+    Continuous (fun x => commutatorSusceptibility U hbar expectation A B (t x) (s x)) := by
+  unfold commutatorSusceptibility
+  exact (expectation.toContinuousLinearMap.continuous.comp
+    ((hA.mul hB).sub (hB.mul hA))).const_mul _
 
 /-- A unitary group gives uniform scalar commutator bounds without any continuity assumption. -/
 theorem norm_commutatorSusceptibility_le
