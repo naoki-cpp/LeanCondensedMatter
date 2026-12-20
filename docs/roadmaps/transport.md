@@ -106,7 +106,11 @@ state (1,1,1)/√3, the mean current commutator is z² − conj(z)², hence
 ±i√3 at z = (√3 ± i)/2. The same commutator has zero expectation in
 the maximally mixed state. The Hall component is odd under conjugation of z
 and nonzero for all sufficiently short positive windows at these two phases
-when (ω,η) ≠ (0,0).
+when (ω,η) ≠ (0,0). On nonnegative observation windows,
+`conductivityFamily_component_eq_finiteTimeAdiabaticResponse` identifies the
+stationary-lag result with the normalized causal `ResponseChannel` result,
+using the same current slots and mixed contact. The magnetic triangle checks
+nonzero Hall response and odd flux reversal in that causal representation.
 This is not a DC limit. Mathlib's matrix/Euclidean equivalence realizes
 operators; antiunitary conjugation here acts entrywise, without transposition.
 A spin-½ example with Θ² = −I and a resistivity model remain open.

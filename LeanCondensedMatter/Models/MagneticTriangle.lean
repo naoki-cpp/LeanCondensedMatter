@@ -3,6 +3,7 @@ import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 import LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal
+import LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime
 import LeanCondensedMatter.Transport.OnsagerCasimir
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.Hermitian
@@ -213,6 +214,37 @@ theorem eventually_hallComponent_ne_zero_pi_div_six (volume : PositiveVolume) (�
   rw [h]
   exact mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr
     (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 3)).ne')
+
+
+/-- At loop phase π/2 the causal Peierls channel has a nonzero Hall coefficient
+that changes sign under flux reversal at the same frequency and switching rate.
+This is the normalized finite-time `ResponseChannel` evaluation, including
+the instantaneous mixed Peierls contact. -/
+theorem eventually_causal_hallComponent_ne_zero_and_reverse_pi_div_six
+    (volume : PositiveVolume) (ω η : ℝ) (hrate : ω ≠ 0 ∨ η ≠ 0) :
+    let z : ℂ := ((Real.sqrt 3 : ℂ) + Complex.I) / 2
+    ∀ᶠ T in 𝓝[>] (0 : ℝ),
+      let σ := fun w => finiteTimeVectorPotentialConductivityTensor
+        (freePropagatorGroup (reciprocityData.system w))
+        (fun i => (reciprocityData.observable w i).1)
+        (fun j => (reciprocityData.observable w j).1)
+        (fun i j => (contact w i j).1)
+        volume (reciprocityData.system w).hbar ω η T
+        (reciprocityData.density w).toNormalizedFunctional
+      (σ z).hallComponent 0 1 ≠ 0 ∧
+        (σ z).hallComponent 0 1 = -(σ (star z)).hallComponent 0 1 := by
+  intro z
+  filter_upwards [self_mem_nhdsWithin,
+    eventually_hallComponent_ne_zero_pi_div_six volume ω η hrate] with T (hT : 0 < T) hne
+  intro σ
+  have h (w : ℂ) :
+      (reciprocityData.conductivityFamily contact volume ω η T w).hallComponent 0 1 =
+        (σ w).hallComponent 0 1 := by
+    simp only [ConductivityTensor.hallComponent, σ, finiteTimeVectorPotentialConductivityTensor,
+      reciprocityData.conductivityFamily_component_eq_finiteTimeAdiabaticResponse
+        contact volume ω η T hT.le w]
+  rw [← h z, ← h (star z)]
+  exact ⟨hne, hallComponent_reverse volume ω η T z⟩
 
 end
 end QuantumTheory.Models.MagneticTriangle
