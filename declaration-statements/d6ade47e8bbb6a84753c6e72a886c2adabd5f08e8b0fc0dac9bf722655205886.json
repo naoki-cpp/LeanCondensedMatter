@@ -1,1 +1,0 @@
-{"List.eraseIdx_ofFn_eq_ofFn_succAbove":"∀ {α : Type u_1} {m : ℕ} (C : Fin (m + 1) → α) (j : Fin (m + 1)),\n  (List.ofFn C).eraseIdx ↑j = List.ofFn fun i => C (j.succAbove i)","_private.LeanCondensedMatter.Math.Combinatorics.FiniteIndex.EraseIdxOfFn.0.List.eraseIdx_ofFn_eq_ofFn_succAbove._simp_1_1":"∀ {n : ℕ} {a b : Fin n}, (a < b) = (↑a < ↑b)"}
