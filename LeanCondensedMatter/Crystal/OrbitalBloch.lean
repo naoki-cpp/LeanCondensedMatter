@@ -35,7 +35,7 @@ def periodicBlochMatrix (R : D → L) (T : D → Matrix A A ℂ) (k : V) : Matri
 theorem periodicBlochMatrix_periodic (R : D → L) (T : D → Matrix A A ℂ)
     (k : V) {G : V} (hG : G ∈ reciprocalLattice L) :
     periodicBlochMatrix R T (k + G) = periodicBlochMatrix R T k := by
-  simp [periodicBlochMatrix, mem_reciprocalLattice_iff_blochPhase_eq_one.mp hG]
+  simp only [periodicBlochMatrix, blochPhase_add_eq_of_mem_reciprocalLattice k hG (Subtype.prop _)]
 
 theorem periodicBlochMatrix_isHermitian (R : D → L) (T : D → Matrix A A ℂ)
     (rev : Equiv.Perm D) (hR : ∀ d, R (rev d) = -R d)
@@ -92,20 +92,16 @@ theorem embeddedBlochMatrix_periodic_iff (δ : A → V) {H : V → Matrix A A �
       ∀ G ∈ reciprocalLattice L, blochPhase G v = 1 := by
     rw [mem_reciprocalLattice_iff_blochPhase_eq_one]
     exact forall_congr' fun G => by simp only [blochPhase_apply, real_inner_comm v G]
-  constructor
-  · intro h a b hab
-    apply (hphase _).mpr
-    intro G hG
-    have he := congrArg (fun M : Matrix A A ℂ => M a b) (h G hG)
-    rwa [embeddedBlochEntry_add δ (hH G hG),
-      mul_eq_right₀ (show embeddedBlochMatrix δ H k a b ≠ 0 from
-        mul_ne_zero ((blochPhase k).val_isUnit _).ne_zero hab)] at he
-  · intro h G hG
-    ext a b
-    rw [embeddedBlochEntry_add δ (hH G hG)]
-    by_cases hab : H k a b = 0
-    · simp [embeddedBlochMatrix, hab]
-    rw [(hphase _).mp (h a b hab) G hG, one_mul]
+  have hentry (G : V) (hG : G ∈ reciprocalLattice L) (a b : A) :
+      embeddedBlochMatrix δ H (k + G) a b = embeddedBlochMatrix δ H k a b ↔
+        (H k a b ≠ 0 → blochPhase G (δ b - δ a) = 1) := by
+    rw [embeddedBlochEntry_add δ (hH G hG), ← sub_eq_zero, ← sub_one_mul, mul_eq_zero,
+      sub_eq_zero, embeddedBlochMatrix, Matrix.of_apply,
+      mul_eq_zero_iff_left ((blochPhase k).val_isUnit _).ne_zero, or_iff_not_imp_right]
+  simp only [hphase]
+  exact ⟨fun h a b hab G hG =>
+    (hentry G hG a b).mp (congrArg (fun M : Matrix A A ℂ => M a b) (h G hG)) hab,
+    fun h G hG => Matrix.ext fun a b => (hentry G hG a b).mpr (fun hab => h a b hab G hG)⟩
 
 variable [Fintype A]
 
