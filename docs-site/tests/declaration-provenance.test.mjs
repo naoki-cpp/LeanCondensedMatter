@@ -11,7 +11,7 @@ function mockDocument(context) {
         tag, children: [], textContent: "", classList: { add() {} },
         append(...nodes) { this.children.push(...nodes); },
         replaceChildren(...nodes) { this.children = nodes; },
-        setAttribute() {},
+        setAttribute() {}, addEventListener(name, callback) { this[name] = callback; },
       };
     },
   };
@@ -75,4 +75,27 @@ test("real telescope positions give anonymous typeclass binders readable labels"
   });
   assert.match(text(evidence), /Typeclass assumption\s+\(binder 2, implicit\)\s+FiniteDimensional ℂ H/);
   assert.doesNotMatch(text(evidence), /_hyg/);
+});
+
+test("semantic review identifies candidate type and evidence and navigates project identity", (context) => {
+  mockDocument(context);
+  const selected = [];
+  const [, review] = declarationStatement({
+    kind: "theorem", statement: "True", retainedMention: true, reviewQueues: ["retainedReaudit"],
+    reviewFindings: [
+      { name: "Owner.general", scope: "project", relation: "definitional", evidence: "proofDependency" },
+      { name: "External.general", scope: "mathlib", relation: "specialization", evidence: "boundedSearch" },
+    ],
+  }, { onReviewTarget: (name) => selected.push(name) });
+  const display = text(review);
+  assert.match(display, /Retained API: re-audit/);
+  assert.match(display, /not an exact duplicate check or a recommendation to delete/);
+  assert.match(display, /Owner\.general.*Definitionally equal statements.*Existing compiled proof dependency/);
+  assert.match(display, /External\.general.*Proof by specialization.*Bounded candidate search; not a dependency/);
+  assert.match(display, /Mathlib \(outside the project graph\)/);
+  const descend = (node) => [node, ...node.children.flatMap(descend)];
+  const buttons = descend(review).filter((node) => node.tag === "button");
+  assert.equal(buttons.length, 1);
+  buttons[0].click();
+  assert.deepEqual(selected, ["Owner.general"]);
 });

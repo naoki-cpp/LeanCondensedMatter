@@ -170,9 +170,11 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
     ]);
     const detail = structured.value;
     const provenance = detail?.provenance;
+    const reviewFindings = detail?.reviewFindings;
     return { statement: original,
-      structuredStatement: provenance && detail.version === undefined ? null : detail,
-      ...(provenance ? { provenance } : {}), structuredUnavailable: structured.unavailable };
+      structuredStatement: (provenance || reviewFindings) && detail.version === undefined ? null : detail,
+      ...(provenance ? { provenance } : {}), ...(reviewFindings ? { reviewFindings } : {}),
+      structuredUnavailable: structured.unavailable };
   }
 
   return { overview, search, directory, region, hasDeferredStatement, statement, presentation };

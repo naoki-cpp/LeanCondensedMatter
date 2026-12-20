@@ -1,4 +1,4 @@
-import { element } from "./ui-elements.js";
+import { actionButton, element } from "./ui-elements.js";
 import { renderLeanMath, renderLeanSourceFallback } from "./lean-math.js";
 import { catalogData } from "./catalog-data.js";
 import { renderStatement, renderStructuredDefinition } from "./statement-view.js";
@@ -198,12 +198,69 @@ function declarationProvenance(entry) {
   return disclosure;
 }
 
-export function declarationStatement(entry) {
+const REVIEW_QUEUES = new Map([
+  ["terminal", "Unresolved terminal theorem"],
+  ["priorityTerminal", "Priority: no compiled consumer"],
+  ["singleConsumer", "Unresolved single-consumer theorem"],
+  ["publicSingleConsumer", "Public single-consumer helper candidate"],
+  ["directWrapper", "Unresolved direct wrapper"],
+  ["crossModuleWrapper", "Unresolved cross-module wrapper"],
+  ["retainedReaudit", "Retained API: re-audit"],
+  ["replacement", "Unresolved proof-replacement finding"],
+]);
+const REVIEW_RELATIONS = new Map([
+  ["definitional", "Definitionally equal statements"],
+  ["specialization", "Proof by specialization"],
+]);
+const REVIEW_EVIDENCE = new Map([
+  ["proofDependency", "Existing compiled proof dependency"],
+  ["boundedSearch", "Bounded candidate search; not a dependency"],
+]);
+
+function declarationReview(entry, onReviewTarget) {
+  const queues = Array.isArray(entry.reviewQueues)
+    ? entry.reviewQueues.map((tag) => REVIEW_QUEUES.get(tag)).filter(Boolean) : [];
+  const findings = Array.isArray(entry.reviewFindings) ? entry.reviewFindings.filter((finding) =>
+    finding && typeof finding.name === "string" && REVIEW_RELATIONS.has(finding.relation) &&
+    REVIEW_EVIDENCE.has(finding.evidence) && (finding.scope === "project" || finding.scope === "mathlib")) : [];
+  if (!queues.length && !findings.length) return null;
+  const disclosure = element("details", "lean-source declaration-provenance");
+  disclosure.append(element("summary", "", "Semantic review"));
+  const content = element("div", "provenance-content");
+  disclosure.append(content);
+  content.append(element("p", "muted", "Advisory: not an exact duplicate check or a recommendation to delete an API."));
+  if (entry.retainedMention) content.append(element("p", "", "Retained API; still inspectable."));
+  if (entry.completedMention) content.append(element("p", "", "Recorded completed result."));
+  if (queues.length) {
+    const list = element("ul");
+    for (const label of queues) list.append(element("li", "", label));
+    content.append(list);
+  }
+  if (findings.length) {
+    const list = element("ul", "hypothesis-occurrences");
+    for (const finding of findings.slice(0, 20)) {
+      const row = element("li");
+      row.append(finding.scope === "project" && onReviewTarget
+        ? actionButton(finding.name, () => onReviewTarget(finding.name), "source-link")
+        : element("code", "", finding.name));
+      const scope = finding.scope === "mathlib" ? "Mathlib (outside the project graph)" : "Project declaration";
+      row.append(element("p", "muted", REVIEW_RELATIONS.get(finding.relation) + " · " +
+        REVIEW_EVIDENCE.get(finding.evidence) + " · " + scope +
+        (typeof finding.module === "string" ? " · " + finding.module : "")));
+      list.append(row);
+    }
+    content.append(list);
+    if (findings.length > 20) content.append(element("p", "muted", `+ ${findings.length - 20} more findings in the catalog`));
+  }
+  return disclosure;
+}
+
+export function declarationStatement(entry, { onReviewTarget } = {}) {
   function render(resolved) {
     const statement = element("div", "math-presentation");
     renderStatement(statement, resolved);
     const body = definitionBody(resolved);
-    return [statement, body, declarationProvenance(resolved)].filter(Boolean);
+    return [statement, body, declarationProvenance(resolved), declarationReview(resolved, onReviewTarget)].filter(Boolean);
   }
   if (!catalogData.hasDeferredStatement(entry)) return render(entry);
 
@@ -232,7 +289,7 @@ export function declarationStatement(entry) {
     console.error(error);
     const retry = element("button", "focus-button", "Retry statement");
     retry.type = "button";
-    retry.addEventListener("click", () => container.replaceWith(...declarationStatement(entry)));
+    retry.addEventListener("click", () => container.replaceWith(...declarationStatement(entry, { onReviewTarget })));
     container.replaceChildren(element("p", "error-message",
       "Lean statement could not be loaded or displayed."), retry);
   }).finally(() => container.removeAttribute("aria-busy"));

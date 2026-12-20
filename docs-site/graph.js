@@ -145,14 +145,15 @@ function moduleAllowed(name) {
 
 function highlightMatches(entry) {
   const highlights = state.graphKind === "modules"
-    ? new Set([...state.highlights].filter((name) => name !== "wrapper"))
+    ? new Set([...state.highlights].filter((name) => name !== "wrapper" && name !== "review"))
     : state.highlights;
   if (highlights.size === 0) return null;
   return (
     (highlights.has("terminal") && entry.terminal) ||
     (highlights.has("zero") && entry.compiledConsumerCount === 0) ||
     (highlights.has("single") && entry.singleCompiledConsumer) ||
-    (highlights.has("wrapper") && entry.directWrapperOf != null)
+    (highlights.has("wrapper") && entry.directWrapperOf != null) ||
+    (highlights.has("review") && Boolean(entry.reviewQueues?.length))
   );
 }
 
@@ -332,6 +333,7 @@ function setGraphModeChrome(focusTarget) {
   ui.highlightInputs[0].closest(".highlight-controls").hidden = overview;
   ui.graphLegend.hidden = overview;
   ui.wrapperHighlightLabel.hidden = modules;
+  ui.highlightInputs.find((input) => input.dataset.highlight === "review").parentElement.hidden = modules;
   ui.graph.setAttribute("aria-label", modules
     ? "Interactive Lean module import graph"
     : "Interactive declaration dependency graph");
@@ -645,7 +647,7 @@ function renderDetails(name) {
   const source = declarationSourceLink(entry);
   if (source) actions.append(source);
   ui.detail.append(element("h3", "", "Statement"));
-  ui.detail.append(...declarationStatement(entry));
+  ui.detail.append(...declarationStatement(entry, { onReviewTarget: (target) => focusRoot(target) }));
   if (actions.childElementCount > 0) ui.detail.append(actions);
 
   if (entry.docString) {

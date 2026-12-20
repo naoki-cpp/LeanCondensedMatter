@@ -117,9 +117,6 @@ jobs:
       - name: Generate module import graph
         run: python3 scripts/export_module_import_graph.py
 
-      - name: Validate declaration graph
-        run: python3 scripts/check_declaration_catalog.py
-
       - name: Audit proof-guided theorem replacements
         shell: bash
         run: |
@@ -128,6 +125,9 @@ jobs:
 
       - name: Merge theorem replacement findings
         run: python3 scripts/merge_theorem_replacements.py
+
+      - name: Validate declaration graph
+        run: python3 scripts/check_declaration_catalog.py
 
       - name: Add theorem catalog summary
         if: success()

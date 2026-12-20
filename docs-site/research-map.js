@@ -704,7 +704,9 @@ export function renderResearchMap(hierarchy, {
     appendRoadmapLinks(actions, name, catalog, Boolean(onReturnToOverview));
     const source = declarationSourceLink(point.entry);
     if (source) meta.append(source);
-    detail.replaceChildren(sheetHeader(detail, "Declaration", closeDetail), head, ...declarationStatement(point.entry), meta, actions,
+    detail.replaceChildren(sheetHeader(detail, "Declaration", closeDetail), head, ...declarationStatement(point.entry, {
+      onReviewTarget: (target) => onOpenDeclaration(target, { fromMap: true }),
+    }), meta, actions,
       relation("Depends on", point.entry.dependencies),
       relation("Used by", point.entry.dependents));
     detail.hidden = false;
