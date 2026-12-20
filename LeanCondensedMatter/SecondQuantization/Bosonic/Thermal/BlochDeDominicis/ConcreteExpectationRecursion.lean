@@ -53,10 +53,8 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
       E (C :: l) = C.kmsFactor ξ β / (C.kmsFactor ξ β - 1) *
         ∑ j : Fin l.length, FieldLabel.exchangeValue .boson C (l[(j : ℕ)]'j.isLt) *
           E (l.eraseIdx j) := by
-    unfold E
-    rw [grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
-      ε β μ C l (by simpa using hne C) (hsum _) (fun _ => hsum _),
-      grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum ε β μ C l (fun _ => hsum _)]
+    exact grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_sum
+      ε β μ C l (by simpa using hne C) (hsum _) (fun _ => hsum _)
   let R := Common.BlochDeDominicis.ExpectationPairingRecursion.ofIndexedPeel .boson
     E (FieldLabel.exchangeValue .boson) (fun C => C.kmsFactor ξ β / (C.kmsFactor ξ β - 1))
     hnil (fun C l _ => by simpa using peel C l)
