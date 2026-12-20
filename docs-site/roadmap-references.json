@@ -141,6 +141,7 @@
     "LinearPMap",
     "LinearPMap.heatOperator_eq_cfc_lowerResolvent",
     "LinearPMap.heatOperator_eq_of_formLowerBound",
+    "LinearPMap.tendsto_heatOperator_apply_zero",
     "LinearPMap.heatOperator_eq_cfc_of_boundedRealization",
     "QuantumTheory.gibbsOp",
     "ContinuousLinearMap.EigenvectorIndex",

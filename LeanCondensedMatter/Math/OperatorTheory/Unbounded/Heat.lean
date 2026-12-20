@@ -20,6 +20,9 @@ eigenvalue of `A`. No powers of the unbounded operator are formed.
 
 namespace LinearPMap
 
+open Filter
+open scoped Topology
+
 noncomputable section
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -175,6 +178,127 @@ theorem heatOperator_le
       exact Real.exp_nonneg _
   rw [heatOperator, ← Algebra.algebraMap_eq_smul_one]
   exact cfc_le_algebraMap _ _ R hs (continuous_heatResolventFunction _ _).continuousOn hR
+
+private theorem norm_heatOperator_mul_lowerResolvent_sub_le
+    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) (hβ : 0 < β) :
+    ‖heatOperator A hA hm hβ * lowerResolvent A hA (sub_one_lt m) hm -
+        lowerResolvent A hA (sub_one_lt m) hm‖ ≤ ‖Real.exp (-β * (m - 1)) - 1‖ + β := by
+  let a := m - 1
+  let R := lowerResolvent A hA (sub_one_lt m) hm
+  let f := heatResolventFunction a β
+  have hR := (lowerResolvent_isPositive hA (sub_one_lt m) hm).isSelfAdjoint
+  have hf : Continuous f := continuous_heatResolventFunction _ _
+  have hb : ‖R‖ ≤ 1 := by
+    simpa only [R, sub_sub_cancel, inv_one] using norm_lowerResolvent_le hA (sub_one_lt m) hm
+  change ‖cfc f R * R - R‖ ≤ _
+  have heq : cfc f R * R - R = cfc (fun r : ℝ => f r * r - r) R := calc
+    _ = cfc f R * cfc (fun r : ℝ => r) R - cfc (fun r : ℝ => r) R := by
+      rw [cfc_id' ℝ R hR]
+    _ = _ := by
+      rw [← cfc_mul f (fun r : ℝ => r) R hf.continuousOn continuousOn_id]
+      exact (cfc_sub (fun r : ℝ => f r * r) (fun r : ℝ => r) R
+        (hf.mul continuous_id).continuousOn continuousOn_id).symm
+  rw [heq]
+  refine norm_cfc_le (add_nonneg (norm_nonneg _) hβ.le) fun r hr => ?_
+  have hr₀ := spectrum_nonneg_of_nonneg
+    (ContinuousLinearMap.nonneg_iff_isPositive.mpr (lowerResolvent_isPositive hA (sub_one_lt m) hm)) hr
+  obtain hz | hp := hr₀.eq_or_lt
+  · simp only [← hz, mul_zero, sub_zero, norm_zero]
+    exact add_nonneg (norm_nonneg _) hβ.le
+  have hr₁ : r ≤ 1 := (Real.le_norm_self _).trans
+    ((quasispectrum.norm_le_norm_of_mem (spectrum_subset_quasispectrum ℝ R hr)).trans hb)
+  let u := -β * r⁻¹
+  have he₁ : Real.exp u ≤ 1 := Real.exp_le_one_iff.mpr
+    (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hβ.le) (inv_nonneg.mpr hp.le))
+  have he₂ : ‖Real.exp u - 1‖ ≤ β * r⁻¹ := by
+    rw [Real.norm_eq_abs, abs_of_nonpos (sub_nonpos.mpr he₁)]
+    have h := Real.add_one_le_exp u
+    dsimp only [u] at h
+    linarith only [h]
+  have hs : ‖Real.exp (-β * (a + r⁻¹)) - 1‖ ≤ ‖Real.exp (-β * a) - 1‖ + β * r⁻¹ := calc
+    _ = ‖(Real.exp (-β * a) - 1) * Real.exp u + (Real.exp u - 1)‖ := by
+      rw [show -β * (a + r⁻¹) = -β * a + u by dsimp [u]; ring, Real.exp_add]
+      congr 1
+      ring
+    _ ≤ _ := (norm_add_le _ _).trans (add_le_add (by
+      rw [norm_mul, Real.norm_of_nonneg (Real.exp_nonneg _)]
+      simpa only [mul_one] using mul_le_mul_of_nonneg_left he₁
+        (norm_nonneg (Real.exp (-β * a) - 1))) he₂)
+  calc
+    ‖f r * r - r‖ = ‖Real.exp (-β * (a + r⁻¹)) - 1‖ * r := by
+      rw [show f r = Real.exp (-β * (a + r⁻¹)) from heatResolventFunction_of_pos a hβ hp]
+      rw [← sub_one_mul, norm_mul, Real.norm_of_nonneg hp.le]
+    _ ≤ (‖Real.exp (-β * a) - 1‖ + β * r⁻¹) * r := mul_le_mul_of_nonneg_right hs hp.le
+    _ ≤ _ := by
+      rw [add_mul, mul_assoc β, inv_mul_cancel₀ hp.ne', mul_one]
+      simpa only [mul_one] using
+        add_le_add (mul_le_mul_of_nonneg_left hr₁ (norm_nonneg (Real.exp (-β * a) - 1))) (le_refl β)
+
+/-- At positive time tending to zero, the heat operators converge on each
+vector to the identity. This is strong continuity, not operator-norm continuity.
+The proof uses the dense original domain and a local uniform bound, as in
+[Engel–Nagel, Proposition I.5.3(c)](https://www.math.uni-tuebingen.de/de/forschung/agfa/members/engel-nagel_one-parameter-semigroups.pdf#page=54). -/
+theorem tendsto_heatOperator_apply_zero
+    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) (x : H) :
+    Tendsto (fun t : ℝ => (if ht : 0 < t then heatOperator A hA hm ht else 1) x)
+      (𝓝[>] 0) (𝓝 x) := by
+  let K : ℝ → H →L[ℂ] H := fun t => if ht : 0 < t then heatOperator A hA hm ht else 1
+  let R := lowerResolvent A hA (sub_one_lt m) hm
+  have hKt (t : ℝ) (ht : 0 < t) : K t = heatOperator A hA hm ht := dite_eq_left ht
+  change Tendsto (fun t => K t x) _ _
+  have hd (y : A.domain) : Tendsto (fun t => K t (y : H)) (𝓝[>] 0) (𝓝 (y : H)) := by
+    let u := A y - ((m - 1 : ℝ) : ℂ) • (y : H)
+    have hy : R u = (y : H) := lowerResolvent_apply_shift hA (sub_one_lt m) hm y
+    have hk : Continuous (fun t : ℝ => (‖Real.exp (-t * (m - 1)) - 1‖ + t) * ‖u‖) := by
+      fun_prop
+    have hlim : Tendsto (fun t : ℝ => (‖Real.exp (-t * (m - 1)) - 1‖ + t) * ‖u‖)
+        (𝓝[>] 0) (𝓝 0) := by
+      simpa using (hk.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
+    apply Metric.tendsto_nhds.mpr
+    intro ε hε
+    filter_upwards [eventually_mem_nhdsWithin, Metric.tendsto_nhds.mp hlim ε hε] with t ht hsmall
+    have hp : 0 < t := ht
+    rw [hKt t hp, ← hy, dist_eq_norm]
+    change ‖(heatOperator A hA hm hp * R - R) u‖ < ε
+    have hbound := (heatOperator A hA hm hp * R - R).le_opNorm u
+    refine hbound.trans_lt ((mul_le_mul_of_nonneg_right
+      (norm_heatOperator_mul_lowerResolvent_sub_le hA hm hp) (norm_nonneg u)).trans_lt ?_)
+    exact (le_abs_self _).trans_lt (by simpa only [Real.dist_eq, sub_zero] using hsmall)
+  let M := Real.exp |m|
+  have hM : 0 < M := Real.exp_pos _
+  have hnear (t : ℝ) (ht : t ∈ Set.Ioo 0 1) : ‖K t‖ ≤ M := by
+    rw [hKt t ht.1]
+    refine (CStarAlgebra.norm_le_iff_le_algebraMap _ (Real.exp_nonneg _)
+      (ContinuousLinearMap.nonneg_iff_isPositive.mpr (heatOperator_isPositive hA hm ht.1))).mpr
+      (by rw [Algebra.algebraMap_eq_smul_one]; exact heatOperator_le hA hm ht.1) |>.trans ?_
+    apply Real.exp_le_exp.mpr
+    calc
+      -t * m = t * (-m) := by ring
+      _ ≤ t * |m| := mul_le_mul_of_nonneg_left (neg_le_abs _) ht.1.le
+      _ ≤ |m| := by simpa only [one_mul] using mul_le_mul_of_nonneg_right ht.2.le (abs_nonneg m)
+  apply Metric.tendsto_nhds.mpr
+  intro ε hε
+  let δ := (ε / 2) / (M + 1)
+  have hδ : 0 < δ := div_pos (half_pos hε) (by positivity)
+  obtain ⟨y, hy, hxy⟩ := Metric.mem_closure_iff.mp (hA.dense_domain x) δ hδ
+  have hxy' : ‖x - y‖ < δ := by simpa only [dist_eq_norm] using hxy
+  have herr : (M + 1) * ‖x - y‖ < ε / 2 := by
+    rw [mul_comm]
+    exact (lt_div_iff₀ (by positivity : 0 < M + 1)).mp hxy'
+  filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 from zero_lt_one),
+    Metric.tendsto_nhds.mp (hd ⟨y, hy⟩) (ε / 2) (half_pos hε)] with t ht hty
+  have hmap : ‖K t x - K t y‖ ≤ M * ‖x - y‖ := by
+    rw [← (K t).map_sub]
+    exact ((K t).le_opNorm (x - y)).trans (mul_le_mul_of_nonneg_right (hnear t ht) (norm_nonneg _))
+  have hstep : ‖K t y - y‖ < ε / 2 := by simpa only [dist_eq_norm] using hty
+  rw [dist_eq_norm]
+  calc
+    ‖K t x - x‖ ≤ ‖K t x - K t y‖ + ‖K t y - y‖ + ‖y - x‖ :=
+      (norm_sub_le_norm_sub_add_norm_sub _ (K t y) _).trans (by
+        linarith only [norm_sub_le_norm_sub_add_norm_sub (K t y) y x])
+    _ < ε := by
+      rw [norm_sub_rev y x]
+      nlinarith only [hmap, hstep, herr]
 
 /-- The bounded heat operator acts on every domain eigenvector by the
 Boltzmann factor. No eigenbasis or trace-class assumption is needed. -/
