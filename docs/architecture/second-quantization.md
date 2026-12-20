@@ -385,8 +385,8 @@ The formal and analytic finite-mode fermionic partition-function endpoints belon
 `Fermionic.Diagrammatics.LinkedCluster`. The statistics-independent algebraic bridge
 compares `PowerSeries.egfCoeff Z S.card` with `W.objectMoment S`, where `Z` has constant
 coefficient one and `MultiplicativeWeight` expresses component factorization.
-The formal subset cumulants do not assert analytic source convergence or define a
-Grassmann-source functional. See the [linked-cluster roadmap](../roadmaps/linked-cluster-theorem.md)
+The formal subset cumulants do not assert analytic source convergence or define an
+analytic Grassmann-source functional. See the [linked-cluster roadmap](../roadmaps/linked-cluster-theorem.md)
 and [completed theorem index](../completed.md) for the precise endpoints and hypotheses.
 
 The [exterior multiplication law](../../LeanCondensedMatter/Math/LinearAlgebra/ExteriorAlgebra/SourceMonomials.lean)
@@ -395,9 +395,13 @@ blocks; overlapping binary supports vanish. The
 [physical exterior partition coefficient](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/ExteriorSourceMoments.lean)
 is the vacuum-normalized Dyson moment, proved from the existing connected
 diagram partition expansion. It keeps the same inverse-temperature condition,
-including no sign condition for two external slots. Identifying the finite
-partition expansion with the exterior exponential and its inverse logarithm
-remains separate; the existing signed cumulant backend is unchanged.
+including no sign condition for two external slots. The same coefficient is
+obtained from the finite nilpotent exponential of the polynomial whose
+coefficients are the connected diagrams. On all supports, the existing signed
+triangular cumulants give that polynomial whenever `β ≥ 0` if there are at
+least four ambient slots. A separate finite logarithm theorem is not yet
+included. See Salmhofer §2.3, Eqs. (10)–(11), for the source-generating
+convention; no Grassmann integration or real-time comparison is used here.
 
 ## Fermionic field/current boundary
 
