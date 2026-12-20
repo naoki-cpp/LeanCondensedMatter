@@ -306,6 +306,20 @@ theorem analyticAt_and_coeff_taylorSeries_integral_analyticConnectedTwoInsertion
     NormedSpace.exp_zero, mul_one, Z, trace]
   ring
 
+/-- The same unnormalized free Gibbs weight is used for every insertion sector. -/
+private noncomputable def freeWeightedTrace (energy : Config → ℝ) (β : ℝ) :
+    FiniteContinuousOperator Config →L[ℂ] ℂ :=
+  ContinuousLinearMap.finiteDimensionalOperatorTrace.comp
+    (ContinuousLinearMap.mul ℂ (FiniteContinuousOperator Config)
+      (continuousDiagonalEvolution energy (-β)))
+
+private theorem continuous_orderedInteractionProduct (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) {n : ℕ} (l : List (Fin n)) :
+    Continuous (fun σ : Fin n → ℝ =>
+      (l.map fun i => -continuousInteractionPicture energy V (σ i)).prod) :=
+  continuous_list_prod l fun i _ =>
+    ((continuous_continuousInteractionPicture energy V).comp (continuous_apply i)).neg
+
 private theorem continuousDiagonalEvolution_mul_assoc (energy : Config → ℝ)
     (s t : ℝ) (X : FiniteContinuousOperator Config) :
     continuousDiagonalEvolution energy s * (continuousDiagonalEvolution energy t * X) =
@@ -328,22 +342,13 @@ theorem orderedSimplexCutIntegral_interactionPicture_trace
       ContinuousLinearMap.finiteDimensionalOperatorTrace
         (dysonPropagatorCoeff energy V (β - c) k * finiteContinuousOperatorAlgEquiv A *
           dysonPropagatorCoeff energy V c (n - k)) := by
-  let L : FiniteContinuousOperator Config →L[ℂ] ℂ :=
-    ContinuousLinearMap.finiteDimensionalOperatorTrace.comp
-      ((ContinuousLinearMap.mul ℂ (FiniteContinuousOperator Config))
-        (continuousDiagonalEvolution energy (-β)))
-  change intervalIntegral.orderedSimplexCutIntegral n k c β (fun σ =>
-      let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
-      L ((xs.take k).prod * continuousInteractionPicture energy A c * (xs.drop k).prod)) = _
-  rw [Dyson.orderedSimplexCutIntegral_map_prod _
-    (continuous_continuousInteractionPicture energy V) L _ n k hk c β]
-  simp only [dysonCoeff_continuousInteractionPicture_add]
-  simp only [L, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply',
-    continuousInteractionPicture_eq_conj,
-    dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff, mul_assoc,
-    continuousDiagonalEvolution_mul_assoc, neg_add_cancel, continuousDiagonalEvolution_zero,
-    one_mul]
-  rw [show -β + c = -(β - c) by ring]
+  refine (Dyson.orderedSimplexCutIntegral_map_prod _ (continuous_continuousInteractionPicture energy V)
+    (freeWeightedTrace energy β) (continuousInteractionPicture energy A c) n k hk c β).trans ?_
+  rw [dysonCoeff_continuousInteractionPicture_add]
+  simp only [freeWeightedTrace, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply',
+    continuousInteractionPicture_eq_conj, dysonPropagatorCoeff,
+    finiteContinuousOperator_dysonCoeff_eq_coeff, mul_assoc, continuousDiagonalEvolution_mul_assoc,
+    neg_add_cancel, continuousDiagonalEvolution_zero, one_mul, show -β + c = -(β - c) by ring]
 
 /-- A two-insertion time-order sector gives the unnormalized thermal
 trace of three propagator coefficients separated by the fixed observables,
@@ -363,24 +368,15 @@ theorem orderedSimplexTwoCutIntegral_interactionPicture_trace
         (dysonPropagatorCoeff energy V (β - d) k * finiteContinuousOperatorAlgEquiv A *
           (dysonPropagatorCoeff energy V (d - c) m * finiteContinuousOperatorAlgEquiv B *
             dysonPropagatorCoeff energy V c (n - k - m))) := by
-  let L : FiniteContinuousOperator Config →L[ℂ] ℂ :=
-    ContinuousLinearMap.finiteDimensionalOperatorTrace.comp
-      ((ContinuousLinearMap.mul ℂ (FiniteContinuousOperator Config))
-        (continuousDiagonalEvolution energy (-β)))
-  change intervalIntegral.orderedSimplexTwoCutIntegral n k m c d β (fun σ =>
-      let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
-      L ((xs.take k).prod * continuousInteractionPicture energy A d *
-        (((xs.drop k).take m).prod * continuousInteractionPicture energy B c *
-          (xs.drop (k + m)).prod))) = _
-  rw [Dyson.orderedSimplexTwoCutIntegral_map_prod _
-    (continuous_continuousInteractionPicture energy V) L _ _ n k m hkm c d β]
+  refine (Dyson.orderedSimplexTwoCutIntegral_map_prod _ (continuous_continuousInteractionPicture energy V)
+    (freeWeightedTrace energy β) (continuousInteractionPicture energy A d)
+    (continuousInteractionPicture energy B c) n k m hkm c d β).trans ?_
   simp only [dysonCoeff_continuousInteractionPicture_add]
-  simp only [L, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply',
-    continuousInteractionPicture_eq_conj,
-    dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff, mul_assoc,
-    continuousDiagonalEvolution_mul_assoc, neg_add_cancel, continuousDiagonalEvolution_zero,
-    one_mul]
-  rw [show -β + d = -(β - d) by ring, show -d + c = -(d - c) by ring]
+  simp only [freeWeightedTrace, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply',
+    continuousInteractionPicture_eq_conj, dysonPropagatorCoeff,
+    finiteContinuousOperator_dysonCoeff_eq_coeff, mul_assoc, continuousDiagonalEvolution_mul_assoc,
+    neg_add_cancel, continuousDiagonalEvolution_zero, one_mul,
+    show -β + d = -(β - d) by ring, show -d + c = -(d - c) by ring]
 
 /-- A globally measurable one-insertion integrand gives the thermal trace
 coefficient by splitting at the insertion time. -/
@@ -403,16 +399,13 @@ theorem orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff
       (continuousDiagonalEvolution energy (-β) *
         ((xs.take k).prod * continuousInteractionPicture energy A c * (xs.drop k).prod))
   have hbranch (k : ℕ) : intervalIntegral.MeasurableLocallyBounded (branch k) := by
-    let g (i : Fin n) (σ : Fin n → ℝ) := -continuousInteractionPicture energy V (σ i)
-    have hprod (l : List (Fin n)) : Continuous (fun σ => (l.map (fun i => g i σ)).prod) := by
-      refine continuous_list_prod (f := g) l fun i _ => ?_
-      exact ((continuous_continuousInteractionPicture energy V).comp (continuous_apply i)).neg
+    have hprod := continuous_orderedInteractionProduct energy V (n := n)
     apply intervalIntegral.Continuous.measurableLocallyBounded
     unfold branch
     simp only [List.ofFn_eq_map, ← List.map_drop, ← List.map_take]
     let l := List.finRange n
-    exact ContinuousLinearMap.finiteDimensionalOperatorTrace.continuous.comp
-      (continuous_const.mul (((hprod (l.take k)).mul continuous_const).mul (hprod (l.drop k))))
+    exact (freeWeightedTrace energy β).continuous.comp
+      (((hprod (l.take k)).mul continuous_const).mul (hprod (l.drop k)))
   rw [intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq n hc hcβ f hf
     branch (fun k _ => hbranch k) h]
   unfold dysonOneInsertionTraceCoeff
@@ -452,17 +445,14 @@ theorem orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff
           (((xs.drop k).take m).prod * continuousInteractionPicture energy B c *
             (xs.drop (k + m)).prod)))
   have hbranch (k m : ℕ) : intervalIntegral.MeasurableLocallyBounded (branch k m) := by
-    let g (i : Fin n) (σ : Fin n → ℝ) := -continuousInteractionPicture energy V (σ i)
-    have hprod (l : List (Fin n)) : Continuous (fun σ => (l.map (fun i => g i σ)).prod) := by
-      refine continuous_list_prod (f := g) l fun i _ => ?_
-      exact ((continuous_continuousInteractionPicture energy V).comp (continuous_apply i)).neg
+    have hprod := continuous_orderedInteractionProduct energy V (n := n)
     apply intervalIntegral.Continuous.measurableLocallyBounded
     unfold branch
     simp only [List.ofFn_eq_map, ← List.map_drop, ← List.map_take]
     let l := List.finRange n
-    exact ContinuousLinearMap.finiteDimensionalOperatorTrace.continuous.comp
-      (continuous_const.mul (((hprod (l.take k)).mul continuous_const).mul
-        (((hprod ((l.drop k).take m)).mul continuous_const).mul (hprod (l.drop (k + m))))))
+    exact (freeWeightedTrace energy β).continuous.comp
+      (((hprod (l.take k)).mul continuous_const).mul
+        (((hprod ((l.drop k).take m)).mul continuous_const).mul (hprod (l.drop (k + m)))))
   rw [intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq n hc hcd hdβ f hf
     branch (fun k m _ => hbranch k m) h]
   calc
