@@ -352,7 +352,8 @@ theorem chernIntegral_neg_mass (hneg : (blochHamiltonian (-m)).IsFermiGapped 0) 
     simp only [PeriodicBlochProjector.coe_berryCurvature, hp, hd]
   have hF : IsAddFundamentalDomain reciprocalLattice F volume := by
     simpa only [F, show -π + 2 * π = π by ring] using fundamentalDomain_angleCell (-π) (-π)
-  have hm : MeasurePreserving (fun k : ℝ × ℝ => c + k) volume volume := measurePreserving_add_left volume c
+  have hm : MeasurePreserving (fun k : ℝ × ℝ => c + k) volume volume :=
+    measurePreserving_add_left ((volume : Measure ℝ).prod (volume : Measure ℝ)) c
   have hpre : IsAddFundamentalDomain reciprocalLattice ((fun k => c + k) ⁻¹' F) volume :=
     hF.preimage_of_equiv hm.quasiMeasurePreserving (Equiv.refl reciprocalLattice).bijective
       (fun g k => show c + ((g : ℝ × ℝ) + k) = (g : ℝ × ℝ) + (c + k) by rw [add_left_comm])
