@@ -40,13 +40,6 @@ namespace FiniteDisorderEnsemble
 
 variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
 
-private theorem average_sandwich
-    (left right : H →L[ℂ] H) (term : Ω → H →L[ℂ] H) :
-    ensemble.average (fun ω => left * term ω * right) =
-      left * ensemble.average term * right :=
-  (LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ))
-    ((ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H)) left right).toLinearMap term).symm
-
 /-- First-Born self-energy `E[V G₀ V]` (Piraud, Pezzé and Sanchez-Palencia,
 arXiv:1211.5872, Eq. (38)), with the clean resolvent at signed regulator `γ`.
 Centering makes this the leading self-energy term, not a self-consistent closure. -/
@@ -121,18 +114,21 @@ theorem averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered
     fun ω => ensemble.configurationGreenOfRegulator energy regulator ω
   let remainder : Ω → H →L[ℂ] H :=
     fun ω => G₀ * V ω * G₀ * V ω * G ω * V ω * G₀
-  have hpoint : G = (fun _ => G₀) + (fun ω => G₀ * V ω * G₀) +
-      (fun ω => G₀ * (V ω * G₀ * V ω) * G₀) + remainder := by
+  let sandwich := ((ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H)) G₀ G₀).toLinearMap
+  have hpoint : G = (fun _ => G₀) + (fun ω => sandwich (V ω)) +
+      (fun ω => sandwich (V ω * G₀ * V ω)) + remainder := by
     funext ω
     have h := ensemble.configurationGreenOfRegulator_isSelfEnergy energy regulator hregulator ω
     dsimp only [Pi.add_apply, G, G₀, V, remainder]
     nth_rw 1 [h.leftDyson_secondOrder, h.rightDyson]
-    simp only [mul_add, mul_assoc, add_assoc]
+    simp only [sandwich, G₀, ContinuousLinearMap.coe_coe,
+      ContinuousLinearMap.mulLeftRight_apply, mul_add, mul_assoc, add_assoc]
   have hmean : ensemble.average V = 0 := hcentered
   change ensemble.average G = G₀ +
-    G₀ * ensemble.secondMoment G₀ * G₀ + ensemble.average remainder
-  rw [hpoint, map_add, map_add, map_add, ensemble.average_const, ensemble.average_sandwich,
-    hmean, mul_zero, zero_mul, add_zero, ensemble.average_sandwich, ensemble.secondMoment_eq_average]
+    sandwich (ensemble.secondMoment G₀) + ensemble.average remainder
+  rw [hpoint, map_add, map_add, map_add, ensemble.average_const, ← ensemble.map_average sandwich V,
+    ← ensemble.map_average sandwich (fun ω => V ω * G₀ * V ω), hmean, map_zero, add_zero,
+    ensemble.secondMoment_eq_average]
 
 /-- The linear Dyson insertion uses the clean propagator on both sides. -/
 noncomputable def firstDysonInsertionOfRegulator (energy regulator : ℝ) (ω : Ω) : H →L[ℂ] H :=
@@ -143,10 +139,9 @@ noncomputable def firstDysonInsertionOfRegulator (energy regulator : ℝ) (ω : 
 theorem average_firstDysonInsertion_eq_zero (energy regulator : ℝ) (hcentered : ensemble.IsCentered) :
     ensemble.average (ensemble.firstDysonInsertionOfRegulator energy regulator) = 0 := by
   let G₀ := ensemble.freeGreenOfRegulator energy regulator
-  let V := fun ω => (ensemble.impurityPotential ω).1
-  have h : ensemble.average (ensemble.firstDysonInsertionOfRegulator energy regulator) =
-      G₀ * ensemble.average V * G₀ := ensemble.average_sandwich G₀ G₀ V
-  rw [h, show ensemble.average V = 0 from hcentered, mul_zero, zero_mul]
+  let sandwich := ((ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H)) G₀ G₀).toLinearMap
+  change ensemble.average (fun ω => sandwich (ensemble.impurityPotential ω).1) = 0
+  rw [← ensemble.map_average, hcentered, map_zero]
 
 /-- Configuration-wise Dyson remainder about the clean propagator, before centering. -/
 theorem norm_configurationGreen_sub_firstDyson_sub_free_le

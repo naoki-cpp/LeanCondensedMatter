@@ -54,14 +54,17 @@ theorem secondMoment_eq_average
     ensemble.secondMoment kernel =
       ensemble.average (fun ω =>
         (ensemble.impurityPotential ω).1 * kernel *
-          (ensemble.impurityPotential ω).1) := by
-  simp [secondMoment, average, LinearMap.finiteWeightedAverage,
-    LinearMap.finiteWeightedSum_apply]
+          (ensemble.impurityPotential ω).1) :=
+  ensemble.map_average (ContinuousLinearMap.apply ℂ _ kernel).toLinearMap _
 
 /-- The raw pair moment of two real impurity coordinates. For centered coordinates
 it is the covariance (no centering is assumed here). -/
 noncomputable def scalarPairMoment {S : Type*} (u : Ω → S → ℝ) (a b : S) : ℂ :=
   ensemble.average (fun ω => (u ω a : ℂ) * (u ω b : ℂ))
+
+private theorem average_smul_operator (u : Ω → ℂ) (A : H →L[ℂ] H) :
+    ensemble.average (fun ω => u ω • A) = ensemble.average u • A :=
+  (ensemble.map_average (LinearMap.id.smulRight A) u).symm
 
 /-- A site-diagonal scalar pair moment reduces the canonical second-moment operation to
 a weighted sum of local compressions. Site fibers need not have rank one. -/
@@ -81,13 +84,10 @@ theorem secondMoment_eq_diagonal_site_sum {S : Type*} [Fintype S] [DecidableEq S
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
     rw [mul_comm]
-  have ha (a b) : ensemble.average (fun ω => z a b ω • T a b) =
-      ensemble.scalarPairMoment u a b • T a b := by
-    simp only [z, scalarPairMoment, average, LinearMap.finiteWeightedAverage,
-      LinearMap.finiteWeightedSum_apply, Finset.sum_smul, smul_smul, smul_eq_mul]
+  change ∀ a b, ensemble.average (z a b) = _ at hpair
   rw [secondMoment_eq_average, hv]
-  simp only [map_sum, ha, hpair, ite_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ,
-    ite_true, T]
+  simp only [map_sum, average_smul_operator, hpair, ite_smul, zero_smul, Finset.sum_ite_eq',
+    Finset.mem_univ, ite_true, T]
 
 /-- For scalar local disorder the canonical second-moment map on a rank-one site
 block multiplies it by the scalar pair moment. The vectors can carry extra internal
@@ -114,8 +114,7 @@ theorem secondMoment_rankOne_of_eigenvectors
     congr 1
     ring
   rw [secondMoment_eq_average]
-  simp only [h, scalarPairMoment, average, LinearMap.finiteWeightedAverage,
-    LinearMap.finiteWeightedSum_apply, Finset.sum_smul, smul_smul, smul_eq_mul]
+  simp only [h, scalarPairMoment, average_smul_operator]
 
 /-- The raw second-moment map is bounded by the mean squared potential norm.
 Neither centering nor a uniform potential bound is needed. -/
@@ -160,8 +159,7 @@ theorem secondMoment_eq_scalarSecondMomentStrength_smul_id
   intro kernel
   rw [ensemble.secondMoment_eq_average, smul_apply, ContinuousLinearMap.id_apply]
   simp only [hscalar, smul_mul_assoc, mul_smul_comm, one_mul, mul_one, smul_smul,
-    scalarSecondMomentStrength, average, LinearMap.finiteWeightedAverage,
-    LinearMap.finiteWeightedSum_apply, smul_eq_mul, pow_two, Finset.sum_smul]
+    scalarSecondMomentStrength, pow_two, average_smul_operator]
 
 /-- The second-moment map preserves adjoints because every impurity potential is
 self-adjoint and every ensemble weight is real. -/
@@ -186,8 +184,7 @@ theorem secondMoment_mul_of_commutes
   let v := fun ω => (ensemble.impurityPotential ω).1
   calc
     _ = ensemble.average (fun ω => (v ω * kernel * v ω) * right) :=
-      LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ))
-        ((LinearMap.mul ℂ (H →L[ℂ] H)).flip right) (fun ω => v ω * kernel * v ω)
+      ensemble.map_average ((LinearMap.mul ℂ (H →L[ℂ] H)).flip right) _
     _ = _ := congrArg ensemble.average (funext fun ω => by
       simpa only [mul_assoc] using congrArg (fun a => v ω * kernel * a) (hcommute ω).eq)
 
