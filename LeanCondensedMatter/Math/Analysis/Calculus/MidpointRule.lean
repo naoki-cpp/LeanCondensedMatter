@@ -46,7 +46,7 @@ theorem tendsto_squareSum {a b : ℝ} (hab : a < b) (f : ℝ × ℝ → ℝ) (hf
     Tendsto (squareSum a b f) atTop
       (𝓝 (∫ k in Ico a b ×ˢ Ico a b, f k)) := by
   have hFubini : (∫ k in Ico a b ×ˢ Ico a b, f k) = ∫ x in a..b, ∫ y in a..b, f (x, y) := by
-    rw [setIntegral_prod f ((hf.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
+    rw [Measure.volume_eq_prod, setIntegral_prod f ((hf.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
       (prod_mono Ico_subset_Icc_self Ico_subset_Icc_self))]
     simp only [intervalIntegral.integral_of_le hab.le, integral_Ico_eq_integral_Ioc]
   rw [hFubini]
@@ -75,7 +75,7 @@ theorem tendsto_squareSum {a b : ℝ} (hab : a < b) (f : ℝ × ℝ → ℝ) (hf
     ring
   have hpstep (i : ℕ) : p (i + 1) - p i = w := by simp [p, Nat.cast_add]; ring
   have hpmono : Monotone p := fun _ _ hij => by
-    exact add_le_add_left (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hij) hw.le) a
+    exact add_le_add (le_refl a) (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hij) hw.le)
   have hpbox (i : Fin n) : Icc (p i.val) (p (i.val + 1)) ⊆ Icc a b := by
     rw [← hp0, ← hpn]
     exact Icc_subset_Icc (hpmono (Nat.zero_le _)) (hpmono (Nat.succ_le_of_lt i.isLt))
@@ -101,7 +101,8 @@ theorem tendsto_squareSum {a b : ℝ} (hab : a < b) (f : ℝ × ℝ → ℝ) (hf
   have hfy (x : ℝ) : Continuous fun y => f (x, y) :=
     hf.comp (continuous_const.prodMk continuous_id)
   have hfx (l u : ℝ) : Continuous fun x => ∫ y in l..u, f (x, y) :=
-    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hf l u
+    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+      (f := fun (x y : ℝ) => f (x, y)) hf l u
   have hsplit (g : ℝ → ℝ) (hg : Continuous g) :
       (∑ i : Fin n, ∫ x in p i.val..p (i.val + 1), g x) = ∫ x in a..b, g x := by
     rw [Fin.sum_univ_eq_sum_range (fun i => ∫ x in p i..p (i + 1), g x),
