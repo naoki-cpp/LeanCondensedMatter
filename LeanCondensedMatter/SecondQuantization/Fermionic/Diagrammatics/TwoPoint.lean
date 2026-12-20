@@ -177,12 +177,15 @@ theorem coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries
     _ = ∑ d : D, if V d then (if C d then w d else 0) else 0 := by
       apply Finset.sum_congr rfl
       intro d _
-      rw [oneParticleIrreducible_selector_iff_preconnected_of_unique_internal,
-        ← VertexDiagram.EvenBlocks.vertexGraph_eq_ordered d.1]
-      change (if d.1.vertexGraph.Preconnected then w d else 0) = _
       have hpre : d.1.vertexGraph.Preconnected ↔ V d ∧ C d :=
         d.1.vertexGraph.preconnected_iff_surjective_and_pairwiseReachable Sum.inl
-      simp only [← ite_and, hpre]
+      have hselector :=
+        oneParticleIrreducible_selector_iff_preconnected_of_unique_internal d.1.pairing
+          (FiniteIndex.singletonBlockVertex (r := r) (E := 1)
+            (S := (Finset.univ : Finset (Fin 1))))
+      rw [← VertexDiagram.EvenBlocks.vertexGraph_eq_ordered d.1] at hselector
+      rw [← ite_and]
+      exact ite_congr (propext (hselector.trans hpre)) (fun _ => rfl) (fun _ => rfl)
     _ = _ := by
       rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
 
