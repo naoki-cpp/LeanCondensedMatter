@@ -74,7 +74,7 @@ private theorem coe_bornMeasure_real (P : POVM H Ω) (ρ : DensityOperator H)
     ((integrable_const 1).indicator hs) (fun x => by
       refine ⟨(integrable_const 1).indicator hs, ?_⟩
       rw [integral_indicator_one hs, P.vectorMeasure_real_apply x s hs])
-  simpa only [DensityOperator.coe_realExpectation] using congrArg Complex.ofReal h
+  exact (congrArg Complex.ofReal h).trans (ρ.coe_realExpectation _)
 
 /-- The constructed measure agrees with Born's rule on each measurable event. -/
 theorem bornMeasure_apply (P : POVM H Ω) (ρ : DensityOperator H)

@@ -44,7 +44,7 @@ theorem integral_spectralMeasure (A : Observable H) (ρ : DensityOperator H)
       ρ.expectation (cfcHom A.2 f.toContinuousMap) := by
   have h := QuantumTheory.measurementExpectation_eq_real_expectation (spectralPVM A).toPOVM ρ
     (fun x => f x) _ (f.1.2.integrable_of_hasCompactSupport f.2) (spectralPVM_represents_continuous A f)
-  simpa only [DensityOperator.coe_realExpectation] using congrArg Complex.ofReal h
+  exact (congrArg Complex.ofReal h).trans (ρ.coe_realExpectation _)
 
 /-- The physical mean is the general measurement expectation of the spectral coordinate. -/
 def measurementExpectation (A : Observable H) (ρ : DensityOperator H) : ℝ :=
