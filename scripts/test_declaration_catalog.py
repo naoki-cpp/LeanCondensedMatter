@@ -399,6 +399,32 @@ theorem placeholder : True := sorryAx True false
             self.assertTrue(rows["positional"]["hypotheses"][0]["usedByType"])
             self.assertFalse(rows["positional"]["hypotheses"][0]["usedByProof"])
             self.assertIsNone(rows["eta"]["hypotheses"][0]["usedByProof"])
+
+            # Exercise the actual Explorer publication projection of compiled rows.
+            destination = root / "explorer"
+            # Some generated declarations have no renderable structured type.
+            rows["inherited"]["structuredStatement"] = None
+            export_explorer_data(declarations, destination)
+            summary = json.loads((destination / "module-summary.json").read_text())
+            region = json.loads((destination / summary["groups"][0]["path"]).read_text())
+            module_path = destination / region["modules"]["LeanCondensedMatter"]
+            self.assertEqual(module_path.stem, sha256(module_path.read_bytes()).hexdigest())
+            details = json.loads(module_path.read_text())
+            self.assertEqual(details["inherited"], {"provenance": {"kernelAxioms": {
+                "projectAxioms": ["ProofOrigin.project"], "externalAxioms": ["ProofOrigin.external"],
+            }}})
+            self.assertEqual(details["standard"]["provenance"]["kernelAxioms"], {
+                "standardAxioms": ["propext"],
+            })
+            self.assertEqual(details["placeholder"]["provenance"]["kernelAxioms"], {
+                "sorryAxioms": ["sorryAx"],
+            })
+            self.assertEqual(details["proofUse"]["provenance"], {
+                "kernelAxioms": {}, "hypotheses": hypotheses,
+            })
+            self.assertIsNone(details["eta"]["provenance"]["hypotheses"][0]["usedByProof"])
+            self.assertEqual(details["proofUse"]["version"], 1)
+            self.assertTrue(all("provenance" not in row for row in region["declarations"]))
             # The separate hard gate still rejects a stored proof with sorryAx.
             rejection = subprocess.run(["lean", "CheckNoSorry.lean"], cwd=root, env=env,
                                        capture_output=True, text=True)

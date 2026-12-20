@@ -1,0 +1,65 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { declarationStatement } from "../declaration-details.js";
+
+function mockDocument(context) {
+  const previous = globalThis.document;
+  context.after(() => { globalThis.document = previous; });
+  globalThis.document = {
+    createElement(tag) {
+      return {
+        tag, children: [], textContent: "", classList: { add() {} },
+        append(...nodes) { this.children.push(...nodes); },
+        replaceChildren(...nodes) { this.children = nodes; },
+        setAttribute() {},
+      };
+    },
+  };
+}
+const text = (node) => typeof node === "string" ? node :
+  [node.textContent, ...node.children.map(text)].join(" ");
+
+test("shared declaration detail separates kernel classes, local occurrences, and physical annotations", (context) => {
+  mockDocument(context);
+  const [statement, provenance] = declarationStatement({
+    kind: "theorem", statement: "True",
+    provenance: {
+      kernelAxioms: {
+        standardAxioms: ["propext"], projectAxioms: ["Project.ax"],
+        externalAxioms: ["External.ax"], sorryAxioms: ["sorryAx"],
+      },
+      hypotheses: [
+        { name: "hβ", index: 3, implicit: false, usedByType: true, usedByProof: true,
+          physicalAnnotation: "Positive inverse temperature." },
+        { name: "other", index: 5, implicit: true, usedByType: false, usedByProof: false },
+        { name: "opaqueTail", index: 6, implicit: false, usedByType: false, usedByProof: null },
+      ],
+    },
+  });
+  assert.equal(statement.tag, "div");
+  assert.equal(provenance.tag, "details");
+  const rendered = text(provenance);
+  assert.match(rendered, /Standard logical axioms\s+propext/);
+  assert.match(rendered, /Project-owned axioms\s+Project\.ax/);
+  assert.match(rendered, /Other imported axioms\s+External\.ax/);
+  assert.match(rendered, /Unfinished proof dependencies\s+sorryAx/);
+  const [kernel, hypotheses] = rendered.split("Local proposition hypotheses");
+  assert.doesNotMatch(kernel, /hβ|Positive inverse temperature/);
+  assert.match(hypotheses, /not whether a hypothesis is logically necessary/);
+  assert.match(hypotheses, /hβ\s+\(binder 4\)\s+type: mentioned; stored proof: mentioned/);
+  assert.match(hypotheses, /other\s+\(binder 6, implicit\)\s+type: not mentioned; stored proof: not mentioned/);
+  assert.match(hypotheses, /opaqueTail.*stored proof: unknown \(binder not exposed\)/);
+  assert.match(hypotheses, /Source-annotated physical hypothesis: Positive inverse temperature/);
+  assert.equal(hypotheses.match(/Source-annotated physical hypothesis/g).length, 1);
+});
+
+test("missing old provenance is not presented as known-empty new provenance", (context) => {
+  mockDocument(context);
+  const [, old] = declarationStatement({ kind: "theorem", statement: "True", axioms: [] });
+  assert.match(text(old), /Axiom classes are unavailable/);
+  assert.doesNotMatch(text(old), /No recorded/);
+  const [, current] = declarationStatement({ kind: "theorem", statement: "True",
+    provenance: { kernelAxioms: {}, hypotheses: [] } });
+  assert.match(text(current), /No recorded kernel axiom dependencies/);
+  assert.match(text(current), /No local proposition hypotheses recorded/);
+});

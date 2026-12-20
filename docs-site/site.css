@@ -604,6 +604,12 @@ select:disabled {
 .lean-source pre { margin: 0 8px 8px; }
 .definition-body { margin-top: 20px; padding-top: 4px; }
 .definition-body-content { padding: 0 8px 9px; }
+.declaration-provenance { margin-top: 16px; }
+.provenance-content { padding: 0 8px 9px; overflow-wrap: anywhere; }
+.provenance-content p, .provenance-content dd { margin: 3px 0 8px; }
+.axiom-classes dt { font-weight: 600; }
+.hypothesis-occurrences { padding-inline-start: 20px; }
+.hypothesis-occurrences li + li { margin-top: 10px; }
 .definition-body-content .math-formula { max-height: 560px; overflow: auto; }
 .docstring, .wrapper-target { font-size: 16px; line-height: 1.8; color: var(--text); }
 .wrapper-target code { color: var(--accent-strong); overflow-wrap: anywhere; }
