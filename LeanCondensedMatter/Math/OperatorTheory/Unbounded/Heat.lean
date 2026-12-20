@@ -122,6 +122,15 @@ private theorem heat_cfc_change_anchor
     change heatResolventFunction b β (g r) = heatResolventFunction a β r
     rw [heatResolventFunction_of_pos _ hβ hpos, heatResolventFunction_of_pos _ hβ hp, he]
 
+private theorem heatOperator_eq_cfc_heatResolventFunction
+    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) (hβ : 0 < β)
+    {b n : ℝ} (hb : b < n) (hn : HasFormLowerBound A n) :
+    heatOperator A hA hm hβ =
+      cfc (heatResolventFunction b β) (lowerResolvent A hA hb hn) := by
+  rcases le_total b (m - 1) with hab | hab
+  · exact (heat_cfc_change_anchor hA hβ (sub_one_lt m) hm hb hn hab).symm
+  · exact heat_cfc_change_anchor hA hβ hb hn (sub_one_lt m) hm hab
+
 /-- Any real resolvent anchor strictly below a certified form lower bound
 gives the same heat operator. The multiplier vanishes at zero, which may
 lie in the resolvent spectrum even for an injective resolvent. -/
@@ -131,12 +140,8 @@ theorem heatOperator_eq_cfc_lowerResolvent
     heatOperator A hA hm hβ =
       cfc (fun r : ℝ => if 0 < r then Real.exp (-β * (b + r⁻¹)) else 0)
         (lowerResolvent A hA hb hn) := by
-  have h : heatOperator A hA hm hβ =
-      cfc (heatResolventFunction b β) (lowerResolvent A hA hb hn) := by
-    rcases le_total b (m - 1) with hab | hab
-    · exact (heat_cfc_change_anchor hA hβ (sub_one_lt m) hm hb hn hab).symm
-    · exact heat_cfc_change_anchor hA hβ hb hn (sub_one_lt m) hm hab
-  refine h.trans (cfc_congr fun r _ => ?_)
+  refine (heatOperator_eq_cfc_heatResolventFunction hA hm hβ hb hn).trans
+    (cfc_congr fun r _ => ?_)
   by_cases hr : 0 < r
   · rw [ite_eq_left hr, heatResolventFunction_of_pos _ hβ hr]
   · rw [ite_eq_right hr, heatResolventFunction_of_nonpos _ hβ (le_of_not_gt hr)]
@@ -299,6 +304,121 @@ theorem tendsto_heatOperator_apply_zero
     _ < ε := by
       rw [norm_sub_rev y x]
       nlinarith only [hmap, hstep, herr]
+
+/-- At strictly positive times the heat family is continuous in operator norm,
+without an eigenbasis or a compactness assumption on the lower resolvent. -/
+theorem continuousOn_heatOperator
+    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) :
+    ContinuousOn (fun t : ℝ => if ht : 0 < t then heatOperator A hA hm ht else 1)
+      (Set.Ioi 0) := by
+  let R := lowerResolvent A hA (sub_one_lt m) hm
+  have hR : IsSelfAdjoint R := (lowerResolvent_isPositive hA (sub_one_lt m) hm).isSelfAdjoint
+  let f : C(Set.Ioi (0 : ℝ) × spectrum ℝ R, ℝ) :=
+    ⟨fun z => heatResolventFunction (m - 1) z.1 z.2, by
+      have ht : Continuous (fun z : Set.Ioi (0 : ℝ) × spectrum ℝ R => (z.1 : ℝ)) :=
+        continuous_subtype_val.comp continuous_fst
+      have hr : Continuous (fun z : Set.Ioi (0 : ℝ) × spectrum ℝ R => (z.2 : ℝ)) :=
+        continuous_subtype_val.comp continuous_snd
+      exact (Real.continuous_exp.comp (ht.neg.mul continuous_const)).mul
+        ((expNegInvGlue.contDiff (n := 0)).continuous.comp (hr.div ht fun z => z.1.2.ne'))⟩
+  apply continuousOn_iff_continuous_domRestrict.mpr
+  have hc := (cfcHom_continuous hR).comp f.curry.continuous
+  convert hc using 1
+  funext t
+  change (if ht : 0 < (t : ℝ) then heatOperator A hA hm ht else 1) = cfcHom hR (f.curry t)
+  rw [dite_eq_left (show 0 < (t : ℝ) from t.2)]
+  exact cfc_apply _ R hR (continuous_heatResolventFunction _ _).continuousOn
+
+/-- With the identity at zero, each heat orbit is continuous on the closed
+nonnegative time ray. This uses norm continuity only at strictly positive times. -/
+theorem continuousOn_heatOperator_apply
+    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) (x : H) :
+    ContinuousOn (fun t : ℝ => (if ht : 0 < t then heatOperator A hA hm ht else 1) x)
+      (Set.Ici 0) := by
+  intro t ht
+  by_cases hp : 0 < t
+  · have hc := (continuousOn_heatOperator hA hm).continuousAt (Ioi_mem_nhds hp)
+    exact (((ContinuousLinearMap.apply ℂ H x).continuous.continuousAt).comp hc).continuousWithinAt
+  · have hz : t = 0 := le_antisymm (le_of_not_gt hp) ht
+    subst t
+    apply continuousWithinAt_Ioi_iff_Ici.mp
+    change Tendsto _ _ _
+    simpa only [dite_eq_right (lt_irrefl (0 : ℝ)), one_apply_eq_self] using
+      tendsto_heatOperator_apply_zero hA hm x
+
+/-- If zero belongs to the lower-resolvent spectrum, the heat operator stays
+at least unit distance from the identity in operator norm at every positive time.
+This spectral obstruction does not require a zero eigenvector. -/
+theorem one_le_norm_heatOperator_sub_one_of_zero_mem_lowerResolvent_spectrum
+    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) (hβ : 0 < β)
+    {a n : ℝ} (ha : a < n) (hn : HasFormLowerBound A n)
+    (hz : (0 : ℝ) ∈ spectrum ℝ (lowerResolvent A hA ha hn)) :
+    1 ≤ ‖heatOperator A hA hm hβ - 1‖ := by
+  let R := lowerResolvent A hA ha hn
+  let f := heatResolventFunction a β
+  have hR : IsSelfAdjoint R := (lowerResolvent_isPositive hA ha hn).isSelfAdjoint
+  have hf : ContinuousOn f (spectrum ℝ R) := (continuous_heatResolventFunction _ _).continuousOn
+  rw [heatOperator_eq_cfc_heatResolventFunction hA hm hβ ha hn]
+  change 1 ≤ ‖cfc f R - 1‖
+  have hsub : cfc f R - 1 = cfc (fun r : ℝ => f r - 1) R := by
+    rw [cfc_sub f (fun _ : ℝ => 1) R hf continuousOn_const, cfc_const 1 R hR, map_one]
+  rw [hsub]
+  have he := norm_apply_le_norm_cfc (fun r : ℝ => f r - 1) R hz
+    (hf.sub continuousOn_const) hR
+  simpa only [show f 0 = 0 from heatResolventFunction_of_nonpos _ hβ le_rfl,
+    zero_sub, norm_neg, norm_one] using he
+
+/-- At zero the heat family is continuous in operator norm exactly when
+zero is absent from the spectrum of the lower resolvent. The condition
+is valid for any anchor below a certified lower bound. Compare
+[Engel–Nagel, Theorem I.3.7](https://www.math.uni-tuebingen.de/de/forschung/agfa/members/engel-nagel_one-parameter-semigroups.pdf#page=33)
+for the corresponding bounded-generator distinction. -/
+theorem continuousWithinAt_heatOperator_zero_iff
+    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m)
+    {a n : ℝ} (ha : a < n) (hn : HasFormLowerBound A n) :
+    ContinuousWithinAt (fun t : ℝ => if ht : 0 < t then heatOperator A hA hm ht else 1)
+      (Set.Ici 0) 0 ↔ (0 : ℝ) ∉ spectrum ℝ (lowerResolvent A hA ha hn) := by
+  let K : ℝ → H →L[ℂ] H := fun t => if ht : 0 < t then heatOperator A hA hm ht else 1
+  have hKt (t : ℝ) (ht : 0 < t) : K t = heatOperator A hA hm ht := dite_eq_left ht
+  have hK0 : K 0 = 1 := dite_eq_right (lt_irrefl (0 : ℝ))
+  rw [← continuousWithinAt_Ioi_iff_Ici]
+  change ContinuousWithinAt K _ _ ↔ _
+  constructor
+  · intro hc hz
+    have hl : Tendsto (fun t => ‖K t - 1‖) (𝓝[>] 0) (𝓝 0) := by
+      have hw : ContinuousWithinAt (fun t => ‖K t - (1 : H →L[ℂ] H)‖) (Set.Ioi 0) 0 :=
+        (hc.sub continuousWithinAt_const).norm
+      change Tendsto _ _ (𝓝 ‖K 0 - 1‖) at hw
+      simpa only [hK0, sub_self, norm_zero] using hw
+    have he : ∀ᶠ t : ℝ in 𝓝[>] 0, (1 : ℝ) ≤ ‖K t - 1‖ := by
+      filter_upwards [eventually_mem_nhdsWithin] with t ht
+      rw [hKt t ht]
+      exact one_le_norm_heatOperator_sub_one_of_zero_mem_lowerResolvent_spectrum hA hm ht ha hn hz
+    exact (not_le_of_gt (zero_lt_one : (0 : ℝ) < 1)) (ge_of_tendsto hl he)
+  · intro hz
+    let R := lowerResolvent A hA ha hn
+    have hR0 : 0 ≤ R := ContinuousLinearMap.nonneg_iff_isPositive.mpr (lowerResolvent_isPositive hA ha hn)
+    let f : C(ℝ × spectrum ℝ R, ℝ) :=
+      ⟨fun z => Real.exp (-z.1 * (a + (z.2 : ℝ)⁻¹)), by
+        have hr : Continuous (fun z : ℝ × spectrum ℝ R => (z.2 : ℝ)) :=
+          continuous_subtype_val.comp continuous_snd
+        exact Real.continuous_exp.comp (continuous_fst.neg.mul (continuous_const.add
+          (hr.inv₀ fun z hz' => hz (hz' ▸ z.2.2))))⟩
+    have hc : Continuous (fun t => cfcHom hR0.isSelfAdjoint (f.curry t)) :=
+      (cfcHom_continuous hR0.isSelfAdjoint).comp f.curry.continuous
+    refine hc.continuousAt.continuousWithinAt.congr (fun t ht => ?_) ?_
+    · rw [hKt t ht, heatOperator_eq_cfc_heatResolventFunction hA hm ht ha hn,
+        cfc_apply _ R hR0.isSelfAdjoint (continuous_heatResolventFunction _ _).continuousOn]
+      congr 1
+      ext r
+      exact heatResolventFunction_of_pos _ ht
+        (lt_of_le_of_ne' (spectrum_nonneg_of_nonneg hR0 r.2) (fun h => hz (h ▸ r.2)))
+    · have hconst : f.curry 0 = 1 := by
+        apply ContinuousMap.ext
+        intro r
+        change Real.exp (-(0 : ℝ) * (a + (r : ℝ)⁻¹)) = 1
+        simp
+      rw [hK0, hconst, map_one]
 
 /-- The bounded heat operator acts on every domain eigenvector by the
 Boltzmann factor. No eigenbasis or trace-class assumption is needed. -/
