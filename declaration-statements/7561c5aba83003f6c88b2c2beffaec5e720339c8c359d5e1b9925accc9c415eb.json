@@ -1,1 +1,0 @@
-{"MidpointRule.node":"ℝ → ℝ → {n : ℕ} → Fin n → ℝ","MidpointRule.node._proof_1":"(1 + 1).AtLeastTwo","MidpointRule.node_mem_Ioo":"∀ {a b : ℝ}, a < b → ∀ {n : ℕ} (i : Fin n), MidpointRule.node a b i ∈ Set.Ioo a b"}
