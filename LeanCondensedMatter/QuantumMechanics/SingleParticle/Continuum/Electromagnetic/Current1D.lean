@@ -19,7 +19,7 @@ the probability current is
 
 `j = (ℏ / m) Im (conj ψ * D_A ψ)`
 
-with expanded form
+with expanded form for nonzero `ℏ` and `m`
 
 `j = (ℏ / m) Im (conj ψ * ∂ₓψ) - (q / m) A |ψ|²`.
 

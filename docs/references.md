@@ -483,6 +483,11 @@ Annotated reference list. One entry per source: full citation, what it is used f
   The local probability balance uses the mechanically coupled momentum `p − qA` in the probability current.
   The one-dimensional weak form keeps both endpoint fluxes; compact support of the test function, not a global zero-flux assumption, removes them.
 
+- **David Tong.** [*Applications of Quantum Mechanics*, §1.1.2](https://www.damtp.cam.ac.uk/user/tong/aqm/aqm.pdf#page=14), Eqs. (1.6)–(1.8).
+  The pointwise minimally coupled Schrödinger equation transforms with the wavefunction phase
+  only when both potentials are transformed: `A ↦ A + ∂ₓχ` and `φ ↦ φ - ∂ₜχ` in one dimension.
+  This comparison does not assert equivalence of unbounded operator domains or propagators.
+
 - **Mond and Pečarić.** [Convex inequalities in Hilbert space](https://citeseerx.ist.psu.edu/document?doi=994defb646b9348ce0e4bcf6192ed44f29733448&repid=rep1&type=pdf#page=2).
   [*Houston Journal of Mathematics* **19**, 405–420 (1993)](https://www.math.uh.edu/~hjm/vol19-3.html), Theorem 1, Eq. (2), p. 406:
   scalar convex Jensen inequality for a unit-vector state of a self-adjoint operator.
