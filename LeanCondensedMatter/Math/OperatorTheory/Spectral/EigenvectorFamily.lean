@@ -44,14 +44,18 @@ theorem eigenvalue_nonneg_of_isPositive {T : H →L[ℂ] H} (hpos : T.IsPositive
   exact eigenvalue_nonneg_of_nonneg hne hpos.re_inner_nonneg_right
 
 
+private noncomputable def realEigenspaceBasis (hT : IsCompactOperator T)
+    (μ : { μ : ℝ // μ ≠ 0 }) :
+    OrthonormalBasis (Fin (Module.finrank ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)))) ℂ
+      (Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)) :=
+  haveI := finite_dimensional_eigenspace hT (μ.1 : ℂ) (by exact_mod_cast μ.2)
+  stdOrthonormalBasis ℂ _
+
 /-- The orthonormal family obtained by choosing an orthonormal basis in each nonzero real
 eigenspace. -/
 noncomputable def eigenvectorFamily (hT : IsCompactOperator T) :
     EigenvectorIndex T → H :=
-  fun a =>
-    haveI := finite_dimensional_eigenspace hT (a.1.1 : ℂ) (by exact_mod_cast a.1.2)
-    ((stdOrthonormalBasis ℂ
-      (Module.End.eigenspace (T : H →ₗ[ℂ] H) (a.1.1 : ℂ))) a.2 : H)
+  fun a => (realEigenspaceBasis hT a.1 a.2 : H)
 
 theorem orthonormal_eigenvectorFamily (hT : IsCompactOperator T) (hT' : T.IsSymmetric) :
     Orthonormal ℂ (eigenvectorFamily hT) := by
@@ -59,34 +63,24 @@ theorem orthonormal_eigenvectorFamily (hT : IsCompactOperator T) (hT' : T.IsSymm
     (f := fun μ : { μ : ℝ // μ ≠ 0 } => (μ.1 : ℂ))
     (Complex.ofReal_injective.comp Subtype.val_injective)
   exact hOrth.orthonormal_sigma_orthonormal
-    (v_family := fun μ : { μ : ℝ // μ ≠ 0 } =>
-      haveI := finite_dimensional_eigenspace hT (μ.1 : ℂ) (by exact_mod_cast μ.2)
-      (stdOrthonormalBasis ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)) : _ → _))
-    (fun μ =>
-      haveI := finite_dimensional_eigenspace hT (μ.1 : ℂ) (by exact_mod_cast μ.2)
-      (stdOrthonormalBasis ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ))).orthonormal)
+    (v_family := fun μ => realEigenspaceBasis hT μ) (fun μ => (realEigenspaceBasis hT μ).orthonormal)
 
 /-- Each vector of `eigenvectorFamily` is an eigenvector with the eigenvalue stored in its
 index. -/
 theorem apply_eigenvectorFamily (hT : IsCompactOperator T) (a : EigenvectorIndex T) :
     (T : H →ₗ[ℂ] H) (eigenvectorFamily hT a) = (a.1.1 : ℂ) • eigenvectorFamily hT a := by
   apply Module.End.mem_eigenspace_iff.mp
-  haveI := finite_dimensional_eigenspace hT (a.1.1 : ℂ) (by exact_mod_cast a.1.2)
   exact Submodule.coe_mem _
 
 /-- The span of `eigenvectorFamily` is the sum of all nonzero real eigenspaces. -/
 theorem span_eigenvectorFamily (hT : IsCompactOperator T) :
     Submodule.span ℂ (Set.range (eigenvectorFamily hT)) =
       ⨆ μ : { μ : ℝ // μ ≠ 0 }, Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ) := by
-  change Submodule.span ℂ (Set.range (fun a :
-    (Σ μ : { μ : ℝ // μ ≠ 0 },
-      Fin (Module.finrank ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)))) =>
-      eigenvectorFamily hT a)) = _
+  unfold eigenvectorFamily
   rw [Set.range_sigma_eq_iUnion_range, Submodule.span_iUnion]
   refine iSup_congr fun μ => ?_
   let V := Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)
-  letI : FiniteDimensional ℂ V := finite_dimensional_eigenspace hT (μ.1 : ℂ) (by exact_mod_cast μ.2)
-  let b := stdOrthonormalBasis ℂ V
+  let b := realEigenspaceBasis hT μ
   change Submodule.span ℂ (Set.range (Subtype.val ∘ (b : _ → V))) = V
   rw [Set.range_comp]
   exact (V.span_val_image_eq_iff _).2 b.toBasis.span_eq
