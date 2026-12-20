@@ -29,47 +29,33 @@ noncomputable section
 open MeasureTheory
 open scoped ENNReal MeasureTheory InnerProductSpace SchwartzMap
 
+private theorem inner_real_mul_self_eq_probabilityDensityValue (r : ℝ) (z : ℂ) :
+    inner ℂ z ((r : ℂ) * z) = (r * probabilityDensityValue z : ℂ) := by
+  rw [probabilityDensityValue]
+  rw [Complex.normSq_eq_conj_mul_self]
+  simp [mul_assoc, mul_left_comm, mul_comm]
+
 /-- The whole-space probability integral of the canonical representative of an `L²` wavefunction
 is its squared Hilbert norm. -/
 theorem totalProbability1D_l2_coe_eq_norm_sq (ψ : ContinuumL2Wavefunction1D) :
     totalProbability1D (fun x => ψ x) = ‖ψ‖ ^ 2 := by
-  have hinner :
-      inner ℂ ψ ψ = (totalProbability1D (fun x => ψ x) : ℂ) := by
-    rw [MeasureTheory.L2.inner_def]
-    unfold totalProbability1D
-    rw [← integral_complex_ofReal]
-    apply integral_congr_ae
-    exact Filter.Eventually.of_forall fun x => by
-      change inner ℂ (ψ x) (ψ x) = (probabilityDensityValue (ψ x) : ℂ)
-      rw [probabilityDensityValue, inner_self_eq_norm_sq_to_K, pow_two]
-      change Complex.ofReal ‖ψ x‖ * Complex.ofReal ‖ψ x‖ =
-        Complex.ofReal (Complex.normSq (ψ x))
-      rw [← Complex.ofReal_mul, Complex.norm_mul_self_eq_normSq]
-  have hnorm : inner ℂ ψ ψ = ((‖ψ‖ ^ 2 : ℝ) : ℂ) := by
-    simpa using (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) ψ)
   apply Complex.ofReal_injective
-  exact hinner.symm.trans hnorm
+  calc
+    (totalProbability1D (fun x => ψ x) : ℂ) = inner ℂ ψ ψ := by
+      rw [MeasureTheory.L2.inner_def, totalProbability1D, ← integral_complex_ofReal]
+      exact integral_congr_ae (Filter.Eventually.of_forall fun x => by
+        simpa only [Complex.ofReal_one, one_mul] using
+          (inner_real_mul_self_eq_probabilityDensityValue 1 (ψ x)).symm)
+    _ = ((‖ψ‖ ^ 2 : ℝ) : ℂ) := by simp
 
 /-- For a Schwartz wavefunction, the pointwise probability integral is exactly the squared norm of
 its canonical `L²` image. -/
 theorem totalProbability1D_schwartz_eq_toLp_norm_sq (ψ : SchwartzMap ℝ ℂ) :
     totalProbability1D (fun x => ψ x) =
       ‖ψ.toLp 2 (volume : Measure ℝ)‖ ^ 2 := by
-  calc
-    totalProbability1D (fun x => ψ x) =
-        totalProbability1D (fun x => ψ.toLp 2 (volume : Measure ℝ) x) := by
-      unfold totalProbability1D
-      apply integral_congr_ae
-      filter_upwards [SchwartzMap.coeFn_toLp ψ 2 (volume : Measure ℝ)] with x hx
-      rw [hx]
-    _ = ‖ψ.toLp 2 (volume : Measure ℝ)‖ ^ 2 :=
-      totalProbability1D_l2_coe_eq_norm_sq (ψ.toLp 2 (volume : Measure ℝ))
-
-private theorem inner_real_mul_self_eq_probabilityDensityValue (r : ℝ) (z : ℂ) :
-    inner ℂ z ((r : ℂ) * z) = (r * probabilityDensityValue z : ℂ) := by
-  rw [probabilityDensityValue]
-  rw [Complex.normSq_eq_conj_mul_self]
-  simp [mul_assoc, mul_left_comm, mul_comm]
+  rw [← totalProbability1D_l2_coe_eq_norm_sq]
+  exact integral_congr_ae ((SchwartzMap.coeFn_toLp ψ 2 (volume : Measure ℝ)).mono
+    fun _ h => congrArg probabilityDensityValue h.symm)
 
 /-- The expectation of multiplication by a bounded real test function is the complexification of
 its whole-space smeared probability density:
@@ -99,15 +85,6 @@ noncomputable def l2ChargeDensityOperator1D
     ContinuumL2Wavefunction1D →L[ℂ] ContinuumL2Wavefunction1D :=
   (q : ℂ) • l2MultiplicationOperator1D (realLInfMultiplier1D test htest)
 
-@[simp]
-theorem l2ChargeDensityOperator1D_apply
-    (q : ℝ) (test : ℝ → ℝ)
-    (htest : MemLp (fun x => (test x : ℂ)) ∞ (volume : Measure ℝ))
-    (ψ : ContinuumL2Wavefunction1D) :
-    l2ChargeDensityOperator1D q test htest ψ =
-      (q : ℂ) • l2MultiplicationOperator1D (realLInfMultiplier1D test htest) ψ :=
-  rfl
-
 /-- The `L²` expectation of the bounded charge-density observable is exactly the complexification of
 `∫ test(x) q |ψ(x)|² dx`.
 
@@ -119,11 +96,9 @@ theorem inner_l2ChargeDensityOperator1D_eq_wholeSpaceSmearedChargeDensity1D
     (ψ : ContinuumL2Wavefunction1D) :
     inner ℂ ψ (l2ChargeDensityOperator1D q test htest ψ) =
       (wholeSpaceSmearedChargeDensity1D q test (fun x => ψ x) : ℂ) := by
-  rw [l2ChargeDensityOperator1D_apply, inner_smul_right]
-  rw [inner_realTestMultiplicationOperator1D_eq_wholeSpaceSmearedProbabilityDensity1D]
-  rw [wholeSpaceSmearedChargeDensity1D_eq_charge_mul_probability]
-  exact (Complex.ofReal_mul q
-    (wholeSpaceSmearedProbabilityDensity1D test (fun x => ψ x))).symm
+  rw [l2ChargeDensityOperator1D, smul_apply, inner_smul_right,
+    inner_realTestMultiplicationOperator1D_eq_wholeSpaceSmearedProbabilityDensity1D,
+    wholeSpaceSmearedChargeDensity1D_eq_charge_mul_probability, Complex.ofReal_mul]
 
 end
 end Continuum
