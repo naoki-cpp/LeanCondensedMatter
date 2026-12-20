@@ -120,12 +120,12 @@ theorem connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant
     grandCanonicalExternalSubsetConnectedDiagramSeries_univ (by decide : 0 < 1),
     externalFieldFamilyChemicalPotentialFactor_twoPoint]
 
-private theorem bridgeFreeOn_internal_iff_preconnected_of_subsingleton
-    {Leg External Internal : Type*} [Subsingleton Internal] (P : PairingOn Leg)
+private theorem oneParticleIrreducible_selector_iff_preconnected_of_unique_internal
+    {Leg External Internal : Type*} [Nonempty Internal] [Subsingleton Internal] (P : PairingOn Leg)
     (vertex : Leg → External ⊕ Internal) :
-    P.IsBridgeFreeOn vertex (fun v => ∃ i : Internal, v = Sum.inr i) ↔
+    (Nonempty Internal ∧ P.IsBridgeFreeOn vertex (fun v => ∃ i : Internal, v = Sum.inr i)) ↔
       (P.vertexGraph vertex).Preconnected := by
-  refine ⟨And.left, fun h => ⟨h, ?_⟩⟩
+  refine ⟨fun h => h.2.1, fun h => ⟨inferInstance, h, ?_⟩⟩
   rintro cut ⟨⟨i, hi⟩, ⟨j, hj⟩⟩
   apply (P.preconnected_withoutPair_iff_reachable_endpoints vertex h cut).2
   rw [hi, hj, Subsingleton.elim i j]
@@ -139,7 +139,7 @@ noncomputable def unamputatedOneParticleIrreducibleTwoPointDysonSeries
   classical
   exact PowerSeries.mk fun n =>
     ∑ d : FixedWickDiagram Mode r 1 n (twoPointExternalLabels i j),
-      if n ≠ 0 ∧ d.1.pairing.IsBridgeFreeOn
+      if Nonempty ↥(Finset.univ : Finset (Fin n)) ∧ d.1.pairing.IsBridgeFreeOn
           (FiniteIndex.singletonBlockVertex (r := r) (E := 1) (S := (Finset.univ : Finset (Fin n))))
           (fun v => ∃ i, v = Sum.inr i) then
         d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ') else 0
@@ -152,7 +152,8 @@ the unamputated 1PI series. -/
     PowerSeries.coeff 0
       (unamputatedOneParticleIrreducibleTwoPointDysonSeries ε β g i j τ τ') = 0 := by
   classical
-  simp [unamputatedOneParticleIrreducibleTwoPointDysonSeries]
+  have hempty : ¬ Nonempty (Fin 0) := fun ⟨v⟩ => Fin.elim0 v
+  simp [unamputatedOneParticleIrreducibleTwoPointDysonSeries, hempty]
 
 /-- At first interaction order every connected two-point diagram is 1PI:
 an internal-line cut can remove only a loop. Both sides retain their external propagators.
@@ -168,6 +169,7 @@ theorem coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries
   let V (d : D) := HasNoVacuumComponent d.1.vertexGraph
   let C (d : D) := d.1.vertexGraph.PairwiseReachable Sum.inl
   let w (d : D) := d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ')
+  haveI : Nonempty ↥(Finset.univ : Finset (Fin 1)) := ⟨⟨0, Finset.mem_univ _⟩⟩
   simp only [unamputatedOneParticleIrreducibleTwoPointDysonSeries, PowerSeries.coeff_mk,
     connectedTwoPointDysonCoefficient, twoPointChemicalPotentialFactor, Complex.ofReal_zero,
     zero_mul, Complex.exp_zero, one_mul, sub_zero, connectedSourceDysonCoefficient]
@@ -175,10 +177,8 @@ theorem coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries
     _ = ∑ d : D, if V d then (if C d then w d else 0) else 0 := by
       apply Finset.sum_congr rfl
       intro d _
-      rw [bridgeFreeOn_internal_iff_preconnected_of_subsingleton,
+      rw [oneParticleIrreducible_selector_iff_preconnected_of_unique_internal,
         ← VertexDiagram.EvenBlocks.vertexGraph_eq_ordered d.1]
-      have horder : (1 : ℕ) ≠ 0 := by decide
-      simp only [horder, true_and]
       change (if d.1.vertexGraph.Preconnected then w d else 0) = _
       have hpre : d.1.vertexGraph.Preconnected ↔ V d ∧ C d :=
         d.1.vertexGraph.preconnected_iff_surjective_and_pairwiseReachable Sum.inl
