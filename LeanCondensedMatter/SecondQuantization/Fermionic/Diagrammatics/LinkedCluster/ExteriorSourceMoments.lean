@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.SourceMonomials
 import LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.SourceExponential
+import LeanCondensedMatter.Math.RingTheory.PowerSeries.FiniteLog
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants
 
 set_option linter.style.header false
@@ -59,8 +60,8 @@ theorem exteriorPartitionCoeff_eq_externalSubsetMomentSeries
   rw [externalSubsetMomentSeries_eq_signedConnected ε β g labels times S hβ]
   simp
 
-noncomputable local instance : Module ℚ (ExteriorAlgebra (PowerSeries ℂ) V) :=
-  Module.compHom _ (algebraMap ℚ (PowerSeries ℂ))
+noncomputable local instance : Algebra ℚ (ExteriorAlgebra (PowerSeries ℂ) V) :=
+  Algebra.compHom _ (algebraMap ℚ (PowerSeries ℂ))
 
 /-- Finite Grassmann source exponential: the coefficient of the vacuum-normalized
 Dyson moment at `S` is obtained by exponentiating the connected source polynomial.
@@ -106,5 +107,25 @@ theorem externalSubsetMomentPolynomial_eq_exp_sourceCumulants
   change coeff _ = _
   rw [map_sum]
   simp [coeff, Finsupp.single_apply]
+
+/-- The same signed triangular cumulant polynomial is the finite exterior logarithm
+of the normalized moment polynomial; its nonconstant part is nilpotent. -/
+theorem externalSubsetSourceCumulantPolynomial_eq_finiteLog_moments
+    (b : Module.Basis (Fin (2 * E)) (PowerSeries ℂ) V)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
+    (labels : Fin (2 * E) → FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    (hβ : 4 ≤ 2 * E → 0 ≤ β) :
+    (∑ T, externalSubsetSourceCumulantSeries
+      (externalSubsetMomentSeries ε β g labels times) T • b.ExteriorAlgebra T) =
+      IsNilpotent.finiteLog (∑ S, externalSubsetMomentSeries ε β g labels times S •
+        b.ExteriorAlgebra S) := by
+  rw [externalSubsetMomentPolynomial_eq_exp_sourceCumulants b ε β g labels times hβ]
+  have hc (T : Finset (Fin (2 * E))) :=
+    externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries ε β g labels times T
+      (fun h => hβ (h.1.trans (by simpa using Finset.card_le_univ T)))
+  simp_rw [hc]
+  exact (IsNilpotent.finiteLog_exp (ExteriorAlgebra.isNilpotent_sum_sourceTerms b _
+    (externalSubsetConnectedDiagramSeries_empty ε β g labels times)
+    (fun T h => (externalSubsetSeries_eq_zero_of_odd ε β g labels times T h).2))).symm
 
 end SecondQuantization.Fermionic

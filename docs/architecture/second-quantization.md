@@ -399,9 +399,15 @@ including no sign condition for two external slots. The same coefficient is
 obtained from the finite nilpotent exponential of the polynomial whose
 coefficients are the connected diagrams. On all supports, the existing signed
 triangular cumulants give that polynomial whenever `β ≥ 0` if there are at
-least four ambient slots. A separate finite logarithm theorem is not yet
-included. See Salmhofer §2.3, Eqs. (10)–(11), for the source-generating
-convention; no Grassmann integration or real-time comparison is used here.
+least four ambient slots. The [finite nilpotent logarithm](../../LeanCondensedMatter/Math/RingTheory/PowerSeries/FiniteLog.lean)
+recovers exactly that cumulant polynomial, with no change to the signed
+triangular backend. Salmhofer §2.3, Eqs. (10)–(11), and Aretz–Salmhofer
+Eqs. (2.6)–(2.7) order the creation-source derivatives forward and the
+annihilation-source derivatives in reverse, with Aretz–Salmhofer normalizing
+the generating function by `Z₀`. Here the basis records increasing external
+slots, and crossing terms retain their Koszul signs. This is a comparison of
+algebraic conventions, not an identification with a real-time functional;
+the separate scalar replica and interaction-order logarithms are unchanged.
 
 ## Fermionic field/current boundary
 

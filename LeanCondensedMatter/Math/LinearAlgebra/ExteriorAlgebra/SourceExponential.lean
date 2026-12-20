@@ -81,7 +81,8 @@ private theorem sourceTermProd_support (b : Module.Basis I R V) (c : Finset I �
   induction F using Finset.induction_on with
   | empty =>
       refine ⟨1, ?_, by simp⟩
-      simp [sourceTermProd, basis_apply, ιMulti_family]
+      have hunit : sourceTermProd b c hodd ∅ = 1 := Finset.noncommProd_empty _ _
+      rw [hunit, Finset.sup_empty, Finset.bot_eq_empty, one_smul, basis_apply]
       exact (ιMulti_zero_apply _).symm
   | insert T F hT ih =>
       obtain ⟨k, hk, hk0⟩ := ih
