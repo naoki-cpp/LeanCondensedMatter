@@ -625,6 +625,13 @@ opaque chainEnd : (5 : Nat) = 5 := chainMiddle
             with self.assertRaises(AssertionError):
                 validate(rows, [])
 
+    def test_consumer_lists_are_exact_sorted_transpose(self):
+        for consumers in ([], ["a", "c"], ["b", "b", "c"], ["c", "b"]):
+            rows = fixture()
+            rows[3]["dependents"] = consumers  # True consumers of d are b and c.
+            with self.subTest(consumers=consumers), self.assertRaisesRegex(AssertionError, "compiled consumers"):
+                validate(rows, [])
+
     def test_audit_attributes_are_preserved(self):
         rows = fixture()
         rows[0]["terminal"] = True
