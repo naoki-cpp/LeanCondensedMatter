@@ -28765,8 +28765,7 @@
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
       "QuantumTheory.DensityOperator.eq_pure_of_apply_eq_self",
       "QuantumTheory.DensityOperator.realTrace_op_eq_one",
-      "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp",
-      "QuantumTheory.gibbsPartitionFunction_eq_eigenbasisPartitionFunction"
+      "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -28777,10 +28776,9 @@
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
       "QuantumTheory.DensityOperator.eq_pure_of_apply_eq_self",
       "QuantumTheory.DensityOperator.realTrace_op_eq_one",
-      "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp",
-      "QuantumTheory.gibbsPartitionFunction_eq_eigenbasisPartitionFunction"
+      "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29634,7 +29632,8 @@
     "directWrapperOf": null,
     "dependents": [
       "LinearPMap.hasSum_heatOperator_trace_of_compact_lowerResolvent",
-      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal"
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal",
+      "QuantumTheory.gibbsPartitionFunction_eq_eigenbasisPartitionFunction"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.coe_realTrace",
@@ -29644,9 +29643,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "LinearPMap.hasSum_heatOperator_trace_of_compact_lowerResolvent",
-      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal"
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal",
+      "QuantumTheory.gibbsPartitionFunction_eq_eigenbasisPartitionFunction"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58187,10 +58187,9 @@
       "LinearMap.finiteWeightedSum_bilinear_eq_mean_add_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_mul_of_commutes",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.map_average",
       "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
-      "SecondQuantization.Fermionic.coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_sum_connectedOver",
-      "_private.LeanCondensedMatter.Transport.Disorder.Born.0.QuantumTheory.Transport.FiniteDisorderEnsemble.average_sandwich"
+      "SecondQuantization.Fermionic.coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_sum_connectedOver"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -58199,12 +58198,11 @@
       "LinearMap.finiteWeightedSum_bilinear_eq_mean_add_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_mul_of_commutes",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.map_average",
       "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
-      "SecondQuantization.Fermionic.coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_sum_connectedOver",
-      "_private.LeanCondensedMatter.Transport.Disorder.Born.0.QuantumTheory.Transport.FiniteDisorderEnsemble.average_sandwich"
+      "SecondQuantization.Fermionic.coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_sum_connectedOver"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -155345,7 +155343,8 @@
       "QuantumTheory.Models.Weyl.Node.energy_eq_zero_iff",
       "QuantumTheory.TwoBand.bandSign_oppositeBand",
       "QuantumTheory.TwoBand.bandSign_sq",
-      "QuantumTheory.TwoBand.shiftedEnergy_sub_oppositeBand"
+      "QuantumTheory.TwoBand.shiftedEnergy_sub_oppositeBand",
+      "_private.LeanCondensedMatter.Models.Weyl.Node.0.QuantumTheory.Models.Weyl.Node.pauliCombination_realSingle"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -155549,7 +155548,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.Weyl.Node.0.QuantumTheory.Models.Weyl.Node.pauliCombination_realSingle"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -158793,7 +158794,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_connectedTwoGreen_sub_firstBornRung_le_cubic"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Transport.Disorder.Born.0.QuantumTheory.Transport.FiniteDisorderEnsemble.average_sandwich"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.map_average"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -158874,10 +158875,10 @@
     "dependencies": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.average_const",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationGreenOfRegulator_isSelfEnergy",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.map_average",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_average",
       "QuantumTheory.Transport.IsSelfEnergy.leftDyson_secondOrder",
-      "QuantumTheory.Transport.IsSelfEnergy.rightDyson",
-      "_private.LeanCondensedMatter.Transport.Disorder.Born.0.QuantumTheory.Transport.FiniteDisorderEnsemble.average_sandwich"
+      "QuantumTheory.Transport.IsSelfEnergy.rightDyson"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -160485,6 +160486,7 @@
       "LinearMap.sum_mul_norm_sub_finiteWeightedAverage_sq_add",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_isUnit",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_self_averagedGreenOfRegulator_apply",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.map_average",
       "QuantumTheory.Transport.spectralParameterOfRegulator_im",
       "QuantumTheory.im_inner_self_rightInverse_apply"
     ],
@@ -161015,6 +161017,75 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.exactSelfEnergyOfRegulator_isSelfEnergy"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  {E : Type u_3} {F : Type u_4} [inst_4 : AddCommMonoid E] [inst_5 : _root_.Module ℂ E] [inst_6 : AddCommMonoid F]\n  [inst_7 : _root_.Module ℂ F] (f : E →ₗ[ℂ] F) (response : Ω → E),\n  f (ensemble.average response) = ensemble.average fun ω => f (response ω)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.map_average",
+    "module": "LeanCondensedMatter.Transport.Disorder.Finite",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.Finite.342100369._hygCtx._hyg.13",
+        "index": 4,
+        "implicit": true
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "A complex-linear map can be applied either before or after finite disorder averaging.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.average_firstDysonInsertion_eq_zero",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_average",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_mul_of_commutes",
+      "_private.LeanCondensedMatter.Transport.Disorder.Moments.0.QuantumTheory.Transport.FiniteDisorderEnsemble.average_smul_operator"
+    ],
+    "dependencies": [
+      "LinearMap.map_finiteWeightedSum"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.average_firstDysonInsertion_eq_zero",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_average",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_mul_of_commutes",
+      "_private.LeanCondensedMatter.Transport.Disorder.Moments.0.QuantumTheory.Transport.FiniteDisorderEnsemble.average_smul_operator"
+    ],
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163986,7 +164057,9 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_star",
       "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_secondMoment_of_diagonal"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.map_average"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -164076,7 +164149,8 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.two_two_noncrossing_site_pairings_eq_born_and_ladder"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_average"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_average",
+      "_private.LeanCondensedMatter.Transport.Disorder.Moments.0.QuantumTheory.Transport.FiniteDisorderEnsemble.average_smul_operator"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -164146,7 +164220,8 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.bornSelfEnergyOfRegulator_of_scalar"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_average"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_average",
+      "_private.LeanCondensedMatter.Transport.Disorder.Moments.0.QuantumTheory.Transport.FiniteDisorderEnsemble.average_smul_operator"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -164214,7 +164289,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_secondMoment_of_commutes"
     ],
     "dependencies": [
-      "LinearMap.map_finiteWeightedSum",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.map_average",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_average"
     ],
     "crossModuleDirectWrapper": false,
@@ -164292,7 +164367,8 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_average"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_average",
+      "_private.LeanCondensedMatter.Transport.Disorder.Moments.0.QuantumTheory.Transport.FiniteDisorderEnsemble.average_smul_operator"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -186093,11 +186169,10 @@
       "QuantumTheory.vonNeumannEntropy_gibbsState"
     ],
     "dependencies": [
-      "ContinuousLinearMap.IsTraceClass.coe_realTrace",
+      "ContinuousLinearMap.IsTraceClass.hasSum_diagonal_weights",
       "ContinuousLinearMap.isTraceClass_of_finiteDimensional",
       "QuantumTheory.gibbsOp_apply_eigenvector",
-      "QuantumTheory.gibbsOp_isPositive",
-      "QuantumTheory.heatTrace_eq_eigenbasisPartitionFunction_of_basis_action"
+      "QuantumTheory.gibbsOp_isPositive"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -187466,9 +187541,12 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -187506,7 +187584,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.gibbsPartitionFunction_eq_eigenbasisPartitionFunction",
       "SecondQuantization.Bosonic.grandCanonicalAlgebraicPartition_eq_completedFreeHeatOperator_trace"
     ],
     "dependencies": [
@@ -187515,10 +187592,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.gibbsPartitionFunction_eq_eigenbasisPartitionFunction",
       "SecondQuantization.Bosonic.grandCanonicalAlgebraicPartition_eq_completedFreeHeatOperator_trace"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -195051,7 +195127,8 @@
     ],
     "dependencies": [
       "Real.gibbs_scalar_ineq",
-      "Real.gibbs_scalar_ineq_eq_iff"
+      "Real.gibbs_scalar_ineq_eq_iff",
+      "_private.LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs.0.Real.gibbsComparison_deficit"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -195135,7 +195212,8 @@
       "Real.tsum_negMulLog_eq_gibbs_iff"
     ],
     "dependencies": [
-      "Real.gibbs_scalar_ineq"
+      "Real.gibbs_scalar_ineq",
+      "_private.LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs.0.Real.gibbsComparison_deficit"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -195345,81 +195423,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} (p q energy : ι → ℝ) (β Z : ℝ),\n  HasSum p 1 →\n    (Summable fun i => p i * energy i) →\n      Summable q →\n        (Summable fun i => β * (p i * energy i) + p i * Real.log Z - p i + q i / Z) ∧\n          ∑' (i : ι), (β * (p i * energy i) + p i * Real.log Z - p i + q i / Z) =\n            β * ∑' (i : ι), p i * energy i + Real.log Z - 1 + ∑' (i : ι), q i / Z",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Real.summable_gibbsComparison_and_tsum_eq",
-    "module": "LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hp_hasSum",
-        "index": 6,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "henergy",
-        "index": 7,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hq_summable",
-        "index": 8,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The Gibbs comparison series is summable whenever the normalized probability family,\nenergy term, and comparison weights are summable. Its total separates into energy, normalization,\nand comparison-weight contributions.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Real.summable_negMulLog_and_tsum_le_gibbs",
-      "Real.tsum_negMulLog_eq_gibbs_iff"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Real.summable_negMulLog_and_tsum_le_gibbs",
-      "Real.tsum_negMulLog_eq_gibbs_iff"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {ι : Type u_1} (p q energy : ι → ℝ) (β Z : ℝ),\n  (∀ (i : ι), 0 ≤ p i) →\n    HasSum p 1 →\n      (Summable fun i => p i * energy i) →\n        Summable q →\n          ∑' (i : ι), q i ≤ Z →\n            (∀ (i : ι), 0 < q i) →\n              0 < Z →\n                (∀ (i : ι), -Real.log (q i) ≤ β * energy i) →\n                  (Summable fun i => (p i).negMulLog) ∧\n                    ∑' (i : ι), (p i).negMulLog ≤ β * ∑' (i : ι), p i * energy i + Real.log Z",
     "standardAxioms": [
       "Classical.choice",
@@ -195515,7 +195518,7 @@
     ],
     "dependencies": [
       "Real.negMulLog_le_of_neg_log_le",
-      "Real.summable_gibbsComparison_and_tsum_eq"
+      "_private.LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs.0.Real.hasSum_gibbsComparison"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -195961,8 +195964,8 @@
     "dependencies": [
       "Real.negMulLog_eq_iff_of_neg_log_le",
       "Real.negMulLog_le_of_neg_log_le",
-      "Real.summable_gibbsComparison_and_tsum_eq",
-      "Real.summable_negMulLog_and_tsum_le_gibbs"
+      "Real.summable_negMulLog_and_tsum_le_gibbs",
+      "_private.LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs.0.Real.hasSum_gibbsComparison"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -210771,9 +210774,8 @@
       "SecondQuantization.Common.dysonEvolution_eq_ordered_exp",
       "SecondQuantization.Common.hasSum_dysonPropagatorCoeff",
       "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
-      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace"
+      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.continuous_orderedInteractionProduct"
     ],
     "dependencies": [
       "SecondQuantization.Common.continuous_finiteContinuousOperator",
@@ -210786,11 +210788,10 @@
       "SecondQuantization.Common.dysonEvolution_eq_ordered_exp",
       "SecondQuantization.Common.hasSum_dysonPropagatorCoeff",
       "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
-      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace"
+      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.continuous_orderedInteractionProduct"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -218941,8 +218942,8 @@
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace"
     ],
     "dependencies": [
-      "SecondQuantization.Common.continuous_continuousInteractionPicture",
       "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.continuous_orderedInteractionProduct",
       "intervalIntegral.Continuous.measurableLocallyBounded",
       "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq"
     ],
@@ -219038,8 +219039,8 @@
       "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_mul_partition_eq_trace"
     ],
     "dependencies": [
-      "SecondQuantization.Common.continuous_continuousInteractionPicture",
       "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.continuous_orderedInteractionProduct",
       "intervalIntegral.Continuous.measurableLocallyBounded",
       "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq"
     ],
@@ -253558,6 +253559,73 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {p q Z u : ℝ},\n  0 < q →\n    0 < Z →\n      p * u + p * Real.log Z - p + q / Z - p.negMulLog =\n        -p * Real.log (q / Z) - (p.negMulLog + p - q / Z) + p * (u - -Real.log q)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs.0.Real.gibbsComparison_deficit",
+    "module": "LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hq",
+        "index": 4,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hZ",
+        "index": 5,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Real.negMulLog_eq_iff_of_neg_log_le",
+      "Real.negMulLog_le_of_neg_log_le"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Real.negMulLog_eq_iff_of_neg_log_le",
+      "Real.negMulLog_le_of_neg_log_le"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {x y : ℝ}, 0 ≤ x → 0 < y → x ≠ y → x.negMulLog + x - y < -x * Real.log y",
     "standardAxioms": [
       "Classical.choice",
@@ -253616,6 +253684,81 @@
     "compiledConsumers": [
       "Real.gibbs_scalar_ineq",
       "Real.gibbs_scalar_ineq_eq_iff"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} (p q energy : ι → ℝ) (β Z : ℝ),\n  HasSum p 1 →\n    (Summable fun i => p i * energy i) →\n      Summable q →\n        HasSum (fun i => β * (p i * energy i) + p i * Real.log Z - p i + q i / Z)\n          (β * ∑' (i : ι), p i * energy i + Real.log Z - 1 + ∑' (i : ι), q i / Z)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs.0.Real.hasSum_gibbsComparison",
+    "module": "LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hp",
+        "index": 6,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "henergy",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hq",
+        "index": 8,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Real.summable_negMulLog_and_tsum_le_gibbs",
+      "Real.tsum_negMulLog_eq_gibbs_iff"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Real.summable_negMulLog_and_tsum_le_gibbs",
+      "Real.tsum_negMulLog_eq_gibbs_iff"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -283080,6 +283223,56 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (i : InternalSpace.PauliAxis) (a : ℝ),\n  (InternalSpace.pauliCombination fun j => ↑(Pi.single i a j)) = ↑a • InternalSpace.pauliBasis i",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.Weyl.Node.0.QuantumTheory.Models.Weyl.Node.pauliCombination_realSingle",
+    "module": "LeanCondensedMatter.Models.Weyl.Node",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.Weyl.Node.berryCurvature_eq",
+      "QuantumTheory.Models.Weyl.Node.hasDerivAt_hamiltonian"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.Weyl.Node.berryCurvature_eq",
+      "QuantumTheory.Models.Weyl.Node.hasDerivAt_hamiltonian"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ (x v : ℝ × ℝ) {a : ℝ → ℝ} {da : ℝ},\n  HasDerivAt a da 0 →\n    have c := Real.cos (a 0);\n    have s := Real.sin (a 0);\n    HasDerivAt (fun r => (QuantumMechanics.SingleParticle.inversePlanarRotation (a r) (x + r • v)).1)\n        (c * v.1 + s * v.2 + da * (-s * x.1 + c * x.2)) 0 ∧\n      HasDerivAt (fun r => (QuantumMechanics.SingleParticle.inversePlanarRotation (a r) (x + r • v)).2)\n        (c * v.2 - s * v.1 + da * (-s * x.2 - c * x.1)) 0",
     "standardAxioms": [
       "Classical.choice",
@@ -286956,6 +287149,58 @@
     "compiledConsumers": [
       "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
       "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ)\n  (V : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) {n : ℕ}\n  (l : List (Fin n)),\n  Continuous fun σ =>\n    (List.map (fun i => -SecondQuantization.Common.continuousInteractionPicture energy V (σ i)) l).prod",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.continuous_orderedInteractionProduct",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.continuous_continuousInteractionPicture"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -292247,67 +292492,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (left right : H →L[ℂ] H) (term : Ω → H →L[ℂ] H),\n  (ensemble.average fun ω => left * term ω * right) = left * ensemble.average term * right",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.Born.0.QuantumTheory.Transport.FiniteDisorderEnsemble.average_sandwich",
-    "module": "LeanCondensedMatter.Transport.Disorder.Born",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.Born.1455896101._hygCtx._hyg.13",
-        "index": 4,
-        "implicit": true
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.average_firstDysonInsertion_eq_zero",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered"
-    ],
-    "dependencies": [
-      "LinearMap.map_finiteWeightedSum"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.average_firstDysonInsertion_eq_zero",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {P : Type u_1} {I : Type u_2} [inst : Fintype P] [inst_1 : Fintype I] [inst_2 : DecidableEq P]\n  [inst_3 : DecidableEq I] (r u : P → P → ℂ) (ρ : P → I → I → ℂ) (p q : P) (i j : I),\n  ∑ n,\n      (((r p n.1 * if i = n.2 then u p n.1 else 0) * if n.1 = q then ρ q n.2 j else 0) -\n        (if p = n.1 then ρ n.1 i n.2 else 0) * (r n.1 q * if n.2 = j then u n.1 q else 0)) =\n    r p q * u p q * (ρ q i j - ρ p i j)",
     "standardAxioms": [
       "Classical.choice",
@@ -293424,6 +293608,69 @@
       "QuantumTheory.Transport.gaussianCrossedTraceKernel_rotated_sources"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (u : Ω → ℂ) (A : H →L[ℂ] H), (ensemble.average fun ω => u ω • A) = ensemble.average u • A",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.Moments.0.QuantumTheory.Transport.FiniteDisorderEnsemble.average_smul_operator",
+    "module": "LeanCondensedMatter.Transport.Disorder.Moments",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.Moments.3329313983._hygCtx._hyg.13",
+        "index": 4,
+        "implicit": true
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_diagonal_site_sum",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_scalarSecondMomentStrength_smul_id",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_rankOne_of_eigenvectors"
+    ],
+    "dependencies": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.map_average"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_diagonal_site_sum",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_scalarSecondMomentStrength_smul_id",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_rankOne_of_eigenvectors"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
