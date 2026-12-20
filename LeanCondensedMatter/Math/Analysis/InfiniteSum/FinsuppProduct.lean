@@ -1,106 +1,81 @@
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Data.Finsupp.Option
 import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Logic.Equiv.Fin.Basic
 
 set_option linter.style.header false
 
 /-!
-# A finite product of absolutely convergent series converges as a `Finsupp`-indexed multi-series
+# Finite products of absolutely convergent series
 
-A single finite-cardinality induction tracks the sum together with its product-of-norms
-majorant, using Mathlib's `finSuccEquiv` and `Finsupp.optionEquiv` in the successor step.
+Mathlib's empty/option induction and `Finsupp.optionEquiv` reduce the multi-series to
+`HasSum.mul`. The induction also tracks summability of the product-of-norms majorant.
 -/
 
 namespace Finsupp
 
 variable {M : Type*} [Zero M]
 
-private theorem hasSum_prod_equiv
-    {α β R : Type*} [Fintype α] [Fintype β] [NormedCommRing R]
-    (e : α ≃ β) (f : β → M → R) (a : β → R)
-    (h : HasSum (fun n : α →₀ M => ∏ i : α, f (e i) (n i)) (∏ i : α, a (e i))) :
-    HasSum (fun n : β →₀ M => ∏ i : β, f i (n i)) (∏ i : β, a i) := by
-  rw [← e.prod_comp a]
-  convert (Equiv.hasSum_iff (Finsupp.equivCongrLeft e.symm)).mpr h using 1
-  funext n
-  simp only [Function.comp_apply, Finsupp.equivCongrLeft_apply, Finsupp.equivMapDomain_apply,
-    Equiv.symm_symm]
-  exact (e.prod_comp (fun i => f i (n i))).symm
-
-private theorem hasSum_prod_finSucc_option
-    {k : ℕ} {R : Type*} [NormedCommRing R] [CompleteSpace R]
-    (f : Fin (k + 1) → M → R) (a : Fin (k + 1) → R)
-    (hhead : HasSum (f 0) (a 0))
-    (htail : HasSum (fun n : Fin k →₀ M => ∏ i : Fin k, f i.succ (n i))
-      (∏ i : Fin k, a i.succ))
-    (habsHead : Summable (fun n => ‖f 0 n‖))
-    (habsTail : Summable (fun n : Fin k →₀ M => ‖∏ i : Fin k, f i.succ (n i)‖)) :
-    HasSum (fun n : Option (Fin k) →₀ M =>
-      ∏ i : Option (Fin k), f ((finSuccEquiv k).symm i) (n i))
-      (∏ i : Option (Fin k), a ((finSuccEquiv k).symm i)) := by
-  let tail : (Fin k →₀ M) → R :=
-    fun n => ∏ i : Fin k, f i.succ (n i)
-  have hprod : HasSum
-      (fun p : M × (Fin k →₀ M) => f 0 p.1 * tail p.2)
-      (a 0 * ∏ i : Fin k, a i.succ) :=
-    hhead.mul (show HasSum tail (∏ i : Fin k, a i.succ) from htail)
-      (summable_mul_of_summable_norm habsHead habsTail)
-  convert ((Equiv.hasSum_iff Finsupp.optionEquiv).mpr hprod) using 1
-  · funext n
-    simp only [Function.comp_apply, Finsupp.optionEquiv_apply, Fintype.prod_option,
-      finSuccEquiv_symm_none, finSuccEquiv_symm_some, Finsupp.some_apply, tail]
-  · simp only [Fintype.prod_option, finSuccEquiv_symm_none, finSuccEquiv_symm_some]
-
-section General
-
-variable {ι : Type*} {R : Type*} [NormedCommRing R] [NormOneClass R] [CompleteSpace R]
-
-/-- Compute the sum and its product-of-norms majorant in a single cardinality induction. -/
-private theorem hasSum_prod_fin (k : ℕ) (f : Fin k → M → R) (a : Fin k → R)
-    (hf : ∀ i, HasSum (f i) (a i)) (habs : ∀ i, Summable (fun n => ‖f i n‖)) :
-    HasSum (fun n : Fin k →₀ M => ∏ i : Fin k, f i (n i)) (∏ i : Fin k, a i) ∧
-      HasSum (fun n : Fin k →₀ M => ∏ i : Fin k, ‖f i (n i)‖)
-        (∏ i : Fin k, ∑' n, ‖f i n‖) := by
-  induction k with
-  | zero =>
-      have hzero : ∀ n : Fin 0 →₀ M, n = 0 := fun n => by ext i; exact i.elim0
-      constructor <;> simp only [Fintype.prod_empty] <;>
-        exact hasSum_single (0 : Fin 0 →₀ M) (fun n hn => absurd (hzero n) hn)
-  | succ k ih =>
-      obtain ⟨htail, hnormTail⟩ :=
-        ih (fun i => f i.succ) (fun i => a i.succ)
-          (fun i => hf i.succ) (fun i => habs i.succ)
-      have habsTail : Summable
-          (fun n : Fin k →₀ M => ‖∏ i : Fin k, f i.succ (n i)‖) :=
-        Summable.of_nonneg_of_le (fun n => norm_nonneg _)
-          (fun n => Finset.norm_prod_le Finset.univ (fun i => f i.succ (n i)))
-          hnormTail.summable
-      constructor
-      · exact hasSum_prod_equiv (finSuccEquiv k).symm f a
-          (hasSum_prod_finSucc_option f a (hf 0) htail (habs 0) habsTail)
-      · let g : Fin (k + 1) → M → ℝ := fun i n => ‖f i n‖
-        let b : Fin (k + 1) → ℝ := fun i => ∑' n, g i n
-        have hnormHead : Summable (fun n : M => ‖g 0 n‖) :=
-          (habs 0).congr (fun n => (Real.norm_of_nonneg (norm_nonneg (f 0 n))).symm)
-        have hnormTail' : Summable
-            (fun n : Fin k →₀ M => ‖∏ i : Fin k, g i.succ (n i)‖) :=
-          hnormTail.summable.congr (fun n => (Real.norm_of_nonneg
-            (Finset.prod_nonneg fun i _ => norm_nonneg (f i.succ (n i)))).symm)
-        exact hasSum_prod_equiv (finSuccEquiv k).symm g b
-          (hasSum_prod_finSucc_option g b (habs 0).hasSum hnormTail hnormHead hnormTail')
+private theorem hasSum_prod_and_summable_normProd
+    {ι : Type*} [Fintype ι] {R : Type*} [NormedCommRing R] [NormOneClass R]
+    [CompleteSpace R]
+    (f : ι → M → R) (a : ι → R) (hf : ∀ i, HasSum (f i) (a i))
+    (habs : ∀ i, Summable (fun k => ‖f i k‖)) :
+    HasSum (fun n : ι →₀ M => ∏ i : ι, f i (n i)) (∏ i : ι, a i) ∧
+      Summable (fun n : ι →₀ M => ∏ i : ι, ‖f i (n i)‖) := by
+  let P (J : Type _) [Fintype J] : Prop :=
+    ∀ (g : J → M → R) (b : J → R), (∀ i, HasSum (g i) (b i)) →
+      (∀ i, Summable (fun k => ‖g i k‖)) →
+      HasSum (fun n : J →₀ M => ∏ i : J, g i (n i)) (∏ i : J, b i) ∧
+        Summable (fun n : J →₀ M => ∏ i : J, ‖g i (n i)‖)
+  refine Fintype.induction_empty_option (P := @P) ?_ ?_ ?_ ι f a hf habs
+  · intro α β _ e ih f a hf habs
+    letI : Fintype α := Fintype.ofEquiv β e.symm
+    obtain ⟨hsum, hnorm⟩ := ih (f ∘ e) (a ∘ e) (fun i => hf (e i)) (fun i => habs (e i))
+    let E : (β →₀ M) ≃ (α →₀ M) := Finsupp.equivCongrLeft e.symm
+    constructor
+    · rw [← e.prod_comp a]
+      convert (Equiv.hasSum_iff E).mpr hsum using 1
+      · funext n
+        simp only [Function.comp_apply, E, equivCongrLeft_apply, equivMapDomain_apply, Equiv.symm_symm]
+        exact (e.prod_comp (fun i => f i (n i))).symm
+      · rfl
+    · convert (Equiv.summable_iff E).mpr hnorm using 1
+      funext n
+      simp only [Function.comp_apply, E, equivCongrLeft_apply, equivMapDomain_apply, Equiv.symm_symm]
+      exact (e.prod_comp (fun i => ‖f i (n i)‖)).symm
+  · intro f a _ _
+    have hz (n : PEmpty →₀ M) : n = 0 := Finsupp.ext fun i => i.elim
+    constructor <;> simp only [Fintype.prod_empty]
+    · exact hasSum_single 0 (fun n hn => absurd (hz n) hn)
+    · exact (hasSum_single (f := fun _ : PEmpty →₀ M => (1 : ℝ))
+        0 (fun n hn => absurd (hz n) hn)).summable
+  · intro α _ ih f a hf habs
+    obtain ⟨htail, hnorm⟩ := ih (f ∘ Option.some) (a ∘ Option.some)
+      (fun i => hf (Option.some i)) (fun i => habs (Option.some i))
+    have habsTail : Summable (fun n : α →₀ M => ‖∏ i : α, f (Option.some i) (n i)‖) :=
+      Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => Finset.norm_prod_le _ _) hnorm
+    have hnormTail : Summable (fun n : α →₀ M => ‖∏ i : α, ‖f (Option.some i) (n i)‖‖) :=
+      hnorm.congr fun n => (Real.norm_of_nonneg (Finset.prod_nonneg fun _ _ => norm_nonneg _)).symm
+    constructor
+    · rw [Fintype.prod_option]
+      convert (Equiv.hasSum_iff optionEquiv).mpr
+        ((hf none).mul htail (summable_mul_of_summable_norm (habs none) habsTail)) using 1
+      · funext n
+        simp only [Function.comp_apply, optionEquiv_apply, Fintype.prod_option, some_apply]
+      · rfl
+    · have hnormHead : Summable (fun n : M => ‖‖f none n‖‖) :=
+        (habs none).congr fun n => (Real.norm_of_nonneg (norm_nonneg _)).symm
+      convert (Equiv.summable_iff optionEquiv).mpr
+        (summable_mul_of_summable_norm hnormHead hnormTail) using 1
+      funext n
+      simp only [Function.comp_apply, optionEquiv_apply, Fintype.prod_option, some_apply]
 
 /-- **A finite product of absolutely convergent series converges** as a `Finsupp`-indexed
 multi-series. -/
-theorem hasSum_prod [Fintype ι] (f : ι → M → R) (a : ι → R) (hf : ∀ i, HasSum (f i) (a i))
+theorem hasSum_prod {ι : Type*} {R : Type*} [NormedCommRing R] [NormOneClass R]
+    [CompleteSpace R] [Fintype ι] (f : ι → M → R) (a : ι → R) (hf : ∀ i, HasSum (f i) (a i))
     (habs : ∀ i, Summable (fun k => ‖f i k‖)) :
-    HasSum (fun n : ι →₀ M => ∏ i : ι, f i (n i)) (∏ i : ι, a i) := by
-  let e : ι ≃ Fin (Fintype.card ι) := Fintype.equivFin ι
-  apply hasSum_prod_equiv e.symm f a
-  exact (hasSum_prod_fin (Fintype.card ι)
-    (fun i => f (e.symm i)) (fun i => a (e.symm i))
-    (fun i => hf (e.symm i)) (fun i => habs (e.symm i))).1
-
-end General
+    HasSum (fun n : ι →₀ M => ∏ i : ι, f i (n i)) (∏ i : ι, a i) :=
+  (hasSum_prod_and_summable_normProd f a hf habs).1
 
 end Finsupp

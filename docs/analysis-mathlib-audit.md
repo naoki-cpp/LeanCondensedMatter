@@ -265,11 +265,11 @@ manual review of abstraction boundaries, downstream use, and total code reductio
 
 ## Remaining technical debt
 
-`Math/Analysis/InfiniteSum/FinsuppProduct.lean` contains a finite-cardinality induction proof.
-The current implementation uses the default finite heartbeat budget, Mathlib's
-`finSuccEquiv` and `Finsupp.optionEquiv` for reindexing, and the general product theorem
-for the geometric specialization. Aggressively inlining the named summability witnesses
-can exhaust Lean's heartbeat budget. Before upstreaming or broadening this API:
+`Math/Analysis/InfiniteSum/FinsuppProduct.lean` uses Mathlib's `Fintype.induction_empty_option`
+and `Finsupp.optionEquiv` with the default finite heartbeat budget. The induction tracks the
+summability of the product-of-norms majorant, without calculating its sum. The geometric
+specialization is still a corollary of the general product theorem. Named summability witnesses
+keep elaboration tractable. Before upstreaming or broadening this API:
 
 1. preserve tractable elaboration under the default finite heartbeat budget;
 2. retain explicit summability witnesses where they prevent costly type inference;
