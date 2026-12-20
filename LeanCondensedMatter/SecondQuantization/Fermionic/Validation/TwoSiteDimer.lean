@@ -1,5 +1,4 @@
 import LeanCondensedMatter.QuantumTheory.Dynamics.Free
-import LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoLevelExplicit
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact
 
 set_option linter.style.header false
@@ -7,18 +6,9 @@ set_option linter.style.header false
 /-!
 # Two-site dimer transport validation
 
-This module equips the finite two-site hopping toy with explicit bounded Hamiltonian, current, and
-contact operators on the full finite-lattice fermionic Fock space. The Hamiltonian is assembled from
-the two second-quantized matrix units with conjugate coefficients. The current is the bounded
-oriented bond current of the same Hermitian hopping model at `ℏ = q = 1`, while the contact is the
-first Peierls-source derivative of that current family.
-
-The resulting operators provide a finite tight-binding model to which the canonical pointwise
-Kubo–Bastin/Středa identity applies directly. Bond reversal follows from `boundedBondCurrent_swap`;
-simultaneous current-sign reversal follows from the Středa operator-kernel API. No disorder average,
-numerical approximation, or limiting procedure is used.
-
-Zero-hopping and zero-charge specializations are also checked here as finite-operator identities.
+The conjugate hopping amplitudes define the bounded Hamiltonian on the full two-site fermionic
+Fock space. The oriented current and its Peierls contact use the same bond at `ℏ = q = 1`.
+The zero-hopping and zero-charge checks are finite-operator identities.
 -/
 
 namespace SecondQuantization
@@ -27,9 +17,19 @@ namespace Validation
 
 open _root_.SecondQuantization.Fermionic.Lattice
 
-open QuantumTheory.LinearResponse QuantumTheory.Transport
+open QuantumTheory.LinearResponse
 
 noncomputable section
+
+/-- Two-site type used by the finite tight-binding dimer validation. -/
+abbrev TwoSite := Fin 2
+
+/-- Hermitian two-site dimer hopping with oriented amplitudes `t` and `star t` and no on-site
+terms. -/
+noncomputable def twoSiteDimerHopping (t : ℂ) : (TwoSite →₀ ℂ) →ₗ[ℂ] (TwoSite →₀ ℂ) :=
+  LinearMap.ofFiniteAmplitudes fun x y =>
+    if y = 0 then (if x = 1 then t else 0) else (if x = 0 then star t else 0)
+
 
 /-- Full finite-dimensional fermionic Fock space of the two-site dimer. -/
 abbrev TwoSiteHilbertFock := Common.FiniteHilbertFock (Occupation TwoSite)

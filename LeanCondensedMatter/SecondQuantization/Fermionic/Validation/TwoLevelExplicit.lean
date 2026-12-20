@@ -1,13 +1,14 @@
 import LeanCondensedMatter.Transport.Resolvent.Spectral
-import LeanCondensedMatter.SecondQuantization.Fermionic.Validation.FiniteToys
+import LeanCondensedMatter.Transport.Streda.TraceSpectral
 
 set_option linter.style.header false
 
 /-!
-# Explicit nonzero evaluation of the two-level transport toy
+# Exact two-level Bastin and Středa checks
 
-We use a degenerate zero Hamiltonian and an independently chosen identity current. This module evaluates its canonical finite pure-point Bastin trace at the concrete
-regularized point `E = 1`, `γ = 1`.
+For the degenerate zero Hamiltonian, a zero vertex gives a zero Středa sum.
+An independently chosen identity current tests the nonzero canonical finite pure-point
+Bastin trace at `E = 1`, `γ = 1`.
 
 The result is the nonzero value `-2`. It therefore checks the overall retarded/advanced sign and the
 multiplicity of the two-level trace independently of the abstract Bastin/Středa decomposition. The
@@ -23,6 +24,24 @@ open scoped BigOperators
 open QuantumTheory.Transport
 
 noncomputable section
+
+/-- Independently supplied scalar current on the two-level space. -/
+def twoLevelScalarCurrent :
+    EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
+  1
+
+/-- A zero vertex annihilates the pointwise Středa sum for the zero Hamiltonian. -/
+theorem twoLevel_zeroCurrent_streda_sum_zero
+    (energy broadening : ℝ) :
+    regularizedStredaSurfacePrimitiveTraceDerivative
+        0 (0 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))
+        twoLevelScalarCurrent energy broadening +
+      regularizedStredaIITraceKernel
+        0 (0 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))
+        twoLevelScalarCurrent energy broadening = 0 := by
+  rw [← regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII]
+  simp [regularizedBastinTraceIntegrand, regularizedBastinOperatorIntegrand,
+    bastinOperatorKernelFromPropagators]
 
 /-- Closed scalar form of the canonical Bastin spectral trace for the identity-current two-level
 toy. Both levels have the same zero energy, so the outer trace contributes the explicit factor two. -/
