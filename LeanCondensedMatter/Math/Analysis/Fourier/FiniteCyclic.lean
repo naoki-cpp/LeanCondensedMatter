@@ -45,15 +45,22 @@ namespace ZMod
 noncomputable section
 variable {N : ℕ} [NeZero N]
 
+private def normalizedFourierCharacter (q : ZMod N) : EuclideanSpace ℂ (ZMod N) :=
+  WithLp.toLp 2 fun j => (Real.sqrt N : ℂ)⁻¹ * stdAddChar (q * j)
+
 /-- The complete orthonormal Fourier basis with positive phase and counting normalization. -/
 def fourierBasis : OrthonormalBasis (ZMod N) ℂ (EuclideanSpace ℂ (ZMod N)) := by
-  have h := AddChar.orthonormal_normalized_family (fun q : ZMod N => stdAddChar.mulShift q)
-    (AddChar.to_mulShift_inj_of_isPrimitive (isPrimitive_stdAddChar N))
+  have h : Orthonormal ℂ (normalizedFourierCharacter (N := N)) := by
+    unfold normalizedFourierCharacter
+    simpa only [ZMod.card, AddChar.mulShift_apply] using
+      AddChar.orthonormal_normalized_family (fun q : ZMod N => stdAddChar.mulShift q)
+        (AddChar.to_mulShift_inj_of_isPrimitive (isPrimitive_stdAddChar N))
   exact (basisOfOrthonormalOfCardEqFinrank h (by simp)).toOrthonormalBasis (by simpa using h)
 
 theorem fourierBasis_apply (q j : ZMod N) :
     fourierBasis q j = (Real.sqrt N : ℂ)⁻¹ * stdAddChar (q * j) := by
-  simp [fourierBasis, AddChar.mulShift_apply, ZMod.card]
+  have h : fourierBasis q = normalizedFourierCharacter q := by simp [fourierBasis]
+  exact congrArg (fun v : EuclideanSpace ℂ (ZMod N) => v j) h
 
 /-- Coordinates of all spatial characters for a rectangular periodic momentum lattice.
 The inverse transform uses the positive phase in each cyclic direction. -/
