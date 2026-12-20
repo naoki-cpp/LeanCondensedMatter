@@ -40,6 +40,15 @@ or a single energy pole requires a different benchmark.
   invariant or derive the [clean Kubo response](transport.md#clean-tknn-target).
   `tendsto_finiteCleanHall_hallComponent_zero_of_two_lt_abs` evaluates that limit
   in the outer phases; the two inner gapped intervals remain unevaluated.
+  **Next:** for `0 < m < 2` the north-chart denominator vanishes at M. Instead use
+  [Sticlet et al.'s oriented degree count, Eqs. (4), (6), (12)–(13) and Table I](https://arxiv.org/pdf/1201.6613#page=3).
+  At Γ, X, Y and M the chiralities are `+,−,−,+` and the masses are
+  `m+2,m,m,m−2`. Prove the signed count equals the existing occupied integral
+  with its minus sign, then use mass reversal for the other interval. Independently,
+  derive the clean response from the two current vertices and the lower-band filling
+  as in [Qi–Wu–Zhang, Eqs. (2)–(6) and Appendix A](https://arxiv.org/pdf/cond-mat/0505308#page=2).
+  Rounding the midpoint sum cannot serve as either proof: at `m = −1, N = 1`
+  the existing formula gives `−π`.
 - **Bernevig–Hughes–Zhang.** In the [decoupled lattice model](https://arxiv.org/pdf/cond-mat/0611399#page=6)
   with `A = 1`, `B = 1/2`, `M = m + 2` and `C = D = 0`, `QWZ.bhzBlocks` pairs
   the same QWZ model with its complex conjugate at reversed momentum. Both blocks

@@ -273,12 +273,23 @@ Cubic symmetry alone fixes neither that form nor its coefficients.
 
 ## Open kinetic work
 
-1. Identify the frame chart with normalized geometric sphere measure and
-   establish frame independence for general observables. Justify reduction
-   from a microscopic kinetic equation to the specified two-mode system.
-   At fixed positive `γₒ` and fixed nonzero matrix coefficient, test
-   `1/Γₒ ∝ 1/τₘ` only within that regime. Check state positivity, Fermi-surface
-   weighting and finite temperature separately.
+1. **Project the kinetic equation before interpreting a lifetime.** At fixed radius,
+   take the matrix equation and elastic, isotropic collision term of
+   [Sohn et al., Eqs. (2)–(4)](https://arxiv.org/pdf/2404.11780#page=2).
+   Project onto the angular mean and traceless degree-two modes. Identify what the
+   orbital commutator sends outside this space: for example, with `c₁=1, c₂=0`
+   the [proved double-commutator polynomial](../../LeanCondensedMatter/Models/OrbitalRelaxation/Finite.lean)
+   for the z dipole on the unit equator is `(cos²φ−sin²φ)²=(1+cos 4φ)/2`.
+   A fourth angular harmonic survives before averaging; the proved moment does
+   not imply exact two-mode invariance. Bound the feedback of omitted modes on
+   the polarization over the proposed relaxation time, stating a norm and the
+   allowed initial angular data. Then apply the two-mode estimates above.
+   Within that model the scale ratio is `(A/d)/d=A/d²`; the slow-mode
+   approximation needs it small. Neglect of direct scattering-induced orbital
+   relaxation in the paper is a different assumption. At fixed `A>0`, weakening
+   a fixed-shape scattering kernel makes `d=I₂` smaller, not this ratio smaller.
+   Identify the chart with geometric surface measure only for claims requiring it;
+   Fermi-surface weighting, finite temperature and device lifetimes need separate input.
 2. Construct the physical quadrupoles and invariant kinetic blocks. Derive
    the rational rates, asymptotes and component ratio, separating cylindrical modes.
 3. Specialize [R047, R048 and R052](transport.md#open-targets) to orbital disorder.

@@ -253,24 +253,39 @@ requires a **nonempty even** subset and retains `0 ≤ β` even for one pair.
 
 ### Formal source targets
 
-These two problems use the normalized formal moments above. Neither requires
-convergence in the interaction strength or a path integral.
+**Proved for elementary fields.** With finitely many ordered exterior sources over
+`ℂ[[λ]]`, the [source-polynomial identities](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/ExteriorSourceMoments.lean)
+give `M = exp C` and `C = log M` for the vacuum-normalized moments and signed
+cumulants. The source expansions terminate by nilpotence; the coefficients are
+still formal in the coupling. The polynomial identities require `0 ≤ β` if
+there are at least four external slots. Compare [Salmhofer, §2.3, (10)–(11)](https://arxiv.org/pdf/0809.3517#page=4);
+no analytic source functional is needed here.
 
-- **Elementary fields.** In the exterior algebra on finitely many ordered
-  sources over `ℂ[[λ]]`, let `M` and `C` have the subset moments and cumulants
-  as coefficients of increasing monomials, with `M(∅) = 1`, `C(∅) = 0` and odd
-  coefficients zero. Prove `M = exp C` and `C = log M`; the expansions terminate
-  because `C` and `M − 1` are nilpotent. Products with repeated sources vanish.
-  For disjoint supports match the shuffle sign to the partition sign. Check
-  `C₁₂ = M₁₂` and `C₁₂₃₄ = M₁₂₃₄ − M₁₂ M₃₄ + M₁₃ M₂₄ − M₁₄ M₂₃`.
-- **Composite observables.** Let `ρ` group external slots into contiguous blocks
-  of even size, one time per block. Keep slot order at ties. For commuting sources
-  coupled to these products, prove that the ordinary joint cumulant keeps
-  exactly the signed elementary partitions `π` for which `π ∨ ρ = ⊤`: joining
-  the slots of each observable connects all blocks. Even parity removes a
-  block-exchange sign, not operator ordering. Recover the two-bilinear formula:
-  exclude only the partition separating the bilinears. In the free case both
-  cross pairings retain their fermionic signs.
+**Proved for grouped subset moments.** For a nonempty support partitioned into
+separated even groups (each lies wholly before or after each other group),
+[`groupedSourceCumulant_eq_sum_connectedOver`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/GroupedSourceMoments.lean)
+selects the signed elementary partitions `π` with `π ∨ ρ = ⊤` in the **ordinary**
+cumulant on groups `ρ`. The condition selects connectedness *after* grouping;
+the signs of the retained elementary terms remain. Four or more selected slots
+require `0 ≤ β`. The classical selection rule is
+[Leonov–Shiryaev, §2, (IV.d), original p. 348](https://www.mathnet.ru/eng/tvp4894), or
+[Collins et al., §3.4, (11)](https://arxiv.org/pdf/math/0606431#page=17), not a fermionic
+sign prescription. For the two kernel-weighted bilinears the
+[operator-series comparison](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservable.lean)
+is already proved. Evenness alone does not allow arbitrary regrouping: sorting the two
+even blocks `{1,3}|{2,4}` into increasing slot order requires one transposition.
+
+**Next for time-local operators.** For each selected observable subset, give the
+legs of each even block one common time and keep their prescribed order at ties.
+At fixed interaction order identify the stably ordered product of *whole* observables
+and interaction vertices with the oriented mixed-time Wick amplitude, including
+its coupling factors and Dyson sign. Reuse the subset theorem above; for vacuum-free
+diagrams, identify its join condition with connectedness of
+[the grouped vertex graph](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VertexDiagram.lean)
+including the interaction vertices. Check zero interaction order, a tied insertion
+at positive order, and the existing two-bilinear result (both cross-pairing signs).
+Even block exchange does not imply that the operators commute. Neither nonlocal
+groupings nor convergence in the coupling follow from the partition formula.
 
 ## Two-point series and self-energy
 
