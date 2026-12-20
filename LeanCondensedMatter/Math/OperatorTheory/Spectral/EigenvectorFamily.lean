@@ -76,7 +76,10 @@ theorem apply_eigenvectorFamily (hT : IsCompactOperator T) (a : EigenvectorIndex
 theorem span_eigenvectorFamily (hT : IsCompactOperator T) :
     Submodule.span ℂ (Set.range (eigenvectorFamily hT)) =
       ⨆ μ : { μ : ℝ // μ ≠ 0 }, Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ) := by
-  unfold eigenvectorFamily
+  change Submodule.span ℂ (Set.range (fun a :
+    (Σ μ : { μ : ℝ // μ ≠ 0 },
+      Fin (Module.finrank ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)))) =>
+      eigenvectorFamily hT a)) = _
   rw [Set.range_sigma_eq_iUnion_range, Submodule.span_iUnion]
   refine iSup_congr fun μ => ?_
   let V := Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)
