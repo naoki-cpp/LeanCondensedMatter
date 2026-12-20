@@ -251,6 +251,10 @@ discovery. Mathlib candidates stay labeled external because the graph's nodes ar
 declarations. Retained declarations keep their evidence for inspection without joining unresolved queues.
 A definition or opaque declaration may be a compiled consumer even when it is not itself an
 audited theorem.
+The semantic review panel displays the recorded rationale from the resolved retained declaration,
+even when it has no current re-audit signal. Multi-step compiled single-consumer chains are
+published on their starting declarations and use the same paths as the Markdown report. A chain
+records observed dependency use, not an API stability promise or an instruction to delete its members.
 
 **Limitations:** the syntactic index is intentionally incomplete, and the per-target cap makes
 it a bounded candidate finder, not an exhaustive redundancy proof. Candidates still require

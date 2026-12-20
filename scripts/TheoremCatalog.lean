@@ -62,6 +62,7 @@ structure CatalogEntry where
   crossModuleDirectWrapper : Bool
   completedMention : Bool
   retainedMention : Bool
+  retainedRationale : Option String
   retainedNeedsReview : Bool
 
 private def projectModule? (moduleName : Name) : Bool :=
@@ -320,13 +321,24 @@ private def completedDeclarationNames (text : String) : Array String := Id.run d
           result := result.push name
   return result
 
-private def retainedDeclarationNames (text : String) : Array String := Id.run do
+/-- Keep the reviewed prose, including wrapped paragraphs, attached only to the
+leading declaration token; backticked names inside the prose are not dispositions. -/
+private def retainedDeclarationNotes (text : String) : Array (String × String) := Id.run do
   let rows := (text.splitOn "\n").dropWhile (· != "## Retained declarations") |>.drop 1
-  let mut names := #[]
+  let mut notes := #[]
+  let mut pending : Option (String × String) := none
   for row in rows.takeWhile (!·.startsWith "## ") do
-    if let "- " :: name :: _ :: _ := row.splitOn "`" then
-      names := names.push name
-  return names
+    if let "- " :: name :: rest :: tail := row.splitOn "`" then
+      if let some note := pending then notes := notes.push note
+      pending := some (name, String.intercalate "`" (rest :: tail))
+    else if row.startsWith "  " && !row.trimAscii.isEmpty then
+      if let some (name, note) := pending then
+        pending := some (name, note ++ " " ++ row.trimAscii.toString)
+    else if !row.trimAscii.isEmpty then
+      if let some note := pending then notes := notes.push note
+      pending := none
+  if let some note := pending then notes := notes.push note
+  return notes.map fun (name, note) => (name, (note.trimAscii.toString.dropPrefix "—").trimAscii.toString)
 
 private structure NameIndex where
   fullNames : Std.HashSet String := {}
@@ -340,6 +352,7 @@ private def nameIndex (names : Array String) : NameIndex :=
 
 private structure Dispositions where
   names : Std.HashSet String := {}
+  resolvedTokens : Std.HashMap String String := {}
   diagnostics : Array String := #[]
 
 /-- Qualified misses are never reinterpreted as a different namespace. Candidates
@@ -354,7 +367,9 @@ private def resolveDispositions (idx : NameIndex) (tokens : Array String)
     match resolved with
     | some name =>
       if eligible name then
-        result := { result with names := result.names.insert name }
+        result := { result with
+          names := result.names.insert name
+          resolvedTokens := result.resolvedTokens.insert token name }
         continue
     | none => pure ()
     let status := if resolved.isSome then "outside theorem audit" else
@@ -365,6 +380,21 @@ private def resolveDispositions (idx : NameIndex) (tokens : Array String)
     result := { result with diagnostics := result.diagnostics.push message }
   return result
 
+/-- Attach rationale only through the same accepted name resolution. Duplicated
+spellings of a declaration must not silently pick one of several rationales. -/
+private def resolvedRationales (retained : Dispositions) (notes : Array (String × String)) :
+    Std.HashMap String String := Id.run do
+  let mut byName : Std.HashMap String String := {}
+  let mut seen : Std.HashSet String := {}
+  for (token, note) in notes do
+    if let some name := retained.resolvedTokens[token]? then
+      if seen.contains name then
+        byName := byName.erase name
+      else unless note.isEmpty do
+        byName := byName.insert name note
+      seen := seen.insert name
+  return byName
+
 private def sortedConsumers
     (consumers : NameMap (Array String)) (declName : Name) : Array String :=
   ((consumers.find? declName).getD #[]).qsort fun left right => left < right
@@ -372,7 +402,8 @@ private def sortedConsumers
 private def annotateEntries
     (entries : Array Entry)
     (theoremDependents compiledConsumers : NameMap (Array String))
-    (completed retained : Dispositions) : Array CatalogEntry :=
+    (completed retained : Dispositions) (retainedRationales : Std.HashMap String String) :
+    Array CatalogEntry :=
   entries.map fun entry =>
     let dependents := sortedConsumers theoremDependents entry.declName
     let compiledConsumers := sortedConsumers compiledConsumers entry.declName
@@ -407,6 +438,7 @@ private def annotateEntries
       crossModuleDirectWrapper := entry.crossModuleDirectWrapper
       completedMention := terminal && completed.names.contains entry.name
       retainedMention
+      retainedRationale := retainedRationales[entry.name]?
       retainedNeedsReview
     }
 
@@ -630,7 +662,8 @@ private def catalogReport
     output := output ++ "- None.\n"
   else
     for entry in retainedReviewQueue do
-      output := output ++ s!"- `{entry.name}` — module `{entry.moduleName}`; compiled consumers: {entry.compiledConsumerCount}; terminal: {entry.terminal}; direct wrapper: {entry.directWrapperOf.isSome}; cross-module wrapper: {entry.crossModuleDirectWrapper}; simp: {entry.simpLemma}\n"
+      let rationale := (entry.retainedRationale.map (fun note => s!"; retained rationale: {note}")).getD ""
+      output := output ++ s!"- `{entry.name}` — module `{entry.moduleName}`; compiled consumers: {entry.compiledConsumerCount}; terminal: {entry.terminal}; direct wrapper: {entry.directWrapperOf.isSome}; cross-module wrapper: {entry.crossModuleDirectWrapper}; simp: {entry.simpLemma}{rationale}\n"
   output := output ++ "\n## Project axiom provenance\n\n"
   output := output ++ "Each row lists the LeanCondensedMatter-owned axioms transitively used by a theorem. Standard logical axioms remain available in the JSON entry but are omitted here.\n\n"
   for entry in projectAxiomEntries do
@@ -672,14 +705,22 @@ private def catalogReport
     output := output ++ s!"```lean\n{entry.statement}\n```\n\n"
     if let some docString := entry.docString then
       output := output ++ docString.trimAscii.toString ++ "\n\n"
+    if let some rationale := entry.retainedRationale then
+      output := output ++ s!"Retained rationale: {rationale}\n\n"
   return (output, #[
     s!"Disposition consistency: {completed.diagnostics.size} unresolved completed and {retained.diagnostics.size} unresolved retained name(s); {retainedWithoutSignal.size} retained declaration(s) without a current structural audit signal",
     s!"Retained re-audit queue: {retainedReviewQueue.size} declaration(s)",
     s!"Generated theorem catalog with {entries.size} declarations, {dependencyEdgeCount entries} dependency edges, and {terminals.size} terminal theorems ({retainedEntries.size} retained audit declarations; {completedTerminals.size} terminal theorems mentioned in completed.md; {retainedTerminals.size} retained terminal theorems; {terminalsWithCompiledConsumers.size} terminal theorems with compiled project consumers; {priorityReviewQueue.size} priority terminal review candidates; {retainedSingleConsumers.size} retained single-consumer theorems; {singleConsumerReviewQueue.size} single-consumer review candidates; {privateSingleConsumerReviewQueue.size} priority public non-simp theorems with sole private compiled consumers; {projectAxiomEntries.size} theorems depending on project axioms; {externalAxiomEntries.size} theorems depending on external nonstandard axioms; {directWrappers.size} direct-wrapper candidates; {retainedDirectWrappers.size} retained direct-wrapper candidates; {directWrapperReviewQueue.size} direct-wrapper review candidates; {crossModuleDirectWrappers.size} cross-module direct-wrapper candidates; {crossModuleDirectWrapperReviewQueue.size} cross-module direct-wrapper review candidates; {chains.size} multi-step single-consumer chains)"
   ])
 
-private def json (entries : Array CatalogEntry) : Json :=
+private def json (entries : Array CatalogEntry) (chains : Array (Array String)) : Json :=
+  let byHead := chains.foldl (init := ({} : Std.HashMap String (Array String))) fun paths chain =>
+    match chain[0]? with
+    | some head => paths.insert head chain
+    | none => paths
   .arr <| entries.map fun entry =>
+    let chain := (byHead[entry.name]?).getD #[]
+    let queues := if chain.isEmpty then reviewQueues entry else (reviewQueues entry).push "consumerChain"
     withAxiomProvenance (.mkObj [
       ("name", .str entry.name),
       ("module", .str entry.moduleName),
@@ -700,7 +741,9 @@ private def json (entries : Array CatalogEntry) : Json :=
       ("completedMention", .bool entry.completedMention),
       ("retainedMention", .bool entry.retainedMention),
       ("retainedNeedsReview", .bool entry.retainedNeedsReview),
-      ("reviewQueues", toJson (reviewQueues entry))
+      ("retainedRationale", toJson entry.retainedRationale),
+      ("singleConsumerChain", toJson chain),
+      ("reviewQueues", toJson queues)
     ]) entry.axiomProvenance
 
 /-- Follow only actual structure projections, not arbitrary expressions mentioning an instance. -/
@@ -997,17 +1040,20 @@ run_cmd do
   let retained ← liftIO <| IO.FS.readFile ("docs" / "theorem-catalog-retained.md")
   let idx := nameIndex inputs.sourceNames
   let completed := resolveDispositions idx (completedDeclarationNames completed)
-  let retained := resolveDispositions idx (retainedDeclarationNames retained)
+  let retainedNotes := retainedDeclarationNotes retained
+  let retained := resolveDispositions idx (retainedNotes.map Prod.fst)
     (fun name => inputs.theoremNames.contains name.toName)
   let catalog := annotateEntries entries theoremDependents compiledConsumers completed retained
+    (resolvedRationales retained retainedNotes)
   let chains := singleConsumerChains catalog
   let (report, summary) := catalogReport catalog chains completed retained
+  let compiledAudit := json catalog chains
   let outputDir : System.FilePath := "docs" / "generated"
   liftIO <| IO.FS.createDirAll outputDir
   liftIO <| IO.FS.writeFile (outputDir / "theorems.md") report
-  liftIO <| IO.FS.writeFile (outputDir / "theorems.json") (json catalog).pretty
+  liftIO <| IO.FS.writeFile (outputDir / "theorems.json") compiledAudit.pretty
   if mode != some "audit" then
-    let declarations ← declarationGraph (json catalog)
+    let declarations ← declarationGraph compiledAudit
     liftIO <| IO.FS.writeFile (outputDir / "declarations.json") declarations.pretty
   for message in summary do
     logInfo m!"{message}"

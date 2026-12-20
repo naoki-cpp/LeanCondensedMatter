@@ -312,6 +312,8 @@ class CatalogTests(unittest.TestCase):
             for row in rows:
                 self.assertEqual(row["completedMention"], row["name"] in expected)
                 self.assertEqual(row["retainedMention"], row["name"] == "A.exact")
+                self.assertEqual(row["retainedRationale"],
+                                 "compare `B.shared`" if row["name"] == "A.exact" else None)
                 if row["completedMention"] or row["retainedMention"]:
                     self.assertNotIn("terminal", row["reviewQueues"])
             self.assertEqual({row["name"] for row in rows}, expected | {
@@ -447,7 +449,9 @@ theorem placeholder : True := sorryAx True false
             (root / "docs").mkdir()
             (root / "docs" / "completed.md").write_text("")
             (root / "docs" / "theorem-catalog-retained.md").write_text(
-                "## Retained declarations\n- `retainedFixed` — Deliberate independent API.\n")
+                "## Retained declarations\n- `retainedFixed`\n"
+                "  — Deliberate independent API; compare `broad`.\n"
+                "  Keep the specialized statement for users.\n")
             (root / "LeanCondensedMatter" / "ReviewBase.lean").write_text(
                 "theorem broad (x : Nat) : x = x := rfl\n")
             (root / "LeanCondensedMatter.lean").write_text("""
@@ -460,6 +464,9 @@ def proofDef : (0 : Nat) = 0 := broad 0
 opaque proofOpaque : (1 : Nat) = 1 := broad 1
 theorem narrow (x : Nat) : x = x := rfl
 def onlyConsumer : (4 : Nat) = 4 := narrow 4
+theorem chainStart (x : Nat) : x = x := rfl
+theorem chainMiddle : (5 : Nat) = 5 := chainStart 5
+opaque chainEnd : (5 : Nat) = 5 := chainMiddle
 """)
             env = {**os.environ, "LEAN_PATH": str(root), "LCM_CATALOG_MODE": ""}
             def lean(*args):
@@ -481,6 +488,16 @@ def onlyConsumer : (4 : Nat) = 4 := narrow 4
             self.assertIn("replacement", canonical["fixed"]["reviewQueues"])
             self.assertIn("publicSingleConsumer", canonical["narrow"]["reviewQueues"])
             self.assertEqual(canonical["retainedFixed"]["reviewQueues"], ["retainedReaudit"])
+            rationale = "Deliberate independent API; compare `broad`. Keep the specialized statement for users."
+            self.assertEqual(canonical["retainedFixed"]["retainedRationale"], rationale)
+            self.assertIsNone(canonical["broad"]["retainedRationale"])
+            chain = ["chainStart", "chainMiddle", "chainEnd"]
+            self.assertEqual(canonical["chainStart"]["singleConsumerChain"], chain)
+            self.assertIn("consumerChain", canonical["chainStart"]["reviewQueues"])
+            self.assertEqual(canonical["chainMiddle"]["singleConsumerChain"], [])
+            report = (generated / "theorems.md").read_text()
+            self.assertIn("Retained rationale: " + rationale, report)
+            self.assertIn("- `chainStart` → `chainMiddle` → `chainEnd`", report)
             self.assertIn({"name": "broad", "relation": "definitional", "scope": "project",
                            "module": "LeanCondensedMatter.ReviewBase", "evidence": "proofDependency"},
                           canonical["alias"]["reviewFindings"])
@@ -508,6 +525,9 @@ def onlyConsumer : (4 : Nat) = 4 := narrow 4
                     module = region["moduleNames"][row["module"]]
                     details = json.loads((destination / region["modules"][module]).read_text())
                     self.assertEqual(details[name].get("reviewFindings", []), canonical[name]["reviewFindings"])
+                    self.assertEqual(details[name].get("retainedRationale"), canonical[name]["retainedRationale"])
+                    self.assertEqual(details[name].get("singleConsumerChain", []),
+                                     canonical[name]["singleConsumerChain"])
 
     def test_retained_catalog_names_match_compiled_kind_and_mentions(self):
         document = (

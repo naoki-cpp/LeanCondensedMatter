@@ -112,6 +112,23 @@ test("compiled provenance only loads with the existing optional detail shard", a
   assert.deepEqual(calls, [base + regionPath, base + textPath, base + path]);
 });
 
+test("retention rationale and compiled chains travel with existing lazy details", async () => {
+  const calls = [];
+  const data = createCatalogData(async (url) => {
+    calls.push(url);
+    if (url.endsWith(regionPath)) return response(split);
+    if (url.endsWith(textPath)) return response({ A: "True" });
+    return response({ A: { retainedRationale: "Independent API.", singleConsumerChain: ["A", "B", "C"] } });
+  }, base);
+  const [entry] = await data.region(group);
+  assert.deepEqual(calls, [base + regionPath]);
+  assert.deepEqual(await data.presentation(entry), {
+    statement: "True", structuredStatement: null, structuredUnavailable: false,
+    retainedRationale: "Independent API.", singleConsumerChain: ["A", "B", "C"],
+  });
+  assert.deepEqual(calls, [base + regionPath, base + textPath, base + path]);
+});
+
 test("region preserves the original Lean type when a structured shard fails", async () => {
   const data = createCatalogData(async (url) => {
     if (url.endsWith(regionPath)) return response(split);
