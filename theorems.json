@@ -42047,9 +42047,9 @@
     "singleConsumerChain": [
       "Finpartition.eq_or_eq_top_of_le_of_parts_pair",
       "Finpartition.isConnectedOver_iff_not_le_of_parts_pair",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.signedObservablePairSum_eq_connectedOver",
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver",
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_groupedSourceCumulant"
+      "SecondQuantization.Fermionic.externalSubsetMomentSeries_sub_partitionProduct_eq_sum_connectedOver",
+      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver",
+      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -42292,7 +42292,7 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -42329,7 +42329,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.signedObservablePairSum_eq_connectedOver"
+      "SecondQuantization.Fermionic.externalSubsetMomentSeries_sub_partitionProduct_eq_sum_connectedOver"
     ],
     "dependencies": [
       "Finpartition.eq_or_eq_top_of_le_of_parts_pair"
@@ -42337,7 +42337,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.signedObservablePairSum_eq_connectedOver"
+      "SecondQuantization.Fermionic.externalSubsetMomentSeries_sub_partitionProduct_eq_sum_connectedOver"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -58189,7 +58189,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_mul_of_commutes",
       "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
-      "SecondQuantization.Fermionic.coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_partitionSum",
+      "SecondQuantization.Fermionic.coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_sum_connectedOver",
       "_private.LeanCondensedMatter.Transport.Disorder.Born.0.QuantumTheory.Transport.FiniteDisorderEnsemble.average_sandwich"
     ],
     "dependencies": [],
@@ -58201,7 +58201,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_mul_of_commutes",
       "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
-      "SecondQuantization.Fermionic.coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_partitionSum",
+      "SecondQuantization.Fermionic.coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_sum_connectedOver",
       "_private.LeanCondensedMatter.Transport.Disorder.Born.0.QuantumTheory.Transport.FiniteDisorderEnsemble.average_sandwich"
     ],
     "compiledConsumerCount": 7,
@@ -58623,6 +58623,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.RashbaExchange.realSpaceRashbaHopping_hasHermitianAmplitudes",
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma_eq_sum",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_one_eq_hamiltonian",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_zero_hopping",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_eq_matrixUnits",
@@ -58635,6 +58636,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.RashbaExchange.realSpaceRashbaHopping_hasHermitianAmplitudes",
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma_eq_sum",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_one_eq_hamiltonian",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_zero_hopping",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_eq_matrixUnits",
@@ -58642,7 +58644,7 @@
       "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_eq_hoppingAmplitudes",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerHopping_hasHermitianAmplitudes"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -211501,8 +211503,7 @@
       "SecondQuantization.Common.continuousDiagonalEvolution_zero",
       "SecondQuantization.Common.diagonalEvolution_comp_neg",
       "SecondQuantization.Common.diagonalEvolution_neg_comp",
-      "SecondQuantization.Common.heisenbergEvolve_zero",
-      "SecondQuantization.Fermionic.finiteHilbertDgamma_eq_bilinearObservableInsertion_zero"
+      "SecondQuantization.Common.heisenbergEvolve_zero"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -211511,10 +211512,9 @@
       "SecondQuantization.Common.continuousDiagonalEvolution_zero",
       "SecondQuantization.Common.diagonalEvolution_comp_neg",
       "SecondQuantization.Common.diagonalEvolution_neg_comp",
-      "SecondQuantization.Common.heisenbergEvolve_zero",
-      "SecondQuantization.Fermionic.finiteHilbertDgamma_eq_bilinearObservableInsertion_zero"
+      "SecondQuantization.Common.heisenbergEvolve_zero"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -216175,7 +216175,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.interactionPicture_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.interactionPicture_bilinearObservableInsertion_zero"
+      "SecondQuantization.Fermionic.imaginaryTimeEvolve_zero"
     ],
     "dependencies": [
       "SecondQuantization.Common.diagonalEvolution_zero"
@@ -216184,7 +216184,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.interactionPicture_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.interactionPicture_bilinearObservableInsertion_zero"
+      "SecondQuantization.Fermionic.imaginaryTimeEvolve_zero"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -224455,6 +224455,61 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {𝓗₁ : Type u_2} [inst_1 : AddCommGroup 𝓗₁] [inst_2 : _root_.Module ℂ 𝓗₁]\n  [inst_3 : Fintype Mode] (b : Module.Basis Mode ℂ 𝓗₁) (A : 𝓗₁ →ₗ[ℂ] 𝓗₁),\n  (SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate b)\n      (SecondQuantization.Fermionic.AlgebraicFock.dGamma 𝓗₁ A) =\n    SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma fun i j => (b.repr (A (b j))) i",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_occupationDgamma",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode",
+      "SecondQuantization.Fermionic.finiteHilbertDgamma_eq_occupationDgamma"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_sum",
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma_eq_sum"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode",
+      "SecondQuantization.Fermionic.finiteHilbertDgamma_eq_occupationDgamma"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {𝓗₁ : Type u_2} [inst_1 : AddCommGroup 𝓗₁] [inst_2 : _root_.Module ℂ 𝓗₁]\n  [inst_3 : Fintype Mode] (b : Module.Basis Mode ℂ 𝓗₁) (A : 𝓗₁ →ₗ[ℂ] 𝓗₁),\n  (SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate b)\n      (SecondQuantization.Fermionic.AlgebraicFock.dGamma 𝓗₁ A) =\n    ∑ i, ∑ j, (b.repr (A (b j))) i • (SecondQuantization.Fermionic.create i * SecondQuantization.Fermionic.annihilate j)",
     "standardAxioms": [
       "Classical.choice",
@@ -224479,8 +224534,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix",
-      "SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationConjugate_dGamma_eq_bilinearObservableInsertion"
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_occupationDgamma",
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma_eq_sum",
+      "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_dualRankOne"
@@ -224488,10 +224544,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix",
-      "SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationConjugate_dGamma_eq_bilinearObservableInsertion"
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_occupationDgamma",
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma_eq_sum",
+      "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -224590,6 +224647,61 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (kernel : Mode → Mode → ℂ),\n  SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma kernel =\n    ∑ i, ∑ j, kernel i j • (SecondQuantization.Fermionic.create i * SecondQuantization.Fermionic.annihilate j)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma_eq_sum",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_occupationDgamma",
+      "SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationDgamma_eq_sum",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.dysonOneInsertionTraceCoeff_occupationDgamma"
+    ],
+    "dependencies": [
+      "LinearMap.ofFiniteAmplitudes_apply",
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_sum"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_occupationDgamma",
+      "SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationDgamma_eq_sum",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.dysonOneInsertionTraceCoeff_occupationDgamma"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -227232,6 +227344,7 @@
       "PowerSeries.hasFPowerSeriesAt_coeff_iff",
       "PowerSeries.taylorSeries_add",
       "SecondQuantization.Common.analyticAt_and_coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace",
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_occupationDgamma",
       "SecondQuantization.Fermionic.coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries",
       "SecondQuantization.Fermionic.hasFPowerSeriesAt_normalizedSingleObservableDysonSeries"
     ],
@@ -228204,7 +228317,7 @@
       "SecondQuantization.Common.inner_finiteHilbertOperator_basisState",
       "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_finiteGrandCanonicalGibbs_eq_finiteTable",
-      "SecondQuantization.Fermionic.finiteHilbertDgamma_eq_bilinearObservableInsertion_zero"
+      "SecondQuantization.Fermionic.finiteHilbertDgamma_eq_occupationDgamma"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -229066,8 +229179,9 @@
     "dependencies": [
       "SecondQuantization.Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode",
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_diagonalOperator",
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_occupationDgamma",
       "SecondQuantization.Fermionic.fermionEnergy_eq_sum",
-      "SecondQuantization.Fermionic.finiteHilbertDgamma_eq_bilinearObservableInsertion_zero"
+      "SecondQuantization.Fermionic.finiteHilbertDgamma_eq_occupationDgamma"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -229135,7 +229249,8 @@
       "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse",
       "SecondQuantization.Fermionic.constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs",
       "SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_bilinearObservableInsertion_zero",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_occupationDgamma",
+      "SecondQuantization.Fermionic.imaginaryTimeEvolve_zero",
       "SecondQuantization.Fermionic.integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode"
     ],
     "crossModuleDirectWrapper": false,
@@ -233775,7 +233890,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ τ' →\n    τ' ≤ τ →\n      τ ≤ β →\n        ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n          (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ),\n          ↑(QuantumTheory.eigenbasisPartitionFunction (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ) β) *\n              SecondQuantization.Fermionic.bilinearObservableDysonCoefficient ε β μ τ τ' g leftKernel rightKernel n =\n            SecondQuantization.Common.dysonTwoInsertionTraceCoeff\n              (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ)\n              (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                g)\n              (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 leftKernel))\n              (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 rightKernel))\n              (β - τ) (τ - τ') τ' n",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ τ' →\n    τ' ≤ τ →\n      τ ≤ β →\n        ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n          (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ),\n          ↑(QuantumTheory.eigenbasisPartitionFunction (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ) β) *\n              SecondQuantization.Fermionic.bilinearObservableDysonCoefficient ε β μ τ τ' g leftKernel rightKernel n =\n            SecondQuantization.Common.dysonTwoInsertionTraceCoeff\n              (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ)\n              (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                g)\n              (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma leftKernel))\n              (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma rightKernel))\n              (β - τ) (τ - τ') τ' n",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -233834,11 +233949,8 @@
       "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
       "SecondQuantization.Common.stableEventOrder_prod_two_eq_cut",
       "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_eq_shiftedDispersion",
-      "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_sum_eq_interaction",
-      "SecondQuantization.Fermionic.imaginaryTimeEvolve_annihilate",
-      "SecondQuantization.Fermionic.imaginaryTimeEvolve_create",
       "SecondQuantization.Fermionic.measurableLocallyBounded_bilinearObservableDysonIntegrand",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.interactionPicture_bilinearObservableInsertion_zero",
+      "SecondQuantization.Fermionic.stableEventOrder_prod_sum_eq_interaction",
       "intervalIntegral.MeasurableLocallyBounded.mul",
       "intervalIntegral.measurableLocallyBounded_const",
       "intervalIntegral.orderedSimplexIntegral_smul"
@@ -233875,7 +233987,7 @@
     "singleConsumerChain": [
       "SecondQuantization.Fermionic.bilinearObservableDysonSeries_eq_four_fields",
       "SecondQuantization.Fermionic.partitionFunctionNormalizedBilinearObservableDysonSeries_eq_vacuumFree",
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_partitionSum"
+      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -233904,57 +234016,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.partitionFunctionNormalizedBilinearObservableDysonSeries_eq_vacuumFree"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (τ τ' : ℝ)\n  (leftKernel rightKernel : Mode → Mode → ℂ),\n  SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel *\n      SecondQuantization.Fermionic.bilinearObservableInsertion ε τ' rightKernel =\n    ∑ i,\n      ∑ j,\n        ∑ k,\n          ∑ l,\n            (leftKernel i j * rightKernel k l) •\n              (SecondQuantization.Fermionic.externalFieldOperator ε τ\n                    (SecondQuantization.Common.FieldLabel.creation i) *\n                  SecondQuantization.Fermionic.externalFieldOperator ε τ\n                    (SecondQuantization.Common.FieldLabel.annihilation j) *\n                (SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                    (SecondQuantization.Common.FieldLabel.creation k) *\n                  SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                    (SecondQuantization.Common.FieldLabel.annihilation l)))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.bilinearObservableInsertion_comp_eq_four_fields",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Multiplying two finite bilinear observable insertions is exactly a sum\nover four elementary fermionic external-field operators, with the order\ninside each composite observable kept fixed. No four-field connectedness or\nvacuum-bubble cancellation is claimed.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_four_fields"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_four_fields"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -234004,6 +234065,7 @@
       "SecondQuantization.Common.timeOrderedVertexProduct_apply",
       "SecondQuantization.Common.twoPointExternalTimes_one",
       "SecondQuantization.Common.twoPointExternalTimes_zero",
+      "SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationDgamma_eq_sum",
       "SecondQuantization.Fermionic.sourceVertexProduct_eq_pairedObservableProduct"
     ],
     "crossModuleDirectWrapper": false,
@@ -234012,118 +234074,6 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.bilinearObservableDysonIntegrand_eq_four_fields"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r n : ℕ} (ε : Mode → ℝ) (τ τ' : ℝ)\n  (leftKernel rightKernel : Mode → Mode → ℂ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (σ : Fin n → ℝ),\n  (-1) ^ n •\n      ∑ q,\n        (∏ i, g (q i)) •\n          (List.map\n              (SecondQuantization.Fermionic.bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ)\n              (Combinatorics.stableEventOrder (SecondQuantization.Common.twoPointExternalTimes τ τ') σ)).prod =\n    (List.map\n        (Sum.elim\n          (fun e =>\n            if e = 0 then SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel\n            else SecondQuantization.Fermionic.bilinearObservableInsertion ε τ' rightKernel)\n          fun i =>\n          -SecondQuantization.Common.interactionPicture (SecondQuantization.Fermionic.fermionEnergy ε)\n              (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                g)\n              (σ i))\n        (Combinatorics.stableEventOrder (SecondQuantization.Common.twoPointExternalTimes τ τ') σ)).prod",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_sum_eq_interaction",
-      "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_mul_partition_eq_trace",
-      "SecondQuantization.Fermionic.partitionFunctionNormalizedBilinearObservableDysonSeries_eq_traceSeries_mul_inv",
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_traceSeries",
-      "SecondQuantization.Fermionic.hasFPowerSeriesAt_connectedBilinearObservableDysonSeries"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_sum_eq_interaction",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Summing independent vertex labels at fixed interaction times reconstructs\nthe stable product of the full signed interaction-picture operator with the\ntwo observable insertions. The Dyson sign is carried by the interaction\nfactors, leaving the external observables unchanged.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_mul_partition_eq_trace"
-    ],
-    "dependencies": [
-      "SecondQuantization.Fermionic.stableEventOrder_prod_sum_eq_interaction"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_mul_partition_eq_trace"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (τ : ℝ)\n  (expectation :\n    (SecondQuantization.Fermionic.OccupationFock Mode →ₗ[ℂ] SecondQuantization.Fermionic.OccupationFock Mode) →ₗ[ℂ] ℂ)\n  (kernel : Mode → Mode → ℂ),\n  expectation (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ kernel) =\n    ∑ i,\n      ∑ j,\n        kernel i j *\n          expectation\n            (SecondQuantization.Fermionic.externalFieldOperator ε τ (SecondQuantization.Common.FieldLabel.creation i) *\n              SecondQuantization.Fermionic.externalFieldOperator ε τ\n                (SecondQuantization.Common.FieldLabel.annihilation j))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.bilinearObservable_expectation_eq_two_fields",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Any complex-linear expectation of an observable insertion is the finite weighted sum of\ntwo elementary fermionic fields.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_four_fields",
-      "SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_bilinearObservableInsertion_zero"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_four_fields",
-      "SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_bilinearObservableInsertion_zero"
-    ],
-    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -234469,7 +234419,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} {Ω : Type u_2} [inst_2 : Fintype Ω]\n  (w : Ω → ℂ) (ε : Ω → Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ β →\n    ∀ (g : Ω → SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (leftKernel rightKernel : Ω → Mode → Mode → ℂ) (n : ℕ),\n      (PowerSeries.coeff n)\n          ((LinearMap.finiteWeightedSum w) fun ω =>\n            SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries (ε ω) β μ τ τ' (g ω) (leftKernel ω)\n              (rightKernel ω)) =\n        (LinearMap.finiteWeightedSum w) fun ω =>\n          ∑ i,\n            ∑ j,\n              ∑ k,\n                ∑ l,\n                  leftKernel ω i j * rightKernel ω k l *\n                    ∑ π ∈ Finset.univ.erase SecondQuantization.Fermionic.observablePairPartition,\n                      SecondQuantization.Fermionic.externalPartitionSourceSign π *\n                        (PowerSeries.coeff n)\n                          (Finpartition.partitionProduct\n                            (SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries (fun m => ε ω m - μ) β\n                              (g ω) (SecondQuantization.Fermionic.pairedObservableExternalLabels i j k l)\n                              (SecondQuantization.Common.pairedExternalTimes τ τ'))\n                            π)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} {Ω : Type u_2} [inst_2 : Fintype Ω]\n  (w : Ω → ℂ) (ε : Ω → Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ β →\n    ∀ (g : Ω → SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (leftKernel rightKernel : Ω → Mode → Mode → ℂ) (n : ℕ),\n      (PowerSeries.coeff n)\n          ((LinearMap.finiteWeightedSum w) fun ω =>\n            SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries (ε ω) β μ τ τ' (g ω) (leftKernel ω)\n              (rightKernel ω)) =\n        (LinearMap.finiteWeightedSum w) fun ω =>\n          ∑ i,\n            ∑ j,\n              ∑ k,\n                ∑ l,\n                  leftKernel ω i j * rightKernel ω k l *\n                    ∑ π,\n                      if π.IsConnectedOver SecondQuantization.Fermionic.observablePairPartition then\n                        SecondQuantization.Fermionic.externalPartitionSourceSign π *\n                          (PowerSeries.coeff n)\n                            (Finpartition.partitionProduct\n                              (SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries (fun m => ε ω m - μ) β\n                                (g ω) (SecondQuantization.Fermionic.pairedObservableExternalLabels i j k l)\n                                (SecondQuantization.Common.pairedExternalTimes τ τ'))\n                              π)\n                      else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -234488,7 +234438,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_partitionSum",
+    "name": "SecondQuantization.Fermionic.coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_sum_connectedOver",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
     "hypotheses": [
       {
@@ -234505,16 +234455,16 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.coeff_taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace_eq_partitionSum"
+      "SecondQuantization.Fermionic.coeff_taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace_eq_sum_connectedOver"
     ],
     "dependencies": [
       "LinearMap.map_finiteWeightedSum",
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_partitionSum"
+      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.coeff_taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace_eq_partitionSum"
+      "SecondQuantization.Fermionic.coeff_taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace_eq_sum_connectedOver"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -234583,7 +234533,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} {Ω : Type u_2} [inst_2 : Fintype Ω]\n  (w : Ω → ℂ) (ε : Ω → Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ τ' →\n    τ' ≤ τ →\n      τ ≤ β →\n        ∀ (g : Ω → SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n          (leftKernel rightKernel : Ω → Mode → Mode → ℂ) (n : ℕ),\n          (PowerSeries.coeff n)\n              (PowerSeries.taylorSeries fun lam =>\n                (LinearMap.finiteWeightedSum w) fun ω =>\n                  SecondQuantization.Common.analyticConnectedTwoInsertionTrace\n                    (SecondQuantization.Fermionic.fermionEnergy fun k => ε ω k - μ)\n                    (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                      SecondQuantization.Fermionic.annihilate\n                      SecondQuantization.Common.NumberConservingVertexLabel.localLeg (g ω))\n                    (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                      (SecondQuantization.Fermionic.bilinearObservableInsertion (ε ω) 0 (leftKernel ω)))\n                    (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                      (SecondQuantization.Fermionic.bilinearObservableInsertion (ε ω) 0 (rightKernel ω)))\n                    β τ τ' lam) =\n            (LinearMap.finiteWeightedSum w) fun ω =>\n              ∑ i,\n                ∑ j,\n                  ∑ k,\n                    ∑ l,\n                      leftKernel ω i j * rightKernel ω k l *\n                        ∑ π ∈ Finset.univ.erase SecondQuantization.Fermionic.observablePairPartition,\n                          SecondQuantization.Fermionic.externalPartitionSourceSign π *\n                            (PowerSeries.coeff n)\n                              (Finpartition.partitionProduct\n                                (SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries (fun m => ε ω m - μ)\n                                  β (g ω) (SecondQuantization.Fermionic.pairedObservableExternalLabels i j k l)\n                                  (SecondQuantization.Common.pairedExternalTimes τ τ'))\n                                π)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} {Ω : Type u_2} [inst_2 : Fintype Ω]\n  (w : Ω → ℂ) (ε : Ω → Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ τ' →\n    τ' ≤ τ →\n      τ ≤ β →\n        ∀ (g : Ω → SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n          (leftKernel rightKernel : Ω → Mode → Mode → ℂ) (n : ℕ),\n          (PowerSeries.coeff n)\n              (PowerSeries.taylorSeries fun lam =>\n                (LinearMap.finiteWeightedSum w) fun ω =>\n                  SecondQuantization.Common.analyticConnectedTwoInsertionTrace\n                    (SecondQuantization.Fermionic.fermionEnergy fun k => ε ω k - μ)\n                    (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                      SecondQuantization.Fermionic.annihilate\n                      SecondQuantization.Common.NumberConservingVertexLabel.localLeg (g ω))\n                    (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                      (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma (leftKernel ω)))\n                    (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                      (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma (rightKernel ω)))\n                    β τ τ' lam) =\n            (LinearMap.finiteWeightedSum w) fun ω =>\n              ∑ i,\n                ∑ j,\n                  ∑ k,\n                    ∑ l,\n                      leftKernel ω i j * rightKernel ω k l *\n                        ∑ π,\n                          if π.IsConnectedOver SecondQuantization.Fermionic.observablePairPartition then\n                            SecondQuantization.Fermionic.externalPartitionSourceSign π *\n                              (PowerSeries.coeff n)\n                                (Finpartition.partitionProduct\n                                  (SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries\n                                    (fun m => ε ω m - μ) β (g ω)\n                                    (SecondQuantization.Fermionic.pairedObservableExternalLabels i j k l)\n                                    (SecondQuantization.Common.pairedExternalTimes τ τ'))\n                                  π)\n                          else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -234601,7 +234551,7 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.coeff_taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace_eq_partitionSum",
+    "name": "SecondQuantization.Fermionic.coeff_taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace_eq_sum_connectedOver",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal",
     "hypotheses": [
       {
@@ -234635,7 +234585,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "SecondQuantization.Fermionic.coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_partitionSum",
+      "SecondQuantization.Fermionic.coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_sum_connectedOver",
       "SecondQuantization.Fermionic.taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace"
     ],
     "crossModuleDirectWrapper": false,
@@ -234657,7 +234607,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ)\n      (w : ℝ → ℂ),\n      Continuous w →\n        ∀ (n : ℕ),\n          have energy := SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ;\n          have V :=\n            SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n              SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg g;\n          have A :=\n            SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n              (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 leftKernel);\n          have B :=\n            SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n              (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 rightKernel);\n          (PowerSeries.coeff n)\n              (PowerSeries.taylorSeries fun z =>\n                ∫ (t : ℝ) in 0..β,\n                  w t * SecondQuantization.Common.analyticConnectedTwoInsertionTrace energy V A B β t 0 z) =\n            ∫ (t : ℝ) in 0..β,\n              w t *\n                (PowerSeries.coeff n)\n                  (SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries ε β μ t 0 g leftKernel\n                    rightKernel)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ)\n      (w : ℝ → ℂ),\n      Continuous w →\n        ∀ (n : ℕ),\n          have energy := SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ;\n          have V :=\n            SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n              SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg g;\n          have A :=\n            SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n              (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma leftKernel);\n          have B :=\n            SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n              (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma rightKernel);\n          (PowerSeries.coeff n)\n              (PowerSeries.taylorSeries fun z =>\n                ∫ (t : ℝ) in 0..β,\n                  w t * SecondQuantization.Common.analyticConnectedTwoInsertionTrace energy V A B β t 0 z) =\n            ∫ (t : ℝ) in 0..β,\n              w t *\n                (PowerSeries.coeff n)\n                  (SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries ε β μ t 0 g leftKernel\n                    rightKernel)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -237565,7 +237515,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ),\n      SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel =\n        ∑ i,\n          ∑ j,\n            ∑ k,\n              ∑ l,\n                PowerSeries.C (leftKernel i j * rightKernel k l) *\n                  ∑ π ∈ Finset.univ.erase SecondQuantization.Fermionic.observablePairPartition,\n                    PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π) *\n                      Finpartition.partitionProduct\n                        (SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries (fun m => ε m - μ) β g\n                          (SecondQuantization.Fermionic.pairedObservableExternalLabels i j k l)\n                          (SecondQuantization.Common.pairedExternalTimes τ τ'))\n                        π",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ),\n      SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel =\n        ∑ i,\n          ∑ j,\n            ∑ k,\n              ∑ l,\n                PowerSeries.C (leftKernel i j * rightKernel k l) *\n                  ∑ π,\n                    if π.IsConnectedOver SecondQuantization.Fermionic.observablePairPartition then\n                      PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π) *\n                        Finpartition.partitionProduct\n                          (SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries (fun m => ε m - μ) β g\n                            (SecondQuantization.Fermionic.pairedObservableExternalLabels i j k l)\n                            (SecondQuantization.Common.pairedExternalTimes τ τ'))\n                          π\n                    else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -237581,7 +237531,7 @@
     "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_partitionSum",
+    "name": "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
     "hypotheses": [
       {
@@ -237594,22 +237544,22 @@
       }
     ],
     "externalAxioms": [],
-    "docString": "The connected composite-observable series is the weighted sum of the\nvacuum-free four-field series with the separated observable partition removed.",
+    "docString": "The connected composite-observable series is the weighted sum of the\nvacuum-free four-field series retaining partitions connected over the observable blocks.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_partitionSum",
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver"
+      "SecondQuantization.Fermionic.coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_sum_connectedOver",
+      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_groupedSourceCumulant"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.partitionFunctionNormalizedBilinearObservableDysonSeries_eq_vacuumFree",
-      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum"
+      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_partitionSum",
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver"
+      "SecondQuantization.Fermionic.coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_sum_connectedOver",
+      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_groupedSourceCumulant"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -237627,71 +237577,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ),\n      SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel =\n        ∑ i,\n          ∑ j,\n            ∑ k,\n              ∑ l,\n                PowerSeries.C (leftKernel i j * rightKernel k l) *\n                  ∑ π,\n                    if π.IsConnectedOver SecondQuantization.Fermionic.observablePairPartition then\n                      PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π) *\n                        Finpartition.partitionProduct\n                          (SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries (fun m => ε m - μ) β g\n                            (SecondQuantization.Fermionic.pairedObservableExternalLabels i j k l)\n                            (SecondQuantization.Common.pairedExternalTimes τ τ'))\n                          π\n                    else 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hβ",
-        "index": 9,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The normalized two-bilinear cumulant retains precisely the elementary\npartitions connected **after** joining the two slots in each observable.\nA partition need not itself be elementary-connected. Odd blocks have zero\nweight; all surviving signs are the original physical shuffle signs.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_groupedSourceCumulant"
-    ],
-    "dependencies": [
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_partitionSum",
-      "SecondQuantization.Fermionic.externalSubsetSeries_eq_zero_of_odd",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.signedObservablePairSum_eq_connectedOver"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_groupedSourceCumulant"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ τ' →\n    τ' ≤ τ →\n      τ ≤ β →\n        ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n          (leftKernel rightKernel : Mode → Mode → ℂ),\n          have energy := SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ;\n          have V :=\n            SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n              SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg g;\n          have A :=\n            SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n              (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 leftKernel);\n          have B :=\n            SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n              (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 rightKernel);\n          have Z := SecondQuantization.Common.dysonTraceSeries energy β V;\n          SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel =\n            PowerSeries.mk (SecondQuantization.Common.dysonTwoInsertionTraceCoeff energy V A B (β - τ) (τ - τ') τ') *\n                Z⁻¹ -\n              PowerSeries.mk (SecondQuantization.Common.dysonOneInsertionTraceCoeff energy V A (β - τ) τ) * Z⁻¹ *\n                (PowerSeries.mk (SecondQuantization.Common.dysonOneInsertionTraceCoeff energy V B (β - τ') τ') * Z⁻¹)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ τ' →\n    τ' ≤ τ →\n      τ ≤ β →\n        ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n          (leftKernel rightKernel : Mode → Mode → ℂ),\n          have energy := SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ;\n          have V :=\n            SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n              SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg g;\n          have A :=\n            SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n              (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma leftKernel);\n          have B :=\n            SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n              (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma rightKernel);\n          have Z := SecondQuantization.Common.dysonTraceSeries energy β V;\n          SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel =\n            PowerSeries.mk (SecondQuantization.Common.dysonTwoInsertionTraceCoeff energy V A B (β - τ) (τ - τ') τ') *\n                Z⁻¹ -\n              PowerSeries.mk (SecondQuantization.Common.dysonOneInsertionTraceCoeff energy V A (β - τ) τ) * Z⁻¹ *\n                (PowerSeries.mk (SecondQuantization.Common.dysonOneInsertionTraceCoeff energy V B (β - τ') τ') * Z⁻¹)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -237770,7 +237656,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (leftKernel rightKernel : Mode → Mode → ℂ) (τ : ℝ),\n  connectedCorrelation\n      (⇑(SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun x => ε x - μ)\n          β))\n      (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel)\n      (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 rightKernel) =\n    ∑ i,\n      ∑ j,\n        leftKernel i j * rightKernel j i *\n          (↑(SecondQuantization.Common.thermalOccupation SecondQuantization.Common.Statistics.fermion (fun k => ε k - μ)\n                  β i) *\n              (1 -\n                ↑(SecondQuantization.Common.thermalOccupation SecondQuantization.Common.Statistics.fermion\n                    (fun k => ε k - μ) β j)) *\n            Complex.exp (↑(ε i - ε j) * ↑τ))",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (leftKernel rightKernel : Mode → Mode → ℂ) (τ : ℝ),\n  connectedCorrelation\n      (⇑(SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun x => ε x - μ)\n          β))\n      (SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ\n        (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma leftKernel))\n      (SecondQuantization.Fermionic.imaginaryTimeEvolve ε 0\n        (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma rightKernel)) =\n    ∑ i,\n      ∑ j,\n        leftKernel i j * rightKernel j i *\n          (↑(SecondQuantization.Common.thermalOccupation SecondQuantization.Common.Statistics.fermion (fun k => ε k - μ)\n                  β i) *\n              (1 -\n                ↑(SecondQuantization.Common.thermalOccupation SecondQuantization.Common.Statistics.fermion\n                    (fun k => ε k - μ) β j)) *\n            Complex.exp (↑(ε i - ε j) * ↑τ))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -237798,7 +237684,7 @@
       "SecondQuantization.Fermionic.oneMode_fourFieldCumulant_zero_and_bilinearCovariance_eq_quarter"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_four_fields",
+      "SecondQuantization.Fermionic.connectedCorrelation_occupationDgamma_eq_four_fields",
       "SecondQuantization.Fermionic.grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_mixed_contractions"
     ],
@@ -237823,61 +237709,8 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (τ τ' : ℝ)\n  (expectation :\n    (SecondQuantization.Fermionic.OccupationFock Mode →ₗ[ℂ] SecondQuantization.Fermionic.OccupationFock Mode) →ₗ[ℂ] ℂ)\n  (leftKernel rightKernel : Mode → Mode → ℂ),\n  connectedCorrelation (⇑expectation) (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel)\n      (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ' rightKernel) =\n    ∑ i,\n      ∑ j,\n        ∑ k,\n          ∑ l,\n            leftKernel i j * rightKernel k l *\n              (expectation\n                  (SecondQuantization.Fermionic.externalFieldOperator ε τ\n                        (SecondQuantization.Common.FieldLabel.creation i) *\n                      SecondQuantization.Fermionic.externalFieldOperator ε τ\n                        (SecondQuantization.Common.FieldLabel.annihilation j) *\n                    (SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                        (SecondQuantization.Common.FieldLabel.creation k) *\n                      SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                        (SecondQuantization.Common.FieldLabel.annihilation l))) -\n                expectation\n                    (SecondQuantization.Fermionic.externalFieldOperator ε τ\n                        (SecondQuantization.Common.FieldLabel.creation i) *\n                      SecondQuantization.Fermionic.externalFieldOperator ε τ\n                        (SecondQuantization.Common.FieldLabel.annihilation j)) *\n                  expectation\n                    (SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                        (SecondQuantization.Common.FieldLabel.creation k) *\n                      SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                        (SecondQuantization.Common.FieldLabel.annihilation l)))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_four_fields",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The connected two-observable subtraction is a four-field sum with only the\n**disconnected observable-vertex product** removed. Wick contractions joining the\ncomposite observable vertices survive even if four elementary field legs are not\none cumulant component. No Wick assumption is used.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum",
-      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt"
-    ],
-    "dependencies": [
-      "SecondQuantization.Fermionic.bilinearObservableInsertion_comp_eq_four_fields",
-      "SecondQuantization.Fermionic.bilinearObservable_expectation_eq_two_fields"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum",
-      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (leftKernel rightKernel : Mode → Mode → ℂ) {τ τ' : ℝ},\n  τ' < τ →\n    connectedCorrelation\n        (⇑(SecondQuantization.Common.finiteGibbsExpectation\n            (SecondQuantization.Fermionic.fermionEnergy fun x => ε x - μ) β))\n        (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel)\n        (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ' rightKernel) =\n      ∑ i,\n        ∑ j,\n          ∑ k,\n            ∑ l,\n              leftKernel i j * rightKernel k l *\n                -(SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction ε β μ j k τ τ' *\n                    SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction ε β μ l i τ' τ)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (leftKernel rightKernel : Mode → Mode → ℂ) {τ τ' : ℝ},\n  τ' < τ →\n    connectedCorrelation\n        (⇑(SecondQuantization.Common.finiteGibbsExpectation\n            (SecondQuantization.Fermionic.fermionEnergy fun x => ε x - μ) β))\n        (SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ\n          (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma leftKernel))\n        (SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ'\n          (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma rightKernel)) =\n      ∑ i,\n        ∑ j,\n          ∑ k,\n            ∑ l,\n              leftKernel i j * rightKernel k l *\n                -(SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction ε β μ j k τ τ' *\n                    SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction ε β μ l i τ' τ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -237916,13 +237749,66 @@
       "SecondQuantization.Common.grandCanonicalEnergy_eq_shifted",
       "SecondQuantization.Common.symmetricTimeOrderedProduct_of_gt",
       "SecondQuantization.Common.symmetricTimeOrderedProduct_of_lt",
-      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_four_fields",
+      "SecondQuantization.Fermionic.connectedCorrelation_occupationDgamma_eq_four_fields",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_mixed_contractions"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (τ τ' : ℝ)\n  (expectation :\n    (SecondQuantization.Fermionic.OccupationFock Mode →ₗ[ℂ] SecondQuantization.Fermionic.OccupationFock Mode) →ₗ[ℂ] ℂ)\n  (leftKernel rightKernel : Mode → Mode → ℂ),\n  connectedCorrelation (⇑expectation)\n      (SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ\n        (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma leftKernel))\n      (SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ'\n        (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma rightKernel)) =\n    ∑ i,\n      ∑ j,\n        ∑ k,\n          ∑ l,\n            leftKernel i j * rightKernel k l *\n              (expectation\n                  (SecondQuantization.Fermionic.externalFieldOperator ε τ\n                        (SecondQuantization.Common.FieldLabel.creation i) *\n                      SecondQuantization.Fermionic.externalFieldOperator ε τ\n                        (SecondQuantization.Common.FieldLabel.annihilation j) *\n                    (SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                        (SecondQuantization.Common.FieldLabel.creation k) *\n                      SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                        (SecondQuantization.Common.FieldLabel.annihilation l))) -\n                expectation\n                    (SecondQuantization.Fermionic.externalFieldOperator ε τ\n                        (SecondQuantization.Common.FieldLabel.creation i) *\n                      SecondQuantization.Fermionic.externalFieldOperator ε τ\n                        (SecondQuantization.Common.FieldLabel.annihilation j)) *\n                  expectation\n                    (SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                        (SecondQuantization.Common.FieldLabel.creation k) *\n                      SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                        (SecondQuantization.Common.FieldLabel.annihilation l)))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.connectedCorrelation_occupationDgamma_eq_four_fields",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The connected two-observable subtraction is a four-field sum with only the\n**disconnected observable-vertex product** removed. Wick contractions joining the\ncomposite observable vertices survive even if four elementary field legs are not\none cumulant component. No Wick assumption is used.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum",
+      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationDgamma_eq_sum",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField.0.SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationDgamma_mul_eq_four_fields"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum",
+      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -238035,7 +237921,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ),\n      PowerSeries.constantCoeff\n          (SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel) =\n        (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ)\n              β)\n            (if τ < τ' then\n              SecondQuantization.Fermionic.bilinearObservableInsertion ε τ' rightKernel *\n                SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel\n            else\n              SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel *\n                SecondQuantization.Fermionic.bilinearObservableInsertion ε τ' rightKernel) -\n          (SecondQuantization.Common.finiteGibbsExpectation\n                (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ) β)\n              (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel) *\n            (SecondQuantization.Common.finiteGibbsExpectation\n                (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ) β)\n              (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ' rightKernel)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ),\n      PowerSeries.constantCoeff\n          (SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel) =\n        (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ)\n              β)\n            (if τ < τ' then\n              SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ'\n                  (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma rightKernel) *\n                SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ\n                  (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma leftKernel)\n            else\n              SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ\n                  (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma leftKernel) *\n                SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ'\n                  (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma rightKernel)) -\n          (SecondQuantization.Common.finiteGibbsExpectation\n                (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ) β)\n              (SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ\n                (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma leftKernel)) *\n            (SecondQuantization.Common.finiteGibbsExpectation\n                (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ) β)\n              (SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ'\n                (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma rightKernel))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -238098,7 +237984,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (j : Mode → Mode → ℂ),\n      PowerSeries.constantCoeff (SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries ε β μ τ g j) =\n        (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ)\n            β)\n          (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ j)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (j : Mode → Mode → ℂ),\n      PowerSeries.constantCoeff (SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries ε β μ τ g j) =\n        (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ)\n            β)\n          (SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ\n            (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma j))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -238136,7 +238022,7 @@
     ],
     "dependencies": [
       "SecondQuantization.Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries",
-      "SecondQuantization.Fermionic.bilinearObservable_expectation_eq_two_fields",
+      "SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationDgamma_eq_sum",
       "SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries_eq_normalizedVertexSeries",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.constantCoeff_sourceVertexDysonSeries_observablePair"
     ],
@@ -239543,8 +239429,8 @@
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [
       "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_separated",
-      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum",
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_partitionSum"
+      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver",
+      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -239581,7 +239467,7 @@
     "directWrapperTargetModule": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentSign",
     "directWrapperOf": "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_le_of_separated",
     "dependents": [
-      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum"
+      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_le_of_separated"
@@ -239589,7 +239475,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum"
+      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -239864,10 +239750,10 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.exteriorPartitionCoeff_eq_externalSubsetMomentSeries",
+      "SecondQuantization.Fermionic.externalSubsetMomentSeries_sub_partitionProduct_eq_sum_connectedOver",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
       "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_eq_signedConnected",
-      "SecondQuantization.Fermionic.sum_signedConnectedRefinements_eq_partitionProduct_moments",
-      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum"
+      "SecondQuantization.Fermionic.sum_signedConnectedRefinements_eq_partitionProduct_moments"
     ],
     "dependencies": [
       "Finpartition.weightedPartitionSum_eq_of_proper_zero",
@@ -239885,12 +239771,100 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.exteriorPartitionCoeff_eq_externalSubsetMomentSeries",
+      "SecondQuantization.Fermionic.externalSubsetMomentSeries_sub_partitionProduct_eq_sum_connectedOver",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
       "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_eq_signedConnected",
-      "SecondQuantization.Fermionic.sum_signedConnectedRefinements_eq_partitionProduct_moments",
-      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum"
+      "SecondQuantization.Fermionic.sum_signedConnectedRefinements_eq_partitionProduct_moments"
     ],
     "compiledConsumerCount": 5,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  {S : Finset (Fin (2 * E))} (ρ : Finpartition S) {A B : Finset (Fin (2 * E))},\n  ρ.parts = {A, B} →\n    ρ ≠ ⊤ →\n      SecondQuantization.Fermionic.externalPartitionSourceSign ρ = 1 →\n        0 ≤ β →\n          SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S -\n              Finpartition.partitionProduct (SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times)\n                ρ =\n            ∑ π,\n              if π.IsConnectedOver ρ then\n                PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π) *\n                  Finpartition.partitionProduct\n                    (SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times) π\n              else 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.externalSubsetMomentSeries_sub_partitionProduct_eq_sum_connectedOver",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hparts",
+        "index": 14,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hρ",
+        "index": 15,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hsign",
+        "index": 16,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hβ",
+        "index": 17,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "For two observable blocks, subtracting the disconnected block moments\nkeeps exactly the elementary partitions connected over the grouping.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver"
+    ],
+    "dependencies": [
+      "Finpartition.isConnectedOver_iff_not_le_of_parts_pair",
+      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
+      "SecondQuantization.Fermionic.sum_signedConnectedRefinements_eq_partitionProduct_moments"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -239965,8 +239939,8 @@
     "dependents": [
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
       "SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries_univ",
-      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetConnected_pair",
+      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetMoment_pair",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_nonempty_even"
     ],
     "dependencies": [],
@@ -239975,8 +239949,8 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
       "SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries_univ",
-      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetConnected_pair",
+      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetMoment_pair",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_nonempty_even"
     ],
     "compiledConsumerCount": 5,
@@ -240028,7 +240002,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver",
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
       "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_eq_zero_of_odd",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantPolynomial_eq_finiteLog_moments",
@@ -240041,7 +240014,6 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver",
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
       "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_eq_zero_of_odd",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantPolynomial_eq_finiteLog_moments",
@@ -240050,7 +240022,7 @@
       "SecondQuantization.Fermionic.sum_signedConnectedRefinements_eq_partitionProduct_moments",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_nonempty_even"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -240886,59 +240858,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] [inst_1 : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (kernel : Mode → Mode → ℂ),\n  (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ) β)\n      (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 kernel) =\n    ∑ i,\n      kernel i i *\n        ↑(SecondQuantization.Common.thermalOccupation SecondQuantization.Common.Statistics.fermion (fun j => ε j - μ) β\n            i)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.finiteGibbsExpectation_bilinearObservableInsertion_zero",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "At zero imaginary time, a bilinear insertion has the ordinary\noccupation-weighted one-body mean in its mode coordinates.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode",
-      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
-    ],
-    "dependencies": [
-      "SecondQuantization.Fermionic.bilinearObservable_expectation_eq_two_fields",
-      "SecondQuantization.Fermionic.grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode",
-      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {Label : Type u_2} [inst_2 : Fintype Label]\n  {width : Label → ℕ} (legs : (q : Label) → Fin (width q) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ)\n  (energy : SecondQuantization.Fermionic.Occupation Mode → ℝ) (β : ℝ) (g : Label → ℂ) (n : ℕ) (t : ℝ),\n  (SecondQuantization.Common.finiteGibbsExpectation energy β)\n      (SecondQuantization.Common.dysonCoeff (SecondQuantization.Fermionic.fermionEnergy ε)\n        (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n          SecondQuantization.Fermionic.annihilate legs g)\n        n t) =\n    (-1) ^ n *\n      ∑ q,\n        (∏ i, g (q i)) *\n          intervalIntegral.orderedSimplexIntegral n t fun τ =>\n            (SecondQuantization.Common.finiteGibbsExpectation energy β)\n              (SecondQuantization.Common.sequenceInteractionPicture (SecondQuantization.Fermionic.fermionEnergy ε)\n                (SecondQuantization.Common.fieldVertexOperator SecondQuantization.Fermionic.create\n                  SecondQuantization.Fermionic.annihilate legs)\n                q τ)",
     "standardAxioms": [
       "Classical.choice",
@@ -241123,6 +241042,60 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] [inst_1 : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (kernel : Mode → Mode → ℂ),\n  (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ) β)\n      (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma kernel) =\n    ∑ i,\n      kernel i i *\n        ↑(SecondQuantization.Common.thermalOccupation SecondQuantization.Common.Statistics.fermion (fun j => ε j - μ) β\n            i)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.finiteGibbsExpectation_occupationDgamma",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "At zero imaginary time, a bilinear insertion has the ordinary\noccupation-weighted one-body mean in its mode coordinates.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode",
+      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue",
+      "SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationDgamma_eq_sum",
+      "SecondQuantization.Fermionic.imaginaryTimeEvolve_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode",
+      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {Label : Type u_2} {width : Label → ℕ}\n  (legs : (q : Label) → Fin (width q) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β μ : ℝ) {n m : ℕ}\n  (q : Fin n → Label) (e : Fin (2 * m) ≃o Σₗ (i : Fin n), Fin (width (q i))) (τ : Fin n → ℝ),\n  (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ) β)\n      (SecondQuantization.Common.sequenceInteractionPicture (SecondQuantization.Fermionic.fermionEnergy ε)\n        (SecondQuantization.Common.fieldVertexOperator SecondQuantization.Fermionic.create\n          SecondQuantization.Fermionic.annihilate legs)\n        q τ) =\n    ∑ p,\n      p.evaluation (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion p) fun a b =>\n        SecondQuantization.Fermionic.grandCanonicalTimedFieldPairContraction ε β μ\n          { time := τ (ofLex a).fst, label := legs (q (ofLex a).fst) (ofLex a).snd }\n          { time := τ (ofLex b).fst, label := legs (q (ofLex b).fst) (ofLex b).snd }",
     "standardAxioms": [
       "Classical.choice",
@@ -241208,8 +241181,8 @@
       "SecondQuantization.Common.grandCanonicalEnergy_eq_shifted",
       "SecondQuantization.Common.inner_finiteHilbertOperator_basisState",
       "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_bilinearObservableInsertion_zero",
-      "SecondQuantization.Fermionic.finiteHilbertDgamma_eq_bilinearObservableInsertion_zero"
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_occupationDgamma",
+      "SecondQuantization.Fermionic.finiteHilbertDgamma_eq_occupationDgamma"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -241232,7 +241205,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {H : Type u_2} [inst_2 : AddCommGroup H]\n  [inst_3 : _root_.Module ℂ H] (b : Module.Basis Mode ℂ H) (A : H →ₗ[ℂ] H) (ε : Mode → ℝ),\n  (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma b) A =\n    SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n      (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 fun i j => (b.repr (A (b j))) i)",
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] [inst_1 : LinearOrder Mode] {H : Type u_2} [inst_2 : AddCommGroup H]\n  [inst_3 : _root_.Module ℂ H] (b : Module.Basis Mode ℂ H) (A : H →ₗ[ℂ] H),\n  (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertDgamma b) A =\n    SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n      (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma fun i j => (b.repr (A (b j))) i)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -241248,11 +241221,11 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.finiteHilbertDgamma_eq_bilinearObservableInsertion_zero",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
+    "name": "SecondQuantization.Fermionic.finiteHilbertDgamma_eq_occupationDgamma",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "The bounded one-body lift in the chosen occupation-Hilbert coordinates\nis the zero-time bilinear insertion with the matrix elements in that basis.\nIn particular this applies to measured currents, source currents and\none-body contact operators without introducing new current definitions.",
+    "docString": "Realizing additive second quantization in a finite Hilbert space commutes with\nwriting the one-particle operator in its occupation coordinates.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -241261,8 +241234,7 @@
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
     ],
     "dependencies": [
-      "SecondQuantization.Common.diagonalEvolution_zero",
-      "SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationConjugate_dGamma_eq_bilinearObservableInsertion"
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_occupationDgamma"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -242445,7 +242417,7 @@
     "dependents": [
       "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum",
       "SecondQuantization.Fermionic.continuous_grandCanonicalTimedFieldPairingEvaluation",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_bilinearObservableInsertion_zero",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_occupationDgamma",
       "SecondQuantization.Fermionic.oneMode_fourFieldCumulant_zero_and_bilinearCovariance_eq_quarter",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_mixed_contractions"
     ],
@@ -242459,7 +242431,7 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum",
       "SecondQuantization.Fermionic.continuous_grandCanonicalTimedFieldPairingEvaluation",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_bilinearObservableInsertion_zero",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_occupationDgamma",
       "SecondQuantization.Fermionic.oneMode_fourFieldCumulant_zero_and_bilinearCovariance_eq_quarter",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_mixed_contractions"
     ],
@@ -242621,7 +242593,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ τ' →\n    τ' ≤ τ →\n      τ ≤ β →\n        ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n          (leftKernel rightKernel : Mode → Mode → ℂ),\n          HasFPowerSeriesAt\n            (SecondQuantization.Common.analyticConnectedTwoInsertionTrace\n              (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ)\n              (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                g)\n              (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 leftKernel))\n              (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 rightKernel))\n              β τ τ')\n            (FormalMultilinearSeries.ofScalars ℂ fun n =>\n              (PowerSeries.coeff n)\n                (SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel\n                  rightKernel))\n            0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ τ' →\n    τ' ≤ τ →\n      τ ≤ β →\n        ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n          (leftKernel rightKernel : Mode → Mode → ℂ),\n          HasFPowerSeriesAt\n            (SecondQuantization.Common.analyticConnectedTwoInsertionTrace\n              (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ)\n              (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                g)\n              (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma leftKernel))\n              (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma rightKernel))\n              β τ τ')\n            (FormalMultilinearSeries.ofScalars ℂ fun n =>\n              (PowerSeries.coeff n)\n                (SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel\n                  rightKernel))\n            0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -242699,7 +242671,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (kernel : Mode → Mode → ℂ),\n      HasFPowerSeriesAt\n        (SecondQuantization.Common.analyticNormalizedOneInsertionTrace\n          (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ)\n          (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n            SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg g)\n          (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n            (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 kernel))\n          β)\n        (FormalMultilinearSeries.ofScalars ℂ fun n =>\n          (PowerSeries.coeff n) (SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries ε β μ 0 g kernel))\n        0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (kernel : Mode → Mode → ℂ),\n      HasFPowerSeriesAt\n        (SecondQuantization.Common.analyticNormalizedOneInsertionTrace\n          (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ)\n          (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n            SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg g)\n          (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n            (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma kernel))\n          β)\n        (FormalMultilinearSeries.ofScalars ℂ fun n =>\n          (PowerSeries.coeff n) (SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries ε β μ 0 g kernel))\n        0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -242902,12 +242874,10 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_mul_partition_eq_trace",
       "SecondQuantization.Fermionic.externalFieldOperator_eq_shiftedDispersion",
       "SecondQuantization.Fermionic.externalFieldOperator_eq_smul_bare",
       "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction",
-      "SecondQuantization.Fermionic.sourceVertexProduct_eq_shiftedDispersion",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.dysonOneInsertionTraceCoeff_bilinearObservableInsertion_zero"
+      "SecondQuantization.Fermionic.sourceVertexProduct_eq_shiftedDispersion"
     ],
     "dependencies": [
       "SecondQuantization.Common.heisenbergEvolve_eq_smul_of_carriesShift",
@@ -242916,14 +242886,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_mul_partition_eq_trace",
       "SecondQuantization.Fermionic.externalFieldOperator_eq_shiftedDispersion",
       "SecondQuantization.Fermionic.externalFieldOperator_eq_smul_bare",
       "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction",
-      "SecondQuantization.Fermionic.sourceVertexProduct_eq_shiftedDispersion",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.dysonOneInsertionTraceCoeff_bilinearObservableInsertion_zero"
+      "SecondQuantization.Fermionic.sourceVertexProduct_eq_shiftedDispersion"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -242963,12 +242931,10 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_mul_partition_eq_trace",
       "SecondQuantization.Fermionic.externalFieldOperator_eq_shiftedDispersion",
       "SecondQuantization.Fermionic.externalFieldOperator_eq_smul_bare",
       "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction",
-      "SecondQuantization.Fermionic.sourceVertexProduct_eq_shiftedDispersion",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.dysonOneInsertionTraceCoeff_bilinearObservableInsertion_zero"
+      "SecondQuantization.Fermionic.sourceVertexProduct_eq_shiftedDispersion"
     ],
     "dependencies": [
       "SecondQuantization.Common.heisenbergEvolve_eq_smul_of_carriesShift",
@@ -242977,12 +242943,70 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_mul_partition_eq_trace",
       "SecondQuantization.Fermionic.externalFieldOperator_eq_shiftedDispersion",
       "SecondQuantization.Fermionic.externalFieldOperator_eq_smul_bare",
       "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction",
-      "SecondQuantization.Fermionic.sourceVertexProduct_eq_shiftedDispersion",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.dysonOneInsertionTraceCoeff_bilinearObservableInsertion_zero"
+      "SecondQuantization.Fermionic.sourceVertexProduct_eq_shiftedDispersion"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (τ : ℝ) (kernel : Mode → Mode → ℂ),\n  SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ\n      (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma kernel) =\n    ∑ i,\n      ∑ j,\n        kernel i j •\n          (SecondQuantization.Fermionic.externalFieldOperator ε τ (SecondQuantization.Common.FieldLabel.creation i) *\n            SecondQuantization.Fermionic.externalFieldOperator ε τ\n              (SecondQuantization.Common.FieldLabel.annihilation j))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": "Expands the freely evolved additive second quantization of a finite matrix into ordered creation-annihilation products without assuming a Hermitian kernel.",
+    "retainedNeedsReview": false,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationDgamma_eq_sum",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Free evolution of a finite one-particle matrix lifted by additive second quantization.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields",
+      "SecondQuantization.Fermionic.connectedCorrelation_occupationDgamma_eq_four_fields",
+      "SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_occupationDgamma",
+      "SecondQuantization.Fermionic.symmetricTimeOrderedProduct_occupationDgamma_eq_four_fields",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField.0.SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationDgamma_mul_eq_four_fields"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma_eq_sum"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields",
+      "SecondQuantization.Fermionic.connectedCorrelation_occupationDgamma_eq_four_fields",
+      "SecondQuantization.Fermionic.constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_occupationDgamma",
+      "SecondQuantization.Fermionic.symmetricTimeOrderedProduct_occupationDgamma_eq_four_fields",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField.0.SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationDgamma_mul_eq_four_fields"
     ],
     "compiledConsumerCount": 6,
     "axioms": [
@@ -243000,7 +243024,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {H : Type u_2} [inst_2 : AddCommGroup H]\n  [inst_3 : _root_.Module ℂ H] (b : Module.Basis Mode ℂ H) (A : H →ₗ[ℂ] H) (ε : Mode → ℝ) (τ : ℝ),\n  SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ\n      ((SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate b)\n        (SecondQuantization.Fermionic.AlgebraicFock.dGamma H A)) =\n    SecondQuantization.Fermionic.bilinearObservableInsertion ε τ fun i j => (b.repr (A (b j))) i",
+    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ)\n  (A : SecondQuantization.Fermionic.OccupationFock Mode →ₗ[ℂ] SecondQuantization.Fermionic.OccupationFock Mode),\n  SecondQuantization.Fermionic.imaginaryTimeEvolve ε 0 A = A",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -243009,34 +243033,37 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
     "reviewQueues": [
-      "retainedReaudit"
+      "directWrapper",
+      "crossModuleWrapper"
     ],
-    "retainedRationale": "Identifies free imaginary-time conjugation of the one-body lift with the finite ordered-basis bilinear insertion, without assuming that the kernel is Hermitian.",
-    "retainedNeedsReview": true,
-    "retainedMention": true,
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationConjugate_dGamma_eq_bilinearObservableInsertion",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
+    "name": "SecondQuantization.Fermionic.imaginaryTimeEvolve_zero",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "The imaginary-time insertion is the free evolution of the second-quantized\none-particle operator in any finite ordered basis. No self-adjointness of the\noperator or disorder hypothesis is needed.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
+    "docString": null,
+    "directWrapperTargetModule": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
+    "directWrapperOf": "SecondQuantization.Common.heisenbergEvolve_zero",
     "dependents": [
-      "SecondQuantization.Fermionic.finiteHilbertDgamma_eq_bilinearObservableInsertion_zero"
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_occupationDgamma"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_sum"
+      "SecondQuantization.Common.heisenbergEvolve_zero"
     ],
-    "crossModuleDirectWrapper": false,
+    "crossModuleDirectWrapper": true,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.finiteHilbertDgamma_eq_bilinearObservableInsertion_zero"
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_occupationDgamma"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -243107,7 +243134,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ ν : ℝ),\n  Complex.exp (Complex.I * ↑ν * ↑β) = 1 →\n    ∀ (leftKernel rightKernel : Mode → Mode → ℂ),\n      ∫ (τ : ℝ) in 0..β,\n          Complex.exp (Complex.I * ↑ν * ↑τ) *\n            connectedCorrelation\n              (⇑(SecondQuantization.Common.finiteGibbsExpectation\n                  (SecondQuantization.Fermionic.fermionEnergy fun x => ε x - μ) β))\n              (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel)\n              (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 rightKernel) =\n        QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse\n            { energy := ε,\n              probability :=\n                SecondQuantization.Common.thermalOccupation SecondQuantization.Common.Statistics.fermion\n                  (fun k => ε k - μ) β,\n              matrixA := leftKernel, matrixB := rightKernel }\n            (Complex.I * ↑ν) +\n          (if ν = 0 then ↑β else 0) *\n            SecondQuantization.Fermionic.freeBilinearZeroModeCovariance ε β μ leftKernel rightKernel",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ ν : ℝ),\n  Complex.exp (Complex.I * ↑ν * ↑β) = 1 →\n    ∀ (leftKernel rightKernel : Mode → Mode → ℂ),\n      ∫ (τ : ℝ) in 0..β,\n          Complex.exp (Complex.I * ↑ν * ↑τ) *\n            connectedCorrelation\n              (⇑(SecondQuantization.Common.finiteGibbsExpectation\n                  (SecondQuantization.Fermionic.fermionEnergy fun x => ε x - μ) β))\n              (SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ\n                (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma leftKernel))\n              (SecondQuantization.Fermionic.imaginaryTimeEvolve ε 0\n                (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma rightKernel)) =\n        QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse\n            { energy := ε,\n              probability :=\n                SecondQuantization.Common.thermalOccupation SecondQuantization.Common.Statistics.fermion\n                  (fun k => ε k - μ) β,\n              matrixA := leftKernel, matrixB := rightKernel }\n            (Complex.I * ↑ν) +\n          (if ν = 0 then ↑β else 0) *\n            SecondQuantization.Fermionic.freeBilinearZeroModeCovariance ε β μ leftKernel rightKernel",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -244112,7 +244139,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ : ℝ),\n  0 ≤ τ →\n    τ ≤ β →\n      ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (kernel : Mode → Mode → ℂ),\n        SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries ε β μ τ g kernel =\n          PowerSeries.mk\n              (SecondQuantization.Common.dysonOneInsertionTraceCoeff\n                (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ)\n                (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                  SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                  g)\n                (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                  (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 kernel))\n                (β - τ) τ) *\n            (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ) β\n                (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                  SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                  g))⁻¹",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ : ℝ),\n  0 ≤ τ →\n    τ ≤ β →\n      ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (kernel : Mode → Mode → ℂ),\n        SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries ε β μ τ g kernel =\n          PowerSeries.mk\n              (SecondQuantization.Common.dysonOneInsertionTraceCoeff\n                (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ)\n                (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                  SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                  g)\n                (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                  (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma kernel))\n                (β - τ) τ) *\n            (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ) β\n                (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                  SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                  g))⁻¹",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -244284,7 +244311,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (β τ : ℝ),\n  have ε := fun x => 0;\n  have w :=\n    SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - 0) β;\n  have a := SecondQuantization.Fermionic.externalFieldOperator ε τ (SecondQuantization.Common.FieldLabel.creation 0);\n  have b :=\n    SecondQuantization.Fermionic.externalFieldOperator ε τ (SecondQuantization.Common.FieldLabel.annihilation 0);\n  have c := SecondQuantization.Fermionic.externalFieldOperator ε 0 (SecondQuantization.Common.FieldLabel.creation 0);\n  have d :=\n    SecondQuantization.Fermionic.externalFieldOperator ε 0 (SecondQuantization.Common.FieldLabel.annihilation 0);\n  w (a * b * (c * d)) - w (a * b) * w (c * d) + w (a * c) * w (b * d) - w (a * d) * w (b * c) = 0 ∧\n    connectedCorrelation (⇑w) (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ fun x x_1 => 1)\n        (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 fun x x_1 => 1) =\n      1 / 4",
+    "statement": "∀ (β τ : ℝ),\n  have ε := fun x => 0;\n  have w :=\n    SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - 0) β;\n  have a := SecondQuantization.Fermionic.externalFieldOperator ε τ (SecondQuantization.Common.FieldLabel.creation 0);\n  have b :=\n    SecondQuantization.Fermionic.externalFieldOperator ε τ (SecondQuantization.Common.FieldLabel.annihilation 0);\n  have c := SecondQuantization.Fermionic.externalFieldOperator ε 0 (SecondQuantization.Common.FieldLabel.creation 0);\n  have d :=\n    SecondQuantization.Fermionic.externalFieldOperator ε 0 (SecondQuantization.Common.FieldLabel.annihilation 0);\n  w (a * b * (c * d)) - w (a * b) * w (c * d) + w (a * c) * w (b * d) - w (a * d) * w (b * c) = 0 ∧\n    connectedCorrelation (⇑w)\n        (SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ\n          (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma fun x x_1 => 1))\n        (SecondQuantization.Fermionic.imaginaryTimeEvolve ε 0\n          (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma fun x x_1 => 1)) =\n      1 / 4",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -244558,7 +244585,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ τ' →\n    τ' ≤ τ →\n      τ ≤ β →\n        ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n          (leftKernel rightKernel : Mode → Mode → ℂ),\n          SecondQuantization.Fermionic.partitionFunctionNormalizedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel\n              rightKernel =\n            PowerSeries.mk\n                (SecondQuantization.Common.dysonTwoInsertionTraceCoeff\n                  (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ)\n                  (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                    SecondQuantization.Fermionic.annihilate\n                    SecondQuantization.Common.NumberConservingVertexLabel.localLeg g)\n                  (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                    (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 leftKernel))\n                  (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                    (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 rightKernel))\n                  (β - τ) (τ - τ') τ') *\n              (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ)\n                  β\n                  (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                    SecondQuantization.Fermionic.annihilate\n                    SecondQuantization.Common.NumberConservingVertexLabel.localLeg g))⁻¹",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ τ' →\n    τ' ≤ τ →\n      τ ≤ β →\n        ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n          (leftKernel rightKernel : Mode → Mode → ℂ),\n          SecondQuantization.Fermionic.partitionFunctionNormalizedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel\n              rightKernel =\n            PowerSeries.mk\n                (SecondQuantization.Common.dysonTwoInsertionTraceCoeff\n                  (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ)\n                  (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                    SecondQuantization.Fermionic.annihilate\n                    SecondQuantization.Common.NumberConservingVertexLabel.localLeg g)\n                  (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                    (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma leftKernel))\n                  (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                    (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma rightKernel))\n                  (β - τ) (τ - τ') τ') *\n              (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ)\n                  β\n                  (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                    SecondQuantization.Fermionic.annihilate\n                    SecondQuantization.Common.NumberConservingVertexLabel.localLeg g))⁻¹",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -244674,7 +244701,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_partitionSum"
+      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver"
     ],
     "dependencies": [
       "SecondQuantization.Common.mul_inv_normalizedDysonTraceSeries_eq_iff",
@@ -244685,7 +244712,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_partitionSum"
+      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -244937,7 +244964,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ : ℝ),\n  0 ≤ τ →\n    τ ≤ β →\n      ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (kernel : Mode → Mode → ℂ),\n        (PowerSeries.C\n              ↑(QuantumTheory.eigenbasisPartitionFunction (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ)\n                  β) *\n            ∑ i,\n              ∑ j,\n                PowerSeries.C (kernel i j) *\n                  SecondQuantization.Fermionic.sourceVertexDysonSeries ε β μ g\n                    (fun e =>\n                      if e = 0 then SecondQuantization.Common.FieldLabel.creation i\n                      else SecondQuantization.Common.FieldLabel.annihilation j)\n                    fun x => τ) =\n          PowerSeries.mk\n            (SecondQuantization.Common.dysonOneInsertionTraceCoeff\n              (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ)\n              (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                g)\n              (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 kernel))\n              (β - τ) τ)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ : ℝ),\n  0 ≤ τ →\n    τ ≤ β →\n      ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (kernel : Mode → Mode → ℂ),\n        (PowerSeries.C\n              ↑(QuantumTheory.eigenbasisPartitionFunction (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ)\n                  β) *\n            ∑ i,\n              ∑ j,\n                PowerSeries.C (kernel i j) *\n                  SecondQuantization.Fermionic.sourceVertexDysonSeries ε β μ g\n                    (fun e =>\n                      if e = 0 then SecondQuantization.Common.FieldLabel.creation i\n                      else SecondQuantization.Common.FieldLabel.annihilation j)\n                    fun x => τ) =\n          PowerSeries.mk\n            (SecondQuantization.Common.dysonOneInsertionTraceCoeff\n              (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ)\n              (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                g)\n              (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma kernel))\n              (β - τ) τ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -244985,7 +245012,7 @@
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.dysonOneInsertionTraceCoeff_bilinearObservableInsertion_zero"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.dysonOneInsertionTraceCoeff_occupationDgamma"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -245660,7 +245687,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (ε : Mode → ℝ)\n  (times : Fin (2 * E) → ℝ)\n  (ext :\n    Fin (2 * E) →\n      SecondQuantization.Fermionic.OccupationFock Mode →ₗ[ℂ] SecondQuantization.Fermionic.OccupationFock Mode)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (σ : Fin n → ℝ),\n  (-1) ^ n •\n      ∑ q,\n        (∏ i, g (q i)) •\n          (List.map\n              (Sum.elim ext fun i =>\n                SecondQuantization.Common.interactionPicture (SecondQuantization.Fermionic.fermionEnergy ε)\n                  (SecondQuantization.Common.fieldVertexOperator SecondQuantization.Fermionic.create\n                    SecondQuantization.Fermionic.annihilate\n                    SecondQuantization.Common.NumberConservingVertexLabel.localLeg (q i))\n                  (σ i))\n              (Combinatorics.stableEventOrder times σ)).prod =\n    (List.map\n        (Sum.elim ext fun i =>\n          -SecondQuantization.Common.interactionPicture (SecondQuantization.Fermionic.fermionEnergy ε)\n              (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                g)\n              (σ i))\n        (Combinatorics.stableEventOrder times σ)).prod",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {m n r : ℕ} [inst_1 : Fintype Mode] (ε : Mode → ℝ) (times : Fin m → ℝ)\n  (ext :\n    Fin m → SecondQuantization.Fermionic.OccupationFock Mode →ₗ[ℂ] SecondQuantization.Fermionic.OccupationFock Mode)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (σ : Fin n → ℝ),\n  (-1) ^ n •\n      ∑ q,\n        (∏ i, g (q i)) •\n          (List.map\n              (Sum.elim ext fun i =>\n                SecondQuantization.Common.interactionPicture (SecondQuantization.Fermionic.fermionEnergy ε)\n                  (SecondQuantization.Common.fieldVertexOperator SecondQuantization.Fermionic.create\n                    SecondQuantization.Fermionic.annihilate\n                    SecondQuantization.Common.NumberConservingVertexLabel.localLeg (q i))\n                  (σ i))\n              (Combinatorics.stableEventOrder times σ)).prod =\n    (List.map\n        (Sum.elim ext fun i =>\n          -SecondQuantization.Common.interactionPicture (SecondQuantization.Fermionic.fermionEnergy ε)\n              (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                g)\n              (σ i))\n        (Combinatorics.stableEventOrder times σ)).prod",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -245677,14 +245704,14 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.stableEventOrder_prod_sum_eq_interaction",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": "Independent interaction-vertex label sums reconstruct the full signed\ninteraction-picture product for any fixed external operators.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_sum_eq_interaction",
+      "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_mul_partition_eq_trace",
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace"
     ],
     "dependencies": [
@@ -245693,7 +245720,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_sum_eq_interaction",
+      "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_mul_partition_eq_trace",
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace"
     ],
     "compiledConsumerCount": 2,
@@ -246177,12 +246204,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -246212,6 +246236,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Fermionic.externalSubsetMomentSeries_sub_partitionProduct_eq_sum_connectedOver",
       "SecondQuantization.Fermionic.groupedSourceCumulant_eq_sum_connectedOver"
     ],
     "dependencies": [
@@ -246225,9 +246250,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Fermionic.externalSubsetMomentSeries_sub_partitionProduct_eq_sum_connectedOver",
       "SecondQuantization.Fermionic.groupedSourceCumulant_eq_sum_connectedOver"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -246295,7 +246321,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ)\n  (leftKernel rightKernel : Mode → Mode → ℂ) (τ τ' : ℝ),\n  ((SecondQuantization.Common.symmetricTimeOrderedProduct 1 τ τ')\n        (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel))\n      (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ' rightKernel) =\n    ∑ i,\n      ∑ j,\n        ∑ k,\n          ∑ l,\n            (leftKernel i j * rightKernel k l) •\n              ((SecondQuantization.Common.symmetricTimeOrderedProduct 1 τ τ')\n                  (SecondQuantization.Fermionic.externalFieldOperator ε τ\n                      (SecondQuantization.Common.FieldLabel.creation i) *\n                    SecondQuantization.Fermionic.externalFieldOperator ε τ\n                      (SecondQuantization.Common.FieldLabel.annihilation j)))\n                (SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                    (SecondQuantization.Common.FieldLabel.creation k) *\n                  SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                    (SecondQuantization.Common.FieldLabel.annihilation l))",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ)\n  (leftKernel rightKernel : Mode → Mode → ℂ) (τ τ' : ℝ),\n  ((SecondQuantization.Common.symmetricTimeOrderedProduct 1 τ τ')\n        (SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ\n          (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma leftKernel)))\n      (SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ'\n        (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma rightKernel)) =\n    ∑ i,\n      ∑ j,\n        ∑ k,\n          ∑ l,\n            (leftKernel i j * rightKernel k l) •\n              ((SecondQuantization.Common.symmetricTimeOrderedProduct 1 τ τ')\n                  (SecondQuantization.Fermionic.externalFieldOperator ε τ\n                      (SecondQuantization.Common.FieldLabel.creation i) *\n                    SecondQuantization.Fermionic.externalFieldOperator ε τ\n                      (SecondQuantization.Common.FieldLabel.annihilation j)))\n                (SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                    (SecondQuantization.Common.FieldLabel.creation k) *\n                  SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                    (SecondQuantization.Common.FieldLabel.annihilation l))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -246313,15 +246339,17 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.symmetricTimeOrderedProduct_bilinearObservableInsertion_eq_four_fields",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
+    "name": "SecondQuantization.Fermionic.symmetricTimeOrderedProduct_occupationDgamma_eq_four_fields",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": "Time ordering is bilinear and exchanging two pairs of odd fields has positive sign\n(Kugler, Lee and von Delft, arXiv:2101.00707, Eqs. (17), (32)–(34), for distinct times).\nThe symmetric tie is a separate prescription. The order inside each pair stays fixed.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [],
+    "dependencies": [
+      "SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationDgamma_eq_sum"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -246341,7 +246369,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} {Ω : Type u_2} [inst_2 : Fintype Ω]\n  (w : Ω → ℂ) (ε : Ω → Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ τ' →\n    τ' ≤ τ →\n      τ ≤ β →\n        ∀ (g : Ω → SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n          (leftKernel rightKernel : Ω → Mode → Mode → ℂ),\n          (PowerSeries.taylorSeries fun lam =>\n              (LinearMap.finiteWeightedSum w) fun ω =>\n                SecondQuantization.Common.analyticConnectedTwoInsertionTrace\n                  (SecondQuantization.Fermionic.fermionEnergy fun k => ε ω k - μ)\n                  (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                    SecondQuantization.Fermionic.annihilate\n                    SecondQuantization.Common.NumberConservingVertexLabel.localLeg (g ω))\n                  (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                    (SecondQuantization.Fermionic.bilinearObservableInsertion (ε ω) 0 (leftKernel ω)))\n                  (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                    (SecondQuantization.Fermionic.bilinearObservableInsertion (ε ω) 0 (rightKernel ω)))\n                  β τ τ' lam) =\n            (LinearMap.finiteWeightedSum w) fun ω =>\n              SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries (ε ω) β μ τ τ' (g ω) (leftKernel ω)\n                (rightKernel ω)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} {Ω : Type u_2} [inst_2 : Fintype Ω]\n  (w : Ω → ℂ) (ε : Ω → Mode → ℝ) (β μ τ τ' : ℝ),\n  0 ≤ τ' →\n    τ' ≤ τ →\n      τ ≤ β →\n        ∀ (g : Ω → SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n          (leftKernel rightKernel : Ω → Mode → Mode → ℂ),\n          (PowerSeries.taylorSeries fun lam =>\n              (LinearMap.finiteWeightedSum w) fun ω =>\n                SecondQuantization.Common.analyticConnectedTwoInsertionTrace\n                  (SecondQuantization.Fermionic.fermionEnergy fun k => ε ω k - μ)\n                  (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                    SecondQuantization.Fermionic.annihilate\n                    SecondQuantization.Common.NumberConservingVertexLabel.localLeg (g ω))\n                  (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                    (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma (leftKernel ω)))\n                  (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                    (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma (rightKernel ω)))\n                  β τ τ' lam) =\n            (LinearMap.finiteWeightedSum w) fun ω =>\n              SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries (ε ω) β μ τ τ' (g ω) (leftKernel ω)\n                (rightKernel ω)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -246393,7 +246421,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.coeff_taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace_eq_partitionSum"
+      "SecondQuantization.Fermionic.coeff_taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace_eq_sum_connectedOver"
     ],
     "dependencies": [
       "PowerSeries.hasFPowerSeriesAt_coeff_iff",
@@ -246403,7 +246431,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.coeff_taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace_eq_partitionSum"
+      "SecondQuantization.Fermionic.coeff_taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace_eq_sum_connectedOver"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -247377,7 +247405,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (τ τ' : ℝ) (i j k l : Mode),\n      SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries ε β g\n            (SecondQuantization.Fermionic.pairedObservableExternalLabels i j k l)\n            (SecondQuantization.Common.pairedExternalTimes τ τ') -\n          SecondQuantization.Fermionic.singleObservableDiagramSeries ε β g τ i j *\n            SecondQuantization.Fermionic.singleObservableDiagramSeries ε β g τ' k l =\n        ∑ π ∈ Finset.univ.erase SecondQuantization.Fermionic.observablePairPartition,\n          PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π) *\n            Finpartition.partitionProduct\n              (SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g\n                (SecondQuantization.Fermionic.pairedObservableExternalLabels i j k l)\n                (SecondQuantization.Common.pairedExternalTimes τ τ'))\n              π",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (τ τ' : ℝ) (i j k l : Mode),\n      (SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries ε β g\n            (SecondQuantization.Fermionic.pairedObservableExternalLabels i j k l)\n            (SecondQuantization.Common.pairedExternalTimes τ τ') -\n          (SecondQuantization.Fermionic.connectedSourceDysonSeries ε β g\n              (fun e =>\n                if e = 0 then SecondQuantization.Common.FieldLabel.creation i\n                else SecondQuantization.Common.FieldLabel.annihilation j)\n              fun x => τ) *\n            SecondQuantization.Fermionic.connectedSourceDysonSeries ε β g\n              (fun e =>\n                if e = 0 then SecondQuantization.Common.FieldLabel.creation k\n                else SecondQuantization.Common.FieldLabel.annihilation l)\n              fun x => τ') =\n        ∑ π,\n          if π.IsConnectedOver SecondQuantization.Fermionic.observablePairPartition then\n            PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π) *\n              Finpartition.partitionProduct\n                (SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g\n                  (SecondQuantization.Fermionic.pairedObservableExternalLabels i j k l)\n                  (SecondQuantization.Common.pairedExternalTimes τ τ'))\n                π\n          else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -247396,7 +247424,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum",
+    "name": "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
     "hypotheses": [
       {
@@ -247409,22 +247437,23 @@
       }
     ],
     "externalAxioms": [],
-    "docString": "For fixed observable indices, subtracting the product of the two\nsingle-observable moments deletes exactly the external partition separating\nthe observable blocks. Other partitions, including inter-observable pairings\nwith two fermion-connected components, are retained with their signs.",
+    "docString": "Removing the product of the two normalized means leaves precisely the\nelementary partitions connected over the pair of observable blocks. The\ngeneral refinement factorization supplies the disconnected contribution.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_partitionSum"
+      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_separated",
-      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
+      "SecondQuantization.Fermionic.externalSubsetMomentSeries_sub_partitionProduct_eq_sum_connectedOver",
       "SecondQuantization.Fermionic.externalSubsetSeries_eq_of_enumeration",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetConnected_pair"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observablePairPartition_ne_top",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetMoment_pair"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_partitionSum"
+      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -247468,7 +247497,8 @@
     "dependents": [
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
       "SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries_eq_normalizedVertexSeries",
-      "SecondQuantization.Fermionic.twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries"
+      "SecondQuantization.Fermionic.twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetMoment_pair"
     ],
     "dependencies": [
       "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
@@ -247479,9 +247509,10 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
       "SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries_eq_normalizedVertexSeries",
-      "SecondQuantization.Fermionic.twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries"
+      "SecondQuantization.Fermionic.twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetMoment_pair"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -262115,9 +262146,7 @@
     "singleConsumerChain": [
       "_private.LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.PartitionRefinement.0.Finpartition.map_partitionProduct_eq_exteriorWeight",
       "Finpartition.exteriorWeight_bind",
-      "SecondQuantization.Fermionic.sum_signedConnectedRefinements_eq_partitionProduct_moments",
-      "SecondQuantization.Fermionic.groupedSourceCumulant_eq_sum_connectedOver",
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_groupedSourceCumulant"
+      "SecondQuantization.Fermionic.sum_signedConnectedRefinements_eq_partitionProduct_moments"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -288968,79 +288997,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {π : Finpartition Finset.univ},\n  π ≤ SecondQuantization.Fermionic.observablePairPartition →\n    (∀ A ∈ π.parts, Even A.card) → π = SecondQuantization.Fermionic.observablePairPartition",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.eq_observablePairPartition_of_le_of_even",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.signedObservablePairSum_eq_connectedOver",
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver",
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_groupedSourceCumulant"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.eq_observablePairPartition_of_le_of_even",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hπ",
-        "index": 1,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "heven",
-        "index": 2,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.signedObservablePairSum_eq_connectedOver"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.signedObservablePairSum_eq_connectedOver"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "SecondQuantization.Fermionic.observablePairPartition ≠ ⊤",
     "standardAxioms": [
       "Classical.choice",
@@ -289048,12 +289004,11 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observablePairPartition_ne_top",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.signedObservablePairSum_eq_connectedOver",
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver",
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_groupedSourceCumulant"
+      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver",
+      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -289073,13 +289028,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.signedObservablePairSum_eq_connectedOver"
+      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.signedObservablePairSum_eq_connectedOver"
+      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -289097,7 +289052,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin 4 → SecondQuantization.Common.FieldLabel Mode) (times : Fin 4 → ℝ) (a b : Fin 4),\n  a < b →\n    SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times {a, b} =\n      SecondQuantization.Fermionic.connectedSourceDysonSeries ε β g (fun e => labels (if e = 0 then a else b)) fun e =>\n        times (if e = 0 then a else b)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (labels : Fin 4 → SecondQuantization.Common.FieldLabel Mode) (times : Fin 4 → ℝ) (a b : Fin 4),\n  a < b →\n    SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times {a, b} =\n      SecondQuantization.Fermionic.connectedSourceDysonSeries ε β g (fun e => labels (if e = 0 then a else b)) fun e =>\n        times (if e = 0 then a else b)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -289106,9 +289061,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetConnected_pair",
-      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum",
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_partitionSum"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetMoment_pair",
+      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver",
+      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -289120,7 +289075,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetConnected_pair",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetMoment_pair",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
     "hypotheses": [
       {
@@ -289137,15 +289092,16 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum"
+      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.externalSubsetSeries_eq_of_enumeration"
+      "SecondQuantization.Fermionic.externalSubsetSeries_eq_of_enumeration",
+      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_connected_two"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum"
+      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -289163,70 +289119,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (κ : Finset (Fin 4) → PowerSeries ℂ),\n  (∀ (T : Finset (Fin 4)), ¬Even T.card → κ T = 0) →\n    ∑ π ∈ Finset.univ.erase SecondQuantization.Fermionic.observablePairPartition,\n        PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π) * Finpartition.partitionProduct κ π =\n      ∑ π,\n        if π.IsConnectedOver SecondQuantization.Fermionic.observablePairPartition then\n          PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π) * Finpartition.partitionProduct κ π\n        else 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.signedObservablePairSum_eq_connectedOver",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hodd",
-        "index": 1,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver"
-    ],
-    "dependencies": [
-      "Finpartition.isConnectedOver_iff_not_le_of_parts_pair",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.eq_observablePairPartition_of_le_of_even",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observablePairPartition_ne_top"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_sum_connectedOver"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ),\n  PowerSeries.constantCoeff\n      (SecondQuantization.Fermionic.bilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel) =\n    (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ) β)\n      (if τ < τ' then\n        SecondQuantization.Fermionic.bilinearObservableInsertion ε τ' rightKernel *\n          SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel\n      else\n        SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel *\n          SecondQuantization.Fermionic.bilinearObservableInsertion ε τ' rightKernel)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ),\n  PowerSeries.constantCoeff\n      (SecondQuantization.Fermionic.bilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel) =\n    (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun i => ε i - μ) β)\n      (if τ < τ' then\n        SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ'\n            (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma rightKernel) *\n          SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ\n            (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma leftKernel)\n      else\n        SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ\n            (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma leftKernel) *\n          SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ'\n            (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma rightKernel))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -289341,7 +289234,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ)\n  (energy : SecondQuantization.Fermionic.Occupation Mode → ℝ)\n  (V : Module.End ℂ (SecondQuantization.Fermionic.OccupationFock Mode)) (kernel : Mode → Mode → ℂ) (a b : ℝ) (n : ℕ),\n  SecondQuantization.Common.dysonOneInsertionTraceCoeff energy V\n      (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n        (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 kernel))\n      a b n =\n    ∑ i,\n      ∑ j,\n        kernel i j *\n          SecondQuantization.Common.dysonOneInsertionTraceCoeff energy V\n            (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n              (SecondQuantization.Fermionic.create i * SecondQuantization.Fermionic.annihilate j))\n            a b n",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  (energy : SecondQuantization.Fermionic.Occupation Mode → ℝ)\n  (V : Module.End ℂ (SecondQuantization.Fermionic.OccupationFock Mode)) (kernel : Mode → Mode → ℂ) (a b : ℝ) (n : ℕ),\n  SecondQuantization.Common.dysonOneInsertionTraceCoeff energy V\n      (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n        (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma kernel))\n      a b n =\n    ∑ i,\n      ∑ j,\n        kernel i j *\n          SecondQuantization.Common.dysonOneInsertionTraceCoeff energy V\n            (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n              (SecondQuantization.Fermionic.create i * SecondQuantization.Fermionic.annihilate j))\n            a b n",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -289350,7 +289243,7 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.dysonOneInsertionTraceCoeff_bilinearObservableInsertion_zero",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.dysonOneInsertionTraceCoeff_occupationDgamma",
       "SecondQuantization.Fermionic.singleObservableVertexDysonSeries_mul_partition_eq_traceSeries",
       "SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries_eq_traceSeries_mul_inv"
     ],
@@ -289364,7 +289257,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.dysonOneInsertionTraceCoeff_bilinearObservableInsertion_zero",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.dysonOneInsertionTraceCoeff_occupationDgamma",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal",
     "hypotheses": [],
     "externalAxioms": [],
@@ -289375,72 +289268,12 @@
       "SecondQuantization.Fermionic.singleObservableVertexDysonSeries_mul_partition_eq_traceSeries"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.imaginaryTimeEvolve_annihilate",
-      "SecondQuantization.Fermionic.imaginaryTimeEvolve_create"
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma_eq_sum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.singleObservableVertexDysonSeries_mul_partition_eq_traceSeries"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (τ : ℝ) (kernel : Mode → Mode → ℂ),\n  SecondQuantization.Common.interactionPicture (SecondQuantization.Fermionic.fermionEnergy ε)\n      (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 kernel) τ =\n    SecondQuantization.Fermionic.bilinearObservableInsertion ε τ kernel",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.interactionPicture_bilinearObservableInsertion_zero",
-      "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_mul_partition_eq_trace",
-      "SecondQuantization.Fermionic.partitionFunctionNormalizedBilinearObservableDysonSeries_eq_traceSeries_mul_inv",
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_traceSeries",
-      "SecondQuantization.Fermionic.hasFPowerSeriesAt_connectedBilinearObservableDysonSeries"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal.0.SecondQuantization.Fermionic.interactionPicture_bilinearObservableInsertion_zero",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_mul_partition_eq_trace"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.heisenbergEvolve_zero"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_mul_partition_eq_trace"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -289681,17 +289514,11 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments.0.SecondQuantization.Fermionic.exteriorWeight_eq_sourceWeight",
-      "SecondQuantization.Fermionic.sum_signedConnectedRefinements_eq_partitionProduct_moments",
-      "SecondQuantization.Fermionic.groupedSourceCumulant_eq_sum_connectedOver",
-      "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_groupedSourceCumulant"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
+      "singleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -291139,6 +290966,58 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (τ τ' : ℝ)\n  (leftKernel rightKernel : Mode → Mode → ℂ),\n  SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ\n        (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma leftKernel) *\n      SecondQuantization.Fermionic.imaginaryTimeEvolve ε τ'\n        (SecondQuantization.Fermionic.AlgebraicFock.occupationDgamma rightKernel) =\n    ∑ i,\n      ∑ j,\n        ∑ k,\n          ∑ l,\n            (leftKernel i j * rightKernel k l) •\n              (SecondQuantization.Fermionic.externalFieldOperator ε τ\n                    (SecondQuantization.Common.FieldLabel.creation i) *\n                  SecondQuantization.Fermionic.externalFieldOperator ε τ\n                    (SecondQuantization.Common.FieldLabel.annihilation j) *\n                (SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                    (SecondQuantization.Common.FieldLabel.creation k) *\n                  SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                    (SecondQuantization.Common.FieldLabel.annihilation l)))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField.0.SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationDgamma_mul_eq_four_fields",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Multiplying two finite bilinear observable insertions is exactly a sum\nover four elementary fermionic external-field operators, with the order\ninside each composite observable kept fixed. No four-field connectedness or\nvacuum-bubble cancellation is claimed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.connectedCorrelation_occupationDgamma_eq_four_fields"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationDgamma_eq_sum"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.connectedCorrelation_occupationDgamma_eq_four_fields"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
