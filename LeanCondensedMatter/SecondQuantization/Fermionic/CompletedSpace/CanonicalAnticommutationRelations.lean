@@ -35,12 +35,8 @@ private theorem completedAnticomm_of_core
     ScalarExchange.qCommutator (-1 : ℂ) T U = V := by
   apply Common.continuousLinearMap_ext_algebraicCore
   intro x
-  have hTU := Common.completedProduct_comp_algebraicToCompleted_of_core A B T U hT hU
-  have hUT := Common.completedProduct_comp_algebraicToCompleted_of_core B A U T hU hT
-  simp only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add] at hCAR ⊢
-  refine Eq.trans ?_ (hV x)
-  rw [← hCAR, LinearMap.add_apply, map_add]
-  exact congrArg₂ (· + ·) (LinearMap.congr_fun hTU x) (LinearMap.congr_fun hUT x)
+  exact (ScalarExchange.qCommutator_apply_intertwiner (-1 : ℂ) algebraicToCompleted hT hU x).trans
+    (by rw [hCAR]; exact hV x)
 
 variable [LinearOrder Mode]
 
@@ -83,15 +79,15 @@ theorem completedCreate_comp_completedAnnihilate_eq_numberOperator (i : Mode) :
     completedCreate i * completedAnnihilate i = completedNumberOperator i := by
   apply Common.continuousLinearMap_ext_completedBasis
   intro n
-  have hprod := Common.completedProduct_comp_algebraicToCompleted_of_core
-    (create i) (annihilate i) (completedCreate i) (completedAnnihilate i)
-    (completedCreate_comp_algebraicToCompleted i)
-    (completedAnnihilate_comp_algebraicToCompleted i)
   rw [← Common.algebraicToCompleted_basisState]
-  refine (LinearMap.congr_fun hprod (basisState n)).trans ?_
-  rw [LinearMap.comp_apply, create_comp_annihilate_eq_numberOperator, numberOperator_basisState,
-    Common.algebraicToCompleted_basisState, completedNumberOperator_basisState]
-  split <;> simp
+  calc
+    _ = algebraicToCompleted ((create i * annihilate i) (basisState n)) :=
+      (congrArg (completedCreate i) (LinearMap.congr_fun (completedAnnihilate_comp_algebraicToCompleted i) _)).trans
+        (LinearMap.congr_fun (completedCreate_comp_algebraicToCompleted i) _)
+    _ = _ := by
+      rw [create_comp_annihilate_eq_numberOperator, numberOperator_basisState,
+        Common.algebraicToCompleted_basisState, completedNumberOperator_basisState]
+      split <;> simp
 
 end
 end Fermionic
