@@ -45,24 +45,15 @@ namespace ZMod
 noncomputable section
 variable {N : ℕ} [NeZero N]
 
-/-- The normalized positive-exponent Fourier mode on a finite cyclic group. -/
-def fourierMode (q : ZMod N) : EuclideanSpace ℂ (ZMod N) :=
-  WithLp.toLp 2 fun j => (Real.sqrt N : ℂ)⁻¹ * stdAddChar (q * j)
+/-- The complete orthonormal Fourier basis with positive phase and counting normalization. -/
+def fourierBasis : OrthonormalBasis (ZMod N) ℂ (EuclideanSpace ℂ (ZMod N)) := by
+  have h := AddChar.orthonormal_normalized_family (fun q : ZMod N => stdAddChar.mulShift q)
+    (AddChar.to_mulShift_inj_of_isPrimitive (isPrimitive_stdAddChar N))
+  exact (basisOfOrthonormalOfCardEqFinrank h (by simp)).toOrthonormalBasis (by simpa using h)
 
-theorem orthonormal_fourierMode : Orthonormal ℂ (fourierMode (N := N)) := by
-  unfold fourierMode
-  simpa only [ZMod.card, AddChar.mulShift_apply] using
-    AddChar.orthonormal_normalized_family (fun q : ZMod N => stdAddChar.mulShift q)
-      (AddChar.to_mulShift_inj_of_isPrimitive (isPrimitive_stdAddChar N))
-
-/-- The normalized Fourier modes as a complete orthonormal basis. -/
-def fourierBasis : OrthonormalBasis (ZMod N) ℂ (EuclideanSpace ℂ (ZMod N)) :=
-  (basisOfOrthonormalOfCardEqFinrank orthonormal_fourierMode
-    (by simp)).toOrthonormalBasis (by
-      simpa using (orthonormal_fourierMode (N := N)))
-
-theorem fourierBasis_apply (q : ZMod N) : fourierBasis q = fourierMode q := by
-  simp [fourierBasis]
+theorem fourierBasis_apply (q j : ZMod N) :
+    fourierBasis q j = (Real.sqrt N : ℂ)⁻¹ * stdAddChar (q * j) := by
+  simp [fourierBasis, AddChar.mulShift_apply, ZMod.card]
 
 /-- Coordinates of all spatial characters for a rectangular periodic momentum lattice.
 The inverse transform uses the positive phase in each cyclic direction. -/
@@ -154,24 +145,19 @@ private theorem cyclicLaplacianEigenvalue_eq_normSq (w : ℝ) (q : ZMod N) :
     toCircle_eq_circleExp, Circle.coe_exp, Complex.exp_ofReal_mul_I_re]
   ring
 
-theorem cyclicLaplacian_fourierMode (w : ℝ) (q : ZMod N) :
-    cyclicLaplacian w (ZMod.fourierMode q) =
-      (cyclicLaplacianEigenvalue w q : ℂ) • ZMod.fourierMode q := by
+/-- The complete normalized Fourier basis diagonalizes the weighted cyclic Laplacian. -/
+theorem cyclicLaplacian_fourierBasis (w : ℝ) (q : ZMod N) :
+    cyclicLaplacian w (ZMod.fourierBasis q) =
+      (cyclicLaplacianEigenvalue w q : ℂ) • ZMod.fourierBasis q := by
   ext j
   rw [cyclicLaplacianEigenvalue_eq_normSq, Complex.ofReal_mul,
     Complex.normSq_eq_conj_mul_self, map_sub, map_one, ← AddChar.map_neg_eq_conj,
     sub_mul, mul_sub (stdAddChar (-q)), ← AddChar.map_add_eq_mul, neg_add_cancel,
     AddChar.map_zero_eq_one]
-  simp only [cyclicLaplacian, LinearMap.coe_mk, AddHom.coe_mk, fourierMode,
+  simp only [cyclicLaplacian, LinearMap.coe_mk, AddHom.coe_mk, fourierBasis_apply,
     PiLp.toLp_apply, PiLp.smul_apply, smul_eq_mul, sub_eq_add_neg, mul_add, mul_one,
     mul_neg, AddChar.map_add_eq_mul]
   ring
-
-/-- The complete normalized Fourier basis diagonalizes the weighted cyclic Laplacian. -/
-theorem cyclicLaplacian_fourierBasis (w : ℝ) (q : ZMod N) :
-    cyclicLaplacian w (ZMod.fourierBasis q) =
-      (cyclicLaplacianEigenvalue w q : ℂ) • ZMod.fourierBasis q := by
-  simpa only [ZMod.fourierBasis_apply] using cyclicLaplacian_fourierMode w q
 
 theorem cyclicLaplacianEigenvalue_pos (w : ℝ) (hw : 0 < w) (q : ZMod N) (hq : q ≠ 0) :
     0 < cyclicLaplacianEigenvalue w q := by
