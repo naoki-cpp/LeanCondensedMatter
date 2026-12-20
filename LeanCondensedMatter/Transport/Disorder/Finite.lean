@@ -61,6 +61,12 @@ noncomputable def average {E : Type*} [AddCommMonoid E] [Module ℂ E] :
     (Ω → E) →ₗ[ℂ] E :=
   LinearMap.finiteWeightedAverage ensemble.probability
 
+/-- A complex-linear map can be applied either before or after finite disorder averaging. -/
+theorem map_average {E F : Type*} [AddCommMonoid E] [Module ℂ E] [AddCommMonoid F] [Module ℂ F]
+    (f : E →ₗ[ℂ] F) (response : Ω → E) :
+    f (ensemble.average response) = ensemble.average (fun ω => f (response ω)) :=
+  LinearMap.map_finiteWeightedSum _ f response
+
 /-- Normalization makes the finite disorder average fix constant families. -/
 @[simp]
 theorem average_const {E : Type*} [AddCommMonoid E] [Module ℂ E] (value : E) :

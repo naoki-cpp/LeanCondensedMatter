@@ -307,9 +307,8 @@ theorem im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen
   rw [spectralParameterOfRegulator_im,
     ensemble.im_inner_self_averagedGreenOfRegulator_apply energy regulator hregulator v] at him
   let F := fun ω => ensemble.configurationGreenOfRegulator energy regulator ω v
-  have hmean : LinearMap.finiteWeightedAverage ensemble.probability F = G v := by
-    simp only [G, F, averagedGreenOfRegulator, average, LinearMap.finiteWeightedAverage,
-      LinearMap.finiteWeightedSum_apply, sum_apply, smul_apply]
+  have hmean : LinearMap.finiteWeightedAverage ensemble.probability F = G v :=
+    (ensemble.map_average (ContinuousLinearMap.apply ℂ H v).toLinearMap _).symm
   have hvar := LinearMap.sum_mul_norm_sub_finiteWeightedAverage_sq_add ensemble.probability
     ensemble.probability_sum F (0 : H)
   simp only [hmean, sub_zero] at hvar
