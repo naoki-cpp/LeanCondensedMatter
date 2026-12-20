@@ -18,9 +18,8 @@ electron gas,
 ```
 
 The band, Hamiltonian and velocity depend only on `HamiltonianParameters`, carrying the
-effective mass. The finite-response parameter bundle and cutoff domain live in
-`Green`, together with model-specific Green functions; charge-current
-vertices and conductivity calculations live in `Response`. No infinite-volume,
+effective mass. Finite-response parameters, charge-current vertices and
+conductivity calculations live in `Response`. No infinite-volume,
 cutoff-removal, or zero-broadening limit is assumed in this clean model.
 -/
 

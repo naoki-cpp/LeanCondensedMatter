@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
-import LeanCondensedMatter.Models.Parabolic2DEG.Green
+import LeanCondensedMatter.Models.Parabolic2DEG.Model
+import LeanCondensedMatter.Transport.Core.FiniteResponseParameters
 import LeanCondensedMatter.Transport.Streda.TraceKernel
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
@@ -32,6 +33,18 @@ noncomputable section
 open MeasureTheory
 open QuantumTheory.Transport
 open scoped Interval
+
+/-- Clean Hamiltonian parameters together with the common finite continuum response data. -/
+structure Parameters extends HamiltonianParameters, QuantumTheory.Transport.FiniteResponseParameters
+
+/-- Retain only the clean Hamiltonian data. -/
+instance : Coe Parameters HamiltonianParameters where
+  coe params := params.toHamiltonianParameters
+
+/-- Regular finite-response parameters, including positive effective mass. -/
+structure Parameters.IsRegular (params : Parameters) : Prop
+    extends QuantumTheory.Transport.FiniteResponseParameters.IsRegular params.toFiniteResponseParameters where
+  effectiveMass_pos : 0 < params.effectiveMass
 
 /-- Cartesian electrical-current component in the explicit convention `j_i = q v_i`. -/
 def currentComponent

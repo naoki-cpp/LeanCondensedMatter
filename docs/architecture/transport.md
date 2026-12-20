@@ -448,9 +448,9 @@ under `Transport`.
 normalization benchmark. It keeps effective mass, chemical potential, radial cutoff, positive
 spectral broadening, signed charge/current convention, reduced Planck constant, and momentum-measure
 normalization explicit. `Model` owns only the clean Hamiltonian and velocity;
-`Green` owns the finite-response parameter bundle (using `Transport.Core.FiniteResponseParameters`),
-cutoff data, and finite-broadening scalar/operator resolvents; and `Response` owns
-charge-current vertices together with the finite conductivity calculation. The clean Hamiltonian's
+`Response` owns the finite-response parameter bundle (using `Transport.Core.FiniteResponseParameters`),
+cutoff data, charge-current vertices, and conductivity calculation. Its response kernels use
+the shared transport resolvents directly. The clean Hamiltonian's
 momentum-path derivative contracts velocity with the path tangent. Under the uniform substitution
 `p ↦ p − qA`, the negative derivative at zero potential is the same signed current vertex
 (`hasDerivAt_hamiltonianOperator_vectorPotential`). The pointwise response consumes the
