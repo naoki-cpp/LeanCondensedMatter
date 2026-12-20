@@ -524,12 +524,12 @@ private def northConnectionDerivativeX (m : ℝ) (k : ℝ × ℝ) : ℝ :=
     (2 * e ^ 3 * (e + z) ^ 2)
 
 private theorem hasDerivAt_northConnectionY
-    (hm : 2 < m) (x y : ℝ) :
+    (hg : (blochHamiltonian m).IsFermiGapped 0) (hm : 2 < m) (x y : ℝ) :
     HasDerivAt (fun t => northConnectionY m (t, y)) (northConnectionDerivativeX m (x, y)) x := by
   let e := √(energySq m (x, y))
   let z := northMass m (x, y)
   let r := -(sin x * (m + cos y)) / e
-  have he : 0 < e := energy_pos hgap (x, y)
+  have he : 0 < e := energy_pos hg (x, y)
   have hp : 0 < e + z := add_pos he (northMass_pos hm (x, y))
   have hz : HasDerivAt (fun t => northMass m (t, y)) (-sin x) x := by
     simpa only [northMass, zero_add, add_zero] using
@@ -538,8 +538,9 @@ private theorem hasDerivAt_northConnectionY
   have hs : HasDerivAt (fun t => energySq m (t, y)) (-(2 * sin x * (m + cos y))) x := by
     convert (((Real.hasDerivAt_sin x).fun_pow 2).fun_add
       (hasDerivAt_const x (sin y ^ 2))).fun_add (hz.fun_pow 2) using 1
-    dsimp [northMass]
-    ring
+    · rfl
+    · dsimp [northMass]
+      ring
   have hEr : HasDerivAt (fun t => √(energySq m (t, y))) r x := by
     convert hs.sqrt (Real.sqrt_pos.mp he).ne' using 1
     change -(sin x * (m + cos y)) / e = -(2 * sin x * (m + cos y)) / (2 * e)
@@ -556,27 +557,37 @@ private theorem hasDerivAt_northConnectionY
       (Real.hasDerivAt_sin x).fun_mul (hasDerivAt_const x (cos y))
   have hDnz : 2 * e * (e + z) ≠ 0 := mul_ne_zero (mul_ne_zero two_ne_zero he.ne') hp.ne'
   convert hN.fun_div hD hDnz using 1
-  change (cos x * cos y * e ^ 2 * (e + z) +
-        sin x ^ 2 * cos y * ((2 * e + z) * (m + cos y) + e ^ 2)) /
-      (2 * e ^ 3 * (e + z) ^ 2) =
-    (cos x * cos y * (2 * e * (e + z)) -
-      sin x * cos y * (2 * (r * (e + z) + e * (r - sin x)))) / (2 * e * (e + z)) ^ 2
-  dsimp only [r]
-  field_simp [he.ne', hp.ne']
-  all_goals ring
+  · rfl
+  · change (cos x * cos y * e ^ 2 * (e + z) +
+          sin x ^ 2 * cos y * ((2 * e + z) * (m + cos y) + e ^ 2)) /
+        (2 * e ^ 3 * (e + z) ^ 2) =
+      (cos x * cos y * (2 * e * (e + z)) -
+        sin x * cos y * (2 * (r * (e + z) + e * (r - sin x)))) / (2 * e * (e + z)) ^ 2
+    dsimp only [r]
+    field_simp [he.ne', hp.ne']
+    all_goals ring
 
-private theorem continuous_northConnectionDerivativeX (hm : 2 < m) :
+private theorem continuous_northConnectionDerivativeX
+    (hg : (blochHamiltonian m).IsFermiGapped 0) (hm : 2 < m) :
     Continuous (northConnectionDerivativeX m) := by
-  unfold northConnectionDerivativeX
-  apply Continuous.div
-  · unfold northMass energySq
+  let E := fun k : ℝ × ℝ => √(energySq m k)
+  let Z := northMass m
+  have hE : Continuous E := by
+    dsimp only [E, energySq]
     fun_prop
-  · unfold northMass energySq
+  have hZ : Continuous Z := by
+    dsimp only [Z, northMass]
     fun_prop
-  · intro k
-    have he := energy_pos hgap k
-    exact mul_ne_zero (mul_ne_zero two_ne_zero (pow_ne_zero _ he.ne'))
-      (pow_ne_zero _ (add_pos he (northMass_pos hm k)).ne')
+  have hnum : Continuous (fun k : ℝ × ℝ =>
+      cos k.1 * cos k.2 * E k ^ 2 * (E k + Z k) +
+        sin k.1 ^ 2 * cos k.2 * ((2 * E k + Z k) * (m + cos k.2) + E k ^ 2)) := by
+    fun_prop
+  have hden : Continuous (fun k : ℝ × ℝ => 2 * E k ^ 3 * (E k + Z k) ^ 2) := by
+    fun_prop
+  refine hnum.div hden fun k => ?_
+  have he := energy_pos hg k
+  exact mul_ne_zero (mul_ne_zero two_ne_zero (pow_ne_zero _ he.ne'))
+    (pow_ne_zero _ (add_pos he (northMass_pos hm k)).ne')
 
 /-- In the northern chart the occupied curvature is the curl of the connection.
 Reflection across the coordinate diagonal expresses the second term with the
