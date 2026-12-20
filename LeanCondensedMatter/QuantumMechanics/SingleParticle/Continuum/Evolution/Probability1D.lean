@@ -103,32 +103,6 @@ theorem ContinuumSchrodingerEvolution1D.hasDerivAt_smearedProbabilityDensity1D
     Complex.I_re, Complex.I_im]
   ring
 
-private theorem realMultiplier_inner_im
-    (f g : ℝ → ℝ)
-    (hf : MemLp (fun x => (f x : ℂ)) ∞ (volume : Measure ℝ))
-    (hg : MemLp (fun x => (g x : ℂ)) ∞ (volume : Measure ℝ))
-    (u : ContinuumL2Wavefunction1D) :
-    (inner ℂ (l2MultiplicationOperator1D (realLInfMultiplier1D f hf) u)
-      (l2MultiplicationOperator1D (realLInfMultiplier1D g hg) u)).im = 0 := by
-  rw [L2Multiplication.inner_realMultiplicationOperator_im]
-  calc
-    _ = ∫ x : ℝ, (0 : ℝ) := by
-      apply integral_congr_ae
-      filter_upwards [Lp.coeFn_lpSMul (r := (2 : ℝ≥0∞)) (realLInfMultiplier1D g hg) u,
-        hg.coeFn_toLp] with x hu hg'
-      change f x * (inner ℂ (u x)
-        ((realLInfMultiplier1D g hg • u : ContinuumL2Wavefunction1D) x)).im = 0
-      change ((realLInfMultiplier1D g hg • u : ContinuumL2Wavefunction1D) x) =
-        realLInfMultiplier1D g hg x * u x at hu
-      change realLInfMultiplier1D g hg x = (g x : ℂ) at hg'
-      rw [hu, hg']
-      change f x * (inner ℂ (u x) ((g x : ℂ) • u x)).im = 0
-      rw [inner_smul_right]
-      simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
-      have hz : (inner ℂ (u x) (u x)).im = 0 := inner_self_im (𝕜 := ℂ) (u x)
-      rw [hz, mul_zero, mul_zero]
-    _ = 0 := by simp
-
 /-- The imaginary part of the localized Hamiltonian form is its kinetic flux.
 The potential and the diagonal gradient term are real, even for a merely bounded
 real potential. -/
@@ -170,7 +144,8 @@ theorem localizedSchrodingerHamiltonian_im
     change inner ℂ (F d) d = inner ℂ d (F d) at h
     rw [h, inner_realTestMultiplicationOperator1D_eq_wholeSpaceSmearedProbabilityDensity1D]
     simp
-  have hpot := realMultiplier_inner_im f potential hfLp hV ψ.val
+  have hpot := L2Multiplication.inner_realMultiplicationOperators_im_eq_zero
+    (volume : Measure ℝ) f potential hfLp hV ψ.val
   change (inner ℂ (F ψ.val) (V ψ.val)).im = 0 at hpot
   change (inner ℂ (F ψ.val)
     (-(κ : ℂ) • continuumH2LaplacianPMap1D ψ + V ψ.val)).im =
