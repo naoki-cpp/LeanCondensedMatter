@@ -389,6 +389,15 @@ The formal subset cumulants do not assert analytic source convergence or define 
 Grassmann-source functional. See the [linked-cluster roadmap](../roadmaps/linked-cluster-theorem.md)
 and [completed theorem index](../completed.md) for the precise endpoints and hypotheses.
 
+The [exterior source multiplication law](../../LeanCondensedMatter/Math/LinearAlgebra/ExteriorAlgebra/SourceMonomials.lean)
+is the finite algebraic bridge for **two** partition blocks. In increasing
+source order, disjoint supports multiply with the same right-before-left
+Koszul exponent used by the signed partition transform; overlapping supports
+vanish. The four-slot check gives the subtraction pattern `−,+,−` for the
+three pair products. The all-block coefficient identity for the exponential
+and its inverse logarithm remain separate; the existing signed cumulant
+backend is unchanged.
+
 ## Fermionic field/current boundary
 
 The basis-independent algebraic field architecture is documented separately in
