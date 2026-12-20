@@ -179,7 +179,14 @@ change the heat operator.
 `β ↓ 0`, for every vector. Multiplying `Kβ − I` by the lower resolvent
 controls the multiplier in norm on the original dense domain; a local uniform
 bound on `Kβ` then extends convergence to every vector (Engel and Nagel,
-Prop. I.5.3(c)). This does not assert that `Kβ → I` in operator norm.
+Prop. I.5.3(c)). The family is continuous in operator norm at strictly
+positive times, so its vector orbits are continuous on the entire closed time
+ray. At zero, `LinearPMap.continuousWithinAt_heatOperator_zero_iff` gives the
+exact norm criterion: `0 ∉ σ(R)`, for any permitted anchor. If zero belongs
+to the resolvent spectrum, the heat multiplier there equals zero, giving
+`‖Kβ − I‖ ≥ 1` for every `β > 0` even though zero is not a resolvent
+eigenvalue. Compare Engel and Nagel, Thm. I.3.7, for the general
+bounded-generator distinction.
 
 When a bounded operator `B` agrees with `H` on its domain,
 `LinearPMap.heatOperator_eq_cfc_of_boundedRealization` identifies the result
