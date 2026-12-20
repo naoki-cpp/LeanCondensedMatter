@@ -5,7 +5,6 @@ import LeanCondensedMatter.Transport.Disorder.Moments
 import LeanCondensedMatter.Transport.Disorder.Resolvent
 import LeanCondensedMatter.Transport.Resolvent.Basic
 import Mathlib.Analysis.Normed.Ring.Basic
-import Mathlib.Tactic.NthRewrite
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -119,10 +118,10 @@ theorem averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered
       (fun ω => sandwich (V ω * G₀ * V ω)) + remainder := by
     funext ω
     have h := ensemble.configurationGreenOfRegulator_isSelfEnergy energy regulator hregulator ω
-    dsimp only [Pi.add_apply, G, G₀, V, remainder]
-    nth_rw 1 [h.leftDyson_secondOrder, h.rightDyson]
-    simp only [sandwich, G₀, ContinuousLinearMap.coe_coe,
-      ContinuousLinearMap.mulLeftRight_apply, mul_add, mul_assoc, add_assoc]
+    simpa only [Pi.add_apply, G, G₀, V, remainder, sandwich, ContinuousLinearMap.coe_coe,
+      ContinuousLinearMap.mulLeftRight_apply, mul_add, mul_assoc, add_assoc] using
+        h.leftDyson_secondOrder.trans
+          (congrArg (fun x => G₀ + G₀ * V ω * G₀ + G₀ * V ω * G₀ * V ω * x) h.rightDyson)
   have hmean : ensemble.average V = 0 := hcentered
   change ensemble.average G = G₀ +
     sandwich (ensemble.secondMoment G₀) + ensemble.average remainder
