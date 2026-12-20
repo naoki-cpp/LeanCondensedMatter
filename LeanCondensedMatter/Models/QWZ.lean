@@ -545,7 +545,6 @@ private theorem hasDerivAt_northConnectionY
     convert hs.sqrt (Real.sqrt_pos.mp he).ne' using 1
     change -(sin x * (m + cos y)) / e = -(2 * sin x * (m + cos y)) / (2 * e)
     field_simp [he.ne']
-    all_goals ring
   have hD : HasDerivAt (fun t => 2 * √(energySq m (t, y)) *
         (√(energySq m (t, y)) + northMass m (t, y)))
       (2 * (r * (e + z) + e * (r - sin x))) x := by
@@ -565,7 +564,7 @@ private theorem hasDerivAt_northConnectionY
         sin x * cos y * (2 * (r * (e + z) + e * (r - sin x)))) / (2 * e * (e + z)) ^ 2
     dsimp only [r]
     field_simp [he.ne', hp.ne']
-    all_goals ring
+    ring
 
 private theorem continuous_northConnectionDerivativeX
     (hg : (blochHamiltonian m).IsFermiGapped 0) (hm : 2 < m) :
@@ -576,7 +575,7 @@ private theorem continuous_northConnectionDerivativeX
     dsimp only [E, energySq]
     fun_prop
   have hZ : Continuous Z := by
-    dsimp only [Z, northMass]
+    change Continuous (fun k : ℝ × ℝ => m + cos k.1 + cos k.2)
     fun_prop
   have hnum : Continuous (fun k : ℝ × ℝ =>
       cos k.1 * cos k.2 * E k ^ 2 * (E k + Z k) +
