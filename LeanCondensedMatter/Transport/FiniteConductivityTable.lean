@@ -114,20 +114,22 @@ private theorem tendsto_regularLehmannPair_zero_rate (d hbar : ℝ) (N : ℂ) :
     simpa only [Complex.ofReal_zero, mul_zero, add_zero, pow_two] using
       hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
 
-/-- At zero driving frequency the real finite conductivity has a clean
-zero-switching-rate limit if the zero-gap residue and the total static
-contact residual vanish. This is a finite spectrum result, not a
-thermodynamic or weak-disorder limit. -/
-theorem tendsto_finiteConductivityTableValue_re_zero_rate
+private noncomputable def finiteConductivityTableRegularDC
+    {ι : Type*} [Fintype ι] (volume : PositiveVolume) (hbar η : ℝ)
+    (T : FiniteLehmannTable ι) : ℝ :=
+  ((∑ mn : ι × ι,
+    Complex.I * (hbar : ℂ) * T.transitionNumerator mn.1 mn.2 /
+      ((((T.energy mn.1 - T.energy mn.2 : ℝ) : ℂ)) *
+        (((T.energy mn.1 - T.energy mn.2 : ℝ) : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))))) /
+    (volume.volume : ℂ)).re
+
+private theorem tendsto_finiteConductivityTableRegularDC
     {ι : Type*} [Fintype ι] (volume : PositiveVolume) (hbar : ℝ)
-    (table : FiniteConductivityTable ι) (hhbar : 0 < hbar)
-    (hresidue : table.lehmann.residueAt 0 = 0)
-    (hcontact : finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact = 0) :
-    Tendsto (fun η : ℝ => (finiteConductivityTableValue volume hbar 0 η table).re)
+    (T : FiniteLehmannTable ι) :
+    Tendsto (fun η : ℝ => finiteConductivityTableRegularDC volume hbar η T)
       (nhdsWithin 0 (Set.Ioi 0))
-      (nhds (finiteLehmannDCSpectralCoefficient volume hbar table.lehmann)) := by
+      (nhds (finiteLehmannDCSpectralCoefficient volume hbar T)) := by
   unfold finiteLehmannDCSpectralCoefficient
-  let T := table.lehmann
   let d (mn : ι × ι) := T.energy mn.1 - T.energy mn.2
   let N (mn : ι × ι) := Complex.I * (hbar : ℂ) * T.transitionNumerator mn.1 mn.2
   have hlim : Tendsto (fun η : ℝ => ∑ mn : ι × ι,
@@ -155,12 +157,106 @@ theorem tendsto_finiteConductivityTableValue_re_zero_rate
       Complex.I_re, Complex.I_im]
     ring
   rw [heq] at hreal
-  apply hreal.congr'
-  filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)] with η hη
-  rw [finiteConductivityTableValue_eq_subtractedLehmann volume hbar 0 η table hhbar hη,
-    hresidue, hcontact]
-  simp only [zero_div, add_zero, zero_mul, Complex.ofReal_zero, mul_zero]
-  rfl
+  simpa only [finiteConductivityTableRegularDC, N, d, Function.comp_def] using hreal
+
+private theorem finiteConductivityTableValue_re_zero_frequency
+    {ι : Type*} [Fintype ι] (volume : PositiveVolume) (hbar η : ℝ)
+    (table : FiniteConductivityTable ι) (hhbar : 0 < hbar) (hη : 0 < η) :
+    (finiteConductivityTableValue volume hbar 0 η table).re =
+      finiteConductivityTableRegularDC volume hbar η table.lehmann -
+        ((table.lehmann.residueAt 0).im / (volume.volume * hbar)) / η ^ 2 -
+        (finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact).re / volume.volume / η := by
+  rw [finiteConductivityTableValue_eq_subtractedLehmann volume hbar 0 η table hhbar hη]
+  let R := table.lehmann.residueAt 0
+  let C := finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact
+  have hs :
+      (R / (Complex.I * ((hbar : ℂ) * (η : ℂ))) + C) *
+          ((volume.volume : ℂ) * (-(η : ℂ)))⁻¹ =
+        (Complex.I * R) / ((volume.volume * hbar * η ^ 2 : ℝ) : ℂ) -
+          C / ((volume.volume * η : ℝ) : ℂ) := by
+    simp only [div_eq_mul_inv, mul_inv_rev, Complex.inv_I, inv_neg, add_mul,
+      Complex.ofReal_mul, pow_two, mul_neg, neg_mul]
+    ring
+  simp only [Complex.ofReal_zero, mul_zero, zero_add, add_zero, Complex.add_re,
+    finiteVolumeConductivityNormalization, adiabaticElectricFieldFactor]
+  change finiteConductivityTableRegularDC volume hbar η table.lehmann + _ = _
+  rw [hs, Complex.sub_re, Complex.div_ofReal_re, Complex.div_ofReal_re]
+  simp only [Complex.mul_re, Complex.I_re, Complex.I_im, zero_mul, one_mul, zero_sub,
+    div_mul_eq_div_div, neg_div, R, C, Complex.add_re]
+  ring
+
+/-- At fixed zero driving frequency a finite real DC limit exists exactly when the
+visible parts of the zero-gap and contact poles vanish. The divergent real terms are
+`−Im(R)/(Vℏη²)` and `−Re(χ(0,0)+C)/(Vη)`. Nonzero components invisible to this
+projection need not cancel; no claim is made about the complex conductivity or another
+frequency/rate order. Compare the normalization and separation of the regular and singular
+parts in Benfatto et al., Eqs. (2.11)–(2.12). -/
+theorem tendsto_finiteConductivityTableValue_re_zero_rate_iff
+    {ι : Type*} [Fintype ι] (volume : PositiveVolume) (hbar : ℝ)
+    (table : FiniteConductivityTable ι) (hhbar : 0 < hbar) (result : ℝ) :
+    Tendsto (fun η : ℝ => (finiteConductivityTableValue volume hbar 0 η table).re)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds result) ↔
+      (table.lehmann.residueAt 0).im = 0 ∧
+        (finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact).re = 0 ∧
+        result = finiteLehmannDCSpectralCoefficient volume hbar table.lehmann := by
+  let l : Filter ℝ := nhdsWithin 0 (Set.Ioi 0)
+  haveI : NeBot l := nhdsWithin_Ioi_neBot le_rfl
+  let f := fun η : ℝ => (finiteConductivityTableValue volume hbar 0 η table).re
+  let g := fun η : ℝ => finiteConductivityTableRegularDC volume hbar η table.lehmann
+  let a := (table.lehmann.residueAt 0).im / (volume.volume * hbar)
+  let b := (finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact).re / volume.volume
+  have hr := tendsto_finiteConductivityTableRegularDC volume hbar table.lehmann
+  have hη0 : Tendsto (fun η : ℝ => η) l (nhds 0) := nhdsWithin_le_nhds
+  have hη : ∀ᶠ η : ℝ in l, 0 < η := self_mem_nhdsWithin
+  have hformula : ∀ᶠ η : ℝ in l, f η = g η - a / η ^ 2 - b / η :=
+    hη.mono (fun _ hpos => finiteConductivityTableValue_re_zero_frequency _ _ _ _ hhbar hpos)
+  have hsuff (ha : a = 0) (hb : b = 0) :
+      Tendsto f l (nhds (finiteLehmannDCSpectralCoefficient volume hbar table.lehmann)) :=
+    hr.congr' (hformula.mono fun _ heq => by rw [heq, ha, hb, zero_div, zero_div, sub_zero, sub_zero])
+  change Tendsto f l (nhds result) ↔ _
+  constructor
+  · intro hf
+    have hsquared : Tendsto (fun η => a + b * η) l (nhds 0) := by
+      have h := (hη0.pow 2).mul (hr.sub hf)
+      rw [zero_pow (by decide : (2 : ℕ) ≠ 0), zero_mul] at h
+      apply h.congr'
+      filter_upwards [hη, hformula] with η hpos heq
+      change η ^ 2 * (g η - f η) = a + b * η
+      rw [heq]
+      field_simp [hpos.ne']
+      ring
+    have ha : a = 0 := by
+      have h := tendsto_const_nhds (x := a) (f := l) |>.add (hη0.const_mul b)
+      rw [mul_zero, add_zero] at h
+      exact tendsto_nhds_unique h hsquared
+    have hlinear : Tendsto (fun _ : ℝ => b) l (nhds 0) := by
+      have h := hη0.mul (hr.sub hf)
+      rw [zero_mul] at h
+      apply h.congr'
+      filter_upwards [hη, hformula] with η hpos heq
+      change η * (g η - f η) = b
+      rw [heq, ha, zero_div, sub_zero]
+      field_simp [hpos.ne']
+      ring
+    have hb : b = 0 := tendsto_nhds_unique tendsto_const_nhds hlinear
+    refine ⟨?_, ?_, tendsto_nhds_unique hf (hsuff ha hb)⟩
+    · exact (div_eq_zero_iff.mp ha).resolve_right (mul_ne_zero volume.volume_pos.ne' hhbar.ne')
+    · exact (div_eq_zero_iff.mp hb).resolve_right volume.volume_pos.ne'
+  · rintro ⟨hR, hC, rfl⟩
+    exact hsuff (by simp [a, hR]) (by simp [b, hC])
+
+/-- A vanishing complex zero-gap residue and static contact residual suffice in particular
+for the real DC limit at zero drive frequency. No thermodynamic or weak-disorder limit is taken. -/
+theorem tendsto_finiteConductivityTableValue_re_zero_rate
+    {ι : Type*} [Fintype ι] (volume : PositiveVolume) (hbar : ℝ)
+    (table : FiniteConductivityTable ι) (hhbar : 0 < hbar)
+    (hresidue : table.lehmann.residueAt 0 = 0)
+    (hcontact : finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact = 0) :
+    Tendsto (fun η : ℝ => (finiteConductivityTableValue volume hbar 0 η table).re)
+      (nhdsWithin 0 (Set.Ioi 0))
+      (nhds (finiteLehmannDCSpectralCoefficient volume hbar table.lehmann)) :=
+  (tendsto_finiteConductivityTableValue_re_zero_rate_iff volume hbar table hhbar _).2
+    ⟨by rw [hresidue, Complex.zero_im], by rw [hcontact, Complex.zero_re], rfl⟩
 
 end
 end Transport

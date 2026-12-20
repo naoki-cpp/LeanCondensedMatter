@@ -30,8 +30,9 @@ For a diagonal state in a finite energy eigenbasis:
   conductivity, which still involves division by `V(iω − η)`.
 
 **Finite DC interband bridge.** [The finite conductivity table](../../LeanCondensedMatter/Transport/FiniteConductivityTable.lean)
-has a real zero-switching-rate limit at zero frequency if its zero-gap residue and
-static contact residual vanish. The [complete finite-window interband sum](../../LeanCondensedMatter/Transport/Streda/LehmannLimit.lean)
+has a finite real zero-switching-rate limit at fixed zero frequency exactly when
+the imaginary part of its zero-gap residue and the real part of its static contact
+residual vanish. Full complex cancellation is stronger than this real criterion. The [complete finite-window interband sum](../../LeanCondensedMatter/Transport/Streda/LehmannLimit.lean)
 converges to the same `finiteLehmannDCSpectralCoefficient` for continuous sampled
 occupations, using an independent width parameter: the source-centered double-pole contribution
 and off-shell intervals vanish for continuous occupations. The cutoff must
