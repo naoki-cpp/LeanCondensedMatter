@@ -40,6 +40,16 @@ self-adjointness of `B` guarantees unitarity. -/
 noncomputable def boundedEvolution (B : H →L[ℂ] H) (t : ℝ) : H →L[ℂ] H :=
   NormedSpace.exp (-((t : ℂ) * I) • B)
 
+/-- Bounded exponential evolution acts on an eigenvector through its scalar exponential.
+Neither self-adjointness nor an eigenbasis is required. -/
+theorem boundedEvolution_apply_of_eigenvector (B : H →L[ℂ] H) (x : H) (c : ℂ)
+    (hx : B x = c • x) (t : ℝ) :
+    boundedEvolution B t x = Complex.exp (-((t : ℂ) * I) * c) • x := by
+  rw [boundedEvolution, Complex.exp_eq_exp_ℂ]
+  apply NormedSpace.exp_apply_of_eigenvector
+  change (-((t : ℂ) * I)) • B x = _
+  rw [hx, smul_smul]
+
 omit [CompleteSpace H] in
 @[simp]
 theorem boundedEvolution_zero (B : H →L[ℂ] H) :

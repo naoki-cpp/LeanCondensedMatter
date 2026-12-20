@@ -1,5 +1,4 @@
 import LeanCondensedMatter.QuantumTheory.Dynamics.Free
-import LeanCondensedMatter.Math.OperatorTheory.Exponential
 
 set_option linter.style.header false
 
@@ -18,22 +17,12 @@ theorem freePropagator_apply_of_eigenvector (vector : H) (energy : ℝ)
     (heigen : system.hamiltonian.1 vector = (energy : ℂ) • vector) (t : ℝ) :
     freePropagator system t vector =
       Complex.exp (-(Complex.I * (((t * energy) / system.hbar : ℝ) : ℂ))) • vector := by
-  let T : H →L[ℂ] H := (t : ℂ) • schrodingerGenerator system
-  let c : ℂ := -(Complex.I * (((t * energy) / system.hbar : ℝ) : ℂ))
-  have hT : T vector = c • vector := by
-    dsimp [T, c]
-    rw [schrodingerGenerator]
-    simp only [smul_apply, heigen, smul_smul]
-    rw [RCLike.real_smul_eq_coe_smul (K := ℂ) t
-      ((-(Complex.I / (system.hbar : ℂ)) * (energy : ℂ)) • vector)]
-    rw [smul_smul]
-    apply congrArg (fun z : ℂ => z • vector)
-    push_cast
-    simp only [div_eq_mul_inv, neg_mul, mul_neg]
-    apply congrArg (fun z : ℂ => -z)
-    simp [mul_assoc, mul_left_comm, mul_comm]
-  rw [freePropagator_eq_exp, Complex.exp_eq_exp_ℂ]
-  exact NormedSpace.exp_apply_of_eigenvector T vector c hT
+  rw [freePropagator, LinearPMap.boundedEvolution_apply_of_eigenvector
+    ((system.hbar : ℂ)⁻¹ • system.hamiltonian.1) vector
+    ((system.hbar : ℂ)⁻¹ * (energy : ℂ)) (by
+      change (system.hbar : ℂ)⁻¹ • system.hamiltonian.1 vector = _
+      rw [heigen, smul_smul])]
+  exact congrArg (fun z : ℂ => Complex.exp z • vector) (by push_cast; ring)
 
 /-- A Heisenberg matrix element between two real-energy eigenvectors has their relative phase. -/
 theorem inner_heisenbergEvolution_of_eigenvectors
@@ -61,11 +50,8 @@ theorem inner_heisenbergEvolution_of_eigenvectors
     congr 1
     simp
     ring
-  calc
-    _ = (star (Complex.exp (-(Complex.I * (((t * energyFinal) / system.hbar : ℝ) : ℂ)))) *
-        Complex.exp (-(Complex.I * (((t * energyInitial) / system.hbar : ℝ) : ℂ)))) *
-        inner ℂ final (A initial) := by ring
-    _ = _ := by rw [hphase]
+  rw [mul_comm] at hphase
+  rw [← mul_assoc, hphase]
 
 /-- The backward Heisenberg Laplace transform multiplies each matrix element
 between energy eigenvectors by the corresponding resolvent denominator.
