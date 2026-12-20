@@ -58839,12 +58839,9 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
@@ -58889,7 +58886,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearPMap.hasSum_heatOperator_trace_of_compact_lowerResolvent"
+      "LinearPMap.hasSum_heatOperator_trace_of_compact_lowerResolvent",
+      "LinearPMap.tendsto_heatOperator_apply_zero"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.sub_one_lt"
@@ -58897,9 +58895,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearPMap.hasSum_heatOperator_trace_of_compact_lowerResolvent"
+      "LinearPMap.hasSum_heatOperator_trace_of_compact_lowerResolvent",
+      "LinearPMap.tendsto_heatOperator_apply_zero"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58914,7 +58913,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {m β : ℝ} (hA : IsSelfAdjoint A) (hm : A.HasFormLowerBound m) (hβ : 0 < β),\n  A.heatOperator hA hm hβ ≤ Real.exp (-β * m) • 1",
     "standardAxioms": [
       "Classical.choice",
@@ -58923,11 +58922,11 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "singleConsumer",
+      "publicSingleConsumer"
     ],
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -58972,7 +58971,9 @@
     "docString": "The heat operator respects the supplied lower form bound, in operator order.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "LinearPMap.tendsto_heatOperator_apply_zero"
+    ],
     "dependencies": [
       "LinearPMap.lowerResolvent_isPositive",
       "LinearPMap.norm_lowerResolvent_le",
@@ -58983,8 +58984,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "LinearPMap.tendsto_heatOperator_apply_zero"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60108,6 +60111,7 @@
     "directWrapperOf": null,
     "dependents": [
       "LinearPMap.heatOperator_apply_of_eigenvector",
+      "LinearPMap.tendsto_heatOperator_apply_zero",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor"
     ],
     "dependencies": [
@@ -60117,9 +60121,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "LinearPMap.heatOperator_apply_of_eigenvector",
+      "LinearPMap.tendsto_heatOperator_apply_zero",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60277,7 +60282,8 @@
       "LinearPMap.heatOperator_injective",
       "LinearPMap.heatOperator_le",
       "LinearPMap.isTraceClass_heatOperator_of_isHilbertSchmidt_lowerResolvent",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le"
     ],
     "dependencies": [
       "LinearPMap.apply_sub_smul_lowerResolvent",
@@ -60293,9 +60299,10 @@
       "LinearPMap.heatOperator_injective",
       "LinearPMap.heatOperator_le",
       "LinearPMap.isTraceClass_heatOperator_of_isHilbertSchmidt_lowerResolvent",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61664,12 +61671,9 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
@@ -61714,7 +61718,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearPMap.heatOperator_le"
+      "LinearPMap.heatOperator_le",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolvent.0.LinearPMap.lowerShiftEquiv_inverse_bound"
@@ -61722,9 +61727,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearPMap.heatOperator_le"
+      "LinearPMap.heatOperator_le",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63751,6 +63757,82 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
     ],
     "compiledConsumerCount": 6,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {m : ℝ} (hA : IsSelfAdjoint A) (hm : A.HasFormLowerBound m) (x : H),\n  Filter.Tendsto (fun t => (if ht : 0 < t then A.heatOperator hA hm ht else 1) x) (nhdsWithin 0 (Set.Ioi 0)) (nhds x)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.tendsto_heatOperator_apply_zero",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.358019642._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hA",
+        "index": 6,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 7,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "At positive time tending to zero, the heat operators converge on each\nvector to the identity. This is strong continuity, not operator-norm continuity.\nThe proof uses the dense original domain and a local uniform bound, as in\n[Engel–Nagel, Proposition I.5.3(c)](https://www.math.uni-tuebingen.de/de/forschung/agfa/members/engel-nagel_one-parameter-semigroups.pdf#page=54).",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "LinearPMap.heatOperator_isPositive",
+      "LinearPMap.heatOperator_le",
+      "LinearPMap.lowerResolvent_apply_shift",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.sub_one_lt"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -141280,6 +141362,75 @@
   },
   {
     "terminal": true,
+    "statement": "∀ {m : ℝ} (hgap : (QuantumTheory.Models.QWZ.blochHamiltonian m).IsFermiGapped 0)\n  (hneg : (QuantumTheory.Models.QWZ.blochHamiltonian (-m)).IsFermiGapped 0),\n  have F := Set.Ico (-Real.pi) Real.pi ×ˢ Set.Ico (-Real.pi) Real.pi;\n  (QuantumTheory.Models.QWZ.bandProjector hneg QuantumTheory.TwoBand.lower).chernIntegral F =\n    -(QuantumTheory.Models.QWZ.bandProjector hgap QuantumTheory.TwoBand.lower).chernIntegral F",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.QWZ.chernIntegral_neg_mass",
+    "module": "LeanCondensedMatter.Models.QWZ",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hgap",
+        "index": 1,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hneg",
+        "index": 2,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "For gapped masses `m` and `−m`, the centered-cell occupied Chern integrals\nare opposite. Translation by `(π,π)` preserves area and orientation and swaps\nthe occupied band with its complement. This proves the relative sign, not the\ninteger on either side. Compare the model and phase intervals in\n[Qi–Wu–Zhang, Eqs. (7)–(8)](https://arxiv.org/pdf/cond-mat/0505308#page=3).",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_complement",
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_eq_of_isAddFundamentalDomain",
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.coe_berryCurvature",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.bandProjector_oppositeBand_eq_complement",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.fundamentalDomain_angleCell",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.projector_neg_mass_halfShift"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
     "statement": "∀ {m : ℝ} (hgap : (QuantumTheory.Models.QWZ.blochHamiltonian m).IsFermiGapped 0) (band : QuantumTheory.TwoBand),\n  (QuantumTheory.Models.QWZ.bandProjector hgap band.oppositeBand).chernIntegral\n      (Set.Ico 0 (2 * Real.pi) ×ˢ Set.Ico 0 (2 * Real.pi)) =\n    -(QuantumTheory.Models.QWZ.bandProjector hgap band).chernIntegral\n        (Set.Ico 0 (2 * Real.pi) ×ˢ Set.Ico 0 (2 * Real.pi))",
     "standardAxioms": [
       "Classical.choice",
@@ -141316,8 +141467,7 @@
     "dependents": [],
     "dependencies": [
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_complement",
-      "QuantumTheory.TwoBand.sum_band_eq_add_oppositeBand",
-      "QuantumTheory.TwoBand.sum_quadraticProjector_eq_one"
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.bandProjector_oppositeBand_eq_complement"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -141481,6 +141631,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.QWZ.hamiltonian_mul_bandProjector",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.projector_neg_mass_halfShift",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.zero_mem_spectrum_iff_energySq_eq_zero"
     ],
     "dependencies": [
@@ -141491,9 +141642,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.QWZ.hamiltonian_mul_bandProjector",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.projector_neg_mass_halfShift",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.zero_mem_spectrum_iff_energySq_eq_zero"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -141608,6 +141760,53 @@
     "reviewFindings": []
   },
   {
+    "terminal": true,
+    "statement": "∀ (m : ℝ), IsLeast (Set.range (QuantumTheory.Models.QWZ.energySq m)) (QuantumTheory.Models.QWZ.minimumEnergySq m)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.QWZ.isLeast_energySq",
+    "module": "LeanCondensedMatter.Models.QWZ",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The minimum is attained on the momentum torus, even at critical masses.\nThe least direct splitting of the two branches is twice the square root of this value.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.QWZ.minimumEnergySq_le"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": false,
     "statement": "∀ (P : QuantumTheory.Transport.Topology.PeriodicBlochProjector QuantumTheory.Models.QWZ.reciprocalLattice) (e hbar : ℝ)\n  (n : ℕ),\n  0 < hbar →\n    (QuantumTheory.Models.QWZ.midpointHallTensor P e hbar n).hallComponent 0 1 =\n      ↑(e ^ 2 / QuantumTheory.planckConstantFromReduced hbar * QuantumTheory.Models.QWZ.midpointChernSum P n)",
     "standardAxioms": [
@@ -141698,6 +141897,55 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (m : ℝ) (k : ℝ × ℝ), QuantumTheory.Models.QWZ.minimumEnergySq m ≤ QuantumTheory.Models.QWZ.energySq m k",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.QWZ.minimumEnergySq_le",
+    "module": "LeanCondensedMatter.Models.QWZ",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The squared dispersion is bounded below by its smallest high-symmetry value.\nIn the two cosines it is bilinear, with nonnegative interpolation weights\non [−1,1]². No gap hypothesis is needed for this bound.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.QWZ.isLeast_energySq"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.QWZ.isLeast_energySq"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -156960,12 +157208,10 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
-    "retainedNeedsReview": true,
+    "reviewQueues": [],
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_complement",
@@ -156993,6 +157239,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.QWZ.chernIntegral_neg_mass",
       "QuantumTheory.Models.QWZ.chernIntegral_oppositeBand"
     ],
     "dependencies": [
@@ -157002,9 +157249,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.QWZ.chernIntegral_neg_mass",
       "QuantumTheory.Models.QWZ.chernIntegral_oppositeBand"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -157400,12 +157648,9 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
@@ -157458,6 +157703,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.QWZ.chernIntegral_neg_mass",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_timeReversed"
     ],
     "dependencies": [
@@ -157466,9 +157712,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.QWZ.chernIntegral_neg_mass",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_timeReversed"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -157695,6 +157942,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.QWZ.chernIntegral_neg_mass",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_complement",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_orthogonalSum",
@@ -157707,6 +157955,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.QWZ.chernIntegral_neg_mass",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_complement",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_orthogonalSum",
@@ -157715,7 +157964,7 @@
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.continuous_berryCurvature"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -171463,8 +171712,8 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature",
-      "QuantumTheory.Models.QWZ.chernIntegral_oppositeBand",
       "QuantumTheory.TwoBand.sum_band_pair_eq_diagonal_add_opposite",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.bandProjector_oppositeBand_eq_complement",
       "_private.LeanCondensedMatter.Models.RashbaExchange.Bastin.Pole.0.QuantumTheory.Models.RashbaExchange.pointResponse_eq_pairIntegrals"
     ],
     "dependencies": [
@@ -171474,8 +171723,8 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature",
-      "QuantumTheory.Models.QWZ.chernIntegral_oppositeBand",
       "QuantumTheory.TwoBand.sum_band_pair_eq_diagonal_add_opposite",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.bandProjector_oppositeBand_eq_complement",
       "_private.LeanCondensedMatter.Models.RashbaExchange.Bastin.Pole.0.QuantumTheory.Models.RashbaExchange.pointResponse_eq_pairIntegrals"
     ],
     "compiledConsumerCount": 4,
@@ -171568,8 +171817,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.QWZ.chernIntegral_oppositeBand",
-      "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents"
+      "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.bandProjector_oppositeBand_eq_complement"
     ],
     "dependencies": [
       "Algebra.half_sum_add_neg",
@@ -171578,8 +171827,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.QWZ.chernIntegral_oppositeBand",
-      "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents"
+      "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.bandProjector_oppositeBand_eq_complement"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -251250,7 +251499,8 @@
       "LinearPMap.heatOperator_eq_cfc_of_boundedRealization",
       "LinearPMap.heatOperator_injective",
       "LinearPMap.heatOperator_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -251261,9 +251511,10 @@
       "LinearPMap.heatOperator_eq_cfc_of_boundedRealization",
       "LinearPMap.heatOperator_injective",
       "LinearPMap.heatOperator_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -251393,7 +251644,8 @@
       "LinearPMap.heatOperator_eq_cfc_of_boundedRealization",
       "LinearPMap.heatOperator_injective",
       "LinearPMap.heatOperator_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -251405,9 +251657,10 @@
       "LinearPMap.heatOperator_eq_cfc_of_boundedRealization",
       "LinearPMap.heatOperator_injective",
       "LinearPMap.heatOperator_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -251544,6 +251797,93 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {m β : ℝ} (hA : IsSelfAdjoint A) (hm : A.HasFormLowerBound m) (hβ : 0 < β),\n  ‖A.heatOperator hA hm hβ * A.lowerResolvent hA ⋯ hm - A.lowerResolvent hA ⋯ hm‖ ≤ ‖Real.exp (-β * (m - 1)) - 1‖ + β",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.3633617546._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hA",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hβ",
+        "index": 9,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.tendsto_heatOperator_apply_zero"
+    ],
+    "dependencies": [
+      "LinearPMap.lowerResolvent_isPositive",
+      "LinearPMap.norm_lowerResolvent_le",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.continuous_heatResolventFunction",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heatResolventFunction_of_pos",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.sub_one_lt"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.tendsto_heatOperator_apply_zero"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ (m : ℝ), m - 1 < m",
     "standardAxioms": [
       "Classical.choice",
@@ -251573,7 +251913,9 @@
       "LinearPMap.heatOperator_eq_of_formLowerBound",
       "LinearPMap.heatOperator_injective",
       "LinearPMap.heatOperator_isPositive",
-      "LinearPMap.heatOperator_le"
+      "LinearPMap.heatOperator_le",
+      "LinearPMap.tendsto_heatOperator_apply_zero",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -251587,9 +251929,11 @@
       "LinearPMap.heatOperator_eq_of_formLowerBound",
       "LinearPMap.heatOperator_injective",
       "LinearPMap.heatOperator_isPositive",
-      "LinearPMap.heatOperator_le"
+      "LinearPMap.heatOperator_le",
+      "LinearPMap.tendsto_heatOperator_apply_zero",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 11,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -264064,6 +264408,66 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {m : ℝ} (hgap : (QuantumTheory.Models.QWZ.blochHamiltonian m).IsFermiGapped 0) (band : QuantumTheory.TwoBand),\n  QuantumTheory.Models.QWZ.bandProjector hgap band.oppositeBand =\n    (QuantumTheory.Models.QWZ.bandProjector hgap band).complement",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.bandProjector_oppositeBand_eq_complement",
+    "module": "LeanCondensedMatter.Models.QWZ",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hgap",
+        "index": 1,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.QWZ.chernIntegral_neg_mass",
+      "QuantumTheory.Models.QWZ.chernIntegral_oppositeBand"
+    ],
+    "dependencies": [
+      "QuantumTheory.TwoBand.sum_band_eq_add_oppositeBand",
+      "QuantumTheory.TwoBand.sum_quadraticProjector_eq_one"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.QWZ.chernIntegral_neg_mass",
+      "QuantumTheory.Models.QWZ.chernIntegral_oppositeBand"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ (m : ℝ) (k : ℝ × ℝ), 0 ≤ QuantumTheory.Models.QWZ.energySq m k",
     "standardAxioms": [
       "Classical.choice",
@@ -264120,11 +264524,9 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
@@ -264136,13 +264538,63 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.QWZ.bhz_chernIntegrals"
+      "QuantumTheory.Models.QWZ.bhz_chernIntegrals",
+      "QuantumTheory.Models.QWZ.chernIntegral_neg_mass"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.QWZ.bhz_chernIntegrals"
+      "QuantumTheory.Models.QWZ.bhz_chernIntegrals",
+      "QuantumTheory.Models.QWZ.chernIntegral_neg_mass"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (m : ℝ) (k : ℝ × ℝ),\n  (QuantumTheory.Models.QWZ.blochHamiltonian (-m)).hamiltonian ((Real.pi, Real.pi) + k) =\n    -(QuantumTheory.Models.QWZ.blochHamiltonian m).hamiltonian k",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hamiltonian_neg_mass_halfShift",
+    "module": "LeanCondensedMatter.Models.QWZ",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.projector_neg_mass_halfShift"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.projector_neg_mass_halfShift"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -264290,6 +264742,74 @@
     "completedMention": false,
     "compiledConsumers": [
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.midpointCurvatureIntegral_timeReversed"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {m : ℝ} (hgap : (QuantumTheory.Models.QWZ.blochHamiltonian m).IsFermiGapped 0)\n  (hneg : (QuantumTheory.Models.QWZ.blochHamiltonian (-m)).IsFermiGapped 0) (k : ℝ × ℝ),\n  (QuantumTheory.Models.QWZ.bandProjector hneg QuantumTheory.TwoBand.lower).projector ((Real.pi, Real.pi) + k) =\n    (QuantumTheory.Models.QWZ.bandProjector hgap QuantumTheory.TwoBand.upper).projector k",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.projector_neg_mass_halfShift",
+    "module": "LeanCondensedMatter.Models.QWZ",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": false,
+        "physicalAnnotation": null,
+        "name": "hgap",
+        "index": 1,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hneg",
+        "index": 2,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.QWZ.chernIntegral_neg_mass"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.QWZ.hamiltonian_sq",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hamiltonian_neg_mass_halfShift"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.QWZ.chernIntegral_neg_mass"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
