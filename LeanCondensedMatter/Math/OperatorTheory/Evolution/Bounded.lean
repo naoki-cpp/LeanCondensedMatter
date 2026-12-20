@@ -47,7 +47,8 @@ theorem boundedEvolution_apply_of_eigenvector (B : H →L[ℂ] H) (x : H) (c : �
     boundedEvolution B t x = Complex.exp (-((t : ℂ) * I) * c) • x := by
   rw [boundedEvolution, Complex.exp_eq_exp_ℂ]
   apply NormedSpace.exp_apply_of_eigenvector
-  rw [smul_apply, hx, smul_smul]
+  change (-((t : ℂ) * I)) • B x = _
+  rw [hx, smul_smul]
 
 omit [CompleteSpace H] in
 @[simp]

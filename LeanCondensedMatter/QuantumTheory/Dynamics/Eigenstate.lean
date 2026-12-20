@@ -19,7 +19,9 @@ theorem freePropagator_apply_of_eigenvector (vector : H) (energy : ℝ)
       Complex.exp (-(Complex.I * (((t * energy) / system.hbar : ℝ) : ℂ))) • vector := by
   rw [freePropagator, LinearPMap.boundedEvolution_apply_of_eigenvector
     ((system.hbar : ℂ)⁻¹ • system.hamiltonian.1) vector
-    ((system.hbar : ℂ)⁻¹ * (energy : ℂ)) (by rw [smul_apply, heigen, smul_smul])]
+    ((system.hbar : ℂ)⁻¹ * (energy : ℂ)) (by
+      change (system.hbar : ℂ)⁻¹ • system.hamiltonian.1 vector = _
+      rw [heigen, smul_smul])]
   exact congrArg (fun z : ℂ => Complex.exp z • vector) (by push_cast; ring)
 
 /-- A Heisenberg matrix element between two real-energy eigenvectors has their relative phase. -/
