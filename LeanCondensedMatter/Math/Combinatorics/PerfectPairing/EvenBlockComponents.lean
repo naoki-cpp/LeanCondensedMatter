@@ -69,20 +69,6 @@ theorem externalSector_card_even :
     rw [Fintype.card_prod, Fintype.card_fin]
     exact Nat.even_mul.mpr (Or.inr (even_two_mul r)))
 
-/-- All blocks of the induced external partition have even cardinality. -/
-theorem externalComponentPartition_block_card_even
-    (B : Finset (Fin (2 * E)))
-    (hB : B ∈ (d.vertexGraph.componentPartitionAlong Sum.inl).parts) :
-    Even B.card := by
-  classical
-  obtain ⟨e, -, he⟩ :=
-    (d.vertexGraph.componentPartitionAlong Sum.inl).part_surjOn hB
-  rw [← he]
-  rw [componentPartitionAlong_inl_part d.vertexGraph e]
-  exact d.externalSector_card_even
-    ⟨d.vertexGraph.componentBlock (Sum.inl e),
-      d.vertexGraph.componentBlock_mem_componentPartition (Sum.inl e)⟩
-
 /-- The local external-sector parameter: half the number of one-legged external insertions
 carried by one connected component. -/
 noncomputable abbrev externalPairCount : ℕ :=
@@ -98,17 +84,6 @@ noncomputable def componentExternalShuffle :
     (fun B => (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).toEquiv.trans
       ((Equiv.refl _).subtypeEquiv fun _ => Finset.mem_toLeft))
     (fun B => (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).strictMono)
-
-/-- The occupied external slots of a component are exactly its external vertices. -/
-theorem componentExternalShuffle_blockSlotSet :
-    d.componentExternalShuffle.blockSlotSet B =
-      (B.1 : Finset ((Fin (2 * E) ⊕ ↥S))).toLeft := by
-  classical
-  ext e
-  let o := (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).toEquiv
-  change e ∈ Finset.univ.image ((Subtype.val : ↥B.1.toLeft → _) ∘ o) ↔ _
-  simp only [mem_image_univ_iff_mem_range, o.surjective.range_comp,
-    Subtype.range_coe_subtype, Set.mem_ofPred_eq]
 
 /-- The increasing inclusion of the component's flattened legs into the ambient
 leg fiber. Its vertex map preserves physical slots and local leg indices. -/
