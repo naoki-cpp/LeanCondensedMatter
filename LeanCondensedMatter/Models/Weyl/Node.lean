@@ -102,6 +102,13 @@ theorem hamiltonian_mul_bandProjector (k : {k // k ≠ n.position}) (b : TwoBand
 def hamiltonianDerivative (i : PauliAxis) : PauliMatrix :=
   (n.slope i : ℂ) • pauliBasis i
 
+private theorem pauliCombination_realSingle (i : PauliAxis) (a : ℝ) :
+    pauliCombination (fun j => ((Pi.single (M := fun _ => ℝ) i a j) : ℂ)) = (a : ℂ) • pauliBasis i := by
+  have h : (fun j => ((Pi.single (M := fun _ => ℝ) i a j) : ℂ)) = Pi.single i (a : ℂ) := by
+    funext j
+    by_cases hji : j = i <;> simp [Pi.single_apply, hji]
+  rw [h, pauliCombination, Fintype.linearCombination_apply_single]
+
 open scoped Matrix.Norms.L2Operator in
 theorem hasDerivAt_hamiltonian (k : PauliAxis → ℝ) (i : PauliAxis) :
     HasDerivAt (fun t : ℝ => n.hamiltonian (k + Pi.single i t))
@@ -109,15 +116,11 @@ theorem hasDerivAt_hamiltonian (k : PauliAxis → ℝ) (i : PauliAxis) :
   have h (t : ℝ) : n.hamiltonian (k + Pi.single i t) =
       n.hamiltonian k + t • n.hamiltonianDerivative i := by
     have hc : (fun a => (n.coefficients (k + Pi.single i t) a : ℂ)) =
-        (fun a => (n.coefficients k a : ℂ)) + Pi.single i ((t : ℂ) * n.slope i) := by
+        (fun a => (n.coefficients k a : ℂ)) + (t : ℂ) • (fun a => ((Pi.single (M := fun _ => ℝ) i (n.slope i) a) : ℂ)) := by
       funext a
-      by_cases ha : a = i
-      · subst a
-        simp [coefficients]
-        ring
-      · simp [coefficients, Pi.single_eq_of_ne ha]
-    rw [hamiltonian, hc, map_add, pauliCombination, Fintype.linearCombination_apply_single,
-      mul_smul, Complex.coe_smul]
+      by_cases ha : a = i <;> simp [coefficients, Pi.single_apply, ha]
+      ring
+    rw [hamiltonian, hc, map_add, map_smul, pauliCombination_realSingle, Complex.coe_smul]
     rfl
   simp_rw [h]
   simpa only [one_smul] using HasDerivAt.const_add (n.hamiltonian k)
@@ -143,15 +146,7 @@ theorem berryCurvature_eq (k : {k // k ≠ n.position}) (b : TwoBand) (i : Pauli
         (k.val i - n.position i)) / (2 * n.energy k ^ 3) := by
   let d (j : PauliAxis) : PauliAxis → ℝ := Pi.single j (n.slope j)
   have hd (j : PauliAxis) : pauliCombination (fun a => (d j a : ℂ)) =
-      n.hamiltonianDerivative j := by
-    have he : (fun a => (d j a : ℂ)) = Pi.single j (n.slope j : ℂ) := by
-      funext a
-      by_cases h : a = j
-      · subst a
-        simp [d]
-      · simp [d, Pi.single_eq_of_ne h]
-    rw [he, pauliCombination, Fintype.linearCombination_apply_single]
-    rfl
+      n.hamiltonianDerivative j := pauliCombination_realSingle j (n.slope j)
   have hu : (fun a => ((bandSign b / n.energy k * n.coefficients k a : ℝ) : ℂ)) =
       ((bandSign b / n.energy k : ℝ) : ℂ) • (fun a => (n.coefficients k a : ℂ)) := by
     funext a
