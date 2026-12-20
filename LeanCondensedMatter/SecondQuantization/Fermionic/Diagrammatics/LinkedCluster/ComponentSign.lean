@@ -200,7 +200,7 @@ theorem externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree
     π.shuffleOfIncreasingOrderFull e ?_ compOrder sourceOrder
     (fun _ _ => (Fin.castOrderIso hcard.symm).lt_iff_lt)
   intro B
-  rw [VertexDiagram.EvenBlocks.componentExternalShuffle, Finpartition.shuffleOfFibers_blockSlotSet,
+  erw [VertexDiagram.EvenBlocks.componentExternalShuffle, Finpartition.shuffleOfFibers_blockSlotSet,
     π.shuffleOfIncreasingOrderFull_blockSlotSet,
     show (e B).1 = B.1.toLeft from vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac B]
   ext x
