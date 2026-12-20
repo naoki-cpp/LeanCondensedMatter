@@ -45,7 +45,7 @@ theorem electromagnetic_schrodinger_weak_continuity_interval
       (fun x => electromagneticProbabilityCurrentDivergenceValue1D
         q ℏ mass (vectorPotential x) (vectorPotentialDerivative x)
         (ψ x) (ψx x) (ψxx x)) volume a b) :
-    (∫ x in a..b, test x * probabilityDensityTimeDerivativeValue (ψ x) (ψt x)) =
+    (∫ x in a..b, test x * probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x)) =
       (∫ x in a..b, testDerivative x * electromagneticProbabilityCurrentValue1D
             q ℏ mass (vectorPotential x) (ψ x) (ψx x)) -
         weightedBoundaryCurrent1D a b test
@@ -56,7 +56,7 @@ theorem electromagnetic_schrodinger_weak_continuity_interval
       q ℏ mass hℏ hmass (hA x hx) (hψ x hx) (hψx x hx)
   have hweak := ConservationLaw.weak_continuity_interval_of_pointwise
     (ContinuousLinearMap.mul ℝ ℝ) (a := a) (b := b)
-    (densityTimeDerivative := fun x => probabilityDensityTimeDerivativeValue (ψ x) (ψt x))
+    (densityTimeDerivative := fun x => probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x))
     (fun x hx => electromagnetic_probability_continuity_balance_of_schrodinger
       q ℏ mass (vectorPotential x) (vectorPotentialDerivative x) (scalarPotential x)
       (ψ x) (ψt x) (ψx x) (ψxx x) hℏ hmass (hschrodinger x hx))
@@ -79,10 +79,10 @@ theorem hasDerivAt_intervalSmearedProbabilityDensity1D_of_electromagnetic_schrod
     (hDensityIntegrable : IntervalIntegrable
       (fun x => test x * probabilityDensityValue (ψ t x)) volume a b)
     (hDensityRateMeas : AEStronglyMeasurable
-      (fun x => test x * probabilityDensityTimeDerivativeValue (ψ t x) (ψt t x))
+      (fun x => test x * probabilityDensityDirectionalDerivativeValue (ψ t x) (ψt t x))
       (volume.restrict (uIoc a b)))
     (hBound : ∀ x ∈ uIoc a b, ∀ τ ∈ s,
-      ‖test x * probabilityDensityTimeDerivativeValue (ψ τ x) (ψt τ x)‖ ≤ bound x)
+      ‖test x * probabilityDensityDirectionalDerivativeValue (ψ τ x) (ψt τ x)‖ ≤ bound x)
     (hBoundIntegrable : IntervalIntegrable bound volume a b)
     (htime : ∀ x ∈ uIoc a b, ∀ τ ∈ s,
       HasDerivAt (fun u => ψ u x) (ψt τ x) τ)
@@ -139,7 +139,7 @@ theorem electromagnetic_schrodinger_weak_continuity_wholeSpace
       (fun x => electromagneticProbabilityCurrentDivergenceValue1D
         q ℏ mass (vectorPotential x) (vectorPotentialDerivative x)
         (ψ x) (ψx x) (ψxx x)) volume a b) :
-    (∫ x, test x * probabilityDensityTimeDerivativeValue (ψ x) (ψt x)) =
+    (∫ x, test x * probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x)) =
     (∫ x, deriv test x * electromagneticProbabilityCurrentValue1D
           q ℏ mass (vectorPotential x) (ψ x) (ψx x)) := by
   have hInterval := electromagnetic_schrodinger_weak_continuity_interval
@@ -164,10 +164,10 @@ theorem hasDerivAt_wholeSpaceSmearedProbabilityDensity1D_of_electromagnetic_schr
     (hDensityIntegrable : IntervalIntegrable
       (fun x => test x * probabilityDensityValue (ψ t x)) volume a b)
     (hDensityRateMeas : AEStronglyMeasurable
-      (fun x => test x * probabilityDensityTimeDerivativeValue (ψ t x) (ψt t x))
+      (fun x => test x * probabilityDensityDirectionalDerivativeValue (ψ t x) (ψt t x))
       (volume.restrict (uIoc a b)))
     (hBound : ∀ x ∈ uIoc a b, ∀ τ ∈ s,
-      ‖test x * probabilityDensityTimeDerivativeValue (ψ τ x) (ψt τ x)‖ ≤ bound x)
+      ‖test x * probabilityDensityDirectionalDerivativeValue (ψ τ x) (ψt τ x)‖ ≤ bound x)
     (hBoundIntegrable : IntervalIntegrable bound volume a b)
     (htime : ∀ x ∈ uIoc a b, ∀ τ ∈ s,
       HasDerivAt (fun u => ψ u x) (ψt τ x) τ)

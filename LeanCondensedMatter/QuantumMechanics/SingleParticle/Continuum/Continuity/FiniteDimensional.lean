@@ -60,7 +60,7 @@ theorem finiteDimensional_probability_continuity_balance_of_schrodinger
     (hschrodinger :
       Complex.I * (ℏ : ℂ) * ψt =
         -(κ : ℂ) * (∑ i, secondDerivatives i) + (potential : ℂ) * ψ) :
-    probabilityDensityTimeDerivativeValue ψ ψt +
+    probabilityDensityDirectionalDerivativeValue ψ ψt +
       probabilityCurrentDivergenceValue ℏ κ ψ secondDerivatives = 0 := by
   rw [probabilityCurrentDivergenceValue_eq_laplacian]
   exact probability_continuity_balance_of_schrodinger

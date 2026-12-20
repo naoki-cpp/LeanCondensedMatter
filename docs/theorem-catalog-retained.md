@@ -278,8 +278,9 @@ using a zero-consumer signal as grounds for changing its retention.
   containing the ambient cardinality.
 - `QuantumMechanics.SingleParticle.Continuum.minimallyCoupledSchrodingerRhsValue1D_eq_expanded` —
   Explicit physical expansion of the minimally coupled Schrödinger right-hand side.
-- `QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue_eq_coordinates` —
-  Coordinate expansion of the probability-density time derivative.
+- `QuantumMechanics.SingleParticle.Continuum.hasDerivAt_probabilityDensityValue` —
+  Chain rule for probability density along a real-parameter curve, used for both time and space;
+  its directional value is already in real coordinates in `Probability.Basic1D`.
 - `QuantumTheory.finiteDimensional_of_gibbsOp_isCompact` — bounded-Gibbs obstruction theorem:
   compactness of the invertible Gibbs exponential forces finite dimensionality, documenting why the
   bounded Gibbs API is explicitly finite-dimensional.

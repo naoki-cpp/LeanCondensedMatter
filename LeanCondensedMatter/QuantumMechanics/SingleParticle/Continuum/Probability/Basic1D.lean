@@ -41,6 +41,12 @@ theorem probabilityDensityValue_eq_norm_sq (ψ : ℂ) :
     probabilityDensityValue ψ = ‖ψ‖ ^ 2 := by
   simpa [probabilityDensityValue] using Complex.normSq_eq_norm_sq ψ
 
+/-- Real directional derivative of `|ψ|²` in the direction `dψ`, given by
+`2 Re (conj ψ * dψ)`. The direction can be a time or a space derivative;
+the chain rule for a differentiable curve is proved in `Continuity.Scalar1D`. -/
+def probabilityDensityDirectionalDerivativeValue (ψ dψ : ℂ) : ℝ :=
+  2 * (ψ.re * dψ.re + ψ.im * dψ.im)
+
 /-- The canonical real pairing underlying one-dimensional probability currents. -/
 def probabilityCurrentPairingValue (ψ χ : ℂ) : ℝ :=
   (star ψ * χ).im
