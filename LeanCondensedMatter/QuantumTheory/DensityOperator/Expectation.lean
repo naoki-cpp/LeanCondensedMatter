@@ -152,17 +152,13 @@ theorem DensityOperator.expectation_conjStarAlgEquiv_of_fixed
     (ρ : DensityOperator H) (W : H ≃ₗᵢ[ℂ] H)
     (hρ : W.conjStarAlgEquiv ρ.op = ρ.op) (A : H →L[ℂ] H) :
     ρ.expectation (W.conjStarAlgEquiv A) = ρ.expectation A := by
-  have hconj (B : H →L[ℂ] H) :
-      adjointConjugate (W : H →L[ℂ] H) B = W.conjStarAlgEquiv B := by
-    rw [adjointConjugate, star_eq_adjoint, W.adjoint_eq_symm]
-    rfl
-  rw [ρ.expectation_apply, ρ.expectation_apply]
-  calc
-    _ = ((ρ.isTraceClass.comp_right A).adjointConjugate (W : H →L[ℂ] H)).trace := by
-      apply IsTraceClass.trace_congr
-      rw [hconj, map_mul, hρ]
-    _ = _ := (ρ.isTraceClass.comp_right A).trace_adjointConjugate (W : H →L[ℂ] H)
-      (Unitary.mem_iff.mp (Unitary.linearIsometryEquiv.symm W).property).1
+  rw [← Unitary.conjStarAlgAut_symm_unitaryLinearIsometryEquiv] at hρ ⊢
+  let U := Unitary.linearIsometryEquiv.symm W
+  have hfixed : ρ.unitaryConjugate U = ρ := DensityOperator.ext hρ
+  let F := Unitary.conjStarAlgAut ℂ (H →L[ℂ] H) U
+  have h : (ρ.unitaryConjugate U).expectation (F A) = ρ.expectation (F.symm (F A)) :=
+    ρ.expectation_unitaryConjugate U (F A)
+  simpa only [hfixed, StarAlgEquiv.symm_apply_apply] using h
 
 /-- The normalized functional associated with the density operator's trace expectation. -/
 noncomputable def DensityOperator.toNormalizedFunctional
