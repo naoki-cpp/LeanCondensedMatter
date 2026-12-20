@@ -262,8 +262,14 @@ theorem fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock
   apply Finset.sum_eq_zero
   intro d _
   by_cases hp : d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π
-  · exact (hodd (d.1.1.externalComponentPartition_block_card_even B.1
-      (by rw [hp]; exact B.2))).elim
+  · have hB : B.1 ∈ (d.1.1.vertexGraph.componentPartitionAlong Sum.inl).parts := by
+      rw [hp]
+      exact B.2
+    obtain ⟨C, hC⟩ := (vacuumFreeComponentsEquivExternalBlocks d.1.1.vertexGraph d.2).surjective
+      ⟨B.1, hB⟩
+    have hleft : C.1.toLeft = B.1 := congrArg Subtype.val hC
+    rw [← hleft] at hodd
+    exact (hodd (d.1.1.externalSector_card_even C)).elim
   · simp only [hp, ↓reduceIte]
 
 open Classical in
