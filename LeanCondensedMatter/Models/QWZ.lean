@@ -1,4 +1,9 @@
 import LeanCondensedMatter.Transport.Topology
+import LeanCondensedMatter.Transport.Core.ConductivityTensor
+import LeanCondensedMatter.QuantumTheory.PlanckConstant
+import LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule
+import Mathlib.Data.Fin.Rev
+import Mathlib.Tactic.FieldSimp
 import LeanCondensedMatter.Transport.Topology.TimeReversal
 import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
@@ -261,6 +266,116 @@ theorem bhz_chernIntegrals :
       simpa only [F, zero_add] using fundamentalDomain_angleCell 0 0)
   rw [h]
   constructor <;> ring
+
+section FiniteHall
+
+open QuantumTheory.Transport
+open scoped BigOperators
+
+/-- Square Brillouin-zone midpoint grid in the centered fundamental cell `[-π,π)²`.
+The first index belongs to the measured x axis, the second to y. -/
+def midpointMomentum {n : ℕ} (ij : Fin n × Fin n) : ℝ × ℝ :=
+  (MidpointRule.node (-π) π ij.1, MidpointRule.node (-π) π ij.2)
+
+/-- Every midpoint is inside the centered cell, for any nonempty grid. -/
+theorem midpointMomentum_mem_cell {n : ℕ} (ij : Fin n × Fin n) :
+    midpointMomentum ij ∈ Set.Ico (-π) π ×ˢ Set.Ico (-π) π := by
+  have hp : -π < π := by linarith [Real.pi_pos]
+  exact ⟨Set.Ioo_subset_Ico_self (MidpointRule.node_mem_Ioo hp ij.1),
+    Set.Ioo_subset_Ico_self (MidpointRule.node_mem_Ioo hp ij.2)⟩
+
+private theorem midpoint_rev {n : ℕ} (i : Fin n) :
+    MidpointRule.node (-π) π i.rev = -MidpointRule.node (-π) π i := by
+  have hn : (n : ℝ) ≠ 0 := ne_of_gt (by exact_mod_cast (Nat.zero_lt_of_lt i.isLt))
+  have hi : (i.rev.val : ℝ) = (n : ℝ) - (i.val + 1 : ℝ) := by
+    rw [Fin.val_rev, Nat.cast_sub (Nat.succ_le_of_lt i.isLt), Nat.cast_add, Nat.cast_one]
+  simp only [MidpointRule.node, hi]
+  field_simp [hn] <;> ring
+
+/-- One plaquette area in dimensionless wave-vector angles, not the normalized
+Brillouin-zone weight. The empty grid has no sampled momenta. -/
+def midpointCellArea (n : ℕ) : ℝ :=
+  (2 * π / n) ^ 2
+
+variable (P : PeriodicBlochProjector (H := EuclideanSpace ℂ (Fin 2)) reciprocalLattice)
+
+/-- Raw midpoint quadrature for the occupied xy Berry-curvature integral. -/
+def midpointCurvatureIntegral (n : ℕ) : ℝ :=
+  midpointCellArea n * ∑ ij : Fin n × Fin n, P.berryCurvature (midpointMomentum ij) (1, 0) (0, 1)
+
+/-- Finite-grid approximation to the signed Chern integral, not a discretized integer
+Chern invariant. It uses the same sign as `PeriodicBlochProjector.chernIntegral`. -/
+def midpointChernSum (n : ℕ) : ℝ :=
+  -midpointCurvatureIntegral P n / (2 * π)
+
+/-- Fixed-grid clean Berry contribution to the charge Hall benchmark, with measure
+`d²k/(2π)²` and the x–y response ordered measured first. This is the midpoint
+quadrature of the occupied formula in [Qi–Wu–Zhang, Eqs. (4), (6)](https://arxiv.org/pdf/cond-mat/0505308#page=2),
+not a many-body Kubo or limiting theorem. -/
+def midpointHallValue (e hbar : ℝ) (n : ℕ) : ℝ :=
+  -(e ^ 2 / hbar) * (midpointCurvatureIntegral P n / (2 * π) ^ 2)
+
+/-- Embed only the antisymmetric Hall contribution into the common conductivity tensor.
+The zero diagonal of this tensor says nothing about the longitudinal Kubo response. -/
+def midpointHallTensor (e hbar : ℝ) (n : ℕ) : ConductivityTensor (Fin 2) where
+  component i j := if i = j then 0 else
+    if i = 0 then (midpointHallValue P e hbar n : ℂ) else -(midpointHallValue P e hbar n : ℂ)
+
+/-- The common x–y Hall projection recovers the grid result in units of `e²/h`. -/
+theorem midpointHallTensor_hallComponent (e hbar : ℝ) (n : ℕ) (hhbar : 0 < hbar) :
+    (midpointHallTensor P e hbar n).hallComponent 0 1 =
+      ((e ^ 2 / planckConstantFromReduced hbar * midpointChernSum P n : ℝ) : ℂ) := by
+  have h : midpointHallValue P e hbar n = e ^ 2 / planckConstantFromReduced hbar * midpointChernSum P n := by
+    unfold midpointHallValue planckConstantFromReduced midpointChernSum
+    field_simp [Real.pi_ne_zero, hhbar.ne'] <;> ring
+  have hp : (midpointHallTensor P e hbar n).hallComponent 0 1 = (midpointHallValue P e hbar n : ℂ) := by
+    simp [ConductivityTensor.hallComponent, midpointHallTensor]
+    <;> ring
+  rw [hp, h]
+
+private theorem midpointCurvatureIntegral_timeReversed (n : ℕ) :
+    midpointCurvatureIntegral (P.timeReversed (EuclideanSpace.coordinateConjugation (Fin 2))) n =
+      -midpointCurvatureIntegral P n := by
+  unfold midpointCurvatureIntegral
+  simp only [PeriodicBlochProjector.berryCurvature_timeReversed, Finset.sum_neg_distrib, mul_neg]
+  congr 1
+  congr 1
+  let rev : Fin n × Fin n ≃ Fin n × Fin n := Fin.revPerm.prodCongr Fin.revPerm
+  refine Fintype.sum_equiv rev _ _ ?_
+  intro ij
+  have h : midpointMomentum (rev ij) = -midpointMomentum ij := by
+    apply Prod.ext <;> exact midpoint_rev _
+  rw [h]
+
+/-- Half-filled gapped QWZ block evaluated using the finite centered midpoint rule. -/
+def finiteCleanHall (e hbar : ℝ) (n : ℕ) : ConductivityTensor (Fin 2) :=
+  midpointHallTensor (gappedBlochSystem hgap).occupiedProjector e hbar n
+
+/-- The charge Hall projection of the two occupied BHZ blocks cancels on every common
+midpoint grid. Their ordered block difference doubles the first block's projection;
+no spin-current interpretation is assumed. -/
+theorem bhz_midpointHallComponents (e hbar : ℝ) (n : ℕ) (hhbar : 0 < hbar) :
+    let σ := (finiteCleanHall hgap e hbar n).hallComponent 0 1
+    let σ' := (midpointHallTensor (bhzBlocks hgap).2.occupiedProjector e hbar n).hallComponent 0 1
+    σ + σ' = 0 ∧ σ - σ' = 2 * σ := by
+  intro σ σ'
+  have h : σ' = -σ := by
+    dsimp only [σ, σ', finiteCleanHall]
+    rw [midpointHallTensor_hallComponent _ _ _ _ hhbar, midpointHallTensor_hallComponent _ _ _ _ hhbar]
+    change (((e ^ 2 / planckConstantFromReduced hbar) *
+      midpointChernSum ((gappedBlochSystem hgap).occupiedProjector.timeReversed
+        (EuclideanSpace.coordinateConjugation (Fin 2))) n : ℝ) : ℂ) =
+      -(((e ^ 2 / planckConstantFromReduced hbar) *
+        midpointChernSum (gappedBlochSystem hgap).occupiedProjector n : ℝ) : ℂ)
+    rw [← Complex.ofReal_neg]
+    apply Complex.ofReal_injective
+    unfold midpointChernSum
+    rw [midpointCurvatureIntegral_timeReversed]
+    ring
+  rw [h]
+  constructor <;> ring
+
+end FiniteHall
 
 end
 
