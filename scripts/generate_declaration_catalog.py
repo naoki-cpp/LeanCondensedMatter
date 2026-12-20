@@ -158,8 +158,9 @@ def explorer_detail(declaration):
     extras = {}
     if evidence:
         extras["provenance"] = evidence
-    if declaration.get("reviewFindings"):
-        extras["reviewFindings"] = declaration["reviewFindings"]
+    for field in ("reviewFindings", "retainedRationale", "singleConsumerChain"):
+        if declaration.get(field):
+            extras[field] = declaration[field]
     return {**(structure or {}), **extras} if extras else structure
 
 

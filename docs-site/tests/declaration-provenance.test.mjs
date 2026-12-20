@@ -99,3 +99,30 @@ test("semantic review identifies candidate type and evidence and navigates proje
   buttons[0].click();
   assert.deepEqual(selected, ["Owner.general"]);
 });
+
+test("semantic review shows recorded rationale, even off the re-audit queue", (context) => {
+  mockDocument(context);
+  const [, review] = declarationStatement({ kind: "theorem", statement: "True",
+    name: "Owner.retained", retainedMention: true, retainedRationale: "Independent `canonical` API." });
+  assert.match(text(review), /Recorded retention rationale\s+Independent `canonical` API/);
+  assert.doesNotMatch(text(review), /Retained API: re-audit/);
+});
+
+test("canonical consumer chains link later project declarations and bound the rendered list", (context) => {
+  mockDocument(context);
+  const calls = [];
+  const [, review] = declarationStatement({
+    kind: "theorem", statement: "True", name: "Root", reviewQueues: ["consumerChain"],
+    singleConsumerChain: ["Root", ...Array.from({ length: 13 }, (_, i) => "Consumer" + i)],
+  }, { onReviewTarget: (name) => calls.push(name) });
+  const display = text(review);
+  assert.match(display, /Compiled single-consumer chain/);
+  assert.match(display, /only recorded compiled consumer/);
+  assert.match(display, /\+ 2 more in the catalog/);
+  assert.doesNotMatch(display, /Consumer12/);
+  const descend = (node) => [node, ...node.children.flatMap(descend)];
+  const buttons = descend(review).filter((node) => node.tag === "button");
+  assert.equal(buttons.length, 11);
+  buttons[0].click();
+  assert.deepEqual(calls, ["Consumer0"]);
+});

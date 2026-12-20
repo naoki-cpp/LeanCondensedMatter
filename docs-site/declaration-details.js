@@ -207,6 +207,7 @@ const REVIEW_QUEUES = new Map([
   ["crossModuleWrapper", "Unresolved cross-module wrapper"],
   ["retainedReaudit", "Retained API: re-audit"],
   ["replacement", "Unresolved proof-replacement finding"],
+  ["consumerChain", "Starts a compiled single-consumer chain"],
 ]);
 const REVIEW_RELATIONS = new Map([
   ["definitional", "Definitionally equal statements"],
@@ -223,18 +224,42 @@ function declarationReview(entry, onReviewTarget) {
   const findings = Array.isArray(entry.reviewFindings) ? entry.reviewFindings.filter((finding) =>
     finding && typeof finding.name === "string" && REVIEW_RELATIONS.has(finding.relation) &&
     REVIEW_EVIDENCE.has(finding.evidence) && (finding.scope === "project" || finding.scope === "mathlib")) : [];
-  if (!queues.length && !findings.length) return null;
+  const chain = Array.isArray(entry.singleConsumerChain) &&
+    entry.singleConsumerChain.length > 2 && entry.singleConsumerChain[0] === entry.name &&
+    entry.singleConsumerChain.every((name) => typeof name === "string") ? entry.singleConsumerChain : [];
+  if (!entry.retainedMention && !queues.length && !findings.length && !chain.length) return null;
   const disclosure = element("details", "lean-source declaration-provenance");
   disclosure.append(element("summary", "", "Semantic review"));
   const content = element("div", "provenance-content");
   disclosure.append(content);
   content.append(element("p", "muted", "Advisory: not an exact duplicate check or a recommendation to delete an API."));
-  if (entry.retainedMention) content.append(element("p", "", "Retained API; still inspectable."));
+  if (entry.retainedMention) {
+    content.append(element("p", "", "Retained API; still inspectable."));
+    if (typeof entry.retainedRationale === "string" && entry.retainedRationale.trim()) {
+      content.append(element("h4", "statement-section-title", "Recorded retention rationale"));
+      content.append(element("p", "", entry.retainedRationale));
+    }
+  }
   if (entry.completedMention) content.append(element("p", "", "Recorded completed result."));
   if (queues.length) {
     const list = element("ul");
     for (const label of queues) list.append(element("li", "", label));
     content.append(list);
+  }
+  if (chain.length) {
+    content.append(element("h4", "statement-section-title", "Compiled single-consumer chain"));
+    content.append(element("p", "muted",
+      "Each step is the preceding theorem’s only recorded compiled consumer."));
+    const steps = element("ol", "hypothesis-occurrences");
+    for (const name of chain.slice(0, 12)) {
+      const step = element("li");
+      step.append(name !== entry.name && onReviewTarget
+        ? actionButton(name, () => onReviewTarget(name), "source-link")
+        : element("code", "", name));
+      steps.append(step);
+    }
+    content.append(steps);
+    if (chain.length > 12) content.append(element("p", "muted", `+ ${chain.length - 12} more in the catalog`));
   }
   if (findings.length) {
     const list = element("ul", "hypothesis-occurrences");

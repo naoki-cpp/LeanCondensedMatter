@@ -169,12 +169,12 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
         () => ({ value: null, unavailable: true })),
     ]);
     const detail = structured.value;
-    const provenance = detail?.provenance;
-    const reviewFindings = detail?.reviewFindings;
+    const details = Object.fromEntries(
+      ["provenance", "reviewFindings", "retainedRationale", "singleConsumerChain"]
+        .filter((key) => detail?.[key]).map((key) => [key, detail[key]]));
     return { statement: original,
-      structuredStatement: (provenance || reviewFindings) && detail.version === undefined ? null : detail,
-      ...(provenance ? { provenance } : {}), ...(reviewFindings ? { reviewFindings } : {}),
-      structuredUnavailable: structured.unavailable };
+      structuredStatement: Object.keys(details).length && detail.version === undefined ? null : detail,
+      ...details, structuredUnavailable: structured.unavailable };
   }
 
   return { overview, search, directory, region, hasDeferredStatement, statement, presentation };
