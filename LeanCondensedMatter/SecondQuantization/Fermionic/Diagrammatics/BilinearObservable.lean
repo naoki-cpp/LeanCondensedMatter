@@ -8,6 +8,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectat
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentSign
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable
@@ -638,6 +639,29 @@ theorem connectedBilinearObservableDysonSeries_eq_sum_connectedOver
       (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ'))
     (fun T h => (externalSubsetSeries_eq_zero_of_odd (E := 2) (fun m => ε m - μ) β g
       (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') T h).2)
+
+
+open Classical in
+/-- The normalized kernel-weighted two-bilinear response is the ordinary cumulant of
+the normalized subset moments on its two observable groups. This identifies the
+previous covariance after observable grouping, not the elementary four-field cumulant. -/
+theorem connectedBilinearObservableDysonSeries_eq_groupedSourceCumulant
+    (ε : Mode → ℝ) (β μ τ τ' : ℝ) (hβ : 0 ≤ β)
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel =
+      ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
+        PowerSeries.C (leftKernel i j * rightKernel k l) *
+          Finpartition.cumulantFromMoment
+            (fun C => externalSubsetMomentSeries (E := 2) (fun m => ε m - μ) β g
+              (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') (C.sup id))
+            observablePairPartition.parts := by
+  rw [connectedBilinearObservableDysonSeries_eq_sum_connectedOver ε β μ τ τ' hβ]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+    Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
+  apply congrArg (fun x : PowerSeries ℂ => PowerSeries.C (leftKernel i j * rightKernel k l) * x)
+  exact (groupedSourceCumulant_eq_sum_connectedOver (E := 2) (fun m => ε m - μ) β g
+    (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
+    observablePairPartition (by decide) (by decide) (by decide) (fun _ => hβ)).symm
 
 open Classical in
 /-- At every perturbative order the finite weighted connected-observable coefficient

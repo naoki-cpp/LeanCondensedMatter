@@ -47,7 +47,8 @@ namespace ExteriorAlgebra
 
 variable {R V I : Type*} [CommRing R] [AddCommGroup V] [Module R V] [LinearOrder I]
 
-private theorem sourceTerm_commute (b : Module.Basis I R V) (c : Finset I → R)
+/-- Weighted exterior source monomials commute if all odd coefficients vanish. -/
+theorem sourceTerm_commute (b : Module.Basis I R V) (c : Finset I → R)
     (hodd : ∀ T, ¬ Even T.card → c T = 0) (S T : Finset I) :
     Commute (c S • b.ExteriorAlgebra S) (c T • b.ExteriorAlgebra T) := by
   by_cases hS : Even S.card
