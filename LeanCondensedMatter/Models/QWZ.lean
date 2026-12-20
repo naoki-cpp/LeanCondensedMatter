@@ -392,8 +392,10 @@ theorem tendsto_midpointChernSum :
       (𝓝 (P.chernIntegral (Set.Ico (-π) π ×ˢ Set.Ico (-π) π))) := by
   have hpi : -π < π := by linarith [Real.pi_pos]
   have h := MidpointRule.tendsto_squareSum hpi _ (P.continuous_berryCurvature (1, 0) (0, 1))
-  simpa only [midpointChernSum, midpointCurvatureIntegral_eq_squareSum, PeriodicBlochProjector.chernIntegral]
-    using h.neg.div_const (2 * π)
+  change Tendsto (fun n : ℕ => -midpointCurvatureIntegral P n / (2 * π)) atTop
+    (𝓝 (-(∫ k in Set.Ico (-π) π ×ˢ Set.Ico (-π) π, P.berryCurvature k (1, 0) (0, 1)) / (2 * π)))
+  simp_rw [midpointCurvatureIntegral_eq_squareSum]
+  exact h.neg.div_const (2 * π)
 
 /-- Refining the momentum grid in the fixed gapped QWZ model converges to the occupied
 coordinate-ordered Chern integral in charge units of `e²/h`. This keeps the spectral
