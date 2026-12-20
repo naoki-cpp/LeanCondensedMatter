@@ -332,11 +332,11 @@ monotonicity of the mixed shuffle on each component additionally preserves their
 
 `PairingOn.IsBridgeFreeOn` is the mathematical cut predicate. Cutting a selected partner
 pair does not cut the other contractions between those vertices.
-`Common.IsOneParticleIrreducible` restricts permitted cuts to internal lines and
-excludes the zero-interaction bare line. The generic
-`PairingOn.preconnected_withoutPair_iff_marked_connected` needs even leg counts at
-unmarked vertices, not quartic interactions. The fermionic two-point 1PI sum is
-unamputated. Identifying it with a proper self-energy still requires an
+The fermionic two-point 1PI sum applies this predicate only to internal lines and
+excludes the zero-interaction bare line; these restrictions do not belong to the
+vacuum-support split. The generic `PairingOn.preconnected_withoutPair_iff_marked_connected`
+needs even leg counts at unmarked vertices, not quartic interactions. The sum retains its
+external propagators: identifying it with a proper self-energy still requires an
 amplitude-preserving 1PI decomposition, external-leg amputation, and a representation
 matching `QuantumTheory.Transport.IsSelfEnergy`.
 
