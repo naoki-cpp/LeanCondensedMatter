@@ -54,21 +54,20 @@ theorem norm_finiteLadderVertex_sub_resummedLadderVertex_le
       q ^ (n + 1) / (1 - q) * ‖bareVertex‖ := by
   let step : V → V := fun v => bareVertex + ladder v
   let K : NNReal := ⟨q, (norm_nonneg ladder).trans hq⟩
-  have hc : ContractingWith K step := by
-    refine ⟨hsmall, LipschitzWith.of_dist_le_mul ?_⟩
-    intro v w
-    simp only [step, dist_eq_norm, add_sub_add_left_eq_sub, ← map_sub]
-    exact (ladder.le_opNorm _).trans (mul_le_mul_of_nonneg_right hq (norm_nonneg _))
-  have hfixed : Function.IsFixedPt step (resummedLadderVertex ladder hinvertible bareVertex) :=
+  let dressed := resummedLadderVertex ladder hinvertible bareVertex
+  have hc : ContractingWith K step :=
+    ⟨hsmall, ((isometry_add_left bareVertex).lipschitzWith.comp ladder.lipschitzWith).weaken
+      (by simpa only [one_mul] using (NNReal.coe_le_coe.mp hq : ‖ladder‖₊ ≤ K))⟩
+  have hfixed : Function.IsFixedPt step dressed :=
     (resummedLadderVertex_fixedPoint ladder hinvertible bareVertex).symm
-  have hdist := hc.toLipschitzWith.dist_iterate_succ_le_geometric 0 (n + 1)
-  rw [Function.iterate_succ_apply' step (n + 1) 0] at hdist
-  change ‖step^[n + 1] 0 - resummedLadderVertex ladder hinvertible bareVertex‖ ≤ _
+  have hzero : dist (0 : V) dressed ≤ ‖bareVertex‖ / (1 - q) := by
+    simpa only [step, map_zero, add_zero, dist_zero_left, show (K : ℝ) = q from rfl] using
+      hc.dist_le_of_fixedPoint 0 hfixed
+  have hiter := (hc.toLipschitzWith.iterate (n + 1)).dist_le_mul 0 dressed
+  rw [show step^[n + 1] dressed = dressed from hfixed.iterate _, NNReal.coe_pow] at hiter
   rw [← dist_eq_norm]
-  refine (hc.dist_le_of_fixedPoint _ hfixed).trans ?_
-  refine (div_le_div_of_nonneg_right hdist hc.one_sub_K_pos.le).trans_eq ?_
-  simp only [step, map_zero, add_zero, dist_zero_left, show (K : ℝ) = q from rfl]
-  ring
+  exact hiter.trans
+    ((mul_le_mul_of_nonneg_left hzero (pow_nonneg K.2 _)).trans_eq (by ring))
 
 /-- Under strict norm contraction, finite ladder sums converge to the
 inverse-defined vertex. No completeness hypothesis is needed when the inverse
@@ -129,30 +128,21 @@ theorem norm_freeGreenLadder_le_uniformPotential_sq
     (ensemble.norm_freeGreenOfRegulator_le _ _ hregLeft) (norm_nonneg _) (sq_nonneg _))
     (ensemble.norm_freeGreenOfRegulator_le _ _ hregRight) (norm_nonneg _) (by positivity)
 
-/-- First rung from the raw second moment, a covariance for centered disorder.
-This contracts the Born vertex `E[V ⊗ V]`
-(Piraud et al., arXiv:1211.5872, §5.1, Eqs. (48)–(49)) with *clean* propagators;
-the full irreducible vertex of Eq. (17) is not assumed to equal it. -/
-noncomputable def firstBornTwoGreenRungOfRegulators
-    (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
-    (vertex : H →L[ℂ] H) : H →L[ℂ] H :=
-  let left := ensemble.freeGreenOfRegulator energyLeft regulatorLeft
-  let right := ensemble.freeGreenOfRegulator energyRight regulatorRight
-  left * ensemble.secondMoment (left * vertex * right) * right
-
-/-- The first rung is the exact average of a pair of first-order Dyson insertions.
-The order of all noncommuting operators is preserved. -/
+/-- The first rung is the average of a pair of first-order Dyson insertions.
+It uses the clean Green operators to contract the raw second moment (a covariance
+for centered disorder); compare Piraud et al., arXiv:1211.5872, Eqs. (48)–(49).
+The full irreducible vertex of Eq. (17) is not identified with this Born term. -/
 theorem firstBornTwoGreenRungOfRegulators_eq_average_firstDyson
     (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
     (vertex : H →L[ℂ] H) :
-    ensemble.firstBornTwoGreenRungOfRegulators
-        energyLeft regulatorLeft energyRight regulatorRight vertex =
+    let L := ensemble.freeGreenOfRegulator energyLeft regulatorLeft
+    let R := ensemble.freeGreenOfRegulator energyRight regulatorRight
+    L * ensemble.retardedAdvancedLadderCLM L R vertex * R =
       ensemble.average (fun ω =>
         ensemble.firstDysonInsertionOfRegulator energyLeft regulatorLeft ω * vertex *
           ensemble.firstDysonInsertionOfRegulator energyRight regulatorRight ω) := by
-  let L := ensemble.freeGreenOfRegulator energyLeft regulatorLeft
-  let R := ensemble.freeGreenOfRegulator energyRight regulatorRight
-  simpa only [firstBornTwoGreenRungOfRegulators, ensemble.secondMoment_eq_average,
+  intro L R
+  simpa only [retardedAdvancedLadderCLM_apply, ensemble.secondMoment_eq_average,
     firstDysonInsertionOfRegulator, average, LinearMap.finiteWeightedAverage,
     ContinuousLinearMap.coe_coe, ContinuousLinearMap.mulLeftRight_apply, mul_assoc, L, R] using
     (LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ))
@@ -174,19 +164,19 @@ theorem norm_connectedTwoGreen_sub_firstBornRung_le_cubic
     (vertex : H →L[ℂ] H)
     (potentialBound : ℝ)
     (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ potentialBound) :
+    let L₀ := ensemble.freeGreenOfRegulator energyLeft regulatorLeft
+    let R₀ := ensemble.freeGreenOfRegulator energyRight regulatorRight
     ‖ensemble.connectedTwoGreenInsertionOfRegulators
         energyLeft regulatorLeft energyRight regulatorRight vertex -
-      ensemble.firstBornTwoGreenRungOfRegulators
-        energyLeft regulatorLeft energyRight regulatorRight vertex‖ ≤
+      L₀ * ensemble.retardedAdvancedLadderCLM L₀ R₀ vertex * R₀‖ ≤
       ((|regulatorLeft|⁻¹) ^ 3 * potentialBound ^ 2) *
           ‖vertex‖ * ((|regulatorRight|⁻¹) ^ 2 * potentialBound) +
       ((|regulatorLeft|⁻¹) ^ 2 * potentialBound) * ‖vertex‖ *
           ((|regulatorRight|⁻¹) ^ 3 * potentialBound ^ 2) := by
+  intro L₀ R₀
   rw [ensemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson]
   let L := ensemble.configurationGreenOfRegulator energyLeft regulatorLeft
   let R := ensemble.configurationGreenOfRegulator energyRight regulatorRight
-  let L₀ := ensemble.freeGreenOfRegulator energyLeft regulatorLeft
-  let R₀ := ensemble.freeGreenOfRegulator energyRight regulatorRight
   let A := ensemble.firstDysonInsertionOfRegulator energyLeft regulatorLeft
   let B := ensemble.firstDysonInsertionOfRegulator energyRight regulatorRight
   have hA : ensemble.average A = 0 :=
@@ -256,8 +246,7 @@ theorem norm_connectedTwoGreen_sub_resummedFreeLadder_le
   let ladder := ensemble.retardedAdvancedLadderCLM freeLeft freeRight
   let connected := ensemble.connectedTwoGreenInsertionOfRegulators
     energyLeft regulatorLeft energyRight regulatorRight vertex
-  let firstRung := ensemble.firstBornTwoGreenRungOfRegulators
-    energyLeft regulatorLeft energyRight regulatorRight vertex
+  let firstRung := freeLeft * ladder vertex * freeRight
   let leftBound : ℝ := |regulatorLeft|⁻¹
   let rightBound : ℝ := |regulatorRight|⁻¹
   let q : ℝ := potentialBound ^ 2 * leftBound * rightBound
@@ -283,8 +272,7 @@ theorem norm_connectedTwoGreen_sub_resummedFreeLadder_le
   have hdiff :
       firstRung - freeLeft * (dressed - vertex) * freeRight =
         freeLeft * (truncated - dressed) * freeRight := by
-    change freeLeft * ladder vertex * freeRight -
-      freeLeft * (dressed - vertex) * freeRight = _
+    dsimp only [firstRung]
     rw [← sub_mul, ← mul_sub, sub_sub_eq_add_sub, add_comm (ladder vertex)]
     simp only [truncated, finiteLadderVertex, Function.iterate_succ_apply',
       Function.iterate_zero_apply, map_zero, add_zero]
