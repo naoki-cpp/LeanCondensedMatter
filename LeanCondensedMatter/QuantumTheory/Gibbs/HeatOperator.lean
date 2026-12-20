@@ -38,12 +38,8 @@ theorem heatTrace_eq_eigenbasisPartitionFunction_of_basis_action
     (b : HilbertBasis ι ℂ H) (E : ι → ℝ) (β : ℝ)
     (happly : ∀ i, K (b i) = (eigenbasisBoltzmannWeight E β i : ℂ) • b i) :
     htrace.trace = (eigenbasisPartitionFunction E β : ℂ) := by
-  calc
-    htrace.trace = ∑' i, (eigenbasisBoltzmannWeight E β i : ℂ) :=
-      (htrace.hasSum_complex_diagonal_weights b
-        (fun i => (eigenbasisBoltzmannWeight E β i : ℂ)) happly).tsum_eq.symm
-    _ = (eigenbasisPartitionFunction E β : ℂ) := by
-      rw [eigenbasisPartitionFunction, Complex.ofReal_tsum]
+  rw [eigenbasisPartitionFunction, Complex.ofReal_tsum]
+  exact (htrace.hasSum_complex_diagonal_weights b _ happly).tsum_eq.symm
 
 /-- Pure-point Boltzmann heat data normalize directly to the pure-point Gibbs density
 operator at the operator level. -/
@@ -55,23 +51,17 @@ theorem inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op
     ((eigenbasisPartitionFunction E β)⁻¹ : ℂ) • K =
       (eigenbasisGibbsDensityOperator b E β hsum).op := by
   refine b.ext_continuousLinearMap fun i => ?_
-  rw [smul_apply, happly i, eigenbasisGibbsDensityOperator_apply_basis,
-    eigenbasisGibbsProbability, smul_smul]
-  apply congrArg (fun z : ℂ => z • b i)
-  push_cast
-  rfl
+  simp only [smul_apply, happly, eigenbasisGibbsDensityOperator_apply_basis,
+    eigenbasisGibbsProbability, Complex.ofReal_mul, Complex.ofReal_inv, smul_smul]
 
 /-- In an energy eigenbasis, the bounded heat operator's real trace is the partition sum. -/
 theorem gibbsPartitionFunction_eq_eigenbasisPartitionFunction [FiniteDimensional ℂ H]
     (hamiltonian : Observable H) (β : ℝ) (b : HilbertBasis ι ℂ H) (E : ι → ℝ)
     (hE : ∀ i, hamiltonian.1 (b i) = (E i : ℂ) • b i) :
     gibbsPartitionFunction hamiltonian β = eigenbasisPartitionFunction E β := by
-  have htrace := isTraceClass_of_finiteDimensional (gibbsOp hamiltonian β)
-  have h := heatTrace_eq_eigenbasisPartitionFunction_of_basis_action
-    (gibbsOp hamiltonian β) htrace b E β (fun i => by
-      simpa only [eigenbasisBoltzmannWeight] using gibbsOp_apply_eigenvector hamiltonian β (hE i))
-  rw [← htrace.coe_realTrace (gibbsOp_isPositive hamiltonian β).isSelfAdjoint] at h
-  exact Complex.ofReal_injective h
+  exact ((isTraceClass_of_finiteDimensional (gibbsOp hamiltonian β)).hasSum_diagonal_weights
+    (gibbsOp_isPositive hamiltonian β).isSelfAdjoint b (eigenbasisBoltzmannWeight E β)
+    (fun i => gibbsOp_apply_eigenvector hamiltonian β (hE i))).tsum_eq.symm
 
 /-- The bounded-Hamiltonian Gibbs state and the energy-eigenbasis construction give the same
 density operator. This identifies the states themselves, not just their diagonal expectations. -/
@@ -85,7 +75,6 @@ theorem gibbsState_eq_eigenbasisGibbsDensityOperator
   rw [gibbsState_op, gibbsPartitionFunction_eq_eigenbasisPartitionFunction hamiltonian β b E hE,
     RCLike.real_smul_eq_coe_smul (K := ℂ)]
   simpa using inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op
-    (gibbsOp hamiltonian β) b E β hsum (fun i => by
-      simpa only [eigenbasisBoltzmannWeight] using gibbsOp_apply_eigenvector hamiltonian β (hE i))
+    (gibbsOp hamiltonian β) b E β hsum (fun i => gibbsOp_apply_eigenvector hamiltonian β (hE i))
 
 end QuantumTheory
