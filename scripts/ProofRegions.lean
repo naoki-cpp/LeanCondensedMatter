@@ -1,7 +1,8 @@
 import Lean
 import Lake.CLI.Main
 import Lake.Load.Toml
-import Mathlib.Tactic
+import Aesop
+import Qq.MatchImpl
 import Mathlib.Tactic.TacticAnalysis
 import Mathlib.Tactic.Widget.LibraryRewrite
 
@@ -184,75 +185,33 @@ private def topRewriteSuggestions
     decide (rewriteScore spanLines source a false > rewriteScore spanLines source b false)
   ranked.extract 0 (Nat.min limit ranked.size)
 
-/-- Replay a concrete tactic and return the proof it assigns to the fresh replay goal. -/
-private def replayCandidateProof
-    (node : Mathlib.TacticAnalysis.TacticNode) (goal : MVarId)
-    (replacement : TSyntax `tactic) : Command.CommandElabM (Option Expr) := do
-  let termCtx ← Command.liftTermElabM read
-  let termState ← Command.liftTermElabM get
-  node.ctxI.runTactic node.tacI goal fun freshGoal => do
-    let goals ← Lean.Elab.runTactic' (ctx := termCtx) (s := termState) freshGoal replacement
-    if !goals.isEmpty then
-      return none
-    return some (← instantiateMVars (mkMVar freshGoal)).headBeta
-
 /--
-Replay a concrete tactic and check that it reproduces the goal at the end of an original
-intermediate proof region. This is deliberately restricted to one remaining goal; callers also
-require the local context to be unchanged across the original region.
--/
-private def replayCandidateTransition
-    (node : Mathlib.TacticAnalysis.TacticNode) (goal : MVarId)
-    (replacement : TSyntax `tactic) (targetType : Expr) : Command.CommandElabM Bool := do
-  let termCtx ← Command.liftTermElabM read
-  let termState ← Command.liftTermElabM get
-  node.ctxI.runTactic node.tacI goal fun freshGoal => do
-    let goals ← Lean.Elab.runTactic' (ctx := termCtx) (s := termState) freshGoal replacement
-    let [nextGoal] := goals | return false
-    nextGoal.withContext do
-      let nextType ← instantiateMVars (← nextGoal.getType)
-      return ← isDefEq nextType targetType
-
-/--
-Accept a replacement only after rerunning its concrete tactic against the original goal and
-checking that the resulting proof does not refer to the declaration currently being audited.
-The latter matters because offline InfoTree analysis runs after the whole file is elaborated, so a
-`@[simp]` theorem can otherwise appear to prove itself during replay.
+Replay before accepting a candidate. Terminal replacements must close the fresh goal without
+referencing the declaration being audited. For an intermediate region, the caller separately
+checks the unchanged original local context; replay must leave exactly one goal of the original
+end type. Both paths preserve the original command messages and score concrete replacement text.
 -/
 private def verifiedCandidate
     (node : Mathlib.TacticAnalysis.TacticNode) (goal : MVarId)
     (mode : String) (replacement : TSyntax `tactic) (score : Nat)
-    (theoremName? : Option Name := none) (moduleName? : Option Name := none) :
-    Command.CommandElabM (Option Candidate) := do
-  let savedMessages := (← get).messages
-  let proof? ← try
-    replayCandidateProof node goal replacement
-  catch _ =>
-    pure none
-  modify fun state => { state with messages := savedMessages }
-  let some proof := proof? | return none
-  if let some parentDecl := node.ctxI.parentDecl? then
-    if containsConst parentDecl proof then
-      return none
-  let replacementText ← prettyTactic replacement
-  let lengthPenalty := Nat.min 40 (replacementText.length / 10)
-  return some {
-    mode
-    replacement := replacementText
-    theoremName?
-    moduleName?
-    score := score - lengthPenalty
-  }
-
-/-- Accept a one-goal transition replacement after replay reaches the original end-goal type. -/
-private def verifiedTransitionCandidate
-    (node : Mathlib.TacticAnalysis.TacticNode) (goal : MVarId) (targetType : Expr)
-    (mode : String) (replacement : TSyntax `tactic) (score : Nat)
-    (theoremName? : Option Name := none) (moduleName? : Option Name := none) :
-    Command.CommandElabM (Option Candidate) := do
+    (theoremName? : Option Name := none) (moduleName? : Option Name := none)
+    (targetType? : Option Expr := none) : Command.CommandElabM (Option Candidate) := do
   let savedMessages := (← get).messages
   let ok ← try
-    replayCandidateTransition node goal replacement targetType
+    let termCtx ← Command.liftTermElabM read
+    let termState ← Command.liftTermElabM get
+    node.ctxI.runTactic node.tacI goal fun freshGoal => do
+      let goals ← Lean.Elab.runTactic' (ctx := termCtx) (s := termState) freshGoal replacement
+      if let some targetType := targetType? then
+        let [nextGoal] := goals | return false
+        nextGoal.withContext do
+          let nextType ← instantiateMVars (← nextGoal.getType)
+          return ← isDefEq nextType targetType
+      else
+        if !goals.isEmpty then
+          return false
+        let proof := (← instantiateMVars (mkMVar freshGoal)).headBeta
+        return !(node.ctxI.parentDecl?.any fun name => containsConst name proof)
   catch _ =>
     pure false
   modify fun state => { state with messages := savedMessages }
@@ -266,7 +225,7 @@ private def verifiedTransitionCandidate
     theoremName?
     moduleName?
     score := score - lengthPenalty
-    closesRegion := false
+    closesRegion := targetType?.isNone
   }
 
 /--
@@ -397,17 +356,10 @@ private def rewriteTransitionSearch
     let score := rewriteScore spanLines source suggestion false
     if score < floor then
       continue
-    if let some candidate ← verifiedTransitionCandidate node goal targetType "rw→" suggestion.tactic
-        score (some suggestion.theoremName) (some suggestion.moduleName) then
+    if let some candidate ← verifiedCandidate node goal "rw→" suggestion.tactic
+        score (some suggestion.theoremName) (some suggestion.moduleName) (targetType? := some targetType) then
       best := betterCandidate best candidate
   return best
-
-/-- Try a deterministic concrete tactic and retain it only when replay closes the region goal. -/
-private def concreteSearch
-    (node : Mathlib.TacticAnalysis.TacticNode) (goal : MVarId)
-    (mode : String) (replacement : TSyntax `tactic) (score : Nat) :
-    Command.CommandElabM (Option Candidate) :=
-  verifiedCandidate node goal mode replacement score
 
 private def auditSeq
     (fileMap : FileMap) (minLines : Nat)
@@ -421,10 +373,10 @@ private def auditSeq
     best := betterCandidate best candidate
   if let some candidate ← exactSearch first goal region.spanLines source then
     best := betterCandidate best candidate
-  if let some candidate ← concreteSearch first goal "simp" (← `(tactic| simp))
+  if let some candidate ← verifiedCandidate first goal "simp" (← `(tactic| simp))
       (candidateBaseScore region.spanLines + 100) then
     best := betterCandidate best candidate
-  if let some candidate ← concreteSearch first goal "aesop" (← `(tactic| aesop))
+  if let some candidate ← verifiedCandidate first goal "aesop" (← `(tactic| aesop))
       (candidateBaseScore region.spanLines + 50) then
     best := betterCandidate best candidate
   return some { region, candidate? := best }
@@ -472,7 +424,7 @@ private def collectAudits
     Command.CommandElabM (Array AuditResult) := do
   let mut results := #[]
   for tree in trees do
-    for seq in ← Mathlib.TacticAnalysis.findTacticSeqs tree do
+    for seq in Mathlib.TacticAnalysis.findTacticSeqs tree do
       if let some result ← auditSeq fileMap minLines seq then
         results := results.push result
       for start in [:seq.size] do
