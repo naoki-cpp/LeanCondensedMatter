@@ -186,12 +186,6 @@
       "externalImportCount": 5
     },
     {
-      "name": "LeanCondensedMatter.Math.Analysis.Calculus.FinsuppIntegral",
-      "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/FinsuppIntegral.lean",
-      "imports": [],
-      "externalImportCount": 2
-    },
-    {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.IntervalConcentration",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/IntervalConcentration.lean",
       "imports": [],
@@ -218,7 +212,6 @@
         "LeanCondensedMatter.Math.Analysis.Calculus.CompactSupportInterval",
         "LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral",
         "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
-        "LeanCondensedMatter.Math.Analysis.Calculus.FinsuppIntegral",
         "LeanCondensedMatter.Math.Analysis.Calculus.IntervalConcentration",
         "LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule"
       ],
@@ -1085,12 +1078,6 @@
         "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition"
       ],
       "externalImportCount": 3
-    },
-    {
-      "name": "LeanCondensedMatter.Math.Combinatorics.Permutation.SigmaPermutationSign",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Permutation/SigmaPermutationSign.lean",
-      "imports": [],
-      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Permutation.TraceLog",
@@ -3475,16 +3462,6 @@
       "externalImportCount": 10
     },
     {
-      "name": "LeanCondensedMatter.Models.Parabolic2DEG.Green",
-      "sourceFile": "LeanCondensedMatter/Models/Parabolic2DEG/Green.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.Parabolic2DEG.Model",
-        "LeanCondensedMatter.Transport.Core.FiniteResponseParameters",
-        "LeanCondensedMatter.Transport.Resolvent.Basic"
-      ],
-      "externalImportCount": 1
-    },
-    {
       "name": "LeanCondensedMatter.Models.Parabolic2DEG.Model",
       "sourceFile": "LeanCondensedMatter/Models/Parabolic2DEG/Model.lean",
       "imports": [],
@@ -3494,9 +3471,10 @@
       "name": "LeanCondensedMatter.Models.Parabolic2DEG.Response",
       "sourceFile": "LeanCondensedMatter/Models/Parabolic2DEG/Response.lean",
       "imports": [
-        "LeanCondensedMatter.Models.Parabolic2DEG.Green",
+        "LeanCondensedMatter.Models.Parabolic2DEG.Model",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
         "LeanCondensedMatter.Transport.Core.ConductivityTensor",
+        "LeanCondensedMatter.Transport.Core.FiniteResponseParameters",
         "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
         "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
         "LeanCondensedMatter.Transport.Streda.TraceKernel"
@@ -3507,7 +3485,6 @@
       "name": "LeanCondensedMatter.Models.Parabolic2DEG",
       "sourceFile": "LeanCondensedMatter/Models/Parabolic2DEG.lean",
       "imports": [
-        "LeanCondensedMatter.Models.Parabolic2DEG.Green",
         "LeanCondensedMatter.Models.Parabolic2DEG.Model",
         "LeanCondensedMatter.Models.Parabolic2DEG.Response"
       ],
@@ -4121,19 +4098,9 @@
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Adjoint",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.LaplacianSelfAdjoint1D",
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Symmetry1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Multiplication1D"
       ],
       "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Symmetry1D",
-      "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Hamiltonian/Symmetry1D.lean",
-      "imports": [
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.LaplacianSymmetry1D",
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Multiplication1D"
-      ],
-      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Multiplication1D",
@@ -5545,7 +5512,6 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
-        "LeanCondensedMatter.Math.Combinatorics.Permutation.SigmaPermutationSign",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder",
@@ -5713,7 +5679,6 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation/DysonExpansion.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.Calculus.FinsuppIntegral",
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
@@ -6725,7 +6690,6 @@
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction"
       ],
