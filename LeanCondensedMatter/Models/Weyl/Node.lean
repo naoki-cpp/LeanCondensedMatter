@@ -106,7 +106,7 @@ private theorem pauliCombination_realSingle (i : PauliAxis) (a : ℝ) :
     pauliCombination (fun j => ((Pi.single (M := fun _ => ℝ) i a j) : ℂ)) = (a : ℂ) • pauliBasis i := by
   have h : (fun j => ((Pi.single (M := fun _ => ℝ) i a j) : ℂ)) = Pi.single i (a : ℂ) := by
     funext j
-    by_cases hji : j = i <;> simp [Pi.single_apply, hji]
+    by_cases hji : j = i <;> simp [hji]
   rw [h, pauliCombination, Fintype.linearCombination_apply_single]
 
 open scoped Matrix.Norms.L2Operator in
