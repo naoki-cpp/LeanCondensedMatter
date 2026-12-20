@@ -174,11 +174,11 @@ theorem expectation_current_commutator (z : ℂ) :
   change (QuantumTheory.pure uniformVector).expectation ⁅op (J 0), op (J 1)⁆ = _
   rw [DensityOperator.expectation_pure, LieRing.of_associative_ring_bracket, ← map_mul,
     ← map_mul, ← map_sub, EuclideanSpace.inner_eq_star_dotProduct, Matrix.ofLp_toEuclideanCLM]
-  let u : Fin 3 → ℂ := fun _ => 1
-  let c : ℂ := (Real.sqrt 3 : ℂ)⁻¹
-  change ((J 0 * J 1 - J 1 * J 0) *ᵥ (c • u)) ⬝ᵥ (star c • u) = _
-  rw [Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul, smul_smul, uniformWeight]
-  simp [dotProduct, Matrix.mulVec, u, J, Fin.sum_univ_three, Matrix.mul_apply, velocity_apply,
+  have h : WithLp.ofLp uniformVector.1 = (Real.sqrt 3 : ℂ)⁻¹ • (1 : Fin 3 → ℂ) := by
+    ext i
+    simp [uniformVector]
+  rw [h, star_smul, star_one, Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul, smul_smul, uniformWeight]
+  simp [dotProduct, Matrix.mulVec, J, Fin.sum_univ_three, Matrix.mul_apply, velocity_apply,
     coord, hamiltonian]
   ring_nf
   simp
