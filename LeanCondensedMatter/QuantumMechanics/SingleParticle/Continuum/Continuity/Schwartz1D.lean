@@ -63,11 +63,8 @@ theorem schrodinger_weak_continuity_interval_of_schwartz
       (fun x => probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
         (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x)) volume a b) :
     (∫ x in a..b, test x * probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x)) =
-      (∫ x in a..b, testDerivative x * probabilityCurrentValue1D ℏ κ (ψ x)
-            (SchwartzMap.derivCLM ℂ ℂ ψ x)) -
-        weightedBoundaryCurrent1D a b test
-          (fun x => probabilityCurrentValue1D ℏ κ (ψ x)
-            (SchwartzMap.derivCLM ℂ ℂ ψ x)) := by
+      ConservationLaw.intervalWeakFlux (ContinuousLinearMap.mul ℝ ℝ) a b test testDerivative
+        (fun x => probabilityCurrentValue1D ℏ κ (ψ x) (SchwartzMap.derivCLM ℂ ℂ ψ x)) := by
   apply schrodinger_weak_continuity_interval a b ℏ κ hℏ htest
   · intro x _
     exact SchwartzMap.hasDerivAt ψ x

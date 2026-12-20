@@ -21,11 +21,6 @@ noncomputable section
 open MeasureTheory Set
 open scoped Interval
 
-/-- Weighted probability-current contribution at the two endpoints of an interval. -/
-def weightedBoundaryCurrent1D
-    (a b : ℝ) (test current : ℝ → ℝ) : ℝ :=
-  test b * current b - test a * current a
-
 /-- The scalar-potential Schrödinger equation gives the one-dimensional interval weak balance.
 
 The wavefunction derivative hypotheses are stated for complex-valued functions of a real variable. `hcurrentIntegrable` is the remaining spatial integrability assumption needed for
@@ -47,12 +42,11 @@ theorem schrodinger_weak_continuity_interval
     (hcurrentIntegrable : IntervalIntegrable
       (fun x => probabilityCurrentDivergenceValue1D ℏ κ (ψ x) (ψxx x)) volume a b) :
     (∫ x in a..b, test x * probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x)) =
-      (∫ x in a..b, testDerivative x * probabilityCurrentValue1D ℏ κ (ψ x) (ψx x)) -
-        weightedBoundaryCurrent1D a b test
-          (fun x => probabilityCurrentValue1D ℏ κ (ψ x) (ψx x)) := by
+      ConservationLaw.intervalWeakFlux (ContinuousLinearMap.mul ℝ ℝ) a b test testDerivative
+        (fun x => probabilityCurrentValue1D ℏ κ (ψ x) (ψx x)) := by
   have hcurrent (x : ℝ) (hx : x ∈ [[a, b]]) :=
     hasDerivAt_probabilityCurrentValue1D ℏ κ (hψ x hx) (hψx x hx)
-  have hweak := ConservationLaw.weak_continuity_interval_of_pointwise
+  exact ConservationLaw.weak_continuity_interval_of_pointwise
     (ContinuousLinearMap.mul ℝ ℝ) (a := a) (b := b)
     (densityTimeDerivative := fun x => probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x))
     (fun x hx => probability_continuity_balance_of_schrodinger
@@ -60,7 +54,6 @@ theorem schrodinger_weak_continuity_interval
     htest hcurrent
     (htestIntegrable.mul_continuousOn (HasDerivAt.continuousOn hcurrent))
     (hcurrentIntegrable.continuousOn_mul (HasDerivAt.continuousOn htest))
-  simpa only [weightedBoundaryCurrent1D, ContinuousLinearMap.mul_apply'] using hweak
 
 end
 end Continuum
