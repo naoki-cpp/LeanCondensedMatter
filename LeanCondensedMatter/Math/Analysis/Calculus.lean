@@ -3,7 +3,6 @@ import LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative
 import LeanCondensedMatter.Math.Analysis.Calculus.CompactSupportInterval
 import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation
 import LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral
-import LeanCondensedMatter.Math.Analysis.Calculus.FinsuppIntegral
 import LeanCondensedMatter.Math.Analysis.Calculus.IntervalConcentration
 import LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule
 

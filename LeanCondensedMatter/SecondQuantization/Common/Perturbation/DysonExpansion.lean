@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
-import LeanCondensedMatter.Math.Analysis.Calculus.FinsuppIntegral
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 
 set_option linter.style.header false
@@ -43,16 +42,16 @@ theorem support_interactionPicture_apply_subset_reachableSupport_succ
     (fun k => (support_interactionPicture_basisState energy V τ k).subset) order n x hx
 
 /-- The canonical finite-order Dyson coefficient on an arbitrary configuration type.
-Each successor integrates the operator columns over their finite reachable supports. -/
+Each successor integrates the individual matrix coordinates on its finite reachable support. -/
 noncomputable def dysonCoeff (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     ℕ → ℝ → (AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
   | 0, _ => LinearMap.id
   | order + 1, τ =>
       Finsupp.lift (AlgebraicFock Config) ℂ Config (fun n =>
-        - Finsupp.finiteSupportIntervalIntegral (Finsupp.reachableSupport V (order + 1) n)
-          (fun σ => interactionPicture energy V σ
-            (dysonCoeff energy V order σ (basisState n))) 0 τ)
+        -(Finsupp.indicator (Finsupp.reachableSupport V (order + 1) n) fun m _ =>
+          ∫ σ in (0 : ℝ)..τ,
+            interactionPicture energy V σ (dysonCoeff energy V order σ (basisState n)) m))
 
 @[simp]
 theorem dysonCoeff_zero (energy : Config → ℝ)
@@ -63,9 +62,9 @@ private theorem dysonCoeff_succ_basisState (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (order : ℕ) (τ : ℝ) (n : Config) :
     dysonCoeff energy V (order + 1) τ (basisState n) =
-      - Finsupp.finiteSupportIntervalIntegral (Finsupp.reachableSupport V (order + 1) n)
-        (fun σ => interactionPicture energy V σ
-          (dysonCoeff energy V order σ (basisState n))) 0 τ := by
+      -(Finsupp.indicator (Finsupp.reachableSupport V (order + 1) n) fun m _ =>
+        ∫ σ in (0 : ℝ)..τ,
+          interactionPicture energy V σ (dysonCoeff energy V order σ (basisState n)) m) := by
   rw [dysonCoeff]
   simp [basisState, Finsupp.lift_apply, Finsupp.sum_single_index]
 
@@ -78,10 +77,8 @@ theorem support_dysonCoeff_basisState_subset_reachableSupport (energy : Config �
   | zero => simp [basisState, Finsupp.reachableSupport]
   | succ order =>
       rw [dysonCoeff_succ_basisState]
-      simpa using Finsupp.support_finiteSupportIntervalIntegral_subset
-        (Finsupp.reachableSupport V (order + 1) n)
-        (fun σ => interactionPicture energy V σ
-          (dysonCoeff energy V order σ (basisState n))) 0 τ
+      rw [Finsupp.support_neg]
+      apply Finsupp.support_indicator_subset
 
 /-- Matrix-coordinate form of the recursive Dyson equation on a basis input. -/
 theorem dysonCoeff_succ_basisState_apply (energy : Config → ℝ)
@@ -91,11 +88,16 @@ theorem dysonCoeff_succ_basisState_apply (energy : Config → ℝ)
       - ∫ σ in (0 : ℝ)..τ,
           interactionPicture energy V σ
             (dysonCoeff energy V order σ (basisState n)) m := by
-  rw [dysonCoeff_succ_basisState, Finsupp.neg_apply, Finsupp.finiteSupportIntervalIntegral_apply]
-  intro σ
-  exact support_interactionPicture_apply_subset_reachableSupport_succ energy V σ order n
-    (dysonCoeff energy V order σ (basisState n))
-    (support_dysonCoeff_basisState_subset_reachableSupport energy V order σ n)
+  rw [dysonCoeff_succ_basisState, Finsupp.neg_apply]
+  by_cases hm : m ∈ Finsupp.reachableSupport V (order + 1) n
+  · rw [Finsupp.indicator_of_mem hm]
+  · rw [Finsupp.indicator_of_notMem hm]
+    have hzero (σ : ℝ) :
+        interactionPicture energy V σ (dysonCoeff energy V order σ (basisState n)) m = 0 :=
+      Finsupp.notMem_support_iff.mp fun h => hm
+        (support_interactionPicture_apply_subset_reachableSupport_succ energy V σ order n _
+          (support_dysonCoeff_basisState_subset_reachableSupport energy V order σ n) h)
+    simp only [hzero, intervalIntegral.integral_zero]
 
 private theorem continuous_matrixCoeff_dysonCoeff_and_mul
     (energy : Config → ℝ) (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (order : ℕ) :
