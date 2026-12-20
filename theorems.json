@@ -8282,7 +8282,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_right_leg",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.splitEquiv_right_orderedMixedPosition"
     ],
     "dependencies": [
@@ -8291,7 +8291,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_right_leg",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.splitEquiv_right_orderedMixedPosition"
     ],
     "compiledConsumerCount": 2,
@@ -8330,7 +8330,7 @@
     "dependents": [
       "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_right_leg"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -8338,7 +8338,7 @@
     "compiledConsumers": [
       "Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv_vertex",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_right_leg"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -8424,7 +8424,7 @@
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "Combinatorics.VertexDiagram.EvenBlocks.vertexGraph_eq_ordered",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_left_leg"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -8436,7 +8436,7 @@
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "Combinatorics.VertexDiagram.EvenBlocks.vertexGraph_eq_ordered",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_left_leg"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg"
     ],
     "compiledConsumerCount": 7,
     "axioms": [
@@ -19238,14 +19238,14 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.FiniteIndex.singletonBlockSplitEquiv_inl",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_left_leg"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.FiniteIndex.singletonBlockSplitEquiv_inl",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_left_leg"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -191978,8 +191978,7 @@
       "Combinatorics.VertexDiagram.EvenBlocks.vertexGraph_eq_ordered",
       "SimpleGraph.mem_reachableSupport",
       "SimpleGraph.reachableSupport_subset",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_left_leg",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_right_leg"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -192041,7 +192040,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {r E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S) (i : Fin (2 * (r * T.card + E))),\n  Combinatorics.FiniteIndex.singletonBlockVertex ((Combinatorics.FiniteIndex.singletonBlockSplitEquiv h) (Sum.inl i)) =\n    (SecondQuantization.Common.supportVertexEquiv✝ h) (Sum.inl (Combinatorics.FiniteIndex.singletonBlockVertex i))",
+    "statement": "∀ {r E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S) (i : Fin (2 * (r * T.card + E)) ⊕ (_ : ↥(S \\ T)) × Fin (2 * r)),\n  Combinatorics.FiniteIndex.singletonBlockVertex ((Combinatorics.FiniteIndex.singletonBlockSplitEquiv h) i) =\n    (SecondQuantization.Common.supportVertexEquiv✝ h)\n      (Sum.map Combinatorics.FiniteIndex.singletonBlockVertex Sigma.fst i)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -192053,55 +192052,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_left_leg",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_leg",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
     "externalAxioms": [],
-    "docString": "Left legs retain the corresponding vertices under the splitting.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
-    ],
-    "dependencies": [
-      "Combinatorics.FiniteIndex.singletonBlock_cases",
-      "Combinatorics.subsetSumSdiffEquiv_inl_apply"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {r E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S) (i : (_ : ↥(S \\ T)) × Fin (2 * r)),\n  Combinatorics.FiniteIndex.singletonBlockVertex ((Combinatorics.FiniteIndex.singletonBlockSplitEquiv h) (Sum.inr i)) =\n    (SecondQuantization.Common.supportVertexEquiv✝ h) (Sum.inr i.fst)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition.0.SecondQuantization.Common.supportVertex_of_right_leg",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
-    "externalAxioms": [],
-    "docString": "Right legs retain their incident vertices under the dependent splitting.",
+    "docString": "Splitting the leg coordinates commutes with the incidence map on both summands.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -192109,7 +192063,9 @@
     ],
     "dependencies": [
       "Combinatorics.FiniteIndex.singletonBlockSplitEquiv_inr",
-      "Combinatorics.FiniteIndex.singletonBlockVertex_blockIndex"
+      "Combinatorics.FiniteIndex.singletonBlockVertex_blockIndex",
+      "Combinatorics.FiniteIndex.singletonBlock_cases",
+      "Combinatorics.subsetSumSdiffEquiv_inl_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
