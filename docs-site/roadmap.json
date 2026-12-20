@@ -458,11 +458,15 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Number-conserving quartic vertices, β ≥ 0: formal series for all subsets of an even external family, including physical-H evolution with grand-canonical weights at real μ"
+          "scope": "Finite modes and number-conserving vertices of fixed even width: signed subset cumulants (including the real-μ physical-H shift) and finite exterior exp/log; β ≥ 0 needed for the polynomial identities if there are at least four slots"
+        },
+        {
+          "status": "proved",
+          "scope": "Ordinary cumulants of normalized subset moments for separated even groups select signed partitions connected after grouping; kernel-weighted two-bilinear comparison"
         },
         {
           "status": "idea",
-          "scope": "Identify the finite Grassmann logarithm with signed field cumulants and derive ordinary cumulants of grouped even observables"
+          "scope": "Identify stably ordered time-local composite-operator amplitudes at each interaction order and match the selection to connectedness of the vacuum-free grouped vertex graph"
         }
       ],
       "details": {
@@ -773,11 +777,11 @@
         },
         {
           "status": "proved",
-          "scope": "Finite quasistationary decay with assumed quadrupole balance and polarization dynamics"
+          "scope": "Finite quasistationary decay with both angular times; tracking bounds and all three damping regimes for the supplied continuous-zonal two-mode ODE"
         },
         {
           "status": "idea",
-          "scope": "Relate the chart to normalized sphere measure and establish frame independence for general observables; derive crystal bands, control the closure and add multipolar and spin–orbit dynamics"
+          "scope": "Project the fixed-radius matrix kinetic equation and bound omitted angular modes before interpreting the two-mode rate microscopically; distinguish geometric measure, physical shell, crystal bands and spin–orbit extensions"
         }
       ],
       "details": {

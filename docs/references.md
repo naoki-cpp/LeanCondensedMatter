@@ -707,6 +707,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** [Eqs. (1), (7)](https://arxiv.org/pdf/cond-mat/0505308#page=2) give the two-band lattice model. Drop the scalar dispersion, set V = 1, c = −1, eₛ = m + 2 and rotate the Pauli vector by +π/2 about z.
   - **Scope and assumptions:** The gap at zero refers to the traceless Hamiltonian. Its gap criterion alone does not compute the occupied Chern number.
 
+- **Sticlet, Piéchon, Fuchs, Kalugin and Simon.** [Geometrical engineering of a two-band Chern insulator in two dimensions with arbitrary topological index](https://arxiv.org/abs/1201.6613).
+  - **Basis and significance:** [Eqs. (4), (6)](https://arxiv.org/pdf/1201.6613#page=2) compute the two-band degree from oriented regular preimages. [Eqs. (12)–(13) and Table I](https://arxiv.org/pdf/1201.6613#page=4) specialize it to the square-lattice BHZ block.
+  - **Scope and assumptions:** The Pauli vector is nonzero and the transverse-component zeros have nonzero Jacobian. Match the signed degree to the repository's occupied projector convention; it is not a fixed-grid quadrature or an independent Kubo derivation.
+
 - **Bernevig, Hughes and Zhang.** [Quantum Spin Hall Effect and Topological Phase Transition in HgTe Quantum Wells](https://arxiv.org/abs/cond-mat/0611399).
   - **Basis and significance:** [Eq. (2)](https://arxiv.org/pdf/cond-mat/0611399#page=4) pairs H(k) with the entrywise conjugate of H(−k). In [Eq. (5)](https://arxiv.org/pdf/cond-mat/0611399#page=6), A = 1, B = 1/2, M = m + 2 and C = D = 0 give the project's QWZ coefficients.
   - **Scope and assumptions:** For uncoupled blocks at the same filling, compare the sum and difference [after Eq. (6)](https://arxiv.org/pdf/cond-mat/0611399#page=8). The projector calculation concerns Chern integrals, not a derivation of the physical spin Hall response.

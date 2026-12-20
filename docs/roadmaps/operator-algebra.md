@@ -248,8 +248,19 @@ L-series API fixes natural indices and does not supply this arbitrary-family cri
 
 **Open work.**
 
-- **Functional calculus.** The heat construction does not give a general
-  calculus for bounded continuous functions without a limit at infinity.
+- **Beyond heat ([#2552](https://github.com/naoki-cpp/LeanCondensedMatter/issues/2552)).**
+  Heat itself no longer needs a new spectral calculus. For a proposed non-heat
+  observable, first specify its multiplier `f` and the spectrum on which it is
+  needed. If `r ↦ f(a + 1/r)` on the positive spectrum of the lower resolvent
+  extends continuously to its whole spectrum, use bounded continuous calculus
+  there; at a spectral accumulation point `r = 0` this requires a limit.
+  For that new multiplier, prove that the result is independent of the anchor
+  and agrees with the intended observable. Boundedness alone is not enough. For instance, a sharp energy cutoff across
+  a spectral gap is continuous on the spectrum; one that jumps on the spectrum
+  cannot be obtained by this continuous-multiplier argument. In that case a
+  separate spectral projection or bounded Borel calculus is needed. See
+  [Teschl, §3.1, Thms. 3.1 and 3.7](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=102)
+  for the projection-valued-measure route; it is not a consequence of the heat theorem.
 - **Variational principle.** At `β > 0`, specify finite energy via the quadratic
   form of `H − m I`. Prove the free-energy bound for noncommuting density
   operators and characterize equality when the Gibbs state is admissible.

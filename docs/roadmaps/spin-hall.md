@@ -162,11 +162,18 @@ The entrywise Lean identification and formal certificate remain open.
    for a Rashba spin force and reversed exchange field, including the connection
    to the electric source. A conventional current need not obey the
    [proper-current sign rule](https://arxiv.org/pdf/cond-mat/0503505#page=2).
-3. **Disorder.** Construct the ladder from a specified impurity covariance,
-   justify resummation and reproduce [short-range vertex cancellation](https://doi.org/10.1103/PhysRevB.70.041303).
-   Check that any anisotropic ladder respects the uniform spin-torque identity
-   above; forward scattering alone cannot evade stationary cancellation.
-   Compare disorder ranges separately in a [cubic Rashba model](https://arxiv.org/pdf/cond-mat/0510815#page=5).
+3. **Disorder: test the ladder against the spin equation of motion.** Specify
+   a static spin-independent covariance, justify the ladder sum and reproduce
+   the [isotropic short-range cancellation](https://doi.org/10.1103/PhysRevB.70.041303).
+   Then use an anisotropic kernel as a consistency check: if the total
+   in-plane spin is stationary, the uniform conventional current must still
+   vanish. [Inoue et al., Eq. (30)](https://arxiv.org/pdf/cond-mat/0402442#page=3)
+   uses angular averages, not a stationary counterexample. A nonzero response
+   at finite frequency is not a DC result. For a separate disorder-range
+   comparison change the Hamiltonian: in the ballistic *cubic* model,
+   [Khaetskii, Eqs. (24), (25), (30)](https://arxiv.org/pdf/cond-mat/0510815#page=5)
+   distinguishes short-range from very smooth scattering, while the linear
+   model retains cancellation.
 4. **Extrinsic response.** In a finite spin-dependent impurity model,
    distinguish an asymmetric scattering probability from a lateral shift
    per event. Compute [skew and side-jump currents](https://arxiv.org/pdf/cond-mat/0505535#page=3)
