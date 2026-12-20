@@ -1,4 +1,3 @@
-import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands
 import LeanCondensedMatter.Models.RashbaExchange.Bastin.Berry
 import LeanCondensedMatter.Models.RashbaExchange.Model
@@ -25,7 +24,6 @@ namespace QuantumTheory.Models.RashbaExchange
 noncomputable section
 
 open QuantumTheory.Transport QuantumTheory.TwoBand
-open ContinuousLinearMap
 open Filter
 
 /-- Continuous real occupation multiplies the isolated ordered-pair limit by
@@ -53,25 +51,19 @@ theorem tendsto_integral_weighted_targetCenteredBastinBandPairContribution_re_be
     simp [interbandEnergyGap, bandEnergy, h] at hgap
   let target := bandEnergy params band px py
   let source := bandEnergy params (oppositeBand band) px py
-  let block (μ ν : Fin 2) := Algebra.projectorBlockTrace
-    (finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
-    (bandProjectorOperator params band px py) (currentBoundedOperator params μ px py)
-    (bandProjectorOperator params (oppositeBand band) px py)
-    (currentBoundedOperator params ν px py)
   rw [neg_mul, neg_mul, ← mul_neg,
     ← interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
       params band px py hE]
   exact tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered_re
-    source target radius (block 0 1) (block 1 0) occupation hradiusPos hradius hoccupation
+    source target radius (currentBandBlockTrace params 0 1 (oppositeBand band) band px py)
+    (currentBandBlockTrace params 1 0 (oppositeBand band) band px py) occupation
+    hradiusPos hradius hoccupation
 
 /- The antisymmetrization is linear in the two ordered current blocks. Including its
 factor 1/2 here makes each integrated pair use the same scalar pole theorem. -/
 private def hallBlock (params : Parameters) (b : TwoBand) (px py : ℝ) : ℂ :=
-  let block (i j : Fin 2) := Algebra.projectorBlockTrace
-    (finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
-    (bandProjectorOperator params b px py) (currentBoundedOperator params i px py)
-    (bandProjectorOperator params (oppositeBand b) px py) (currentBoundedOperator params j px py)
-  (block 0 1 - block 1 0) / 2
+  (currentBandBlockTrace params 0 1 (oppositeBand b) b px py -
+    currentBandBlockTrace params 1 0 (oppositeBand b) b px py) / 2
 
 private def hallPair (params : Parameters) (b : TwoBand) (px py Γ E : ℝ) : ℂ :=
   scalarBastinBandPairContribution (bandEnergy params (oppositeBand b) px py)
@@ -82,7 +74,6 @@ private theorem hallBlock_gap (params : Parameters) (b : TwoBand) (px py : ℝ)
     (hallBlock params b px py - -hallBlock params b px py).im /
         interbandEnergyGap params b px py ^ 2 = -(params.signedCharge ^ 2 * berryCurvature params b px py) := by
   unfold hallBlock
-  dsimp only
   rw [show ∀ z : ℂ, z / 2 - -(z / 2) = z by intro z; ring]
   exact interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature params b px py hE
 
@@ -99,31 +90,19 @@ private theorem pointResponse_eq_pairIntegrals (params : Parameters) (b : TwoBan
     exact Complex.continuous_ofReal.comp_continuousOn hf
   have hi (b' : TwoBand) : IntervalIntegrable (fun E => (f E : ℂ) * hallPair params b' px py Γ E)
       MeasureTheory.volume lower upper := by
-    apply ContinuousOn.intervalIntegrable
-    apply hc.mul
-    have hg (s : SpectralSide) (e : ℝ) :
-        Continuous (fun E => scalarResolventCoefficient (spectralParameter s E Γ) e) := by
-      apply continuous_iff_continuousAt.mpr
-      intro x
-      apply continuousAt_scalarResolventCoefficient
-      · unfold spectralParameter spectralParameterOfRegulator
-        fun_prop
-      · exact continuousAt_const
-      · intro he
-        exact s.regulator_ne_zero hΓ.ne' (by simpa using congrArg Complex.im he)
-    unfold hallPair scalarBastinBandPairContribution scalarSpectralDifferenceCoefficient
-    exact (((((hg _ _).pow 2).mul ((hg _ _).sub (hg _ _))).mul continuous_const).sub
-      ((((hg _ _).pow 2).mul ((hg _ _).sub (hg _ _))).mul continuous_const)).continuousOn
+    exact (hc.mul (continuous_scalarBastinBandPairContribution_energy
+      _ _ _ _ _ hΓ.ne').continuousOn).intervalIntegrable
   rw [antisymmetricCleanBastinPointResponse_eq_integral_interband_sub { params with broadening := Γ } 0 1 px py lower upper _ hE hΓ
     hc.intervalIntegrable, ← intervalIntegral.integral_const_mul,
     ← intervalIntegral.integral_add (hi b) (hi _)]
   apply intervalIntegral.integral_congr
   intro E _
-  have hJ (i : Fin 2) : currentBoundedOperator { params with broadening := Γ } i px py =
-      currentBoundedOperator params i px py := rfl
+  have hblock (i j : Fin 2) (s t : TwoBand) :
+      currentBandBlockTrace { params with broadening := Γ } i j s t px py =
+        currentBandBlockTrace params i j s t px py := rfl
   simp only [interbandBastinTraceContribution, sum_band_eq_add_oppositeBand _ b,
     bastinBandPairContribution, hallPair, scalarBastinBandPairContribution,
-    hallBlock, oppositeBand_oppositeBand, hJ]
+    hallBlock, oppositeBand_oppositeBand, hblock]
   ring
 
 /-- On a target-centered window excluding the opposite band, the real part of the **full**
