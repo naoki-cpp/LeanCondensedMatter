@@ -137,6 +137,28 @@ theorem pauliCombination_mul_pauliCombination (u v : PauliAxis → ℂ) :
   all_goals simp only [Complex.I_sq]
   all_goals ring
 
+/-- For complex Pauli coefficients the anticommutator uses the bilinear, not Hermitian,
+dot product. The two ordered cross products cancel. -/
+theorem pauliCombination_anticommutator (u v : PauliAxis → ℂ) :
+    pauliCombination u * pauliCombination v + pauliCombination v * pauliCombination u =
+      (2 * dotProduct u v) • (1 : PauliMatrix) := by
+  have h : pauliCross u v + pauliCross v u = 0 := by
+    funext axis
+    cases axis <;> simp [pauliCross, pauliAxisComponent, cross_apply] <;> ring
+  rw [pauliCombination_mul_pauliCombination u v, pauliCombination_mul_pauliCombination v u,
+    dotProduct_comm v u, add_add_add_comm, ← add_smul, ← smul_add, ← map_add,
+    h, map_zero, smul_zero, add_zero, two_mul]
+
+/-- Anticommuting a Pauli basis matrix with a synthesis selects the matching coefficient. -/
+theorem pauliBasis_anticommutator_pauliCombination (a : PauliAxis) (u : PauliAxis → ℂ) :
+    pauliBasis a * pauliCombination u + pauliCombination u * pauliBasis a =
+      (2 * u a) • (1 : PauliMatrix) := by
+  let e (b : PauliAxis) : ℂ := if b = a then 1 else 0
+  have he : pauliCombination e = pauliBasis a := by
+    cases a <;> simp [e, pauliCombination_eq_components, pauliBasis]
+  rw [← he, pauliCombination_anticommutator]
+  cases a <;> simp [e, dotProduct_pauliAxis]
+
 /-- Product of two scalar-plus-Pauli forms. -/
 theorem pauliAffine_mul_pauliAffine (a b : ℂ) (u v : PauliAxis → ℂ) :
     (a • (1 : PauliMatrix) + pauliCombination u) *
@@ -469,12 +491,8 @@ theorem trace_oppositePauliProjectors
 theorem pauliCombination_mul_self (u : PauliAxis → ℂ) :
     pauliCombination u * pauliCombination u =
       dotProduct u u • (1 : PauliMatrix) := by
-  rw [pauliCombination_mul_pauliCombination]
-  have hcross : pauliCross u u = 0 := by
-    funext axis
-    cases axis <;> simp [pauliCross, pauliAxisComponent]
-  rw [hcross]
-  simp [pauliCombination, Fintype.linearCombination_apply]
+  apply smul_right_injective PauliMatrix (show (2 : ℂ) ≠ 0 by norm_num)
+  simpa only [two_smul, two_mul, add_smul] using pauliCombination_anticommutator u u
 
 /-- A coordinate Pauli shift `a I - (x σₓ + y σᵧ + z σ_z)` has the inverse-scaled companion as a
 right inverse whenever its quadratic denominator is nonzero. -/

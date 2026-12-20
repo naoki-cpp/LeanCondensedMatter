@@ -57,43 +57,16 @@ theorem conventionalSpinCurrentMatrix_eq
       LinearMap.restrictScalars_apply, LinearMap.smul_apply,
       InternalSpace.pauliCombination_eq_components]
     rfl
-  have hsym (v : InternalSpace.PauliAxis → ℂ) :
-      LinearMap.symmetrizedProduct (K := ℂ) (InternalSpace.pauliCombination v) S =
-        (c * dotProduct v u) • (1 : InternalSpace.PauliMatrix) := by
-    have hd : dotProduct u v = dotProduct v u := by
-      rw [InternalSpace.dotProduct_pauliAxis, InternalSpace.dotProduct_pauliAxis]
-      ring
-    have hc : InternalSpace.pauliCross v u + InternalSpace.pauliCross u v = 0 := by
-      funext a
-      cases a <;> simp [InternalSpace.pauliCross, InternalSpace.pauliAxisComponent,
-        cross_apply] <;> ring
-    have hcross :
-        Complex.I • InternalSpace.pauliCombination (InternalSpace.pauliCross v u) +
-          Complex.I • InternalSpace.pauliCombination (InternalSpace.pauliCross u v) = 0 := by
-      rw [← smul_add, ← map_add, hc, map_zero, smul_zero]
+  have hPauli (a : InternalSpace.PauliAxis) :
+      LinearMap.symmetrizedProduct (K := ℂ) (InternalSpace.pauliBasis a) S =
+        (c * u a) • (1 : InternalSpace.PauliMatrix) := by
     rw [hs, map_smul, LinearMap.symmetrizedProduct_eq,
-      InternalSpace.pauliCombination_mul_pauliCombination,
-      InternalSpace.pauliCombination_mul_pauliCombination, hd,
-      add_add_add_comm, hcross, add_zero, ← add_smul]
-    simp only [smul_smul]
+      InternalSpace.pauliBasis_anticommutator_pauliCombination, smul_smul, smul_smul]
     congr 1
     ring
-  have hX : LinearMap.symmetrizedProduct (K := ℂ) InternalSpace.pauliX S =
-      (c * (n 0 : ℂ)) • (1 : InternalSpace.PauliMatrix) := by
-    let v : InternalSpace.PauliAxis → ℂ := fun a =>
-      InternalSpace.pauliAxisComponent a 1 0 0
-    have hv : InternalSpace.pauliCombination v = InternalSpace.pauliX := by
-      simp [v, InternalSpace.pauliCombination_eq_components, InternalSpace.pauliAxisComponent]
-    rw [← hv, hsym]
-    simp [v, u, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliAxisComponent]
-  have hY : LinearMap.symmetrizedProduct (K := ℂ) InternalSpace.pauliY S =
-      (c * (n 1 : ℂ)) • (1 : InternalSpace.PauliMatrix) := by
-    let v : InternalSpace.PauliAxis → ℂ := fun a =>
-      InternalSpace.pauliAxisComponent a 0 1 0
-    have hv : InternalSpace.pauliCombination v = InternalSpace.pauliY := by
-      simp [v, InternalSpace.pauliCombination_eq_components, InternalSpace.pauliAxisComponent]
-    rw [← hv, hsym]
-    simp [v, u, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliAxisComponent]
+  have hX := hPauli .x
+  have hY := hPauli .y
+  simp only [InternalSpace.pauliBasis, u, InternalSpace.pauliAxisComponent] at hX hY
   have hOne : LinearMap.symmetrizedProduct (K := ℂ) (1 : InternalSpace.PauliMatrix) S = S := by
     rw [LinearMap.symmetrizedProduct_comm, LinearMap.symmetrizedProduct_one_right]
   change LinearMap.symmetrizedProduct (K := ℂ) (velocityOperator params direction px py) S =
