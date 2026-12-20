@@ -60,7 +60,10 @@ theorem exteriorPartitionCoeff_eq_externalSubsetMomentSeries
   rw [externalSubsetMomentSeries_eq_signedConnected ε β g labels times S hβ]
   simp
 
-noncomputable local instance : Algebra ℚ (ExteriorAlgebra (PowerSeries ℂ) V) :=
+/-- Rational coefficients for the finite exponential and logarithm act through
+the Dyson-series coefficient ring. -/
+noncomputable local instance exteriorSourceRatAlgebra :
+    Algebra ℚ (ExteriorAlgebra (PowerSeries ℂ) V) :=
   Algebra.compHom _ (algebraMap ℚ (PowerSeries ℂ))
 
 /-- Finite Grassmann source exponential: the coefficient of the vacuum-normalized
