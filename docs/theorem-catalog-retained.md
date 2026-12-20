@@ -323,11 +323,6 @@ using a zero-consumer signal as grounds for changing its retention.
   every matrix coefficient `F` contributes.
 - `SecondQuantization.Common.finiteGibbsExpectation_operatorIntervalIntegral` — The canonical finite
   Gibbs expectation commutes with coefficientwise finite operator integration.
-- `Finsupp.finiteSupportIntervalIntegral_apply` — If every vector in the family is
-  supported in `S`, the finite reconstruction agrees with the coordinatewise interval integral at
-  every index.
-- `Finsupp.support_finiteSupportIntervalIntegral_subset` — Coordinatewise
-  reconstruction cannot create support outside the supplied finite set.
 - `SecondQuantization.Common.support_interactionPicture_apply_subset_reachableSupport_succ` —
   Applying an interaction-picture insertion to a vector supported at one reachable order produces
   only configurations reachable at the next order.
