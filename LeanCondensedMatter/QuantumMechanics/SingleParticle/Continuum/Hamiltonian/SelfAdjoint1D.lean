@@ -41,6 +41,7 @@ theorem continuumRealPotentialSchrodingerHamiltonian1D_isFormalAdjoint
     (continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential).IsFormalAdjoint
       (continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential) := by
   intro ψ φ
+  change continuumH2Domain1D at ψ φ
   change
     inner ℂ
         (-(κ : ℂ) • continuumH2LaplacianPMap1D ψ +
