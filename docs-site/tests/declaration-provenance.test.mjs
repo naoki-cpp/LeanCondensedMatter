@@ -63,3 +63,16 @@ test("missing old provenance is not presented as known-empty new provenance", (c
   assert.match(text(current), /No recorded kernel axiom dependencies/);
   assert.match(text(current), /No local proposition hypotheses recorded/);
 });
+
+test("real telescope positions give anonymous typeclass binders readable labels", (context) => {
+  mockDocument(context);
+  const [, evidence] = declarationStatement({
+    kind: "theorem", statement: "True",
+    structuredStatement: { binders: [{}, { role: "instance", typeText: "FiniteDimensional ℂ H" }] },
+    provenance: { kernelAxioms: {}, hypotheses: [
+      { name: "inst._@.Module._hyg.1", index: 1, implicit: true, usedByType: true, usedByProof: null },
+    ] },
+  });
+  assert.match(text(evidence), /Typeclass assumption\s+\(binder 2, implicit\)\s+FiniteDimensional ℂ H/);
+  assert.doesNotMatch(text(evidence), /_hyg/);
+});

@@ -179,8 +179,11 @@ function declarationProvenance(entry) {
   const rows = element("ul", "hypothesis-occurrences");
   for (const hypothesis of evidence.hypotheses) {
     const row = element("li");
-    row.append(element("code", "", hypothesis.name), " (binder " + (hypothesis.index + 1) +
-      (hypothesis.implicit ? ", implicit)" : ")"));
+    const binder = entry.structuredStatement?.binders?.[hypothesis.index];
+    const instance = binder?.role === "instance";
+    row.append(element(instance ? "span" : "code", "", instance ? "Typeclass assumption" : hypothesis.name),
+      " (binder " + (hypothesis.index + 1) + (hypothesis.implicit ? ", implicit)" : ")"));
+    if (typeof binder?.typeText === "string") row.append(element("div", "hypothesis-type", binder.typeText));
     const type = hypothesis.usedByType ? "type: mentioned" : "type: not mentioned";
     const proof = hypothesis.usedByProof === null ? "stored proof: unknown (binder not exposed)" :
       hypothesis.usedByProof ? "stored proof: mentioned" : "stored proof: not mentioned";
