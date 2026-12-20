@@ -175,6 +175,12 @@ below a certified lower bound. For `b ≤ a` the first resolvent identity sends
 In particular, `LinearPMap.heatOperator_eq_of_formLowerBound` shows that the chosen lower bound does not
 change the heat operator.
 
+`LinearPMap.tendsto_heatOperator_apply_zero` proves `Kβ x → x` as
+`β ↓ 0`, for every vector. Multiplying `Kβ − I` by the lower resolvent
+controls the multiplier in norm on the original dense domain; a local uniform
+bound on `Kβ` then extends convergence to every vector (Engel and Nagel,
+Prop. I.5.3(c)). This does not assert that `Kβ → I` in operator norm.
+
 When a bounded operator `B` agrees with `H` on its domain,
 `LinearPMap.heatOperator_eq_cfc_of_boundedRealization` identifies the result
 with the bounded calculus `cfc (E ↦ exp(−β E)) B`, the definition of
@@ -224,9 +230,8 @@ L-series API fixes natural indices and does not supply this arbitrary-family cri
 
 **Open work.**
 
-- **Functional calculus.** Prove strong continuity at time zero. Anchor
-  independence and the bounded overlap do not give a general calculus
-  for bounded continuous functions without a limit at infinity.
+- **Functional calculus.** The heat construction does not give a general
+  calculus for bounded continuous functions without a limit at infinity.
 - **Variational principle.** At `β > 0`, specify finite energy via the quadratic
   form of `H − m I`. Prove the free-energy bound for noncommuting density
   operators and characterize equality when the Gibbs state is admissible.
