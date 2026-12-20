@@ -122,18 +122,6 @@ theorem imaginaryTimeEvolve_occupationConjugate_dGamma_eq_bilinearObservableInse
   simp only [imaginaryTimeEvolve, bilinearObservableInsertion, externalFieldOperator_creation,
     externalFieldOperator_annihilation, map_sum, map_smul, map_mul]
 
-/-- At zero imaginary time the bilinear kernel of a one-particle operator
-is precisely its exterior second quantization in occupation coordinates. -/
-theorem bilinearObservableInsertion_zero_eq_occupationConjugate_dGamma
-    {H : Type*} [AddCommGroup H] [Module ℂ H]
-    (b : Module.Basis Mode ℂ H) (A : H →ₗ[ℂ] H) (ε : Mode → ℝ) :
-    bilinearObservableInsertion ε 0 (fun i j => b.repr (A (b j)) i) =
-      AlgebraicFock.occupationConjugate b (AlgebraicFock.dGamma H A) := by
-  rw [AlgebraicFock.occupationConjugate_dGamma_eq_sum]
-  simp only [bilinearObservableInsertion, externalFieldOperator_creation,
-    externalFieldOperator_annihilation, imaginaryTimeEvolve_create, imaginaryTimeEvolve_annihilate,
-    Complex.ofReal_zero, zero_mul, neg_zero, Complex.exp_zero, one_smul]
-
 /-- The bounded one-body lift in the chosen occupation-Hilbert coordinates
 is the zero-time bilinear insertion with the matrix elements in that basis.
 In particular this applies to measured currents, source currents and
@@ -144,8 +132,11 @@ theorem finiteHilbertDgamma_eq_bilinearObservableInsertion_zero
     AlgebraicFock.finiteHilbertDgamma b A =
       Common.finiteHilbertOperatorAlgEquiv
         (bilinearObservableInsertion ε 0 (fun i j => b.repr (A (b j)) i)) := by
-  rw [bilinearObservableInsertion_zero_eq_occupationConjugate_dGamma]
-  rfl
+  have h := imaginaryTimeEvolve_occupationConjugate_dGamma_eq_bilinearObservableInsertion
+    b A ε 0
+  simp only [imaginaryTimeEvolve, Common.heisenbergEvolve_eq_comp, neg_zero,
+    Common.diagonalEvolution_zero, mul_one, one_mul] at h
+  exact congrArg (fun T => Common.finiteHilbertOperatorAlgEquiv T) h
 
 end
 end SecondQuantization.Fermionic

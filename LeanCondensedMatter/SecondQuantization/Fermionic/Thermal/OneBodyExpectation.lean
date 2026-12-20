@@ -4,7 +4,6 @@ import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectat
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable
 
@@ -36,30 +35,6 @@ def finiteGrandCanonicalGibbsDensityOperator (ε : Mode → ℝ) (β μ : ℝ) :
     (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
     (QuantumTheory.eigenbasisGibbsSummable_of_finite _ _)
 
-/-- The diagonal of the lifted observable's one-particle input is weighted by
-the Fermi–Dirac occupations in the energy basis. -/
-theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization
-    [LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)
-    (A : EuclideanSpace ℂ Mode →L[ℂ] EuclideanSpace ℂ Mode) :
-    (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation (finiteSecondQuantization A) =
-      ∑ i, inner ℂ (Common.finiteHilbertOrthonormalBasis i)
-        (A (Common.finiteHilbertOrthonormalBasis i)) *
-        (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) := by
-  obtain ⟨B, rfl⟩ := Common.finiteHilbertOperatorAlgEquiv.surjective A
-  rw [finiteSecondQuantization_ofAlgebraic]
-  simp only [Common.finiteHilbertOrthonormalBasis_apply, Common.inner_finiteHilbertOperator_basisState]
-  change Common.finiteGibbsExpectation
-    (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
-    (AlgebraicFock.occupationConjugate
-      (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ))
-      (AlgebraicFock.dGamma (Mode →₀ ℂ) B)) = _
-  rw [AlgebraicFock.occupationConjugate_dGamma_eq_sum]
-  have h (i j : Mode) := grandCanonicalFiniteGibbsExpectation_pair ε β μ (.creation i) (.annihilation j)
-  simp only [bareExternalFieldOperator, Common.FieldLabel.ladderOperator, Common.freeThermalPairValue] at h
-  simp only [map_sum, map_smul, Module.End.mul_eq_comp, h, smul_eq_mul, mul_ite,
-    mul_zero, Fintype.sum_ite_eq]
-  rfl
-
 /-- At zero imaginary time, a bilinear insertion has the ordinary
 occupation-weighted one-body mean in its mode coordinates. -/
 theorem finiteGibbsExpectation_bilinearObservableInsertion_zero
@@ -76,6 +51,26 @@ theorem finiteGibbsExpectation_bilinearObservableInsertion_zero
     rw [grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue]
     simp
   simp only [h, Common.freeThermalPairValue, mul_ite, mul_zero, Fintype.sum_ite_eq]
+
+/-- The diagonal of the lifted observable's one-particle input is weighted by
+the Fermi–Dirac occupations in the energy basis. -/
+theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization
+    [LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)
+    (A : EuclideanSpace ℂ Mode →L[ℂ] EuclideanSpace ℂ Mode) :
+    (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation (finiteSecondQuantization A) =
+      ∑ i, inner ℂ (Common.finiteHilbertOrthonormalBasis i)
+        (A (Common.finiteHilbertOrthonormalBasis i)) *
+        (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) := by
+  obtain ⟨B, rfl⟩ := Common.finiteHilbertOperatorAlgEquiv.surjective A
+  rw [finiteSecondQuantization_ofAlgebraic]
+  change (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation
+    (AlgebraicFock.finiteHilbertDgamma Finsupp.basisSingleOne B) = _
+  rw [finiteHilbertDgamma_eq_bilinearObservableInsertion_zero _ _ ε]
+  simp only [Common.finiteHilbertOrthonormalBasis_apply, Common.inner_finiteHilbertOperator_basisState]
+  change Common.finiteGibbsExpectation
+    (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β _ = _
+  rw [funext (Common.grandCanonicalEnergy_eq_shifted (Config := Occupation Mode) ε μ)]
+  exact finiteGibbsExpectation_bilinearObservableInsertion_zero ε β μ _
 
 end
 end SecondQuantization.Fermionic
