@@ -1219,7 +1219,7 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Scope and assumptions:** Summability at a single temperature is weaker. A Hilbert–Schmidt lower resolvent is a sufficient condition here, not an assumption of Winter's entropy bounds.
 
 - **Engel and Nagel.** [One-Parameter Semigroups for Linear Evolution Equations](https://www.math.uni-tuebingen.de/de/forschung/agfa/members/engel-nagel_one-parameter-semigroups.pdf).
-  - **Basis and significance:** Proposition I.5.3(c) extends convergence to the identity from a dense set using local uniform boundedness; Theorem I.3.7 identifies the operator-norm continuous case with a bounded generator. Sections II.1.9–II.1.10 give the Laplace-transform resolvent for Re z above the semigroup growth bound, with shifted generator A−zI.
+  - **Basis and significance:** Proposition I.5.3(c) extends convergence to the identity from a dense set using local uniform boundedness; Theorem I.3.7 identifies the operator-norm continuous case with a bounded generator. Definition II.1.2 specifies the generator by the strong right derivative at the origin on its exact domain. Sections II.1.9–II.1.10 give the Laplace-transform resolvent for Re z above the semigroup growth bound, with shifted generator A−zI.
   - **Scope and assumptions:** The convergence in Proposition I.5.3 is on each vector, not in operator norm. At the spectral boundary the Laplace integral may diverge; unbounded generators need domain and strong integration control.
 
 - **Neeb.** [Operator Algebras](https://www.math.fau.de/wp-content/uploads/2024/01/opalg.pdf).
