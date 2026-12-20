@@ -211,23 +211,29 @@ theorem sum_fixedWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation
 
 /-! ## Integrated physical coefficients -/
 
-/-- Order-n Dyson coefficient of full interaction-picture number-conserving
+/-- Order-n Dyson integrand of full interaction-picture number-conserving
 vertices inserted among a fixed family of external fermionic fields.
 
 The Gibbs state is the normalized grand-canonical finite Gibbs expectation
 with explicit μ; physical imaginary-time evolution remains at ε. The Dyson (-1)^n
 factor is distinct from the fermionic mixed-time ordering sign. -/
+noncomputable def sourceVertexDysonIntegrand {r E n : ℕ}
+    (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) : ℂ :=
+  (-1 : ℂ) ^ n *
+    ∑ q : Fin n → NumberConservingVertexLabel Mode r,
+      (∏ i : Fin n, g (q i)) *
+        Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
+          (sourceVertexProduct ε externalLabel externalTime q σ)
+
+/-- Integrate the source vertex integrand over the ordered simplex. -/
 noncomputable def sourceVertexDysonCoefficient {r E : ℕ}
     (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) : ℂ :=
   intervalIntegral.orderedSimplexIntegral n β
-    (fun σ => (-1 : ℂ) ^ n *
-      ∑ q : Fin n → NumberConservingVertexLabel Mode r,
-        (∏ i : Fin n, g (q i)) *
-          Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-            (sourceVertexProduct
-              ε externalLabel externalTime q σ))
+    (sourceVertexDysonIntegrand ε β μ g externalLabel externalTime)
 
 /-- Physical-H Dyson coefficients at explicit μ are transported to the effective
 dispersion with a scalar independent of the integration coordinates and order. -/
@@ -239,7 +245,7 @@ theorem sourceVertexDysonCoefficient_eq_shiftedDispersion {r E : ℕ}
       externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime *
         sourceVertexDysonCoefficient
           (fun k => ε k - μ) β 0 g externalLabel externalTime n := by
-  unfold sourceVertexDysonCoefficient
+  unfold sourceVertexDysonCoefficient sourceVertexDysonIntegrand
   rw [← intervalIntegral.orderedSimplexIntegral_smul]
   apply intervalIntegral.orderedSimplexIntegral_congr
   intro σ
@@ -254,15 +260,12 @@ private theorem sourceVertexDysonIntegrand_eq_sum
     (g : NumberConservingVertexLabel Mode r → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
-    (-1 : ℂ) ^ n *
-      (∑ q : Fin n → NumberConservingVertexLabel Mode r,
-        (∏ i : Fin n, g (q i)) *
-          Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β
-            (sourceVertexProduct ε externalLabel externalTime q σ)) =
+    sourceVertexDysonIntegrand ε β μ g externalLabel externalTime σ =
       externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime *
         ∑ d : FixedWickDiagram Mode r E n externalLabel,
           d.1.dysonFixedTimeAmplitude (fun k => ε k - μ) β g externalTime σ := by
   classical
+  unfold sourceVertexDysonIntegrand
   let δ : Mode → ℝ := fun k => ε k - μ
   let c := externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime
   change _ = c * ∑ d : FixedWickDiagram Mode r E n externalLabel,
@@ -298,12 +301,8 @@ theorem measurableLocallyBounded_sourceVertexDysonIntegrand
     (g : NumberConservingVertexLabel Mode r → ℂ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
-    intervalIntegral.MeasurableLocallyBounded (fun σ : Fin n → ℝ =>
-      (-1 : ℂ) ^ n *
-        ∑ q : Fin n → NumberConservingVertexLabel Mode r,
-          (∏ i : Fin n, g (q i)) *
-            Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-              (sourceVertexProduct ε externalLabel externalTime q σ)) := by
+    intervalIntegral.MeasurableLocallyBounded
+      (sourceVertexDysonIntegrand (n := n) ε β μ g externalLabel externalTime) := by
   classical
   rw [funext (sourceVertexDysonIntegrand_eq_sum ε β μ g externalLabel externalTime)]
   exact (intervalIntegral.measurableLocallyBounded_const _).mul

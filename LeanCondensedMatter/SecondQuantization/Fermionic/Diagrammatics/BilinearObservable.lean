@@ -53,22 +53,6 @@ def pairedObservableExternalLabels (i j k l : Mode) : Fin 4 → Common.FieldLabe
   fun e => if e = 0 then .creation i else if e = 1 then .annihilation j
     else if e = 2 then .creation k else .annihilation l
 
-/-- The elementary field pair of each composite event, or an unchanged full
-interaction vertex. This is the fixed-index integrand before summing the
-observable matrix elements. -/
-noncomputable def pairedObservableTimedEventOperator {n : ℕ}
-    (ε : Mode → ℝ) (τ τ' : ℝ) (i j k l : Mode)
-    (q : Fin n → Common.NumberConservingVertexLabel Mode r) (σ : Fin n → ℝ) :
-    (Fin (2 * 1) ⊕ Fin n) →
-      OccupationFock Mode →ₗ[ℂ] OccupationFock Mode
-  | .inl e =>
-      if e = 0 then
-        (externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j))
-      else
-        (externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l))
-  | .inr v => Common.interactionPicture (fermionEnergy ε)
-      (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q v)) (σ v)
-
 omit [Fintype Mode] in
 /-- At every perturbative order, the signed four-field interaction-picture
 product is the ordinary stable time-ordered product of two even bilinear
@@ -82,7 +66,9 @@ theorem sourceVertexProduct_eq_pairedObservableProduct
         (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') q σ =
       ((Combinatorics.stableEventOrder (m := 2)
           (fun e => if e = 0 then τ else τ') σ).map
-        (pairedObservableTimedEventOperator ε τ τ' i j k l q σ)).prod := by
+        (fun e => ((Common.pairedExternalEventBlock e).map
+          (vertexEventOperator (E := 2) ε (pairedObservableExternalLabels i j k l)
+            (Common.pairedExternalTimes τ τ') q σ)).prod)).prod := by
   unfold sourceVertexProduct
   rw [Common.stableEventOrder_paired]
   have hsign : sourceOrderSign (E := 2)
@@ -94,17 +80,6 @@ theorem sourceVertexProduct_eq_pairedObservableProduct
   rw [hsign, one_smul]
   rw [List.map_flatMap]
   simp only [List.flatMap_def, List.prod_flatten, List.map_map, Function.comp_def]
-  refine congrArg List.prod (List.map_congr_left ?_)
-  intro event _
-  cases event with
-  | inl e =>
-      fin_cases e <;>
-        simp [Common.pairedExternalEventBlock, pairedObservableTimedEventOperator,
-          pairedObservableExternalLabels, Common.pairedExternalTimes,
-          vertexEventOperator]
-  | inr v =>
-      simp [Common.pairedExternalEventBlock, pairedObservableTimedEventOperator,
-        vertexEventOperator]
 
 /-- The two full observable insertions and unchanged interaction-picture vertices
 in the stable composite-event ordering. -/
@@ -154,11 +129,17 @@ theorem bilinearObservableTimedEventProduct_eq_four_fields {n : ℕ}
     | inr v => rfl
   have hfixed (p : Fin 2 → Mode × Mode) :
       Sum.elim (fun e => field e (p e)) vertex =
-        pairedObservableTimedEventOperator ε τ τ' (p 0).1 (p 0).2 (p 1).1 (p 1).2 q σ := by
+        fun e => ((Common.pairedExternalEventBlock e).map
+          (vertexEventOperator (E := 2) ε
+            (pairedObservableExternalLabels (p 0).1 (p 0).2 (p 1).1 (p 1).2)
+            (Common.pairedExternalTimes τ τ') q σ)).prod := by
     funext t
     cases t with
-    | inl e => fin_cases e <;> rfl
-    | inr v => rfl
+    | inl e =>
+        fin_cases e <;>
+          simp [field, times, Common.twoPointExternalTimes, Common.pairedExternalEventBlock,
+            pairedObservableExternalLabels, Common.pairedExternalTimes, vertexEventOperator]
+    | inr v => simp [vertex, Common.pairedExternalEventBlock, vertexEventOperator]
   have h := congrArg (fun f => f vertex) (P.map_sum (fun e p => weight e p • field e p))
   rw [sum_apply, ← (finTwoArrowEquiv (Mode × Mode)).symm.sum_comp] at h
   simp only [MultilinearMap.map_smul_univ, RingHom.id_apply, smul_apply, Fin.prod_univ_two] at h
@@ -170,7 +151,7 @@ theorem bilinearObservableTimedEventProduct_eq_four_fields {n : ℕ}
 
 /-- The stable composite-observable Dyson integrand, with physical
 time evolution and chemical-potential-shifted free Gibbs weight. -/
-noncomputable def bilinearObservableDysonIntegrand
+private noncomputable def bilinearObservableDysonIntegrand
     {n : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ)
     (σ : Fin n → ℝ) : ℂ :=
@@ -182,14 +163,6 @@ noncomputable def bilinearObservableDysonIntegrand
               (Common.twoPointExternalTimes τ τ') σ).map
             (bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ)).prod)
 
-/-- The stable two-observable Dyson coefficient at finite perturbative order.
-Equal observable times use stable block order rather than symmetric time ordering. -/
-noncomputable def bilinearObservableDysonCoefficient
-    (ε : Mode → ℝ) (β μ τ τ' : ℝ)
-    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) : ℂ :=
-  intervalIntegral.orderedSimplexIntegral n β
-    (bilinearObservableDysonIntegrand ε β μ τ τ' g leftKernel rightKernel)
-
 private theorem bilinearObservableDysonIntegrand_eq_four_fields
     {n : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ)
@@ -197,15 +170,11 @@ private theorem bilinearObservableDysonIntegrand_eq_four_fields
     bilinearObservableDysonIntegrand ε β μ τ τ' g leftKernel rightKernel σ =
       ∑ p : (Mode × Mode) × (Mode × Mode),
         (leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2) *
-          ((-1 : ℂ) ^ n *
-            ∑ q : Fin n → Common.NumberConservingVertexLabel Mode r,
-              (∏ i : Fin n, g (q i)) *
-                Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-                  (sourceVertexProduct (E := 2) ε
-                    (pairedObservableExternalLabels p.1.1 p.1.2 p.2.1 p.2.2)
-                    (Common.pairedExternalTimes τ τ') q σ)) := by
+          sourceVertexDysonIntegrand (E := 2) ε β μ g
+            (pairedObservableExternalLabels p.1.1 p.1.2 p.2.1 p.2.2)
+            (Common.pairedExternalTimes τ τ') σ := by
   classical
-  unfold bilinearObservableDysonIntegrand Common.twoPointExternalTimes
+  unfold bilinearObservableDysonIntegrand sourceVertexDysonIntegrand Common.twoPointExternalTimes
   simp only [bilinearObservableTimedEventProduct_eq_four_fields, map_sum, map_smul,
     smul_eq_mul, Fintype.sum_prod_type]
   simp_rw [Finset.mul_sum]
@@ -219,7 +188,7 @@ private theorem bilinearObservableDysonIntegrand_eq_four_fields
 
 /-- The composite integrand is measurable and locally bounded, including
 time crossings, by the finite weighted four-field expansion. -/
-theorem measurableLocallyBounded_bilinearObservableDysonIntegrand
+private theorem measurableLocallyBounded_bilinearObservableDysonIntegrand
     {n : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
     intervalIntegral.MeasurableLocallyBounded
@@ -234,16 +203,16 @@ theorem measurableLocallyBounded_bilinearObservableDysonIntegrand
 
 /-- Integrating the composite-observable product gives a finite weighted sum of
 the canonical four-external-field Dyson coefficients. -/
-theorem bilinearObservableDysonCoefficient_eq_four_fields
+private theorem orderedSimplexIntegral_bilinearObservableDysonIntegrand_eq_four_fields
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) :
-    bilinearObservableDysonCoefficient ε β μ τ τ' g leftKernel rightKernel n =
+    intervalIntegral.orderedSimplexIntegral n β
+      (bilinearObservableDysonIntegrand ε β μ τ τ' g leftKernel rightKernel) =
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
         (leftKernel i j * rightKernel k l) *
           sourceVertexDysonCoefficient (E := 2) ε β μ g
             (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') n := by
   classical
-  unfold bilinearObservableDysonCoefficient
   rw [intervalIntegral.orderedSimplexIntegral_congr
     (bilinearObservableDysonIntegrand_eq_four_fields ε β μ τ τ' g leftKernel rightKernel)]
   rw [intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded
@@ -268,22 +237,6 @@ theorem externalFieldFamilyChemicalPotentialFactor_pairedObservable
   simp [externalFieldFamilyChemicalPotentialFactor, Fin.prod_univ_four,
     pairedObservableExternalLabels, Common.pairedExternalTimes,
     externalFieldChemicalPotentialFactor, ← Complex.exp_add]
-
-/-- Both bilinear insertions are number neutral, so their Dyson coefficient
-is unchanged when the chemical potential is absorbed into the dispersion. -/
-theorem bilinearObservableDysonCoefficient_eq_shiftedDispersion
-    (ε : Mode → ℝ) (β μ τ τ' : ℝ)
-    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) :
-    bilinearObservableDysonCoefficient ε β μ τ τ' g leftKernel rightKernel n =
-      bilinearObservableDysonCoefficient (fun i => ε i - μ) β 0 τ τ' g leftKernel rightKernel n := by
-  rw [bilinearObservableDysonCoefficient_eq_four_fields,
-    bilinearObservableDysonCoefficient_eq_four_fields]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
-    Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
-  have h := sourceVertexDysonCoefficient_eq_shiftedDispersion (E := 2)
-    ε β μ g (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') n
-  rw [externalFieldFamilyChemicalPotentialFactor_pairedObservable μ τ τ' i j k l, one_mul] at h
-  exact congrArg (fun z : ℂ => (leftKernel i j * rightKernel k l) * z) h
 
 /-- Vacuum normalization uses the same free-state-normalized partition series
 as the canonical expansion for an even source family. -/
@@ -518,11 +471,14 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {r : ℕ}
 is the Taylor coefficient of the actual unnormalized two-insertion thermal
 trace. The free energy includes the chemical potential, and both insertions
 are number neutral. The ordering is stable, including coincident times. -/
-theorem bilinearObservableDysonCoefficient_mul_partition_eq_trace
+theorem weightedPairedSourceDysonCoefficient_mul_partition_eq_trace
     (ε : Mode → ℝ) (β μ τ τ' : ℝ) (h0 : 0 ≤ τ') (horder : τ' ≤ τ) (hβ : τ ≤ β)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) :
     (QuantumTheory.eigenbasisPartitionFunction (fermionEnergy (fun i => ε i - μ)) β : ℂ) *
-      bilinearObservableDysonCoefficient ε β μ τ τ' g leftKernel rightKernel n =
+      (∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
+        (leftKernel i j * rightKernel k l) *
+          sourceVertexDysonCoefficient (E := 2) ε β μ g
+            (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') n) =
       Common.dysonTwoInsertionTraceCoeff (fermionEnergy (fun i => ε i - μ))
         (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
         (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma leftKernel))
@@ -535,7 +491,9 @@ theorem bilinearObservableDysonCoefficient_mul_partition_eq_trace
   let A := occupationDgamma leftKernel
   let B := occupationDgamma rightKernel
   let Z : ℂ := QuantumTheory.eigenbasisPartitionFunction energy β
-  rw [bilinearObservableDysonCoefficient_eq_shiftedDispersion ε β μ]
+  simp_rw [sourceVertexDysonCoefficient_eq_shiftedDispersion (E := 2) ε β μ,
+    externalFieldFamilyChemicalPotentialFactor_pairedObservable (Mode := Mode) μ τ τ', one_mul]
+  rw [← orderedSimplexIntegral_bilinearObservableDysonIntegrand_eq_four_fields]
   change Z * intervalIntegral.orderedSimplexIntegral n β
     (bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel) =
       Common.dysonTwoInsertionTraceCoeff energy V
@@ -598,20 +556,9 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
   change Z * sourceVertexDysonCoefficient (E := 1) ε β μ g labels (fun _ => τ) n = _
   rw [sourceVertexDysonCoefficient_eq_shiftedDispersion (E := 1) ε β μ,
     hphase, one_mul]
-  let f (σ : Fin n → ℝ) := (-1 : ℂ) ^ n *
-    ∑ q : Fin n → Common.NumberConservingVertexLabel Mode r,
-      (∏ v, g (q v)) *
-        Common.finiteGibbsExpectation energy β
-          (sourceVertexProduct (E := 1) δ labels (fun _ => τ) q σ)
-  have hf : intervalIntegral.MeasurableLocallyBounded f := by
-    simpa only [f, energy, sub_zero] using
-      (measurableLocallyBounded_sourceVertexDysonIntegrand (E := 1) (n := n)
-        δ β 0 g labels (fun _ => τ))
-  change Z * intervalIntegral.orderedSimplexIntegral n β
-    (fun σ => (-1 : ℂ) ^ n * ∑ q : Fin n → Common.NumberConservingVertexLabel Mode r,
-      (∏ v, g (q v)) * Common.finiteGibbsExpectation (fermionEnergy (fun k => δ k - 0)) β
-        (sourceVertexProduct (E := 1) δ labels (fun _ => τ) q σ)) = _
-  simp only [sub_zero]
+  let f := sourceVertexDysonIntegrand (E := 1) (n := n) δ β 0 g labels (fun _ => τ)
+  have hf : intervalIntegral.MeasurableLocallyBounded f :=
+    measurableLocallyBounded_sourceVertexDysonIntegrand (E := 1) δ β 0 g labels (fun _ => τ)
   change Z * intervalIntegral.orderedSimplexIntegral n β f =
     Common.dysonOneInsertionTraceCoeff energy V (Common.finiteContinuousOperatorAlgEquiv A)
       (β - τ) τ n
@@ -647,7 +594,8 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
       have h := congrArg (Common.finiteGibbsExpectation energy β)
         (stableEventOrder_prod_sum_eq_interaction
           δ (Common.twoPointExternalTimes τ τ) ext g σ)
-      simpa only [f, hfixed, map_sum, map_smul, smul_eq_mul, X, L, vertex, energy, V] using h
+      simpa only [f, sourceVertexDysonIntegrand, sub_zero, hfixed, map_sum, map_smul,
+        smul_eq_mul, X, L, vertex, energy, V] using h
     change Z * f σ = _
     rw [hG, Common.eigenbasisPartitionFunction_mul_finiteGibbsExpectation]
     have hcut := Common.stableEventOrder_prod_two_eq_cut τ τ le_rfl σ hσ ext vertex
@@ -745,8 +693,7 @@ theorem partitionFunctionNormalizedBilinearObservableDysonSeries_eq_traceSeries_
   ext n
   simp only [PowerSeries.coeff_C_mul, Common.constantCoeff_dysonTraceSeries,
     map_sum, sourceVertexDysonSeries, PowerSeries.coeff_mk]
-  rw [← bilinearObservableDysonCoefficient_eq_four_fields]
-  exact bilinearObservableDysonCoefficient_mul_partition_eq_trace ε β μ τ τ'
+  exact weightedPairedSourceDysonCoefficient_mul_partition_eq_trace ε β μ τ τ'
     h0 horder hβ g leftKernel rightKernel n
 
 /-- The formal series of the connected bilinear thermal correlation is
@@ -889,7 +836,7 @@ private theorem constantCoeff_weightedSourceDysonSeries
   letI : Unique (Fin 0 → Common.NumberConservingVertexLabel Mode r) := Pi.uniqueOfIsEmpty _
   rw [← PowerSeries.coeff_zero_eq_constantCoeff]
   simp only [map_sum, PowerSeries.coeff_C_mul, sourceVertexDysonSeries, PowerSeries.coeff_mk]
-  rw [← bilinearObservableDysonCoefficient_eq_four_fields, bilinearObservableDysonCoefficient,
+  rw [← orderedSimplexIntegral_bilinearObservableDysonIntegrand_eq_four_fields,
     intervalIntegral.orderedSimplexIntegral_zero]
   unfold bilinearObservableDysonIntegrand
   rw [Fintype.sum_unique]
@@ -907,7 +854,7 @@ private theorem constantCoeff_sourceVertexDysonSeries_observablePair
   letI : Unique (Fin 0 → Common.NumberConservingVertexLabel Mode r) := Pi.uniqueOfIsEmpty _
   rw [sourceVertexDysonSeries, PowerSeries.constantCoeff_mk,
     sourceVertexDysonCoefficient, intervalIntegral.orderedSimplexIntegral_zero,
-    Fintype.sum_unique]
+    sourceVertexDysonIntegrand, Fintype.sum_unique]
   simp only [pow_zero, Finset.univ_eq_empty, Finset.prod_empty, one_mul]
   have ht : (fun _ : Fin 2 => τ) = Common.twoPointExternalTimes τ τ := by
     funext e
