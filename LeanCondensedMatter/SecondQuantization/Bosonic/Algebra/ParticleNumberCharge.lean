@@ -11,7 +11,8 @@ set_option linter.style.header false
 Creation raises the homogeneous degree by one. Annihilation lowers it by one
 only on nonzero output; the vacuum is killed (Robinson, arXiv:1204.0712,
 pp. 2–3). Here the degree is the total particle number, not a mode occupation.
-A normal-ordered two-body vertex has a sharp falling-factorial bound in that degree.
+A bare normal-ordered two-body vertex has a sharp falling-factorial bound in that degree.
+It does not include a pair-counting prefactor from the interaction Hamiltonian.
 -/
 
 namespace SecondQuantization
@@ -43,10 +44,47 @@ open Common
 
 noncomputable section
 
+/-- With all four legs in mode `i`, the bare quartic vertex is diagonal with eigenvalue
+`nᵢ (nᵢ − 1)`, including zero and one particle in that mode. This is the `k = 2` case of
+König–Hucht, arXiv:2008.11139, §2.3, (2.8)–(2.9); there is no unordered-pair factor here. -/
+theorem quarticVertex_sameMode_basisState (i : Mode) (n : Occupation Mode) :
+    fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg
+        (⟨fun _ => i, fun _ => i⟩ : NumberConservingVertexLabel Mode 2) (basisState n) =
+      ((n i : ℂ) * ((n i - 1 : ℕ) : ℂ)) • basisState n := by
+  change create i (create i (annihilate i (annihilate i (basisState n)))) = _
+  by_cases hn : n i = 0
+  · simp [annihilate_basisState_of_zero hn, hn]
+  by_cases hm : removeOccupation i n i = 0
+  · rw [removeOccupation_apply_same] at hm
+    simp only [annihilate_basisState_eq i n, map_smul,
+      annihilate_basisState_of_zero (show removeOccupation i n i = 0 by simpa using hm),
+      map_zero, smul_zero, hm, Nat.cast_zero, mul_zero, zero_smul]
+  have restore (x : Occupation Mode) (hx : x i ≠ 0) :
+      create i (basisState (removeOccupation i x)) =
+        (Real.sqrt (x i : ℝ) : ℂ) • basisState x := by
+    have h : ((x i - 1 : ℕ) : ℝ) + 1 = (x i : ℝ) := by
+      exact_mod_cast Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hx)
+    rw [create_basisState_eq, createOccupation_removeOccupation_of_pos hx,
+      removeOccupation_apply_same, h]
+  have square (k : ℕ) :
+      (Real.sqrt (k : ℝ) : ℂ) * (Real.sqrt (k : ℝ) : ℂ) = (k : ℂ) := by
+    exact_mod_cast Real.mul_self_sqrt (Nat.cast_nonneg (α := ℝ) k)
+  simp only [annihilate_basisState_eq, map_smul, restore _ hm, restore _ hn,
+    smul_smul, removeOccupation_apply_same]
+  calc
+    _ = (((Real.sqrt (n i : ℝ) : ℂ) * (Real.sqrt (n i : ℝ) : ℂ)) *
+        ((Real.sqrt ((n i - 1 : ℕ) : ℝ) : ℂ) *
+          (Real.sqrt ((n i - 1 : ℕ) : ℝ) : ℂ))) • basisState n := by
+      congr 1
+      ring
+    _ = _ := by rw [square, square]
+
 /-- A normal-ordered two-body vertex has every matrix coefficient bounded by
 `N (N - 1)` on inputs of total occupation `N`. This is sharp when the four modes
-coincide and all particles occupy that mode. Compare the falling factorial
-in Lewin–Nam–Rougerie, arXiv:1410.0335, Appendix A, for repeated equal modes. -/
+coincide and all particles occupy that mode, by `quarticVertex_sameMode_basisState`.
+For comparison, Lewin–Nam–Rougerie, arXiv:1410.0335, Eq. (2.7), use the
+binomial convention `N.choose 2` for the trace of their two-body reduced density,
+not the bare ordered-pair vertex. -/
 theorem norm_matrixCoeff_quarticVertexOperator_le (q : NumberConservingVertexLabel Mode 2)
     (m n : Occupation Mode) :
     ‖Common.matrixCoeff (fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg q) m n‖ ≤

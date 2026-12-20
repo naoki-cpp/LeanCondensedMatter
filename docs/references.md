@@ -935,7 +935,7 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Scope and assumptions:** Finite one-particle dimension, not a finite Fock cutoff. The diagonal specialization requires each exp(−βεᵢ)<1; it does not prove a general transport counting formula.
 
 - **Lewin, Nam and Rougerie.** [Derivation of nonlinear Gibbs measures from many-body quantum mechanics](https://arxiv.org/abs/1410.0335).
-  - **Basis and significance:** Eq. (2.7) controls reduced densities by total-number moments. Lemma 2.1, (2.9)–(2.10), and Appendix A factor the free Gibbs state by mode; the one-mode factorial moments come from ladder matrix elements.
+  - **Basis and significance:** [Eq. (2.7)](https://arxiv.org/pdf/1410.0335#page=10) controls the trace of the reduced density by total-number moments, with the binomial convention `Tr Γ⁽ᵏ⁾ = ⟨N.choose k⟩`. In the two-body case this differs by a factor of two from the bare normal-ordered same-mode coefficient `nᵢ(nᵢ − 1)` when all particles occupy that mode. Lemma 2.1, (2.9)–(2.10), and Appendix A factor the free Gibbs state by mode.
   - **Scope and assumptions:** The free-state formula assumes positive one-particle energies and a trace-class heat operator. Finite ladder words need polynomial bounds; these do not justify summing an infinite interaction series.
 
 - **Fröhlich, Knowles, Schlein and Sohinger.** [Gibbs Measures of Nonlinear Schrödinger Equations as Limits of Many-Body Quantum States in Dimensions d ≤ 3](https://doi.org/10.1007/s00220-017-2994-7).
@@ -947,7 +947,7 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Scope and assumptions:** For nonempty bosonic mode space the cutoff complement has norm one even as it converges strongly to zero.
 
 - **König and Hucht.** [Newton series expansion of bosonic operator functions](https://arxiv.org/abs/2008.11139).
-  - **Basis and significance:** Section 3.1, Eqs. (3.1)–(3.2), expresses (a†)^r a^r as a falling factorial of number. Newton coefficients expand occupation-number functions in that basis.
+  - **Basis and significance:** [§2.3, Eqs. (2.8)–(2.9)](https://arxiv.org/pdf/2008.11139#page=4) give `(a†)^r a^r` as a falling factorial of the mode number, including zero below occupation `r`. Eq. (2.10) uses it for the Newton series. Section 3.1, Eqs. (3.1)–(3.2), instead give the Holstein–Primakoff realization and its spin commutators.
   - **Scope and assumptions:** Infinite expansions of unbounded operators need convergence and domain control.
 
 - **Granath, Sabashvili, Strand and Östlund.** [Discretized Thermal Green's Functions](https://arxiv.org/abs/1103.3516).
