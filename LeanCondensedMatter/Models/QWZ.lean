@@ -238,9 +238,9 @@ private theorem hasDerivAt_hamiltonian_line (m : ℝ) (k u : ℝ × ℝ) :
     HasDerivAt (fun t : ℝ => (blochHamiltonian m).hamiltonian (k + t • u))
       (hamiltonianDirectional k u) 0 := by
   have h₁ : HasDerivAt (fun t : ℝ => k.1 + t * u.1) u.1 0 := by
-    simpa only [one_mul] using ((hasDerivAt_id (0 : ℝ)).mul_const u.1).const_add k.1
+    simpa only [one_mul, id_eq] using ((hasDerivAt_id (0 : ℝ)).mul_const u.1).const_add k.1
   have h₂ : HasDerivAt (fun t : ℝ => k.2 + t * u.2) u.2 0 := by
-    simpa only [one_mul] using ((hasDerivAt_id (0 : ℝ)).mul_const u.2).const_add k.2
+    simpa only [one_mul, id_eq] using ((hasDerivAt_id (0 : ℝ)).mul_const u.2).const_add k.2
   have hx := h₁.sin.ofReal_comp
   have hy := h₂.sin.ofReal_comp
   have hz := ((h₁.cos.const_add m).add h₂.cos).ofReal_comp
@@ -248,7 +248,7 @@ private theorem hasDerivAt_hamiltonian_line (m : ℝ) (k u : ℝ × ℝ) :
   change HasDerivAt (fun t : ℝ => pauliOperatorCoefficients (sin (k.1 + t * u.1)) (sin (k.2 + t * u.2))
     ((m + cos (k.1 + t * u.1) + cos (k.2 + t * u.2) : ℝ) : ℂ)) (hamiltonianDirectional k u) 0
   simpa only [hamiltonianDirectional, pauliOperatorCoefficients, pauliMatrixCoefficients,
-    map_add, map_smul, zero_mul, add_zero, neg_mul] using
+    map_add, map_smul, zero_mul, add_zero, neg_mul, Pi.add_apply] using
     ((hx.smul_const ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) pauliX)).add
       (hy.smul_const ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) pauliY))).add
       (hz.smul_const ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) pauliZ))
@@ -263,15 +263,14 @@ private theorem bandProjector_derivative_has_pauli_form
   have hr : ContDiff ℝ ⊤ c := (contDiff_const (c := b.bandSign)).div
     (hs.sqrt fun q => (sqrt_pos.mp (energy_pos hgap q)).ne') (fun q => (energy_pos hgap q).ne')
   have hline : HasDerivAt (fun t : ℝ => k + t • u) u 0 := by
-    simpa only [one_smul] using ((hasDerivAt_id (0 : ℝ)).smul_const u).const_add k
-  have hc : DifferentiableAt ℝ (fun t : ℝ => c (k + t • u)) 0 :=
-    DifferentiableAt.comp 0 (hr.differentiable (by simp) _) hline.differentiableAt
-  have hc' := hc.hasDerivAt.ofReal_comp
+    simpa only [one_smul, id_eq] using ((hasDerivAt_id (0 : ℝ)).smul_const u).const_add k
+  have hc : DifferentiableAt ℝ c (k + (0 : ℝ) • u) := hr.differentiable (by simp) _
+  have hc' := (hc.hasFDerivAt.comp_hasDerivAt 0 hline).ofReal_comp
   have hb := ((hc'.fun_smul (hasDerivAt_hamiltonian_line m k u)).const_add (1 : BlochOperator)).const_smul (1 / 2 : ℂ)
   have h := ((bandProjector hgap b).smooth.differentiable (by simp) k).hasFDerivAt.comp_hasDerivAt_of_eq
-    hline (by simp)
+    0 hline (by simp)
   refine ⟨_, h.unique ?_⟩
-  simpa only [Function.comp_apply, bandProjector, c, zero_smul, add_zero, add_comm] using hb
+  simpa only [Function.comp_apply, bandProjector, c, zero_smul, add_zero] using hb
 
 /-- Terms from differentiating the scalar Pauli normalization cancel by trace cyclicity. -/
 private theorem projectorCurvatureComplex_smul_pauli_form
@@ -283,7 +282,7 @@ private theorem projectorCurvatureComplex_smul_pauli_form
     rw [← mul_assoc H X H, finiteDimensionalOperatorTrace_mul_comm (H * X) H]
   have hY : finiteDimensionalOperatorTrace (H * (Y * H)) = finiteDimensionalOperatorTrace (H * (H * Y)) := by
     rw [← mul_assoc H Y H, finiteDimensionalOperatorTrace_mul_comm (H * Y) H]
-  simp only [BerryGeometry.projectorCurvatureComplex, mul_sub, sub_mul, mul_add, add_mul,
+  simp only [BerryGeometry.projectorCurvatureComplex, mul_sub, mul_add, add_mul,
     smul_mul_assoc, mul_smul_comm, map_sub, map_add, map_smul, smul_eq_mul, one_mul,
     finiteDimensionalOperatorTrace_mul_comm X Y, finiteDimensionalOperatorTrace_mul_comm X H,
     finiteDimensionalOperatorTrace_mul_comm Y H, hX, hY]
@@ -295,7 +294,7 @@ private theorem trace_pauli_xy_commutator (sx sy cx cy z : ℂ) :
       (pauliMatrixCoefficients cx 0 (-sx) * pauliMatrixCoefficients 0 cy (-sy) -
         pauliMatrixCoefficients 0 cy (-sy) * pauliMatrixCoefficients cx 0 (-sx))) =
       -4 * (cx * sy ^ 2 + cy * sx ^ 2 + cx * cy * z) := by
-  simp [pauliMatrixCoefficients, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two, smul_eq_mul,
+  simp [pauliMatrixCoefficients, Matrix.trace, Fin.sum_univ_two, smul_eq_mul,
     pauliX, pauliY, pauliZ]
   ring_nf
   simp only [Complex.I_sq]
@@ -319,7 +318,7 @@ theorem berryCurvature_xy_eq
     ((1 / 2 : ℂ) • (1 + ((b.bandSign / √(energySq m k) : ℝ) : ℂ) • (blochHamiltonian m).hamiltonian k))
     _ _ = _
   rw [projectorCurvatureComplex_smul_pauli_form]
-  simp only [hamiltonian_eq_pauliOperator, hamiltonianDirectional, Prod.fst, Prod.snd,
+  simp only [hamiltonian_eq_pauliOperator, hamiltonianDirectional,
     mul_zero, mul_one, neg_zero, zero_add, add_zero, Complex.ofReal_zero, Complex.ofReal_neg,
     pauliOperatorCoefficients, ← map_mul, ← map_sub, finiteDimensionalOperatorTrace_toEuclideanCLM]
   rw [trace_pauli_xy_commutator]
@@ -332,7 +331,10 @@ theorem berryCurvature_xy_eq
   rw [h]
   have hE := (energy_pos hgap k).ne'
   cases b <;> simp only [TwoBand.bandSign_lower, TwoBand.bandSign_upper] <;>
-    field_simp [hE] <;> ring
+    field_simp [hE]
+  all_goals
+    rw [show ((Int.negSucc 3 : ℤ) : ℝ) = -4 by norm_num]
+    ring
 
 end PointwiseCurvature
 
