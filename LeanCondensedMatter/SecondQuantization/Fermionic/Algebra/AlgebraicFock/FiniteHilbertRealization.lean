@@ -479,13 +479,13 @@ theorem boundedOneBodyMatrixUnit_apply_singleton (x y z : Site) :
 @[simp]
 theorem star_boundedOneBodyMatrixUnit (x y : Site) :
     star (boundedOneBodyOperator (Finsupp.matrixUnit x y)) = boundedOneBodyOperator (Finsupp.matrixUnit y x) := by
-  have lift (i j : Site) : boundedOneBodyOperator (Finsupp.matrixUnit i j) =
-      finiteHilbertCreate i * finiteHilbertAnnihilate j := by
-    change Common.finiteHilbertOperatorAlgEquiv (AlgebraicFock.occupationConjugate
-      Finsupp.basisSingleOne (AlgebraicFock.dGamma _ (Finsupp.matrixUnit i j))) = _
-    rw [AlgebraicFock.occupationConjugate_dGamma_matrixUnit]
-    exact map_mul Common.finiteHilbertOperatorAlgEquiv _ _
-  rw [lift, lift, star_mul, star_finiteHilbertAnnihilate, star_finiteHilbertCreate]
+  apply AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix
+  intro i j
+  simp only [Finsupp.coe_basisSingleOne]
+  change star (Finsupp.single x (Finsupp.single j (1 : ℂ) y) i) =
+    Finsupp.single y (Finsupp.single i (1 : ℂ) x) j
+  by_cases hx : x = i <;> by_cases hy : y = j <;>
+    simp [hx, hy, eq_comm]
 
 /-- A Hermitian coefficient matrix yields a self-adjoint Fock observable for any
 assignment of its labels to modes. No injectivity of the assignment is needed. -/
