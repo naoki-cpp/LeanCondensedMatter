@@ -288,7 +288,7 @@ private theorem midpoint_rev {n : ℕ} (i : Fin n) :
     MidpointRule.node (-π) π i.rev = -MidpointRule.node (-π) π i := by
   have hn : (n : ℝ) ≠ 0 := ne_of_gt (by exact_mod_cast (Nat.zero_lt_of_lt i.isLt))
   have hi : (i.rev.val : ℝ) = (n : ℝ) - (i.val + 1 : ℝ) := by
-    rw [Fin.val_rev, Nat.cast_sub (Nat.succ_le_of_lt i.isLt), Nat.cast_add, Nat.cast_one]
+    rw [Fin.val_rev, Nat.cast_sub (Nat.succ_le_of_lt i.isLt), Nat.cast_succ]
   simp only [MidpointRule.node, hi]
   field_simp [hn] <;> ring
 
@@ -327,10 +327,9 @@ theorem midpointHallTensor_hallComponent (e hbar : ℝ) (n : ℕ) (hhbar : 0 < h
       ((e ^ 2 / planckConstantFromReduced hbar * midpointChernSum P n : ℝ) : ℂ) := by
   have h : midpointHallValue P e hbar n = e ^ 2 / planckConstantFromReduced hbar * midpointChernSum P n := by
     unfold midpointHallValue planckConstantFromReduced midpointChernSum
-    field_simp [Real.pi_ne_zero, hhbar.ne'] <;> ring
+    field_simp [Real.pi_ne_zero, hhbar.ne']
   have hp : (midpointHallTensor P e hbar n).hallComponent 0 1 = (midpointHallValue P e hbar n : ℂ) := by
     simp [ConductivityTensor.hallComponent, midpointHallTensor]
-    <;> ring
   rw [hp, h]
 
 private theorem midpointCurvatureIntegral_timeReversed (n : ℕ) :
@@ -368,7 +367,7 @@ theorem bhz_midpointHallComponents (e hbar : ℝ) (n : ℕ) (hhbar : 0 < hbar) :
       -(((e ^ 2 / planckConstantFromReduced hbar) *
         midpointChernSum (gappedBlochSystem hgap).occupiedProjector n : ℝ) : ℂ)
     rw [← Complex.ofReal_neg]
-    apply Complex.ofReal_injective
+    apply congrArg Complex.ofReal
     unfold midpointChernSum
     rw [midpointCurvatureIntegral_timeReversed]
     ring
