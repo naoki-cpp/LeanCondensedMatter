@@ -50,6 +50,7 @@ theorem inner_heisenbergEvolution_of_eigenvectors
     congr 1
     simp
     ring
+  rw [mul_comm] at hphase
   rw [← mul_assoc, hphase]
 
 /-- The backward Heisenberg Laplace transform multiplies each matrix element
