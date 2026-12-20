@@ -9,6 +9,7 @@ def validate(declarations, theorems):
     by_name = {row["name"]: row for row in declarations}
     assert declarations and len(by_name) == len(declarations), "empty catalog or duplicate names"
     assert list(by_name) == sorted(by_name), "catalog must be sorted"
+    consumers = {name: [] for name in by_name}
     kinds = {"theorem", "def", "abbrev", "opaque", "axiom", "inductive",
              "constructor", "recursor", "quotient"}
     for row in declarations:
@@ -21,15 +22,16 @@ def validate(declarations, theorems):
         if not row["generated"]:
             assert isinstance(row["sourceLine"], int) and row["sourceLine"] > 0
             assert isinstance(row["sourceColumn"], int) and row["sourceColumn"] >= 0
-        for key in ("dependencies", "typeDependencies", "valueDependencies", "dependents"):
+        for key in ("typeDependencies", "valueDependencies"):
             assert row[key] == sorted(set(row[key])), (row["name"], key)
             assert all(name in by_name for name in row[key]), (row["name"], key, "dangling edge")
-        assert set(row["dependencies"]) == set(row["typeDependencies"]) | set(row["valueDependencies"])
+        assert row["dependencies"] == sorted(set(row["typeDependencies"]) | set(row["valueDependencies"])), row["name"]
         assert row["name"] not in row["dependencies"]
         for dependency in row["dependencies"]:
-            assert row["name"] in by_name[dependency]["dependents"]
-        for consumer in row["dependents"]:
-            assert row["name"] in by_name[consumer]["dependencies"]
+            consumers[dependency].append(row["name"])
+    # Catalog source names are sorted and unique, so the transpose is too.
+    for row in declarations:
+        assert row["dependents"] == consumers[row["name"]], (row["name"], "disagrees with compiled consumers")
     for theorem in theorems:
         row = by_name[theorem["name"]]
         assert row["kind"] == "theorem" and not row["generated"]
