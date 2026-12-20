@@ -1188,6 +1188,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Theorem B (p. 644) identifies the unique self-adjoint operator of a continuous unitary group. Theorem D (p. 647) identifies its domain by strong differentiability at zero and the derivative there as `iH` for Stone's positive-exponent convention.
   - **Scope and assumptions:** Reversing the sign of time changes the derivative sign; an arbitrary differentiable path is not a unitary group. The abstract Heisenberg commutator is a different algebraic construction.
 
+- **David Tong.** [Lectures on the Quantum Hall Effect](https://arxiv.org/abs/1606.06687).
+  - **Basis and significance:** [§1.4, Eq. (1.14)](https://www.damtp.cam.ac.uk/user/tong/qhe/one.pdf#page=18) distinguishes canonical momentum `p` from mechanical momentum `π = p + eA` for charge `-e`. The project's `π_A = -iℏ∂ₓ - qA` uses an explicit charge `q`.
+  - **Scope and assumptions:** The one-dimensional pointwise implementation supplies the derivatives needed to compose `π_A` with itself; it does not assert a magnetic Hamiltonian domain, self-adjointness, or Landau quantization.
+
 - **Teschl.** [Mathematical Methods in Quantum Mechanics](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf).
   - **Basis and significance:** Section 2.2 defines D(AB)={x∈D(B):Bx∈D(A)} and adjoints by Hilbert pairing, motivating explicit domain membership for compositions.
     Eqs. (3.18) and (3.33) identify the norm and cyclic L² representative of a spectral multiplier applied to a vector.
