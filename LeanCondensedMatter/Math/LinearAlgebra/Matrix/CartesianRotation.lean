@@ -55,6 +55,17 @@ theorem cartesianRotationGenerator_commutator {R : Type*} [CommRing R] (axis : F
     fin_cases axis <;> funext i <;> fin_cases i <;> simp [cross_apply]
   rw [h]
 
+/-- The product of two cross-product matrices is a rank-one term minus a scalar matrix.
+This is the vector triple-product identity with the outer factors in the order `b aᵀ`. -/
+theorem crossProduct_matrix_mul {R : Type*} [CommRing R] (a b : Fin 3 → R) :
+    LinearMap.toMatrix' (crossProduct a) * LinearMap.toMatrix' (crossProduct b) =
+      vecMulVec b a - (b ⬝ᵥ a) • (1 : Matrix (Fin 3) (Fin 3) R) := by
+  rw [← LinearMap.toMatrix'_mul]
+  ext i j
+  simp only [LinearMap.toMatrix'_apply, mul_apply_eq_comp, cross_cross_eq_smul_sub_smul',
+    dotProduct_single_one, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Matrix.sub_apply,
+    vecMulVec_apply, Matrix.smul_apply, Matrix.one_apply, Pi.single_apply, mul_comm (a j)]
+
 /-- The cross-product action of a unit axis satisfies the cubic relation.
 This follows from the vector triple product, not matrix entry multiplication. -/
 theorem crossProduct_matrix_cube {R : Type*} [CommRing R]
@@ -62,12 +73,8 @@ theorem crossProduct_matrix_cube {R : Type*} [CommRing R]
     let G := LinearMap.toMatrix' (crossProduct a)
     G * (G * G) = -G := by
   dsimp only
-  apply Matrix.toLin'.injective
-  simp only [Matrix.toLin'_mul, Matrix.toLin'_toMatrix', map_neg]
-  apply LinearMap.ext
-  intro v
-  change crossProduct a (crossProduct a (crossProduct a v)) = -crossProduct a v
-  rw [cross_cross_eq_smul_sub_smul', dot_self_cross, ha, zero_smul, one_smul, zero_sub]
+  rw [crossProduct_matrix_mul, ha, one_smul, mul_sub, mul_one,
+    mul_vecMulVec, LinearMap.toMatrix'_mulVec, cross_self, zero_vecMulVec, zero_sub]
 
 /-- Rodrigues rotation, expressed directly as the polynomial of its infinitesimal
 generator. The axial projector is not an independent input. -/
