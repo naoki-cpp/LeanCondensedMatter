@@ -140,6 +140,21 @@ theorem norm_boundedEvolution_apply_sub_le
       (fun τ _ => (boundedEvolution_apply_hasDerivAt B τ x).hasDerivWithinAt)
       (fun τ _ => hbound τ) convex_univ (Set.mem_univ 0) (Set.mem_univ t))
 
+/-- For commuting bounded self-adjoint generators, the difference of evolutions on a
+vector is controlled by the difference of generators on that same vector.
+Compare [Engel–Nagel, II.3, Eq. (3.9)](https://www.math.uni-tuebingen.de/de/forschung/agfa/members/engel-nagel_one-parameter-semigroups.pdf#page=90)
+for positive-time contraction approximants. Unitarity gives both time directions here. -/
+theorem norm_boundedEvolution_sub_le_of_commute
+    (B C : H →L[ℂ] H) (hB : IsSelfAdjoint B) (hC : IsSelfAdjoint C)
+    (hBC : Commute B C) (t : ℝ) (x : H) :
+    ‖boundedEvolution B t x - boundedEvolution C t x‖ ≤ ‖(B - C) x‖ * |t| := by
+  have hfactor : boundedEvolution B t = boundedEvolution C t * boundedEvolution (B - C) t := by
+    rw [← boundedEvolution_add_generator_of_commute C (B - C)
+      (hBC.symm.sub_right (Commute.refl C)), add_comm C, sub_add_cancel]
+  rw [hfactor, mul_apply_eq_comp, ← (boundedEvolution C t).map_sub,
+    boundedEvolution_apply_norm C hC t]
+  exact norm_boundedEvolution_apply_sub_le _ (hB.sub hC) t x
+
 open MeasureTheory Set in
 /-- The upper-half-plane resolvent of a bounded self-adjoint operator is the Laplace integral
 of its exponential evolution in operator norm. This is the specialization of the Banach-algebra
