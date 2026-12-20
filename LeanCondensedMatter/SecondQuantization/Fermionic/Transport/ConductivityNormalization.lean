@@ -241,6 +241,8 @@ theorem finiteTimeCrystalConductivity_isPlanarIsotropic_of_rotation
       K q β ω η T).IsPlanarIsotropic := by
   let L := (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap
   let R := LinearMap.toMatrix b.toBasis b.toBasis L
+  let σ := finiteTimeGeometricConductivity volume system Subtype.val b.toBasis.coord
+    K q β ω η T
   have horth : R * R.transpose = 1 :=
     (Matrix.mem_orthogonalGroup_iff _ _).mp
       (LinearIsometryEquiv.toMatrix_mem_unitaryGroup (g : V ≃ₗᵢ[ℝ] V) b b)
@@ -255,10 +257,14 @@ theorem finiteTimeCrystalConductivity_isPlanarIsotropic_of_rotation
   apply (ConductivityTensor.properOrthogonalInvariant_iff_isPlanarIsotropic
     _ R horth hdet hsq).mp
   intro i j
-  have hR (a k : Fin 2) : R a k = b.toBasis.coord a (L (b k)) := by
+  change (∑ k, ∑ l, ((R i k : ℂ) * (R j l : ℂ)) * σ.component k l) =
+    σ.component i j
+  have hR (a k : Fin 2) :
+      R a k = b.toBasis.coord a ((g : V ≃ₗᵢ[ℝ] V) (b k)) := by
+    change R a k = b.toBasis.coord a (L (b k))
     rw [Module.Basis.coord_apply]
     exact LinearMap.toMatrix_apply b.toBasis b.toBasis L a k
-  simpa only [hR, Bool.false_eq_true, ↓reduceIte] using
+  simpa only [hR] using
     finiteTimeCrystalConductivity_pointGroup X g b volume system K q β ω η T
       hT hHamiltonian hLift i j
 
