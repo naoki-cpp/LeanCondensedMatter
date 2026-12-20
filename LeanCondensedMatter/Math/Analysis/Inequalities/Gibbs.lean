@@ -47,17 +47,21 @@ theorem gibbs_scalar_ineq_eq_iff (x y : ℝ) (hx : 0 ≤ x) (hy : 0 < y) :
   · rintro rfl
     simp [Real.negMulLog]
 
+private theorem gibbsComparison_deficit {p q Z u : ℝ} (hq : 0 < q) (hZ : 0 < Z) :
+    p * u + p * Real.log Z - p + q / Z - Real.negMulLog p =
+      (-p * Real.log (q / Z) - (Real.negMulLog p + p - q / Z)) +
+        p * (u - -Real.log q) := by
+  rw [Real.log_div hq.ne' hZ.ne']
+  ring
+
 /-- Combine `gibbs_scalar_ineq` with a bound on `-log q`. -/
 theorem negMulLog_le_of_neg_log_le {p q Z u : ℝ} (hp : 0 ≤ p) (hq : 0 < q) (hZ : 0 < Z)
     (hlog : -Real.log q ≤ u) :
     Real.negMulLog p ≤ p * u + p * Real.log Z - p + q / Z := by
-  have hqZpos : 0 < q / Z := div_pos hq hZ
-  have hgibbs := gibbs_scalar_ineq p (q / Z) hp hqZpos
-  have hlogdiv : Real.log (q / Z) = Real.log q - Real.log Z := Real.log_div hq.ne' hZ.ne'
-  have hmul : -p * Real.log q ≤ p * u := by
-    have := mul_le_mul_of_nonneg_left hlog hp
-    nlinarith [this]
-  nlinarith [hgibbs, hlogdiv, hmul]
+  apply sub_nonneg.mp
+  rw [gibbsComparison_deficit hq hZ]
+  exact add_nonneg (sub_nonneg.mpr (gibbs_scalar_ineq _ _ hp (div_pos hq hZ)))
+    (mul_nonneg hp (sub_nonneg.mpr hlog))
 
 /-- Equality in the scalar Gibbs comparison forces the normalized comparison weight and
 logarithmic bound to be attained, including when the probability is only assumed nonnegative. -/
@@ -65,55 +69,23 @@ theorem negMulLog_eq_iff_of_neg_log_le {p q Z u : ℝ}
     (hp : 0 ≤ p) (hq : 0 < q) (hZ : 0 < Z) (hlog : -Real.log q ≤ u) :
     Real.negMulLog p = p * u + p * Real.log Z - p + q / Z ↔
       p = q / Z ∧ -Real.log q = u := by
-  have hqZpos : 0 < q / Z := div_pos hq hZ
-  have hlogdiv := Real.log_div hq.ne' hZ.ne'
-  have hgibbs := gibbs_scalar_ineq p (q / Z) hp hqZpos
-  simp only [hlogdiv, mul_sub, neg_mul, sub_neg_eq_add] at hgibbs
-  have hmul := mul_le_mul_of_nonneg_left hlog hp
-  rw [mul_neg] at hmul
-  constructor
-  · intro hAC
-    have heq : -(p * Real.log q) = p * u := by
-      linarith only [hgibbs, hmul, hAC]
-    have hscalar : Real.negMulLog p + p - q / Z = -p * Real.log (q / Z) := by
-      simp only [hlogdiv, mul_sub, neg_mul, sub_neg_eq_add]
-      linarith only [hAC, heq]
-    have hpq := (gibbs_scalar_ineq_eq_iff p (q / Z) hp hqZpos).mp hscalar
-    have hppos : 0 < p := hpq.symm ▸ hqZpos
-    rw [← mul_neg] at heq
-    exact ⟨hpq, mul_left_cancel₀ hppos.ne' heq⟩
-  · rintro ⟨hpq, hlogeq⟩
-    have hscalar := (gibbs_scalar_ineq_eq_iff p (q / Z) hp hqZpos).mpr hpq
-    simp only [hlogdiv, mul_sub, neg_mul, sub_neg_eq_add] at hscalar
-    rw [← hlogeq, mul_neg]
-    linarith only [hscalar]
+  have hqZ := div_pos hq hZ
+  rw [eq_comm (a := Real.negMulLog p), ← sub_eq_zero, gibbsComparison_deficit hq hZ,
+    add_eq_zero_iff_of_nonneg (sub_nonneg.mpr (gibbs_scalar_ineq _ _ hp hqZ))
+      (mul_nonneg hp (sub_nonneg.mpr hlog)),
+    sub_eq_zero, eq_comm (a := -p * Real.log (q / Z)), gibbs_scalar_ineq_eq_iff _ _ hp hqZ]
+  refine and_congr_right fun hpq => ?_
+  rw [mul_eq_zero, or_iff_right (hpq.trans_ne hqZ.ne'), sub_eq_zero]
+  exact eq_comm
 
-/-- The Gibbs comparison series is summable whenever the normalized probability family,
-energy term, and comparison weights are summable. Its total separates into energy, normalization,
-and comparison-weight contributions. -/
-theorem summable_gibbsComparison_and_tsum_eq
+private theorem hasSum_gibbsComparison
     {ι : Type*} (p q energy : ι → ℝ) (β Z : ℝ)
-    (hp_hasSum : HasSum p 1)
-    (henergy : Summable fun i => p i * energy i)
-    (hq_summable : Summable q) :
-    Summable
-        (fun i => β * (p i * energy i) + p i * Real.log Z - p i + q i / Z) ∧
-      (∑' i, (β * (p i * energy i) + p i * Real.log Z - p i + q i / Z)) =
-        β * (∑' i, p i * energy i) + Real.log Z - 1 + ∑' i, q i / Z := by
-  have hp_summable : Summable p := hp_hasSum.summable
-  have hqZ_summable : Summable (fun i => q i / Z) :=
-    hq_summable.div_const Z
-  have hplogZ_summable : Summable (fun i => p i * Real.log Z) :=
-    hp_summable.mul_right _
-  have hB_summable : Summable
-      (fun i => β * (p i * energy i) + p i * Real.log Z - p i + q i / Z) :=
-    ((henergy.mul_left β).add hplogZ_summable).sub hp_summable |>.add hqZ_summable
-  refine ⟨hB_summable, ?_⟩
-  rw [(((henergy.mul_left β).add hplogZ_summable).sub hp_summable).tsum_add
-    hqZ_summable, ((henergy.mul_left β).add hplogZ_summable).tsum_sub hp_summable,
-    (henergy.mul_left β).tsum_add hplogZ_summable, tsum_mul_left,
-    tsum_mul_right, hp_hasSum.tsum_eq]
-  ring
+    (hp : HasSum p 1) (henergy : Summable fun i => p i * energy i) (hq : Summable q) :
+    HasSum (fun i => β * (p i * energy i) + p i * Real.log Z - p i + q i / Z)
+      (β * (∑' i, p i * energy i) + Real.log Z - 1 + ∑' i, q i / Z) := by
+  simpa only [one_mul, tsum_div_const] using
+    (((henergy.hasSum.mul_left β).add (hp.mul_right (Real.log Z))).sub hp).add
+      (hq.hasSum.div_const Z)
 
 /-- Countable Gibbs entropy bound for a normalized nonnegative family. The comparison weights need
 only have total mass at most `Z`; the logarithmic estimate supplies the energy term. -/
@@ -130,27 +102,25 @@ theorem summable_negMulLog_and_tsum_le_gibbs
     Summable (fun i => Real.negMulLog (p i)) ∧
       ∑' i, Real.negMulLog (p i) ≤
         β * (∑' i, p i * energy i) + Real.log Z := by
-  have hp_summable : Summable p := hp_hasSum.summable
-  obtain ⟨hB_summable, hBsum⟩ :=
-    summable_gibbsComparison_and_tsum_eq p q energy β Z hp_hasSum henergy hq_summable
+  have hB := hasSum_gibbsComparison p q energy β Z hp_hasSum henergy hq_summable
   have hbound (i : ι) : Real.negMulLog (p i) ≤
       β * (p i * energy i) + p i * Real.log Z - p i + q i / Z := by
     simpa only [mul_left_comm (p i) β (energy i)] using
       negMulLog_le_of_neg_log_le (hp_nonneg i) (hq_pos i) hZ (hlog i)
   have hp_le_one : ∀ i, p i ≤ 1 := by
     intro i
-    have hle := hp_summable.le_tsum i (fun j _ => hp_nonneg j)
-    rwa [hp_hasSum.tsum_eq] at hle
+    simpa only [hp_hasSum.tsum_eq] using
+      hp_hasSum.summable.le_tsum i (fun j _ => hp_nonneg j)
   have hnegMulLog_nonneg : ∀ i, 0 ≤ Real.negMulLog (p i) :=
     fun i => Real.negMulLog_nonneg (hp_nonneg i) (hp_le_one i)
   have hnegMulLog_summable : Summable (fun i => Real.negMulLog (p i)) :=
-    Summable.of_nonneg_of_le hnegMulLog_nonneg hbound hB_summable
-  have hsum_le := hnegMulLog_summable.tsum_mono hB_summable hbound
+    Summable.of_nonneg_of_le hnegMulLog_nonneg hbound hB.summable
+  have hsum_le := hnegMulLog_summable.tsum_mono hB.summable hbound
   have hqZsum_le : ∑' i, q i / Z ≤ 1 := by
     rw [tsum_div_const]
     exact (div_le_one₀ hZ).2 hq_tsum_le
   refine ⟨hnegMulLog_summable, ?_⟩
-  rw [hBsum] at hsum_le
+  rw [hB.tsum_eq] at hsum_le
   linarith
 
 /-- Equality in the countable Gibbs entropy bound holds exactly when the comparison mass,
@@ -165,30 +135,26 @@ theorem tsum_negMulLog_eq_gibbs_iff
     (hlog : ∀ i, -Real.log (q i) ≤ β * energy i) :
     (∑' i, Real.negMulLog (p i)) = β * (∑' i, p i * energy i) + Real.log Z ↔
       (∑' i, q i) = Z ∧ ∀ i, p i = q i / Z ∧ -Real.log (q i) = β * energy i := by
-  obtain ⟨hB, hBsum⟩ :=
-    summable_gibbsComparison_and_tsum_eq p q energy β Z hp_hasSum henergy hq_summable
+  have hB := hasSum_gibbsComparison p q energy β Z hp_hasSum henergy hq_summable
   obtain ⟨hentropy, _⟩ := summable_negMulLog_and_tsum_le_gibbs
     p q energy β Z hp_nonneg hp_hasSum henergy hq_summable hq_tsum_le hq_pos hZ hlog
   have hbound (i : ι) : Real.negMulLog (p i) ≤
       β * (p i * energy i) + p i * Real.log Z - p i + q i / Z := by
     simpa only [mul_left_comm (p i) β (energy i)] using
       negMulLog_le_of_neg_log_le (hp_nonneg i) (hq_pos i) hZ (hlog i)
+  have hmass : (∑' i, q i / Z) = 1 ↔ (∑' i, q i) = Z := by
+    rw [tsum_div_const, div_eq_one_iff_eq hZ.ne']
   constructor
   · intro heq
-    have hsum_le := hentropy.tsum_le_tsum hbound hB
-    rw [heq, hBsum] at hsum_le
+    have hsum_le := hentropy.tsum_le_tsum hbound hB.summable
+    rw [heq, hB.tsum_eq] at hsum_le
     have hqZsum : (∑' i, q i / Z) = 1 :=
       le_antisymm (by
         rw [tsum_div_const]
         exact (div_le_one₀ hZ).2 hq_tsum_le) (by linarith)
-    have hqsum : (∑' i, q i) = Z := by
-      have hdiv : (∑' i, q i) / Z = 1 := by
-        rw [← tsum_div_const]
-        exact hqZsum
-      exact (div_eq_one_iff_eq hZ.ne').mp hdiv
     have hsum_eq : (∑' i, Real.negMulLog (p i)) =
         ∑' i, (β * (p i * energy i) + p i * Real.log Z - p i + q i / Z) := by
-      rw [heq, hBsum, hqZsum]
+      rw [heq, hB.tsum_eq, hqZsum]
       ring
     have hterm (i : ι) :
         Real.negMulLog (p i) =
@@ -196,16 +162,15 @@ theorem tsum_negMulLog_eq_gibbs_iff
       apply le_antisymm (hbound i)
       by_contra hnot
       exact (ne_of_lt (Summable.tsum_lt_tsum hbound
-        (lt_of_not_ge hnot) hentropy hB)) hsum_eq
-    refine ⟨hqsum, fun i => ?_⟩
+        (lt_of_not_ge hnot) hentropy hB.summable)) hsum_eq
+    refine ⟨hmass.mp hqZsum, fun i => ?_⟩
     apply (negMulLog_eq_iff_of_neg_log_le (hp_nonneg i) (hq_pos i) hZ (hlog i)).mp
     calc
       Real.negMulLog (p i) =
           β * (p i * energy i) + p i * Real.log Z - p i + q i / Z := hterm i
       _ = p i * (β * energy i) + p i * Real.log Z - p i + q i / Z := by ring
   · rintro ⟨hqsum, hterm⟩
-    have hqZsum : (∑' i, q i / Z) = 1 := by
-      rw [tsum_div_const, hqsum, div_self hZ.ne']
+    have hqZsum := hmass.mpr hqsum
     calc
       (∑' i, Real.negMulLog (p i)) =
           ∑' i, (β * (p i * energy i) + p i * Real.log Z - p i + q i / Z) := by
@@ -215,7 +180,7 @@ theorem tsum_negMulLog_eq_gibbs_iff
           (hp_nonneg i) (hq_pos i) hZ (hlog i)).mpr (hterm i)
         nlinarith [hi]
       _ = β * (∑' i, p i * energy i) + Real.log Z := by
-        rw [hBsum, hqZsum]
+        rw [hB.tsum_eq, hqZsum]
         ring
 
 end Real
