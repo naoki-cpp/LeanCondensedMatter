@@ -1661,6 +1661,75 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (a b : ℝ) {f g : ℝ → ℝ},\n  IntervalIntegrable f MeasureTheory.volume 0 (2 * Real.pi) →\n    IntervalIntegrable g MeasureTheory.volume 0 (2 * Real.pi) →\n      (AngularHarmonics.circleMean fun θ => a * f θ + b * g θ) =\n        a * AngularHarmonics.circleMean f + b * AngularHarmonics.circleMean g",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.circleMean_linearCombination",
+    "module": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hf",
+        "index": 4,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hg",
+        "index": 5,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The normalized circle mean commutes with real linear combinations of\nprofiles integrable on the integration interval.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.circleCollision_eq_gain_sub",
+      "QuantumTheory.Transport.circleCollision_firstHarmonic",
+      "QuantumTheory.Transport.circleTransportRate_eq_mean_sub_cos"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.circleCollision_eq_gain_sub",
+      "QuantumTheory.Transport.circleCollision_firstHarmonic",
+      "QuantumTheory.Transport.circleTransportRate_eq_mean_sub_cos"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ (a b c d : ℝ), (AngularHarmonics.circleMean fun θ => (a + b * Real.cos θ) * (c + d * Real.cos θ)) = a * c + b * d / 2",
     "standardAxioms": [
       "Classical.choice",
@@ -2229,14 +2298,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.circleGain_firstHarmonic",
+      "QuantumTheory.Transport.circleCollision_firstHarmonic",
       "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core.0.PolarRadialKernels.integral_polarFourierRadialPhase_cosWeight_mul_sin_zero"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.circleGain_firstHarmonic",
+      "QuantumTheory.Transport.circleCollision_firstHarmonic",
       "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core.0.PolarRadialKernels.integral_polarFourierRadialPhase_cosWeight_mul_sin_zero"
     ],
     "compiledConsumerCount": 2,
@@ -28883,8 +28952,7 @@
       "QuantumTheory.LinearResponse.KuboTimeReversalData.expectation_reverse",
       "QuantumTheory.LinearResponse.isTraceClass_densityOperatorFirstVariation",
       "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right",
-      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint",
-      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator"
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint"
     ],
     "dependencies": [
       "ContinuousLinearMap.isHilbertSchmidt_comp_right",
@@ -28919,10 +28987,9 @@
       "QuantumTheory.LinearResponse.KuboTimeReversalData.expectation_reverse",
       "QuantumTheory.LinearResponse.isTraceClass_densityOperatorFirstVariation",
       "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right",
-      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint",
-      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator"
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint"
     ],
-    "compiledConsumerCount": 28,
+    "compiledConsumerCount": 27,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -32011,7 +32078,6 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.DensityOperator.expectation_eq_linearMap_trace",
-      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed",
       "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp"
     ],
@@ -32022,11 +32088,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.DensityOperator.expectation_eq_linearMap_trace",
-      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed",
       "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -33905,7 +33970,6 @@
     "directWrapperOf": null,
     "dependents": [
       "InternalSpace.trace_inPlanePauliOperator",
-      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
       "QuantumTheory.Models.MassiveDirac.bandProjectorOperator_ne_zero",
       "QuantumTheory.Models.MassiveDirac.currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq",
@@ -33922,7 +33986,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "InternalSpace.trace_inPlanePauliOperator",
-      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
       "QuantumTheory.Models.MassiveDirac.bandProjectorOperator_ne_zero",
       "QuantumTheory.Models.MassiveDirac.currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq",
@@ -33932,7 +33995,7 @@
       "QuantumTheory.Models.RashbaExchange.currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator",
       "QuantumTheory.Transport.fourSiteTrace_eq_matrix_trace"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -35389,8 +35452,7 @@
       "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_exp_conjugate"
     ],
     "dependencies": [
-      "NormedSpace.hasDerivAt_apply_add_iff_exp_add_integral",
-      "_private.LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation.0.exp_commutator_apply",
+      "eq_exp_conjugate_of_hasDerivAt",
       "hasDerivAt_exp_conjugate"
     ],
     "crossModuleDirectWrapper": false,
@@ -76632,7 +76694,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] [CompleteSpace E] (A : E →L[ℝ] E) (x₀ : E)\n  (X F : ℝ → E) (t₀ : ℝ),\n  Continuous F →\n    ((X t₀ = x₀ ∧ ∀ (t : ℝ), HasDerivAt X (A (X t) + F t) t) ↔\n      ∀ (t : ℝ), X t = (NormedSpace.exp ((t - t₀) • A)) x₀ + ∫ (s : ℝ) in t₀..t, (NormedSpace.exp ((t - s) • A)) (F s))",
     "standardAxioms": [
       "Classical.choice",
@@ -76644,7 +76706,10 @@
     "singleConsumerChain": [],
     "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -76673,20 +76738,14 @@
     "docString": "Variation of constants is equivalent to the forced initial-value problem for a bounded\nlinear generator on a real Banach space, including the underlying real space of a complex\nBanach space. The exponential kernel reproduces every continuous forcing; uniqueness is\npart of the equivalence.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "ContinuousLinearMap.map_exp_conjugate_of_commutator",
-      "_private.LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation.0.exp_commutator_apply"
-    ],
+    "dependents": [],
     "dependencies": [
       "NormedSpace.exp_neg_apply_eq_initial_add_integral_of_hasDerivAt"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "ContinuousLinearMap.map_exp_conjugate_of_commutator",
-      "_private.LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation.0.exp_commutator_apply"
-    ],
-    "compiledConsumerCount": 2,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -93362,8 +93421,7 @@
       "QuantumTheory.DensityOperator.hasSum_expectation_diagonal",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
       "QuantumTheory.DensityOperator.norm_expectation_le",
-      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right",
-      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator"
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -93379,10 +93437,9 @@
       "QuantumTheory.DensityOperator.hasSum_expectation_diagonal",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
       "QuantumTheory.DensityOperator.norm_expectation_le",
-      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right",
-      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator"
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
     ],
-    "compiledConsumerCount": 12,
+    "compiledConsumerCount": 11,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -93986,6 +94043,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.isStationary_pure_of_eigenvector",
+      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
       "QuantumTheory.bornMeasure_pure",
       "QuantumTheory.purity_pure",
       "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_oneParticleFock",
@@ -94001,12 +94059,13 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.isStationary_pure_of_eigenvector",
+      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
       "QuantumTheory.bornMeasure_pure",
       "QuantumTheory.purity_pure",
       "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_oneParticleFock",
       "SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -96457,7 +96516,6 @@
     "singleConsumerChain": [
       "QuantumTheory.LinearResponse.KuboTimeReversalData.eventually_hallComponent_ne_zero",
       "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero",
-      "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero_pi_div_six",
       "QuantumTheory.Models.MagneticTriangle.eventually_causal_hallComponent_ne_zero_and_reverse_pi_div_six"
     ],
     "singleCompiledConsumer": true,
@@ -100776,9 +100834,9 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial"
     ],
     "dependencies": [
-      "QuantumTheory.LinearResponse.heisenbergEvolution_eq_add_integral_of_vonNeumann_source",
-      "QuantumTheory.LinearResponse.heisenbergEvolution_heisenbergEvolution",
-      "QuantumTheory.LinearResponse.heisenbergEvolution_zero"
+      "QuantumTheory.LinearResponse.freePropagator_eq_exp",
+      "QuantumTheory.LinearResponse.heisenbergEvolution_freePropagatorGroup_apply",
+      "eq_exp_conjugate_of_hasDerivAt"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -102538,6 +102596,7 @@
     "dependents": [
       "QuantumTheory.LinearResponse.KuboTimeReversalData.transform_freePropagator",
       "QuantumTheory.LinearResponse.commute_freePropagator_of_commute_hamiltonian",
+      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.LinearResponse.freePropagatorGroup_fixed_of_hamiltonian_fixed",
       "QuantumTheory.LinearResponse.hasDerivAt_freePropagator",
       "QuantumTheory.LinearResponse.heisenbergEquation",
@@ -102550,13 +102609,14 @@
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.KuboTimeReversalData.transform_freePropagator",
       "QuantumTheory.LinearResponse.commute_freePropagator_of_commute_hamiltonian",
+      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.LinearResponse.freePropagatorGroup_fixed_of_hamiltonian_fixed",
       "QuantumTheory.LinearResponse.hasDerivAt_freePropagator",
       "QuantumTheory.LinearResponse.heisenbergEquation",
       "QuantumTheory.LinearResponse.heisenbergEvolution_eq_add_integral_of_vonNeumann_source",
       "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -103903,7 +103963,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le"
     ],
@@ -103915,11 +103974,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -104044,6 +104102,7 @@
       "QuantumTheory.LinearResponse.KuboTimeReversalData.transform_heisenbergEvolution",
       "QuantumTheory.LinearResponse.adjointConjugate_freePropagator_eq_self_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.continuous_heisenbergEvolution",
+      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.LinearResponse.heisenbergEquation",
       "QuantumTheory.LinearResponse.heisenbergEvolution_eq_add_integral_of_vonNeumann_source",
       "QuantumTheory.LinearResponse.inner_heisenbergEvolution_of_eigenvectors",
@@ -104061,6 +104120,7 @@
       "QuantumTheory.LinearResponse.KuboTimeReversalData.transform_heisenbergEvolution",
       "QuantumTheory.LinearResponse.adjointConjugate_freePropagator_eq_self_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.continuous_heisenbergEvolution",
+      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.LinearResponse.heisenbergEquation",
       "QuantumTheory.LinearResponse.heisenbergEvolution_eq_add_integral_of_vonNeumann_source",
       "QuantumTheory.LinearResponse.inner_heisenbergEvolution_of_eigenvectors",
@@ -104069,7 +104129,7 @@
       "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution",
       "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_heisenberg_source"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 11,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -104119,7 +104179,6 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.IsStationary.expectation_mul_heisenbergEvolution_neg",
-      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.LinearResponse.lie_heisenbergEvolution_eq_relativeTime",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.bornScatteringTerm_free_backward_eq_neg_collisionIntegral",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_average_eq_born_add_remainder",
@@ -104130,13 +104189,12 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.IsStationary.expectation_mul_heisenbergEvolution_neg",
-      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.LinearResponse.lie_heisenbergEvolution_eq_relativeTime",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.bornScatteringTerm_free_backward_eq_neg_collisionIntegral",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_average_eq_born_add_remainder",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -104260,7 +104318,6 @@
       "QuantumTheory.LinearResponse.commutatorSusceptibility_eq_timeDifference_of_stationary",
       "QuantumTheory.LinearResponse.continuous_commutatorSusceptibility_of_diagonal_density",
       "QuantumTheory.LinearResponse.continuous_commutatorSusceptibility_timeDifference",
-      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.LinearResponse.hasDerivAt_commutatorSusceptibility_lag",
       "QuantumTheory.LinearResponse.retardedSusceptibility_sameTime_eq_commutatorVariation",
       "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrent_eq_zero_of_stationarySpin",
@@ -104279,14 +104336,13 @@
       "QuantumTheory.LinearResponse.commutatorSusceptibility_eq_timeDifference_of_stationary",
       "QuantumTheory.LinearResponse.continuous_commutatorSusceptibility_of_diagonal_density",
       "QuantumTheory.LinearResponse.continuous_commutatorSusceptibility_timeDifference",
-      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.LinearResponse.hasDerivAt_commutatorSusceptibility_lag",
       "QuantumTheory.LinearResponse.retardedSusceptibility_sameTime_eq_commutatorVariation",
       "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrent_eq_zero_of_stationarySpin",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.bornScatteringTerm_free_backward_eq_neg_collisionIntegral",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_average_eq_born_add_remainder"
     ],
-    "compiledConsumerCount": 14,
+    "compiledConsumerCount": 13,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -110528,7 +110584,7 @@
     "dependents": [],
     "dependencies": [
       "QuantumTheory.LinearResponse.KuboTimeReversalData.conductivityFamily_component_eq_finiteTimeAdiabaticResponse",
-      "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero_pi_div_six",
+      "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero",
       "QuantumTheory.Models.MagneticTriangle.hallComponent_reverse"
     ],
     "crossModuleDirectWrapper": false,
@@ -110594,73 +110650,11 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero_pi_div_six"
+      "QuantumTheory.Models.MagneticTriangle.eventually_causal_hallComponent_ne_zero_and_reverse_pi_div_six"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.KuboTimeReversalData.eventually_hallComponent_ne_zero",
       "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero_pi_div_six"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (volume : QuantumTheory.Transport.PositiveVolume) (ω η : ℝ),\n  ω ≠ 0 ∨ η ≠ 0 →\n    ∀ᶠ (T : ℝ) in nhdsWithin 0 (Set.Ioi 0),\n      (QuantumTheory.Models.MagneticTriangle.reciprocityData.conductivityFamily\n              QuantumTheory.Models.MagneticTriangle.contact volume ω η T ((↑√3 + Complex.I) / 2)).hallComponent\n          0 1 ≠\n        0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero_pi_div_six",
-    "module": "LeanCondensedMatter.Models.MagneticTriangle",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hrate",
-        "index": 3,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "For a unit hopping phase of π/6 the loop has phase π/2 and the commutator\nis i√3. The reverse phase has the opposite sign by the general formula.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MagneticTriangle.eventually_causal_hallComponent_ne_zero_and_reverse_pi_div_six"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -110691,12 +110685,17 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
+      "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero",
+      "QuantumTheory.Models.MagneticTriangle.eventually_causal_hallComponent_ne_zero_and_reverse_pi_div_six"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer"
+      "publicSingleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -110713,11 +110712,8 @@
       "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero"
     ],
     "dependencies": [
-      "ContinuousLinearMap.IsTraceClass.comp_right",
-      "ContinuousLinearMap.IsTraceClass.trace_eq_linearMap_trace",
-      "ContinuousLinearMap.finiteDimensionalOperatorTrace_toEuclideanCLM",
-      "QuantumTheory.DensityOperator.expectation_apply",
-      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.uniform_op",
+      "QuantumTheory.DensityOperator.expectation_pure",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.uniformWeight",
       "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_apply"
     ],
     "crossModuleDirectWrapper": false,
@@ -168708,7 +168704,9 @@
       "QuantumTheory.Transport.circleCollision_eq_neg_source_iff_gain_fixedPoint",
       "QuantumTheory.Transport.circleCollision_firstHarmonic"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "AngularHarmonics.circleMean_linearCombination"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -168812,12 +168810,17 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "QuantumTheory.Transport.circleCollision_firstHarmonic",
+      "QuantumTheory.Transport.circleCollision_stationary_electricField",
+      "QuantumTheory.Models.MassiveDirac.stationaryBornFermiCircle_current_eq"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer"
+      "publicSingleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -168851,8 +168854,9 @@
       "QuantumTheory.Transport.circleCollision_stationary_electricField"
     ],
     "dependencies": [
+      "AngularHarmonics.circleMean_linearCombination",
+      "AngularHarmonics.integral_fullPeriod_eq_zero_of_reflection_neg",
       "QuantumTheory.Transport.circleCollision_eq_gain_sub",
-      "QuantumTheory.Transport.circleGain_firstHarmonic",
       "QuantumTheory.Transport.circleTransportRate_eq_mean_sub_cos"
     ],
     "crossModuleDirectWrapper": false,
@@ -168954,82 +168958,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (W : ℝ → ℝ),\n  Continuous W →\n    (∀ (θ : ℝ), W (2 * Real.pi - θ) = W θ) →\n      ∀ (a b φ : ℝ),\n        QuantumTheory.Transport.circleGain W (fun θ => a * Real.cos θ + b * Real.sin θ) φ =\n          (AngularHarmonics.circleMean fun θ => W θ * Real.cos θ) * (a * Real.cos φ + b * Real.sin φ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "QuantumTheory.Transport.circleGain_firstHarmonic",
-      "QuantumTheory.Transport.circleCollision_firstHarmonic",
-      "QuantumTheory.Transport.circleCollision_stationary_electricField",
-      "QuantumTheory.Models.MassiveDirac.stationaryBornFermiCircle_current_eq"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.circleGain_firstHarmonic",
-    "module": "LeanCondensedMatter.Transport.Analysis.FermiCircle",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hW",
-        "index": 1,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hsym",
-        "index": 2,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The unnormalized gain action on the first harmonic has eigenvalue\nequal to the first cosine moment. Only for nonzero total scattering weight\ndoes the ratio to that weight give a normalized gain eigenvalue.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.circleCollision_firstHarmonic"
-    ],
-    "dependencies": [
-      "AngularHarmonics.integral_fullPeriod_eq_zero_of_reflection_neg"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.circleCollision_firstHarmonic"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ (W : ℝ → ℝ),\n  Continuous W →\n    QuantumTheory.Transport.circleTransportRate W =\n      AngularHarmonics.circleMean W - AngularHarmonics.circleMean fun θ => W θ * Real.cos θ",
     "standardAxioms": [
       "Classical.choice",
@@ -169066,7 +168994,9 @@
       "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_eq",
       "QuantumTheory.Transport.circleCollision_firstHarmonic"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "AngularHarmonics.circleMean_linearCombination"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -213419,8 +213349,6 @@
       "SecondQuantization.Fermionic.Lattice.exists_unitary_sitePermutation",
       "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable",
       "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator",
-      "SecondQuantization.Fermionic.finiteHilbertAnnihilate_basisState_of_mem",
-      "SecondQuantization.Fermionic.finiteHilbertCreate_basisState_of_not_mem",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.norm_finiteHilbertEquiv_one"
     ],
     "dependencies": [],
@@ -213434,11 +213362,9 @@
       "SecondQuantization.Fermionic.Lattice.exists_unitary_sitePermutation",
       "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable",
       "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator",
-      "SecondQuantization.Fermionic.finiteHilbertAnnihilate_basisState_of_mem",
-      "SecondQuantization.Fermionic.finiteHilbertCreate_basisState_of_not_mem",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.norm_finiteHilbertEquiv_one"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -213480,11 +213406,7 @@
     "dependents": [
       "SecondQuantization.Common.finiteHilbertOperator_basis_apply",
       "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable",
-      "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator",
-      "SecondQuantization.Fermionic.finiteHilbertAnnihilate_basisState_of_mem",
-      "SecondQuantization.Fermionic.finiteHilbertAnnihilate_basisState_of_not_mem",
-      "SecondQuantization.Fermionic.finiteHilbertCreate_basisState_of_mem",
-      "SecondQuantization.Fermionic.finiteHilbertCreate_basisState_of_not_mem"
+      "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator"
     ],
     "dependencies": [
       "SecondQuantization.Common.finiteHilbertFockEquiv_basisState"
@@ -213494,13 +213416,9 @@
     "compiledConsumers": [
       "SecondQuantization.Common.finiteHilbertOperator_basis_apply",
       "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable",
-      "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator",
-      "SecondQuantization.Fermionic.finiteHilbertAnnihilate_basisState_of_mem",
-      "SecondQuantization.Fermionic.finiteHilbertAnnihilate_basisState_of_not_mem",
-      "SecondQuantization.Fermionic.finiteHilbertCreate_basisState_of_mem",
-      "SecondQuantization.Fermionic.finiteHilbertCreate_basisState_of_not_mem"
+      "SecondQuantization.Fermionic.Transport.isStationary_finiteGrandCanonicalGibbsDensityOperator"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -224590,7 +224508,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode),\n  (SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate Finsupp.basisSingleOne)\n      (SecondQuantization.Fermionic.AlgebraicFock.dGamma (Mode →₀ ℂ) (Finsupp.matrixUnit i j)) =\n    SecondQuantization.Fermionic.create i * SecondQuantization.Fermionic.annihilate j",
     "standardAxioms": [
       "Classical.choice",
@@ -224600,11 +224518,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "terminal",
+      "priorityTerminal"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -224617,18 +224535,14 @@
     "docString": "The canonical free-module matrix unit is the coordinate rank-one map.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.star_boundedOneBodyMatrixUnit"
-    ],
+    "dependents": [],
     "dependencies": [
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_dualRankOne"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.star_boundedOneBodyMatrixUnit"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -225102,7 +225016,8 @@
     "dependents": [
       "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumFockHamiltonian_selfAdjoint",
       "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma",
-      "SecondQuantization.Fermionic.isSelfAdjoint_boundedOneBodyOperator"
+      "SecondQuantization.Fermionic.isSelfAdjoint_boundedOneBodyOperator",
+      "SecondQuantization.Fermionic.star_boundedOneBodyMatrixUnit"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_sum",
@@ -225114,9 +225029,10 @@
     "compiledConsumers": [
       "QuantumTheory.Models.RashbaExchange.finiteRashbaMomentumFockHamiltonian_selfAdjoint",
       "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma",
-      "SecondQuantization.Fermionic.isSelfAdjoint_boundedOneBodyOperator"
+      "SecondQuantization.Fermionic.isSelfAdjoint_boundedOneBodyOperator",
+      "SecondQuantization.Fermionic.star_boundedOneBodyMatrixUnit"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -233285,9 +233201,12 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -233309,8 +233228,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.annihilate_basisState_eq",
-      "SecondQuantization.Fermionic.finiteHilbertAnnihilate_basisState_of_mem"
+      "SecondQuantization.Fermionic.annihilate_basisState_eq"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.annihilate_basisState"
@@ -233318,10 +233236,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.annihilate_basisState_eq",
-      "SecondQuantization.Fermionic.finiteHilbertAnnihilate_basisState_of_mem"
+      "SecondQuantization.Fermionic.annihilate_basisState_eq"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -233372,8 +233289,7 @@
     "dependents": [
       "SecondQuantization.Fermionic.annihilate_basisState_eq",
       "SecondQuantization.Fermionic.annihilate_fockVacuum",
-      "SecondQuantization.Fermionic.create_comp_annihilate_eq_numberOperator",
-      "SecondQuantization.Fermionic.finiteHilbertAnnihilate_basisState_of_not_mem"
+      "SecondQuantization.Fermionic.create_comp_annihilate_eq_numberOperator"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.annihilate_basisState"
@@ -233383,10 +233299,9 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.annihilate_basisState_eq",
       "SecondQuantization.Fermionic.annihilate_fockVacuum",
-      "SecondQuantization.Fermionic.create_comp_annihilate_eq_numberOperator",
-      "SecondQuantization.Fermionic.finiteHilbertAnnihilate_basisState_of_not_mem"
+      "SecondQuantization.Fermionic.create_comp_annihilate_eq_numberOperator"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -238506,8 +238421,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.create_basisState_eq",
-      "SecondQuantization.Fermionic.create_comp_annihilate_eq_numberOperator",
-      "SecondQuantization.Fermionic.finiteHilbertCreate_basisState_of_mem"
+      "SecondQuantization.Fermionic.create_comp_annihilate_eq_numberOperator"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.create_basisState"
@@ -238516,10 +238430,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.create_basisState_eq",
-      "SecondQuantization.Fermionic.create_comp_annihilate_eq_numberOperator",
-      "SecondQuantization.Fermionic.finiteHilbertCreate_basisState_of_mem"
+      "SecondQuantization.Fermionic.create_comp_annihilate_eq_numberOperator"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -238569,8 +238482,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.create_basisState_eq",
-      "SecondQuantization.Fermionic.create_fockVacuum",
-      "SecondQuantization.Fermionic.finiteHilbertCreate_basisState_of_not_mem"
+      "SecondQuantization.Fermionic.create_fockVacuum"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.create_basisState"
@@ -238579,10 +238491,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.create_basisState_eq",
-      "SecondQuantization.Fermionic.create_fockVacuum",
-      "SecondQuantization.Fermionic.finiteHilbertCreate_basisState_of_not_mem"
+      "SecondQuantization.Fermionic.create_fockVacuum"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -241308,244 +241219,6 @@
       "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_finiteGrandCanonicalGibbs_eq_finiteTable"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {i : Mode}\n  {n : SecondQuantization.Fermionic.Occupation Mode},\n  i ∈ n →\n    (SecondQuantization.Fermionic.finiteHilbertAnnihilate i) (SecondQuantization.Common.finiteHilbertBasisState n) =\n      ↑(SecondQuantization.Fermionic.fermionSign i n) •\n        SecondQuantization.Common.finiteHilbertBasisState (SecondQuantization.Fermionic.removeOccupation i n)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.finiteHilbertAnnihilate_basisState_of_mem",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FiniteHilbertCreationAnnihilation",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 5,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Bounded annihilation has the same signed basis action as the algebraic occupation operator.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.finiteHilbertFockEquiv_basisState",
-      "SecondQuantization.Common.finiteHilbertOperator_basisState",
-      "SecondQuantization.Fermionic.annihilate_basisState_of_mem"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {i : Mode}\n  {n : SecondQuantization.Fermionic.Occupation Mode},\n  i ∉ n →\n    (SecondQuantization.Fermionic.finiteHilbertAnnihilate i) (SecondQuantization.Common.finiteHilbertBasisState n) = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.finiteHilbertAnnihilate_basisState_of_not_mem",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FiniteHilbertCreationAnnihilation",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 5,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Bounded annihilation vanishes on an unoccupied mode of a finite-Hilbert basis state.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.finiteHilbertOperator_basisState",
-      "SecondQuantization.Fermionic.annihilate_basisState_of_not_mem"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {i : Mode}\n  {n : SecondQuantization.Fermionic.Occupation Mode},\n  i ∈ n → (SecondQuantization.Fermionic.finiteHilbertCreate i) (SecondQuantization.Common.finiteHilbertBasisState n) = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.finiteHilbertCreate_basisState_of_mem",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FiniteHilbertCreationAnnihilation",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 5,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Bounded creation still obeys Pauli exclusion on the canonical finite-Hilbert occupation basis.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.finiteHilbertOperator_basisState",
-      "SecondQuantization.Fermionic.create_basisState_of_mem"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {i : Mode}\n  {n : SecondQuantization.Fermionic.Occupation Mode},\n  i ∉ n →\n    (SecondQuantization.Fermionic.finiteHilbertCreate i) (SecondQuantization.Common.finiteHilbertBasisState n) =\n      ↑(SecondQuantization.Fermionic.fermionSign i n) •\n        SecondQuantization.Common.finiteHilbertBasisState (SecondQuantization.Fermionic.insertOccupation i n)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.finiteHilbertCreate_basisState_of_not_mem",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FiniteHilbertCreationAnnihilation",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 5,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Bounded creation has the same signed basis action as the algebraic occupation operator.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.finiteHilbertFockEquiv_basisState",
-      "SecondQuantization.Common.finiteHilbertOperator_basisState",
-      "SecondQuantization.Fermionic.create_basisState_of_not_mem"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -246070,9 +245743,7 @@
       "SecondQuantization.Fermionic.isSelfAdjoint_sum_boundedOneBodyMatrixUnit"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_matrixUnit",
-      "SecondQuantization.Fermionic.star_finiteHilbertAnnihilate",
-      "SecondQuantization.Fermionic.star_finiteHilbertCreate"
+      "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -246163,9 +245834,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -246178,8 +245851,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix",
-      "SecondQuantization.Fermionic.star_boundedOneBodyMatrixUnit"
+      "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.star_finiteHilbertCreate"
@@ -246187,10 +245859,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix",
-      "SecondQuantization.Fermionic.star_boundedOneBodyMatrixUnit"
+      "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -246232,7 +245903,6 @@
     "dependents": [
       "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_create",
       "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix",
-      "SecondQuantization.Fermionic.star_boundedOneBodyMatrixUnit",
       "SecondQuantization.Fermionic.star_finiteHilbertAnnihilate"
     ],
     "dependencies": [
@@ -246244,10 +245914,9 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_create",
       "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix",
-      "SecondQuantization.Fermionic.star_boundedOneBodyMatrixUnit",
       "SecondQuantization.Fermionic.star_finiteHilbertAnnihilate"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -252706,10 +252375,17 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation.0.exp_commutator_apply",
+      "exp_conjugate_eq_initial_add_integral_of_forced_commutator",
+      "QuantumTheory.LinearResponse.heisenbergEvolution_eq_add_integral_of_vonNeumann_source"
+    ],
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -252731,20 +252407,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ContinuousLinearMap.map_exp_conjugate_of_commutator",
       "exp_conjugate_eq_initial_add_integral_of_forced_commutator"
     ],
     "dependencies": [
-      "NormedSpace.hasDerivAt_apply_add_iff_exp_add_integral",
-      "hasDerivAt_exp_conjugate"
+      "eq_exp_conjugate_of_hasDerivAt"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ContinuousLinearMap.map_exp_conjugate_of_commutator",
       "exp_conjugate_eq_initial_add_integral_of_forced_commutator"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -269888,6 +269561,56 @@
   },
   {
     "terminal": false,
+    "statement": "(↑√3)⁻¹ * star (↑√3)⁻¹ = 1 / 3",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.uniformWeight",
+    "module": "LeanCondensedMatter.Models.MagneticTriangle",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.uniform_op"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.uniform_op"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
     "statement": "(QuantumTheory.pure QuantumTheory.Models.MagneticTriangle.uniformVector✝).op =\n  QuantumTheory.Models.MagneticTriangle.op✝ (Matrix.of fun x x_1 => 1 / 3)",
     "standardAxioms": [
       "Classical.choice",
@@ -269896,18 +269619,12 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.uniform_op",
-      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
-      "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero",
-      "QuantumTheory.Models.MagneticTriangle.eventually_hallComponent_ne_zero_pi_div_six",
-      "QuantumTheory.Models.MagneticTriangle.eventually_causal_hallComponent_ne_zero_and_reverse_pi_div_six"
-    ],
-    "singleCompiledConsumer": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
+      "terminal",
+      "priorityTerminal"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -269920,16 +269637,14 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator"
+    "dependents": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.uniformWeight"
     ],
-    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -295794,6 +295509,77 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℝ A] [CompleteSpace A] (a : A) (X : ℝ → A),\n  (∀ (s : ℝ), HasDerivAt X (a * X s - X s * a) s) →\n    ∀ (t : ℝ), X t = NormedSpace.exp (t • a) * X 0 * NormedSpace.exp (-(t • a))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "eq_exp_conjugate_of_hasDerivAt",
+    "module": "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation.1759729324._hygCtx._hyg.13",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hX",
+        "index": 6,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Homogeneous commutator dynamics is the exponential conjugation of the initial value.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "ContinuousLinearMap.map_exp_conjugate_of_commutator",
+      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
+      "_private.LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation.0.exp_commutator_apply"
+    ],
+    "dependencies": [
+      "hasDerivAt_exp_conjugate"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "ContinuousLinearMap.map_exp_conjugate_of_commutator",
+      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
+      "_private.LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation.0.exp_commutator_apply"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℝ A] [CompleteSpace A] (a : A) (X F : ℝ → A) (t₀ t : ℝ),\n  (∀ (s : ℝ), HasDerivAt X (a * X s - X s * a + F s) s) →\n    IntervalIntegrable (fun s => NormedSpace.exp (s • -a) * F s * NormedSpace.exp (s • a)) MeasureTheory.volume t₀ t →\n      NormedSpace.exp (t • -a) * X t * NormedSpace.exp (t • a) =\n        NormedSpace.exp (t₀ • -a) * X t₀ * NormedSpace.exp (t₀ • a) +\n          ∫ (s : ℝ) in t₀..t, NormedSpace.exp (s • -a) * F s * NormedSpace.exp (s • a)",
     "standardAxioms": [
       "Classical.choice",
@@ -296077,7 +295863,7 @@
     "dependents": [
       "ContinuousLinearMap.map_exp_conjugate_of_commutator",
       "QuantumTheory.LinearResponse.heisenbergEquation",
-      "_private.LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation.0.exp_commutator_apply"
+      "eq_exp_conjugate_of_hasDerivAt"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -296085,7 +295871,7 @@
     "compiledConsumers": [
       "ContinuousLinearMap.map_exp_conjugate_of_commutator",
       "QuantumTheory.LinearResponse.heisenbergEquation",
-      "_private.LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation.0.exp_commutator_apply"
+      "eq_exp_conjugate_of_hasDerivAt"
     ],
     "compiledConsumerCount": 3,
     "axioms": [

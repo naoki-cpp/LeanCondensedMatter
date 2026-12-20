@@ -183,7 +183,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.ODE"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.IntervalConcentration",
@@ -2116,7 +2116,6 @@
       "sourceFile": "LeanCondensedMatter/Models/MagneticTriangle.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean",
-        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
         "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal",
