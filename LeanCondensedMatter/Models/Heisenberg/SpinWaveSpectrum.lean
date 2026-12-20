@@ -23,11 +23,11 @@ variable {N : ℕ} [NeZero N]
 
 /-- Exact full-spin one-magnon eigenstates, using the isometric one-magnon embedding. -/
 theorem excitationHamiltonian_fourierMode (J : ℝ) (q : ZMod N) :
-    excitationHamiltonian J (oneMagnonEmbedding (ZMod.fourierMode q)) =
-      (ZMod.cyclicLaplacianEigenvalue J q : ℂ) • oneMagnonEmbedding (ZMod.fourierMode q) := by
+    excitationHamiltonian J (oneMagnonEmbedding (ZMod.fourierBasis q)) =
+      (ZMod.cyclicLaplacianEigenvalue J q : ℂ) • oneMagnonEmbedding (ZMod.fourierBasis q) := by
   simpa only [LinearMap.comp_apply, LinearIsometry.coe_toLinearMap,
-    ZMod.cyclicLaplacian_fourierMode, map_smul] using
-    LinearMap.congr_fun (excitationHamiltonian_comp_oneMagnonEmbedding J) (ZMod.fourierMode q)
+    ZMod.cyclicLaplacian_fourierBasis, map_smul] using
+    LinearMap.congr_fun (excitationHamiltonian_comp_oneMagnonEmbedding J) (ZMod.fourierBasis q)
 
 /-- Continuous dispersion expression for lattice spacing `a`; this is not an
 infinite-volume construction. Stancil-Prabhakar, equation (2.91). -/
