@@ -9,11 +9,9 @@ set_option linter.style.header false
 /-!
 # Charge-current operators and spectral current blocks of the Rashba-exchange model
 
-The Hamiltonian, velocity operators, and band projectors are defined using clean
-`HamiltonianParameters` upstream. This module owns the finite-response parameter bundle,
-attaches the signed carrier charge from
-`Parameters` to the matrix and bounded current vertices, and forms the ordered
-current-projector trace used by the Bastin/Berry response.
+The clean Hamiltonian, velocities, and projectors use `HamiltonianParameters` upstream.
+Here `Parameters` attaches the signed charge to the current vertices. The same ordered
+projector block supplies the Bastin band pairs and their Berry-curvature comparison.
 -/
 
 namespace QuantumTheory.Models.RashbaExchange
@@ -52,6 +50,22 @@ noncomputable def currentBoundedOperator
         velocityBoundedOperator params direction px py := by
   unfold currentBoundedOperator velocityBoundedOperator currentOperator
   rw [map_smul]
+
+/-- The ordered charge-current trace `Tr[P_target j_measured P_source j_source]`.
+The band labels specify the order of the two projectors, independently of the
+order of the measured and source current vertices. -/
+noncomputable def currentBandBlockTrace
+    (params : Parameters) (measured source : Fin 2) (sourceBand targetBand : TwoBand)
+    (px py : ℝ) : ℂ :=
+  Algebra.projectorBlockTrace (finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
+    (bandProjectorOperator params targetBand px py) (currentBoundedOperator params measured px py)
+    (bandProjectorOperator params sourceBand px py) (currentBoundedOperator params source px py)
+
+/-- Cyclicity swaps the two band labels together with the current order. -/
+theorem currentBandBlockTrace_swap
+    (params : Parameters) (μ ν : Fin 2) (s t : TwoBand) (px py : ℝ) :
+    currentBandBlockTrace params μ ν s t px py = currentBandBlockTrace params ν μ t s px py :=
+  Algebra.projectorBlockTrace_swap _ finiteDimensionalOperatorTrace_mul_comm _ _ _ _
 
 /-- When the Rashba coupling vanishes, each in-plane charge-current vertex is a scalar multiple of
 the identity. This is the operator-level degeneracy used by the Hall-response zero theorem. -/

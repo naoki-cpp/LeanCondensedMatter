@@ -35,12 +35,8 @@ noncomputable def bastinBandPairContribution
     (px py probeEnergy broadening : ℝ) : ℂ :=
   scalarBastinBandPairContribution (bandEnergy params source px py)
     (bandEnergy params target px py) probeEnergy broadening
-    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
-      (bandProjectorOperator params target px py) (currentBoundedOperator params μ px py)
-      (bandProjectorOperator params source px py) (currentBoundedOperator params ν px py))
-    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
-      (bandProjectorOperator params target px py) (currentBoundedOperator params ν px py)
-      (bandProjectorOperator params source px py) (currentBoundedOperator params μ px py))
+    (currentBandBlockTrace params μ ν source target px py)
+    (currentBandBlockTrace params ν μ source target px py)
 
 /-- Both diagonal band pairs of the ordered finite-broadening trace. -/
 noncomputable def diagonalBastinTraceContribution
@@ -83,11 +79,7 @@ theorem bastinBandPairContribution_diagonal_swap
         px py probeEnergy broadening := by
   unfold bastinBandPairContribution scalarBastinBandPairContribution
   dsimp
-  rw [Algebra.projectorBlockTrace_swap
-      (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
-      ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm
-      (bandProjectorOperator params band px py) (currentBoundedOperator params ν px py)
-      (bandProjectorOperator params band px py) (currentBoundedOperator params μ px py)]
+  rw [currentBandBlockTrace_swap params ν μ band band]
 
 /-- Diagonal Bastin band pairs cancel identically in the current-antisymmetric
 Hall kernel, even at finite broadening. No energy-integrability assumption is used. -/
