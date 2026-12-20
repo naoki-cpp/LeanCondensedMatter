@@ -4,7 +4,6 @@ import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Transport.Disorder.TMatrix
 import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 
 set_option linter.style.header false
@@ -67,8 +66,7 @@ private theorem angular_dyson (H : HamiltonianParameters)
   have htrig : (Real.sin θ : ℂ) ^ 2 + (Real.cos θ : ℂ) ^ 2 = 1 := by
     exact_mod_cast Real.sin_sq_add_cos_sq θ
   have hden : a ^ 2 - x ^ 2 - y ^ 2 - b ^ 2 = d := by
-    unfold d x y
-    linear_combination -(c ^ 2) * htrig
+    simp only [d, x, y, neg_mul, neg_sq, mul_pow, sub_sub, ← mul_add, htrig, mul_one]
   have hk : kineticEnergy H (p * Real.cos θ) (p * Real.sin θ) =
       p ^ 2 / (2 * H.effectiveMass) := by
     rw [kineticEnergy, mul_pow, mul_pow, ← mul_add, Real.cos_sq_add_sin_sq, mul_one]
@@ -156,23 +154,23 @@ theorem selfConsistentTMatrix_iff (H : HamiltonianParameters)
       scalarImpuritySelfEnergy n u G h =
         (n * (u : ℂ) * α / D) • (1 : PauliMatrix) +
           (n * (u : ℂ) * β / D) • pauliZ := by
-    have hinv : (↑(h.unit⁻¹) : PauliMatrix) =
-        D⁻¹ • (α • (1 : PauliMatrix) + β • pauliZ) := by
-      apply left_inv_eq_right_inv h.val_inv_mul
-      rw [hshift]
-      simpa [D, α, β] using pauliShiftMatrix_mul_closedInverse α 0 0 β
-        (by simpa [D, α, β] using hunit.mp h)
-    rw [scalarImpuritySelfEnergy, scalarImpurityTMatrix, hinv, div_eq_mul_inv, div_eq_mul_inv]
+    rw [scalarImpuritySelfEnergy, scalarImpurityTMatrix, ← Ring.inverse_of_isUnit h,
+      ← Matrix.nonsing_inv_eq_ringInverse, hshift, Matrix.inv_eq_right_inv (by
+        simpa [D, α, β] using pauliShiftMatrix_mul_closedInverse α 0 0 β
+          (by simpa [D, α, β] using hunit.mp h))]
+    simp only [div_eq_mul_inv]
     module
   constructor
   · rintro ⟨h, heq⟩
     rw [hchannels h] at heq
-    have hup : s₀ + sz = n * (u : ℂ) * α / D + n * (u : ℂ) * β / D := by
-      simpa [S, pauliZ] using congrArg (fun M : PauliMatrix => M 0 0) heq
-    have hdown : s₀ - sz = n * (u : ℂ) * α / D - n * (u : ℂ) * β / D := by
-      simpa [S, pauliZ, sub_eq_add_neg] using congrArg (fun M : PauliMatrix => M 1 1) heq
-    exact ⟨hunit.mp h, by linear_combination (hup + hdown) / 2,
-      by linear_combination (hup - hdown) / 2⟩
+    have hcoords : ((s₀, Pi.single .z sz) : ℂ × (PauliAxis → ℂ)) =
+        (n * (u : ℂ) * α / D, Pi.single PauliAxis.z (n * (u : ℂ) * β / D)) := by
+      apply pauliAffineCoordinates.symm.injective
+      change s₀ • (1 : PauliMatrix) + pauliCombination (Pi.single .z sz) =
+        _ • (1 : PauliMatrix) + pauliCombination (Pi.single .z _)
+      simpa [S, pauliCombination_eq_components, Pi.single_apply, pauliBasis] using heq
+    exact ⟨hunit.mp h, congrArg Prod.fst hcoords, by
+      simpa using congrArg (fun p : ℂ × (PauliAxis → ℂ) => p.2 .z) hcoords⟩
   · rintro ⟨hD, hs₀, hsz⟩
     refine ⟨hunit.mpr hD, ?_⟩
     rw [hchannels]
