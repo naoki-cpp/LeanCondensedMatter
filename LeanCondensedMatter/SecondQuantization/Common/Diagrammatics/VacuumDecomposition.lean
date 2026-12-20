@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
@@ -50,59 +51,16 @@ variable {ExternalLabel InternalLabel : Type*} {r E N : ℕ}
 
 /-! ## Slot coordinates and diagram reassembly -/
 
-/-- The ambient external-insertion legs presented as the legs of `T`, including every external
-leg, together with the interaction legs of `S \ T`. -/
-noncomputable def supportLegEquiv
-    {S T : Finset (Fin N)} (h : T ⊆ S) :
-    Fin (2 * (r * T.card + E)) ⊕ (Σ _ : ↥(S \ T), Fin (2 * r)) ≃ Fin (2 * (r * S.card + E)) :=
-  (Equiv.sumCongr (FiniteIndex.singletonBlockEquiv (r := r) E T)
-    (Equiv.sigmaEquivProd ↥(S \ T) (Fin (2 * r)))).trans
-    (((Equiv.sumAssoc (Fin (2 * E)) (↥T × Fin (2 * r)) (↥(S \ T) × Fin (2 * r))).trans
-      (Equiv.sumCongr (Equiv.refl (Fin (2 * E)))
-        ((Equiv.sumProdDistrib (↥T) (↥(S \ T)) (Fin (2 * r))).symm.trans
-          (Equiv.prodCongr (Combinatorics.subsetSumSdiffEquiv h) (Equiv.refl (Fin (2 * r))))))).trans
-      (FiniteIndex.singletonBlockEquiv (r := r) E S).symm)
-
-/-- External legs land on the left side unchanged. -/
-@[simp]
-theorem supportLegEquiv_external
-    {S T : Finset (Fin N)} (h : T ⊆ S) (e : Fin (2 * E)) :
-    supportLegEquiv (r := r) (E := E) h
-        (Sum.inl ((FiniteIndex.singletonBlockEquiv (r := r) E T).symm (Sum.inl e))) =
-      (FiniteIndex.singletonBlockEquiv (r := r) E S).symm (Sum.inl e) := by
-  simp [supportLegEquiv]
-
-/-- A left interaction leg lands on the corresponding ambient interaction leg. -/
-@[simp]
-theorem supportLegEquiv_left_interaction
-    {S T : Finset (Fin N)} (h : T ⊆ S)
-    (v : ↥T) (l : Fin (2 * r)) :
-    supportLegEquiv (r := r) (E := E) h
-        (Sum.inl ((FiniteIndex.singletonBlockEquiv (r := r) E T).symm (Sum.inr (v, l)))) =
-      (FiniteIndex.singletonBlockEquiv (r := r) E S).symm
-        (Sum.inr (⟨v.1, h v.2⟩, l)) := by
-  simp [supportLegEquiv]
-
-/-- A right interaction leg lands on the ambient leg with the same vertex and local index. -/
-@[simp]
-theorem supportLegEquiv_right_interaction
-    {S T : Finset (Fin N)} (h : T ⊆ S)
-    (v : ↥(S \ T)) (l : Fin (2 * r)) :
-    supportLegEquiv (r := r) (E := E) h (Sum.inr ⟨v, l⟩) =
-      FiniteIndex.blockIndex (r := r) (E := E)
-        ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩ l := by
-  simp [supportLegEquiv, FiniteIndex.blockIndex]
-
 variable {S T : Finset (Fin N)}
 
 /-- Split labels and pairings independently, before imposing the support condition.
 A split alone does not rule out vacuum bubbles on the left. -/
 private noncomputable def _root_.Combinatorics.VertexDiagram.EvenBlocks.splitDataEquiv (h : T ⊆ S) :
     {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S //
-      d.pairing.IsSplit (supportLegEquiv (r := r) (E := E) h)} ≃
+      d.pairing.IsSplit (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) h)} ≃
       VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T ×
         VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T) := by
-  let legs := supportLegEquiv (r := r) (E := E) h
+  let legs := FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) h
   let vertices := ((subsetSumSdiffEquiv h).symm.arrowCongr (Equiv.refl InternalLabel)).trans
     (Equiv.sumArrowEquivProdArrow _ _ _)
   let labels := (Equiv.prodCongr (Equiv.refl (Fin (2 * E) → ExternalLabel)) vertices).trans
@@ -132,23 +90,16 @@ noncomputable def _root_.Combinatorics.VertexDiagram.EvenBlocks.assembleExternal
 @[simp]
 theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_pairing :
     (VertexDiagram.EvenBlocks.assembleExternalVacuum h ext vac).pairing =
-      PairingOn.ofSplit (supportLegEquiv (r := r) (E := E) h)
+      PairingOn.ofSplit (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) h)
         ext.pairing vac.pairing :=
   VertexDiagram.EvenBlocks.ofData_pairing _ _ _
 
-theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexLabel_of_mem
-    (v : ↥S) (hv : (v : Fin N) ∈ T) :
-    (VertexDiagram.EvenBlocks.assembleExternalVacuum h ext vac).vertexLabel v =
-      ext.vertexLabel ⟨v, hv⟩ := by
-  exact congrArg (Sum.elim ext.vertexLabel vac.vertexLabel)
-    ((subsetSumSdiffEquiv h).symm_apply_apply (Sum.inl ⟨v.1, hv⟩))
-
-theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexLabel_of_not_mem
-    (v : ↥S) (hv : (v : Fin N) ∉ T) :
-    (VertexDiagram.EvenBlocks.assembleExternalVacuum h ext vac).vertexLabel v =
-      vac.vertexLabel ⟨v, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩ := by
-  exact congrArg (Sum.elim ext.vertexLabel vac.vertexLabel)
-    ((subsetSumSdiffEquiv h).symm_apply_apply (Sum.inr ⟨v.1, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩))
+/-- The assembled labels are the original labels on the disjoint sum of the two sectors. -/
+theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexLabel
+    (v : ↥T ⊕ ↥(S \ T)) :
+    (VertexDiagram.EvenBlocks.assembleExternalVacuum h ext vac).vertexLabel
+      (subsetSumSdiffEquiv h v) = Sum.elim ext.vertexLabel vac.vertexLabel v :=
+  congrArg (Sum.elim ext.vertexLabel vac.vertexLabel) ((subsetSumSdiffEquiv h).symm_apply_apply v)
 
 /-- Reassembling disjoint external-support and vacuum diagrams multiplies their local
 interaction-vertex weights, independently of the pairings or particle statistics. -/
@@ -176,36 +127,36 @@ private noncomputable def supportVertexEquiv (h : T ⊆ S) :
 private theorem supportVertex_of_left_leg (h : T ⊆ S)
     (i : Fin (2 * (r * T.card + E))) :
     (FiniteIndex.singletonBlockVertex (r := r))
-        (supportLegEquiv (r := r) (E := E) h (Sum.inl i)) =
+        (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) h (Sum.inl i)) =
       supportVertexEquiv h (Sum.inl ((FiniteIndex.singletonBlockVertex (r := r)) i)) := by
   cases i using FiniteIndex.singletonBlock_cases (r := r) (S := T) (E := E) <;>
     simp [FiniteIndex.singletonIndex, FiniteIndex.blockIndex,
-      FiniteIndex.singletonBlockVertex, supportVertexEquiv, supportLegEquiv]
+      FiniteIndex.singletonBlockVertex, supportVertexEquiv, FiniteIndex.singletonBlockSplitEquiv]
 
 /-- Right legs retain their incident vertices under the dependent splitting. -/
 private theorem supportVertex_of_right_leg (h : T ⊆ S)
     (i : Σ _ : ↥(S \ T), Fin (2 * r)) :
     (FiniteIndex.singletonBlockVertex (r := r))
-        (supportLegEquiv (r := r) (E := E) h (Sum.inr i)) =
+        (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) h (Sum.inr i)) =
       supportVertexEquiv (E := E) h (Sum.inr i.1) := by
   rcases i with ⟨v, l⟩
-  rw [supportLegEquiv_right_interaction]
+  rw [FiniteIndex.singletonBlockSplitEquiv_inr]
   exact FiniteIndex.singletonBlockVertex_blockIndex (r := r) (E := E) (S := S) _ l
 
 /-- The canonical external-support partition is respected by the ambient pairing. -/
 private theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S) :
     d.pairing.IsSplit
-      (supportLegEquiv (r := r) (E := E)
+      (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E)
         (d.vertexGraph.reachableSupport_subset Sum.inl Sum.inr)) := by
   classical
   let U := d.vertexGraph.reachableSupport Sum.inl Sum.inr
   let hU : U ⊆ S := d.vertexGraph.reachableSupport_subset Sum.inl Sum.inr
   apply d.pairing.isSplit_of_vertex_reachable_closed
-    (FiniteIndex.singletonBlockVertex (r := r) (E := E)) (supportLegEquiv (r := r) (E := E) hU)
+    (FiniteIndex.singletonBlockVertex (r := r) (E := E)) (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) hU)
     (fun v => ∃ e : Fin (2 * E), d.vertexGraph.Reachable (.inl e) v)
     (fun _ _ ⟨e, he⟩ h => ⟨e, he.trans (by rwa [d.vertexGraph_eq_ordered])⟩)
-  let split := supportLegEquiv (r := r) (E := E) hU
+  let split := FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) hU
   intro leg
   obtain ⟨x, rfl⟩ := split.surjective leg
   rcases x with i | ⟨v, l⟩
@@ -232,7 +183,7 @@ private noncomputable def supportVertexGraphIso (h : T ⊆ S)
   map_rel_iff' := by
     intro u v
     simp only [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered, VertexDiagram.EvenBlocks.assembleExternalVacuum_pairing]
-    exact (PairingOn.vertexGraphOfSplitIso (supportLegEquiv (r := r) (E := E) h)
+    exact (PairingOn.vertexGraphOfSplitIso (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) h)
       ext.pairing vac.pairing (FiniteIndex.singletonBlockVertex (r := r) (E := E) (S := T)) Sigma.fst
       (supportVertexEquiv h) (FiniteIndex.singletonBlockVertex (r := r) (E := E) (S := S))
       (supportVertex_of_left_leg h) (supportVertex_of_right_leg h)).map_rel_iff'
@@ -281,7 +232,7 @@ noncomputable def _root_.Combinatorics.VertexDiagram.EvenBlocks.externalSupportF
         Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T) := by
   refine (Equiv.subtypeSubtypeEquivSubtype
     (p := fun d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S =>
-      d.pairing.IsSplit (supportLegEquiv (r := r) (E := E) h)) ?_).symm.trans ?_
+      d.pairing.IsSplit (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) h)) ?_).symm.trans ?_
   · intro d hd
     subst T
     exact d.pairing_isSplit_reachableSupport
