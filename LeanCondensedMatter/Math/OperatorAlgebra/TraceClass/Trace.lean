@@ -60,7 +60,7 @@ theorem traceNorm_le_sqrt_normSq_mul_of_factorization
     (hfactor : star A * B = T) :
     hT.traceNorm ≤ Real.sqrt hA.normSq * Real.sqrt hB.normSq := by
   obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  obtain ⟨U, -, -, hUright, hUnorm⟩ := exists_polarPartialIsometry T
+  obtain ⟨U, -, -, hUright, hUnorm, -, -⟩ := exists_polarPartialIsometry T
   rw [← (hT.hasSum_norm_inner_left_of_polar U hUright d).tsum_eq]
   exact (summable_norm_inner_left_and_tsum_le_of_factorization hA hB hfactor U hUnorm d).2
 
@@ -71,7 +71,7 @@ theorem exists_hilbertSchmidt_factorization_normSq_eq_traceNorm
     ∃ A B : H →L[ℂ] H, ∃ hA : IsHilbertSchmidt A, ∃ hB : IsHilbertSchmidt B,
       star A * B = T ∧
       hA.normSq = hT.traceNorm ∧ hB.normSq = hT.traceNorm := by
-  obtain ⟨U, -, hUleft, -, hUnorm⟩ := exists_polarPartialIsometry T
+  obtain ⟨U, -, hUleft, -, hUnorm, -, -⟩ := exists_polarPartialIsometry T
   let S : H →L[ℂ] H := CFC.sqrt (CFC.abs T)
   have hS : IsHilbertSchmidt S := hT
   have hSself : IsSelfAdjoint S := (CFC.sqrt_nonneg (CFC.abs T)).isSelfAdjoint
@@ -114,7 +114,7 @@ theorem isTraceClass_iff_exists_hilbertSchmidt_factorization {T : H →L[ℂ] H}
     exact ⟨A, B, hA, hB, hfactor⟩
   · rintro ⟨A, B, hA, hB, hfactor⟩
     obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-    obtain ⟨U, -, -, hUright, hUnorm⟩ := exists_polarPartialIsometry T
+    obtain ⟨U, -, -, hUright, hUnorm, -, -⟩ := exists_polarPartialIsometry T
     have hsum :=
       (summable_norm_inner_left_and_tsum_le_of_factorization hA hB hfactor U hUnorm d).1
     apply (isTraceClass_iff_isTraceClassWrt d T).mpr

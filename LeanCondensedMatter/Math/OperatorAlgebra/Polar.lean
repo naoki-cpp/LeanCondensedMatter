@@ -13,7 +13,9 @@ set_option linter.style.header false
 
 For a bounded endomorphism `T`, the polar partial isometry `U` satisfies
 `U U† U = U`, `U |T| = T` and `U† T = |T|`. Its construction extends the
-isometry on the range of `|T|` by zero on the orthogonal complement.
+isometry on the range of `|T|` by zero on the orthogonal complement. Its initial
+and final projections are the projections onto the closures of the ranges of
+`|T|` and `T`, respectively (Nayak, Corollary 2.2).
 -/
 
 noncomputable section
@@ -31,13 +33,16 @@ private theorem norm_cfcAbs_apply_eq (T : H →L[ℂ] H) (x : H) :
   rw [apply_norm_eq_sqrt_inner_adjoint_left (CFC.abs T),
     apply_norm_eq_sqrt_inner_adjoint_left T, h]
 
-/-- A bounded operator factors as a partial isometry times its absolute value. -/
+/-- Polar decomposition with the standard initial and final projections. These
+are closed-range projections; the ranges themselves need not be closed. -/
 theorem exists_polarPartialIsometry (T : H →L[ℂ] H) :
     ∃ U : H →L[ℂ] H,
       U * star U * U = U ∧
       U * CFC.abs T = T ∧
       star U * T = CFC.abs T ∧
-      ‖U‖ ≤ 1 := by
+      ‖U‖ ≤ 1 ∧
+      star U * U = (CFC.abs T).range.topologicalClosure.starProjection ∧
+      U * star U = T.range.topologicalClosure.starProjection := by
   let A : H →L[ℂ] H := CFC.abs T
   let R : Submodule ℂ H := LinearMap.range A.toLinearMap
   let C : Submodule ℂ H := R.topologicalClosure
@@ -89,7 +94,50 @@ theorem exists_polarPartialIsometry (T : H →L[ℂ] H) :
     simpa only [one_mul] using
       mul_le_mul V.norm_toContinuousLinearMap_le C.orthogonalProjectionOnto_norm_le
         (norm_nonneg _) zero_le_one
-  exact ⟨U, hpartial, hleft, hright, hcontract⟩
+  let Q := U * star U
+  let D := T.range.topologicalClosure
+  have hproj : IsStarProjection Q := isStarProjection_iff'.mpr
+    ⟨by dsimp [Q]; rw [← mul_assoc, hpartial], by simp [Q]⟩
+  obtain ⟨hQ, hQeq⟩ := isStarProjection_iff_eq_starProjection_range.mp hproj
+  letI : Q.range.HasOrthogonalProjection := hQ
+  have hclosure : C ≤ D.comap U.toLinearMap := by
+    refine R.topologicalClosure_minimal ?_ (T.range.isClosed_topologicalClosure.preimage U.continuous)
+    rintro z ⟨x, rfl⟩
+    change U (A x) ∈ D
+    rw [← mul_apply_eq_comp, hleft]
+    exact T.range.le_topologicalClosure (LinearMap.mem_range_self T.toLinearMap x)
+  have hR : Q.range = D := by
+    apply le_antisymm
+    · rintro z ⟨x, rfl⟩
+      have hup : U * C.starProjection = U := by rw [← hUU, ← mul_assoc, hpartial]
+      change U (star U x) ∈ D
+      rw [← hup, mul_apply_eq_comp]
+      exact hclosure (C.starProjection_apply_mem _)
+    · apply T.range.topologicalClosure_minimal
+      · rintro z ⟨x, rfl⟩
+        refine ⟨T x, ?_⟩
+        change (U * star U) (T x) = T x
+        rw [← mul_apply_eq_comp, ← hleft, ← mul_assoc, hpartial]
+      · rw [← Q.range.orthogonal_orthogonal]
+        exact Submodule.isClosed_orthogonal _
+  exact ⟨U, hpartial, hleft, hright, hcontract, hUU,
+    hQeq.trans (Submodule.starProjection_inj.mpr hR)⟩
+
+/-- The polar factor is unique once it is supported on the closed range of `|T|`.
+Agreement on the range alone does not constrain its orthogonal complement. -/
+theorem eq_of_polarFactorization {T U V : H →L[ℂ] H}
+    (hU : U * CFC.abs T = T) (hV : V * CFC.abs T = T)
+    (hsU : U * (CFC.abs T).range.topologicalClosure.starProjection = U)
+    (hsV : V * (CFC.abs T).range.topologicalClosure.starProjection = V) : U = V := by
+  have heq : (↑((CFC.abs T).range.topologicalClosure) : Set H) ⊆ {x | U x = V x} := by
+    refine closure_minimal ?_ (isClosed_eq U.continuous V.continuous)
+    rintro z ⟨x, rfl⟩
+    change U (CFC.abs T x) = V (CFC.abs T x)
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hU, hV]
+  apply ContinuousLinearMap.ext
+  intro x
+  rw [← hsU, ← hsV, mul_apply_eq_comp, mul_apply_eq_comp]
+  exact heq ((CFC.abs T).range.topologicalClosure.starProjection_apply_mem x)
 
 /-- The diagonal of the operator absolute value is the absolute pairing with a polar factor. -/
 theorem diagonalExpectationValue_abs_eq_norm_inner_left_of_polar

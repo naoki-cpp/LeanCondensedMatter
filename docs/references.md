@@ -1204,6 +1204,12 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** [§1.4, Eq. (1.14)](https://www.damtp.cam.ac.uk/user/tong/qhe/one.pdf#page=18) distinguishes canonical momentum `p` from mechanical momentum `π = p + eA` for charge `-e`. The project's `π_A = -iℏ∂ₓ - qA` uses an explicit charge `q`.
   - **Scope and assumptions:** The one-dimensional pointwise implementation supplies the derivatives needed to compose `π_A` with itself; it does not assert a magnetic Hamiltonian domain, self-adjointness, or Landau quantization.
 
+- **Soumyashant Nayak.** [The Douglas lemma for von Neumann algebras and some applications](https://arxiv.org/abs/1707.04378v2), *Advances in Operator Theory* **6**, 47 (2021).
+  - **Basis and significance:** [Corollary 2.2, p. 5](https://arxiv.org/pdf/1707.04378v2#page=5)
+    specifies the polar partial isometry by the initial and final projections onto the closed ranges of `|T|` and `T` (closures of their images).
+  - **Scope and assumptions:** The Lean theorem is for bounded endomorphisms of a complex Hilbert space.
+    It does not claim that the polar factor belongs to a specified von Neumann subalgebra.
+
 - **Teschl.** [Mathematical Methods in Quantum Mechanics](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf).
   - **Basis and significance:** Section 2.2 defines D(AB)={x∈D(B):Bx∈D(A)} and adjoints by Hilbert pairing, motivating explicit domain membership for compositions.
     Eqs. (3.18) and (3.33) identify the norm and cyclic L² representative of a spectral multiplier applied to a vector.

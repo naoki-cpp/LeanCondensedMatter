@@ -51,9 +51,14 @@ the left bound by adjunction. Cyclicity gives `Tr(UTU†) = Tr T` for `U†U = I
 
 [Polar decomposition](../../LeanCondensedMatter/Math/OperatorAlgebra/Polar.lean)
 (`ContinuousLinearMap.exists_polarPartialIsometry`) gives a contraction `U` with
-`UU†U = U`, `U|T| = T` and `U†T = |T|`. These identities do not fix the
-initial and final projections as in [Nayak, Corollary 2.2](https://arxiv.org/pdf/1707.04378#page=5):
-on a nonzero space, both `U = 0` and `U = I` work for `T = 0`.
+`UU†U = U`, `U|T| = T` and `U†T = |T|`. Its initial projection `U†U` is onto
+the closure of the range of `|T|`; its final projection `UU†` is onto the
+closure of the range of `T`, as in [Nayak, Corollary 2.2](https://arxiv.org/pdf/1707.04378v2#page=5).
+`ContinuousLinearMap.eq_of_polarFactorization` gives uniqueness once the factor
+vanishes on the orthogonal complement of the initial space. The product identities
+alone allow both `U = 0` and `U = I` for `T = 0` on a nonzero Hilbert space.
+The closures are essential: on ℓ² indexed by positive integers, the diagonal
+operator `T eₙ = eₙ/n` has dense range but cannot reach the vector `(1/n)ₙ`.
 
 **Open work.** Equip the ideal with the trace norm rather than the inherited
 operator norm. Approximate each `T` in trace norm by finite-rank maps, for
