@@ -1,3 +1,4 @@
+import { reviewLabels } from "./review-queue.js";
 import { actionButton, element } from "./ui-elements.js";
 import { renderLeanMath, renderLeanSourceFallback } from "./lean-math.js";
 import { catalogData } from "./catalog-data.js";
@@ -198,17 +199,6 @@ function declarationProvenance(entry) {
   return disclosure;
 }
 
-const REVIEW_QUEUES = new Map([
-  ["terminal", "Unresolved terminal theorem"],
-  ["priorityTerminal", "Priority: no compiled consumer"],
-  ["singleConsumer", "Unresolved single-consumer theorem"],
-  ["publicSingleConsumer", "Public single-consumer helper candidate"],
-  ["directWrapper", "Unresolved direct wrapper"],
-  ["crossModuleWrapper", "Unresolved cross-module wrapper"],
-  ["retainedReaudit", "Retained API: re-audit"],
-  ["replacement", "Unresolved proof-replacement finding"],
-  ["consumerChain", "Starts a compiled single-consumer chain"],
-]);
 const REVIEW_RELATIONS = new Map([
   ["definitional", "Definitionally equal statements"],
   ["specialization", "Proof by specialization"],
@@ -219,8 +209,7 @@ const REVIEW_EVIDENCE = new Map([
 ]);
 
 function declarationReview(entry, onReviewTarget) {
-  const queues = Array.isArray(entry.reviewQueues)
-    ? entry.reviewQueues.map((tag) => REVIEW_QUEUES.get(tag)).filter(Boolean) : [];
+  const queues = reviewLabels(entry);
   const findings = Array.isArray(entry.reviewFindings) ? entry.reviewFindings.filter((finding) =>
     finding && typeof finding.name === "string" && REVIEW_RELATIONS.has(finding.relation) &&
     REVIEW_EVIDENCE.has(finding.evidence) && (finding.scope === "project" || finding.scope === "mathlib")) : [];

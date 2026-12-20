@@ -428,6 +428,18 @@ select:disabled {
   align-self: start;
 }
 .svg-map-panel,
+.review-queue {
+  margin: 12px clamp(12px, 3vw, 34px);
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.review-queue summary { cursor: pointer; font-weight: 600; }
+.review-filters:not([hidden]) { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-block: 8px; }
+.review-filters label { display: grid; gap: 4px; min-width: 0; }
+.review-filters select { max-width: 100%; }
+.review-queue .relation-list button { white-space: normal; overflow-wrap: anywhere; }
+
 .overview-panel:has(> .research-map) { margin: clamp(12px, 3vw, 34px); }
 .explorer-map-theme .graph-controls :is(label, legend, .control-help, .legend) { color: var(--map-muted); }
 .explorer-map-theme .graph-controls :is(select, .highlight-controls) { border-color: var(--map-border); }
