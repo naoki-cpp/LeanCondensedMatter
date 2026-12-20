@@ -2,6 +2,9 @@ import LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderExchange
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TimeOrdering
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import LeanCondensedMatter.Math.Algebra.QCommutator
+import LeanCondensedMatter.Math.Algebra.ConnectedCorrelation
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
+import Mathlib.LinearAlgebra.Multilinear.Basic
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution
 
 set_option linter.style.header false
@@ -140,6 +143,85 @@ theorem heisenbergEvolve_timedFieldOperator (ε ξ : Mode → ℝ) (β : ℝ)
       mul_comm (-β) (Common.FieldLabel.energyShift ξ field.label)] using
       (externalFieldOperator_eq_smul_bare ξ (-β) field.label)
   rw [timedFieldOperator_eq_smul, map_smul, hbare, smul_comm]
+
+section OneBody
+
+variable [Fintype Mode]
+
+open AlgebraicFock (occupationDgamma)
+
+/-- Free evolution of a finite one-particle matrix lifted by additive second quantization. -/
+theorem imaginaryTimeEvolve_occupationDgamma_eq_sum (ε : Mode → ℝ) (τ : ℝ)
+    (kernel : Mode → Mode → ℂ) :
+    imaginaryTimeEvolve ε τ (occupationDgamma kernel) =
+      ∑ i : Mode, ∑ j : Mode, kernel i j •
+        (externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j)) := by
+  rw [AlgebraicFock.occupationDgamma_eq_sum]
+  simp only [imaginaryTimeEvolve, externalFieldOperator_creation,
+    externalFieldOperator_annihilation, map_sum, map_smul, map_mul]
+
+/-- Multiplying two finite bilinear observable insertions is exactly a sum
+over four elementary fermionic external-field operators, with the order
+inside each composite observable kept fixed. No four-field connectedness or
+vacuum-bubble cancellation is claimed. -/
+private theorem imaginaryTimeEvolve_occupationDgamma_mul_eq_four_fields
+    (ε : Mode → ℝ) (τ τ' : ℝ)
+    (leftKernel rightKernel : Mode → Mode → ℂ) :
+    (imaginaryTimeEvolve ε τ (occupationDgamma leftKernel) * imaginaryTimeEvolve ε τ' (occupationDgamma rightKernel)) =
+      ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
+        (leftKernel i j * rightKernel k l) •
+          (((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j)) * (externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)))) := by
+  simp only [imaginaryTimeEvolve_occupationDgamma_eq_sum]
+  simp_rw [Finset.sum_mul]
+  simp_rw [Finset.mul_sum]
+  simp only [smul_mul_assoc, mul_smul_comm, smul_smul, mul_comm]
+
+/-- Time ordering is bilinear and exchanging two pairs of odd fields has positive sign
+(Kugler, Lee and von Delft, arXiv:2101.00707, Eqs. (17), (32)–(34), for distinct times).
+The symmetric tie is a separate prescription. The order inside each pair stays fixed. -/
+theorem symmetricTimeOrderedProduct_occupationDgamma_eq_four_fields
+    (ε : Mode → ℝ) (leftKernel rightKernel : Mode → Mode → ℂ) (τ τ' : ℝ) :
+    Common.symmetricTimeOrderedProduct 1 τ τ' (imaginaryTimeEvolve ε τ (occupationDgamma leftKernel))
+        (imaginaryTimeEvolve ε τ' (occupationDgamma rightKernel)) =
+      ∑ i, ∑ j, ∑ k, ∑ l, (leftKernel i j * rightKernel k l) •
+        Common.symmetricTimeOrderedProduct 1 τ τ'
+          (externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j))
+          (externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)) := by
+  simp only [imaginaryTimeEvolve_occupationDgamma_eq_sum]
+  simp_rw [LinearMap.map_sum₂, LinearMap.map_smul₂, map_sum,
+    map_smul, Finset.smul_sum, smul_smul]
+
+/-- The connected two-observable subtraction is a four-field sum with only the
+**disconnected observable-vertex product** removed. Wick contractions joining the
+composite observable vertices survive even if four elementary field legs are not
+one cumulant component. No Wick assumption is used. -/
+theorem connectedCorrelation_occupationDgamma_eq_four_fields
+    (ε : Mode → ℝ) (τ τ' : ℝ)
+    (expectation : (OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) →ₗ[ℂ] ℂ)
+    (leftKernel rightKernel : Mode → Mode → ℂ) :
+    connectedCorrelation expectation
+        (imaginaryTimeEvolve ε τ (occupationDgamma leftKernel))
+        (imaginaryTimeEvolve ε τ' (occupationDgamma rightKernel)) =
+      ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
+        (leftKernel i j * rightKernel k l) *
+          (expectation
+              (((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j)) * (externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)))) -
+            expectation
+                ((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j))) *
+              expectation
+                ((externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)))) := by
+  unfold connectedCorrelation
+  rw [imaginaryTimeEvolve_occupationDgamma_mul_eq_four_fields]
+  simp only [imaginaryTimeEvolve_occupationDgamma_eq_sum, map_sum, map_smul, smul_eq_mul,
+    mul_sub, Finset.sum_sub_distrib]
+  congr 1
+  simp_rw [Finset.sum_mul]
+  simp_rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+    Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
+  exact mul_mul_mul_comm _ _ _ _
+
+end OneBody
 
 end Fermionic
 end SecondQuantization

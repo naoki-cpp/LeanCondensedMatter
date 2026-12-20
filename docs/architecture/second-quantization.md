@@ -435,7 +435,9 @@ conductivity, and Středa mathematics belongs upstream under `QuantumTheory` or 
 `Fermionic.Transport` contains statistics/model-specific bounded adapters and physical current
 response specializations.
 
-In `Fermionic.ImaginaryTime.BilinearObservable`, finite two- and four-leg observable expansions and
+Finite one-particle kernels lift through `AlgebraicFock.occupationDgamma`, the coordinate form of
+`dGamma`. The usual `imaginaryTimeEvolve` acts on this time-independent operator.
+In `Fermionic.ImaginaryTime.ExternalField`, finite two- and four-leg observable expansions and
 the disconnected two-observable subtraction take any complex-linear functional on algebraic-Fock
 endomorphisms. Their proofs use linearity, not Gibbs, KMS, Wick factorization, or a fixed particle
 number. The disconnected subtraction uses `connectedCorrelation`

@@ -1,12 +1,12 @@
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 
 set_option linter.style.header false
@@ -20,6 +20,8 @@ product; the opposite chemical-potential phases cancel.
 -/
 
 namespace SecondQuantization.Fermionic
+
+open AlgebraicFock (occupationDgamma)
 
 open QuantumTheory
 
@@ -88,13 +90,13 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt
     {τ τ' : ℝ} (h : τ' < τ) :
     connectedCorrelation
         (Common.finiteGibbsExpectation (fermionEnergy (fun x => ε x - μ)) β)
-        (bilinearObservableInsertion ε τ leftKernel)
-        (bilinearObservableInsertion ε τ' rightKernel) =
+        (imaginaryTimeEvolve ε τ (occupationDgamma leftKernel))
+        (imaginaryTimeEvolve ε τ' (occupationDgamma rightKernel)) =
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
         (leftKernel i j * rightKernel k l) *
           (-(grandCanonicalFreeGreenFunction ε β μ j k τ τ' *
             grandCanonicalFreeGreenFunction ε β μ l i τ' τ)) := by
-  rw [connectedCorrelation_bilinearObservableInsertion_eq_four_fields]
+  rw [connectedCorrelation_occupationDgamma_eq_four_fields]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
     Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
   rw [connected_four_fields_eq_mixed_contractions]
@@ -123,13 +125,13 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
     (ε : Mode → ℝ) (β μ : ℝ) (leftKernel rightKernel : Mode → Mode → ℂ) (τ : ℝ) :
     connectedCorrelation
         (Common.finiteGibbsExpectation (fermionEnergy (fun x => ε x - μ)) β)
-        (bilinearObservableInsertion ε τ leftKernel)
-        (bilinearObservableInsertion ε 0 rightKernel) =
+        (imaginaryTimeEvolve ε τ (occupationDgamma leftKernel))
+        (imaginaryTimeEvolve ε 0 (occupationDgamma rightKernel)) =
       ∑ i : Mode, ∑ j : Mode, (leftKernel i j * rightKernel j i) *
         (((Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) *
           (1 - (Common.thermalOccupation .fermion (fun k => ε k - μ) β j : ℂ))) *
           Complex.exp (((ε i - ε j : ℝ) : ℂ) * (τ : ℂ))) := by
-  rw [connectedCorrelation_bilinearObservableInsertion_eq_four_fields]
+  rw [connectedCorrelation_occupationDgamma_eq_four_fields]
   simp only [connected_four_fields_eq_mixed_contractions,
     grandCanonicalTimedFieldPairContraction_eq_freeThermalPairValue,
     Common.freeThermalPairValue, Common.FieldLabel.energyShift, zero_mul,
@@ -171,8 +173,8 @@ theorem oneMode_fourFieldCumulant_zero_and_bilinearCovariance_eq_quarter (β τ 
     let d := externalFieldOperator ε 0 (.annihilation 0)
     (w ((a * b) * (c * d)) - w (a * b) * w (c * d) + w (a * c) * w (b * d) -
         w (a * d) * w (b * c) = 0) ∧
-      connectedCorrelation w (bilinearObservableInsertion ε τ (fun _ _ => 1))
-        (bilinearObservableInsertion ε 0 (fun _ _ => 1)) = (1 : ℂ) / 4 := by
+      connectedCorrelation w (imaginaryTimeEvolve ε τ (occupationDgamma (fun _ _ => 1)))
+        (imaginaryTimeEvolve ε 0 (occupationDgamma (fun _ _ => 1))) = (1 : ℂ) / 4 := by
   intro ε w a b c d
   constructor
   · have hcc : w (a * c) = 0 := by
@@ -295,8 +297,8 @@ theorem integral_connectedCorrelation_bilinearObservableInsertion_eq_response_ad
     (∫ τ in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
       connectedCorrelation
         (Common.finiteGibbsExpectation (fermionEnergy (fun x => ε x - μ)) β)
-        (bilinearObservableInsertion ε τ leftKernel)
-        (bilinearObservableInsertion ε 0 rightKernel)) =
+        (imaginaryTimeEvolve ε τ (occupationDgamma leftKernel))
+        (imaginaryTimeEvolve ε 0 (occupationDgamma rightKernel))) =
       QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse
         { energy := ε
           probability := Common.thermalOccupation .fermion (fun k => ε k - μ) β

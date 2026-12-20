@@ -461,7 +461,7 @@
     "FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain",
     "Common.interactionPicture_numberConservingVertex_sub_chemicalPotential",
     "SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion",
-    "SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
+    "SecondQuantization.Fermionic.ImaginaryTime.ExternalField",
     "SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
     "SecondQuantization.Bosonic.Thermal.CanonicalOccupation",
     "SecondQuantization.Bosonic.Thermal.OccupationMoments"
@@ -528,7 +528,7 @@
     "Common.stableEventOrder_two_eq_cut",
     "measurableLocallyBounded_sourceVertexDysonIntegrand",
     "bilinearObservableDysonCoefficient_mul_partition_eq_trace",
-    "connectedBilinearObservableDysonSeries_eq_partitionSum",
+    "connectedBilinearObservableDysonSeries_eq_sum_connectedOver",
     "constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs",
     "hasFPowerSeriesAt_connectedBilinearObservableDysonSeries",
     "hasFPowerSeriesAt_normalizedSingleObservableDysonSeries",

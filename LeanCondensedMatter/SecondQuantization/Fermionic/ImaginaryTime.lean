@@ -1,7 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable
 
 set_option linter.style.header false
 

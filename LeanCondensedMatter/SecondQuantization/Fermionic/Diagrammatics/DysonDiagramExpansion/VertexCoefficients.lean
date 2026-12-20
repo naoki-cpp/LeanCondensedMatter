@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.Order.StableEvents
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexProduct
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
@@ -34,6 +35,48 @@ open Common
 section VertexProduct
 
 variable {Mode : Type*} [LinearOrder Mode]
+
+/-- Independent interaction-vertex label sums reconstruct the full signed
+interaction-picture product for any fixed external operators. -/
+theorem stableEventOrder_prod_sum_eq_interaction {m n r : ℕ} [Fintype Mode]
+    (ε : Mode → ℝ) (times : Fin m → ℝ)
+    (ext : Fin m → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode)
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (σ : Fin n → ℝ) :
+    (-1 : ℂ) ^ n •
+      (∑ q : Fin n → Common.NumberConservingVertexLabel Mode r,
+        (∏ i, g (q i)) •
+          ((Combinatorics.stableEventOrder times σ).map
+            (Sum.elim ext (fun i => Common.interactionPicture (fermionEnergy ε)
+              (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg (q i))
+              (σ i)))).prod) =
+      ((Combinatorics.stableEventOrder times σ).map
+        (Sum.elim ext
+          (fun i => -Common.interactionPicture (fermionEnergy ε)
+            (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
+            (σ i)))).prod := by
+  classical
+  let vertex (i : Fin n) (q : Common.NumberConservingVertexLabel Mode r) :=
+    Common.interactionPicture (fermionEnergy ε)
+      (Common.fieldVertexOperator create annihilate Common.NumberConservingVertexLabel.localLeg q) (σ i)
+  have hfull (i : Fin n) :
+      -Common.interactionPicture (fermionEnergy ε)
+          (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
+          (σ i) = ∑ q : Common.NumberConservingVertexLabel Mode r, (-g q) • vertex i q := by
+    change -(Common.heisenbergEvolve (fermionEnergy ε) (σ i)
+      (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)) = _
+    simp only [Common.fieldInteractionOn, map_sum, map_smul, vertex, neg_smul,
+      ← Finset.sum_neg_distrib, Common.interactionPicture]
+  have hweight (q : Fin n → Common.NumberConservingVertexLabel Mode r) :
+      (∏ i, -g (q i)) = (-1 : ℂ) ^ n * ∏ i, g (q i) := by
+    calc
+      _ = ∏ i : Fin n, (-1 : ℂ) * g (q i) := by simp only [neg_one_mul]
+      _ = _ := by simp only [Finset.prod_mul_distrib, Finset.prod_const,
+        Finset.card_univ, Fintype.card_fin]
+  simp only [hfull]
+  have hexp := Common.stableEventOrder_prod_sum
+    (R := ℂ) (A := Module.End ℂ (OccupationFock Mode)) (m := m) (n := n)
+    times σ ext vertex (fun q => -g q)
+  simpa only [hweight, Finset.smul_sum, smul_smul, vertex] using hexp.symm
 
 /-- **Vertex-to-atomic operator identity.** The mixed time-ordered product
 of full interaction-picture vertices and external fields is exactly the

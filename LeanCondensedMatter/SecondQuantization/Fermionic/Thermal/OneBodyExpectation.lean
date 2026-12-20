@@ -5,7 +5,8 @@ import LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 
 set_option linter.style.header false
 
@@ -19,6 +20,8 @@ Eqs. (5)–(8)). No self-adjointness of the observable or positivity of
 -/
 
 namespace SecondQuantization.Fermionic
+
+open AlgebraicFock (occupationDgamma)
 
 open scoped BigOperators
 open AlgebraicFock (finiteSecondQuantization finiteSecondQuantization_ofAlgebraic)
@@ -35,14 +38,27 @@ def finiteGrandCanonicalGibbsDensityOperator (ε : Mode → ℝ) (β μ : ℝ) :
     (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
     (QuantumTheory.eigenbasisGibbsSummable_of_finite _ _)
 
+/-- Realizing additive second quantization in a finite Hilbert space commutes with
+writing the one-particle operator in its occupation coordinates. -/
+theorem finiteHilbertDgamma_eq_occupationDgamma
+    [LinearOrder Mode] {H : Type*} [AddCommGroup H] [Module ℂ H]
+    (b : Module.Basis Mode ℂ H) (A : H →ₗ[ℂ] H) :
+    AlgebraicFock.finiteHilbertDgamma b A =
+      Common.finiteHilbertOperatorAlgEquiv
+        (occupationDgamma (fun i j => b.repr (A (b j)) i)) :=
+  congrArg (fun T => Common.finiteHilbertOperatorAlgEquiv T)
+    (AlgebraicFock.occupationConjugate_dGamma_eq_occupationDgamma b A)
+
 /-- At zero imaginary time, a bilinear insertion has the ordinary
 occupation-weighted one-body mean in its mode coordinates. -/
-theorem finiteGibbsExpectation_bilinearObservableInsertion_zero
+theorem finiteGibbsExpectation_occupationDgamma
     [LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ) (kernel : Mode → Mode → ℂ) :
     Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-      (bilinearObservableInsertion ε 0 kernel) =
+      (occupationDgamma kernel) =
       ∑ i, kernel i i * (Common.thermalOccupation .fermion (fun j => ε j - μ) β i : ℂ) := by
-  rw [bilinearObservable_expectation_eq_two_fields]
+  rw [← imaginaryTimeEvolve_zero ε (occupationDgamma kernel),
+    imaginaryTimeEvolve_occupationDgamma_eq_sum]
+  simp only [map_sum, map_smul, smul_eq_mul]
   have h (i j : Mode) :
       Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β
         (externalFieldOperator ε 0 (.creation i) * externalFieldOperator ε 0 (.annihilation j)) =
@@ -65,12 +81,12 @@ theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantiz
   rw [finiteSecondQuantization_ofAlgebraic]
   change (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation
     (AlgebraicFock.finiteHilbertDgamma Finsupp.basisSingleOne B) = _
-  rw [finiteHilbertDgamma_eq_bilinearObservableInsertion_zero _ _ ε]
+  rw [finiteHilbertDgamma_eq_occupationDgamma _ _]
   simp only [Common.finiteHilbertOrthonormalBasis_apply, Common.inner_finiteHilbertOperator_basisState]
   change Common.finiteGibbsExpectation
     (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β _ = _
   rw [funext (Common.grandCanonicalEnergy_eq_shifted (Config := Occupation Mode) ε μ)]
-  exact finiteGibbsExpectation_bilinearObservableInsertion_zero ε β μ _
+  exact finiteGibbsExpectation_occupationDgamma ε β μ _
 
 end
 end SecondQuantization.Fermionic

@@ -84,8 +84,9 @@ The [formal four-field expansion](../../LeanCondensedMatter/SecondQuantization/F
 factors for `β ≥ 0`. [Formal division](../../LeanCondensedMatter/SecondQuantization/Common/Perturbation/DysonTraceSeries.lean)
 needs only a nonempty finite configuration space and removes pure-vacuum
 components. The connected cumulant also subtracts the product of normalized
-one-observable moments, excluding only `{0,1} | {2,3}` from the four-field
-partition sum (`connectedBilinearObservableDysonSeries_eq_partitionSum`).
+one-observable moments, retaining precisely the elementary partitions connected over
+`{0,1} | {2,3}` (`connectedBilinearObservableDysonSeries_eq_sum_connectedOver`).
+The disconnected contribution follows from the general signed refinement factorization.
 Its constant term is the free Gibbs cumulant
 (`constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs`).
 The [one-mode free Gibbs regression](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/ParticleHoleBubble.lean)
