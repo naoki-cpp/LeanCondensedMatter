@@ -9,6 +9,8 @@ import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
@@ -209,6 +211,130 @@ def bandProjector (hgap : (blochHamiltonian m).IsFermiGapped 0) (band : TwoBand)
     have hratio := (contDiff_const (c := band.bandSign)).div he fun k => (energy_pos hgap k).ne'
     exact (contDiff_const (c := (1 / 2 : ℂ))).smul
       (contDiff_const.add (hratio.smul (blochHamiltonian m).smooth))
+
+section PointwiseCurvature
+
+open ContinuousLinearMap
+
+private abbrev BlochOperator := EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)
+
+private def pauliMatrixCoefficients (x y z : ℂ) : PauliMatrix :=
+  x • pauliX + y • pauliY + z • pauliZ
+
+private def pauliOperatorCoefficients (x y z : ℂ) : BlochOperator :=
+  (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (pauliMatrixCoefficients x y z)
+
+private theorem hamiltonian_eq_pauliOperator (m : ℝ) (k : ℝ × ℝ) :
+    (blochHamiltonian m).hamiltonian k =
+      pauliOperatorCoefficients (sin k.1) (sin k.2) ((m + cos k.1 + cos k.2 : ℝ) : ℂ) := by
+  simp only [blochHamiltonian, pauliOperatorCoefficients, pauliMatrixCoefficients,
+    pauliCombination_eq_components, coefficients, pauliAxisComponent]
+
+private def hamiltonianDirectional (k u : ℝ × ℝ) : BlochOperator :=
+  pauliOperatorCoefficients ((cos k.1 * u.1 : ℝ) : ℂ) ((cos k.2 * u.2 : ℝ) : ℂ)
+    ((-(sin k.1 * u.1) + -(sin k.2 * u.2) : ℝ) : ℂ)
+
+private theorem hasDerivAt_hamiltonian_line (m : ℝ) (k u : ℝ × ℝ) :
+    HasDerivAt (fun t : ℝ => (blochHamiltonian m).hamiltonian (k + t • u))
+      (hamiltonianDirectional k u) 0 := by
+  have h₁ : HasDerivAt (fun t : ℝ => k.1 + t * u.1) u.1 0 := by
+    simpa only [one_mul] using ((hasDerivAt_id (0 : ℝ)).mul_const u.1).const_add k.1
+  have h₂ : HasDerivAt (fun t : ℝ => k.2 + t * u.2) u.2 0 := by
+    simpa only [one_mul] using ((hasDerivAt_id (0 : ℝ)).mul_const u.2).const_add k.2
+  have hx := h₁.sin.ofReal_comp
+  have hy := h₂.sin.ofReal_comp
+  have hz := ((h₁.cos.const_add m).add h₂.cos).ofReal_comp
+  simp_rw [hamiltonian_eq_pauliOperator]
+  change HasDerivAt (fun t : ℝ => pauliOperatorCoefficients (sin (k.1 + t * u.1)) (sin (k.2 + t * u.2))
+    ((m + cos (k.1 + t * u.1) + cos (k.2 + t * u.2) : ℝ) : ℂ)) (hamiltonianDirectional k u) 0
+  simpa only [hamiltonianDirectional, pauliOperatorCoefficients, pauliMatrixCoefficients,
+    map_add, map_smul, zero_mul, add_zero, neg_mul] using
+    ((hx.smul_const ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) pauliX)).add
+      (hy.smul_const ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) pauliY))).add
+      (hz.smul_const ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) pauliZ))
+
+private theorem bandProjector_derivative_has_pauli_form
+    (hgap : (blochHamiltonian m).IsFermiGapped 0) (b : TwoBand) (k u : ℝ × ℝ) :
+    ∃ r : ℂ, (bandProjector hgap b).directionalDerivative k u =
+      (1 / 2 : ℂ) • (((b.bandSign / √(energySq m k) : ℝ) : ℂ) • hamiltonianDirectional k u +
+        r • (blochHamiltonian m).hamiltonian k) := by
+  let c (q : ℝ × ℝ) := b.bandSign / √(energySq m q)
+  have hs : ContDiff ℝ ⊤ (energySq m) := by unfold energySq; fun_prop
+  have hr : ContDiff ℝ ⊤ c := (contDiff_const (c := b.bandSign)).div
+    (hs.sqrt fun q => (sqrt_pos.mp (energy_pos hgap q)).ne') (fun q => (energy_pos hgap q).ne')
+  have hline : HasDerivAt (fun t : ℝ => k + t • u) u 0 := by
+    simpa only [one_smul] using ((hasDerivAt_id (0 : ℝ)).smul_const u).const_add k
+  have hc : DifferentiableAt ℝ (fun t : ℝ => c (k + t • u)) 0 :=
+    DifferentiableAt.comp 0 (hr.differentiable (by simp) _) hline.differentiableAt
+  have hc' := hc.hasDerivAt.ofReal_comp
+  have hb := ((hc'.fun_smul (hasDerivAt_hamiltonian_line m k u)).const_add (1 : BlochOperator)).const_smul (1 / 2 : ℂ)
+  have h := ((bandProjector hgap b).smooth.differentiable (by simp) k).hasFDerivAt.comp_hasDerivAt_of_eq
+    hline (by simp)
+  refine ⟨_, h.unique ?_⟩
+  simpa only [Function.comp_apply, bandProjector, c, zero_smul, add_zero, add_comm] using hb
+
+/-- Terms from differentiating the scalar Pauli normalization cancel by trace cyclicity. -/
+private theorem projectorCurvatureComplex_smul_pauli_form
+    (H X Y : BlochOperator) (c r s : ℂ) :
+    BerryGeometry.projectorCurvatureComplex ((1 / 2 : ℂ) • (1 + c • H))
+      ((1 / 2 : ℂ) • (c • X + r • H)) ((1 / 2 : ℂ) • (c • Y + s • H)) =
+      (c ^ 3 / 8) * (Complex.I * finiteDimensionalOperatorTrace (H * (X * Y - Y * X))) := by
+  have hX : finiteDimensionalOperatorTrace (H * (X * H)) = finiteDimensionalOperatorTrace (H * (H * X)) := by
+    rw [← mul_assoc H X H, finiteDimensionalOperatorTrace_mul_comm (H * X) H]
+  have hY : finiteDimensionalOperatorTrace (H * (Y * H)) = finiteDimensionalOperatorTrace (H * (H * Y)) := by
+    rw [← mul_assoc H Y H, finiteDimensionalOperatorTrace_mul_comm (H * Y) H]
+  simp only [BerryGeometry.projectorCurvatureComplex, mul_sub, sub_mul, mul_add, add_mul,
+    smul_mul_assoc, mul_smul_comm, map_sub, map_add, map_smul, smul_eq_mul, one_mul,
+    finiteDimensionalOperatorTrace_mul_comm X Y, finiteDimensionalOperatorTrace_mul_comm X H,
+    finiteDimensionalOperatorTrace_mul_comm Y H, hX, hY]
+  ring
+
+/-- The two Pauli-axis derivatives give the unnormalized scalar triple product. -/
+private theorem trace_pauli_xy_commutator (sx sy cx cy z : ℂ) :
+    Complex.I * Matrix.trace (pauliMatrixCoefficients sx sy z *
+      (pauliMatrixCoefficients cx 0 (-sx) * pauliMatrixCoefficients 0 cy (-sy) -
+        pauliMatrixCoefficients 0 cy (-sy) * pauliMatrixCoefficients cx 0 (-sx))) =
+      -4 * (cx * sy ^ 2 + cy * sx ^ 2 + cx * cy * z) := by
+  simp [pauliMatrixCoefficients, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two, smul_eq_mul,
+    pauliX, pauliY, pauliZ]
+  ring_nf
+  simp only [Complex.I_sq]
+  ring
+
+/-- The signed Cartesian Berry-curvature integrand of the existing smooth gapped
+QWZ band projector. The sign is for `Ω=i Tr(P[∂ₓP,∂ᵧP])`, and the lower band
+has positive prefactor. Compare [Qi–Wu–Zhang, Eqs. (6)–(7)](https://arxiv.org/pdf/cond-mat/0505308#page=3)
+and [Mitscherling et al., Eq. (19)](https://arxiv.org/pdf/2412.03637#page=5).
+The gap keeps the denominator nonzero; this is not a Chern-integral evaluation. -/
+theorem berryCurvature_xy_eq
+    (hgap : (blochHamiltonian m).IsFermiGapped 0) (b : TwoBand) (k : ℝ × ℝ) :
+    (bandProjector hgap b).berryCurvature k (1, 0) (0, 1) =
+      -(b.bandSign * (cos k.1 + cos k.2 + m * cos k.1 * cos k.2)) /
+        (2 * √(energySq m k) ^ 3) := by
+  obtain ⟨r, hr⟩ := bandProjector_derivative_has_pauli_form hgap b k (1, 0)
+  obtain ⟨s, hs⟩ := bandProjector_derivative_has_pauli_form hgap b k (0, 1)
+  apply Complex.ofReal_injective
+  rw [PeriodicBlochProjector.coe_berryCurvature, hr, hs]
+  change BerryGeometry.projectorCurvatureComplex
+    ((1 / 2 : ℂ) • (1 + ((b.bandSign / √(energySq m k) : ℝ) : ℂ) • (blochHamiltonian m).hamiltonian k))
+    _ _ = _
+  rw [projectorCurvatureComplex_smul_pauli_form]
+  simp only [hamiltonian_eq_pauliOperator, hamiltonianDirectional, Prod.fst, Prod.snd,
+    mul_zero, mul_one, neg_zero, zero_add, add_zero, Complex.ofReal_zero, Complex.ofReal_neg,
+    pauliOperatorCoefficients, ← map_mul, ← map_sub, finiteDimensionalOperatorTrace_toEuclideanCLM]
+  rw [trace_pauli_xy_commutator]
+  have h := show cos k.1 * sin k.2 ^ 2 + cos k.2 * sin k.1 ^ 2 +
+      cos k.1 * cos k.2 * (m + cos k.1 + cos k.2) =
+      cos k.1 + cos k.2 + m * cos k.1 * cos k.2 by
+    nlinarith [congrArg (fun x : ℝ => cos k.2 * x) (Real.sin_sq_add_cos_sq k.1),
+      congrArg (fun x : ℝ => cos k.1 * x) (Real.sin_sq_add_cos_sq k.2)]
+  norm_cast
+  rw [h]
+  have hE := (energy_pos hgap k).ne'
+  cases b <;> simp only [TwoBand.bandSign_lower, TwoBand.bandSign_upper] <;>
+    field_simp [hE] <;> ring
+
+end PointwiseCurvature
 
 variable (hgap : (blochHamiltonian m).IsFermiGapped 0)
 
