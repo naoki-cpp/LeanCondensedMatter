@@ -17,6 +17,10 @@ or a single energy pole requires a different benchmark.
   The two bands of this Hamiltonian have opposite Chern integrals on `[0,2π)²`.
   `isLeast_energySq` finds the exact squared positive-branch threshold
   `min((m+2)², m², (m−2)²)` at Γ, X, or M.
+  `berryCurvature_xy_eq` evaluates the actual projector curvature:
+  `−s_b (cos kₓ + cos kᵧ + m cos kₓ cos kᵧ)/(2 E³)`, with
+  `E = |d|` and `s_b = ±1` the band sign. In the differentiated projector,
+  terms from the derivative of `1/E` cancel by cyclicity of the ordinary trace.
   `chernIntegral_neg_mass` proves that the two occupied integrals at gapped masses
   `m` and `−m` differ by a sign: the `(π,π)` shift interchanges the bands
   without reversing orientation. It does not evaluate either integral.
