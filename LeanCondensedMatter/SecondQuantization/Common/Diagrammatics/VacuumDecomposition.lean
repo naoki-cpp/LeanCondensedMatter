@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
 
@@ -123,25 +124,18 @@ private noncomputable def supportVertexEquiv (h : T ⊆ S) :
   (Equiv.sumAssoc (Fin (2 * E)) ↥T ↥(S \ T)).trans
     (Equiv.sumCongr (Equiv.refl (Fin (2 * E))) (subsetSumSdiffEquiv h))
 
-/-- Left legs retain the corresponding vertices under the splitting. -/
-private theorem supportVertex_of_left_leg (h : T ⊆ S)
-    (i : Fin (2 * (r * T.card + E))) :
+/-- Splitting the leg coordinates commutes with the incidence map on both summands. -/
+private theorem supportVertex_of_leg (h : T ⊆ S)
+    (i : Fin (2 * (r * T.card + E)) ⊕ (Σ _ : ↥(S \ T), Fin (2 * r))) :
     (FiniteIndex.singletonBlockVertex (r := r))
-        (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) h (Sum.inl i)) =
-      supportVertexEquiv h (Sum.inl ((FiniteIndex.singletonBlockVertex (r := r)) i)) := by
-  cases i using FiniteIndex.singletonBlock_cases (r := r) (S := T) (E := E) <;>
-    simp [FiniteIndex.singletonIndex, FiniteIndex.blockIndex,
-      FiniteIndex.singletonBlockVertex, supportVertexEquiv, FiniteIndex.singletonBlockSplitEquiv]
-
-/-- Right legs retain their incident vertices under the dependent splitting. -/
-private theorem supportVertex_of_right_leg (h : T ⊆ S)
-    (i : Σ _ : ↥(S \ T), Fin (2 * r)) :
-    (FiniteIndex.singletonBlockVertex (r := r))
-        (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) h (Sum.inr i)) =
-      supportVertexEquiv (E := E) h (Sum.inr i.1) := by
-  rcases i with ⟨v, l⟩
-  rw [FiniteIndex.singletonBlockSplitEquiv_inr]
-  exact FiniteIndex.singletonBlockVertex_blockIndex (r := r) (E := E) (S := S) _ l
+        (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) h i) =
+      supportVertexEquiv h (Sum.map (FiniteIndex.singletonBlockVertex (r := r)) Sigma.fst i) := by
+  rcases i with i | ⟨v, l⟩
+  · cases i using FiniteIndex.singletonBlock_cases (r := r) (S := T) (E := E) <;>
+      simp [FiniteIndex.singletonIndex, FiniteIndex.blockIndex,
+        FiniteIndex.singletonBlockVertex, supportVertexEquiv, FiniteIndex.singletonBlockSplitEquiv]
+  · rw [FiniteIndex.singletonBlockSplitEquiv_inr]
+    exact FiniteIndex.singletonBlockVertex_blockIndex (r := r) (E := E) (S := S) _ l
 
 /-- The canonical external-support partition is respected by the ambient pairing. -/
 private theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_reachableSupport
@@ -161,13 +155,13 @@ private theorem _root_.Combinatorics.VertexDiagram.EvenBlocks.pairing_isSplit_re
   obtain ⟨x, rfl⟩ := split.surjective leg
   rcases x with i | ⟨v, l⟩
   · refine iff_of_true ⟨i, rfl⟩ ?_
-    rw [supportVertex_of_left_leg]
+    rw [supportVertex_of_leg, Sum.map_inl]
     cases (FiniteIndex.singletonBlockVertex (r := r)) i with
     | inl e => exact ⟨e, .refl _⟩
     | inr w => exact (d.vertexGraph.mem_reachableSupport Sum.inl Sum.inr
         ⟨w.1, hU w.2⟩).1 w.2
   · refine iff_of_false (by rintro ⟨i, hi⟩; cases split.injective hi) ?_
-    rw [supportVertex_of_right_leg]
+    rw [supportVertex_of_leg, Sum.map_inr]
     exact fun hmeet => (Finset.mem_sdiff.mp v.2).2
       ((d.vertexGraph.mem_reachableSupport Sum.inl Sum.inr
         ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩).2 hmeet)
@@ -183,10 +177,13 @@ private noncomputable def supportVertexGraphIso (h : T ⊆ S)
   map_rel_iff' := by
     intro u v
     simp only [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered, VertexDiagram.EvenBlocks.assembleExternalVacuum_pairing]
-    exact (PairingOn.vertexGraphOfSplitIso (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) h)
-      ext.pairing vac.pairing (FiniteIndex.singletonBlockVertex (r := r) (E := E) (S := T)) Sigma.fst
-      (supportVertexEquiv h) (FiniteIndex.singletonBlockVertex (r := r) (E := E) (S := S))
-      (supportVertex_of_left_leg h) (supportVertex_of_right_leg h)).map_rel_iff'
+    simp only [VertexDiagram.Data.vertexGraph]
+    rw [← PairingOn.vertexGraph_sumCongr]
+    exact ((ext.pairing.sumCongr vac.pairing).vertexGraphTransportIso
+      (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) h)
+      (Sum.map (FiniteIndex.singletonBlockVertex (r := r) (E := E) (S := T)) Sigma.fst)
+      (FiniteIndex.singletonBlockVertex (r := r) (E := E) (S := S))
+      (supportVertexEquiv h) (supportVertex_of_leg h)).map_rel_iff (a := u) (b := v)
 
 /-- Assembly preserves exactly the interaction slots of the external piece that
 are connected to external vertices, independently of its vacuum-freeness. -/
