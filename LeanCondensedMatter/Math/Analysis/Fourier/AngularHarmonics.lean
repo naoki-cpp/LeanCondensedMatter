@@ -164,6 +164,15 @@ theorem integral_fullPeriod_eq_zero_of_reflection_neg
 def circleMean (f : ℝ → ℝ) : ℝ :=
   (∫ θ in (0 : ℝ)..(2 * Real.pi), f θ) / (2 * Real.pi)
 
+/-- The normalized circle mean commutes with real linear combinations of
+profiles integrable on the integration interval. -/
+theorem circleMean_linearCombination (a b : ℝ) {f g : ℝ → ℝ}
+    (hf : IntervalIntegrable f volume 0 (2 * Real.pi))
+    (hg : IntervalIntegrable g volume 0 (2 * Real.pi)) :
+    circleMean (fun θ => a * f θ + b * g θ) = a * circleMean f + b * circleMean g := by
+  simp only [circleMean, intervalIntegral.integral_add (hf.const_mul a) (hg.const_mul b),
+    intervalIntegral.integral_const_mul, add_div, mul_div_assoc]
+
 /-- The normalized quadratic cosine moment. -/
 theorem circleMean_quadraticCosine (a b c : ℝ) :
     circleMean (fun θ => a + b * Real.cos θ + c * Real.cos θ ^ 2) = a + c / 2 := by
