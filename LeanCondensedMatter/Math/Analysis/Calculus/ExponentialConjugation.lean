@@ -26,7 +26,7 @@ theorem hasDerivAt_exp_conjugate (a b : A) (t : ℝ) :
     HasDerivAt (fun s : ℝ => exp (s • a) * b * exp (-(s • a)))
       (a * (exp (t • a) * b * exp (-(t • a))) -
         (exp (t • a) * b * exp (-(t • a))) * a) t := by
-  simpa only [smul_neg, mul_neg, ← mul_assoc, add_neg_eq_sub] using
+  simpa only [smul_neg, mul_neg, ← mul_assoc, sub_eq_add_neg] using
     ((hasDerivAt_exp_smul_const' a t).mul_const b).mul (hasDerivAt_exp_smul_const (-a) t)
 
 /-- Homogeneous commutator dynamics is the exponential conjugation of the initial value. -/
@@ -35,7 +35,7 @@ theorem eq_exp_conjugate_of_hasDerivAt (a : A) (X : ℝ → A)
     X t = exp (t • a) * X 0 * exp (-(t • a)) := by
   let D := ContinuousLinearMap.mul ℝ A a - (ContinuousLinearMap.mul ℝ A).flip a
   exact congrFun (ODE_solution_unique_univ (v := fun _ : ℝ => D) (s := fun _ => Set.univ)
-    (t₀ := 0) (fun _ => D.lipschitz.lipschitzOnWith)
+    (t₀ := 0) (fun _ => D.lipschitzWith.lipschitzOnWith)
     (fun s => ⟨hX s, Set.mem_univ _⟩)
     (fun s => ⟨hasDerivAt_exp_conjugate a (X 0) s, Set.mem_univ _⟩) (by simp)) t
 
@@ -46,9 +46,10 @@ private theorem exp_commutator_apply (a b : A) (t : ℝ) :
   let D := ContinuousLinearMap.mul ℝ A a - (ContinuousLinearMap.mul ℝ A).flip a
   have h (s : ℝ) : HasDerivAt (fun r : ℝ => exp (r • D) b)
       (a * exp (s • D) b - exp (s • D) b * a) s := by
-    simpa only [ContinuousLinearMap.mul_apply_eq_comp, map_zero, add_zero] using
+    change HasDerivAt (fun r : ℝ => exp (r • D) b) ((D * exp (s • D)) b) s
+    simpa only [map_zero, add_zero] using
       (hasDerivAt_exp_smul_const' D s).clm_apply (hasDerivAt_const (x := s) b)
-  simpa only [zero_smul, exp_zero, ContinuousLinearMap.one_apply_eq_self] using
+  simpa only [zero_smul, exp_zero] using
     eq_exp_conjugate_of_hasDerivAt a (fun r => exp (r • D) b) h t
 
 /-- Integrated interaction-picture equation for a forced commutator flow.
