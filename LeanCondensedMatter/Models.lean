@@ -19,7 +19,6 @@ import LeanCondensedMatter.Models.OrbitalRelaxation.ContinuousZonalScattering
 import LeanCondensedMatter.Models.OrbitalRelaxation.SphereMoments
 import LeanCondensedMatter.Models.OrbitalRelaxation.AngularBlocks
 import LeanCondensedMatter.Models.OrbitalRelaxation.CommutatorEquation
-import LeanCondensedMatter.Models.OrbitalRelaxation.BornAngularCollision
 import LeanCondensedMatter.Models.OrbitalTransport.Finite
 import LeanCondensedMatter.Models.OrbitalTransport.TwoSite
 import LeanCondensedMatter.Models.MagneticTriangle
