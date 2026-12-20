@@ -416,9 +416,6 @@ private def dependencyEdgeCount (entries : Array CatalogEntry) : Nat :=
 private def terminalEntries (entries : Array CatalogEntry) : Array CatalogEntry :=
   entries.filter fun entry => entry.terminal
 
-private def compiledConsumerFreeEntries (entries : Array CatalogEntry) : Array CatalogEntry :=
-  entries.filter fun entry => entry.compiledConsumers.isEmpty
-
 private def singleCompiledConsumerEntries (entries : Array CatalogEntry) : Array CatalogEntry :=
   entries.filter fun entry => entry.singleCompiledConsumer
 
@@ -464,9 +461,6 @@ private def retainedWithoutCurrentAuditSignal
     (entries : Array CatalogEntry) : Array CatalogEntry :=
   entries.filter fun entry =>
     entry.retainedMention && !retainedStructuralAuditSignal entry
-
-private def retainedReviewEntries (entries : Array CatalogEntry) : Array CatalogEntry :=
-  entries.filter fun entry => entry.retainedNeedsReview
 
 private def sortedStringContains (names : Array String) (target : String) : Bool :=
   let rec search (lower upper : Nat) : Nat → Bool
@@ -538,37 +532,48 @@ private def chainText (chain : Array String) : String :=
   chain.foldl (init := "") fun text name =>
     if text == "" then s!"`{name}`" else text ++ s!" → `{name}`"
 
+/-- The report and the Explorer share these advisory dispositions. Raw structural
+signals remain available even when an entry is retained or completed. -/
+private def reviewQueues (entry : CatalogEntry) : Array String := Id.run do
+  let unresolved := !extensionTheoremString? entry.name && !entry.retainedMention
+  let terminal := unresolved && entry.terminal && !entry.completedMention
+  let single := unresolved && entry.singleCompiledConsumer
+  let wrapper := unresolved && entry.directWrapperOf.isSome
+  return (#[
+    (terminal, "terminal"),
+    (terminal && entry.compiledConsumers.isEmpty, "priorityTerminal"),
+    (single, "singleConsumer"),
+    (single && !privateDeclarationString? entry.name && !entry.simpLemma, "publicSingleConsumer"),
+    (wrapper, "directWrapper"),
+    (wrapper && entry.crossModuleDirectWrapper, "crossModuleWrapper"),
+    (entry.retainedNeedsReview, "retainedReaudit")
+  ].filterMap fun (enabled, name) => if enabled then some name else none)
+
 /-- Render the report and its CI summary from the same review queues. -/
 private def catalogReport
     (entries : Array CatalogEntry) (chains : Array (Array String)) (completed retained : Dispositions) :
     String × Array String := Id.run do
   let retainedEntries := entries.filter fun entry => entry.retainedMention
   let retainedWithoutSignal := retainedWithoutCurrentAuditSignal entries
-  let retainedReviewQueue := retainedReviewEntries entries
+  let retainedReviewQueue := entries.filter fun entry => (reviewQueues entry).contains "retainedReaudit"
   let terminals := terminalEntries entries
   let completedTerminals := terminals.filter fun entry => entry.completedMention
   let retainedTerminals := terminals.filter fun entry => entry.retainedMention
-  let reviewQueue :=
-    terminals.filter fun entry =>
-      !extensionTheoremString? entry.name && !entry.completedMention && !entry.retainedMention
-  let priorityReviewQueue := compiledConsumerFreeEntries reviewQueue
+  let reviewQueue := entries.filter fun entry => (reviewQueues entry).contains "terminal"
+  let priorityReviewQueue := entries.filter fun entry => (reviewQueues entry).contains "priorityTerminal"
   let singleConsumerEntries := singleCompiledConsumerEntries entries
   let retainedSingleConsumers :=
     singleConsumerEntries.filter fun entry => entry.retainedMention
-  let singleConsumerReviewQueue :=
-    singleConsumerEntries.filter fun entry =>
-      !extensionTheoremString? entry.name && !entry.retainedMention
+  let singleConsumerReviewQueue := entries.filter fun entry => (reviewQueues entry).contains "singleConsumer"
   let privateSingleConsumerReviewQueue := privateSingleConsumerReviewEntries entries
   let directWrappers := directWrapperEntries entries
   let retainedDirectWrappers :=
     directWrappers.filter fun entry => entry.retainedMention
-  let directWrapperReviewQueue :=
-    directWrappers.filter fun entry =>
-      !extensionTheoremString? entry.name && !entry.retainedMention
+  let directWrapperReviewQueue := entries.filter fun entry => (reviewQueues entry).contains "directWrapper"
   let crossModuleDirectWrappers :=
     directWrappers.filter fun entry => entry.crossModuleDirectWrapper
   let crossModuleDirectWrapperReviewQueue :=
-    directWrapperReviewQueue.filter fun entry => entry.crossModuleDirectWrapper
+    entries.filter fun entry => (reviewQueues entry).contains "crossModuleWrapper"
   let terminalsWithCompiledConsumers :=
     terminals.filter fun entry => !entry.compiledConsumers.isEmpty
   let projectAxiomEntries := entries.filter fun entry => !entry.axiomProvenance.projectAxioms.isEmpty
@@ -694,7 +699,8 @@ private def json (entries : Array CatalogEntry) : Json :=
       ("crossModuleDirectWrapper", .bool entry.crossModuleDirectWrapper),
       ("completedMention", .bool entry.completedMention),
       ("retainedMention", .bool entry.retainedMention),
-      ("retainedNeedsReview", .bool entry.retainedNeedsReview)
+      ("retainedNeedsReview", .bool entry.retainedNeedsReview),
+      ("reviewQueues", toJson (reviewQueues entry))
     ]) entry.axiomProvenance
 
 /-- Follow only actual structure projections, not arbitrary expressions mentioning an instance. -/

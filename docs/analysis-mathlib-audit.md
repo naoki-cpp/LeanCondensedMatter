@@ -243,6 +243,15 @@ The generated `theorem-replacements.json` includes per-target
 Verified matches continue to populate the existing `mathlibDefinitionallyEquivalentTo` and
 `mathlibReplacementCandidates` fields, so downstream review tooling remains compatible.
 
+The same merged theorem and declaration catalog carries `reviewQueues` and `reviewFindings`.
+The Explorer marks review queues only within the current bounded graph. Its declaration details
+link verified project candidates to their declaration nodes and distinguish definitionally equal
+statements from checked specialization, and existing proof dependencies from bounded Mathlib
+discovery. Mathlib candidates stay labeled external because the graph's nodes are compiled project
+declarations. Retained declarations keep their evidence for inspection without joining unresolved queues.
+A definition or opaque declaration may be a compiled consumer even when it is not itself an
+audited theorem.
+
 **Limitations:** the syntactic index is intentionally incomplete, and the per-target cap makes
 it a bounded candidate finder, not an exhaustive redundancy proof. Candidates still require
 manual review of abstraction boundaries, downstream use, and total code reduction before removal.

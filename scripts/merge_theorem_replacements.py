@@ -8,6 +8,7 @@ from pathlib import Path
 
 CATALOG_PATH = Path("docs/generated/theorems.json")
 REPLACEMENTS_PATH = Path("docs/generated/theorem-replacements.json")
+DECLARATIONS_PATH = Path("docs/generated/declarations.json")
 MARKDOWN_PATH = Path("docs/generated/theorems.md")
 REVIEW_QUEUE = "\n## Proof-guided theorem replacement review queue\n\n"
 
@@ -15,6 +16,31 @@ REVIEW_QUEUE = "\n## Proof-guided theorem replacement review queue\n\n"
 def load_json(path: Path):
     with path.open(encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def write_json(path, rows):
+    with path.open("w", encoding="utf-8") as handle:
+        json.dump(rows, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
+
+
+def review_findings(finding, defeq, replacements, mathlib_defeq, mathlib_replacements, by_name):
+    project_deps = set(finding.get("proofDependencies", []))
+    mathlib_deps = set(finding.get("mathlibProofDependencies", []))
+    return [
+        {
+            "name": name, "relation": relation, "scope": scope,
+            "evidence": "proofDependency" if name in deps else "boundedSearch",
+            **({"module": module} if module else {}),
+        }
+        for relation, scope, candidates, deps in (
+            ("definitional", "project", [(n, by_name[n].get("module")) for n in defeq], project_deps),
+            ("specialization", "project", [(n, by_name[n].get("module")) for n in replacements], project_deps),
+            ("definitional", "mathlib", [(n, None) for n in mathlib_defeq], mathlib_deps),
+            ("specialization", "mathlib", mathlib_replacements, mathlib_deps),
+        )
+        for name, module in candidates
+    ]
 
 
 def main() -> None:
@@ -74,7 +100,13 @@ def main() -> None:
         entry["mathlibReplacementCandidates"] = [name for name, _ in mathlib_replacements]
         entry["mathlibReplacementCandidateCount"] = len(mathlib_replacements)
 
+        entry["reviewFindings"] = review_findings(
+            finding, defeq, replacements, mathlib_defeq, mathlib_replacements, by_name)
         retained = bool(entry.get("retainedMention"))
+        # Rerunning after changed findings must not leave a stale queue marker.
+        entry["reviewQueues"] = [tag for tag in entry.get("reviewQueues", []) if tag != "replacement"]
+        if entry["reviewFindings"] and not retained:
+            entry["reviewQueues"].append("replacement")
         if defeq and not retained:
             defeq_count += 1
         if replacements and not retained:
@@ -90,9 +122,16 @@ def main() -> None:
             "replacement audit is missing theorem catalog entries: " + ", ".join(missing_findings[:10])
         )
 
-    with CATALOG_PATH.open("w", encoding="utf-8") as handle:
-        json.dump(catalog, handle, ensure_ascii=False, indent=2)
-        handle.write("\n")
+    write_json(CATALOG_PATH, catalog)
+    # The declaration graph was generated before proof-replacement verification.
+    # Join by the same fully-qualified canonical identity, keeping graph edges intact.
+    if DECLARATIONS_PATH.exists():
+        declarations = load_json(DECLARATIONS_PATH)
+        for row in declarations:
+            if entry := by_name.get(row["name"]):
+                row.update((key, value) for key, value in entry.items()
+                           if key not in {"dependencies", "dependents"})
+        write_json(DECLARATIONS_PATH, declarations)
 
     # The generated review queue is the final section. Preserve the catalog
     # portion and replace any previous queue on a rerun.

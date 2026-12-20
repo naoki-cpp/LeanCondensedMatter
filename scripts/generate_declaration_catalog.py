@@ -155,7 +155,12 @@ def explorer_detail(declaration):
         evidence["kernelAxioms"] = {key: declaration[key] for key in classes if declaration[key]}
     if "hypotheses" in declaration:
         evidence["hypotheses"] = declaration["hypotheses"]
-    return {**(structure or {}), "provenance": evidence} if evidence else structure
+    extras = {}
+    if evidence:
+        extras["provenance"] = evidence
+    if declaration.get("reviewFindings"):
+        extras["reviewFindings"] = declaration["reviewFindings"]
+    return {**(structure or {}), **extras} if extras else structure
 
 
 def shard_writer(destination, folder):
@@ -243,6 +248,8 @@ def write_region_indexes(declarations, destination, structured_modules, statemen
         rows = []
         for declaration in entries:
             row = {key: declaration[key] for key in EXPLORER_FIELDS if key in declaration}
+            if declaration.get("reviewQueues"):
+                row["reviewQueues"] = declaration["reviewQueues"]
             module = declaration["module"]
             row["name"] = ids[declaration["name"]]
             row["module"] = module_ids[module]

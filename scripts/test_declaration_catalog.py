@@ -312,6 +312,8 @@ class CatalogTests(unittest.TestCase):
             for row in rows:
                 self.assertEqual(row["completedMention"], row["name"] in expected)
                 self.assertEqual(row["retainedMention"], row["name"] == "A.exact")
+                if row["completedMention"] or row["retainedMention"]:
+                    self.assertNotIn("terminal", row["reviewQueues"])
             self.assertEqual({row["name"] for row in rows}, expected | {
                 "A.exact", "A.rootResult", "A.shared", "B.shared"})
             report = (directory / "theorems.md").read_text()
@@ -433,6 +435,79 @@ theorem placeholder : True := sorryAx True false
             collect("audit")
             collect("declarations")
             self.assertEqual([path.read_bytes() for path in paths], old)
+
+    @unittest.skipUnless(shutil.which("lean"), "semantic review fixture needs Lean")
+    def test_compiled_review_evidence_and_consumers_share_one_explorer_snapshot(self):
+        repo = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for path in ["lean-toolchain", "scripts/TheoremCatalog.lean", "scripts/TheoremReplacementAudit.lean"]:
+                shutil.copy(repo / path, root)
+            (root / "LeanCondensedMatter").mkdir()
+            (root / "docs").mkdir()
+            (root / "docs" / "completed.md").write_text("")
+            (root / "docs" / "theorem-catalog-retained.md").write_text(
+                "## Retained declarations\n- `retainedFixed` — Deliberate independent API.\n")
+            (root / "LeanCondensedMatter" / "ReviewBase.lean").write_text(
+                "theorem broad (x : Nat) : x = x := rfl\n")
+            (root / "LeanCondensedMatter.lean").write_text("""
+import LeanCondensedMatter.ReviewBase
+set_option linter.defProp false
+theorem alias (x : Nat) : x = x := broad x
+theorem fixed : (2 : Nat) = 2 := Eq.trans (broad 2) rfl
+theorem retainedFixed : (3 : Nat) = 3 := Eq.trans (broad 3) rfl
+def proofDef : (0 : Nat) = 0 := broad 0
+opaque proofOpaque : (1 : Nat) = 1 := broad 1
+theorem narrow (x : Nat) : x = x := rfl
+def onlyConsumer : (4 : Nat) = 4 := narrow 4
+""")
+            env = {**os.environ, "LEAN_PATH": str(root), "LCM_CATALOG_MODE": ""}
+            def lean(*args):
+                subprocess.run(["lean", *args], cwd=root, env=env, check=True)
+            for f in ["LeanCondensedMatter/ReviewBase", "LeanCondensedMatter"]:
+                lean("-o", f + ".olean", f + ".lean")
+            lean("TheoremCatalog.lean")
+            lean("TheoremReplacementAudit.lean")
+            subprocess.run([sys.executable, repo / "scripts/merge_theorem_replacements.py"],
+                           cwd=root, check=True)
+
+            generated = root / "docs" / "generated"
+            declarations = json.loads((generated / "declarations.json").read_text())
+            theorems = json.loads((generated / "theorems.json").read_text())
+            validate(declarations, theorems)
+            canonical = {row["name"]: row for row in theorems}
+            self.assertIn("crossModuleWrapper", canonical["alias"]["reviewQueues"])
+            self.assertIn("terminal", canonical["fixed"]["reviewQueues"])
+            self.assertIn("replacement", canonical["fixed"]["reviewQueues"])
+            self.assertIn("publicSingleConsumer", canonical["narrow"]["reviewQueues"])
+            self.assertEqual(canonical["retainedFixed"]["reviewQueues"], ["retainedReaudit"])
+            self.assertIn({"name": "broad", "relation": "definitional", "scope": "project",
+                           "module": "LeanCondensedMatter.ReviewBase", "evidence": "proofDependency"},
+                          canonical["alias"]["reviewFindings"])
+            self.assertIn({"name": "broad", "relation": "specialization", "scope": "project",
+                           "module": "LeanCondensedMatter.ReviewBase", "evidence": "proofDependency"},
+                          canonical["fixed"]["reviewFindings"])
+            self.assertTrue(canonical["retainedFixed"]["reviewFindings"])
+
+            destination = root / "explorer"
+            export_explorer_data(declarations, destination)
+            overview = json.loads((destination / "module-summary.json").read_text())
+            directory = json.loads((destination / overview["directoryPath"]).read_text())
+            self.assertEqual({row[0]: row[2] for row in directory["entries"]}["proofDef"], "def")
+            self.assertEqual({row[0]: row[2] for row in directory["entries"]}["proofOpaque"], "opaque")
+            for group in overview["groups"]:
+                region = json.loads((destination / group["path"]).read_text())
+                for row in region["declarations"]:
+                    name = region["names"][row["name"]]
+                    if name not in canonical:
+                        continue
+                    self.assertEqual(row.get("reviewQueues", []), canonical[name]["reviewQueues"])
+                    if name == "broad":
+                        consumers = [region["names"][i] for i in row["compiledConsumers"]]
+                        self.assertTrue({"proofDef", "proofOpaque"} <= set(consumers))
+                    module = region["moduleNames"][row["module"]]
+                    details = json.loads((destination / region["modules"][module]).read_text())
+                    self.assertEqual(details[name].get("reviewFindings", []), canonical[name]["reviewFindings"])
 
     def test_retained_catalog_names_match_compiled_kind_and_mentions(self):
         document = (
