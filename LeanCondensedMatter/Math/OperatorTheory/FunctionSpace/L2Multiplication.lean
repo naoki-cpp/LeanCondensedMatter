@@ -115,6 +115,23 @@ theorem inner_realMultiplicationOperator_im
   rw [hv, hf']
   simp [RCLike.inner_apply, Complex.mul_re, Complex.mul_im]; ring
 
+/-- The inner product of two real multipliers applied to the same vector is real. -/
+theorem inner_realMultiplicationOperators_im_eq_zero
+    (μ : Measure α) (f g : α → ℝ)
+    (hf : MemLp (fun x => (f x : ℂ)) ∞ μ) (hg : MemLp (fun x => (g x : ℂ)) ∞ μ)
+    (u : ComplexL2 μ) :
+    (inner ℂ (multiplicationOperator μ (hf.toLp (fun x => (f x : ℂ))) u)
+      (multiplicationOperator μ (hg.toLp (fun x => (g x : ℂ))) u)).im = 0 := by
+  rw [inner_realMultiplicationOperator_im, ← integral_zero α]
+  apply integral_congr_ae
+  filter_upwards [multiplicationOperator_coeFn μ (hg.toLp (fun x => (g x : ℂ))) u,
+    hg.coeFn_toLp] with x hx hg'
+  rw [hx, hg']
+  change f x * (inner ℂ (u x) ((g x : ℂ) • u x)).im = 0
+  have h : (inner ℂ (u x) (u x)).im = 0 := inner_self_im (𝕜 := ℂ) (u x)
+  simp only [inner_smul_right, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+    h, mul_zero, zero_mul, add_zero]
+
 /-- Multiplication on complex `L²` depends complex-linearly on the `L∞` multiplier, after
 forgetting continuity of each individual operator. -/
 noncomputable def multiplicationLinear (μ : Measure α) :
