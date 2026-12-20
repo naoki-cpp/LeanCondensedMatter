@@ -7,9 +7,62 @@ set_option linter.style.header false
 /-!
 # Permutation signs via finite families of slots
 
-Reindex the inversion count of a finite permutation along any dependent sum of slots.
-Neither the local slots nor the family index need an order.
+Fiberwise permutations have the product of their fiber signs. The relative sign of two
+slot enumerations can also be computed by gathering inversions along the same dependent
+sum. Neither the local slots nor the family index need an order.
 -/
+
+namespace Equiv.Perm
+
+private theorem sign_sigmaCongrRight_mulSingle
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {β : ι → Type*} [∀ i, Fintype (β i)] [∀ i, DecidableEq (β i)]
+    (i : ι) (p : Equiv.Perm (β i)) :
+    Equiv.Perm.sign (Equiv.sigmaCongrRight (Pi.mulSingle (M := fun i => Equiv.Perm (β i)) i p)) =
+      Equiv.Perm.sign p := by
+  classical
+  have hperm :
+      Equiv.sigmaCongrRight (Pi.mulSingle (M := fun i => Equiv.Perm (β i)) i p) =
+        p.extendDomain (Equiv.sigmaSubtype i).symm := by
+    apply Equiv.ext
+    rintro ⟨j, x⟩
+    by_cases hji : j = i
+    · subst j
+      change
+        ⟨i, (Pi.mulSingle (M := fun i => Equiv.Perm (β i)) i p) i x⟩ =
+          (p.extendDomain (Equiv.sigmaSubtype i).symm) (((Equiv.sigmaSubtype i).symm x).1)
+      rw [Equiv.Perm.extendDomain_apply_image]
+      simp [Equiv.sigmaSubtype]
+    · rw [Equiv.Perm.extendDomain_apply_not_subtype _ _ (by simpa using hji)]
+      simp [hji]
+  rw [hperm, Equiv.Perm.sign_extendDomain]
+
+/-- For a finite family of finite types, the sign of the fiberwise permutation is the
+product of the signs of its component permutations. -/
+theorem sign_sigmaCongrRight
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {β : ι → Type*} [∀ i, Fintype (β i)] [∀ i, DecidableEq (β i)]
+    (p : ∀ i, Equiv.Perm (β i)) :
+    Equiv.Perm.sign (Equiv.sigmaCongrRight p) =
+      ∏ i, Equiv.Perm.sign (p i) := by
+  classical
+  let rhs : (∀ i, Equiv.Perm (β i)) →* ℤˣ :=
+    { toFun := fun q => ∏ i, Equiv.Perm.sign (q i)
+      map_one' := by simp
+      map_mul' := fun q r => by simp [Finset.prod_mul_distrib] }
+  have hhom : Equiv.Perm.sign.comp (Equiv.Perm.sigmaCongrRightHom β) = rhs := by
+    apply MonoidHom.pi_ext
+    intro i q
+    change Equiv.Perm.sign (Equiv.sigmaCongrRight (Pi.mulSingle i q)) =
+      ∏ j, Equiv.Perm.sign (Pi.mulSingle (M := fun i => Equiv.Perm (β i)) i q j)
+    rw [sign_sigmaCongrRight_mulSingle, Finset.prod_eq_single i]
+    · simp
+    · intro j _ hj
+      simp [hj]
+    · simp
+  exact DFunLike.congr_fun hhom p
+
+end Equiv.Perm
 
 namespace Combinatorics
 

@@ -9,7 +9,6 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing
 import LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign
-import LeanCondensedMatter.Math.Combinatorics.Permutation.SigmaPermutationSign
 
 set_option linter.style.header false
 
