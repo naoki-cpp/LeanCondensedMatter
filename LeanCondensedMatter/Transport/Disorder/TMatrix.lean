@@ -141,13 +141,9 @@ theorem norm_scalarImpurityTMatrix_sub_bare_le
       ‖strength‖ ^ 2 * ‖greenLoop‖ * ‖(↑(hinvertible.unit⁻¹) : R)‖ := by
   rw [sub_eq_iff_eq_add'.mpr (scalarImpurityTMatrix_fixedPoint strength greenLoop hinvertible),
     norm_smul]
-  calc
-    ‖strength‖ * ‖greenLoop * scalarImpurityTMatrix strength greenLoop hinvertible‖ ≤
-        ‖strength‖ * (‖greenLoop‖ * ‖scalarImpurityTMatrix strength greenLoop hinvertible‖) :=
-      mul_le_mul_of_nonneg_left (norm_mul_le _ _) (norm_nonneg _)
-    _ = ‖strength‖ ^ 2 * ‖greenLoop‖ * ‖(↑(hinvertible.unit⁻¹) : R)‖ := by
-      rw [scalarImpurityTMatrix, norm_smul]
-      ring
+  refine (mul_le_mul_of_nonneg_left (norm_mul_le _ _) (norm_nonneg _)).trans_eq ?_
+  rw [scalarImpurityTMatrix, norm_smul]
+  ring
 
 /-- Weak-scattering expansion of the single-impurity T-matrix (Špička, Lipavský and
 Morawetz, Eq. (41)) for a fixed Green loop. Keeping `n` powers of the strength gives a
