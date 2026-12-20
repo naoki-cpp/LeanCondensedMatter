@@ -186,51 +186,40 @@ private theorem bilinearObservableDysonIntegrand_eq_four_fields
   intro q _
   ring
 
-/-- The composite integrand is measurable and locally bounded, including
-time crossings, by the finite weighted four-field expansion. -/
-private theorem measurableLocallyBounded_bilinearObservableDysonIntegrand
-    {n : ℕ} (ε : Mode → ℝ) (β μ τ τ' : ℝ)
-    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
-    intervalIntegral.MeasurableLocallyBounded
-      (bilinearObservableDysonIntegrand (n := n) ε β μ τ τ' g leftKernel rightKernel) := by
-  rw [funext (bilinearObservableDysonIntegrand_eq_four_fields ε β μ τ τ' g leftKernel rightKernel)]
-  exact intervalIntegral.MeasurableLocallyBounded.finsetSum Finset.univ _ (fun p _ =>
-    (intervalIntegral.measurableLocallyBounded_const
-      (leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)).mul
-      (measurableLocallyBounded_sourceVertexDysonIntegrand (E := 2) ε β μ g
-        (pairedObservableExternalLabels p.1.1 p.1.2 p.2.1 p.2.2)
-        (Common.pairedExternalTimes τ τ')))
-
-/-- Integrating the composite-observable product gives a finite weighted sum of
-the canonical four-external-field Dyson coefficients. -/
-private theorem orderedSimplexIntegral_bilinearObservableDysonIntegrand_eq_four_fields
+/-- The finite weighted four-field expansion supplies both the integrability
+of the composite integrand and its integrated coefficient. -/
+private theorem bilinearObservableDysonIntegrand_properties
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) :
-    intervalIntegral.orderedSimplexIntegral n β
-      (bilinearObservableDysonIntegrand ε β μ τ τ' g leftKernel rightKernel) =
-      ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
-        (leftKernel i j * rightKernel k l) *
-          sourceVertexDysonCoefficient (E := 2) ε β μ g
-            (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') n := by
+    intervalIntegral.MeasurableLocallyBounded
+        (bilinearObservableDysonIntegrand (n := n) ε β μ τ τ' g leftKernel rightKernel) ∧
+      intervalIntegral.orderedSimplexIntegral n β
+        (bilinearObservableDysonIntegrand ε β μ τ τ' g leftKernel rightKernel) =
+        ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
+          (leftKernel i j * rightKernel k l) *
+            sourceVertexDysonCoefficient (E := 2) ε β μ g
+              (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') n := by
   classical
-  rw [intervalIntegral.orderedSimplexIntegral_congr
-    (bilinearObservableDysonIntegrand_eq_four_fields ε β μ τ τ' g leftKernel rightKernel)]
-  rw [intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded
-    Finset.univ n β _ (by
-      intro p _
-      exact (intervalIntegral.measurableLocallyBounded_const
-        (leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)).mul
-        (measurableLocallyBounded_sourceVertexDysonIntegrand (E := 2) ε β μ g
-          (pairedObservableExternalLabels p.1.1 p.1.2 p.2.1 p.2.2)
-          (Common.pairedExternalTimes τ τ')))]
-  simp_rw [intervalIntegral.orderedSimplexIntegral_smul]
-  simp only [Fintype.sum_prod_type, sourceVertexDysonCoefficient,
-    intervalIntegral.orderedSimplexIntegral_smul]
+  have h := bilinearObservableDysonIntegrand_eq_four_fields (n := n) ε β μ τ τ' g leftKernel rightKernel
+  have hterm (p : (Mode × Mode) × (Mode × Mode)) :=
+    (intervalIntegral.measurableLocallyBounded_const
+      (leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)).mul
+      (measurableLocallyBounded_sourceVertexDysonIntegrand (E := 2) (n := n) ε β μ g
+        (pairedObservableExternalLabels p.1.1 p.1.2 p.2.1 p.2.2)
+        (Common.pairedExternalTimes τ τ'))
+  constructor
+  · rw [funext h]
+    exact intervalIntegral.MeasurableLocallyBounded.finsetSum Finset.univ _ (fun p _ => hterm p)
+  · rw [intervalIntegral.orderedSimplexIntegral_congr h,
+      intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded
+        Finset.univ n β _ (fun p _ => hterm p)]
+    simp_rw [intervalIntegral.orderedSimplexIntegral_smul]
+    simp only [Fintype.sum_prod_type, sourceVertexDysonCoefficient]
 
 omit [LinearOrder Mode] [Fintype Mode] in
 /-- The two number-conserving observable blocks carry no net chemical-potential
 factor: each creation and annihilation share the same time. -/
-theorem externalFieldFamilyChemicalPotentialFactor_pairedObservable
+private theorem externalFieldFamilyChemicalPotentialFactor_pairedObservable
     (μ τ τ' : ℝ) (i j k l : Mode) :
     externalFieldFamilyChemicalPotentialFactor μ (pairedObservableExternalLabels i j k l)
       (Common.pairedExternalTimes τ τ') = 1 := by
@@ -308,7 +297,7 @@ open Classical in
 /-- Removing the product of the two normalized means leaves precisely the
 elementary partitions connected over the pair of observable blocks. The
 general refinement factorization supplies the disconnected contribution. -/
-theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver
+private theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β) (g : Common.NumberConservingVertexLabel Mode r → ℂ)
     (τ τ' : ℝ) (i j k l : Mode) :
     vacuumFreeSourceDysonSeries (E := 2) ε β g
@@ -493,7 +482,8 @@ theorem weightedPairedSourceDysonCoefficient_mul_partition_eq_trace
   let Z : ℂ := QuantumTheory.eigenbasisPartitionFunction energy β
   simp_rw [sourceVertexDysonCoefficient_eq_shiftedDispersion (E := 2) ε β μ,
     externalFieldFamilyChemicalPotentialFactor_pairedObservable (Mode := Mode) μ τ τ', one_mul]
-  rw [← orderedSimplexIntegral_bilinearObservableDysonIntegrand_eq_four_fields]
+  have hsource := bilinearObservableDysonIntegrand_properties δ β 0 τ τ' g leftKernel rightKernel n
+  rw [← hsource.2]
   change Z * intervalIntegral.orderedSimplexIntegral n β
     (bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel) =
       Common.dysonTwoInsertionTraceCoeff energy V
@@ -502,7 +492,7 @@ theorem weightedPairedSourceDysonCoefficient_mul_partition_eq_trace
   rw [← intervalIntegral.orderedSimplexIntegral_smul]
   apply Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff energy V A B n h0 horder hβ
   · exact (intervalIntegral.measurableLocallyBounded_const Z).mul
-      (measurableLocallyBounded_bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel)
+      hsource.1
   · intro σ hσ _
     let ext : Fin 2 → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode := fun e =>
       if e = 0 then imaginaryTimeEvolve δ τ (occupationDgamma leftKernel)
@@ -836,7 +826,7 @@ private theorem constantCoeff_weightedSourceDysonSeries
   letI : Unique (Fin 0 → Common.NumberConservingVertexLabel Mode r) := Pi.uniqueOfIsEmpty _
   rw [← PowerSeries.coeff_zero_eq_constantCoeff]
   simp only [map_sum, PowerSeries.coeff_C_mul, sourceVertexDysonSeries, PowerSeries.coeff_mk]
-  rw [← orderedSimplexIntegral_bilinearObservableDysonIntegrand_eq_four_fields,
+  rw [← (bilinearObservableDysonIntegrand_properties ε β μ τ τ' g leftKernel rightKernel 0).2,
     intervalIntegral.orderedSimplexIntegral_zero]
   unfold bilinearObservableDysonIntegrand
   rw [Fintype.sum_unique]
