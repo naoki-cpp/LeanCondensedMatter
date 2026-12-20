@@ -38304,7 +38304,7 @@
       }
     ],
     "externalAxioms": [],
-    "docString": "Dyson evolution is unitary when the interaction is self-adjoint on the\ntime interval and the scalar coupling is skew-adjoint. The two products\nrequire separate arguments in a general C⋆-algebra.",
+    "docString": "Dyson evolution is unitary when the interaction is self-adjoint on the\ntime interval and the scalar coupling is skew-adjoint. The left-unitary identity\nalone does not imply the right one in a general C⋆-algebra.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -53191,8 +53191,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hasDerivAt_weak_continuity",
-      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Probability1D.0.QuantumMechanics.SingleParticle.Continuum.realMultiplier_inner_im"
+      "L2Multiplication.inner_realMultiplicationOperators_im_eq_zero",
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hasDerivAt_weak_continuity"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.L2Multiplication.0.L2Multiplication.multiplicationOperator_coeFn"
@@ -53200,10 +53200,86 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hasDerivAt_weak_continuity",
-      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Probability1D.0.QuantumMechanics.SingleParticle.Continuum.realMultiplier_inner_im"
+      "L2Multiplication.inner_realMultiplicationOperators_im_eq_zero",
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hasDerivAt_weak_continuity"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} [inst : MeasurableSpace α] (μ : MeasureTheory.Measure α) (f g : α → ℝ)\n  (hf : MeasureTheory.MemLp (fun x => ↑(f x)) ⊤ μ) (hg : MeasureTheory.MemLp (fun x => ↑(g x)) ⊤ μ)\n  (u : L2Multiplication.ComplexL2 μ),\n  (inner ℂ ((L2Multiplication.multiplicationOperator μ (MeasureTheory.MemLp.toLp (fun x => ↑(f x)) hf)) u)\n        ((L2Multiplication.multiplicationOperator μ (MeasureTheory.MemLp.toLp (fun x => ↑(g x)) hg)) u)).im =\n    0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "L2Multiplication.inner_realMultiplicationOperators_im_eq_zero",
+      "QuantumMechanics.SingleParticle.Continuum.localizedSchrodingerHamiltonian_im",
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hasDerivAt_weak_continuity"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "L2Multiplication.inner_realMultiplicationOperators_im_eq_zero",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.L2Multiplication",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hf",
+        "index": 5,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hg",
+        "index": 6,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The inner product of two real multipliers applied to the same vector is real.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.localizedSchrodingerHamiltonian_im"
+    ],
+    "dependencies": [
+      "L2Multiplication.inner_realMultiplicationOperator_im",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.L2Multiplication.0.L2Multiplication.multiplicationOperator_coeFn"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.localizedSchrodingerHamiltonian_im"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89608,12 +89684,12 @@
       "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hasDerivAt_weak_continuity"
     ],
     "dependencies": [
+      "L2Multiplication.inner_realMultiplicationOperators_im_eq_zero",
       "QuantumMechanics.SingleParticle.Continuum.continuumH1Derivative1D_multiplication",
       "QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D_le_H1",
       "QuantumMechanics.SingleParticle.Continuum.continuumH2Laplacian1D_inner_eq_neg_inner_derivative",
       "QuantumMechanics.SingleParticle.Continuum.inner_realTestMultiplicationOperator1D_eq_wholeSpaceSmearedProbabilityDensity1D",
-      "QuantumMechanics.SingleParticle.Continuum.realL2MultiplicationOperator1D_symmetric",
-      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Probability1D.0.QuantumMechanics.SingleParticle.Continuum.realMultiplier_inner_im"
+      "QuantumMechanics.SingleParticle.Continuum.realL2MultiplicationOperator1D_symmetric"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -155207,57 +155283,6 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
-    "statement": "∀ (kinetic : SchwartzComponents1D.State (Fin 2) →ₗ[ℂ] SchwartzComponents1D.State (Fin 2)) (Jex : ℝ)\n  (m₀ δm : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial) (c : ℂ),\n  SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n      (kinetic - (QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) (m₀ + c • δm)) =\n    SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n        (kinetic - (QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) m₀) -\n      c •\n        SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n          ((QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) δm)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.SpinPumping.dGamma_exchangeHamiltonian_add_smul",
-    "module": "LeanCondensedMatter.Models.SpinPumping",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The signed perturbation of (S1) lifts by linearity of the existing\nalgebraic second quantization, with no boundedness or dimension hypothesis\non its one-particle domain. No separate Fock Hamiltonian wrapper is needed.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.SpinPumping.dGamma_exchangeHamiltonian_harmonics"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.SpinPumping.dGamma_exchangeHamiltonian_harmonics"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": true,
     "statement": "∀ (kinetic : SchwartzComponents1D.State (Fin 2) →ₗ[ℂ] SchwartzComponents1D.State (Fin 2)) (Jex : ℝ)\n  (m₀ x y : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial) (φ : ℝ),\n  SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n      (kinetic - (QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) (m₀ + ↑(Real.cos φ) • x + ↑(Real.sin φ) • y)) =\n    SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n          (kinetic - (QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) m₀) -\n        (Complex.exp (↑φ * Complex.I) / 2) •\n          SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n            ((QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) (x - Complex.I • y)) -\n      (Complex.exp (-↑φ * Complex.I) / 2) •\n        SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n          ((QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) (x + Complex.I • y))",
     "standardAxioms": [
@@ -155282,13 +155307,11 @@
     "module": "LeanCondensedMatter.Models.SpinPumping",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "Harmonics of the signed exchange drive on algebraic Fock space. Compare\narXiv:2112.14685, Eq. (1) and the FM precession profile following Eq. (2):\n`φ = ω₀t`, with the cone factors absorbed into the three spatial profiles.\nHere we use continuum profiles rather than the paper's tight-binding sites.\nWith the exp(−inφ) convention below Eq. (8), the first rotating term\nis n = −1 and the second is n = +1.\nThe two rotating terms describe the drive only, not a truncation of the\nFloquet scattering matrix or of the harmonics of the pumped current.",
+    "docString": "Harmonics of the signed exchange drive, lifted by linearity to algebraic Fock space. Compare\narXiv:2112.14685, Eq. (1) and the FM precession profile following Eq. (2):\n`φ = ω₀t`, with the cone factors absorbed into the three spatial profiles.\nHere we use continuum profiles rather than the paper's tight-binding sites.\nWith the exp(−inφ) convention below Eq. (8), the first rotating term\nis n = −1 and the second is n = +1.\nThe two rotating terms describe the drive only, not a truncation of the\nFloquet scattering matrix or of the harmonics of the pumped current.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Models.SpinPumping.dGamma_exchangeHamiltonian_add_smul"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -166740,7 +166763,6 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
-      "QuantumTheory.Transport.IsSelfEnergy.rightDyson_secondOrder",
       "QuantumTheory.Transport.IsSelfEnergy.star_closed"
     ],
     "dependencies": [],
@@ -166748,60 +166770,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
-      "QuantumTheory.Transport.IsSelfEnergy.rightDyson_secondOrder",
       "QuantumTheory.Transport.IsSelfEnergy.star_closed"
     ],
-    "compiledConsumerCount": 3,
-    "axioms": [],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {A : Type u_1} [inst : NonUnitalSemiring A] {F G σ : A},\n  QuantumTheory.Transport.IsSelfEnergy F G σ → G = F + F * σ * F + G * σ * F * σ * F",
-    "standardAxioms": [],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.IsSelfEnergy.rightDyson_secondOrder",
-    "module": "LeanCondensedMatter.Transport.Resolvent.SelfEnergy",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 5,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Right-oriented second-order Dyson identity: the dressed Green operator remains at the\nleft end of the quadratic remainder.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Transport.IsSelfEnergy.rightDyson"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumerCount": 2,
     "axioms": [],
     "definitionallyEquivalentTo": [],
     "replacementCandidates": [],
@@ -208589,10 +208560,9 @@
     "dependents": [
       "SecondQuantization.Bosonic.completedParticleNumberTruncation_apply",
       "SecondQuantization.Common.tendsto_completedCoordinateProjection_of_eventually",
-      "SecondQuantization.Fermionic.completedAnnihilate_apply",
-      "SecondQuantization.Fermionic.completedCreate_apply",
       "SecondQuantization.Fermionic.completedModeTruncation_apply",
-      "SecondQuantization.Fermionic.completedNumberOperator_apply"
+      "SecondQuantization.Fermionic.completedNumberOperator_apply",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedCoordinateProjection_mul_signedToggle_apply"
     ],
     "dependencies": [
       "SecondQuantization.Common.completedBoundedDiagonalOperator_apply"
@@ -208602,12 +208572,11 @@
     "compiledConsumers": [
       "SecondQuantization.Bosonic.completedParticleNumberTruncation_apply",
       "SecondQuantization.Common.tendsto_completedCoordinateProjection_of_eventually",
-      "SecondQuantization.Fermionic.completedAnnihilate_apply",
-      "SecondQuantization.Fermionic.completedCreate_apply",
       "SecondQuantization.Fermionic.completedModeTruncation_apply",
-      "SecondQuantization.Fermionic.completedNumberOperator_apply"
+      "SecondQuantization.Fermionic.completedNumberOperator_apply",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedCoordinateProjection_mul_signedToggle_apply"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -208651,11 +208620,8 @@
       "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical",
       "SecondQuantization.Common.norm_completedCoordinateProjection",
       "SecondQuantization.Common.one_sub_completedCoordinateProjection",
-      "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_mem",
-      "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_not_mem",
-      "SecondQuantization.Fermionic.completedCreate_basisState_of_mem",
-      "SecondQuantization.Fermionic.completedCreate_basisState_of_not_mem",
-      "SecondQuantization.Fermionic.completedNumberOperator_basisState"
+      "SecondQuantization.Fermionic.completedNumberOperator_basisState",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedCoordinateProjection_mul_signedToggle_basisState"
     ],
     "dependencies": [
       "SecondQuantization.Common.completedBoundedDiagonalOperator_basisState"
@@ -208667,13 +208633,10 @@
       "SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical",
       "SecondQuantization.Common.norm_completedCoordinateProjection",
       "SecondQuantization.Common.one_sub_completedCoordinateProjection",
-      "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_mem",
-      "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_not_mem",
-      "SecondQuantization.Fermionic.completedCreate_basisState_of_mem",
-      "SecondQuantization.Fermionic.completedCreate_basisState_of_not_mem",
-      "SecondQuantization.Fermionic.completedNumberOperator_basisState"
+      "SecondQuantization.Fermionic.completedNumberOperator_basisState",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedCoordinateProjection_mul_signedToggle_basisState"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -210094,7 +210057,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedSignedToggle_basisState"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedCoordinateProjection_mul_signedToggle_basisState"
     ],
     "dependencies": [
       "SecondQuantization.Common.completedBoundedDiagonalOperator_basisState"
@@ -210102,7 +210065,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedSignedToggle_basisState"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedCoordinateProjection_mul_signedToggle_basisState"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -210146,13 +210109,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedSignedToggle_apply"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedCoordinateProjection_mul_signedToggle_apply"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedSignedToggle_apply"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedCoordinateProjection_mul_signedToggle_apply"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -210196,7 +210159,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedSignedToggle_basisState"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedCoordinateProjection_mul_signedToggle_basisState"
     ],
     "dependencies": [
       "SecondQuantization.Common.completedCoordinateEmbedding_basisState"
@@ -210204,7 +210167,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedSignedToggle_basisState"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedCoordinateProjection_mul_signedToggle_basisState"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -225709,10 +225672,8 @@
       "QuantumTheory.eigenbasisGibbsDensityOperator_comp_eq_smul_comp_of_basis_shift",
       "SecondQuantization.Common.completedHilbertBasis_apply",
       "SecondQuantization.Common.grandCanonicalEnergy_eq_shifted",
-      "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_mem",
-      "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_not_mem",
-      "SecondQuantization.Fermionic.completedCreate_basisState_of_mem",
-      "SecondQuantization.Fermionic.completedCreate_basisState_of_not_mem",
+      "SecondQuantization.Fermionic.completedAnnihilate_basisState",
+      "SecondQuantization.Fermionic.completedCreate_basisState",
       "SecondQuantization.Fermionic.fermionEnergy_insertOccupation_of_not_mem",
       "SecondQuantization.Fermionic.fermionEnergy_removeOccupation_of_mem"
     ],
@@ -233569,7 +233530,7 @@
     ],
     "dependencies": [
       "SecondQuantization.Common.algebraicToCompleted_denseRange",
-      "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_not_mem",
+      "SecondQuantization.Fermionic.completedAnnihilate_basisState",
       "SecondQuantization.Fermionic.completedCreateField_algebraicToCompleted",
       "SecondQuantization.Fermionic.star_completedCreate"
     ],
@@ -235040,8 +235001,7 @@
       "SecondQuantization.Fermionic.completedFreeHamiltonian_annihilate_commutator"
     ],
     "dependencies": [
-      "SecondQuantization.Common.completedCoordinateProjection_apply",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedSignedToggle_apply"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedCoordinateProjection_mul_signedToggle_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -235065,7 +235025,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {i : Mode} {n : SecondQuantization.Fermionic.Occupation Mode},\n  i ∈ n →\n    (SecondQuantization.Fermionic.completedAnnihilate i) (SecondQuantization.Common.completedBasisState n) =\n      ↑(SecondQuantization.Fermionic.fermionSign i n) •\n        SecondQuantization.Common.completedBasisState (SecondQuantization.Fermionic.removeOccupation i n)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i : Mode) (n : SecondQuantization.Fermionic.Occupation Mode),\n  (SecondQuantization.Fermionic.completedAnnihilate i) (SecondQuantization.Common.completedBasisState n) =\n    if i ∈ n then\n      ↑(SecondQuantization.Fermionic.fermionSign i n) •\n        SecondQuantization.Common.completedBasisState (SecondQuantization.Fermionic.removeOccupation i n)\n    else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -235081,83 +235041,11 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_mem",
+    "name": "SecondQuantization.Fermionic.completedAnnihilate_basisState",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hi",
-        "index": 4,
-        "implicit": false
-      }
-    ],
+    "hypotheses": [],
     "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsDensityOperator_comp_operator",
-      "SecondQuantization.Fermionic.completedAnnihilate_comp_algebraicToCompleted"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.completedCoordinateProjection_basisState",
-      "SecondQuantization.Fermionic.toggleOccupation_of_mem",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedSignedToggle_basisState"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsDensityOperator_comp_operator",
-      "SecondQuantization.Fermionic.completedAnnihilate_comp_algebraicToCompleted"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {i : Mode} {n : SecondQuantization.Fermionic.Occupation Mode},\n  i ∉ n → (SecondQuantization.Fermionic.completedAnnihilate i) (SecondQuantization.Common.completedBasisState n) = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_not_mem",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hi",
-        "index": 4,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
+    "docString": "Removal on the completed basis, with empty input modes contributing zero.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -235166,9 +235054,8 @@
       "SecondQuantization.Fermionic.completedAnnihilate_comp_algebraicToCompleted"
     ],
     "dependencies": [
-      "SecondQuantization.Common.completedCoordinateProjection_basisState",
-      "SecondQuantization.Fermionic.toggleOccupation_of_not_mem",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedSignedToggle_basisState"
+      "SecondQuantization.Fermionic.toggleOccupation_of_mem",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedCoordinateProjection_mul_signedToggle_basisState"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -235226,8 +235113,7 @@
       "SecondQuantization.Common.algebraicToCompleted_basisState",
       "SecondQuantization.Common.linearMap_ext_basisState",
       "SecondQuantization.Fermionic.annihilate_basisState_eq",
-      "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_mem",
-      "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_not_mem"
+      "SecondQuantization.Fermionic.completedAnnihilate_basisState"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -235781,8 +235667,7 @@
       "SecondQuantization.Fermionic.completedFreeHamiltonian_create_commutator"
     ],
     "dependencies": [
-      "SecondQuantization.Common.completedCoordinateProjection_apply",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedSignedToggle_apply"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedCoordinateProjection_mul_signedToggle_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -235806,7 +235691,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {i : Mode} {n : SecondQuantization.Fermionic.Occupation Mode},\n  i ∈ n → (SecondQuantization.Fermionic.completedCreate i) (SecondQuantization.Common.completedBasisState n) = 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i : Mode) (n : SecondQuantization.Fermionic.Occupation Mode),\n  (SecondQuantization.Fermionic.completedCreate i) (SecondQuantization.Common.completedBasisState n) =\n    if i ∈ n then 0\n    else\n      ↑(SecondQuantization.Fermionic.fermionSign i n) •\n        SecondQuantization.Common.completedBasisState (SecondQuantization.Fermionic.insertOccupation i n)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -235822,83 +235707,11 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.completedCreate_basisState_of_mem",
+    "name": "SecondQuantization.Fermionic.completedCreate_basisState",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hi",
-        "index": 4,
-        "implicit": false
-      }
-    ],
+    "hypotheses": [],
     "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsDensityOperator_comp_operator",
-      "SecondQuantization.Fermionic.completedCreate_comp_algebraicToCompleted"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.completedCoordinateProjection_basisState",
-      "SecondQuantization.Fermionic.toggleOccupation_of_mem",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedSignedToggle_basisState"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsDensityOperator_comp_operator",
-      "SecondQuantization.Fermionic.completedCreate_comp_algebraicToCompleted"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {i : Mode} {n : SecondQuantization.Fermionic.Occupation Mode},\n  i ∉ n →\n    (SecondQuantization.Fermionic.completedCreate i) (SecondQuantization.Common.completedBasisState n) =\n      ↑(SecondQuantization.Fermionic.fermionSign i n) •\n        SecondQuantization.Common.completedBasisState (SecondQuantization.Fermionic.insertOccupation i n)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.completedCreate_basisState_of_not_mem",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hi",
-        "index": 4,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
+    "docString": "Insertion on the completed basis, with Pauli exclusion at occupied input modes.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -235907,9 +235720,8 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.UnitaryLift.0.SecondQuantization.Fermionic.completedExterior_denseRange"
     ],
     "dependencies": [
-      "SecondQuantization.Common.completedCoordinateProjection_basisState",
       "SecondQuantization.Fermionic.toggleOccupation_of_not_mem",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedSignedToggle_basisState"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedCoordinateProjection_mul_signedToggle_basisState"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -235966,8 +235778,7 @@
     "dependencies": [
       "SecondQuantization.Common.algebraicToCompleted_basisState",
       "SecondQuantization.Common.linearMap_ext_basisState",
-      "SecondQuantization.Fermionic.completedCreate_basisState_of_mem",
-      "SecondQuantization.Fermionic.completedCreate_basisState_of_not_mem",
+      "SecondQuantization.Fermionic.completedCreate_basisState",
       "SecondQuantization.Fermionic.create_basisState_eq"
     ],
     "crossModuleDirectWrapper": false,
@@ -244314,53 +244125,6 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i : Mode) (n : SecondQuantization.Fermionic.Occupation Mode),\n  ‖↑(SecondQuantization.Fermionic.fermionSign i n)‖ = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.norm_fermionSign_complex",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ} (ε : Mode → ℝ) (β μ τ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (j : Mode → Mode → ℂ),\n      (∑ i,\n            ∑ k,\n              PowerSeries.C (j i k) *\n                SecondQuantization.Fermionic.sourceVertexDysonSeries ε β μ g\n                  (fun e =>\n                    if e = 0 then SecondQuantization.Common.FieldLabel.creation i\n                    else SecondQuantization.Common.FieldLabel.annihilation k)\n                  fun x => τ) *\n          (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy fun m => ε m - μ) β\n                (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                  SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                  g)).normalizeByConstantCoeff⁻¹ =\n        SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries ε β μ τ g j",
     "standardAxioms": [
@@ -247246,7 +247010,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedSignedToggle_basisState",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedCoordinateProjection_mul_signedToggle_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.ProductDomain.0.SecondQuantization.Fermionic.freeHamiltonianWeight_toggle_of_not_mem"
     ],
     "dependencies": [],
@@ -247254,7 +247018,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.toggleOccupationEquiv",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedSignedToggle_basisState",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedCoordinateProjection_mul_signedToggle_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.ProductDomain.0.SecondQuantization.Fermionic.freeHamiltonianWeight_toggle_of_not_mem"
     ],
     "compiledConsumerCount": 3,
@@ -247306,19 +247070,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_mem",
-      "SecondQuantization.Fermionic.completedCreate_basisState_of_mem",
+      "SecondQuantization.Fermionic.completedAnnihilate_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.ProductDomain.0.SecondQuantization.Fermionic.freeHamiltonianWeight_toggle_of_mem"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_mem",
-      "SecondQuantization.Fermionic.completedCreate_basisState_of_mem",
+      "SecondQuantization.Fermionic.completedAnnihilate_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.ProductDomain.0.SecondQuantization.Fermionic.freeHamiltonianWeight_toggle_of_mem"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -247343,9 +247105,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -247367,17 +247131,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_not_mem",
-      "SecondQuantization.Fermionic.completedCreate_basisState_of_not_mem"
+      "SecondQuantization.Fermionic.completedCreate_basisState"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_not_mem",
-      "SecondQuantization.Fermionic.completedCreate_basisState_of_not_mem"
+      "SecondQuantization.Fermionic.completedCreate_basisState"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -263965,6 +263727,7 @@
     "dependents": [
       "L2Multiplication.inner_multiplicationOperator_eq_integral",
       "L2Multiplication.inner_realMultiplicationOperator_im",
+      "L2Multiplication.inner_realMultiplicationOperators_im_eq_zero",
       "L2Multiplication.realMultiplicationOperator_symmetric"
     ],
     "dependencies": [],
@@ -263973,9 +263736,10 @@
     "compiledConsumers": [
       "L2Multiplication.inner_multiplicationOperator_eq_integral",
       "L2Multiplication.inner_realMultiplicationOperator_im",
+      "L2Multiplication.inner_realMultiplicationOperators_im_eq_zero",
       "L2Multiplication.realMultiplicationOperator_symmetric"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -283491,80 +283255,6 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
-    "statement": "∀ (f g : ℝ → ℝ) (hf : MeasureTheory.MemLp (fun x => ↑(f x)) ⊤ MeasureTheory.volume)\n  (hg : MeasureTheory.MemLp (fun x => ↑(g x)) ⊤ MeasureTheory.volume)\n  (u : QuantumMechanics.SingleParticle.Continuum.ContinuumL2Wavefunction1D),\n  (inner ℂ\n        ((QuantumMechanics.SingleParticle.Continuum.l2MultiplicationOperator1D\n            (QuantumMechanics.SingleParticle.Continuum.realLInfMultiplier1D f hf))\n          u)\n        ((QuantumMechanics.SingleParticle.Continuum.l2MultiplicationOperator1D\n            (QuantumMechanics.SingleParticle.Continuum.realLInfMultiplier1D g hg))\n          u)).im =\n    0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Probability1D.0.QuantumMechanics.SingleParticle.Continuum.realMultiplier_inner_im",
-      "QuantumMechanics.SingleParticle.Continuum.localizedSchrodingerHamiltonian_im",
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hasDerivAt_weak_continuity"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Probability1D.0.QuantumMechanics.SingleParticle.Continuum.realMultiplier_inner_im",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Probability1D",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hf",
-        "index": 2,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hg",
-        "index": 3,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.localizedSchrodingerHamiltonian_im"
-    ],
-    "dependencies": [
-      "L2Multiplication.inner_realMultiplicationOperator_im"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.localizedSchrodingerHamiltonian_im"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": true,
     "statement": "∀ (ψ : ↥(QuantumMechanics.SingleParticle.Continuum.continuumSobolevDomain1D 1)),\n  TemperedDistribution.MemSobolev 0 2\n    (LineDeriv.lineDerivOp 1 (QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D ↑ψ))",
     "standardAxioms": [
@@ -288591,7 +288281,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i : Mode) (ψ : ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode))\n  (n : SecondQuantization.Fermionic.Occupation Mode),\n  ↑((SecondQuantization.Fermionic.completedSignedToggle✝ i) ψ) n =\n    ↑(SecondQuantization.Fermionic.fermionSign i (SecondQuantization.Fermionic.toggleOccupation i n)) *\n      ↑ψ (SecondQuantization.Fermionic.toggleOccupation i n)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (P : SecondQuantization.Fermionic.Occupation Mode → Prop) (i : Mode)\n  (ψ : ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode)) (n : SecondQuantization.Fermionic.Occupation Mode),\n  ↑((SecondQuantization.Common.completedCoordinateProjection P * SecondQuantization.Fermionic.completedSignedToggle✝ i)\n          ψ)\n      n =\n    if P n then\n      ↑(SecondQuantization.Fermionic.fermionSign i (SecondQuantization.Fermionic.toggleOccupation i n)) *\n        ↑ψ (SecondQuantization.Fermionic.toggleOccupation i n)\n    else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -288607,7 +288297,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedSignedToggle_apply",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedCoordinateProjection_mul_signedToggle_apply",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators",
     "hypotheses": [],
     "externalAxioms": [],
@@ -288619,6 +288309,7 @@
       "SecondQuantization.Fermionic.completedCreate_apply"
     ],
     "dependencies": [
+      "SecondQuantization.Common.completedCoordinateProjection_apply",
       "SecondQuantization.Common.completedReindex_apply"
     ],
     "crossModuleDirectWrapper": false,
@@ -288643,7 +288334,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i : Mode) (n : SecondQuantization.Fermionic.Occupation Mode),\n  (SecondQuantization.Fermionic.completedSignedToggle✝ i) (SecondQuantization.Common.completedBasisState n) =\n    ↑(SecondQuantization.Fermionic.fermionSign i n) •\n      SecondQuantization.Common.completedBasisState (SecondQuantization.Fermionic.toggleOccupation i n)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (P : SecondQuantization.Fermionic.Occupation Mode → Prop) (i : Mode)\n  (n : SecondQuantization.Fermionic.Occupation Mode),\n  (SecondQuantization.Common.completedCoordinateProjection P * SecondQuantization.Fermionic.completedSignedToggle✝ i)\n      (SecondQuantization.Common.completedBasisState n) =\n    if P (SecondQuantization.Fermionic.toggleOccupation i n) then\n      ↑(SecondQuantization.Fermionic.fermionSign i n) •\n        SecondQuantization.Common.completedBasisState (SecondQuantization.Fermionic.toggleOccupation i n)\n    else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -288659,7 +288350,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedSignedToggle_basisState",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators.0.SecondQuantization.Fermionic.completedCoordinateProjection_mul_signedToggle_basisState",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators",
     "hypotheses": [],
     "externalAxioms": [],
@@ -288667,12 +288358,11 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_mem",
-      "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_not_mem",
-      "SecondQuantization.Fermionic.completedCreate_basisState_of_mem",
-      "SecondQuantization.Fermionic.completedCreate_basisState_of_not_mem"
+      "SecondQuantization.Fermionic.completedAnnihilate_basisState",
+      "SecondQuantization.Fermionic.completedCreate_basisState"
     ],
     "dependencies": [
+      "SecondQuantization.Common.completedCoordinateProjection_basisState",
       "SecondQuantization.Common.completedPhaseMultiplier_basisState",
       "SecondQuantization.Common.completedReindex_basisState",
       "SecondQuantization.Fermionic.toggleOccupation_involutive"
@@ -288680,12 +288370,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_mem",
-      "SecondQuantization.Fermionic.completedAnnihilate_basisState_of_not_mem",
-      "SecondQuantization.Fermionic.completedCreate_basisState_of_mem",
-      "SecondQuantization.Fermionic.completedCreate_basisState_of_not_mem"
+      "SecondQuantization.Fermionic.completedAnnihilate_basisState",
+      "SecondQuantization.Fermionic.completedCreate_basisState"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -289044,7 +288732,7 @@
     "dependencies": [
       "SecondQuantization.Common.completedHilbertBasis_apply",
       "SecondQuantization.Fermionic.completedCreateField_basisState",
-      "SecondQuantization.Fermionic.completedCreate_basisState_of_not_mem",
+      "SecondQuantization.Fermionic.completedCreate_basisState",
       "SecondQuantization.Fermionic.completedExterior_algebraMap",
       "SecondQuantization.Fermionic.completedExterior_create",
       "SecondQuantization.Fermionic.fermionSign_sq"
