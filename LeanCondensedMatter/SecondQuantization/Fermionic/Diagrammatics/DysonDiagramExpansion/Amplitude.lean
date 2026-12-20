@@ -74,10 +74,8 @@ theorem timeOrderedPairValue_map
         (externalLabel ∘ fExternal) (externalTime ∘ fExternal)
         (q ∘ fInteraction) (σ ∘ fInteraction) a b := by
   dsimp only
-  simp only [timeOrderedPairValue,
-    timeOrderedFields,
-    timeOrderedLegEquiv_position,
-    timedLegField_map]
+  simp only [timeOrderedPairValue, timeOrderedFields, timeOrderedLegPosition,
+    Equiv.apply_symm_apply, timedLegField_map]
 
 variable [Fintype Mode]
 

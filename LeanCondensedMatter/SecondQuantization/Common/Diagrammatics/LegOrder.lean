@@ -12,9 +12,14 @@ set_option linter.style.header false
 /-!
 # Stable leg order and exchange parity for even-width diagrams
 
-Expand a stable event order into one leg per source and `2 * r` legs per interaction. The same
-block shuffle supplies the positions and the permutation sign. External times may tie
-with each other or with interactions; equal-time slots retain their canonical order.
+Expand a stable event order into one half-edge per external insertion and `2 * r` half-edges
+per interaction (four only when `r = 2`). A leg is a labelled half-edge, not its mixed-time
+position or the full contraction line pairing it with another half-edge. A source half-edge
+is attached to its external vertex and is paired in the Wick diagram; it is not a fixed-point
+tail in [Kaufmann and Ward, §A.1.1](https://arxiv.org/pdf/1312.1269#page=116).
+
+The same block shuffle supplies the positions and the permutation sign. Equal-time events
+retain canonical left-first order; the labels and local slot identities are unchanged.
 -/
 
 namespace SecondQuantization.Common
@@ -98,19 +103,11 @@ theorem ofFn_timeOrderedLegEquiv {E n : ℕ}
     ← ofFn_stableEventEquiv, List.flatMap_def, List.map_ofFn]
   rfl
 
-/-- The mixed position occupied by a canonical external-insertion leg identity. -/
+/-- The mixed position of a canonical half-edge, whether from a source or an interaction. -/
 noncomputable def timeOrderedLegPosition {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (leg : Fin (2 * E) ⊕ (Fin n × Fin (2 * r))) : Fin (2 * (r * n + E)) :=
   (timeOrderedLegEquiv (r := r) externalTime σ).symm leg
-
-@[simp]
-theorem timeOrderedLegEquiv_position {E n : ℕ}
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (leg : Fin (2 * E) ⊕ (Fin n × Fin (2 * r))) :
-    timeOrderedLegEquiv (r := r) externalTime σ
-        (timeOrderedLegPosition (r := r) externalTime σ leg) = leg :=
-  (timeOrderedLegEquiv (r := r) externalTime σ).apply_symm_apply leg
 
 /-- Reading off the mixed positions along the atomic list gives a strictly
 increasing sequence. This order restricts to every sublist. -/
@@ -372,8 +369,8 @@ theorem ambientLegPositionEquiv_legPosition {E n : ℕ}
         (timeOrderedLegPosition (r := r) externalTime σ leg) =
       (Combinatorics.FiniteIndex.singletonBlockUnivEquiv (r := r) E n).symm leg := by
   apply (Combinatorics.FiniteIndex.singletonBlockUnivEquiv (r := r) E n).injective
-  rw [singletonBlockUnivEquiv_ambientLegPositionEquiv,
-    timeOrderedLegEquiv_position, Equiv.apply_symm_apply]
+  simp only [singletonBlockUnivEquiv_ambientLegPositionEquiv, timeOrderedLegPosition,
+    Equiv.apply_symm_apply]
 
 /-- The canonical mixed atomic-leg enumeration is unchanged if every strict comparison
 between external and interaction event times is unchanged. The fixed rank also resolves
