@@ -121,36 +121,22 @@ theorem exists_diagonal_hilbertBasis_hasSum_iff
       HasSum (fun i => diagonalExpectationValue S hS (b i)) c ↔
       HasSum (fun a : EigenvectorIndex T => f a.1.1) c := by
   classical
-  let hsym : T.IsSymmetric := hself.isSymmetric
-  let e : EigenvectorIndex T → H := eigenvectorFamily hcompact
-  have he : Orthonormal ℂ e := by
-    simpa [e] using orthonormal_eigenvectorFamily hcompact hsym
   obtain ⟨u, b, j, hj, hb_j, hker⟩ :=
-    exists_hilbertBasis_extension_eigenvectorFamily hcompact hsym
+    exists_hilbertBasis_extension_eigenvectorFamily hcompact hself.isSymmetric
   let g : u → ℝ := fun i => diagonalExpectationValue S hS (b i)
-  have hpoint (a : EigenvectorIndex T) : g (j a) = f a.1.1 := by
-    change diagonalExpectationValue S hS (b (j a)) = f a.1.1
-    rw [hb_j]
+  have hpoint : g ∘ j = fun a : EigenvectorIndex T => f a.1.1 := by
+    funext a
+    have h := happly _ _ (apply_eigenvectorFamily hcompact a)
+    change diagonalExpectationValue S hS (b (j a)) = _
     exact diagonalExpectationValue_of_apply_eq_smul hS
-      (happly (e a) a.1.1 (apply_eigenvectorFamily hcompact a)) (he.1 a)
+      (by rwa [hb_j]) (b.orthonormal.1 (j a))
   have hzero (x : u) (hx : x ∉ Set.range j) : g x = 0 := by
     change diagonalExpectationValue S hS (b x) = 0
-    have hxker := hker x hx
-    have hSzero : S (b x) = 0 := by
-      simpa only [hf0, Complex.ofReal_zero, zero_smul] using
-        happly (b x) 0 (by simpa using hxker)
-    apply Complex.ofReal_injective
-    rw [coe_diagonalExpectationValue_right, hSzero]
-    simp
+    have hv : (T : H →ₗ[ℂ] H) (b x) = ((0 : ℝ) : ℂ) • b x := by simpa using hker x hx
+    rw [diagonalExpectationValue_of_apply_eq_smul hS (happly _ _ hv) (b.orthonormal.1 x), hf0]
   refine ⟨u, b, fun c => ?_⟩
-  change HasSum g c ↔ HasSum (fun a : EigenvectorIndex T => f a.1.1) c
-  constructor
-  · intro hfull
-    have hrestricted : HasSum (g ∘ j) c := (hj.hasSum_iff hzero).mpr hfull
-    exact hrestricted.congr_fun fun a => (hpoint a).symm
-  · intro hweights
-    have hrestricted : HasSum (g ∘ j) c := HasSum.congr_fun hweights hpoint
-    exact (hj.hasSum_iff hzero).mp hrestricted
+  change HasSum g c ↔ HasSum _ c
+  rw [← hj.hasSum_iff hzero, hpoint]
 
 /-- On compact self-adjoint operators, general trace-class membership is exactly absolute
 summability of the nonzero real eigenvalues with multiplicity. -/
