@@ -10,7 +10,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from check_declaration_catalog import validate, validate_completed_catalog, validate_retained_catalog
+from check_declaration_catalog import (
+    validate, validate_completed_catalog, validate_provenance, validate_retained_catalog,
+)
 from generate_declaration_catalog import (
     cached_presentations, collector_source, export_explorer_data, generate,
     module_fingerprints, save_presentations,
@@ -333,6 +335,78 @@ class CatalogTests(unittest.TestCase):
                                                               row["retainedMention"])
             self.assertEqual(flags, {r["name"]: (r["completedMention"], r["retainedMention"])
                                      for r in rows})
+
+    @unittest.skipUnless(shutil.which("lean"), "compiled provenance fixture needs Lean")
+    def test_compiled_provenance_crosses_module_boundaries(self):
+        repo = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for path in ["lean-toolchain", "scripts/TheoremCatalog.lean", "scripts/CheckNoSorry.lean"]:
+                shutil.copy(repo / path, root)
+            (root / "LeanCondensedMatter").mkdir()
+            (root / "docs").mkdir()
+            (root / "docs" / "completed.md").write_text("")
+            (root / "docs" / "theorem-catalog-retained.md").write_text("")
+            files = {
+                # Similar prefix is deliberately not an owning LeanCondensedMatter module.
+                "LeanCondensedMatterExternal.lean": "axiom ProofOrigin.external : Nat\n",
+                "LeanCondensedMatter/ProvenanceWitness.lean": (
+                    "axiom ProofOrigin.project : Nat\n"
+                    "noncomputable def ProofOrigin.seed : Nat := ProofOrigin.project\n"
+                ),
+                "LeanCondensedMatter.lean": """
+import LeanCondensedMatterExternal
+import LeanCondensedMatter.ProvenanceWitness
+noncomputable def inherited : Nat := ProofOrigin.seed + ProofOrigin.external
+theorem transit : inherited = inherited := rfl
+theorem standard (p q : Prop) (h : p ↔ q) : p = q := propext h
+/-- Physical hypothesis `needed`: Explicit fixture annotation only. -/
+theorem proofUse (p : Prop) (needed : p) (_ignored : True) : p := needed
+theorem positional (p : Prop) (hp : p) (_later : hp = hp) : True := trivial
+theorem eta : True → True := id
+theorem placeholder : True := sorryAx True false
+""",
+            }
+            env = {**os.environ, "LEAN_PATH": str(root), "LCM_CATALOG_MODE": ""}
+            for path, source in files.items():
+                (root / path).write_text(source, encoding="utf-8")
+                subprocess.run(["lean", "-o", path.replace(".lean", ".olean"), path],
+                               cwd=root, env=env, check=True)
+            def collect(mode):
+                subprocess.run(["lean", "TheoremCatalog.lean"], cwd=root,
+                               env={**env, "LCM_CATALOG_MODE": mode}, check=True)
+            collect("audit")
+            collect("declarations")
+            directory = root / "docs" / "generated"
+            paths = [directory / "declarations.json", directory / "theorems.json"]
+            old = [path.read_bytes() for path in paths]
+            declarations, theorems = map(json.loads, old)
+            validate(declarations, theorems)
+            validate_provenance(declarations, theorems)
+            rows = {row["name"]: row for row in declarations}
+            for name in ("inherited", "transit"):
+                self.assertEqual(rows[name]["projectAxioms"], ["ProofOrigin.project"])
+                self.assertEqual(rows[name]["externalAxioms"], ["ProofOrigin.external"])
+            self.assertEqual(rows["ProofOrigin.project"]["projectAxioms"], ["ProofOrigin.project"])
+            self.assertEqual(rows["standard"]["standardAxioms"], ["propext"])
+            self.assertEqual(rows["placeholder"]["sorryAxioms"], ["sorryAx"])
+            self.assertEqual(rows["proofUse"]["axioms"], [])
+            hypotheses = rows["proofUse"]["hypotheses"]
+            self.assertEqual([h["index"] for h in hypotheses], [1, 2])
+            self.assertEqual([h["usedByProof"] for h in hypotheses], [True, False])
+            self.assertEqual([h["physicalAnnotation"] for h in hypotheses],
+                             ["Explicit fixture annotation only.", None])
+            self.assertTrue(rows["positional"]["hypotheses"][0]["usedByType"])
+            self.assertFalse(rows["positional"]["hypotheses"][0]["usedByProof"])
+            self.assertIsNone(rows["eta"]["hypotheses"][0]["usedByProof"])
+            # The separate hard gate still rejects a stored proof with sorryAx.
+            rejection = subprocess.run(["lean", "CheckNoSorry.lean"], cwd=root, env=env,
+                                       capture_output=True, text=True)
+            self.assertNotEqual(rejection.returncode, 0)
+            self.assertIn("placeholder depends on sorryAx", rejection.stdout + rejection.stderr)
+            collect("audit")
+            collect("declarations")
+            self.assertEqual([path.read_bytes() for path in paths], old)
 
     def test_retained_catalog_names_match_compiled_kind_and_mentions(self):
         document = (

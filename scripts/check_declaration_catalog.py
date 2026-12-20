@@ -41,6 +41,46 @@ def validate(declarations, theorems):
 
 
 
+AXIOM_FIELDS = ("standardAxioms", "projectAxioms", "externalAxioms", "sorryAxioms")
+
+
+def validate_provenance(declarations, theorems):
+    project_axioms = {row["name"] for row in declarations if row["kind"] == "axiom"}
+    standard_axioms = {"propext", "Classical.choice", "Quot.sound"}
+    for row in declarations:
+        axioms = row["axioms"]
+        name = row["name"]
+        assert axioms == sorted(set(axioms)), (name, "unsorted kernel dependencies")
+        split = [name for key in AXIOM_FIELDS for name in row[key]]
+        assert sorted(split) == axioms, (name, "axiom categories are not a partition")
+        assert set(row["standardAxioms"]) == set(axioms) & standard_axioms, name
+        assert set(row["projectAxioms"]) == set(axioms) & project_axioms, name
+        assert row["sorryAxioms"] == (["sorryAx"] if "sorryAx" in axioms else []), name
+    for theorem in theorems:
+        hypotheses = theorem["hypotheses"]
+        indices = [item["index"] for item in hypotheses]
+        assert indices == sorted(set(indices)), theorem["name"]
+        for item in hypotheses:
+            assert type(item["index"]) is int and item["index"] >= 0, item
+            assert isinstance(item["name"], str), item
+            assert type(item["implicit"]) is bool and type(item["usedByType"]) is bool, item
+            assert item["usedByProof"] is None or type(item["usedByProof"]) is bool, item
+            annotation = item["physicalAnnotation"]
+            assert annotation is None or (isinstance(annotation, str) and annotation.strip()), item
+
+
+def validate_physical_provenance(theorems):
+    by_name = {row["name"]: row for row in theorems}
+    name = "QuantumTheory.gibbsState_minimizes_helmholtzFreeEnergy"
+    row = by_name[name]
+    labeled = [item["name"] for item in row["hypotheses"]
+               if item["physicalAnnotation"] is not None]
+    assert labeled == ["hβ"], (name, labeled)
+    assert "hβ" not in row["axioms"], name
+    identity = by_name["QuantumTheory.gibbsState_helmholtzFreeEnergy_eq"]
+    assert not any(item["physicalAnnotation"] for item in identity["hypotheses"]), identity["name"]
+
+
 def disposition_resolver(declarations):
     """Independent integrity check of the Lean audit's source-backed identity rule."""
     exact = {row["name"] for row in declarations if not row["generated"]}
@@ -220,6 +260,8 @@ def main():
     declarations = json.loads((directory / "declarations.json").read_text(encoding="utf-8"))
     theorems = json.loads((directory / "theorems.json").read_text(encoding="utf-8"))
     validate(declarations, theorems)
+    validate_provenance(declarations, theorems)
+    validate_physical_provenance(theorems)
     validate_reviewed_definition_bodies(declarations)
     validate_numeral_presentation(declarations)
     validate_trace_presentation(declarations)

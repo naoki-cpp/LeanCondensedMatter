@@ -61,7 +61,10 @@ theorem gibbsState_helmholtzFreeEnergy_eq [Nontrivial H] [FiniteDimensional ℂ 
       -(1 / β) * Real.log (gibbsPartitionFunction hamiltonian β) :=
   (helmholtzFreeEnergy_eq_iff_entropy_eq hβ).mpr (vonNeumannEntropy_gibbsState hamiltonian β).2
 
-/-- Every density operator has Helmholtz free energy at least that of the normalized Gibbs state. -/
+/-- Every density operator has Helmholtz free energy at least that of the normalized Gibbs state.
+
+Physical hypothesis `hβ`: Positive inverse temperature for the Helmholtz lower bound.
+The neighboring exact free-energy identity needs only nonzero inverse temperature. -/
 theorem gibbsState_minimizes_helmholtzFreeEnergy [Nontrivial H] [FiniteDimensional ℂ H]
     (ρ : DensityOperator H) (hamiltonian : Observable H)
     (β : ℝ) (hβ : 0 < β) :

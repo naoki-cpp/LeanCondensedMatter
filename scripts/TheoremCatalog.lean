@@ -6,6 +6,23 @@ open Lean Elab Command Meta
 
 namespace LeanCondensedMatter.TheoremCatalog
 
+structure AxiomProvenance where
+  axioms : Array String
+  standardAxioms : Array String
+  projectAxioms : Array String
+  externalAxioms : Array String
+  sorryAxioms : Array String
+  deriving ToJson
+
+structure HypothesisProvenance where
+  index : Nat
+  name : String
+  implicit : Bool
+  usedByType : Bool
+  usedByProof : Option Bool
+  physicalAnnotation : Option String
+  deriving ToJson
+
 structure Candidate where
   name : Name
   moduleName : Name
@@ -18,10 +35,8 @@ structure Entry where
   statement : String
   docString : Option String
   dependencies : Array String
-  axioms : Array String
-  standardAxioms : Array String
-  projectAxioms : Array String
-  externalAxioms : Array String
+  axiomProvenance : AxiomProvenance
+  hypotheses : Array HypothesisProvenance
   simpLemma : Bool
   directWrapperOf : Option String
   directWrapperTargetModule : Option String
@@ -40,10 +55,8 @@ structure CatalogEntry where
   soleCompiledConsumerPrivate : Bool
   simpLemma : Bool
   terminal : Bool
-  axioms : Array String
-  standardAxioms : Array String
-  projectAxioms : Array String
-  externalAxioms : Array String
+  axiomProvenance : AxiomProvenance
+  hypotheses : Array HypothesisProvenance
   directWrapperOf : Option String
   directWrapperTargetModule : Option String
   crossModuleDirectWrapper : Bool
@@ -52,7 +65,7 @@ structure CatalogEntry where
   retainedNeedsReview : Bool
 
 private def projectModule? (moduleName : Name) : Bool :=
-  moduleName.toString.startsWith "LeanCondensedMatter"
+  moduleName.getRoot == `LeanCondensedMatter
 
 -- The header already stores imports in ModuleIdx order. Read that array
 -- directly: moduleNames maps over every import and must not be reconstructed.
@@ -64,7 +77,6 @@ private def declarationModule? (env : Environment) (declName : Name) : Option Na
 private structure Inputs where
   candidates : Array Candidate := #[]
   theoremNames : NameSet := {}
-  projectAxioms : NameSet := {}
   otherConsumers : Array (Name × Expr) := #[]
   sourceNames : Array String := #[]
 
@@ -87,7 +99,6 @@ private def collectInputs : CommandElabM Inputs := do
       else
         return { acc with candidates := acc.candidates.push { name := declName, moduleName, theoremInfo },
                           theoremNames := acc.theoremNames.insert declName }
-    | .axiomInfo _ => return { acc with projectAxioms := acc.projectAxioms.insert declName }
     | .defnInfo v => return { acc with otherConsumers := acc.otherConsumers.push (declName, v.value) }
     | .opaqueInfo v => return { acc with otherConsumers := acc.otherConsumers.push (declName, v.value) }
     | _ => return acc
@@ -165,23 +176,68 @@ private def sortedNameStrings (names : Array Name) : Array String :=
 private def standardAxiom? (name : Name) : Bool :=
   name == ``propext || name == ``Classical.choice || name == ``Quot.sound
 
-private def classifyAxioms (axioms : Array Name) (projectAxioms : NameSet) :
-    Array String × Array String × Array String × Array String := Id.run do
+/-- Keep global axioms separate from local theorem parameters. Classify project
+axioms by their compiled owner module, not by declaration spelling or source ranges. -/
+private def classifyAxioms (env : Environment) (axioms : Array Name) : AxiomProvenance := Id.run do
   let mut standard := #[]
   let mut project := #[]
   let mut external := #[]
+  let mut sorryUses := #[]
   for axiomName in axioms do
     if standardAxiom? axiomName then
       standard := standard.push axiomName
-    else if projectAxioms.contains axiomName then
+    else if axiomName == ``sorryAx then
+      sorryUses := sorryUses.push axiomName
+    else if ((declarationModule? env axiomName).map projectModule?).getD false then
       project := project.push axiomName
-    else if axiomName != ``sorryAx then
+    else
       external := external.push axiomName
-  return (
-    sortedNameStrings axioms,
-    sortedNameStrings standard,
-    sortedNameStrings project,
-    sortedNameStrings external)
+  return ⟨sortedNameStrings axioms, sortedNameStrings standard, sortedNameStrings project,
+    sortedNameStrings external, sortedNameStrings sorryUses⟩
+
+/-- Read an explicit source annotation, never infer physics from a binder name or type. -/
+private def physicalHypothesisAnnotations (docString : Option String) : Array (String × String) := Id.run do
+  let mut result := #[]
+  for line in (docString.getD "").splitOn "\n" do
+    if let ["Physical hypothesis ", name, reason] := line.trimAscii.toString.splitOn "`" then
+      if let some text := reason.dropPrefix? ": " then
+        unless text.isEmpty do
+          result := result.push (name, text.toString)
+  return result
+
+/-- Report syntactic occurrences, not logical necessity. As in the unused-hypotheses
+audit, match leading binders by position; an eta-reduced proof tail is unknown. -/
+private def collectHypotheses (info : TheoremVal) (annotations : Array (String × String)) :
+    MetaM (Array HypothesisProvenance) :=
+  forallTelescope info.type fun parameters conclusion =>
+    lambdaTelescope info.value fun proofArgs proofBody => do
+      let proofVars := (collectFVars {} proofBody).fvarSet
+      let mut typeVars := collectFVars {} conclusion
+      let mut hypotheses := #[]
+      for offset in List.range parameters.size do
+        let i := parameters.size - 1 - offset
+        let parameter := parameters[i]!
+        let decl ← parameter.fvarId!.getDecl
+        if ← isProp decl.type then
+          let name := decl.userName.toString
+          let annotations := annotations.filter (fun (key, _) => key == name)
+          hypotheses := hypotheses.push {
+            index := i, name, implicit := decl.binderInfo != .default,
+            usedByType := typeVars.fvarSet.contains parameter.fvarId!,
+            usedByProof := proofArgs[i]?.map fun arg => proofVars.contains arg.fvarId!
+            physicalAnnotation := if annotations.size == 1 then annotations[0]?.map Prod.snd else none
+          }
+        typeVars := collectFVars typeVars decl.type
+      -- Do not attach an annotation to two shadowed binders with the same name.
+      return hypotheses.reverse.map fun hypothesis =>
+        if hypothesis.physicalAnnotation.isSome &&
+            (hypotheses.filter (·.name == hypothesis.name)).size != 1 then
+          { hypothesis with physicalAnnotation := none }
+        else hypothesis
+
+private def withAxiomProvenance (row : Json) (provenance : AxiomProvenance) : Json :=
+  (toJson provenance).getObj?.toOption.getD {} |>.toList.foldl
+    (fun row (key, value) => row.setObjVal! key value) row
 
 private def addConsumer
     (consumers : NameMap (Array String)) (dependency : Name) (consumer : String) :
@@ -191,7 +247,7 @@ private def addConsumer
   consumers.insert dependency updated
 
 private def collectEntries
-    (candidates : Array Candidate) (projectTheorems projectAxioms : NameSet) :
+    (candidates : Array Candidate) (projectTheorems : NameSet) :
     CommandElabM (Array Entry × NameMap (Array String)) := do
   let env ← getEnv
   let simpTheorems := simpExtension.getState env
@@ -216,8 +272,11 @@ private def collectEntries
     for dependency in dependencyNames do
       theoremDependents := addConsumer theoremDependents dependency candidate.name.toString
     let collectedAxioms ← Lean.collectAxioms candidate.name
-    let (axioms, standardAxioms, projectAxiomsForTheorem, externalAxioms) :=
-      classifyAxioms collectedAxioms projectAxioms
+    let annotations := physicalHypothesisAnnotations docString
+    let hypotheses ← liftTermElabM <| collectHypotheses candidate.theoremInfo annotations
+    for (name, _) in annotations do
+      unless hypotheses.any (fun hypothesis => hypothesis.name == name && hypothesis.physicalAnnotation.isSome) do
+        logInfo m!"Unmatched physical hypothesis annotation: {candidate.name}.{name}"
     entries := entries.push {
       declName := candidate.name
       name := candidate.name.toString
@@ -225,10 +284,8 @@ private def collectEntries
       statement
       docString
       dependencies := sortedNameStrings dependencyNames
-      axioms
-      standardAxioms
-      projectAxioms := projectAxiomsForTheorem
-      externalAxioms
+      axiomProvenance := classifyAxioms env collectedAxioms
+      hypotheses
       simpLemma := simpLemma? simpTheorems candidate.name
       directWrapperOf
       directWrapperTargetModule
@@ -343,10 +400,8 @@ private def annotateEntries
       soleCompiledConsumerPrivate
       simpLemma := entry.simpLemma
       terminal
-      axioms := entry.axioms
-      standardAxioms := entry.standardAxioms
-      projectAxioms := entry.projectAxioms
-      externalAxioms := entry.externalAxioms
+      axiomProvenance := entry.axiomProvenance
+      hypotheses := entry.hypotheses
       directWrapperOf := entry.directWrapperOf
       directWrapperTargetModule := entry.directWrapperTargetModule
       crossModuleDirectWrapper := entry.crossModuleDirectWrapper
@@ -516,8 +571,8 @@ private def catalogReport
     directWrapperReviewQueue.filter fun entry => entry.crossModuleDirectWrapper
   let terminalsWithCompiledConsumers :=
     terminals.filter fun entry => !entry.compiledConsumers.isEmpty
-  let projectAxiomEntries := entries.filter fun entry => !entry.projectAxioms.isEmpty
-  let externalAxiomEntries := entries.filter fun entry => !entry.externalAxioms.isEmpty
+  let projectAxiomEntries := entries.filter fun entry => !entry.axiomProvenance.projectAxioms.isEmpty
+  let externalAxiomEntries := entries.filter fun entry => !entry.axiomProvenance.externalAxioms.isEmpty
   let mut output := "# LeanCondensedMatter theorem catalog\n\n"
   output := output ++ "This file is generated from source-declared theorems in LeanCondensedMatter modules. Do not edit it manually.\n\n"
   output := output ++ "The JSON catalog records theorem attributes on one entry per declaration: direct theorem dependencies/dependents, compiled project-declaration consumers, kernel axiom provenance, simp status, terminal status, retained/completed annotations, and conservative direct-wrapper metadata. Dependencies and consumers are distinct declaration-level graph edges: repeated references from one compiled declaration are counted once. Compiled consumers scan source-declared project theorem, definition, and opaque-declaration values.\n\n"
@@ -546,7 +601,7 @@ private def catalogReport
   output := output ++ s!"Theorems depending on external nonstandard axioms: {externalAxiomEntries.size}\n\n"
   output := output ++ "Here a terminal theorem means a theorem with no direct project-theorem dependents: no other source-declared project theorem in the catalog retains it in its compiled proof term. This is the endpoint side of the theorem proof graph, not the prerequisite-free side.\n\n"
   output := output ++ "`compiledConsumers` is broader: it records source-declared project theorems, definitions, and opaque declarations whose compiled values retain a reference to the theorem. `compiledConsumerCount` and `singleCompiledConsumer` are derived from that same array, so usage status is an attribute of the theorem rather than a separately maintained candidate set. `soleCompiledConsumerPrivate` additionally records whether the unique compiled consumer, when one exists, is a private declaration. It is still not a source-level use analysis: simplification, unfolding, and definitional reduction can erase an explicit source reference before compilation. Therefore a theorem with no compiled consumer is only a higher-priority review candidate, never automatic evidence that the theorem is unused.\n\n"
-  output := output ++ "`axioms` records transitive kernel axiom dependencies from `Lean.collectAxioms`. `standardAxioms` classifies `propext`, `Classical.choice`, and `Quot.sound`; `projectAxioms` records source-declared LeanCondensedMatter axioms; `externalAxioms` records other non-`sorryAx` axioms. This is kernel provenance, not a replacement for explicit model assumptions represented as theorem hypotheses.\n\n"
+  output := output ++ "`axioms` records transitive kernel axiom dependencies from `Lean.collectAxioms`. `standardAxioms` classifies `propext`, `Classical.choice`, and `Quot.sound`; `projectAxioms` records axioms owned by a LeanCondensedMatter module; `externalAxioms` records other axioms; `sorryAxioms` isolates `sorryAx`. Separately, `hypotheses` records syntactic occurrences of proposition binders in the conclusion or later binder types and in the stored proof. A null proof occurrence means the corresponding leading lambda is not exposed. `physicalAnnotation` is populated only by an exact, unambiguous source docstring entry, not inferred from theorem text. It documents a model assumption without establishing its scientific validity.\n\n"
   output := output ++ "`simpLemma` records membership in Lean's active default simp extension, including simp attributes applied separately from the theorem declaration. The priority private-consumer queue excludes simp lemmas because public canonical evaluation/normalization rules can remain useful API even when their only currently retained compiled consumer is private. This exclusion is a ranking heuristic, not a claim that every simp theorem should be retained.\n\n"
   output := output ++ "`directWrapperOf` is a conservative proof-term attribute: after removing only lambda/metadata packaging, the theorem body must be a direct application of another non-private source-declared project theorem and all application arguments must have a simple specialization shape without references to other project theorems. Extensionality lemmas are excluded because they are commonly proof mechanisms for genuinely new results. `directWrapperTargetModule` and `crossModuleDirectWrapper` record where that target lives. These attributes are advisory and do not imply that a domain-specific specialization lacks independent API value.\n\n"
   output := output ++ "`retainedMention` records a semantic review disposition from `docs/theorem-catalog-retained.md`. Retained declarations keep all structural attributes in the full catalog, but are omitted from terminal, single-consumer, private-consumer, and direct-wrapper review queues so the queues contain unresolved audit work rather than repeatedly surfacing reviewed API. Generated extension theorems are also omitted from unresolved review queues because they are structural API. The retained consistency audit separately reports listed names that no longer resolve to catalog theorems and retained entries that no longer carry any of the structural signals that justify this disposition (terminal, zero/single compiled consumer, or direct wrapper). `retainedNeedsReview` separately marks retained declarations that still carry at least one such structural signal; they remain suppressed from ordinary unresolved queues but are surfaced in the retained re-audit queue for renewed semantic review. These findings are advisory cleanup and review prompts.\n\n"
@@ -572,10 +627,10 @@ private def catalogReport
     for entry in retainedReviewQueue do
       output := output ++ s!"- `{entry.name}` — module `{entry.moduleName}`; compiled consumers: {entry.compiledConsumerCount}; terminal: {entry.terminal}; direct wrapper: {entry.directWrapperOf.isSome}; cross-module wrapper: {entry.crossModuleDirectWrapper}; simp: {entry.simpLemma}\n"
   output := output ++ "\n## Project axiom provenance\n\n"
-  output := output ++ "Each row lists the source-declared LeanCondensedMatter axioms transitively used by a theorem. Standard logical axioms remain available in the JSON entry but are omitted here.\n\n"
+  output := output ++ "Each row lists the LeanCondensedMatter-owned axioms transitively used by a theorem. Standard logical axioms remain available in the JSON entry but are omitted here.\n\n"
   for entry in projectAxiomEntries do
     output := output ++ s!"- `{entry.name}` — "
-    output := entry.projectAxioms.foldl (init := output) fun output axiomName =>
+    output := entry.axiomProvenance.projectAxioms.foldl (init := output) fun output axiomName =>
       output ++ s!"`{axiomName}` "
     output := output ++ "\n"
   output := output ++ "\n## Direct-wrapper review queue\n\n"
@@ -620,7 +675,7 @@ private def catalogReport
 
 private def json (entries : Array CatalogEntry) : Json :=
   .arr <| entries.map fun entry =>
-    .mkObj [
+    withAxiomProvenance (.mkObj [
       ("name", .str entry.name),
       ("module", .str entry.moduleName),
       ("statement", .str entry.statement),
@@ -633,17 +688,14 @@ private def json (entries : Array CatalogEntry) : Json :=
       ("soleCompiledConsumerPrivate", .bool entry.soleCompiledConsumerPrivate),
       ("simpLemma", .bool entry.simpLemma),
       ("terminal", .bool entry.terminal),
-      ("axioms", .arr <| entry.axioms.map Json.str),
-      ("standardAxioms", .arr <| entry.standardAxioms.map Json.str),
-      ("projectAxioms", .arr <| entry.projectAxioms.map Json.str),
-      ("externalAxioms", .arr <| entry.externalAxioms.map Json.str),
+      ("hypotheses", toJson entry.hypotheses),
       ("directWrapperOf", entry.directWrapperOf.map Json.str |>.getD .null),
       ("directWrapperTargetModule", entry.directWrapperTargetModule.map Json.str |>.getD .null),
       ("crossModuleDirectWrapper", .bool entry.crossModuleDirectWrapper),
       ("completedMention", .bool entry.completedMention),
       ("retainedMention", .bool entry.retainedMention),
       ("retainedNeedsReview", .bool entry.retainedNeedsReview)
-    ]
+    ]) entry.axiomProvenance
 
 /-- Follow only actual structure projections, not arbitrary expressions mentioning an instance. -/
 private partial def presentationInstanceRoot (value : Expr) : MetaM (Option String) := do
@@ -865,7 +917,11 @@ private def declarationGraph (audit : Json) (cachedPresentations : Json := Json.
       if result.contains dep then result else result.push dep
     for dependency in dependencies do
       consumers := addConsumer consumers dependency name.toString
-    let baseFields := (auditByName.find? name).getD (.mkObj [])
+    let baseFields ← match auditByName.find? name with
+      | some row => pure row
+      | none =>
+        let axioms ← Lean.collectAxioms name
+        pure <| withAxiomProvenance (.mkObj []) (classifyAxioms env axioms)
     -- Audit rows already contain the pretty-printed theorem type. Reuse it rather than
     -- delaborating every theorem a second time for the declaration graph.
     let statement ← match (baseFields.getObjValAs? String "statement").toOption with
@@ -927,7 +983,7 @@ run_cmd do
   let start ← IO.monoMsNow
   let inputs ← collectInputs
   let collected ← IO.monoMsNow
-  let (entries, theoremDependents) ← collectEntries inputs.candidates inputs.theoremNames inputs.projectAxioms
+  let (entries, theoremDependents) ← collectEntries inputs.candidates inputs.theoremNames
   let analyzed ← IO.monoMsNow
   logInfo m!"Theorem catalog: collection {collected - start} ms; entry analysis {analyzed - collected} ms."
   let compiledConsumers := collectCompiledConsumers inputs.theoremNames theoremDependents inputs.otherConsumers
