@@ -23,7 +23,13 @@ or a single energy pole requires a different benchmark.
   terms from the derivative of `1/E` cancel by cyclicity of the ordinary trace.
   `chernIntegral_neg_mass` proves that the two occupied integrals at gapped masses
   `m` and `−m` differ by a sign: the `(π,π)` shift interchanges the bands
-  without reversing orientation. It does not evaluate either integral.
+  without reversing orientation. The occupied integral is exactly zero for
+  `|m| > 2` (`chernIntegral_eq_zero_of_two_lt_abs`), as in the outer branch of
+  [Qi–Wu–Zhang Eq. (8)](https://arxiv.org/pdf/cond-mat/0505308#page=3). For `m > 2`
+  the third Pauli component `d_z` is positive, so the northern-chart denominator
+  `2 E (E + d_z)` never vanishes. The projector curvature is the curl of the
+  resulting periodic connection, and the two opposing edge contributions cancel
+  by the one-variable fundamental theorem of calculus. Mass reversal handles `m < −2`.
   The finite `QWZ.finiteCleanHall` benchmark uses a centered midpoint grid on
   `[−π,π)²`, with cell area `(2π/N)²` and wave-vector measure `d²k/(2π)²`.
   Its antisymmetric tensor component is `e²/h` times the finite Chern sum.
@@ -31,7 +37,9 @@ or a single energy pole requires a different benchmark.
   to the centered-cell integral at fixed gapped mass. They use the
   [square midpoint rule](../../LeanCondensedMatter/Math/Analysis/Calculus/MidpointRule.lean)
   and continuity of the existing projector curvature. They do not give an integer finite-grid
-  invariant, evaluate the limits on the mass intervals or derive the [clean Kubo response](transport.md#clean-tknn-target).
+  invariant or derive the [clean Kubo response](transport.md#clean-tknn-target).
+  `tendsto_finiteCleanHall_hallComponent_zero_of_two_lt_abs` evaluates that limit
+  in the outer phases; the two inner gapped intervals remain unevaluated.
 - **Bernevig–Hughes–Zhang.** In the [decoupled lattice model](https://arxiv.org/pdf/cond-mat/0611399#page=6)
   with `A = 1`, `B = 1/2`, `M = m + 2` and `C = D = 0`, `QWZ.bhzBlocks` pairs
   the same QWZ model with its complex conjugate at reversed momentum. Both blocks

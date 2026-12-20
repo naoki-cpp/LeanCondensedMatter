@@ -2,6 +2,7 @@ import LeanCondensedMatter.Transport.Topology
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule
+import LeanCondensedMatter.Math.Analysis.Calculus.PeriodicIntegral
 import Mathlib.Data.Fin.Rev
 import Mathlib.Tactic.FieldSimp
 import LeanCondensedMatter.Transport.Topology.TimeReversal
@@ -10,6 +11,8 @@ import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.CStarAlgebra.Matrix
@@ -497,6 +500,188 @@ theorem chernIntegral_neg_mass (hneg : (blochHamiltonian (-m)).IsFermiGapped 0) 
       simp only [PeriodicBlochProjector.chernIntegral, bandProjector_oppositeBand_eq_complement,
         PeriodicBlochProjector.berryCurvature_complement, integral_neg, neg_div, neg_neg]
 
+section TrivialPhase
+
+/-- The northern chart is regular everywhere if the third Pauli coefficient is positive. -/
+private def northMass (m : ℝ) (k : ℝ × ℝ) : ℝ :=
+  m + cos k.1 + cos k.2
+
+private theorem northMass_pos (hm : 2 < m) (k : ℝ × ℝ) : 0 < northMass m k := by
+  unfold northMass
+  linarith [Real.neg_one_le_cos k.1, Real.neg_one_le_cos k.2]
+
+/-- The y component of the northern-chart connection. Its x component is the
+negative of this function at exchanged coordinates. -/
+private def northConnectionY (m : ℝ) (k : ℝ × ℝ) : ℝ :=
+  let e := √(energySq m k)
+  sin k.1 * cos k.2 / (2 * e * (e + northMass m k))
+
+private def northConnectionDerivativeX (m : ℝ) (k : ℝ × ℝ) : ℝ :=
+  let e := √(energySq m k)
+  let z := northMass m k
+  (cos k.1 * cos k.2 * e ^ 2 * (e + z) +
+      sin k.1 ^ 2 * cos k.2 * ((2 * e + z) * (m + cos k.2) + e ^ 2)) /
+    (2 * e ^ 3 * (e + z) ^ 2)
+
+private theorem hasDerivAt_northConnectionY
+    (hg : (blochHamiltonian m).IsFermiGapped 0) (hm : 2 < m) (x y : ℝ) :
+    HasDerivAt (fun t => northConnectionY m (t, y)) (northConnectionDerivativeX m (x, y)) x := by
+  let e := √(energySq m (x, y))
+  let z := northMass m (x, y)
+  let r := -(sin x * (m + cos y)) / e
+  have he : 0 < e := energy_pos hg (x, y)
+  have hp : 0 < e + z := add_pos he (northMass_pos hm (x, y))
+  have hz : HasDerivAt (fun t => northMass m (t, y)) (-sin x) x := by
+    simpa only [northMass, zero_add, add_zero] using
+      (((hasDerivAt_const x m).fun_add (Real.hasDerivAt_cos x)).fun_add
+        (hasDerivAt_const x (cos y)))
+  have hs : HasDerivAt (fun t => energySq m (t, y)) (-(2 * sin x * (m + cos y))) x := by
+    convert (((Real.hasDerivAt_sin x).fun_pow 2).fun_add
+      (hasDerivAt_const x (sin y ^ 2))).fun_add (hz.fun_pow 2) using 1
+    · rfl
+    · dsimp [northMass]
+      ring
+  have hEr : HasDerivAt (fun t => √(energySq m (t, y))) r x := by
+    convert hs.sqrt (Real.sqrt_pos.mp he).ne' using 1
+    change -(sin x * (m + cos y)) / e = -(2 * sin x * (m + cos y)) / (2 * e)
+    field_simp [he.ne']
+  have hD : HasDerivAt (fun t => 2 * √(energySq m (t, y)) *
+        (√(energySq m (t, y)) + northMass m (t, y)))
+      (2 * (r * (e + z) + e * (r - sin x))) x := by
+    convert (((hasDerivAt_const x (2 : ℝ)).fun_mul hEr).fun_mul (hEr.fun_add hz)) using 1
+    change _ = (0 * e + 2 * r) * (e + z) + 2 * e * (r + -sin x)
+    ring
+  have hN : HasDerivAt (fun t => sin t * cos y) (cos x * cos y) x := by
+    simpa only [mul_zero, add_zero] using
+      (Real.hasDerivAt_sin x).fun_mul (hasDerivAt_const x (cos y))
+  have hDnz : 2 * e * (e + z) ≠ 0 := mul_ne_zero (mul_ne_zero two_ne_zero he.ne') hp.ne'
+  convert hN.fun_div hD hDnz using 1
+  · rfl
+  · change (cos x * cos y * e ^ 2 * (e + z) +
+          sin x ^ 2 * cos y * ((2 * e + z) * (m + cos y) + e ^ 2)) /
+        (2 * e ^ 3 * (e + z) ^ 2) =
+      (cos x * cos y * (2 * e * (e + z)) -
+        sin x * cos y * (2 * (r * (e + z) + e * (r - sin x)))) / (2 * e * (e + z)) ^ 2
+    dsimp only [r]
+    field_simp [he.ne', hp.ne']
+    ring
+
+private theorem continuous_northConnectionDerivativeX
+    (hg : (blochHamiltonian m).IsFermiGapped 0) (hm : 2 < m) :
+    Continuous (northConnectionDerivativeX m) := by
+  let E := fun k : ℝ × ℝ => √(energySq m k)
+  let Z := northMass m
+  have hE : Continuous E := by
+    dsimp only [E, energySq]
+    fun_prop
+  have hZ : Continuous Z := by
+    change Continuous (fun k : ℝ × ℝ => m + cos k.1 + cos k.2)
+    fun_prop
+  have hnum : Continuous (fun k : ℝ × ℝ =>
+      cos k.1 * cos k.2 * E k ^ 2 * (E k + Z k) +
+        sin k.1 ^ 2 * cos k.2 * ((2 * E k + Z k) * (m + cos k.2) + E k ^ 2)) := by
+    fun_prop
+  have hden : Continuous (fun k : ℝ × ℝ => 2 * E k ^ 3 * (E k + Z k) ^ 2) := by
+    fun_prop
+  refine hnum.div hden fun k => ?_
+  have he := energy_pos hg k
+  exact mul_ne_zero (mul_ne_zero two_ne_zero (pow_ne_zero _ he.ne'))
+    (pow_ne_zero _ (add_pos he (northMass_pos hm k)).ne')
+
+/-- In the northern chart the occupied curvature is the curl of the connection.
+Reflection across the coordinate diagonal expresses the second term with the
+same derivative of the y component (the x component has a minus sign). -/
+private theorem berryCurvature_lower_eq_northCurl
+    (hm : 2 < m) (k : ℝ × ℝ) :
+    (bandProjector hgap .lower).berryCurvature k (1, 0) (0, 1) =
+      northConnectionDerivativeX m k + northConnectionDerivativeX m k.swap := by
+  rw [berryCurvature_xy_eq]
+  simp only [TwoBand.bandSign_lower, neg_mul, one_mul, neg_neg]
+  have hswapE : energySq m k.swap = energySq m k := by
+    unfold energySq
+    simp only [Prod.fst_swap, Prod.snd_swap]
+    ring
+  have hswapZ : northMass m k.swap = northMass m k := by
+    unfold northMass
+    simp only [Prod.fst_swap, Prod.snd_swap]
+    ring
+  simp only [northConnectionDerivativeX, hswapE, hswapZ, Prod.fst_swap, Prod.snd_swap]
+  rw [← add_div]
+  let e := √(energySq m k)
+  let z := northMass m k
+  let s := sin k.1
+  let t := sin k.2
+  let c := cos k.1
+  let d := cos k.2
+  have he : 0 < e := energy_pos hgap k
+  have hp : 0 < e + z := add_pos he (northMass_pos hm k)
+  have he₂ : e ^ 2 = s ^ 2 + t ^ 2 + z ^ 2 := Real.sq_sqrt (energySq_nonneg m k)
+  have hT : d * s ^ 2 + c * t ^ 2 + c * d * z = c + d + m * c * d := by
+    dsimp [c, d, s, t, z, northMass]
+    nlinarith only [
+      congrArg (fun u : ℝ => cos k.2 * u) (Real.sin_sq_add_cos_sq k.1),
+      congrArg (fun u : ℝ => cos k.1 * u) (Real.sin_sq_add_cos_sq k.2)]
+  change (c + d + m * c * d) / (2 * e ^ 3) =
+    ((c * d * e ^ 2 * (e + z) + s ^ 2 * d * ((2 * e + z) * (m + d) + e ^ 2)) +
+      (d * c * e ^ 2 * (e + z) + t ^ 2 * c * ((2 * e + z) * (m + c) + e ^ 2))) /
+      (2 * e ^ 3 * (e + z) ^ 2)
+  have hid :
+      (c * d * e ^ 2 * (e + z) + s ^ 2 * d * ((2 * e + z) * (m + d) + e ^ 2)) +
+      (d * c * e ^ 2 * (e + z) + t ^ 2 * c * ((2 * e + z) * (m + c) + e ^ 2)) =
+        (c + d + m * c * d) * (e + z) ^ 2 := by
+    rw [show m + d = z - c by dsimp [z, northMass, c, d]; ring,
+      show m + c = z - d by dsimp [z, northMass, c, d]; ring, ← hT]
+    calc
+      _ = (d * s ^ 2 + c * t ^ 2) * (e + z) ^ 2 +
+          c * d * ((2 * e + z) * (e ^ 2 - s ^ 2 - t ^ 2) + e ^ 2 * z) := by ring
+      _ = _ := by rw [show e ^ 2 - s ^ 2 - t ^ 2 = z ^ 2 by linarith only [he₂]]; ring
+  rw [hid]
+  field_simp [he.ne', hp.ne']
+
+private theorem chernIntegral_eq_zero_of_two_lt (hm : 2 < m) :
+    (bandProjector hgap .lower).chernIntegral (Set.Ico (-π) π ×ˢ Set.Ico (-π) π) = 0 := by
+  let I := Set.Ico (-π) π
+  let B := northConnectionY m
+  let g := northConnectionDerivativeX m
+  have hgd : Continuous g := continuous_northConnectionDerivativeX hgap hm
+  have hgds : Continuous fun k : ℝ × ℝ => g k.swap := hgd.comp continuous_swap
+  have hπ : -π ≤ π := by linarith [Real.pi_pos]
+  have hsw : (∫ k in I ×ˢ I, g k.swap) = ∫ k in I ×ˢ I, g k := by
+    rw [Measure.volume_eq_prod, setIntegral_prod_swap I I g]
+  have hi : (∫ k in I ×ˢ I, g k.swap) = 0 := by
+    apply setIntegral_prod_Ico_eq_zero_of_hasDerivAt_snd hπ (fun k => B k.swap) _ hgds
+    · exact fun x y => hasDerivAt_northConnectionY hgap hm y x
+    · intro x
+      change northConnectionY m (π, x) = northConnectionY m (-π, x)
+      simp only [northConnectionY, Real.sin_pi, Real.sin_neg, neg_zero, zero_mul, zero_div]
+  have hgi {f : ℝ × ℝ → ℝ} (hf : Continuous f) : IntegrableOn f (I ×ˢ I) :=
+    (hf.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
+      (Set.prod_mono Set.Ico_subset_Icc_self Set.Ico_subset_Icc_self)
+  have hc : (∫ k in I ×ˢ I, (bandProjector hgap .lower).berryCurvature k (1, 0) (0, 1)) = 0 := by
+    simp_rw [berryCurvature_lower_eq_northCurl hgap hm]
+    change (∫ k in I ×ˢ I, g k + g k.swap) = 0
+    rw [integral_add (hgi hgd) (hgi hgds), ← hsw, hi, add_zero]
+  change -(∫ k in I ×ˢ I, (bandProjector hgap .lower).berryCurvature k (1, 0) (0, 1)) / (2 * π) = 0
+  simp only [hc, neg_zero, zero_div]
+
+/-- The occupied QWZ Chern integral is zero in both outer gapped phases.
+For `m > 2` the third Pauli component stays positive, so the northern-chart
+connection is globally regular and the two partial derivatives integrate to
+zero on the centered angle cell. Mass reversal gives the case `m < −2`.
+This proves the zero branch of [Qi–Wu–Zhang Eq. (8)](https://arxiv.org/pdf/cond-mat/0505308#page=3)
+in this model's convention, not the nontrivial phases or Kubo quantization. -/
+theorem chernIntegral_eq_zero_of_two_lt_abs (hm : 2 < |m|) :
+    (bandProjector hgap .lower).chernIntegral (Set.Ico (-π) π ×ˢ Set.Ico (-π) π) = 0 := by
+  by_cases h : 0 ≤ m
+  · exact chernIntegral_eq_zero_of_two_lt hgap (by simpa only [abs_of_nonneg h] using hm)
+  · have hm' : 2 < -m := by simpa only [abs_of_neg (lt_of_not_ge h)] using hm
+    have hg : (blochHamiltonian (-m)).IsFermiGapped 0 := (isFermiGapped_iff _).2
+      ⟨by linarith, by linarith, by linarith⟩
+    apply neg_eq_zero.mp
+    exact (chernIntegral_neg_mass hgap hg).symm.trans (chernIntegral_eq_zero_of_two_lt hg hm')
+
+end TrivialPhase
+
 /-- The two decoupled, half-filled blocks of the Bernevig–Hughes–Zhang
 lattice model, [Eq. (2)](https://arxiv.org/pdf/cond-mat/0611399#page=4) and
 [Eq. (5)](https://arxiv.org/pdf/cond-mat/0611399#page=6),
@@ -665,6 +850,14 @@ theorem tendsto_finiteCleanHall_hallComponent (e hbar : ℝ) (hhbar : 0 < hbar) 
   simp only [finiteCleanHall, midpointHallTensor_hallComponent _ _ _ _ hhbar]
   exact Complex.continuous_ofReal.continuousAt.tendsto.comp
     ((tendsto_midpointChernSum (gappedBlochSystem hgap).occupiedProjector).const_mul _)
+
+/-- In the outer gapped phases, the finite clean Hall benchmark converges to zero
+under midpoint refinement. At any fixed grid size the quadrature need not vanish. -/
+theorem tendsto_finiteCleanHall_hallComponent_zero_of_two_lt_abs
+    (hm : 2 < |m|) (e hbar : ℝ) (hhbar : 0 < hbar) :
+    Tendsto (fun n => (finiteCleanHall hgap e hbar n).hallComponent 0 1) atTop (𝓝 0) := by
+  simpa only [gappedBlochSystem, chernIntegral_eq_zero_of_two_lt_abs hgap hm,
+    mul_zero, Complex.ofReal_zero] using tendsto_finiteCleanHall_hallComponent hgap e hbar hhbar
 
 end FiniteHall
 
