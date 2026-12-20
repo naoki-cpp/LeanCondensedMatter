@@ -93,6 +93,25 @@ test("region defers both original and structured statements, sharing module requ
   ]);
 });
 
+test("compiled provenance only loads with the existing optional detail shard", async () => {
+  const calls = [];
+  const provenance = { kernelAxioms: { projectAxioms: ["Project.ax"] }, hypotheses: [] };
+  const data = createCatalogData(async (url) => {
+    calls.push(url);
+    if (url.endsWith(regionPath)) return response(split);
+    if (url.endsWith(textPath)) return response({ A: "True", B: "Nat" });
+    return response({ A: { ...structure, provenance }, B: { provenance } });
+  }, base);
+  const [first, second] = await data.region(group);
+  assert.equal(first.provenance, undefined);
+  assert.deepEqual(calls, [base + regionPath]);
+  const [a, b] = await Promise.all([data.presentation(first), data.presentation(second)]);
+  assert.deepEqual(a.provenance, provenance);
+  assert.deepEqual(a.structuredStatement.binders, []);
+  assert.deepEqual(b, { statement: "Nat", structuredStatement: null, provenance, structuredUnavailable: false });
+  assert.deepEqual(calls, [base + regionPath, base + textPath, base + path]);
+});
+
 test("region preserves the original Lean type when a structured shard fails", async () => {
   const data = createCatalogData(async (url) => {
     if (url.endsWith(regionPath)) return response(split);

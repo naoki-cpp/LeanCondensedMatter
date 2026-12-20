@@ -146,6 +146,18 @@ EXPLORER_FIELDS = (
 )
 
 
+def explorer_detail(declaration):
+    """Add provenance to lazy module details, keeping the structured statement schema."""
+    structure = declaration.get("structuredStatement")
+    evidence = {}
+    classes = ("standardAxioms", "projectAxioms", "externalAxioms", "sorryAxioms")
+    if all(isinstance(declaration.get(key), list) for key in classes):
+        evidence["kernelAxioms"] = {key: declaration[key] for key in classes if declaration[key]}
+    if "hypotheses" in declaration:
+        evidence["hypotheses"] = declaration["hypotheses"]
+    return {**(structure or {}), "provenance": evidence} if evidence else structure
+
+
 def shard_writer(destination, folder):
     """Store a deterministic JSON payload and return its path relative to the export root."""
     directory = destination / folder
@@ -160,10 +172,10 @@ def shard_writer(destination, folder):
     return write
 
 
-def write_module_shards(declarations, destination, folder, field, *, optional=False):
+def write_module_shards(declarations, destination, folder, project, *, optional=False):
     groups = {}
     for row in declarations:
-        value = row.get(field) if optional else row[field]
+        value = project(row)
         if not optional or value is not None:
             groups.setdefault(row["module"], {})[row["name"]] = value
     write = shard_writer(destination, folder)
@@ -254,12 +266,14 @@ def export_explorer_data(declarations, destination, *, source_commit=None):
     if source_commit is not None and not re.fullmatch("[0-9a-f]{40}", source_commit):
         raise ValueError("invalid catalog source commit")
     modules = write_module_shards(
-        declarations, destination, "declaration-details", "structuredStatement", optional=True,
+        declarations, destination, "declaration-details", explorer_detail, optional=True,
     )
 
     # Content-addressed shard names let clients detect a publication change
     # instead of accidentally combining incompatible declaration snapshots.
-    statement_modules = write_module_shards(declarations, destination, "declaration-statements", "statement")
+    statement_modules = write_module_shards(
+        declarations, destination, "declaration-statements", lambda row: row["statement"],
+    )
     summary = explorer_module_summary(declarations)
     # Bind Lean source ranges to the published checkout without re-keying unchanged shards.
     if source_commit is not None:

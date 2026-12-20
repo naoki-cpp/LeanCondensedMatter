@@ -127,12 +127,83 @@ export function declarationSourceLink(entry) {
   return link;
 }
 
+const KERNEL_AXIOM_CLASSES = [
+  ["standardAxioms", "Standard logical axioms"],
+  ["projectAxioms", "Project-owned axioms"],
+  ["externalAxioms", "Other imported axioms"],
+  ["sorryAxioms", "Unfinished proof dependencies"],
+];
+
+function declarationProvenance(entry) {
+  const evidence = entry.provenance;
+  if (!evidence && !Array.isArray(entry.axioms)) return null;
+  const disclosure = element("details", "lean-source declaration-provenance");
+  disclosure.append(element("summary", "", "Compiled provenance"));
+  const content = element("div", "provenance-content");
+  disclosure.append(content);
+  content.append(element("h4", "statement-section-title", "Kernel axiom dependencies"));
+  const kernel = evidence?.kernelAxioms;
+  const classified = kernel && typeof kernel === "object" && !Array.isArray(kernel) &&
+    KERNEL_AXIOM_CLASSES.every(([key]) => !Object.hasOwn(kernel, key) ||
+      (Array.isArray(kernel[key]) && kernel[key].every((name) => typeof name === "string")));
+  const groups = classified ? KERNEL_AXIOM_CLASSES.filter(([key]) => kernel[key]?.length) : [];
+  if (groups.length) {
+    const classes = element("dl", "axiom-classes");
+    for (const [key, label] of groups) {
+      const names = element("dd");
+      names.append(element("code", "", kernel[key].join(", ")));
+      classes.append(element("dt", "", label), names);
+    }
+    content.append(classes);
+  } else if (classified) {
+    content.append(element("p", "muted", "No recorded kernel axiom dependencies."));
+  } else if (Array.isArray(entry.axioms)) {
+    content.append(element("p", "muted", "Axiom classes are unavailable for this catalog snapshot."));
+    if (entry.axioms.length) content.append(element("code", "", entry.axioms.join(", ")));
+  } else {
+    content.append(element("p", "muted", "Kernel axiom dependency data is unavailable."));
+  }
+
+  if (!Array.isArray(evidence?.hypotheses) || evidence.hypotheses.some((entry) =>
+    !entry || typeof entry.name !== "string" || !Number.isSafeInteger(entry.index) || entry.index < 0 ||
+    typeof entry.implicit !== "boolean" || typeof entry.usedByType !== "boolean" ||
+    (entry.usedByProof !== null && typeof entry.usedByProof !== "boolean") ||
+    (entry.physicalAnnotation != null && typeof entry.physicalAnnotation !== "string"))) return disclosure;
+  content.append(element("h4", "statement-section-title", "Local proposition hypotheses"));
+  if (evidence.hypotheses.length === 0) {
+    content.append(element("p", "muted", "No local proposition hypotheses recorded."));
+    return disclosure;
+  }
+  content.append(element("p", "muted",
+    "Occurrences describe compiled syntax, not whether a hypothesis is logically necessary."));
+  const rows = element("ul", "hypothesis-occurrences");
+  for (const hypothesis of evidence.hypotheses) {
+    const row = element("li");
+    const binder = entry.structuredStatement?.binders?.[hypothesis.index];
+    const instance = binder?.role === "instance";
+    row.append(element(instance ? "span" : "code", "", instance ? "Typeclass assumption" : hypothesis.name),
+      " (binder " + (hypothesis.index + 1) + (hypothesis.implicit ? ", implicit)" : ")"));
+    if (typeof binder?.typeText === "string") row.append(element("div", "hypothesis-type", binder.typeText));
+    const type = hypothesis.usedByType ? "type: mentioned" : "type: not mentioned";
+    const proof = hypothesis.usedByProof === null ? "stored proof: unknown (binder not exposed)" :
+      hypothesis.usedByProof ? "stored proof: mentioned" : "stored proof: not mentioned";
+    row.append(element("p", "muted", type + "; " + proof + "."));
+    if (hypothesis.physicalAnnotation) {
+      row.append(element("p", "physical-annotation", "Source-annotated physical hypothesis: " +
+        hypothesis.physicalAnnotation));
+    }
+    rows.append(row);
+  }
+  content.append(rows);
+  return disclosure;
+}
+
 export function declarationStatement(entry) {
   function render(resolved) {
     const statement = element("div", "math-presentation");
     renderStatement(statement, resolved);
     const body = definitionBody(resolved);
-    return body ? [statement, body] : [statement];
+    return [statement, body, declarationProvenance(resolved)].filter(Boolean);
   }
   if (!catalogData.hasDeferredStatement(entry)) return render(entry);
 

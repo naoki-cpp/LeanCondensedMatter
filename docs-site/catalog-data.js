@@ -168,8 +168,11 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
       statement(entry).then((value) => ({ value, unavailable: false }),
         () => ({ value: null, unavailable: true })),
     ]);
-    return { statement: original, structuredStatement: structured.value,
-      structuredUnavailable: structured.unavailable };
+    const detail = structured.value;
+    const provenance = detail?.provenance;
+    return { statement: original,
+      structuredStatement: provenance && detail.version === undefined ? null : detail,
+      ...(provenance ? { provenance } : {}), structuredUnavailable: structured.unavailable };
   }
 
   return { overview, search, directory, region, hasDeferredStatement, statement, presentation };
