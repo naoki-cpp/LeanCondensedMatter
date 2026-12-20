@@ -74,7 +74,6 @@ private theorem hallBlock_gap (params : Parameters) (b : TwoBand) (px py : ℝ)
     (hallBlock params b px py - -hallBlock params b px py).im /
         interbandEnergyGap params b px py ^ 2 = -(params.signedCharge ^ 2 * berryCurvature params b px py) := by
   unfold hallBlock
-  dsimp only
   rw [show ∀ z : ℂ, z / 2 - -(z / 2) = z by intro z; ring]
   exact interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature params b px py hE
 
