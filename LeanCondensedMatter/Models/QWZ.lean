@@ -243,7 +243,7 @@ open ContinuousLinearMap
 private abbrev BlochOperator := EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)
 
 private def pauliMatrixCoefficients (x y z : ℂ) : PauliMatrix :=
-  x • pauliX + y • pauliY + z • pauliZ
+  pauliCombination fun a => pauliAxisComponent a x y z
 
 private def pauliOperatorCoefficients (x y z : ℂ) : BlochOperator :=
   (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (pauliMatrixCoefficients x y z)
@@ -272,6 +272,7 @@ private theorem hasDerivAt_hamiltonian_line (m : ℝ) (k u : ℝ × ℝ) :
   change HasDerivAt (fun t : ℝ => pauliOperatorCoefficients (sin (k.1 + t * u.1)) (sin (k.2 + t * u.2))
     ((m + cos (k.1 + t * u.1) + cos (k.2 + t * u.2) : ℝ) : ℂ)) (hamiltonianDirectional k u) 0
   simpa only [hamiltonianDirectional, pauliOperatorCoefficients, pauliMatrixCoefficients,
+    pauliCombination_eq_components, pauliAxisComponent,
     map_add, map_smul, zero_mul, add_zero, neg_mul] using
     ((hx.smul_const ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) pauliX)).fun_add
       (hy.smul_const ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) pauliY))).fun_add
@@ -319,8 +320,9 @@ private theorem trace_pauli_xy_commutator (sx sy cx cy z : ℂ) :
       (pauliMatrixCoefficients cx 0 (-sx) * pauliMatrixCoefficients 0 cy (-sy) -
         pauliMatrixCoefficients 0 cy (-sy) * pauliMatrixCoefficients cx 0 (-sx))) =
       -4 * (cx * sy ^ 2 + cy * sx ^ 2 + cx * cy * z) := by
-  simp [pauliMatrixCoefficients, Matrix.trace, Fin.sum_univ_two, smul_eq_mul,
-    pauliX, pauliY, pauliZ]
+  simp [pauliMatrixCoefficients, pauliCombination_commutator,
+    Matrix.trace_smul, smul_eq_mul, trace_pauliCombination_mul_pauliCombination,
+    pauliCross, cross_apply, pauliAxisComponent, dotProduct_pauliAxis]
   ring_nf
   simp only [Complex.I_sq]
   ring

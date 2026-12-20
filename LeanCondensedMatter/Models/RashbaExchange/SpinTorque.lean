@@ -18,7 +18,7 @@ set_option linter.style.header false
 For a parabolic band with linear Rashba coupling and no exchange splitting,
 the total in-plane spin derivative measures the uniform z-polarized current.
 This is the finite-grid version of Chalaev and Loss,
-[Eqs. (42)–(45)](https://arxiv.org/pdf/cond-mat/0407342#page=5), with no
+[Eqs. (42)–(43)](https://arxiv.org/pdf/cond-mat/0407342#page=5), with no
 Dresselhaus term. Here the physical spin is `ℏ σ/2` and `α` is a velocity.
 The current is the fixed bare observable in `finiteRashbaMomentumSpinChargeChannel`;
 no proper current, approach to stationarity or DC conductivity limit is inferred.
@@ -35,12 +35,6 @@ noncomputable section
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-private theorem lie_pauliX_pauliY : ⁅pauliX, pauliY⁆ = (2 * Complex.I) • pauliZ := by
-  rw [LieRing.of_associative_ring_bracket]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [pauliX, pauliY, pauliZ, smul_eq_mul] <;> ring
-
 private theorem lie_hamiltonian_inPlaneSpin
     (params : HamiltonianParameters) (hm : params.effectiveMass ≠ 0)
     (hΔ : params.exchangeSplitting = 0) (direction : Fin 2) (px py ℏ : ℝ) :
@@ -50,33 +44,27 @@ private theorem lie_hamiltonian_inPlaneSpin
           (spinMatrix ℏ (cartesianBasisVector .z)) := by
   have hc (A : PauliMatrix) : ⁅(1 : PauliMatrix), A⁆ = 0 :=
     commute_iff_lie_eq.mp (Commute.one_left A)
-  have hyx : ⁅pauliY, pauliX⁆ = -((2 * Complex.I) • pauliZ) := by
-    rw [← lie_pauliX_pauliY, lie_skew]
   have hz₀ : cartesianBasisVector .z 0 = 0 := by
     change EuclideanSpace.single (2 : Fin 3) (1 : ℝ) 0 = 0
     simp
   have hz₁ : cartesianBasisVector .z 1 = 0 := by
     change EuclideanSpace.single (2 : Fin 3) (1 : ℝ) 1 = 0
     simp
+  have hcross :
+      pauliCombination (pauliCross (rashbaPauliCoefficients params px py)
+        (Pi.single (inPlanePauliAxis direction) (1 : ℂ))) =
+      ((params.rashbaVelocity * (if direction = 0 then px else py) : ℝ) : ℂ) • pauliZ := by
+    fin_cases direction <;>
+      simp [pauliCombination_eq_components, pauliCross, pauliAxisComponent, cross_apply,
+        inPlanePauliAxis, rashbaPauliCoefficients, hΔ]
   rw [conventionalSpinCurrentMatrix_eq]
-  simp only [hamiltonian, pauliCombination_eq_components, rashbaPauliCoefficients,
-    hΔ, hz₀, hz₁, neg_zero, ite_self, mul_zero, Complex.ofReal_zero, zero_smul, add_zero,
-    spinMatrix_cartesianBasisVector, add_lie, smul_lie, lie_smul, hc, smul_zero, zero_add]
-  have hm' := Complex.ofReal_ne_zero.mpr hm
-  fin_cases direction
-  · change (_ • (_ • ⁅pauliX, pauliX⁆ + _ • ⁅pauliY, pauliX⁆)) = _
-    rw [lie_self, smul_zero, zero_add, hyx, smul_neg, smul_neg, ← neg_smul]
-    simp only [smul_smul, pauliBasis, Complex.ofReal_div,
-      Complex.ofReal_mul, Complex.ofReal_neg]
-    congr 1
-    simp
-    field_simp
-  · change (_ • (_ • ⁅pauliX, pauliY⁆ + _ • ⁅pauliY, pauliY⁆)) = _
-    rw [lie_self, smul_zero, add_zero, lie_pauliX_pauliY]
-    simp only [smul_smul, pauliBasis, Complex.ofReal_div, Complex.ofReal_mul]
-    congr 1
-    simp
-    field_simp
+  simp only [hamiltonian, hz₀, hz₁, neg_zero, ite_self, mul_zero, Complex.ofReal_zero,
+    zero_smul, smul_zero, add_zero, zero_add, spinMatrix_cartesianBasisVector, lie_smul, add_lie, smul_lie, hc]
+  rw [LieRing.of_associative_ring_bracket, ← pauliCombination_single (inPlanePauliAxis direction),
+    pauliCombination_commutator, hcross]
+  simp only [smul_smul, pauliBasis, Complex.ofReal_div, Complex.ofReal_mul]
+  congr 1
+  field_simp [Complex.ofReal_ne_zero.mpr hm]
 
 variable {Grid : Type*}
 

@@ -100,6 +100,11 @@ theorem pauliCombination_eq_components (u : PauliAxis → ℂ) :
       u .x • pauliX + u .y • pauliY + u .z • pauliZ := by
   simp [pauliCombination, Fintype.linearCombination_apply, sum_pauliAxis, pauliBasis]
 
+/-- Synthesizing a single unit coefficient recovers its Cartesian Pauli matrix. -/
+theorem pauliCombination_single (a : PauliAxis) :
+    pauliCombination (Pi.single a (1 : ℂ)) = pauliBasis a := by
+  simp [pauliCombination]
+
 /-- A Pauli synthesis with real axis coefficients is Hermitian. -/
 theorem pauliCombination_ofReal_isHermitian (u : PauliAxis → ℝ) :
     (pauliCombination (fun axis => (u axis : ℂ))).IsHermitian := by
@@ -115,6 +120,12 @@ def pauliCross (u v : PauliAxis → ℂ) : PauliAxis → ℂ :=
   let w : Fin 3 → ℂ :=
     crossProduct ![u .x, u .y, u .z] ![v .x, v .y, v .z]
   fun axis => pauliAxisComponent axis (w 0) (w 1) (w 2)
+
+private theorem pauliCross_swap (u v : PauliAxis → ℂ) : pauliCross v u = -pauliCross u v := by
+  unfold pauliCross
+  rw [← cross_anticomm ![u .x, u .y, u .z] ![v .x, v .y, v .z]]
+  funext a
+  cases a <;> rfl
 
 /-- The ordinary bilinear dot product on Pauli coefficients is the sum of the three semantic
 components. No complex conjugation is introduced. -/
@@ -137,27 +148,30 @@ theorem pauliCombination_mul_pauliCombination (u v : PauliAxis → ℂ) :
   all_goals simp only [Complex.I_sq]
   all_goals ring
 
+/-- The ordered commutator of two Pauli syntheses is `2i (u×v)·σ`.
+The cross product is complex-bilinear and uses the order `u×v`, without conjugation. -/
+theorem pauliCombination_commutator (u v : PauliAxis → ℂ) :
+    pauliCombination u * pauliCombination v - pauliCombination v * pauliCombination u =
+      (2 * Complex.I) • pauliCombination (pauliCross u v) := by
+  rw [pauliCombination_mul_pauliCombination u v, pauliCombination_mul_pauliCombination v u,
+    dotProduct_comm v u, pauliCross_swap u v, map_neg, smul_neg, add_sub_add_left_eq_sub,
+    sub_neg_eq_add, ← add_smul, ← two_mul]
+
 /-- For complex Pauli coefficients the anticommutator uses the bilinear, not Hermitian,
 dot product. The two ordered cross products cancel. -/
 theorem pauliCombination_anticommutator (u v : PauliAxis → ℂ) :
     pauliCombination u * pauliCombination v + pauliCombination v * pauliCombination u =
       (2 * dotProduct u v) • (1 : PauliMatrix) := by
-  have h : pauliCross u v + pauliCross v u = 0 := by
-    funext axis
-    cases axis <;> simp [pauliCross, pauliAxisComponent, cross_apply] <;> ring
   rw [pauliCombination_mul_pauliCombination u v, pauliCombination_mul_pauliCombination v u,
-    dotProduct_comm v u, add_add_add_comm, ← add_smul, ← smul_add, ← map_add,
-    h, map_zero, smul_zero, add_zero, two_mul]
+    dotProduct_comm v u, pauliCross_swap u v, map_neg, smul_neg, add_add_add_comm,
+    add_neg_cancel, add_zero, ← add_smul, two_mul]
 
 /-- Anticommuting a Pauli basis matrix with a synthesis selects the matching coefficient. -/
 theorem pauliBasis_anticommutator_pauliCombination (a : PauliAxis) (u : PauliAxis → ℂ) :
     pauliBasis a * pauliCombination u + pauliCombination u * pauliBasis a =
       (2 * u a) • (1 : PauliMatrix) := by
-  let e (b : PauliAxis) : ℂ := if b = a then 1 else 0
-  have he : pauliCombination e = pauliBasis a := by
-    cases a <;> simp [e, pauliCombination_eq_components, pauliBasis]
-  rw [← he, pauliCombination_anticommutator]
-  cases a <;> simp [e, dotProduct_pauliAxis]
+  rw [← pauliCombination_single a, pauliCombination_anticommutator]
+  rw [single_dotProduct, one_mul]
 
 /-- Product of two scalar-plus-Pauli forms. -/
 theorem pauliAffine_mul_pauliAffine (a b : ℂ) (u v : PauliAxis → ℂ) :
@@ -199,11 +213,16 @@ theorem trace_pauliAffine_mul_pauliAffine
   simp [Matrix.trace]
   ring
 
+/-- The trace pairing of two Pauli syntheses is twice the bilinear dot product. -/
+theorem trace_pauliCombination_mul_pauliCombination (u v : PauliAxis → ℂ) :
+    Matrix.trace (pauliCombination u * pauliCombination v) = 2 * dotProduct u v := by
+  simpa using trace_pauliAffine_mul_pauliAffine 0 0 u v
+
 /-- Tracing one Pauli basis matrix against a synthesized Pauli vector selects that coefficient. -/
 theorem trace_pauliBasis_mul_pauliCombination (axis : PauliAxis) (u : PauliAxis → ℂ) :
     Matrix.trace (pauliBasis axis * pauliCombination u) = 2 * u axis := by
-  simpa [pauliCombination] using
-    (trace_pauliAffine_mul_pauliAffine 0 0 (Pi.single axis 1) u)
+  rw [← pauliCombination_single axis, trace_pauliCombination_mul_pauliCombination]
+  rw [single_dotProduct, one_mul]
 
 /-- The three Pauli matrices form a linearly independent family over `ℂ`. -/
 theorem pauliBasis_linearIndependent : LinearIndependent ℂ pauliBasis := by
