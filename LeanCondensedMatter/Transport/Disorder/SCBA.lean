@@ -104,16 +104,13 @@ theorem norm_scbaStep_sub_le
   have hγ := side.regulator_ne_zero hbroadening
   have hG₁ := ensemble.norm_green_le_of_scbaShift_mul_eq_one hγ hdiss₁ h₁
   have hG₂ := ensemble.norm_green_le_of_scbaShift_mul_eq_one hγ hdiss₂ h₂
-  have h₁left : G₁ * ensemble.scbaShift side energy broadening selfEnergy₁ = 1 := by
-    apply (ensemble.scbaShift_isUnit_of_dissipative (energy := energy) hγ hdiss₁).mul_right_inj.mp
-    rw [← mul_assoc, h₁, one_mul, mul_one]
-  have hshift : ensemble.scbaShift side energy broadening selfEnergy₂ -
-      ensemble.scbaShift side energy broadening selfEnergy₁ = selfEnergy₁ - selfEnergy₂ :=
-    sub_sub_sub_cancel_left _ _ _
+  have hu₁ := ensemble.scbaShift_isUnit_of_dissipative (energy := energy) hγ hdiss₁
+  have hu₂ := ensemble.scbaShift_isUnit_of_dissipative (energy := energy) hγ hdiss₂
+  have hG₁inv := left_inv_eq_right_inv (Ring.inverse_mul_cancel _ hu₁) h₁
+  have hG₂inv := left_inv_eq_right_inv (Ring.inverse_mul_cancel _ hu₂) h₂
   have hdiff : G₁ - G₂ = G₁ * (selfEnergy₁ - selfEnergy₂) * G₂ := by
-    rw [← hshift, mul_sub, sub_mul,
-      mul_assoc G₁ (ensemble.scbaShift side energy broadening selfEnergy₂) G₂,
-      h₂, mul_one, h₁left, one_mul]
+    rw [← hG₁inv, ← hG₂inv, Ring.inverse_sub_inverse (iff_of_true hu₁ hu₂)]
+    exact congrArg (fun X => _ * X * _) (sub_sub_sub_cancel_left _ _ _)
   rw [← ensemble.secondMoment.map_sub, hdiff]
   exact (ensemble.secondMoment.le_opNorm_of_le
     (norm_mul_le_of_le (norm_mul_le_of_le hG₁ (le_refl ‖selfEnergy₁ - selfEnergy₂‖)) hG₂)).trans_eq
@@ -124,10 +121,8 @@ private theorem star_scbaShift_retarded
     (energy broadening : ℝ) (selfEnergy : H →L[ℂ] H) :
     star (ensemble.scbaShift .retarded energy broadening selfEnergy) =
       ensemble.scbaShift .advanced energy broadening (star selfEnergy) := by
-  unfold scbaShift
-  rw [star_sub, star_sub, ensemble.baseHamiltonian.2.star_eq]
-  simp [Algebra.algebraMap_eq_smul_one, spectralParameter, spectralParameterOfRegulator,
-    SpectralSide.regulator, SpectralSide.sign, sub_eq_add_neg]
+  simp only [scbaShift, Algebra.algebraMap_eq_smul_one, star_sub, star_smul, star_one,
+    ensemble.baseHamiltonian.2.star_eq, star_spectralParameter, SpectralSide.opposite]
 
 /-- An algebraic SCBA Green operator at positive broadening. We require both inverse
 identities because the space may be infinite-dimensional and dissipativity is not assumed. -/
