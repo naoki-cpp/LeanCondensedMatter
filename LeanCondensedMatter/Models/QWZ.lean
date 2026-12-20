@@ -320,7 +320,7 @@ private theorem trace_pauli_xy_commutator (sx sy cx cy z : ℂ) :
       (pauliMatrixCoefficients cx 0 (-sx) * pauliMatrixCoefficients 0 cy (-sy) -
         pauliMatrixCoefficients 0 cy (-sy) * pauliMatrixCoefficients cx 0 (-sx))) =
       -4 * (cx * sy ^ 2 + cy * sx ^ 2 + cx * cy * z) := by
-  simp [pauliMatrixCoefficients, pauliCombination_commutator, mul_smul_comm,
+  simp [pauliMatrixCoefficients, pauliCombination_commutator,
     Matrix.trace_smul, smul_eq_mul, trace_pauliCombination_mul_pauliCombination,
     pauliCross, cross_apply, pauliAxisComponent, dotProduct_pauliAxis]
   ring_nf

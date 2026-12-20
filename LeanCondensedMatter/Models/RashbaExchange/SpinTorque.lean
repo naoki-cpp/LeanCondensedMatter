@@ -56,16 +56,15 @@ private theorem lie_hamiltonian_inPlaneSpin
       ((params.rashbaVelocity * (if direction = 0 then px else py) : ℝ) : ℂ) • pauliZ := by
     fin_cases direction <;>
       simp [pauliCombination_eq_components, pauliCross, pauliAxisComponent, cross_apply,
-        inPlanePauliAxis, Pi.single_apply, rashbaPauliCoefficients, hΔ]
+        inPlanePauliAxis, rashbaPauliCoefficients, hΔ]
   rw [conventionalSpinCurrentMatrix_eq]
   simp only [hamiltonian, hz₀, hz₁, neg_zero, ite_self, mul_zero, Complex.ofReal_zero,
-    zero_smul, add_zero, zero_add, spinMatrix_cartesianBasisVector, lie_smul, add_lie, smul_lie, hc]
+    zero_smul, smul_zero, add_zero, zero_add, spinMatrix_cartesianBasisVector, lie_smul, add_lie, smul_lie, hc]
   rw [LieRing.of_associative_ring_bracket, ← pauliCombination_single (inPlanePauliAxis direction),
     pauliCombination_commutator, hcross]
   simp only [smul_smul, pauliBasis, Complex.ofReal_div, Complex.ofReal_mul]
   congr 1
   field_simp [Complex.ofReal_ne_zero.mpr hm]
-  ring
 
 variable {Grid : Type*}
 
