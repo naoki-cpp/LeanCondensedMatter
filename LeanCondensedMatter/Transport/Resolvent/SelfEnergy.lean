@@ -59,13 +59,6 @@ theorem leftDyson_secondOrder [NonUnitalSemiring A] {F G σ : A} (h : IsSelfEner
   refine h.leftDyson.trans ?_
   simpa only [mul_add, mul_assoc, add_assoc] using congrArg (fun x => F + F * σ * x) h.leftDyson
 
-/-- Right-oriented second-order Dyson identity: the dressed Green operator remains at the
-left end of the quadratic remainder. -/
-theorem rightDyson_secondOrder [NonUnitalSemiring A] {F G σ : A} (h : IsSelfEnergy F G σ) :
-    G = F + F * σ * F + G * σ * F * σ * F := by
-  refine h.rightDyson.trans ?_
-  simpa only [add_mul, mul_assoc, add_assoc] using congrArg (fun x => F + x * σ * F) h.rightDyson
-
 /-- The two-sided Dyson self-energy relation is preserved by adjunction. The two Dyson orientations
 are exchanged because `star` reverses noncommutative multiplication order. -/
 theorem star_closed [NonUnitalSemiring A] [StarRing A]
