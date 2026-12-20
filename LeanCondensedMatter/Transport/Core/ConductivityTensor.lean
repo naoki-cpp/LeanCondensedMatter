@@ -1,5 +1,5 @@
 import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -194,6 +194,41 @@ theorem planarRotationInvariant_iff_isPlanarIsotropic
     · linear_combination σ.component 0 1 * hn
     · linear_combination -σ.component 0 1 * hn
     · linear_combination σ.component 0 0 * hn
+
+/-- Any proper orthogonal planar action other than the identity or a half-turn
+forces isotropy of a tensor invariant under that action on both polar slots.
+The action is unitary spatial symmetry, not antiunitary reciprocity. -/
+theorem properOrthogonalInvariant_iff_isPlanarIsotropic
+    (σ : ConductivityTensor (Fin 2)) (R : Matrix (Fin 2) (Fin 2) ℝ)
+    (horth : R * R.transpose = 1) (hdet : R.det = 1) (horder : R ^ 2 ≠ 1) :
+    σ.IsPlanarSymmetry R false ↔ σ.IsPlanarIsotropic := by
+  have hadj : R.adjugate = R.transpose := by
+    simpa [horth, Matrix.adjugate_mul, hdet] using
+      (Matrix.mul_assoc R.adjugate R R.transpose).symm
+  have hdiag : R 1 1 = R 0 0 := by
+    simpa [Matrix.adjugate_fin_two] using
+      congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) hadj
+  have hskew : R 0 1 = -R 1 0 := by
+    have h := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 1 0) hadj
+    simpa [Matrix.adjugate_fin_two] using h.symm
+  let c := R 0 0
+  let s := R 1 0
+  have hR : R = !![c, -s; s, c] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [c, s, hdiag, hskew]
+  rw [hR] at horth horder ⊢
+  have hnorm : c ^ 2 + s ^ 2 = 1 := by
+    simpa [Matrix.mul_apply, Fin.sum_univ_two, pow_two] using
+      congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) horth
+  have hs : s ≠ 0 := by
+    intro hz
+    apply horder
+    have hc : c * c = 1 := by simpa [pow_two, hz] using hnorm
+    rw [pow_two]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two, hz, hc]
+  exact σ.planarRotationInvariant_iff_isPlanarIsotropic c s hnorm hs
 
 /-- For a planar-isotropic tensor, the Hall projection equals the ordered xy component. -/
 theorem hallComponent_zero_one_eq_of_isPlanarIsotropic
