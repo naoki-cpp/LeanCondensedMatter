@@ -168,6 +168,10 @@ times. A Hilbert eigenbasis is not assumed. The pinned Mathlib has bounded
 continuous functional calculus but no general calculus for `LinearPMap`;
 this construction only needs the bounded one and does not invoke Stone
 evolution, a spectral measure for `H`, or an unbounded exponential series.
+When a bounded operator `B` agrees with `H` on its domain,
+`LinearPMap.heatOperator_eq_cfc_of_boundedRealization` identifies the result
+with the bounded calculus `cfc (E ↦ exp(−β E)) B`, the definition of
+`QuantumTheory.gibbsOp`, without a pure-point or finite-dimensional hypothesis.
 
 If `R` is compact for any one `a < m`, its nonzero eigenvectors give a
 [Hilbert basis of domain eigenvectors](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/CompactResolvent.lean)
