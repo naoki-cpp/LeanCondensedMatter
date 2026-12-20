@@ -36,15 +36,7 @@ noncomputable section
 /-- The massive-Dirac dispersion polynomial is radial in polar momentum coordinates. -/
 @[simp] theorem energySq_polar (v m p θ : ℝ) :
     energySq v m (p * Real.cos θ) (p * Real.sin θ) = energySq v m p 0 := by
-  unfold energySq
-  have htrig : Real.cos θ ^ 2 + Real.sin θ ^ 2 = 1 := by
-    rw [add_comm]
-    exact Real.sin_sq_add_cos_sq θ
-  calc
-    v ^ 2 * ((p * Real.cos θ) ^ 2 + (p * Real.sin θ) ^ 2) + m ^ 2 =
-        v ^ 2 * p ^ 2 * (Real.cos θ ^ 2 + Real.sin θ ^ 2) + m ^ 2 := by ring
-    _ = v ^ 2 * p ^ 2 + m ^ 2 := by rw [htrig]; ring
-    _ = v ^ 2 * (p ^ 2 + 0 ^ 2) + m ^ 2 := by ring
+  simp [energySq, mul_pow, ← mul_add, Real.cos_sq_add_sin_sq]
 
 /-- The positive massive-Dirac energy is radial in polar momentum coordinates. -/
 @[simp] theorem energy_polar_eq_radial (v m p θ : ℝ) :
@@ -56,26 +48,26 @@ noncomputable section
 def radialEnergyDerivative (v m p : ℝ) : ℝ :=
   v ^ 2 * p / energy v m p 0
 
-/-- The positive radial massive-Dirac dispersion has derivative `v² p / E` for nonzero mass. -/
-theorem hasDerivAt_energy_radial
-    (v m p : ℝ) (hm : m ≠ 0) :
+/-- At positive radial momentum a dispersing cone has positive group velocity,
+including at zero mass. On the Fermi circle this is the velocity in
+[Ado et al., Eq. (17)](https://arxiv.org/pdf/1710.09354#page=4) in their units. -/
+theorem radialEnergyDerivative_pos {v p : ℝ} (m : ℝ) (hv : v ≠ 0) (hp : 0 < p) :
+    0 < radialEnergyDerivative v m p := by
+  apply div_pos (mul_pos (sq_pos_of_ne_zero hv) hp)
+  exact Real.sqrt_pos.mpr (add_pos_of_pos_of_nonneg
+    (mul_pos (sq_pos_of_ne_zero hv) (add_pos_of_pos_of_nonneg (sq_pos_of_pos hp) (sq_nonneg _)))
+    (sq_nonneg _))
+
+/-- The radial derivative is valid at any nonzero energy, without assuming a global mass gap. -/
+theorem hasDerivAt_energy_radial (v m p : ℝ) (hE : energy v m p 0 ≠ 0) :
     HasDerivAt (fun q : ℝ => energy v m q 0) (radialEnergyDerivative v m p) p := by
-  have hpow : HasDerivAt (fun q : ℝ => q ^ 2) (2 * p) p := by
-    simpa using (hasDerivAt_pow 2 p)
-  have hmul :
-      HasDerivAt (fun q : ℝ => v ^ 2 * q ^ 2) (v ^ 2 * (2 * p)) p := by
-    exact HasDerivAt.const_mul (v ^ 2) hpow
-  have hpoly :
-      HasDerivAt (fun q : ℝ => energySq v m q 0) (v ^ 2 * (2 * p)) p := by
-    simpa [energySq] using hmul.add_const (m ^ 2)
-  have hmSq : 0 < m ^ 2 := sq_pos_of_ne_zero hm
-  have hsq_ne : energySq v m p 0 ≠ 0 := by
-    unfold energySq
-    positivity
-  have hsqrt := hpoly.sqrt hsq_ne
+  have hpoly : HasDerivAt (fun q : ℝ => energySq v m q 0) (v ^ 2 * (2 * p)) p := by
+    simpa [energySq] using ((hasDerivAt_pow 2 p).const_mul (v ^ 2)).add_const (m ^ 2)
+  have hsq : energySq v m p 0 ≠ 0 := by rw [← energy_sq]; exact pow_ne_zero _ hE
+  change Real.sqrt (energySq v m p 0) ≠ 0 at hE
   unfold radialEnergyDerivative energy
-  convert hsqrt using 1
-  field_simp [ne_of_gt (energy_pos_of_mass_ne_zero v m p 0 hm)]
+  convert hpoly.sqrt hsq using 1
+  field_simp [hE]
 
 /-- The radial energy derivative is continuous for nonzero mass. -/
 theorem continuous_radialEnergyDerivative

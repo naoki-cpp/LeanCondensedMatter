@@ -229,7 +229,7 @@ theorem finiteRadialCleanInterbandBastinPairIntegral_eq_energyShell
     (f := fun p : ℝ => energy v m p 0)
     (f' := radialEnergyDerivative v m)
     (g := cleanInterbandBastinPairRadialEnergyDensity band e m)
-    (fun p _ => hasDerivAt_energy_radial v m p hm)
+    (fun p _ => hasDerivAt_energy_radial v m p (energy_pos_of_mass_ne_zero v m p 0 hm).ne')
     (continuous_radialEnergyDerivative v m hm).continuousOn
     (continuousOn_cleanInterbandBastinPairRadialEnergyDensity_image
       band e v m pMax hm)
