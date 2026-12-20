@@ -15,6 +15,11 @@ or a single energy pole requires a different benchmark.
   zero exactly for `m ∉ {−2,0,2}`. There `QWZ.gappedBlochSystem` selects the
   [lower band](https://arxiv.org/pdf/cond-mat/0505308#page=7) with `P₋ = (1 − H/|d|)/2`.
   The two bands of this Hamiltonian have opposite Chern integrals on `[0,2π)²`.
+  `isLeast_energySq` finds the exact squared positive-branch threshold
+  `min((m+2)², m², (m−2)²)` at Γ, X, or M.
+  `chernIntegral_neg_mass` proves that the two occupied integrals at gapped masses
+  `m` and `−m` differ by a sign: the `(π,π)` shift interchanges the bands
+  without reversing orientation. It does not evaluate either integral.
   The finite `QWZ.finiteCleanHall` benchmark uses a centered midpoint grid on
   `[−π,π)²`, with cell area `(2π/N)²` and wave-vector measure `d²k/(2π)²`.
   Its antisymmetric tensor component is `e²/h` times the finite Chern sum.

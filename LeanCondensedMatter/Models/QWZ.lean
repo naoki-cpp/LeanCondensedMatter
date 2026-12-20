@@ -76,6 +76,64 @@ def blochHamiltonian (m : ℝ) :
 def energySq (m : ℝ) (k : ℝ × ℝ) : ℝ :=
   sin k.1 ^ 2 + sin k.2 ^ 2 + (m + cos k.1 + cos k.2) ^ 2
 
+/-- Smallest squared positive-branch energy, obtained at one of Γ, X, or M. -/
+def minimumEnergySq (m : ℝ) : ℝ :=
+  min ((m + 2) ^ 2) (min (m ^ 2) ((m - 2) ^ 2))
+
+/-- The squared dispersion is bounded below by its smallest high-symmetry value.
+In the two cosines it is bilinear, with nonnegative interpolation weights
+on [−1,1]². No gap hypothesis is needed for this bound. -/
+theorem minimumEnergySq_le (m : ℝ) (k : ℝ × ℝ) : minimumEnergySq m ≤ energySq m k := by
+  let x := cos k.1
+  let y := cos k.2
+  let L := minimumEnergySq m
+  have hx₁ : 0 ≤ 1 + x := by linarith [Real.neg_one_le_cos k.1]
+  have hx₂ : 0 ≤ 1 - x := by linarith [Real.cos_le_one k.1]
+  have hy₁ : 0 ≤ 1 + y := by linarith [Real.neg_one_le_cos k.2]
+  have hy₂ : 0 ≤ 1 - y := by linarith [Real.cos_le_one k.2]
+  have hm₁ : 0 ≤ (m + 2) ^ 2 - L := sub_nonneg.mpr (min_le_left _ _)
+  have hm₂ : 0 ≤ m ^ 2 - L := sub_nonneg.mpr ((min_le_right _ _).trans (min_le_left _ _))
+  have hm₃ : 0 ≤ (m - 2) ^ 2 - L := sub_nonneg.mpr ((min_le_right _ _).trans (min_le_right _ _))
+  have he : energySq m k = m ^ 2 + 2 + 2 * m * (x + y) + 2 * x * y := by
+    dsimp [energySq, x, y]
+    nlinarith [Real.sin_sq_add_cos_sq k.1, Real.sin_sq_add_cos_sq k.2]
+  have h : 0 ≤ (1 + x) * (1 + y) * ((m + 2) ^ 2 - L) +
+      ((1 + x) * (1 - y) + (1 - x) * (1 + y)) * (m ^ 2 - L) +
+      (1 - x) * (1 - y) * ((m - 2) ^ 2 - L) := by
+    exact add_nonneg (add_nonneg (mul_nonneg (mul_nonneg hx₁ hy₁) hm₁)
+      (mul_nonneg (add_nonneg (mul_nonneg hx₁ hy₂) (mul_nonneg hx₂ hy₁)) hm₂))
+      (mul_nonneg (mul_nonneg hx₂ hy₂) hm₃)
+  have hid : (1 + x) * (1 + y) * ((m + 2) ^ 2 - L) +
+      ((1 + x) * (1 - y) + (1 - x) * (1 + y)) * (m ^ 2 - L) +
+      (1 - x) * (1 - y) * ((m - 2) ^ 2 - L) = 4 * (energySq m k - L) := by
+    rw [he]
+    ring
+  change L ≤ energySq m k
+  linarith only [h, hid]
+
+/-- The minimum is attained on the momentum torus, even at critical masses.
+The least direct splitting of the two branches is twice the square root of this value. -/
+theorem isLeast_energySq (m : ℝ) : IsLeast (Set.range (energySq m)) (minimumEnergySq m) := by
+  refine ⟨?_, ?_⟩
+  · unfold minimumEnergySq
+    rcases min_choice ((m + 2) ^ 2) (min (m ^ 2) ((m - 2) ^ 2)) with h | h
+    · rw [h]
+      refine ⟨(0, 0), ?_⟩
+      simp only [energySq, Real.sin_zero, Real.cos_zero]
+      ring
+    · rw [h]
+      rcases min_choice (m ^ 2) ((m - 2) ^ 2) with h' | h'
+      · rw [h']
+        refine ⟨(π, 0), ?_⟩
+        simp only [energySq, Real.sin_pi, Real.sin_zero, Real.cos_pi, Real.cos_zero]
+        ring
+      · rw [h']
+        refine ⟨(π, π), ?_⟩
+        simp only [energySq, Real.sin_pi, Real.cos_pi]
+        ring
+  · rintro z ⟨k, rfl⟩
+    exact minimumEnergySq_le m k
+
 /-- Operator dispersion identity on the whole covering space. -/
 theorem hamiltonian_sq (m : ℝ) (k : ℝ × ℝ) :
     (blochHamiltonian m).hamiltonian k ^ 2 =
@@ -224,21 +282,90 @@ theorem integrableOn_berryCurvature (band : TwoBand) :
   exact (h.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
     (Set.prod_mono Set.Ico_subset_Icc_self Set.Ico_subset_Icc_self)
 
+private theorem bandProjector_oppositeBand_eq_complement (band : TwoBand) :
+    bandProjector hgap band.oppositeBand = (bandProjector hgap band).complement := by
+  unfold PeriodicBlochProjector.complement bandProjector
+  congr 1
+  funext k
+  have h := TwoBand.sum_quadraticProjector_eq_one ((blochHamiltonian m).hamiltonian k)
+    √(energySq m k)
+  rw [TwoBand.sum_band_eq_add_oppositeBand _ band] at h
+  exact eq_sub_of_add_eq' h
+
 /-- Complementary bands of this single Hamiltonian have opposite Chern integrals.
 This is not cancellation between time-reversed blocks. -/
 theorem chernIntegral_oppositeBand (band : TwoBand) :
     (bandProjector hgap band.oppositeBand).chernIntegral (Set.Ico 0 (2 * π) ×ˢ Set.Ico 0 (2 * π)) =
       -(bandProjector hgap band).chernIntegral (Set.Ico 0 (2 * π) ×ˢ Set.Ico 0 (2 * π)) := by
-  have hc : bandProjector hgap band.oppositeBand = (bandProjector hgap band).complement := by
-    unfold PeriodicBlochProjector.complement bandProjector
-    congr 1
-    funext k
-    have h := TwoBand.sum_quadraticProjector_eq_one ((blochHamiltonian m).hamiltonian k)
-      √(energySq m k)
-    rw [TwoBand.sum_band_eq_add_oppositeBand _ band] at h
-    exact eq_sub_of_add_eq' h
-  simp only [PeriodicBlochProjector.chernIntegral, hc, PeriodicBlochProjector.berryCurvature_complement,
-    integral_neg, neg_div, neg_neg]
+  simp only [PeriodicBlochProjector.chernIntegral, bandProjector_oppositeBand_eq_complement,
+    PeriodicBlochProjector.berryCurvature_complement, integral_neg, neg_div, neg_neg]
+
+private theorem hamiltonian_neg_mass_halfShift (m : ℝ) (k : ℝ × ℝ) :
+    (blochHamiltonian (-m)).hamiltonian ((π, π) + k) = -(blochHamiltonian m).hamiltonian k := by
+  rcases k with ⟨x, y⟩
+  simp only [blochHamiltonian]
+  rw [← map_neg, ← map_neg]
+  apply congrArg (fun c => (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (pauliCombination c))
+  funext a
+  change (coefficients (-m) (π + x, π + y) a : ℂ) = -(coefficients m (x, y) a : ℂ)
+  rw [add_comm π x, add_comm π y]
+  cases a
+  · simp [coefficients, pauliAxisComponent]
+  · simp [coefficients, pauliAxisComponent]
+  · simp only [coefficients, pauliAxisComponent, Real.cos_add_pi,
+      Complex.ofReal_add, Complex.ofReal_neg]
+    ring
+
+private theorem projector_neg_mass_halfShift
+    (hneg : (blochHamiltonian (-m)).IsFermiGapped 0) (k : ℝ × ℝ) :
+    (bandProjector hneg .lower).projector ((π, π) + k) = (bandProjector hgap .upper).projector k := by
+  have h := hamiltonian_sq (-m) ((π, π) + k)
+  rw [hamiltonian_neg_mass_halfShift, neg_sq, hamiltonian_sq m k] at h
+  have he : energySq (-m) ((π, π) + k) = energySq m k :=
+    Complex.ofReal_injective (smul_left_injective ℂ one_ne_zero h.symm)
+  simp only [bandProjector, he, hamiltonian_neg_mass_halfShift,
+    TwoBand.bandSign_lower, TwoBand.bandSign_upper, neg_div, Complex.ofReal_neg, neg_smul, smul_neg, neg_neg]
+
+/-- For gapped masses `m` and `−m`, the centered-cell occupied Chern integrals
+are opposite. Translation by `(π,π)` preserves area and orientation and swaps
+the occupied band with its complement. This proves the relative sign, not the
+integer on either side. Compare the model and phase intervals in
+[Qi–Wu–Zhang, Eqs. (7)–(8)](https://arxiv.org/pdf/cond-mat/0505308#page=3). -/
+theorem chernIntegral_neg_mass (hneg : (blochHamiltonian (-m)).IsFermiGapped 0) :
+    let F := Set.Ico (-π) π ×ˢ Set.Ico (-π) π
+    (bandProjector hneg .lower).chernIntegral F = -(bandProjector hgap .lower).chernIntegral F := by
+  letI : Countable reciprocalLattice := reciprocalTranslationEquiv.symm.injective.countable
+  let c : ℝ × ℝ := (π, π)
+  let P := bandProjector hneg .lower
+  let Q := bandProjector hgap .upper
+  let F := Set.Ico (-π) π ×ˢ Set.Ico (-π) π
+  change P.chernIntegral F = -(bandProjector hgap .lower).chernIntegral F
+  have hp (k : ℝ × ℝ) : P.projector (c + k) = Q.projector k :=
+    projector_neg_mass_halfShift hgap hneg k
+  have hd (k u : ℝ × ℝ) :
+      P.directionalDerivative (c + k) u = Q.directionalDerivative k u := by
+    unfold PeriodicBlochProjector.directionalDerivative
+    rw [← fderiv_comp_add_left]
+    exact DFunLike.congr_fun (congrArg (fun f => fderiv ℝ f k) (funext hp)) u
+  have hc (k : ℝ × ℝ) : P.berryCurvature (c + k) (1, 0) (0, 1) = Q.berryCurvature k (1, 0) (0, 1) := by
+    apply Complex.ofReal_injective
+    simp only [PeriodicBlochProjector.coe_berryCurvature, hp, hd]
+  have hF : IsAddFundamentalDomain reciprocalLattice F volume := by
+    simpa only [F, show -π + 2 * π = π by ring] using fundamentalDomain_angleCell (-π) (-π)
+  have hm : MeasurePreserving (fun k : ℝ × ℝ => c + k) volume volume := measurePreserving_add_left volume c
+  have hpre : IsAddFundamentalDomain reciprocalLattice ((fun k => c + k) ⁻¹' F) volume :=
+    hF.preimage_of_equiv hm.quasiMeasurePreserving (Equiv.refl reciprocalLattice).bijective
+      (fun g k => show c + ((g : ℝ × ℝ) + k) = (g : ℝ × ℝ) + (c + k) by rw [add_left_comm])
+  have hi := hm.setIntegral_preimage_emb (MeasurableEquiv.addLeft c).measurableEmbedding
+    (fun k => P.berryCurvature k (1, 0) (0, 1)) F
+  simp only [hc] at hi
+  calc
+    _ = Q.chernIntegral ((fun k => c + k) ⁻¹' F) := by simp only [PeriodicBlochProjector.chernIntegral, hi]
+    _ = Q.chernIntegral F := Q.chernIntegral_eq_of_isAddFundamentalDomain hpre hF
+    _ = _ := by
+      change (bandProjector hgap TwoBand.lower.oppositeBand).chernIntegral F = _
+      simp only [PeriodicBlochProjector.chernIntegral, bandProjector_oppositeBand_eq_complement,
+        PeriodicBlochProjector.berryCurvature_complement, integral_neg, neg_div, neg_neg]
 
 /-- The two decoupled, half-filled blocks of the Bernevig–Hughes–Zhang
 lattice model, [Eq. (2)](https://arxiv.org/pdf/cond-mat/0611399#page=4) and
