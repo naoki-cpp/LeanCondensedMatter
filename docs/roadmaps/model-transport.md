@@ -15,16 +15,20 @@ or a single energy pole requires a different benchmark.
   zero exactly for `m ∉ {−2,0,2}`. There `QWZ.gappedBlochSystem` selects the
   [lower band](https://arxiv.org/pdf/cond-mat/0505308#page=7) with `P₋ = (1 − H/|d|)/2`.
   The two bands of this Hamiltonian have opposite Chern integrals on `[0,2π)²`.
-  Evaluate the occupied integral on each mass interval and derive the
-  [clean Hall response](transport.md#clean-tknn-target). A finite grid sum need not be integral.
+  The finite `QWZ.finiteCleanHall` benchmark uses a centered midpoint grid on
+  `[−π,π)²`, with cell area `(2π/N)²` and wave-vector measure `d²k/(2π)²`.
+  Its antisymmetric tensor component is `e²/h` times the finite Chern sum; neither
+  quantization nor a convergence claim is made for this quadrature.
+  Evaluating the occupied continuum integral on each mass interval and deriving it
+  from the [clean Kubo response](transport.md#clean-tknn-target) remain separate.
 - **Bernevig–Hughes–Zhang.** In the [decoupled lattice model](https://arxiv.org/pdf/cond-mat/0611399#page=6)
   with `A = 1`, `B = 1/2`, `M = m + 2` and `C = D = 0`, `QWZ.bhzBlocks` pairs
   the same QWZ model with its complex conjugate at reversed momentum. Both blocks
   occupy the **lower** band. Momentum inversion preserves the reciprocal torus,
   not necessarily the chosen fundamental cell. On `[0,2π)²`, `QWZ.bhz_chernIntegrals`
-  gives zero for the sum and twice the first occupied integral for the difference. Derive
-  charge Hall cancellation from the response formula and specify the measured
-  spin observable before interpreting the difference as spin transport.
+  gives zero for the sum and twice the first occupied integral for the difference.
+  `QWZ.bhz_midpointHallComponents` proves the analogous finite-grid Hall cancellation by
+  reversing both midpoint indices. The block difference does not yet define a measured spin current.
 - **Weyl node.** For the [untilted cone](../../LeanCondensedMatter/Models/Weyl.lean)
   with nonzero signed slopes \(a_i\) in right-handed axes, let \(q = k-k_0\)
   and \(E = \sqrt{\sum_i a_i^2 q_i^2}\). Off the node the interband trace gives
