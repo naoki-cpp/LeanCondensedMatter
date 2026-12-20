@@ -3,6 +3,7 @@ import { bindPinchZoom } from "./pinch-zoom.js";
 import { searchCatalog } from "./catalog-search.js";
 import { buildGraphScene, loadGraphNeighborhood } from "./graph-layout.js";
 import { catalogData } from "./catalog-data.js";
+import { cachedRequest } from "./request-cache.js";
 import { createGraphPresentation } from "./graph-presentation.js";
 import { readExplorerLocation, writeExplorerLocation } from "./explorer-location.js";
 import { createExplorerComposition } from "./explorer-composition.js";
@@ -97,11 +98,10 @@ let moduleSummary = null;
 let moduleSummaryError;
 const regionRequests = new Map();
 const regionRows = new Map();
+const graphRequests = new Map();
 let graphDirectory;
-let directoryRequest;
 let graphRevision = 0;
 let graphNeighborhoodCache;
-let declarationRequest;
 let locationRevision = 0;
 let searchRevision = 0;
 let visibility;
@@ -751,25 +751,18 @@ function regionGroup(moduleName) {
 }
 
 function loadRegionRows(group) {
-  if (!regionRows.has(group.path)) {
-    const request = catalogData.region(group).then((entries) =>
-      new Map(entries.map((entry) => [entry.name, entry])))
-      .catch((error) => { regionRows.delete(group.path); throw error; });
-    regionRows.set(group.path, request);
-  }
-  return regionRows.get(group.path);
+  return cachedRequest(regionRows, group.path, () => catalogData.region(group)
+    .then((entries) => new Map(entries.map((entry) => [entry.name, entry]))));
 }
 
 function ensureGraphDirectory() {
   if (moduleOverview) return Promise.resolve();
   if (!moduleSummary) return Promise.reject(moduleSummaryError);
-  if (!directoryRequest) {
-    directoryRequest = catalogData.directory(moduleSummary[0].directoryPath).then((entries) => {
+  return cachedRequest(graphRequests, "directory", () =>
+    catalogData.directory(moduleSummary[0].directoryPath).then((entries) => {
       graphDirectory = new Map(entries.map((entry) => [entry.name, entry]));
       populateControls(entries);
-    }).catch((error) => { directoryRequest = undefined; throw error; });
-  }
-  return directoryRequest;
+    }));
 }
 
 async function getRegionalEntry(name) {
@@ -806,26 +799,19 @@ function backWithinMap() {
 }
 
 async function loadRegionOverview(group) {
-  if (!regionRequests.has(group.path)) {
-    const request = loadRegionRows(group).then((entries) => {
-      const catalog = [...entries.values()];
-      return createModuleOverview({
-        catalog,
-        modules: state.moduleCatalog.map((entry) => entry.name).filter((name) =>
-          name === group.module || name.startsWith(group.module + ".")),
-        visibleDeclarations: () => createDeclarationVisibility(catalog, state.kind, state.generated),
-        onOpenDeclaration: (name, options) => openRegionDeclaration(name, options),
-        onMapStateChange: recordMapChange,
-        onMapBack: backWithinMap,
-        onReturnToOverview: () => showOverview({ preserveSearch: true }),
-      });
-    }).catch((error) => {
-      regionRequests.delete(group.path);
-      throw error;
+  return cachedRequest(regionRequests, group.path, () => loadRegionRows(group).then((entries) => {
+    const catalog = [...entries.values()];
+    return createModuleOverview({
+      catalog,
+      modules: state.moduleCatalog.map((entry) => entry.name).filter((name) =>
+        name === group.module || name.startsWith(group.module + ".")),
+      visibleDeclarations: () => createDeclarationVisibility(catalog, state.kind, state.generated),
+      onOpenDeclaration: (name, options) => openRegionDeclaration(name, options),
+      onMapStateChange: recordMapChange,
+      onMapBack: backWithinMap,
+      onReturnToOverview: () => showOverview({ preserveSearch: true }),
     });
-    regionRequests.set(group.path, request);
-  }
-  return regionRequests.get(group.path);
+  }));
 }
 
 function openRegionDeclaration(name, options) {
@@ -1326,8 +1312,8 @@ function bindEvents() {
 }
 
 function ensureDeclarations() {
-  if (!declarationRequest) {
-    declarationRequest = Promise.all(moduleSummary.map(loadRegionRows)).then((regions) => {
+  return cachedRequest(graphRequests, "declarations", () =>
+    Promise.all(moduleSummary.map(loadRegionRows)).then((regions) => {
       const entries = regions.flatMap((region) => [...region.values()]);
       const byName = new Map(entries.map((entry) => [entry.name, entry]));
       if (!entries.length || byName.size !== entries.length) {
@@ -1349,12 +1335,7 @@ function ensureDeclarations() {
         onMapBack: backWithinMap,
       });
       populateControls();
-    }).catch((error) => {
-      declarationRequest = undefined;
-      throw error;
-    });
-  }
-  return declarationRequest;
+    }));
 }
 
 async function loadModuleImports() {
