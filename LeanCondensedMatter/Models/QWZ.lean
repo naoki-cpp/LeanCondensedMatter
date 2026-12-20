@@ -304,6 +304,12 @@ variable (P : PeriodicBlochProjector (H := EuclideanSpace ℂ (Fin 2)) reciproca
 def midpointCurvatureIntegral (n : ℕ) : ℝ :=
   midpointCellArea n * ∑ ij : Fin n × Fin n, P.berryCurvature (midpointMomentum ij) (1, 0) (0, 1)
 
+private theorem midpointCurvatureIntegral_eq_squareSum (n : ℕ) :
+    midpointCurvatureIntegral P n =
+      MidpointRule.squareSum (-π) π (fun k => P.berryCurvature k (1, 0) (0, 1)) n := by
+  unfold midpointCurvatureIntegral MidpointRule.squareSum midpointMomentum midpointCellArea
+  rw [show π - -π = 2 * π by ring]
+
 /-- Finite-grid approximation to the signed Chern integral, not a discretized integer
 Chern invariant. It uses the same sign as `PeriodicBlochProjector.chernIntegral`. -/
 def midpointChernSum (n : ℕ) : ℝ :=
@@ -312,7 +318,7 @@ def midpointChernSum (n : ℕ) : ℝ :=
 /-- Fixed-grid clean Berry contribution to the charge Hall benchmark, with measure
 `d²k/(2π)²` and the x–y response ordered measured first. This is the midpoint
 quadrature of the occupied formula in [Qi–Wu–Zhang, Eqs. (4), (6)](https://arxiv.org/pdf/cond-mat/0505308#page=2),
-not a many-body Kubo or limiting theorem. -/
+not a many-body Kubo derivation. -/
 def midpointHallValue (e hbar : ℝ) (n : ℕ) : ℝ :=
   -(e ^ 2 / hbar) * (midpointCurvatureIntegral P n / (2 * π) ^ 2)
 
@@ -374,6 +380,34 @@ theorem bhz_midpointHallComponents (e hbar : ℝ) (n : ℕ) (hhbar : 0 < hbar) :
     ring
   rw [h]
   constructor <;> ring
+
+open Filter
+open scoped Topology
+
+/-- The actual finite sums converge to the existing signed Chern integral with fixed
+smooth projector and centered reciprocal cell. This is geometric quadrature, not a
+quantization result or a limit of a many-body Kubo response. -/
+theorem tendsto_midpointChernSum :
+    Tendsto (midpointChernSum P) atTop
+      (𝓝 (P.chernIntegral (Set.Ico (-π) π ×ˢ Set.Ico (-π) π))) := by
+  have hpi : -π < π := by linarith [Real.pi_pos]
+  have h := MidpointRule.tendsto_squareSum hpi _ (P.continuous_berryCurvature (1, 0) (0, 1))
+  change Tendsto (fun n : ℕ => -midpointCurvatureIntegral P n / (2 * π)) atTop
+    (𝓝 (-(∫ k in Set.Ico (-π) π ×ˢ Set.Ico (-π) π, P.berryCurvature k (1, 0) (0, 1)) / (2 * π)))
+  simp_rw [midpointCurvatureIntegral_eq_squareSum]
+  exact h.neg.div_const (2 * π)
+
+/-- Refining the momentum grid in the fixed gapped QWZ model converges to the occupied
+coordinate-ordered Chern integral in charge units of `e²/h`. This keeps the spectral
+gap hypothesis and the same measured/source axes at every grid size. -/
+theorem tendsto_finiteCleanHall_hallComponent (e hbar : ℝ) (hhbar : 0 < hbar) :
+    Tendsto (fun n => (finiteCleanHall hgap e hbar n).hallComponent 0 1) atTop
+      (𝓝 (((e ^ 2 / planckConstantFromReduced hbar) *
+        (gappedBlochSystem hgap).occupiedProjector.chernIntegral
+          (Set.Ico (-π) π ×ˢ Set.Ico (-π) π) : ℝ) : ℂ)) := by
+  simp only [finiteCleanHall, midpointHallTensor_hallComponent _ _ _ _ hhbar]
+  exact Complex.continuous_ofReal.continuousAt.tendsto.comp
+    ((tendsto_midpointChernSum (gappedBlochSystem hgap).occupiedProjector).const_mul _)
 
 end FiniteHall
 
