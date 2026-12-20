@@ -54564,13 +54564,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
+    "reviewQueues": [],
     "retainedRationale": "A reciprocal translation leaves the Bloch character unchanged on direct-lattice vectors only; this is the character-level periodicity used by momentum-space constructions.",
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "LeanCondensedMatter.Crystal.blochPhase_add_eq_of_mem_reciprocalLattice",
@@ -54598,6 +54596,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "LeanCondensedMatter.Crystal.periodicBlochMatrix_periodic",
       "QuantumTheory.Models.KronigPenney.cellBlochPhase_add_eq_of_mem_reciprocalLattice"
     ],
     "dependencies": [
@@ -54606,9 +54605,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "LeanCondensedMatter.Crystal.periodicBlochMatrix_periodic",
       "QuantumTheory.Models.KronigPenney.cellBlochPhase_add_eq_of_mem_reciprocalLattice"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56547,18 +56547,16 @@
     "directWrapperOf": null,
     "dependents": [
       "LeanCondensedMatter.Crystal.blochPhase_add_eq_of_mem_reciprocalLattice",
-      "LeanCondensedMatter.Crystal.embeddedBlochMatrix_periodic_iff",
-      "LeanCondensedMatter.Crystal.periodicBlochMatrix_periodic"
+      "LeanCondensedMatter.Crystal.embeddedBlochMatrix_periodic_iff"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "LeanCondensedMatter.Crystal.blochPhase_add_eq_of_mem_reciprocalLattice",
-      "LeanCondensedMatter.Crystal.embeddedBlochMatrix_periodic_iff",
-      "LeanCondensedMatter.Crystal.periodicBlochMatrix_periodic"
+      "LeanCondensedMatter.Crystal.embeddedBlochMatrix_periodic_iff"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56675,7 +56673,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "LeanCondensedMatter.Crystal.mem_reciprocalLattice_iff_blochPhase_eq_one"
+      "LeanCondensedMatter.Crystal.blochPhase_add_eq_of_mem_reciprocalLattice"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": true,
