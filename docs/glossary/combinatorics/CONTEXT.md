@@ -14,6 +14,14 @@ _Avoid_: arbitrary fiber enumeration
 
 ## Pairings and crossings
 
+**Half-edge (flag) and edge**:
+An incidence map attaches each half-edge to a vertex. A pair of partner half-edges is one
+edge, as in [Kaufmann and Ward, §A.1.1](https://arxiv.org/pdf/1312.1269#page=116). A perfect
+pairing has no fixed-point tails. Its underlying simple vertex graph forgets loops and
+parallel-edge multiplicity; the paired flags keep both. A finite ordering position names
+a flag in an enumeration, not the flag itself.
+_Avoid_: a single half-edge as a contraction line; adjacency as a count of contractions
+
 **Perfect pairing**:
 A fixed-point-free involutive permutation (`PairingOn α`), with no finiteness or order
 required by the bundle itself. `Pairing n` is its specialization to `Fin (2 * n)`.
