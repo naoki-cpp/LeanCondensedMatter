@@ -407,6 +407,16 @@ translates a damped pole's half-width into a single-particle lifetime;
 The [scattering roadmap](../roadmaps/scattering-theory.md) separates these
 limits from current relaxation.
 
+The [finite orbital-block specialization](../../LeanCondensedMatter/Transport/Disorder/BornBlockCollision.lean)
+uses a free Hamiltonian scalar on each momentum block, scalar orbital-identity
+impurity blocks, and a density diagonal in momentum but not necessarily in
+orbital index. At positive switching rate, the diagonal momentum output of the
+existing Born integral is entrywise loss minus gain, with the same real
+nonnegative, symmetric transition weights as the scalar formula. Thus the
+kinetic term `−J` has gain-minus-loss sign. This is a projected identity, not
+invariance of the momentum-diagonal subspace for arbitrary impurity covariance,
+nor a passage to a physical elastic shell as the regulator tends to zero.
+
 ## Scalar-impurity T-matrix ownership
 
 `Transport.Disorder.TMatrix` owns the single-impurity scattering equation, norm bound and
