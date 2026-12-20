@@ -95,6 +95,17 @@ The two rates `d` and `A/d` are distinct; the bound controls the reduction
 when the quadrupole decays rapidly relative to the polarization.
 This does not justify extrapolating to `d → 0` or setting `k = k_F`.
 
+**Exact overdamped modes.** If `d² > 4 A > 0`, the same two-mode
+system has exact rates `λ₋ = (d − √(d²−4A))/2` and
+`λ₊ = (d + √(d²−4A))/2`. For arbitrary initial data, the polarization
+is the sum of these two exponentials with coefficients
+`(λ₊P₀ − A Q₀)/(λ₊−λ₋)` and `(A Q₀ − λ₋P₀)/(λ₊−λ₋)`.
+The slow coefficient can vanish; this is not a universal single
+long-time rate for every initial condition. The quasistationary rate
+`Γ = A/d` underestimates the slow eigenvalue:
+`λ₋−Γ = λ₋²/d ≤ 4 A²/d³`. This comparison concerns the strictly
+overdamped two-mode model, not the critical or oscillatory regime.
+
 ## Multipolar disorder-dependent target
 
 For the assumed spherical model without spin-orbit or phonon scattering,
