@@ -1,9 +1,7 @@
 import LeanCondensedMatter.Math.Analysis.ODE
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Tactic.NoncommRing
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Tactic.Abel
 
 set_option linter.style.header false
 
@@ -28,27 +26,31 @@ theorem hasDerivAt_exp_conjugate (a b : A) (t : ℝ) :
     HasDerivAt (fun s : ℝ => exp (s • a) * b * exp (-(s • a)))
       (a * (exp (t • a) * b * exp (-(t • a))) -
         (exp (t • a) * b * exp (-(t • a))) * a) t := by
-  have hc : Commute a (exp (-(t • a))) :=
-    (((Commute.refl a).smul_right t).neg_right).exp_right
-  have h := ((hasDerivAt_exp_smul_const' a t).mul_const b).mul
-    (hasDerivAt_exp_smul_const' (-a) t)
-  simp only [smul_neg] at h
-  convert h using 1
-  rw [neg_mul, hc.eq]
-  noncomm_ring
+  simpa only [smul_neg, mul_neg, ← mul_assoc, sub_eq_add_neg] using
+    ((hasDerivAt_exp_smul_const' a t).mul_const b).fun_mul (hasDerivAt_exp_smul_const (-a) t)
+
+/-- Homogeneous commutator dynamics is the exponential conjugation of the initial value. -/
+theorem eq_exp_conjugate_of_hasDerivAt (a : A) (X : ℝ → A)
+    (hX : ∀ s, HasDerivAt X (a * X s - X s * a) s) (t : ℝ) :
+    X t = exp (t • a) * X 0 * exp (-(t • a)) := by
+  let D := ContinuousLinearMap.mul ℝ A a - (ContinuousLinearMap.mul ℝ A).flip a
+  exact congrFun (ODE_solution_unique_univ (v := fun _ : ℝ => D) (s := fun _ => Set.univ)
+    (t₀ := 0) (fun _ => D.lipschitzWith.lipschitzOnWith)
+    (fun s => ⟨hX s, Set.mem_univ _⟩)
+    (fun s => ⟨hasDerivAt_exp_conjugate a (X 0) s, Set.mem_univ _⟩) (by simp)) t
 
 /-- The exponential of the bounded commutator operator acts by conjugation. -/
 private theorem exp_commutator_apply (a b : A) (t : ℝ) :
     exp (t • (ContinuousLinearMap.mul ℝ A a - (ContinuousLinearMap.mul ℝ A).flip a)) b =
       exp (t • a) * b * exp (-(t • a)) := by
   let D := ContinuousLinearMap.mul ℝ A a - (ContinuousLinearMap.mul ℝ A).flip a
-  let X (s : ℝ) := exp (s • a) * b * exp (-(s • a))
-  have hX (s : ℝ) : HasDerivAt X (D (X s) + 0) s := by
-    change HasDerivAt X (a * X s - X s * a + 0) s
-    simpa only [X, add_zero] using hasDerivAt_exp_conjugate a b s
-  have h := (hasDerivAt_apply_add_iff_exp_add_integral D b X
-    (fun _ => 0) 0 continuous_const).mp ⟨by simp [X], hX⟩ t
-  simpa only [X, D, sub_zero, map_zero, intervalIntegral.integral_zero, add_zero] using h.symm
+  have h (s : ℝ) : HasDerivAt (fun r : ℝ => exp (r • D) b)
+      (a * exp (s • D) b - exp (s • D) b * a) s := by
+    change HasDerivAt (fun r : ℝ => exp (r • D) b) ((D * exp (s • D)) b) s
+    simpa only [map_zero, add_zero] using
+      (hasDerivAt_exp_smul_const' D s).clm_apply (hasDerivAt_const (x := s) b)
+  simpa only [zero_smul, exp_zero, one_apply_eq_self] using
+    eq_exp_conjugate_of_hasDerivAt a (fun r => exp (r • D) b) h t
 
 /-- Integrated interaction-picture equation for a forced commutator flow.
 The integrability hypothesis concerns only the transformed source; no
@@ -77,15 +79,9 @@ theorem ContinuousLinearMap.map_exp_conjugate_of_commutator
     (b : A) (t : ℝ) :
     F (exp (t • a) * b * exp (-(t • a))) =
       exp (t • c) * F b * exp (-(t • c)) := by
-  let D := ContinuousLinearMap.mul ℝ B c - (ContinuousLinearMap.mul ℝ B).flip c
-  let X (s : ℝ) := F (exp (s • a) * b * exp (-(s • a)))
-  have hX (s : ℝ) : HasDerivAt X (D (X s) + 0) s := by
-    have h := F.hasFDerivAt.comp_hasDerivAt s (hasDerivAt_exp_conjugate a b s)
-    change HasDerivAt X (c * X s - X s * c + 0) s
-    simpa only [X, Function.comp_def, hF, add_zero] using h
-  have h := (hasDerivAt_apply_add_iff_exp_add_integral D (F b) X
-    (fun _ => 0) 0 continuous_const).mp ⟨by simp [X], hX⟩ t
-  simpa only [X, D, sub_zero, map_zero, intervalIntegral.integral_zero, add_zero,
-    exp_commutator_apply] using h
+  simpa only [zero_smul, exp_zero, neg_zero, mul_one, one_mul] using
+    eq_exp_conjugate_of_hasDerivAt c (fun s => F (exp (s • a) * b * exp (-(s • a))))
+      (fun s => by simpa only [Function.comp_def, hF] using
+        F.hasFDerivAt.comp_hasDerivAt s (hasDerivAt_exp_conjugate a b s)) t
 
 end
