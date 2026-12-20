@@ -23,21 +23,18 @@ noncomputable section
 
 variable {Mode : Type*} [LinearOrder Mode]
 
-theorem norm_fermionSign_complex (i : Mode) (n : Occupation Mode) :
-    ‖(fermionSign i n : ℂ)‖ = 1 := by
-  simp [fermionSign]
-
 private noncomputable def completedSignedToggle (i : Mode) :
     CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode :=
   (Common.completedPhaseMultiplier
       (fun n : Occupation Mode => (fermionSign i (toggleOccupation i n) : ℂ))
-      (fun n => norm_fermionSign_complex i (toggleOccupation i n))).toContinuousLinearMap *
+      (fun _ => by simp [fermionSign])).toContinuousLinearMap *
     (Common.completedReindex (toggleOccupationEquiv i)).toContinuousLinearMap
 
-private theorem completedSignedToggle_apply (i : Mode) (ψ : CompletedFockSpace Mode)
-    (n : Occupation Mode) :
-    completedSignedToggle i ψ n =
-      (fermionSign i (toggleOccupation i n) : ℂ) * ψ (toggleOccupation i n) := by
+open scoped Classical in
+private theorem completedCoordinateProjection_mul_signedToggle_apply (P : Occupation Mode → Prop)
+    (i : Mode) (ψ : CompletedFockSpace Mode) (n : Occupation Mode) :
+    (Common.completedCoordinateProjection P * completedSignedToggle i) ψ n =
+      if P n then (fermionSign i (toggleOccupation i n) : ℂ) * ψ (toggleOccupation i n) else 0 := by
   simp [completedSignedToggle, ContinuousLinearMap.mul_def, toggleOccupationEquiv_apply]
 
 /-- Bounded fermionic creation on completed Fock space. -/
@@ -58,8 +55,8 @@ theorem completedCreate_apply (i : Mode) (ψ : CompletedFockSpace Mode)
     completedCreate i ψ n =
       if i ∈ n then (fermionSign i (toggleOccupation i n) : ℂ) * ψ (toggleOccupation i n) else 0 := by
   classical
-  simp [completedCreate, ContinuousLinearMap.mul_def, completedSignedToggle_apply,
-    Common.completedCoordinateProjection_apply]
+  rw [completedCreate, completedCoordinateProjection_mul_signedToggle_apply]
+  split_ifs <;> rfl
 
 @[simp]
 theorem completedAnnihilate_apply (i : Mode) (ψ : CompletedFockSpace Mode)
@@ -67,46 +64,38 @@ theorem completedAnnihilate_apply (i : Mode) (ψ : CompletedFockSpace Mode)
     completedAnnihilate i ψ n =
       if i ∉ n then (fermionSign i (toggleOccupation i n) : ℂ) * ψ (toggleOccupation i n) else 0 := by
   classical
-  simp [completedAnnihilate, ContinuousLinearMap.mul_def, completedSignedToggle_apply,
-    Common.completedCoordinateProjection_apply]
+  rw [completedAnnihilate, completedCoordinateProjection_mul_signedToggle_apply]
+  split_ifs <;> rfl
 
-private theorem completedSignedToggle_basisState (i : Mode) (n : Occupation Mode) :
-    completedSignedToggle i (completedBasisState n) =
-      (fermionSign i n : ℂ) • completedBasisState (toggleOccupation i n) := by
+open scoped Classical in
+private theorem completedCoordinateProjection_mul_signedToggle_basisState
+    (P : Occupation Mode → Prop) (i : Mode) (n : Occupation Mode) :
+    (Common.completedCoordinateProjection P * completedSignedToggle i) (completedBasisState n) =
+      if P (toggleOccupation i n) then
+        (fermionSign i n : ℂ) • completedBasisState (toggleOccupation i n) else 0 := by
   simp only [completedSignedToggle, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
     LinearIsometry.coe_toContinuousLinearMap, Common.completedReindex_basisState,
     toggleOccupationEquiv_symm, Common.completedPhaseMultiplier_basisState,
-    toggleOccupationEquiv_apply, toggleOccupation_involutive i n]
+    toggleOccupationEquiv_apply, toggleOccupation_involutive i n, map_smul,
+    Common.completedCoordinateProjection_basisState, smul_ite, smul_zero]
 
+/-- Insertion on the completed basis, with Pauli exclusion at occupied input modes. -/
 @[simp]
-theorem completedCreate_basisState_of_mem {i : Mode} {n : Occupation Mode} (hi : i ∈ n) :
-    completedCreate i (completedBasisState n) = 0 := by
-  rw [completedCreate, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
-    completedSignedToggle_basisState, map_smul]
-  simp [hi, removeOccupation]
-
-@[simp]
-theorem completedCreate_basisState_of_not_mem {i : Mode} {n : Occupation Mode} (hi : i ∉ n) :
+theorem completedCreate_basisState (i : Mode) (n : Occupation Mode) :
     completedCreate i (completedBasisState n) =
-      (fermionSign i n : ℂ) • completedBasisState (insertOccupation i n) := by
-  rw [completedCreate, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
-    completedSignedToggle_basisState, map_smul]
-  simp [hi, insertOccupation]
+      if i ∈ n then 0 else (fermionSign i n : ℂ) • completedBasisState (insertOccupation i n) := by
+  rw [completedCreate, completedCoordinateProjection_mul_signedToggle_basisState]
+  simp only [mem_toggleOccupation, ite_not]
+  by_cases hi : i ∈ n <;> simp [hi]
 
+/-- Removal on the completed basis, with empty input modes contributing zero. -/
 @[simp]
-theorem completedAnnihilate_basisState_of_not_mem {i : Mode} {n : Occupation Mode} (hi : i ∉ n) :
-    completedAnnihilate i (completedBasisState n) = 0 := by
-  rw [completedAnnihilate, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
-    completedSignedToggle_basisState, map_smul]
-  simp [hi, insertOccupation]
-
-@[simp]
-theorem completedAnnihilate_basisState_of_mem {i : Mode} {n : Occupation Mode} (hi : i ∈ n) :
+theorem completedAnnihilate_basisState (i : Mode) (n : Occupation Mode) :
     completedAnnihilate i (completedBasisState n) =
-      (fermionSign i n : ℂ) • completedBasisState (removeOccupation i n) := by
-  rw [completedAnnihilate, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
-    completedSignedToggle_basisState, map_smul]
-  simp [hi, removeOccupation]
+      if i ∈ n then (fermionSign i n : ℂ) • completedBasisState (removeOccupation i n) else 0 := by
+  rw [completedAnnihilate, completedCoordinateProjection_mul_signedToggle_basisState]
+  simp only [mem_toggleOccupation, not_not]
+  by_cases hi : i ∈ n <;> simp [hi]
 
 /-! ## Compatibility with the algebraic core and adjoints -/
 

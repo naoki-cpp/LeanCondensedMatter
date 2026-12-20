@@ -60,20 +60,20 @@ theorem grandCanonicalGibbsDensityOperator_comp_operator
   cases C with
   | creation i =>
       by_cases hi : i ∈ n
-      · exact Or.inl (completedCreate_basisState_of_mem hi)
+      · exact Or.inl (by simp [operator, hi])
       · refine Or.inr ⟨insertOccupation i n, (fermionSign i n : ℂ),
-          completedCreate_basisState_of_not_mem hi, ?_⟩
+          by simp [operator, hi], ?_⟩
         simp only [Common.grandCanonicalEnergy_eq_shifted]
         change fermionEnergy ξ n - fermionEnergy ξ (insertOccupation i n) = -ξ i
         rw [fermionEnergy_insertOccupation_of_not_mem hi, sub_add_eq_sub_sub, sub_self, zero_sub]
   | annihilation i =>
       by_cases hi : i ∈ n
       · refine Or.inr ⟨removeOccupation i n, (fermionSign i n : ℂ),
-          completedAnnihilate_basisState_of_mem hi, ?_⟩
+          by simp [operator, hi], ?_⟩
         simp only [Common.grandCanonicalEnergy_eq_shifted]
         change fermionEnergy ξ n - fermionEnergy ξ (removeOccupation i n) = -(-ξ i)
         rw [fermionEnergy_removeOccupation_of_mem hi, sub_sub_cancel, neg_neg]
-      · exact Or.inl (completedAnnihilate_basisState_of_not_mem hi)
+      · exact Or.inl (by simp [operator, hi])
 
 /-- Uniform completed CAR: the anticommutator of any two thermal ladder operators is their scalar
 coefficient times the identity. -/
