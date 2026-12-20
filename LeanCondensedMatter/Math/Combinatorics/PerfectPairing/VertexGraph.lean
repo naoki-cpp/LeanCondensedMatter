@@ -106,26 +106,6 @@ theorem PairingOn.vertexGraph_sumCongr {L K V W : Type*}
   ext x y
   cases x <;> cases y <;> simp [PairingOn.vertexGraph, Sum.exists]
 
-/-- Splitting the legs of a pairing induces a disjoint sum of vertex graphs when the
-incidence maps identify the two vertex sectors with disjoint summands. -/
-noncomputable def PairingOn.vertexGraphOfSplitIso
-    {L K J V W U : Type*}
-    (e : L ⊕ K ≃ J) (P : PairingOn L) (Q : PairingOn K)
-    (leftVertex : L → V) (rightVertex : K → W)
-    (vertexEquiv : V ⊕ W ≃ U) (vertexOfLeg : J → U)
-    (hleft : ∀ i, vertexOfLeg (e (Sum.inl i)) =
-      vertexEquiv (Sum.inl (leftVertex i)))
-    (hright : ∀ i, vertexOfLeg (e (Sum.inr i)) =
-      vertexEquiv (Sum.inr (rightVertex i))) :
-    (PairingOn.vertexGraph P leftVertex ⊕g PairingOn.vertexGraph Q rightVertex) ≃g
-      PairingOn.vertexGraph (PairingOn.ofSplit e P Q) vertexOfLeg where
-  toEquiv := vertexEquiv
-  map_rel_iff' := by
-    intro x y
-    rw [← PairingOn.vertexGraph_sumCongr]
-    exact ((P.sumCongr Q).vertexGraphTransportIso e (Sum.map leftVertex rightVertex)
-      vertexOfLeg vertexEquiv (Sum.forall.mpr ⟨hleft, hright⟩)).map_rel_iff (a := x) (b := y)
-
 /-- Independent fiber pairings have no adjacency between different vertex fibers. -/
 theorem PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
     {ι A U : Type*} {L V : ι → Type*}
