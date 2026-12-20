@@ -76,20 +76,7 @@ theorem exchangeCoupling_lie_localization_eq_zero
   · exact (FiniteComponents.compLeft_commute_internalOperatorLinear
       (SchwartzKinetic1D.multiplicationLinear f) _).symm
 
-/-- The signed perturbation of (S1) lifts by linearity of the existing
-algebraic second quantization, with no boundedness or dimension hypothesis
-on its one-particle domain. No separate Fock Hamiltonian wrapper is needed. -/
-theorem dGamma_exchangeHamiltonian_add_smul
-    (kinetic : SchwartzComponents1D.State (Fin 2) →ₗ[ℂ] SchwartzComponents1D.State (Fin 2))
-    (Jex : ℝ) (m₀ δm : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial)
-    (c : ℂ) :
-    dGamma (SchwartzComponents1D.State (Fin 2))
-        (kinetic - exchangeCoupling Jex (m₀ + c • δm)) =
-      dGamma (SchwartzComponents1D.State (Fin 2)) (kinetic - exchangeCoupling Jex m₀) -
-        c • dGamma (SchwartzComponents1D.State (Fin 2)) (exchangeCoupling Jex δm) := by
-  simp only [← dGammaLinear_apply, map_add, map_sub, map_smul, sub_add_eq_sub_sub]
-
-/-- Harmonics of the signed exchange drive on algebraic Fock space. Compare
+/-- Harmonics of the signed exchange drive, lifted by linearity to algebraic Fock space. Compare
 arXiv:2112.14685, Eq. (1) and the FM precession profile following Eq. (2):
 `φ = ω₀t`, with the cone factors absorbed into the three spatial profiles.
 Here we use continuum profiles rather than the paper's tight-binding sites.
@@ -109,12 +96,9 @@ theorem dGamma_exchangeHamiltonian_harmonics
           dGamma (SchwartzComponents1D.State (Fin 2)) (exchangeCoupling Jex (x - Complex.I • y)) -
         (Complex.exp (-(φ : ℂ) * Complex.I) / 2) •
           dGamma (SchwartzComponents1D.State (Fin 2)) (exchangeCoupling Jex (x + Complex.I • y)) := by
-  have h : m₀ + (Real.cos φ : ℂ) • x + (Real.sin φ : ℂ) • y =
-      m₀ + (Complex.exp (φ * Complex.I) / 2) • (x - Complex.I • y) +
-        (Complex.exp (-(φ : ℂ) * Complex.I) / 2) • (x + Complex.I • y) := by
-    rw [Complex.ofReal_cos, Complex.ofReal_sin, Complex.cos, Complex.sin]
-    module
-  rw [h, dGamma_exchangeHamiltonian_add_smul, dGamma_exchangeHamiltonian_add_smul]
+  simp only [← dGammaLinear_apply, map_add, map_sub, map_smul,
+    Complex.ofReal_cos, Complex.ofReal_sin, Complex.cos, Complex.sin]
+  module
 
 /-- The transport part on exact differentials lifts the conventional
 `{v, S}/2` to algebraic Fock space. It neither identifies that term with
