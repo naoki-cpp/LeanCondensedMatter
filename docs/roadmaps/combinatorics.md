@@ -133,7 +133,7 @@ require separate arguments.
 
 In `Math/Combinatorics/`, `FiniteSetDecomposition` handles fibers and complements,
 `FintypeProduct` counting and cancellation, and `Order/` increasing enumerations.
-`Shuffle/` owns shuffle signs and partition order, `Permutation/SigmaPermutationSign`
+`Shuffle/` owns shuffle signs and partition order, `Order/PermutationSign`
 fiberwise signs and `FiniteSumModEq` the modular sums for pairing crossings.
 `SetPartition/GraphComponents` builds component partitions from Mathlib's
 `SimpleGraph.reachableSetoid` and `Finpartition.ofSetoid`.
