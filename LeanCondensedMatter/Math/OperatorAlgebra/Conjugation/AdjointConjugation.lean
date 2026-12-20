@@ -11,10 +11,17 @@ public section
 set_option linter.style.header false
 
 /-!
-# Adjoint conjugation of bounded operators
+# Continuous commutators and adjoint conjugation
 
-Conjugation `T ↦ U T U†`, its differentiation and rank-one identities.
+The continuous commutator and adjoint conjugation `T ↦ U T U†` with its calculus.
 -/
+
+/-- The commutator `a * b - b * a` as a continuous bilinear map. The normed
+algebra need not have a unit, an adjoint, or be complete. -/
+@[expose] noncomputable def ContinuousLinearMap.commutator (𝕜 A : Type*) [NontriviallyNormedField 𝕜]
+    [NonUnitalSeminormedRing A] [NormedSpace 𝕜 A] [IsScalarTower 𝕜 A A] [SMulCommClass 𝕜 A A] :
+    A →L[𝕜] A →L[𝕜] A :=
+  ContinuousLinearMap.mul 𝕜 A - (ContinuousLinearMap.mul 𝕜 A).flip
 
 noncomputable section
 
