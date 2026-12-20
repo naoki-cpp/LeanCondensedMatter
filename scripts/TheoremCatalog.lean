@@ -627,7 +627,7 @@ private def catalogReport
     for entry in retainedReviewQueue do
       output := output ++ s!"- `{entry.name}` — module `{entry.moduleName}`; compiled consumers: {entry.compiledConsumerCount}; terminal: {entry.terminal}; direct wrapper: {entry.directWrapperOf.isSome}; cross-module wrapper: {entry.crossModuleDirectWrapper}; simp: {entry.simpLemma}\n"
   output := output ++ "\n## Project axiom provenance\n\n"
-  output := output ++ "Each row lists the source-declared LeanCondensedMatter axioms transitively used by a theorem. Standard logical axioms remain available in the JSON entry but are omitted here.\n\n"
+  output := output ++ "Each row lists the LeanCondensedMatter-owned axioms transitively used by a theorem. Standard logical axioms remain available in the JSON entry but are omitted here.\n\n"
   for entry in projectAxiomEntries do
     output := output ++ s!"- `{entry.name}` — "
     output := entry.axiomProvenance.projectAxioms.foldl (init := output) fun output axiomName =>

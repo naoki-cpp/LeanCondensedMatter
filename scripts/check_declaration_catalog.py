@@ -70,14 +70,15 @@ def validate_provenance(declarations, theorems):
 
 
 def validate_physical_provenance(theorems):
-    name = "QuantumTheory.Transport.averagedTwoGreenTrace_fourthOrder_of_site_wick"
-    row = next(row for row in theorems if row["name"] == name)
-    fourth = ["hfour", "The supplied finite ensemble has the Isserlis fourth moment. "
-              "This is assumed independently of the supplied pair covariance."]
-    labeled = [[item["name"], item["physicalAnnotation"]] for item in row["hypotheses"]
+    by_name = {row["name"]: row for row in theorems}
+    name = "QuantumTheory.gibbsState_minimizes_helmholtzFreeEnergy"
+    row = by_name[name]
+    labeled = [item["name"] for item in row["hypotheses"]
                if item["physicalAnnotation"] is not None]
-    assert labeled == [fourth], (name, labeled)
-    assert "hfour" not in row["axioms"], name
+    assert labeled == ["hβ"], (name, labeled)
+    assert "hβ" not in row["axioms"], name
+    identity = by_name["QuantumTheory.gibbsState_helmholtzFreeEnergy_eq"]
+    assert not any(item["physicalAnnotation"] for item in identity["hypotheses"]), identity["name"]
 
 
 def disposition_resolver(declarations):

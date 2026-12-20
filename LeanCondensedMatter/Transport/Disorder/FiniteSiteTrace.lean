@@ -218,10 +218,7 @@ theorem two_two_noncrossing_site_pairings_eq_born_and_ladder
 nonzero regulator, resolved into the two noncrossing contractions and the opposite-site
 contraction. The fourth Wick moment is a separate assumption, not a consequence of the
 two-point covariance. All five placements contribute, including the all-on-one-branch words;
-this does not identify the entire coefficient with the leading continuum crossed conductivity.
-
-Physical hypothesis `hfour`: The supplied finite ensemble has the Isserlis fourth moment. This is assumed independently of the supplied pair covariance.
--/
+this does not identify the entire coefficient with the leading continuum crossed conductivity. -/
 theorem averagedTwoGreenTrace_fourthOrder_of_site_wick
     (ens : FiniteDisorderEnsemble (H := H) (Ω := Ω))
     (P : S → H →L[ℂ] H) (u : Ω → S → ℝ) (variance : ℝ)
