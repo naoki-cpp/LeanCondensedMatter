@@ -25,6 +25,12 @@ right-hand side is
 
 `(1 / (2m)) π_A² ψ + q φ ψ`.
 
+For a time-dependent gauge function `χ`, the spatial change `A ↦ A + ∂ₓχ` and
+phase `exp(i q χ / ℏ)` are not sufficient by themselves: the scalar potential also
+changes as `φ ↦ φ - ∂ₜχ`. The full pointwise equation residual then transforms
+by the same phase. See Tong, [*Applications of Quantum Mechanics*, §1.1.2,
+Eqs. (1.6)–(1.8)](https://www.damtp.cam.ac.uk/user/tong/aqm/aqm.pdf#page=14).
+
 All derivatives are supplied explicitly as pointwise values. No `L²` operator, domain,
 self-adjointness, current, or continuity statement is introduced here.
 -/
@@ -156,6 +162,50 @@ theorem kineticMomentumValue1D_gauge_transform
   simp only [kineticMomentumValue1D_eq_neg_I_hbar_mul_covariantDerivative q ℏ _ _ _ hℏ,
     gaugeCovariantDerivativeValue1D_gauge_transform q ℏ vectorPotential gaugeDerivative phase ψ ψx hℏ]
   exact mul_left_comm _ _ _
+
+/-- The second kinetic-momentum action is gauge covariant. The second derivative of the
+transformed wavefunction includes both the derivative and the square of the phase gradient. -/
+theorem kineticMomentumSquaredValue1D_gauge_transform
+    (q ℏ A Ax χx χxx : ℝ) (phase ψ ψx ψxx : ℂ) (hℏ : ℏ ≠ 0) :
+    let kx := Complex.I * (gaugeConnectionCoefficientValue1D q ℏ χx : ℂ)
+    let kxx := Complex.I * (gaugeConnectionCoefficientValue1D q ℏ χxx : ℂ)
+    kineticMomentumSquaredValue1D q ℏ (A + χx) (Ax + χxx) (phase * ψ)
+        (phase * (ψx + kx * ψ))
+        (phase * (ψxx + 2 * kx * ψx + (kxx + kx ^ 2) * ψ)) =
+      phase * kineticMomentumSquaredValue1D q ℏ A Ax ψ ψx ψxx := by
+  dsimp only
+  simp only [kineticMomentumSquaredValue1D_eq_expanded, gaugeConnectionCoefficientValue1D]
+  have hℏC : (ℏ : ℂ) ≠ 0 := by exact_mod_cast hℏ
+  push_cast
+  linear_combination (norm := skip)
+    (phase * ψ * (q : ℂ) ^ 2 * (2 * (A : ℂ) * (χx : ℂ) + (χx : ℂ) ^ 2)) * Complex.I_sq
+  field_simp [hℏC]
+  ring
+
+/-- Local covariance of the time-dependent Schrödinger equation, expressed as an identity
+of residuals `iℏ ψₜ - Hψ`. The temporal phase derivative forces the scalar shift
+`φ ↦ φ - χₜ` in addition to the spatial shift. The inputs are pointwise derivative values,
+not a claim about domains or propagators. -/
+theorem minimallyCoupledSchrodingerResidualValue1D_gauge_transform
+    (q ℏ m A Ax φ χt χx χxx : ℝ) (phase ψ ψt ψx ψxx : ℂ) (hℏ : ℏ ≠ 0) :
+    let kt := Complex.I * (gaugeConnectionCoefficientValue1D q ℏ χt : ℂ)
+    let kx := Complex.I * (gaugeConnectionCoefficientValue1D q ℏ χx : ℂ)
+    let kxx := Complex.I * (gaugeConnectionCoefficientValue1D q ℏ χxx : ℂ)
+    Complex.I * (ℏ : ℂ) * (phase * (ψt + kt * ψ)) -
+        minimallyCoupledSchrodingerRhsValue1D q ℏ m (A + χx) (Ax + χxx) (φ - χt)
+          (phase * ψ) (phase * (ψx + kx * ψ))
+          (phase * (ψxx + 2 * kx * ψx + (kxx + kx ^ 2) * ψ)) =
+      phase * (Complex.I * (ℏ : ℂ) * ψt -
+        minimallyCoupledSchrodingerRhsValue1D q ℏ m A Ax φ ψ ψx ψxx) := by
+  dsimp only
+  unfold minimallyCoupledSchrodingerRhsValue1D
+  rw [kineticMomentumSquaredValue1D_gauge_transform q ℏ A Ax χx χxx phase ψ ψx ψxx hℏ]
+  have hℏC : (ℏ : ℂ) ≠ 0 := by exact_mod_cast hℏ
+  unfold gaugeConnectionCoefficientValue1D
+  push_cast
+  linear_combination (norm := skip) (phase * ψ * (q : ℂ) * (χt : ℂ)) * Complex.I_sq
+  field_simp [hℏC]
+  ring
 
 end
 end Continuum
