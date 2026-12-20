@@ -139,6 +139,10 @@
   "docs/roadmaps/operator-algebra.md#heat-operators-and-gibbs-states": [
     "LinearPMap.heatOperator",
     "LinearPMap",
+    "LinearPMap.heatOperator_eq_cfc_lowerResolvent",
+    "LinearPMap.heatOperator_eq_of_formLowerBound",
+    "LinearPMap.heatOperator_eq_cfc_of_boundedRealization",
+    "QuantumTheory.gibbsOp",
     "ContinuousLinearMap.EigenvectorIndex",
     "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
     "DensityOperator.normalizePositive",

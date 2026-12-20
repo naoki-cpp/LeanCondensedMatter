@@ -170,9 +170,9 @@ this construction only needs the bounded one and does not invoke Stone
 evolution, a spectral measure for `H`, or an unbounded exponential series.
 `LinearPMap.heatOperator_eq_cfc_lowerResolvent` allows any anchor strictly
 below a certified lower bound. For `b ≤ a` the first resolvent identity sends
-`r ↦ r / (1 + (a − b)r)` (Teschl, §2.4, Eq. (2.81)); this preserves
-`a + 1/r` in the energy coordinate and sends zero to zero. In particular
-`heatOperator_eq_of_formLowerBound` shows that the chosen lower bound does not
+`r ↦ r / (1 + (a − b)r)` (Teschl, §2.4, Eq. (2.81)); the mapped coordinate
+`r'` satisfies `b + 1/r' = a + 1/r` for `r > 0` and sends zero to zero.
+In particular, `LinearPMap.heatOperator_eq_of_formLowerBound` shows that the chosen lower bound does not
 change the heat operator.
 
 When a bounded operator `B` agrees with `H` on its domain,

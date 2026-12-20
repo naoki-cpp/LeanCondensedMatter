@@ -306,8 +306,12 @@
           "scope": "Positive bounded heat with positive-time composition for lower-bounded self-adjoint operators; with compact resolvent, trace class for all β > 0 iff eigenvalue counts grow subexponentially"
         },
         {
+          "status": "proved",
+          "scope": "Heat is independent of the lower resolvent anchor and agrees with the bounded Gibbs exponential"
+        },
+        {
           "status": "idea",
-          "scope": "Prove shift independence, agreement with the bounded exponential and finite-energy Gibbs minimization"
+          "scope": "Strong continuity at time zero and finite-energy Gibbs minimization"
         }
       ],
       "details": {
