@@ -169,7 +169,6 @@ theorem coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries
   let C (d : D) := d.1.vertexGraph.PairwiseReachable Sum.inl
   let w (d : D) := d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ')
   simp only [unamputatedOneParticleIrreducibleTwoPointDysonSeries, PowerSeries.coeff_mk,
-    one_ne_zero, true_and,
     connectedTwoPointDysonCoefficient, twoPointChemicalPotentialFactor, Complex.ofReal_zero,
     zero_mul, Complex.exp_zero, one_mul, sub_zero, connectedSourceDysonCoefficient]
   calc
@@ -178,6 +177,8 @@ theorem coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries
       intro d _
       rw [bridgeFreeOn_internal_iff_preconnected_of_subsingleton,
         ← VertexDiagram.EvenBlocks.vertexGraph_eq_ordered d.1]
+      have horder : (1 : ℕ) ≠ 0 := by decide
+      simp only [horder, true_and]
       change (if d.1.vertexGraph.Preconnected then w d else 0) = _
       have hpre : d.1.vertexGraph.Preconnected ↔ V d ∧ C d :=
         d.1.vertexGraph.preconnected_iff_surjective_and_pairwiseReachable Sum.inl
