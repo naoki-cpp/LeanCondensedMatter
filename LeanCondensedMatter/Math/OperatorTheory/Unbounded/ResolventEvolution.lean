@@ -63,42 +63,6 @@ theorem resolventApproximationEvolution_apply_hasDerivAt
         ((-I : ℂ) • boundedSelfAdjointApproximation A hA r hr)) x) t := by
   exact boundedEvolution_apply_hasDerivAt _ t x
 
-/-- Difference estimate for the bounded resolvent-approximation evolutions. -/
-private theorem norm_resolventApproximationEvolution_sub_le
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A)
-    (r s : ℝ) (hr : 0 < r) (hs : 0 < s) (t : ℝ) (x : H) :
-    ‖resolventApproximationEvolution A hA r hr t x -
-        resolventApproximationEvolution A hA s hs t x‖ ≤
-      ‖(boundedSelfAdjointApproximation A hA r hr -
-          boundedSelfAdjointApproximation A hA s hs) x‖ * |t| := by
-  let Ar : H →L[ℂ] H := boundedSelfAdjointApproximation A hA r hr
-  let As : H →L[ℂ] H := boundedSelfAdjointApproximation A hA s hs
-  let D : H →L[ℂ] H := Ar - As
-  have hAr : IsSelfAdjoint Ar := by
-    exact boundedSelfAdjointApproximation_isSelfAdjoint A hA r hr
-  have hAs : IsSelfAdjoint As := by
-    exact boundedSelfAdjointApproximation_isSelfAdjoint A hA s hs
-  have hArAs : Commute Ar As := by
-    exact boundedSelfAdjointApproximation_commute A hA r s hr hs
-  have hAsD : Commute As D := by
-    exact hArAs.symm.sub_right (Commute.refl As)
-  have hD : IsSelfAdjoint D := hAr.sub hAs
-  have hadd : As + D = Ar := by
-    simp [D]
-  have hfactor :
-      boundedEvolution Ar t =
-        boundedEvolution As t * boundedEvolution D t := by
-    rw [← hadd]
-    exact boundedEvolution_add_generator_of_commute As D hAsD t
-  change ‖boundedEvolution Ar t x - boundedEvolution As t x‖ ≤ ‖D x‖ * |t|
-  rw [hfactor]
-  change
-    ‖boundedEvolution As t (boundedEvolution D t x) -
-        boundedEvolution As t x‖ ≤ ‖D x‖ * |t|
-  rw [← (boundedEvolution As t).map_sub]
-  rw [boundedEvolution_apply_norm As hAs t]
-  exact norm_boundedEvolution_apply_sub_le D hD t x
-
 /-- A total real-indexed version of the bounded resolvent approximation. -/
 private def boundedSelfAdjointApproximationAtScale
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r : ℝ) : H →L[ℂ] H :=
@@ -137,11 +101,13 @@ private theorem resolventApproximationEvolutionAtScale_apply_domain_cauchySeq
         (boundedSelfAdjointApproximationAtScale A hA p.2 (x : H)) * |t|) atTop (𝓝 0) := by
     simpa only [zero_mul] using hgen.mul_const |t|
   refine squeeze_zero (fun _ => dist_nonneg) (fun p => ?_) hbound
-  simpa only [dist_eq_norm, resolventApproximationEvolutionAtScale,
-    boundedSelfAdjointApproximationAtScale, resolventApproximationEvolution, _root_.sub_apply] using
-    norm_resolventApproximationEvolution_sub_le A hA (max 1 p.1) (max 1 p.2)
-      (zero_lt_one.trans_le (le_max_left 1 p.1))
-      (zero_lt_one.trans_le (le_max_left 1 p.2)) t (x : H)
+  simpa only [dist_eq_norm, resolventApproximationEvolutionAtScale, _root_.sub_apply] using
+    norm_boundedEvolution_sub_le_of_commute
+      (boundedSelfAdjointApproximationAtScale A hA p.1)
+      (boundedSelfAdjointApproximationAtScale A hA p.2)
+      (boundedSelfAdjointApproximation_isSelfAdjoint A hA _ _)
+      (boundedSelfAdjointApproximation_isSelfAdjoint A hA _ _)
+      (boundedSelfAdjointApproximation_commute A hA _ _ _ _) t (x : H)
 
 /-- A family of isometries that is pointwise Cauchy on a dense set is pointwise Cauchy
 everywhere. -/
@@ -423,9 +389,11 @@ private theorem norm_stoneEvolution_sub_resolventApproximationEvolution_le
       (resolventApproximationEvolution A hA r hr t (x : H))).norm
     (((tendsto_boundedSelfAdjointApproximationAtScale_apply A hA x).const_sub
       (boundedSelfAdjointApproximation A hA r hr (x : H))).norm.mul_const |t|) fun s =>
-    norm_resolventApproximationEvolution_sub_le
-      A hA r (max 1 s) hr (zero_lt_one.trans_le (le_max_left 1 s)) t
-        (x : H)
+    norm_boundedEvolution_sub_le_of_commute (boundedSelfAdjointApproximation A hA r hr)
+      (boundedSelfAdjointApproximationAtScale A hA s)
+      (boundedSelfAdjointApproximation_isSelfAdjoint A hA _ _)
+      (boundedSelfAdjointApproximation_isSelfAdjoint A hA _ _)
+      (boundedSelfAdjointApproximation_commute A hA _ _ _ _) t (x : H)
 
 /-- At zero time, the strong Stone evolution has infinitesimal generator `-i A` on `A.domain`. -/
 theorem stoneEvolution_apply_hasDerivAt_zero
