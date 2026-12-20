@@ -124,4 +124,18 @@ theorem summable_norm_weighted_inner_mul_inner {κ : Type*}
         sq_nonneg ‖inner 𝕜 (b ij.2) (x ij.1)‖,
         sq_nonneg ‖inner 𝕜 (b ij.2) (y ij.1)‖]) (hn ij.1)
 
+/-- The image of a Hilbert basis under an antiunitary is a Hilbert basis.
+Conjugating the coordinates in `ℓ²` makes the transported coordinate map linear. -/
+theorem exists_mapAntiunitary {𝕜 ι H K : Type*} [RCLike 𝕜]
+    [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+    [NormedAddCommGroup K] [InnerProductSpace 𝕜 K]
+    (b : HilbertBasis ι 𝕜 H) (e : H ≃ₗᵢ⋆[𝕜] K) :
+    ∃ b' : HilbertBasis ι 𝕜 K, ∀ i, b' i = e (b i) := by
+  classical
+  refine ⟨.ofRepr ((e.symm.trans b.repr).trans (starₗᵢ 𝕜)), fun i => ?_⟩
+  rw [← HilbertBasis.repr_symm_single, ← b.repr_symm_single]
+  change e (b.repr.symm (star (lp.single 2 i (1 : 𝕜)))) = e (b.repr.symm (lp.single 2 i 1))
+  congr 2
+  exact lp.ext (funext fun j => by by_cases h : j = i <;> simp [lp.star_apply, lp.single_apply, h])
+
 end HilbertBasis
