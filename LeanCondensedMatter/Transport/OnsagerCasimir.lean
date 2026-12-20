@@ -106,6 +106,27 @@ noncomputable def conductivityFamily
               (data.observable m i).1 (data.observable m j).1 t 0)
             omega eta duration + (data.density m).expectation (contact m i j).1) }
 
+/-- On a nonnegative observation window each stationary Onsager component is
+exactly the normalized causal `ResponseChannel` evaluation with the same
+current in both slots and the same contact. This identifies representations,
+not a mixed-current force response or a DC limit. -/
+theorem conductivityFamily_component_eq_finiteTimeAdiabaticResponse
+    (volume : PositiveVolume) (ω η T : ℝ) (hT : 0 ≤ T) (m : M) (i j : d) :
+    (data.conductivityFamily contact volume ω η T m).component i j =
+      finiteVolumeConductivityFromVectorPotential volume ω η
+        ((⟨(data.observable m i).1, (data.observable m j).1, (contact m i j).1⟩ :
+          ResponseChannel H).finiteTimeAdiabaticResponse
+          (freePropagatorGroup (data.system m)) (data.system m).hbar
+          (data.density m).toNormalizedFunctional ω η T) := by
+  let channel : ResponseChannel H :=
+    ⟨(data.observable m i).1, (data.observable m j).1, (contact m i j).1⟩
+  have h := channel.finiteTimeAdiabaticResponse_eq_stationaryLag
+    (freePropagatorGroup (data.system m)) (data.system m).hbar
+    (data.density m).toNormalizedFunctional
+    (isStationary_toNormalizedFunctional_of_commute_hamiltonian
+      (data.system m) (data.density m) (data.density_stationary m)) ω η hT
+  exact congrArg (finiteVolumeConductivityFromVectorPotential volume ω η) h.symm
+
 /-- At a nonzero field normalization, signed Onsager–Casimir exchange holds
 exactly when the contact expectations transform with the same parity product.
 The instantaneous term is a mean, not the operator itself
