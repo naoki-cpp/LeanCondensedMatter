@@ -1,14 +1,16 @@
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
-import LeanCondensedMatter.Math.Combinatorics.SetPartition.Mobius
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening
+import LeanCondensedMatter.Math.Combinatorics.IncidenceAlgebra.Mobius
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Stirling
 import LeanCondensedMatter.Math.Combinatorics.StirlingPolynomial
 
 set_option linter.style.header false
 
 /-!
-# Explicit Möbius formula for finite set partitions
+# Möbius coefficients on the partition lattice
 
-On a nonempty support of size `n`, the bottom-to-top Möbius coefficient is
+The generic interval factors over the blocks of its coarser partition over any commutative
+ring. On a nonempty support of size `n`, the integer bottom-to-top coefficient is
 `(-1)^(n - 1) * (n - 1)!` (Rota, *On the Foundations of Combinatorial Theory I*,
 Example 1, Proposition 3, pp. 359–360). Grouping coarsenings by block count and taking the linear
 coefficient of the Stirling polynomial identity gives the defining Möbius inversion relation directly.
@@ -21,6 +23,39 @@ open IncidenceAlgebra
 variable {α : Type*} [DecidableEq α]
 
 namespace Finpartition
+
+variable {a : Finset α}
+
+/-- The partition-lattice Möbius function factors over the blocks of the coarser partition. -/
+theorem mu_eq_prod_restrict {R : Type*} [CommRing R]
+    {π σ : Finpartition a} (h : π ≤ σ) :
+    mu R π σ = ∏ B : σ.parts, mu R (π.restrict (σ.le B.2))
+      (⊤ : Finpartition (B : Finset α)) := by
+  classical
+  let x : {τ : Finpartition a // τ ≤ σ} := ⟨π, h⟩
+  let y : {τ : Finpartition a // τ ≤ σ} := ⟨σ, le_rfl⟩
+  rw [← mu_subtype_le_apply (R := R) x y,
+    ← mu_orderIso_apply (R := R) (refinementsOrderIsoFiberPartitions σ) x y,
+    mu_pi_apply]
+  refine Finset.prod_congr rfl fun B _ => ?_
+  change mu R (π.restrict (σ.le B.2)) (σ.restrict (σ.le B.2)) =
+    mu R (π.restrict (σ.le B.2)) ⊤
+  rw [restrict_self_part_eq_top σ B.2]
+
+/-- The Möbius function from a partition to the top depends only on its block set. -/
+theorem mu_to_top_eq_mu_bot_top_parts {R : Type*} [CommRing R] (π : Finpartition a) :
+    mu R π ⊤ = mu R (⊥ : Finpartition π.parts) ⊤ := by
+  classical
+  let e := coarseningsOrderIsoBlockPartitions π
+  let eIci : Set.Ici π ≃o Finpartition π.parts := e
+  let x : {σ : Finpartition a // π ≤ σ} := ⟨π, le_rfl⟩
+  let y : {σ : Finpartition a // π ≤ σ} := ⟨⊤, le_top⟩
+  have hex : e x = (⊥ : Finpartition π.parts) := eIci.map_bot
+  have hey : e y = (⊤ : Finpartition π.parts) := eIci.map_top
+  have hiso := IncidenceAlgebra.mu_orderIso_apply (R := R) e x y
+  have hambient := IncidenceAlgebra.mu_subtype_ge_apply (R := R) x y
+  rw [hex, hey] at hiso
+  exact (hiso.trans hambient).symm
 
 /-- For a nonempty finite set, the Möbius coefficient from the discrete partition to the
 indiscrete partition is `(-1)^(n - 1) (n - 1)!`. -/
