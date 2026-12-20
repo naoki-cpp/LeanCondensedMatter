@@ -130,19 +130,6 @@ theorem continuousLinearMap_ext_algebraicCore
     A = B := by
   exact continuousLinearMap_ext_completedBasis fun c => by simpa using h (basisState c)
 
-/-- Intertwining of bounded completed products with algebraic products on the dense
-Fock core. The configuration set is arbitrary; no thermal or particle-statistics data is required. -/
-theorem completedProduct_comp_algebraicToCompleted_of_core
-    (A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (T U : CompletedFock Config →L[ℂ] CompletedFock Config)
-    (hT : T.toLinearMap.comp algebraicToCompleted = algebraicToCompleted.comp A)
-    (hU : U.toLinearMap.comp algebraicToCompleted = algebraicToCompleted.comp B) :
-    (T * U).toLinearMap.comp algebraicToCompleted =
-      algebraicToCompleted.comp (A * B) := by
-  change T.toLinearMap.comp (U.toLinearMap.comp algebraicToCompleted) = _
-  rw [hU, ← LinearMap.comp_assoc, hT]
-  rfl
-
 end
 end Common
 end SecondQuantization

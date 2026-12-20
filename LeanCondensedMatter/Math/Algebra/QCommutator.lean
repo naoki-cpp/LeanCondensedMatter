@@ -51,6 +51,17 @@ theorem qCommutator_apply {V : Type*} [AddCommGroup V] [Module R V]
     qCommutator ζ A B v = A (B v) - ζ • B (A v) := by
   simp [qCommutator_eq, Module.End.mul_eq_comp]
 
+/-- A linear intertwiner for both operators also intertwines their q-commutator.
+Neither invertibility of the intertwiner nor a condition on the exchange scalar is needed. -/
+theorem qCommutator_apply_intertwiner {V W : Type*} [AddCommGroup V] [Module R V]
+    [AddCommGroup W] [Module R W] (ζ : R) (f : V →ₗ[R] W)
+    {A B : Module.End R V} {T U : Module.End R W}
+    (hT : T.comp f = f.comp A) (hU : U.comp f = f.comp B) (x : V) :
+    qCommutator ζ T U (f x) = f (qCommutator ζ A B x) := by
+  have hA (y : V) : T (f y) = f (A y) := LinearMap.congr_fun hT y
+  have hB (y : V) : U (f y) = f (B y) := LinearMap.congr_fun hU y
+  simp only [qCommutator_apply, hA, hB, map_sub, map_smul]
+
 end ScalarExchange
 
 /-! ## Finite-product peeling -/
