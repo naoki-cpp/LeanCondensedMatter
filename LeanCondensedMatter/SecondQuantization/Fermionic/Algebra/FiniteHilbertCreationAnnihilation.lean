@@ -40,46 +40,6 @@ noncomputable def finiteHilbertAnnihilate (i : Mode) :
       Common.FiniteHilbertFock (Occupation Mode) :=
   Common.finiteHilbertOperatorAlgEquiv (annihilate i)
 
-/-- Bounded creation still obeys Pauli exclusion on the canonical finite-Hilbert occupation basis. -/
-@[simp]
-theorem finiteHilbertCreate_basisState_of_mem {i : Mode} {n : Occupation Mode}
-    (h : i ∈ n) :
-    finiteHilbertCreate i (Common.finiteHilbertBasisState n) = 0 := by
-  rw [finiteHilbertCreate, Common.finiteHilbertOperator_basisState]
-  change Common.finiteHilbertFockEquiv (create i (basisState n)) = 0
-  rw [create_basisState_of_mem h, map_zero]
-
-/-- Bounded creation has the same signed basis action as the algebraic occupation operator. -/
-theorem finiteHilbertCreate_basisState_of_not_mem {i : Mode} {n : Occupation Mode}
-    (h : i ∉ n) :
-    finiteHilbertCreate i (Common.finiteHilbertBasisState n) =
-      (fermionSign i n : ℂ) •
-        Common.finiteHilbertBasisState (insertOccupation i n) := by
-  rw [finiteHilbertCreate, Common.finiteHilbertOperator_basisState]
-  change Common.finiteHilbertFockEquiv (create i (basisState n)) = _
-  rw [create_basisState_of_not_mem h, map_smul]
-  simp only [basisState, Common.finiteHilbertFockEquiv_basisState]
-
-/-- Bounded annihilation vanishes on an unoccupied mode of a finite-Hilbert basis state. -/
-@[simp]
-theorem finiteHilbertAnnihilate_basisState_of_not_mem {i : Mode} {n : Occupation Mode}
-    (h : i ∉ n) :
-    finiteHilbertAnnihilate i (Common.finiteHilbertBasisState n) = 0 := by
-  rw [finiteHilbertAnnihilate, Common.finiteHilbertOperator_basisState]
-  change Common.finiteHilbertFockEquiv (annihilate i (basisState n)) = 0
-  rw [annihilate_basisState_of_not_mem h, map_zero]
-
-/-- Bounded annihilation has the same signed basis action as the algebraic occupation operator. -/
-theorem finiteHilbertAnnihilate_basisState_of_mem {i : Mode} {n : Occupation Mode}
-    (h : i ∈ n) :
-    finiteHilbertAnnihilate i (Common.finiteHilbertBasisState n) =
-      (fermionSign i n : ℂ) •
-        Common.finiteHilbertBasisState (removeOccupation i n) := by
-  rw [finiteHilbertAnnihilate, Common.finiteHilbertOperator_basisState]
-  change Common.finiteHilbertFockEquiv (annihilate i (basisState n)) = _
-  rw [annihilate_basisState_of_mem h, map_smul]
-  simp only [basisState, Common.finiteHilbertFockEquiv_basisState]
-
 /-- Bounded creation and annihilation are mutual Hilbert-space adjoints. -/
 @[simp]
 theorem star_finiteHilbertCreate (i : Mode) :
@@ -92,10 +52,7 @@ theorem star_finiteHilbertCreate (i : Mode) :
 @[simp]
 theorem star_finiteHilbertAnnihilate (i : Mode) :
     star (finiteHilbertAnnihilate i) = finiteHilbertCreate i := by
-  have h' :
-      finiteHilbertCreate i = star (finiteHilbertAnnihilate i) := by
-    simpa only [star_star] using congrArg star (star_finiteHilbertCreate i)
-  exact h'.symm
+  rw [← star_finiteHilbertCreate, star_star]
 
 end Finite
 
