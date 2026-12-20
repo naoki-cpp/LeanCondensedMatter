@@ -742,9 +742,9 @@ The sources below identify mathematical results, physical modeling choices and n
     Two momentum-derivative signs cancel, and antiunitary conjugation changes the sign of the purely imaginary trace.
   - **Scope:** The code compares a smooth periodic projector with its antiunitary partner; it does not require equality of the two families or that the square of the antiunitary is the identity. It proves neither a global frame nor Chern quantization.
 
-- **Zhang and Liu.** [Fermi's golden rule: its derivation and breakdown by an ideal model](https://arxiv.org/abs/1604.06916).
-  - **Basis and significance:** First-order perturbation theory gives an oscillatory time integral and a probability quadratic in the amplitude. A golden-rule rate requires a suitable long-time spectral limit.
-  - **Scope and assumptions:** A finite discrete spectrum can exhibit oscillation or resonant t² growth instead of a constant rate.
+- **J. M. Zhang and Y. Liu.** [Fermi's golden rule: its derivation and breakdown by an ideal model](https://doi.org/10.1088/0143-0807/37/6/065406), *Eur. J. Phys.* **37**, 065406 (2016).
+  - **Basis and significance:** [Eqs. (8)–(13)](https://arxiv.org/pdf/1604.06916v2#page=4) use the coupling-weighted density `ρ_DOS(E)|g(E)|²` and separate the sampling condition from the narrowing energy window. [Eq. (22)](https://arxiv.org/pdf/1604.06916v2#page=6) gives the sinc-square normalization at zero Fourier frequency.
+  - **Scope and assumptions:** [Eqs. (23)–(26)](https://arxiv.org/pdf/1604.06916v2#page=7) concern first-order probabilities for the ideal equal-spacing model, not uniform weak-coupling control of exact bounded Dyson dynamics. See the [finite-time and continuum boundary](roadmaps/scattering-theory.md#regulated-and-on-shell-rates).
 
 ### Disorder, kinetic theory and model benchmarks
 

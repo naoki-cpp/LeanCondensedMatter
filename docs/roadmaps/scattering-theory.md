@@ -40,12 +40,28 @@ of replacing the history by clean backward evolution. With `M = λ M₀` and
 
 ## Regulated and on-shell rates
 
-- **Finite time.** For `φ(x) = sinc²(x/2)/(2π)`,
+- **Finite time and continuum sampling.** For `φ(x) = sinc²(x/2)/(2π)`,
   [`tendsto_scaled_spectralProfile_of_mass`](../../LeanCondensedMatter/Math/Analysis/Fourier/OscillatoryIntegral.lean)
-  gives `∫ a φ(a x) ρ(x) dx → ρ(0)` as `a → ∞` for integrable `ρ` continuous at zero,
-  **assuming** `∫ φ = 1`. Prove this normalization and apply it to the energy kernel
-  `(2π/ℏ) a φ(a ΔE)` of `|a₁|²/t` with `a = t/ℏ > 0`. Exchanging `t → ∞` and `λ → 0`
-  remains unjustified.
+  gives `∫ a φ(a x) w(x) dx → w(0)` as `a → ∞` for integrable `w` continuous at zero,
+  **assuming** `∫ φ = 1`. In the single-channel continuum comparison the weight is
+  `w(x) = ρ_DOS(Eᵢ+x)|g(Eᵢ+x)|²`, not the bare density of states. The kernel acting on
+  this weight is `(2π/ℏ) a φ(a x)`, with `a = t/ℏ > 0`; the resulting limit concerns the
+  coefficient of `λ²` in the probability divided by time, not a fixed-coupling limit.
+  [Zhang–Liu, Eqs. (8)–(13)](https://arxiv.org/pdf/1604.06916v2#page=4) separate
+  replacing the discrete sum by this integral from concentrating the continuum kernel.
+  Their Eq. (22) at Fourier frequency zero gives `∫ sinc²(u) du = π`, hence `∫ φ = 1`
+  after `x = 2u`; the normalization is still a hypothesis in Lean.
+- **Two checks on the order of limits.** For one nonresonant discrete level of gap
+  `ΔE ≠ 0`, the proved static kernel gives `|a₁|²/t ≤ 4 |V_fi|²/(t ΔE²)`.
+  For a resonant two-level system with `H₀ = 0` and `V = g σₓ` (`g ≠ 0` real),
+  the exact transition probability is `sin²(λgt/ℏ)`. At fixed `λ ≠ 0`,
+  `P/(λ²t) → 0` as `t → ∞`; taking `λ → 0` first at fixed `t > 0` instead gives
+  `g²t/ℏ²`, which diverges as `t → ∞`.
+  The equal-spacing example in [Eqs. (14) and (23)–(26)](https://arxiv.org/pdf/1604.06916v2#page=7)
+  has a first-order linear window before `2πℏ/Δ` and offset-dependent behavior later;
+  this is not a general sampling-error bound. Its literal constant coupling to all levels
+  sends the initial state to a non-square-summable sequence, so it is not an instance of
+  the repository’s bounded Dyson hypothesis.
 - **Exponential switching.** For `η, ℏ > 0`, insert `exp(−ηs)` in `Jₜ`.
   For fixed input the [switched integral](../../LeanCondensedMatter/Transport/Disorder/QuantumKinetics.lean)
   converges in operator norm as `t → ∞` at fixed `η`. In a finite energy basis the
