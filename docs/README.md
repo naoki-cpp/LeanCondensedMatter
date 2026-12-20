@@ -31,6 +31,7 @@ and physical justification, current design, and remaining work.
 Architecture notes describe subsystem ownership and dependencies. The
 [ADRs](adr/README.md) explain the decisions and trade-offs behind those boundaries.
 
+- [Mathematics layer and import audits](architecture/math.md).
 - [Combinatorics and order decomposition](architecture/combinatorics-order-decomposition.md).
 - [Quantum density theory](architecture/quantum-density-theory.md).
 - [Bounded linear response](architecture/linear-response.md).
