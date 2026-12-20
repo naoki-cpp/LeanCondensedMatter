@@ -42,19 +42,15 @@ export function* graphNeighborhood({ root, direction = "both", depth: depthLimit
     return truncated;
   }
 
-  function* collectNeighborhood() {
-    const levels = new Map([[root, 0]]);
-    let truncated = false;
-    if (direction === "dependencies" || direction === "both") {
-      truncated = (yield* addTraversal(levels, (entry) => entry.dependencies, -1)) || truncated;
-    }
-    if (direction === "consumers" || direction === "both") {
-      truncated = (yield* addTraversal(levels, (entry) => entry.dependents, 1)) || truncated;
-    }
-    return { levels, truncated };
+  const levels = new Map([[root, 0]]);
+  let truncated = false;
+  if (direction === "dependencies" || direction === "both") {
+    truncated = yield* addTraversal(levels, (entry) => entry.dependencies, -1);
   }
-
-  return yield* collectNeighborhood();
+  if (direction === "consumers" || direction === "both") {
+    truncated = (yield* addTraversal(levels, (entry) => entry.dependents, 1)) || truncated;
+  }
+  return { levels, truncated };
 }
 
 function collectNeighborhood(byName, options) {
@@ -85,6 +81,8 @@ export async function loadGraphNeighborhood(directory, getEntry, options) {
 export function buildGraphScene(byName, { root, direction = "both", depth: depthLimit = 2, accepts = () => true, maxNodes = 80, aspect = 1, neighborhood = null }) {
   const MIN_BRANCH_ARC = 52;
   const MIN_LEAF_ARC = 22;
+  const rootPadding = { limit: 0.045, fraction: 0.045 };
+  const branchPadding = { limit: 0.035, fraction: 0.06 };
   function chooseTreeParents(levels) {
     const parents = new Map();
     const ordered = [...levels.entries()]
@@ -168,7 +166,6 @@ export function buildGraphScene(byName, { root, direction = "both", depth: depth
     const maxDepth = Math.max(1, ...[...levels.values()].map((level) => Math.abs(level)));
     const baseRadiusStep = maxDepth <= 2 ? 180 : maxDepth === 3 ? 155 : 140;
     const branchFor = new Map([[root, "root"]]);
-    
     const weightMemo = new Map();
 
     const dependencyRoots = sideChildren(root, children, levels, -1);
@@ -196,45 +193,29 @@ export function buildGraphScene(byName, { root, direction = "both", depth: depth
       positions.set(name, { ...point, angle, radius, level });
       branchFor.set(name, branch);
 
-      const descendants = sideChildren(name, children, levels, sign);
-      if (descendants.length === 0) return;
-      const total = descendants.reduce(
-        (sum, child) => sum + subtreeWeight(child, children, levels, sign, weightMemo),
-        0,
-      );
-      let cursor = startAngle;
-      for (const child of descendants) {
-        const fraction = subtreeWeight(child, children, levels, sign, weightMemo) / total;
-        const span = (endAngle - startAngle) * fraction;
-        const pad = Math.min(0.035, Math.max(0, span * 0.06));
-        placeBranch(child, cursor + pad, cursor + span - pad, sign, branch);
-        cursor += span;
-      }
+      placeSiblings(sideChildren(name, children, levels, sign),
+        sign, startAngle, endAngle, branch, branchPadding);
     }
 
-    function placeSide(roots, sign, startAngle, endAngle) {
-      if (roots.length === 0) return;
-      const total = roots.reduce(
-        (sum, child) => sum + subtreeWeight(child, children, levels, sign, weightMemo),
-        0,
-      );
+    function placeSiblings(names, sign, startAngle, endAngle, branch, { limit, fraction: inset }) {
+      const weight = (name) => subtreeWeight(name, children, levels, sign, weightMemo);
+      const total = names.reduce((sum, name) => sum + weight(name), 0);
       let cursor = startAngle;
-      for (const root of roots) {
-        const fraction = subtreeWeight(root, children, levels, sign, weightMemo) / total;
-        const span = (endAngle - startAngle) * fraction;
-        const pad = Math.min(0.045, Math.max(0, span * 0.045));
-        placeBranch(root, cursor + pad, cursor + span - pad, sign, root);
+      for (const name of names) {
+        const span = (endAngle - startAngle) * (weight(name) / total);
+        const pad = Math.min(limit, Math.max(0, span * inset));
+        placeBranch(name, cursor + pad, cursor + span - pad, sign, branch ?? name);
         cursor += span;
       }
     }
 
     if (direction === "both") {
-      placeSide(consumerRoots, 1, -Math.PI / 2 + 0.08, Math.PI / 2 - 0.08);
-      placeSide(dependencyRoots, -1, Math.PI / 2 + 0.08, 3 * Math.PI / 2 - 0.08);
+      placeSiblings(consumerRoots, 1, -Math.PI / 2 + 0.08, Math.PI / 2 - 0.08, null, rootPadding);
+      placeSiblings(dependencyRoots, -1, Math.PI / 2 + 0.08, 3 * Math.PI / 2 - 0.08, null, rootPadding);
     } else if (direction === "dependencies") {
-      placeSide(dependencyRoots, -1, -Math.PI + 0.08, Math.PI - 0.08);
+      placeSiblings(dependencyRoots, -1, -Math.PI + 0.08, Math.PI - 0.08, null, rootPadding);
     } else {
-      placeSide(consumerRoots, 1, -Math.PI + 0.08, Math.PI - 0.08);
+      placeSiblings(consumerRoots, 1, -Math.PI + 0.08, Math.PI - 0.08, null, rootPadding);
     }
 
     // Stretch the occupied arc, including one-sided import trees, to the available width.
