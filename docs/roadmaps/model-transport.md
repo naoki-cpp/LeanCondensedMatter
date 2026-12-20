@@ -17,10 +17,12 @@ or a single energy pole requires a different benchmark.
   The two bands of this Hamiltonian have opposite Chern integrals on `[0,2π)²`.
   The finite `QWZ.finiteCleanHall` benchmark uses a centered midpoint grid on
   `[−π,π)²`, with cell area `(2π/N)²` and wave-vector measure `d²k/(2π)²`.
-  Its antisymmetric tensor component is `e²/h` times the finite Chern sum; neither
-  quantization nor a convergence claim is made for this quadrature.
-  Evaluating the occupied continuum integral on each mass interval and deriving it
-  from the [clean Kubo response](transport.md#clean-tknn-target) remain separate.
+  Its antisymmetric tensor component is `e²/h` times the finite Chern sum.
+  `tendsto_midpointChernSum` and `tendsto_finiteCleanHall_hallComponent` prove convergence
+  to the centered-cell integral at fixed gapped mass. They use the
+  [square midpoint rule](../../LeanCondensedMatter/Math/Analysis/Calculus/MidpointRule.lean)
+  and continuity of the existing projector curvature. They do not give an integer finite-grid
+  invariant, evaluate the limits on the mass intervals or derive the [clean Kubo response](transport.md#clean-tknn-target).
 - **Bernevig–Hughes–Zhang.** In the [decoupled lattice model](https://arxiv.org/pdf/cond-mat/0611399#page=6)
   with `A = 1`, `B = 1/2`, `M = m + 2` and `C = D = 0`, `QWZ.bhzBlocks` pairs
   the same QWZ model with its complex conjugate at reversed momentum. Both blocks
