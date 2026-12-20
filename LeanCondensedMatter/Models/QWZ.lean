@@ -243,14 +243,14 @@ private theorem hasDerivAt_hamiltonian_line (m : ℝ) (k u : ℝ × ℝ) :
     simpa only [one_mul, id_eq] using ((hasDerivAt_id (0 : ℝ)).mul_const u.2).const_add k.2
   have hx := h₁.sin.ofReal_comp
   have hy := h₂.sin.ofReal_comp
-  have hz := ((h₁.cos.const_add m).add h₂.cos).ofReal_comp
+  have hz := ((h₁.cos.const_add m).fun_add h₂.cos).ofReal_comp
   simp_rw [hamiltonian_eq_pauliOperator]
   change HasDerivAt (fun t : ℝ => pauliOperatorCoefficients (sin (k.1 + t * u.1)) (sin (k.2 + t * u.2))
     ((m + cos (k.1 + t * u.1) + cos (k.2 + t * u.2) : ℝ) : ℂ)) (hamiltonianDirectional k u) 0
   simpa only [hamiltonianDirectional, pauliOperatorCoefficients, pauliMatrixCoefficients,
-    map_add, map_smul, zero_mul, add_zero, neg_mul, Pi.add_apply] using
-    ((hx.smul_const ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) pauliX)).add
-      (hy.smul_const ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) pauliY))).add
+    map_add, map_smul, zero_mul, add_zero, neg_mul] using
+    ((hx.smul_const ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) pauliX)).fun_add
+      (hy.smul_const ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) pauliY))).fun_add
       (hz.smul_const ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) pauliZ))
 
 private theorem bandProjector_derivative_has_pauli_form
@@ -266,11 +266,12 @@ private theorem bandProjector_derivative_has_pauli_form
     simpa only [one_smul, id_eq] using ((hasDerivAt_id (0 : ℝ)).smul_const u).const_add k
   have hc : DifferentiableAt ℝ c (k + (0 : ℝ) • u) := hr.differentiable (by simp) _
   have hc' := (hc.hasFDerivAt.comp_hasDerivAt 0 hline).ofReal_comp
-  have hb := ((hc'.fun_smul (hasDerivAt_hamiltonian_line m k u)).const_add (1 : BlochOperator)).const_smul (1 / 2 : ℂ)
+  have hb := ((hc'.fun_smul (hasDerivAt_hamiltonian_line m k u)).const_add (1 : BlochOperator)).fun_const_smul (1 / 2 : ℂ)
   have h := ((bandProjector hgap b).smooth.differentiable (by simp) k).hasFDerivAt.comp_hasDerivAt_of_eq
     0 hline (by simp)
-  refine ⟨_, h.unique ?_⟩
-  simpa only [Function.comp_apply, bandProjector, c, zero_smul, add_zero] using hb
+  let r : ℂ := ((fderiv ℝ c (k + (0 : ℝ) • u)) u : ℝ)
+  refine ⟨r, h.unique ?_⟩
+  simpa only [Function.comp_apply, bandProjector, c, r, zero_smul, add_zero] using hb
 
 /-- Terms from differentiating the scalar Pauli normalization cancel by trace cyclicity. -/
 private theorem projectorCurvatureComplex_smul_pauli_form
