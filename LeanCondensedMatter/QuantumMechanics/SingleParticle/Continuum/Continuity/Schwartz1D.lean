@@ -62,7 +62,7 @@ theorem schrodinger_weak_continuity_interval_of_schwartz
     (hcurrentIntegrable : IntervalIntegrable
       (fun x => probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
         (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x)) volume a b) :
-    (∫ x in a..b, test x * probabilityDensityTimeDerivativeValue (ψ x) (ψt x)) =
+    (∫ x in a..b, test x * probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x)) =
       (∫ x in a..b, testDerivative x * probabilityCurrentValue1D ℏ κ (ψ x)
             (SchwartzMap.derivCLM ℂ ℂ ψ x)) -
         weightedBoundaryCurrent1D a b test

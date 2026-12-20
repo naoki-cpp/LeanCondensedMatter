@@ -37,18 +37,18 @@ theorem hasDerivAt_totalProbability1D
     (hDensityIntegrable : Integrable
       (fun x => probabilityDensityValue (ψ t x)) volume)
     (hDensityRateMeas : AEStronglyMeasurable
-      (fun x => probabilityDensityTimeDerivativeValue (ψ t x) (ψt t x)) volume)
+      (fun x => probabilityDensityDirectionalDerivativeValue (ψ t x) (ψt t x)) volume)
     (hBound : ∀ x, ∀ τ ∈ s,
-      ‖probabilityDensityTimeDerivativeValue (ψ τ x) (ψt τ x)‖ ≤ bound x)
+      ‖probabilityDensityDirectionalDerivativeValue (ψ τ x) (ψt τ x)‖ ≤ bound x)
     (hBoundIntegrable : Integrable bound volume)
     (htime : ∀ x, ∀ τ ∈ s,
       HasDerivAt (fun u => ψ u x) (ψt τ x) τ) :
     HasDerivAt
       (fun τ => totalProbability1D (ψ τ))
-      (∫ x, probabilityDensityTimeDerivativeValue (ψ t x) (ψt t x)) t := by
+      (∫ x, probabilityDensityDirectionalDerivativeValue (ψ t x) (ψt t x)) t := by
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F := fun τ x => probabilityDensityValue (ψ τ x))
-    (F' := fun τ x => probabilityDensityTimeDerivativeValue (ψ τ x) (ψt τ x))
+    (F' := fun τ x => probabilityDensityDirectionalDerivativeValue (ψ τ x) (ψt τ x))
     hs (Filter.Eventually.mono hs hDensityMeas) hDensityIntegrable hDensityRateMeas
     (Filter.Eventually.of_forall hBound) hBoundIntegrable
     (Filter.Eventually.of_forall fun x τ hτ =>
@@ -66,9 +66,9 @@ theorem hasDerivAt_totalProbability1D_of_schrodinger_schwartz
     (hDensityIntegrable : Integrable
       (fun x => probabilityDensityValue (ψ t x)) volume)
     (hDensityRateMeas : AEStronglyMeasurable
-      (fun x => probabilityDensityTimeDerivativeValue (ψ t x) (ψt t x)) volume)
+      (fun x => probabilityDensityDirectionalDerivativeValue (ψ t x) (ψt t x)) volume)
     (hBound : ∀ x, ∀ τ ∈ s,
-      ‖probabilityDensityTimeDerivativeValue (ψ τ x) (ψt τ x)‖ ≤ bound x)
+      ‖probabilityDensityDirectionalDerivativeValue (ψ τ x) (ψt τ x)‖ ≤ bound x)
     (hBoundIntegrable : Integrable bound volume)
     (htime : ∀ x, ∀ τ ∈ s,
       HasDerivAt (fun u => ψ u x) (ψt τ x) τ)
@@ -81,7 +81,7 @@ theorem hasDerivAt_totalProbability1D_of_schrodinger_schwartz
     (ψ := fun τ x => ψ τ x) (ψt := ψt) t hs hDensityMeas hDensityIntegrable
       hDensityRateMeas hBound hBoundIntegrable htime
   have hzero :=
-    integral_probabilityDensityTimeDerivativeValue_of_schrodinger_schwartz_eq_zero
+    integral_probabilityDensityTimeDerivative_of_schrodinger_schwartz_eq_zero
       ℏ κ hℏ (ψ t) (ψt := ψt t) hschrodinger
   rw [hzero] at hdensity
   exact hdensity

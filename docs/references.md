@@ -479,7 +479,7 @@ Annotated reference list. One entry per source: full citation, what it is used f
   - **Basis and significance:** [p. 240, Theorem 1.1 and the preceding paragraph](https://dml.cz/bitstream/handle/10338.dmlcz/118577/CommentatMathUnivCarolRetro_34-1993-2_7.pdf#page=3) give absolute continuity of indefinite Bochner integrals and the fundamental theorem for Banach-valued absolutely continuous curves with a supplied integrable derivative.
   - **Scope and assumptions:** The derivative must exist almost everywhere and be Bochner integrable. Absolute continuity alone is not asserted to imply differentiability in every Banach space; no uniform derivative bound is required.
 
-- **Feynman, Leighton and Sands.** [*The Feynman Lectures on Physics*, Vol. III, §21–2](https://www.feynmanlectures.caltech.edu/III_21.html#Ch21-S2), Eqs. (21.8), (21.11)–(21.12).
+- **Feynman, Leighton and Sands.** [*The Feynman Lectures on Physics*, Vol. III, §21–2](https://www.feynmanlectures.caltech.edu/III_21.html#Ch21-S2), Eqs. (21.8)–(21.9), (21.11)–(21.12).
   The local probability balance uses the mechanically coupled momentum `p − qA` in the probability current.
   The one-dimensional weak form keeps both endpoint fluxes; compact support of the test function, not a global zero-flux assumption, removes them.
 

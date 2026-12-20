@@ -32,7 +32,7 @@ def electromagneticProbabilityCurrentDivergenceValue1D
   (ℏ / mass) * (ψ.re * ψxx.im - ψ.im * ψxx.re) -
     (q / mass) *
       (vectorPotentialDerivative * probabilityDensityValue ψ +
-        vectorPotential * probabilityDensityTimeDerivativeValue ψ ψx)
+        vectorPotential * probabilityDensityDirectionalDerivativeValue ψ ψx)
 
 /-- Differentiating the gauge-covariant current uses the product rule for the vector potential and
 for the wavefunction. -/
@@ -87,7 +87,7 @@ theorem electromagnetic_probability_continuity_balance_of_schrodinger
       Complex.I * (ℏ : ℂ) * ψt =
         minimallyCoupledSchrodingerRhsValue1D
           q ℏ mass vectorPotential vectorPotentialDerivative scalarPotential ψ ψx ψxx) :
-    probabilityDensityTimeDerivativeValue ψ ψt +
+    probabilityDensityDirectionalDerivativeValue ψ ψt +
       electromagneticProbabilityCurrentDivergenceValue1D
         q ℏ mass vectorPotential vectorPotentialDerivative ψ ψx ψxx = 0 := by
   rw [minimallyCoupledSchrodingerRhsValue1D_eq_expanded
@@ -100,7 +100,7 @@ theorem electromagnetic_probability_continuity_balance_of_schrodinger
     zero_mul, mul_zero, one_mul, add_zero, zero_add, sub_zero, zero_sub,
     neg_zero] at him
   simp only [electromagneticProbabilityCurrentDivergenceValue1D,
-    probabilityDensityTimeDerivativeValue, probabilityDensityValue, Complex.normSq_apply]
+    probabilityDensityDirectionalDerivativeValue, probabilityDensityValue, Complex.normSq_apply]
   linear_combination (norm := skip) (2 / ℏ) * him
   field_simp [hℏ, hmass]
   ring
@@ -158,7 +158,7 @@ theorem oneDimensional_electromagnetic_charge_continuity
     hspaceDerivative
   have hchargeDensity :
       HasDerivAt (fun s => chargeDensityValue q (ψTime s))
-        (q * probabilityDensityTimeDerivativeValue (ψTime t) ψt) t := by
+        (q * probabilityDensityDirectionalDerivativeValue (ψTime t) ψt) t := by
     simpa [chargeDensityValue] using hdensity.const_mul q
   have hchargeCurrent :
       HasDerivAt

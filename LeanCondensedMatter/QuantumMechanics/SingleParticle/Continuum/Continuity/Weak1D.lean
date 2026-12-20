@@ -46,7 +46,7 @@ theorem schrodinger_weak_continuity_interval
     (htestIntegrable : IntervalIntegrable testDerivative volume a b)
     (hcurrentIntegrable : IntervalIntegrable
       (fun x => probabilityCurrentDivergenceValue1D ℏ κ (ψ x) (ψxx x)) volume a b) :
-    (∫ x in a..b, test x * probabilityDensityTimeDerivativeValue (ψ x) (ψt x)) =
+    (∫ x in a..b, test x * probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x)) =
       (∫ x in a..b, testDerivative x * probabilityCurrentValue1D ℏ κ (ψ x) (ψx x)) -
         weightedBoundaryCurrent1D a b test
           (fun x => probabilityCurrentValue1D ℏ κ (ψ x) (ψx x)) := by
@@ -54,7 +54,7 @@ theorem schrodinger_weak_continuity_interval
     hasDerivAt_probabilityCurrentValue1D ℏ κ (hψ x hx) (hψx x hx)
   have hweak := ConservationLaw.weak_continuity_interval_of_pointwise
     (ContinuousLinearMap.mul ℝ ℝ) (a := a) (b := b)
-    (densityTimeDerivative := fun x => probabilityDensityTimeDerivativeValue (ψ x) (ψt x))
+    (densityTimeDerivative := fun x => probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x))
     (fun x hx => probability_continuity_balance_of_schrodinger
       ℏ κ (potential x) (ψ x) (ψt x) (ψxx x) hℏ (hschrodinger x hx))
     htest hcurrent

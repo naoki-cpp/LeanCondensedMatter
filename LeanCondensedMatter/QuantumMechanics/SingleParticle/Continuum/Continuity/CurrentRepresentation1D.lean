@@ -98,16 +98,16 @@ theorem integral_probabilityCurrentDivergenceValue1D_of_schwartz_eq_zero
 
 /-- A scalar-potential Schrödinger equation has zero whole-space probability-density rate for a
 Schwartz spatial wavefunction. -/
-theorem integral_probabilityDensityTimeDerivativeValue_of_schrodinger_schwartz_eq_zero
+theorem integral_probabilityDensityTimeDerivative_of_schrodinger_schwartz_eq_zero
     (ℏ κ : ℝ) (hℏ : ℏ ≠ 0)
     (ψ : SchwartzMap ℝ ℂ) {ψt : ℝ → ℂ} {potential : ℝ → ℝ}
     (hschrodinger : ∀ x,
       Complex.I * (ℏ : ℂ) * ψt x =
         -(κ : ℂ) * SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x +
           (potential x : ℂ) * ψ x) :
-    (∫ x, probabilityDensityTimeDerivativeValue (ψ x) (ψt x)) = 0 := by
+    (∫ x, probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x)) = 0 := by
   have hpointwise : ∀ x,
-      probabilityDensityTimeDerivativeValue (ψ x) (ψt x) =
+      probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x) =
         -probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
           (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x) := by
     intro x
@@ -116,7 +116,7 @@ theorem integral_probabilityDensityTimeDerivativeValue_of_schrodinger_schwartz_e
         (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x) hℏ (hschrodinger x)
     linarith
   calc
-    (∫ x, probabilityDensityTimeDerivativeValue (ψ x) (ψt x)) =
+    (∫ x, probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x)) =
         ∫ x, -probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
           (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x) := by
       apply integral_congr_ae

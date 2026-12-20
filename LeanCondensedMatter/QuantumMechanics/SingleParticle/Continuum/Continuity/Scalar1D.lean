@@ -14,8 +14,10 @@ set_option linter.style.header false
 This module derives the local probability-current balance from the scalar-potential
 nonrelativistic Schrödinger equation without treating the Laplacian as a bounded operator on `L²`.
 The dynamics-independent probability density, current pairing, current, and charge quantities live
-in `Probability/Basic1D`; this module owns their derivative identities and the Schrödinger-specific
-cancellation.
+in `Probability/Basic1D`; this module proves the chain rules and the Schrödinger-specific
+cancellation. The density chain rule is the real derivative of `ψ̄ψ` along a curve, as in
+[Feynman, Leighton and Sands, Eq. (21.9)](https://www.feynmanlectures.caltech.edu/III_21.html#Eq:III:21:9)
+for a time curve. Nothing in that product rule excludes spatial curves.
 
 Write the kinetic coefficient as `κ = ℏ² / (2m)`. At one spacetime point the Schrödinger equation is
 
@@ -37,16 +39,6 @@ namespace Continuum
 
 noncomputable section
 
-/-- The value obtained by differentiating probability density in time. -/
-def probabilityDensityTimeDerivativeValue (ψ ψt : ℂ) : ℝ :=
-  2 * (ψ.re * ψt.re + ψ.im * ψt.im)
-
-/-- Coordinate expansion of the probability-density time derivative. -/
-theorem probabilityDensityTimeDerivativeValue_eq_coordinates (ψ ψt : ℂ) :
-    probabilityDensityTimeDerivativeValue ψ ψt =
-      2 * (ψ.re * ψt.re + ψ.im * ψt.im) := by
-  rfl
-
 /-- The value obtained by differentiating the one-dimensional probability current in space. -/
 def probabilityCurrentDivergenceValue1D (ℏ κ : ℝ) (ψ ψxx : ℂ) : ℝ :=
   (2 * κ / ℏ) * probabilityCurrentPairingValue ψ ψxx
@@ -58,21 +50,21 @@ theorem probabilityCurrentDivergenceValue1D_eq_coordinates
       (2 * κ / ℏ) * (ψ.re * ψxx.im - ψ.im * ψxx.re) := by
   rw [probabilityCurrentDivergenceValue1D, probabilityCurrentPairingValue_eq_coordinates]
 
-/-- Real differentiation of a complex wavefunction gives the probability-density derivative. -/
+/-- The probability-density derivative along a differentiable real-parameter wavefunction curve. -/
 theorem hasDerivAt_probabilityDensityValue
-    {ψ : ℝ → ℂ} {ψt : ℂ} {t : ℝ}
-    (hψ : HasDerivAt ψ ψt t) :
+    {ψ : ℝ → ℂ} {dψ : ℂ} {x : ℝ}
+    (hψ : HasDerivAt ψ dψ x) :
     HasDerivAt (fun s => probabilityDensityValue (ψ s))
-      (probabilityDensityTimeDerivativeValue (ψ t) ψt) t := by
-  have hconj : HasDerivAt (fun s => star (ψ s)) (star ψt) t :=
-    (Complex.conjCLE : ℂ →L[ℝ] ℂ).hasFDerivAt.comp_hasDerivAt t hψ
+      (probabilityDensityDirectionalDerivativeValue (ψ x) dψ) x := by
+  have hconj : HasDerivAt (fun s => star (ψ s)) (star dψ) x :=
+    (Complex.conjCLE : ℂ →L[ℝ] ℂ).hasFDerivAt.comp_hasDerivAt x hψ
   have hraw : HasDerivAt (fun s => (ψ s * star (ψ s)).re)
-      (ψt * star (ψ t) + ψ t * star ψt).re t :=
-    Complex.reCLM.hasFDerivAt.comp_hasDerivAt t (hψ.mul hconj)
-  have hvalue : (ψt * star (ψ t) + ψ t * star ψt).re =
-      probabilityDensityTimeDerivativeValue (ψ t) ψt := by
+      (dψ * star (ψ x) + ψ x * star dψ).re x :=
+    Complex.reCLM.hasFDerivAt.comp_hasDerivAt x (hψ.mul hconj)
+  have hvalue : (dψ * star (ψ x) + ψ x * star dψ).re =
+      probabilityDensityDirectionalDerivativeValue (ψ x) dψ := by
     simp only [Complex.star_def, Complex.add_re, Complex.mul_re, Complex.conj_re,
-      Complex.conj_im, probabilityDensityTimeDerivativeValue]
+      Complex.conj_im, probabilityDensityDirectionalDerivativeValue]
     ring
   rw [hvalue] at hraw
   simpa only [Complex.star_def, Complex.mul_conj, Complex.ofReal_re,
@@ -103,11 +95,11 @@ theorem probability_continuity_balance_of_schrodinger
     (ℏ κ potential : ℝ) (ψ ψt ψxx : ℂ) (hℏ : ℏ ≠ 0)
     (hschrodinger :
       Complex.I * (ℏ : ℂ) * ψt = -(κ : ℂ) * ψxx + (potential : ℂ) * ψ) :
-    probabilityDensityTimeDerivativeValue ψ ψt +
+    probabilityDensityDirectionalDerivativeValue ψ ψt +
       probabilityCurrentDivergenceValue1D ℏ κ ψ ψxx = 0 := by
   have him := congrArg (fun z : ℂ => (star ψ * z).im) hschrodinger
   simp at him
-  unfold probabilityDensityTimeDerivativeValue probabilityCurrentDivergenceValue1D
+  unfold probabilityDensityDirectionalDerivativeValue probabilityCurrentDivergenceValue1D
   rw [probabilityCurrentPairingValue_eq_coordinates]
   linear_combination (norm := skip) (2 / ℏ) * him
   field_simp [hℏ]

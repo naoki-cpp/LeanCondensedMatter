@@ -41,19 +41,19 @@ theorem hasDerivAt_intervalSmearedProbabilityDensity1D
     (hDensityIntegrable : IntervalIntegrable
       (fun x => test x * probabilityDensityValue (ψ t x)) volume a b)
     (hDensityRateMeas : AEStronglyMeasurable
-      (fun x => test x * probabilityDensityTimeDerivativeValue (ψ t x) (ψt t x))
+      (fun x => test x * probabilityDensityDirectionalDerivativeValue (ψ t x) (ψt t x))
       (volume.restrict (uIoc a b)))
     (hBound : ∀ x ∈ uIoc a b, ∀ τ ∈ s,
-      ‖test x * probabilityDensityTimeDerivativeValue (ψ τ x) (ψt τ x)‖ ≤ bound x)
+      ‖test x * probabilityDensityDirectionalDerivativeValue (ψ τ x) (ψt τ x)‖ ≤ bound x)
     (hBoundIntegrable : IntervalIntegrable bound volume a b)
     (htime : ∀ x ∈ uIoc a b, ∀ τ ∈ s,
       HasDerivAt (fun u => ψ u x) (ψt τ x) τ) :
     HasDerivAt
       (fun τ => intervalSmearedProbabilityDensity1D a b test (ψ τ))
-      ((∫ x in a..b, test x * probabilityDensityTimeDerivativeValue (ψ t x) (ψt t x))) t := by
+      ((∫ x in a..b, test x * probabilityDensityDirectionalDerivativeValue (ψ t x) (ψt t x))) t := by
   exact (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F := fun τ x => test x * probabilityDensityValue (ψ τ x))
-    (F' := fun τ x => test x * probabilityDensityTimeDerivativeValue (ψ τ x) (ψt τ x))
+    (F' := fun τ x => test x * probabilityDensityDirectionalDerivativeValue (ψ τ x) (ψt τ x))
     hs (Filter.Eventually.mono hs hDensityMeas) hDensityIntegrable hDensityRateMeas
     (Filter.Eventually.of_forall hBound) hBoundIntegrable
     (Filter.Eventually.of_forall fun x hx τ hτ =>
@@ -80,10 +80,10 @@ theorem hasDerivAt_intervalSmearedProbabilityDensity1D_of_schrodinger
     (hDensityIntegrable : IntervalIntegrable
       (fun x => test x * probabilityDensityValue (ψ t x)) volume a b)
     (hDensityRateMeas : AEStronglyMeasurable
-      (fun x => test x * probabilityDensityTimeDerivativeValue (ψ t x) (ψt t x))
+      (fun x => test x * probabilityDensityDirectionalDerivativeValue (ψ t x) (ψt t x))
       (volume.restrict (uIoc a b)))
     (hBound : ∀ x ∈ uIoc a b, ∀ τ ∈ s,
-      ‖test x * probabilityDensityTimeDerivativeValue (ψ τ x) (ψt τ x)‖ ≤ bound x)
+      ‖test x * probabilityDensityDirectionalDerivativeValue (ψ τ x) (ψt τ x)‖ ≤ bound x)
     (hBoundIntegrable : IntervalIntegrable bound volume a b)
     (htime : ∀ x ∈ uIoc a b, ∀ τ ∈ s,
       HasDerivAt (fun u => ψ u x) (ψt τ x) τ)
