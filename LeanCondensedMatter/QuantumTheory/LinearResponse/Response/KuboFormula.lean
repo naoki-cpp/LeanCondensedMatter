@@ -86,10 +86,7 @@ noncomputable def timeDependentPerturbedObservableMap
     (H →L[ℂ] H) →L[ℂ] (H →L[ℂ] H) :=
   let W := timeDependentInteractionPropagator U hbar V lam t
   let U₀ : H →L[ℂ] H := U (Multiplicative.ofAdd t)
-  let left := star W * star U₀
-  let right := U₀ * W
-  ((ContinuousLinearMap.mul ℂ (H →L[ℂ] H)).flip right).comp
-    ((ContinuousLinearMap.mul ℂ (H →L[ℂ] H)) left)
+  ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H) (star W * star U₀) (U₀ * W)
 
 @[simp]
 theorem timeDependentPerturbedObservableMap_apply
@@ -197,11 +194,7 @@ theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bou
   rw [hasDerivAt_iff_tendsto] at h
   have hK := star_timeDependentPropagatorFirstVariation_eq_neg_of_isSelfAdjoint
     U hbar V t (by rwa [uIoc_of_le ht.1])
-  have harg := firstVariation_eq_commutator_add
-    (heisenbergEvolution U t (A 0))
-    (timeDependentPropagatorFirstVariation U hbar V t)
-    (heisenbergEvolution U t A') hK
-  rw [harg, map_add] at h
+  rw [firstVariation_eq_commutator_add _ _ _ hK, map_add] at h
   simpa [timeDependentPerturbedExpectationFunctional_apply, Function.comp_def] using h
 
 /-- The commutator with the first propagator variation is the interval integral of the
@@ -221,8 +214,7 @@ theorem expectation_commutator_firstVariation_eq_integral
               timeDependentInteractionPerturbation U V s⁆ := by
   let L : (H →L[ℂ] H) →L[ℂ] ℂ :=
     expectation.toContinuousLinearMap.comp
-      ((ContinuousLinearMap.mul ℂ (H →L[ℂ] H) (heisenbergEvolution U t A)) -
-        (ContinuousLinearMap.mul ℂ (H →L[ℂ] H)).flip (heisenbergEvolution U t A))
+      (ContinuousLinearMap.commutator ℂ (H →L[ℂ] H) (heisenbergEvolution U t A))
   change L (timeDependentPropagatorFirstVariation U hbar V t) =
     (-(Complex.I / (hbar : ℂ))) • ∫ s in (0 : ℝ)..t, L (timeDependentInteractionPerturbation U V s)
   rw [timeDependentPropagatorFirstVariation, map_smul, L.intervalIntegral_comp_comm hInt]

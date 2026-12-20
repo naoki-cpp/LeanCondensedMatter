@@ -448,9 +448,8 @@ noncomputable def bornScatteringTerm (hbar : ℝ) (hbar_pos : 0 < hbar)
     E (-t) (∫ s in (0 : ℝ)..t, E s ⁅(ensemble.impurityPotential ω).1, m s⁆)⁆))
 
 private noncomputable def bornCollisionLinearMap (ω : Ω) (A : Op) : Op →L[ℂ] Op :=
-  (ContinuousLinearMap.mul ℂ Op (ensemble.impurityPotential ω).1 -
-    (ContinuousLinearMap.mul ℂ Op).flip (ensemble.impurityPotential ω).1).comp
-      ((ContinuousLinearMap.mul ℂ Op).flip A - ContinuousLinearMap.mul ℂ Op A)
+  let C := ContinuousLinearMap.commutator ℂ Op
+  (C (ensemble.impurityPotential ω).1).comp (C.flip A)
 
 private theorem bornCollisionLinearMap_apply (ω : Ω) (A W : Op) :
     ensemble.bornCollisionLinearMap ω A W =
@@ -941,14 +940,12 @@ theorem bornScatteringTerm_free_backward_eq_neg_collisionIntegral
       ∫ τ in (0 : ℝ)..t, ⁅(ensemble.impurityPotential ω).1,
         (⁅E (-τ) (ensemble.impurityPotential ω).1, A⁆)⁆ := by
     let V := (ensemble.impurityPotential ω).1
-    let L : Op →L[ℂ] Op :=
-      ((ContinuousLinearMap.mul ℂ Op).flip (freePropagator system (-t))).comp
-        (ContinuousLinearMap.mul ℂ Op (freePropagator system t))
-    let C : Op →L[ℂ] Op :=
-      ContinuousLinearMap.mul ℂ Op V - (ContinuousLinearMap.mul ℂ Op).flip V
+    let L := ContinuousLinearMap.mulLeftRight ℂ Op
+      (freePropagator system t) (freePropagator system (-t))
+    let C := ContinuousLinearMap.commutator ℂ Op V
     have hL (Y : Op) : L Y = E (-t) Y := by
-      change freePropagator system t * Y * freePropagator system (-t) = _
-      simp only [E, heisenbergEvolution_freePropagatorGroup_apply, neg_neg]
+      simp only [L, ContinuousLinearMap.mulLeftRight_apply, E,
+        heisenbergEvolution_freePropagatorGroup_apply, neg_neg]
     have hC (Y : Op) : C Y = ⁅V, Y⁆ := rfl
     let f : ℝ → Op := fun s => E s ⁅V, E (t - s) A⁆
     have hf : Continuous f := by
@@ -959,9 +956,7 @@ theorem bornScatteringTerm_free_backward_eq_neg_collisionIntegral
     have hi : IntervalIntegrable f MeasureTheory.volume 0 t :=
       hf.intervalIntegrable 0 t
     have hmap := ((C.comp L).intervalIntegral_comp_comm hi).symm
-    change C (L (∫ s in (0 : ℝ)..t, f s)) =
-      ∫ s in (0 : ℝ)..t, C (L (f s)) at hmap
-    simp_rw [hL, hC] at hmap
+    simp only [ContinuousLinearMap.comp_apply, hL, hC] at hmap
     change ⁅V, E (-t) (∫ s in (0 : ℝ)..t, f s)⁆ = _
     rw [hmap]
     let k : ℝ → Op := fun τ => ⁅V, (⁅E (-τ) V, A⁆)⁆
