@@ -151,7 +151,9 @@ noncomputable section
 variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
 
 /-- A continuous solution of the Volterra equation satisfies the corresponding right-derivative
-initial-value problem on the half-open interval. -/
+initial-value problem on the half-open interval. The fundamental theorem only needs the integrand
+on the closed interval; no continuation past the upper endpoint is used. The generator is on the
+left, as in [Nachtergaele–Sims–Young, Eq. (2.13)](https://arxiv.org/pdf/1810.02428#page=7). -/
 theorem hasDerivWithinAt_of_volterra {V U : ℝ → A} (hV : Continuous V)
     {β τ : ℝ} (hβ : 0 ≤ β) (hτ : τ ∈ Ico (0 : ℝ) β) (lam : ℂ)
     (hU : ContinuousOn U (Icc (0 : ℝ) β))
@@ -159,68 +161,20 @@ theorem hasDerivWithinAt_of_volterra {V U : ℝ → A} (hV : Continuous V)
       U u = 1 - lam • ∫ σ in (0 : ℝ)..u, V σ * U σ) :
     HasDerivWithinAt U (-(lam • (V τ * U τ))) (Ici τ) τ := by
   let g : ℝ → A := fun σ => V σ * U σ
-  have hg : ContinuousOn g (Icc (0 : ℝ) β) := by
-    exact hV.continuousOn.mul hU
-  let p : ℝ → ℝ := fun x => (projIcc (0 : ℝ) β hβ x : ℝ)
-  let gExt : ℝ → A := fun x => g (p x)
-  have hp : Continuous p := by
-    exact continuous_subtype_val.comp (LipschitzWith.projIcc hβ).continuous
-  have hpmap : MapsTo p univ (Icc (0 : ℝ) β) := by
-    intro x _
-    exact (projIcc (0 : ℝ) β hβ x).property
-  have hgExt : Continuous gExt := by
-    apply continuousOn_univ.mp
-    exact hg.comp hp.continuousOn hpmap
-  have hgExt_eq : EqOn gExt g (Icc (0 : ℝ) β) := by
-    intro x hx
-    change g (p x) = g x
-    rw [show p x = x by
-      change ((projIcc (0 : ℝ) β hβ x : Icc (0 : ℝ) β) : ℝ) = x
-      rw [projIcc_of_mem hβ hx]]
-  have hτIcc : τ ∈ Icc (0 : ℝ) β := ⟨hτ.1, hτ.2.le⟩
-  have hFTC0 : HasDerivWithinAt (fun u => ∫ σ in (0 : ℝ)..u, gExt σ)
-      (gExt τ) (Ici τ) τ :=
-    (hgExt.integral_hasStrictDerivAt (0 : ℝ) τ).hasDerivAt.hasDerivWithinAt
-  have hFTC : HasDerivWithinAt (fun u => ∫ σ in (0 : ℝ)..u, gExt σ)
-      (g τ) (Ici τ) τ :=
-    hFTC0.congr_deriv (hgExt_eq hτIcc)
-  let rhs : ℝ → A :=
-    (fun _ => (1 : A)) - lam • (fun u => ∫ σ in (0 : ℝ)..u, gExt σ)
-  have hrhs0 :=
-    (hasDerivAt_const (x := τ) (c := (1 : A))).hasDerivWithinAt.sub
-      (hFTC.const_smul lam)
-  change HasDerivWithinAt rhs (0 - lam • g τ) (Ici τ) τ at hrhs0
-  have hrhs : HasDerivWithinAt rhs (-(lam • g τ)) (Ici τ) τ :=
-    hrhs0.congr_deriv (by simp)
-  have hIcc_mem : Icc (0 : ℝ) β ∈ 𝓝[Ici τ] τ := by
-    rw [mem_nhdsWithin_iff_exists_mem_nhds_inter]
-    refine ⟨Iio β, Iio_mem_nhds hτ.2, ?_⟩
-    rintro x ⟨hxβ, hτx⟩
-    exact ⟨hτ.1.trans hτx, le_of_lt hxβ⟩
-  have heq : U =ᶠ[𝓝[Ici τ] τ] rhs := by
-    filter_upwards [hIcc_mem] with u hu
-    have huIcc : uIcc (0 : ℝ) u ⊆ Icc (0 : ℝ) β := by
-      rw [uIcc_of_le hu.1]
-      exact Icc_subset_Icc_right hu.2
-    have hintEq :
-        (∫ σ in (0 : ℝ)..u, gExt σ) = ∫ σ in (0 : ℝ)..u, g σ := by
-      apply intervalIntegral.integral_congr
-      intro σ hσ
-      exact hgExt_eq (huIcc hσ)
-    rw [show rhs u = (1 : A) - lam • ∫ σ in (0 : ℝ)..u, gExt σ by rfl, hintEq]
-    simpa only [g] using hEq u hu
-  have hpoint : U τ = rhs τ := by
-    have hτuIcc : uIcc (0 : ℝ) τ ⊆ Icc (0 : ℝ) β := by
-      rw [uIcc_of_le hτ.1]
-      exact Icc_subset_Icc_right hτ.2.le
-    have hintEq :
-        (∫ σ in (0 : ℝ)..τ, gExt σ) = ∫ σ in (0 : ℝ)..τ, g σ := by
-      apply intervalIntegral.integral_congr
-      intro σ hσ
-      exact hgExt_eq (hτuIcc hσ)
-    rw [show rhs τ = (1 : A) - lam • ∫ σ in (0 : ℝ)..τ, gExt σ by rfl, hintEq]
-    simpa only [g] using hEq τ hτIcc
-  exact hrhs.congr_of_eventuallyEq heq hpoint
+  have hg : ContinuousOn g (Icc 0 β) := hV.continuousOn.mul hU
+  have ht : τ ∈ Icc 0 β := ⟨hτ.1, hτ.2.le⟩
+  have : Fact (τ ∈ Icc 0 β) := ⟨ht⟩
+  have hd : HasDerivWithinAt (fun u => ∫ σ in (0 : ℝ)..u, g σ) (g τ) (Icc 0 β) τ :=
+    intervalIntegral.integral_hasDerivWithinAt_right
+      ((hg.mono (uIcc_subset_Icc ⟨le_rfl, hβ⟩ ht)).intervalIntegrable)
+      (hg.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc τ) (hg τ ht)
+  have hrhs : HasDerivWithinAt (fun u => 1 - lam • ∫ σ in (0 : ℝ)..u, g σ)
+      (-(lam • g τ)) (Icc 0 β) τ := (hd.const_smul lam).const_sub 1
+  apply (hrhs.congr_of_mem hEq ht).mono_of_mem_nhdsWithin
+  rw [mem_nhdsWithin_iff_exists_mem_nhds_inter]
+  refine ⟨Iio β, Iio_mem_nhds hτ.2, ?_⟩
+  rintro x ⟨hxβ, hτx⟩
+  exact ⟨hτ.1.trans hτx, hxβ.le⟩
 
 /-- The bounded Dyson series satisfies its interaction-picture differential equation
 on the right of each time strictly below the interval endpoint. -/
