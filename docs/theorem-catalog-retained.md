@@ -838,7 +838,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmarkTable_current_zero_one_from_operator` — Checks the positive imaginary transition entry against the normalized ground-to-excited current matrix element.
 - `SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmark_conductivity_zero_one` — Provides the exact gapped finite-conductivity benchmark of 16/145 at zero frequency and unit broadening.
 - `SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmark_lehmannResponse_zero_one` — Separates the exact gapped Lehmann response of 20/29 from contact and volume normalization at unit broadening.
-- `SecondQuantization.Fermionic.bilinearObservableDysonSeries_eq_four_fields` — Identifies the formal series of independently integrated coefficients with the kernel-weighted four-field formal series.
 - `SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields` — Expands both full bilinear kernels into four ordered elementary fields at the operator level before applying an expectation.
 - `SecondQuantization.Fermionic.completedExterior_map_denseRange` — The dense exterior realization transfers a one-particle core to a Fock core without a source norm.
 - `SecondQuantization.Fermionic.completedFockUnitaryGroup_apply_continuous` — Supplies strong continuity of the lifted one-parameter group in the bounded-operator unitary representation used by linear response.

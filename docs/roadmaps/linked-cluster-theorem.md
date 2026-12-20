@@ -75,7 +75,7 @@ Hamiltonian `diag(0, λ)` gives `Q(λ) = 1 + exp(-λ)`, which vanishes at `λ = 
 For `0 ≤ τ′ ≤ τ ≤ β`, let `T(λ)` denote the two-insertion trace above
 with generator `K(λ)`, bare bilinears `A, B` and intervals
 `β − τ, τ − τ′, τ′`. Put `Q(λ) = Tr exp(−βK(λ))`. Then
-[`bilinearObservableDysonCoefficient_mul_partition_eq_trace`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservableThermal.lean)
+[`bilinearObservableDysonCoefficient_mul_partition_eq_trace`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservable.lean)
 gives `Q(0) Dₙ = [λⁿ] T(λ)` at every order, with `Dₙ` the coefficient
 computed in the free Gibbs state. The chemical-potential factors cancel
 within each bilinear. At a tie the product is `AB`, not `(AB + BA)/2`.

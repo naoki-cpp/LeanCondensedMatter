@@ -1,5 +1,4 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.TwoPoint

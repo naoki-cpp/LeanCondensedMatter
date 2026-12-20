@@ -556,7 +556,6 @@
     "SecondQuantization.Common.Diagrammatics.VertexProduct",
     "SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients",
     "SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
-    "SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal",
     "SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
     "SecondQuantization.Common.Perturbation.DysonTraceSeries",
     "SecondQuantization.Fermionic.Thermal.ParticleHoleBubble",
