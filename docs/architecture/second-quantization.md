@@ -493,7 +493,7 @@ grouped cumulant after kernel weighting. The general identity is for the normali
 subset series and does not identify arbitrary nonlocal or unequal-time groupings
 with time-local composite operators.
 For finite modes and `0 ≤ τ′ ≤ τ ≤ β`,
-`BilinearObservableThermal` identifies the free constant term and proves convergence to the
+the same module identifies the free constant term and proves convergence to the
 interacting correlation near zero coupling. The basis-coordinate insertion theorem accepts an
 arbitrary one-particle linear map.
 
