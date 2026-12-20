@@ -69,8 +69,8 @@ theorem upperBandFermiSurfaceDensityOfStates_eq
   have hF := (abs_nonneg m).trans_lt hmF
   have hp := metallicFermiRadius_pos v m fermiEnergy hv hmF
   rw [upperBandFermiSurfaceDensityOfStates, radialDensityOfStates,
-    radialEnergyDerivative, energy_metallicFermiRadius v m fermiEnergy hv hmF.le,
-    abs_of_pos (div_pos (mul_pos (sq_pos_of_ne_zero hv) hp) hF)]
+    abs_of_pos (radialEnergyDerivative_pos m hv hp), radialEnergyDerivative,
+    energy_metallicFermiRadius v m fermiEnergy hv hmF.le]
   unfold momentumMeasurePrefactor
   norm_num
   field_simp [hhbar, hv, hp.ne', hF.ne', Real.pi_ne_zero]
@@ -123,7 +123,7 @@ theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_pos
   · exact radialDensityOfStates_pos 2 _ _ _ (by norm_num)
       (mul_pos Real.pi_pos (momentumMeasurePrefactor_pos hbar hhbar))
       (metallicFermiRadius_pos v m fermiEnergy hv hmF)
-      (sq_pos_iff.mp (radialEnergyDerivative_sq_metallicFermiRadius_pos v m fermiEnergy hv hmF))
+      (radialEnergyDerivative_pos m hv (metallicFermiRadius_pos v m fermiEnergy hv hmF)).ne'
   · exact isotropicFermiSurfaceMeanSquareVelocityX_pos v m fermiEnergy hv hmF
 
 end

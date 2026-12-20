@@ -90,17 +90,6 @@ theorem radialEnergyDerivative_sq_metallicFermiRadius
     metallicFermiRadius_sq v m fermiEnergy hmF]
   field_simp [hfermi, hv]
 
-/-- In the strictly metallic regime `|m| < epsilon_F`, the squared Fermi-surface radial derivative
-is strictly positive when `v ≠ 0`. -/
-theorem radialEnergyDerivative_sq_metallicFermiRadius_pos
-    (v m fermiEnergy : ℝ) (hv : v ≠ 0)
-    (hmF : |m| < fermiEnergy) :
-    0 < radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy) ^ 2 := by
-  rw [radialEnergyDerivative, energy_metallicFermiRadius v m fermiEnergy hv hmF.le]
-  exact sq_pos_of_pos (div_pos
-    (mul_pos (sq_pos_of_ne_zero hv) (metallicFermiRadius_pos v m fermiEnergy hv hmF))
-    ((abs_nonneg m).trans_lt hmF))
-
 /-- Isotropic full-angle mean square of the `x` group-velocity component evaluated at the explicit
 upper-band Fermi radius. -/
 def isotropicFermiSurfaceMeanSquareVelocityX (v m fermiEnergy : ℝ) : ℝ :=
@@ -128,9 +117,8 @@ theorem isotropicFermiSurfaceMeanSquareVelocityX_pos
     0 < isotropicFermiSurfaceMeanSquareVelocityX v m fermiEnergy := by
   unfold isotropicFermiSurfaceMeanSquareVelocityX
   rw [AngularHarmonics.circleMean_mul_cos_sq]
-  exact div_pos
-    (radialEnergyDerivative_sq_metallicFermiRadius_pos v m fermiEnergy hv hmF)
-    (by norm_num)
+  exact div_pos (sq_pos_of_pos (radialEnergyDerivative_pos m hv
+    (metallicFermiRadius_pos v m fermiEnergy hv hmF))) (by norm_num)
 
 /-! ## Fermi-circle projector overlap -/
 
