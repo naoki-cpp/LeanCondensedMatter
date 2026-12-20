@@ -829,6 +829,7 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/FiniteIndex/Block.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition",
         "LeanCondensedMatter.Math.Combinatorics.Order.Finite"
       ],
       "externalImportCount": 9
@@ -5479,6 +5480,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/VacuumDecomposition.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
         "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
