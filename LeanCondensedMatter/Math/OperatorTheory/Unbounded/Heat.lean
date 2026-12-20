@@ -115,6 +115,81 @@ theorem heatOperator_apply_of_eigenvector
   change cfc (heatResolventFunction a β) R (x : H) = _
   rw [he, heatResolventFunction_of_pos _ hβ (inv_pos.mpr hEa), inv_inv, show a + (E - a) = E by ring]
 
+private theorem boundedRealization_spectrum_ge
+    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m)
+    (B : H →L[ℂ] H) (hAB : ∀ x : A.domain, A x = B (x : H))
+    {E : ℝ} (hE : E ∈ spectrum ℝ B) : m ≤ E := by
+  have hB := isSelfAdjoint_of_boundedRealization A hA B hAB
+  have hform (x : H) : m * ‖x‖ ^ 2 ≤ (inner ℂ x (B x)).re := by
+    let S : Set H := {y | m * ‖y‖ ^ 2 ≤ (inner ℂ y (B y)).re}
+    have hS : _root_.IsClosed S := isClosed_le (by fun_prop) (by fun_prop)
+    have hsub : (A.domain : Set H) ⊆ S := fun y hy => by
+      simpa only [S, Set.mem_ofPred_eq, hAB] using hm ⟨y, hy⟩
+    exact closure_minimal hsub hS (hA.dense_domain x)
+  have hlo : algebraMap ℝ (H →L[ℂ] H) m ≤ B := by
+    apply ContinuousLinearMap.le_def.mpr
+    refine ContinuousLinearMap.isPositive_def'.mpr
+      ⟨hB.sub (IsSelfAdjoint.algebraMap (H →L[ℂ] H) (show IsSelfAdjoint m from rfl)),
+        fun x => ?_⟩
+    change 0 ≤ (inner ℂ ((B - algebraMap ℝ (H →L[ℂ] H) m) x) x).re
+    calc
+      0 ≤ (inner ℂ x ((B - algebraMap ℝ (H →L[ℂ] H) m) x)).re := by
+        rw [_root_.sub_apply, Algebra.algebraMap_eq_smul_one, _root_.smul_apply,
+          one_apply_eq_self, RCLike.real_smul_eq_coe_smul (K := ℂ), inner_sub_right,
+          inner_smul_right, inner_self_eq_norm_sq_to_K, RCLike.ofReal_eq_complex_ofReal,
+          Complex.sub_re, ← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.ofReal_re]
+        exact sub_nonneg.mpr (hform x)
+      _ = _ := inner_re_symm (𝕜 := ℂ) _ _
+  have hc : cfc (fun _ : ℝ => m) B ≤ cfc (fun t : ℝ => t) B := by
+    rwa [cfc_const m B hB, cfc_id' ℝ B hB]
+  exact (cfc_le_iff _ _ B continuousOn_const continuousOn_id hB).mp hc E hE
+
+/-- In the bounded overlap the resolvent construction gives exactly the bounded
+Gibbs exponential multiplier. No compactness, trace class, or eigenbasis is needed.
+The multiplier is the definition of `QuantumTheory.gibbsOp`. Compare
+[Teschl, §3.1, Eqs. (3.55)–(3.56)](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=110)
+for the restriction to the spectrum and agreement with the bounded calculus. -/
+theorem heatOperator_eq_cfc_of_boundedRealization
+    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) (hβ : 0 < β)
+    (B : H →L[ℂ] H) (hAB : ∀ x : A.domain, A x = B (x : H)) :
+    heatOperator A hA hm hβ = cfc (fun E : ℝ => Real.exp (-β * E)) B := by
+  let a := m - 1
+  let f : ℝ → ℝ := fun E => (E - a)⁻¹
+  have hB := isSelfAdjoint_of_boundedRealization A hA B hAB
+  have hpos (E : ℝ) (hE : E ∈ spectrum ℝ B) : 0 < E - a :=
+    sub_pos.mpr ((sub_one_lt m).trans_le (boundedRealization_spectrum_ge hA hm B hAB hE))
+  have hf : ContinuousOn f (spectrum ℝ B) :=
+    (continuous_id.sub continuous_const).continuousOn.inv₀ fun E hE => (hpos E hE).ne'
+  have hsub : cfc (fun E : ℝ => E - a) B = B - algebraMap ℝ (H →L[ℂ] H) a := by
+    rw [cfc_sub (fun E : ℝ => E) (fun _ => a) B continuousOn_id continuousOn_const,
+      cfc_id' ℝ B hB, cfc_const a B hB]
+  have hleft : cfc f B * (B - algebraMap ℝ (H →L[ℂ] H) a) = 1 := calc
+    _ = cfc (fun E => f E * (E - a)) B := by
+      rw [← hsub]
+      exact (cfc_mul f (fun E : ℝ => E - a) B hf
+        (continuous_id.sub continuous_const).continuousOn).symm
+    _ = cfc (fun _ : ℝ => (1 : ℝ)) B := cfc_congr fun E hE => inv_mul_cancel₀ (hpos E hE).ne'
+    _ = 1 := by rw [cfc_const 1 B hB, map_one]
+  let R := lowerResolvent A hA (sub_one_lt m) hm
+  have hR : R = cfc f B := by
+    ext x
+    have hRx : (B - algebraMap ℝ (H →L[ℂ] H) a) (R x) = x := by
+      rw [_root_.sub_apply, Algebra.algebraMap_eq_smul_one,
+        _root_.smul_apply, one_apply_eq_self, RCLike.real_smul_eq_coe_smul (K := ℂ),
+        RCLike.ofReal_eq_complex_ofReal]
+      simpa only [R, a, hAB] using apply_sub_smul_lowerResolvent hA (sub_one_lt m) hm x
+    calc
+      R x = (cfc f B * (B - algebraMap ℝ (H →L[ℂ] H) a)) (R x) := by
+        rw [hleft, one_apply_eq_self]
+      _ = cfc f B x := by rw [mul_apply_eq_comp, hRx]
+  change cfc (heatResolventFunction a β) R = _
+  rw [hR, ← cfc_comp _ _ B hB (continuous_heatResolventFunction a β).continuousOn hf]
+  apply cfc_congr
+  intro E hE
+  change heatResolventFunction a β ((E - a)⁻¹) = _
+  rw [heatResolventFunction_of_pos _ hβ (inv_pos.mpr (hpos E hE)), inv_inv,
+    show a + (E - a) = E by ring]
+
 /-- Positive times add under multiplication, without an exponential
 series for an unbounded operator. -/
 theorem heatOperator_add
