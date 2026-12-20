@@ -528,7 +528,7 @@
     "Combinatorics.stableEventOrder",
     "Common.stableEventOrder_two_eq_cut",
     "measurableLocallyBounded_sourceVertexDysonIntegrand",
-    "bilinearObservableDysonCoefficient_mul_partition_eq_trace",
+    "weightedPairedSourceDysonCoefficient_mul_partition_eq_trace",
     "connectedBilinearObservableDysonSeries_eq_sum_connectedOver",
     "constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs",
     "hasFPowerSeriesAt_connectedBilinearObservableDysonSeries",
