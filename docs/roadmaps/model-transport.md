@@ -10,9 +10,23 @@ or a single energy pole requires a different benchmark.
 
 - **Qi–Wu–Zhang.** In [the square-lattice model](../../LeanCondensedMatter/Models/QWZ.lean)
   the Pauli vector is `(sin kₓ, sin kᵧ, m + cos kₓ + cos kᵧ)`.
-  After a [Pauli-axis rotation](https://arxiv.org/pdf/cond-mat/0505308#page=2)
-  and removal of the scalar dispersion, `isFermiGapped_iff` gives a gap at
-  zero exactly for `m ∉ {−2,0,2}`. There `QWZ.gappedBlochSystem` selects the
+  This is [Qi–Wu–Zhang Eq. (7)](https://arxiv.org/pdf/cond-mat/0505308#page=3)
+  at `c = −1, eₛ = m+2` after rotating the Pauli axes about z. At fixed `eₛ),
+  reversing the sign of `c` reflects the third Pauli component, reversing the
+  degree in Eq. (6). The table in Eq. (8) assumes `c > 0`: using `eₛ = m+2`
+  to compare its signed Hall values requires reversing the signs, not just
+  relabeling the masses.
+  Removing the scalar dispersion from [Eq. (1)](https://arxiv.org/pdf/cond-mat/0505308#page=2)
+  preserves each momentum's band projectors, not the indirect gap in Eq. (5).
+  The derivative of the scalar term is an identity contribution to the vertex
+  in Eq. (3): it has no matrix element between opposite bands at that momentum,
+  but it changes the diagonal velocities.
+  For example, `scalarDispersion_can_destroy_indirectGap` adds
+  `ε = −2(cos kₓ + cos kᵧ)` at `m=1, V=1`: the upper branch is −1 at Γ
+  and the lower branch is 3 at M, so no common chemical potential lies between
+  the two bands, even though the traceless model is gapped at zero.
+  For that traceless model, `isFermiGapped_iff` gives a gap at zero exactly
+  for `m ∉ {−2,0,2}`. There `QWZ.gappedBlochSystem` selects the
   [lower band](https://arxiv.org/pdf/cond-mat/0505308#page=7) with `P₋ = (1 − H/|d|)/2`.
   The two bands of this Hamiltonian have opposite Chern integrals on `[0,2π)²`.
   `isLeast_energySq` finds the exact squared positive-branch threshold

@@ -37,8 +37,11 @@ not a cell average with normalized measure dkₓ dkᵧ / (2π)². In Qi, Wu and 
 [arXiv:cond-mat/0505308](https://arxiv.org/abs/cond-mat/0505308), Eqs. (1), (7),
 drop the scalar dispersion, set V = 1, c = −1, eₛ = m + 2 and rotate the Pauli
 coefficient vector by +π/2 about z. This changes (sin kᵧ, −sin kₓ) to (sin kₓ, sin kᵧ).
-The clean system at zero Fermi energy admits smooth band projectors away from
-the critical masses. This is not a Hall quantization result.
+At fixed `eₛ = m + 2`, the reflection of the third Pauli component from the paper's positive
+`c` case reverses the degree in Eq. (6); the signed table in Eq. (8) cannot be copied without
+that sign change. Removing the scalar dispersion leaves the band projectors but need not
+preserve a common chemical-potential gap (Eq. (5)). The zero-Fermi-energy gap proved here is
+for the traceless model, not a Hall quantization result.
 -/
 
 namespace QuantumTheory.Models.QWZ
@@ -181,6 +184,24 @@ theorem isFermiGapped_iff (m : ℝ) :
     · exact h₂ (by linarith)
     · exact h₂ (by linarith)
     · exact h₃ (by linarith)
+
+/-- The traceless model at `m=1` is gapped at zero. But an allowed scalar
+dispersion in Qi–Wu–Zhang Eq. (1) destroys the indirect gap of Eq. (5):
+the upper branch at Γ is −1, below the lower branch at M, which is 3.
+This changes filling, not the same-momentum Pauli projectors. -/
+theorem scalarDispersion_can_destroy_indirectGap :
+    (blochHamiltonian 1).IsFermiGapped 0 ∧
+      ¬ ∃ μ : ℝ, ∀ k : ℝ × ℝ,
+        let ε := -2 * (cos k.1 + cos k.2)
+        ε - √(energySq 1 k) < μ ∧ μ < ε + √(energySq 1 k) := by
+  refine ⟨(isFermiGapped_iff 1).mpr (by norm_num), ?_⟩
+  rintro ⟨μ, hμ⟩
+  have hΓ := (hμ (0, 0)).2
+  have hM := (hμ (π, π)).1
+  have h9 : √(9 : ℝ) = 3 := by
+    rw [show (9 : ℝ) = 3 ^ 2 from by norm_num, Real.sqrt_sq (by norm_num)]
+  norm_num [energySq, h9] at hΓ hM
+  linarith
 
 variable {m : ℝ}
 

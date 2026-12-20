@@ -705,7 +705,7 @@ The sources below identify mathematical results, physical modeling choices and n
 
 - **Qi, Wu and Zhang.** [Topological quantization of the spin Hall effect in two-dimensional paramagnetic semiconductors](https://doi.org/10.1103/PhysRevB.74.085308).
   - **Basis and significance:** [Eqs. (1), (7)](https://arxiv.org/pdf/cond-mat/0505308#page=2) give the two-band lattice model. Drop the scalar dispersion, set V = 1, c = −1, eₛ = m + 2 and rotate the Pauli vector by +π/2 about z.
-  - **Scope and assumptions:** The gap at zero refers to the traceless Hamiltonian. Its gap criterion alone does not compute the occupied Chern number.
+  - **Scope and assumptions:** The gap at zero refers to the traceless Hamiltonian. A scalar dispersion leaves the same-momentum projectors invariant but may close the indirect gap in Eq. (5), needed to fill only the lower band. At fixed `eₛ`, changing from the positive `c` used for Eq. (8) to negative `c` reverses the degree in Eq. (6). No inner-phase Chern value or transport quantization is inferred.
 
 - **Sticlet, Piéchon, Fuchs, Kalugin and Simon.** [Geometrical engineering of a two-band Chern insulator in two dimensions with arbitrary topological index](https://arxiv.org/abs/1201.6613).
   - **Basis and significance:** [Eqs. (4), (6)](https://arxiv.org/pdf/1201.6613#page=2) compute the two-band degree from oriented regular preimages. [Eqs. (12)–(13) and Table I](https://arxiv.org/pdf/1201.6613#page=4) specialize it to the square-lattice BHZ block.
