@@ -266,4 +266,175 @@ theorem polarization_eq_two_exponentials_of_overdamped_continuousZonalDynamics
   exact ⟨hΓ.trans_lt hΓlt, hsf, by rw [hΓ]; exact heq, by rw [hΓ]; exact hbound,
     fun _ ht => twoMode_exponential_solution P Q hsum hprod hsf hP hQ ht⟩
 
+private theorem twoMode_eq_of_initial (P Q p q : ℝ → ℝ) {A d : ℝ}
+    (hA : 0 < A) (hd : 0 ≤ d)
+    (hP : ∀ s, 0 ≤ s → HasDerivAt P (-A * Q s) s)
+    (hQ : ∀ s, 0 ≤ s → HasDerivAt Q (P s - d * Q s) s)
+    (hp : ∀ s, 0 ≤ s → HasDerivAt p (-A * q s) s)
+    (hq : ∀ s, 0 ≤ s → HasDerivAt q (p s - d * q s) s)
+    (hP0 : P 0 = p 0) (hQ0 : Q 0 = q 0) {t : ℝ} (ht : 0 ≤ t) :
+    P t = p t ∧ Q t = q t := by
+  let X (s : ℝ) := P s - p s
+  let Y (s : ℝ) := Q s - q s
+  have hX0 : X 0 = 0 := sub_eq_zero.mpr hP0
+  have hY0 : Y 0 = 0 := sub_eq_zero.mpr hQ0
+  have hX (s : ℝ) (hs : 0 ≤ s) : HasDerivAt X (-A * Y s) s := by
+    apply ((hP s hs).sub (hp s hs)).congr_deriv
+    dsimp only [Y]
+    ring
+  have hY (s : ℝ) (hs : 0 ≤ s) : HasDerivAt Y (X s - d * Y s) s := by
+    apply ((hQ s hs).sub (hq s hs)).congr_deriv
+    dsimp only [X, Y]
+    ring
+  have hYeq (s : ℝ) (hs : 0 ≤ s) : Y s = 0 := by
+    have h : |A * Y s| ≤ 0 := by
+      simpa [hX0, hY0] using polarizationSlope_le X Y hA.le hd hX hY hs
+    exact (mul_eq_zero.mp (abs_nonpos_iff.mp h)).resolve_left hA.ne'
+  have hXeq : X t = 0 := by
+    have h (s : ℝ) (hs : 0 ≤ s) : HasDerivAt X (-(0 : ℝ) * X s) s := by
+      simpa only [hYeq s hs, mul_zero, neg_zero, zero_mul] using hX s hs
+    simpa only [hX0, mul_zero] using mode_eq_exponential X 0 h ht
+  exact ⟨sub_eq_zero.mp hXeq, sub_eq_zero.mp (hYeq t ht)⟩
+
+private theorem twoMode_eq_shifted_oscillator (P Q X V : ℝ → ℝ) {A d b : ℝ}
+    (hA : 0 < A) (hd : 0 ≤ d) (hb : d = 2 * b)
+    (hP : ∀ s, 0 ≤ s → HasDerivAt P (-A * Q s) s)
+    (hQ : ∀ s, 0 ≤ s → HasDerivAt Q (P s - d * Q s) s)
+    (hX : ∀ s, 0 ≤ s → HasDerivAt X (V s) s)
+    (hV : ∀ s, 0 ≤ s → HasDerivAt V (-(A - b ^ 2) * X s) s)
+    (hX0 : X 0 = P 0) (hV0 : V 0 = b * P 0 - A * Q 0) {t : ℝ} (ht : 0 ≤ t) :
+    P t = Real.exp (-(b * t)) * X t ∧
+      A * Q t = Real.exp (-(b * t)) * (b * X t - V t) := by
+  let e (s : ℝ) := Real.exp (-(b * s))
+  let p (s : ℝ) := e s * X s
+  let q (s : ℝ) := e s * (b * X s - V s) / A
+  have he (s : ℝ) : HasDerivAt e (e s * (-b)) s := by
+    simpa only [e, id_eq, mul_one, neg_mul] using ((hasDerivAt_id s).const_mul (-b)).exp
+  have hp (s : ℝ) (hs : 0 ≤ s) : HasDerivAt p (-A * q s) s := by
+    apply ((he s).mul (hX s hs)).congr_deriv
+    dsimp only [q]
+    field_simp
+    ring
+  have hq (s : ℝ) (hs : 0 ≤ s) : HasDerivAt q (p s - d * q s) s := by
+    apply (((he s).mul (((hX s hs).const_mul b).sub (hV s hs))).div_const A).congr_deriv
+    simp only [p, q, Pi.sub_apply]
+    rw [hb]
+    field_simp
+    ring
+  have hp0 : P 0 = p 0 := by simp only [p, e, mul_zero, neg_zero, Real.exp_zero, one_mul, hX0]
+  have hq0 : Q 0 = q 0 := by
+    simp only [q, e, mul_zero, neg_zero, Real.exp_zero, one_mul, hX0, hV0,
+      sub_sub_cancel]
+    field_simp
+  obtain ⟨hp', hq'⟩ := twoMode_eq_of_initial P Q p q hA hd hP hQ hp hq hp0 hq0 ht
+  refine ⟨hp', ?_⟩
+  rw [hq']
+  dsimp only [q, e]
+  field_simp
+
+/-- At the repeated root the exact two-mode polarization has an affine factor
+multiplying the exponential. A general initial quadrupole is allowed; the
+linear term vanishes only for data on the eigenmode. -/
+theorem polarization_eq_critical_of_continuousZonalDynamics
+    (W P Q : ℝ → ℝ) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ)
+    (hint : IntervalIntegrable W volume (-1) 1)
+    (hn : ∀ μ ∈ Set.Ioo (-1 : ℝ) 1, 0 ≤ W μ)
+    (hsupport : 0 < volume (Function.support W ∩ Set.Ioo (-1 : ℝ) 1)) :
+    let A := orbitalRate axis ℏ 1 c₁ c₂ r
+    let d := continuousDegreeTwoRate W
+    let b := d / 2
+    let B := b * P 0 - A * Q 0
+    A = b ^ 2 →
+    (∀ s, 0 ≤ s → HasDerivAt P (-A * Q s) s) →
+    (∀ s, 0 ≤ s → HasDerivAt Q (P s - d * Q s) s) →
+    ∀ t, 0 ≤ t →
+      P t = Real.exp (-(b * t)) * (P 0 + B * t) ∧
+        A * Q t = Real.exp (-(b * t)) * (b * (P 0 + B * t) - B) := by
+  intro A d b B hc hP hQ t ht
+  have hd : 0 < d := (continuousRates_pos_and_angularRateRatio_mem_Ioo W hint hn hsupport).2.1
+  have hb : d = 2 * b := by dsimp only [b]; ring
+  have hA : 0 < A := by rw [hc]; exact pow_pos (half_pos hd) 2
+  let X (s : ℝ) := P 0 + B * s
+  let V (_ : ℝ) := B
+  have hX (s : ℝ) (_ : 0 ≤ s) : HasDerivAt X (V s) s := by
+    simpa only [X, V, id_eq, mul_one] using ((hasDerivAt_id s).const_mul B).const_add (P 0)
+  have hV (s : ℝ) (_ : 0 ≤ s) : HasDerivAt V (-(A - b ^ 2) * X s) s := by
+    rw [hc, sub_self, neg_zero, zero_mul]
+    exact hasDerivAt_const s B
+  exact twoMode_eq_shifted_oscillator P Q X V hA hd.le hb hP hQ hX hV
+    (by simp only [X, mul_zero, add_zero]) rfl ht
+
+private theorem oscillator_abs_le (x y θ : ℝ) :
+    |x * Real.cos θ + y * Real.sin θ| ≤ Real.sqrt (x ^ 2 + y ^ 2) := by
+  apply Real.abs_le_sqrt
+  calc
+    (x * Real.cos θ + y * Real.sin θ) ^ 2 =
+        (x ^ 2 + y ^ 2) * (Real.sin θ ^ 2 + Real.cos θ ^ 2) -
+          (x * Real.sin θ - y * Real.cos θ) ^ 2 := by ring
+    _ ≤ _ := by
+      rw [Real.sin_sq_add_cos_sq, mul_one]
+      exact sub_le_self _ (sq_nonneg _)
+
+private theorem underdamped_solution (P Q : ℝ → ℝ) {A d b : ℝ}
+    (hd : 0 < d) (hb : d = 2 * b) (hc : b ^ 2 < A)
+    (hP : ∀ s, 0 ≤ s → HasDerivAt P (-A * Q s) s)
+    (hQ : ∀ s, 0 ≤ s → HasDerivAt Q (P s - d * Q s) s) {t : ℝ} (ht : 0 ≤ t) :
+    let ν := Real.sqrt (A - b ^ 2)
+    let B := (b * P 0 - A * Q 0) / ν
+    let X (s : ℝ) := P 0 * Real.cos (ν * s) + B * Real.sin (ν * s)
+    let V (s : ℝ) := ν * (-(P 0) * Real.sin (ν * s) + B * Real.cos (ν * s))
+    P t = Real.exp (-(b * t)) * X t ∧
+      A * Q t = Real.exp (-(b * t)) * (b * X t - V t) ∧
+      |P t| ≤ Real.exp (-(b * t)) * Real.sqrt (P 0 ^ 2 + B ^ 2) := by
+  intro ν B X V
+  have hν : 0 < ν := Real.sqrt_pos_of_pos (sub_pos.mpr hc)
+  have hνsq : ν ^ 2 = A - b ^ 2 := Real.sq_sqrt (sub_nonneg.mpr hc.le)
+  have hA : 0 < A := (sq_nonneg b).trans_lt hc
+  have hX (s : ℝ) (_ : 0 ≤ s) : HasDerivAt X (V s) s := by
+    have h := (hasDerivAt_id s).const_mul ν
+    apply ((h.cos.const_mul (P 0)).add (h.sin.const_mul B)).congr_deriv
+    simp only [V, id_eq, mul_one]
+    ring
+  have hV (s : ℝ) (_ : 0 ≤ s) : HasDerivAt V (-(A - b ^ 2) * X s) s := by
+    have h := (hasDerivAt_id s).const_mul ν
+    apply (((h.sin.const_mul (-P 0)).add (h.cos.const_mul B)).const_mul ν).congr_deriv
+    simp only [X, id_eq, mul_one, ← hνsq]
+    ring
+  have hX0 : X 0 = P 0 := by simp only [X, mul_zero, Real.cos_zero, Real.sin_zero, mul_one, add_zero]
+  have hV0 : V 0 = b * P 0 - A * Q 0 := by
+    simp only [V, B, mul_zero, Real.cos_zero, Real.sin_zero, mul_one, zero_add]
+    rw [← mul_div_assoc, mul_div_cancel_left₀ _ hν.ne']
+  obtain ⟨hp, hq⟩ := twoMode_eq_shifted_oscillator P Q X V hA hd.le hb hP hQ hX hV hX0 hV0 ht
+  refine ⟨hp, hq, ?_⟩
+  rw [hp, abs_mul, abs_of_pos (Real.exp_pos _)]
+  exact mul_le_mul_of_nonneg_left (oscillator_abs_le (P 0) B (ν * t)) (Real.exp_nonneg _)
+
+/-- With positive continuous degree-two loss and below critical damping, the
+two-mode polarization oscillates at `√(A - (I₂/2)²)` under an exponential
+envelope with rate `I₂/2`. This holds for arbitrary initial data and does
+not identify the envelope with the quasistationary rate or a microscopic
+disorder lifetime. -/
+theorem polarization_eq_oscillatory_of_continuousZonalDynamics
+    (W P Q : ℝ → ℝ) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ)
+    (hint : IntervalIntegrable W volume (-1) 1)
+    (hn : ∀ μ ∈ Set.Ioo (-1 : ℝ) 1, 0 ≤ W μ)
+    (hsupport : 0 < volume (Function.support W ∩ Set.Ioo (-1 : ℝ) 1)) :
+    let A := orbitalRate axis ℏ 1 c₁ c₂ r
+    let d := continuousDegreeTwoRate W
+    let b := d / 2
+    let ν := Real.sqrt (A - b ^ 2)
+    let B := (b * P 0 - A * Q 0) / ν
+    let X (s : ℝ) := P 0 * Real.cos (ν * s) + B * Real.sin (ν * s)
+    let V (s : ℝ) := ν * (-(P 0) * Real.sin (ν * s) + B * Real.cos (ν * s))
+    b ^ 2 < A →
+    (∀ s, 0 ≤ s → HasDerivAt P (-A * Q s) s) →
+    (∀ s, 0 ≤ s → HasDerivAt Q (P s - d * Q s) s) →
+    ∀ t, 0 ≤ t →
+      P t = Real.exp (-(b * t)) * X t ∧
+        A * Q t = Real.exp (-(b * t)) * (b * X t - V t) ∧
+        |P t| ≤ Real.exp (-(b * t)) * Real.sqrt (P 0 ^ 2 + B ^ 2) := by
+  intro A d b ν B X V hc hP hQ t ht
+  have hd : 0 < d := (continuousRates_pos_and_angularRateRatio_mem_Ioo W hint hn hsupport).2.1
+  exact underdamped_solution P Q hd (by dsimp only [b]; ring) hc hP hQ ht
+
 end QuantumTheory.Models.OrbitalRelaxation

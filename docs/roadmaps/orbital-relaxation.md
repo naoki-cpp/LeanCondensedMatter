@@ -104,7 +104,16 @@ The slow coefficient can vanish; this is not a universal single
 long-time rate for every initial condition. The quasistationary rate
 `Γ = A/d` underestimates the slow eigenvalue:
 `λ₋−Γ = λ₋²/d ≤ 4 A²/d³`. This comparison concerns the strictly
-overdamped two-mode model, not the critical or oscillatory regime.
+overdamped two-mode model.
+
+**Critical and oscillatory modes.** With `b=d/2` and `B=bP₀−A Q₀`,
+the repeated root `A=b²` gives `P(t)=e^(−bt)(P₀ + Bt)`. Below critical
+damping (`A>b²`), write `ν=√(A−b²)`; then
+`P(t)=e^(−bt)(P₀ cos(νt) + (B/ν) sin(νt))` and the amplitude
+is bounded by `e^(−bt) √(P₀²+(B/ν)²)`. In both cases the exact
+quadrupole follows from the other component of the same two-mode solution,
+`A Q=−P′`. The oscillatory envelope rate is `d/2`, not `A/d`.
+This is not a derivation of a microscopic weak-scattering lifetime.
 
 ## Multipolar disorder-dependent target
 
