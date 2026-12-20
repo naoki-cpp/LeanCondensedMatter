@@ -1,4 +1,5 @@
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal
 import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
@@ -22,6 +23,8 @@ thermal covariance of [Watzenböck et al., Eq. (27)](https://arxiv.org/pdf/2112.
 -/
 
 namespace SecondQuantization.Fermionic.Transport
+
+open AlgebraicFock (occupationDgamma)
 
 open QuantumTheory QuantumTheory.LinearResponse
 open LinearMap (oneParticleMixedDirectionalContact)
@@ -53,12 +56,9 @@ def peierlsThermalResponse
   let C := oneParticleMixedDirectionalContact geometry hbar q K measured source
   let energy := fermionEnergy (fun k => ε k - μ)
   let V := Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
-  let A := Common.finiteContinuousOperatorAlgEquiv
-    (bilinearObservableInsertion ε 0 (fun i j => b.repr (J K measured (b j)) i))
-  let B := Common.finiteContinuousOperatorAlgEquiv
-    (bilinearObservableInsertion ε 0 (fun i j => b.repr (J K source (b j)) i))
-  let D := Common.finiteContinuousOperatorAlgEquiv
-    (bilinearObservableInsertion ε 0 (fun i j => b.repr (C (b j)) i))
+  let A := AlgebraicFock.finiteHilbertDgamma b (J K measured)
+  let B := AlgebraicFock.finiteHilbertDgamma b (J K source)
+  let D := AlgebraicFock.finiteHilbertDgamma b C
   let ν := 2 * Real.pi * (m : ℝ) / β
   (∫ t in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ)) *
     Common.analyticConnectedTwoInsertionTrace energy V A B β t 0 z) +
@@ -99,9 +99,10 @@ theorem peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode
         Complex.ofReal_sub, sub_smul]
   rw [hdiag] at hH
   dsimp only [peierlsThermalResponse]
+  simp only [finiteHilbertDgamma_eq_occupationDgamma]
   apply Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexEnergyResponse_add_zeroMode
     _ _ _ _ _ β hβ n lam system hH data hp
-  all_goals exact finiteHilbertDgamma_eq_bilinearObservableInsertion_zero b _ ε
+  all_goals exact finiteHilbertDgamma_eq_occupationDgamma b _
 
 /-- For a source-independent interaction and the one-body Peierls vertices,
 the positive Matsubara channel response is the connected two-insertion
@@ -167,15 +168,16 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
   intro J C a c d w
   let energy := fermionEnergy (fun k => ε k - μ)
   let V := Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
-  let A := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 a)
-  let B := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 c)
-  let D := Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 d)
+  let A := Common.finiteContinuousOperatorAlgEquiv (occupationDgamma a)
+  let B := Common.finiteContinuousOperatorAlgEquiv (occupationDgamma c)
+  let D := Common.finiteContinuousOperatorAlgEquiv (occupationDgamma d)
   have hw : Continuous w := by
     dsimp [w]
     fun_prop
   let f := fun z : ℂ => ∫ t in (0 : ℝ)..β, w t *
     Common.analyticConnectedTwoInsertionTrace energy V A B β t 0 z
   let h := Common.analyticNormalizedOneInsertionTrace energy V D β
+  simp only [peierlsThermalResponse, finiteHilbertDgamma_eq_occupationDgamma]
   change AnalyticAt ℂ (f + h) 0 ∧
     PowerSeries.coeff n (PowerSeries.taylorSeries (f + h)) =
     (∫ t in (0 : ℝ)..β, w t * PowerSeries.coeff n
@@ -253,13 +255,13 @@ theorem peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
   dsimp only at h ⊢
   rw [h]
   rw [constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs ε β μ 0 hβ.le g,
-    finiteGibbsExpectation_bilinearObservableInsertion_zero]
+    imaginaryTimeEvolve_zero, finiteGibbsExpectation_occupationDgamma]
   have hb : (∫ t in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ)) *
       PowerSeries.constantCoeff (connectedBilinearObservableDysonSeries ε β μ t 0 g a c)) =
       (∫ t in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ)) *
         connectedCorrelation
           (Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β)
-          (bilinearObservableInsertion ε t a) (bilinearObservableInsertion ε 0 c)) := by
+          (imaginaryTimeEvolve ε t (occupationDgamma a)) (imaginaryTimeEvolve ε 0 (occupationDgamma c))) := by
     apply intervalIntegral.integral_congr
     intro t ht
     rw [Set.uIcc_of_le hβ.le] at ht
@@ -440,8 +442,8 @@ theorem finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable
     rw [show U X = Common.finiteHilbertOperatorAlgEquiv (coord X) from rfl,
       AlgebraicFock.finiteSecondQuantization_ofAlgebraic]
     change AlgebraicFock.finiteHilbertDgamma Finsupp.basisSingleOne (coord X) = _
-    rw [finiteHilbertDgamma_eq_bilinearObservableInsertion_zero Finsupp.basisSingleOne _ ε,
-      finiteHilbertDgamma_eq_bilinearObservableInsertion_zero b _ ε]
+    rw [finiteHilbertDgamma_eq_occupationDgamma Finsupp.basisSingleOne _,
+      finiteHilbertDgamma_eq_occupationDgamma b _]
     congr 2
   have hdiag (i : Mode) : one.hamiltonian.1 (B i) = (ε i : ℂ) • B i := by
     rw [hOne, show B i = Common.finiteHilbertBasisState i from rfl, Common.finiteHilbertOperator_basisState]

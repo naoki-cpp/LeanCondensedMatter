@@ -33,6 +33,12 @@ noncomputable def imaginaryTimeEvolve (ε : Mode → ℝ) (τ : ℝ)
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
   Common.heisenbergEvolve (fermionEnergy ε) τ A
 
+@[simp]
+theorem imaginaryTimeEvolve_zero (ε : Mode → ℝ)
+    (A : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) :
+    imaginaryTimeEvolve ε 0 A = A :=
+  Common.heisenbergEvolve_zero _ _
+
 /-! ## Energy shifts of creation and annihilation -/
 
 /-- Annihilation at mode `i` carries energy shift `-ε i`. -/

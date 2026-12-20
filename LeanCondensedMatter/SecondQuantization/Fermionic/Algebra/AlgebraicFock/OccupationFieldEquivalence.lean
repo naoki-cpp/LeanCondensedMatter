@@ -84,6 +84,30 @@ theorem occupationConjugate_dGamma_eq_sum [Fintype Mode]
   simp only [map_sum, map_smul, dGammaLinear_apply,
     occupationConjugate_dGamma_dualRankOne]
 
+/-- Additive second quantization in the canonical coordinates of a finite one-particle matrix. -/
+noncomputable def occupationDgamma [Fintype Mode] (kernel : Mode → Mode → ℂ) :
+    OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
+  occupationConjugate Finsupp.basisSingleOne
+    (dGamma (Mode →₀ ℂ) (LinearMap.ofFiniteAmplitudes kernel))
+
+theorem occupationDgamma_eq_sum [Fintype Mode] (kernel : Mode → Mode → ℂ) :
+    occupationDgamma kernel =
+      ∑ i : Mode, ∑ j : Mode, kernel i j •
+        (SecondQuantization.Fermionic.create i * SecondQuantization.Fermionic.annihilate j) := by
+  rw [occupationDgamma, occupationConjugate_dGamma_eq_sum]
+  have h (i j : Mode) :
+      (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ)).repr
+        (LinearMap.ofFiniteAmplitudes kernel (Finsupp.basisSingleOne j)) i = kernel i j := by
+    change (LinearMap.ofFiniteAmplitudes kernel).amplitude i j = kernel i j
+    exact LinearMap.ofFiniteAmplitudes_apply kernel i j
+  simp only [h]
+
+theorem occupationConjugate_dGamma_eq_occupationDgamma [Fintype Mode]
+    (b : Module.Basis Mode ℂ 𝓗₁) (A : 𝓗₁ →ₗ[ℂ] 𝓗₁) :
+    occupationConjugate b (dGamma 𝓗₁ A) =
+      occupationDgamma (fun i j => b.repr (A (b j)) i) := by
+  rw [occupationDgamma_eq_sum, occupationConjugate_dGamma_eq_sum]
+
 /-- A diagonal one-particle operator lifts to the sum of its eigenvalues over the occupied modes.
 Only the occupied set is finite; the one-particle basis can be infinite. -/
 theorem occupationConjugate_dGamma_eq_diagonalOperator

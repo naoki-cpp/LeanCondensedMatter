@@ -129,7 +129,7 @@ For two odd fields `ζ = −1`; the Green function includes an overall minus sig
 so `G₀ᴴ,ᵢᵢ(τ,τ) = fᵢ − 1/2`. As the annihilator time increases through the fixed
 creator time, the diagonal value jumps from `fᵢ` to `fᵢ − 1`; the right-minus-left
 jump is `−δᵢⱼ` (`grandCanonicalFreeGreenFunction_equalTime_jump`).
-Two [even bilinears](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/BilinearObservable.lean)
+Two [even bilinears](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/ExternalField.lean)
 use the positive sign. The [mixed Dyson product](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/MixedTimeOrdering.lean)
 instead keeps tied external fields in slot order. With no interaction vertices,
 `mixedTimeOrderedVertexComp_zero` gives the stable two-field product, whose Green value
