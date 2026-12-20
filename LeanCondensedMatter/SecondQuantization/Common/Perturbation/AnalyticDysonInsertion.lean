@@ -342,13 +342,13 @@ theorem orderedSimplexCutIntegral_interactionPicture_trace
       ContinuousLinearMap.finiteDimensionalOperatorTrace
         (dysonPropagatorCoeff energy V (β - c) k * finiteContinuousOperatorAlgEquiv A *
           dysonPropagatorCoeff energy V c (n - k)) := by
-  simpa only [freeWeightedTrace, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply',
-    dysonCoeff_continuousInteractionPicture_add, continuousInteractionPicture_eq_conj,
-    dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff, mul_assoc,
-    continuousDiagonalEvolution_mul_assoc, neg_add_cancel, continuousDiagonalEvolution_zero,
-    one_mul, show -β + c = -(β - c) by ring] using
-    (Dyson.orderedSimplexCutIntegral_map_prod _ (continuous_continuousInteractionPicture energy V)
-      (freeWeightedTrace energy β) (continuousInteractionPicture energy A c) n k hk c β)
+  refine (Dyson.orderedSimplexCutIntegral_map_prod _ (continuous_continuousInteractionPicture energy V)
+    (freeWeightedTrace energy β) (continuousInteractionPicture energy A c) n k hk c β).trans ?_
+  rw [dysonCoeff_continuousInteractionPicture_add]
+  simp only [freeWeightedTrace, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply',
+    continuousInteractionPicture_eq_conj, dysonPropagatorCoeff,
+    finiteContinuousOperator_dysonCoeff_eq_coeff, mul_assoc, continuousDiagonalEvolution_mul_assoc,
+    neg_add_cancel, continuousDiagonalEvolution_zero, one_mul, show -β + c = -(β - c) by ring]
 
 /-- A two-insertion time-order sector gives the unnormalized thermal
 trace of three propagator coefficients separated by the fixed observables,
@@ -368,14 +368,15 @@ theorem orderedSimplexTwoCutIntegral_interactionPicture_trace
         (dysonPropagatorCoeff energy V (β - d) k * finiteContinuousOperatorAlgEquiv A *
           (dysonPropagatorCoeff energy V (d - c) m * finiteContinuousOperatorAlgEquiv B *
             dysonPropagatorCoeff energy V c (n - k - m))) := by
-  simpa only [freeWeightedTrace, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply',
-    dysonCoeff_continuousInteractionPicture_add, continuousInteractionPicture_eq_conj,
-    dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff, mul_assoc,
-    continuousDiagonalEvolution_mul_assoc, neg_add_cancel, continuousDiagonalEvolution_zero,
-    one_mul, show -β + d = -(β - d) by ring, show -d + c = -(d - c) by ring] using
-    (Dyson.orderedSimplexTwoCutIntegral_map_prod _ (continuous_continuousInteractionPicture energy V)
-      (freeWeightedTrace energy β) (continuousInteractionPicture energy A d)
-      (continuousInteractionPicture energy B c) n k m hkm c d β)
+  refine (Dyson.orderedSimplexTwoCutIntegral_map_prod _ (continuous_continuousInteractionPicture energy V)
+    (freeWeightedTrace energy β) (continuousInteractionPicture energy A d)
+    (continuousInteractionPicture energy B c) n k m hkm c d β).trans ?_
+  simp only [dysonCoeff_continuousInteractionPicture_add]
+  simp only [freeWeightedTrace, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply',
+    continuousInteractionPicture_eq_conj, dysonPropagatorCoeff,
+    finiteContinuousOperator_dysonCoeff_eq_coeff, mul_assoc, continuousDiagonalEvolution_mul_assoc,
+    neg_add_cancel, continuousDiagonalEvolution_zero, one_mul,
+    show -β + d = -(β - d) by ring, show -d + c = -(d - c) by ring]
 
 /-- A globally measurable one-insertion integrand gives the thermal trace
 coefficient by splitting at the insertion time. -/
