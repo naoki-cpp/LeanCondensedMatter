@@ -1173,6 +1173,10 @@ The sources below identify mathematical results, physical modeling choices and n
     [J](https://dlmf.nist.gov/10.17.E3) and [Y](https://dlmf.nist.gov/10.17.E4) quadratures supply independent endpoint data, not an identity for a finite-regulator crossed trace.
   - **Scope and assumptions:** Branches, domains, factorial normalizations and analytic convergence must match.
 
+- **M. H. Stone.** [On One-Parameter Unitary Groups in Hilbert Space](https://doi.org/10.2307/1968538), *Annals of Mathematics* **33** (1932), 643–648.
+  - **Basis and significance:** Theorem B (p. 644) identifies the unique self-adjoint operator of a continuous unitary group. Theorem D (p. 647) identifies its domain by strong differentiability at zero and the derivative there as `iH` for Stone's positive-exponent convention.
+  - **Scope and assumptions:** Reversing the sign of time changes the derivative sign; an arbitrary differentiable path is not a unitary group. The abstract Heisenberg commutator is a different algebraic construction.
+
 - **Teschl.** [Mathematical Methods in Quantum Mechanics](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf).
   - **Basis and significance:** Section 2.2 defines D(AB)={x∈D(B):Bx∈D(A)} and adjoints by Hilbert pairing, motivating explicit domain membership for compositions.
     Eqs. (3.18) and (3.33) identify the norm and cyclic L² representative of a spectral multiplier applied to a vector.

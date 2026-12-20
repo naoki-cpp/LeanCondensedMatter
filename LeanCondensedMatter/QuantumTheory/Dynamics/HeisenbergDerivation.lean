@@ -7,7 +7,7 @@ import Mathlib.Tactic.Module
 set_option linter.style.header false
 
 /-!
-# Algebraic Heisenberg generator
+# Algebraic Heisenberg derivation
 
 The Hamiltonian commutator defines an inner derivation independently of the
 representation, bounded time evolution, or any transport law.

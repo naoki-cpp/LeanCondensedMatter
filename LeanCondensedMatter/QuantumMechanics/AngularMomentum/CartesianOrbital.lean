@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator
+import LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import LeanCondensedMatter.Math.Analysis.ODE

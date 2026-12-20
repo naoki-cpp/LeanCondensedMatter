@@ -48,6 +48,23 @@ from a physical density operator. `QuantumTheory.Dynamics` owns the free system 
 observables, as well as the algebraic `heisenbergDerivation` used by conservation laws. `Perturbation` supplies time-dependent evolution; `Response` relates its first variation
 to measured/source observables, including the derivative of a differentiable measured-observable path.
 
+Three notions near the dynamics boundary use different hypotheses:
+
+- [Scaled orbit derivatives](../../LeanCondensedMatter/QuantumTheory/Dynamics/OrbitDerivative.lean)
+  identify the derivative of a specified curve at zero. In the convention
+  `U(t) = exp(−itH/ℏ)`, the state-vector derivative is `−iHx/ℏ` when it exists.
+  Scaling a curve's derivative does not construct a unitary group.
+- The [self-adjoint Stone generator](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/UnitaryGenerator.lean)
+  is an operator on the vectors with strongly differentiable orbits. The
+  self-adjointness theorem uses a strongly continuous unitary group.
+  Stone uses `exp(itH)` in [Theorems B and D](https://doi.org/10.2307/1968538);
+  the Lean file uses `exp(−itA)` and hence `A = i U′(0)` on that domain.
+- The [Heisenberg derivation](../../LeanCondensedMatter/QuantumTheory/Dynamics/HeisenbergDerivation.lean)
+  is the algebraic map `A ↦ (i/ℏ)[H,A]`. It is not the
+  [finite-time conjugation](../../LeanCondensedMatter/QuantumTheory/Dynamics/Unitary.lean)
+  `A ↦ U(t)† A U(t)`. Writing the algebraic commutator alone does not
+  establish differentiability of arbitrary unbounded-operator products.
+
 Mathlib's `InnerProductSpace.rankOne` and `ext_inner_left` give matrix-element tests.
 The trace pairing separates trace-class operators in `Math.OperatorAlgebra.TraceClass.Ops`.
 `Dynamics.EquationsOfMotion` uses that separation and the bounded von Neumann equation
