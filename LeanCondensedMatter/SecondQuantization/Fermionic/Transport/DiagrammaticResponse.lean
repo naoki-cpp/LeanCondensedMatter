@@ -1,6 +1,8 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
 import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs
@@ -166,7 +168,9 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
     PowerSeries.coeff n (PowerSeries.taylorSeries
       (peierlsThermalResponse b geometry measured source K ε β μ q hbar m g)) =
       (∫ t in (0 : ℝ)..β, w t * PowerSeries.coeff n
-        (connectedBilinearObservableDysonSeries ε β μ t 0 g a c)) +
+        (weightedGroupedSourceCumulantSeries (E := 2) (fun m => ε m - μ) β g
+          pairedObservableExternalLabels (Common.pairedExternalTimes t 0) observablePairPartition
+          (fun p => a p.1.1 p.1.2 * c p.2.1 p.2.2))) +
       PowerSeries.coeff n (normalizedSingleObservableDysonSeries ε β μ 0 g d) := by
   intro J C a c d w
   let energy := fermionEnergy (fun k => ε k - μ)
@@ -185,7 +189,9 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
   change AnalyticAt ℂ (f + h) 0 ∧
     PowerSeries.coeff n (PowerSeries.taylorSeries (f + h)) =
     (∫ t in (0 : ℝ)..β, w t * PowerSeries.coeff n
-      (connectedBilinearObservableDysonSeries ε β μ t 0 g a c)) +
+      (weightedGroupedSourceCumulantSeries (E := 2) (fun m => ε m - μ) β g
+          pairedObservableExternalLabels (Common.pairedExternalTimes t 0) observablePairPartition
+          (fun p => a p.1.1 p.1.2 * c p.2.1 p.2.2))) +
     PowerSeries.coeff n (normalizedSingleObservableDysonSeries ε β μ 0 g d)
   have hf : AnalyticAt ℂ f 0 :=
     (Common.analyticAt_and_coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace
@@ -194,7 +200,7 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
   refine ⟨hf.add hh.analyticAt, ?_⟩
   rw [PowerSeries.taylorSeries_add hf hh.analyticAt, map_add]
   exact congrArg₂ (· + ·)
-    (coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries
+    (coeff_taylorSeries_integral_eq_weightedGroupedSourceCumulantSeries_pair
       ε β μ hβ.le g a c w hw n)
     (congrArg (fun S : PowerSeries ℂ => PowerSeries.coeff n S)
       (PowerSeries.hasFPowerSeriesAt_coeff_iff.mp hh).2)
@@ -261,7 +267,9 @@ theorem peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
   rw [constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs ε β μ 0 hβ.le g,
     imaginaryTimeEvolve_zero, finiteGibbsExpectation_occupationDgamma]
   have hb : (∫ t in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ)) *
-      PowerSeries.constantCoeff (connectedBilinearObservableDysonSeries ε β μ t 0 g a c)) =
+      PowerSeries.constantCoeff (weightedGroupedSourceCumulantSeries (E := 2) (fun m => ε m - μ) β g
+          pairedObservableExternalLabels (Common.pairedExternalTimes t 0) observablePairPartition
+          (fun p => a p.1.1 p.1.2 * c p.2.1 p.2.2))) =
       (∫ t in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ)) *
         connectedCorrelation
           (Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β)
@@ -270,11 +278,13 @@ theorem peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
     intro t ht
     rw [Set.uIcc_of_le hβ.le] at ht
     dsimp only
-    rw [constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs ε β μ t 0 hβ.le g,
+    rw [constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs ε β μ t 0 hβ.le g,
       ite_eq_right (not_lt_of_ge ht.1)]
     rfl
   change (∫ t in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ)) *
-      PowerSeries.constantCoeff (connectedBilinearObservableDysonSeries ε β μ t 0 g a c)) +
+      PowerSeries.constantCoeff (weightedGroupedSourceCumulantSeries (E := 2) (fun m => ε m - μ) β g
+          pairedObservableExternalLabels (Common.pairedExternalTimes t 0) observablePairPartition
+          (fun p => a p.1.1 p.1.2 * c p.2.1 p.2.2))) +
         (∑ i, d i i * (Common.thermalOccupation .fermion (fun j => ε j - μ) β i : ℂ)) = _
   rw [hb, integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode
     ε β μ ν (exp_bosonicMatsubaraEnergy_mul_beta β hβ.ne' m) a c]
@@ -564,7 +574,9 @@ theorem coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse
         peierlsThermalResponse (b ω) geometry measured source (K ω) (ε ω) β μ q hbar m (g ω) z))) =
       LinearMap.finiteWeightedSum weight (fun ω =>
         (∫ t in (0 : ℝ)..β, w t * PowerSeries.coeff n
-          (connectedBilinearObservableDysonSeries (ε ω) β μ t 0 (g ω) (a ω) (c ω))) +
+          (weightedGroupedSourceCumulantSeries (E := 2) (fun m => (ε ω) m - μ) β (g ω)
+            pairedObservableExternalLabels (Common.pairedExternalTimes t 0) observablePairPartition
+            (fun p => (a ω) p.1.1 p.1.2 * (c ω) p.2.1 p.2.2))) +
         PowerSeries.coeff n (normalizedSingleObservableDysonSeries (ε ω) β μ 0 (g ω) (d ω))) := by
   dsimp only
   let F (ω : Ω) := peierlsThermalResponse (b ω) geometry measured source

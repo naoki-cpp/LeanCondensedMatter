@@ -143,4 +143,32 @@ theorem groupedSourceCumulant_eq_sum_connectedOver
   exact ρ.prod_parts_coarseningsOrderIsoBlockPartitions_symm q
     (externalSubsetMomentSeries ε β g labels times)
 
+/-- Finite linear combination of cumulants of grouped normalized source moments.
+The index can enumerate any family of elementary source labels. The grouping
+and time slots do not depend on that index. -/
+noncomputable def weightedGroupedSourceCumulantSeries {ι : Type*} [Fintype ι]
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
+    (labels : ι → Fin (2 * E) → FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    {S : Finset (Fin (2 * E))} (ρ : Finpartition S) (w : ι → ℂ) : PowerSeries ℂ :=
+  ∑ p, PowerSeries.C (w p) * Finpartition.cumulantFromMoment
+    (fun C => externalSubsetMomentSeries ε β g (labels p) times (C.sup id)) ρ.parts
+
+open Classical in
+theorem weightedGroupedSourceCumulantSeries_eq_sum_connectedOver {ι : Type*} [Fintype ι]
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
+    (labels : ι → Fin (2 * E) → FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    {S : Finset (Fin (2 * E))} (ρ : Finpartition S) (w : ι → ℂ) (hS : S ≠ ∅)
+    (heven : ∀ A : ρ.parts, Even A.1.card)
+    (hsep : ∀ A B : ρ.parts, A ≠ B →
+      (∀ x ∈ A.1, ∀ y ∈ B.1, x < y) ∨ (∀ x ∈ A.1, ∀ y ∈ B.1, y < x))
+    (hβ : 4 ≤ S.card → 0 ≤ β) :
+    weightedGroupedSourceCumulantSeries ε β g labels times ρ w =
+      ∑ p, PowerSeries.C (w p) * (∑ π : Finpartition S, if π.IsConnectedOver ρ then
+        PowerSeries.C (externalPartitionSourceSign π) *
+          Finpartition.partitionProduct (externalSubsetConnectedDiagramSeries ε β g (labels p) times) π
+        else 0) := by
+  unfold weightedGroupedSourceCumulantSeries
+  exact Finset.sum_congr rfl fun p _ => congrArg (PowerSeries.C (w p) * ·)
+    (groupedSourceCumulant_eq_sum_connectedOver ε β g (labels p) times ρ hS heven hsep hβ)
+
 end SecondQuantization.Fermionic
