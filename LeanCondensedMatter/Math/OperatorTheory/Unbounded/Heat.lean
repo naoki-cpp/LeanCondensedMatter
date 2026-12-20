@@ -160,15 +160,18 @@ theorem heatOperator_isPositive
   exact ContinuousLinearMap.nonneg_iff_isPositive.mp
     (cfc_nonneg fun r _ => mul_nonneg (Real.exp_nonneg _) (expNegInvGlue.nonneg (r / β)))
 
+private theorem norm_lowerResolvent_sub_one_le
+    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) :
+    ‖lowerResolvent A hA (sub_one_lt m) hm‖ ≤ 1 := by
+  simpa only [sub_sub_cancel, inv_one] using norm_lowerResolvent_le hA (sub_one_lt m) hm
+
 /-- The heat operator respects the supplied lower form bound, in operator order. -/
 theorem heatOperator_le
     (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) (hβ : 0 < β) :
     heatOperator A hA hm hβ ≤ Real.exp (-β * m) • (1 : H →L[ℂ] H) := by
   let R := lowerResolvent A hA (sub_one_lt m) hm
   have hR := (lowerResolvent_isPositive hA (sub_one_lt m) hm).isSelfAdjoint
-  have hb : ‖R‖ ≤ 1 := by
-    have h := norm_lowerResolvent_le hA (sub_one_lt m) hm
-    simpa only [sub_sub_cancel, inv_one] using h
+  have hb : ‖R‖ ≤ 1 := norm_lowerResolvent_sub_one_le hA hm
   have hs (r : ℝ) (hr : r ∈ spectrum ℝ R) :
       heatResolventFunction (m - 1) β r ≤ Real.exp (-β * m) := by
     by_cases hp : 0 < r
@@ -193,8 +196,7 @@ private theorem norm_heatOperator_mul_lowerResolvent_sub_le
   let f := heatResolventFunction a β
   have hR := (lowerResolvent_isPositive hA (sub_one_lt m) hm).isSelfAdjoint
   have hf : Continuous f := continuous_heatResolventFunction _ _
-  have hb : ‖R‖ ≤ 1 := by
-    simpa only [R, sub_sub_cancel, inv_one] using norm_lowerResolvent_le hA (sub_one_lt m) hm
+  have hb : ‖R‖ ≤ 1 := norm_lowerResolvent_sub_one_le hA hm
   change ‖cfc f R * R - R‖ ≤ _
   have heq : cfc f R * R - R = cfc (fun r : ℝ => f r * r - r) R := calc
     _ = cfc f R * cfc (fun r : ℝ => r) R - cfc (fun r : ℝ => r) R := by
@@ -419,6 +421,263 @@ theorem continuousWithinAt_heatOperator_zero_iff
         change Real.exp (-(0 : ℝ) * (a + (r : ℝ)⁻¹)) = 1
         simp
       rw [hK0, hconst, map_one]
+
+private theorem abs_exp_sub_one_sub_id_le_of_le_one {z : ℝ} (hz : z ≤ 1) :
+    |Real.exp z - 1 - z| ≤ |z| ^ 2 := by
+  by_cases h : |z| ≤ 1
+  · simpa only [sq_abs] using Real.abs_exp_sub_one_sub_id_le h
+  have hneg : z < -1 := by
+    by_contra! hneg
+    exact h (abs_le.mpr ⟨hneg, hz⟩)
+  have he := Real.exp_le_one_iff.mpr (show z ≤ 0 by linarith)
+  rw [abs_of_nonneg (by linarith [Real.add_one_le_exp z]), sq_abs]
+  nlinarith only [he, mul_nonneg (show 0 ≤ -z by linarith) (show 0 ≤ -z - 1 by linarith)]
+
+private theorem heatGeneratorSymbol_mul_bound {a t r : ℝ}
+    (ht : 0 < t) (hsmall : t * (|a| + 1) ≤ 1) (hr : 0 ≤ r) (hr₁ : r ≤ 1) :
+    ‖(t⁻¹ * (heatResolventFunction a t r * r - r) + (a * r + 1)) * r‖ ≤
+      t * (|a| + 1) ^ 2 := by
+  obtain rfl | hr₀ := hr.eq_or_lt
+  · simp only [mul_zero, norm_zero]
+    positivity
+  let z := -t * (a + r⁻¹)
+  have hz : z ≤ 1 := calc
+    z = t * (-(a + r⁻¹)) := by dsimp [z]; ring
+    _ ≤ t * (|a| + 1) := mul_le_mul_of_nonneg_left
+      (by linarith only [neg_le_abs a, inv_nonneg.mpr hr]) ht.le
+    _ ≤ 1 := hsmall
+  have hzr : |z| * r ≤ t * (|a| + 1) := calc
+    _ = t * (|a + r⁻¹| * r) := by
+      rw [show z = -t * (a + r⁻¹) from rfl, abs_mul, abs_neg, abs_of_pos ht, mul_assoc]
+    _ ≤ t * ((|a| + r⁻¹) * r) := by
+      exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
+        (by simpa only [abs_of_pos (inv_pos.mpr hr₀)] using abs_add_le a r⁻¹) hr) ht.le
+    _ ≤ _ := by
+      rw [add_mul, inv_mul_cancel₀ hr₀.ne']
+      gcongr
+      exact mul_le_of_le_one_right (abs_nonneg _) hr₁
+  rw [heatResolventFunction_of_pos _ ht hr₀]
+  have halg : (t⁻¹ * (Real.exp z * r - r) + (a * r + 1)) * r =
+      t⁻¹ * (Real.exp z - 1 - z) * r ^ 2 := by
+    dsimp only [z]
+    field_simp [ht.ne', hr₀.ne']
+    ring
+  change ‖(t⁻¹ * (Real.exp z * r - r) + (a * r + 1)) * r‖ ≤ _
+  rw [halg, norm_mul, norm_mul, Real.norm_of_nonneg (inv_nonneg.mpr ht.le),
+    Real.norm_of_nonneg (sq_nonneg r), Real.norm_eq_abs]
+  calc
+    _ ≤ t⁻¹ * |z| ^ 2 * r ^ 2 := by
+      gcongr
+      exact abs_exp_sub_one_sub_id_le_of_le_one hz
+    _ = t⁻¹ * (|z| * r) ^ 2 := by ring
+    _ ≤ t⁻¹ * (t * (|a| + 1)) ^ 2 := by gcongr
+    _ = _ := by field_simp [ht.ne']
+
+private def heatGeneratorError (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m)
+    (t : ℝ) : H →L[ℂ] H :=
+  let R := lowerResolvent A hA (sub_one_lt m) hm
+  if ht : 0 < t then t⁻¹ • (heatOperator A hA hm ht * R - R) + ((m - 1) • R + 1) else 0
+
+private theorem norm_heatGeneratorError_le
+    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m)
+    {t : ℝ} (ht : 0 < t) (ht₁ : t * (|m - 1| + 1) ≤ 1) :
+    ‖heatGeneratorError hA hm t‖ ≤ 3 * |m - 1| + 2 := by
+  let a := m - 1
+  let R := lowerResolvent A hA (sub_one_lt m) hm
+  let S := heatOperator A hA hm ht * R - R
+  have hR : ‖R‖ ≤ 1 := norm_lowerResolvent_sub_one_le hA hm
+  have ht' : |(-t) * a| ≤ 1 := by
+    rw [abs_mul, abs_neg, abs_of_pos ht]
+    exact (mul_le_mul_of_nonneg_left (by linarith : |a| ≤ |a| + 1) ht.le).trans ht₁
+  have he : ‖Real.exp (-t * a) - 1‖ ≤ 2 * (t * |a|) := by
+    simpa only [Real.norm_eq_abs, abs_mul, abs_neg, abs_of_pos ht] using Real.abs_exp_sub_one_le ht'
+  have hS : ‖S‖ ≤ t * (2 * |a| + 1) :=
+    (norm_heatOperator_mul_lowerResolvent_sub_le hA hm ht).trans (by
+      linarith only [he])
+  have hSa : ‖t⁻¹ • S‖ ≤ 2 * |a| + 1 := by
+    rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr ht.le)]
+    exact (mul_le_mul_of_nonneg_left hS (inv_nonneg.mpr ht.le)).trans_eq (by
+      rw [← mul_assoc, inv_mul_cancel₀ ht.ne', one_mul])
+  have hRa : ‖a • R + (1 : H →L[ℂ] H)‖ ≤ |a| + 1 := by
+    apply (norm_add_le _ _).trans
+    rw [norm_smul, Real.norm_eq_abs]
+    have hI : ‖(1 : H →L[ℂ] H)‖ ≤ 1 := by
+      refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x => ?_
+      rw [one_apply_eq_self, one_mul]
+    exact add_le_add (mul_le_of_le_one_right (abs_nonneg _) hR) hI
+  rw [heatGeneratorError, dite_eq_left ht]
+  change ‖t⁻¹ • S + (a • R + 1)‖ ≤ _
+  exact (norm_add_le _ _).trans ((add_le_add hSa hRa).trans (by dsimp [a]; ring_nf; rfl))
+
+private theorem norm_heatGeneratorError_mul_lowerResolvent_le
+    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m)
+    {t : ℝ} (ht : 0 < t) (ht₁ : t * (|m - 1| + 1) ≤ 1) :
+    ‖heatGeneratorError hA hm t * lowerResolvent A hA (sub_one_lt m) hm‖ ≤
+      t * (|m - 1| + 1) ^ 2 := by
+  let a := m - 1
+  let R := lowerResolvent A hA (sub_one_lt m) hm
+  let f := heatResolventFunction a t
+  let d : ℝ → ℝ := fun r => f r * r - r
+  let g : ℝ → ℝ := fun r => t⁻¹ * d r + (a * r + 1)
+  have hR0 : 0 ≤ R :=
+    ContinuousLinearMap.nonneg_iff_isPositive.mpr (lowerResolvent_isPositive hA (sub_one_lt m) hm)
+  have hR := hR0.isSelfAdjoint
+  have hf : Continuous f := continuous_heatResolventFunction _ _
+  have hfr : Continuous (fun r : ℝ => f r * r) := hf.mul continuous_id
+  have hd : Continuous d := hfr.sub continuous_id
+  have ha : Continuous (fun r : ℝ => a * r) := continuous_const.mul continuous_id
+  have hb : Continuous (fun r : ℝ => a * r + 1) := ha.add continuous_const
+  have hs : Continuous (fun r : ℝ => t⁻¹ * d r) := continuous_const.mul hd
+  have hg : Continuous g := hs.add hb
+  have heq : heatGeneratorError hA hm t = cfc g R := by
+    rw [heatGeneratorError, dite_eq_left ht]
+    change t⁻¹ • (cfc f R * R - R) + (a • R + 1) = cfc g R
+    change _ = cfc (fun r : ℝ => t⁻¹ * d r + (a * r + 1)) R
+    rw [cfc_add R _ _ hs.continuousOn hb.continuousOn,
+      cfc_const_mul _ d R hd.continuousOn, cfc_add_const (1 : ℝ) (fun r : ℝ => a * r) R
+        ha.continuousOn hR, cfc_const_mul_id a R hR, map_one]
+    change _ = t⁻¹ • cfc (fun r : ℝ => f r * r - r) R + (a • R + 1)
+    rw [cfc_sub _ (fun r : ℝ => r) R hfr.continuousOn continuousOn_id,
+      cfc_mul f (fun r : ℝ => r) R hf.continuousOn continuousOn_id, cfc_id' ℝ R hR]
+  change ‖heatGeneratorError hA hm t * R‖ ≤ _
+  rw [heq]
+  have hc : cfc g R * R = cfc (fun r : ℝ => g r * r) R := calc
+    _ = cfc g R * cfc (fun r : ℝ => r) R := by rw [cfc_id' ℝ R hR]
+    _ = _ := (cfc_mul _ _ R hg.continuousOn continuousOn_id).symm
+  rw [hc]
+  refine norm_cfc_le (by positivity) fun r hr => ?_
+  have hnorm : r ≤ 1 := (Real.le_norm_self _).trans
+    ((quasispectrum.norm_le_norm_of_mem (spectrum_subset_quasispectrum ℝ R hr)).trans
+      (norm_lowerResolvent_sub_one_le hA hm))
+  exact heatGeneratorSymbol_mul_bound ht ht₁ (spectrum_nonneg_of_nonneg hR0 hr) hnorm
+
+private theorem tendsto_heatGeneratorError_apply
+    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) (x : H) :
+    Tendsto (fun t => heatGeneratorError hA hm t x) (𝓝[>] 0) (𝓝 0) := by
+  let R := lowerResolvent A hA (sub_one_lt m) hm
+  let B := |m - 1| + 1
+  have hB : 0 < B := by dsimp [B]; positivity
+  have hs : ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t ∧ t * B ≤ 1 := by
+    filter_upwards [Ioo_mem_nhdsGT (inv_pos.mpr hB)] with t ht
+    exact ⟨ht.1, (lt_div_iff₀ hB).mp (by simpa only [one_div] using ht.2) |>.le⟩
+  have hRy (y : H) : Tendsto (fun t => heatGeneratorError hA hm t (R y)) (𝓝[>] 0) (𝓝 0) := by
+    have hc : Continuous (fun t : ℝ => t * B ^ 2 * ‖y‖) := by fun_prop
+    have h0 : Tendsto (fun t : ℝ => t * B ^ 2 * ‖y‖) (𝓝[>] 0) (𝓝 0) := by
+      simpa only [zero_mul] using (hc.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
+    refine tendsto_zero_iff_norm_tendsto_zero.mpr
+      (squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_ h0)
+    filter_upwards [hs] with t ht
+    exact ((heatGeneratorError hA hm t * R).le_opNorm y).trans (mul_le_mul_of_nonneg_right
+      (norm_heatGeneratorError_mul_lowerResolvent_le hA hm ht.1 ht.2) (norm_nonneg y))
+  have hR : DenseRange R := by
+    intro y
+    apply closure_mono (s := (A.domain : Set H)) _ (hA.dense_domain y)
+    intro z hz
+    exact ⟨A ⟨z, hz⟩ - ((m - 1 : ℝ) : ℂ) • z,
+      lowerResolvent_apply_shift hA (sub_one_lt m) hm ⟨z, hz⟩⟩
+  let M := 3 * |m - 1| + 2
+  have hM : 0 < M := by dsimp [M]; positivity
+  apply Metric.tendsto_nhds.mpr
+  intro ε hε
+  obtain ⟨_, ⟨y, rfl⟩, hxy⟩ := Metric.mem_closure_iff.mp (hR x)
+    ((ε / 2) / M) (div_pos (half_pos hε) hM)
+  rw [dist_eq_norm, lt_div_iff₀ hM, mul_comm] at hxy
+  filter_upwards [hs, Metric.tendsto_nhds.mp (hRy y) (ε / 2) (half_pos hε)] with t ht hy
+  rw [dist_zero_right] at hy ⊢
+  have hb : ‖heatGeneratorError hA hm t (x - R y)‖ ≤ M * ‖x - R y‖ :=
+    ((heatGeneratorError hA hm t).le_opNorm _).trans (mul_le_mul_of_nonneg_right
+      (norm_heatGeneratorError_le hA hm ht.1 ht.2) (norm_nonneg _))
+  calc
+    ‖heatGeneratorError hA hm t x‖ ≤
+        ‖heatGeneratorError hA hm t (x - R y)‖ + ‖heatGeneratorError hA hm t (R y)‖ := by
+      rw [(heatGeneratorError hA hm t).map_sub]
+      simpa only [sub_zero] using norm_sub_le_norm_sub_add_norm_sub
+        (heatGeneratorError hA hm t x) (heatGeneratorError hA hm t (R y)) 0
+    _ < ε := by linarith only [hb, hxy, hy]
+
+/-- On the original domain, the right strong derivative at zero is
+`-A x`. No compact resolvent, eigenbasis, or extra domain power is assumed. -/
+theorem tendsto_heatOperator_differenceQuotient_zero
+    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) (x : A.domain) :
+    Tendsto (fun t : ℝ => t⁻¹ •
+      ((if ht : 0 < t then heatOperator A hA hm ht else 1) (x : H) - (x : H)))
+      (𝓝[>] 0) (𝓝 (-A x)) := by
+  let R := lowerResolvent A hA (sub_one_lt m) hm
+  let u := A x - ((m - 1 : ℝ) : ℂ) • (x : H)
+  have hu : R u = (x : H) := lowerResolvent_apply_shift hA (sub_one_lt m) hm x
+  have h : Tendsto (fun t => heatGeneratorError hA hm t u - A x)
+      (𝓝[>] 0) (𝓝 (-A x)) := by
+    simpa only [zero_sub] using (tendsto_heatGeneratorError_apply hA hm u).sub
+      (tendsto_const_nhds (x := A x))
+  apply h.congr'
+  filter_upwards [eventually_mem_nhdsWithin] with t ht
+  have hp : 0 < t := ht
+  rw [heatGeneratorError, dite_eq_left hp, dite_eq_left hp]
+  change (t⁻¹ • (heatOperator A hA hm hp * R - R) + ((m - 1) • R + 1)) u - A x = _
+  rw [_root_.add_apply, _root_.smul_apply, _root_.sub_apply, mul_apply_eq_comp, hu,
+    _root_.add_apply, _root_.smul_apply, hu, one_apply_eq_self,
+    RCLike.real_smul_eq_coe_smul (K := ℂ) (m - 1), RCLike.ofReal_eq_complex_ofReal]
+  dsimp only [u]
+  abel
+
+/-- The right strong derivative at zero exists exactly on the original
+operator domain and equals `-A x` there. This identifies the generator in
+[Engel–Nagel, Definition II.1.2](https://www.math.uni-tuebingen.de/de/forschung/agfa/members/engel-nagel_one-parameter-semigroups.pdf#page=65),
+without extending the functional calculus to arbitrary Borel functions. -/
+theorem tendsto_heatOperator_differenceQuotient_zero_iff
+    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) (x v : H) :
+    Tendsto (fun t : ℝ => t⁻¹ •
+      ((if ht : 0 < t then heatOperator A hA hm ht else 1) x - x))
+      (𝓝[>] 0) (𝓝 v) ↔ ∃ hx : x ∈ A.domain, v = -A ⟨x, hx⟩ := by
+  constructor
+  · intro h
+    let a := m - 1
+    let R := lowerResolvent A hA (sub_one_lt m) hm
+    let y : A.domain := ⟨R x, lowerResolvent_mem_domain hA (sub_one_lt m) hm x⟩
+    have hR : IsSelfAdjoint R := (lowerResolvent_isPositive hA (sub_one_lt m) hm).isSelfAdjoint
+    have hcomm (t : ℝ) (ht : 0 < t) : Commute R (heatOperator A hA hm ht) := by
+      let f := heatResolventFunction a t
+      have hf : ContinuousOn f (spectrum ℝ R) :=
+        (continuous_heatResolventFunction _ _).continuousOn
+      change R * cfc f R = cfc f R * R
+      calc
+        _ = cfc (fun r : ℝ => r) R * cfc f R := by rw [cfc_id' ℝ R hR]
+        _ = cfc f R * cfc (fun r : ℝ => r) R := by
+          rw [← cfc_mul (fun r : ℝ => r) f R continuousOn_id hf,
+            ← cfc_mul f (fun r : ℝ => r) R hf continuousOn_id]
+          exact cfc_congr fun r _ => mul_comm _ _
+        _ = _ := by rw [cfc_id' ℝ R hR]
+    have hy := tendsto_heatOperator_differenceQuotient_zero hA hm y
+    have hz := R.continuous.continuousAt.tendsto.comp h
+    have he : R v = -A y := by
+      apply tendsto_nhds_unique _ hy
+      apply hz.congr'
+      filter_upwards [eventually_mem_nhdsWithin] with t ht
+      have hp : 0 < t := ht
+      change R (t⁻¹ • ((if ht : 0 < t then heatOperator A hA hm ht else 1) x - x)) =
+        t⁻¹ • ((if ht : 0 < t then heatOperator A hA hm ht else 1) (R x) - (R x))
+      rw [dite_eq_left hp, RCLike.real_smul_eq_coe_smul (K := ℂ) (t⁻¹), R.map_smul, R.map_sub]
+      exact congrArg (fun p : H →L[ℂ] H => ((t⁻¹ : ℝ) : ℂ) • (p x - R x)) (hcomm t hp).eq
+    have hshift : A y - (a : ℂ) • R x = x :=
+      apply_sub_smul_lowerResolvent hA (sub_one_lt m) hm x
+    let z := -v - (a : ℂ) • x
+    have hz' : R z = x := by
+      dsimp only [z]
+      rw [R.map_sub, R.map_neg, R.map_smul, he, neg_neg, hshift]
+    have hx : x ∈ A.domain := hz' ▸ lowerResolvent_mem_domain hA (sub_one_lt m) hm z
+    refine ⟨hx, ?_⟩
+    have h₁ := apply_sub_smul_lowerResolvent hA (sub_one_lt m) hm z
+    have h₂ : A ⟨x, hx⟩ - (a : ℂ) • x = z := by
+      change A ⟨R z, _⟩ - (a : ℂ) • R z = z at h₁
+      suffices A ⟨x, hx⟩ = A ⟨R z, lowerResolvent_mem_domain hA (sub_one_lt m) hm z⟩ by
+        rw [this, ← hz']
+        exact h₁
+      exact congrArg A (Subtype.ext hz'.symm)
+    dsimp only [z] at h₂
+    have hfinal : A ⟨x, hx⟩ = -v := sub_left_inj.mp h₂
+    rw [hfinal, neg_neg]
+  · rintro ⟨hx, rfl⟩
+    exact tendsto_heatOperator_differenceQuotient_zero hA hm ⟨x, hx⟩
 
 /-- The bounded heat operator acts on every domain eigenvector by the
 Boltzmann factor. No eigenbasis or trace-class assumption is needed. -/

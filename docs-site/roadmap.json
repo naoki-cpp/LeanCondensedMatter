@@ -310,6 +310,10 @@
           "scope": "Heat is anchor-independent, agrees with the bounded Gibbs exponential, is strongly continuous for all nonnegative times, and is norm-continuous at zero iff zero is absent from the lower-resolvent spectrum"
         },
         {
+          "status": "proved",
+          "scope": "The strong right derivative at zero exists precisely on the Hamiltonian domain and equals −H"
+        },
+        {
           "status": "idea",
           "scope": "Finite-energy Gibbs minimization"
         }

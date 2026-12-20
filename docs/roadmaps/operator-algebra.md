@@ -188,6 +188,17 @@ to the resolvent spectrum, the heat multiplier there equals zero, giving
 eigenvalue. Compare Engel and Nagel, Thm. I.3.7, for the general
 bounded-generator distinction.
 
+`LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff` identifies the
+strong generator exactly: `(Kₜx − x)/t` converges as `t ↓ 0` if and only if
+`x ∈ D(H)`, and its limit is `−Hx` (Engel and Nagel, Def. II.1.2).
+The forward proof bounds the difference-quotient residual after the lower
+resolvent and obtains a norm error estimate after a second resolvent factor.
+For the converse the quotient commutes with the resolvent (R); if its strong
+limit on `x` is `v`, the already known derivative at `Rx` gives
+`Rv = −x − aRx`, so `x` lies in the original domain, the range of `R`.
+No differentiability of arbitrary Hilbert vectors or general Borel calculus
+is asserted.
+
 When a bounded operator `B` agrees with `H` on its domain,
 `LinearPMap.heatOperator_eq_cfc_of_boundedRealization` identifies the result
 with the bounded calculus `cfc (E ↦ exp(−β E)) B`, the definition of
