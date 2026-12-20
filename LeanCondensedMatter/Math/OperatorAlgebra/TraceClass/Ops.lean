@@ -71,7 +71,7 @@ def traceClassSubmodule : Submodule ℂ (H →L[ℂ] H) where
     change IsTraceClass R at hR
     change IsTraceClass (T + R)
     obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-    obtain ⟨U, -, -, hUright, hUnorm⟩ := exists_polarPartialIsometry (T + R)
+    obtain ⟨U, -, -, hUright, hUnorm, -, -⟩ := exists_polarPartialIsometry (T + R)
     have hTsum := (hT.summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d).1
     have hRsum := (hR.summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d).1
     have hsum : Summable (fun i => ‖inner ℂ (U (d i)) ((T + R) (d i))‖) := by
@@ -263,7 +263,7 @@ theorem traceNorm_comp_right_le
 theorem traceNorm_add_le {T R : H →L[ℂ] H} (hT : IsTraceClass T) (hR : IsTraceClass R) :
     ((traceClassSubmodule (H := H)).add_mem hT hR : IsTraceClass (T + R)).traceNorm ≤ hT.traceNorm + hR.traceNorm := by
   obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  obtain ⟨U, -, -, hUright, hUnorm⟩ := exists_polarPartialIsometry (T + R)
+  obtain ⟨U, -, -, hUright, hUnorm, -, -⟩ := exists_polarPartialIsometry (T + R)
   have hTpair := hT.summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d
   have hRpair := hR.summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d
   have hTR : IsTraceClass (T + R) :=

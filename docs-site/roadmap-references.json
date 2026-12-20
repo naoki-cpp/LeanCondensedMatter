@@ -256,6 +256,7 @@
     "traceClassSubmodule",
     "traceNorm_comp_right_le",
     "ContinuousLinearMap.exists_polarPartialIsometry",
+    "ContinuousLinearMap.eq_of_polarFactorization",
     "IsTraceClass.hasSum_eigenvalues_realTrace",
     "Math.OperatorAlgebra.TraceClass.General",
     "Math.OperatorAlgebra.TraceClass.Trace",
