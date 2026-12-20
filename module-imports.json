@@ -4225,7 +4225,6 @@
       "name": "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics/Eigenstate.lean",
       "imports": [
-        "LeanCondensedMatter.Math.OperatorTheory.Exponential",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Free"
       ],
       "externalImportCount": 0

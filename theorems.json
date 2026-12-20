@@ -14328,50 +14328,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts),\n  d.componentExternalShuffle.blockSlotSet B = (↑B).toLeft",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.VertexDiagram.EvenBlocks.componentExternalShuffle_blockSlotSet",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents",
-    "externalAxioms": [],
-    "docString": "The occupied external slots of a component are exactly its external vertices.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
-    ],
-    "dependencies": [
-      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts)\n  (v : ↥(Combinatorics.rightSubtypeSector ↑B)) (l : Fin (2 * r)),\n  d.componentLegShuffle.slotEquiv ⟨B, Combinatorics.FiniteIndex.blockIndex v l⟩ =\n    Combinatorics.FiniteIndex.blockIndex ⟨↑v, ⋯⟩ l",
     "standardAxioms": [
       "Classical.choice",
@@ -14745,52 +14701,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S),\n  ∀ B ∈ ((Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartitionAlong Sum.inl).parts, Even B.card",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.VertexDiagram.EvenBlocks.externalComponentPartition_block_card_even",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents",
-    "externalAxioms": [],
-    "docString": "All blocks of the induced external partition have even cardinality.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock"
-    ],
-    "dependencies": [
-      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
-      "Combinatorics.componentPartitionAlong_inl_part",
-      "SimpleGraph.componentBlock_mem_componentPartition"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N : ℕ} {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)\n  (B : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts), Even (↑B).toLeft.card",
     "standardAxioms": [
       "Classical.choice",
@@ -14810,12 +14720,12 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.componentExternalShuffle_blockSlotSet",
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_restrictComponent_partner",
-      "Combinatorics.VertexDiagram.EvenBlocks.externalComponentPartition_block_card_even",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "SecondQuantization.Fermionic.fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock",
       "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_connected_two",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_block",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_singleton",
@@ -14830,13 +14740,13 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.VertexDiagram.EvenBlocks.componentExternalShuffle",
-      "Combinatorics.VertexDiagram.EvenBlocks.componentExternalShuffle_blockSlotSet",
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_restrictComponent_partner",
-      "Combinatorics.VertexDiagram.EvenBlocks.externalComponentPartition_block_card_even",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "SecondQuantization.Fermionic.fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock",
       "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_connected_two",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_block",
@@ -16454,7 +16364,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -16466,7 +16376,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.externalComponentPartition_block_card_even",
       "Combinatorics.componentPartition_eq_externalBlockOwner_fibers_iff"
     ],
     "dependencies": [
@@ -16476,10 +16385,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.externalComponentPartition_block_card_even",
       "Combinatorics.componentPartition_eq_externalBlockOwner_fibers_iff"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30891,6 +30799,48 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {s : Finset α} (π : Finpartition s) {total : ℕ} (f : Fin total → α)\n  (hf : ∀ (p : Fin total), f p ∈ s) {size : ↥π.parts → ℕ} (e : (B : ↥π.parts) → Fin (size B) ≃ { p // f p ∈ ↑B })\n  (hmono : ∀ (B : ↥π.parts), StrictMono fun p => ↑((e B) p)) (B : ↥π.parts),\n  (π.shuffleOfFibers f hf e hmono).blockSlotSet B = {p | f p ∈ ↑B}",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finpartition.shuffleOfFibers_blockSlotSet",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle",
+    "externalAxioms": [],
+    "docString": "The slots occupied by a partition fiber are precisely the slots mapping into its block.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {n : ℕ} (π : Finpartition Finset.univ) (B : ↥π.parts), π.shuffleOfIncreasingOrderFull.blockSlotSet B = ↑B",
     "standardAxioms": [
       "Classical.choice",
@@ -42471,6 +42421,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [CompleteSpace H] (B : H →L[ℂ] H)\n  (x : H) (c : ℂ),\n  B x = c • x → ∀ (t : ℝ), (LinearPMap.boundedEvolution B t) x = Complex.exp (-(↑t * Complex.I) * c) • x",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.boundedEvolution_apply_of_eigenvector",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
+    "externalAxioms": [],
+    "docString": "Bounded exponential evolution acts on an eigenvector through its scalar exponential.\nNeither self-adjointness nor an eigenbasis is required.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.freePropagator_apply_of_eigenvector"
+    ],
+    "dependencies": [
+      "NormedSpace.exp_apply_of_eigenvector"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.freePropagator_apply_of_eigenvector"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [CompleteSpace H] (B : H →L[ℂ] H),\n  Continuous (LinearPMap.boundedEvolution B)",
     "standardAxioms": [
       "Classical.choice",
@@ -51687,14 +51681,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.freePropagator_apply_of_eigenvector",
+      "LinearPMap.boundedEvolution_apply_of_eigenvector",
       "SecondQuantization.Common.continuousDiagonalEvolution_eq_exp"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.freePropagator_apply_of_eigenvector",
+      "LinearPMap.boundedEvolution_apply_of_eigenvector",
       "SecondQuantization.Common.continuousDiagonalEvolution_eq_exp"
     ],
     "compiledConsumerCount": 2,
@@ -69089,8 +69083,7 @@
       "QuantumTheory.LinearResponse.inner_heisenbergEvolution_of_eigenvectors"
     ],
     "dependencies": [
-      "NormedSpace.exp_apply_of_eigenvector",
-      "QuantumTheory.LinearResponse.freePropagator_eq_exp"
+      "LinearPMap.boundedEvolution_apply_of_eigenvector"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -69134,7 +69127,6 @@
       "QuantumTheory.LinearResponse.KuboTimeReversalData.transform_freePropagator",
       "QuantumTheory.LinearResponse.commute_freePropagator_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.freePropagatorGroup_fixed_of_hamiltonian_fixed",
-      "QuantumTheory.LinearResponse.freePropagator_apply_of_eigenvector",
       "QuantumTheory.LinearResponse.hasDerivAt_freePropagator",
       "QuantumTheory.LinearResponse.heisenbergEquation",
       "QuantumTheory.LinearResponse.heisenbergEvolution_eq_add_integral_of_vonNeumann_source",
@@ -69147,13 +69139,12 @@
       "QuantumTheory.LinearResponse.KuboTimeReversalData.transform_freePropagator",
       "QuantumTheory.LinearResponse.commute_freePropagator_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.freePropagatorGroup_fixed_of_hamiltonian_fixed",
-      "QuantumTheory.LinearResponse.freePropagator_apply_of_eigenvector",
       "QuantumTheory.LinearResponse.hasDerivAt_freePropagator",
       "QuantumTheory.LinearResponse.heisenbergEquation",
       "QuantumTheory.LinearResponse.heisenbergEvolution_eq_add_integral_of_vonNeumann_source",
       "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -70658,7 +70649,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (η : ℝ),\n  0 < η →\n    ∀ (A : H →L[ℂ] H),\n      MeasureTheory.IntegrableOn\n        (fun τ =>\n          Complex.exp (-↑η * ↑τ) •\n            (QuantumTheory.LinearResponse.heisenbergEvolution (QuantumTheory.LinearResponse.freePropagatorGroup system)\n                (-τ))\n              A)\n        (Set.Ioi 0) MeasureTheory.volume",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (η : ℝ),\n  0 < η →\n    ∀ (A : H →L[ℂ] H),\n      MeasureTheory.IntegrableOn (QuantumTheory.LinearResponse.backwardHeisenbergLaplaceIntegrand system η A)\n        (Set.Ioi 0) MeasureTheory.volume",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -70678,8 +70669,8 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.inner_backwardHeisenbergLaplaceTransform_of_eigenvectors",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.integrableOn_regularizedBornCollisionKernel",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_eq_laplaceTransform"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_eq_laplaceTransform",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.tendsto_finiteTimeRegularizedBornCollisionIntegral"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.continuous_heisenbergEvolution",
@@ -70689,8 +70680,8 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.inner_backwardHeisenbergLaplaceTransform_of_eigenvectors",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.integrableOn_regularizedBornCollisionKernel",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_eq_laplaceTransform"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_eq_laplaceTransform",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.tendsto_finiteTimeRegularizedBornCollisionIntegral"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -106399,51 +106390,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (hbar : ℝ)\n  (hbar_pos : 0 < hbar) (η : ℝ),\n  0 < η →\n    ∀ (ω : Ω) (A : H →L[ℂ] H),\n      MeasureTheory.IntegrableOn (fun τ => Complex.exp (-↑η * ↑τ) • ensemble.bornCollisionKernel hbar hbar_pos ω A τ)\n        (Set.Ioi 0) MeasureTheory.volume",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.integrableOn_regularizedBornCollisionKernel",
-    "module": "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
-    "externalAxioms": [],
-    "docString": "A bounded double commutator preserves integrability of the exponentially\ndamped backward Heisenberg orbit at positive switching rate.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.tendsto_finiteTimeRegularizedBornCollisionIntegral"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.integrableOn_backwardHeisenbergLaplaceIntegrand",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.switchedBornCollisionKernel_eq_comp"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.tendsto_finiteTimeRegularizedBornCollisionIntegral"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (energy regulator : ℝ) (hregulator : regulator ≠ 0) (selfEnergy : H →L[ℂ] H),\n  QuantumTheory.Transport.IsSelfEnergy (ensemble.freeGreenOfRegulator energy regulator)\n      (ensemble.averagedGreenOfRegulator energy regulator) selfEnergy ↔\n    selfEnergy = ensemble.exactSelfEnergyOfRegulator energy regulator hregulator",
     "standardAxioms": [
       "Classical.choice",
@@ -107771,8 +107717,7 @@
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.integrableOn_backwardHeisenbergLaplaceIntegrand",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.bornCollisionLinearMap_apply",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.switchedBornCollisionKernel_eq_comp"
+      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.bornCollisionLinearMap_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -108568,7 +108513,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.integrableOn_regularizedBornCollisionKernel"
+      "QuantumTheory.LinearResponse.integrableOn_backwardHeisenbergLaplaceIntegrand"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -161751,8 +161696,9 @@
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet",
-      "Combinatorics.VertexDiagram.EvenBlocks.componentExternalShuffle_blockSlotSet",
+      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
       "Combinatorics.vacuumFreeComponentsEquivExternalBlocks_apply",
+      "Finpartition.shuffleOfFibers_blockSlotSet",
       "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet",
       "Finpartition.shuffleOfIncreasingOrderFull_orderedBlockInversionCount",
       "SecondQuantization.Fermionic.componentExternalOrderSign_eq_of_blockOrder"
@@ -163213,7 +163159,7 @@
       "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
     ],
     "dependencies": [
-      "Combinatorics.VertexDiagram.EvenBlocks.externalComponentPartition_block_card_even"
+      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -168288,7 +168234,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.externalComponentPartition_block_card_even",
       "Combinatorics.componentPartition_eq_externalBlockOwner_fibers_iff",
       "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.mem_markedComponentParts",
@@ -168298,14 +168243,13 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.externalComponentPartition_block_card_even",
       "Combinatorics.componentPartition_eq_externalBlockOwner_fibers_iff",
       "SimpleGraph.componentPart",
       "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.mem_markedComponentParts",
       "SimpleGraph.pairwiseReachable_finTwo_of_even_left_components"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -197305,50 +197249,6 @@
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_eq_neg_im_bornSelfEnergyOfRegulator",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_mul_eq_retardedAdvancedLadderCLM"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (hbar : ℝ)\n  (hbar_pos : 0 < hbar) (η : ℝ) (ω : Ω) (A : H →L[ℂ] H),\n  have system := { hamiltonian := ensemble.baseHamiltonian, hbar := hbar, hbar_pos := hbar_pos };\n  QuantumTheory.Transport.FiniteDisorderEnsemble.switchedBornCollisionKernel✝ ensemble hbar hbar_pos η ω A =\n    ⇑(QuantumTheory.Transport.FiniteDisorderEnsemble.bornCollisionLinearMap✝ ensemble ω A) ∘ fun τ =>\n      Complex.exp (-↑η * ↑τ) •\n        (QuantumTheory.LinearResponse.heisenbergEvolution (QuantumTheory.LinearResponse.freePropagatorGroup system)\n            (-τ))\n          ↑(ensemble.impurityPotential ω)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.switchedBornCollisionKernel_eq_comp",
-    "module": "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.integrableOn_regularizedBornCollisionKernel",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_eq_laplaceTransform"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.integrableOn_regularizedBornCollisionKernel",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_eq_laplaceTransform"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
