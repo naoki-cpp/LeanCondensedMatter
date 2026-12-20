@@ -1380,6 +1380,12 @@
       "externalImportCount": 2
     },
     {
+      "name": "LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.SourceExponential",
+      "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/ExteriorAlgebra/SourceExponential.lean",
+      "imports": [],
+      "externalImportCount": 5
+    },
+    {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.SourceMonomials",
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/ExteriorAlgebra/SourceMonomials.lean",
       "imports": [
@@ -1948,6 +1954,12 @@
       "sourceFile": "LeanCondensedMatter/Math/RingTheory/PowerSeries/ExponentialGeneratingFunction.lean",
       "imports": [],
       "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.Math.RingTheory.PowerSeries.FiniteLog",
+      "sourceFile": "LeanCondensedMatter/Math/RingTheory/PowerSeries/FiniteLog.lean",
+      "imports": [],
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization",
@@ -6289,7 +6301,9 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ExteriorSourceMoments",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/ExteriorSourceMoments.lean",
       "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.SourceExponential",
         "LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.SourceMonomials",
+        "LeanCondensedMatter.Math.RingTheory.PowerSeries.FiniteLog",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants"
       ],
       "externalImportCount": 0
