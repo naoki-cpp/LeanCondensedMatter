@@ -9,6 +9,7 @@ from pathlib import Path
 CATALOG_PATH = Path("docs/generated/theorems.json")
 REPLACEMENTS_PATH = Path("docs/generated/theorem-replacements.json")
 MARKDOWN_PATH = Path("docs/generated/theorems.md")
+REVIEW_QUEUE = "\n## Proof-guided theorem replacement review queue\n\n"
 
 
 def load_json(path: Path):
@@ -26,9 +27,9 @@ def main() -> None:
 
     finding_targets = set()
     replacement_rows: list[tuple[str, list[str]]] = []
-    defeq_rows: list[tuple[str, list[str]]] = []
+    defeq_count = 0
     mathlib_replacement_rows: list[tuple[str, list[tuple[str, str]]]] = []
-    mathlib_defeq_rows: list[tuple[str, list[str]]] = []
+    mathlib_defeq_count = 0
     mathlib_shape_matches = 0
     mathlib_discovery_probes = 0
 
@@ -75,11 +76,11 @@ def main() -> None:
 
         retained = bool(entry.get("retainedMention"))
         if defeq and not retained:
-            defeq_rows.append((target, defeq))
+            defeq_count += 1
         if replacements and not retained:
             replacement_rows.append((target, replacements))
         if mathlib_defeq and not retained:
-            mathlib_defeq_rows.append((target, mathlib_defeq))
+            mathlib_defeq_count += 1
         if mathlib_replacements and not retained:
             mathlib_replacement_rows.append((target, mathlib_replacements))
 
@@ -93,8 +94,11 @@ def main() -> None:
         json.dump(catalog, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
 
-    with MARKDOWN_PATH.open("a", encoding="utf-8") as handle:
-        handle.write("\n## Proof-guided theorem replacement review queue\n\n")
+    # The generated review queue is the final section. Preserve the catalog
+    # portion and replace any previous queue on a rerun.
+    report = MARKDOWN_PATH.read_text(encoding="utf-8") if MARKDOWN_PATH.exists() else ""
+    with MARKDOWN_PATH.open("w", encoding="utf-8") as handle:
+        handle.write(report.partition(REVIEW_QUEUE)[0] + REVIEW_QUEUE)
         handle.write(
             "This advisory queue contains source-declared project theorems for which Lean can "
             "verify a direct specialization of another project or Mathlib theorem. Mathlib candidates "
@@ -103,14 +107,14 @@ def main() -> None:
             "replacement candidates, not automatic API-deletion recommendations. Existing project "
             "direct-wrapper relations and semantically retained declarations are omitted here.\n\n"
         )
-        handle.write(f"Definitionally equivalent proof-dependency targets: {len(defeq_rows)}\n\n")
+        handle.write(f"Definitionally equivalent proof-dependency targets: {defeq_count}\n\n")
         handle.write(f"Replacement-candidate targets: {len(replacement_rows)}\n\n")
         for target, replacements in replacement_rows:
             rendered = ", ".join(f"`{name}`" for name in replacements)
             handle.write(f"- `{target}` → {rendered}\n")
         handle.write(
             f"Mathlib definitionally equivalent proof-dependency targets: "
-            f"{len(mathlib_defeq_rows)}\n\n"
+            f"{mathlib_defeq_count}\n\n"
         )
         handle.write(f"Mathlib replacement-candidate targets: {len(mathlib_replacement_rows)}\n\n")
         handle.write(
@@ -123,9 +127,9 @@ def main() -> None:
 
     print(
         "Merged theorem replacement audit: "
-        f"{len(defeq_rows)} project defeq targets; "
+        f"{defeq_count} project defeq targets; "
         f"{len(replacement_rows)} project replacement targets; "
-        f"{len(mathlib_defeq_rows)} Mathlib defeq targets; "
+        f"{mathlib_defeq_count} Mathlib defeq targets; "
         f"{len(mathlib_replacement_rows)} Mathlib replacement targets; "
         f"{mathlib_discovery_probes}/{mathlib_shape_matches} Mathlib discovery probes/shape matches"
     )

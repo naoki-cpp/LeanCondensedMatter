@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -368,6 +369,49 @@ class CatalogTests(unittest.TestCase):
             validate_retained_catalog(document, rows,
                                       [{"name": "a", "retainedMention": True},
                                        {"name": "c", "retainedMention": False}])
+
+    def test_replacement_queue_reruns_only_replace_the_generated_section(self):
+        script = Path(__file__).with_name("merge_theorem_replacements.py").resolve()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "docs/generated"
+            output.mkdir(parents=True)
+            catalog = output / "theorems.json"
+            audit = output / "theorem-replacements.json"
+            report = output / "theorems.md"
+            base = b"# Theorem catalog\n\nOriginal findings.\n"
+            report.write_bytes(base)
+            catalog.write_text(json.dumps([
+                {"name": "A", "directWrapperOf": "B"},
+                {"name": "B", "retainedMention": True},
+            ]), encoding="utf-8")
+            findings = [
+                {"target": "A", "definitionallyEquivalentTo": ["B", "B"],
+                 "replacementCandidates": [{"name": "B"}],
+                 "mathlibReplacementCandidates": [{"name": "Mathlib.a", "module": "Mathlib.Fixture"}]},
+                {"target": "B", "definitionallyEquivalentTo": ["A"],
+                 "mathlibDefinitionallyEquivalentTo": ["Mathlib.b"]},
+            ]
+            audit.write_text(json.dumps(findings), encoding="utf-8")
+
+            def merge():
+                return subprocess.check_output([sys.executable, str(script)], cwd=root)
+
+            stats = merge()
+            first = (catalog.read_bytes(), report.read_bytes())
+            self.assertTrue(first[1].startswith(base))
+            self.assertIn(b"1 project defeq targets; 0 project replacement targets; 0 Mathlib defeq targets", stats)
+            self.assertIn(b"1 Mathlib replacement targets", stats)
+            self.assertEqual(merge(), stats)
+            self.assertEqual((catalog.read_bytes(), report.read_bytes()), first)
+
+            findings[0].pop("mathlibReplacementCandidates")
+            audit.write_text(json.dumps(findings), encoding="utf-8")
+            self.assertIn(b"0 Mathlib replacement targets", merge())
+            text = report.read_bytes()
+            self.assertTrue(text.startswith(base))
+            self.assertEqual(text.count(b"## Proof-guided theorem replacement review queue"), 1)
+            self.assertNotIn(b"Mathlib.Fixture", text)
 
     def test_all_four_dependency_directions(self):
         validate(fixture(), [])
