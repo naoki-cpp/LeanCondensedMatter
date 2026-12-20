@@ -51,12 +51,9 @@ theorem DensityOperator.expectation_eq_tsum_diagonal (ρ : DensityOperator H)
 theorem DensityOperator.hasSum_real_expectation_diagonal (ρ : DensityOperator H)
     (A : Observable H) (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
     (hρ : ∀ i, ρ.op (b i) = (w i : ℂ) • b i) :
-    HasSum (fun i => w i * diagonalExpectationValue A.1 A.2 (b i))
-      (Complex.selfAdjointEquiv ⟨ρ.expectation A.1,
-        ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩) := by
+    HasSum (fun i => w i * diagonalExpectationValue A.1 A.2 (b i)) (ρ.realExpectation A) := by
   apply Complex.hasSum_ofReal.mp
-  rw [Complex.coe_selfAdjointEquiv]
-  simpa only [Complex.ofReal_mul, coe_diagonalExpectationValue_right] using
+  simpa only [DensityOperator.coe_realExpectation, Complex.ofReal_mul, coe_diagonalExpectationValue_right] using
     ρ.hasSum_expectation_diagonal A.1 b w hρ
 
 /-- If a density operator and an observable share a Hilbert eigenbasis, the products of
@@ -65,9 +62,7 @@ theorem DensityOperator.hasSum_real_expectation_common_eigenbasis (ρ : DensityO
     (A : Observable H) (b : HilbertBasis ι ℂ H) (w E : ι → ℝ)
     (hρ : ∀ i, ρ.op (b i) = (w i : ℂ) • b i)
     (hE : ∀ i, A.1 (b i) = (E i : ℂ) • b i) :
-    HasSum (fun i => w i * E i)
-      (Complex.selfAdjointEquiv ⟨ρ.expectation A.1,
-        ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩) := by
+    HasSum (fun i => w i * E i) (ρ.realExpectation A) := by
   refine HasSum.congr_fun (ρ.hasSum_real_expectation_diagonal A b w hρ) fun i => ?_
   rw [diagonalExpectationValue_of_apply_eq_smul A.2 (hE i) (b.orthonormal.1 i)]
 

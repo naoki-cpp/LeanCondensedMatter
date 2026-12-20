@@ -18,15 +18,13 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 /-- The purity of a density operator, `Tr(ρ²)`. -/
 noncomputable def purity (ρ : DensityOperator H) : ℝ :=
-  Complex.selfAdjointEquiv ⟨ρ.expectation ρ.op,
-    ρ.expectation_isSelfAdjoint_of_isSymmetric ρ.isSymmetric⟩
+  ρ.realExpectation ⟨ρ.op, ρ.isSelfAdjoint⟩
 
 /-- The expectation of the density operator itself is its purity. -/
 @[simp]
 theorem DensityOperator.expectation_op (ρ : DensityOperator H) :
     ρ.expectation ρ.op = (purity ρ : ℂ) :=
-  (Complex.coe_selfAdjointEquiv
-    ⟨ρ.expectation ρ.op, ρ.expectation_isSelfAdjoint_of_isSymmetric ρ.isSymmetric⟩).symm
+  (ρ.coe_realExpectation ⟨ρ.op, ρ.isSelfAdjoint⟩).symm
 
 /-- The squared spectral eigenvalues sum to the trace purity. -/
 theorem DensityOperator.hasSum_eigenvalue_sq (ρ : DensityOperator H) :
