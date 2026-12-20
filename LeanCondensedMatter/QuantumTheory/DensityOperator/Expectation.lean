@@ -110,6 +110,17 @@ theorem DensityOperator.expectation_isSelfAdjoint_of_isSymmetric
   rw [isSelfAdjoint_iff, ← ρ.expectation_star,
     (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr hA).star_eq]
 
+/-- The density-state trace expectation of a bounded observable, transported losslessly to ℝ. -/
+def DensityOperator.realExpectation (ρ : DensityOperator H) (A : Observable H) : ℝ :=
+  Complex.selfAdjointEquiv
+    ⟨ρ.expectation A.1, ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩
+
+/-- Embedding the real expectation into ℂ recovers the original complex trace exactly. -/
+@[simp]
+theorem DensityOperator.coe_realExpectation (ρ : DensityOperator H) (A : Observable H) :
+    (ρ.realExpectation A : ℂ) = ρ.expectation A.1 :=
+  Complex.coe_selfAdjointEquiv _
+
 /-- The expectation functional sends positive bounded observables to nonnegative complex scalars. -/
 theorem DensityOperator.expectation_nonneg_of_isPositive
     (ρ : DensityOperator H) {A : H →L[ℂ] H} (hA : A.IsPositive) :
@@ -121,11 +132,9 @@ theorem DensityOperator.hasSum_real_expectation (ρ : DensityOperator H) (A : Ob
     HasSum (fun a : EigenvectorIndex ρ.op =>
       a.1.1 * diagonalExpectationValue A.1 A.2
         (eigenvectorFamily ρ.isTraceClass.isCompact a))
-      (Complex.selfAdjointEquiv ⟨ρ.expectation A.1,
-        ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩) := by
+      (ρ.realExpectation A) := by
   apply Complex.hasSum_ofReal.mp
-  rw [Complex.coe_selfAdjointEquiv]
-  simpa only [Complex.ofReal_mul, coe_diagonalExpectationValue_right] using
+  simpa only [DensityOperator.coe_realExpectation, Complex.ofReal_mul, coe_diagonalExpectationValue_right] using
     ρ.hasSum_expectation_term A.1
 
 /-- Schrödinger and Heisenberg trace pairings agree for every unitary. -/

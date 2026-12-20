@@ -50,8 +50,7 @@ is exactly its real trace pairing in every density state. -/
 theorem measurementExpectation_eq_real_expectation
     (P : POVM H Ω) (ρ : DensityOperator H) (f : Ω → ℝ) (A : Observable H)
     (hf : Integrable f (bornMeasure P ρ)) (hA : P.RepresentsFirstMoment f A) :
-    measurementExpectation P ρ f = Complex.selfAdjointEquiv ⟨ρ.expectation A.1,
-      ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩ := by
+    measurementExpectation P ρ f = ρ.realExpectation A := by
   have hsum := ρ.hasSum_real_expectation A
   unfold measurementExpectation
   unfold bornMeasure at *
@@ -64,8 +63,7 @@ theorem measurementExpectation_eq_real_expectation
 theorem coe_bornProbability (P : POVM H Ω) (ρ : DensityOperator H)
     (s : Set Ω) (hs : MeasurableSet s) :
     ((bornProbability P ρ s hs : ℝ) : ℂ) = ρ.expectation (P.effect s) :=
-  Complex.coe_selfAdjointEquiv ⟨ρ.expectation (P.effect s),
-    ρ.expectation_isSelfAdjoint_of_isSymmetric (P.pos s hs).isSelfAdjoint.isSymmetric⟩
+  ρ.coe_realExpectation ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩
 
 private theorem coe_bornMeasure_real (P : POVM H Ω) (ρ : DensityOperator H)
     (s : Set Ω) (hs : MeasurableSet s) :
@@ -76,7 +74,7 @@ private theorem coe_bornMeasure_real (P : POVM H Ω) (ρ : DensityOperator H)
     ((integrable_const 1).indicator hs) (fun x => by
       refine ⟨(integrable_const 1).indicator hs, ?_⟩
       rw [integral_indicator_one hs, P.vectorMeasure_real_apply x s hs])
-  exact (congrArg Complex.ofReal h).trans (Complex.coe_selfAdjointEquiv _)
+  simpa only [DensityOperator.coe_realExpectation] using congrArg Complex.ofReal h
 
 /-- The constructed measure agrees with Born's rule on each measurable event. -/
 theorem bornMeasure_apply (P : POVM H Ω) (ρ : DensityOperator H)
