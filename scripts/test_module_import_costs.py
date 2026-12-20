@@ -85,6 +85,18 @@ class ImportFootprintTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing imported project module: L.Missing"):
             project_import_footprint(graph, "L.Root")
 
+    def test_overlap_source_scope_keeps_witnesses_outside_the_scope(self) -> None:
+        modules = [
+            entry("L.Math.Focused", ["L.Bridge", "L.Shared"]),
+            entry("L.Other", ["L.Bridge", "L.Shared"]),
+            entry("L.Bridge", ["L.Shared"]),
+            entry("L.Shared", []),
+        ]
+        expected = ("L/Math/Focused.lean", "L.Shared", "L.Bridge")
+        self.assertEqual(import_overlap_candidates(modules, source_prefix="L/Math/"), [expected])
+        self.assertEqual(import_overlap_candidates(modules, source_prefix="L/Math/Absent"), [])
+        self.assertEqual(len(import_overlap_candidates(modules)), 2)
+
     def test_umbrella_classified_once_and_not_reported_as_a_consumer(self) -> None:
         modules = [entry("L.All", ["L.Core"]), entry("L.Core", []), entry("L.Use", ["L.All"])]
         with TemporaryDirectory() as tmp:

@@ -80,9 +80,12 @@ def project_import_footprint(
     }
 
 
-def import_overlap_candidates(modules: list[dict[str, object]]) -> list[tuple[str, str, str]]:
+def import_overlap_candidates(
+    modules: list[dict[str, object]], *, source_prefix: str = "",
+) -> list[tuple[str, str, str]]:
     """Report project-local direct imports also reachable through another direct import.
 
+    The prefix selects candidate source files, not the graph traversed for witnesses.
     Reachability is only a triage signal, not evidence that a direct import can be
     removed in Lean's module system or that its visibility can be changed.
     """
@@ -94,11 +97,14 @@ def import_overlap_candidates(modules: list[dict[str, object]]) -> list[tuple[st
 
     candidates: list[tuple[str, str, str]] = []
     for entry in sorted(modules, key=lambda item: item["name"]):
+        path = entry["sourceFile"]
+        if not path.startswith(source_prefix):
+            continue
         direct_imports = graph[entry["name"]]
         for target in direct_imports:
             for via in direct_imports:
                 if via != target and target in reachable_from(via):
-                    candidates.append((entry["sourceFile"], target, via))
+                    candidates.append((path, target, via))
                     break
     return candidates
 
@@ -181,7 +187,7 @@ def main() -> None:
     parser.add_argument(
         "--source-prefix",
         default="",
-        help="Filter umbrella-consumer report to source paths starting with this prefix",
+        help="Filter overlap and umbrella-consumer reports to source paths with this prefix",
     )
     parser.add_argument(
         "--report-umbrella-costs",
@@ -215,7 +221,7 @@ def main() -> None:
 
     inventory = export_modules()
     if args.report_overlaps:
-        overlaps = import_overlap_candidates(inventory["modules"])
+        overlaps = import_overlap_candidates(inventory["modules"], source_prefix=args.source_prefix)
         source_files = {path for path, _, _ in overlaps}
         umbrellas = {path for path in source_files if is_import_only_umbrella(path)}
         module_system = {path for path in source_files if is_module_system_file(path)}
