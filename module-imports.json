@@ -3327,6 +3327,16 @@
       "externalImportCount": 7
     },
     {
+      "name": "LeanCondensedMatter.Models.OrbitalRelaxation.DynamicClosure",
+      "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/DynamicClosure.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.ODE",
+        "LeanCondensedMatter.Models.OrbitalRelaxation.ContinuousZonalScattering",
+        "LeanCondensedMatter.Models.OrbitalRelaxation.Finite"
+      ],
+      "externalImportCount": 1
+    },
+    {
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.Finite",
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/Finite.lean",
       "imports": [
@@ -3761,6 +3771,7 @@
         "LeanCondensedMatter.Models.OrbitalRelaxation.AngularBlocks",
         "LeanCondensedMatter.Models.OrbitalRelaxation.CommutatorEquation",
         "LeanCondensedMatter.Models.OrbitalRelaxation.ContinuousZonalScattering",
+        "LeanCondensedMatter.Models.OrbitalRelaxation.DynamicClosure",
         "LeanCondensedMatter.Models.OrbitalRelaxation.Finite",
         "LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure",
         "LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering",
