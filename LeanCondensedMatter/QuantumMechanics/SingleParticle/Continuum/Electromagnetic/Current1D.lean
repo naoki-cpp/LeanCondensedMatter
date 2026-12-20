@@ -9,7 +9,7 @@ set_option linter.style.header false
 # Gauge-covariant one-dimensional Schrödinger current
 
 This module owns electromagnetic probability and charge current after the pointwise minimal-coupling
-kinematics have been fixed by `SchrodingerMinimalCoupling1D`.
+kinematics have been fixed by `Electromagnetic.MinimalCoupling1D`.
 
 For the convention
 
@@ -23,7 +23,9 @@ with expanded form
 
 `j = (ℏ / m) Im (conj ψ * ∂ₓψ) - (q / m) A |ψ|²`.
 
-This module also proves local gauge invariance of probability and charge current. It does not define
+The full current uses the mechanical momentum `p - q A`, not just the canonical-momentum
+term; the two terms in the expansion are not claimed to be separately gauge invariant.
+This module proves local gauge invariance of probability and charge current. It does not define
 the minimally coupled Schrödinger equation or prove a continuity equation.
 -/
 

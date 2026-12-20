@@ -14,12 +14,14 @@ value `A`, the convention is
 
 `D_A ψ = ∂ₓψ - i (q A / ℏ) ψ`
 
-and hence
+and hence the mechanical (kinetic) momentum is `π_A ψ = (p - q A) ψ`, where
+`p = -iℏ ∂ₓ` is the canonical momentum. Thus `π_A ψ = -iℏ D_A ψ` when `ℏ ≠ 0`.
+See Tong, [*Quantum Hall Effect*, §1.4, Eq. (1.14)](https://www.damtp.cam.ac.uk/user/tong/qhe/one.pdf#page=18)
+for a particle of charge `q = -e`.
 
-`π_A ψ = (-iℏ ∂ₓ - q A) ψ = -iℏ D_A ψ`.
-
-The module also provides the pointwise square `π_A² ψ` and the minimally coupled Schrödinger
-right-hand side
+The operator composition `π_A (π_A ψ)` includes the product-rule term from differentiating `A`.
+It is not the square of the complex number `π_A ψ` at a point. The minimally coupled Schrödinger
+right-hand side is
 
 `(1 / (2m)) π_A² ψ + q φ ψ`.
 
@@ -57,7 +59,7 @@ theorem gaugeCovariantDerivativeValue1D_im
       ψx.im - gaugeConnectionCoefficientValue1D q ℏ vectorPotential * ψ.re := by
   simp [gaugeCovariantDerivativeValue1D]
 
-/-- Pointwise kinetic momentum `(-iℏ ∂ₓ - q A) ψ`. -/
+/-- Pointwise action of the mechanical (kinetic) momentum `(-iℏ ∂ₓ - q A) ψ`. -/
 def kineticMomentumValue1D
     (q ℏ vectorPotential : ℝ) (ψ ψx : ℂ) : ℂ :=
   -(Complex.I * (ℏ : ℂ)) * ψx - ((q * vectorPotential : ℝ) : ℂ) * ψ
@@ -76,20 +78,14 @@ theorem kineticMomentumValue1D_eq_neg_I_hbar_mul_covariantDerivative
   field_simp [hℏC]
   ring
 
-/-- The value obtained by differentiating `(-iℏ ∂ₓ - q A) ψ` once in space, with `Aₓ`, `ψₓ`, and
-`ψₓₓ` supplied explicitly. -/
-def kineticMomentumDerivativeValue1D
-    (q ℏ vectorPotential vectorPotentialDerivative : ℝ) (ψ ψx ψxx : ℂ) : ℂ :=
-  -(Complex.I * (ℏ : ℂ)) * ψxx -
-    ((q * vectorPotentialDerivative : ℝ) : ℂ) * ψ -
-    ((q * vectorPotential : ℝ) : ℂ) * ψx
-
-/-- Pointwise value of `(-iℏ ∂ₓ - q A)² ψ`. -/
+/-- Pointwise action of the composition `π_A (π_A ψ)`. Its derivative input uses
+`∂ₓ(π_A ψ) = π_A(∂ₓψ) - q (∂ₓA) ψ`. -/
 def kineticMomentumSquaredValue1D
     (q ℏ vectorPotential vectorPotentialDerivative : ℝ) (ψ ψx ψxx : ℂ) : ℂ :=
   kineticMomentumValue1D q ℏ vectorPotential
     (kineticMomentumValue1D q ℏ vectorPotential ψ ψx)
-    (kineticMomentumDerivativeValue1D q ℏ vectorPotential vectorPotentialDerivative ψ ψx ψxx)
+    (kineticMomentumValue1D q ℏ vectorPotential ψx ψxx -
+      ((q * vectorPotentialDerivative : ℝ) : ℂ) * ψ)
 
 /-- Expanding the minimally coupled kinetic momentum square gives the Laplacian term, the two
 vector-potential derivative terms, and the `q² A²` term. -/
@@ -100,7 +96,7 @@ theorem kineticMomentumSquaredValue1D_eq_expanded
         Complex.I * ((q * ℏ * vectorPotentialDerivative : ℝ) : ℂ) * ψ +
         2 * Complex.I * ((q * ℏ * vectorPotential : ℝ) : ℂ) * ψx +
         ((q ^ 2 * vectorPotential ^ 2 : ℝ) : ℂ) * ψ := by
-  unfold kineticMomentumSquaredValue1D kineticMomentumDerivativeValue1D kineticMomentumValue1D
+  unfold kineticMomentumSquaredValue1D kineticMomentumValue1D
   push_cast
   linear_combination ((ℏ : ℂ) ^ 2 * ψxx) * Complex.I_sq
 
