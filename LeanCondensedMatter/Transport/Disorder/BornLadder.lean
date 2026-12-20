@@ -56,12 +56,13 @@ theorem norm_finiteLadderVertex_sub_resummedLadderVertex_le
   let K : NNReal := ⟨q, (norm_nonneg ladder).trans hq⟩
   let dressed := resummedLadderVertex ladder hinvertible bareVertex
   have hc : ContractingWith K step :=
-    ⟨hsmall, ((isometry_add_left bareVertex).lipschitz.comp ladder.lipschitzWith).weaken
+    ⟨hsmall, ((isometry_add_left bareVertex).lipschitzWith.comp ladder.lipschitzWith).weaken
       (by simpa only [one_mul] using (NNReal.coe_le_coe.mp hq : ‖ladder‖₊ ≤ K))⟩
   have hfixed : Function.IsFixedPt step dressed :=
     (resummedLadderVertex_fixedPoint ladder hinvertible bareVertex).symm
   have hzero : dist (0 : V) dressed ≤ ‖bareVertex‖ / (1 - q) := by
-    simpa only [step, map_zero, add_zero, dist_zero_left] using hc.dist_le_of_fixedPoint 0 hfixed
+    simpa only [step, map_zero, add_zero, dist_zero_left, show (K : ℝ) = q from rfl] using
+      hc.dist_le_of_fixedPoint 0 hfixed
   have hiter := (hc.toLipschitzWith.iterate (n + 1)).dist_le_mul 0 dressed
   rw [show step^[n + 1] dressed = dressed from hfixed.iterate _, NNReal.coe_pow] at hiter
   rw [← dist_eq_norm]
