@@ -169,4 +169,17 @@ theorem card_parts_coarseningsOrderIsoBlockPartitions (π : Finpartition a)
 
 
 
+/-- Products over lifted coarsening blocks are products over their grouping fibers. -/
+theorem prod_parts_coarseningsOrderIsoBlockPartitions_symm
+    {M : Type*} [CommMonoid M] (π : Finpartition a) (Q : Finpartition π.parts)
+    (f : Finset α → M) :
+    (∏ B ∈ (π.coarseningsOrderIsoBlockPartitions.symm Q).val.parts, f B) =
+      ∏ C ∈ Q.parts, f (C.sup id) := by
+  classical
+  change (∏ B ∈ Q.parts.image (fun C => C.sup id), f B) = _
+  rw [Finset.prod_image]
+  intro U hU V hV h
+  simpa only [blockFiber_sup_eq π (Q.le hU), blockFiber_sup_eq π (Q.le hV)] using
+    congrArg (blockFiber π) h
+
 end Finpartition

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.Cumulant.Product
 import LeanCondensedMatter.Math.Combinatorics.Order.StableEvents
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder
@@ -551,6 +552,92 @@ theorem connectedBilinearObservableDysonSeries_eq_partitionSum
     intro _ _
   rw [map_mul]
   ring
+
+
+private theorem observablePairPartition_ne_top : observablePairPartition ≠ ⊤ := by
+  intro h
+  have ha : ({0, 1} : Finset (Fin 4)) ∈ (⊤ : Finpartition Finset.univ).parts := by
+    rw [← h]
+    exact Finset.mem_insert_self _ _
+  have hb := Finset.mem_singleton.mp ((Finpartition.parts_top_subset Finset.univ) ha)
+  exact (by decide : ({0, 1} : Finset (Fin 4)) ≠ Finset.univ) hb
+
+private theorem eq_observablePairPartition_of_le_of_even
+    {π : Finpartition (Finset.univ : Finset (Fin 4))}
+    (hπ : π ≤ observablePairPartition) (heven : ∀ A ∈ π.parts, Even A.card) :
+    π = observablePairPartition := by
+  apply le_antisymm hπ
+  intro B hB
+  obtain ⟨A, hA, hAB⟩ := Finpartition.exists_le_of_le hπ hB
+  have hBcard : B.card = 2 := by
+    change B ∈ ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4))) at hB
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hB
+    rcases hB with rfl | rfl <;> decide
+  have hpos := Finset.card_pos.mpr (π.nonempty_of_mem_parts hA)
+  have hle := Finset.card_le_card hAB
+  have hAcard : A.card = 2 := by
+    obtain ⟨k, hk⟩ := heven A hA
+    omega
+  have hEq := Finset.eq_of_subset_of_card_le hAB (by omega : B.card ≤ A.card)
+  exact ⟨A, hA, hEq.ge⟩
+
+open Classical in
+private theorem signedObservablePairSum_eq_connectedOver
+    (κ : Finset (Fin 4) → PowerSeries ℂ) (hodd : ∀ T, ¬ Even T.card → κ T = 0) :
+    (∑ π ∈ (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin 4)))).erase
+          observablePairPartition,
+        PowerSeries.C (externalPartitionSourceSign (E := 2) π) * Finpartition.partitionProduct κ π) =
+      ∑ π : Finpartition (Finset.univ : Finset (Fin 4)),
+        if π.IsConnectedOver observablePairPartition then
+          PowerSeries.C (externalPartitionSourceSign (E := 2) π) * Finpartition.partitionProduct κ π
+        else 0 := by
+  have hconn (π : Finpartition (Finset.univ : Finset (Fin 4))) :
+      π.IsConnectedOver observablePairPartition ↔ ¬π ≤ observablePairPartition :=
+    π.isConnectedOver_iff_not_le_of_parts_pair rfl observablePairPartition_ne_top
+  rw [← Finset.sum_filter]
+  symm
+  apply Finset.sum_subset
+  · intro π hπ
+    exact Finset.mem_erase.mpr ⟨fun e => (hconn π).mp (Finset.mem_filter.mp hπ).2 e.le,
+      Finset.mem_univ _⟩
+  · intro π hπ hn
+    have hle : π ≤ observablePairPartition := by
+      by_contra h
+      exact hn (Finset.mem_filter.mpr ⟨Finset.mem_univ _, (hconn π).mpr h⟩)
+    have hne := (Finset.mem_erase.mp hπ).1
+    obtain ⟨B, hB, hBodd⟩ : ∃ B ∈ π.parts, ¬ Even B.card := by
+      by_contra! h
+      exact hne (eq_observablePairPartition_of_le_of_even hle h)
+    change _ * Finpartition.partitionProduct κ π = 0
+    rw [Finpartition.partitionProduct, Finset.prod_eq_zero hB (hodd B hBodd), mul_zero]
+
+open Classical in
+/-- The normalized two-bilinear cumulant retains precisely the elementary
+partitions connected **after** joining the two slots in each observable.
+A partition need not itself be elementary-connected. Odd blocks have zero
+weight; all surviving signs are the original physical shuffle signs. -/
+theorem connectedBilinearObservableDysonSeries_eq_sum_connectedOver
+    (ε : Mode → ℝ) (β μ τ τ' : ℝ) (hβ : 0 ≤ β)
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel =
+      ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
+        PowerSeries.C (leftKernel i j * rightKernel k l) *
+          (∑ π : Finpartition (Finset.univ : Finset (Fin 4)),
+            if π.IsConnectedOver observablePairPartition then
+              PowerSeries.C (externalPartitionSourceSign (E := 2) π) *
+                Finpartition.partitionProduct
+                  (externalSubsetConnectedDiagramSeries (E := 2) (fun m => ε m - μ) β g
+                    (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ')) π
+            else 0) := by
+  rw [connectedBilinearObservableDysonSeries_eq_partitionSum ε β μ τ τ' hβ]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+    Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
+  apply congrArg (fun x : PowerSeries ℂ => PowerSeries.C (leftKernel i j * rightKernel k l) * x)
+  exact signedObservablePairSum_eq_connectedOver
+    (externalSubsetConnectedDiagramSeries (E := 2) (fun m => ε m - μ) β g
+      (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ'))
+    (fun T h => (externalSubsetSeries_eq_zero_of_odd (E := 2) (fun m => ε m - μ) β g
+      (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') T h).2)
 
 open Classical in
 /-- At every perturbative order the finite weighted connected-observable coefficient
