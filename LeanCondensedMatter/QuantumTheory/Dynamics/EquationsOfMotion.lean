@@ -108,12 +108,12 @@ theorem eq_heisenbergEvolution_neg_of_vonNeumann
       ((-(Complex.I / (system.hbar : ℂ))) • ⁅system.hamiltonian.1, X s⁆) s)
     (t : ℝ) :
     X t = heisenbergEvolution (freePropagatorGroup system) (-t) (X 0) := by
-  let E := heisenbergEvolution (freePropagatorGroup system)
-  have h := heisenbergEvolution_eq_add_integral_of_vonNeumann_source system X (fun _ => 0) 0 t
-    (fun s => by simpa only [add_zero] using hX s) (by simp)
-  simp only [map_zero, intervalIntegral.integral_zero, add_zero] at h
-  simpa only [E, heisenbergEvolution_heisenbergEvolution, add_neg_cancel, zero_add,
-    heisenbergEvolution_zero] using congrArg (E (-t)) h
+  let a := schrodingerGenerator system
+  have hx (s : ℝ) : HasDerivAt X (a * X s - X s * a) s := by
+    simpa only [a, schrodingerGenerator, LieRing.of_associative_ring_bracket,
+      smul_mul_assoc, mul_smul_comm, smul_sub] using hX s
+  simpa only [heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp,
+    a, Complex.coe_smul, neg_smul, neg_neg] using eq_exp_conjugate_of_hasDerivAt a X hx t
 
 /-- Explicit bounded von Neumann equation
 `dρ/dt = -(i/ℏ) [H₀, ρ]`. -/
