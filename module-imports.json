@@ -204,6 +204,12 @@
       "externalImportCount": 10
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.Calculus.PeriodicIntegral",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/PeriodicIntegral.lean",
+      "imports": [],
+      "externalImportCount": 2
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus.lean",
       "imports": [
@@ -1387,6 +1393,16 @@
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Eigenspace/Conjugation.lean",
       "imports": [],
       "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.PartitionRefinement",
+      "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/ExteriorAlgebra/PartitionRefinement.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct",
+        "LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.SourceExponential",
+        "LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.SourceMonomials"
+      ],
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.SourceExponential",
@@ -3355,6 +3371,14 @@
       "externalImportCount": 7
     },
     {
+      "name": "LeanCondensedMatter.Models.OrbitalRelaxation.ForcedDynamicClosure",
+      "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/ForcedDynamicClosure.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.OrbitalRelaxation.DynamicClosure"
+      ],
+      "externalImportCount": 1
+    },
+    {
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure",
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/KineticClosure.lean",
       "imports": [
@@ -3363,6 +3387,40 @@
         "LeanCondensedMatter.Models.OrbitalRelaxation.Finite"
       ],
       "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy",
+      "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/KineticEnergy.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.OrbitalRelaxation.KineticProjection"
+      ],
+      "externalImportCount": 1
+    },
+    {
+      "name": "LeanCondensedMatter.Models.OrbitalRelaxation.KineticProjection",
+      "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/KineticProjection.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Geometry.AngularKernel",
+        "LeanCondensedMatter.Models.OrbitalRelaxation.Finite"
+      ],
+      "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.Models.OrbitalRelaxation.MicroscopicReduction",
+      "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/MicroscopicReduction.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.OrbitalRelaxation.ForcedDynamicClosure",
+        "LeanCondensedMatter.Models.OrbitalRelaxation.KineticEnergy"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Models.OrbitalRelaxation.ModeObstruction",
+      "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/ModeObstruction.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.OrbitalRelaxation.Finite"
+      ],
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering",
@@ -3460,6 +3518,7 @@
       "sourceFile": "LeanCondensedMatter/Models/QWZ.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule",
+        "LeanCondensedMatter.Math.Analysis.Calculus.PeriodicIntegral",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
@@ -3469,7 +3528,7 @@
         "LeanCondensedMatter.Transport.Topology",
         "LeanCondensedMatter.Transport.Topology.TimeReversal"
       ],
-      "externalImportCount": 16
+      "externalImportCount": 18
     },
     {
       "name": "LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands",
@@ -3783,6 +3842,8 @@
         "LeanCondensedMatter.Models.OrbitalRelaxation.DynamicClosure",
         "LeanCondensedMatter.Models.OrbitalRelaxation.Finite",
         "LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure",
+        "LeanCondensedMatter.Models.OrbitalRelaxation.MicroscopicReduction",
+        "LeanCondensedMatter.Models.OrbitalRelaxation.ModeObstruction",
         "LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering",
         "LeanCondensedMatter.Models.OrbitalRelaxation.Resolvent",
         "LeanCondensedMatter.Models.OrbitalRelaxation.SphereMoments",
@@ -6168,6 +6229,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentSign",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
@@ -6330,6 +6392,16 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/GroupedSourceMoments.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Product",
+        "LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.PartitionRefinement",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Inversion",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/Inversion.lean",
       "imports": [
@@ -6414,6 +6486,7 @@
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Analytic",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ExteriorSourceMoments",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Inversion"
       ],
       "externalImportCount": 0
@@ -6423,7 +6496,6 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/TwoPoint.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VacuumDecomposition",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series",
@@ -7048,6 +7120,14 @@
       "externalImportCount": 3
     },
     {
+      "name": "LeanCondensedMatter.Transport.Disorder.BornBlockCollision",
+      "sourceFile": "LeanCondensedMatter/Transport/Disorder/BornBlockCollision.lean",
+      "imports": [
+        "LeanCondensedMatter.Transport.Disorder.QuantumKinetics"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Transport.Disorder.BornCoherence",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/BornCoherence.lean",
       "imports": [
@@ -7249,6 +7329,7 @@
       "sourceFile": "LeanCondensedMatter/Transport/Disorder.lean",
       "imports": [
         "LeanCondensedMatter.Transport.Disorder.Born",
+        "LeanCondensedMatter.Transport.Disorder.BornBlockCollision",
         "LeanCondensedMatter.Transport.Disorder.BornCoherence",
         "LeanCondensedMatter.Transport.Disorder.BornLadder",
         "LeanCondensedMatter.Transport.Disorder.Finite",
