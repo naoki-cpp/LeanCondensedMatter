@@ -290,7 +290,8 @@ private theorem midpoint_rev {n : ℕ} (i : Fin n) :
   have hi : (i.rev.val : ℝ) = (n : ℝ) - (i.val + 1 : ℝ) := by
     rw [Fin.val_rev, Nat.cast_sub (Nat.succ_le_of_lt i.isLt), Nat.cast_succ]
   simp only [MidpointRule.node, hi]
-  field_simp [hn] <;> ring
+  field_simp [hn]
+  ring
 
 /-- One plaquette area in dimensionless wave-vector angles, not the normalized
 Brillouin-zone weight. The empty grid has no sampled momenta. -/
