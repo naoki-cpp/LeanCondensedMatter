@@ -271,7 +271,7 @@ private theorem bandProjector_derivative_has_pauli_form
     0 hline (by simp)
   let r : ℂ := ((fderiv ℝ c (k + (0 : ℝ) • u)) u : ℝ)
   refine ⟨r, h.unique ?_⟩
-  simpa only [Function.comp_apply, bandProjector, c, r, zero_smul, add_zero] using hb
+  simpa only [Function.comp_def, bandProjector, c, r, zero_smul, add_zero] using hb
 
 /-- Terms from differentiating the scalar Pauli normalization cancel by trace cyclicity. -/
 private theorem projectorCurvatureComplex_smul_pauli_form
