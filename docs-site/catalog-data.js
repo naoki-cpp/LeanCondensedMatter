@@ -1,3 +1,5 @@
+import { cachedRequest } from "./request-cache.js";
+
 const BASE_URL = "https://raw.githubusercontent.com/naoki-cpp/LeanCondensedMatter/graph-data/";
 
 function isShardPath(path, directory) {
@@ -31,7 +33,6 @@ function decodeSearchIndex(index) {
 
 export function createCatalogData(fetchData = (...args) => fetch(...args), base = BASE_URL) {
   const requests = new Map();
-  let searchRequest;
 
   async function readJson(path, cache, subject) {
     const response = await fetchData(base + path, { cache });
@@ -40,14 +41,8 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
   }
 
   function search() {
-    if (!searchRequest) {
-      searchRequest = readJson("declaration-search.json", "no-cache", "declaration search")
-        .then(decodeSearchIndex).catch((error) => {
-          searchRequest = undefined;
-          throw error;
-        });
-    }
-    return searchRequest;
+    return cachedRequest(requests, "declaration-search.json", () =>
+      readJson("declaration-search.json", "no-cache", "declaration search").then(decodeSearchIndex));
   }
 
   async function overview() {
@@ -130,21 +125,13 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
 
   async function loadShard(path, directory) {
     if (!isShardPath(path, directory)) throw new Error("invalid declaration detail path");
-    if (!requests.has(path)) {
-      const request = readJson(path, "force-cache", "declaration details")
-        .then((data) => {
-          if (!data || typeof data !== "object" || Array.isArray(data)) {
-            throw new Error("invalid declaration details");
-          }
-          return data;
-        })
-        .catch((error) => {
-          requests.delete(path);
-          throw error;
-        });
-      requests.set(path, request);
-    }
-    return requests.get(path);
+    return cachedRequest(requests, path, () => readJson(path, "force-cache", "declaration details")
+      .then((data) => {
+        if (!data || typeof data !== "object" || Array.isArray(data)) {
+          throw new Error("invalid declaration details");
+        }
+        return data;
+      }));
   }
 
   async function statement({ name, detailShard }) {

@@ -1,3 +1,5 @@
+import { cachedRequest } from "./request-cache.js";
+
 const rawBase = "https://raw.githubusercontent.com/naoki-cpp/LeanCondensedMatter/";
 const requests = new Map();
 
@@ -8,15 +10,11 @@ export function repositorySourcePath(path, revision = "main") {
 // A page can share an in-flight load, but never a source at another revision.
 export function loadRepositorySource(path, revision) {
   const key = repositorySourcePath(path, revision);
-  if (!requests.has(key)) requests.set(key, fetch(rawBase + key, { cache: "no-store" })
+  return cachedRequest(requests, key, () => fetch(rawBase + key, { cache: "no-store" })
     .then(response => {
       if (!response.ok) throw new Error("Source unavailable: " + response.status);
       return response.text();
-    }).catch(error => {
-      requests.delete(key);
-      throw error;
     }));
-  return requests.get(key);
 }
 
 // Skip preceding comments and strings; the module-document block can itself nest.
