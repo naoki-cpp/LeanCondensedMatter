@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Refinement
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening
-import LeanCondensedMatter.Math.Combinatorics.SetPartition.Mobius
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.DistinguishedBlock
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Stirling
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.MobiusFormula

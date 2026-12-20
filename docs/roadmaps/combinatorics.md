@@ -8,7 +8,7 @@ diagrammatic layers without postulating a quantum state.
 Write `π ≤ σ` when each block of `π` lies in a block of `σ`.
 The [refinements of σ](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/Refinement.lean)
 factor over its blocks. [Incidence-algebra transport and products](../../LeanCondensedMatter/Math/Combinatorics/IncidenceAlgebra/Mobius.lean)
-give [`Finpartition.mu_eq_prod_restrict`](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/Mobius.lean)
+give [`Finpartition.mu_eq_prod_restrict`](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/MobiusFormula.lean)
 over a commutative ring. In contrast, [coarsenings of π](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/Coarsening.lean)
 partition its block set, giving `mu_to_top_eq_mu_bot_top_parts`.
 

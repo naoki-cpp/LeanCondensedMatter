@@ -182,7 +182,7 @@
       ],
       "forbiddenPrefixes": [
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
-        "LeanCondensedMatter.Math.Combinatorics.SetPartition.Mobius",
+        "LeanCondensedMatter.Math.Combinatorics.SetPartition.MobiusFormula",
         "Mathlib.Data.Complex",
         "Mathlib.LinearAlgebra.Matrix.Determinant",
         "Mathlib.LinearAlgebra.Matrix.Permanent"

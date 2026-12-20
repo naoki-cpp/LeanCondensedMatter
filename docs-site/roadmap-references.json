@@ -168,7 +168,7 @@
     "mu_to_top_eq_mu_bot_top_parts",
     "Math.Combinatorics.SetPartition.Refinement",
     "Math.Combinatorics.IncidenceAlgebra.Mobius",
-    "Math.Combinatorics.SetPartition.Mobius",
+    "Math.Combinatorics.SetPartition.MobiusFormula",
     "Math.Combinatorics.SetPartition.Coarsening"
   ],
   "docs/roadmaps/combinatorics.md#explicit-möbius-coefficients": [
