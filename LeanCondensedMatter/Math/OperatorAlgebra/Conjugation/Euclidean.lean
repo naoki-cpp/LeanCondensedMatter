@@ -13,14 +13,9 @@ variable {ι : Type*} [Fintype ι]
 
 /-- The antiunitary fixing the real coordinate vectors. -/
 noncomputable def coordinateConjugation (ι : Type*) [Fintype ι] :
-    EuclideanSpace ℂ ι ≃ₗᵢ⋆[ℂ] EuclideanSpace ℂ ι where
-  toLinearEquiv :=
-    let e := WithLp.linearEquiv 2 ℂ (ι → ℂ)
-    (e.trans (starLinearEquiv ℂ)).trans e.symm
-  norm_map' := by
-    intro x
-    change ‖(WithLp.toLp 2 (fun i => star (x i)) : EuclideanSpace ℂ ι)‖ = ‖x‖
-    simp [EuclideanSpace.norm_eq]
+    EuclideanSpace ℂ ι ≃ₗᵢ⋆[ℂ] EuclideanSpace ℂ ι :=
+  let e := lpPiLpₗᵢ (fun _ : ι => ℂ) ℂ (p := 2)
+  (e.symm.trans (starₗᵢ ℂ)).trans e
 
 /-- Conjugation of an operator is entrywise conjugation, without transposition. -/
 theorem coordinateConjugation_toEuclideanCLM [DecidableEq ι] (A B : Matrix ι ι ℂ)

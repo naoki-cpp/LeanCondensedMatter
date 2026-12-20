@@ -77,31 +77,16 @@ theorem conjugateOperator_exp [CompleteSpace H]
 open ContinuousLinearMap
 
 /-- Antiunitary conjugation complex-conjugates the trace whenever both operators are
-trace class. The basis of the second diagonal sum is the image of the first. -/
+trace class, matching [Seemann et al., Eqs. (13)–(14)](https://arxiv.org/pdf/1507.04947#page=3). -/
 theorem conjugateOperator_trace [CompleteSpace H] {A B : H →L[ℂ] H}
     (hA : IsTraceClass A) (hB : IsTraceClass B) (h : Θ.conjugateOperator A = B) :
     hB.trace = star hA.trace := by
   classical
   subst B
   obtain ⟨w, b, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  have horth : Orthonormal ℂ (fun i => Θ (b i)) := by
-    rw [orthonormal_iff_ite]
-    intro i j
-    rw [SemilinearIsometryClass.inner_map_map_eq_star Θ, (orthonormal_iff_ite).1 b.orthonormal i j]
-    split_ifs <;> simp
-  have hsp : (Submodule.span ℂ (Set.range (fun i => Θ (b i)))).orthogonal = ⊥ := by
-    refine eq_bot_iff.mpr ?_
-    intro x hx
-    obtain ⟨y, rfl⟩ := Θ.surjective x
-    have hy : y = 0 := by
-      apply b.repr.injective
-      refine lp.ext (funext fun i => ?_)
-      have hi := hx (Θ (b i)) (Submodule.subset_span ⟨i, rfl⟩)
-      rw [SemilinearIsometryClass.inner_map_map_eq_star Θ] at hi
-      simpa [HilbertBasis.repr_apply_apply] using (star_eq_zero.mp hi)
-    simp [hy]
-  refine (hB.hasSum_trace (HilbertBasis.mkOfOrthogonalEqBot horth hsp)).unique ?_
-  simpa only [HilbertBasis.coe_mkOfOrthogonalEqBot, Θ.conjugateOperator_apply,
+  obtain ⟨b', hb'⟩ := b.exists_mapAntiunitary Θ
+  refine (hB.hasSum_trace b').unique ?_
+  simpa only [hb', Θ.conjugateOperator_apply,
     SemilinearIsometryClass.inner_map_map_eq_star Θ] using (hA.hasSum_trace b).star
 
 end LinearIsometryEquiv
