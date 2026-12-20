@@ -2,7 +2,6 @@ import LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
 import LeanCondensedMatter.Transport.Core.ConductivityNormalization
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
-import Mathlib.Analysis.Calculus.Deriv.Inverse
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Algebra.Lie.OfAssociative
 
@@ -207,8 +206,8 @@ theorem eventually_hallComponent_ne_zero
       (fun T => (data.conductivityFamily contact volume ω η T m).component a b)
       (K a b 0 * N) 0 := by
     have hc : Continuous (K a b) :=
-      continuous_commutatorSusceptibility_timeDifference _ _ _ _ _
-        (continuous_heisenbergEvolution (data.system m) _)
+      continuous_commutatorSusceptibility _ _ _ _ _
+        (continuous_heisenbergEvolution (data.system m) _) continuous_const
     have hp : Continuous (adiabaticFrequencyPhase ω η) := by
       unfold adiabaticFrequencyPhase
       fun_prop
@@ -220,16 +219,12 @@ theorem eventually_hallComponent_ne_zero
       DensityOperator.toNormalizedFunctional_apply]
     exact mul_ne_zero (div_ne_zero Complex.I_ne_zero
       (Complex.ofReal_ne_zero.mpr (data.system m).hbar_pos.ne')) hcomm
-  have hswap : K j i 0 = -K i j 0 := by
-    simp only [K, commutatorSusceptibility, heisenbergEvolution_zero,
-      DensityOperator.toNormalizedFunctional_apply]
-    rw [← mul_neg, ← map_neg, lie_skew]
-  have hslope : (K i j 0 * N - K j i 0 * N) / 2 ≠ 0 := by
-    rw [hswap, neg_mul, sub_neg_eq_add, ← two_mul, mul_div_cancel_left₀ _ two_ne_zero]
-    exact mul_ne_zero hK
-      (mt (finiteVolumeConductivityNormalization_eq_zero_iff volume ω η).mp (not_and_or.mpr hrate))
   have h := ((hd i j).sub (hd j i)).div_const 2
-  exact (h.eventually_ne (c := 0) hslope).filter_mono
+  rw [show K j i 0 = -K i j 0 from commutatorSusceptibility_swap _ _ _ _ _ 0 0,
+    neg_mul, sub_neg_eq_add, ← two_mul, mul_div_cancel_left₀ _ two_ne_zero] at h
+  have hN : N ≠ 0 :=
+    mt (finiteVolumeConductivityNormalization_eq_zero_iff volume ω η).mp (not_and_or.mpr hrate)
+  exact (h.eventually_ne (c := 0) (mul_ne_zero hK hN)).filter_mono
     (nhdsWithin_mono _ (fun _ ht => ne_of_gt ht))
 
 end KuboTimeReversalData

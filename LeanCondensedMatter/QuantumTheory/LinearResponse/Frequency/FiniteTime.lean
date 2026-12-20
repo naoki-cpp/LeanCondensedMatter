@@ -105,14 +105,9 @@ theorem intervalIntegrable_finiteTimeRetardedIntegrand
       retardedSusceptibility (freePropagatorGroup system) system.hbar expectation A B T s)
       MeasureTheory.volume 0 T := by
   let U := freePropagatorGroup system
-  have hB := continuous_heisenbergEvolution system B
-  have hcomm : Continuous (fun s : ℝ =>
-      commutatorSusceptibility U system.hbar expectation A B T s) := by
-    have hc : Continuous (fun s : ℝ => heisenbergEvolution U T A *
-        heisenbergEvolution U s B - heisenbergEvolution U s B * heisenbergEvolution U T A) :=
-      (continuous_const.mul hB).sub (hB.mul continuous_const)
-    simp only [commutatorSusceptibility, LieRing.of_associative_ring_bracket]
-    exact continuous_const.mul (expectation.toContinuousLinearMap.continuous.comp hc)
+  have hcomm : Continuous (fun s : ℝ => commutatorSusceptibility U system.hbar expectation A B T s) :=
+    continuous_commutatorSusceptibility U system.hbar expectation A B
+      continuous_const (continuous_heisenbergEvolution system B)
   have hp : Continuous (fun s : ℝ => adiabaticFrequencyPhase ω η (T - s)) := by
     unfold adiabaticFrequencyPhase
     fun_prop
@@ -203,8 +198,8 @@ theorem finiteTimeAdiabaticResponse_of_displacement
   have hK (t : ℝ) : HasDerivAt K (K' t) t :=
     hasDerivAt_commutatorSusceptibility_lag system expectation D B t
   have hK' : Continuous K' :=
-    continuous_commutatorSusceptibility_timeDifference U system.hbar expectation
-      channel.measured B (continuous_heisenbergEvolution system channel.measured)
+    continuous_commutatorSusceptibility U system.hbar expectation channel.measured B
+      (continuous_heisenbergEvolution system channel.measured) continuous_const
   have hcontact : expectation channel.observableVariation = K 0 := by
     have heq := retardedSusceptibility_sameTime_eq_commutatorVariation U system.hbar
       expectation D B 1 0

@@ -105,8 +105,8 @@ theorem adiabaticIntegrable_of_bounded_pos
     (A B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
     AdiabaticIntegrable (freePropagatorGroup system) system.hbar expectation A B ω η :=
   (adiabaticIntegrable_iff _ _ _ _ _ _ _).mpr ⟨hη,
-    (continuous_commutatorSusceptibility_timeDifference _ _ expectation A B
-      (continuous_heisenbergEvolution system A)).aestronglyMeasurable⟩
+    (continuous_commutatorSusceptibility _ _ (t := id) (s := fun _ : ℝ => 0) expectation A B
+      (continuous_heisenbergEvolution system A) continuous_const).aestronglyMeasurable⟩
 
 namespace ResponseChannel
 
