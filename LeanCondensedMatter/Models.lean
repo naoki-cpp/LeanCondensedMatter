@@ -14,6 +14,8 @@ import LeanCondensedMatter.Models.OrbitalRelaxation.Finite
 import LeanCondensedMatter.Models.OrbitalRelaxation.Resolvent
 import LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure
 import LeanCondensedMatter.Models.OrbitalRelaxation.DynamicClosure
+import LeanCondensedMatter.Models.OrbitalRelaxation.MicroscopicReduction
+import LeanCondensedMatter.Models.OrbitalRelaxation.ModeObstruction
 import LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering
 import LeanCondensedMatter.Models.OrbitalRelaxation.ContinuousZonalScattering
 import LeanCondensedMatter.Models.OrbitalRelaxation.SphereMoments
