@@ -279,6 +279,17 @@ Annotated reference list. One entry per source: full citation, what it is used f
   - **Scope:** The subset-series parity proof uses only vanishing odd moments. It neither proves
     the analytic Grassmann representation nor needs the clustering estimates.
 
+- **Philipp Benjamin Aretz and Manfred Salmhofer.** “A rigorous Keldysh functional integral for
+  fermions.” *Journal of Statistical Physics* **193**, 28 (2026).
+  [Published article](https://doi.org/10.1007/s10955-026-03583-5);
+  [arXiv:2508.01787](https://arxiv.org/abs/2508.01787).
+  - **Basis and significance:** In Eqs. (2.6)–(2.7), connected coefficients are ordered
+    source derivatives of `log(Z(c⁻, c⁺)/Z₀)`. Equation (2.6) uses the forward order
+    of the listed creation labels and the reverse order of the listed annihilation labels.
+  - **Scope:** This is a comparison of finite source conventions. The algebraic
+    exterior product uses increasing abstract source labels and does not identify its
+    coefficients directly with those derivatives or prove the Keldysh functional integral.
+
 ### Bloch–de Dominicis original source
 
 - **C. Bloch and C. de Dominicis.** “Un développement du potentiel de Gibbs d’un système quantique
