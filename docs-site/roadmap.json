@@ -780,8 +780,12 @@
           "scope": "Finite quasistationary decay with both angular times; tracking bounds and all three damping regimes for the supplied continuous-zonal two-mode ODE"
         },
         {
+          "status": "proved",
+          "scope": "Specified finite matrix kinetics: exact dipole and quadrupole projection with explicit feedback; finite-window error from initial full-matrix energy; anisotropic quadratic nonclosure"
+        },
+        {
           "status": "idea",
-          "scope": "Project the fixed-radius matrix kinetic equation and bound omitted angular modes before interpreting the two-mode rate microscopically; distinguish geometric measure, physical shell, crystal bands and spin–orbit extensions"
+          "scope": "Control the discarded angular dynamics on the relaxation timescale; derive the physical elastic collision and on-shell measure before interpreting the model rate microscopically"
         }
       ],
       "details": {

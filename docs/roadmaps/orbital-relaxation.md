@@ -115,6 +115,51 @@ quadrupole follows from the other component of the same two-mode solution,
 `A Q=−P′`. The oscillatory envelope rate is `d/2`, not `A/d`.
 This is not a derivation of a microscopic weak-scattering lifetime.
 
+## Matrix kinetic equation and its finite-shell projection
+
+On a finite fixed-radius direction grid, [KineticProjection](../../LeanCondensedMatter/Models/OrbitalRelaxation/KineticProjection.lean)
+supplies the density equation from [Sohn et al., Eq. (3)](https://arxiv.org/pdf/2404.11780#page=2)
+with the ordered precession `Tₚ X = (iℏ)⁻¹[Hₚ,X]` and a specified
+entrywise gain-minus-loss kernel. Assume the symmetric, nonnegative
+transition weights and angular moment identities; neither a Born derivation
+of those weights nor the neglect of direct impurity orbital torque follows
+from centrosymmetry. The finite angular mean uses equal weights on the
+chosen direction indices. Use the ordered-pair conversion in the model
+definition above when comparing coefficients with the paper.
+
+The collision operator kills the constant dipole probe `L` and acts by
+`−I₂` on `Kₚ = Tₚ L`, a traceless quadratic angular field.
+Trace cyclicity transfers precession with a minus sign to the probe.
+[MicroscopicReduction](../../LeanCondensedMatter/Models/OrbitalRelaxation/MicroscopicReduction.lean)
+therefore derives, without assuming a two-mode span,
+
+```text
+P = mean Re Tr(L ρ),     Q = mean Re Tr(K ρ)/A,
+P′ = −A Q,              Q′ = P − I₂ Q + R,
+R = mean Re Tr((−T K − A L) ρ)/A.
+```
+
+Here `A > 0` is the existing sphere-averaged double-commutator coupling.
+The finite weighted average gives that same coefficient if the pure and mixed
+fourth moments agree with the sphere. The residual as written also captures a
+possible mismatch of the finite angular sample. On a finite time interval the
+weighted error against a homogeneous two-mode solution is bounded by its
+initial value plus `√A t sup |R|`. The
+[full-matrix energy estimate](../../LeanCondensedMatter/Models/OrbitalRelaxation/KineticEnergy.lean)
+makes the squared Frobenius sum nonincreasing, so an explicit finite-window
+bound uses the residual probe and initial density, with no supplied residual
+bound. This coarse estimate grows linearly in time and does not prove the
+feedback is small at the relaxation timescale.
+
+Nor can the residual be set to zero on grounds of parity:
+[ModeObstruction](../../LeanCondensedMatter/Models/OrbitalRelaxation/ModeObstruction.lean)
+shows that at nonzero radius and `c₁² ≠ c₂²`, the second Hamiltonian
+commutator of the Cartesian z dipole has nonzero equatorial contrast
+`4r⁴(c₁²−c₂²)` in its normalized real trace. The contrast annihilates
+all matrix-valued polynomials of degree at most two on that equator.
+This disproves invariance of that ansatz under the Hamiltonian commutator,
+not invariance in every parameter regime.
+
 ## Multipolar disorder-dependent target
 
 For the assumed spherical model without spin-orbit or phonon scattering,
@@ -273,23 +318,17 @@ Cubic symmetry alone fixes neither that form nor its coefficients.
 
 ## Open kinetic work
 
-1. **Project the kinetic equation before interpreting a lifetime.** At fixed radius,
-   take the matrix equation and elastic, isotropic collision term of
-   [Sohn et al., Eqs. (2)–(4)](https://arxiv.org/pdf/2404.11780#page=2).
-   Project onto the angular mean and traceless degree-two modes. Identify what the
-   orbital commutator sends outside this space: for example, with `c₁=1, c₂=0`
-   the [proved double-commutator polynomial](../../LeanCondensedMatter/Models/OrbitalRelaxation/Finite.lean)
-   for the z dipole on the unit equator is `(cos²φ−sin²φ)²=(1+cos 4φ)/2`.
-   A fourth angular harmonic survives before averaging; the proved moment does
-   not imply exact two-mode invariance. Bound the feedback of omitted modes on
-   the polarization over the proposed relaxation time, stating a norm and the
-   allowed initial angular data. Then apply the two-mode estimates above.
-   Within that model the scale ratio is `(A/d)/d=A/d²`; the slow-mode
-   approximation needs it small. Neglect of direct scattering-induced orbital
-   relaxation in the paper is a different assumption. At fixed `A>0`, weakening
-   a fixed-shape scattering kernel makes `d=I₂` smaller, not this ratio smaller.
-   Identify the chart with geometric surface measure only for claims requiring it;
-   Fermi-surface weighting, finite temperature and device lifetimes need separate input.
+1. **Control the omitted dynamics at the relaxation timescale.** Use the finite
+   projection above and an independent coercivity bound on the mean-zero angular
+   sector, not `I₂` as a proxy for all angular loss rates. A symmetric finite kernel
+   with a positive uniform lower bound `w₀` has a gap lower bound `N w₀` for the
+   unnormalized gain/loss sum over `N` directions. The gap and the commutator
+   scale are inputs to the next elimination estimate; the linear-in-time envelope
+   does not prove that estimate. In the two-mode model `A/I₂²` is the scale ratio.
+   Neglect of direct impurity orbital relaxation is a different approximation;
+   weakening a fixed-shape kernel at fixed `A>0` makes this ratio larger.
+   Separately derive the physical elastic collision and on-shell geometry before
+   interpreting the reduced rate as a Fermi-surface or device lifetime.
 2. Construct the physical quadrupoles and invariant kinetic blocks. Derive
    the rational rates, asymptotes and component ratio, separating cylindrical modes.
 3. Specialize [R047, R048 and R052](transport.md#open-targets) to orbital disorder.

@@ -37,6 +37,37 @@ noncomputable def angularRateRatio (I₁ I₂ : ℝ) : ℝ := I₂ / I₁
 
 variable {Ω : Type*} [Fintype Ω]
 
+/-- If every pair carries at least weight `m`, a symmetric kernel dissipates
+the mean-zero angular modes at rate at least `card Ω * m`. This is a uniform
+gap estimate, not a claim that the degree-two loss rate bounds every mode. -/
+theorem sum_mul_finiteCollision_le_of_lower_bound (kernel : Ω → Ω → ℝ)
+    (h : ∀ p q, kernel p q = kernel q p) (f : Ω → ℝ)
+    (hmean : (∑ p, f p) = 0) {m : ℝ} (hm : ∀ p q, m ≤ kernel p q) :
+    (∑ p, f p * finiteCollision kernel f p) ≤
+      -((Fintype.card Ω : ℝ) * m) * ∑ p, f p ^ 2 := by
+  let S := ∑ p, f p ^ 2
+  have hcross (p : Ω) : (∑ q, 2 * f q * f p) = 0 := by
+    rw [← Finset.sum_mul, ← Finset.mul_sum, hmean, mul_zero, zero_mul]
+  have hpoint (p : Ω) : (∑ q, (f q - f p) ^ 2) = S + (Fintype.card Ω : ℝ) * f p ^ 2 := by
+    simp_rw [sub_sq, Finset.sum_add_distrib, Finset.sum_sub_distrib, hcross, sub_zero,
+      Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    rfl
+  have hvariance : (∑ p, ∑ q, (f q - f p) ^ 2) = 2 * (Fintype.card Ω : ℝ) * S := by
+    simp_rw [hpoint, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+      ← Finset.mul_sum]
+    change (Fintype.card Ω : ℝ) * S + (Fintype.card Ω : ℝ) * S = _
+    ring
+  have hlo : m * (∑ p, ∑ q, (f q - f p) ^ 2) ≤
+      ∑ p, ∑ q, kernel p q * (f q - f p) ^ 2 := by
+    simp_rw [Finset.mul_sum]
+    exact Finset.sum_le_sum fun p _ => Finset.sum_le_sum fun q _ =>
+      mul_le_mul_of_nonneg_right (hm p q) (sq_nonneg _)
+  rw [hvariance] at hlo
+  have hd := two_mul_sum_mul_finiteCollision_eq_neg_sum_sq kernel h f
+  change _ ≤ -((Fintype.card Ω : ℝ) * m) * S
+  nlinarith
+
+
 /-- Traceless coordinate-quadratic mode, the finite analogue of degree two. -/
 noncomputable def quadrupoleMode
     (direction : Ω → Fin 3 → ℝ) (i j : Fin 3) (p : Ω) : ℝ :=
@@ -92,6 +123,16 @@ theorem collision_quadrupole (p : Ω) (i j : Fin 3) :
   simp only [quadrupoleMode, mul_sub, Finset.sum_sub_distrib]
   rw [← Finset.sum_mul, data.second_moment p i j, data.total_moment p]
   split_ifs <;> ring
+
+/-- Under a symmetric kernel the quadrupole test function has the same rate
+in the dual equation for an arbitrary angular density. Symmetry is not part
+of the moment assumptions: it is needed to transfer the collision action. -/
+theorem sum_collision_quadrupole (h : ∀ p q, data.kernel p q = data.kernel q p)
+    (f : Ω → ℝ) (i j : Fin 3) :
+    (∑ p, quadrupoleMode data.direction i j p * finiteCollision data.kernel f p) =
+      -data.degreeTwoRate * ∑ p, quadrupoleMode data.direction i j p * f p := by
+  rw [sum_mul_finiteCollision_eq_sum_finiteCollision_mul data.kernel h]
+  simp_rw [data.collision_quadrupole, mul_assoc, ← Finset.mul_sum]
 
 /-- Legendre losses for any grid satisfying the moment equations. In particular
 the weights need not be a function of the scattering cosine. -/
