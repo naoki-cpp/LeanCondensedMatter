@@ -83,9 +83,19 @@ noncomputable def completedAnnihilate (i : Mode) :
       (Common.completedDiagonalOperator
         (fun n : Occupation Mode => (Real.sqrt (n i : ℝ) : ℂ))).toFun
 
-/-- Coordinate action of completed bosonic creation.  A configuration with no particle in
-mode `i` has no predecessor; otherwise the coefficient is shifted down by one occupation and
-multiplied by the usual square-root factor. -/
+/-- On a raised occupation, completed creation is multiplication by the source ladder weight,
+with no test for a predecessor. -/
+theorem completedCreate_apply_createOccupation (i : Mode) (ψ : (completedCreate i).domain)
+    (n : Occupation Mode) :
+    completedCreate i ψ (createOccupation i n) =
+      (Real.sqrt (n i + 1 : ℝ) : ℂ) * (ψ : CompletedFockSpace Mode) n := by
+  change Common.completedCoordinateEmbedding (createOccupation i) (createOccupation_injective i)
+    (Common.completedDiagonalOperator _ ψ) (createOccupation i n) = _
+  rw [Common.completedCoordinateEmbedding_apply, (createOccupation_injective i).extend_apply]
+  rfl
+
+/-- Coordinate action of completed bosonic creation. A configuration with no particle in
+mode `i` has no predecessor; otherwise shift down by one occupation and multiply by its weight. -/
 @[simp]
 theorem completedCreate_apply (i : Mode) (ψ : (completedCreate i).domain)
     (n : Occupation Mode) :
@@ -93,32 +103,17 @@ theorem completedCreate_apply (i : Mode) (ψ : (completedCreate i).domain)
       if n i = 0 then 0
       else (Real.sqrt (n i : ℝ) : ℂ) *
         (ψ : CompletedFockSpace Mode) (removeOccupation i n) := by
-  classical
-  change
-    Common.completedCoordinateEmbedding
-        (createOccupation i) (createOccupation_injective i)
-        (Common.completedDiagonalOperator
-          (fun m : Occupation Mode => (Real.sqrt (m i + 1 : ℝ) : ℂ)) ψ) n =
-      _
-  rw [Common.completedCoordinateEmbedding_apply]
-  by_cases hni : n i = 0
-  · rw [ite_eq_left hni, Function.extend_apply']
-    · rfl
-    · exact not_mem_range_createOccupation_of_zero hni
-  · rw [ite_eq_right hni]
-    have hrepr := createOccupation_removeOccupation_of_pos hni
-    have hcoord : (removeOccupation i n) i + 1 = n i := by
-      rw [removeOccupation_apply_same]; omega
-    have hcoord_real : ((removeOccupation i n) i : ℝ) + 1 = (n i : ℝ) := by
-      exact_mod_cast hcoord
-    conv_lhs => rw [← hrepr]
-    rw [(createOccupation_injective i).extend_apply]
-    change
-      (Real.sqrt ((removeOccupation i n) i + 1 : ℝ) : ℂ) *
-          (ψ : CompletedFockSpace Mode) (removeOccupation i n) =
-        (Real.sqrt (n i : ℝ) : ℂ) *
-          (ψ : CompletedFockSpace Mode) (removeOccupation i n)
-    rw [hcoord_real]
+  by_cases hn : n i = 0
+  · rw [ite_eq_left hn]
+    change Common.completedCoordinateEmbedding (createOccupation i) (createOccupation_injective i)
+      (Common.completedDiagonalOperator _ ψ) n = _
+    rw [Common.completedCoordinateEmbedding_apply,
+      Function.extend_apply' _ _ _ (not_mem_range_createOccupation_of_zero hn)]
+    rfl
+  · obtain ⟨m, rfl⟩ : n ∈ Set.range (createOccupation i) :=
+      ⟨_, createOccupation_removeOccupation_of_pos hn⟩
+    rw [completedCreate_apply_createOccupation, createOccupation_apply_same,
+      ite_eq_right (Nat.succ_ne_zero _), removeOccupation_createOccupation, Nat.cast_add_one]
 
 /-- Coordinate action of completed bosonic annihilation. -/
 @[simp]
@@ -167,12 +162,8 @@ theorem completedCreate_basisState (i : Mode) (n : Occupation Mode)
           (fun m : Occupation Mode => (Real.sqrt (m i + 1 : ℝ) : ℂ))
           ⟨completedBasisState n, h⟩) =
       _
-  simp only [Common.completedDiagonalOperator_basisState, map_smul]
-  exact congrArg
-    (fun z : CompletedFockSpace Mode =>
-      (Real.sqrt (n i + 1 : ℝ) : ℂ) • z)
-    (Common.completedCoordinateEmbedding_basisState
-      (createOccupation i) (createOccupation_injective i) n)
+  simp only [Common.completedDiagonalOperator_basisState, map_smul,
+    Common.completedCoordinateEmbedding_basisState]
 
 /-- Occupation-basis action of completed bosonic annihilation. -/
 @[simp]

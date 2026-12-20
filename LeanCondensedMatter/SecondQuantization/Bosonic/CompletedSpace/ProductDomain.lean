@@ -62,20 +62,16 @@ theorem completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOper
   convert hmem using 1
   funext n
   rw [completedAnnihilate_apply, Common.completedCoordinatePullback_apply]
-  change
-    (Real.sqrt (n i + 1 : ℝ) : ℂ) *
-        ((Real.sqrt (n i + 1 : ℝ) : ℂ) *
-          (ψ : CompletedFockSpace Mode) (createOccupation i n)) =
-      ((createOccupation i n i : ℂ) *
-        (ψ : CompletedFockSpace Mode) (createOccupation i n))
-  rw [← mul_assoc, ← Nat.cast_add_one, sqrt_natCast_mul_self, createOccupation_apply_same]
+  rw [← mul_assoc, ← Nat.cast_add_one, sqrt_natCast_mul_self]
+  change ((n i + 1 : ℕ) : ℂ) * (ψ : CompletedFockSpace Mode) (createOccupation i n) =
+    (createOccupation i n i : ℂ) * (ψ : CompletedFockSpace Mode) (createOccupation i n)
+  rw [createOccupation_apply_same]
 
 private theorem weighted_create_on_image (i : Mode) (ψ : (completedCreate i).domain)
     (n : Occupation Mode) :
     (Real.sqrt (n i + 1 : ℝ) : ℂ) * completedCreate i ψ (createOccupation i n) =
       ((n i : ℂ) + 1) * (ψ : CompletedFockSpace Mode) n := by
-  rw [completedCreate_apply, createOccupation_apply_same, ite_eq_right (Nat.succ_ne_zero _),
-    removeOccupation_createOccupation, ← Nat.cast_add_one, ← mul_assoc,
+  rw [completedCreate_apply_createOccupation, ← Nat.cast_add_one, ← mul_assoc,
     sqrt_natCast_mul_self, Nat.cast_add_one]
 
 /-- On `Dom(Nᵢ)`, creation lands in the annihilation domain. -/
