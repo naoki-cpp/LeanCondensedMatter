@@ -233,8 +233,9 @@ theorem tendsto_integral_univ_weightedCrossedOrientationError (d : GaussianCross
     change (q.1 : ℂ)^2 * (gaussianCrossedTraceKernel d _ _ ![J q .advanced 0,J q .retarded 1] x -
       gaussianCrossedTraceKernel d _ _ (fun i => J q .advanced i) x) = _
     rw [eqJ]
-    exact gaussianCrossedTraceKernel_weighted_source_sub d (U q .retarded) (U q .advanced)
-      (J q .advanced 0) (J q .retarded 1) (J q .advanced 1) x q.1 hq
+    have h := gaussianCrossedTraceKernel_weighted_sub d (U q .retarded) (U q .advanced)
+      (J q .advanced 0) (J q .retarded 1) (J q .advanced 0) (J q .advanced 1) x q.1 hq
+    cases d <;> simpa [K, G, H, gaussianCrossedTraceKernel] using h
   have hK (q : ℝ × ℝ) (hη : 0 < q.2) (hW : 0 ≤ q.1) : Continuous (K q) := by
     have hG (s : SpectralSide) : Continuous (G q s) := by
       change Continuous (fun x => ((√q.1 : ℝ) : ℂ) • U q s x)

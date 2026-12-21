@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
@@ -214,9 +215,8 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
           v m probeEnergy disorderStrength hbar pMax)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
-        (inPlaneCoefficientVector
-          (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-            m probeEnergy : ℂ) 0)) := by
+        ((![(continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
+            m probeEnergy : ℂ), 0] : Fin 2 → ℂ))) := by
   let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
   let Q := fun disorderStrength : ℝ =>
     probeEnergy ^ 2 + m ^ 2 -
@@ -323,16 +323,15 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
   have hclosed := hnum'.mul hkernel.ofReal
   have htarget :
       n0 * ((((2 * Real.pi * (probeEnergy ^ 2 + m ^ 2))⁻¹ * Real.pi : ℝ) : ℂ)) =
-        inPlaneCoefficientVector
-          (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-            m probeEnergy : ℂ) 0 output := by
+        (![(continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
+            m probeEnergy : ℂ), 0] : Fin 2 → ℂ) output := by
     fin_cases output
     · dsimp [n0]
-      simp only [inPlaneCoefficientVector]
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
       unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
       push_cast
       field_simp [Real.pi_ne_zero, ne_of_gt hsum]
-    · simp [n0, inPlaneCoefficientVector]
+    · simp [n0, Matrix.cons_val_zero, Matrix.cons_val_one]
   rw [htarget] at hclosed
   apply Tendsto.congr' ?_ hclosed
   filter_upwards with disorderStrength

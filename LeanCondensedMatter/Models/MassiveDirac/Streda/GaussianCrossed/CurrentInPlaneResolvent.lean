@@ -224,7 +224,7 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
   have hR := tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero
     v m E hbar pMax hv hh hmetal hcut
   have hRx : Tendsto (fun W => Rb W 0) l (nhds κ) := by
-    simpa only [Rb, l, κ, inPlaneCoefficientVector, Matrix.cons_val_zero] using
+    simpa only [Rb, l, κ, Matrix.cons_val_zero, Matrix.cons_val_one] using
       tendsto_pi_nhds.mp hR 0
   have hQ : Tendsto (fun W : ℝ => Rb W 1 / (W : ℂ)) l (nhds B) :=
     tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero
@@ -1554,7 +1554,7 @@ private theorem eventually_weighted_annulus_fourier_current_le
       (continuous_const (y := V))).mul (continuous_greenMatrix_polar t.opposite v m E η W ℏ P hη hW hP)
     exact (continuous_apply j).comp ((continuous_apply i).comp hm)
   let A (u : SpectralSide) (p : ℝ) := finiteCutoffContinuumBornDysonRadialPauliData u v m p E η W ℏ P
-  let w : InPlaneCoefficientVector := fun direction => if direction = s then α else 0
+  let w : Fin 2 → ℂ := fun direction => if direction = s then α else 0
   have hV : w 0 • sigmaX + w 1 • sigmaY = V := by
     fin_cases s <;> simp [w, V, InternalSpace.inPlanePauli, InternalSpace.inPlanePauliAxis, InternalSpace.pauliBasis]
   let L p := InternalSpace.polarPauliInPlaneHarmonics

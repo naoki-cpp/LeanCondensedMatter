@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide
@@ -33,7 +34,7 @@ private def finiteBroadeningLongitudinalMomentumEndpointForm
     v m probeEnergy broadening disorderStrength hbar pMax
   let rung := finiteCutoffContinuumBornDysonCurrentRungVector
     v m probeEnergy broadening disorderStrength hbar pMax
-  2 * q ^ 2 * pref⁻¹ * inPlaneLadderAction rung solved 0 -
+  2 * q ^ 2 * pref⁻¹ * ((Matrix.planarRotationBlock rung).mulVec solved) 0 -
     (((2 * Real.pi : ℝ) : ℂ)) * q ^ 2 *
       (finiteBroadeningSameSideRadialEndpoint
           .retarded v m probeEnergy broadening disorderStrength hbar pMax +
@@ -50,7 +51,7 @@ def finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceMome
     v m probeEnergy disorderStrength hbar pMax
   let rung := finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
     v m probeEnergy disorderStrength hbar pMax
-  2 * q ^ 2 * pref⁻¹ * inPlaneLadderAction rung solved 0 -
+  2 * q ^ 2 * pref⁻¹ * ((Matrix.planarRotationBlock rung).mulVec solved) 0 -
     (((2 * Real.pi : ℝ) : ℂ)) * q ^ 2 *
       (zeroBroadeningSameSideRadialEndpoint
           .retarded v m probeEnergy disorderStrength hbar pMax +
@@ -70,7 +71,7 @@ private theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMome
     (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ)
   let solved := finiteCutoffContinuumBornDysonLadderSolvedVector
     v m probeEnergy broadening disorderStrength hbar pMax
-  let radialRung : ℝ → InPlaneCoefficientVector := fun p output =>
+  let radialRung : ℝ → (Fin 2 → ℂ) := fun p output =>
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand
       output 0 v m p probeEnergy broadening disorderStrength hbar pMax
   let same : SpectralSide → ℝ → ℂ := fun side p =>
@@ -87,12 +88,12 @@ private theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMome
   have hpointwise : ∀ p : ℝ,
       finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand
           0 0 e v m p probeEnergy broadening disorderStrength hbar pMax =
-        2 * q ^ 2 * pref⁻¹ * inPlaneLadderAction (radialRung p) solved 0 -
+        2 * q ^ 2 * pref⁻¹ * ((Matrix.planarRotationBlock (radialRung p)).mulVec solved) 0 -
           (((2 * Real.pi : ℝ) : ℂ)) * q ^ 2 * (same .retarded p + same .advanced p) := by
     intro p
     rw [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient,
       finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm]
-    simp only [inPlaneLadderAction_apply_x, finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
+    simp only [Matrix.planarRotationBlock_mulVec_zero, finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
       Matrix.transpose_apply, Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_one_zero]
     dsimp [q, solved, radialRung, same]
     rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
@@ -132,7 +133,7 @@ private theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMome
         finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand
           0 0 e v m p probeEnergy broadening disorderStrength hbar pMax) =
       ∫ p in (0 : ℝ)..pMax,
-        2 * q ^ 2 * pref⁻¹ * inPlaneLadderAction (radialRung p) solved 0 -
+        2 * q ^ 2 * pref⁻¹ * ((Matrix.planarRotationBlock (radialRung p)).mulVec solved) 0 -
           (((2 * Real.pi : ℝ) : ℂ)) * q ^ 2 * (same .retarded p + same .advanced p) := by
     apply intervalIntegral.integral_congr
     intro p _
@@ -142,7 +143,7 @@ private theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMome
     intervalIntegral.integral_const_mul, hActionEq,
     intervalIntegral.integral_const_mul, intervalIntegral.integral_add hrr haa]
   rw [hrrEq, haaEq]
-  simp only [inPlaneLadderAction_apply_x, q, pref, solved, radialRung, finiteBroadeningLongitudinalMomentumEndpointForm,
+  simp only [Matrix.planarRotationBlock_mulVec_zero, q, pref, solved, radialRung, finiteBroadeningLongitudinalMomentumEndpointForm,
       finiteCutoffContinuumBornDysonCurrentRungVector,
       finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient]
 
@@ -191,7 +192,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDresse
       finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary] using htotal)
   filter_upwards [self_mem_nhdsWithin] with broadening hbroadening
   simpa [finiteBroadeningLongitudinalMomentumEndpointForm,
-    inPlaneLadderAction_apply_x] using
+    Matrix.planarRotationBlock_mulVec_zero] using
     (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm
       e v m probeEnergy broadening disorderStrength hbar pMax hpMax hvelocity hhbar
       (ne_of_gt hbroadening) hdisorder).symm

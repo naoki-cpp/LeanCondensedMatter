@@ -41,6 +41,16 @@ def planarRotationBlock {S : Type*} [Neg S] (c : Fin 2 → S) : Matrix (Fin 2) (
     planarRotationBlock c 1 1 = c 0 := rfl
 
 omit [Nontrivial R] in
+@[simp] theorem planarRotationBlock_mulVec_zero (c v : Fin 2 → R) :
+    (planarRotationBlock c).mulVec v 0 = c 0 * v 0 - c 1 * v 1 := by
+  simp [planarRotationBlock, mulVec, dotProduct, Fin.sum_univ_two, sub_eq_add_neg]
+
+omit [Nontrivial R] in
+@[simp] theorem planarRotationBlock_mulVec_one (c v : Fin 2 → R) :
+    (planarRotationBlock c).mulVec v 1 = c 1 * v 0 + c 0 * v 1 := by
+  simp [planarRotationBlock, mulVec, dotProduct, Fin.sum_univ_two]
+
+omit [Nontrivial R] in
 /-- Determinant of a planar rotation-compatible block; over a complex field
 the two squares are algebraic squares, not absolute squares. -/
 theorem det_planarRotationBlock (c : Fin 2 → R) :

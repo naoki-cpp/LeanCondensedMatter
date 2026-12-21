@@ -71,16 +71,12 @@ theorem tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenanceCondu
         let rung := finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
           v m probeEnergy disorderStrength hbar pMax
         let normalization : ℂ := ((bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ) : ℂ)
-        inPlaneCoefficientVector
-          (normalization * ((-2 : ℂ) * q ^ 2 * pref⁻¹ * (rung 1 * solved 0)))
-          (normalization * ((-2 : ℂ) * q ^ 2 * pref⁻¹ * (rung 0 * solved 1))))
+        (![(normalization * ((-2 : ℂ) * q ^ 2 * pref⁻¹ * (rung 1 * solved 0))), (normalization * ((-2 : ℂ) * q ^ 2 * pref⁻¹ * (rung 0 * solved 1)))] : Fin 2 → ℂ))
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
-        (inPlaneCoefficientVector
-          (((-e ^ 2 * probeEnergy * m /
-            (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2)) : ℝ) : ℂ))
-          (((-e ^ 2 * probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
-            (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)))) := by
+        ((![(((-e ^ 2 * probeEnergy * m /
+            (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2)) : ℝ) : ℂ)), (((-e ^ 2 * probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
+            (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ))] : Fin 2 → ℂ))) := by
   have hhbarNe : hbar ≠ 0 := ne_of_gt hhbar
   have hraw :=
     tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenance_disorder_zero
@@ -91,24 +87,20 @@ theorem tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenanceCondu
   have hnormalized := hraw.const_smul normalization
   have htarget :
       normalization •
-          inPlaneCoefficientVector
-            (((-8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m /
-              (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ))
-            (((-8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m *
+          (![(((-8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m /
+              (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)), (((-8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m *
               (probeEnergy ^ 2 - m ^ 2) /
-              (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2 : ℝ) : ℂ)) =
-        inPlaneCoefficientVector
-          (((-e ^ 2 * probeEnergy * m /
-            (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2)) : ℝ) : ℂ))
-          (((-e ^ 2 * probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
-            (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) := by
+              (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2 : ℝ) : ℂ))] : Fin 2 → ℂ) =
+        (![(((-e ^ 2 * probeEnergy * m /
+            (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2)) : ℝ) : ℂ)), (((-e ^ 2 * probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
+            (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ))] : Fin 2 → ℂ) := by
     funext i
     fin_cases i <;>
-      simp [normalization, inPlaneCoefficientVector, bastinStredaConductivityNormalization,
+      simp [normalization, Matrix.cons_val_zero, Matrix.cons_val_one, bastinStredaConductivityNormalization,
         bastinStredaTraceConductivityPrefactor, momentumMeasurePrefactor] <;>
       field_simp [hhbarNe, hden, Real.pi_ne_zero] <;> ring
   rw [htarget] at hnormalized
-  simpa [inPlaneCoefficientVector, normalization] using hnormalized
+  simpa [Matrix.cons_val_zero, Matrix.cons_val_one, normalization] using hnormalized
 
 /-- The physically normalized concrete provenance vector partitions the Ado Eq. (12) mechanisms
 from I. A. Ado et al., *EPL* **111**, 37004 (2015),
@@ -130,15 +122,11 @@ theorem orderedXYRungSolvedProvenanceConductivityLimit_eq_intrinsic_sideJumpType
       -(e ^ 2 / planckConstantFromReduced hbar) *
         (3 * m * (probeEnergy ^ 2 - m ^ 2) ^ 2 /
           (2 * probeEnergy * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2))
-    inPlaneCoefficientVector
-        (((-e ^ 2 * probeEnergy * m /
-          (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2)) : ℝ) : ℂ))
-        (((-e ^ 2 * probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
-          (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) =
-      inPlaneCoefficientVector
-        (((intrinsicHallConductivity e hbar m probeEnergy +
-          (3 / 4 : ℝ) * sideJumpType : ℝ) : ℂ))
-        ((((1 / 4 : ℝ) * sideJumpType + nonCrossingSkewType : ℝ) : ℂ)) := by
+    (![(((-e ^ 2 * probeEnergy * m /
+          (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2)) : ℝ) : ℂ)), (((-e ^ 2 * probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
+          (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ))] : Fin 2 → ℂ) =
+      (![(((intrinsicHallConductivity e hbar m probeEnergy +
+          (3 / 4 : ℝ) * sideJumpType : ℝ) : ℂ)), ((((1 / 4 : ℝ) * sideJumpType + nonCrossingSkewType : ℝ) : ℂ))] : Fin 2 → ℂ) := by
   dsimp
   have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by positivity
   rw [intrinsicHallConductivity_eq_massiveDirac]

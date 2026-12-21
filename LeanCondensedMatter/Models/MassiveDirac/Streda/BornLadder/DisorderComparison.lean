@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace
@@ -148,7 +149,7 @@ theorem norm_averagedTwoGreenTrace_sub_bornDysonSurface_le_residuals
 /-- Realize a coefficient column on the two physical currents. Rotating the source also
 rotates its transverse component, so the y-source column starts with a minus sign. -/
 private def currentColumn (source : Fin 2) (e v : ℝ) :
-    InPlaneCoefficientVector →ₗ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) where
+    (Fin 2 → ℂ) →ₗ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) where
   toFun z := inPlaneCurrentOperator e v ((Matrix.planarRotationBlock z).transpose source)
   map_add' x y := by
     let jx := currentOperator 0 e v
@@ -172,7 +173,7 @@ private def currentColumn (source : Fin 2) (e v : ℝ) :
       rw [← mul_neg, smul_add, mul_smul, mul_smul]
 
 private theorem currentColumn_bare (source : Fin 2) (e v : ℝ) :
-    currentColumn source e v inPlaneLadderBareXSource = currentOperator source e v := by
+    currentColumn source e v (![1, 0] : Fin 2 → ℂ) = currentOperator source e v := by
   fin_cases source
   · change (1 : ℂ) • currentOperator 0 e v + (0 : ℂ) • currentOperator 1 e v = currentOperator 0 e v
     rw [one_smul, zero_smul, add_zero]
@@ -215,7 +216,7 @@ theorem two_two_site_pairings_eq_bornDyson_terms_with_residuals
     let r := finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax
     let K := inPlaneLadderCLM r
     let J := fun c => inPlaneCurrentOperator e v ((Matrix.planarRotationBlock c).transpose source)
-    let b := inPlaneLadderBareXSource
+    let b := (![1, 0] : Fin 2 → ℂ)
     let c := inPlaneLadderSolvedVector r
     let Γ := finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
       source e v m energy η strength hbar pMax
@@ -252,7 +253,7 @@ theorem two_two_site_pairings_eq_bornDyson_terms_with_residuals
     change G s - g s - (g s * sigmaB s)^2 * G s + g s * (ensemble.secondMoment (g s) - sigmaB s) * g s = _
     rw [hfirst, mul_sub, sub_mul]
     abel
-  have hadd (x y : InPlaneCoefficientVector) : J (x + y) = J x + J y :=
+  have hadd (x y : Fin 2 → ℂ) : J (x + y) = J x + J y :=
     (currentColumn source e v).map_add _ _
   have hb : J b = Y := currentColumn_bare source e v
   have hc : c = b + K c := inPlaneLadderSolvedVector_fixedPoint r hdet
@@ -270,23 +271,23 @@ theorem two_two_site_pairings_eq_bornDyson_terms_with_residuals
 
 private theorem norm_resummed_sub_column_le
     {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [CompleteSpace V]
-    (j : InPlaneCoefficientVector →ₗ[ℂ] V) (r : InPlaneCoefficientVector)
+    (j : (Fin 2 → ℂ) →ₗ[ℂ] V) (r : Fin 2 → ℂ)
     (hdet : inPlaneLadderDeterminant r ≠ 0) (L : V →L[ℂ] V) (hsmall : ‖L‖ < 1) :
     let c := inPlaneLadderSolvedVector r
-    let d : InPlaneCoefficientVector →ₗ[ℂ] V := j.comp (inPlaneLadderCLM r).toLinearMap -
+    let d : (Fin 2 → ℂ) →ₗ[ℂ] V := j.comp (inPlaneLadderCLM r).toLinearMap -
       L.toLinearMap.comp j
-    ‖resummedLadderVertex L (isUnit_one_sub_of_norm_lt_one hsmall) (j inPlaneLadderBareXSource) -
-      j c‖ ≤ (‖c 0‖ * ‖d (inPlaneCoefficientVector 1 0)‖ +
-        ‖c 1‖ * ‖d (inPlaneCoefficientVector 0 1)‖) / (1 - ‖L‖) := by
+    ‖resummedLadderVertex L (isUnit_one_sub_of_norm_lt_one hsmall) (j (![1, 0] : Fin 2 → ℂ)) -
+      j c‖ ≤ (‖c 0‖ * ‖d ((![1, 0] : Fin 2 → ℂ))‖ +
+        ‖c 1‖ * ‖d ((![0, 1] : Fin 2 → ℂ))‖) / (1 - ‖L‖) := by
   intro c d
-  let b := inPlaneLadderBareXSource
-  let t := inPlaneCoefficientVector 0 1
+  let b := (![1, 0] : Fin 2 → ℂ)
+  let t := (![0, 1] : Fin 2 → ℂ)
   let K := inPlaneLadderCLM r
   let Y := j b
   let U := resummedLadderVertex L (isUnit_one_sub_of_norm_lt_one hsmall) Y
   have hdec : c = c 0 • b + c 1 • t := by
     funext i
-    fin_cases i <;> simp [b, t, inPlaneLadderBareXSource, inPlaneCoefficientVector]
+    fin_cases i <;> simp [b, t, Matrix.cons_val_zero, Matrix.cons_val_one]
   have hgap : ‖d c‖ ≤ ‖c 0‖ * ‖d b‖ + ‖c 1‖ * ‖d t‖ := by
     calc
       ‖d c‖ = ‖c 0 • d b + c 1 • d t‖ := congrArg norm
@@ -331,8 +332,8 @@ theorem norm_resummedFreeLadder_sub_bornDysonDressedSource_le_column_gaps
       ‖resummedLadderVertex L (isUnit_one_sub_of_norm_lt_one hsmall) (currentOperator source e v) -
         finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
           source e v m energy η strength hbar pMax‖ ≤
-        (‖c 0‖ * ‖gap (inPlaneCoefficientVector 1 0)‖ +
-          ‖c 1‖ * ‖gap (inPlaneCoefficientVector 0 1)‖) / (1 - ‖L‖) := by
+        (‖c 0‖ * ‖gap ((![1, 0] : Fin 2 → ℂ))‖ +
+          ‖c 1‖ * ‖gap ((![0, 1] : Fin 2 → ℂ))‖) / (1 - ‖L‖) := by
   intro R A L r K J gap c hsmall
   have h := norm_resummed_sub_column_le (currentColumn source e v) r hdet L hsmall
   rw [currentColumn_bare] at h

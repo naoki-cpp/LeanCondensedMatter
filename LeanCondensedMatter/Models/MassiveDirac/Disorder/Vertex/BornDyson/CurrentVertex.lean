@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
 import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
@@ -45,7 +46,7 @@ open scoped Interval
 
 /-- Complete full-angle finite-`η` Born-Dyson retarded-advanced in-plane rung vector. -/
 def finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector
-    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) : InPlaneCoefficientVector :=
+    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) : Fin 2 → ℂ :=
   pauliRungAngularCoefficient
     (finiteCutoffContinuumBornDysonScalarCoefficient
       .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)
@@ -67,7 +68,7 @@ def finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient
 /-- Full polar-angle finite-`η` Born-Dyson action on an arbitrary in-plane Pauli vertex. -/
 noncomputable def finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRungAction
     (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ)
-    (coefficients : InPlaneCoefficientVector) : DiracHilbert →L[ℂ] DiracHilbert :=
+    (coefficients : Fin 2 → ℂ) : DiracHilbert →L[ℂ] DiracHilbert :=
   ∫ θ in (0 : ℝ)..(2 * Real.pi),
     finiteCutoffContinuumBornDysonGreenOperator
         .retarded v m (p * Real.cos θ) (p * Real.sin θ)
@@ -80,14 +81,12 @@ noncomputable def finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRu
 /-- The finite-`η` Born-Dyson full-angle rung acts through the canonical in-plane ladder action. -/
 theorem finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRungAction_eq
     (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ)
-    (coefficients : InPlaneCoefficientVector) :
+    (coefficients : Fin 2 → ℂ) :
     finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRungAction
         v m p probeEnergy broadening disorderStrength hbar pMax coefficients =
       inPlanePauliOperator
-        (inPlaneLadderAction
-          (finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector
-            v m p probeEnergy broadening disorderStrength hbar pMax)
-          coefficients) := by
+        (((Matrix.planarRotationBlock (finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector
+            v m p probeEnergy broadening disorderStrength hbar pMax)).mulVec coefficients)) := by
   unfold finiteCutoffContinuumBornDysonAngularRetardedAdvancedInPlaneRungAction
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector
   simp_rw [finiteCutoffContinuumBornDysonGreenOperator_polar_eq]
@@ -182,7 +181,7 @@ noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoeff
 
 /-- First column of the finite-`η` ladder kernel: the single-rung action on `σₓ`. -/
 noncomputable def finiteCutoffContinuumBornDysonCurrentRungVector
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : InPlaneCoefficientVector :=
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : Fin 2 → ℂ :=
   fun output => finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient
     output 0 v m probeEnergy broadening disorderStrength hbar pMax
 
@@ -191,7 +190,7 @@ noncomputable def finiteCutoffContinuumBornDysonCurrentRungVector
 /-- Canonical normalized finite-`η` Born-Dyson ladder fixed-point vector for a bare `σₓ` source.
 The fixed-point interpretation requires invertibility of the shifted ladder operator. -/
 noncomputable def finiteCutoffContinuumBornDysonLadderSolvedVector
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : InPlaneCoefficientVector :=
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : Fin 2 → ℂ :=
   inPlaneLadderSolvedVector
     (finiteCutoffContinuumBornDysonCurrentRungVector
       v m probeEnergy broadening disorderStrength hbar pMax)
@@ -201,12 +200,12 @@ theorem finiteCutoffContinuumBornDysonLadderSolvedVector_zero_disorder
     (v m probeEnergy broadening hbar pMax : ℝ) :
     finiteCutoffContinuumBornDysonLadderSolvedVector
         v m probeEnergy broadening 0 hbar pMax =
-      inPlaneLadderBareXSource := by
+      (![1, 0] : Fin 2 → ℂ) := by
   funext output
   fin_cases output <;>
     simp [finiteCutoffContinuumBornDysonLadderSolvedVector,
       finiteCutoffContinuumBornDysonCurrentRungVector,
-      inPlaneLadderSolvedVector, inPlaneLadderBareXSource, inPlaneCoefficientVector,
+      inPlaneLadderSolvedVector, Matrix.cons_val_zero, Matrix.cons_val_one,
       inPlaneLadderDeterminant]
 
 end

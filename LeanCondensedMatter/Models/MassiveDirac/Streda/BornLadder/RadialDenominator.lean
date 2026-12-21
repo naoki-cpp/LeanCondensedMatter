@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
@@ -57,9 +58,8 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
               dA⁻¹ ^ 2 * (eA ^ 2 - massA ^ 2))) := by
   unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient
   dsimp only
-  simp only [inPlaneLadderAction_apply_x, Matrix.transpose_apply,
+  simp only [Matrix.planarRotationBlock_mulVec_zero, Matrix.transpose_apply,
     Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_one_zero,
-    inPlaneLadderBareXSource, inPlaneCoefficientVector,
     Matrix.cons_val_zero, Matrix.cons_val_one]
   unfold pauliRungAngularCoefficient InternalSpace.pauliSandwichInPlaneCoefficients
     finiteCutoffContinuumBornDysonScalarCoefficient
@@ -111,10 +111,9 @@ theorem finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIn
       unfold finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient
       simp only [finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
         finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
-        inPlaneLadderAction_apply_x, Matrix.transpose_apply,
+        Matrix.planarRotationBlock_mulVec_zero, Matrix.transpose_apply,
         Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_zero_one,
         Matrix.planarRotationBlock_apply_one_zero, Matrix.planarRotationBlock_apply_one_one,
-        inPlaneLadderBareXSource, inPlaneCoefficientVector,
         Matrix.cons_val_zero, Matrix.cons_val_one,
         mul_zero, pauliRungAngularCoefficient, InternalSpace.pauliSandwichInPlaneCoefficients, sub_self]
       ring

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
@@ -97,7 +98,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
   have hrx : Tendsto rx l
       (nhds (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
         m probeEnergy : ℂ)) := by
-    simpa [rx, l, inPlaneCoefficientVector] using tendsto_pi_nhds.mp hrung 0
+    simpa [rx, l, Matrix.cons_val_zero, Matrix.cons_val_one] using tendsto_pi_nhds.mp hrung 0
   have hx : Tendsto x l (nhds (((probeEnergy ^ 2 - m ^ 2 : ℝ) : ℂ))) := by
     have hcont : ContinuousAt x 0 := by
       dsimp [x]

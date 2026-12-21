@@ -59,7 +59,7 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
     v m probeEnergy broadening disorderStrength hbar pMax
 
 private def gaussianCrossedCurrentCoefficientVector
-    (source : Fin 2) (factor : ℂ) : InPlaneCoefficientVector :=
+    (source : Fin 2) (factor : ℂ) : Fin 2 → ℂ :=
   fun direction => if direction = source then factor else 0
 
 private theorem gaussianCrossedCurrentCoefficientVector_vertex
@@ -92,7 +92,7 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntr
 
 private theorem continuous_weighted_polarPauliInPlaneHarmonics_entry
     {aL bL dL aR bR dR k0 k1 k2 : ℝ → ℂ}
-    (coefficients : InPlaneCoefficientVector) (i j : Fin 2)
+    (coefficients : Fin 2 → ℂ) (i j : Fin 2)
     (haL : Continuous aL) (hbL : Continuous bL) (hdL : Continuous dL)
     (haR : Continuous aR) (hbR : Continuous bR) (hdR : Continuous dR)
     (hk0 : Continuous k0) (hk1 : Continuous k1) (hk2 : Continuous k2) :
