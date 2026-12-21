@@ -339,21 +339,25 @@ private theorem weightedGroupedSourceCumulantSeries_pair_eq_covariance
             creationAnnihilationSourceLabels (fun _ => τ') (fun p => rightKernel p.1 p.2) := by
   classical
   symm
+  rw [normalizedWeightedSourceDysonSeries_eq_vacuumFree_of_neutral (E := 2)
+    ε β μ hβ g pairedObservableExternalLabels (Common.pairedExternalTimes τ τ') _
+    (externalFieldFamilyChemicalPotentialFactor_pairedObservable μ τ τ'),
+    normalizedWeightedSourceDysonSeries_eq_vacuumFree_of_neutral (E := 1)
+      ε β μ hβ g creationAnnihilationSourceLabels (fun _ => τ) _
+      (externalFieldFamilyChemicalPotentialFactor_creationAnnihilation μ τ),
+    normalizedWeightedSourceDysonSeries_eq_vacuumFree_of_neutral (E := 1)
+      ε β μ hβ g creationAnnihilationSourceLabels (fun _ => τ') _
+      (externalFieldFamilyChemicalPotentialFactor_creationAnnihilation μ τ')]
   rw [weightedGroupedSourceCumulantSeries_eq_sum_connectedOver (E := 2)
     (fun m => ε m - μ) β g
     pairedObservableExternalLabels (Common.pairedExternalTimes τ τ') observablePairPartition
     (fun p => leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)
     (by decide) (by decide) (by decide) (fun _ => hβ)]
-  simp only [Fintype.sum_prod_type]
+  simp only [Fintype.sum_prod_type, vacuumFreeSourceDysonSeries_eq_connected_two]
   simp_rw [← vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver
     (fun m => ε m - μ) β hβ g τ τ']
-  simp only [normalizedWeightedSourceDysonSeries_eq_vacuumFree (E := 2) ε β μ hβ,
-    normalizedWeightedSourceDysonSeries_eq_vacuumFree (E := 1) ε β μ hβ]
-  simp only [externalFieldFamilyChemicalPotentialFactor_pairedObservable,
-    externalFieldFamilyChemicalPotentialFactor_creationAnnihilation, map_one, one_mul,
-    vacuumFreeSourceDysonSeries_eq_connected_two]
-  simp only [Fintype.sum_prod_type, mul_sub, Finset.sum_sub_distrib]
-  congr 1
+  simp only [mul_sub, Finset.sum_sub_distrib]
+  apply congrArg₂ (fun a b : PowerSeries ℂ => a - b) rfl
   simp_rw [Finset.sum_mul, Finset.mul_sum]
   iterate 4
     apply Finset.sum_congr rfl
