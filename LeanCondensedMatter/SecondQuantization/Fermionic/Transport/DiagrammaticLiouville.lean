@@ -1,6 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Liouville
-import LeanCondensedMatter.QuantumTheory.Gibbs.FreeEnergy
 import Mathlib.Analysis.Analytic.IsolatedZeros
 
 set_option linter.style.header false
@@ -23,7 +22,7 @@ identity is part of the germ comparison.
 
 namespace SecondQuantization.Fermionic.Transport
 
-open QuantumTheory QuantumTheory.LinearResponse Filter
+open QuantumTheory QuantumTheory.LinearResponse ContinuousLinearMap Filter
 open scoped Topology
 
 noncomputable section
@@ -56,8 +55,12 @@ private def finiteGibbsData {H : Type*}
   exact {
     basis := (h.eigenvectorBasis rfl).toHilbertBasis
     energy := E
-    hamiltonian_apply_basis := fun i => by
-      simpa only [OrthonormalBasis.coe_toHilbertBasis] using h.apply_eigenvectorBasis rfl i
+    hamiltonian_apply_basis := by
+      intro i
+      simp only [OrthonormalBasis.coe_toHilbertBasis]
+      change (system.hamiltonian.1 : H →ₗ[ℂ] H) ((h.eigenvectorBasis rfl) i) =
+        (E i : ℂ) • (h.eigenvectorBasis rfl) i
+      exact h.apply_eigenvectorBasis rfl i
     probability := eigenbasisGibbsProbability E β
     probability_nonneg := eigenbasisGibbsProbability_nonneg E β
     probability_hasSum := hasSum_eigenbasisGibbsProbability E β (eigenbasisGibbsSummable_of_finite E β)
@@ -142,7 +145,9 @@ theorem peierlsLiouvilleResponse_ofReal_eq_causal
       Common.finiteComplexGibbsFunctional system.hamiltonian.1 β A
     exact (Common.finiteComplexGibbsFunctional_eq_gibbs_expectation system.hamiltonian β A).symm
   change channel.liouvilleResponse system.hamiltonian.1
-      (Common.finiteComplexGibbsFunctional system.hamiltonian.1 β) _ = _
+      (Common.finiteComplexGibbsFunctional system.hamiltonian.1 β) _ =
+    channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) hbar
+      (gibbsState system.hamiltonian β).toNormalizedFunctional ω η
   rw [finiteGibbsData_expectation, hstate]
   simpa only [system, realPeierlsSystem, Complex.ofReal_mul] using
     (channel.infiniteTimeAdiabaticResponse_eq_liouvilleResponse system D ω η hη).symm
@@ -166,10 +171,13 @@ theorem analyticAt_peierlsLiouvilleResponse
   have hZ : finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • H 0)) ≠ 0 := by
     change finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • system.hamiltonian.1)) ≠ 0
     rw [← gibbsOp_eq_exp, finiteDimensionalOperatorTrace_gibbsOp]
-    exact Complex.ofReal_ne_zero.mpr (gibbsPartitionFunction_pos system.hamiltonian β).ne'
-  apply ResponseChannel.analyticAt_liouvilleResponse _ hH
-    (Common.analyticAt_finiteComplexGibbsFunctional H β 0 hH hZ)
-  exact isUnit_liouvilleShift system (finiteGibbsData system β) hz
+    let G := gibbsOp system.hamiltonian β
+    have hp := (isTraceClass_of_finiteDimensional G).realTrace_pos
+      (gibbsOp_isPositive system.hamiltonian β) (gibbsOp_ne_zero system.hamiltonian β)
+    exact Complex.ofReal_ne_zero.mpr hp.ne'
+  exact (peierlsResponseChannel b geometry measured source K hbar q).analyticAt_liouvilleResponse hH
+    (Common.analyticAt_finiteComplexGibbsFunctional H β 0 hH hZ) z
+    (isUnit_liouvilleShift system (finiteGibbsData system β) hz)
 
 /-- At strictly positive Matsubara energy, the Peierls Liouville germ has exactly the
 Taylor series of the thermally normalized grouped Dyson response. Combining this equality
@@ -198,6 +206,7 @@ theorem taylorSeries_peierlsLiouvilleResponse_at_matsubara
   let system := realPeierlsSystem b K μ hbar hhbar g t ht
   let channel := peierlsResponseChannel b geometry measured source K hbar q
   let data := finiteGibbsData system β
+  letI : Nonempty (Fin (Module.finrank ℂ Fock)) := ⟨⟨0, Module.finrank_pos⟩⟩
   have hthermal := peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode b geometry measured
     source K ε β μ q hβ.ne' m g (t : ℂ) system hK rfl data (fun _ => rfl)
   dsimp only at hthermal
