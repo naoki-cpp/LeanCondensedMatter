@@ -30664,7 +30664,7 @@
     "dependents": [
       "QuantumTheory.DensityOperator.eq_pure_of_apply_eq_self",
       "QuantumTheory.gibbsPartitionFunction_pos",
-      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsHilbertSchmidt.normSq_pos",
@@ -30676,7 +30676,7 @@
       "QuantumTheory.DensityOperator.eq_pure_of_apply_eq_self",
       "QuantumTheory.DensityOperator.normalizePositive",
       "QuantumTheory.gibbsPartitionFunction_pos",
-      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -35450,7 +35450,7 @@
       "QuantumTheory.gibbsPartitionFunction_pos",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
-      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional"
     ],
     "dependencies": [
       "ContinuousLinearMap.isTraceClass_iff_isTraceClassWrt"
@@ -35466,7 +35466,7 @@
       "QuantumTheory.gibbsPartitionFunction_pos",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
-      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional"
     ],
     "compiledConsumerCount": 9,
     "axioms": [
@@ -58628,6 +58628,7 @@
       "LinearMap.finiteWeightedSum_bilinear_eq_mean_add_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.map_average",
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse",
       "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse"
     ],
     "dependencies": [],
@@ -58637,9 +58638,10 @@
       "LinearMap.finiteWeightedSum_bilinear_eq_mean_add_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.map_average",
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse",
       "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -84124,7 +84126,9 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine",
-      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse"
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse",
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
+      "SecondQuantization.Fermionic.Transport.taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse_at_matsubara"
     ],
     "dependencies": [
       "PowerSeries.egfCoeff_taylorSeries",
@@ -84134,9 +84138,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine",
-      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse"
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse",
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
+      "SecondQuantization.Fermionic.Transport.taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse_at_matsubara"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -97960,17 +97966,12 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "QuantumTheory.LinearResponse.ResponseChannel.analyticAt_liouvilleResponse",
-      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse",
-      "SecondQuantization.Fermionic.Transport.taylorSeries_peierlsLiouvilleResponse_at_matsubara"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -98172,7 +98173,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [FiniteDimensional ℂ H] (channel : QuantumTheory.LinearResponse.ResponseChannel H) (K V : H →L[ℂ] H) (z : ℂ),\n  IsUnit (QuantumTheory.LinearResponse.liouvilleShift K z) →\n    ∀ {state : ℂ → (H →L[ℂ] H) →L[ℂ] ℂ} {p : FormalMultilinearSeries ℂ ℂ ((H →L[ℂ] H) →L[ℂ] ℂ)},\n      HasFPowerSeriesAt state p 0 →\n        ∀ (n : ℕ),\n          (PowerSeries.coeff n) (PowerSeries.taylorSeries fun t => channel.liouvilleResponse (K + t • V) (state t) z) =\n            (∑ ij ∈ Finset.antidiagonal n,\n                have X := (QuantumTheory.LinearResponse.liouvilleNeumannCoefficient K V z ij.2) channel.source;\n                (p.coeff ij.1) (X * channel.measured - channel.measured * X)) +\n              (p.coeff n) channel.observableVariation",
     "standardAxioms": [
       "Classical.choice",
@@ -98182,11 +98183,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "singleConsumer",
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -98232,7 +98233,9 @@
     "docString": "The affine Liouville response coefficient convolves the Gibbs/expectation\nseries with the ordered inverse coefficients, then adds the separate contact\nexpectation at that same coupling order. The bounded analytic expectation\nneed not be a positive state at complex coupling.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse"
+    ],
     "dependencies": [
       "PowerSeries.taylorSeries_add",
       "PowerSeries.taylorSeries_finiteWeightedSum",
@@ -98242,8 +98245,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -99348,12 +99353,17 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_liouvilleResponse",
+      "SecondQuantization.Fermionic.Transport.peierlsLiouvilleResponse_ofReal_eq_causal",
+      "SecondQuantization.Fermionic.Transport.finiteWeightedSum_peierlsLiouvilleConductivity_ofReal_eq_causal"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer"
+      "publicSingleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -107265,6 +107275,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse",
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse",
       "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Liouville.0.QuantumTheory.LinearResponse.liouvilleInverse_matrixEntry"
     ],
     "dependencies": [
@@ -107276,9 +107287,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse",
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse",
       "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Liouville.0.QuantumTheory.LinearResponse.liouvilleInverse_matrixEntry"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144506,10 +144518,7 @@
     "singleConsumerChain": [],
     "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -144590,7 +144599,7 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.currentColumn_bare"
     ],
     "crossModuleDirectWrapper": false,
-    "completedMention": false,
+    "completedMention": true,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
     "axioms": [
@@ -187069,7 +187078,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.gibbsState_expectation_eq_trace_mul_inv",
-      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.coe_realTrace",
@@ -187080,7 +187089,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.gibbsState_expectation_eq_trace_mul_inv",
-      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -187435,8 +187444,8 @@
       "QuantumTheory.gibbsOp_zero",
       "SecondQuantization.Common.analyticConnectedTwoInsertionTrace_zero_eq_finiteComplexTimeConnectedTrace",
       "SecondQuantization.Common.finiteComplexGibbsFunctional_eq_gibbs_expectation",
-      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.hilbertTransport_exp"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.hilbertTransport_exp",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -187448,8 +187457,8 @@
       "QuantumTheory.gibbsOp_zero",
       "SecondQuantization.Common.analyticConnectedTwoInsertionTrace_zero_eq_finiteComplexTimeConnectedTrace",
       "SecondQuantization.Common.finiteComplexGibbsFunctional_eq_gibbs_expectation",
-      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.hilbertTransport_exp"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.hilbertTransport_exp",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional"
     ],
     "compiledConsumerCount": 8,
     "axioms": [
@@ -187598,7 +187607,7 @@
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.helmholtzFreeEnergy_ge_and_entropy_ne_top",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
-      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -187611,7 +187620,7 @@
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.helmholtzFreeEnergy_ge_and_entropy_ne_top",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
-      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional"
     ],
     "compiledConsumerCount": 8,
     "axioms": [
@@ -187734,7 +187743,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.gibbsPartitionFunction_pos",
-      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional"
     ],
     "dependencies": [
       "QuantumTheory.gibbsOp_mul",
@@ -187745,7 +187754,7 @@
     "compiledConsumers": [
       "QuantumTheory.gibbsPartitionFunction_pos",
       "QuantumTheory.gibbsState",
-      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -208156,14 +208165,14 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.analyticAt_and_coeff_finiteComplexGibbsAdiabaticResponse",
-      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.analyticAt_and_coeff_finiteComplexGibbsAdiabaticResponse",
-      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -230069,6 +230078,7 @@
     "dependents": [
       "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
       "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode",
+      "SecondQuantization.Fermionic.Transport.taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse_at_matsubara",
       "SecondQuantization.Fermionic.Transport.taylorSeries_peierlsLiouvilleResponse_at_matsubara"
     ],
     "dependencies": [
@@ -230084,9 +230094,10 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
       "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode",
+      "SecondQuantization.Fermionic.Transport.taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse_at_matsubara",
       "SecondQuantization.Fermionic.Transport.taylorSeries_peierlsLiouvilleResponse_at_matsubara"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -230111,12 +230122,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -230154,25 +230162,24 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse",
+      "SecondQuantization.Fermionic.Transport.taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse_at_matsubara",
       "SecondQuantization.Fermionic.Transport.taylorSeries_peierlsLiouvilleResponse_at_matsubara"
     ],
     "dependencies": [
-      "ContinuousLinearMap.IsTraceClass.realTrace_pos",
-      "ContinuousLinearMap.isTraceClass_of_finiteDimensional",
       "QuantumTheory.LinearResponse.ResponseChannel.analyticAt_liouvilleResponse",
       "QuantumTheory.LinearResponse.isUnit_liouvilleShift",
-      "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp",
-      "QuantumTheory.gibbsOp_eq_exp",
-      "QuantumTheory.gibbsOp_isPositive",
-      "QuantumTheory.gibbsOp_ne_zero",
-      "SecondQuantization.Common.analyticAt_finiteComplexGibbsFunctional"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingHamiltonian"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse",
+      "SecondQuantization.Fermionic.Transport.taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse_at_matsubara",
       "SecondQuantization.Fermionic.Transport.taylorSeries_peierlsLiouvilleResponse_at_matsubara"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -230216,6 +230223,85 @@
     "dependents": [],
     "dependencies": [
       "QuantumTheory.ConservationLaw.map_heisenbergDerivation"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  [inst_2 : AddCommGroup E] [inst_3 : _root_.Module ℝ E] {r : ℕ} {Ω : Type u_4} [inst_4 : Fintype Ω] (weight : Ω → ℂ)\n  (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)\n  (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (β μ q hbar : ℝ),\n  0 < hbar →\n    ∀ (g : Ω → SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) {z : ℂ},\n      z.im ≠ 0 →\n        (∀ (s : Ω),\n            IsSelfAdjoint (SecondQuantization.Fermionic.Transport.peierlsCouplingHamiltonian (b s) (K s) μ (g s) 0)) →\n          have H := fun s => SecondQuantization.Fermionic.Transport.peierlsCouplingHamiltonian (b s) (K s) μ (g s);\n          have channel := fun s =>\n            SecondQuantization.Fermionic.Transport.peierlsResponseChannel (b s) geometry measured source (K s) hbar q;\n          have V := fun s =>\n            SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n              (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                SecondQuantization.Fermionic.annihilate SecondQuantization.Common.NumberConservingVertexLabel.localLeg\n                (g s));\n          ∃ p,\n            (∀ (s : Ω),\n                HasFPowerSeriesAt (fun t => SecondQuantization.Common.finiteComplexGibbsFunctional (H s t) β) (p s) 0) ∧\n              ∀ (n : ℕ),\n                (PowerSeries.coeff n)\n                    (PowerSeries.taylorSeries fun t =>\n                      (LinearMap.finiteWeightedSum weight) fun s =>\n                        SecondQuantization.Fermionic.Transport.peierlsLiouvilleResponse (b s) geometry measured source\n                          (K s) β μ q hbar (g s) z t) =\n                  (LinearMap.finiteWeightedSum weight) fun s =>\n                    (∑ ij ∈ Finset.antidiagonal n,\n                        have X :=\n                          (QuantumTheory.LinearResponse.liouvilleNeumannCoefficient (H s 0) (V s) z ij.2)\n                            (channel s).source;\n                        ((p s).coeff ij.1) (X * (channel s).measured - (channel s).measured * X)) +\n                      ((p s).coeff n) (channel s).observableVariation",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hhbar",
+        "index": 20,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hz",
+        "index": 23,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h₀",
+        "index": 24,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "At any fixed nonreal energy, every averaged Peierls coupling coefficient\nis a finite average of the ordered Liouville inverse coefficients convolved\nwith that sample's normalized Gibbs coefficients, plus the separate contact.\nThe Gibbs germs are constructed at the self-adjoint centers, not assumed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "LinearMap.map_finiteWeightedSum",
+      "PowerSeries.taylorSeries_finiteWeightedSum",
+      "QuantumTheory.LinearResponse.ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine",
+      "QuantumTheory.LinearResponse.isUnit_liouvilleShift",
+      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -231349,6 +231435,80 @@
   },
   {
     "terminal": true,
+    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  [inst_2 : AddCommGroup E] [inst_3 : _root_.Module ℝ E] {r : ℕ} {Ω : Type u_4} [inst_4 : Fintype Ω] (weight : Ω → ℂ)\n  (volume : QuantumTheory.Transport.PositiveVolume) (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)\n  (measured source : E →ₗ[ℝ] ℝ) (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (β μ q hbar : ℝ) (hhbar : 0 < hbar)\n  (g : Ω → SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (t ω η : ℝ),\n  0 < η →\n    ∀\n      (ht :\n        ∀ (s : Ω),\n          IsSelfAdjoint (SecondQuantization.Fermionic.Transport.peierlsCouplingHamiltonian (b s) (K s) μ (g s) ↑t)),\n      have system := fun s =>\n        { hamiltonian := ⟨SecondQuantization.Fermionic.Transport.peierlsCouplingHamiltonian (b s) (K s) μ (g s) ↑t, ⋯⟩,\n          hbar := hbar, hbar_pos := hhbar };\n      have channel := fun s =>\n        SecondQuantization.Fermionic.Transport.peierlsResponseChannel (b s) geometry measured source (K s) hbar q;\n      have z := ↑(hbar * ω) + Complex.I * ↑(hbar * η);\n      have σ := QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η;\n      ((LinearMap.finiteWeightedSum weight) fun s =>\n          σ\n            (SecondQuantization.Fermionic.Transport.peierlsLiouvilleResponse (b s) geometry measured source (K s) β μ q\n              hbar (g s) z ↑t)) =\n        (LinearMap.finiteWeightedSum weight) fun s =>\n          σ\n            ((channel s).infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup (system s))\n              hbar (QuantumTheory.gibbsState (system s).hamiltonian β).toNormalizedFunctional ω η)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Transport.finiteWeightedSum_peierlsLiouvilleConductivity_ofReal_eq_causal",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hhbar",
+        "index": 21,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hη",
+        "index": 26,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ht",
+        "index": 27,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "At arbitrary real frequency and positive switching rate, the finite sample\nsum of the Liouville conductivities is the sum of the actual causal Peierls\nconductivities. The sample's Gibbs trace is normalized before averaging;\nwith probability weights this is quenched. The source variation is included\nonce per sample, before the usual volume and electric-field conversion.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SecondQuantization.Fermionic.Transport.peierlsLiouvilleResponse_ofReal_eq_causal"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
     "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  [inst_2 : AddCommGroup E] [inst_3 : _root_.Module ℝ E] {r : ℕ} {Ω : Type u_4} {ι : Type u_5} [inst_4 : Fintype Ω]\n  [Finite ι] [Nonempty ι] (weight : Ω → ℂ) (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)\n  (measured source : E →ₗ[ℝ] ℝ) (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ),\n  0 < β →\n    ∀ (n : ℤ),\n      0 < n →\n        ∀ (g : Ω → SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (lam : ℂ)\n          (system :\n            Ω →\n              QuantumTheory.LinearResponse.BoundedFreeSystem\n                (SecondQuantization.Common.FiniteHilbertFock (SecondQuantization.Fermionic.Occupation Mode))),\n          (∀ (ω : Ω), (system ω).hbar = hbar) →\n            (∀ (ω : Ω) (i : Mode), (K ω) ((b ω) i) = ↑(ε ω i) • (b ω) i) →\n              (∀ (ω : Ω),\n                  ↑(system ω).hamiltonian =\n                    SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n                      ((SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate (b ω))\n                          (SecondQuantization.Fermionic.AlgebraicFock.dGamma (Site →₀ ℂ) (K ω - ↑μ • LinearMap.id)) +\n                        lam •\n                          SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                            SecondQuantization.Fermionic.annihilate\n                            SecondQuantization.Common.NumberConservingVertexLabel.localLeg (g ω))) →\n                ∀ (data : (ω : Ω) → QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData (system ω) ι),\n                  (∀ (ω : Ω) (m : ι),\n                      (data ω).probability m = QuantumTheory.eigenbasisGibbsProbability (data ω).energy β m) →\n                    have channel := fun ω =>\n                      SecondQuantization.Fermionic.Transport.peierlsResponseChannel (b ω) geometry measured source (K ω)\n                        hbar q;\n                    have ν := 2 * Real.pi * ↑n / β;\n                    ((LinearMap.finiteWeightedSum weight) fun ω =>\n                        SecondQuantization.Fermionic.Transport.peierlsThermalResponse (b ω) geometry measured source\n                          (K ω) (ε ω) β μ q hbar n (g ω) lam) =\n                      (LinearMap.finiteWeightedSum weight) fun ω =>\n                        (channel ω).infiniteTimeAdiabaticResponse\n                          (QuantumTheory.LinearResponse.freePropagatorGroup (system ω)) hbar\n                          (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional (system ω) (data ω)) 0 (ν / hbar)",
     "standardAxioms": [
       "Classical.choice",
@@ -232167,7 +232327,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  [inst_2 : AddCommGroup E] [inst_3 : _root_.Module ℝ E] {r : ℕ} (b : Module.Basis Mode ℂ (Site →₀ ℂ))\n  (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (β μ q hbar : ℝ)\n  (hhbar : 0 < hbar) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (t ω η : ℝ),\n  0 < η →\n    ∀ (ht : IsSelfAdjoint (SecondQuantization.Fermionic.Transport.peierlsCouplingHamiltonian b K μ g ↑t)),\n      have system :=\n        { hamiltonian := ⟨SecondQuantization.Fermionic.Transport.peierlsCouplingHamiltonian b K μ g ↑t, ht⟩,\n          hbar := hbar, hbar_pos := hhbar };\n      have channel := SecondQuantization.Fermionic.Transport.peierlsResponseChannel b geometry measured source K hbar q;\n      SecondQuantization.Fermionic.Transport.peierlsLiouvilleResponse b geometry measured source K β μ q hbar g\n          (↑(hbar * ω) + Complex.I * ↑(hbar * η)) ↑t =\n        channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) hbar\n          (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedFunctional ω η",
     "standardAxioms": [
       "Classical.choice",
@@ -232177,11 +232337,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "singleConsumer",
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -232219,7 +232379,9 @@
     "docString": "For a real coupling, the Liouville expression at finite positive switching is the actual\ncausal Peierls channel with its normalized Gibbs state and unchanged mixed contact.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.finiteWeightedSum_peierlsLiouvilleConductivity_ofReal_eq_causal"
+    ],
     "dependencies": [
       "NormalizedFunctional.ext",
       "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_liouvilleResponse",
@@ -232228,8 +232390,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.finiteWeightedSum_peierlsLiouvilleConductivity_ofReal_eq_causal"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -232764,7 +232928,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  [inst_2 : AddCommGroup E] [inst_3 : _root_.Module ℝ E] {r : ℕ} (b : Module.Basis Mode ℂ (Site →₀ ℂ))\n  (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Mode → ℝ) (β μ q hbar : ℝ),\n  0 < β →\n    0 < hbar →\n      ∀ (m : ℤ),\n        0 < m →\n          ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ),\n            (∀ (i : Mode), K (b i) = ↑(ε i) • b i) →\n              (∀ᶠ (t : ℝ) in nhds 0,\n                  IsSelfAdjoint (SecondQuantization.Fermionic.Transport.peierlsCouplingHamiltonian b K μ g ↑t)) →\n                have ν := 2 * Real.pi * ↑m / β;\n                PowerSeries.taylorSeries\n                    (SecondQuantization.Fermionic.Transport.peierlsLiouvilleResponse b geometry measured source K β μ q\n                      hbar g (Complex.I * ↑ν)) =\n                  PowerSeries.taylorSeries\n                    (SecondQuantization.Fermionic.Transport.peierlsThermalResponse b geometry measured source K ε β μ q\n                      hbar m g)",
+    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  [inst_2 : AddCommGroup E] [inst_3 : _root_.Module ℝ E] {r : ℕ} {Ω : Type u_4} [inst_4 : Fintype Ω] (weight : Ω → ℂ)\n  (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)\n  (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Ω → Mode → ℝ) (β μ q hbar : ℝ),\n  0 < β →\n    0 < hbar →\n      ∀ (m : ℤ),\n        0 < m →\n          ∀ (g : Ω → SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ),\n            (∀ (s : Ω) (i : Mode), (K s) ((b s) i) = ↑(ε s i) • (b s) i) →\n              (∀ (s : Ω),\n                  ∀ᶠ (t : ℝ) in nhds 0,\n                    IsSelfAdjoint\n                      (SecondQuantization.Fermionic.Transport.peierlsCouplingHamiltonian (b s) (K s) μ (g s) ↑t)) →\n                have ν := 2 * Real.pi * ↑m / β;\n                (PowerSeries.taylorSeries fun t =>\n                    (LinearMap.finiteWeightedSum weight) fun s =>\n                      SecondQuantization.Fermionic.Transport.peierlsLiouvilleResponse (b s) geometry measured source\n                        (K s) β μ q hbar (g s) (Complex.I * ↑ν) t) =\n                  PowerSeries.taylorSeries fun t =>\n                    (LinearMap.finiteWeightedSum weight) fun s =>\n                      SecondQuantization.Fermionic.Transport.peierlsThermalResponse (b s) geometry measured source (K s)\n                        (ε s) β μ q hbar m (g s) t",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -232778,6 +232942,99 @@
     "reviewQueues": [
       "terminal",
       "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Transport.taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse_at_matsubara",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hβ",
+        "index": 21,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hhbar",
+        "index": 22,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 24,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hK",
+        "index": 26,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hreal",
+        "index": 27,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "On the positive Matsubara grid this same sample-averaged response germ\nis the grouped Dyson thermal response germ. This is an equality at the indicated\nenergies, not a determination of arbitrary-frequency functions from samples.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "PowerSeries.taylorSeries_finiteWeightedSum",
+      "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse",
+      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse",
+      "SecondQuantization.Fermionic.Transport.taylorSeries_peierlsLiouvilleResponse_at_matsubara"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  [inst_2 : AddCommGroup E] [inst_3 : _root_.Module ℝ E] {r : ℕ} (b : Module.Basis Mode ℂ (Site →₀ ℂ))\n  (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Mode → ℝ) (β μ q hbar : ℝ),\n  0 < β →\n    0 < hbar →\n      ∀ (m : ℤ),\n        0 < m →\n          ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ),\n            (∀ (i : Mode), K (b i) = ↑(ε i) • b i) →\n              (∀ᶠ (t : ℝ) in nhds 0,\n                  IsSelfAdjoint (SecondQuantization.Fermionic.Transport.peierlsCouplingHamiltonian b K μ g ↑t)) →\n                have ν := 2 * Real.pi * ↑m / β;\n                PowerSeries.taylorSeries\n                    (SecondQuantization.Fermionic.Transport.peierlsLiouvilleResponse b geometry measured source K β μ q\n                      hbar g (Complex.I * ↑ν)) =\n                  PowerSeries.taylorSeries\n                    (SecondQuantization.Fermionic.Transport.peierlsThermalResponse b geometry measured source K ε β μ q\n                      hbar m g)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -232831,7 +233088,9 @@
     "docString": "At strictly positive Matsubara energy, the Peierls Liouville germ has exactly the\nTaylor series of the thermally normalized grouped Dyson response. Combining this equality\nwith `analyticAt_and_coeff_taylorSeries_peierlsThermalResponse` yields each integrated\nconnected coefficient plus its one-insertion contact coefficient.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse_at_matsubara"
+    ],
     "dependencies": [
       "QuantumTheory.LinearResponse.ResponseChannel.liouvilleResponse_eq_finiteComplexEnergyResponse",
       "SecondQuantization.Fermionic.Transport.analyticAt_and_coeff_taylorSeries_peierlsThermalResponse",
@@ -232842,8 +233101,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse_at_matsubara"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -232870,10 +233131,7 @@
     "singleConsumerChain": [],
     "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -232983,7 +233241,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticResponse.0.SecondQuantization.Fermionic.Transport.residueAt_zero_oneBody"
     ],
     "crossModuleDirectWrapper": false,
-    "completedMention": false,
+    "completedMention": true,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
     "axioms": [
@@ -233187,10 +233445,7 @@
     "singleConsumerChain": [],
     "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -233285,7 +233540,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticResponse.0.SecondQuantization.Fermionic.Transport.residueAt_zero_oneBody"
     ],
     "crossModuleDirectWrapper": false,
-    "completedMention": false,
+    "completedMention": true,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
     "axioms": [
@@ -287226,7 +287481,8 @@
     "singleConsumerChain": [
       "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.LiouvilleTaylor.0.QuantumTheory.LinearResponse.hasFPowerSeriesAt_inverse_sub_smul",
       "QuantumTheory.LinearResponse.hasFPowerSeriesAt_liouvilleInverse_affine",
-      "QuantumTheory.LinearResponse.ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine"
+      "QuantumTheory.LinearResponse.ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine",
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -287295,11 +287551,16 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.LiouvilleTaylor.0.QuantumTheory.LinearResponse.taylorSeries_comp_map",
+      "QuantumTheory.LinearResponse.ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine",
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer"
+      "singleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -295201,6 +295462,124 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ}\n  (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (β μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ),\n  IsSelfAdjoint (SecondQuantization.Fermionic.Transport.peierlsCouplingHamiltonian b K μ g 0) →\n    AnalyticAt ℂ\n      (fun t =>\n        SecondQuantization.Common.finiteComplexGibbsFunctional\n          (SecondQuantization.Fermionic.Transport.peierlsCouplingHamiltonian b K μ g t) β)\n      0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h₀",
+        "index": 10,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse",
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.realTrace_pos",
+      "ContinuousLinearMap.isTraceClass_of_finiteDimensional",
+      "QuantumTheory.finiteDimensionalOperatorTrace_gibbsOp",
+      "QuantumTheory.gibbsOp_eq_exp",
+      "QuantumTheory.gibbsOp_isPositive",
+      "QuantumTheory.gibbsOp_ne_zero",
+      "SecondQuantization.Common.analyticAt_finiteComplexGibbsFunctional",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingHamiltonian"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse",
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r : ℕ}\n  (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (μ : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ),\n  AnalyticAt ℂ (SecondQuantization.Fermionic.Transport.peierlsCouplingHamiltonian b K μ g) 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingHamiltonian",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.analyticAt_peierlsLiouvilleResponse",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.analyticAt_peierlsCouplingGibbsFunctional"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : FiniteDimensional ℂ H] [inst_4 : Nontrivial H] (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (β : ℝ),\n  SecondQuantization.Common.finiteComplexGibbsFunctional (↑system.hamiltonian) β =\n    (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional system\n        (SecondQuantization.Fermionic.Transport.finiteGibbsData✝ system β)).toContinuousLinearMap",
     "standardAxioms": [
       "Classical.choice",
@@ -295291,11 +295670,16 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.taylorSeries_eq_of_eventually_eq_real",
+      "SecondQuantization.Fermionic.Transport.taylorSeries_peierlsLiouvilleResponse_at_matsubara",
+      "SecondQuantization.Fermionic.Transport.taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse_at_matsubara"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer"
+      "singleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
