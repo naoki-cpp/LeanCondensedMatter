@@ -478,8 +478,9 @@ rather than an unevaluated infinite fermionic-frequency convolution as in Eq. (S
 The charged-field phase shift cancels in the neutral bubble; the separate fermionic
 Fourier representation, metallic RA-only approximation, and interacting response are
 not established by this finite identity.
-`Fermionic.Diagrammatics.BilinearObservable` owns the associated normalized connected Dyson
-series and finite weighted configuration sum. Its two-bilinear partition sum retains precisely
+`Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments` owns `weightedGroupedSourceCumulantSeries`
+for arbitrary finite source-label families. `BilinearObservable` identifies its two-bilinear
+specialization with the physical thermal trace. The partition sum retains precisely
 the elementary partitions whose join with the observable grouping is top. This is the
 [Leonov–Shiryaev selection criterion](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/Product.lean),
 not the stronger requirement of elementary connectedness. In the four-slot term it removes
@@ -488,8 +489,7 @@ original Koszul signs. For any finite family of separated even source groups, th
 [normalized grouped source-subset cumulant](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/GroupedSourceMoments.lean)
 now discharges the signed refinement-factorization hypothesis: every coarsening has
 outer sign one even if its own blocks interleave. The elementary shuffle signs remain
-inside each coarse block. The two-bilinear Dyson response agrees with this ordinary
-grouped cumulant after kernel weighting. The general identity is for the normalized
+inside each coarse block. The two-bilinear Dyson response uses this ordinary grouped cumulant with the kernel weights. The general identity is for the normalized
 subset series and does not identify arbitrary nonlocal or unequal-time groupings
 with time-local composite operators.
 For finite modes and `0 ≤ τ′ ≤ τ ≤ β`,

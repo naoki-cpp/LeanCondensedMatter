@@ -85,10 +85,10 @@ factors for `β ≥ 0`. [Formal division](../../LeanCondensedMatter/SecondQuanti
 needs only a nonempty finite configuration space and removes pure-vacuum
 components. The connected cumulant also subtracts the product of normalized
 one-observable moments, retaining precisely the elementary partitions connected over
-`{0,1} | {2,3}` (`connectedBilinearObservableDysonSeries_eq_sum_connectedOver`).
+`{0,1} | {2,3}` (`weightedGroupedSourceCumulantSeries_eq_sum_connectedOver`).
 The disconnected contribution follows from the general signed refinement factorization.
 Its constant term is the free Gibbs cumulant
-(`constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs`).
+(`constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs`).
 The [one-mode free Gibbs regression](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/ParticleHoleBubble.lean)
 checks the distinction on the same four operators: at `ε = μ = 0` the signed
 four-field truncated moment vanishes while the two number bilinears have
@@ -96,16 +96,19 @@ connected expectation `1/4`. The latter includes the cross-contraction
 between the two insertion vertices.
 
 **Normalization and imaginary-time response.**
-`hasFPowerSeriesAt_connectedBilinearObservableDysonSeries` and
+`hasFPowerSeriesAt_weightedGroupedSourceCumulantSeries_pair` and
 `hasFPowerSeriesAt_normalizedSingleObservableDysonSeries` prove local convergence to
 the connected two-point trace and the one-point expectation at zero time, respectively.
 The interval coefficient-exchange API uses Mathlib's analytic composition with continuous
 linear maps and the Banach algebra of continuous functions on a compact interval.
 `analyticAt_and_coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace` applies
 it to the thermal trace with the second insertion fixed at zero.
-`coeff_taylorSeries_integral_eq_connectedBilinearObservableDysonSeries` expresses the
+`coeff_taylorSeries_integral_eq_weightedGroupedSourceCumulantSeries_pair` expresses the
 coefficient as an integral of the connected bilinear diagram coefficient with a
 continuous weight, including the bosonic Matsubara phase.
+Finite configuration averaging uses `PowerSeries.taylorSeries_finiteWeightedSum` and
+`LinearMap.map_finiteWeightedSum` on the grouped series, after normalization and
+connected subtraction in each configuration.
 The finite Peierls response includes a separately normalized one-body contact.
 `coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse` combines the integrated
 connected diagram coefficient and contact coefficient at each configuration before
