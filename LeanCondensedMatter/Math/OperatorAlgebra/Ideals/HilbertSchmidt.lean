@@ -68,6 +68,13 @@ theorem isHilbertSchmidt_comp_left (B : H →L[ℂ] H) {T : H →L[ℂ] H}
 
 variable [CompleteSpace H]
 
+/-- A rank-one operator is Hilbert–Schmidt for arbitrary defining vectors. -/
+theorem isHilbertSchmidt_rankOne (x y : H) : IsHilbertSchmidt (InnerProductSpace.rankOne ℂ x y) := by
+  obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
+  refine ⟨w, d, ?_⟩
+  simpa only [IsHilbertSchmidtWrt, InnerProductSpace.rankOne_apply, norm_smul, mul_pow,
+    norm_inner_symm (𝕜 := ℂ) y] using (d.hasSum_norm_sq_inner y).summable.mul_right (‖x‖ ^ 2)
+
 /-- **The core Fubini computation underlying basis-independence of `innerHS`.** For `S`, `T`
 Hilbert–Schmidt with respect to a basis `d`, and *any* other basis `f`, the double sum
 `Σᵢⱼ ⟪S dᵢ, fⱼ⟫ ⟪fⱼ, T dᵢ⟫` is absolutely summable by Hölder's inequality and can be summed either row-first
