@@ -859,7 +859,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.particleNumberSector_nonempty_iff_card` — The finite-mode Pauli bound is both necessary and sufficient for the sharp particle-number sector to be nonempty.
 - `SecondQuantization.Fermionic.particleNumber_insertOccupation_of_not_mem` — Creation on an empty mode raises the particle-number grade by exactly one, without an ordering assumption.
 - `SecondQuantization.Fermionic.particleNumber_removeOccupation_of_mem` — Annihilation on an occupied mode lowers the grade by one in a subtraction-free form.
-- `SecondQuantization.Fermionic.partitionFunctionNormalizedBilinearObservableDysonSeries_eq_vacuumFree` — Partition-function normalization removes vacuum components but retains distinct externally supported components.
+- `SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries_eq_vacuumFree` — Partition-function normalization removes vacuum components but retains distinct externally supported components.
 - `SecondQuantization.Fermionic.toggleOccupationEquiv_apply` — The canonical application rule reduces the occupation permutation to a single-mode toggle for the completed signed operator.
 
 - `AngularHarmonics.fullAngleCosineMoment_even_factorial` — Gives the closed factorial evaluation of every even full-period cosine moment independently of Fourier normalization.

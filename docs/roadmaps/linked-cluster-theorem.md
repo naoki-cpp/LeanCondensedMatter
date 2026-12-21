@@ -97,7 +97,7 @@ between the two insertion vertices.
 
 **Normalization and imaginary-time response.**
 `hasFPowerSeriesAt_weightedGroupedSourceCumulantSeries_pair` and
-`hasFPowerSeriesAt_normalizedSingleObservableDysonSeries` prove local convergence to
+`hasFPowerSeriesAt_normalizedWeightedSourceDysonSeries_single` prove local convergence to
 the connected two-point trace and the one-point expectation at zero time, respectively.
 The interval coefficient-exchange API uses Mathlib's analytic composition with continuous
 linear maps and the Banach algebra of continuous functions on a compact interval.
