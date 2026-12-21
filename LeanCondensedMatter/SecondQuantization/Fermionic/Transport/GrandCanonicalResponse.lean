@@ -5,15 +5,16 @@ set_option linter.style.header false
 /-!
 # Chemical-potential shifts of the finite quadratic Peierls response
 
-The Gibbs operator is normalized with the generator (H-μN), but the Peierls
-commutator evolves the same way under (H) and (H-μN): its second-quantized
+The Gibbs operator is normalized with the generator `H − μN`, but the Peierls
+commutator evolves the same way under `H` and `H − μN`: its second-quantized
 vertices commute with total particle number. This connects the zero-interaction
 Liouville germ to the unshifted quadratic response used in the Bastin comparison.
 It preserves the mixed contact and fixed positive switching; no zero-width
 limit or extension to number-changing observables is claimed.
 
-The finite grand-canonical energy follows Dereziński, arXiv:math-ph/0511030,
-Eq. (96); the thermal state and real-time generator have distinct roles.
+The density convention is Dereziński, arXiv:math-ph/0511030, Eq. (96),
+with the grand-canonical one-particle weight; Sec. 11.1 distinguishes
+that occupation weight from the real-time generator.
 -/
 
 namespace SecondQuantization.Fermionic.Transport
@@ -97,7 +98,8 @@ private theorem heisenbergEvolution_eq_of_commutingShift {H : Type*}
     unfold Q LinearPMap.boundedEvolution
     exact ((hCA.smul_left _).smul_left _).exp_left
   have hQ : Q (-t) * Q t = 1 := by
-    rw [Q, ← LinearPMap.boundedEvolution_add, neg_add_cancel, LinearPMap.boundedEvolution_zero]
+    unfold Q
+    rw [← LinearPMap.boundedEvolution_add, neg_add_cancel, LinearPMap.boundedEvolution_zero]
   rw [heisenbergEvolution_freePropagatorGroup_apply, heisenbergEvolution_freePropagatorGroup_apply,
     hneg, hpos]
   change P (-t) * Q (-t) * A * (Q t * P t) = P (-t) * A * P t
@@ -130,12 +132,12 @@ theorem peierlsLiouvilleResponse_zero_eq_grandCanonicalCausal
   let C : Op := -((μ : ℂ) • d LinearMap.id)
   have hshift : shifted.hamiltonian.1 = d (K - (μ : ℂ) • LinearMap.id) := by
     change peierlsCouplingHamiltonian b K μ g 0 = _
-    simp only [peierlsCouplingHamiltonian, zero_smul, add_zero]
-    rfl
+    simpa only [peierlsCouplingHamiltonian, zero_smul, add_zero] using
+      (rfl : d (K - (μ : ℂ) • LinearMap.id) = d (K - (μ : ℂ) • LinearMap.id))
   have hstate : gibbsState shifted.hamiltonian β = finiteGrandCanonicalGibbsDensityOperator ε β μ :=
     gibbsState_eq_finiteGrandCanonicalGibbsDensityOperator b K ε β μ hK shifted.hamiltonian hshift
   have hsum : shifted.hamiltonian.1 = unshifted.hamiltonian.1 + C := by
-    rw [hshift, hH, map_sub, map_smul, C, sub_eq_add_neg]
+    rw [hshift, hH, map_sub, map_smul, sub_eq_add_neg]
   have hC (X : One) : Commute C (d X) :=
     ((commute_finiteHilbertDgamma_id b X).smul_left (μ : ℂ)).neg_left
   have horbit (X : One) (t : ℝ) :
