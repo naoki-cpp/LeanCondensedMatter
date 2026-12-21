@@ -142,13 +142,8 @@ theorem completedCreate_basisState (i : Mode) (n : Occupation Mode) :
     completedCreate i ⟨completedBasisState n, completedBasisState_mem_completedDiagonalDomain _ n⟩ =
       (Real.sqrt (n i + 1 : ℝ) : ℂ) •
         completedBasisState (createOccupation i n) := by
-  change
-    Common.completedCoordinateEmbedding
-        (createOccupation i) (createOccupation_injective i)
-        (Common.completedDiagonalOperator
-          (fun m : Occupation Mode => (Real.sqrt (m i + 1 : ℝ) : ℂ))
-          ⟨completedBasisState n, completedBasisState_mem_completedDiagonalDomain _ n⟩) =
-      _
+  change Common.completedCoordinateEmbedding (createOccupation i) (createOccupation_injective i)
+    (Common.completedDiagonalOperator _ ⟨completedBasisState n, _⟩) = _
   simp only [Common.completedDiagonalOperator_basisState, map_smul,
     Common.completedCoordinateEmbedding_basisState]
 
@@ -158,13 +153,8 @@ theorem completedAnnihilate_basisState (i : Mode) (n : Occupation Mode) :
     completedAnnihilate i ⟨completedBasisState n, completedBasisState_mem_completedDiagonalDomain _ n⟩ =
       (Real.sqrt (n i : ℝ) : ℂ) •
         completedBasisState (removeOccupation i n) := by
-  change
-    Common.completedCoordinatePullback
-        (createOccupation i) (createOccupation_injective i)
-        (Common.completedDiagonalOperator
-          (fun m : Occupation Mode => (Real.sqrt (m i : ℝ) : ℂ))
-          ⟨completedBasisState n, completedBasisState_mem_completedDiagonalDomain _ n⟩) =
-      _
+  change Common.completedCoordinatePullback (createOccupation i) (createOccupation_injective i)
+    (Common.completedDiagonalOperator _ ⟨completedBasisState n, _⟩) = _
   simp only [Common.completedDiagonalOperator_basisState, map_smul]
   by_cases hni : n i = 0
   · simp [hni]
