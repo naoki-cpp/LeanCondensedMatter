@@ -255,6 +255,31 @@ private theorem trace_four_blocks_sub (B C D E b c d e : Matrix (Fin 2) (Fin 2) 
   simp only [fourMatrixBlockDefect, sub_mul, mul_sub, Matrix.trace_sub]
   abel
 
+/-- Difference between two ordered crossed kernels, expanded so that each
+trace contains one explicit block difference. The arguments are finite retarded,
+advanced and ordered current blocks, followed by their reference blocks. -/
+def gaussianCrossedBlockDefect (diagram : GaussianCrossedDiagram)
+    (gR gA R A : (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ)
+    (J j : Fin 2 → (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ) (r : Fin 2 → ℝ) : ℂ :=
+  match diagram with
+  | .x => fourMatrixBlockDefect (J 0 r) (gR (-r)) (J 1 r) (gA (-r))
+      (j 0 r) (R (-r)) (j 1 r) (A (-r))
+  | .psi =>
+    let z := fourMatrixBlockDefect (J 0 r) (gR (-r)) (gR r) (J 1 (-r))
+      (j 0 r) (R (-r)) (R r) (j 1 (-r))
+    z + (starRingEnd ℂ) z
+
+private theorem gaussianCrossedTraceKernel_eq_reference_add_defect (diagram : GaussianCrossedDiagram)
+    (gR gA R A : (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ)
+    (J j : Fin 2 → (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ) (r : Fin 2 → ℝ) :
+    gaussianCrossedTraceKernel diagram gR gA J r =
+      gaussianCrossedTraceKernel diagram R A j r + gaussianCrossedBlockDefect diagram gR gA R A J j r := by
+  apply sub_eq_iff_eq_add'.mp
+  cases diagram <;>
+    simp only [gaussianCrossedBlockDefect, gaussianCrossedTraceKernel,
+      ← trace_four_blocks_sub, map_sub]
+  abel
+
 /-- The error in using the physical model's Born-Dyson Fourier blocks in place of
 the actual finite-site Green and ordered current blocks. Each traced error term
 contains one explicit block difference. In Ψ the retarded block occurs twice. -/
@@ -265,13 +290,7 @@ def finiteSiteGaussianCrossedBlockDefect (diagram : GaussianCrossedDiagram)
   let A := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix .advanced v m μ η g hbar pMax
   let j := fun i => finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock
     i v m μ η g hbar pMax
-  match diagram with
-  | .x => fourMatrixBlockDefect (J 0 r) (gR (-r)) (J 1 r) (gA (-r))
-      (j 0 r) (R (-r)) (j 1 r) (A (-r))
-  | .psi =>
-    let z := fourMatrixBlockDefect (J 0 r) (gR (-r)) (gR r) (J 1 (-r))
-      (j 0 r) (R (-r)) (R r) (j 1 (-r))
-    z + (starRingEnd ℂ) z
+  gaussianCrossedBlockDefect diagram gR gA R A J j r
 
 /-- A direct comparison between the spinor blocks from the finite-site crossing
 contraction and the existing massive-Dirac crossed trace kernel. In particular
@@ -285,11 +304,7 @@ theorem finiteSiteGaussianCrossedTraceKernel_eq_model_add_blockDefect
     gaussianCrossedTraceKernel diagram gR gA J r =
       finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel diagram v m μ η g hbar pMax r +
         finiteSiteGaussianCrossedBlockDefect diagram v m μ η g hbar pMax gR gA J r := by
-  apply sub_eq_iff_eq_add'.mp
-  cases diagram <;>
-    simp only [finiteSiteGaussianCrossedBlockDefect,
-      finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel, gaussianCrossedTraceKernel,
-      ← trace_four_blocks_sub, map_sub]; abel
+  exact gaussianCrossedTraceKernel_eq_reference_add_defect diagram gR gA _ _ J _ r
 
 omit [DecidableEq S] in
 /-- In the finite-site crossing contraction, the existing model kernels account
@@ -322,6 +337,111 @@ theorem finiteSiteCrossing_eq_endpoints_add_massiveDiracCrossed
     embed proj hP X R Y A hX hY hA sep hsep gR gA J hr ha hx hy]
   simp only [sum_gaussianCrossedDiagram,
     finiteSiteGaussianCrossedTraceKernel_eq_model_add_blockDefect _ v m μ η g hbar pMax]
+
+/-- The actual finite strict-step Bastin Hall response, after isolating its
+retarded–advanced part by subtracting the cutoff primitive and sea integral,
+has the stated fourth-order coefficient. The same configuration average
+is used for the response and every lower-order term. -/
+def HasFiniteSiteBastinHallRAFourthCoefficient
+    (ens : FiniteDisorderEnsemble (H := H) (Ω := Ω)) (μ η lo hi : ℝ)
+    (X Y : H →L[ℂ] H) (coefficient : ℂ) : Prop :=
+  let R := ens.freeGreenOfRegulator μ η
+  let A := ens.freeGreenOfRegulator μ (-η)
+  let low := fun (t : ℝ) B D => ens.average (fun ω =>
+    ∑ p ∈ Finset.range 4, ∑ q ∈ Finset.range (4 - p),
+      (t : ℂ) ^ (p + q) *
+        twoGreenVertexTraceKernel B ((R * (ens.impurityPotential ω).1)^p * R)
+          D ((A * (ens.impurityPotential ω).1)^q * A))
+  ∃ rem : ℝ → ℂ, ContinuousAt rem 0 ∧ rem 0 = coefficient ∧
+    ∀ t : ℝ, ens.average (fun ω =>
+        let K := scaleHamiltonian ens t ω
+        let f := fun E => (zeroTemperatureOccupation μ E : ℂ)
+        (regularizedTracedBastinEnergyIntegral K X Y η lo hi f -
+          regularizedTracedBastinEnergyIntegral K Y X η lo hi f) / 2 -
+          hallCutoffSea K X Y μ η lo) =
+      (low t X Y - low t Y X) / 2 + (t : ℂ)^4 * rem t
+
+/-- The finite ordered Born, two-rung ladder, remaining noncrossing placements,
+and two crossed endpoint words, plus a supplied unweighted sum of the mixed X/Ψ
+traces. For the diagonal-covariance specialization, the crossed and noncrossing
+pair contractions have the same square of the site variance. -/
+def finiteSiteOrderedRAFourthTopology
+    (ens : FiniteDisorderEnsemble (H := H) (Ω := Ω)) (P : S → H →L[ℂ] H)
+    (C : S → S → ℂ) (variance μ η : ℝ) (B D : H →L[ℂ] H) (cross : ℂ) : ℂ :=
+  let R := ens.freeGreenOfRegulator μ η
+  let A := ens.freeGreenOfRegulator μ (-η)
+  let L := ens.retardedAdvancedLadderCLM R A
+  let rest := ∑ a, ∑ b, ∑ c, ∑ d, (C a b * C c d + C a d * C b c) *
+    (quarticTwoGreenSiteWord P B R D A a b c d -
+      fourSiteTrace P (A * B * R) R (R * D * A) A a b c d)
+  let ends := ∑ a, ∑ b, (fourSiteTrace P (A * B * R * D * A) A A A a b a b +
+    fourSiteTrace P (R * D * A * B * R) R R R a b a b)
+  twoGreenVertexTraceKernel B (R * ens.secondMoment R * R) D (A * ens.secondMoment A * A) +
+    twoGreenVertexTraceKernel B R (L (L D)) A + rest + (variance : ℂ)^2 * (ends + cross)
+
+/-- On the same finite strict-step Bastin Hall response, replace the mixed
+crossed terms by the actual massive-Dirac finite-cutoff model kernels plus
+their explicit block defects. The model axes are permuted **only** in the
+swapped orientation; the finite measured and source blocks already come
+from their own ordered products. The other placements (including both
+crossed endpoints), Born and ladder, cutoff and sea are unchanged.
+No block defect is assumed small and no continuum limit is claimed. -/
+theorem finiteSiteBastinHall_fourthOrder_eq_massiveDirac_add_blockDefects
+    (ens : FiniteDisorderEnsemble (H := H) (Ω := Ω))
+    (embed : S → EuclideanSpace ℂ (Fin 2) →L[ℂ] H)
+    (proj : S → H →L[ℂ] EuclideanSpace ℂ (Fin 2))
+    (hP : ∀ a, IsSelfAdjoint ((embed a).comp (proj a)))
+    (u : Ω → S → ℝ) (variance : ℝ)
+    (hV : ∀ ω, (ens.impurityPotential ω).1 = ∑ a, (u ω a : ℂ) • (embed a).comp (proj a))
+    (hpair : ∀ a b, ens.scalarPairMoment u a b = if b = a then (variance : ℂ) else 0)
+    (hfour : ∀ a b c d, ens.average (fun ω => (u ω a : ℂ) * u ω b * u ω c * u ω d) =
+        ens.scalarPairMoment u a b * ens.scalarPairMoment u c d +
+          ens.scalarPairMoment u a c * ens.scalarPairMoment u b d +
+          ens.scalarPairMoment u a d * ens.scalarPairMoment u b c)
+    (μ η lo hi : ℝ) (hη : 0 < η) (hμ : μ ∈ Set.Icc lo hi)
+    (X Y : H →L[ℂ] H) (hX : IsSelfAdjoint X) (hY : IsSelfAdjoint Y)
+    (sep : S → S → (Fin 2 → ℝ)) (hsep : ∀ a b, sep b a = -sep a b)
+    (gR gA : (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ)
+    (J : Bool → Fin 2 → (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ)
+    (hr : ∀ a b, siteMatrixBlock embed proj (ens.freeGreenOfRegulator μ η) a b = gR (sep a b))
+    (ha : ∀ a b, siteMatrixBlock embed proj (ens.freeGreenOfRegulator μ (-η)) a b = gA (sep a b))
+    (hm : ∀ (s : Bool) a b, siteMatrixBlock embed proj
+      (ens.freeGreenOfRegulator μ (-η) * (if s then Y else X) * ens.freeGreenOfRegulator μ η)
+      a b = J s 0 (sep a b))
+    (hs : ∀ (s : Bool) a b, siteMatrixBlock embed proj
+      (ens.freeGreenOfRegulator μ η * (if s then X else Y) * ens.freeGreenOfRegulator μ (-η))
+      a b = J s 1 (sep a b))
+    (v m g hbar pMax : ℝ) :
+    let P := fun a => (embed a).comp (proj a)
+    let C := ens.scalarPairMoment u
+    let R := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix .retarded v m μ η g hbar pMax
+    let A := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix .advanced v m μ η g hbar pMax
+    let j := fun (s : Bool) (i : Fin 2) => finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock
+      (if s then 1 - i else i) v m μ η g hbar pMax
+    let model := fun s d r => gaussianCrossedTraceKernel d R A (j s) r +
+      gaussianCrossedBlockDefect d gR gA R A (J s) (j s) r
+    let cross := fun s => ∑ a, ∑ b, (model s .x (sep a b) + model s .psi (sep a b))
+    HasFiniteSiteBastinHallRAFourthCoefficient ens μ η lo hi X Y
+      ((finiteSiteOrderedRAFourthTopology ens P C variance μ η X Y (cross false) -
+        finiteSiteOrderedRAFourthTopology ens P C variance μ η Y X (cross true)) / 2) := by
+  intro P C R A j model cross
+  obtain ⟨rem, hcont, hcoef, hrem⟩ := finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed
+    ens embed proj hP u variance hV hpair hfour μ η lo hi hη hμ X Y hX hY sep hsep gR gA J hr ha hm hs
+  let finite := fun (s : Bool) => ∑ a, ∑ b,
+    (gaussianCrossedTraceKernel .x gR gA (J s) (sep a b) +
+      gaussianCrossedTraceKernel .psi gR gA (J s) (sep a b))
+  have hfinite : rem 0 =
+      (finiteSiteOrderedRAFourthTopology ens P C variance μ η X Y (finite false) -
+        finiteSiteOrderedRAFourthTopology ens P C variance μ η Y X (finite true)) / 2 := hcoef
+  have hmodel (s : Bool) (d : GaussianCrossedDiagram) (r : Fin 2 → ℝ) :
+      gaussianCrossedTraceKernel d gR gA (J s) r = model s d r := by
+    cases s
+    · exact finiteSiteGaussianCrossedTraceKernel_eq_model_add_blockDefect d v m μ η g hbar pMax gR gA (J false) r
+    · exact gaussianCrossedTraceKernel_eq_reference_add_defect d gR gA R A (J true) (j true) r
+  have hcross (s : Bool) : finite s = cross s := by
+    simp only [finite, cross, hmodel]
+  refine ⟨rem, hcont, ?_, hrem⟩
+  rw [hfinite, hcross false, hcross true]
 
 end
 
