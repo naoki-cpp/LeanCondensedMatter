@@ -3097,9 +3097,10 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteFourierHallComparison",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/FiniteFourierHallComparison.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.BlockDefect",
-        "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier"
+        "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace"
       ],
       "externalImportCount": 0
     },
@@ -3175,7 +3176,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral",
         "LeanCondensedMatter.Transport.Analysis.MomentumGrid",
-        "LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid"
+        "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace"
       ],
       "externalImportCount": 1
     },
@@ -7008,9 +7009,10 @@
       "name": "LeanCondensedMatter.Transport.Analysis.MomentumGrid",
       "sourceFile": "LeanCondensedMatter/Transport/Analysis/MomentumGrid.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
         "LeanCondensedMatter.Transport.Analysis.PolarFourier"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Transport.Analysis.PolarFourier",
@@ -7110,10 +7112,11 @@
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.Finite",
+        "LeanCondensedMatter.Transport.Disorder.Ladder",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Resolvent.Basic"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.BornCollision",
@@ -7122,18 +7125,6 @@
         "LeanCondensedMatter.Transport.Disorder.QuantumKinetics"
       ],
       "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.Disorder.BornLadder",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/BornLadder.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
-        "LeanCondensedMatter.Transport.Disorder.Born",
-        "LeanCondensedMatter.Transport.Disorder.Finite",
-        "LeanCondensedMatter.Transport.Disorder.Ladder",
-        "LeanCondensedMatter.Transport.Disorder.Resolvent"
-      ],
-      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.Finite",
@@ -7145,34 +7136,18 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/FiniteSiteFourier.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
-        "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/FiniteSiteMomentumGrid.lean",
-      "imports": [
-        "LeanCondensedMatter.Transport.Analysis.MomentumGrid",
-        "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/FiniteSiteTrace.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.Transport.Analysis.MomentumGrid",
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
         "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
@@ -7269,10 +7244,7 @@
       "imports": [
         "LeanCondensedMatter.Transport.Disorder.Born",
         "LeanCondensedMatter.Transport.Disorder.BornCollision",
-        "LeanCondensedMatter.Transport.Disorder.BornLadder",
         "LeanCondensedMatter.Transport.Disorder.Finite",
-        "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier",
-        "LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
