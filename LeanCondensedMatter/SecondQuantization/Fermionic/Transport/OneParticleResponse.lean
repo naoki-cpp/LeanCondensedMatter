@@ -103,8 +103,13 @@ theorem finiteSecondQuantization_heisenbergEvolution
   have hgen : schrodingerGenerator many =
       finiteSecondQuantization (schrodingerGenerator one) := by
     simp only [schrodingerGenerator, hhbar, hH, map_smul]
-  simp only [heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp, hgen,
-    ← RCLike.real_smul_eq_coe_smul (K := ℂ)]
+  simp only [heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp, hgen]
+  rw [← RCLike.real_smul_eq_coe_smul (K := ℂ) (-t) (schrodingerGenerator one),
+    ← RCLike.real_smul_eq_coe_smul (K := ℂ) t (schrodingerGenerator one),
+    ← RCLike.real_smul_eq_coe_smul (K := ℂ) (-t)
+      (finiteSecondQuantization (schrodingerGenerator one)),
+    ← RCLike.real_smul_eq_coe_smul (K := ℂ) t
+      (finiteSecondQuantization (schrodingerGenerator one))]
   simpa only [neg_smul, neg_neg] using
     finiteSecondQuantization_exp_conjugate (b := Common.finiteHilbertOrthonormalBasis (Config := Site))
       (schrodingerGenerator one) A (-t)
