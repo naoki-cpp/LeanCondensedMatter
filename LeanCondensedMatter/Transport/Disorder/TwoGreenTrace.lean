@@ -46,25 +46,6 @@ private theorem finiteDysonTruncation {B : Type*} [Ring B] [Algebra ℂ B]
     rw [hF, ← mul_assoc, geom_sum_mul_neg, sub_mul, one_mul, sub_add_cancel]
   simpa only [Q, Finset.sum_mul, smul_pow, smul_mul_assoc] using hg
 
-private noncomputable def scaleImpurities
-    (t : ℝ) : FiniteDisorderEnsemble (H := H) (Ω := Ω) :=
-  { ensemble with impurityPotential := fun ω =>
-      ⟨t • (ensemble.impurityPotential ω).1,
-        IsSelfAdjoint.smul (show IsSelfAdjoint t from rfl) (ensemble.impurityPotential ω).2⟩ }
-
-omit [FiniteDimensional ℂ H] in
-private theorem continuous_scaledConfigurationGreen (energy regulator : ℝ)
-    (hγ : regulator ≠ 0) (ω : Ω) :
-    Continuous (fun t : ℝ =>
-      (scaleImpurities ensemble t).configurationGreenOfRegulator energy regulator ω) := by
-  have hH : Continuous (fun t : ℝ =>
-      ensemble.baseHamiltonian.1 + t • (ensemble.impurityPotential ω).1) :=
-    continuous_const.add (continuous_id.smul continuous_const)
-  refine continuous_iff_continuousAt.mpr fun t => ?_
-  have hz := spectralParameterOfRegulator_not_mem_spectrum _
-    ((scaleImpurities ensemble t).configurationHamiltonian ω).2 energy regulator hγ
-  exact (spectrum.hasFDerivAt_resolvent (spectrum.notMem_iff.mp hz)).continuousAt.comp_of_eq hH.continuousAt rfl
-
 /-- Fourth-order coefficient of the canonical ordered two-Green trace along a real scaling of
 one disorder configuration. The term multiplying the fourth power is continuous at zero, so
 its value there selects the coefficient rather than just naming five formal words. For the RA
@@ -94,8 +75,12 @@ theorem configurationTwoGreenTrace_fourthOrder
   let R := ensemble.freeGreenOfRegulator energyRight regulatorRight
   let C := fun p q : ℕ =>
     twoGreenVertexTraceKernel X ((L * V) ^ p * L) Y ((R * V) ^ q * R)
+  let scaledEnsemble (t : ℝ) : FiniteDisorderEnsemble (H := H) (Ω := Ω) :=
+    { ensemble with impurityPotential := fun ξ =>
+        ⟨t • (ensemble.impurityPotential ξ).1,
+          IsSelfAdjoint.smul (show IsSelfAdjoint t from rfl) (ensemble.impurityPotential ξ).2⟩ }
   let scaled (energy regulator t : ℝ) :=
-    (scaleImpurities ensemble t).configurationGreenOfRegulator energy regulator ω
+    (scaledEnsemble t).configurationGreenOfRegulator energy regulator ω
   let L' := scaled energyLeft regulatorLeft
   let R' := scaled energyRight regulatorRight
   let rem := fun t : ℝ =>
@@ -103,14 +88,22 @@ theorem configurationTwoGreenTrace_fourthOrder
       ((L * V) ^ p * L) Y ((R * V) ^ (4 - p) * R' t)) +
     twoGreenVertexTraceKernel X ((L * V) ^ 4 * L' t) Y (R' t)
   refine ⟨rem, ?_, ?_, fun t => ?_⟩
-  · have hl := continuous_scaledConfigurationGreen ensemble energyLeft regulatorLeft hL ω
-    have hr := continuous_scaledConfigurationGreen ensemble energyRight regulatorRight hR ω
+  · have hH : Continuous (fun t : ℝ => ensemble.baseHamiltonian.1 + t • V) :=
+      continuous_const.add (continuous_id.smul continuous_const)
+    have hc (energy regulator : ℝ) (hγ : regulator ≠ 0) : Continuous (scaled energy regulator) :=
+      continuous_iff_continuousAt.mpr fun t =>
+        (spectrum.hasFDerivAt_resolvent (spectrum.notMem_iff.mp
+          (spectralParameterOfRegulator_not_mem_spectrum _
+            ((scaledEnsemble t).configurationHamiltonian ω).2 energy regulator hγ))).continuousAt
+          |>.comp_of_eq hH.continuousAt rfl
+    have hl := hc energyLeft regulatorLeft hL
+    have hr := hc energyRight regulatorRight hR
     exact ((continuous_finsetSum _ fun p _ => continuous_twoGreenVertexTraceKernel X Y
       continuous_const (continuous_const.mul hr)).add
         (continuous_twoGreenVertexTraceKernel X Y (continuous_const.mul hl) hr)).continuousAt
   · have hzero (energy regulator : ℝ) :
         scaled energy regulator 0 = ensemble.freeGreenOfRegulator energy regulator := by
-      simp [scaled, scaleImpurities, configurationGreenOfRegulator, freeGreenOfRegulator,
+      simp [scaled, scaledEnsemble, configurationGreenOfRegulator, freeGreenOfRegulator,
         configurationHamiltonian]
     change rem 0 = ∑ p ∈ Finset.range 5, C p (4 - p)
     rw [Finset.sum_range_succ]
@@ -119,7 +112,7 @@ theorem configurationTwoGreenTrace_fourthOrder
         scaled energy regulator t = ensemble.freeGreenOfRegulator energy regulator +
           (t : ℂ) • ((ensemble.freeGreenOfRegulator energy regulator * V) *
             scaled energy regulator t) := by
-      have h := ((scaleImpurities ensemble t).configurationGreenOfRegulator_isSelfEnergy
+      have h := ((scaledEnsemble t).configurationGreenOfRegulator_isSelfEnergy
         energy regulator hγ ω).leftDyson
       change scaled energy regulator t = ensemble.freeGreenOfRegulator energy regulator +
         ensemble.freeGreenOfRegulator energy regulator * (t • V) * scaled energy regulator t at h
