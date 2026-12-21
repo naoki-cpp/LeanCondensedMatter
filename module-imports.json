@@ -2659,8 +2659,7 @@
         "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.Born.WeakDisorder",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
-        "LeanCondensedMatter.Transport.Disorder.PauliRung"
+        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
       ],
       "externalImportCount": 4
     },
@@ -2685,8 +2684,7 @@
         "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
-        "LeanCondensedMatter.Transport.Disorder.PauliRung"
+        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
       ],
       "externalImportCount": 1
     },
@@ -3049,8 +3047,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialIntegrand",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
-        "LeanCondensedMatter.Transport.Disorder.PauliRung"
+        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
       ],
       "externalImportCount": 2
     },
@@ -3061,8 +3058,7 @@
         "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
-        "LeanCondensedMatter.Transport.Disorder.PauliRung"
+        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
       ],
       "externalImportCount": 1
     },
@@ -7110,30 +7106,19 @@
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
-        "LeanCondensedMatter.Transport.Disorder.Moments",
+        "LeanCondensedMatter.Transport.Disorder.Finite",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Resolvent.Basic"
       ],
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.Transport.Disorder.BornBlockCollision",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/BornBlockCollision.lean",
+      "name": "LeanCondensedMatter.Transport.Disorder.BornCollision",
+      "sourceFile": "LeanCondensedMatter/Transport/Disorder/BornCollision.lean",
       "imports": [
         "LeanCondensedMatter.Transport.Disorder.QuantumKinetics"
       ],
       "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.Disorder.BornCoherence",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/BornCoherence.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
-        "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
-        "LeanCondensedMatter.Transport.Disorder.Finite",
-        "LeanCondensedMatter.Transport.Disorder.QuantumKinetics"
-      ],
-      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.BornLadder",
@@ -7141,10 +7126,9 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Transport.Disorder.Born",
+        "LeanCondensedMatter.Transport.Disorder.Finite",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
-        "LeanCondensedMatter.Transport.Disorder.Moments",
-        "LeanCondensedMatter.Transport.Disorder.Resolvent",
-        "LeanCondensedMatter.Transport.Disorder.TwoGreen"
+        "LeanCondensedMatter.Transport.Disorder.Resolvent"
       ],
       "externalImportCount": 7
     },
@@ -7204,6 +7188,8 @@
       "name": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/InPlaneLadder.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
         "LeanCondensedMatter.Transport.Disorder.Ladder"
       ],
       "externalImportCount": 5
@@ -7212,29 +7198,9 @@
       "name": "LeanCondensedMatter.Transport.Disorder.Ladder",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/Ladder.lean",
       "imports": [
-        "LeanCondensedMatter.Transport.Disorder.Moments"
-      ],
-      "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.Disorder.Moments",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/Moments.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
-        "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Transport.Disorder.Finite"
       ],
-      "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.Disorder.PauliRung",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/PauliRung.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
-        "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
-      ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
@@ -7247,8 +7213,8 @@
         "LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion",
         "LeanCondensedMatter.Transport.Analysis.BornTransitionRate",
         "LeanCondensedMatter.Transport.Disorder.Born",
+        "LeanCondensedMatter.Transport.Disorder.Finite",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
-        "LeanCondensedMatter.Transport.Disorder.Moments",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Resolvent.Basic",
         "LeanCondensedMatter.Transport.Resolvent.Spectral"
@@ -7274,7 +7240,7 @@
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.Born",
-        "LeanCondensedMatter.Transport.Disorder.Moments",
+        "LeanCondensedMatter.Transport.Disorder.Finite",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Resolvent.Basic",
         "LeanCondensedMatter.Transport.Resolvent.SelfEnergy"
@@ -7288,23 +7254,12 @@
       "externalImportCount": 11
     },
     {
-      "name": "LeanCondensedMatter.Transport.Disorder.TwoGreen",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/TwoGreen.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
-        "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
-        "LeanCondensedMatter.Transport.Disorder.Resolvent"
-      ],
-      "externalImportCount": 2
-    },
-    {
       "name": "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/TwoGreenTrace.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
-        "LeanCondensedMatter.Transport.Disorder.TwoGreen",
         "LeanCondensedMatter.Transport.Streda.RetardedAdvanced"
       ],
       "externalImportCount": 2
@@ -7323,8 +7278,7 @@
       "sourceFile": "LeanCondensedMatter/Transport/Disorder.lean",
       "imports": [
         "LeanCondensedMatter.Transport.Disorder.Born",
-        "LeanCondensedMatter.Transport.Disorder.BornBlockCollision",
-        "LeanCondensedMatter.Transport.Disorder.BornCoherence",
+        "LeanCondensedMatter.Transport.Disorder.BornCollision",
         "LeanCondensedMatter.Transport.Disorder.BornLadder",
         "LeanCondensedMatter.Transport.Disorder.Finite",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteCrossedLimit",
@@ -7334,13 +7288,10 @@
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
-        "LeanCondensedMatter.Transport.Disorder.Moments",
-        "LeanCondensedMatter.Transport.Disorder.PauliRung",
         "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.SCBA",
         "LeanCondensedMatter.Transport.Disorder.TMatrix",
-        "LeanCondensedMatter.Transport.Disorder.TwoGreen",
         "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace",
         "LeanCondensedMatter.Transport.Disorder.Ward"
       ],
