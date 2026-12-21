@@ -123,6 +123,15 @@ covariance. `ResponseChannel.finiteComplexEnergyResponse` is holomorphic in the
 open upper half-plane and its value at ℏω + iℏη (η > 0) equals the causal
 adiabatic channel response. This uses the same finite spectral data at both
 frequencies, not uniqueness of analytic continuation from a discrete grid.
+The [high-frequency Peierls bound](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticHighFrequency.lean)
+distinguishes the normalized instantaneous contact from the dispersive response at a
+fixed compatible interacting Gibbs system. At positive Matsubara energy `ν`, the
+response minus contact is bounded by the sum of absolute transition weights divided
+by `ν`. After multiplication by `iν`, its leading coefficient is the normalized
+expectation of `BA − AB` (source `B`, measured current `A`); the error is bounded by
+the first absolute gap moment divided by `ν`. These are estimates on the actual
+finite response, not an interchange of the high-frequency limit with the coupling
+Taylor series or disorder/volume limits.
 At zero coupling, `peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode` reduces
 the diagram response to the canonical finite one-particle conductivity table with
 Fermi occupations, the normalized one-body contact and the free particle-hole

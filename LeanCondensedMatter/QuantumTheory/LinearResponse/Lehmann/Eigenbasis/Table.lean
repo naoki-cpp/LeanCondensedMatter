@@ -63,6 +63,25 @@ def ResponseChannel.finiteComplexEnergyResponse
     (finiteLehmannTableOfEigenbasis system data channel.measured channel.source) z +
       eigenbasisNormalizedFunctional system data channel.observableVariation
 
+/-- With the source perturbation `−F B`, the signed leading spectral weight is
+the expectation of `BA − AB`. No Gibbs hypothesis or simple spectrum is required. -/
+theorem sum_transitionNumerator_eq_eigenbasisExpectation_reverse_commutator
+    [Fintype ι] (system : BoundedFreeSystem H)
+    (data : EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) :
+    (∑ mn : ι × ι,
+      (finiteLehmannTableOfEigenbasis system data A B).transitionNumerator mn.1 mn.2) =
+      eigenbasisNormalizedFunctional system data (B * A - A * B) := by
+  rw [map_sub, eigenbasisExpectation_mul_eq_tsum, eigenbasisExpectation_mul_eq_tsum,
+    tsum_fintype, tsum_fintype]
+  have hswap :=
+    (Equiv.prodComm ι ι).sum_comp (eigenbasisForwardWeight system data B A)
+  rw [← hswap, ← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro mn _
+  simp only [FiniteLehmannTable.transitionNumerator, finiteLehmannTableOfEigenbasis,
+    eigenbasisForwardWeight, Equiv.prodComm_apply, Prod.swap, Complex.ofReal_sub]
+  ring
+
 /-- The contact term preserves holomorphy in the open upper half-plane. -/
 theorem ResponseChannel.analyticOnNhd_finiteComplexEnergyResponse
     [Fintype ι] (channel : ResponseChannel H)
