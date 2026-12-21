@@ -45,6 +45,11 @@ theorem leftDyson [Add A] [Mul A]
     dressedGreen = freeGreen + freeGreen * selfEnergy * dressedGreen :=
   hself.1
 
+/-- The exact left Dyson increment, in its noncommutative product order. -/
+theorem leftDyson_sub [AddCommGroup A] [Mul A] {F G σ : A} (h : IsSelfEnergy F G σ) :
+    G - F = F * σ * G :=
+  sub_eq_iff_eq_add'.mpr h.leftDyson
+
 /-- The right-oriented Dyson equation carried by an abstract self-energy relation. -/
 theorem rightDyson [Add A] [Mul A]
     {freeGreen dressedGreen selfEnergy : A}
