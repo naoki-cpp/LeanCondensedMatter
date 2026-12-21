@@ -5694,11 +5694,12 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Dyson.Series",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteOperatorIntegral",
-        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion",
-        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteAnalyticBridge"
+        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion",
@@ -5734,16 +5735,6 @@
       "externalImportCount": 1
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteAnalyticBridge",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation/FiniteAnalyticBridge.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock",
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteOperatorIntegral"
-      ],
-      "externalImportCount": 7
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation.lean",
       "imports": [
@@ -5755,8 +5746,7 @@
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExponential",
-        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries",
-        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteAnalyticBridge"
+        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries"
       ],
       "externalImportCount": 0
     },
@@ -6747,14 +6737,6 @@
       "externalImportCount": 1
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticBastin",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticBastin.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.GrandCanonicalResponse"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticLiouville.lean",
       "imports": [
@@ -6857,7 +6839,6 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticBastin",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticMatsubaraBoundary",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",

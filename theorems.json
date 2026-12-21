@@ -213678,7 +213678,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.continuousOperatorIntervalIntegral_eq",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteAnalyticBridge",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson",
     "hypotheses": [
       {
         "usedByType": false,
@@ -213801,7 +213801,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.continuous_finiteContinuousOperator",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteAnalyticBridge",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson",
     "hypotheses": [
       {
         "usedByType": false,
@@ -215210,7 +215210,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.finiteAnalyticFockEquiv_basisState",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteAnalyticBridge",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": null,
@@ -215645,7 +215645,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.finiteContinuousOperator_basis_apply",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteAnalyticBridge",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": null,
@@ -215759,7 +215759,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.finiteContinuousOperator_equiv_apply",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteAnalyticBridge",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": null,
@@ -215811,7 +215811,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.finiteContinuousOperator_ext_basis",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteAnalyticBridge",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson",
     "hypotheses": [
       {
         "usedByType": false,
@@ -215873,7 +215873,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.finiteDimensionalOperatorTrace_finiteAnalyticBasis",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteAnalyticBridge",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": null,
@@ -215917,7 +215917,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.finiteDimensionalOperatorTrace_finiteContinuousOperator",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteAnalyticBridge",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": "The continuous trace agrees with the algebraic `LinearMap.trace` after transport.",
@@ -234257,7 +234257,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.Transport.tendsto_finiteWeightedSum_peierlsLiouvilleConstantCoeff_sub_bastin",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticBastin",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.GrandCanonicalResponse",
     "hypotheses": [
       {
         "usedByType": false,
