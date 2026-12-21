@@ -459,6 +459,85 @@ theorem freePeierlsConductivityTable_static_add_contact
   simp only [Complex.ofReal_sub, hpair, hC]
   exact sum_transition_sub_contact n c (M X) (M B)
 
+private def peierlsEnergyCoordinates (b : Module.Basis Mode ℂ (Site →₀ ℂ))
+    (X : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) : EuclideanSpace ℂ Mode →L[ℂ] EuclideanSpace ℂ Mode :=
+  Common.finiteHilbertOperatorAlgEquiv (b.repr.conjAlgEquiv ℂ X)
+
+omit [LinearOrder Mode] in
+private theorem peierlsConjugate_basisState (b : Module.Basis Mode ℂ (Site →₀ ℂ))
+    (X : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (j : Mode) :
+    b.repr.conjAlgEquiv ℂ X (Common.basisState j) = b.repr (X (b j)) := by
+  change b.repr (X (b.repr.symm (Finsupp.single j 1))) = _
+  rw [b.repr_symm_single_one]
+
+omit [LinearOrder Mode] in
+private theorem inner_peierlsEnergyCoordinates (b : Module.Basis Mode ℂ (Site →₀ ℂ))
+    (X : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (i j : Mode) :
+    inner ℂ (Common.finiteHilbertOrthonormalBasis i)
+        (peierlsEnergyCoordinates b X (Common.finiteHilbertOrthonormalBasis j)) =
+      b.repr (X (b j)) i := by
+  rw [peierlsEnergyCoordinates, Common.inner_finiteHilbertOperator_basisState]
+  exact congrArg (fun v : Mode →₀ ℂ => v i) (peierlsConjugate_basisState b X j)
+
+private theorem finiteSecondQuantization_peierlsEnergyCoordinates
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (X : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
+    AlgebraicFock.finiteSecondQuantization (peierlsEnergyCoordinates b X) =
+      AlgebraicFock.finiteHilbertDgamma b X := by
+  rw [peierlsEnergyCoordinates, AlgebraicFock.finiteSecondQuantization_ofAlgebraic]
+  change AlgebraicFock.finiteHilbertDgamma Finsupp.basisSingleOne (b.repr.conjAlgEquiv ℂ X) = _
+  rw [finiteHilbertDgamma_eq_occupationDgamma Finsupp.basisSingleOne _,
+    finiteHilbertDgamma_eq_occupationDgamma b _]
+  congr 2
+
+omit [LinearOrder Mode] in
+private theorem peierlsEnergyCoordinates_apply_basis_of_eigenvalue
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ))
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ε : Mode → ℝ)
+    (hK : ∀ i, K (b i) = (ε i : ℂ) • b i) (i : Mode) :
+    peierlsEnergyCoordinates b K (Common.finiteHilbertOrthonormalBasis i) =
+      (ε i : ℂ) • Common.finiteHilbertOrthonormalBasis i := by
+  rw [peierlsEnergyCoordinates, show Common.finiteHilbertOrthonormalBasis i =
+    Common.finiteHilbertBasisState i from rfl, Common.finiteHilbertOperator_basisState]
+  change Common.finiteHilbertFockEquiv (b.repr.conjAlgEquiv ℂ K (Common.basisState i)) = _
+  rw [peierlsConjugate_basisState, hK, map_smul, b.repr_self, map_smul]
+  exact congrArg ((ε i : ℂ) • ·) (Common.finiteHilbertFockEquiv_basisState i)
+
+private theorem finiteSecondQuantization_peierlsResponseChannel
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)
+    (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hbar q : ℝ) :
+    let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K
+    let C := oneParticleMixedDirectionalContact geometry hbar q K measured source
+    (⟨AlgebraicFock.finiteSecondQuantization (peierlsEnergyCoordinates b (J measured)),
+      AlgebraicFock.finiteSecondQuantization (peierlsEnergyCoordinates b (J source)),
+      AlgebraicFock.finiteSecondQuantization (peierlsEnergyCoordinates b C)⟩ :
+        ResponseChannel (Common.FiniteHilbertFock (Occupation Mode))) =
+      peierlsResponseChannel b geometry measured source K hbar q := by
+  intro J C
+  simp only [finiteSecondQuantization_peierlsEnergyCoordinates]
+  rfl
+
+omit [LinearOrder Mode] in
+private theorem freePeierlsConductivityTable_eq_quadraticCoordinates
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E)
+    (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+    (ε : Mode → ℝ) (β μ q hbar : ℝ) :
+    let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K
+    let C := oneParticleMixedDirectionalContact geometry hbar q K measured source
+    let U := peierlsEnergyCoordinates b
+    let f := Common.thermalOccupation .fermion (fun i => ε i - μ) β
+    (⟨oneBodyLehmannTable ε f (U (J measured)) (U (J source)),
+      ∑ i, inner ℂ (Common.finiteHilbertOrthonormalBasis i)
+        (U C (Common.finiteHilbertOrthonormalBasis i)) * (f i : ℂ)⟩ :
+        QuantumTheory.Transport.FiniteConductivityTable Mode) =
+      freePeierlsConductivityTable b geometry measured source K ε β μ q hbar := by
+  intro J C U f
+  refine congrArg₂ QuantumTheory.Transport.FiniteConductivityTable.mk ?_ ?_
+  · exact congrArg₂ (fun a c : Mode → Mode → ℂ => (⟨ε, f, a, c⟩ : FiniteLehmannTable Mode))
+      (funext fun i => funext fun j => inner_peierlsEnergyCoordinates b (J measured) i j)
+      (funext fun i => funext fun j => inner_peierlsEnergyCoordinates b (J source) i j)
+  · exact Finset.sum_congr rfl fun i _ => congrArg (· * (f i : ℂ))
+      (inner_peierlsEnergyCoordinates b C i i)
+
 /-- At zero interaction coupling the physical, real-frequency Peierls channel and
 the thermal diagram endpoint use the very same one-particle table. The hopping
 and both Fock and one-body Hamiltonians are identified in the chosen energy
@@ -482,56 +561,98 @@ theorem finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable
         (freePropagatorGroup many) many.hbar (finiteGrandCanonicalGibbsDensityOperator ε β μ).toNormalizedFunctional ω η) =
     QuantumTheory.Transport.finiteConductivityTableValue vol one.hbar ω η
       (freePeierlsConductivityTable b geometry measured source K ε β μ q one.hbar) := by
-  let coord := b.repr.conjAlgEquiv ℂ
-  let U (X : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) := Common.finiteHilbertOperatorAlgEquiv (coord X)
-  let B := Common.finiteHilbertOrthonormalBasis (Config := Mode)
+  let U := peierlsEnergyCoordinates b
   let J := LinearMap.oneParticleDirectionalCurrent geometry (one.hbar : ℂ) (q : ℂ) K
   let C := oneParticleMixedDirectionalContact geometry one.hbar q K measured source
-  have ha (X : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (j : Mode) :
-      coord X (Common.basisState j) = b.repr (X (b j)) := by
-    change b.repr (X (b.repr.symm (Finsupp.single j 1))) = _
-    rw [b.repr_symm_single_one]
-  have hmat (X : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (i j : Mode) :
-      inner ℂ (B i) (U X (B j)) = b.repr (X (b j)) i := by
-    rw [show inner ℂ (B i) (U X (B j)) = Common.matrixCoeff (coord X) i j from
-      Common.inner_finiteHilbertOperator_basisState _ _ _]
-    exact congrArg (fun v : Mode →₀ ℂ => v i) (ha X j)
-  have hD (X : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
-      AlgebraicFock.finiteSecondQuantization (U X) = AlgebraicFock.finiteHilbertDgamma b X := by
-    rw [show U X = Common.finiteHilbertOperatorAlgEquiv (coord X) from rfl,
-      AlgebraicFock.finiteSecondQuantization_ofAlgebraic]
-    change AlgebraicFock.finiteHilbertDgamma Finsupp.basisSingleOne (coord X) = _
-    rw [finiteHilbertDgamma_eq_occupationDgamma Finsupp.basisSingleOne _,
-      finiteHilbertDgamma_eq_occupationDgamma b _]
-    congr 2
-  have hdiag (i : Mode) : one.hamiltonian.1 (B i) = (ε i : ℂ) • B i := by
-    rw [hOne, show B i = Common.finiteHilbertBasisState i from rfl, Common.finiteHilbertOperator_basisState]
-    change Common.finiteHilbertFockEquiv (coord K (Common.basisState i)) = _
-    rw [ha, hK, map_smul, b.repr_self, map_smul]
-    exact congrArg ((ε i : ℂ) • ·) (Common.finiteHilbertFockEquiv_basisState i)
+  have hH : many.hamiltonian.1 = AlgebraicFock.finiteSecondQuantization one.hamiltonian.1 :=
+    hMany.trans (by rw [hOne]; exact (finiteSecondQuantization_peierlsEnergyCoordinates b K).symm)
+  have hdiag (i : Mode) : one.hamiltonian.1 (Common.finiteHilbertOrthonormalBasis i) =
+      (ε i : ℂ) • Common.finiteHilbertOrthonormalBasis i := by
+    rw [hOne]
+    exact peierlsEnergyCoordinates_apply_basis_of_eigenvalue b K ε hK i
   have h := finiteVolumeConductivity_finiteGrandCanonicalGibbs_eq_finiteTable vol one many
-    (hMany.trans (by rw [hOne]; exact (hD K).symm)) hh ε hdiag β μ
-    (U (J measured)) (U (J source)) (U C) ω η hη
-  have hchannel :
-      (⟨AlgebraicFock.finiteSecondQuantization (U (J measured)),
-        AlgebraicFock.finiteSecondQuantization (U (J source)),
-        AlgebraicFock.finiteSecondQuantization (U C)⟩ : ResponseChannel _) =
-        peierlsResponseChannel b geometry measured source K one.hbar q := by
-    change _ = (⟨AlgebraicFock.finiteHilbertDgamma b (J measured),
-      AlgebraicFock.finiteHilbertDgamma b (J source), AlgebraicFock.finiteHilbertDgamma b C⟩ :
-      ResponseChannel (Common.FiniteHilbertFock (Occupation Mode)))
-    rw [hD (J measured), hD (J source), hD C]
-  rw [hchannel] at h
-  let n := Common.thermalOccupation .fermion (fun i => ε i - μ) β
-  let T := freePeierlsConductivityTable b geometry measured source K ε β μ q one.hbar
-  have ht : oneBodyLehmannTable ε n (U (J measured)) (U (J source)) = T.lehmann :=
-    congrArg₂ (fun a c : Mode → Mode → ℂ => (⟨ε, n, a, c⟩ : FiniteLehmannTable Mode))
-      (funext fun i => funext fun j => hmat (J measured) i j)
-      (funext fun i => funext fun j => hmat (J source) i j)
-  have hc : (∑ i, inner ℂ (B i) (U C (B i)) * (n i : ℂ)) = T.contact :=
-    Finset.sum_congr rfl fun i _ => congrArg (· * (n i : ℂ)) (hmat C i i)
+    hH hh ε hdiag β μ (U (J measured)) (U (J source)) (U C) ω η hη
+  rw [finiteSecondQuantization_peierlsResponseChannel b geometry measured source K one.hbar q] at h
   exact h.trans (congrArg (QuantumTheory.Transport.finiteConductivityTableValue vol one.hbar ω η)
-    (congrArg₂ QuantumTheory.Transport.FiniteConductivityTable.mk ht hc))
+    (freePeierlsConductivityTable_eq_quadraticCoordinates b geometry measured source K ε β μ q one.hbar))
+
+open Filter QuantumTheory.Transport in
+open scoped Topology in
+/-- The actual finite quenched Peierls channels at zero interaction coupling
+match the ordinary total one-particle Bastin trace in the limit of independently
+vanishing positive switching and resolvent widths. The Peierls gap factor and
+the mixed source derivative discharge the equal-energy and static-contact
+conditions; no cancellation across samples, equality at nonzero width, or
+thermodynamic limit is needed. The integration window contains the stated
+isolated spectral neighborhoods, and retains the full Bastin trace. -/
+theorem tendsto_finiteWeightedSum_freePeierlsConductivity_sub_bastin
+    {Ω α : Type*} [Fintype Ω] (L : Filter α) (η Γ : α → ℝ)
+    (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0))) (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
+    (vol : PositiveVolume) (w : Ω → ℝ) (β μ q lower upper radius : ℝ)
+    (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ))
+    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : Ω → (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ε : Ω → Mode → ℝ)
+    (one : Ω → BoundedFreeSystem (EuclideanSpace ℂ Mode))
+    (many : Ω → BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
+    (hK : ∀ s i, K s (b s i) = (ε s i : ℂ) • b s i)
+    (hOne : ∀ s, (one s).hamiltonian.1 =
+      Common.finiteHilbertOperatorAlgEquiv ((b s).repr.conjAlgEquiv ℂ (K s)))
+    (hMany : ∀ s, (many s).hamiltonian.1 = AlgebraicFock.finiteHilbertDgamma (b s) (K s))
+    (hh : ∀ s, (many s).hbar = (one s).hbar)
+    (hr : 0 < radius) (hgap : ∀ s i j, ε s i ≠ ε s j → 2 * radius < |ε s i - ε s j|)
+    (hl : ∀ s i, lower ≤ ε s i - radius) (hu : ∀ s i, ε s i + radius ≤ upper) :
+    let j (s : Ω) (d : E →ₗ[ℝ] ℝ) := Common.finiteHilbertOperatorAlgEquiv
+      ((b s).repr.conjAlgEquiv ℂ (LinearMap.oneParticleDirectionalCurrent
+        geometry ((one s).hbar : ℂ) (q : ℂ) (K s) d))
+    Tendsto (fun x => ∑ s, w s *
+      ((finiteVolumeConductivityFromVectorPotential vol 0 (η x)
+        (ResponseChannel.infiniteTimeAdiabaticResponse
+          (peierlsResponseChannel (b s) geometry measured source (K s) (one s).hbar q)
+          (freePropagatorGroup (many s)) (many s).hbar
+          (finiteGrandCanonicalGibbsDensityOperator (ε s) β μ).toNormalizedFunctional 0 (η x))).re -
+        bastinStredaTraceConductivityPrefactor (one s).hbar / vol.volume *
+          (regularizedTracedBastinEnergyIntegral (one s).hamiltonian.1
+            (j s measured) (j s source) (Γ x) lower upper
+            (fun u => (Common.thermalOccupation .fermion (fun v : ℝ => v - μ) β u : ℂ))).re))
+      L (nhds 0) := by
+  intro j
+  let c (s : Ω) := peierlsEnergyCoordinates (b s)
+    (oneParticleMixedDirectionalContact geometry (one s).hbar q (K s) measured source)
+  have hd (s : Ω) : (many s).hamiltonian.1 =
+      AlgebraicFock.finiteSecondQuantization (one s).hamiltonian.1 :=
+    (hMany s).trans (by rw [hOne]; exact
+      (finiteSecondQuantization_peierlsEnergyCoordinates (b s) (K s)).symm)
+  have he (s : Ω) (i : Mode) :
+      (one s).hamiltonian.1 (Common.finiteHilbertOrthonormalBasis i) =
+        (ε s i : ℂ) • Common.finiteHilbertOrthonormalBasis i := by
+    rw [hOne]
+    exact peierlsEnergyCoordinates_apply_basis_of_eigenvalue (b s) (K s) (ε s) (hK s) i
+  have hblock (s : Ω) (i j₀ : Mode) (hg : ε s i = ε s j₀) :
+      inner ℂ (Common.finiteHilbertOrthonormalBasis i)
+        (j s measured (Common.finiteHilbertOrthonormalBasis j₀)) = 0 := by
+    rw [show j s measured = peierlsEnergyCoordinates (b s)
+      (LinearMap.oneParticleDirectionalCurrent geometry ((one s).hbar : ℂ) (q : ℂ)
+        (K s) measured) from rfl, inner_peierlsEnergyCoordinates,
+      peierlsCurrent_energy_entry (b s) geometry measured (K s) (ε s) (one s).hbar q (hK s), hg]
+    simp
+  have hstatic (s : Ω) :
+      let f := Common.thermalOccupation .fermion (fun i => ε s i - μ) β
+      finiteLehmannTableResponse (one s).hbar 0 0
+          (oneBodyLehmannTable (ε s) f (j s measured) (j s source)) +
+        ∑ i, inner ℂ (Common.finiteHilbertOrthonormalBasis i)
+          (c s (Common.finiteHilbertOrthonormalBasis i)) * (f i : ℂ) = 0 := by
+    have h := freePeierlsConductivityTable_static_add_contact (b s) geometry measured source
+      (K s) (ε s) β μ q (one s).hbar (one s).hbar_pos.ne' (hK s)
+    dsimp only at h ⊢
+    rw [← freePeierlsConductivityTable_eq_quadraticCoordinates (b s) geometry measured source
+      (K s) (ε s) β μ q (one s).hbar] at h
+    exact h
+  have h := tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin L η Γ hη hΓ vol w β μ lower
+    upper radius one many hd hh ε he (fun s => j s measured) (fun s => j s source) c
+    hblock hr hgap hl hu hstatic
+  simpa only [show ∀ s d, j s d = peierlsEnergyCoordinates (b s)
+    (LinearMap.oneParticleDirectionalCurrent geometry ((one s).hbar : ℂ) (q : ℂ) (K s) d) from
+      fun _ _ => rfl, c, finiteSecondQuantization_peierlsResponseChannel] using h
 
 open scoped Topology in
 open Filter in
