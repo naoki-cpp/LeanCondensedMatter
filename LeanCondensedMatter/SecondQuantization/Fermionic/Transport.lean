@@ -1,6 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.TwoModeResponse
-import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticHighFrequency
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticResponse
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.FermiSurface
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville
@@ -8,7 +7,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNo
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.GrandCanonicalResponse
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticBastin
-import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticStatic
+import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticMatsubaraBoundary
 
 set_option linter.style.header false
 
