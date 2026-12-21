@@ -85,7 +85,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.Parabolic2DEG.finiteBroadeningRadialKernel_eq_integral` — Exact reduction of the one-band operator trace to the radial kernel with polar Jacobian, rather than a general claim about isotropy in multiband models.
 - `QuantumTheory.Models.RashbaExchange.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature` — At nonzero spin-orbit splitting, the squared-gap-normalized interband imaginary current block equals signed-charge-squared Rashba–exchange Berry curvature; gauge-independent finite-band physics.
 - `QuantumTheory.Models.RashbaExchange.interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature` — Antisymmetric interband current-block difference reproduces minus charge-squared Rashba–exchange Berry curvature away from the two-band degeneracy; a finite-model Bastin/Berry bridge.
-- `QuantumTheory.Models.OrbitalRelaxation.octahedral_momentumRate` — Exact degree-one collision rate for the six-direction octahedral scattering kernel, I₁ = 2W(-1) + 4W(0); the single transport-sum consumer does not make the rate disposable.
+- `QuantumTheory.Models.OrbitalRelaxation.octahedral_momentumRate` — The degree-one loss rate for the six-direction kernel is I₁ = 2W(−1) + 4W(0): forward scattering drops out, while backward and orthogonal scattering contribute with different weights.
 - `AngularKernel.AngularKernelMoments.lossRates_eq_legendre` — The dipole and quadrupole loss sums hold for any supplied finite moment data, not only for a zonal profile or six axes.
 - `QuantumTheory.Models.OrbitalRelaxation.octahedral_polarization_eq_exp` — Exponential orbital-polarization decay at the six-direction quadrupole rate, conditional on an explicitly supplied quasistationary kinetic closure.
 - `QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_orbitalDoubleCommutator` — Exact continuous spherical average of the finite spin-1 orbital double commutator, with the physical quartic crystal-field coefficient; not an arbitrary Fermi-surface average.
@@ -235,9 +235,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator_eq_closedForm` —
   canonical closed numerator/denominator form of the arbitrary-regulator Massive Dirac Green
   operator.
-- `Combinatorics.VertexDiagram.restrictComponent_reassemble` — round-trip law for component restriction after
-  reassembly for arbitrary dependent leg types; the quartic equivalence is transported from the general
-  component decomposition.
+- `Combinatorics.VertexDiagram.restrictComponent_reassemble` — When an input block is a connected component after reassembly,
+  restriction recovers its labelled diagram. This is the right-inverse step of `componentDecompositionEquiv`
+  for arbitrary label-dependent legs.
 - `SecondQuantization.Common.support_dysonCoeff_basisState_subset_reachableSupport` — finite-order
   support/reachability theorem for Dyson coefficients, independently useful beyond the continuity
   proof that currently retains it.
@@ -453,10 +453,10 @@ using a zero-consumer signal as grounds for changing its retention.
 
 - `List.eraseIdx_ofFn_eq_ofFn_succAbove` — general list/finite-index identity equating erasure from `List.ofFn` with restriction through `Fin.succAbove`. The first-pair recurrence uses this coordinate law after reindexing its sum; the law itself does not require an additive structure.
 - `Finpartition.pow_card_eq_prod_parts` — general cardinality-exponent factorization across finite-partition blocks in a commutative monoid. Keep it independent of the current diagram vertex-product specialization.
-- `Combinatorics.SumEquiv.rightSubtypeEquiv_val` — canonical `[simp]` evaluation of the right image-subtype equivalence, symmetric to the already reviewed left-side rule and independent of the present pairing-split consumer.
+- `Combinatorics.SumEquiv.rightSubtypeEquiv_val` — Canonical `[simp]` rule: coercing the image of a right-summand element back to the ambient type gives `e (Sum.inr b)`.
 - `Equiv.Perm.sign_sigmaCongrRight` — general sign formula for permutations on a finite dependent sum; the arbitrary dependent fibers are a genuine extension of the homogeneous product law, not diagram-specific sign routing.
 - `Combinatorics.PairingOn.exists_normalizedPairEmbedding_eq_of_firstEndpoint` — image characterization of the canonical normalized-pair embedding under partner-preserving order embeddings. Keep the useful existence law at the generic pairing boundary rather than inline its reconstruction into a two-point diagram proof.
-- `Combinatorics.FiniteIndex.blockMap_strictMono` — strict monotonicity of a flat block map induced by a strictly increasing block-index map. Retain the generic order theorem independently of its current slot-order consumer.
+- `Combinatorics.FiniteIndex.blockMap_strictMono` — A strictly increasing reindexing of fixed-width blocks preserves the flattened order when the slot within each block is unchanged.
 - `Combinatorics.FiniteIndex.blockEquiv_symm_lt_symm_iff_snd_lt_of_fst_eq` — canonical same-block order characterization under the flattened block equivalence; exposing the local-index order directly avoids reopening the general lexicographic proof at the sole consumer.
 - `Combinatorics.sign_relative_binarySplittings_eq_inversionCounts` — explicit binary-splitting sign formula specialized from the general family-shuffle sign theorem; retain the mathematical two-sector inversion-count interface without publishing its private Bool-indexed construction.
 - `List.idxOf_flatMap_block_lt_uniform` — generic uniformity of comparisons with an outside element across one block of a duplicate-free flattened list. The inductive ordering argument is reusable outside the present mixed-event proof.
@@ -520,7 +520,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `HilbertBasis.hasSum_weighted_norm_sq_inner` — Weighted Parseval identity for an arbitrary vector family, preserving the total squared-norm sum; shared by weighted coefficient summability and Hilbert–Schmidt estimates.
 - `InternalSpace.inPlaneSpinRotation_conjugate_diagonal` — Diagonal matrix entries are invariant under the concrete spinor conjugation, independently of the off-diagonal phase factors.
 - `AngularKernel.signedAxis_total_moment` — Dimension-independent total angular gain moment for a signed-axis kernel; the octahedral model is only its three-dimensional specialization.
-- `Finset.orderEmbOfFin_comp_image` — Coherence of increasing finite-set enumerations under restriction to a subset of indices, independently of its diagrammatic consumer.
+- `Finset.orderEmbOfFin_comp_image` — Enumerating a subset of indices and then enumerating the ambient finite set agrees pointwise with the increasing enumeration of the image subset.
 - `SecondQuantization.Fermionic.completedFreeModeTruncatedGibbsDensityOperator_apply_basis` — Spectral action of the finite-mode truncated Gibbs density operator in the occupation basis, with the normalized truncated probability as eigenvalue.
 - `Finpartition.weightedPartitionSum_mul_elementWeights` — Covariance of the weighted partition sum under multiplicative element weights, with arbitrary partition weights and no nonvanishing assumption.
 - `Finsupp.tsumTrace_diagonalOperator_comp_eq_zero_of_carriesShift` — Grading selection rule: a nonzero homogeneous shift has zero diagonal trace after any diagonal weighting.
@@ -1110,7 +1110,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.hasSum_grandCanonicalGibbsDensityOperator_totalNumber_diagonal` — The diagonal matrix elements of the Gibbs density composed with the unbounded total-number operator converge to the real spectral number expectation under free Gibbs summability.
 - `SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationDgamma_eq_sum` — Expands the freely evolved additive second quantization of a finite matrix into ordered creation-annihilation products without assuming a Hermitian kernel.
 - `SecondQuantization.Fermionic.integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode` — The free bilinear Matsubara bubble at periodic frequency splits into the regular complex-energy response and a zero-frequency equal-energy covariance, retaining off-diagonal degenerate transitions.
-- `SecondQuantization.Fermionic.partitionFunctionNormalizedSourceDysonSeries_eq_vacuumFreeSourceDysonSeries` — Dividing the finite quartic Dyson series by its normalized partition series removes pure-vacuum components for an arbitrary even external family at β ≥ 0; external components need not be mutually connected.
+- `SecondQuantization.Fermionic.partitionFunctionNormalizedSourceDysonSeries_eq_vacuumFreeSourceDysonSeries` — For finitely many modes and any fixed number-conserving vertex arity (r creation and r annihilation legs), partition-function normalization of the formal Dyson series cancels the pure-vacuum components at β ≥ 0. Components meeting the even external family need not be connected to one another.
 - `SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation` — Finite-mode Gibbs expectation functionals converge in dual norm on a fixed completed Fock space under Boltzmann summability, uniformly on the operator unit ball rather than merely pointwise.
 - `SecondQuantization.Fermionic.symmetricTimeOrderedProduct_occupationDgamma_eq_four_fields` — Even bilinear vertices exchange with positive parity at distinct times and obey the symmetric tie convention at equal time, while preserving the order inside each vertex.
 - `SecondQuantization.Bosonic.carriesParticleNumberCharge_annihilate` — Bosonic annihilation has total particle-number charge −1 on nonzero matrix elements, excluding the misleading truncation of the vacuum sector.
