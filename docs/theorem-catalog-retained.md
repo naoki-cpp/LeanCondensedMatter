@@ -884,7 +884,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet` — Pairwise counts depend only on occupied ambient sets, even across families with different local slot types.
 - `Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_zero_of_size_zero` — An empty block contributes zero in either orientation, independently of the chosen support.
 - `Combinatorics.FamilySlotShuffleTo.castTotalEquiv_orderedBlockInversionCount` — Transports the ordered inversion count across equal ambient sizes without changing the block order.
-- `Combinatorics.FamilySlotShuffleTo.eq_of_same_owner` — Shows that blockwise monotonicity recovers the entire shuffle from slot ownership alone.
+- `Combinatorics.FamilySlotShuffleTo.localEmbedding_eq_of_owner` — Identifies the increasing local embedding of a prescribed-size owner fiber, including across equal local index sizes.
 - `Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum` — Characterizes exactly when named block sizes admit a shuffle of a prescribed total, including zero-size blocks.
 - `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet` — Reindexing blocks by occupied positions and preserving order identifies the total inversion count without dependent casts.
 - `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_sum_offDiag` — Reduces the ordered sum to a supplied support while permitting zero-sized blocks inside it.

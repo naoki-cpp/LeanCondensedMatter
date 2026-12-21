@@ -251,28 +251,20 @@ noncomputable def familyOrderDecompositionEquiv {total : ℕ}
 
 end FiniteFibers
 
-/-- An order-preserving family shuffle is uniquely determined by the
-ambient owner of each slot. Indeed, each block is necessarily enumerated
-in increasing ambient-slot order. Empty blocks cause no exception. -/
-theorem FamilySlotShuffleTo.eq_of_same_owner
-    {ι : Type*} {size : ι → ℕ} {total : ℕ}
-    (σ τ : FamilySlotShuffleTo size total)
-    (howner : ∀ v : Fin total,
-      (σ.slotEquiv.symm v).1 = (τ.slotEquiv.symm v).1) :
-    σ = τ := by
-  classical
-  apply FamilySlotShuffleTo.ext
-  apply Equiv.ext
-  rintro ⟨i, j⟩
-  have hsubset (k : Fin (size i)) :
-      ∃ q : Fin (size i), σ.slotEquiv ⟨i, q⟩ = τ.slotEquiv ⟨i, k⟩ := by
-    have hi : (σ.slotEquiv.symm (τ.slotEquiv ⟨i, k⟩)).1 = i := by
-      simpa using howner (τ.slotEquiv ⟨i, k⟩)
-    let v : {v : Fin total // (σ.slotEquiv.symm v).1 = i} :=
-      ⟨τ.slotEquiv ⟨i, k⟩, hi⟩
-    obtain ⟨q, hq⟩ := (σ.ownerFiberEquiv i).symm.surjective v
-    exact ⟨q, congrArg Subtype.val hq⟩
-  exact congrFun ((σ.strictMono i).eq_of_fin_range_subset (τ.strictMono i) hsubset) j
+/-- An increasing enumeration of the prescribed size is the canonical local
+shuffle embedding as soon as every enumerated slot belongs to that owner. -/
+theorem FamilySlotShuffleTo.localEmbedding_eq_of_owner
+    {ι : Type*} {size : ι → ℕ} {total n : ℕ}
+    (σ : FamilySlotShuffleTo size total) (i : ι) (hsize : size i = n)
+    (f : Fin n → Fin total) (hf : StrictMono f)
+    (howner : ∀ j, (σ.slotEquiv.symm (f j)).1 = i) :
+    (fun j => σ.slotEquiv ⟨i, (finCongr hsize).symm j⟩) = f := by
+  subst n
+  change (fun j => σ.slotEquiv ⟨i, j⟩) = f
+  apply StrictMono.eq_of_fin_range_subset (σ.strictMono i) hf
+  intro j
+  let v : {v : Fin total // (σ.slotEquiv.symm v).1 = i} := ⟨f j, howner j⟩
+  exact ⟨σ.ownerFiberEquiv i v, congrArg Subtype.val ((σ.ownerFiberEquiv i).symm_apply_apply v)⟩
 
 open Classical in
 /-- Every shuffle has exactly the prescribed number of ambient slots
@@ -309,7 +301,17 @@ noncomputable def familyShuffleOwnerEquiv
   toFun σ :=
     ⟨fun v => (σ.slotEquiv.symm v).1, fun i => σ.card_ownerFiber i⟩
   invFun o := assignmentShuffleOfSize o.1 o.2
-  left_inv _ := FamilySlotShuffleTo.eq_of_same_owner _ _ (fun _ => rfl)
+  left_inv σ := by
+    let τ := assignmentShuffleOfSize (fun v => (σ.slotEquiv.symm v).1)
+      (fun i => σ.card_ownerFiber i)
+    change τ = σ
+    apply FamilySlotShuffleTo.ext
+    apply Equiv.ext
+    rintro ⟨i, j⟩
+    exact congrFun (τ.localEmbedding_eq_of_owner i rfl _ (σ.strictMono i)
+      (fun k => by
+        change (σ.slotEquiv.symm (σ.slotEquiv ⟨i, k⟩)).1 = i
+        rw [Equiv.symm_apply_apply])) j
   right_inv _ := Subtype.ext rfl
 
 open Classical in
