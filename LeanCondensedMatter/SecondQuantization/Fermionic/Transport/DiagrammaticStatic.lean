@@ -114,7 +114,7 @@ private theorem peierlsResponseChannel_source_eq_commutator
   let L := K - (μ : ℂ) • LinearMap.id
   let c := PeierlsPhase.peierlsCoupling (hbar : ℂ) (q : ℂ)
   have hL : L * X - X * L = K * X - X * K := by
-    simp only [L, ← LinearMap.one_eq_id, sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm,
+    simp only [L, ← Module.End.one_eq_id, sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm,
       one_mul, mul_one]
     abel
   have hd : d (L * X - X * L) = d L * d X - d X * d L :=
@@ -131,7 +131,8 @@ private theorem peierlsResponseChannel_source_eq_commutator
 
 /-- A source-independent interaction that commutes with the lifted source
 position leaves the bare Peierls source equal to the full-Hamiltonian
-position commutator. Its entries on any equal-energy block are zero, including
+position commutator (compare [Giuliani–Mastropietro–Porta, Eq. (2.15)](https://arxiv.org/pdf/1511.04047#page=6)).
+Its entries on any equal-energy block are zero, including
 its diagonal mean, so the Matsubara covariance of
 [Watzenböck et al., Eqs. (30)–(31)](https://arxiv.org/pdf/2112.02903#page=9)
 vanishes. The separately normalized mixed contact remains in the finite
