@@ -374,19 +374,6 @@ theorem peierlsCurrent_energy_entry
   ring
 
 omit [LinearOrder Mode] in
-private theorem sum_transition_sub_contact (n : Mode → ℝ) (c : ℂ) (X B : Matrix Mode Mode ℂ) :
-    (∑ p : Mode × Mode, ((n p.2 : ℂ) - n p.1) * c * X p.1 p.2 * B p.2 p.1) +
-      ∑ i, c * ((X * B) i i - (B * X) i i) * n i = 0 := by
-  simp only [Fintype.sum_prod_type, Matrix.mul_apply, sub_mul, mul_sub, Finset.sum_sub_distrib,
-    Finset.mul_sum, Finset.sum_mul]
-  rw [Finset.sum_comm (f := fun i j => (n j : ℂ) * c * X i j * B j i)]
-  simp_rw [show ∀ i j, (n i : ℂ) * c * X j i * B i j =
-      c * (B i j * X j i) * n i by intros; ring,
-    show ∀ i j, (n i : ℂ) * c * X i j * B j i =
-      c * (X i j * B j i) * n i by intros; ring]
-  abel
-
-omit [LinearOrder Mode] in
 /-- For a finite hopping eigenbasis and an exact-difference uniform Peierls source, the
 one-body Fermi table cancels its actual mixed contact, also for distinct directions.
 This is the bounded-displacement static sum rule (compare the different momentum limit in
@@ -407,17 +394,13 @@ theorem freePeierlsConductivityTable_static_add_contact
   let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
   let B := J K source
   let n := Common.thermalOccupation .fermion (fun j => ε j - μ) β
-  have hc (U : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
-      M (J U measured) = c • (M U * M X - M X * M U) := by
-    change M (c • (U * X - X * U)) = _
-    rw [map_smul, map_sub, map_mul, map_mul]
   have hA := peierlsCurrent_energy_entry b geometry measured K ε hbar q hK
   have hC (i : Mode) : b.repr
       (oneParticleMixedDirectionalContact geometry hbar q K measured source (b i)) i =
       c * ((M X * M B) i i - (M B * M X) i i) := by
     rw [← LinearMap.toMatrixAlgEquiv_apply b (oneParticleMixedDirectionalContact geometry hbar q K measured source) i i]
-    change M (J (-B) measured) i i = _
-    rw [hc, map_neg, neg_mul, mul_neg, sub_neg_eq_add]
+    change M (c • ((-B) * X - X * (-B))) i i = _
+    rw [map_smul, map_sub, map_mul, map_mul, map_neg, neg_mul, mul_neg, sub_neg_eq_add]
     simp [add_comm, sub_eq_add_neg]
   have hpair (i j : Mode) :
       T.lehmann.transitionNumerator i j / ((ε i : ℂ) - ε j) =
@@ -439,7 +422,10 @@ theorem freePeierlsConductivityTable_static_add_contact
       ((ε p.1 - ε p.2 : ℝ) : ℂ)) + ∑ i, b.repr
         (oneParticleMixedDirectionalContact geometry hbar q K measured source (b i)) i * (n i : ℂ) = 0
   simp only [Complex.ofReal_sub, hpair, hC]
-  exact sum_transition_sub_contact n c (M X) (M B)
+  have htrace := Matrix.sum_weight_sub_mul_eq_sum_diagonal_reverseCommutator (fun i => (n i : ℂ) * c) (M X) (M B)
+  simp only [← sub_mul] at htrace
+  rw [htrace, ← Finset.sum_add_distrib]
+  exact Finset.sum_eq_zero fun _ _ => by ring
 
 private def peierlsEnergyCoordinates (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (X : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) : EuclideanSpace ℂ Mode →L[ℂ] EuclideanSpace ℂ Mode :=
