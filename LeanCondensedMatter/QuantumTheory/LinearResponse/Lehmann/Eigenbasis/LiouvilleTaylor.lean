@@ -50,7 +50,7 @@ theorem hasFPowerSeriesAt_liouvilleInverse_affine
   let R := Ring.inverse S
   let M := ContinuousLinearMap.mul ℂ (Op →L[ℂ] Op) R
   have hgeo := (M.comp_hasFPowerSeriesOnBall
-    (hasFPowerSeriesOnBall_inverse_one_sub_smul ℂ (D * R))).hasFPowerSeriesAt
+    (spectrum.hasFPowerSeriesOnBall_inverse_one_sub_smul ℂ (D * R))).hasFPowerSeriesAt
   refine ⟨_, hgeo.congr (.of_forall fun t => ?_), fun n => ?_⟩
   · have hshift : liouvilleShift (K + t • V) z = S - t • D := by
       apply ContinuousLinearMap.ext
