@@ -153,8 +153,8 @@ theorem analyticAt_finiteComplexGibbsFunctional
   have hW : AnalyticAt ℂ (fun w => NormedSpace.exp ((-β) • K w)) lam := by
     have hc : AnalyticAt ℂ (fun _ : ℂ => ((-β : ℝ) : ℂ)) lam := analyticAt_const
     have hA : AnalyticAt ℂ (fun w => ((-β : ℝ) : ℂ) • K w) lam := hc.fun_smul hK
-    simp only [← RCLike.real_smul_eq_coe_smul (K := ℂ)] at hA
-    exact (NormedSpace.exp_analytic _).comp hA
+    simpa only [RCLike.real_smul_eq_coe_smul (K := ℂ), RCLike.ofReal_eq_complex_ofReal,
+      Function.comp_def] using (NormedSpace.exp_analytic _).comp hA
   exact (((tr.analyticAt _).comp hW).inv hZ).fun_smul ((F.analyticAt _).comp hW)
 
 private def complexTimeOrbit (K A : ℱ →L[ℂ] ℱ) (z : ℂ) : ℱ →L[ℂ] ℱ :=
