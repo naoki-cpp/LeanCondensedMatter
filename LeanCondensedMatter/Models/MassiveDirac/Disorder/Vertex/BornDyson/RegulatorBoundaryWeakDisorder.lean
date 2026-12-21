@@ -316,10 +316,10 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
     fin_cases output
     · simpa [n0,
         finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-        inPlaneIsotropicMatrix, InternalSpace.pauliSandwichInPlaneCoefficients, pow_two] using hX
+        Matrix.planarRotationBlock, InternalSpace.pauliSandwichInPlaneCoefficients, pow_two] using hX
     · simpa [n0,
         finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-        inPlaneIsotropicMatrix, InternalSpace.pauliSandwichInPlaneCoefficients, pow_two] using hY
+        Matrix.planarRotationBlock, InternalSpace.pauliSandwichInPlaneCoefficients, pow_two] using hY
   have hclosed := hnum'.mul hkernel.ofReal
   have htarget :
       n0 * ((((2 * Real.pi * (probeEnergy ^ 2 + m ^ 2))⁻¹ * Real.pi : ℝ) : ℂ)) =
@@ -461,7 +461,7 @@ theorem tendsto_finiteCutoffBornDysonWeightedShellMass_ordered
   have hn : Tendsto (fun q : ℝ × ℝ => N q.2 q.1) (l.curry l) (nhds ((E ^ 2 - m ^ 2 : ℝ) : ℂ)) := by
     have h := ((hd .retarded).1.mul (hd .advanced).1).sub ((hd .retarded).2.mul (hd .advanced).2)
     simpa only [N, finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
-      inPlaneIsotropicMatrix_apply_x_x, InternalSpace.pauliSandwichInPlaneCoefficients,
+      Matrix.planarRotationBlock_apply_zero_zero, InternalSpace.pauliSandwichInPlaneCoefficients,
       Matrix.cons_val_zero, Complex.ofReal_sub, Complex.ofReal_pow, pow_two, Complex.ofReal_mul] using h
   have hg : ((E ^ 2 - m ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hgap.ne'
   have hη : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.2 :=

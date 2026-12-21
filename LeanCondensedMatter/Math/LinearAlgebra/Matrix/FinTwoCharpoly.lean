@@ -6,6 +6,8 @@ Authors: Naoki Yano
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.Basic.Real.Basic
 import Mathlib.LinearAlgebra.Matrix.Adjugate
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
 /-!
@@ -20,6 +22,47 @@ namespace Matrix
 variable {R : Type*} [CommRing R] [Nontrivial R]
 
 open Polynomial
+
+/-- The planar rotation-compatible block with diagonal coefficient `c 0` and
+oriented off-diagonal coefficient `c 1`. The coefficients need not form a unit vector. -/
+def planarRotationBlock {S : Type*} [Neg S] (c : Fin 2 → S) : Matrix (Fin 2) (Fin 2) S :=
+  !![c 0, -(c 1); c 1, c 0]
+
+@[simp] theorem planarRotationBlock_apply_zero_zero {S : Type*} [Neg S] (c : Fin 2 → S) :
+    planarRotationBlock c 0 0 = c 0 := rfl
+
+@[simp] theorem planarRotationBlock_apply_zero_one {S : Type*} [Neg S] (c : Fin 2 → S) :
+    planarRotationBlock c 0 1 = -(c 1) := rfl
+
+@[simp] theorem planarRotationBlock_apply_one_zero {S : Type*} [Neg S] (c : Fin 2 → S) :
+    planarRotationBlock c 1 0 = c 1 := rfl
+
+@[simp] theorem planarRotationBlock_apply_one_one {S : Type*} [Neg S] (c : Fin 2 → S) :
+    planarRotationBlock c 1 1 = c 0 := rfl
+
+omit [Nontrivial R] in
+/-- Determinant of a planar rotation-compatible block; over a complex field
+the two squares are algebraic squares, not absolute squares. -/
+theorem det_planarRotationBlock (c : Fin 2 → R) :
+    (planarRotationBlock c).det = (c 0)^2 + (c 1)^2 := by
+  simp [det_fin_two, pow_two]
+
+omit [Nontrivial R] in
+/-- Subtracting a planar block from the identity preserves its form. -/
+theorem one_sub_planarRotationBlock (c : Fin 2 → R) :
+    1 - planarRotationBlock c = planarRotationBlock ![1 - c 0, -(c 1)] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [planarRotationBlock]
+
+/-- The first inverse column of a planar block, using the totalized inverse.
+The actual inverse property is supplied separately by nonzero determinant. -/
+theorem inv_planarRotationBlock_mulVec_first {K : Type*} [Field K] (c : Fin 2 → K) :
+    (planarRotationBlock c)⁻¹ *ᵥ ![1, 0] =
+      ![c 0 / (planarRotationBlock c).det, -(c 1) / (planarRotationBlock c).det] := by
+  rw [inv_def, Ring.inverse_eq_inv, adjugate_fin_two]
+  ext i
+  fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_two, div_eq_mul_inv, mul_comm]
+
 
 /-- A determinant-one `2 × 2` matrix of trace zero has fourth power one. -/
 theorem pow_four_eq_one_of_trace_zero_det_one (M : Matrix (Fin 2) (Fin 2) R)

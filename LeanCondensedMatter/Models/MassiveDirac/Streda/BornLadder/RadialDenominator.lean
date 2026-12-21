@@ -58,7 +58,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
   unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient
   dsimp only
   simp only [inPlaneLadderAction_apply_x, Matrix.transpose_apply,
-    inPlaneIsotropicMatrix_apply_x_x, inPlaneIsotropicMatrix_apply_y_x,
+    Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_one_zero,
     inPlaneLadderBareXSource, inPlaneCoefficientVector,
     Matrix.cons_val_zero, Matrix.cons_val_one]
   unfold pauliRungAngularCoefficient InternalSpace.pauliSandwichInPlaneCoefficients
@@ -112,8 +112,8 @@ theorem finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIn
       simp only [finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
         finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
         inPlaneLadderAction_apply_x, Matrix.transpose_apply,
-        inPlaneIsotropicMatrix_apply_x_x, inPlaneIsotropicMatrix_apply_x_y,
-        inPlaneIsotropicMatrix_apply_y_x, inPlaneIsotropicMatrix_apply_y_y,
+        Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_zero_one,
+        Matrix.planarRotationBlock_apply_one_zero, Matrix.planarRotationBlock_apply_one_one,
         inPlaneLadderBareXSource, inPlaneCoefficientVector,
         Matrix.cons_val_zero, Matrix.cons_val_one,
         mul_zero, pauliRungAngularCoefficient, InternalSpace.pauliSandwichInPlaneCoefficients, sub_self]

@@ -93,14 +93,14 @@ private theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMome
     rw [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient,
       finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm]
     simp only [inPlaneLadderAction_apply_x, finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
-      Matrix.transpose_apply, inPlaneIsotropicMatrix_apply_x_x, inPlaneIsotropicMatrix_apply_y_x]
+      Matrix.transpose_apply, Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_one_zero]
     dsimp [q, solved, radialRung, same]
     rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
       finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm]
     simp only [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
-      inPlaneIsotropicMatrix_apply_x_x, inPlaneIsotropicMatrix_apply_y_x,
+      Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_one_zero,
       InternalSpace.pauliSandwichInPlaneCoefficients]
     rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul, mul_inv_rev]
     dsimp only [pref] at hpref ⊢

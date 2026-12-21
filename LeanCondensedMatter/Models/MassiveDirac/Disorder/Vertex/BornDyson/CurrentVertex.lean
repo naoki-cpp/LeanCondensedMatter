@@ -60,7 +60,7 @@ def finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector
 def finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient
     (i j : Fin 2)
     (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
-  inPlaneIsotropicMatrix
+  Matrix.planarRotationBlock
     (finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector
       v m p probeEnergy broadening disorderStrength hbar pMax) i j
 
@@ -100,7 +100,7 @@ denominator is attached. -/
 def finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator
     (i j : Fin 2)
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
-  inPlaneIsotropicMatrix (pauliSandwichInPlaneCoefficients
+  Matrix.planarRotationBlock (pauliSandwichInPlaneCoefficients
     (finiteCutoffContinuumBornEffectiveEnergy
       .retarded v m probeEnergy broadening disorderStrength hbar pMax)
     (finiteCutoffContinuumBornEffectiveEnergy
@@ -143,7 +143,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_deno
   fin_cases i <;> fin_cases j <;>
     simp [finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
-      inPlaneIsotropicMatrix,
+      Matrix.planarRotationBlock,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
       pauliRungAngularCoefficient, pauliSandwichInPlaneCoefficients,
       finiteCutoffContinuumBornDysonScalarCoefficient,

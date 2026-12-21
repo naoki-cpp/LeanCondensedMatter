@@ -102,7 +102,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
     have hcont : ContinuousAt x 0 := by
       dsimp [x]
       unfold finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
-      simp only [inPlaneIsotropicMatrix_apply_x_x, InternalSpace.pauliSandwichInPlaneCoefficients]
+      simp only [Matrix.planarRotationBlock_apply_zero_zero, InternalSpace.pauliSandwichInPlaneCoefficients]
       unfold finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
         finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
       fun_prop
@@ -110,7 +110,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
     simp [x, finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
       finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary,
       finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary,
-      inPlaneIsotropicMatrix, InternalSpace.pauliSandwichInPlaneCoefficients]
+      Matrix.planarRotationBlock, InternalSpace.pauliSandwichInPlaneCoefficients]
     ring
   have hx0 : (((probeEnergy ^ 2 - m ^ 2 : ℝ) : ℂ)) ≠ 0 := by
     exact_mod_cast ne_of_gt hgap

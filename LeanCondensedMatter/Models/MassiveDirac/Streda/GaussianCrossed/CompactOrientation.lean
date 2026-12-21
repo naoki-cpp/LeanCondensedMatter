@@ -182,8 +182,8 @@ theorem tendsto_integral_weightedCrossedOrientationError (d : GaussianCrossedDia
   exact tendsto_integral_polar_of_tendstoUniformly_zero hR hu
 
 private def inPlaneLadderPauliSource (S : InPlaneCoefficientVector) (i : Fin 2) : Matrix2 :=
-  ((inPlaneIsotropicMatrix S).transpose i 0) • InternalSpace.inPlanePauli 0 +
-    ((inPlaneIsotropicMatrix S).transpose i 1) • InternalSpace.inPlanePauli 1
+  ((Matrix.planarRotationBlock S).transpose i 0) • InternalSpace.inPlanePauli 0 +
+    ((Matrix.planarRotationBlock S).transpose i 1) • InternalSpace.inPlanePauli 1
 
 /-- Fourier sandwich of the full two-component source-indexed RA ladder vertex.
 The chosen spectral side orders the two sandwich propagators; it does not change
