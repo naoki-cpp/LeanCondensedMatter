@@ -74,7 +74,7 @@ theorem isUnit_liouvilleShift [FiniteDimensional ℂ H] (system : BoundedFreeSys
   have hinj : Function.Injective (liouvilleShift system.hamiltonian.1 z) := by
     intro X Y hXY
     exact sub_eq_zero.mp (hker (X - Y) (by rw [map_sub, hXY, sub_self]))
-  exact ⟨hinj, (FiniteDimensional.injective_iff_surjective
+  exact ⟨hinj, (LinearMap.injective_iff_surjective
     (f := (liouvilleShift system.hamiltonian.1 z).toLinearMap)).mp hinj⟩
 
 private theorem liouvilleInverse_matrixEntry [FiniteDimensional ℂ H]
@@ -132,7 +132,7 @@ theorem ResponseChannel.liouvilleResponse_eq_finiteComplexEnergyResponse
 /-- The causal channel at strictly positive switching is the same resolvent evaluation.
 This does not include a static Ward subtraction or a zero-rate limit. -/
 theorem ResponseChannel.infiniteTimeAdiabaticResponse_eq_liouvilleResponse
-    [FiniteDimensional ℂ H] [Fintype ι] (channel : ResponseChannel H)
+    [FiniteDimensional ℂ H] [Finite ι] (channel : ResponseChannel H)
     (system : BoundedFreeSystem H) (data : EnergyEigenbasisLehmannData system ι)
     (ω η : ℝ) (hη : 0 < η) :
     channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
@@ -140,6 +140,7 @@ theorem ResponseChannel.infiniteTimeAdiabaticResponse_eq_liouvilleResponse
       channel.liouvilleResponse system.hamiltonian.1
         (eigenbasisNormalizedFunctional system data).toContinuousLinearMap
         ((system.hbar : ℂ) * (ω : ℂ) + Complex.I * ((system.hbar : ℂ) * (η : ℂ))) := by
+  letI := Fintype.ofFinite ι
   rw [channel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse system data ω η hη,
     channel.liouvilleResponse_eq_finiteComplexEnergyResponse system data]
   simpa [Complex.add_im, Complex.mul_im] using (mul_pos system.hbar_pos hη).ne'
@@ -149,19 +150,19 @@ Only the gap shift at the expansion center needs to be a unit; no analytic choic
 eigenbasis is required. The complex continuation of the expectation is supplied as a
 continuous linear functional, and need not itself be a positive state off the real axis. -/
 theorem ResponseChannel.analyticAt_liouvilleResponse (channel : ResponseChannel H)
-    {K : ℂ → Op} {state : ℂ → (Op →L[ℂ] ℂ)} {λ : ℂ}
-    (hK : AnalyticAt ℂ K λ) (hstate : AnalyticAt ℂ state λ)
-    (z : ℂ) (hz : IsUnit (liouvilleShift (K λ) z)) :
-    AnalyticAt ℂ (fun t => channel.liouvilleResponse (K t) (state t) z) λ := by
+    {K : ℂ → Op} {state : ℂ → (Op →L[ℂ] ℂ)} {center : ℂ}
+    (hK : AnalyticAt ℂ K center) (hstate : AnalyticAt ℂ state center)
+    (z : ℂ) (hz : IsUnit (liouvilleShift (K center) z)) :
+    AnalyticAt ℂ (fun t => channel.liouvilleResponse (K t) (state t) z) center := by
   let S := fun t => liouvilleShift (K t) z
-  have hS : AnalyticAt ℂ S λ := by
+  have hS : AnalyticAt ℂ S center := by
     unfold S liouvilleShift
     fun_prop
-  have hI : AnalyticAt ℂ Ring.inverse (S λ) := analyticAt_inverse hz.unit
-  have hInv : AnalyticAt ℂ (fun t => Ring.inverse (S t)) λ := hI.comp hS
+  have hI : AnalyticAt ℂ Ring.inverse (S center) := analyticAt_inverse hz.unit
+  have hInv : AnalyticAt ℂ (fun t => Ring.inverse (S t)) center := hI.comp hS
   change AnalyticAt ℂ (fun t =>
     state t (Ring.inverse (S t) channel.source * channel.measured -
-      channel.measured * Ring.inverse (S t) channel.source) + state t channel.observableVariation) λ
+      channel.measured * Ring.inverse (S t) channel.source) + state t channel.observableVariation) center
   fun_prop
 
 end
