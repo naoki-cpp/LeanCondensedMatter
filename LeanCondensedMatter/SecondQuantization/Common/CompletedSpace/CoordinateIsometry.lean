@@ -26,6 +26,15 @@ noncomputable section
 
 variable {Config Config' : Type*}
 
+/-- A family vanishing off an injected range is in ℓᵖ exactly when its reindexed
+coordinates are, for any finite positive exponent. -/
+theorem memℓp_iff_comp_of_vanishes_off_range {E : Type*} [NormedAddCommGroup E]
+    {p : ℝ≥0∞} (hp : 0 < p.toReal) {f : Config → Config'} (hf : Function.Injective f)
+    {x : Config' → E} (hx : ∀ c ∉ Set.range f, x c = 0) :
+    Memℓp x p ↔ Memℓp (x ∘ f) p := by
+  rw [memℓp_gen_iff hp, memℓp_gen_iff hp]
+  exact (hf.summable_iff (fun c hc => by rw [hx c hc, norm_zero, Real.zero_rpow hp.ne'])).symm
+
 private theorem hasSum_norm_extend (f : Config → Config') (hf : Function.Injective f)
     (ψ : CompletedFock Config) :
     HasSum (fun d => ‖Function.extend f ψ 0 d‖ ^ (2 : ℝ≥0∞).toReal)

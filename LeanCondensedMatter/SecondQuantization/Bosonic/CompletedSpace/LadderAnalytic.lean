@@ -79,24 +79,16 @@ private theorem completedCreate_adjoint_domain_le_annihilateDomain (i : Mode) :
   intro y hy
   rw [Common.mem_completedDiagonalDomain_iff]
   let yAdj : (completedCreate i).adjoint.domain := ⟨y, hy⟩
-  have hmem :=
-    lp.memℓp
-      (Common.completedCoordinateEmbedding
-        (createOccupation i) (createOccupation_injective i)
-        ((completedCreate i).adjoint yAdj))
-  convert hmem using 1
-  funext n
-  rw [Common.completedCoordinateEmbedding_apply]
-  by_cases hni : n i = 0
-  · rw [hni]
-    simp only [Nat.cast_zero, Real.sqrt_zero, Complex.ofReal_zero, zero_mul]
-    rw [Function.extend_apply']
-    · rfl
-    · exact not_mem_range_createOccupation_of_zero hni
-  · obtain ⟨m, rfl⟩ : n ∈ Set.range (createOccupation i) :=
-      ⟨_, createOccupation_removeOccupation_of_pos hni⟩
-    rw [(createOccupation_injective i).extend_apply,
-      completedCreate_adjoint_apply, createOccupation_apply_same, Nat.cast_add_one]
+  refine (Common.memℓp_iff_comp_of_vanishes_off_range (by norm_num)
+    (createOccupation_injective i) (fun n hn => ?_)).2 ?_
+  · have hn0 : n i = 0 := by
+      by_contra h
+      exact hn ⟨_, createOccupation_removeOccupation_of_pos h⟩
+    simp [hn0]
+  · convert lp.memℓp ((completedCreate i).adjoint yAdj) using 1
+    funext n
+    rw [Function.comp_apply, completedCreate_adjoint_apply, createOccupation_apply_same,
+      Nat.cast_add_one]
 
 /-- The adjoint of completed creation is exactly completed annihilation. -/
 theorem completedCreate_adjoint_eq_completedAnnihilate (i : Mode) :

@@ -85,24 +85,17 @@ theorem completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOper
   have hshift :=
     Common.mem_completedDiagonalDomain_add_const
       (fun n : Occupation Mode => (n i : ℂ)) 1 ψ.2
-  have hmem :=
-    lp.memℓp
-      (Common.completedCoordinateEmbedding
-        (createOccupation i) (createOccupation_injective i)
-        (Common.completedDiagonalOperator
-          (fun n : Occupation Mode => (n i : ℂ) + 1)
-          ⟨(ψ : CompletedFockSpace Mode), hshift⟩))
-  convert hmem using 1
-  funext n
-  rw [Common.completedCoordinateEmbedding_apply]
-  by_cases hni : n i = 0
-  · rw [hni, Function.extend_apply' _ _ _ (not_mem_range_createOccupation_of_zero hni)]
-    simp
-  · obtain ⟨m, rfl⟩ : n ∈ Set.range (createOccupation i) :=
-      ⟨_, createOccupation_removeOccupation_of_pos hni⟩
-    rw [(createOccupation_injective i).extend_apply, Common.completedDiagonalOperator_apply,
-      createOccupation_apply_same, Nat.cast_add_one]
-    exact weighted_create_on_image i _ m
+  refine (Common.memℓp_iff_comp_of_vanishes_off_range (by norm_num)
+    (createOccupation_injective i) (fun n hn => ?_)).2 ?_
+  · have hn0 : n i = 0 := by
+      by_contra h
+      exact hn ⟨_, createOccupation_removeOccupation_of_pos h⟩
+    simp [hn0]
+  · convert lp.memℓp (Common.completedDiagonalOperator _ ⟨(ψ : CompletedFockSpace Mode), hshift⟩)
+      using 1
+    funext n
+    rw [Function.comp_apply, createOccupation_apply_same, Nat.cast_add_one]
+    exact weighted_create_on_image i _ n
 
 private theorem create_annihilate_apply (i : Mode) (ψ : CompletedFockSpace Mode)
     (hψ : ψ ∈ completedAnnihilateDomain i)
