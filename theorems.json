@@ -28081,7 +28081,6 @@
       "ContinuousLinearMap.IsHilbertSchmidt.normSq_comp_left_le",
       "ContinuousLinearMap.IsHilbertSchmidt.normSq_pos",
       "ContinuousLinearMap.IsTraceClass.hasSum_abs_diagonalExpectationValue",
-      "ContinuousLinearMap.IsTraceClass.hasSum_trace",
       "ContinuousLinearMap.summable_norm_inner_left_and_tsum_le_of_factorization",
       "LinearPMap.isTraceClass_heatOperator_of_isHilbertSchmidt_lowerResolvent",
       "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.innerHS_eq_adjoint"
@@ -28097,12 +28096,11 @@
       "ContinuousLinearMap.IsHilbertSchmidt.normSq_comp_left_le",
       "ContinuousLinearMap.IsHilbertSchmidt.normSq_pos",
       "ContinuousLinearMap.IsTraceClass.hasSum_abs_diagonalExpectationValue",
-      "ContinuousLinearMap.IsTraceClass.hasSum_trace",
       "ContinuousLinearMap.summable_norm_inner_left_and_tsum_le_of_factorization",
       "LinearPMap.isTraceClass_heatOperator_of_isHilbertSchmidt_lowerResolvent",
       "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.innerHS_eq_adjoint"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29367,7 +29365,8 @@
       "ContinuousLinearMap.IsTraceClass.hasSum_norm_inner_left_of_polar",
       "ContinuousLinearMap.IsTraceClass.traceNorm_smul",
       "ContinuousLinearMap.IsTraceClass.traceNorm_zero",
-      "ContinuousLinearMap.isTraceClass_iff_hasSummableRealEigenvalues"
+      "ContinuousLinearMap.isTraceClass_iff_hasSummableRealEigenvalues",
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.add_and_traceNorm_le"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsHilbertSchmidt.hasSum_norm_sq_apply",
@@ -29382,9 +29381,10 @@
       "ContinuousLinearMap.IsTraceClass.hasSum_norm_inner_left_of_polar",
       "ContinuousLinearMap.IsTraceClass.traceNorm_smul",
       "ContinuousLinearMap.IsTraceClass.traceNorm_zero",
-      "ContinuousLinearMap.isTraceClass_iff_hasSummableRealEigenvalues"
+      "ContinuousLinearMap.isTraceClass_iff_hasSummableRealEigenvalues",
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.add_and_traceNorm_le"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29894,9 +29894,12 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -29934,7 +29937,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ContinuousLinearMap.IsTraceClass.traceNorm_add_le",
       "ContinuousLinearMap.IsTraceClass.traceNorm_le_sqrt_normSq_mul_of_factorization"
     ],
     "dependencies": [
@@ -29944,10 +29946,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ContinuousLinearMap.IsTraceClass.traceNorm_add_le",
       "ContinuousLinearMap.IsTraceClass.traceNorm_le_sqrt_normSq_mul_of_factorization"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30098,10 +30099,9 @@
       "LinearIsometryEquiv.conjugateOperator_trace"
     ],
     "dependencies": [
-      "ContinuousLinearMap.IsHilbertSchmidt.hasSum_norm_sq_apply",
       "ContinuousLinearMap.innerHS_eq_of_isHilbertSchmidt",
       "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization",
-      "summable_norm_inner_and_tsum_le_of_hasSum_norm_sq"
+      "ContinuousLinearMap.summable_norm_inner_left_and_tsum_le_of_factorization"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -30876,9 +30876,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "ContinuousLinearMap.IsTraceClass.hasSum_norm_inner_left_of_polar",
-      "ContinuousLinearMap.exists_polarPartialIsometry",
-      "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.summable_norm_inner_left_and_tsum_le_traceNorm"
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.add_and_traceNorm_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -32651,7 +32649,6 @@
       "ContinuousLinearMap.diagonalExpectationValue_of_apply_eq_smul",
       "ContinuousLinearMap.diagonalExpectationValue_zero",
       "ContinuousLinearMap.hasSum_eigen_expansion_diagonalExpectationValue",
-      "ContinuousLinearMap.isTraceClass_rankOne_self",
       "ContinuousLinearMap.spectralPVM_represents_continuous",
       "ContinuousLinearMap.spectral_jensen_exp_neg_mul_eq_iff_eigenvector",
       "POVM.ext_effect",
@@ -32679,7 +32676,6 @@
       "ContinuousLinearMap.diagonalExpectationValue_of_apply_eq_smul",
       "ContinuousLinearMap.diagonalExpectationValue_zero",
       "ContinuousLinearMap.hasSum_eigen_expansion_diagonalExpectationValue",
-      "ContinuousLinearMap.isTraceClass_rankOne_self",
       "ContinuousLinearMap.spectralPVM_represents_continuous",
       "ContinuousLinearMap.spectral_jensen_exp_neg_mul_eq_iff_eigenvector",
       "POVM.ext_effect",
@@ -32692,7 +32688,7 @@
       "_private.LeanCondensedMatter.Math.Analysis.Inequalities.SpectralJensen.0.ContinuousLinearMap.diagonalExpectationValue_eq_sum_orthonormal_eigenbasis",
       "_private.LeanCondensedMatter.Math.OperatorTheory.POVM.DiscreteMeasure.0.POVM.eventDiagonal_hasSum"
     ],
-    "compiledConsumerCount": 21,
+    "compiledConsumerCount": 20,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -32750,7 +32746,8 @@
     "directWrapperOf": null,
     "dependents": [
       "ContinuousLinearMap.IsTraceClass.hasSum_norm_inner_left_of_polar",
-      "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization"
+      "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization",
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.add_and_traceNorm_le"
     ],
     "dependencies": [
       "ContinuousLinearMap.coe_diagonalExpectationValue_right",
@@ -32760,9 +32757,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "ContinuousLinearMap.IsTraceClass.hasSum_norm_inner_left_of_polar",
-      "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization"
+      "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization",
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.add_and_traceNorm_le"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -33027,6 +33025,7 @@
       "ContinuousLinearMap.IsTraceClass.orthogonal_span_eq_bot_of_sum_diagonalExpectationValue_eq_traceNorm",
       "ContinuousLinearMap.IsTraceClass.sum_diagonalExpectationValue_le_traceNorm",
       "ContinuousLinearMap.diagonalExpectationValue_abs_eq_norm_inner_left_of_polar",
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.add_and_traceNorm_le",
       "_private.LeanCondensedMatter.Math.OperatorTheory.POVM.DiscreteMeasure.0.POVM.effectMeasure_apply"
     ],
     "dependencies": [
@@ -33039,9 +33038,10 @@
       "ContinuousLinearMap.IsTraceClass.sum_diagonalExpectationValue_le_traceNorm",
       "ContinuousLinearMap.diagonalExpectationNNReal",
       "ContinuousLinearMap.diagonalExpectationValue_abs_eq_norm_inner_left_of_polar",
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.add_and_traceNorm_le",
       "_private.LeanCondensedMatter.Math.OperatorTheory.POVM.DiscreteMeasure.0.POVM.effectMeasure_apply"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -33817,9 +33817,9 @@
     "directWrapperOf": null,
     "dependents": [
       "ContinuousLinearMap.IsTraceClass.exists_hilbertSchmidt_factorization_normSq_eq_traceNorm",
-      "ContinuousLinearMap.IsTraceClass.traceNorm_add_le",
       "ContinuousLinearMap.IsTraceClass.traceNorm_le_sqrt_normSq_mul_of_factorization",
-      "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization"
+      "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization",
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.add_and_traceNorm_le"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.OperatorAlgebra.Polar.0.ContinuousLinearMap.norm_cfcAbs_apply_eq"
@@ -33828,9 +33828,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "ContinuousLinearMap.IsTraceClass.exists_hilbertSchmidt_factorization_normSq_eq_traceNorm",
-      "ContinuousLinearMap.IsTraceClass.traceNorm_add_le",
       "ContinuousLinearMap.IsTraceClass.traceNorm_le_sqrt_normSq_mul_of_factorization",
-      "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization"
+      "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization",
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.add_and_traceNorm_le"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -35090,6 +35090,68 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [CompleteSpace H] (x y : H),\n  (((InnerProductSpace.rankOne ℂ) x) y).IsHilbertSchmidt",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "ContinuousLinearMap.isHilbertSchmidt_rankOne",
+    "module": "LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.2668591412._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "A rank-one operator is Hilbert–Schmidt for arbitrary defining vectors.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "ContinuousLinearMap.isTraceClass_rankOne"
+    ],
+    "dependencies": [
+      "HilbertBasis.hasSum_norm_sq_inner"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "ContinuousLinearMap.isTraceClass_rankOne"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H}, T.IsTraceClass ↔ ∃ A B, A.IsHilbertSchmidt ∧ B.IsHilbertSchmidt ∧ star A * B = T",
     "standardAxioms": [
       "Classical.choice",
@@ -35127,7 +35189,8 @@
       "ContinuousLinearMap.IsTraceClass.comp_right",
       "ContinuousLinearMap.IsTraceClass.hasSum_trace",
       "ContinuousLinearMap.IsTraceClass.isCompact",
-      "ContinuousLinearMap.IsTraceClass.trace_comp_comm"
+      "ContinuousLinearMap.IsTraceClass.trace_comp_comm",
+      "ContinuousLinearMap.isTraceClass_rankOne"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.exists_hilbertSchmidt_factorization_normSq_eq_traceNorm",
@@ -35143,9 +35206,10 @@
       "ContinuousLinearMap.IsTraceClass.comp_right",
       "ContinuousLinearMap.IsTraceClass.hasSum_trace",
       "ContinuousLinearMap.IsTraceClass.isCompact",
-      "ContinuousLinearMap.IsTraceClass.trace_comp_comm"
+      "ContinuousLinearMap.IsTraceClass.trace_comp_comm",
+      "ContinuousLinearMap.isTraceClass_rankOne"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -35274,7 +35338,7 @@
       "ContinuousLinearMap.isTraceClass_iff_hasSummableRealEigenvalues",
       "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
       "ContinuousLinearMap.isTraceClass_of_finiteDimensional",
-      "ContinuousLinearMap.isTraceClass_rankOne_self"
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.add_and_traceNorm_le"
     ],
     "dependencies": [
       "ContinuousLinearMap.diagonalExpectationValue_eq_norm_sq_sqrt",
@@ -35287,7 +35351,7 @@
       "ContinuousLinearMap.isTraceClass_iff_hasSummableRealEigenvalues",
       "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
       "ContinuousLinearMap.isTraceClass_of_finiteDimensional",
-      "ContinuousLinearMap.isTraceClass_rankOne_self"
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.add_and_traceNorm_le"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -35459,7 +35523,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H] (x : H),\n  (((InnerProductSpace.rankOne ℂ) x) x).IsTraceClass",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H] (x y : H),\n  (((InnerProductSpace.rankOne ℂ) x) y).IsTraceClass",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -35478,27 +35542,26 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "ContinuousLinearMap.isTraceClass_rankOne_self",
+    "name": "ContinuousLinearMap.isTraceClass_rankOne",
     "module": "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace.2668393058._hygCtx._hyg.12",
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace.974352338._hygCtx._hyg.12",
         "index": 3,
         "implicit": true
       }
     ],
     "externalAxioms": [],
-    "docString": "A positive rank-one operator is trace class, without any normalization of its vector.",
+    "docString": "A rank-one operator is trace class, with no equality or normalization of its\ndefining vectors. Factor it through the one-dimensional span of its left vector.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "ContinuousLinearMap.coe_diagonalExpectationValue_right",
-      "ContinuousLinearMap.isTraceClass_iff_isTraceClassWrt",
-      "HilbertBasis.hasSum_norm_sq_inner"
+      "ContinuousLinearMap.isHilbertSchmidt_rankOne",
+      "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -37053,6 +37116,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "ContinuousLinearMap.IsTraceClass.hasSum_trace",
       "ContinuousLinearMap.IsTraceClass.traceNorm_le_sqrt_normSq_mul_of_factorization",
       "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization",
       "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.summable_norm_inner_left_and_tsum_le_traceNorm"
@@ -37066,11 +37130,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "ContinuousLinearMap.IsTraceClass.hasSum_trace",
       "ContinuousLinearMap.IsTraceClass.traceNorm_le_sqrt_normSq_mul_of_factorization",
       "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization",
       "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.summable_norm_inner_left_and_tsum_le_traceNorm"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -49788,7 +49853,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ContinuousLinearMap.isTraceClass_rankOne_self",
+      "ContinuousLinearMap.isHilbertSchmidt_rankOne",
       "HilbertBasis.hasSum_weighted_norm_sq_inner",
       "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.IsHilbertSchmidt.norm_sub_finiteRangeApprox_le"
     ],
@@ -49796,7 +49861,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ContinuousLinearMap.isTraceClass_rankOne_self",
+      "ContinuousLinearMap.isHilbertSchmidt_rankOne",
       "HilbertBasis.hasSum_weighted_norm_sq_inner",
       "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.IsHilbertSchmidt.norm_sub_finiteRangeApprox_le"
     ],
@@ -54423,9 +54488,8 @@
     ],
     "dependencies": [
       "LeanCondensedMatter.Crystal.AtomicConfiguration.exists_int_trace_pointGroup_bounded",
+      "Matrix.cube_eq_neg_trace_smul_one_of_trace_sq_eq_one_det_one",
       "Matrix.pow_four_eq_one_of_trace_zero_det_one",
-      "Matrix.pow_six_eq_one_of_trace_one_det_one",
-      "Matrix.pow_three_eq_one_of_trace_neg_one_det_one",
       "_private.LeanCondensedMatter.Crystal.Classification.0.LeanCondensedMatter.Crystal.AtomicConfiguration.eq_of_sum_inner_eq_card",
       "_private.LeanCondensedMatter.Crystal.Classification.0.LeanCondensedMatter.Crystal.AtomicConfiguration.pow_eq_one_iff_toMatrix_pow_eq_one"
     ],
@@ -72054,6 +72118,87 @@
     "reviewFindings": []
   },
   {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : CommRing R] [Nontrivial R] (M : Matrix (Fin 2) (Fin 2) R),\n  M.trace ^ 2 = 1 → M.det = 1 → M ^ 3 = -(M.trace • 1)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "Matrix.cube_eq_neg_trace_smul_one_of_trace_sq_eq_one_det_one",
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one",
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_crystallographic_restriction"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Matrix.cube_eq_neg_trace_smul_one_of_trace_sq_eq_one_det_one",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly.636607744._hygCtx._hyg.6",
+        "index": 2,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ht",
+        "index": 4,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hd",
+        "index": 5,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "For a determinant-one matrix whose squared trace is one, the cube is the\nscalar matrix with coefficient minus its trace. No orthogonality is required.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": true,
     "statement": "∀ (G : Matrix (Fin 2) (Fin 2) ℝ),\n  G 0 1 = G 1 0 →\n    0 < G 0 0 →\n      G 0 0 ≤ G 1 1 →\n        2 * |G 0 1| ≤ G 0 0 →\n          ((∃ A, A.det = -1 ∧ (A.map Int.cast).transpose * G * A.map Int.cast = G) ↔\n            G 0 1 = 0 ∨ G 0 0 = G 1 1 ∨ 2 * |G 0 1| = G 0 0)",
     "standardAxioms": [
@@ -72786,181 +72931,13 @@
       }
     ],
     "externalAxioms": [],
-    "docString": "A `2 × 2` matrix over a nontrivial commutative ring with determinant one and trace zero has fourth power one.",
+    "docString": "A determinant-one `2 × 2` matrix of trace zero has fourth power one.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
     ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly.0.Matrix.pow_eq_one_of_charpoly_dvd_X_pow_sub_one"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommRing R] [Nontrivial R] (M : Matrix (Fin 2) (Fin 2) R), M.trace = 1 → M.det = 1 → M ^ 6 = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "Matrix.pow_six_eq_one_of_trace_one_det_one",
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one",
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_crystallographic_restriction"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Matrix.pow_six_eq_one_of_trace_one_det_one",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly.968827394._hygCtx._hyg.6",
-        "index": 2,
-        "implicit": true
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "htrace",
-        "index": 4,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hdet",
-        "index": 5,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "A determinant-one `2 × 2` matrix over a commutative ring with trace `1` has sixth power one.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly.0.Matrix.pow_eq_one_of_charpoly_dvd_X_pow_sub_one"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommRing R] [Nontrivial R] (M : Matrix (Fin 2) (Fin 2) R), M.trace = -1 → M.det = 1 → M ^ 3 = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "Matrix.pow_three_eq_one_of_trace_neg_one_det_one",
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one",
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_crystallographic_restriction"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Matrix.pow_three_eq_one_of_trace_neg_one_det_one",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly.409698839._hygCtx._hyg.6",
-        "index": 2,
-        "implicit": true
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "htrace",
-        "index": 4,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hdet",
-        "index": 5,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "A determinant-one `2 × 2` matrix over a commutative ring with trace `-1` has cube one.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly.0.Matrix.pow_eq_one_of_charpoly_dvd_X_pow_sub_one"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -93327,6 +93304,72 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] (ℏ : ℝ) (H X Y : 𝒜),\n  Commute X Y →\n    (QuantumTheory.ConservationLaw.heisenbergDerivation ℏ ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ H) X))\n        Y =\n      (QuantumTheory.ConservationLaw.heisenbergDerivation ℏ\n          ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ H) Y))\n        X",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_swap_of_commute",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse",
+      "QuantumTheory.Models.MagneticTriangle.hallComponent_reverse",
+      "QuantumTheory.Models.MagneticTriangle.eventually_causal_hallComponent_ne_zero_and_reverse_pi_div_six"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.ConservationLaw.heisenbergDerivation_swap_of_commute",
+    "module": "LeanCondensedMatter.QuantumTheory.Dynamics.HeisenbergDerivation",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hXY",
+        "index": 7,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The mixed second Heisenberg commutators agree when the two displacements commute.\nThis is a Jacobi identity and requires no stationarity or response-limit assumption.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -159009,7 +159052,8 @@
     "dependencies": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.shift_inverse_pair",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.retardedAdvancedLadderCLM_apply",
-      "QuantumTheory.Transport.eq_resummedLadderVertex_of_fixedPoint"
+      "QuantumTheory.Transport.eq_resummedLadderVertex_of_fixedPoint",
+      "QuantumTheory.resolvent_intertwining_defect_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -176721,6 +176765,8 @@
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_apply",
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen",
+      "QuantumTheory.Transport.spectralParameterOfRegulator_im",
+      "QuantumTheory.Transport.spectralParameterOfRegulator_re",
       "QuantumTheory.Transport.spectralParameter_advanced_ofRegulator",
       "QuantumTheory.Transport.spectralParameter_retarded_ofRegulator",
       "QuantumTheory.Transport.spectralResolvent_advanced_ofRegulator",
@@ -176728,7 +176774,8 @@
       "QuantumTheory.Transport.spectralResolvent_retarded_ofRegulator",
       "QuantumTheory.Transport.spectralShift_mul_spectralResolvent",
       "QuantumTheory.Transport.star_resolvent_spectralParameterOfRegulator",
-      "QuantumTheory.Transport.suppliedGreenStredaIPrimitiveTraceKernel_symm"
+      "QuantumTheory.Transport.suppliedGreenStredaIPrimitiveTraceKernel_symm",
+      "QuantumTheory.resolvent_intertwining_defect_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -178152,6 +178199,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_eq_neg_im_bornSelfEnergyOfRegulator",
       "QuantumTheory.Transport.eigenbasisTransitionData_frequencyTerm_eq_lehmannResolventTerm",
       "QuantumTheory.Transport.norm_resolvent_spectralParameterOfRegulator_le",
+      "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq",
       "QuantumTheory.Transport.spectralParameterOfRegulator_not_mem_spectrum",
       "QuantumTheory.Transport.spectralParameterOfRegulator_sub_real_ne_zero",
       "QuantumTheory.Transport.spectralParameter_im",
@@ -178171,6 +178219,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_eq_neg_im_bornSelfEnergyOfRegulator",
       "QuantumTheory.Transport.eigenbasisTransitionData_frequencyTerm_eq_lehmannResolventTerm",
       "QuantumTheory.Transport.norm_resolvent_spectralParameterOfRegulator_le",
+      "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq",
       "QuantumTheory.Transport.spectralParameterOfRegulator_not_mem_spectrum",
       "QuantumTheory.Transport.spectralParameterOfRegulator_sub_real_ne_zero",
       "QuantumTheory.Transport.spectralParameter_im",
@@ -178178,7 +178227,7 @@
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one",
       "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornRate_eq_inv_normSq"
     ],
-    "compiledConsumerCount": 14,
+    "compiledConsumerCount": 15,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -178307,6 +178356,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.eigenbasisTransitionData_frequencyTerm_eq_lehmannResolventTerm",
+      "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq",
       "QuantumTheory.Transport.spectralParameter_re",
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one",
       "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornRate_eq_inv_normSq"
@@ -178316,11 +178366,12 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.eigenbasisTransitionData_frequencyTerm_eq_lehmannResolventTerm",
+      "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq",
       "QuantumTheory.Transport.spectralParameter_re",
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one",
       "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornRate_eq_inv_normSq"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -190603,6 +190654,65 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : Ring R] (Q : R) {L M S T : R}, L * S = 1 → T * M = 1 → L * (Q * T - S * Q) * M = L * Q - Q * M",
+    "standardAxioms": [],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.resolvent_intertwining_defect_eq",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hL",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hM",
+        "index": 8,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Ordered resolvent identity with an inserted operator. Only the indicated\none-sided inverse products are needed; the inserted operator need not commute with either shift.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_charge_ward_consistency",
+      "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_charge_ward_consistency",
+      "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {hbar damping : ℝ}, 0 < hbar → (0 < QuantumTheory.scatteringRateOfDamping hbar damping ↔ 0 < damping)",
     "standardAxioms": [
       "Classical.choice",
@@ -199791,11 +199901,9 @@
       "SecondQuantization.Bosonic.createOccupation_apply_same",
       "SecondQuantization.Bosonic.createOccupation_injective",
       "SecondQuantization.Bosonic.createOccupation_removeOccupation_of_pos",
-      "SecondQuantization.Bosonic.not_mem_range_createOccupation_of_zero",
-      "SecondQuantization.Common.completedCoordinateEmbedding_apply",
-      "SecondQuantization.Common.completedDiagonalOperator_apply",
       "SecondQuantization.Common.mem_completedDiagonalDomain_add_const",
       "SecondQuantization.Common.mem_completedDiagonalDomain_iff",
+      "SecondQuantization.Common.memℓp_iff_comp_of_vanishes_off_range",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.ProductDomain.0.SecondQuantization.Bosonic.weighted_create_on_image"
     ],
     "crossModuleDirectWrapper": false,
@@ -203800,9 +203908,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Bosonic.completedCreate_apply",
-      "SecondQuantization.Bosonic.completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain",
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord",
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_domain_le_annihilateDomain"
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord"
     ],
     "dependencies": [
       "SecondQuantization.Bosonic.createOccupation_apply_same"
@@ -203811,11 +203917,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Bosonic.completedCreate_apply",
-      "SecondQuantization.Bosonic.completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain",
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord",
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_domain_le_annihilateDomain"
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -208782,20 +208886,16 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Bosonic.completedCreate_apply",
-      "SecondQuantization.Bosonic.completedCreate_apply_createOccupation",
-      "SecondQuantization.Bosonic.completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain",
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_domain_le_annihilateDomain"
+      "SecondQuantization.Bosonic.completedCreate_apply_createOccupation"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Bosonic.completedCreate_apply",
-      "SecondQuantization.Bosonic.completedCreate_apply_createOccupation",
-      "SecondQuantization.Bosonic.completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain",
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_domain_le_annihilateDomain"
+      "SecondQuantization.Bosonic.completedCreate_apply_createOccupation"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -209629,7 +209729,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain",
       "_private.LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal.0.SecondQuantization.Common.weightedComposition_shift_apply",
       "_private.LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.DiagonalAnalytic.0.SecondQuantization.Common.completedDiagonalOperator_isFormalAdjoint_conj"
     ],
@@ -209637,11 +209736,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain",
       "_private.LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal.0.SecondQuantization.Common.weightedComposition_shift_apply",
       "_private.LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.DiagonalAnalytic.0.SecondQuantization.Common.completedDiagonalOperator_isFormalAdjoint_conj"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -218519,6 +218617,81 @@
       "SecondQuantization.Fermionic.completedCreate_mem_completedFreeHamiltonianDomain"
     ],
     "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Config : Type u_1} {Config' : Type u_2} {E : Type u_3} [inst : NormedAddCommGroup E] {p : ENNReal},\n  0 < p.toReal →\n    ∀ {f : Config → Config'},\n      Function.Injective f → ∀ {x : Config' → E}, (∀ c ∉ Set.range f, x c = 0) → (Memℓp x p ↔ Memℓp (x ∘ f) p)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.memℓp_iff_comp_of_vanishes_off_range",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateIsometry",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hp",
+        "index": 5,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hf",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hx",
+        "index": 9,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "A family vanishing off an injected range is in ℓᵖ exactly when its reindexed\ncoordinates are, for any finite positive exponent.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Bosonic.completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain",
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_domain_le_annihilateDomain"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Bosonic.completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain",
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_domain_le_annihilateDomain"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -262587,67 +262760,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommRing R] {n : Type u_2} [inst_1 : Fintype n] [inst_2 : DecidableEq n] (M : Matrix n n R)\n  (k : ℕ), M.charpoly ∣ Polynomial.X ^ k - 1 → M ^ k = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly.0.Matrix.pow_eq_one_of_charpoly_dvd_X_pow_sub_one",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 7,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "A characteristic polynomial dividing `X ^ k - 1` gives a power identity by\nCayley–Hamilton. The exponent is not necessarily the exact order.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Matrix.pow_four_eq_one_of_trace_zero_det_one",
-      "Matrix.pow_six_eq_one_of_trace_one_det_one",
-      "Matrix.pow_three_eq_one_of_trace_neg_one_det_one"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Matrix.pow_four_eq_one_of_trace_zero_det_one",
-      "Matrix.pow_six_eq_one_of_trace_one_det_one",
-      "Matrix.pow_three_eq_one_of_trace_neg_one_det_one"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ (u v : InternalSpace.PauliAxis → ℂ), InternalSpace.pauliCross v u = -InternalSpace.pauliCross u v",
     "standardAxioms": [
       "Classical.choice",
@@ -263513,6 +263625,88 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T R : H →L[ℂ] H} (hT : T.IsTraceClass) (hR : R.IsTraceClass),\n  ∃ (hTR : (T + R).IsTraceClass), hTR.traceNorm ≤ hT.traceNorm + hR.traceNorm",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.add_and_traceNorm_le",
+    "module": "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.1955062275._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hT",
+        "index": 6,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hR",
+        "index": 7,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The same polar estimate gives membership of a sum and the quantitative triangle bound.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "ContinuousLinearMap.IsTraceClass.traceNorm_add_le"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.hasSum_abs_diagonalExpectationValue",
+      "ContinuousLinearMap.diagonalExpectationValue_abs_eq_norm_inner_left_of_polar",
+      "ContinuousLinearMap.diagonalExpectationValue_nonneg",
+      "ContinuousLinearMap.exists_polarPartialIsometry",
+      "ContinuousLinearMap.isTraceClass_iff_isTraceClassWrt",
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.summable_norm_inner_left_and_tsum_le_traceNorm"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "ContinuousLinearMap.IsTraceClass.traceNorm_add_le"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hT : T.IsTraceClass) (W : H →L[ℂ] H),\n  ‖W‖ ≤ 1 →\n    ∀ {ι : Type u_2} (d : HilbertBasis ι ℂ H),\n      (Summable fun i => ‖inner ℂ (W (d i)) (T (d i))‖) ∧ ∑' (i : ι), ‖inner ℂ (W (d i)) (T (d i))‖ ≤ hT.traceNorm",
     "standardAxioms": [
       "Classical.choice",
@@ -263563,7 +263757,7 @@
     "directWrapperOf": null,
     "dependents": [
       "ContinuousLinearMap.IsTraceClass.norm_trace_le_traceNorm",
-      "ContinuousLinearMap.IsTraceClass.traceNorm_add_le"
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.add_and_traceNorm_le"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.exists_hilbertSchmidt_factorization_normSq_eq_traceNorm",
@@ -263574,7 +263768,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "ContinuousLinearMap.IsTraceClass.norm_trace_le_traceNorm",
-      "ContinuousLinearMap.IsTraceClass.traceNorm_add_le"
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.add_and_traceNorm_le"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -269384,16 +269578,11 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse",
-      "QuantumTheory.Models.MagneticTriangle.hallComponent_reverse",
-      "QuantumTheory.Models.MagneticTriangle.eventually_causal_hallComponent_ne_zero_and_reverse_pi_div_six"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
+      "singleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -269411,8 +269600,9 @@
     ],
     "dependencies": [
       "EuclideanSpace.coordinateConjugation_toEuclideanCLM",
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_swap_of_commute",
       "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.hamiltonian_reverse",
-      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_apply"
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_reverse"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -269420,56 +269610,6 @@
       "QuantumTheory.Models.MagneticTriangle.hallComponent_reverse"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (z : ℂ) (i : Fin 2) (x y : Fin 3),\n  star (QuantumTheory.Models.MagneticTriangle.velocity✝ (QuantumTheory.Models.MagneticTriangle.hamiltonian z) i x y) =\n    -QuantumTheory.Models.MagneticTriangle.velocity✝ (QuantumTheory.Models.MagneticTriangle.hamiltonian (star z)) i x y",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.current_reverse",
-    "module": "LeanCondensedMatter.Models.MagneticTriangle",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.hamiltonian_reverse",
-      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_apply"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -269492,11 +269632,19 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.hamiltonian_reverse",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse",
+      "QuantumTheory.Models.MagneticTriangle.hallComponent_reverse",
+      "QuantumTheory.Models.MagneticTriangle.eventually_causal_hallComponent_ne_zero_and_reverse_pi_div_six"
+    ],
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -269509,17 +269657,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse",
-      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.current_reverse"
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse",
-      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.current_reverse"
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -269706,20 +269852,18 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
-      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse",
-      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.current_reverse",
-      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_hermitian"
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_hermitian",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_reverse"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MagneticTriangle.expectation_current_commutator",
-      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse",
-      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.current_reverse",
-      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_hermitian"
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_hermitian",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_reverse"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -269778,6 +269922,73 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {A B : QuantumTheory.Models.MagneticTriangle.Mat✝},\n  (∀ (x y : Fin 3), star (A x y) = B x y) →\n    ∀ (i : Fin 2) (x y : Fin 3),\n      star (QuantumTheory.Models.MagneticTriangle.velocity✝ A i x y) =\n        -QuantumTheory.Models.MagneticTriangle.velocity✝ B i x y",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_reverse",
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse",
+      "QuantumTheory.Models.MagneticTriangle.hallComponent_reverse",
+      "QuantumTheory.Models.MagneticTriangle.eventually_causal_hallComponent_ne_zero_and_reverse_pi_div_six"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_reverse",
+    "module": "LeanCondensedMatter.Models.MagneticTriangle",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 2,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.velocity_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.MagneticTriangle.0.QuantumTheory.Models.MagneticTriangle.contact_reverse"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -284895,9 +285106,8 @@
       "SecondQuantization.Bosonic.createOccupation_apply_same",
       "SecondQuantization.Bosonic.createOccupation_injective",
       "SecondQuantization.Bosonic.createOccupation_removeOccupation_of_pos",
-      "SecondQuantization.Bosonic.not_mem_range_createOccupation_of_zero",
-      "SecondQuantization.Common.completedCoordinateEmbedding_apply",
       "SecondQuantization.Common.mem_completedDiagonalDomain_iff",
+      "SecondQuantization.Common.memℓp_iff_comp_of_vanishes_off_range",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_apply"
     ],
     "crossModuleDirectWrapper": false,
@@ -299195,7 +299405,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ContinuousLinearMap.IsTraceClass.hasSum_trace",
       "ContinuousLinearMap.summable_norm_inner_left_and_tsum_le_of_factorization",
       "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.hasSum_inner_adjoint_apply"
     ],
@@ -299203,11 +299412,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ContinuousLinearMap.IsTraceClass.hasSum_trace",
       "ContinuousLinearMap.summable_norm_inner_left_and_tsum_le_of_factorization",
       "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.hasSum_inner_adjoint_apply"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
