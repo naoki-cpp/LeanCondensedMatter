@@ -137,7 +137,8 @@ theorem unitRate_conductivity_swap (contact : ℂ) :
     apply Complex.ext <;> norm_num [Fin.sum_univ_two, energy, x, y, Complex.div_re, Complex.div_im,
       Complex.normSq_apply]
   norm_num [finiteConductivityTableValue, hxy, hyx, finiteVolumeConductivityFromVectorPotential,
-    finiteVolumeConductivityNormalization, adiabaticElectricFieldFactor] <;> constructor
+    finiteVolumeConductivityNormalization, adiabaticElectricFieldFactor]
+  constructor
 
 end
 end SecondQuantization.Fermionic.Validation.OrderedBubbleResponse
