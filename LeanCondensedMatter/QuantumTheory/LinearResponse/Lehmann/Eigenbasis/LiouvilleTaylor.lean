@@ -150,7 +150,8 @@ theorem ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine
   apply congrArg (· + p.coeff n channel.observableVariation)
   unfold W
   rw [PowerSeries.taylorSeries_finiteWeightedSum _ _ hs]
-  simp only [LinearMap.map_finiteWeightedSum, LinearMap.finiteWeightedSum_apply, one_smul]
+  simp only [LinearMap.finiteWeightedSum_apply, one_smul]
+  rw [map_sum]
   have hterm i : PowerSeries.taylorSeries (fun t => f i t * g i t) =
       PowerSeries.mk (fun j => p.coeff j (b i)) *
         PowerSeries.mk (fun j => coord i (C (r.coeff j))) := by
@@ -159,7 +160,9 @@ theorem ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine
   simp only [hterm, PowerSeries.coeff_mul, PowerSeries.coeff_mk, hc]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun ij _ => ?_
-  have hb := congrArg (p.coeff ij.1) (b.sum_repr (C (liouvilleNeumannCoefficient K V z ij.2)))
+  let X := C (liouvilleNeumannCoefficient K V z ij.2)
+  change (∑ i, p.coeff ij.1 (b i) * b.repr X i) = p.coeff ij.1 X
+  have hb := congrArg (p.coeff ij.1) (b.sum_repr X)
   simp only [map_sum, map_smul, smul_eq_mul] at hb
   exact (Finset.sum_congr rfl fun i _ => mul_comm _ _).trans hb
 
