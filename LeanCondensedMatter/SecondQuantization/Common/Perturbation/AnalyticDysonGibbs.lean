@@ -168,8 +168,9 @@ theorem analyticAt_finiteComplexGibbsFunctional
 
 /-- The actual complex Gibbs functional on the finite Hilbert realization is
 the normalized Dyson insertion trace on the same operator. This is an
-identity between totalized analytic expressions for all couplings, not a
-claim that a physical Gibbs state exists at a zero of the partition function. -/
+pointwise identity of totalized trace expressions, including at zeros of
+the partition function. At those zeros it does not define a normalized
+state or imply analyticity. -/
 theorem finiteComplexGibbsFunctional_eq_analyticNormalizedOneInsertionTrace
     (energy : Config → ℝ) (V A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (β : ℝ) (lam : ℂ) :
@@ -182,7 +183,8 @@ theorem finiteComplexGibbsFunctional_eq_analyticNormalizedOneInsertionTrace
     hilbertTransport_exp_interacting, hilbertTransport_apply]
 
 /-- Each fixed-operator insertion in the actual affine finite Gibbs functional,
-including the contact, has the normalized Dyson coefficient. Nonempty finite
+including the contact, has the normalized Dyson coefficient. The insertion
+operator is fixed, but its normalized expectation can vary with coupling. Nonempty finite
 configurations ensure a nonzero free partition function; no eigenbasis of the
 perturbed generator or uniform coupling disk in a volume limit is asserted. -/
 theorem hasFPowerSeriesAt_finiteComplexGibbsFunctional_affine_apply [Nonempty Config]
