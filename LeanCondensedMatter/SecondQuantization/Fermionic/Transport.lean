@@ -5,6 +5,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticRespo
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.FermiSurface
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse
+import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticStatic
 
 set_option linter.style.header false
 

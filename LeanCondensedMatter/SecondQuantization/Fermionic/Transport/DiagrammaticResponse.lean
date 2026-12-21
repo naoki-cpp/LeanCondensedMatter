@@ -364,7 +364,9 @@ theorem finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable
 
 
 omit [LinearOrder Mode] [Fintype Mode] in
-private theorem peierlsCurrent_energy_entry
+/-- In a hopping eigenbasis, an exact-difference Peierls current entry
+is proportional to the corresponding energy gap, also across degeneracies. -/
+theorem peierlsCurrent_energy_entry
     (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E) (d : E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ε : Mode → ℝ) (hbar q : ℝ)
     (hK : ∀ i, K (b i) = (ε i : ℂ) • b i) (i j : Mode) :
