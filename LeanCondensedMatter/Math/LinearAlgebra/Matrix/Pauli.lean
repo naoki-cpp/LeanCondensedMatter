@@ -518,9 +518,7 @@ theorem pauliShiftMatrix_det (a x y z : ℂ) :
     (a • (1 : PauliMatrix) - (x • pauliX + y • pauliY + z • pauliZ)).det =
       a ^ 2 - x ^ 2 - y ^ 2 - z ^ 2 := by
   simp [Matrix.det_fin_two, pauliX, pauliY, pauliZ, smul_eq_mul]
-  ring_nf
-  simp only [Complex.I_sq]
-  ring
+  linear_combination y ^ 2 * Complex.I_sq
 
 /-- A coordinate Pauli shift `a I - (x σₓ + y σᵧ + z σ_z)` has the inverse-scaled companion as a
 right inverse whenever its quadratic denominator is nonzero. -/

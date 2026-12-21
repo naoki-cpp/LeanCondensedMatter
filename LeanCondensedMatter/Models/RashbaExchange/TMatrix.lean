@@ -120,14 +120,16 @@ theorem selfConsistentTMatrix_iff (H : HamiltonianParameters)
           ∫ p in (0 : ℝ)..cutoff, (w p * a p * (1 : PauliMatrix) i j + w p * b * pauliZ i j)) := by
         unfold G localGreenMatrix
         rw [← intervalIntegral.integral_const_mul (((2 * Real.pi : ℝ) : ℂ))]
-        congr 1
+        apply congrArg ((momentumMeasurePrefactor hbar : ℂ) * ·)
         apply intervalIntegral.integral_congr
         intro p hp
-        rw [show S = s₀ • (1 : PauliMatrix) + sz • pauliZ from rfl, angular_dyson H z s₀ sz p i j (hd p hp)]
+        dsimp only [S]
+        rw [angular_dyson H z s₀ sz p i j (hd p hp)]
         dsimp only [w]
         ring
       _ = _ := by
-        rw [intervalIntegral.integral_add (h₀.mul_const _) (hz.mul_const _),
+        rw [intervalIntegral.integral_add
+          (h₀.mul_const ((1 : PauliMatrix) i j)) (hz.mul_const (pauliZ i j)),
           intervalIntegral.integral_mul_const, intervalIntegral.integral_mul_const]
         simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, g₀, gz,
           fullAngleMomentumMeasurePrefactor, Complex.ofReal_mul]
