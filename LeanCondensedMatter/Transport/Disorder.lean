@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid
-import LeanCondensedMatter.Transport.Disorder.FiniteSiteCrossedLimit
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Transport.Disorder.Finite
