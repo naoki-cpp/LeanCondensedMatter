@@ -567,7 +567,7 @@
     "SecondQuantization.Fermionic.Thermal.ParticleHoleBubble",
     "SecondQuantization.Fermionic.Transport.DiagrammaticLiouville",
     "QuantumTheory.LinearResponse.Lehmann.Eigenbasis.LiouvilleTaylor",
-    "SecondQuantization.Fermionic.Transport.DiagrammaticHighFrequency",
+    "SecondQuantization.Fermionic.Transport.DiagrammaticMatsubaraBoundary",
     "SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
     "SecondQuantization.Fermionic.Transport.QuadraticResponse",
     "Transport.Streda.TraceRepresentation",
