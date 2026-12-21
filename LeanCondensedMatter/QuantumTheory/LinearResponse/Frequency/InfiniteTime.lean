@@ -253,7 +253,7 @@ theorem finiteTimeAdiabaticResponse_add_shiftedTail
     hstationary ω η hT, ← htail, infiniteTimeAdiabaticResponse]
   change ((∫ t in (0 : ℝ)..T, f t) + expectation channel.observableVariation) +
     (∫ t in Ioi T, f t) = (∫ t in Ioi (0 : ℝ), f t) + expectation channel.observableVariation
-  rw [add_right_comm, integral_interval_add_Ioi hf (hf.mono_set (Ioi_subset_Ioi hT))]
+  rw [add_right_comm, intervalIntegral.integral_interval_add_Ioi hf (hf.mono_set (Ioi_subset_Ioi hT))]
 
 /-- A stationary bounded response satisfying the finite displacement boundary
 identity has a fixed-positive-rate infinite-time value equal to minus the
