@@ -23,22 +23,28 @@ open scoped BigOperators Topology
 
 noncomputable section
 
-private theorem quarticFourierCrossing_sub_endpoints
+private def quarticFourierCrossingInterior
+    {K : Type*} [Fintype K] [DecidableEq K] [AddCommGroup K]
+    (X R Y : K → Matrix (Fin 2) (Fin 2) ℂ) : ℂ :=
+  let A := fun k => (R k).conjTranspose
+  let P := fun s => (embedding (ι := Fin 2) s).comp (embedding (ι := Fin 2) s).adjoint
+  (∑ s, ∑ t, quarticTwoGreenSiteWord P (multiplier X) (multiplier R)
+      (multiplier Y) (multiplier A) s t s t) -
+    ∑ s, ∑ t, (fourSiteTrace P (multiplier A * multiplier X * multiplier R *
+        multiplier Y * multiplier A) (multiplier A) (multiplier A) (multiplier A) s t s t +
+      fourSiteTrace P (multiplier R * multiplier Y * multiplier A * multiplier X *
+        multiplier R) (multiplier R) (multiplier R) (multiplier R) s t s t)
+
+private theorem quarticFourierCrossingInterior_eq_crossedTrace
     {K : Type*} [Fintype K] [DecidableEq K] [AddCommGroup K]
     (X R Y : K → Matrix (Fin 2) (Fin 2) ℂ)
     (hX : ∀ k, (X k).IsHermitian) (hY : ∀ k, (Y k).IsHermitian) :
     let A := fun k => (R k).conjTranspose
-    let P := fun s => (embedding (ι := Fin 2) s).comp (embedding (ι := Fin 2) s).adjoint
     let J := ![kernel (fun k => A k * X k * R k), kernel (fun k => R k * Y k * A k)]
-    (∑ s, ∑ t, quarticTwoGreenSiteWord P (multiplier X) (multiplier R)
-          (multiplier Y) (multiplier A) s t s t) -
-        (∑ s, ∑ t, (fourSiteTrace P (multiplier A * multiplier X * multiplier R *
-            multiplier Y * multiplier A) (multiplier A) (multiplier A) (multiplier A) s t s t +
-          fourSiteTrace P (multiplier R * multiplier Y * multiplier A * multiplier X *
-            multiplier R) (multiplier R) (multiplier R) (multiplier R) s t s t)) =
+    quarticFourierCrossingInterior X R Y =
       ∑ s, ∑ t, (gaussianCrossedTraceKernel .x (kernel R) (kernel A) J (s - t) +
         gaussianCrossedTraceKernel .psi (kernel R) (kernel A) J (s - t)) := by
-  intro A P J
+  intro A J
   have hXX : IsSelfAdjoint (multiplier X) :=
     (star_multiplier X).trans (congrArg multiplier (funext hX))
   have hYY : IsSelfAdjoint (multiplier Y) :=
@@ -72,33 +78,22 @@ theorem finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect
     (hneg : ∀ s, lift (-s) = -lift s)
     (a v m μ η g hbar pMax : ℝ) (ha : a ≠ 0) :
     let A := fun k => (R k).conjTranspose
-    let P := fun s => (embedding (ι := Fin 2) s).comp (embedding (ι := Fin 2) s).adjoint
     let J := ![kernel (fun k => A k * X k * R k), kernel (fun k => R k * Y k * A k)]
     let phys := fun (F : AddChar K ℂ → Matrix (Fin 2) (Fin 2) ℂ) r =>
       ((a : ℂ)⁻¹) • F (Function.invFun lift r)
+    let out (d : GaussianCrossedDiagram) (s : AddChar K ℂ) :=
+      finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel d v m μ η g hbar pMax (lift s) +
+        finiteSiteGaussianCrossedBlockDefect d v m μ η g hbar pMax
+          (phys (kernel R)) (phys (kernel A)) (fun i => phys (J i)) (lift s)
     ((g / a : ℝ) : ℂ)^2 / (((Fintype.card (AddChar K ℂ) : ℝ) * a : ℝ) : ℂ) *
-      ((∑ s, ∑ t, quarticTwoGreenSiteWord P (multiplier X) (multiplier R)
-          (multiplier Y) (multiplier A) s t s t) -
-        ∑ s, ∑ t, (fourSiteTrace P (multiplier A * multiplier X * multiplier R *
-            multiplier Y * multiplier A) (multiplier A) (multiplier A) (multiplier A) s t s t +
-          fourSiteTrace P (multiplier R * multiplier Y * multiplier A * multiplier X *
-            multiplier R) (multiplier R) (multiplier R) (multiplier R) s t s t)) =
-      (g : ℂ)^2 * ∑ s, (a : ℂ) *
-        ∑ d : GaussianCrossedDiagram,
-          (finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel d v m μ η g hbar pMax (lift s) +
-            finiteSiteGaussianCrossedBlockDefect d v m μ η g hbar pMax
-              (phys (kernel R)) (phys (kernel A)) (fun i => phys (J i)) (lift s)) := by
-  intro A P J phys
-  rw [quarticFourierCrossing_sub_endpoints X R Y hX hY]
+      quarticFourierCrossingInterior X R Y = (g : ℂ)^2 * ∑ s, (a : ℂ) * ∑ d, out d s := by
+  intro A J phys out
+  rw [quarticFourierCrossingInterior_eq_crossedTrace X R Y hX hY]
   have ha' : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ha
   have hphys (F : AddChar K ℂ → Matrix (Fin 2) (Fin 2) ℂ) (s : AddChar K ℂ) :
       (a : ℂ) • phys F (lift s) = F s := by
     change (a : ℂ) • ((a : ℂ)⁻¹ • F (Function.invFun lift (lift s))) = F s
     rw [Function.leftInverse_invFun hinj s, smul_smul, mul_inv_cancel₀ ha', one_smul]
-  let out (d : GaussianCrossedDiagram) (s : AddChar K ℂ) :=
-    finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel d v m μ η g hbar pMax (lift s) +
-      finiteSiteGaussianCrossedBlockDefect d v m μ η g hbar pMax
-        (phys (kernel R)) (phys (kernel A)) (fun i => phys (J i)) (lift s)
   have hmodel (d : GaussianCrossedDiagram) (s : AddChar K ℂ) :
       gaussianCrossedTraceKernel d (kernel R) (kernel A) J s =
         (a : ℂ)^4 * out d s := by
@@ -106,10 +101,9 @@ theorem finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect
     rw [← finiteSiteGaussianCrossedTraceKernel_eq_model_add_blockDefect,
       ← gaussianCrossedTraceKernel_smul_real]
     cases d <;> simp only [gaussianCrossedTraceKernel, ← hneg, hphys]
-  change ((g / a : ℝ) : ℂ)^2 / (((Fintype.card (AddChar K ℂ) : ℝ) * a : ℝ) : ℂ) *
-    (∑ s, ∑ t, (gaussianCrossedTraceKernel .x (kernel R) (kernel A) J (s - t) +
-      gaussianCrossedTraceKernel .psi (kernel R) (kernel A) J (s - t))) =
-    (g : ℂ)^2 * ∑ s, (a : ℂ) * ∑ d, out d s
+  change _ * (∑ s, ∑ t,
+    (gaussianCrossedTraceKernel .x (kernel R) (kernel A) J (s - t) +
+      gaussianCrossedTraceKernel .psi (kernel R) (kernel A) J (s - t))) = _
   simp_rw [hmodel .x, hmodel .psi]
   simpa only [sum_gaussianCrossedDiagram, mul_add] using
     whiteNoise_crossed_tracePerArea (fun s t : AddChar K ℂ => s - t)
