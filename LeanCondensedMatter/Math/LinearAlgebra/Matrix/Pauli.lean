@@ -513,6 +513,13 @@ theorem pauliCombination_mul_self (u : PauliAxis → ℂ) :
   apply smul_right_injective PauliMatrix (show (2 : ℂ) ≠ 0 by norm_num)
   simpa only [two_smul, two_mul, add_smul] using pauliCombination_anticommutator u u
 
+/-- The determinant of a complex Pauli shift is its bilinear quadratic denominator. -/
+theorem pauliShiftMatrix_det (a x y z : ℂ) :
+    (a • (1 : PauliMatrix) - (x • pauliX + y • pauliY + z • pauliZ)).det =
+      a ^ 2 - x ^ 2 - y ^ 2 - z ^ 2 := by
+  simp [Matrix.det_fin_two, pauliX, pauliY, pauliZ, smul_eq_mul]
+  linear_combination y ^ 2 * Complex.I_sq
+
 /-- A coordinate Pauli shift `a I - (x σₓ + y σᵧ + z σ_z)` has the inverse-scaled companion as a
 right inverse whenever its quadratic denominator is nonzero. -/
 theorem pauliShiftMatrix_mul_closedInverse
@@ -526,11 +533,7 @@ theorem pauliShiftMatrix_mul_closedInverse
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [A, pauliX, pauliY, pauliZ, smul_eq_mul, sub_eq_add_neg]
-  have hdet : A.det = a ^ 2 - x ^ 2 - y ^ 2 - z ^ 2 := by
-    simp [A, Matrix.det_fin_two, pauliX, pauliY, pauliZ, smul_eq_mul]
-    ring_nf
-    simp only [Complex.I_sq]
-    ring
+  have hdet : A.det = a ^ 2 - x ^ 2 - y ^ 2 - z ^ 2 := pauliShiftMatrix_det a x y z
   change A * ((a ^ 2 - x ^ 2 - y ^ 2 - z ^ 2)⁻¹ • _) = 1
   rw [← hadj, mul_smul_comm, Matrix.mul_adjugate, hdet, smul_smul]
   simp [hden]
