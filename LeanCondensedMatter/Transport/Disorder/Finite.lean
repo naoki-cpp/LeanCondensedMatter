@@ -207,39 +207,73 @@ theorem secondMoment_star
   funext ω
   simp [star_mul, (ensemble.impurityPotential ω).2.star_eq, mul_assoc]
 
-/-- Right equivariance of the second-moment map. If every impurity potential commutes with a
-bounded operator, that operator can be moved through the right side of the second-moment action. -/
-theorem secondMoment_mul_of_commutes
-    (kernel right : H →L[ℂ] H)
-    (hcommute : ∀ ω, Commute (ensemble.impurityPotential ω).1 right) :
-    ensemble.secondMoment kernel * right =
-      ensemble.secondMoment (kernel * right) := by
-  rw [ensemble.secondMoment_eq_average, ensemble.secondMoment_eq_average]
+/-- The finite second-moment map respects the left and right actions of operators
+that commute pointwise with the impurity potentials. The two operators need not commute
+with each other, and the kernel is arbitrary. -/
+theorem mul_secondMoment_mul_of_commutes
+    (left kernel right : H →L[ℂ] H)
+    (hleft : ∀ ω, Commute (ensemble.impurityPotential ω).1 left)
+    (hright : ∀ ω, Commute (ensemble.impurityPotential ω).1 right) :
+    left * ensemble.secondMoment kernel * right =
+      ensemble.secondMoment (left * kernel * right) := by
   let v := fun ω => (ensemble.impurityPotential ω).1
+  let f : (H →L[ℂ] H) →ₗ[ℂ] (H →L[ℂ] H) :=
+    ((LinearMap.mul ℂ _).flip right).comp ((LinearMap.mul ℂ _) left)
+  rw [ensemble.secondMoment_eq_average, ensemble.secondMoment_eq_average]
+  change f (ensemble.average (fun ω => v ω * kernel * v ω)) = _
+  rw [ensemble.map_average]
+  apply congrArg ensemble.average
+  funext ω
+  change left * (v ω * kernel * v ω) * right = v ω * (left * kernel * right) * v ω
   calc
-    _ = ensemble.average (fun ω => (v ω * kernel * v ω) * right) :=
-      ensemble.map_average ((LinearMap.mul ℂ (H →L[ℂ] H)).flip right) _
-    _ = _ := congrArg ensemble.average (funext fun ω => by
-      simpa only [mul_assoc] using congrArg (fun a => v ω * kernel * a) (hcommute ω).eq)
-
-/-- Left equivariance of the second-moment map. If every impurity potential commutes with a
-bounded operator, that operator can be moved through the left side of the second-moment action. -/
-theorem mul_secondMoment_of_commutes
-    (left kernel : H →L[ℂ] H)
-    (hcommute : ∀ ω, Commute (ensemble.impurityPotential ω).1 left) :
-    left * ensemble.secondMoment kernel =
-      ensemble.secondMoment (left * kernel) := by
-  apply star_injective
-  rw [star_mul, ← secondMoment_star, ← secondMoment_star, star_mul]
-  apply ensemble.secondMoment_mul_of_commutes
-  intro ω
-  simpa only [(ensemble.impurityPotential ω).2.star_eq] using (hcommute ω).star_star
+    _ = (left * v ω) * kernel * (v ω * right) := by simp only [mul_assoc]
+    _ = (v ω * left) * kernel * (right * v ω) := by rw [← (hleft ω).eq, (hright ω).eq]
+    _ = _ := by simp only [mul_assoc]
 
 /-- Exact centered-disorder property `E[Vω] = 0`. The second moment is computed canonically and is
 not stored as additional data. -/
 def IsCentered : Prop :=
   ensemble.average (fun ω => (ensemble.impurityPotential ω).1) = 0
 
+
+/-- Minimal bounded charge-symmetry interface used by the finite Ward bridge. Besides commuting
+with the clean Hamiltonian, the charge must act equivariantly on both sides of the canonical exact
+second moment. Pointwise commutation with each impurity potential is a sufficient, but not required,
+condition. -/
+structure ChargeSymmetry
+    (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
+    (charge : H →L[ℂ] H) : Prop where
+  baseHamiltonian_commute : Commute ensemble.baseHamiltonian.1 charge
+  secondMoment_mul_charge :
+    ∀ kernel,
+      ensemble.secondMoment kernel * charge =
+        ensemble.secondMoment (kernel * charge)
+  charge_mul_secondMoment :
+    ∀ kernel,
+      charge * ensemble.secondMoment kernel =
+        ensemble.secondMoment (charge * kernel)
+
+/-- Pointwise commutation of every impurity potential with the charge is sufficient for the
+second-moment equivariance required by `ChargeSymmetry`. -/
+theorem ChargeSymmetry.of_impurityPotential_commute
+    {ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω)}
+    {charge : H →L[ℂ] H}
+    (hbase : Commute ensemble.baseHamiltonian.1 charge)
+    (himpurity : ∀ ω, Commute (ensemble.impurityPotential ω).1 charge) :
+    ChargeSymmetry ensemble charge where
+  baseHamiltonian_commute := hbase
+  secondMoment_mul_charge := fun kernel =>
+    by simpa only [one_mul] using
+      ensemble.mul_secondMoment_mul_of_commutes 1 kernel charge (fun _ => Commute.one_right _) himpurity
+  charge_mul_secondMoment := fun kernel =>
+    by simpa only [mul_one] using
+      ensemble.mul_secondMoment_mul_of_commutes charge kernel 1 himpurity (fun _ => Commute.one_right _)
+
+/-- The identity charge commutes with every clean Hamiltonian and impurity. -/
+theorem ChargeSymmetry.one
+    (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω)) :
+    ChargeSymmetry ensemble (1 : H →L[ℂ] H) :=
+  .of_impurityPotential_commute (Commute.one_right _) fun _ => Commute.one_right _
 
 end FiniteDisorderEnsemble
 

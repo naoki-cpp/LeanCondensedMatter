@@ -383,8 +383,8 @@ between these regularizations.
   for the quenched order in a scalar spin example. A four-leg expansion requires additional input.
 - **Exact resolvents.** For nonzero signed regulator,
   `Disorder.Resolvent` gives configuration Dyson identities and constructs the
-  inverse of the averaged Green operator on a complex Hilbert space. `Disorder.TwoGreen` keeps the connected
-  insertion. Only the [trace comparison](../roadmaps/transport.md#dressed-traces-and-conductivity)
+  inverse of the averaged Green operator on a complex Hilbert space. The same module keeps
+  the exact connected two-Green insertion. Only the [trace comparison](../roadmaps/transport.md#dressed-traces-and-conductivity)
   requires finite dimension here.
 - **Approximations.** `Disorder.Finite` supplies the raw second moment
   `C₂(X) = E[Vω X Vω]`, a covariance for centered disorder. `Disorder.Born`
@@ -395,7 +395,7 @@ between these regularizations.
 - **Vertices.** `Disorder.Ladder` resums a bounded linear map on the space
   where `I − L` is invertible. An invariant subspace such as the in-plane
   Pauli coefficients needs its own inverse, not one on the full space.
-  `Disorder.Ward` couples a charge insertion to the same self-consistent
+  The Ward section of `Disorder.SCBA` couples a charge insertion to the same self-consistent
   second moment; [homogeneous consistency](../roadmaps/impurity-vertex-correction.md#conservation-bridge)
   does not establish a diffusion pole.
 

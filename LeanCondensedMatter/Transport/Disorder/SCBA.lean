@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Transport.Disorder.Born
 import LeanCondensedMatter.Transport.Disorder.Finite
+import LeanCondensedMatter.Transport.Disorder.Ladder
 import LeanCondensedMatter.Transport.Disorder.Resolvent
 import LeanCondensedMatter.Transport.Resolvent.Basic
 import LeanCondensedMatter.Transport.Resolvent.SelfEnergy
@@ -10,7 +11,7 @@ import Mathlib.Tactic.Ring
 set_option linter.style.header false
 
 /-!
-# Bounded self-consistent Born data
+# Bounded self-consistent Born data and charge-vertex Ward consistency
 
 The self-consistent Born approximation (SCBA) uses a single unknown Green operator:
 `(zI - H₀ - C₂(G)) G = 1`. Compare Ajanki, Erdős and Krüger, *Stability of the matrix
@@ -24,6 +25,12 @@ and Krüger, *The Dyson equation with linear self-energy*, Eq. (1.1). We prove
 uniqueness among dissipative solutions by contraction for `‖C₂‖ < η²`.
 For centered disorder we bound the difference from the exact average by a cubic Born
 remainder and a fourth-order correction at fixed `η > 0`, not uniformly as `η → 0`.
+
+With a charge symmetry of the finite ensemble and an invertible supplied retarded–advanced
+ladder built from the same second moment, the exact SCBA inverse relations also imply
+the finite homogeneous charge Ward identity at independent spectral points. The
+smallness condition for existence is not a hypothesis of the conditional Ward identity.
+No finite-momentum diffusion pole or exact disorder-averaged conductivity is asserted.
 -/
 
 namespace QuantumTheory
@@ -320,6 +327,79 @@ theorem existsUnique_dissipative_scbaSolution_of_contracting
   cases other
   rw [FiniteSCBASolution.mk.injEq]
   exact hgreen
+
+section ChargeWard
+
+namespace FiniteSCBASolution
+
+variable {ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω)}
+
+/-- Finite SCBA Ward consistency at independent retarded and advanced spectral points.
+For `Q = 1` the sign and energy arguments are those of the Velický identity in Janiš,
+arXiv:cond-mat/0010044, Eq. (26a); here the two-particle insertion uses a conditional
+SCBA ladder, not the exact disorder average. -/
+theorem resummedLadderVertex_charge_ward_consistency
+    {eR ηR eA ηA : ℝ}
+    (sR : FiniteSCBASolution ensemble eR ηR) (sA : FiniteSCBASolution ensemble eA ηA)
+    (charge : H →L[ℂ] H)
+    (symmetry : ChargeSymmetry ensemble charge)
+    (hinvertible : IsUnit (1 - ensemble.retardedAdvancedLadderCLM
+      (sR.green .retarded) (sA.green .advanced))) :
+    (spectralParameter .advanced eA ηA - spectralParameter .retarded eR ηR) •
+      (sR.green .retarded * resummedLadderVertex (ensemble.retardedAdvancedLadderCLM
+        (sR.green .retarded) (sA.green .advanced)) hinvertible charge * sA.green .advanced) =
+      sR.green .retarded * charge - charge * sA.green .advanced := by
+  let ladder := ensemble.retardedAdvancedLadderCLM (sR.green .retarded) (sA.green .advanced)
+  let scale := spectralParameter .advanced eA ηA - spectralParameter .retarded eR ηR
+  let dressed := charge * ensemble.scbaShift .advanced eA ηA (sA.selfEnergy .advanced) -
+    ensemble.scbaShift .retarded eR ηR (sR.selfEnergy .retarded) * charge
+  have hinsertion : sR.green .retarded * dressed * sA.green .advanced =
+      sR.green .retarded * charge - charge * sA.green .advanced :=
+    resolvent_intertwining_defect_eq charge
+      (sR.shift_inverse_pair .retarded).2 (sA.shift_inverse_pair .advanced).1
+  have hfixed : dressed = scale • charge + ladder dressed := by
+    dsimp only [ladder, scale]
+    rw [retardedAdvancedLadderCLM_apply, hinsertion, map_sub,
+      ← symmetry.secondMoment_mul_charge, ← symmetry.charge_mul_secondMoment]
+    simp only [dressed, scbaShift, selfEnergy, mul_sub, sub_mul, symmetry.baseHamiltonian_commute.eq,
+      Algebra.algebraMap_eq_smul_one, mul_smul_comm, smul_mul_assoc, one_mul, mul_one, sub_smul]
+    abel
+  rw [(eq_resummedLadderVertex_iff ladder hinvertible _ _).mpr hfixed,
+    map_smul] at hinsertion
+  simpa only [mul_smul_comm, smul_mul_assoc] using hinsertion
+
+open Filter Topology in
+/-- As the complex spectral separation tends to zero, a charge-weighted Green jump bounded
+away from zero forces the homogeneous insertion norm to diverge. No finite limit of the jump
+is required. This does not establish the momentum dependence of a diffusion pole; compare
+Janiš, arXiv:0901.3057, Eqs. (6)–(7). -/
+theorem tendsto_norm_charge_insertion_atTop_of_green_jump
+    {ι : Type*} {l : Filter ι} {eR ηR eA ηA : ι → ℝ}
+    (sR : ∀ i, FiniteSCBASolution ensemble (eR i) (ηR i))
+    (sA : ∀ i, FiniteSCBASolution ensemble (eA i) (ηA i))
+    (charge : H →L[ℂ] H) (symmetry : ChargeSymmetry ensemble charge)
+    (hinv : ∀ i, IsUnit (1 - ensemble.retardedAdvancedLadderCLM
+      ((sR i).green .retarded) ((sA i).green .advanced)))
+    (hsep : Tendsto (fun i => spectralParameter .advanced (eA i) (ηA i) -
+      spectralParameter .retarded (eR i) (ηR i)) l (𝓝 0))
+    {jump : ℝ} (hpos : 0 < jump)
+    (hjump : ∀ᶠ i in l, jump ≤ ‖(sR i).green .retarded * charge -
+      charge * (sA i).green .advanced‖) :
+    Tendsto (fun i => ‖(sR i).green .retarded *
+      resummedLadderVertex (ensemble.retardedAdvancedLadderCLM
+        ((sR i).green .retarded) ((sA i).green .advanced)) (hinv i) charge *
+      (sA i).green .advanced‖) l atTop := by
+  refine tendsto_atTop.2 fun b => ?_
+  have hsmall := (hsep.norm.mul_const b).eventually
+    (gt_mem_nhds (show ‖(0 : ℂ)‖ * b < jump by simpa using hpos))
+  filter_upwards [hsmall, hjump] with i hi h
+  rw [← (sR i).resummedLadderVertex_charge_ward_consistency (sA i) charge symmetry (hinv i),
+    norm_smul] at h
+  exact (lt_of_mul_lt_mul_left (lt_of_lt_of_le hi h) (norm_nonneg _)).le
+
+end FiniteSCBASolution
+
+end ChargeWard
 
 end FiniteDisorderEnsemble
 
