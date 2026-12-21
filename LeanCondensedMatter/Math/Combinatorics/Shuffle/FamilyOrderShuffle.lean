@@ -259,12 +259,12 @@ theorem FamilySlotShuffleTo.localEmbedding_eq_of_owner
     (f : Fin n → Fin total) (hf : StrictMono f)
     (howner : ∀ j, (σ.slotEquiv.symm (f j)).1 = i) :
     (fun j => σ.slotEquiv ⟨i, (finCongr hsize).symm j⟩) = f := by
-  apply StrictMono.eq_of_fin_range_subset ((σ.strictMono i).comp (fun _ _ hij => hij)) hf
+  subst n
+  change (fun j => σ.slotEquiv ⟨i, j⟩) = f
+  apply StrictMono.eq_of_fin_range_subset (σ.strictMono i) hf
   intro j
   let v : {v : Fin total // (σ.slotEquiv.symm v).1 = i} := ⟨f j, howner j⟩
-  refine ⟨finCongr hsize (σ.ownerFiberEquiv i v), ?_⟩
-  rw [Equiv.symm_apply_apply]
-  exact congrArg Subtype.val ((σ.ownerFiberEquiv i).symm_apply_apply v)
+  exact ⟨σ.ownerFiberEquiv i v, congrArg Subtype.val ((σ.ownerFiberEquiv i).symm_apply_apply v)⟩
 
 open Classical in
 /-- Every shuffle has exactly the prescribed number of ambient slots

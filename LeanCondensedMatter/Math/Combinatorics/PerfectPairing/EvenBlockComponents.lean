@@ -471,10 +471,12 @@ theorem ComponentAssembly.restrictComponent_pairing_transport_eq
       (congrArg (fun k : ℕ => 2 * k) hcards) _
       (ComponentAssembly.blockLegEmbedding_strictMono π heven σ S B) ?_) i
     intro j
-    exact Subtype.ext ((d.vertexGraph.componentBlock_eq_iff_mem C.2 _).2 (by
+    let l := (ComponentAssembly.legEquiv (r := r) π heven σ S).symm ⟨B, j⟩
+    have hl : (FiniteIndex.singletonBlockVertex (r := r)) l ∈ C.1 := by
       rw [mem_component_iff_externalBlockOwner π _ d.vertexGraph hpart C B hB,
-        ← ComponentAssembly.vertexEquiv_fst π heven σ, ComponentAssembly.vertexEquiv_vertexOfLeg,
-        Equiv.apply_symm_apply]))
+        ← ComponentAssembly.vertexEquiv_fst π heven σ, ComponentAssembly.vertexEquiv_vertexOfLeg]
+      simp only [l, Equiv.apply_symm_apply]
+    exact Subtype.ext ((d.vertexGraph.componentBlock_eq_iff_mem C.2 _).2 hl)
   refine PairingOn.ext (Equiv.ext fun i => ?_)
   apply hm.injective
   dsimp only
