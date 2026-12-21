@@ -543,11 +543,9 @@ theorem regularizedBornTransitionRate_symm
   have hnorm (ω : Ω) :
       ‖inner ℂ (b m) ((ensemble.impurityPotential ω).1 (b n))‖ =
         ‖inner ℂ (b n) ((ensemble.impurityPotential ω).1 (b m))‖ := by
-    have hc : starRingEnd ℂ (inner ℂ (b m) ((ensemble.impurityPotential ω).1 (b n))) =
-        inner ℂ (b n) ((ensemble.impurityPotential ω).1 (b m)) := by
-      rw [inner_conj_symm]
-      exact (ensemble.impurityPotential ω).2.isSymmetric.apply_clm _ _
-    rw [← hc, starRingEnd_apply, norm_star]
+    have hsym := (ensemble.impurityPotential ω).2.isSymmetric
+    simpa only [ContinuousLinearMap.coe_coe, hsym.apply_clm, starRingEnd_apply, norm_star] using
+      congrArg norm (hsym.conj_inner_sym (b m) (b n))
   simp only [regularizedBornTransitionRate, regularizedBornRate, hgap,
     Lorentzian.spectralKernel, neg_sq, hnorm]
 
@@ -674,9 +672,7 @@ theorem inner_regularizedBornCollisionIntegral
   rw [ensemble.regularizedBornCollisionIntegral_eq_laplaceTransform hbar hbar_pos η hη,
     map_smul]
   change ((1 / hbar ^ 2 : ℝ) : ℂ) • L (ensemble.average F) = _
-  have hmean : L (ensemble.average F) = ensemble.average (fun ω => L (F ω)) :=
-    LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ)) L.toLinearMap F
-  rw [hmean]
+  rw [ensemble.map_average L.toLinearMap F]
   have hprod (S T : Op) (i j : ι) :
       inner ℂ (b i) ((S * T) (b j)) =
         ∑ n : ι, inner ℂ (b i) (S (b n)) * inner ℂ (b n) (T (b j)) := by
@@ -801,12 +797,11 @@ theorem inner_regularizedBornCollisionIntegral_diag
   apply Finset.sum_congr rfl
   intro ω _
   let V := (ensemble.impurityPotential ω).1
-  have hc : starRingEnd ℂ (inner ℂ (b m) (V (b n))) =
-      inner ℂ (b n) (V (b m)) := by
-    rw [inner_conj_symm]
-    exact (ensemble.impurityPotential ω).2.isSymmetric.apply_clm _ _
   have hV : inner ℂ (b m) (V (b n)) * inner ℂ (b n) (V (b m)) =
       ((‖inner ℂ (b m) (V (b n))‖ ^ 2 : ℝ) : ℂ) := by
+    have hsym := (ensemble.impurityPotential ω).2.isSymmetric
+    have hc := hsym.conj_inner_sym (b m) (b n)
+    simp only [ContinuousLinearMap.coe_coe, hsym.apply_clm] at hc
     rw [← hc, Complex.mul_conj, Complex.normSq_eq_norm_sq]
   change ((1 / hbar ^ 2 : ℝ) : ℂ) *
       ((ensemble.probability ω : ℂ) * (inner ℂ (b m) (V (b n)) *

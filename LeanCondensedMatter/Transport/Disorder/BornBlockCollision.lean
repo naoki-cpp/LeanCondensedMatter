@@ -88,12 +88,9 @@ theorem inner_regularizedBornCollisionIntegral_scalarOrbitalBlock
     simp only [k, hv, ha]
     exact block_inner_commutator r (u ω) ρ s.1 t.1 s.2 t.2
   have hc (ω : Ω) (q : P) : u ω q p = starRingEnd ℂ (u ω p q) := by
-    have hs :
-        starRingEnd ℂ (inner ℂ (b (p, i)) ((ensemble.impurityPotential ω).1 (b (q, i)))) =
-          inner ℂ (b (q, i)) ((ensemble.impurityPotential ω).1 (b (p, i))) := by
-      rw [inner_conj_symm]
-      exact (ensemble.impurityPotential ω).2.isSymmetric.apply_clm _ _
-    simpa only [hU, ite_true] using hs.symm
+    have hsym := (ensemble.impurityPotential ω).2.isSymmetric
+    simpa only [ContinuousLinearMap.coe_coe, hsym.apply_clm, hU, ite_true] using
+      (hsym.conj_inner_sym (b (p, i)) (b (q, i))).symm
   let D (q : P) : ℝ := Lorentzian.spectralKernel ((energy p - energy q) / hbar) η
   have hr (q : P) : r p q + r q p = ((2 * D q : ℝ) : ℂ) := by
     have hflip : (energy q - energy p) / hbar = -((energy p - energy q) / hbar) := by ring
