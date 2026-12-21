@@ -92,13 +92,13 @@ For the Lehmann orientation, compare
 with the repository's source convention `−F B`.
 
 In the [optional three-level benchmark](../../scripts/gibbs_liouville_affine_benchmark.py),
-`K(s) = diag(0,0,1) + s W` with self-adjoint `W) both mixing the equal-energy
+`K(s) = diag(0,0,1) + s W` with self-adjoint `W` both mixing the equal-energy
 doublet and coupling it to the third level; `[K(0),W] ≠ 0`. Use `β = log 2`,
 `P(s) = exp(−β K(s))`, `X(s) = (z − ad K(s))⁻¹ B` and
 `R_AB(s) = tr(P(s)([X(s),A] + C)) / tr(P(s))`, with the same fixed contact
 operator `C` in both ordered channels.
 
-The exact center derivative differentiates `P`, the normalization, and `X).
+The exact center derivative differentiates `P`, the normalization, and `X`.
 The derivative of the exponential uses the divided difference of
 `E ↦ exp(−β E)`, with true derivative `−β exp(−β E)` in equal-energy blocks.
 Differentiating the inverse equation gives `X' = (z − ad K)⁻¹ [W,X]`.
@@ -113,8 +113,9 @@ The fixed contact has a coupling-*dependent* normalized expectation with slope
 `−2/5 − 6 log(2)/25`. It cancels only in the ordered difference. The
 resolvent-derivative contribution happens to be `1/5` in both channels too,
 so checking only the difference would also miss a missing resolvent derivative.
-Adding a scalar to `W` leaves the value and slope unchanged; dropping the
-normalizer derivative or zeroing the repeated-energy divided differences does not.
+Adding a scalar multiple of the identity to `W` leaves the value and slope
+unchanged. Dropping the normalizer derivative or zeroing the repeated-energy
+divided differences changes the slope.
 
 With optional `sympy` and `mpmath` installed, run
 `python scripts/gibbs_liouville_affine_benchmark.py` for exact symbolic arithmetic
