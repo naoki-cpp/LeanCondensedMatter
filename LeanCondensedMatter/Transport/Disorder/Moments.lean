@@ -79,11 +79,8 @@ theorem secondMoment_eq_diagonal_site_sum {S : Type*} [Fintype S] [DecidableEq S
   have hv : (fun ω => (ensemble.impurityPotential ω).1 * M * (ensemble.impurityPotential ω).1) =
       ∑ a, ∑ b, fun ω => z a b ω • T a b := by
     funext ω
-    simp only [hV, Finset.sum_apply, Finset.sum_mul, Finset.mul_sum, smul_mul_assoc,
-      mul_smul_comm, Finset.smul_sum, smul_smul, T, z]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-    rw [mul_comm]
+    rw [hV, Finset.sum_mul, Fintype.sum_mul_sum]
+    simp only [Finset.sum_apply, smul_mul_assoc, mul_smul_comm, smul_smul, T, z, mul_comm]
   change ∀ a b, ensemble.average (z a b) = _ at hpair
   rw [secondMoment_eq_average, hv]
   simp only [map_sum, average_smul_operator, hpair, ite_smul, zero_smul, Finset.sum_ite_eq',
@@ -102,17 +99,9 @@ theorem secondMoment_rankOne_of_eigenvectors
       (ensemble.impurityPotential ω).1 * InnerProductSpace.rankOne ℂ v w *
           (ensemble.impurityPotential ω).1 =
         ((u ω a : ℂ) * (u ω b : ℂ)) • InnerProductSpace.rankOne ℂ v w := by
-    ext x
-    simp only [mul_apply_eq_comp, smul_apply, InnerProductSpace.rankOne_apply,
-      map_smul, hv, smul_smul]
-    have hadj := ContinuousLinearMap.adjoint_inner_right
-      (ensemble.impurityPotential ω).1 w x
-    have hreal : (starRingEnd ℂ) (u ω b : ℂ) = (u ω b : ℂ) := by simp
-    rw [← ContinuousLinearMap.star_eq_adjoint, (ensemble.impurityPotential ω).2.star_eq,
-      hw, inner_smul_left, hreal] at hadj
-    rw [hadj]
-    congr 1
-    ring
+    rw [ContinuousLinearMap.mul_def, ContinuousLinearMap.mul_def, InnerProductSpace.comp_rankOne,
+      InnerProductSpace.rankOne_comp, (ensemble.impurityPotential ω).2.adjoint_eq, hv, hw]
+    simp only [map_smul, smul_apply, map_smulₛₗ, Complex.conj_ofReal, smul_smul, mul_comm]
   rw [secondMoment_eq_average]
   simp only [h, scalarPairMoment, average_smul_operator]
 
@@ -139,12 +128,8 @@ theorem secondMoment_dissipative
   apply Finset.sum_nonpos
   intro ω _
   let V := (ensemble.impurityPotential ω).1
-  have hV : IsSelfAdjoint V := (ensemble.impurityPotential ω).2
-  have hinner : inner ℂ ψ (V (kernel (V ψ))) = inner ℂ (V ψ) (kernel (V ψ)) := by
-    simpa only [← ContinuousLinearMap.star_eq_adjoint, hV.star_eq] using
-      (ContinuousLinearMap.adjoint_inner_right V ψ (kernel (V ψ)))
   change γ * (ensemble.probability ω * (inner ℂ ψ (V (kernel (V ψ)))).im) ≤ 0
-  rw [hinner, mul_left_comm]
+  rw [← (ensemble.impurityPotential ω).2.isSymmetric.apply_clm ψ (kernel (V ψ)), mul_left_comm]
   exact mul_nonpos_of_nonneg_of_nonpos (ensemble.probability_nonneg ω) (hkernel (V ψ))
 
 /-- For scalar impurities the entire second-moment map is `E[uω²] • id`.
