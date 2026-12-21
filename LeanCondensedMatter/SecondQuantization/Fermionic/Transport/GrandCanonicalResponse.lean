@@ -60,6 +60,7 @@ theorem gibbsState_eq_finiteGrandCanonicalGibbsDensityOperator
     simp only [hdiag, B, Common.finiteHilbertBasis_apply, Common.finiteHilbertOperator_basisState,
       freeHamiltonian_basisState, map_smul, Common.finiteHilbertFockEquiv_basisState, en,
       Common.grandCanonicalEnergy_eq_shifted]
+    rfl
   exact gibbsState_eq_eigenbasisGibbsDensityOperator H β B en
     (eigenbasisGibbsSummable_of_finite en β) henergy
 
