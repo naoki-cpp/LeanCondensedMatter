@@ -231,13 +231,9 @@ theorem hasSum_realTrace {T : H →L[ℂ] H}
     (hT : IsTraceClass T) (hself : IsSelfAdjoint T)
     {ι : Type*} (d : HilbertBasis ι ℂ H) :
     HasSum (fun i => diagonalExpectationValue T hself (d i)) (hT.realTrace hself) := by
-  have hcomplex :
-      HasSum (fun i => ((diagonalExpectationValue T hself (d i) : ℝ) : ℂ))
-        hT.trace := by
-    exact HasSum.congr_fun (hT.hasSum_trace d) fun i =>
-      coe_diagonalExpectationValue_right T hself (d i)
-  rw [← hT.coe_realTrace hself] at hcomplex
-  exact Complex.hasSum_ofReal.mp hcomplex
+  apply Complex.hasSum_ofReal.mp
+  rw [hT.coe_realTrace hself]
+  exact (hT.hasSum_trace d).congr_fun fun i => coe_diagonalExpectationValue_right T hself (d i)
 
 end IsTraceClass
 
@@ -255,7 +251,7 @@ theorem isTraceClass_rankOne (x y : H) : IsTraceClass (InnerProductSpace.rankOne
     ext w
     simp
   · rw [show inner ℂ x z = 1 by
-      simp only [z, inner_smul_right, inv_mul_cancel₀ (inner_self_ne_zero.mpr hx)], one_smul]
+      simp only [z, inner_smul_right, inv_mul_cancel₀ ((inner_self_ne_zero (𝕜 := ℂ)).mpr hx)], one_smul]
 
 /-! ## Positive trace-class operators -/
 
