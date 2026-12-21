@@ -277,7 +277,8 @@ private theorem gaussianCrossedTraceKernel_eq_reference_add_defect (diagram : Ga
   apply sub_eq_iff_eq_add'.mp
   cases diagram <;>
     simp only [gaussianCrossedBlockDefect, gaussianCrossedTraceKernel,
-      ← trace_four_blocks_sub, map_sub] <;> abel
+      ← trace_four_blocks_sub, map_sub]
+  abel
 
 /-- The error in using the physical model's Born-Dyson Fourier blocks in place of
 the actual finite-site Green and ordered current blocks. Each traced error term
@@ -362,8 +363,8 @@ def HasFiniteSiteBastinHallRAFourthCoefficient
 
 /-- The finite ordered Born, two-rung ladder, remaining noncrossing placements,
 and two crossed endpoint words, plus a supplied unweighted sum of the mixed X/Ψ
-traces. The crossing has the same square of the site variance as both
-noncrossing pair contractions. -/
+traces. For the diagonal-covariance specialization, the crossed and noncrossing
+pair contractions have the same square of the site variance. -/
 def finiteSiteOrderedRAFourthTopology
     (ens : FiniteDisorderEnsemble (H := H) (Ω := Ω)) (P : S → H →L[ℂ] H)
     (C : S → S → ℂ) (variance μ η : ℝ) (B D : H →L[ℂ] H) (cross : ℂ) : ℂ :=
