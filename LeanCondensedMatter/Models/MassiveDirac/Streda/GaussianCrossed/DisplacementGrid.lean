@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
 import LeanCondensedMatter.Transport.Analysis.MomentumGrid
-import LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid
+import LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace
 import Mathlib.Topology.Instances.Matrix
 
 set_option linter.style.header false

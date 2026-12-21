@@ -299,7 +299,6 @@
     "Transport.Disorder.Finite",
     "Transport.Disorder.Resolvent",
     "Transport.Disorder.Born",
-    "Transport.Disorder.BornLadder",
     "Transport.Disorder.TwoGreenTrace"
   ],
   "docs/roadmaps/transport.md#dressed-traces-and-conductivity": [
@@ -603,7 +602,7 @@
     "Transport.Disorder.Finite",
     "Transport.Disorder.SCBA",
     "Transport.Disorder.Ladder",
-    "Transport.Disorder.BornLadder",
+    "Transport.Disorder.Born",
     "Transport.Disorder.GaussianCrossed"
   ],
   "docs/roadmaps/impurity-vertex-correction.md#conservation-bridge": [

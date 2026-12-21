@@ -1,5 +1,3 @@
-import LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier
-import LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Transport.Disorder.Finite
@@ -10,7 +8,6 @@ import LeanCondensedMatter.Transport.Disorder.BornCollision
 import LeanCondensedMatter.Transport.Disorder.Born
 import LeanCondensedMatter.Transport.Disorder.TMatrix
 import LeanCondensedMatter.Transport.Disorder.Ladder
-import LeanCondensedMatter.Transport.Disorder.BornLadder
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import LeanCondensedMatter.Transport.Disorder.SCBA
 

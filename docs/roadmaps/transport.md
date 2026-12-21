@@ -188,10 +188,10 @@ without centering. This keeps the unit coefficient by applying the finite
 average inequality to the fluctuations on each Hilbert-space vector, rather
 than multiplying two pointwise deviation bounds. For centered disorder:
 
-- The [first Born rung](../../LeanCondensedMatter/Transport/Disorder/BornLadder.lean)
+- The [first Born rung](../../LeanCondensedMatter/Transport/Disorder/Born.lean)
   `G₀ᴸ C₂(G₀ᴸ J G₀ᴿ) G₀ᴿ` differs from `C(J)` by at most
   `(B_L³ B_R² + B_L² B_R³) M³ ‖J‖`.
-- For `q = M² B_L B_R < 1`, comparison with the [resummed clean ladder](../../LeanCondensedMatter/Transport/Disorder/BornLadder.lean)
+- For `q = M² B_L B_R < 1`, comparison with the [resummed clean ladder](../../LeanCondensedMatter/Transport/Disorder/Born.lean)
   `G₀ᴸ(Γ_res − J)G₀ᴿ` adds at most `B_L B_R q² ‖J‖/(1−q)` to that bound.
   Neither estimate is uniform as the regulators vanish.
 
@@ -343,10 +343,10 @@ Check that swapping the axes flips both signs on a lattice model with
   of two Born insertions and the second iterate of the finite RA ladder.
   For self-adjoint local insertions and currents, separation-dependent internal matrix
   blocks identify the three mixed-branch crossed terms with X and Ψ; the source block
-  is `R Y A`, whereas the measured block is `A X R`. On a [finite Fourier lattice](../../LeanCondensedMatter/Transport/Disorder/FiniteSiteFourier.lean)
+  is `R Y A`, whereas the measured block is `A X R`. On a [finite Fourier lattice](../../LeanCondensedMatter/Transport/Disorder/FiniteSiteTrace.lean)
   these blocks are normalized inverse Fourier sums of the two distinct momentum products;
   the unrestricted pair sum carries one factor of the site count per displacement. Below Nyquist,
-  the [zero-padded square torus](../../LeanCondensedMatter/Transport/Disorder/FiniteSiteMomentumGrid.lean)
+  the [zero-padded square torus](../../LeanCondensedMatter/Transport/Analysis/MomentumGrid.lean)
   samples exactly the same points as the Cartesian cutoff disk, with physical normalization
   after division by the position-cell area. The finite identity does not
   construct the dressed continuum massive-Dirac propagators or their conductivity measure.
