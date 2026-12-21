@@ -47,13 +47,12 @@ theorem gibbsState_eq_finiteGrandCanonicalGibbsDensityOperator
   have hξ (i : Mode) : L (b i) = (ξ i : ℂ) • b i := by
     change K (b i) - (μ : ℂ) • b i = _
     rw [hK, show (ξ i : ℂ) = (ε i : ℂ) - (μ : ℂ) from Complex.ofReal_sub _ _, sub_smul]
-  have hdiag₀ : AlgebraicFock.occupationConjugate b (AlgebraicFock.dGamma (Site →₀ ℂ) L) =
-      freeHamiltonian ξ := by
+  have hdiag : H.1 = Common.finiteHilbertOperatorAlgEquiv (freeHamiltonian ξ) := by
+    rw [hH]
+    change Common.finiteHilbertOperatorAlgEquiv
+      (AlgebraicFock.occupationConjugate b (AlgebraicFock.dGamma (Site →₀ ℂ) L)) = _
     rw [occupationConjugate_dGamma_eq_diagonalOperator b L (fun i => (ξ i : ℂ)) hξ]
     simp only [freeHamiltonian, fermionEnergy_eq_sum, Complex.ofReal_sum]
-  have hdiag : H.1 = Common.finiteHilbertOperatorAlgEquiv (freeHamiltonian ξ) :=
-    hH.trans (congrArg (fun T : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode =>
-      Common.finiteHilbertOperatorAlgEquiv T) hdiag₀)
   let en := Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ
   have henergy (n : Occupation Mode) : (H.1 : Fock →ₗ[ℂ] Fock) (B n) = (en n : ℂ) • B n := by
     change H.1 (B n) = _
@@ -63,15 +62,6 @@ theorem gibbsState_eq_finiteGrandCanonicalGibbsDensityOperator
     rfl
   exact gibbsState_eq_eigenbasisGibbsDensityOperator H β B en
     (eigenbasisGibbsSummable_of_finite en β) henergy
-
-private theorem commute_finiteHilbertDgamma_id
-    (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (X : One) :
-    Commute (finiteHilbertDgamma b LinearMap.id) (finiteHilbertDgamma b X) := by
-  apply sub_eq_zero.mp
-  change ⁅finiteHilbertDgamma b LinearMap.id, finiteHilbertDgamma b X⁆ = 0
-  rw [← (finiteHilbertDgamma b).map_lie]
-  change finiteHilbertDgamma b (LinearMap.id * X - X * LinearMap.id) = 0
-  simp only [← Module.End.one_eq_id, one_mul, mul_one, sub_self, map_zero]
 
 private theorem heisenbergEvolution_eq_of_commutingShift {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -95,19 +85,17 @@ private theorem heisenbergEvolution_eq_of_commutingShift {H : Type*}
     change LinearPMap.boundedEvolution (B + D) t = _
     rw [add_comm B D]
     exact LinearPMap.boundedEvolution_add_generator_of_commute D B hDB t
-  have hQA : Commute (Q (-t)) A := by
-    unfold Q LinearPMap.boundedEvolution
-    exact ((hCA.smul_left _).smul_left _).exp_left
-  have hQ : Q (-t) * Q t = 1 := by
-    unfold Q
-    rw [← LinearPMap.boundedEvolution_add, neg_add_cancel, LinearPMap.boundedEvolution_zero]
+  have hDA : Commute D A := hCA.smul_left _
+  have hQA : Q (-t) * A * Q t = A := by
+    simpa only [Q, LinearPMap.boundedEvolution, Complex.ofReal_neg, neg_mul, neg_neg, ← neg_smul]
+      using SemiconjBy.exp_neg_mul_mul_exp_eq_self
+        (hDA.smul_left (-((t : ℂ) * Complex.I))).symm
   rw [heisenbergEvolution_freePropagatorGroup_apply, heisenbergEvolution_freePropagatorGroup_apply,
     hneg, hpos]
   change P (-t) * Q (-t) * A * (Q t * P t) = P (-t) * A * P t
   calc
-    _ = P (-t) * (Q (-t) * A) * (Q t * P t) := by simp only [mul_assoc]
-    _ = P (-t) * A * (Q (-t) * Q t) * P t := by rw [hQA.eq]; simp only [mul_assoc]
-    _ = _ := by rw [hQ, mul_one]
+    _ = P (-t) * (Q (-t) * A * Q t) * P t := by simp only [mul_assoc]
+    _ = _ := by rw [hQA]
 
 /-- At zero coupling, the actual Peierls Liouville germ uses the same
 positive-switching causal channel as the quadratic one-body comparison. The
@@ -133,17 +121,18 @@ theorem peierlsLiouvilleResponse_zero_eq_grandCanonicalCausal
   let C : Op := -((μ : ℂ) • d LinearMap.id)
   have hshift : shifted.hamiltonian.1 = d (K - (μ : ℂ) • LinearMap.id) := by
     change peierlsCouplingHamiltonian b K μ g 0 = _
-    calc
-      _ = Common.finiteHilbertOperatorAlgEquiv (AlgebraicFock.occupationConjugate b
-          (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id))) := by
-        simp only [peierlsCouplingHamiltonian, zero_smul, add_zero]
-      _ = _ := rfl
+    simpa only [peierlsCouplingHamiltonian, zero_smul, add_zero] using
+      (rfl : d (K - (μ : ℂ) • LinearMap.id) = d (K - (μ : ℂ) • LinearMap.id))
   have hstate : gibbsState shifted.hamiltonian β = finiteGrandCanonicalGibbsDensityOperator ε β μ :=
     gibbsState_eq_finiteGrandCanonicalGibbsDensityOperator b K ε β μ hK shifted.hamiltonian hshift
   have hsum : shifted.hamiltonian.1 = unshifted.hamiltonian.1 + C := by
     rw [hshift, hH, map_sub, map_smul, sub_eq_add_neg]
-  have hC (X : One) : Commute C (d X) :=
-    ((commute_finiteHilbertDgamma_id b X).smul_left (μ : ℂ)).neg_left
+  have hC (X : One) : Commute C (d X) := by
+    have hc : Commute (d LinearMap.id) (d X) := by
+      rw [commute_iff_lie_eq, ← d.map_lie]
+      change d (LinearMap.id * X - X * LinearMap.id) = 0
+      simp only [← Module.End.one_eq_id, one_mul, mul_one, sub_self, map_zero]
+    exact (hc.smul_left (μ : ℂ)).neg_left
   have horbit (X : One) (t : ℝ) :
       heisenbergEvolution (freePropagatorGroup shifted) t (d X) =
         heisenbergEvolution (freePropagatorGroup unshifted) t (d X) :=
@@ -164,10 +153,7 @@ theorem peierlsLiouvilleResponse_zero_eq_grandCanonicalCausal
   have hA : heisenbergEvolution (freePropagatorGroup shifted) t channel.measured =
       heisenbergEvolution (freePropagatorGroup unshifted) t channel.measured :=
     horbit (J measured) t
-  have hB : heisenbergEvolution (freePropagatorGroup shifted) 0 channel.source =
-      heisenbergEvolution (freePropagatorGroup unshifted) 0 channel.source :=
-    horbit (J source) 0
-  simp only [commutatorSusceptibility, hA, hB]
+  simp only [commutatorSusceptibility, hA, heisenbergEvolution_zero]
 
 end
 end SecondQuantization.Fermionic.Transport
