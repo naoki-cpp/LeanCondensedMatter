@@ -57,7 +57,8 @@ theorem twoLevel_scalarCurrent_spectralTraceSum
         (((spectralParameter .retarded energy broadening)⁻¹) ^ 2 -
           ((spectralParameter .advanced energy broadening)⁻¹) ^ 2) := by
   classical
-  simp [regularizedBastinSpectralTraceSum, Fintype.sum_prod_type, scalarResolventCoefficient,
+  simp [regularizedBastinSpectralTraceSum, scalarBastinBandPairContribution,
+    scalarSpectralDifferenceCoefficient, Fintype.sum_prod_type, scalarResolventCoefficient,
     twoLevelScalarCurrent, orthonormal_iff_ite.mp basis.orthonormal]
   ring
 

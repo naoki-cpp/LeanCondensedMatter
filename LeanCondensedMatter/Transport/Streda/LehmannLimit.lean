@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Transport.Streda.TraceSpectral
-import LeanCondensedMatter.Transport.Streda.InterbandPole
 import LeanCondensedMatter.Transport.Streda.InterbandIntegral
 import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
 import LeanCondensedMatter.Transport.FiniteConductivityTable
@@ -131,8 +130,7 @@ private theorem tracedBastin_re_eq_sum_pairs {H ι : Type*}
     rw [← intervalIntegral.integral_finsetSum (fun p _ => (hg p).intervalIntegrable _ _)]
     apply intervalIntegral.integral_congr
     intro E _
-    simp only [regularizedBastinSpectralTraceSum, g, F, scalarBastinBandPairContribution,
-      scalarSpectralDifferenceCoefficient, Finset.mul_sum]
+    simp only [regularizedBastinSpectralTraceSum, g, F, Finset.mul_sum]
   rw [htrace, Complex.re_sum]
   rfl
 

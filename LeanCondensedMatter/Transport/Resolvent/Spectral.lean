@@ -26,11 +26,6 @@ noncomputable section
 variable {H : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- Scalar resolvent coefficient associated with a real spectral value. This is the
-representation-independent scalar factor that appears in every finite-projector resolvent. -/
-noncomputable def scalarResolventCoefficient (z : ℂ) (eigenvalue : ℝ) : ℂ :=
-  (z - (eigenvalue : ℂ))⁻¹
-
 /-- A real scalar spectral value shifts only the real part of the inverse denominator. -/
 theorem scalarResolventCoefficient_spectralParameter
     (side : SpectralSide) (energy eigenvalue broadening : ℝ) :

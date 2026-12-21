@@ -36,11 +36,9 @@ variable (basis : OrthonormalBasis ι ℂ H) (eigenvalue : ι → ℝ)
 /-- Finite eigenbasis sum for the canonical static Bastin trace integrand. -/
 noncomputable def regularizedBastinSpectralTraceSum
     (energy broadening : ℝ) : ℂ :=
-  let c (side : SpectralSide) (i : ι) :=
-    scalarResolventCoefficient (spectralParameter side energy broadening) (eigenvalue i)
   let F (i j : ι) := inner ℂ (basis i) (current₁ (basis j)) * inner ℂ (basis j) (current₂ (basis i))
-  ∑ p : ι × ι, let d := c .retarded p.1 - c .advanced p.1
-    c .retarded p.2 ^ 2 * d * F p.1 p.2 - c .advanced p.2 ^ 2 * d * F p.2 p.1
+  ∑ p : ι × ι, scalarBastinBandPairContribution (eigenvalue p.2) (eigenvalue p.1)
+    energy broadening (F p.1 p.2) (F p.2 p.1)
 
 /-- Occupation-weighted finite eigenbasis spectral energy integral associated with the canonical
 ordinary-trace Bastin kernel. -/
@@ -82,7 +80,8 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
   refine (regularizedBastinTraceIntegrand_eq_bandBlockSum hamiltonian hself P eigenvalue
     ⟨hP, basis.sum_rankOne_eq_id⟩ haction current₁ current₂ energy broadening).trans ?_
   rw [regularizedBastinSpectralTraceSum, Fintype.sum_prod_type, Finset.sum_comm]
-  simp only [P, projectorBlockTrace_rankOne_self]
+  simp only [P, projectorBlockTrace_rankOne_self, scalarBastinBandPairContribution,
+    scalarSpectralDifferenceCoefficient]
   congr 1
   ext i
   refine Finset.sum_congr rfl fun j _ => ?_
