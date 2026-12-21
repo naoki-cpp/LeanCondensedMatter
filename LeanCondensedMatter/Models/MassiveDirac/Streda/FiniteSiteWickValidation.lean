@@ -60,7 +60,8 @@ def ensemble (matched : Bool) (base : Observable H) (P : Fin 2 → Observable H)
   probability q := weight matched q.1 * weight matched q.2
   probability_nonneg := by
     intro q
-    cases matched <;> simp only [weight] <;> split <;> split <;> norm_num
+    cases matched <;> by_cases h₁ : q.1 = 1 <;> by_cases h₂ : q.2 = 1 <;>
+      norm_num [weight, h₁, h₂]
   probability_sum := by
     cases matched <;> norm_num [weight, Fintype.sum_prod_type, Fin.sum_univ_three]
 
@@ -129,7 +130,7 @@ example [FiniteDimensional ℂ H] (μ η lo hi : ℝ) (hη : 0 < η) (hμ : μ �
     (X Y : H →L[ℂ] H) :=
   finiteSiteBastinHall_fourthOrder_of_site_wick (ensemble true base P) (fun a => (P a).1)
     (siteAmplitude true) (1 / 3) (fun _ => rfl)
-    (fun a b => by simpa only [Complex.ofReal_div, Complex.ofReal_one] using
+    (fun a b => by simpa only [Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat] using
       pairMoment_eq base P true a b)
     (fourthMoment_eq_pairings base P) μ η lo hi hη hμ X Y
 
