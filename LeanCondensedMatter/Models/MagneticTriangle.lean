@@ -74,9 +74,10 @@ private theorem hamiltonian_reverse (z : ℂ) (x y : Fin 3) :
     star (hamiltonian z x y) = hamiltonian (star z) x y := by
   fin_cases x <;> fin_cases y <;> simp [hamiltonian]
 
-private theorem current_reverse (z : ℂ) (i : Fin 2) (x y : Fin 3) :
-    star (velocity (hamiltonian z) i x y) = -velocity (hamiltonian (star z)) i x y := by
-  rw [velocity_apply, velocity_apply, star_mul, star_mul, hamiltonian_reverse]
+private theorem velocity_reverse {A B : Mat} (h : ∀ x y, star (A x y) = B x y)
+    (i : Fin 2) (x y : Fin 3) :
+    star (velocity A i x y) = -velocity B i x y := by
+  rw [velocity_apply, velocity_apply, star_mul, star_mul, h]
   simp only [star_sub, Complex.star_def, Complex.conj_I, Complex.conj_ofReal]
   ring
 
@@ -143,7 +144,8 @@ def reciprocityData : KuboTimeReversalData ℂ (Fin 2) (EuclideanSpace ℂ (Fin 
       (op (velocity (hamiltonian z) i)) =
       ((-1 : ℝ) : ℂ) • op (velocity (hamiltonian (star z)) i)
     rw [Complex.ofReal_neg, Complex.ofReal_one, neg_one_smul, ← map_neg]
-    exact EuclideanSpace.coordinateConjugation_toEuclideanCLM _ _ (current_reverse z i)
+    exact EuclideanSpace.coordinateConjugation_toEuclideanCLM _ _
+      (velocity_reverse (hamiltonian_reverse z) i)
 
 /-- Instantaneous variation of the current in direction i under source j. -/
 def contact (z : ℂ) (i j : Fin 2) : Observable (EuclideanSpace ℂ (Fin 3)) :=
@@ -160,9 +162,15 @@ private theorem contact_reverse (z : ℂ) (i j : Fin 2) :
   rw [neg_mul_neg, one_mul, Complex.ofReal_one, one_smul]
   apply EuclideanSpace.coordinateConjugation_toEuclideanCLM
   intro x y
-  simp only [velocity_apply, Matrix.neg_apply, star_mul, star_neg, star_sub, hamiltonian_reverse]
-  simp only [Complex.star_def, Complex.conj_I, Complex.conj_ofReal]
-  ring
+  have h (a b : Fin 3) : star ((-velocity (hamiltonian z) j) a b) =
+      velocity (hamiltonian (star z)) j a b := by
+    rw [Matrix.neg_apply, star_neg, velocity_reverse (hamiltonian_reverse z), neg_neg]
+  rw [velocity_reverse h, ← Matrix.neg_apply]
+  have hswap : velocity (velocity (hamiltonian (star z)) j) i =
+      velocity (velocity (hamiltonian (star z)) i) j :=
+    heisenbergDerivation_swap_of_commute 1 _ _ _ (Matrix.commute_diagonal _ _)
+  simpa only [velocity, heisenbergDerivation_apply, neg_lie, smul_neg] using
+    congrArg (fun M : Mat => (-M) x y) hswap
 
 /-- The coherent circulating state detects the difference of the two oriented
 two-hop amplitudes. At z = (√3 ± i)/2 this is ±i√3. -/
