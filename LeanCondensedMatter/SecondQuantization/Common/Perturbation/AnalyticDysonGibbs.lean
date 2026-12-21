@@ -76,21 +76,6 @@ private theorem hilbertTransport_exp
       gibbsOp H t := by
   rw [hilbertTransport_exp_interacting, gibbsOp_eq_exp, hH]
 
-/-- At a self-adjoint interacting Hamiltonian, the normalized one-insertion
-trace is the canonical Gibbs expectation of the same Hilbert operator. -/
-theorem analyticNormalizedOneInsertionTrace_eq_gibbs_expectation
-    [Nonempty Config] (energy : Config → ℝ)
-    (V A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (β : ℝ) (lam : ℂ)
-    (H : Observable (FiniteHilbertFock Config))
-    (hH : H.1 = finiteHilbertOperatorAlgEquiv
-      (Finsupp.diagonalOperator (fun c => (energy c : ℂ)) + lam • V)) :
-    analyticNormalizedOneInsertionTrace energy V (finiteContinuousOperatorAlgEquiv A) β lam =
-      (gibbsState H β).expectation (finiteHilbertOperatorAlgEquiv A) := by
-  simp only [analyticNormalizedOneInsertionTrace, analyticDysonPartitionFunction,
-    gibbsState_expectation_eq_trace_mul_inv, trace_eq_trace_hilbertTransport, map_mul,
-    hilbertTransport_exp energy V lam H hH, hilbertTransport_apply]
-
 /-- The connected thermal trace with the source at zero time is the
 canonical Gibbs connected correlation of the corresponding Hilbert operators.
 Self-adjointness is required of the supplied interacting Hamiltonian;
@@ -319,13 +304,12 @@ theorem integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexE
           (finiteLehmannTableOfEigenbasis system data channel.measured channel.source).zeroModeCovariance := by
   have hc : analyticNormalizedOneInsertionTrace energy V (finiteContinuousOperatorAlgEquiv C) β lam =
       eigenbasisNormalizedFunctional system data channel.observableVariation := by
-    rw [analyticNormalizedOneInsertionTrace_eq_gibbs_expectation energy V C β lam
-      system.hamiltonian hH, ← hC, gibbsState_eq_eigenbasisGibbsDensityOperator
-      system.hamiltonian β data.basis data.energy (eigenbasisGibbsSummable_of_finite data.energy β)
-      data.hamiltonian_apply_basis, eigenbasisNormalizedFunctional_apply]
-    apply DensityOperator.expectation_eq_tsum_diagonal
-    intro i
-    rw [eigenbasisGibbsDensityOperator_apply_basis, hp]
+    change _ = (eigenbasisDensityOperator system data).expectation channel.observableVariation
+    rw [← finiteComplexGibbsFunctional_eq_analyticNormalizedOneInsertionTrace, ← hH, ← hC,
+      finiteComplexGibbsFunctional_eq_gibbs_expectation, gibbsState_eq_eigenbasisGibbsDensityOperator
+        system.hamiltonian β data.basis data.energy (eigenbasisGibbsSummable_of_finite data.energy β)
+        data.hamiltonian_apply_basis,
+      ← eigenbasisDensityOperator_eq_eigenbasisGibbsDensityOperator system data β hp]
   dsimp only
   simp_rw [analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation
     energy V A B β _ lam system.hamiltonian hH]
