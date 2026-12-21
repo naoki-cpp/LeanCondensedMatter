@@ -116,7 +116,8 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
       change (reindex.symm B).1.toLeft = B.1
       rw [← hblock, Equiv.apply_symm_apply]
     have hsector : rightSubtypeSector C.1 = (ComponentAssembly.interactionBlock σ) S B :=
-      ComponentAssembly.componentInteractionSector_eq π σ S d.vertexGraph hfull C B hB
+      rightSubtypeSector_eq_filter C.1 (fun v => (σ.slotEquiv.symm v).1 = B)
+        fun v => mem_component_iff_externalBlockOwner π _ d.vertexGraph hfull C B hB (.inr v)
     have hcount : d.externalPairCount C = B.1.card / 2 :=
       congrArg (fun t : Finset (Fin (2 * E)) => t.card / 2) hB
     refine sum_orderedDysonAmplitude_slotCongr_eq
@@ -424,8 +425,12 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
       rw [Fintype.prod_ite_zero, mul_ite, mul_zero,
         ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes
           π heven τ D (fun B => (F B).2) ε β g times]
-      exact if_congr (ComponentAssembly.assembleDiagram_externalLabel_eq_iff
-        π heven τ S D labels).symm rfl rfl
+      refine if_congr ?_ rfl rfl
+      symm
+      change d.externalLabel = labels ↔ ∀ B : π.parts, (D B).externalLabel =
+        fun i => labels ((ComponentAssembly.sourceEquiv π heven).symm ⟨B, i⟩)
+      rw [funext_iff, (ComponentAssembly.sourceEquiv π heven).forall_congr_left, Sigma.forall]
+      simp only [d, ComponentAssembly.assembleDiagram_externalLabel, funext_iff]
     _ = ∑ s : ↥sizes, ∑ τ : Combinatorics.FamilySlotShuffleTo s.1 n,
           ∑ F : family τ, localWeight τ F := by
       rw [Fintype.sum_sigma]

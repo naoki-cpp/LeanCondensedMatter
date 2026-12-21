@@ -529,6 +529,21 @@ variable (π : Finpartition (Finset.univ : Finset External)) (owner : Internal �
 noncomputable def externalBlockOwner : External ⊕ Internal → π.parts :=
   Sum.elim (fun e => ⟨π.part e, π.part_mem.2 (Finset.mem_univ e)⟩) owner
 
+/-- If the full component partition is an external-block assignment, membership
+in a component is exactly membership in the corresponding owner's fiber. -/
+theorem mem_component_iff_externalBlockOwner
+    (G : SimpleGraph (External ⊕ Internal))
+    (hpart : G.componentPartition = Finpartition.fibers (externalBlockOwner π owner))
+    (C : G.componentPartition.parts) (B : π.parts) (hB : C.1.toLeft = B.1)
+    (v : External ⊕ Internal) :
+    v ∈ C.1 ↔ externalBlockOwner π owner v = B := by
+  obtain ⟨e, he⟩ := Finset.nonempty_iff_ne_empty.mpr (π.ne_bot B.2)
+  have hCe : Sum.inl e ∈ C.1 := Finset.mem_toLeft.mp (hB.symm ▸ he)
+  have howner : externalBlockOwner π owner (.inl e) = B :=
+    Subtype.ext ((π.part_eq_iff_mem B.2).2 he)
+  rw [← G.componentPartition.part_eq_of_mem C.2 hCe, hpart, Finpartition.mem_fibers_part,
+    howner, eq_comm]
+
 /-- An assignment recovers the full component partition exactly when it matches the
 external partition and the external support of each internal vertex. In particular,
 each assigned block is nonempty, so no vacuum component can be hidden by projection. -/

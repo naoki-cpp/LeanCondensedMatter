@@ -377,15 +377,6 @@ theorem ComponentAssembly.assembleDiagram_pairing
         (ComponentAssembly.legEquiv (r := r) π heven σ S) :=
   VertexDiagram.EvenBlocks.ofData_pairing _ _ _
 
-/-- The prescribed layout identifies precisely those vertices whose block indices agree. -/
-private theorem ComponentAssembly.layout_iff_reachable (S : Finset (Fin N))
-    (G : SimpleGraph (Fin (2 * E) ⊕ ↥S)) :
-    G.componentPartition = Finpartition.fibers (externalBlockOwner π (fun v : ↥S => (σ.slotEquiv.symm v.1).1)) ↔
-      ∀ a b, G.Reachable a b ↔ (ComponentAssembly.vertexEquiv π heven σ S a).1 =
-        (ComponentAssembly.vertexEquiv π heven σ S b).1 := by
-  simp only [ComponentAssembly.vertexEquiv_fst]
-  exact G.componentPartition_eq_fibers_iff _
-
 /-- Connected local pairings recover the prescribed full vertex partition.
 The graph argument uses the general pairing-fiber embedding directly. -/
 theorem ComponentAssembly.componentPartition_assembleDiagram
@@ -396,11 +387,15 @@ theorem ComponentAssembly.componentPartition_assembleDiagram
     (hconnected : ∀ B, (F B).vertexGraph.Preconnected) :
     (ComponentAssembly.assembleDiagram π heven σ S F).vertexGraph.componentPartition =
       Finpartition.fibers (externalBlockOwner π (fun v : ↥S => (σ.slotEquiv.symm v.1).1)) := by
-  apply (ComponentAssembly.layout_iff_reachable π heven σ S _).2
+  apply (SimpleGraph.componentPartition_eq_fibers_iff _ _).2
   simp only [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered] at hconnected ⊢
   rw [ComponentAssembly.assembleDiagram_pairing]
-  exact PairingOn.vertexGraph_sigmaCongrRight_transport_reachable_iff _ _ _ _ _
-    (ComponentAssembly.vertexEquiv_vertexOfLeg π heven σ S) hconnected
+  simpa only [ComponentAssembly.vertexEquiv_fst] using
+    PairingOn.vertexGraph_sigmaCongrRight_transport_reachable_iff
+      (fun B => (F B).pairing) (ComponentAssembly.legEquiv (r := r) π heven σ S)
+      (ComponentAssembly.vertexEquiv π heven σ S)
+      (FiniteIndex.singletonBlockVertex (r := r)) (fun _ => (FiniteIndex.singletonBlockVertex (r := r)))
+      (ComponentAssembly.vertexEquiv_vertexOfLeg π heven σ S) hconnected
 
 /-- The assembled external field labels are exactly the independently
 specified block labels in their canonical increasing source order. -/
@@ -431,30 +426,6 @@ theorem ComponentAssembly.assembleDiagram_vertexLabel
   congrArg (fun p : Σ B : π.parts, ↥(ComponentAssembly.interactionBlock σ S B) => (F p.1).vertexLabel p.2)
     ((ComponentAssembly.interactionEquiv σ S).apply_symm_apply ⟨B, v⟩)
 
-
-/-- An assigned component is exactly the fiber of its external block. -/
-private theorem ComponentAssembly.mem_component_iff_vertexOwner
-    (S : Finset (Fin N)) (G : SimpleGraph ((Fin (2 * E) ⊕ ↥S)))
-    (hpart : G.componentPartition = Finpartition.fibers (externalBlockOwner π (fun v : ↥S => (σ.slotEquiv.symm v.1).1)))
-    (C : G.componentPartition.parts) (B : π.parts) (hB : C.1.toLeft = B.1)
-    (v : (Fin (2 * E) ⊕ ↥S)) :
-    v ∈ C.1 ↔ externalBlockOwner π (fun v : ↥S => (σ.slotEquiv.symm v.1).1) v = B := by
-  obtain ⟨e, he⟩ := Finset.nonempty_iff_ne_empty.mpr (π.ne_bot B.2)
-  have hCe : Sum.inl e ∈ C.1 := Finset.mem_toLeft.mp (hB.symm ▸ he)
-  have howner : externalBlockOwner π (fun v : ↥S => (σ.slotEquiv.symm v.1).1) (.inl e) = B :=
-    Subtype.ext ((π.part_eq_iff_mem B.2).2 he)
-  rw [← G.componentPartition.part_eq_of_mem C.2 hCe, hpart, Finpartition.mem_fibers_part,
-    howner, eq_comm]
-
-/-- The interaction sector is the fiber assigned to the component's external block. -/
-theorem ComponentAssembly.componentInteractionSector_eq
-    (S : Finset (Fin N)) (G : SimpleGraph ((Fin (2 * E) ⊕ ↥S)))
-    (hpart : G.componentPartition = Finpartition.fibers (externalBlockOwner π (fun v : ↥S => (σ.slotEquiv.symm v.1).1)))
-    (C : G.componentPartition.parts) (B : π.parts) (hB : C.1.toLeft = B.1) :
-    rightSubtypeSector C.1 = ComponentAssembly.interactionBlock σ S B :=
-  rightSubtypeSector_eq_filter C.1 (fun v => (σ.slotEquiv.symm v).1 = B) fun v =>
-    ComponentAssembly.mem_component_iff_vertexOwner π σ S G hpart C B hB (.inr v)
-
 /-- Independent block assembly retains labels and pairing partners. -/
 private theorem ComponentAssembly.assembleDiagram_injective
     {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N)) :
@@ -473,24 +444,6 @@ private theorem ComponentAssembly.assembleDiagram_injective
     simp only [ComponentAssembly.assembleDiagram_pairing] at hp
     exact congrFun (PairingOn.sigmaCongrRight_injective
       ((PairingOn.transportEquiv (ComponentAssembly.legEquiv (r := r) π heven σ S)).injective hp)) B
-
-/-- The assembled diagram has prescribed external field labels exactly
-when every local block carries the induced increasing-order restriction
-of those labels. No relative ordering of the numerical times is used. -/
-theorem ComponentAssembly.assembleDiagram_externalLabel_eq_iff
-    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
-    (F : ∀ B : π.parts,
-      VertexDiagram.EvenBlocks r ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N ((ComponentAssembly.interactionBlock σ) S B))
-    (labels : Fin (2 * E) → ExternalLabel) :
-    ((ComponentAssembly.assembleDiagram π heven σ) S F).externalLabel = labels ↔
-      ∀ B : π.parts,
-        (F B).externalLabel =
-          Finset.restrictEvenOrder labels B.1 (heven B) := by
-  change _ ↔ ∀ B : π.parts, (F B).externalLabel =
-    fun i => labels ((ComponentAssembly.sourceEquiv π heven).symm ⟨B, i⟩)
-  rw [funext_iff, (ComponentAssembly.sourceEquiv π heven).forall_congr_left, Sigma.forall]
-  simp only [ComponentAssembly.assembleDiagram_externalLabel, funext_iff]
 
 /-- The component pairing agrees with the local pairing in canonical block coordinates. -/
 theorem ComponentAssembly.restrictComponent_pairing_transport_eq
@@ -516,7 +469,7 @@ theorem ComponentAssembly.restrictComponent_pairing_transport_eq
         (ComponentAssembly.legEquiv (r := r) π heven σ S).symm ⟨B, i⟩ := by
     have hmem (i : Fin (2 * (r * S.card + E))) :
         (FiniteIndex.singletonBlockVertex (r := r)) i ∈ C.1 ↔ ((ComponentAssembly.legEquiv (r := r) π heven σ) S i).1 = B := by
-      rw [ComponentAssembly.mem_component_iff_vertexOwner π σ S d.vertexGraph hpart C B hB,
+      rw [mem_component_iff_externalBlockOwner π _ d.vertexGraph hpart C B hB,
         ← ComponentAssembly.vertexEquiv_fst π heven σ, ComponentAssembly.vertexEquiv_vertexOfLeg]
     apply congrFun (StrictMono.eq_of_fin_range_subset hm
       (ComponentAssembly.blockLegEmbedding_strictMono π heven σ S B) ?_) i
@@ -572,7 +525,11 @@ private noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
   · rintro ⟨d, hlayout⟩
     let e := ComponentAssembly.legEquiv (r := r) π heven σ S
     let P := d.pairing.transport e.symm
-    have hreach := (ComponentAssembly.layout_iff_reachable π heven σ S d.vertexGraph).1 hlayout
+    have hreach : ∀ a b, d.vertexGraph.Reachable a b ↔
+        (ComponentAssembly.vertexEquiv π heven σ S a).1 =
+          (ComponentAssembly.vertexEquiv π heven σ S b).1 := by
+      simpa only [ComponentAssembly.vertexEquiv_fst] using
+        (d.vertexGraph.componentPartition_eq_fibers_iff _).1 hlayout
     have hP (p : _) : (P.partner p).1 = p.1 := by
       have hp : d.vertexGraph.Reachable
           (FiniteIndex.singletonBlockVertex (r := r) (d.pairing.partner (e.symm p)))
