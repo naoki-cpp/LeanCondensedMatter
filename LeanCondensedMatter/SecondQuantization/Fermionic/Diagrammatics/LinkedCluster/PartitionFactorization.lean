@@ -2,6 +2,7 @@ import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components
@@ -76,7 +77,7 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
     (F : ∀ B : π.parts,
       VertexDiagram.EvenBlocks r (Common.FieldLabel Mode) (NumberConservingVertexLabel Mode r)
         ((B : Finset (Fin (2 * E))).card / 2) n
-        ((ComponentAssembly.interactionBlock σ) (Finset.univ : Finset (Fin n)) B))
+        ((Finset.univ : Finset (Fin n)) ∩ σ.blockSlotSet B))
     (hconnected : ∀ B, (F B).vertexGraph.Preconnected)
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (externalTime : Fin (2 * E) → ℝ) :
@@ -87,7 +88,7 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
         ∏ B : π.parts,
           ∑ order, WickDiagram.orderedDysonAmplitude
             (slotCongrEquiv (Combinatorics.standardSlotEquiv
-              ((ComponentAssembly.interactionBlock σ) (Finset.univ : Finset (Fin n)) B)) (F B))
+              ((Finset.univ : Finset (Fin n)) ∩ σ.blockSlotSet B)) (F B))
             ε β g (Finset.restrictEvenOrder externalTime
               (B : Finset (Fin (2 * E))) (heven B)) order := by
   classical
@@ -109,15 +110,17 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
           (d.componentExternalTime externalTime (reindex.symm B)) order) =
         ∑ order, WickDiagram.orderedDysonAmplitude
           (slotCongrEquiv (Combinatorics.standardSlotEquiv
-            ((ComponentAssembly.interactionBlock σ) S B)) (F B))
+            (S ∩ σ.blockSlotSet B)) (F B))
           ε β g (fun i => externalTime ((ComponentAssembly.sourceEquiv π heven).symm ⟨B, i⟩)) order := by
     let C := reindex.symm B
     have hB : C.1.toLeft = B.1 := by
       change (reindex.symm B).1.toLeft = B.1
       rw [← hblock, Equiv.apply_symm_apply]
-    have hsector : rightSubtypeSector C.1 = (ComponentAssembly.interactionBlock σ) S B :=
-      rightSubtypeSector_eq_filter C.1 (fun v => (σ.slotEquiv.symm v).1 = B)
-        fun v => mem_component_iff_externalBlockOwner π _ d.vertexGraph hfull C B hB (.inr v)
+    have hsector : rightSubtypeSector C.1 = S ∩ σ.blockSlotSet B := by
+      rw [rightSubtypeSector_eq_filter C.1 (fun v => (σ.slotEquiv.symm v).1 = B)
+        (fun v => mem_component_iff_externalBlockOwner π _ d.vertexGraph hfull C B hB (.inr v))]
+      ext v
+      simp only [Finset.mem_filter, Finset.mem_inter, σ.mem_blockSlotSet]
     have hcount : d.externalPairCount C = B.1.card / 2 :=
       congrArg (fun t : Finset (Fin (2 * E)) => t.card / 2) hB
     refine sum_orderedDysonAmplitude_slotCongr_eq
@@ -173,8 +176,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
           if (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
             ∑ order, WickDiagram.orderedDysonAmplitude
               (slotCongrEquiv (Combinatorics.standardSlotEquiv
-                ((ComponentAssembly.interactionBlock τ)
-                  (Finset.univ : Finset (Fin n)) B)) (F B).1) ε β g
+                ((Finset.univ : Finset (Fin n)) ∩ τ.blockSlotSet B)) (F B).1) ε β g
               (Finset.restrictEvenOrder times B.1 (heven B)) order
           else 0) =
       (n.factorial : ℂ) * (externalPartitionSourceSign π *
@@ -208,29 +210,28 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
   let weight (B : π.parts)
       (d : {d : VertexDiagram.EvenBlocks r
         (Common.FieldLabel Mode) (NumberConservingVertexLabel Mode r)
-        (B.1.card / 2) n ((ComponentAssembly.interactionBlock τ) S B) //
+        (B.1.card / 2) n (S ∩ τ.blockSlotSet B) //
         d.vertexGraph.Preconnected}) : ℂ :=
     if d.1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
       ∑ order, WickDiagram.orderedDysonAmplitude
-        (slotCongrEquiv (Combinatorics.standardSlotEquiv ((ComponentAssembly.interactionBlock τ) S B)) d.1)
+        (slotCongrEquiv (Combinatorics.standardSlotEquiv (S ∩ τ.blockSlotSet B)) d.1)
         ε β g (Finset.restrictEvenOrder times B.1 (heven B)) order
     else 0
   refine (Fintype.prod_sum weight).symm.trans ?_
   refine Finset.prod_congr rfl fun B _ => ?_
-  have hsize : ((ComponentAssembly.interactionBlock τ) S B).card = size B := by
-    have h := τ.card_ownerFiber B
-    rw [Fintype.card_subtype] at h
-    exact h
+  have hsize : (S ∩ τ.blockSlotSet B).card = size B := by
+    simp only [S, Finset.univ_inter, FamilySlotShuffleTo.blockSlotSet,
+      Finset.card_image_of_injective _ (τ.strictMono B).injective, Finset.card_univ, Fintype.card_fin]
   conv_rhs => rw [← hsize]
   refine Eq.trans ?_ (sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
     (fun d : {d : WickDiagram Mode r (B.1.card / 2)
-        ((ComponentAssembly.interactionBlock τ) S B).card // d.vertexGraph.Preconnected} => d.1)
+        (S ∩ τ.blockSlotSet B).card // d.vertexGraph.Preconnected} => d.1)
     (fun e => Equiv.subtypeEquiv (slotCongrEquiv e)
       (fun d => (d.slotCongrVertexGraphIso e).preconnected_iff))
     (fun _ _ => rfl) ε β hβ g
     (Finset.restrictEvenOrder labels B.1 (heven B))
     (Finset.restrictEvenOrder times B.1 (heven B)))
-  let e := Combinatorics.standardSlotEquiv ((ComponentAssembly.interactionBlock τ) S B)
+  let e := Combinatorics.standardSlotEquiv (S ∩ τ.blockSlotSet B)
   exact Fintype.sum_equiv (Equiv.subtypeEquiv
     (slotCongrEquiv (E := B.1.card / 2) (ExternalLabel := Common.FieldLabel Mode)
       (InternalLabel := NumberConservingVertexLabel Mode r) e)
@@ -406,7 +407,7 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
         if (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
           ∑ order, WickDiagram.orderedDysonAmplitude
             (slotCongrEquiv (Combinatorics.standardSlotEquiv
-              ((ComponentAssembly.interactionBlock τ) S B)) (F B).1) ε β g
+              (S ∩ τ.blockSlotSet B)) (F B).1) ε β g
             (Finset.restrictEvenOrder times B.1 (heven B)) order
         else 0
   calc

@@ -68,6 +68,22 @@ noncomputable def FamilySlotShuffleTo.blockSlotSet
     Finset (Fin total) :=
   Finset.univ.image (fun p : Fin (size i) => shuffle.slotEquiv ⟨i, p⟩)
 
+/-- A slot belongs to the occupied set of its unique shuffle owner. -/
+theorem FamilySlotShuffleTo.mem_blockSlotSet
+    {size : ι → ℕ} {total : ℕ}
+    (σ : FamilySlotShuffleTo size total) (i : ι) (v : Fin total) :
+    v ∈ σ.blockSlotSet i ↔ (σ.slotEquiv.symm v).1 = i := by
+  simp only [FamilySlotShuffleTo.blockSlotSet, Finset.mem_image, Finset.mem_univ, true_and]
+  constructor
+  · rintro ⟨p, rfl⟩
+    rw [Equiv.symm_apply_apply]
+  · intro h
+    obtain ⟨⟨j, p⟩, rfl⟩ := σ.slotEquiv.surjective v
+    rw [Equiv.symm_apply_apply] at h
+    change j = i at h
+    subst j
+    exact ⟨p, rfl⟩
+
 /-- An inter-block inversion count depends only on the two sets of ambient
 positions occupied by the blocks, not their local enumerations. -/
 theorem FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet
