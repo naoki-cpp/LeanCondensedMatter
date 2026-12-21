@@ -6,7 +6,6 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLi
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.GrandCanonicalResponse
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse
-import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticBastin
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticMatsubaraBoundary
 
 set_option linter.style.header false
