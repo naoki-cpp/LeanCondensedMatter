@@ -135,9 +135,8 @@ theorem peierlsLiouvilleResponse_ofReal_eq_causal
         (gibbsState system.hamiltonian β).toNormalizedFunctional ω η := by
   let system := realPeierlsSystem b K μ hbar hhbar g t ht
   let channel := peierlsResponseChannel b geometry measured source K hbar q
-  let D := finiteGibbsData system β
   have hstate : (gibbsState system.hamiltonian β).toNormalizedFunctional =
-      eigenbasisNormalizedFunctional system D := by
+      eigenbasisNormalizedFunctional system (finiteGibbsData system β) := by
     apply NormalizedFunctional.ext
     rw [← finiteGibbsData_expectation system β]
     ext A
@@ -148,9 +147,9 @@ theorem peierlsLiouvilleResponse_ofReal_eq_causal
       (Common.finiteComplexGibbsFunctional system.hamiltonian.1 β) _ =
     channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) hbar
       (gibbsState system.hamiltonian β).toNormalizedFunctional ω η
-  rw [finiteGibbsData_expectation, hstate]
-  simpa only [system, realPeierlsSystem, Complex.ofReal_mul] using
-    (channel.infiniteTimeAdiabaticResponse_eq_liouvilleResponse system D ω η hη).symm
+  rw [finiteGibbsData_expectation system β, hstate, Complex.ofReal_mul, Complex.ofReal_mul]
+  exact (channel.infiniteTimeAdiabaticResponse_eq_liouvilleResponse system
+    (finiteGibbsData system β) ω η hη).symm
 
 /-- The finite Peierls response is holomorphic in the coupling at zero for every nonreal
 energy. The nonzero partition trace and gap-shift invertibility follow at the physical,
