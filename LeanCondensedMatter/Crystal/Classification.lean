@@ -217,14 +217,17 @@ theorem pointGroup_rotation_power_of_det_one
     rw [Subgroup.coe_pow, Subgroup.coe_one, sq, hhalf]
     exact LinearIsometryEquiv.ext fun x => neg_neg x
   · right; right; left
-    exact (pow_eq_one_iff_toMatrix_pow_eq_one o.toBasis).mpr
-      (M.pow_three_eq_one_of_trace_neg_one_det_one (by simpa [hz] using htraceM) hdetM)
+    exact (pow_eq_one_iff_toMatrix_pow_eq_one o.toBasis).mpr (by
+      simpa [htraceM, hz] using
+        M.cube_eq_neg_trace_smul_one_of_trace_sq_eq_one_det_one (by norm_num [htraceM, hz]) hdetM)
   · right; right; right; left
     exact (pow_eq_one_iff_toMatrix_pow_eq_one o.toBasis).mpr
       (M.pow_four_eq_one_of_trace_zero_det_one (by simpa [hz] using htraceM) hdetM)
   · right; right; right; right
-    exact (pow_eq_one_iff_toMatrix_pow_eq_one o.toBasis).mpr
-      (M.pow_six_eq_one_of_trace_one_det_one (by simpa [hz] using htraceM) hdetM)
+    apply (pow_eq_one_iff_toMatrix_pow_eq_one o.toBasis).mpr
+    rw [show (6 : ℕ) = 3 * 2 by decide, pow_mul,
+      M.cube_eq_neg_trace_smul_one_of_trace_sq_eq_one_det_one (by norm_num [htraceM, hz]) hdetM]
+    simp [htraceM, hz]
   · left
     apply Subtype.ext
     apply eq_of_sum_inner_eq_card o
