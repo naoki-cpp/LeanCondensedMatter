@@ -467,21 +467,14 @@ theorem ComponentAssembly.restrictComponent_pairing_transport_eq
   have hleg (i : Fin (2 * (r * (ComponentAssembly.interactionBlock σ S B).card + B.1.card / 2))) :
       d.componentLegShuffle.slotEquiv ⟨C, k.symm i⟩ =
         (ComponentAssembly.legEquiv (r := r) π heven σ S).symm ⟨B, i⟩ := by
-    have hmem (i : Fin (2 * (r * S.card + E))) :
-        (FiniteIndex.singletonBlockVertex (r := r)) i ∈ C.1 ↔ ((ComponentAssembly.legEquiv (r := r) π heven σ) S i).1 = B := by
-      rw [mem_component_iff_externalBlockOwner π _ d.vertexGraph hpart C B hB,
-        ← ComponentAssembly.vertexEquiv_fst π heven σ, ComponentAssembly.vertexEquiv_vertexOfLeg]
-    apply congrFun (StrictMono.eq_of_fin_range_subset hm
+    apply congrFun (d.componentLegShuffle.localEmbedding_eq_of_owner C
+      (congrArg (fun k : ℕ => 2 * k) hcards) _
       (ComponentAssembly.blockLegEmbedding_strictMono π heven σ S B) ?_) i
     intro j
-    let l := (ComponentAssembly.legEquiv (r := r) π heven σ S).symm ⟨B, j⟩
-    have hl : (FiniteIndex.singletonBlockVertex (r := r)) l ∈ C.1 := (hmem l).2 (by
-      dsimp only [l]
-      rw [Equiv.apply_symm_apply])
-    have ho : (d.componentLegShuffle.slotEquiv.symm l).1 = C :=
-      Subtype.ext ((d.vertexGraph.componentBlock_eq_iff_mem C.2 _).2 hl)
-    let y := (d.componentLegShuffle.ownerFiberEquiv C).symm_apply_apply ⟨l, ho⟩
-    exact ⟨k _, (congrArg Subtype.val y : _ = l)⟩
+    exact Subtype.ext ((d.vertexGraph.componentBlock_eq_iff_mem C.2 _).2 (by
+      rw [mem_component_iff_externalBlockOwner π _ d.vertexGraph hpart C B hB,
+        ← ComponentAssembly.vertexEquiv_fst π heven σ, ComponentAssembly.vertexEquiv_vertexOfLeg,
+        Equiv.apply_symm_apply]))
   refine PairingOn.ext (Equiv.ext fun i => ?_)
   apply hm.injective
   dsimp only
