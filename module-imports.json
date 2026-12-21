@@ -3109,6 +3109,14 @@
       "externalImportCount": 2
     },
     {
+      "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteWickValidation",
+      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/FiniteSiteWickValidation.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteHallComparison"
+      ],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/CompactOrientation.lean",
       "imports": [
@@ -3265,6 +3273,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningWeakDisorder",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteFourierHallComparison",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteHallComparison",
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteWickValidation",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent",
@@ -6738,6 +6747,14 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticBastin",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticBastin.lean",
+      "imports": [
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.GrandCanonicalResponse"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticHighFrequency",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticHighFrequency.lean",
       "imports": [
@@ -6848,6 +6865,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticBastin",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticHighFrequency",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
