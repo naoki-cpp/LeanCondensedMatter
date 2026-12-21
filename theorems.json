@@ -58626,7 +58626,6 @@
     "directWrapperOf": null,
     "dependents": [
       "LinearMap.finiteWeightedSum_bilinear_eq_mean_add_centered",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.map_average",
       "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse",
       "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse"
@@ -58636,12 +58635,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "LinearMap.finiteWeightedSum_bilinear_eq_mean_add_centered",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.map_average",
       "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse",
       "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -107955,7 +107953,7 @@
       "QuantumTheory.LinearResponse.tendsto_staticTransitionWeight_div_sq_zero_of_eigenvectors",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornScatteringTerm_sub_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le"
     ],
@@ -107968,7 +107966,7 @@
       "QuantumTheory.LinearResponse.tendsto_staticTransitionWeight_div_sq_zero_of_eigenvectors",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornScatteringTerm_sub_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le"
     ],
@@ -161882,8 +161880,7 @@
       "QuantumTheory.LinearResponse.heisenbergEvolution_freePropagatorGroup_apply",
       "QuantumTheory.LinearResponse.heisenbergEvolution_heisenbergEvolution",
       "QuantumTheory.LinearResponse.heisenbergEvolution_zero",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_heisenberg_source",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_impurity_lie"
+      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_heisenberg_source"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -162181,7 +162178,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationGreenOfRegulator_isSelfEnergy",
       "QuantumTheory.Transport.IsSelfEnergy.leftDyson",
       "QuantumTheory.Transport.continuous_twoGreenVertexTraceKernel",
-      "_private.LeanCondensedMatter.Transport.Disorder.TwoGreenTrace.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_scaledConfigurationGreen",
+      "QuantumTheory.Transport.spectralParameterOfRegulator_not_mem_spectrum",
       "_private.LeanCondensedMatter.Transport.Disorder.TwoGreenTrace.0.QuantumTheory.Transport.FiniteDisorderEnsemble.finiteDysonTruncation"
     ],
     "crossModuleDirectWrapper": false,
@@ -162459,7 +162456,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_connectedTwoGreen_sub_firstBornRung_le_cubic"
     ],
     "dependencies": [
-      "LinearMap.map_finiteWeightedSum",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.map_average",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_average"
     ],
     "crossModuleDirectWrapper": false,
@@ -162554,8 +162551,7 @@
     "dependencies": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
       "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_average_operators",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_heisenberg_source",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_impurity_lie"
+      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_heisenberg_source"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -162642,8 +162638,7 @@
       "QuantumTheory.LinearResponse.heisenbergEvolution_eq_add_integral_of_vonNeumann_source",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_fluctuation_of_vonNeumann",
       "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_average_operators",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_heisenberg_source",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_impurity_lie"
+      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_heisenberg_source"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -163544,6 +163539,7 @@
     "dependents": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.average_firstDysonInsertion_eq_zero",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_average",
@@ -163558,13 +163554,14 @@
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.average_firstDysonInsertion_eq_zero",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_average",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_mul_of_commutes",
       "_private.LeanCondensedMatter.Transport.Disorder.Finite.0.QuantumTheory.Transport.FiniteDisorderEnsemble.average_smul_operator"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163759,7 +163756,6 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.uniformPotentialBound_nonneg",
       "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_average_operators",
       "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_heisenberg_source",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_impurity_lie",
       "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_impurity_lie_le"
     ],
     "crossModuleDirectWrapper": false,
@@ -164120,124 +164116,12 @@
       "LinearMap.norm_finiteWeightedAverage_le_of_forall",
       "QuantumTheory.LinearResponse.norm_heisenbergEvolution",
       "QuantumTheory.LinearResponse.norm_lie_le_of_le",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_heisenberg_source",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_impurity_lie"
+      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_heisenberg_source"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_add_collisionIntegral_le"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble),\n  ensemble.IsCentered →\n    ∀ (hbar : ℝ) (hbar_pos : 0 < hbar) (X : Ω → ℝ → H →L[ℂ] H),\n      (∀ (s : ℝ) (ω : Ω), HasDerivAt (X ω) (-(Complex.I / ↑hbar) • ⁅↑(ensemble.configurationHamiltonian ω), X ω s⁆) s) →\n        ∀ (X₀ : H →L[ℂ] H),\n          (∀ (ω : Ω), X ω 0 = X₀) →\n            ∀ (M : ℝ),\n              (∀ (ω : Ω), ‖↑(ensemble.impurityPotential ω)‖ ≤ M) →\n                ∀ (t : ℝ),\n                  have system := { hamiltonian := ensemble.baseHamiltonian, hbar := hbar, hbar_pos := hbar_pos };\n                  have g := fun ξ s => X ξ s - ensemble.average fun ζ => X ζ s;\n                  have c := -(Complex.I / ↑hbar);\n                  have E :=\n                    QuantumTheory.LinearResponse.heisenbergEvolution\n                      (QuantumTheory.LinearResponse.freePropagatorGroup system);\n                  have remainder := fun ω =>\n                    (E (-t))\n                      (∫ (s : ℝ) in 0..t,\n                        (E s)\n                          (c •\n                            (⁅↑(ensemble.impurityPotential ω), g ω s⁆ -\n                              ensemble.average fun ξ => ⁅↑(ensemble.impurityPotential ξ), g ξ s⁆)));\n                  ‖c • ensemble.average fun ω => ⁅↑(ensemble.impurityPotential ω), remainder ω⁆‖ ≤\n                    48 * ‖c‖ ^ 3 * M ^ 3 * ‖X₀‖ * |t| ^ 2",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_add_collisionIntegral_le"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le",
-    "module": "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.134142075._hygCtx._hyg.13",
-        "index": 4,
-        "implicit": true
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hcentered",
-        "index": 7,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hbar_pos",
-        "index": 9,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hX",
-        "index": 11,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hinit",
-        "index": 13,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hpotential",
-        "index": 15,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The exact residual contribution in the mean equation after the Born\nscattering term has been separated is bounded by a cubic power of the\nuniform impurity norm. The estimate is at fixed finite time and does not\ncontrol the kinetic time scaling or the infinite-time Markov limit.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.norm_heisenbergEvolution",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.uniformPotentialBound_nonneg",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_impurity_lie_le",
-      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_impurity_source_le"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -165059,9 +164943,13 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_add_collisionIntegral_le"
     ],
     "dependencies": [
+      "QuantumTheory.LinearResponse.norm_heisenbergEvolution",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.average_const",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_average_eq_born_add_remainder",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.uniformPotentialBound_nonneg",
+      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_impurity_lie_le",
+      "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_impurity_source_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -165235,7 +165123,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le"
     ],
     "dependencies": [
       "LinearMap.norm_sub_finiteWeightedAverage_le_of_forall",
@@ -165249,7 +165137,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -165559,13 +165447,13 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_retardedAdvancedLadderCLM_le",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornLadder",
+    "module": "LeanCondensedMatter.Transport.Disorder.Ladder",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornLadder.890050031._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.Ladder.890050031._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       }
@@ -167285,7 +167173,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le"
     ],
     "dependencies": [
       "LinearMap.norm_finiteWeightedAverage_le_of_forall"
@@ -167294,7 +167182,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -167543,7 +167431,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.FiniteSiteFourier.tendsto_kernel_cutoffSample"
+      "QuantumTheory.Transport.FiniteSiteFourier.tendsto_physicalCutoffKernel"
     ],
     "dependencies": [
       "QuantumTheory.Transport.FiniteSiteFourier.square_torus_fourier_weight",
@@ -167553,7 +167441,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteSiteFourier.tendsto_kernel_cutoffSample"
+      "QuantumTheory.Transport.FiniteSiteFourier.tendsto_physicalCutoffKernel"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -168010,13 +167898,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.FiniteSiteFourier.tendsto_crossed_finite_displacement_sum",
-    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteCrossedLimit",
+    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.FiniteSiteCrossedLimit.1151535006._hygCtx._hyg.10",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid.1151535006._hygCtx._hyg.10",
         "index": 4,
         "implicit": true
       },
@@ -168086,107 +167974,12 @@
     ],
     "dependencies": [
       "QuantumTheory.Transport.FiniteSiteFourier.tendsto_physicalCutoffKernel",
-      "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteCrossedLimit.0.QuantumTheory.Transport.FiniteSiteFourier.tendsto_trace"
+      "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid.0.QuantumTheory.Transport.FiniteSiteFourier.tendsto_trace"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid.0.QuantumTheory.Models.MassiveDirac.inner_finiteSiteMixedCrossedDisplacementSum"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ι : Type u_1} (M : ℕ) [inst : NeZero M] (R ℏ : ℝ),\n  0 ≤ R →\n    ℏ ≠ 0 →\n      2 * R < ↑M →\n        ∀ (B : (Fin 2 → ℝ) → Matrix ι ι ℂ) (x y : ℤ) (i j : ι),\n          (Continuous fun p => B p i j) →\n            have a := 2 * Real.pi * ℏ / ↑M;\n            Filter.Tendsto\n              (fun n =>\n                let N := M * (n + 1);\n                QuantumTheory.Transport.FiniteSiteFourier.kernel\n                  (QuantumTheory.Transport.FiniteSiteFourier.cutoffSample R (n + 1) B)\n                  ((ZMod.rectangularFourierEquiv N N) (↑x, ↑y)) i j)\n              Filter.atTop\n              (nhds\n                (↑a ^ 2 *\n                  QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ R\n                    (fun p θ => B (PolarRadialKernels.polarPoint2D p θ) i j) ![a * ↑x, a * ↑y]))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.FiniteSiteFourier.tendsto_kernel_cutoffSample",
-    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid.1515278912._hygCtx._hyg.6",
-        "index": 2,
-        "implicit": true
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hR",
-        "index": 5,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hℏ",
-        "index": 6,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hNyquist",
-        "index": 7,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hB",
-        "index": 13,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "At fixed position-cell spacing and a disk strictly below Nyquist, increasing\nthe square torus side length gives the physical polar inverse Fourier transform,\nentrywise. This holds for each fixed field and fixed lattice displacement;\nno broadening, cutoff, or outer displacement limit is taken.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteSiteFourier.tendsto_physicalCutoffKernel"
-    ],
-    "dependencies": [
-      "QuantumTheory.Transport.FiniteSiteFourier.kernel_cutoffSample",
-      "QuantumTheory.Transport.tendsto_cutoffMomentumGrid_inverseFourier"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteSiteFourier.tendsto_physicalCutoffKernel"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -168224,13 +168017,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.FiniteSiteFourier.tendsto_physicalCutoffKernel",
-    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteCrossedLimit",
+    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.FiniteSiteCrossedLimit.4150535000._hygCtx._hyg.9",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid.4150535000._hygCtx._hyg.9",
         "index": 2,
         "implicit": true
       },
@@ -168275,7 +168068,8 @@
       "QuantumTheory.Transport.FiniteSiteFourier.tendsto_crossed_finite_displacement_sum"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.FiniteSiteFourier.tendsto_kernel_cutoffSample"
+      "QuantumTheory.Transport.FiniteSiteFourier.kernel_cutoffSample",
+      "QuantumTheory.Transport.tendsto_cutoffMomentumGrid_inverseFourier"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -173976,12 +173770,18 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "QuantumTheory.Transport.gaussianCrossedTraceKernel_rotated_sources",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace_of_regulated",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer"
+      "publicSingleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -173997,9 +173797,7 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor"
     ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Transport.Disorder.GaussianCrossed.0.QuantumTheory.Transport.trace_four_rotated_currents"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -176710,7 +176508,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.norm_finiteLadderVertex_sub_resummedLadderVertex_le",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornLadder",
+    "module": "LeanCondensedMatter.Transport.Disorder.Ladder",
     "hypotheses": [
       {
         "usedByType": true,
@@ -179757,12 +179555,12 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationTwoGreenTrace_fourthOrder",
       "QuantumTheory.Transport.hasDerivAt_resolvent_spectralParameterOfRegulator_energy",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_apply_eigenvector",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_eq_sum",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_mul_spectralShift",
-      "QuantumTheory.Transport.spectralShift_mul_resolvent_spectralParameterOfRegulator",
-      "_private.LeanCondensedMatter.Transport.Disorder.TwoGreenTrace.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_scaledConfigurationGreen"
+      "QuantumTheory.Transport.spectralShift_mul_resolvent_spectralParameterOfRegulator"
     ],
     "dependencies": [
       "QuantumTheory.Transport.spectralParameterOfRegulator_im",
@@ -179772,12 +179570,12 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationTwoGreenTrace_fourthOrder",
       "QuantumTheory.Transport.hasDerivAt_resolvent_spectralParameterOfRegulator_energy",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_apply_eigenvector",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_eq_sum",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_mul_spectralShift",
-      "QuantumTheory.Transport.spectralShift_mul_resolvent_spectralParameterOfRegulator",
-      "_private.LeanCondensedMatter.Transport.Disorder.TwoGreenTrace.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_scaledConfigurationGreen"
+      "QuantumTheory.Transport.spectralShift_mul_resolvent_spectralParameterOfRegulator"
     ],
     "compiledConsumerCount": 7,
     "axioms": [
@@ -181333,7 +181131,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.tendsto_massiveDiracGreenEntry_cutoffMomentumGrid",
-      "QuantumTheory.Transport.FiniteSiteFourier.tendsto_kernel_cutoffSample"
+      "QuantumTheory.Transport.FiniteSiteFourier.tendsto_physicalCutoffKernel"
     ],
     "dependencies": [
       "QuantumTheory.Transport.integral_momentumDisk_eq_polar",
@@ -181343,7 +181141,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.tendsto_massiveDiracGreenEntry_cutoffMomentumGrid",
-      "QuantumTheory.Transport.FiniteSiteFourier.tendsto_kernel_cutoffSample"
+      "QuantumTheory.Transport.FiniteSiteFourier.tendsto_physicalCutoffKernel"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -181778,7 +181576,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.tendsto_finiteLadderVertex_of_norm_lt_one",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornLadder",
+    "module": "LeanCondensedMatter.Transport.Disorder.Ladder",
     "hypotheses": [
       {
         "usedByType": true,
@@ -298075,71 +297873,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {L : Filter ℕ} {f : ℕ → Matrix ι ι ℂ} {A : Matrix ι ι ℂ},\n  Filter.Tendsto f L (nhds A) → Filter.Tendsto (fun n => (f n).trace) L (nhds A.trace)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteCrossedLimit.0.QuantumTheory.Transport.FiniteSiteFourier.tendsto_trace",
-      "QuantumTheory.Transport.FiniteSiteFourier.tendsto_crossed_finite_displacement_sum",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid.0.QuantumTheory.Models.MassiveDirac.inner_finiteSiteMixedCrossedDisplacementSum",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteSiteMixedCrossedDisplacementSum_iterated"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteCrossedLimit.0.QuantumTheory.Transport.FiniteSiteFourier.tendsto_trace",
-    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteCrossedLimit",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hf",
-        "index": 5,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteSiteFourier.tendsto_crossed_finite_displacement_sum"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteSiteFourier.tendsto_crossed_finite_displacement_sum"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {K : Type u_1} {ι : Type u_2} [inst : Fintype K] [inst_1 : DecidableEq K] [inst_2 : Fintype ι]\n  [inst_3 : DecidableEq ι] [inst_4 : AddCommGroup K] (B : K → Matrix ι ι ℂ) (a b : AddChar K ℂ),\n  (QuantumTheory.Transport.FiniteSiteFourier.siteColumn✝ a).conjTranspose *\n      (Matrix.blockDiagonal B * QuantumTheory.Transport.FiniteSiteFourier.siteColumn✝ b) =\n    QuantumTheory.Transport.FiniteSiteFourier.kernel B (a - b)",
     "standardAxioms": [
       "Classical.choice",
@@ -298319,7 +298052,6 @@
     "singleConsumerChain": [
       "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid.0.QuantumTheory.Transport.FiniteSiteFourier.centeredPhase",
       "QuantumTheory.Transport.FiniteSiteFourier.kernel_cutoffSample",
-      "QuantumTheory.Transport.FiniteSiteFourier.tendsto_kernel_cutoffSample",
       "QuantumTheory.Transport.FiniteSiteFourier.tendsto_physicalCutoffKernel",
       "QuantumTheory.Transport.FiniteSiteFourier.tendsto_crossed_finite_displacement_sum",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid.0.QuantumTheory.Models.MassiveDirac.inner_finiteSiteMixedCrossedDisplacementSum",
@@ -298668,7 +298400,6 @@
     "singleConsumerChain": [
       "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid.0.QuantumTheory.Transport.FiniteSiteFourier.sum_indicator_of_equiv",
       "QuantumTheory.Transport.FiniteSiteFourier.kernel_cutoffSample",
-      "QuantumTheory.Transport.FiniteSiteFourier.tendsto_kernel_cutoffSample",
       "QuantumTheory.Transport.FiniteSiteFourier.tendsto_physicalCutoffKernel",
       "QuantumTheory.Transport.FiniteSiteFourier.tendsto_crossed_finite_displacement_sum",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid.0.QuantumTheory.Models.MassiveDirac.inner_finiteSiteMixedCrossedDisplacementSum",
@@ -298708,6 +298439,71 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteSiteFourier.kernel_cutoffSample"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {L : Filter ℕ} {f : ℕ → Matrix ι ι ℂ} {A : Matrix ι ι ℂ},\n  Filter.Tendsto f L (nhds A) → Filter.Tendsto (fun n => (f n).trace) L (nhds A.trace)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid.0.QuantumTheory.Transport.FiniteSiteFourier.tendsto_trace",
+      "QuantumTheory.Transport.FiniteSiteFourier.tendsto_crossed_finite_displacement_sum",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid.0.QuantumTheory.Models.MassiveDirac.inner_finiteSiteMixedCrossedDisplacementSum",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteSiteMixedCrossedDisplacementSum_iterated"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid.0.QuantumTheory.Transport.FiniteSiteFourier.tendsto_trace",
+    "module": "LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hf",
+        "index": 5,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteSiteFourier.tendsto_crossed_finite_displacement_sum"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteSiteFourier.tendsto_crossed_finite_displacement_sum"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -298900,63 +298696,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (A B C D G H : Matrix ι ι ℂ) (c s : ℝ),\n  ((↑c • A - ↑s • B) * G * (↑s • C + ↑c • D) * H).trace =\n    ↑c ^ 2 * (A * G * D * H).trace - ↑s ^ 2 * (B * G * C * H).trace +\n      ↑c * ↑s * ((A * G * C * H).trace - (B * G * D * H).trace)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Transport.Disorder.GaussianCrossed.0.QuantumTheory.Transport.trace_four_rotated_currents",
-      "QuantumTheory.Transport.gaussianCrossedTraceKernel_rotated_sources",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace_of_regulated",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.GaussianCrossed.0.QuantumTheory.Transport.trace_four_rotated_currents",
-    "module": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The four-matrix trace is bilinear in the two current insertions.\nRotating these two source currents by opposite plane-vector axes produces a\nconstant antisymmetric term and the two traceless second harmonics. This\nalgebraic fact applies to both crossed topologies before complex conjugation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.gaussianCrossedTraceKernel_rotated_sources"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.gaussianCrossedTraceKernel_rotated_sources"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (Y : Ω → ℝ → H →L[ℂ] H), (∀ (ω : Ω), Continuous (Y ω)) → Continuous fun s => ensemble.average fun ω => Y ω s",
     "standardAxioms": [
       "Classical.choice",
@@ -299104,79 +298843,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (ω : Ω)\n  (Y : ℝ → H →L[ℂ] H), Continuous Y → Continuous fun s => ⁅↑(ensemble.impurityPotential ω), Y s⁆",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_impurity_lie",
-    "module": "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.2854314613._hygCtx._hyg.13",
-        "index": 4,
-        "implicit": true
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hY",
-        "index": 9,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.bornScatteringTerm_free_backward_eq_neg_collisionIntegral",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_born_add_remainder",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornScatteringTerm_sub_le"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.bornScatteringTerm_free_backward_eq_neg_collisionIntegral",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_born_add_remainder",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornScatteringTerm_sub_le"
-    ],
-    "compiledConsumerCount": 5,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  {ι : Type u_3} [inst_4 : Fintype ι] (b : OrthonormalBasis ι ℂ H) (X : H →L[ℂ] H) (d : ι → ℂ),\n  (∀ (i : ι), X (b i) = d i • b i) →\n    ∀ (v : H),\n      inner ℂ v ((ensemble.secondMoment X) v) =\n        ∑ m, d m * ↑(∑ ω, ensemble.probability ω * ‖inner ℂ (b m) (↑(ensemble.impurityPotential ω) v)‖ ^ 2)",
     "standardAxioms": [
       "Classical.choice",
@@ -299297,7 +298963,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le",
       "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_impurity_source_le"
     ],
@@ -299309,7 +298975,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le",
       "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_impurity_source_le"
     ],
@@ -299386,7 +299052,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial"
     ],
     "dependencies": [
@@ -299396,7 +299062,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial"
     ],
     "compiledConsumerCount": 2,
@@ -299843,83 +299509,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.shift_inverse_pair"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (energy regulator : ℝ),\n  regulator ≠ 0 →\n    ∀ (ω : Ω),\n      Continuous fun t =>\n        (QuantumTheory.Transport.FiniteDisorderEnsemble.scaleImpurities✝ ensemble t).configurationGreenOfRegulator\n          energy regulator ω",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Transport.Disorder.TwoGreenTrace.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_scaledConfigurationGreen",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationTwoGreenTrace_fourthOrder",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedTwoGreenTrace_fourthOrder_of_site_wick",
-      "QuantumTheory.Models.MassiveDirac.finiteSiteBastinHall_fourthOrder_of_site_wick",
-      "QuantumTheory.Models.MassiveDirac.finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed",
-      "QuantumTheory.Models.MassiveDirac.finiteSiteBastinHall_fourthOrder_eq_massiveDirac_add_blockDefects"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.TwoGreenTrace.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_scaledConfigurationGreen",
-    "module": "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.TwoGreenTrace.2917763843._hygCtx._hyg.13",
-        "index": 4,
-        "implicit": true
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hγ",
-        "index": 9,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationTwoGreenTrace_fourthOrder"
-    ],
-    "dependencies": [
-      "QuantumTheory.Transport.spectralParameterOfRegulator_not_mem_spectrum"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationTwoGreenTrace_fourthOrder"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
