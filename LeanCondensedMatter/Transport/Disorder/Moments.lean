@@ -101,7 +101,7 @@ theorem secondMoment_rankOne_of_eigenvectors
         ((u ω a : ℂ) * (u ω b : ℂ)) • InnerProductSpace.rankOne ℂ v w := by
     rw [ContinuousLinearMap.mul_def, ContinuousLinearMap.mul_def, InnerProductSpace.comp_rankOne,
       InnerProductSpace.rankOne_comp, (ensemble.impurityPotential ω).2.adjoint_eq, hv, hw]
-    simp only [map_smul, smul_apply, map_smulₛₗ, Complex.conj_ofReal, smul_smul]
+    simp only [map_smul, smul_apply, map_smulₛₗ, Complex.conj_ofReal, smul_smul, mul_comm]
   rw [secondMoment_eq_average]
   simp only [h, scalarPairMoment, average_smul_operator]
 
