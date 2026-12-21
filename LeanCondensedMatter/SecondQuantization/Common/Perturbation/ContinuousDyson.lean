@@ -1,21 +1,30 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.Analysis.Dyson.Series
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteOperatorIntegral
-import LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteAnalyticBridge
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
+import Mathlib.Algebra.Algebra.Equiv
+import Mathlib.LinearAlgebra.Finsupp.Pi
+import Mathlib.LinearAlgebra.StdBasis
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Analysis.Normed.Operator.Bilinear
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 set_option linter.style.header false
 
 /-!
 # Continuous finite-dimensional realization of the Common Dyson construction
 
-This module promotes the statistics-independent finite-configuration operators to Mathlib's
-normed continuous-operator algebra on `FiniteAnalyticFock Config = Config → ℂ`.
+The algebraic Fock operators are transported to Mathlib's continuous endomorphisms on
+`FiniteAnalyticFock Config = Config → ℂ` by conjugation. In finite configurations the
+trace is preserved, and the coefficientwise operator integral becomes Mathlib's Bochner
+interval integral for matrix-coefficient-continuous families.
 
-The algebraic definitions remain authoritative. The continuous free evolution and
-interaction-picture operators are transported from their algebraic counterparts. For finite
-configurations, the generic analytic Dyson coefficient agrees with the transported algebraic
-coefficient via `continuousOperatorIntervalIntegral_eq`.
+This is the realization used by the continuous free evolution, interaction picture, and
+transport of the algebraic Dyson coefficients to the generic analytic Dyson series. The
+algebraic definitions remain authoritative and do not acquire a norm or a finiteness requirement.
 -/
 
 namespace SecondQuantization
@@ -24,6 +33,120 @@ namespace Common
 noncomputable section
 
 variable {Config : Type*} [Fintype Config]
+
+/-! ## Finite operator realization -/
+
+/-- The finite-dimensional normed realization of the algebraic Fock space. -/
+abbrev FiniteAnalyticFock (Config : Type*) := Config → ℂ
+
+/-- Continuous endomorphisms of the finite-dimensional analytic Fock realization. -/
+abbrev FiniteContinuousOperator (Config : Type*) :=
+  FiniteAnalyticFock Config →L[ℂ] FiniteAnalyticFock Config
+
+/-- The canonical finite-support/function linear equivalence for finite `Config`. -/
+noncomputable def finiteAnalyticFockEquiv :
+    AlgebraicFock Config ≃ₗ[ℂ] FiniteAnalyticFock Config :=
+  Finsupp.linearEquivFunOnFinite ℂ ℂ Config
+
+/-- Canonical transport of algebraic Fock endomorphisms to continuous finite-dimensional
+operators. -/
+noncomputable def finiteContinuousOperatorAlgEquiv :
+    (AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) ≃ₐ[ℂ]
+      FiniteContinuousOperator Config :=
+  ((finiteAnalyticFockEquiv (Config := Config)).conjAlgEquiv ℂ).trans
+    (Module.End.toContinuousLinearMap (FiniteAnalyticFock Config))
+
+@[simp]
+theorem finiteContinuousOperator_equiv_apply
+    (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (x : AlgebraicFock Config) :
+    finiteContinuousOperatorAlgEquiv A (finiteAnalyticFockEquiv x) =
+      finiteAnalyticFockEquiv (A x) := by
+  exact congrArg (fun y => finiteAnalyticFockEquiv (A y))
+    (finiteAnalyticFockEquiv.symm_apply_apply x)
+
+/-- The standard coordinate basis vector in the analytic realization. -/
+noncomputable def finiteAnalyticBasis (n : Config) : FiniteAnalyticFock Config :=
+  Pi.basisFun ℂ Config n
+
+@[simp]
+theorem finiteAnalyticFockEquiv_basisState (n : Config) :
+    finiteAnalyticFockEquiv (basisState n) = finiteAnalyticBasis n := by
+  classical
+  rw [finiteAnalyticBasis, Pi.basisFun_apply]
+  exact Finsupp.linearEquivFunOnFinite_single ℂ ℂ Config n 1
+
+@[simp]
+theorem finiteContinuousOperator_basis_apply
+    (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (m n : Config) :
+    finiteContinuousOperatorAlgEquiv A (finiteAnalyticBasis n) m = matrixCoeff A m n := by
+  rw [← finiteAnalyticFockEquiv_basisState, finiteContinuousOperator_equiv_apply]
+  rfl
+
+theorem finiteDimensionalOperatorTrace_finiteAnalyticBasis (A : FiniteContinuousOperator Config) :
+    ContinuousLinearMap.finiteDimensionalOperatorTrace A =
+      ∑ n : Config, A (finiteAnalyticBasis n) n := by
+  classical
+  change LinearMap.trace ℂ (FiniteAnalyticFock Config) A.toLinearMap = _
+  rw [LinearMap.trace_eq_matrix_trace ℂ (Pi.basisFun ℂ Config)]
+  simp [Matrix.trace, finiteAnalyticBasis, Pi.basisFun_apply]
+
+/-- The continuous trace agrees with the algebraic `LinearMap.trace` after transport. -/
+theorem finiteDimensionalOperatorTrace_finiteContinuousOperator
+    (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
+    ContinuousLinearMap.finiteDimensionalOperatorTrace (finiteContinuousOperatorAlgEquiv A) =
+      LinearMap.trace ℂ (AlgebraicFock Config) A := by
+  exact LinearMap.trace_map
+    ((finiteAnalyticFockEquiv (Config := Config)).conjAlgEquiv ℂ) A
+
+set_option linter.unusedFintypeInType false in
+/-- Two continuous finite operators that agree on every standard basis vector are equal. -/
+theorem finiteContinuousOperator_ext_basis
+    {A B : FiniteContinuousOperator Config}
+    (h : ∀ n : Config, A (finiteAnalyticBasis n) = B (finiteAnalyticBasis n)) : A = B := by
+  apply ContinuousLinearMap.coe_injective
+  exact (Pi.basisFun ℂ Config).ext h
+
+/-- Matrix-coefficient continuity implies continuity of the transported operator-valued family. -/
+theorem continuous_finiteContinuousOperator
+    (F : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (hF : ∀ m n : Config, Continuous (fun τ : ℝ => matrixCoeff (F τ) m n)) :
+    Continuous (fun τ : ℝ => finiteContinuousOperatorAlgEquiv (F τ)) := by
+  classical
+  let columns : FiniteContinuousOperator Config ≃L[ℂ] Config → FiniteAnalyticFock Config :=
+    ContinuousLinearEquiv.piRing (𝕜 := ℂ) (E := FiniteAnalyticFock Config) Config
+  have hcol (A : FiniteContinuousOperator Config) (n : Config) :
+      columns A n = A (finiteAnalyticBasis n) := by
+    simp [columns, finiteAnalyticBasis, ContinuousLinearEquiv.piRing, LinearEquiv.piRing_apply]
+  have hcolumns : Continuous (fun τ : ℝ => columns (finiteContinuousOperatorAlgEquiv (F τ))) := by
+    apply continuous_pi
+    intro n
+    apply continuous_pi
+    intro m
+    simpa only [hcol, finiteContinuousOperator_basis_apply] using hF m n
+  exact (columns.symm.continuous.comp hcolumns).congr fun τ => columns.symm_apply_apply _
+
+/-- The transported coefficientwise algebraic interval integral equals Mathlib's Bochner interval
+integral of the transported continuous-operator family. -/
+theorem continuousOperatorIntervalIntegral_eq
+    (F : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (hF : ∀ m n : Config, Continuous (fun τ : ℝ => matrixCoeff (F τ) m n))
+    (a b : ℝ) :
+    finiteContinuousOperatorAlgEquiv (operatorIntervalIntegral F a b) =
+      ∫ τ in a..b, finiteContinuousOperatorAlgEquiv (F τ) := by
+  apply finiteContinuousOperator_ext_basis
+  intro n
+  funext m
+  let coeff : FiniteContinuousOperator Config →L[ℂ] ℂ :=
+    (ContinuousLinearMap.proj m : FiniteAnalyticFock Config →L[ℂ] ℂ).comp
+      (ContinuousLinearMap.apply ℂ (FiniteAnalyticFock Config) (finiteAnalyticBasis n))
+  have hInt := (continuous_finiteContinuousOperator F hF).intervalIntegrable
+    (μ := MeasureTheory.volume) a b
+  rw [finiteContinuousOperator_basis_apply, matrixCoeff_operatorIntervalIntegral]
+  change (∫ τ in a..b, matrixCoeff (F τ) m n) =
+    coeff (∫ τ in a..b, finiteContinuousOperatorAlgEquiv (F τ))
+  rw [← coeff.intervalIntegral_comp_comm hInt]
+  exact intervalIntegral.integral_congr fun τ _ =>
+    (finiteContinuousOperator_basis_apply (F τ) m n).symm
 
 /-! ## Continuous free evolution and interaction picture -/
 
