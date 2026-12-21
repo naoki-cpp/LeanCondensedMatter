@@ -1,6 +1,6 @@
 # Conserving impurity vertex corrections
 
-The [finite ensemble](transport.md#proved-disorder-chain) supplies the [raw second moment](../../LeanCondensedMatter/Transport/Disorder/Moments.lean)
+The [finite ensemble](transport.md#proved-disorder-chain) supplies the [raw second moment](../../LeanCondensedMatter/Transport/Disorder/Finite.lean)
 `C₂(X) = E[Vω X Vω]`, a covariance for centered disorder, in any Hilbert dimension.
 
 ## SCBA boundary

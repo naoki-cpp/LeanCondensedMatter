@@ -189,7 +189,7 @@ noncomputable def finiteCutoffContinuumBornSelfEnergyCoefficient
 /-- Finite-cutoff continuum scalar-disorder Born self-energy at an arbitrary signed regulator.
 
 `disorderStrength` is a continuum coupling parameter. It is intentionally not identified with the
-finite-ensemble `scalarSecondMomentStrength` from `Transport.Disorder.Moments`. -/
+finite-ensemble `scalarSecondMomentStrength` from `Transport.Disorder.Finite`. -/
 noncomputable def finiteCutoffContinuumBornSelfEnergyOfRegulator
     (v m probeEnergy regulator disorderStrength hbar pMax : ℝ) :
     DiracHilbert →L[ℂ] DiracHilbert :=

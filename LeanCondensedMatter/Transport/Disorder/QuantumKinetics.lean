@@ -3,7 +3,7 @@ import LeanCondensedMatter.Transport.Disorder.Ladder
 import LeanCondensedMatter.Transport.Disorder.Resolvent
 import LeanCondensedMatter.Transport.Resolvent.Basic
 import LeanCondensedMatter.Transport.Resolvent.Spectral
-import LeanCondensedMatter.Transport.Disorder.Moments
+import LeanCondensedMatter.Transport.Disorder.Finite
 import LeanCondensedMatter.Transport.Analysis.BornTransitionRate
 import LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion
 import LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate
