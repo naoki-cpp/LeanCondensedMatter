@@ -60,7 +60,7 @@ theorem peierlsThermalResponse_positiveMatsubara_highFrequency
     dsimp only [Δ, ϕ, z, ν, table, channel]
     rw [peierlsThermalResponse_eq_complexEnergyResponse_add_zeroMode
       b geometry measured source K ε β μ q hβ.ne' n g lam system hK hH data hp,
-      if_neg hn.ne', zero_mul, add_zero, ResponseChannel.finiteComplexEnergyResponse,
+      ite_eq_right hn.ne', zero_mul, add_zero, ResponseChannel.finiteComplexEnergyResponse,
       add_sub_cancel_right]
   have hzpos : 0 < z.im := hz.symm ▸ hν
   rw [hΔ, ← hz]
