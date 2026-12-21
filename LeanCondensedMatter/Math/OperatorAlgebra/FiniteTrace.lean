@@ -28,6 +28,17 @@ are introduced here. Downstream physics layers apply these primitives where an o
 is genuinely required.
 -/
 
+/-- A weighted sum of ordered entry pairs is the diagonal expectation of the
+reverse commutator. The index swap is not complex conjugation. -/
+theorem Matrix.sum_weight_sub_mul_eq_sum_diagonal_reverseCommutator {ι R : Type*}
+    [Fintype ι] [CommRing R] (w : ι → R) (A B : Matrix ι ι R) :
+    (∑ p : ι × ι, (w p.2 - w p.1) * A p.1 p.2 * B p.2 p.1) =
+      ∑ i, w i * ((B * A) i i - (A * B) i i) := by
+  simp only [Fintype.sum_prod_type, sub_mul, Finset.sum_sub_distrib, Matrix.mul_apply,
+    mul_sub, Finset.mul_sum, mul_assoc]
+  rw [Finset.sum_comm (f := fun i j => w j * (A i j * B j i))]
+  simp_rw [mul_comm (A _ _) (B _ _)]
+
 namespace Finsupp
 
 /-- The algebraic trace of a finite free-module endomorphism is the sum of its

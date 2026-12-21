@@ -246,14 +246,11 @@ theorem finiteLehmannDCSpectralCoefficient_commuting_positions {ι : Type*} [Fin
     · simp only [Complex.mul_im, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
       field_simp [sub_ne_zero.mpr h]
       ring
-  simp_rw [hpair, Fintype.sum_prod_type, sub_mul, Finset.sum_sub_distrib]
-  have weighted (U V : Matrix ι ι ℂ) : (∑ i, ∑ j, f (ε i) * (U i j * V j i).im) =
-      ∑ i, f (ε i) * ((U * V) i i).im := by
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← Finset.mul_sum, Matrix.mul_apply, Complex.im_sum]
-  rw [weighted, Finset.sum_comm (f := fun i j => f (ε j) * (X i j * Y j i).im)]
-  simp_rw [mul_comm (X _ _) (Y _ _)]
-  rw [weighted, hcomm, sub_self]
+  simp_rw [hpair]
+  simpa only [neg_sub_neg, ← Complex.ofReal_sub, mul_assoc, hcomm, sub_self, mul_zero,
+    Finset.sum_const_zero, Complex.zero_im, Complex.im_sum, Complex.mul_im, Complex.ofReal_re,
+    Complex.ofReal_im, zero_mul, add_zero] using congrArg Complex.im
+      (Matrix.sum_weight_sub_mul_eq_sum_diagonal_reverseCommutator (fun i => -(f (ε i) : ℂ)) X Y)
 
 
 end
