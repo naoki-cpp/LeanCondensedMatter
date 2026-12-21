@@ -124,6 +124,24 @@ theorem externalSubsetSeries_eq_of_enumeration
   constructor <;> simp only [externalSubsetMomentSeries, externalSubsetConnectedDiagramSeries,
     dite_eq_right hS, dite_eq_left he] <;> rfl
 
+/-- A two-element subset has only a single externally supported component. -/
+theorem externalSubsetMomentSeries_pair
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
+    (labels : Fin (2 * E) → Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    (a b : Fin (2 * E)) (hab : a < b) :
+    externalSubsetMomentSeries (E := E) ε β g labels times {a, b} =
+      connectedSourceDysonSeries (K := 1) ε β g
+        (fun e => labels (if e = 0 then a else b))
+        (fun e => times (if e = 0 then a else b)) := by
+  rw [← vacuumFreeSourceDysonSeries_eq_connected_two]
+  refine (externalSubsetSeries_eq_of_enumeration (E := E)
+    ε β g labels times (S := {a, b}) (K := 1) (by simp [hab.ne]) Nat.zero_lt_one
+    (fun e => if e = 0 then a else b) ?_ ?_).1
+  · intro x y h
+    fin_cases x <;> fin_cases y <;> simp_all
+  · intro e
+    by_cases h : e = 0 <;> simp [h]
+
 /-- Odd external subsets carry neither a normalized moment nor a connected
 Wick-diagram contribution. -/
 theorem externalSubsetSeries_eq_zero_of_odd

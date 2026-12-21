@@ -6,9 +6,7 @@ import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ComponentSign
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
@@ -247,80 +245,38 @@ def observablePairPartition : Finpartition (Finset.univ : Finset (Fin 4)) where
   sup_parts := by decide
   bot_notMem := by decide
 
-private theorem observableSubsetMoment_pair
+/-- The grouped covariance uses the full four-field moment and its two
+two-field restrictions. The ordinary two-element cumulant is their covariance. -/
+private theorem groupedPairedObservableMoment_eq_covariance
     (ε : Mode → ℝ) (β : ℝ) (g : Common.NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin 4 → Common.FieldLabel Mode) (times : Fin 4 → ℝ)
-    (a b : Fin 4) (hab : a < b) :
-    externalSubsetMomentSeries (E := 2) ε β g labels times {a, b} =
-      connectedSourceDysonSeries (K := 1) ε β g
-        (fun e => labels (if e = 0 then a else b))
-        (fun e => times (if e = 0 then a else b)) := by
-  rw [← vacuumFreeSourceDysonSeries_eq_connected_two]
-  refine (externalSubsetSeries_eq_of_enumeration (E := 2)
-    ε β g labels times (S := {a, b}) (K := 1) (by simp [hab.ne]) Nat.zero_lt_one
-    (fun e => if e = 0 then a else b) ?_ ?_).1
-  · intro x y h
-    fin_cases x <;> fin_cases y <;> simp_all
-  · intro e
-    by_cases h : e = 0 <;> simp [h]
-
-private theorem observablePairPartition_ne_top : observablePairPartition ≠ ⊤ := by
-  intro h
-  have ha : ({0, 1} : Finset (Fin 4)) ∈ (⊤ : Finpartition Finset.univ).parts := by
-    rw [← h]
-    exact Finset.mem_insert_self _ _
-  have hb := Finset.mem_singleton.mp ((Finpartition.parts_top_subset Finset.univ) ha)
-  exact (by decide : ({0, 1} : Finset (Fin 4)) ≠ Finset.univ) hb
-
-open Classical in
-/-- Removing the product of the two normalized means leaves precisely the
-elementary partitions connected over the pair of observable blocks. The
-general refinement factorization supplies the disconnected contribution. -/
-private theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver
-    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β) (g : Common.NumberConservingVertexLabel Mode r → ℂ)
     (τ τ' : ℝ) (i j k l : Mode) :
-    vacuumFreeSourceDysonSeries (E := 2) ε β g
+    Finpartition.cumulantFromMoment
+      (fun C => externalSubsetMomentSeries (E := 2) ε β g
+        (pairedObservableExternalLabels ((i, j), (k, l))) (Common.pairedExternalTimes τ τ')
+        (C.sup id)) observablePairPartition.parts =
+      vacuumFreeSourceDysonSeries (E := 2) ε β g
         (pairedObservableExternalLabels ((i, j), (k, l))) (Common.pairedExternalTimes τ τ') -
       connectedSourceDysonSeries (K := 1) ε β g
         (creationAnnihilationSourceLabels (i, j)) (fun _ => τ) *
       connectedSourceDysonSeries (K := 1) ε β g
-        (creationAnnihilationSourceLabels (k, l)) (fun _ => τ') =
-      ∑ π : Finpartition (Finset.univ : Finset (Fin 4)),
-        if π.IsConnectedOver observablePairPartition then
-          PowerSeries.C (externalPartitionSourceSign (E := 2) π) *
-            Finpartition.partitionProduct
-              (externalSubsetConnectedDiagramSeries (E := 2) ε β g
-                (pairedObservableExternalLabels ((i, j), (k, l))) (Common.pairedExternalTimes τ τ')) π
-        else 0 := by
+        (creationAnnihilationSourceLabels (k, l)) (fun _ => τ') := by
   classical
   let labels := pairedObservableExternalLabels ((i, j), (k, l))
   let times := Common.pairedExternalTimes τ τ'
+  change Finpartition.cumulantFromMoment
+    (fun C => externalSubsetMomentSeries (E := 2) ε β g labels times (C.sup id))
+    ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4))) = _
+  rw [Finpartition.cumulantFromMoment_pair _
+    (by decide : ({0, 1} : Finset (Fin 4)) ≠ {2, 3})]
+  simp only [Finset.sup_insert, Finset.sup_singleton, id_eq]
+  rw [show ({0, 1} : Finset (Fin 4)) ⊔ {2, 3} = Finset.univ by decide]
   have hm := (externalSubsetSeries_eq_of_enumeration (E := 2) ε β g labels times
     (S := Finset.univ) (K := 2) (by decide) (by decide) id strictMono_id
     (fun _ => Finset.mem_univ _)).1
   simp only [Function.comp_id] at hm
-  have hsplit :
-      Finpartition.partitionProduct (externalSubsetMomentSeries (E := 2) ε β g labels times)
-        observablePairPartition =
-      connectedSourceDysonSeries (K := 1) ε β g
-        (creationAnnihilationSourceLabels (i, j)) (fun _ => τ) *
-      connectedSourceDysonSeries (K := 1) ε β g
-        (creationAnnihilationSourceLabels (k, l)) (fun _ => τ') := by
-    change (∏ B ∈ ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4))),
-      externalSubsetMomentSeries (E := 2) ε β g labels times B) = _
-    rw [Finset.prod_insert (by decide :
-      ({0, 1} : Finset (Fin 4)) ∉ ({{2, 3}} : Finset (Finset (Fin 4))))]
-    simp only [Finset.prod_singleton, labels, times]
-    rw [observableSubsetMoment_pair ε β g _ _ 0 1 (by decide),
-      observableSubsetMoment_pair ε β g _ _ 2 3 (by decide)]
-    congr 1 <;> congr 1 <;> funext e <;> fin_cases e <;> rfl
-  have h := externalSubsetMomentSeries_sub_partitionProduct_eq_sum_connectedOver
-    (E := 2) ε β g labels times observablePairPartition (A := {0, 1}) (B := {2, 3}) rfl
-    observablePairPartition_ne_top
-    (externalPartitionSourceSign_eq_one_of_separated (E := 2) observablePairPartition
-      (by decide) (by decide)) hβ
-  rw [hm, hsplit] at h
-  exact h
+  rw [hm, externalSubsetMomentSeries_pair (E := 2) ε β g labels times 0 1 (by decide),
+    externalSubsetMomentSeries_pair (E := 2) ε β g labels times 2 3 (by decide)]
+  congr 1 <;> congr 1 <;> congr 1 <;> funext e <;> fin_cases e <;> rfl
 
 /-- The grouped two-source cumulant subtracts the product of normalized
 one-source means. This is not the elementary four-field cumulant. -/
@@ -348,14 +304,9 @@ private theorem weightedGroupedSourceCumulantSeries_pair_eq_covariance
     normalizedWeightedSourceDysonSeries_eq_vacuumFree_of_neutral (E := 1)
       ε β μ hβ g creationAnnihilationSourceLabels (fun _ => τ') _
       (externalFieldFamilyChemicalPotentialFactor_creationAnnihilation μ τ')]
-  rw [weightedGroupedSourceCumulantSeries_eq_sum_connectedOver (E := 2)
-    (fun m => ε m - μ) β g
-    pairedObservableExternalLabels (Common.pairedExternalTimes τ τ') observablePairPartition
-    (fun p => leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)
-    (by decide) (by decide) (by decide) (fun _ => hβ)]
+  unfold weightedGroupedSourceCumulantSeries
   simp only [Fintype.sum_prod_type, vacuumFreeSourceDysonSeries_eq_connected_two]
-  simp_rw [← vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver
-    (fun m => ε m - μ) β hβ g τ τ']
+  simp_rw [groupedPairedObservableMoment_eq_covariance (fun m => ε m - μ) β g τ τ']
   simp only [mul_sub, Finset.sum_sub_distrib]
   apply congrArg₂ (fun a b : PowerSeries ℂ => a - b) rfl
   simp_rw [Finset.sum_mul, Finset.mul_sum]

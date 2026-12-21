@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening
 import Mathlib.Data.Finset.Lattice.Fold
+import Mathlib.Data.Finset.Grade
 
 set_option linter.style.header false
 
@@ -150,17 +151,39 @@ theorem eq_or_eq_top_of_le_of_parts_pair {ρ σ : Finpartition S} {A B : Finset 
     · exact ⟨A, hA, (σ.eq_of_mem_parts hW hU hx (hAU ha)).le.trans hUA⟩
     · exact ⟨B, hB, (σ.eq_of_mem_parts hW hV hx (hBV hb)).le.trans hVB⟩
 
-/-- Over a proper two-block grouping, a partition is connected exactly when
-it does not refine that grouping. -/
-theorem isConnectedOver_iff_not_le_of_parts_pair (π : Finpartition S)
-    {ρ : Finpartition S} {A B : Finset α} (hparts : ρ.parts = {A, B})
-    (hρ : ρ ≠ ⊤) : π.IsConnectedOver ρ ↔ ¬π ≤ ρ := by
-  constructor
-  · intro h hπ
-    exact hρ (h ρ hπ le_rfl)
-  · intro h σ hπ hσ
-    rcases eq_or_eq_top_of_le_of_parts_pair hparts hσ with rfl | htop
-    · exact (h hπ).elim
-    · exact htop
+/-- The ordinary cumulant on two distinct arguments is their covariance. -/
+theorem cumulantFromMoment_pair (m : Finset α → R) {a b : α} (hab : a ≠ b) :
+    cumulantFromMoment m {a, b} = m {a, b} - m {a} * m {b} := by
+  classical
+  have hsingle (x : α) : cumulantFromMoment m {x} = m {x} := by
+    letI := (Finset.isAtom_singleton x).uniqueFinpartition
+    have h := momentFromCumulant_cumulantFromMoment m (S := {x}) (by simp)
+    rw [momentFromCumulant_eq_sum, Fintype.sum_unique,
+      Subsingleton.elim (default : Finpartition ({x} : Finset α)) ⊤,
+      partitionProduct_top (S := {x}) (by simp)] at h
+    exact h
+  have hparts : (⊥ : Finpartition ({a, b} : Finset α)).parts = {{a}, {b}} := by
+    simp
+  have hne : (⊥ : Finpartition ({a, b} : Finset α)) ≠ ⊤ := by
+    intro h
+    have ha : ({a} : Finset α) ∈ (⊤ : Finpartition ({a, b} : Finset α)).parts := by
+      rw [← h, hparts]
+      simp
+    have he := (mem_parts_top.mp ha).1
+    have hb : b ∈ ({a} : Finset α) := by rw [he]; simp
+    exact hab (Finset.mem_singleton.mp hb).symm
+  have huniv : (Finset.univ : Finset (Finpartition ({a, b} : Finset α))) = {⊥, ⊤} := by
+    ext π
+    simp only [Finset.mem_univ, true_iff, Finset.mem_insert, Finset.mem_singleton]
+    exact eq_or_eq_top_of_le_of_parts_pair hparts bot_le
+  have h := momentFromCumulant_cumulantFromMoment m (S := {a, b}) (by simp)
+  rw [momentFromCumulant_eq_sum, huniv,
+    Finset.sum_insert (show (⊥ : Finpartition ({a, b} : Finset α)) ∉ {⊤} by simp [hne]),
+    Finset.sum_singleton, partitionProduct_top (S := {a, b}) (by simp), partitionProduct, hparts,
+    Finset.prod_insert (show ({a} : Finset α) ∉ ({{b}} : Finset (Finset α)) by simp [hab]),
+    Finset.prod_singleton] at h
+  simp only [hsingle] at h
+  rw [← h]
+  abel
 
 end Finpartition

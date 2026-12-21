@@ -76,40 +76,6 @@ theorem sum_signedConnectedRefinements_eq_partitionProduct_moments
     _ = _ := Finset.prod_coe_sort σ.parts (externalSubsetMomentSeries ε β g labels times)
 
 open Classical in
-/-- For two observable blocks, subtracting the disconnected block moments
-keeps exactly the elementary partitions connected over the grouping. -/
-theorem externalSubsetMomentSeries_sub_partitionProduct_eq_sum_connectedOver
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * E) → FieldLabel Mode) (times : Fin (2 * E) → ℝ)
-    {S : Finset (Fin (2 * E))} (ρ : Finpartition S) {A B : Finset (Fin (2 * E))}
-    (hparts : ρ.parts = {A, B}) (hρ : ρ ≠ ⊤)
-    (hsign : externalPartitionSourceSign ρ = 1) (hβ : 0 ≤ β) :
-    externalSubsetMomentSeries ε β g labels times S -
-      Finpartition.partitionProduct (externalSubsetMomentSeries ε β g labels times) ρ =
-      ∑ π : Finpartition S, if π.IsConnectedOver ρ then
-        PowerSeries.C (externalPartitionSourceSign π) *
-          Finpartition.partitionProduct (externalSubsetConnectedDiagramSeries ε β g labels times) π
-        else 0 := by
-  classical
-  let F (π : Finpartition S) := PowerSeries.C (externalPartitionSourceSign π) *
-    Finpartition.partitionProduct (externalSubsetConnectedDiagramSeries ε β g labels times) π
-  have hfull : externalSubsetMomentSeries ε β g labels times S = ∑ π, F π := by
-    rw [externalSubsetMomentSeries_eq_signedConnected (E := E) ε β g labels times S (fun _ => hβ),
-      externalSubsetSignedConnectedMomentSeries, Finpartition.weightedPartitionSum]
-  have hbelow : (∑ π ∈ Finset.Iic ρ, F π) =
-      Finpartition.partitionProduct (externalSubsetMomentSeries ε β g labels times) ρ :=
-    sum_signedConnectedRefinements_eq_partitionProduct_moments ε β g labels times ρ hsign
-      (fun _ _ _ => hβ)
-  have hfilter : (Finset.univ.filter (fun π : Finpartition S => π ≤ ρ)) = Finset.Iic ρ := by
-    ext π
-    simp
-  have h := Finset.sum_filter_add_sum_filter_not Finset.univ (fun π : Finpartition S => π ≤ ρ) F
-  rw [hfilter, hbelow] at h
-  simp only [Finpartition.isConnectedOver_iff_not_le_of_parts_pair _ hparts hρ]
-  rw [← Finset.sum_filter, hfull, ← h]
-  abel
-
-open Classical in
 /-- A grouped cumulant of the physical vacuum-normalized source-subset moments.
 The grouping consists of separated blocks of even size, in the fixed order of
 the elementary source slots. The ordinary cumulant retains exactly those signed
