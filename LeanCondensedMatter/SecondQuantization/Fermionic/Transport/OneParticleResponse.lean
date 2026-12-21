@@ -104,15 +104,12 @@ theorem finiteSecondQuantization_heisenbergEvolution
       finiteSecondQuantization (schrodingerGenerator one) := by
     simp only [schrodingerGenerator, hhbar, hH, map_smul]
   simp only [heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp, hgen]
-  have hone (s : ℝ) : (s : ℂ) • schrodingerGenerator one =
-      s • schrodingerGenerator one :=
-    (RCLike.real_smul_eq_coe_smul (K := ℂ) s (schrodingerGenerator one)).symm
-  have hmany (s : ℝ) :
-      (s : ℂ) • finiteSecondQuantization (schrodingerGenerator one) =
-        s • finiteSecondQuantization (schrodingerGenerator one) :=
-    (RCLike.real_smul_eq_coe_smul (K := ℂ) s
-      (finiteSecondQuantization (schrodingerGenerator one))).symm
-  rw [hone (-t), hone t, hmany (-t), hmany t]
+  have htime (s : ℝ) :
+      ((s : ℂ) • schrodingerGenerator one = s • schrodingerGenerator one) ∧
+      ((s : ℂ) • finiteSecondQuantization (schrodingerGenerator one) =
+        s • finiteSecondQuantization (schrodingerGenerator one)) := by
+    constructor <;> exact (RCLike.real_smul_eq_coe_smul (K := ℂ) s _).symm
+  rw [(htime (-t)).1, (htime t).1, (htime (-t)).2, (htime t).2]
   simpa only [neg_smul, neg_neg] using
     finiteSecondQuantization_exp_conjugate (b := Common.finiteHilbertOrthonormalBasis (Config := Site))
       (schrodingerGenerator one) A (-t)
