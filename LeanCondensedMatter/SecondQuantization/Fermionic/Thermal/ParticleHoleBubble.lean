@@ -268,12 +268,14 @@ private theorem integral_fermiDirac_sum_eq_response_add_zeroMode
     have hbal : f i * (1 - f j) *
         (Complex.exp ((d i j : ℂ) * (β : ℂ)) - 1) = f j - f i :=
       fermiDirac_pair_matsubara_numerator ε β μ i j
-    rw [Complex.ofReal_sub, ← hbal]
+    rw [show ((Common.thermalOccupation .fermion (fun k => ε k - μ) β j -
+        Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℝ) : ℂ) = f j - f i by
+      simp only [f, Complex.ofReal_sub], ← hbal]
     unfold w
     ring
   dsimp only [g]
   rw [integral_const_mul_periodic_complex_exp_mode β ν _ _ _ hphase hw]
-  simp [d, sub_eq_zero, w]
+  simp [d, sub_eq_zero, w, f, QuantumTheory.LinearResponse.FiniteLehmannTable.transitionNumerator]
 
 /-- Every periodic bosonic Fourier mode of the connected free-fermion bubble gives the
 complex-energy Lehmann response plus `β C` only at zero frequency. The static term is

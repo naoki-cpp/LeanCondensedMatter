@@ -112,8 +112,8 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response_add_zeroMode
   apply Finset.sum_congr rfl
   intro mn _
   have hw : w mn * (Complex.exp ((d mn : ℂ) * (β : ℂ)) - 1) =
-      ((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
-        table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 := by
+      table.transitionNumerator mn.1 mn.2 := by
+    unfold FiniteLehmannTable.transitionNumerator
     by_cases hzero : table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 = 0
     · simp [w, mul_assoc, hzero]
     rw [hp mn.1 mn.2 hzero]
