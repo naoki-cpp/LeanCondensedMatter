@@ -204,6 +204,57 @@ theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_s
     (freePropagatorGroup system) system.hbar expectation hstationary ω η
     (adiabaticIntegrable_of_bounded_pos system expectation _ _ ω η hη).lag
 
+/-- The exact missing causal tail at a nonnegative observation time is the switched
+half-line response of the evolved measured vertex, with the original source and
+no contact. Stationarity keeps the original contact unchanged; it is not added
+a second time in the tail. Both responses use the same positive switching rate. -/
+theorem finiteTimeAdiabaticResponse_add_shiftedTail
+    (channel : ResponseChannel H) (system : BoundedFreeSystem H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
+    (hstationary : IsStationary (freePropagatorGroup system) expectation)
+    (ω η : ℝ) (hη : 0 < η) {T : ℝ} (hT : 0 ≤ T) :
+    let U := freePropagatorGroup system
+    channel.finiteTimeAdiabaticResponse U system.hbar expectation ω η T +
+      adiabaticFrequencyPhase ω η T *
+        infiniteTimeAdiabaticResponse
+          (fixed (heisenbergEvolution U T channel.measured) channel.source) U system.hbar expectation ω η =
+      channel.infiniteTimeAdiabaticResponse U system.hbar expectation ω η := by
+  let U := freePropagatorGroup system
+  let f (t : ℝ) := adiabaticFrequencyPhase ω η t *
+    commutatorSusceptibility U system.hbar expectation channel.measured channel.source t 0
+  have hf : IntegrableOn f (Ioi 0) :=
+    (adiabaticIntegrable_of_bounded_pos system expectation channel.measured channel.source
+      ω η hη).lag
+  have hshift : (∫ t in Ioi T, f t) = ∫ t in Ioi (0 : ℝ), f (t + T) := by
+    have he : MeasurableEmbedding (fun t : ℝ => t + T) :=
+      (Homeomorph.addRight T).isClosedEmbedding.measurableEmbedding
+    calc
+      _ = ∫ t in Ioi T, f t ∂Measure.map (fun t => t + T) volume := by
+        rw [map_add_right_eq_self]
+      _ = _ := by
+        rw [he.setIntegral_map]
+        congr 1
+        ext t
+        simp
+  have htail :
+      (∫ t in Ioi T, f t) =
+        adiabaticFrequencyPhase ω η T *
+          infiniteTimeAdiabaticResponse
+            (fixed (heisenbergEvolution U T channel.measured) channel.source) U system.hbar expectation ω η := by
+    simp only [infiniteTimeAdiabaticResponse, infiniteTimeAdiabaticTransform, fixed, map_zero, add_zero]
+    rw [hshift, ← integral_const_mul]
+    apply setIntegral_congr_fun measurableSet_Ioi
+    intro t _
+    simp only [f, adiabaticFrequencyPhase, Complex.ofReal_add, mul_add, Complex.exp_add,
+      commutatorSusceptibility, heisenbergEvolution_heisenbergEvolution, add_comm T t]
+    ring
+  dsimp only
+  rw [finiteTimeAdiabaticResponse_eq_stationaryLag channel U system.hbar expectation
+    hstationary ω η hT, ← htail, infiniteTimeAdiabaticResponse]
+  change ((∫ t in (0 : ℝ)..T, f t) + expectation channel.observableVariation) +
+    (∫ t in Ioi T, f t) = (∫ t in Ioi (0 : ℝ), f t) + expectation channel.observableVariation
+  rw [add_right_comm, intervalIntegral.integral_interval_add_Ioi hf (hf.mono_set (Ioi_subset_Ioi hT))]
+
 /-- A stationary bounded response satisfying the finite displacement boundary
 identity has a fixed-positive-rate infinite-time value equal to minus the
 adiabatic exponent times the displacement susceptibility. This consumes
