@@ -628,7 +628,7 @@
     "Transport.Disorder.QuantumKinetics",
     "Math.Analysis.Fourier.OscillatoryIntegral",
     "Math.LinearAlgebra.FiniteCollision",
-    "Transport.Disorder.BornCoherence",
+    "Transport.Disorder.BornCollision",
     "Transport.Analysis.BornTransitionRate",
     "Transport.Core.ScatteringRate",
     "Models.MassiveDirac.Disorder.Born.Damping",

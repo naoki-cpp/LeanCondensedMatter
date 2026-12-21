@@ -451,10 +451,6 @@ private noncomputable def bornCollisionLinearMap (ω : Ω) (A : Op) : Op →L[�
   let C := ContinuousLinearMap.commutator ℂ Op
   (C (ensemble.impurityPotential ω).1).comp (C.flip A)
 
-private theorem bornCollisionLinearMap_apply (ω : Ω) (A W : Op) :
-    ensemble.bornCollisionLinearMap ω A W =
-      ⁅(ensemble.impurityPotential ω).1, (⁅W, A⁆)⁆ := rfl
-
 /-- Configuration-wise double commutator with the switched backward free orbit.
 At `η = 0` it is the pointwise Born kernel of Culcer, Sekine and MacDonald,
 Phys. Rev. B 96, 035106 (2017), Eq. (24), without a half-line integrability claim. -/
@@ -494,9 +490,8 @@ theorem regularizedBornCollisionIntegral_eq_laplaceTransform
   congr 1
   apply congrArg ensemble.average
   funext ω
-  exact ((ensemble.bornCollisionLinearMap ω A).integral_comp_comm
-    (integrableOn_backwardHeisenbergLaplaceIntegrand system η hη _)).trans
-      (ensemble.bornCollisionLinearMap_apply ω A _)
+  exact (ensemble.bornCollisionLinearMap ω A).integral_comp_comm
+    (integrableOn_backwardHeisenbergLaplaceIntegrand system η hη _)
 
 /-- Born transition rate with a disorder-averaged squared matrix element.
 Its physical interpretation assumes positive `ℏ` and switching rate. -/
@@ -929,7 +924,7 @@ theorem bornScatteringTerm_free_backward_eq_neg_collisionIntegral
     -(((1 / hbar ^ 2 : ℝ) : ℂ) • ensemble.average _)
   rw [smul_smul, hc, ← neg_smul]
   simp only [regularizedBornCollisionKernel, Function.comp_apply, backwardHeisenbergLaplaceIntegrand,
-    Complex.ofReal_zero, neg_zero, zero_mul, Complex.exp_zero, one_smul, bornCollisionLinearMap_apply]
+    Complex.ofReal_zero, neg_zero, zero_mul, Complex.exp_zero, one_smul]
   have hpoint (ω : Ω) :
       ⁅(ensemble.impurityPotential ω).1, E (-t) (∫ s in (0 : ℝ)..t,
         E s ⁅(ensemble.impurityPotential ω).1, E (t - s) A⁆)⁆ =
@@ -1202,23 +1197,6 @@ theorem norm_deriv_average_add_collisionIntegral_le
         4 * ‖c‖ ^ 2 * M ^ 2 * D * t :=
       add_le_add hborn (by simpa only [P, J, c, norm_neg] using hlocal)
     _ = _ := by dsimp only [D]; ring
-
-/-- The mean equation holds for the actual configuration-wise bounded
-density evolution, with arbitrary initial density operators. -/
-theorem hasDerivAt_average_evolveDensityOperator
-    (hcentered : ensemble.IsCentered) (hbar : ℝ) (hbar_pos : 0 < hbar)
-    (ρ : Ω → DensityOperator H) (t : ℝ) :
-    let X := fun ω s =>
-      (evolveDensityOperator (ensemble.configurationSystem hbar hbar_pos ω) (ρ ω) s).op
-    HasDerivAt (fun s => ensemble.average (fun ω => X ω s))
-      ((-(Complex.I / (hbar : ℂ))) •
-        (⁅ensemble.baseHamiltonian.1, ensemble.average (fun ω => X ω t)⁆ +
-          ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1,
-            X ω t - ensemble.average (fun ξ => X ξ t)⁆))) t := by
-  dsimp only
-  apply ensemble.hasDerivAt_average_of_vonNeumann hcentered hbar
-  intro ω
-  exact vonNeumannEquation (ensemble.configurationSystem hbar hbar_pos ω) (ρ ω) t
 
 end
 
