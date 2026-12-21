@@ -161,7 +161,7 @@ theorem regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq [CompleteSpac
       dsimp only [T]
       rw [sub_sub_sub_cancel_right, ← map_sub]
       congr 1
-      apply Complex.ext <;> simp <;> ring
+      apply Complex.ext <;> simp; ring
     rw [← h, hT, Algebra.algebraMap_eq_smul_one, mul_smul_comm, mul_one, smul_mul_assoc]
   let K := A * J * R
   have hstar : star R = A := by
