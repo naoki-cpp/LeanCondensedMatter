@@ -6,6 +6,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport
 import LeanCondensedMatter.SecondQuantization.Fermionic.Validation
+import LeanCondensedMatter.SecondQuantization.Fermionic.Validation.OrderedBubbleResponse
 
 set_option linter.style.header false
 
