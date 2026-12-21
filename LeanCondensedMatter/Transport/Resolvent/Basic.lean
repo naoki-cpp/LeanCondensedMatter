@@ -90,6 +90,11 @@ theorem regulator_opposite (side : SpectralSide) (broadening : ℝ) :
 
 end SpectralSide
 
+/-- Scalar resolvent coefficient associated with a real spectral value. This is the
+representation-independent scalar factor that appears in every finite-projector resolvent. -/
+noncomputable def scalarResolventCoefficient (z : ℂ) (eigenvalue : ℝ) : ℂ :=
+  (z - (eigenvalue : ℂ))⁻¹
+
 /-- Spectral parameter `E + iγ` with an arbitrary signed imaginary regulator `γ`. -/
 def spectralParameterOfRegulator (energy regulator : ℝ) : ℂ :=
   (energy : ℂ) + (regulator : ℂ) * Complex.I

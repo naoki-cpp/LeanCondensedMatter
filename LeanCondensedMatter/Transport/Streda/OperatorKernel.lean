@@ -26,6 +26,23 @@ noncomputable section
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
+/-- Retarded-minus-advanced scalar coefficient at a real target energy. -/
+noncomputable def scalarSpectralDifferenceCoefficient
+    (targetEnergy probeEnergy broadening : ℝ) : ℂ :=
+  scalarResolventCoefficient
+      (spectralParameter .retarded probeEnergy broadening) targetEnergy -
+    scalarResolventCoefficient
+      (spectralParameter .advanced probeEnergy broadening) targetEnergy
+
+/-- Ordered finite-broadening Bastin pair for arbitrary source and target energies
+and the two current-trace orderings. -/
+noncomputable def scalarBastinBandPairContribution
+    (sourceEnergy targetEnergy probeEnergy broadening : ℝ) (forward reverse : ℂ) : ℂ :=
+  let r := scalarResolventCoefficient (spectralParameter .retarded probeEnergy broadening) sourceEnergy
+  let a := scalarResolventCoefficient (spectralParameter .advanced probeEnergy broadening) sourceEnergy
+  let d := scalarSpectralDifferenceCoefficient targetEnergy probeEnergy broadening
+  r ^ 2 * d * forward - a ^ 2 * d * reverse
+
 /-- Difference between retarded and advanced resolvents at the same real energy and broadening. -/
 noncomputable def retardedAdvancedResolventDifference
     (hamiltonian : H →L[ℂ] H) (energy broadening : ℝ) : H →L[ℂ] H :=
