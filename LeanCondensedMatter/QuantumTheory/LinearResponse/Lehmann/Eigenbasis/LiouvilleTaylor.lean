@@ -55,8 +55,7 @@ private theorem hasFPowerSeriesAt_inverse_sub_smul
     simp only [one_smul, List.ofFn_const, List.prod_replicate]
     rfl
 
-
-variable {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 local notation "Op" => (H →L[ℂ] H)
 
 /-- Ordered Taylor coefficient of the affine gap inverse at the unperturbed
@@ -105,7 +104,7 @@ theorem ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine
     (hstate : HasFPowerSeriesAt state p 0) (n : ℕ) :
     PowerSeries.coeff n (PowerSeries.taylorSeries
       (fun t => channel.liouvilleResponse (K + t • V) (state t) z)) =
-      (∑ ij ∈ Nat.antidiagonal n,
+      (∑ ij ∈ Finset.antidiagonal n,
         let X := liouvilleNeumannCoefficient K V z ij.2 channel.source
         p.coeff ij.1 (X * channel.measured - channel.measured * X)) +
         p.coeff n channel.observableVariation := by
@@ -137,7 +136,7 @@ theorem ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine
         fun t => W t + h t := by
     funext t
     have hb := congrArg (state t) (b.sum_repr (C (F t)))
-    simp only [map_sum, map_smul, ContinuousLinearMap.smul_apply, smul_eq_mul] at hb
+    simp only [map_sum, map_smul, smul_eq_mul] at hb
     unfold ResponseChannel.liouvilleResponse W h f g
     simp only [LinearMap.finiteWeightedSum_apply, one_smul]
     exact congrArg (· + state t channel.observableVariation)
@@ -156,7 +155,7 @@ theorem ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun ij _ => ?_
   have hb := congrArg (p.coeff ij.1) (b.sum_repr (C (liouvilleNeumannCoefficient K V z ij.2)))
-  simp only [map_sum, map_smul, ContinuousLinearMap.smul_apply, smul_eq_mul] at hb
+  simp only [map_sum, map_smul, smul_eq_mul] at hb
   exact (Finset.sum_congr rfl fun i _ => mul_comm _ _).trans hb
 
 end
