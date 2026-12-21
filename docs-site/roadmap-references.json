@@ -604,14 +604,14 @@
     "Transport.Disorder.SCBA",
     "Transport.Disorder.Ladder",
     "Transport.Disorder.BornLadder",
-    "Transport.Disorder.Ward",
     "Transport.Disorder.GaussianCrossed"
   ],
   "docs/roadmaps/impurity-vertex-correction.md#conservation-bridge": [
     "ChargeSymmetry",
     "resummedLadderVertex_charge_ward_consistency",
     "tendsto_norm_charge_insertion_atTop_of_green_jump",
-    "Transport.Disorder.Ward"
+    "Transport.Disorder.Finite",
+    "Transport.Disorder.SCBA"
   ],
   "docs/roadmaps/scattering-theory.md": [
     "norm_staticTransitionFirstVariation_sq",

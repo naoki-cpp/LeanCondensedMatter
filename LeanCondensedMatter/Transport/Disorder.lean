@@ -13,7 +13,6 @@ import LeanCondensedMatter.Transport.Disorder.Ladder
 import LeanCondensedMatter.Transport.Disorder.BornLadder
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import LeanCondensedMatter.Transport.Disorder.SCBA
-import LeanCondensedMatter.Transport.Disorder.Ward
 
 set_option linter.style.header false
 

@@ -49,12 +49,13 @@ Use the same finite-ensemble moment
 `C₂(X) = E[Vω X Vω]` in both the self-consistent Born equation and the
 ladder `L(X) = C₂(Gᴿ X Gᴬ)`.
 
-[`ChargeSymmetry`](../../LeanCondensedMatter/Transport/Disorder/Ward.lean)
+[`ChargeSymmetry`](../../LeanCondensedMatter/Transport/Disorder/Finite.lean)
 requires `H₀ Q = Q H₀`, `C₂(X) Q = C₂(X Q)` and `Q C₂(X) = C₂(Q X)`. Pointwise
-commutation of every `Vω` with `Q` suffices for the last two conditions.
+commutation of every `Vω` with `Q` suffices for the last two conditions, by
+specializing one two-sided second-moment identity with the identity on either side.
 
 Take SCBA solutions for one ensemble at independent `zᴿ = Eᴿ + iηᴿ`, `zᴬ = Eᴬ − iηᴬ`
-with positive widths. For invertible `I − L`, `resummedLadderVertex_charge_ward_consistency` gives
+with positive widths. For invertible `I − L`, [`resummedLadderVertex_charge_ward_consistency`](../../LeanCondensedMatter/Transport/Disorder/SCBA.lean) gives
 
     Γ_Q = (I − L)⁻¹ Q,
     (zᴬ − zᴿ) Gᴿ Γ_Q Gᴬ = Gᴿ Q − Q Gᴬ.
