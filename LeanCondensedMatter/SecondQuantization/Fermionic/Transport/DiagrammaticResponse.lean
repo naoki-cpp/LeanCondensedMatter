@@ -179,7 +179,9 @@ theorem finiteTime_peierlsResponse_add_shiftedTail_eq_peierlsThermalResponse
           U system.hbar state 0 η =
       peierlsThermalResponse b geometry measured source K ε β μ q system.hbar n g lam := by
   intro channel U η state
-  have hη : 0 < η := by dsimp [η]; positivity
+  have hη : 0 < η := by
+    dsimp only [η]
+    exact div_pos (by positivity) system.hbar_pos
   exact (channel.finiteTimeAdiabaticResponse_add_shiftedTail system state
     (isStationary_eigenbasisNormalizedFunctional system data) 0 η hη hT).trans
     (integral_peierlsThermalTrace_eq_channelResponse b geometry measured source K ε β μ q hβ n hn
