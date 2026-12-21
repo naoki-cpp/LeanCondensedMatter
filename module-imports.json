@@ -5611,6 +5611,14 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonFiniteTime",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation/AnalyticDysonFiniteTime.lean",
+      "imports": [
+        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation/AnalyticDysonGibbs.lean",
       "imports": [
@@ -5720,6 +5728,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation.lean",
       "imports": [
+        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonFiniteTime",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction",
@@ -6729,6 +6738,15 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticLiouville.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Liouville",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse"
+      ],
+      "externalImportCount": 1
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticResponse.lean",
       "imports": [
@@ -6815,6 +6833,7 @@
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticHighFrequency",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticStatic",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.FermiSurface",
