@@ -463,7 +463,7 @@ private def peierlsEnergyCoordinates (b : Module.Basis Mode ℂ (Site →₀ ℂ
     (X : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) : EuclideanSpace ℂ Mode →L[ℂ] EuclideanSpace ℂ Mode :=
   Common.finiteHilbertOperatorAlgEquiv (b.repr.conjAlgEquiv ℂ X)
 
-omit [LinearOrder Mode] in
+omit [LinearOrder Mode] [Fintype Mode] in
 private theorem peierlsConjugate_basisState (b : Module.Basis Mode ℂ (Site →₀ ℂ))
     (X : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (j : Mode) :
     b.repr.conjAlgEquiv ℂ X (Common.basisState j) = b.repr (X (b j)) := by
@@ -476,7 +476,10 @@ private theorem inner_peierlsEnergyCoordinates (b : Module.Basis Mode ℂ (Site 
     inner ℂ (Common.finiteHilbertOrthonormalBasis i)
         (peierlsEnergyCoordinates b X (Common.finiteHilbertOrthonormalBasis j)) =
       b.repr (X (b j)) i := by
-  rw [peierlsEnergyCoordinates, Common.inner_finiteHilbertOperator_basisState]
+  change inner ℂ (Common.finiteHilbertBasisState i)
+    ((Common.finiteHilbertOperatorAlgEquiv (b.repr.conjAlgEquiv ℂ X))
+      (Common.finiteHilbertBasisState j)) = _
+  rw [Common.inner_finiteHilbertOperator_basisState]
   exact congrArg (fun v : Mode →₀ ℂ => v i) (peierlsConjugate_basisState b X j)
 
 private theorem finiteSecondQuantization_peierlsEnergyCoordinates
@@ -578,9 +581,10 @@ theorem finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable
 
 open Filter QuantumTheory.Transport in
 open scoped Topology in
-/-- The actual finite quenched Peierls channels at zero interaction coupling
-match the ordinary total one-particle Bastin trace in the limit of independently
-vanishing positive switching and resolvent widths. The Peierls gap factor and
+/-- The finite weighted sum of actual Peierls channels at zero interaction coupling
+matches the weighted sum of ordinary total one-particle Bastin traces in the limit
+of independently vanishing positive switching and resolvent widths. With probability
+weights this is a quenched comparison. The Peierls gap factor and
 the mixed source derivative discharge the equal-energy and static-contact
 conditions; no cancellation across samples, equality at nonzero width, or
 thermodynamic limit is needed. The integration window contains the stated
