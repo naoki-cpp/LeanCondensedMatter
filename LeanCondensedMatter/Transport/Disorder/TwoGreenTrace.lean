@@ -40,16 +40,12 @@ variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
 private theorem finiteDysonTruncation {B : Type*} [Ring B] [Algebra ℂ B]
     (z : ℂ) (P F G : B) (h : G = F + z • (P * G)) (n : ℕ) :
     G = (∑ k ∈ Finset.range n, z ^ k • (P ^ k * F)) + z ^ n • (P ^ n * G) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc
-      G = (∑ k ∈ Finset.range n, z ^ k • (P ^ k * F)) +
-          z ^ n • (P ^ n * (F + z • (P * G))) := by
-            exact ih.trans (congrArg (fun g => _ + z ^ n • (P ^ n * g)) h)
-      _ = _ := by
-        simp only [Finset.sum_range_succ, mul_add, smul_add, mul_smul_comm, smul_smul,
-          pow_succ, mul_assoc, add_assoc]
+  let Q := z • P
+  have hF : F = (1 - Q) * G := by
+    simpa only [Q, sub_mul, one_mul, smul_mul_assoc] using eq_sub_of_add_eq h.symm
+  have hg : G = (∑ k ∈ Finset.range n, Q ^ k) * F + Q ^ n * G := by
+    rw [hF, ← mul_assoc, geom_sum_mul_neg, sub_mul, one_mul, sub_add_cancel]
+  simpa only [Q, Finset.sum_mul, smul_pow, smul_mul_assoc] using hg
 
 private noncomputable def scaleImpurities
     (t : ℝ) : FiniteDisorderEnsemble (H := H) (Ω := Ω) :=
@@ -99,10 +95,10 @@ theorem configurationTwoGreenTrace_fourthOrder
   let R := ensemble.freeGreenOfRegulator energyRight regulatorRight
   let C := fun p q : ℕ =>
     twoGreenVertexTraceKernel X ((L * V) ^ p * L) Y ((R * V) ^ q * R)
-  let L' := fun t : ℝ =>
-    (scaleImpurities ensemble t).configurationGreenOfRegulator energyLeft regulatorLeft ω
-  let R' := fun t : ℝ =>
-    (scaleImpurities ensemble t).configurationGreenOfRegulator energyRight regulatorRight ω
+  let scaled (energy regulator t : ℝ) :=
+    (scaleImpurities ensemble t).configurationGreenOfRegulator energy regulator ω
+  let L' := scaled energyLeft regulatorLeft
+  let R' := scaled energyRight regulatorRight
   let rem := fun t : ℝ =>
     (∑ p ∈ Finset.range 4, twoGreenVertexTraceKernel X
       ((L * V) ^ p * L) Y ((R * V) ^ (4 - p) * R' t)) +
@@ -113,27 +109,25 @@ theorem configurationTwoGreenTrace_fourthOrder
     exact ((continuous_finsetSum _ fun p _ => continuous_twoGreenVertexTraceKernel X Y
       continuous_const (continuous_const.mul hr)).add
         (continuous_twoGreenVertexTraceKernel X Y (continuous_const.mul hl) hr)).continuousAt
-  · have hl0 : L' 0 = L := by
-      simp [L', L, scaleImpurities, configurationGreenOfRegulator, freeGreenOfRegulator,
-        configurationHamiltonian]
-    have hr0 : R' 0 = R := by
-      simp [R', R, scaleImpurities, configurationGreenOfRegulator, freeGreenOfRegulator,
+  · have hzero (energy regulator : ℝ) :
+        scaled energy regulator 0 = ensemble.freeGreenOfRegulator energy regulator := by
+      simp [scaled, scaleImpurities, configurationGreenOfRegulator, freeGreenOfRegulator,
         configurationHamiltonian]
     change rem 0 = ∑ p ∈ Finset.range 5, C p (4 - p)
     rw [Finset.sum_range_succ]
-    simp [rem, C, hl0, hr0]
-  · have hlt : L' t = L + (t : ℂ) • ((L * V) * L' t) := by
+    simp [rem, C, L', R', hzero, L, R]
+  · have dyson (energy regulator : ℝ) (hγ : regulator ≠ 0) :
+        scaled energy regulator t = ensemble.freeGreenOfRegulator energy regulator +
+          (t : ℂ) • ((ensemble.freeGreenOfRegulator energy regulator * V) *
+            scaled energy regulator t) := by
       have h := ((scaleImpurities ensemble t).configurationGreenOfRegulator_isSelfEnergy
-        energyLeft regulatorLeft hL ω).leftDyson
-      change L' t = L + L * (t • V) * L' t at h
+        energy regulator hγ ω).leftDyson
+      change scaled energy regulator t = ensemble.freeGreenOfRegulator energy regulator +
+        ensemble.freeGreenOfRegulator energy regulator * (t • V) * scaled energy regulator t at h
       rw [RCLike.real_smul_eq_coe_smul (K := ℂ), mul_smul_comm, smul_mul_assoc] at h
       exact h
-    have hrt : R' t = R + (t : ℂ) • ((R * V) * R' t) := by
-      have h := ((scaleImpurities ensemble t).configurationGreenOfRegulator_isSelfEnergy
-        energyRight regulatorRight hR ω).leftDyson
-      change R' t = R + R * (t • V) * R' t at h
-      rw [RCLike.real_smul_eq_coe_smul (K := ℂ), mul_smul_comm, smul_mul_assoc] at h
-      exact h
+    have hlt : L' t = L + (t : ℂ) • ((L * V) * L' t) := dyson energyLeft regulatorLeft hL
+    have hrt : R' t = R + (t : ℂ) • ((R * V) * R' t) := dyson energyRight regulatorRight hR
     change twoGreenVertexTraceKernel X (L' t) Y (R' t) = _ + _ * rem t
     nth_rw 1 [finiteDysonTruncation _ _ _ _ hlt 4]
     simp only [twoGreenVertexTraceKernel, mul_add, add_mul, map_add, Finset.mul_sum,
