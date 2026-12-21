@@ -67,24 +67,31 @@ private def finiteGibbsData {H : Type*}
     probability_hasSum := hasSum_eigenbasisGibbsProbability E β (eigenbasisGibbsSummable_of_finite E β)
   }
 
+private theorem finiteGibbsData_normalizedFunctional {H : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [FiniteDimensional ℂ H] [Nontrivial H]
+    (system : BoundedFreeSystem H) (β : ℝ) :
+    (gibbsState system.hamiltonian β).toNormalizedFunctional =
+      eigenbasisNormalizedFunctional system (finiteGibbsData system β) := by
+  letI : Nonempty (Fin (Module.finrank ℂ H)) := ⟨⟨0, Module.finrank_pos⟩⟩
+  let d := finiteGibbsData system β
+  change (gibbsState system.hamiltonian β).toNormalizedFunctional =
+    (eigenbasisDensityOperator system d).toNormalizedFunctional
+  rw [gibbsState_eq_eigenbasisGibbsDensityOperator system.hamiltonian β d.basis d.energy
+    (eigenbasisGibbsSummable_of_finite d.energy β) d.hamiltonian_apply_basis,
+    eigenbasisDensityOperator_eq_eigenbasisGibbsDensityOperator system d β (fun _ => rfl)]
+
 private theorem finiteGibbsData_expectation {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     [FiniteDimensional ℂ H] [Nontrivial H]
     (system : BoundedFreeSystem H) (β : ℝ) :
     Common.finiteComplexGibbsFunctional system.hamiltonian.1 β =
       (eigenbasisNormalizedFunctional system (finiteGibbsData system β)).toContinuousLinearMap := by
-  letI : Nonempty (Fin (Module.finrank ℂ H)) := ⟨⟨0, Module.finrank_pos⟩⟩
-  let d := finiteGibbsData system β
   ext A
   change Common.finiteComplexGibbsFunctional system.hamiltonian.1 β A =
-    eigenbasisNormalizedFunctional system d A
-  rw [Common.finiteComplexGibbsFunctional_eq_gibbs_expectation,
-    gibbsState_eq_eigenbasisGibbsDensityOperator system.hamiltonian β d.basis d.energy
-      (eigenbasisGibbsSummable_of_finite d.energy β) d.hamiltonian_apply_basis,
-    eigenbasisNormalizedFunctional_apply]
-  apply DensityOperator.expectation_eq_tsum_diagonal
-  intro i
-  exact eigenbasisGibbsDensityOperator_apply_basis _ _ _ _ _
+    eigenbasisNormalizedFunctional system (finiteGibbsData system β) A
+  rw [← finiteGibbsData_normalizedFunctional]
+  exact Common.finiteComplexGibbsFunctional_eq_gibbs_expectation system.hamiltonian β A
 
 variable {Site Mode E : Type*} [LinearOrder Mode] [Fintype Mode] [AddCommGroup E] [Module ℝ E]
   {r : ℕ}
@@ -136,19 +143,12 @@ theorem peierlsLiouvilleResponse_ofReal_eq_causal
         (gibbsState system.hamiltonian β).toNormalizedFunctional ω η := by
   let system := realPeierlsSystem b K μ hbar hhbar g t ht
   let channel := peierlsResponseChannel b geometry measured source K hbar q
-  have hstate : (gibbsState system.hamiltonian β).toNormalizedFunctional =
-      eigenbasisNormalizedFunctional system (finiteGibbsData system β) := by
-    apply NormalizedFunctional.ext
-    rw [← finiteGibbsData_expectation system β]
-    ext A
-    change (gibbsState system.hamiltonian β).expectation A =
-      Common.finiteComplexGibbsFunctional system.hamiltonian.1 β A
-    exact (Common.finiteComplexGibbsFunctional_eq_gibbs_expectation system.hamiltonian β A).symm
   change channel.liouvilleResponse system.hamiltonian.1
       (Common.finiteComplexGibbsFunctional system.hamiltonian.1 β) _ =
     channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) hbar
       (gibbsState system.hamiltonian β).toNormalizedFunctional ω η
-  rw [finiteGibbsData_expectation system β, hstate, Complex.ofReal_mul, Complex.ofReal_mul]
+  rw [finiteGibbsData_expectation, finiteGibbsData_normalizedFunctional,
+    Complex.ofReal_mul, Complex.ofReal_mul]
   exact (channel.infiniteTimeAdiabaticResponse_eq_liouvilleResponse system
     (finiteGibbsData system β) ω η hη).symm
 
