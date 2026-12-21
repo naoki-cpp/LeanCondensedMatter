@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialIntegrand
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
-import LeanCondensedMatter.Transport.Disorder.PauliRung
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Ring

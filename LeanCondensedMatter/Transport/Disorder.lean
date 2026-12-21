@@ -16,7 +16,6 @@ import LeanCondensedMatter.Transport.Disorder.TMatrix
 import LeanCondensedMatter.Transport.Disorder.Ladder
 import LeanCondensedMatter.Transport.Disorder.BornLadder
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
-import LeanCondensedMatter.Transport.Disorder.PauliRung
 import LeanCondensedMatter.Transport.Disorder.SCBA
 import LeanCondensedMatter.Transport.Disorder.Ward
 

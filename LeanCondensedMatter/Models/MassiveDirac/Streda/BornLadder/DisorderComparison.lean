@@ -294,7 +294,7 @@ private theorem norm_resummed_sub_column_le
   have hc : j c = Y + j (K c) := by
     have h := congrArg j (inPlaneLadderSolvedVector_fixedPoint r hdet)
     exact h.trans (j.map_add _ _)
-  have hU : U = Y + L U := resummedLadderVertex_fixedPoint _ _ _
+  have hU : U = Y + L U := (eq_resummedLadderVertex_iff _ _ _ _).mp rfl
   have hdiff : U - j c = L (U - j c) - d c := by
     change U - j c = L (U - j c) - (j (K c) - L (j c))
     rw [map_sub]
