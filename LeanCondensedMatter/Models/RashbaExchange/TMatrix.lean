@@ -111,34 +111,27 @@ theorem selfConsistentTMatrix_iff (H : HamiltonianParameters)
     exact Complex.continuous_ofReal.continuousOn.mul (hdc.continuousOn.inv₀ hd)
   have hG : G = g₀ • (1 : PauliMatrix) + gz • pauliZ := by
     funext i j
-    have hrad :
-        (∫ p in (0 : ℝ)..cutoff, (p : ℂ) *
-          ∫ θ in (0 : ℝ)..(2 * Real.pi),
-            (z • (1 : PauliMatrix) - hamiltonian H (p * Real.cos θ) (p * Real.sin θ) -
-              S)⁻¹ i j) =
-        ((2 * Real.pi : ℝ) : ℂ) * ∫ p in (0 : ℝ)..cutoff,
-          (w p * a p * (1 : PauliMatrix) i j + w p * b * pauliZ i j) := by
-      rw [← intervalIntegral.integral_const_mul]
-      apply intervalIntegral.integral_congr
-      intro p hp
-      dsimp only
-      unfold S
-      rw [angular_dyson H z s₀ sz p i j (hd p hp)]
-      change (p : ℂ) * (((2 * Real.pi : ℝ) : ℂ) *
-        ((d p)⁻¹ * a p * (1 : PauliMatrix) i j + (d p)⁻¹ * b * pauliZ i j)) = _
-      unfold w
-      ring
     have h₀ : IntervalIntegrable (fun p => w p * a p) MeasureTheory.volume 0 cutoff :=
       (hw.mul ha.continuousOn).intervalIntegrable
     have hz : IntervalIntegrable (fun p => w p * b) MeasureTheory.volume 0 cutoff :=
       hw.intervalIntegrable.mul_const b
-    unfold G localGreenMatrix
-    rw [hrad, intervalIntegral.integral_add
-      (h₀.mul_const ((1 : PauliMatrix) i j)) (hz.mul_const (pauliZ i j)),
-      intervalIntegral.integral_mul_const, intervalIntegral.integral_mul_const]
-    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, g₀, gz,
-      fullAngleMomentumMeasurePrefactor, Complex.ofReal_mul]
-    ring
+    calc
+      _ = (momentumMeasurePrefactor hbar : ℂ) * (((2 * Real.pi : ℝ) : ℂ) *
+          ∫ p in (0 : ℝ)..cutoff, (w p * a p * (1 : PauliMatrix) i j + w p * b * pauliZ i j)) := by
+        unfold G localGreenMatrix
+        rw [← intervalIntegral.integral_const_mul (((2 * Real.pi : ℝ) : ℂ))]
+        congr 1
+        apply intervalIntegral.integral_congr
+        intro p hp
+        rw [show S = s₀ • (1 : PauliMatrix) + sz • pauliZ from rfl, angular_dyson H z s₀ sz p i j (hd p hp)]
+        dsimp only [w]
+        ring
+      _ = _ := by
+        rw [intervalIntegral.integral_add (h₀.mul_const _) (hz.mul_const _),
+          intervalIntegral.integral_mul_const, intervalIntegral.integral_mul_const]
+        simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, g₀, gz,
+          fullAngleMomentumMeasurePrefactor, Complex.ofReal_mul]
+        ring
   let α : ℂ := 1 - (u : ℂ) * g₀
   let β : ℂ := (u : ℂ) * gz
   have hshift : 1 - (u : ℂ) • G = α • (1 : PauliMatrix) - β • pauliZ := by
@@ -147,8 +140,7 @@ theorem selfConsistentTMatrix_iff (H : HamiltonianParameters)
     module
   have hunit : IsUnit (1 - (u : ℂ) • G) ↔ D ≠ 0 := by
     have hdet : (α • (1 : PauliMatrix) - β • pauliZ).det = D := by
-      simp [Matrix.det_fin_two, pauliZ, D, α, β]
-      ring
+      simpa [D, α, β] using pauliShiftMatrix_det α 0 0 β
     rw [hshift, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, hdet]
   have hchannels (h : IsUnit (1 - (u : ℂ) • G)) :
       scalarImpuritySelfEnergy n u G h =
@@ -168,7 +160,7 @@ theorem selfConsistentTMatrix_iff (H : HamiltonianParameters)
       apply pauliAffineCoordinates.symm.injective
       change s₀ • (1 : PauliMatrix) + pauliCombination (Pi.single .z sz) =
         _ • (1 : PauliMatrix) + pauliCombination (Pi.single .z _)
-      simpa [S, pauliCombination_eq_components, Pi.single_apply, pauliBasis] using heq
+      simpa [S, pauliCombination, pauliBasis] using heq
     exact ⟨hunit.mp h, congrArg Prod.fst hcoords, by
       simpa using congrArg (fun p : ℂ × (PauliAxis → ℂ) => p.2 .z) hcoords⟩
   · rintro ⟨hD, hs₀, hsz⟩
