@@ -36,17 +36,9 @@ private theorem liouvilleShift_matrixEntry (system : BoundedFreeSystem H)
     inner ℂ (data.basis n) (liouvilleShift system.hamiltonian.1 z X (data.basis m)) =
       (((data.energy m - data.energy n : ℝ) : ℂ) + z) *
         inner ℂ (data.basis n) (X (data.basis m)) := by
-  have hK : ContinuousLinearMap.adjoint system.hamiltonian.1 = system.hamiltonian.1 := by
-    simpa only [ContinuousLinearMap.star_eq_adjoint] using system.hamiltonian.2.star_eq
-  have hleft : inner ℂ (data.basis n) ((system.hamiltonian.1 * X) (data.basis m)) =
-      (data.energy n : ℂ) * inner ℂ (data.basis n) (X (data.basis m)) := by
-    rw [mul_apply_eq_comp, ← ContinuousLinearMap.adjoint_inner_left, hK,
-      data.hamiltonian_apply_basis, inner_smul_left, Complex.conj_ofReal]
-  have hright : inner ℂ (data.basis n) ((X * system.hamiltonian.1) (data.basis m)) =
-      (data.energy m : ℂ) * inner ℂ (data.basis n) (X (data.basis m)) := by
-    rw [mul_apply_eq_comp, data.hamiltonian_apply_basis, map_smul, inner_smul_right]
-  simp only [liouvilleShift_apply, sub_apply, smul_apply, inner_sub_right, inner_smul_right,
-    hleft, hright, Complex.ofReal_sub]
+  rw [liouvilleShift_apply, sub_apply, inner_sub_right, smul_apply, inner_smul_right,
+    EnergyEigenbasisLehmannData.hamiltonianCommutator_matrixEntry system data X n m]
+  simp only [Complex.ofReal_sub]
   ring
 
 private theorem liouvilleDenominator_ne_zero (e : ℝ) {z : ℂ} (hz : z.im ≠ 0) :
