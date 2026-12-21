@@ -44,3 +44,17 @@ combining the analytic/formal bridge
 with these formal identities; the [analytic linked-cluster theorem](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/Analytic.lean)
 uses this bridge at every order. The logarithm here is the local analytic logarithm near
 zero coupling, not a claim of convergence of the connected series at unit coupling.
+
+## Zero-coupling ordered-response check
+
+The [ordered two-level bubble](../../LeanCondensedMatter/SecondQuantization/Fermionic/Validation/OrderedBubbleResponse.lean)
+evaluates the actual normalized grouped-source constant coefficient at coincident times.
+For energies `(0,1)`, `β = log 2` and `μ = 0`, the Pauli vertices `X,Y` give
+`C(X,Y) = i/6` and `C(Y,X) = -i/6`, with no equal-energy particle–hole term.
+The signed elementary fourth cumulant vanishes for the fields making up those same
+bilinears. It does not replace the stable ordered composite cumulant.
+
+Using the same energies, Fermi occupations and ordered vertices in the finite Lehmann
+conductivity table at `ω = 0`, `η = ℏ = volume = 1`, a common supplied contact `c` yields
+`σ(X,Y) = -c + 1/6` and `σ(Y,X) = -c - 1/6`. Only the contact cancels in their
+difference. This is a fixed-rate check, not a Peierls realization or a DC limit.
