@@ -213,9 +213,10 @@ theorem connectedCorrelation_imaginaryTime_eq_finiteLehmannTable
     (data.hamiltonian_apply_basis mn.2) (data.hamiltonian_apply_basis mn.1)]
   ring
 
+omit [Fintype ι] in
 /-- Gibbs probabilities identify the two normalized diagonal density operators. -/
 theorem eigenbasisDensityOperator_eq_eigenbasisGibbsDensityOperator
-    [Nonempty ι] (system : BoundedFreeSystem H)
+    [Finite ι] [Nonempty ι] (system : BoundedFreeSystem H)
     (data : EnergyEigenbasisLehmannData system ι) (β : ℝ)
     (hp : ∀ i, data.probability i = eigenbasisGibbsProbability data.energy β i) :
     eigenbasisDensityOperator system data =
