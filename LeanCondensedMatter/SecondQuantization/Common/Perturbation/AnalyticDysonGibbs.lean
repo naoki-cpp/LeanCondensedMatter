@@ -122,6 +122,7 @@ def finiteComplexGibbsFunctional (K : ℱ →L[ℂ] ℱ) (β : ℝ) :
   (finiteDimensionalOperatorTrace W)⁻¹ •
     finiteDimensionalOperatorTrace.comp ((ContinuousLinearMap.mul ℂ _) W)
 
+omit [CompleteSpace ℱ] in
 theorem finiteComplexGibbsFunctional_apply (K A : ℱ →L[ℂ] ℱ) (β : ℝ) :
     finiteComplexGibbsFunctional K β A =
       finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K) * A) *
