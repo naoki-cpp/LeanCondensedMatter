@@ -40,11 +40,9 @@ private theorem finiteDysonTruncation {B : Type*} [Ring B] [Algebra ℂ B]
     (z : ℂ) (P F G : B) (h : G = F + z • (P * G)) (n : ℕ) :
     G = (∑ k ∈ Finset.range n, z ^ k • (P ^ k * F)) + z ^ n • (P ^ n * G) := by
   let Q := z • P
-  have hF : F = (1 - Q) * G := by
-    simpa only [Q, sub_mul, one_mul, smul_mul_assoc] using eq_sub_of_add_eq h.symm
-  have hg : G = (∑ k ∈ Finset.range n, Q ^ k) * F + Q ^ n * G := by
-    rw [hF, ← mul_assoc, geom_sum_mul_neg, sub_mul, one_mul, sub_add_cancel]
-  simpa only [Q, Finset.sum_mul, smul_pow, smul_mul_assoc] using hg
+  have hQ : G = F + Q * G := by simpa only [Q, smul_mul_assoc] using h
+  simpa only [Q, Finset.sum_mul, smul_pow, smul_mul_assoc] using
+    IsSelfEnergy.eq_leftDyson_truncation hQ n
 
 /-- Fourth-order coefficient of the canonical ordered two-Green trace along a real scaling of
 one disorder configuration. The term multiplying the fourth power is continuous at zero, so

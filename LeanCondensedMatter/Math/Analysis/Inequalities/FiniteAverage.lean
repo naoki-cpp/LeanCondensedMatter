@@ -22,6 +22,16 @@ noncomputable section
 
 variable {Ω : Type*} [Fintype Ω] (w : Ω → ℝ)
 
+/-- Finite weighted averaging commutes with a limit of its individual summands.
+The weights need not be positive or sum to one. -/
+theorem tendsto_finiteWeightedAverage {ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    {l : Filter ι} {f : Ω → ι → E} {a : Ω → E}
+    (hf : ∀ ω, Filter.Tendsto (f ω) l (nhds (a ω))) :
+    Filter.Tendsto (fun t => finiteWeightedAverage w (fun ω => f ω t)) l
+      (nhds (finiteWeightedAverage w a)) := by
+  simp only [finiteWeightedAverage, finiteWeightedSum_apply]
+  exact tendsto_finsetSum _ fun ω _ => tendsto_const_nhds.smul (hf ω)
+
 /-- A pointwise norm bound passes to a nonnegative weighted finite sum.
 Normalization of the weights is not needed. -/
 theorem norm_finiteWeightedAverage_le_sum_of_forall {E : Type*}
