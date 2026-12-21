@@ -3,7 +3,7 @@ import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Frequ
 import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 import LeanCondensedMatter.QuantumTheory.Gibbs.State
 import LeanCondensedMatter.Math.Algebra.ConnectedCorrelation
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 
 set_option linter.style.header false
@@ -49,24 +49,6 @@ theorem exp_bosonicMatsubaraEnergy_mul_beta (β : ℝ) (hβ : β ≠ 0) (n : ℤ
       push_cast
       field_simp [hβ]]
   exact Complex.exp_int_mul_two_pi_mul_I n
-
-/-- The periodic bosonic transform of a single exponential mode.
-The constant mode contributes `β` only at zero gap and zero frequency;
-see Watzenböck et al., arXiv:2112.02903, Eqs. (25), (30)–(31). -/
-theorem integral_matsubara_mode (β ν d : ℝ)
-    (hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1) :
-    (∫ τ in (0 : ℝ)..β,
-      Complex.exp (((d : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ))) =
-      (Complex.exp ((d : ℂ) * (β : ℂ)) - 1) / ((d : ℂ) + Complex.I * (ν : ℂ)) +
-        (if ν = 0 then (β : ℂ) else 0) * (if d = 0 then 1 else 0) := by
-  by_cases h : (d : ℂ) + Complex.I * (ν : ℂ) = 0
-  · have hz : d = 0 ∧ ν = 0 := by simpa [Complex.ext_iff] using h
-    simp [hz.1, hz.2, intervalIntegral.integral_const, Complex.real_smul]
-  rw [integral_exp_mul_complex h, add_mul, Complex.exp_add, hphase, mul_one]
-  by_cases hν : ν = 0
-  · have hd : d ≠ 0 := fun hd => h (by simp [hd, hν])
-    simp [hd]
-  · simp [hν]
 
 /-- Connected spectral weight of the entire equal-energy block, including
 off-diagonal matrix elements within degenerate eigenspaces. See Watzenböck et al.,
@@ -121,30 +103,25 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response_add_zeroMode
     ((hc.mul_const c).intervalIntegrable _ _),
     intervalIntegral.integral_finsetSum (fun mn _ => (hf mn).intervalIntegrable _ _),
     intervalIntegral.integral_mul_const]
-  have hz := integral_matsubara_mode β ν 0 hphase
-  simp only [Complex.ofReal_zero, zero_mul, Complex.exp_zero, sub_self, zero_div,
-    zero_add, ite_true, mul_one] at hz
+  have hz := integral_const_mul_periodic_complex_exp_mode β ν 0 1 0 hphase (by simp)
+  simp only [Complex.ofReal_zero, zero_add, one_mul, zero_div, ite_true, mul_one] at hz
   rw [hz, finiteLehmannTableComplexEnergyResponse,
     FiniteLehmannTable.zeroModeCovariance, mul_sub, ← add_sub_assoc,
     Finset.mul_sum, ← Finset.sum_add_distrib]
   congr 1
   apply Finset.sum_congr rfl
   intro mn _
-  unfold f
-  rw [intervalIntegral.integral_const_mul, integral_matsubara_mode β ν _ hphase, mul_add]
-  apply congrArg₂ (· + ·)
-  swap
-  · by_cases he : table.energy mn.1 = table.energy mn.2
-    · simp [d, he, w, mul_comm]
-    · simp [d, sub_eq_zero, he]
-  change _ = ((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
-    table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 /
-      ((d mn : ℂ) + Complex.I * (ν : ℂ))
-  by_cases hzero : table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 = 0
-  · simp [w, mul_assoc, hzero]
-  rw [hp mn.1 mn.2 hzero]
-  simp only [w, d, Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_exp]
-  ring
+  have hw : w mn * (Complex.exp ((d mn : ℂ) * (β : ℂ)) - 1) =
+      table.transitionNumerator mn.1 mn.2 := by
+    unfold FiniteLehmannTable.transitionNumerator
+    by_cases hzero : table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 = 0
+    · simp [w, mul_assoc, hzero]
+    rw [hp mn.1 mn.2 hzero]
+    simp only [w, d, Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_exp]
+    ring
+  dsimp only [f]
+  rw [integral_const_mul_periodic_complex_exp_mode β ν _ _ _ hphase hw]
+  simp [d, sub_eq_zero, w]
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
