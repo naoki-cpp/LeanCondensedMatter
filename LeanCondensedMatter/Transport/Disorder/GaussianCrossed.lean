@@ -137,24 +137,6 @@ def impurityTraceWord {S R : Type*} (diagram : GaussianCrossedDiagram)
           greenR (separation c d) * current 1 (separation d a))
       amplitude + (starRingEnd ℂ) amplitude
 
-/-- The four-matrix trace is bilinear in the two current insertions.
-Rotating these two source currents by opposite plane-vector axes produces a
-constant antisymmetric term and the two traceless second harmonics. This
-algebraic fact applies to both crossed topologies before complex conjugation. -/
-private theorem trace_four_rotated_currents
-    (A B C D G H : Matrix ι ι ℂ) (c s : ℝ) :
-    Matrix.trace
-      ((((c : ℂ) • A - (s : ℂ) • B) * G) *
-        ((s : ℂ) • C + (c : ℂ) • D) * H) =
-      (c : ℂ) ^ 2 * Matrix.trace (A * G * D * H) -
-        (s : ℂ) ^ 2 * Matrix.trace (B * G * C * H) +
-        ((c : ℂ) * (s : ℂ)) *
-          (Matrix.trace (A * G * C * H) -
-            Matrix.trace (B * G * D * H)) := by
-  simp only [Matrix.sub_mul, Matrix.mul_add, Matrix.add_mul, smul_mul_assoc, mul_smul_comm,
-    Matrix.trace_add, Matrix.trace_sub, Matrix.trace_smul, smul_eq_mul]
-  ring
-
 /-- The four-current tensor values that enter a rotated crossed source pair.
 In the `Psi` branch the Hermitian-conjugate trace is included exactly as in
 the canonical crossed topology, so the rotation coefficients must be real. -/
@@ -178,29 +160,12 @@ theorem gaussianCrossedTraceKernel_rotated_sources
             (fun _ ρ => current 0 ρ) r -
           gaussianCrossedTraceKernel diagram greenRetarded greenAdvanced
             (fun _ ρ => current 1 ρ) r) := by
-  cases diagram with
-  | x =>
-      simp only [gaussianCrossedTraceKernel, ↓reduceIte]
-      exact trace_four_rotated_currents
-        (current 0 r) (current 1 r) (current 0 r) (current 1 r)
-        (greenRetarded (-r)) (greenAdvanced (-r)) c s
-  | psi =>
-      classical
-      have h10 : (1 : Fin 2) ≠ 0 := by decide
-      have hamplitude := trace_four_rotated_currents
-        (current 0 r) (current 1 r)
-        (current 0 (-r)) (current 1 (-r))
-        (greenRetarded (-r) * greenRetarded r) (1 : Matrix ι ι ℂ) c s
-      simp only [Matrix.mul_assoc, Matrix.mul_one] at hamplitude
-      have hconj := congrArg (starRingEnd ℂ) hamplitude
-      simp only [map_add, map_sub, map_mul, map_pow] at hconj
-      have hc : (starRingEnd ℂ) (c : ℂ) = (c : ℂ) := by simp
-      have hs : (starRingEnd ℂ) (s : ℂ) = (s : ℂ) := by simp
-      rw [hc, hs] at hconj
-      simp only [gaussianCrossedTraceKernel, ↓reduceIte,
-        ite_eq_right h10, Matrix.mul_assoc]
-      rw [hconj, hamplitude]
-      ring
+  have h10 : (1 : Fin 2) ≠ 0 := by decide
+  cases diagram <;>
+    simp only [gaussianCrossedTraceKernel, ↓reduceIte, ite_eq_right h10, Matrix.sub_mul,
+      Matrix.mul_add, Matrix.add_mul, smul_mul_assoc, mul_smul_comm, Matrix.trace_add,
+      Matrix.trace_sub, Matrix.trace_smul, smul_eq_mul, map_add, map_sub, map_mul,
+      Complex.conj_ofReal] <;> ring
 
 /-- Antisymmetrizing the current insertions before integration gives one trace
 for X and a trace paired with its complex conjugate for Psi. -/
