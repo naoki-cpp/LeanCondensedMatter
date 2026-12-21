@@ -52,6 +52,21 @@ private theorem trace_eq_trace_hilbertTransport (X : FiniteContinuousOperator Co
     finiteDimensionalOperatorTrace_apply]
   exact (LinearMap.trace_map ((finiteHilbertFockEquiv (Config := Config)).conjAlgEquiv ℂ) Y).symm
 
+private theorem hilbertTransport_exp_interacting
+    (energy : Config → ℝ) (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (lam : ℂ) (t : ℝ) :
+    hilbertTransport (NormedSpace.exp ((-t) • continuousInteractingHamiltonian energy V lam)) =
+      NormedSpace.exp ((-t) • finiteHilbertOperatorAlgEquiv
+        (Finsupp.diagonalOperator (fun c => (energy c : ℂ)) + lam • V)) := by
+  letI : NormedAlgebra ℚ (FiniteContinuousOperator Config) := NormedAlgebra.restrictScalars ℚ ℂ _
+  letI : NormedAlgebra ℚ (FiniteHilbertFock Config →L[ℂ] FiniteHilbertFock Config) :=
+    NormedAlgebra.restrictScalars ℚ ℂ _
+  have he : Continuous (hilbertTransport (Config := Config)) :=
+    (hilbertTransport (Config := Config)).toLinearMap.continuous_of_finiteDimensional
+  rw [NormedSpace.map_exp _ he]
+  simp only [continuousInteractingHamiltonian, continuousDiagonalHamiltonian,
+    RCLike.real_smul_eq_coe_smul (K := ℂ), map_smul, map_add, hilbertTransport_apply]
+
 private theorem hilbertTransport_exp
     (energy : Config → ℝ) (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (lam : ℂ) (H : Observable (FiniteHilbertFock Config))
@@ -59,14 +74,7 @@ private theorem hilbertTransport_exp
       (Finsupp.diagonalOperator (fun c => (energy c : ℂ)) + lam • V)) (t : ℝ) :
     hilbertTransport (NormedSpace.exp ((-t) • continuousInteractingHamiltonian energy V lam)) =
       gibbsOp H t := by
-  letI : NormedAlgebra ℚ (FiniteContinuousOperator Config) := NormedAlgebra.restrictScalars ℚ ℂ _
-  letI : NormedAlgebra ℚ (FiniteHilbertFock Config →L[ℂ] FiniteHilbertFock Config) :=
-    NormedAlgebra.restrictScalars ℚ ℂ _
-  have he : Continuous (hilbertTransport (Config := Config)) :=
-    (hilbertTransport (Config := Config)).toLinearMap.continuous_of_finiteDimensional
-  rw [NormedSpace.map_exp _ he, gibbsOp_eq_exp, hH]
-  simp only [continuousInteractingHamiltonian, continuousDiagonalHamiltonian,
-    RCLike.real_smul_eq_coe_smul (K := ℂ), map_smul, map_add, hilbertTransport_apply]
+  rw [hilbertTransport_exp_interacting, gibbsOp_eq_exp, hH]
 
 /-- At a self-adjoint interacting Hamiltonian, the normalized one-insertion
 trace is the canonical Gibbs expectation of the same Hilbert operator. -/
@@ -157,6 +165,38 @@ theorem analyticAt_finiteComplexGibbsFunctional
     simpa only [RCLike.real_smul_eq_coe_smul (K := ℂ), RCLike.ofReal_eq_complex_ofReal,
       Function.comp_def] using (NormedSpace.exp_analytic _).comp hA
   exact (((tr.analyticAt _).comp hW).inv hZ).fun_smul ((F.analyticAt _).comp hW)
+
+/-- The actual complex Gibbs functional on the finite Hilbert realization is
+the normalized Dyson insertion trace on the same operator. This is an
+identity between totalized analytic expressions for all couplings, not a
+claim that a physical Gibbs state exists at a zero of the partition function. -/
+theorem finiteComplexGibbsFunctional_eq_analyticNormalizedOneInsertionTrace
+    (energy : Config → ℝ) (V A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (β : ℝ) (lam : ℂ) :
+    finiteComplexGibbsFunctional (finiteHilbertOperatorAlgEquiv
+      (Finsupp.diagonalOperator (fun c => (energy c : ℂ)) + lam • V)) β
+      (finiteHilbertOperatorAlgEquiv A) =
+      analyticNormalizedOneInsertionTrace energy V (finiteContinuousOperatorAlgEquiv A) β lam := by
+  simp only [finiteComplexGibbsFunctional_apply, analyticNormalizedOneInsertionTrace,
+    analyticDysonPartitionFunction, trace_eq_trace_hilbertTransport, map_mul,
+    hilbertTransport_exp_interacting, hilbertTransport_apply]
+
+/-- Each fixed-operator insertion in the actual affine finite Gibbs functional,
+including the contact, has the normalized Dyson coefficient. Nonempty finite
+configurations ensure a nonzero free partition function; no eigenbasis of the
+perturbed generator or uniform coupling disk in a volume limit is asserted. -/
+theorem hasFPowerSeriesAt_finiteComplexGibbsFunctional_affine_apply [Nonempty Config]
+    (energy : Config → ℝ) (V A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    {β : ℝ} (hβ : 0 ≤ β) :
+    let A' := finiteContinuousOperatorAlgEquiv A
+    let S := PowerSeries.mk (dysonOneInsertionTraceCoeff energy V A' β 0) *
+      (dysonTraceSeries energy β V)⁻¹
+    HasFPowerSeriesAt (fun lam => finiteComplexGibbsFunctional (finiteHilbertOperatorAlgEquiv
+      (Finsupp.diagonalOperator (fun c => (energy c : ℂ)) + lam • V)) β
+      (finiteHilbertOperatorAlgEquiv A)) (.ofScalars ℂ fun n => PowerSeries.coeff n S) 0 := by
+  simp only [finiteComplexGibbsFunctional_eq_analyticNormalizedOneInsertionTrace]
+  exact hasFPowerSeriesAt_analyticNormalizedOneInsertionTrace energy V
+    (finiteContinuousOperatorAlgEquiv A) hβ
 
 private def complexTimeOrbit (K A : ℱ →L[ℂ] ℱ) (z : ℂ) : ℱ →L[ℂ] ℱ :=
   NormedSpace.exp (z • K) * A * NormedSpace.exp ((-z) • K)
