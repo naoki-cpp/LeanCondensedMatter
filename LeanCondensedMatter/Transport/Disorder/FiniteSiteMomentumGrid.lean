@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Transport.Analysis.MomentumGrid
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier
-import Mathlib.Data.ZMod.ValMinAbs
 
 set_option linter.style.header false
 
@@ -17,101 +16,10 @@ Fourier block and its ordered crossed trace on a fixed displacement window.
 
 namespace QuantumTheory.Transport.FiniteSiteFourier
 
-open Set
+open Set FiniteFourier
 open scoped BigOperators Pointwise
 
 noncomputable section
-
-/-- Centered Cartesian coordinates of a torus momentum label, in units of the
-mesh spacing `1/n`. At the Nyquist tie the positive representative is used. -/
-def centeredMomentum (n : ℕ) {N : ℕ} (k : ZMod N × ZMod N) : Fin 2 → ℝ :=
-  ![(k.1.valMinAbs : ℝ) / n, (k.2.valMinAbs : ℝ) / n]
-
-private theorem mem_integer_span (p : Fin 2 → ℝ) :
-    p ∈ Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin 2))) ↔
-      ∀ j, ∃ q : ℤ, (q : ℝ) = p j := by
-  simpa only [Pi.basisFun_repr, Set.mem_range, algebraMap_int_eq, Int.coe_castRingHom] using
-    (Pi.basisFun ℝ (Fin 2)).mem_span_iff_repr_mem ℤ p
-
-private theorem abs_coord_le_of_mem_disk {p : Fin 2 → ℝ} {R : ℝ} (hp : p ∈ momentumDisk R)
-    (j : Fin 2) : |p j| ≤ R := by
-  rcases hp with ⟨z, hz, rfl⟩
-  have hz' : ‖z‖ ≤ R := by simpa only [Metric.mem_closedBall, dist_zero_right] using hz
-  fin_cases j
-  · exact (Complex.abs_re_le_norm z).trans hz'
-  · exact (Complex.abs_im_le_norm z).trans hz'
-
-private theorem centered_mem_grid {N : ℕ} (n : ℕ) (R : ℝ) (k : ZMod N × ZMod N)
-    (hk : centeredMomentum n k ∈ momentumDisk R) : centeredMomentum n k ∈ cutoffMomentumGrid R n := by
-  refine ⟨hk, ?_⟩
-  have h : ![(k.1.valMinAbs : ℝ), (k.2.valMinAbs : ℝ)] ∈
-      Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin 2))) := by
-    apply (mem_integer_span _).mpr
-    intro j
-    fin_cases j
-    · exact ⟨k.1.valMinAbs, rfl⟩
-    · exact ⟨k.2.valMinAbs, rfl⟩
-  refine ⟨_, h, ?_⟩
-  funext j
-  fin_cases j
-  · change (n : ℝ)⁻¹ * (k.1.valMinAbs : ℝ) = (k.1.valMinAbs : ℝ) / n
-    rw [div_eq_mul_inv, mul_comm]
-  · change (n : ℝ)⁻¹ * (k.2.valMinAbs : ℝ) = (k.2.valMinAbs : ℝ) / n
-    rw [div_eq_mul_inv, mul_comm]
-
-private theorem centered_injective {N : ℕ} {n : ℕ} (hn : 0 < n) :
-    Function.Injective (centeredMomentum n : ZMod N × ZMod N → Fin 2 → ℝ) := by
-  intro k l hg
-  have hnr : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
-  apply Prod.ext
-  · apply ZMod.injective_valMinAbs
-    have he := congrFun hg (0 : Fin 2)
-    change (k.1.valMinAbs : ℝ) / n = (l.1.valMinAbs : ℝ) / n at he
-    exact_mod_cast (div_left_inj₀ hnr).mp he
-  · apply ZMod.injective_valMinAbs
-    have he := congrFun hg (1 : Fin 2)
-    change (k.2.valMinAbs : ℝ) / n = (l.2.valMinAbs : ℝ) / n at he
-    exact_mod_cast (div_left_inj₀ hnr).mp he
-
-private theorem exists_centered_of_mem_grid {N n : ℕ} [NeZero N] (hn : 0 < n) {R : ℝ}
-    (hNyquist : 2 * R * (n : ℝ) < (N : ℝ)) {p : Fin 2 → ℝ}
-    (hp : p ∈ cutoffMomentumGrid R n) : ∃ k : ZMod N × ZMod N, centeredMomentum n k = p := by
-  obtain ⟨v, hv, he⟩ := hp.2
-  choose q hq using (mem_integer_span v).mp hv
-  have coord (j : Fin 2) : (q j : ℝ) / n = p j := by
-    have hj : (n : ℝ)⁻¹ * v j = p j := congrFun he j
-    rw [← hj, ← hq j, div_eq_mul_inv, mul_comm]
-  have rep (j : Fin 2) : ((q j : ℤ) : ZMod N).valMinAbs = q j := by
-    apply (ZMod.valMinAbs_spec _ _).mpr
-    have hnpos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
-    have h := abs_coord_le_of_mem_disk hp.1 j
-    rw [← coord j, abs_div, abs_of_pos hnpos, div_le_iff₀ hnpos, abs_le] at h
-    have hlo : -(N : ℝ) < (q j : ℝ) * 2 := by linarith [h.1, hNyquist]
-    have hhi : (q j : ℝ) * 2 ≤ (N : ℝ) := by linarith [h.2, hNyquist]
-    exact ⟨rfl, by exact_mod_cast hlo, by exact_mod_cast hhi⟩
-  refine ⟨((q 0 : ℤ), (q 1 : ℤ)), ?_⟩
-  funext j
-  fin_cases j
-  · change (((q 0 : ℤ) : ZMod N).valMinAbs : ℝ) / n = p 0
-    rw [rep, coord]
-  · change (((q 1 : ℤ) : ZMod N).valMinAbs : ℝ) / n = p 1
-    rw [rep, coord]
-
-/-- Exact bijection for the cutoff part of a square torus. Strict Nyquist
-excludes the edge ambiguity, including for even side length. -/
-def centeredCutoffEquiv (N n : ℕ) [NeZero N] (hn : 0 < n) (R : ℝ)
-    (hNyquist : 2 * R * (n : ℝ) < (N : ℝ)) :
-    {k : ZMod N × ZMod N // centeredMomentum n k ∈ momentumDisk R} ≃ cutoffMomentumGrid R n := by
-  let g (k : {k : ZMod N × ZMod N // centeredMomentum n k ∈ momentumDisk R}) :
-      cutoffMomentumGrid R n :=
-    ⟨centeredMomentum n k.val, centered_mem_grid n R k.val k.property⟩
-  refine Equiv.ofBijective g ⟨?_, ?_⟩
-  · intro k l e
-    apply Subtype.ext
-    exact centered_injective hn (congrArg Subtype.val e)
-  · intro p
-    obtain ⟨k, hk⟩ := exists_centered_of_mem_grid (N := N) hn hNyquist p.property
-    exact ⟨⟨k, hk.symm ▸ p.property.1⟩, Subtype.ext hk⟩
 
 /-- Sample a Cartesian matrix field on the square torus, setting all momentum
 labels outside the given disk to zero. This truncates the symbol being
@@ -158,7 +66,7 @@ private theorem sum_indicator_of_equiv {α β : Type*} [Fintype α]
     _ = ∑' k : s, f (e k) := tsum_congr h
     _ = _ := e.tsum_eq f
 
-/-- Entrywise identification of the actual zero-padded torus Fourier kernel
+/-- Entrywise identification of the actual zero-padded torus Fourier coefficient
 with the same Cartesian sum used in the regulated polar limit. The factor
 `a²` is the position-cell area, not part of the physical momentum measure.
 The field may be a propagator, the measured `A X R`, or the source `R Y A`
@@ -168,7 +76,7 @@ theorem kernel_cutoffSample {ι : Type*}
     (hmesh : (n : ℝ)⁻¹ = 2 * Real.pi * ℏ / ((N : ℝ) * a))
     (hNyquist : 2 * R * (n : ℝ) < (N : ℝ))
     (B : (Fin 2 → ℝ) → Matrix ι ι ℂ) (x y : ℤ) (i j : ι) :
-    kernel (cutoffSample (N := N) R n B)
+    inverseFourierCoeff (cutoffSample (N := N) R n B)
         (ZMod.rectangularFourierEquiv N N ((x : ZMod N), (y : ZMod N))) i j =
       (a : ℂ) ^ 2 * (momentumMeasurePrefactor ℏ : ℂ) *
         ((∑' p : cutoffMomentumGrid R n, Complex.exp (Complex.I *
@@ -194,7 +102,7 @@ theorem kernel_cutoffSample {ι : Type*}
     rw [wc, momentumMeasurePrefactor]
     push_cast
     field_simp [Nat.cast_ne_zero.mpr hn.ne', hℏ, Real.pi_ne_zero]
-  simp only [kernel, Matrix.smul_apply, smul_eq_mul, Matrix.sum_apply]
+  simp only [inverseFourierCoeff, Matrix.smul_apply, smul_eq_mul, Matrix.sum_apply]
   rw [show (∑ k : ZMod N × ZMod N,
       ZMod.rectangularFourierEquiv N N ((x : ZMod N), (y : ZMod N)) k * cutoffSample R n B k i j) =
       ∑' p : cutoffMomentumGrid R n, f p from by
@@ -214,9 +122,7 @@ theorem cutoffSample_mul {ι : Type*} [Fintype ι] (R : ℝ) (n : ℕ) {N : ℕ}
     (B C : (Fin 2 → ℝ) → Matrix ι ι ℂ) :
     cutoffSample (N := N) R n (B * C) = cutoffSample R n B * cutoffSample R n C := by
   funext k
-  by_cases hk : centeredMomentum n k ∈ momentumDisk R
-  · simp only [cutoffSample, Set.indicator_of_mem hk, Pi.mul_apply]
-  · simp only [cutoffSample, Set.indicator_of_notMem hk, Pi.mul_apply, zero_mul]
+  exact congrFun (Set.indicator_mul (momentumDisk R) B C) (centeredMomentum n k)
 
 section FixedDisplacement
 
@@ -231,7 +137,7 @@ def physicalCutoffKernel (M n : ℕ) [NeZero M] (R ℏ : ℝ)
     (B : (Fin 2 → ℝ) → Matrix ι ι ℂ) (z : ℤ × ℤ) : Matrix ι ι ℂ :=
   let a : ℝ := 2 * Real.pi * ℏ / (M : ℝ)
   let N := M * (n + 1)
-  ((a : ℂ) ^ 2)⁻¹ • kernel (cutoffSample (N := N) R (n + 1) B)
+  ((a : ℂ) ^ 2)⁻¹ • inverseFourierCoeff (cutoffSample (N := N) R (n + 1) B)
     (ZMod.rectangularFourierEquiv N N ((z.1 : ZMod N), (z.2 : ZMod N)))
 
 /-- Matrix-valued physical polar inverse Fourier transform at fixed momentum

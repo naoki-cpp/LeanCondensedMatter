@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.BlockDefect
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier
 
@@ -17,7 +18,7 @@ weak-disorder limit.
 
 namespace QuantumTheory.Models.MassiveDirac
 
-open QuantumTheory.Transport QuantumTheory.Transport.FiniteSiteFourier ContinuousLinearMap
+open QuantumTheory.Transport QuantumTheory.Transport.FiniteSiteFourier ContinuousLinearMap FiniteFourier
 open scoped BigOperators
 
 noncomputable section
@@ -26,40 +27,40 @@ private def quarticFourierCrossingInterior
     {K : Type*} [Fintype K] [DecidableEq K] [AddCommGroup K]
     (X R Y : K → Matrix (Fin 2) (Fin 2) ℂ) : ℂ :=
   let A := fun k => (R k).conjTranspose
-  let P := fun s => (embedding (ι := Fin 2) s).comp (embedding (ι := Fin 2) s).adjoint
-  (∑ s, ∑ t, quarticTwoGreenSiteWord P (multiplier X) (multiplier R)
-      (multiplier Y) (multiplier A) s t s t) -
-    ∑ s, ∑ t, (fourSiteTrace P (multiplier A * multiplier X * multiplier R *
-        multiplier Y * multiplier A) (multiplier A) (multiplier A) (multiplier A) s t s t +
-      fourSiteTrace P (multiplier R * multiplier Y * multiplier A * multiplier X *
-        multiplier R) (multiplier R) (multiplier R) (multiplier R) s t s t)
+  let P := fun s => (characterFiberEmbedding (ι := Fin 2) s).comp (characterFiberEmbedding (ι := Fin 2) s).adjoint
+  (∑ s, ∑ t, quarticTwoGreenSiteWord P (matrixMultiplier X) (matrixMultiplier R)
+      (matrixMultiplier Y) (matrixMultiplier A) s t s t) -
+    ∑ s, ∑ t, (fourBlockTrace P (matrixMultiplier A * matrixMultiplier X * matrixMultiplier R *
+        matrixMultiplier Y * matrixMultiplier A) (matrixMultiplier A) (matrixMultiplier A) (matrixMultiplier A) s t s t +
+      fourBlockTrace P (matrixMultiplier R * matrixMultiplier Y * matrixMultiplier A * matrixMultiplier X *
+        matrixMultiplier R) (matrixMultiplier R) (matrixMultiplier R) (matrixMultiplier R) s t s t)
 
 private theorem quarticFourierCrossingInterior_eq_crossedTrace
     {K : Type*} [Fintype K] [DecidableEq K] [AddCommGroup K]
     (X R Y : K → Matrix (Fin 2) (Fin 2) ℂ)
     (hX : ∀ k, (X k).IsHermitian) (hY : ∀ k, (Y k).IsHermitian) :
     let A := fun k => (R k).conjTranspose
-    let J := ![kernel (fun k => A k * X k * R k), kernel (fun k => R k * Y k * A k)]
+    let J := ![inverseFourierCoeff (fun k => A k * X k * R k), inverseFourierCoeff (fun k => R k * Y k * A k)]
     quarticFourierCrossingInterior X R Y =
-      ∑ s, ∑ t, (gaussianCrossedTraceKernel .x (kernel R) (kernel A) J (s - t) +
-        gaussianCrossedTraceKernel .psi (kernel R) (kernel A) J (s - t)) := by
+      ∑ s, ∑ t, (gaussianCrossedTraceKernel .x (inverseFourierCoeff R) (inverseFourierCoeff A) J (s - t) +
+        gaussianCrossedTraceKernel .psi (inverseFourierCoeff R) (inverseFourierCoeff A) J (s - t)) := by
   intro A J
-  have hXX : IsSelfAdjoint (multiplier X) :=
-    (star_multiplier X).trans (congrArg multiplier (funext hX))
-  have hYY : IsSelfAdjoint (multiplier Y) :=
-    (star_multiplier Y).trans (congrArg multiplier (funext hY))
+  have hXX : IsSelfAdjoint (matrixMultiplier X) :=
+    (star_matrixMultiplier X).trans (congrArg matrixMultiplier (funext hX))
+  have hYY : IsSelfAdjoint (matrixMultiplier Y) :=
+    (star_matrixMultiplier Y).trans (congrArg matrixMultiplier (funext hY))
   have h := quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
-    (embedding (K := K) (ι := Fin 2)) (fun s => (embedding (ι := Fin 2) s).adjoint)
+    (characterFiberEmbedding (K := K) (ι := Fin 2)) (fun s => (characterFiberEmbedding (ι := Fin 2) s).adjoint)
     (fun _ => by rw [IsSelfAdjoint, star_eq_adjoint, adjoint_comp, adjoint_adjoint])
-    (multiplier X) (multiplier R) (multiplier Y) (multiplier A)
-    hXX hYY (star_multiplier R) (· - ·) (fun s t => (neg_sub s t).symm)
-    (kernel R) (kernel A) J (siteMatrixBlock_multiplier R) (siteMatrixBlock_multiplier A)
+    (matrixMultiplier X) (matrixMultiplier R) (matrixMultiplier Y) (matrixMultiplier A)
+    hXX hYY (star_matrixMultiplier R) (· - ·) (fun s t => (neg_sub s t).symm)
+    (inverseFourierCoeff R) (inverseFourierCoeff A) J (characterFiberBlock_matrixMultiplier R) (characterFiberBlock_matrixMultiplier A)
     (fun s t => by
-      change _ = kernel (A * X * R) (s - t)
-      simpa only [map_mul] using siteMatrixBlock_multiplier (A * X * R) s t)
+      change _ = inverseFourierCoeff (A * X * R) (s - t)
+      simpa only [matrixBlock, map_mul] using characterFiberBlock_matrixMultiplier (A * X * R) s t)
     (fun s t => by
-      change _ = kernel (R * Y * A) (s - t)
-      simpa only [map_mul] using siteMatrixBlock_multiplier (R * Y * A) s t)
+      change _ = inverseFourierCoeff (R * Y * A) (s - t)
+      simpa only [matrixBlock, map_mul] using characterFiberBlock_matrixMultiplier (R * Y * A) s t)
   exact sub_eq_iff_eq_add'.mpr h
 
 /-- Per-area opposite-site fourth-order contraction with the two endpoint words
@@ -77,13 +78,13 @@ theorem finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect
     (hneg : ∀ s, lift (-s) = -lift s)
     (a v m μ η g hbar pMax : ℝ) (ha : a ≠ 0) :
     let A := fun k => (R k).conjTranspose
-    let J := ![kernel (fun k => A k * X k * R k), kernel (fun k => R k * Y k * A k)]
+    let J := ![inverseFourierCoeff (fun k => A k * X k * R k), inverseFourierCoeff (fun k => R k * Y k * A k)]
     let phys := fun (F : AddChar K ℂ → Matrix (Fin 2) (Fin 2) ℂ) r =>
       ((a : ℂ)⁻¹) • F (Function.invFun lift r)
     let out (d : GaussianCrossedDiagram) (s : AddChar K ℂ) :=
       finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel d v m μ η g hbar pMax (lift s) +
         finiteSiteGaussianCrossedBlockDefect d v m μ η g hbar pMax
-          (phys (kernel R)) (phys (kernel A)) (fun i => phys (J i)) (lift s)
+          (phys (inverseFourierCoeff R)) (phys (inverseFourierCoeff A)) (fun i => phys (J i)) (lift s)
     ((g / a : ℝ) : ℂ)^2 / (((Fintype.card (AddChar K ℂ) : ℝ) * a : ℝ) : ℂ) *
       quarticFourierCrossingInterior X R Y = (g : ℂ)^2 * ∑ s, (a : ℂ) * ∑ d, out d s := by
   intro A J phys out
@@ -94,15 +95,15 @@ theorem finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect
     change (a : ℂ) • ((a : ℂ)⁻¹ • F (Function.invFun lift (lift s))) = F s
     rw [Function.leftInverse_invFun hinj s, smul_smul, mul_inv_cancel₀ ha', one_smul]
   have hmodel (d : GaussianCrossedDiagram) (s : AddChar K ℂ) :
-      gaussianCrossedTraceKernel d (kernel R) (kernel A) J s =
+      gaussianCrossedTraceKernel d (inverseFourierCoeff R) (inverseFourierCoeff A) J s =
         (a : ℂ)^4 * out d s := by
     dsimp only [out]
     rw [← finiteSiteGaussianCrossedTraceKernel_eq_model_add_blockDefect,
       ← gaussianCrossedTraceKernel_smul_real]
     cases d <;> simp only [gaussianCrossedTraceKernel, ← hneg, hphys]
   change _ * (∑ s, ∑ t,
-    (gaussianCrossedTraceKernel .x (kernel R) (kernel A) J (s - t) +
-      gaussianCrossedTraceKernel .psi (kernel R) (kernel A) J (s - t))) = _
+    (gaussianCrossedTraceKernel .x (inverseFourierCoeff R) (inverseFourierCoeff A) J (s - t) +
+      gaussianCrossedTraceKernel .psi (inverseFourierCoeff R) (inverseFourierCoeff A) J (s - t))) = _
   simp_rw [hmodel .x, hmodel .psi]
   simpa only [sum_gaussianCrossedDiagram, mul_add] using
     whiteNoise_crossed_tracePerArea (fun s t : AddChar K ℂ => s - t)
