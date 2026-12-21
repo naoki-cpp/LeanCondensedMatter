@@ -53,6 +53,29 @@ private theorem IsTraceClass.summable_norm_inner_left_and_tsum_le_traceNorm
   refine ⟨hpair.1, hpair.2.trans_eq ?_⟩
   rw [hAnorm, hBnorm, ← pow_two, Real.sq_sqrt hT.traceNorm_nonneg]
 
+/-- The same polar estimate gives membership of a sum and the quantitative triangle bound. -/
+private theorem IsTraceClass.add_and_traceNorm_le {T R : H →L[ℂ] H}
+    (hT : IsTraceClass T) (hR : IsTraceClass R) :
+    ∃ hTR : IsTraceClass (T + R), hTR.traceNorm ≤ hT.traceNorm + hR.traceNorm := by
+  obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
+  obtain ⟨U, -, -, hUright, hUnorm, -, -⟩ := exists_polarPartialIsometry (T + R)
+  have hTpair := hT.summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d
+  have hRpair := hR.summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d
+  have hpoint (i : w) :
+      diagonalExpectationValue (CFC.abs (T + R)) (CFC.abs_nonneg (T + R)).isSelfAdjoint (d i) ≤
+        ‖inner ℂ (U (d i)) (T (d i))‖ + ‖inner ℂ (U (d i)) (R (d i))‖ := by
+    rw [diagonalExpectationValue_abs_eq_norm_inner_left_of_polar (T := T + R) U hUright (d i)]
+    simpa only [add_apply, inner_add_right] using
+      norm_add_le (inner ℂ (U (d i)) (T (d i))) (inner ℂ (U (d i)) (R (d i)))
+  have hpos := nonneg_iff_isPositive.mp (CFC.abs_nonneg (T + R))
+  have hsum : IsTraceClassWrt d (T + R) :=
+    Summable.of_nonneg_of_le (fun i => diagonalExpectationValue_nonneg (CFC.abs (T + R)) hpos (d i))
+      hpoint (hTpair.1.add hRpair.1)
+  have hTR := (isTraceClass_iff_isTraceClassWrt d (T + R)).mpr hsum
+  refine ⟨hTR, ?_⟩
+  exact (hasSum_le hpoint (hTR.hasSum_abs_diagonalExpectationValue d)
+    (hTpair.1.hasSum.add hRpair.1.hasSum)).trans (add_le_add hTpair.2 hRpair.2)
+
 /-- Trace-class bounded endomorphisms form a complex submodule. -/
 def traceClassSubmodule : Submodule ℂ (H →L[ℂ] H) where
   carrier := {T | IsTraceClass T}
@@ -65,23 +88,7 @@ def traceClassSubmodule : Submodule ℂ (H →L[ℂ] H) where
       (summable_zero.congr fun i =>
         (diagonalExpectationValue_zero
           (show IsSelfAdjoint (0 : H →L[ℂ] H) by simp) (d i)).symm)
-  add_mem' := by
-    intro T R hT hR
-    change IsTraceClass T at hT
-    change IsTraceClass R at hR
-    change IsTraceClass (T + R)
-    obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-    obtain ⟨U, -, -, hUright, hUnorm, -, -⟩ := exists_polarPartialIsometry (T + R)
-    have hTsum := (hT.summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d).1
-    have hRsum := (hR.summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d).1
-    have hsum : Summable (fun i => ‖inner ℂ (U (d i)) ((T + R) (d i))‖) := by
-      refine Summable.of_nonneg_of_le (fun i => norm_nonneg _) (fun i => ?_) (hTsum.add hRsum)
-      simpa only [add_apply, inner_add_right] using
-        norm_add_le (inner ℂ (U (d i)) (T (d i))) (inner ℂ (U (d i)) (R (d i)))
-    apply (isTraceClass_iff_isTraceClassWrt d (T + R)).mpr
-    rw [IsTraceClassWrt]
-    exact hsum.congr fun i =>
-      (diagonalExpectationValue_abs_eq_norm_inner_left_of_polar U hUright (d i)).symm
+  add_mem' hT hR := (IsTraceClass.add_and_traceNorm_le hT hR).choose
   smul_mem' := by
     intro c T hT
     change IsTraceClass T at hT
@@ -261,22 +268,8 @@ theorem traceNorm_comp_right_le
 
 /-- The trace norm satisfies the triangle inequality. -/
 theorem traceNorm_add_le {T R : H →L[ℂ] H} (hT : IsTraceClass T) (hR : IsTraceClass R) :
-    ((traceClassSubmodule (H := H)).add_mem hT hR : IsTraceClass (T + R)).traceNorm ≤ hT.traceNorm + hR.traceNorm := by
-  obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  obtain ⟨U, -, -, hUright, hUnorm, -, -⟩ := exists_polarPartialIsometry (T + R)
-  have hTpair := hT.summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d
-  have hRpair := hR.summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d
-  have hTR : IsTraceClass (T + R) :=
-    (traceClassSubmodule (H := H)).add_mem hT hR
-  have hpoint_le (i : w) :
-      ‖inner ℂ (U (d i)) ((T + R) (d i))‖ ≤
-        ‖inner ℂ (U (d i)) (T (d i))‖ +
-          ‖inner ℂ (U (d i)) (R (d i))‖ := by
-    simpa only [add_apply, inner_add_right] using
-      norm_add_le (inner ℂ (U (d i)) (T (d i)))
-        (inner ℂ (U (d i)) (R (d i)))
-  exact (hasSum_le hpoint_le (hTR.hasSum_norm_inner_left_of_polar U hUright d)
-    (hTpair.1.hasSum.add hRpair.1.hasSum)).trans (add_le_add hTpair.2 hRpair.2)
+    ((traceClassSubmodule (H := H)).add_mem hT hR : IsTraceClass (T + R)).traceNorm ≤ hT.traceNorm + hR.traceNorm :=
+  (hT.add_and_traceNorm_le hR).choose_spec
 
 /-- The trace norm dominates the modulus of the trace. -/
 theorem norm_trace_le_traceNorm {T : H →L[ℂ] H} (hT : IsTraceClass T) :
