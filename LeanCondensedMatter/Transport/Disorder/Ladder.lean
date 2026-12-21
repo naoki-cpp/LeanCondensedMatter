@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Transport.Disorder.Moments
+import LeanCondensedMatter.Transport.Disorder.Finite
 import Mathlib.Logic.Function.Iterate
 
 set_option linter.style.header false

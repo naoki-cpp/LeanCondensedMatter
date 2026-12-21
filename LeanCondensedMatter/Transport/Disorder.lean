@@ -7,7 +7,6 @@ import LeanCondensedMatter.Transport.Disorder.Finite
 import LeanCondensedMatter.Transport.Disorder.Resolvent
 import LeanCondensedMatter.Transport.Disorder.TwoGreen
 import LeanCondensedMatter.Transport.Disorder.TwoGreenTrace
-import LeanCondensedMatter.Transport.Disorder.Moments
 import LeanCondensedMatter.Transport.Disorder.QuantumKinetics
 import LeanCondensedMatter.Transport.Disorder.BornBlockCollision
 import LeanCondensedMatter.Transport.Disorder.BornCoherence

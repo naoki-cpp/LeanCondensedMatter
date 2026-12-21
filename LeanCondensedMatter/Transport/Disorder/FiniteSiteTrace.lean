@@ -105,41 +105,6 @@ private theorem expandFourSiteTrace [Fintype S] (u : S → ℂ) (P : S → H →
   simp only [↓Finset.sum_mul, ↓Finset.mul_sum, smul_mul_assoc, mul_smul_comm,
     map_sum, map_smul, smul_eq_mul]
 
-/-- The actual quartic coefficient selected by
-`configurationTwoGreenTrace_fourthOrder` equals the site sum of all five words.
-Finite-site projectors may have arbitrary rank; the only needed assumption is the
-local scalar decomposition of the potential. -/
-theorem quarticTwoGreenTrace_eq_site_sum [Fintype S] (u : S → ℂ) (P : S → H →L[ℂ] H)
-    (X R Y A V : H →L[ℂ] H) (hV : V = ∑ a, u a • P a) :
-    (∑ p ∈ Finset.range 5, twoGreenVertexTraceKernel X ((R * V) ^ p * R)
-        Y ((A * V) ^ (4 - p) * A)) =
-      ∑ a, ∑ b, ∑ c, ∑ d, (u a * u b * u c * u d) *
-        quarticTwoGreenSiteWord P X R Y A a b c d := by
-  let F := fun B C D E => finiteDimensionalOperatorTrace (V * B * V * C * V * D * V * E)
-  have hex (B C D E : H →L[ℂ] H) : F B C D E =
-      ∑ a, ∑ b, ∑ c, ∑ d, (u a * u b * u c * u d) * fourSiteTrace P B C D E a b c d := by
-    subst V
-    exact expandFourSiteTrace u P B C D E
-  let Jx := A * X * R
-  let Jy := R * Y * A
-  calc
-    _ = F (Jx * Y * A) A A A + F Jx Jy A A + F Jx R Jy A + F Jx R R Jy +
-        F (Jy * X * R) R R R := by
-      simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.reduceSubDiff,
-        pow_succ, pow_zero, one_mul, twoGreenVertexTraceKernel, F, Jx, Jy]
-      have rotate (U Z : H →L[ℂ] H) := finiteDimensionalOperatorTrace_mul_comm U Z
-      congr 1
-      · congr 1
-        · congr 1
-          · congr 1
-            · simpa only [mul_assoc] using rotate (X * R * Y * A * V * A * V * A * V * A) (V * A)
-            · simpa only [mul_assoc] using rotate (X * R * V * R * Y * A * V * A * V * A) (V * A)
-          · simpa only [mul_assoc] using rotate (X * R * V * R * V * R * Y * A * V * A) (V * A)
-        · simpa only [mul_assoc] using rotate (X * R * V * R * V * R * V * R * Y * A) (V * A)
-      · simpa only [mul_assoc] using rotate (X * R * V * R * V * R * V * R) (V * R * Y * A)
-    _ = _ := by
-      simp only [hex, quarticTwoGreenSiteWord, mul_add, Finset.sum_add_distrib, Jx, Jy]
-
 /-- The crossing contraction of the five-word coefficient has two endpoint words plus X
 and Ψ when each actual matrix block is represented by its site separation. The mirror
 of the three-retarded-impurity term is obtained by swapping the two surviving sites.
@@ -276,9 +241,36 @@ theorem averagedTwoGreenTrace_fourthOrder_of_site_wick
   · change ContinuousAt (fun t => ∑ ω, (ens.probability ω : ℂ) * r ω t) 0
     exact tendsto_finsetSum _ fun ω _ => continuousAt_const.mul (hr0 ω)
   · have he (ω : Ω) : r ω 0 = ∑ a, ∑ b, ∑ c, ∑ d,
-        ((u ω a : ℂ) * u ω b * u ω c * u ω d) * W a b c d :=
-      (hr4 ω).trans (quarticTwoGreenTrace_eq_site_sum (fun a => (u ω a : ℂ)) P
-        X R Y A _ (hV ω))
+        ((u ω a : ℂ) * u ω b * u ω c * u ω d) * W a b c d := by
+      rw [hr4 ω]
+      let V := (ens.impurityPotential ω).1
+      let v := fun a => (u ω a : ℂ)
+      let F := fun B C D E => finiteDimensionalOperatorTrace (V * B * V * C * V * D * V * E)
+      have hex (B C D E : H →L[ℂ] H) : F B C D E =
+          ∑ a, ∑ b, ∑ c, ∑ d, (v a * v b * v c * v d) * fourSiteTrace P B C D E a b c d := by
+        have hv : V = ∑ a, v a • P a := hV ω
+        simpa only [F, hv] using expandFourSiteTrace v P B C D E
+      change (∑ p ∈ Finset.range 5, twoGreenVertexTraceKernel X ((R * V) ^ p * R)
+          Y ((A * V) ^ (4 - p) * A)) = ∑ a, ∑ b, ∑ c, ∑ d, (v a * v b * v c * v d) * W a b c d
+      let Jx := A * X * R
+      let Jy := R * Y * A
+      calc
+        _ = F (Jx * Y * A) A A A + F Jx Jy A A + F Jx R Jy A + F Jx R R Jy +
+            F (Jy * X * R) R R R := by
+          simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.reduceSubDiff,
+            pow_succ, pow_zero, one_mul, twoGreenVertexTraceKernel, F, Jx, Jy]
+          have rotate (U Z : H →L[ℂ] H) := finiteDimensionalOperatorTrace_mul_comm U Z
+          congr 1
+          · congr 1
+            · congr 1
+              · congr 1
+                · simpa only [mul_assoc] using rotate (X * R * Y * A * V * A * V * A * V * A) (V * A)
+                · simpa only [mul_assoc] using rotate (X * R * V * R * Y * A * V * A * V * A) (V * A)
+              · simpa only [mul_assoc] using rotate (X * R * V * R * V * R * Y * A * V * A) (V * A)
+            · simpa only [mul_assoc] using rotate (X * R * V * R * V * R * V * R * Y * A) (V * A)
+          · simpa only [mul_assoc] using rotate (X * R * V * R * V * R * V * R) (V * R * Y * A)
+        _ = _ := by
+          simp only [hex, W, quarticTwoGreenSiteWord, mul_add, Finset.sum_add_distrib, Jx, Jy]
     simp only [he]
     simpa only [← pow_two] using ens.average.map_fourth_moment_sum_of_wick
       (fun ω i => (u ω i : ℂ)) (ens.scalarPairMoment u) (fun _ => (variance : ℂ)) hpair hfour W

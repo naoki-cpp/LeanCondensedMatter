@@ -176,7 +176,7 @@ shows why composite-current connectedness is not elementary-field connectedness:
 for the same four fields, the signed truncated moment is zero while the two
 number bilinears have covariance `1/4`.
 
-The [finite second-moment action](../../LeanCondensedMatter/Transport/Disorder/Moments.lean)
+The [finite second-moment action](../../LeanCondensedMatter/Transport/Disorder/Finite.lean)
 `secondMoment_rankOne_of_eigenvectors` realizes the scalar pair moment on rank-one
 site blocks. In the [finite-site fourth-order response](../../LeanCondensedMatter/Transport/Disorder/FiniteSiteTrace.lean),
 the sampled fourth Wick rule is an independent hypothesis, not a consequence of
