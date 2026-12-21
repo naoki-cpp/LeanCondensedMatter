@@ -66,23 +66,10 @@ private theorem expandFourSiteTrace [Fintype S] (u : S → ℂ) (P : S → H →
     finiteDimensionalOperatorTrace (V * B * V * C * V * D * V * E) =
       ∑ a, ∑ b, ∑ c, ∑ d, (u a * u b * u c * u d) * fourSiteTrace P B C D E a b c d := by
   dsimp only
-  simp only [fourSiteTrace, Finset.mul_sum, Finset.sum_mul, smul_mul_assoc, mul_smul_comm,
+  -- Expand the right-associated word from its first insertion, without permuting sites.
+  simp only [fourSiteTrace, mul_assoc]
+  simp only [↓Finset.sum_mul, ↓Finset.mul_sum, smul_mul_assoc, mul_smul_comm,
     map_sum, map_smul, smul_eq_mul]
-  simp only [mul_assoc]
-  conv_lhs =>
-    rw [Finset.sum_comm]
-    enter [2, c]
-    rw [Finset.sum_comm]
-    enter [2, b]
-    rw [Finset.sum_comm]
-  conv_lhs =>
-    rw [Finset.sum_comm]
-    enter [2, b]
-    rw [Finset.sum_comm]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ =>
-    Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => ?_
-  ring
 
 /-- The actual quartic coefficient selected by
 `configurationTwoGreenTrace_fourthOrder` equals the site sum of all five words.
