@@ -27,5 +27,6 @@ theorem integral_const_mul_periodic_complex_exp_mode (t ν d : ℝ) (a b : ℂ)
     add_mul, Complex.exp_add, hphase, mul_one, mul_add, ← mul_div_assoc, hab]
   have hz : (d : ℂ) + Complex.I * (ν : ℂ) = 0 ↔ d = 0 ∧ ν = 0 := by
     simp [Complex.ext_iff]
-  rw [hz]
-  by_cases hν : ν = 0 <;> by_cases hd : d = 0 <;> simp [hν, hd, mul_comm]
+  by_cases hd : d = 0
+  · simp [hz, hd, mul_comm]
+  · simp [hz, hd]
