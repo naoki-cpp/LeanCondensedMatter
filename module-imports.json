@@ -307,7 +307,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/FiniteCyclic.lean",
       "imports": [],
-      "externalImportCount": 4
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.OscillatoryIntegral",
@@ -1462,7 +1462,7 @@
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Matrix/FinTwoCharpoly.lean",
       "imports": [],
-      "externalImportCount": 4
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
@@ -2994,6 +2994,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/BornLadder/DisorderComparison.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace"
       ],
@@ -3096,6 +3097,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteFourierHallComparison",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/FiniteFourierHallComparison.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.BlockDefect",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier"
       ],
@@ -3105,6 +3107,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteHallComparison",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/FiniteSiteHallComparison.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.BlockDefect",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
         "LeanCondensedMatter.Transport.Streda.TraceRepresentation"
@@ -7007,7 +7010,7 @@
       "imports": [
         "LeanCondensedMatter.Transport.Analysis.PolarFourier"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Transport.Analysis.PolarFourier",
@@ -7148,7 +7151,7 @@
         "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.FiniteSiteMomentumGrid",
@@ -7157,13 +7160,14 @@
         "LeanCondensedMatter.Transport.Analysis.MomentumGrid",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/FiniteSiteTrace.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
         "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace"
@@ -7181,6 +7185,7 @@
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/InPlaneLadder.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
         "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
         "LeanCondensedMatter.Transport.Disorder.Ladder"
       ],
@@ -7198,6 +7203,7 @@
       "name": "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/QuantumKinetics.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
         "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation",
