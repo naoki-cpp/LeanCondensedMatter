@@ -1,6 +1,5 @@
-import LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteHallComparison
+import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.BlockDefect
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier
-import LeanCondensedMatter.Transport.Analysis.MomentumGrid
 
 set_option linter.style.header false
 
@@ -18,8 +17,8 @@ weak-disorder limit.
 
 namespace QuantumTheory.Models.MassiveDirac
 
-open QuantumTheory.Transport QuantumTheory.Transport.FiniteSiteFourier ContinuousLinearMap Filter
-open scoped BigOperators Topology
+open QuantumTheory.Transport QuantumTheory.Transport.FiniteSiteFourier ContinuousLinearMap
+open scoped BigOperators
 
 noncomputable section
 
@@ -108,26 +107,6 @@ theorem finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect
   simpa only [sum_gaussianCrossedDiagram, mul_add] using
     whiteNoise_crossed_tracePerArea (fun s t : AddChar K ℂ => s - t)
       (fun s => (Equiv.subLeft s).bijective) g a ha (fun s => ∑ d, out d s)
-
-
-/-- With cutoff, width, and displacement fixed, Cartesian momentum quadrature
-of an actual massive-Dirac Born-Dyson Green entry tends to its existing
-polar inverse-Fourier block. This limit does not identify the Cartesian
-grid with a chosen torus grid or change the disorder or external regulator. -/
-theorem tendsto_massiveDiracGreenEntry_cutoffMomentumGrid
-    (side : SpectralSide) (v m μ η g hbar pMax : ℝ)
-    (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax)
-    (r : Fin 2 → ℝ) (i j : Fin 2) :
-    Tendsto (fun n : ℕ => (momentumMeasurePrefactor hbar : ℂ) *
-      ((∑' k : cutoffMomentumGrid pMax n,
-        Complex.exp (Complex.I * (((dotProduct (k : Fin 2 → ℝ) r / hbar : ℝ) : ℂ))) *
-          finiteCutoffContinuumBornDysonGreenMatrix side v m (k.1 0) (k.1 1)
-            μ η g hbar pMax i j) / (n : ℂ)^2)) atTop
-      (𝓝 (finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar pMax r i j)) := by
-  let f := fun k : Fin 2 → ℝ =>
-    finiteCutoffContinuumBornDysonGreenMatrix side v m (k 0) (k 1) μ η g hbar pMax i j
-  exact tendsto_cutoffMomentumGrid_inverseFourier hbar pMax hpMax f
-    ((continuous_finiteCutoffContinuumBornDysonGreenMatrix side v m μ η g hbar pMax hη hg hpMax).matrix_elem i j) r
 
 end
 
