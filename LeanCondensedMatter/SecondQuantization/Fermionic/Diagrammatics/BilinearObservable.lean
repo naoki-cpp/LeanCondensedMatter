@@ -276,7 +276,7 @@ private theorem groupedPairedObservableMoment_eq_covariance
   simp only [Function.comp_id] at hm
   rw [hm, externalSubsetMomentSeries_pair (E := 2) ε β g labels times 0 1 (by decide),
     externalSubsetMomentSeries_pair (E := 2) ε β g labels times 2 3 (by decide)]
-  congr 1 <;> congr 1 <;> congr 1 <;> funext e <;> fin_cases e <;> rfl
+  congr 1; congr 1 <;> congr 1 <;> funext e <;> fin_cases e <;> rfl
 
 /-- The grouped two-source cumulant subtracts the product of normalized
 one-source means. This is not the elementary four-field cumulant. -/
