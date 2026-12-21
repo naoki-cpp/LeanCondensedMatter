@@ -133,11 +133,7 @@ theorem inPlaneLadderShift_isUnit_iff
   change IsUnit (1 - E (inPlaneIsotropicMatrix rung)) ↔ inPlaneLadderDeterminant rung ≠ 0
   rw [← map_one E, ← map_sub E, isUnit_map_iff E]
   rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, Matrix.det_fin_two]
-  suffices (1 - inPlaneIsotropicMatrix rung) 0 0 * (1 - inPlaneIsotropicMatrix rung) 1 1 -
-      (1 - inPlaneIsotropicMatrix rung) 0 1 * (1 - inPlaneIsotropicMatrix rung) 1 0 =
-        inPlaneLadderDeterminant rung by rw [this]
-  simp [inPlaneLadderDeterminant]
-  ring
+  simp [inPlaneLadderDeterminant, pow_two, mul_neg]
 
 /-- Convergence of rung vectors propagates to the shifted-ladder determinant. -/
 theorem tendsto_inPlaneLadderDeterminant
@@ -190,23 +186,7 @@ theorem tendsto_inPlaneLadderSolvedVector_y_div
     {b D : ℂ} (hy : Tendsto (fun q => rung q 1 / scale q) l (nhds b))
     (hdet : Tendsto (fun q => inPlaneLadderDeterminant (rung q)) l (nhds D)) (hD : D ≠ 0) :
     Tendsto (fun q => inPlaneLadderSolvedVector (rung q) 1 / scale q) l (nhds (b / D)) := by
-  apply (hy.div hdet hD).congr'
-  filter_upwards with q
-  change rung q 1 / scale q / inPlaneLadderDeterminant (rung q) =
-    rung q 1 / inPlaneLadderDeterminant (rung q) / scale q
-  ring
-
-/-- The explicit coefficient vector solves the two-component ladder fixed-point equation. -/
-theorem inPlaneLadderSolvedVector_fixedPoint
-    (rung : InPlaneCoefficientVector) (hdet : inPlaneLadderDeterminant rung ≠ 0) :
-    inPlaneLadderSolvedVector rung =
-      inPlaneLadderBareXSource + inPlaneLadderAction rung (inPlaneLadderSolvedVector rung) := by
-  funext direction
-  fin_cases direction <;>
-    simp [inPlaneLadderBareXSource, inPlaneCoefficientVector] <;>
-    field_simp [hdet]
-  · unfold inPlaneLadderDeterminant; ring
-  · ring
+  exact (hy.div hdet hD).congr' (.of_forall fun _ => div_right_comm _ _ _)
 
 /-- With no transverse bare source, the transverse action equals the solved coordinate.
 This is an algebraic property of the totalized formula, even at a singular rung. -/
@@ -215,6 +195,20 @@ theorem inPlaneLadderAction_solved_apply_y (rung : InPlaneCoefficientVector) :
       inPlaneLadderSolvedVector rung 1 := by
   rw [inPlaneLadderAction_apply_y, inPlaneLadderSolvedVector_apply_x, inPlaneLadderSolvedVector_apply_y]
   ring
+
+/-- The explicit coefficient vector solves the two-component ladder fixed-point equation. -/
+theorem inPlaneLadderSolvedVector_fixedPoint
+    (rung : InPlaneCoefficientVector) (hdet : inPlaneLadderDeterminant rung ≠ 0) :
+    inPlaneLadderSolvedVector rung =
+      inPlaneLadderBareXSource + inPlaneLadderAction rung (inPlaneLadderSolvedVector rung) := by
+  funext direction
+  fin_cases direction
+  · simp [inPlaneLadderBareXSource, inPlaneCoefficientVector]
+    field_simp [hdet]
+    unfold inPlaneLadderDeterminant
+    ring
+  · simpa [inPlaneLadderBareXSource, inPlaneCoefficientVector] using
+      (inPlaneLadderAction_solved_apply_y rung).symm
 
 /-- The explicit two-component solution is the generic algebraically resummed ladder vertex. -/
 theorem inPlaneLadderSolvedVector_eq_resummedLadderVertex
