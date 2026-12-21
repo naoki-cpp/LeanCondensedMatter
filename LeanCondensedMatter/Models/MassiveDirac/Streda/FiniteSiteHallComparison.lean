@@ -126,7 +126,124 @@ theorem finiteSiteBastinHall_fourthOrder_of_site_wick
     rw [hx, hy]
     ring
 
+private theorem diagonal_noncrossing_contractions (C : S → S → ℂ) (v : ℂ)
+    (hpair : ∀ a b, C a b = if b = a then v else 0) (W : S → S → S → S → ℂ) :
+    (∑ a, ∑ b, ∑ c, ∑ d, (C a b * C c d + C a d * C b c) * W a b c d) =
+      (∑ a, ∑ b, v ^ 2 * W a b b a) + (∑ a, ∑ b, v ^ 2 * W a a b b) := by
+  simp only [add_mul, Finset.sum_add_distrib]
+  rw [add_comm]
+  congr 1 <;>
+    simp only [hpair, ite_mul, mul_ite, zero_mul, mul_zero, Finset.sum_ite_irrel,
+      Finset.sum_const_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true, pow_two]
 
+/-- Resolve the very same fourth-order RA coefficient of the finite strict-step
+Bastin Hall trace into named impurity topologies. Only the two-plus-two noncrossing
+words become one Born insertion per branch and a two-rung ladder. The other four
+noncrossing placements remain in the residual. The crossing retains both all-on-one-
+branch words and evaluates its three mixed placements by the finite X and Ψ kernels.
+
+The two Hall orders use separately matched finite blocks `A X R` and `R Y A`.
+Neither the cutoff and sea terms removed to isolate this RA coefficient, nor the
+other branch placements, are asserted to vanish. Compare [Ado et al., Eqs. (13)–(14)](https://arxiv.org/pdf/1504.03658#page=4);
+there is no identification with the dressed continuum kernels or a regulator limit. -/
+theorem finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed
+    {D : Type*} [Neg D]
+    (ens : FiniteDisorderEnsemble (H := H) (Ω := Ω))
+    (embed : S → EuclideanSpace ℂ (Fin 2) →L[ℂ] H)
+    (proj : S → H →L[ℂ] EuclideanSpace ℂ (Fin 2))
+    (hP : ∀ a, IsSelfAdjoint ((embed a).comp (proj a)))
+    (u : Ω → S → ℝ) (variance : ℝ)
+    (hV : ∀ ω, (ens.impurityPotential ω).1 = ∑ a, (u ω a : ℂ) • (embed a).comp (proj a))
+    (hpair : ∀ a b, ens.scalarPairMoment u a b = if b = a then (variance : ℂ) else 0)
+    (hfour : ∀ a b c d, ens.average (fun ω => (u ω a : ℂ) * u ω b * u ω c * u ω d) =
+        ens.scalarPairMoment u a b * ens.scalarPairMoment u c d +
+          ens.scalarPairMoment u a c * ens.scalarPairMoment u b d +
+          ens.scalarPairMoment u a d * ens.scalarPairMoment u b c)
+    (μ η lo hi : ℝ) (hη : 0 < η) (hμ : μ ∈ Set.Icc lo hi)
+    (X Y : H →L[ℂ] H) (hX : IsSelfAdjoint X) (hY : IsSelfAdjoint Y)
+    (sep : S → S → D) (hsep : ∀ a b, sep b a = -sep a b)
+    (gR gA : D → Matrix (Fin 2) (Fin 2) ℂ) (J : Bool → Fin 2 → D → Matrix (Fin 2) (Fin 2) ℂ)
+    (hr : ∀ a b, siteMatrixBlock embed proj (ens.freeGreenOfRegulator μ η) a b = gR (sep a b))
+    (ha : ∀ a b, siteMatrixBlock embed proj (ens.freeGreenOfRegulator μ (-η)) a b = gA (sep a b))
+    (hm : ∀ (s : Bool) a b, siteMatrixBlock embed proj
+      (ens.freeGreenOfRegulator μ (-η) * (if s then Y else X) * ens.freeGreenOfRegulator μ η)
+      a b = J s 0 (sep a b))
+    (hs : ∀ (s : Bool) a b, siteMatrixBlock embed proj
+      (ens.freeGreenOfRegulator μ η * (if s then X else Y) * ens.freeGreenOfRegulator μ (-η))
+      a b = J s 1 (sep a b)) :
+    let P := fun a => (embed a).comp (proj a)
+    let R := ens.freeGreenOfRegulator μ η
+    let A := ens.freeGreenOfRegulator μ (-η)
+    let C := ens.scalarPairMoment u
+    let N := fun a b c d => C a b * C c d + C a d * C b c
+    let L := ens.retardedAdvancedLadderCLM R A
+    let W := fun B D => quarticTwoGreenSiteWord P B R D A
+    let W₂ := fun B D => fourSiteTrace P (A * B * R) R (R * D * A) A
+    let rest := fun B D => ∑ a, ∑ b, ∑ c, ∑ d, N a b c d * (W B D a b c d - W₂ B D a b c d)
+    let ends := fun B D => ∑ a, ∑ b, (fourSiteTrace P (A * B * R * D * A) A A A a b a b +
+      fourSiteTrace P (R * D * A * B * R) R R R a b a b)
+    let cross := fun (s : Bool) => ∑ a, ∑ b,
+      (gaussianCrossedTraceKernel .x gR gA (J s) (sep a b) +
+        gaussianCrossedTraceKernel .psi gR gA (J s) (sep a b))
+    let all := fun (s : Bool) =>
+      let B := if s then Y else X
+      let D := if s then X else Y
+      twoGreenVertexTraceKernel B (R * ens.secondMoment R * R) D (A * ens.secondMoment A * A) +
+        twoGreenVertexTraceKernel B R (L (L D)) A + rest B D + (variance : ℂ)^2 * (ends B D + cross s)
+    let low := fun (t : ℝ) B D => ens.average (fun ω =>
+      ∑ p ∈ Finset.range 4, ∑ q ∈ Finset.range (4 - p),
+        (t : ℂ) ^ (p + q) *
+          twoGreenVertexTraceKernel B ((R * (ens.impurityPotential ω).1)^p * R)
+            D ((A * (ens.impurityPotential ω).1)^q * A))
+    ∃ rem : ℝ → ℂ, ContinuousAt rem 0 ∧ rem 0 = (all false - all true) / 2 ∧
+      ∀ t : ℝ, ens.average (fun ω =>
+          let K := scaleHamiltonian ens t ω
+          let f := fun E => (zeroTemperatureOccupation μ E : ℂ)
+          (regularizedTracedBastinEnergyIntegral K X Y η lo hi f -
+            regularizedTracedBastinEnergyIntegral K Y X η lo hi f) / 2 -
+            hallCutoffSea K X Y μ η lo) =
+        (low t X Y - low t Y X) / 2 + (t : ℂ)^4 * rem t := by
+  intro P R A C N L W W₂ rest ends cross all low
+  obtain ⟨rem, hcont, hvalue, hrem⟩ :=
+    finiteSiteBastinHall_fourthOrder_of_site_wick ens P u variance hV hpair hfour μ η lo hi hη hμ X Y
+  let Q := fun B D =>
+    (∑ a, ∑ b, ∑ c, ∑ d, N a b c d * W B D a b c d) +
+      ∑ a, ∑ b, (variance : ℂ)^2 * W B D a b a b
+  have hraw : rem 0 = (Q X Y - Q Y X) / 2 := by
+    rw [hvalue]
+    simp only [Q, N, W, ← mul_div_assoc, mul_sub, ← Finset.sum_div, Finset.sum_sub_distrib]
+    ring
+  have hA : star R = A :=
+    star_resolvent_spectralParameterOfRegulator ens.baseHamiltonian.1 ens.baseHamiltonian.2 μ η
+  have hclassified (s : Bool) : Q (if s then Y else X) (if s then X else Y) = all s := by
+    let B := if s then Y else X
+    let D := if s then X else Y
+    have hB : IsSelfAdjoint B := by cases s <;> assumption
+    have hD : IsSelfAdjoint D := by cases s <;> assumption
+    have hcross :
+        (∑ a, ∑ b, W B D a b a b) = ends B D + cross s :=
+      quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
+        embed proj hP B R D A hB hD hA sep hsep gR gA (J s) hr ha (hm s) (hs s)
+    have htwo := ens.two_two_noncrossing_site_pairings_eq_born_and_ladder P u variance hV hpair B R D A
+    have hsplit :
+        (∑ a, ∑ b, ∑ c, ∑ d, N a b c d * W B D a b c d) =
+          rest B D + (∑ a, ∑ b, (variance : ℂ)^2 * W₂ B D a b b a) +
+            (∑ a, ∑ b, (variance : ℂ)^2 * W₂ B D a a b b) := by
+      have hii := diagonal_noncrossing_contractions C (variance : ℂ) hpair (W₂ B D)
+      rw [← add_assoc, ← hii]
+      simp only [rest, N, mul_sub, Finset.sum_sub_distrib, sub_add_cancel]
+    change Q B D = _
+    dsimp only [Q, all]
+    rw [hsplit,
+      show (∑ a, ∑ b, (variance : ℂ)^2 * W₂ B D a b b a) = _ from congrArg Prod.fst htwo,
+      show (∑ a, ∑ b, (variance : ℂ)^2 * W₂ B D a a b b) = _ from congrArg Prod.snd htwo]
+    simp only [← Finset.mul_sum, hcross]
+    change _ = twoGreenVertexTraceKernel B (R * ens.secondMoment R * R) D (A * ens.secondMoment A * A) +
+      twoGreenVertexTraceKernel B R (L (L D)) A + rest B D + (variance : ℂ)^2 * (ends B D + cross s)
+    abel
+  refine ⟨rem, hcont, ?_, hrem⟩
+  rw [hraw, show Q X Y = all false from hclassified false,
+    show Q Y X = all true from hclassified true]
 
 private def fourMatrixBlockDefect (B C D E b c d e : Matrix (Fin 2) (Fin 2) ℂ) : ℂ :=
   Matrix.trace ((B - b) * C * D * E) + Matrix.trace (b * (C - c) * D * E) +
