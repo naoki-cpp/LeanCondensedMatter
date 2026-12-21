@@ -33,11 +33,11 @@ The [ladder](../../LeanCondensedMatter/Transport/Disorder/Ladder.lean)
   abstract map `L = −I` and `J ≠ 0` the solution is `J/2`, but iteration from zero
   alternates between zero and `J`.
 - **Convergence:** with that inverse and `‖L‖ ≤ q < 1`, the
-  [n-rung error](../../LeanCondensedMatter/Transport/Disorder/BornLadder.lean)
+  [n-rung error](../../LeanCondensedMatter/Transport/Disorder/Ladder.lean)
   is at most `q^(n+1) ‖J‖/(1−q)` (`n = 0`: bare vertex).
   Here `‖L‖ ≤ ‖C₂‖ ‖Gᴿ‖ ‖Gᴬ‖` and `‖C₂‖ ≤ E[‖Vω‖²]`.
 - **Clean propagators:** for `‖Vω‖ ≤ M` and independent nonzero signed regulators,
-  `q = M²/(|γL| |γR|) < 1` supplies the inverse. The [centered covariance bound](../../LeanCondensedMatter/Transport/Disorder/BornLadder.lean)
+  `q = M²/(|γL| |γR|) < 1` supplies the inverse. The [centered covariance bound](../../LeanCondensedMatter/Transport/Disorder/Born.lean)
   compares the connected insertion to `G₀,L (Γ − J) G₀,R`, not an SCBA ladder.
 
 ## Conservation bridge
