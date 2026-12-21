@@ -155,15 +155,20 @@ theorem ResponseChannel.analyticAt_liouvilleResponse (channel : ResponseChannel 
     (z : ℂ) (hz : IsUnit (liouvilleShift (K center) z)) :
     AnalyticAt ℂ (fun t => channel.liouvilleResponse (K t) (state t) z) center := by
   let S := fun t => liouvilleShift (K t) z
-  have hS : AnalyticAt ℂ S center := by
-    unfold S liouvilleShift
-    fun_prop
+  let L := ContinuousLinearMap.mul ℂ Op - (ContinuousLinearMap.mul ℂ Op).flip
+  have hS : AnalyticAt ℂ S center :=
+    analyticAt_const.sub ((L.analyticAt _).comp hK)
   have hI : AnalyticAt ℂ Ring.inverse (S center) := analyticAt_inverse hz.unit
   have hInv : AnalyticAt ℂ (fun t => Ring.inverse (S t)) center := hI.comp hS
-  change AnalyticAt ℂ (fun t =>
-    state t (Ring.inverse (S t) channel.source * channel.measured -
-      channel.measured * Ring.inverse (S t) channel.source) + state t channel.observableVariation) center
-  fun_prop
+  let X := fun t => Ring.inverse (S t) channel.source
+  have hX : AnalyticAt ℂ X center :=
+    ((ContinuousLinearMap.apply ℂ Op channel.source).analyticAt _).comp hInv
+  let C := fun t => X t * channel.measured - channel.measured * X t
+  have hC : AnalyticAt ℂ C center :=
+    (hX.mul analyticAt_const).sub (analyticAt_const.mul hX)
+  let eval : (Op →L[ℂ] ℂ) →L[ℂ] Op →L[ℂ] ℂ := (ContinuousLinearMap.apply ℂ ℂ).flip
+  exact ((eval.analyticAt_bilinear _).comp (hstate.prod hC)).add
+    (((ContinuousLinearMap.apply ℂ ℂ channel.observableVariation).analyticAt _).comp hstate)
 
 end
 end QuantumTheory.LinearResponse
