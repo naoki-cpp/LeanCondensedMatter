@@ -219,44 +219,24 @@ omit [LinearOrder Mode] [Fintype Mode] in
 /-- The two number-conserving observable blocks carry no net chemical-potential
 factor: each creation and annihilation share the same time. -/
 private theorem externalFieldFamilyChemicalPotentialFactor_pairedObservable
-    (μ τ τ' : ℝ) (i j k l : Mode) :
-    externalFieldFamilyChemicalPotentialFactor μ (pairedObservableExternalLabels ((i, j), (k, l)))
+    (μ τ τ' : ℝ) (p : (Mode × Mode) × (Mode × Mode)) :
+    externalFieldFamilyChemicalPotentialFactor μ (pairedObservableExternalLabels p)
       (Common.pairedExternalTimes τ τ') = 1 := by
   simp [externalFieldFamilyChemicalPotentialFactor, Fin.prod_univ_four,
     pairedObservableExternalLabels, Common.pairedExternalTimes,
     externalFieldChemicalPotentialFactor, ← Complex.exp_add]
 
-/-- Vacuum normalization uses the same free-state-normalized partition series
-as the canonical expansion for an even source family. -/
-noncomputable def partitionFunctionNormalizedBilinearObservableDysonSeries
-    (ε : Mode → ℝ) (β μ τ τ' : ℝ)
-    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) : PowerSeries ℂ :=
-  (∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
-      PowerSeries.C (leftKernel i j * rightKernel k l) *
-        sourceVertexDysonSeries (E := 2) ε β μ g
-          (pairedObservableExternalLabels ((i, j), (k, l))) (Common.pairedExternalTimes τ τ')) *
-    (PowerSeries.normalizeByConstantCoeff
-      (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
-        (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)))⁻¹
+/-- The elementary fields of a single number-conserving bilinear insertion. -/
+def creationAnnihilationSourceLabels (p : Mode × Mode) : Fin 2 → Common.FieldLabel Mode :=
+  fun e => if e = 0 then .creation p.1 else .annihilation p.2
 
-/-- The existing arbitrary-external linked-cluster factorization removes
-exactly the pure-vacuum components from the weighted two-observable series.
-The remaining diagrams may have distinct externally supported components;
-this is not yet the connected composite-observable cumulant. -/
-theorem partitionFunctionNormalizedBilinearObservableDysonSeries_eq_vacuumFree
-    (ε : Mode → ℝ) (β μ τ τ' : ℝ) (hβ : 0 ≤ β)
-    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
-    partitionFunctionNormalizedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel =
-      ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
-        PowerSeries.C (leftKernel i j * rightKernel k l) *
-          vacuumFreeSourceDysonSeries (E := 2) (fun m => ε m - μ) β g
-            (pairedObservableExternalLabels ((i, j), (k, l))) (Common.pairedExternalTimes τ τ') := by
-  rw [partitionFunctionNormalizedBilinearObservableDysonSeries,
-    Common.mul_inv_normalizedDysonTraceSeries_eq_iff]
-  simp only [Finset.sum_mul]
-  simp only [sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
-    (E := 2) ε β μ hβ g, externalFieldFamilyChemicalPotentialFactor_pairedObservable (Mode := Mode) μ τ τ',
-    map_one, one_mul, mul_assoc]
+omit [LinearOrder Mode] [Fintype Mode] in
+private theorem externalFieldFamilyChemicalPotentialFactor_creationAnnihilation
+    (μ τ : ℝ) (p : Mode × Mode) :
+    externalFieldFamilyChemicalPotentialFactor μ (creationAnnihilationSourceLabels p)
+      (fun _ => τ) = 1 := by
+  simp [creationAnnihilationSourceLabels, externalFieldFamilyChemicalPotentialFactor,
+    Fin.prod_univ_two, externalFieldChemicalPotentialFactor, ← Complex.exp_add]
 
 /-- The disconnected partition of the two composite observables: each observable
 has its own external component, without any component joining the observables. -/
@@ -302,9 +282,9 @@ private theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_
     vacuumFreeSourceDysonSeries (E := 2) ε β g
         (pairedObservableExternalLabels ((i, j), (k, l))) (Common.pairedExternalTimes τ τ') -
       connectedSourceDysonSeries (K := 1) ε β g
-        (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ) *
+        (creationAnnihilationSourceLabels (i, j)) (fun _ => τ) *
       connectedSourceDysonSeries (K := 1) ε β g
-        (fun e => if e = 0 then .creation k else .annihilation l) (fun _ => τ') =
+        (creationAnnihilationSourceLabels (k, l)) (fun _ => τ') =
       ∑ π : Finpartition (Finset.univ : Finset (Fin 4)),
         if π.IsConnectedOver observablePairPartition then
           PowerSeries.C (externalPartitionSourceSign (E := 2) π) *
@@ -323,9 +303,9 @@ private theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_
       Finpartition.partitionProduct (externalSubsetMomentSeries (E := 2) ε β g labels times)
         observablePairPartition =
       connectedSourceDysonSeries (K := 1) ε β g
-        (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ) *
+        (creationAnnihilationSourceLabels (i, j)) (fun _ => τ) *
       connectedSourceDysonSeries (K := 1) ε β g
-        (fun e => if e = 0 then .creation k else .annihilation l) (fun _ => τ') := by
+        (creationAnnihilationSourceLabels (k, l)) (fun _ => τ') := by
     change (∏ B ∈ ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4))),
       externalSubsetMomentSeries (E := 2) ε β g labels times B) = _
     rw [Finset.prod_insert (by decide :
@@ -342,42 +322,6 @@ private theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_
   rw [hm, hsplit] at h
   exact h
 
-/-- Observable-kernel-weighted single-observable normalized diagram moment. -/
-noncomputable def normalizedSingleObservableDysonSeries
-    (ε : Mode → ℝ) (β μ τ : ℝ) (g : Common.NumberConservingVertexLabel Mode r → ℂ)
-    (j : Mode → Mode → ℂ) : PowerSeries ℂ :=
-  ∑ i : Mode, ∑ k : Mode, PowerSeries.C (j i k) *
-    connectedSourceDysonSeries (K := 1) (fun m => ε m - μ) β g
-      (fun e => if e = 0 then .creation i else .annihilation k) (fun _ => τ)
-
-/-- The single-observable diagram moment is also the normalized weighted
-physical vertex Dyson series for the creation-annihilation pair. -/
-theorem normalizedSingleObservableDysonSeries_eq_normalizedVertexSeries
-    (ε : Mode → ℝ) (β μ τ : ℝ) (hβ : 0 ≤ β)
-    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (j : Mode → Mode → ℂ) :
-    (∑ i : Mode, ∑ k : Mode, PowerSeries.C (j i k) *
-      sourceVertexDysonSeries (E := 1) ε β μ g
-        (fun e => if e = 0 then .creation i else .annihilation k) (fun _ => τ)) *
-      (PowerSeries.normalizeByConstantCoeff
-        (Common.dysonTraceSeries (fermionEnergy (fun m => ε m - μ)) β
-          (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)))⁻¹ =
-      normalizedSingleObservableDysonSeries ε β μ τ g j := by
-  rw [Common.mul_inv_normalizedDysonTraceSeries_eq_iff]
-  simp only [normalizedSingleObservableDysonSeries, Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro i _
-  apply Finset.sum_congr rfl
-  intro k _
-  rw [sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
-    (E := 1) ε β μ hβ]
-  have hfactor : externalFieldFamilyChemicalPotentialFactor μ
-      (fun e : Fin 2 => if e = 0 then Common.FieldLabel.creation i else .annihilation k)
-      (fun _ => τ) = 1 := by
-    simp [externalFieldFamilyChemicalPotentialFactor, Fin.prod_univ_two,
-      externalFieldChemicalPotentialFactor, ← Complex.exp_add]
-  rw [hfactor, map_one, one_mul, vacuumFreeSourceDysonSeries_eq_connected_two,
-    mul_assoc]
-
 /-- The grouped two-source cumulant subtracts the product of normalized
 one-source means. This is not the elementary four-field cumulant. -/
 private theorem weightedGroupedSourceCumulantSeries_pair_eq_covariance
@@ -386,22 +330,34 @@ private theorem weightedGroupedSourceCumulantSeries_pair_eq_covariance
     weightedGroupedSourceCumulantSeries (E := 2) (fun m => ε m - μ) β g
       pairedObservableExternalLabels (Common.pairedExternalTimes τ τ') observablePairPartition
       (fun p => leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2) =
-      partitionFunctionNormalizedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel -
-        normalizedSingleObservableDysonSeries ε β μ τ g leftKernel *
-          normalizedSingleObservableDysonSeries ε β μ τ' g rightKernel := by
+      normalizedWeightedSourceDysonSeries (E := 2) ε β μ g
+        pairedObservableExternalLabels (Common.pairedExternalTimes τ τ')
+        (fun p => leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2) -
+        normalizedWeightedSourceDysonSeries (E := 1) ε β μ g
+          creationAnnihilationSourceLabels (fun _ => τ) (fun p => leftKernel p.1 p.2) *
+          normalizedWeightedSourceDysonSeries (E := 1) ε β μ g
+            creationAnnihilationSourceLabels (fun _ => τ') (fun p => rightKernel p.1 p.2) := by
   classical
   symm
+  rw [normalizedWeightedSourceDysonSeries_eq_vacuumFree_of_neutral (E := 2)
+    ε β μ hβ g pairedObservableExternalLabels (Common.pairedExternalTimes τ τ') _
+    (externalFieldFamilyChemicalPotentialFactor_pairedObservable μ τ τ'),
+    normalizedWeightedSourceDysonSeries_eq_vacuumFree_of_neutral (E := 1)
+      ε β μ hβ g creationAnnihilationSourceLabels (fun _ => τ) _
+      (externalFieldFamilyChemicalPotentialFactor_creationAnnihilation μ τ),
+    normalizedWeightedSourceDysonSeries_eq_vacuumFree_of_neutral (E := 1)
+      ε β μ hβ g creationAnnihilationSourceLabels (fun _ => τ') _
+      (externalFieldFamilyChemicalPotentialFactor_creationAnnihilation μ τ')]
   rw [weightedGroupedSourceCumulantSeries_eq_sum_connectedOver (E := 2)
     (fun m => ε m - μ) β g
     pairedObservableExternalLabels (Common.pairedExternalTimes τ τ') observablePairPartition
     (fun p => leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)
     (by decide) (by decide) (by decide) (fun _ => hβ)]
-  simp only [Fintype.sum_prod_type]
+  simp only [Fintype.sum_prod_type, vacuumFreeSourceDysonSeries_eq_connected_two]
   simp_rw [← vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum_connectedOver
     (fun m => ε m - μ) β hβ g τ τ']
-  rw [partitionFunctionNormalizedBilinearObservableDysonSeries_eq_vacuumFree ε β μ τ τ' hβ]
-  simp only [normalizedSingleObservableDysonSeries, mul_sub, Finset.sum_sub_distrib]
-  congr 1
+  simp only [mul_sub, Finset.sum_sub_distrib]
+  apply congrArg₂ (fun a b : PowerSeries ℂ => a - b) rfl
   simp_rw [Finset.sum_mul, Finset.mul_sum]
   iterate 4
     apply Finset.sum_congr rfl
@@ -496,7 +452,7 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (i j : Mode) (n : ℕ) :
     (QuantumTheory.eigenbasisPartitionFunction (fermionEnergy (fun k => ε k - μ)) β : ℂ) *
       sourceVertexDysonCoefficient (E := 1) ε β μ g
-        (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ) n =
+        (creationAnnihilationSourceLabels (i, j)) (fun _ => τ) n =
       Common.dysonOneInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
         (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
         (Common.finiteContinuousOperatorAlgEquiv (create i * annihilate j))
@@ -588,21 +544,24 @@ private theorem dysonOneInsertionTraceCoeff_occupationDgamma
   intro i _
   rw [Finset.sum_comm]
 
-/-- The kernel-weighted one-observable Dyson series, before vacuum
-normalization, has the actual one-insertion trace coefficients divided by
-the nonzero free partition function. -/
-theorem singleObservableVertexDysonSeries_mul_partition_eq_traceSeries
+/-- Free normalization cancels from the single-observable Dyson series.
+The denominator is the full interacting partition trace series. -/
+theorem normalizedWeightedSourceDysonSeries_single_eq_traceSeries_mul_inv
     (ε : Mode → ℝ) (β μ τ : ℝ) (h0 : 0 ≤ τ) (hβ : τ ≤ β)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (kernel : Mode → Mode → ℂ) :
-    PowerSeries.C (QuantumTheory.eigenbasisPartitionFunction
-        (fermionEnergy (fun k => ε k - μ)) β : ℂ) *
-      (∑ i : Mode, ∑ j : Mode, PowerSeries.C (kernel i j) *
-        sourceVertexDysonSeries (E := 1) ε β μ g
-          (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ)) =
+    normalizedWeightedSourceDysonSeries (E := 1) ε β μ g
+      creationAnnihilationSourceLabels (fun _ => τ) (fun p => kernel p.1 p.2) =
       PowerSeries.mk (Common.dysonOneInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
         (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
         (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma kernel))
-        (β - τ) τ) := by
+        (β - τ) τ) *
+      (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
+        (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))⁻¹ := by
+  unfold normalizedWeightedSourceDysonSeries
+  simp only [Fintype.sum_prod_type]
+  apply PowerSeries.mul_inv_normalizeByConstantCoeff
+    (Common.constantCoeff_dysonTraceSeries_ne_zero _ _ _)
+  rw [Common.constantCoeff_dysonTraceSeries]
   ext n
   simp only [PowerSeries.coeff_C_mul, map_sum, PowerSeries.coeff_mk,
     sourceVertexDysonSeries]
@@ -615,30 +574,14 @@ theorem singleObservableVertexDysonSeries_mul_partition_eq_traceSeries
   rw [mul_left_comm, sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
     ε β μ τ h0 hβ g i j n]
 
-/-- Free normalization cancels from the single-observable Dyson series.
-The denominator is the full interacting partition trace series. -/
-theorem normalizedSingleObservableDysonSeries_eq_traceSeries_mul_inv
-    (ε : Mode → ℝ) (β μ τ : ℝ) (h0 : 0 ≤ τ) (hβ : τ ≤ β)
-    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (kernel : Mode → Mode → ℂ) :
-    normalizedSingleObservableDysonSeries ε β μ τ g kernel =
-      PowerSeries.mk (Common.dysonOneInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
-        (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
-        (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma kernel))
-        (β - τ) τ) *
-      (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
-        (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))⁻¹ := by
-  rw [← normalizedSingleObservableDysonSeries_eq_normalizedVertexSeries ε β μ τ (h0.trans hβ)]
-  apply PowerSeries.mul_inv_normalizeByConstantCoeff
-    (Common.constantCoeff_dysonTraceSeries_ne_zero _ _ _)
-  rw [Common.constantCoeff_dysonTraceSeries]
-  exact singleObservableVertexDysonSeries_mul_partition_eq_traceSeries ε β μ τ h0 hβ g kernel
-
 /-- The vacuum-normalized two-observable Dyson series equals the ratio
 of the unnormalized interacting insertion and partition trace series. -/
-theorem partitionFunctionNormalizedBilinearObservableDysonSeries_eq_traceSeries_mul_inv
+theorem normalizedWeightedSourceDysonSeries_pair_eq_traceSeries_mul_inv
     (ε : Mode → ℝ) (β μ τ τ' : ℝ) (h0 : 0 ≤ τ') (horder : τ' ≤ τ) (hβ : τ ≤ β)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
-    partitionFunctionNormalizedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel =
+    normalizedWeightedSourceDysonSeries (E := 2) ε β μ g
+      pairedObservableExternalLabels (Common.pairedExternalTimes τ τ')
+      (fun p => leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2) =
       PowerSeries.mk (Common.dysonTwoInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
         (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
         (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma leftKernel))
@@ -646,7 +589,8 @@ theorem partitionFunctionNormalizedBilinearObservableDysonSeries_eq_traceSeries_
         (β - τ) (τ - τ') τ') *
       (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
         (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))⁻¹ := by
-  unfold partitionFunctionNormalizedBilinearObservableDysonSeries
+  unfold normalizedWeightedSourceDysonSeries
+  simp only [Fintype.sum_prod_type]
   apply PowerSeries.mul_inv_normalizeByConstantCoeff
     (Common.constantCoeff_dysonTraceSeries_ne_zero _ _ _)
   ext n
@@ -675,10 +619,10 @@ theorem weightedGroupedSourceCumulantSeries_pair_eq_traceSeries
           (PowerSeries.mk (Common.dysonOneInsertionTraceCoeff energy V B (β - τ') τ') * Z⁻¹) := by
   dsimp only
   rw [weightedGroupedSourceCumulantSeries_pair_eq_covariance ε β μ τ τ' (h0.trans (horder.trans hβ)),
-    partitionFunctionNormalizedBilinearObservableDysonSeries_eq_traceSeries_mul_inv
+    normalizedWeightedSourceDysonSeries_pair_eq_traceSeries_mul_inv
       ε β μ τ τ' h0 horder hβ,
-    normalizedSingleObservableDysonSeries_eq_traceSeries_mul_inv ε β μ τ (h0.trans horder) hβ,
-    normalizedSingleObservableDysonSeries_eq_traceSeries_mul_inv ε β μ τ' h0 (horder.trans hβ)]
+    normalizedWeightedSourceDysonSeries_single_eq_traceSeries_mul_inv ε β μ τ (h0.trans horder) hβ,
+    normalizedWeightedSourceDysonSeries_single_eq_traceSeries_mul_inv ε β μ τ' h0 (horder.trans hβ)]
 
 /-- The connected bilinear diagram series converges to the interacting
 thermal correlation near zero coupling, including coincident times. -/
@@ -727,7 +671,7 @@ theorem coeff_taylorSeries_integral_eq_weightedGroupedSourceCumulantSeries_pair
 
 /-- The normalized single-observable series converges near zero coupling
 to the thermal expectation at time zero, including a one-body Peierls contact. -/
-theorem hasFPowerSeriesAt_normalizedSingleObservableDysonSeries
+theorem hasFPowerSeriesAt_normalizedWeightedSourceDysonSeries_single
     (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (kernel : Mode → Mode → ℂ) :
     HasFPowerSeriesAt (Common.analyticNormalizedOneInsertionTrace
@@ -735,8 +679,9 @@ theorem hasFPowerSeriesAt_normalizedSingleObservableDysonSeries
       (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
       (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma kernel)) β)
       (.ofScalars ℂ fun n => PowerSeries.coeff n
-        (normalizedSingleObservableDysonSeries ε β μ 0 g kernel)) 0 := by
-  rw [normalizedSingleObservableDysonSeries_eq_traceSeries_mul_inv ε β μ 0 le_rfl hβ, sub_zero]
+        (normalizedWeightedSourceDysonSeries (E := 1) ε β μ g
+          creationAnnihilationSourceLabels (fun _ => 0) (fun p => kernel p.1 p.2))) 0 := by
+  rw [normalizedWeightedSourceDysonSeries_single_eq_traceSeries_mul_inv ε β μ 0 le_rfl hβ, sub_zero]
   exact Common.hasFPowerSeriesAt_analyticNormalizedOneInsertionTrace _ _ _ hβ
 
 private theorem constantCoeff_weightedSourceDysonSeries
@@ -764,10 +709,11 @@ private theorem constantCoeff_weightedSourceDysonSeries
 private theorem constantCoeff_sourceVertexDysonSeries_observablePair
     (ε : Mode → ℝ) (β μ τ : ℝ) (g : Common.NumberConservingVertexLabel Mode r → ℂ) (i j : Mode) :
     PowerSeries.constantCoeff (sourceVertexDysonSeries (E := 1) ε β μ g
-        (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ)) =
+        (creationAnnihilationSourceLabels (i, j)) (fun _ => τ)) =
       Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β
         ((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j))) := by
   classical
+  unfold creationAnnihilationSourceLabels
   letI : Unique (Fin 0 → Common.NumberConservingVertexLabel Mode r) := Pi.uniqueOfIsEmpty _
   rw [sourceVertexDysonSeries, PowerSeries.constantCoeff_mk,
     sourceVertexDysonCoefficient, intervalIntegral.orderedSimplexIntegral_zero,
@@ -781,14 +727,16 @@ private theorem constantCoeff_sourceVertexDysonSeries_observablePair
   simp [twoPointExternalOrderSign, vertexEventOperator]
 
 /-- The constant coefficient of the normalized single insertion is the free Gibbs mean. -/
-theorem constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs
-    (ε : Mode → ℝ) (β μ τ : ℝ) (hβ : 0 ≤ β)
+theorem constantCoeff_normalizedWeightedSourceDysonSeries_single_eq_gibbs
+    (ε : Mode → ℝ) (β μ τ : ℝ)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (j : Mode → Mode → ℂ) :
-    PowerSeries.constantCoeff (normalizedSingleObservableDysonSeries ε β μ τ g j) =
+    PowerSeries.constantCoeff (normalizedWeightedSourceDysonSeries (E := 1) ε β μ g
+      creationAnnihilationSourceLabels (fun _ => τ) (fun p => j p.1 p.2)) =
       Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
         (imaginaryTimeEvolve ε τ (occupationDgamma j)) := by
-  rw [← normalizedSingleObservableDysonSeries_eq_normalizedVertexSeries ε β μ τ hβ g j,
-    map_mul, PowerSeries.constantCoeff_inv,
+  unfold normalizedWeightedSourceDysonSeries
+  simp only [Fintype.sum_prod_type]
+  rw [map_mul, PowerSeries.constantCoeff_inv,
     Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries,
     inv_one, mul_one]
   simp only [map_sum, map_mul, PowerSeries.constantCoeff_C,
@@ -813,9 +761,11 @@ theorem constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs
         Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
           (imaginaryTimeEvolve ε τ' (occupationDgamma rightKernel)) := by
   rw [weightedGroupedSourceCumulantSeries_pair_eq_covariance ε β μ τ τ' hβ, map_sub, map_mul,
-    constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs ε β μ τ hβ,
-    constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs ε β μ τ' hβ,
-    partitionFunctionNormalizedBilinearObservableDysonSeries, map_mul,
+    constantCoeff_normalizedWeightedSourceDysonSeries_single_eq_gibbs ε β μ τ,
+    constantCoeff_normalizedWeightedSourceDysonSeries_single_eq_gibbs ε β μ τ']
+  unfold normalizedWeightedSourceDysonSeries
+  simp only [Fintype.sum_prod_type]
+  rw [map_mul,
     PowerSeries.constantCoeff_inv,
     Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries,
     inv_one, mul_one, constantCoeff_weightedSourceDysonSeries]

@@ -171,7 +171,8 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
         (weightedGroupedSourceCumulantSeries (E := 2) (fun m => ε m - μ) β g
           pairedObservableExternalLabels (Common.pairedExternalTimes t 0) observablePairPartition
           (fun p => a p.1.1 p.1.2 * c p.2.1 p.2.2))) +
-      PowerSeries.coeff n (normalizedSingleObservableDysonSeries ε β μ 0 g d) := by
+      PowerSeries.coeff n (normalizedWeightedSourceDysonSeries (E := 1) ε β μ g
+        creationAnnihilationSourceLabels (fun _ => 0) (fun p => d p.1 p.2)) := by
   intro J C a c d w
   let energy := fermionEnergy (fun k => ε k - μ)
   let V := Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
@@ -192,11 +193,12 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
       (weightedGroupedSourceCumulantSeries (E := 2) (fun m => ε m - μ) β g
           pairedObservableExternalLabels (Common.pairedExternalTimes t 0) observablePairPartition
           (fun p => a p.1.1 p.1.2 * c p.2.1 p.2.2))) +
-    PowerSeries.coeff n (normalizedSingleObservableDysonSeries ε β μ 0 g d)
+    PowerSeries.coeff n (normalizedWeightedSourceDysonSeries (E := 1) ε β μ g
+      creationAnnihilationSourceLabels (fun _ => 0) (fun p => d p.1 p.2))
   have hf : AnalyticAt ℂ f 0 :=
     (Common.analyticAt_and_coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace
       energy V A B hβ.le w hw n).1
-  have hh := hasFPowerSeriesAt_normalizedSingleObservableDysonSeries ε β μ hβ.le g d
+  have hh := hasFPowerSeriesAt_normalizedWeightedSourceDysonSeries_single ε β μ hβ.le g d
   refine ⟨hf.add hh.analyticAt, ?_⟩
   rw [PowerSeries.taylorSeries_add hf hh.analyticAt, map_add]
   exact congrArg₂ (· + ·)
@@ -264,7 +266,7 @@ theorem peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
   simp only [PowerSeries.coeff_zero_eq_constantCoeff, PowerSeries.constantCoeff_taylorSeries] at h
   dsimp only at h ⊢
   rw [h]
-  rw [constantCoeff_normalizedSingleObservableDysonSeries_eq_gibbs ε β μ 0 hβ.le g,
+  rw [constantCoeff_normalizedWeightedSourceDysonSeries_single_eq_gibbs ε β μ 0 g d,
     imaginaryTimeEvolve_zero, finiteGibbsExpectation_occupationDgamma]
   have hb : (∫ t in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ)) *
       PowerSeries.constantCoeff (weightedGroupedSourceCumulantSeries (E := 2) (fun m => ε m - μ) β g
@@ -278,7 +280,7 @@ theorem peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
     intro t ht
     rw [Set.uIcc_of_le hβ.le] at ht
     dsimp only
-    rw [constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs ε β μ t 0 hβ.le g,
+    rw [constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs ε β μ t 0 hβ.le g a c,
       ite_eq_right (not_lt_of_ge ht.1)]
     rfl
   change (∫ t in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ)) *
@@ -577,7 +579,8 @@ theorem coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse
           (weightedGroupedSourceCumulantSeries (E := 2) (fun m => (ε ω) m - μ) β (g ω)
             pairedObservableExternalLabels (Common.pairedExternalTimes t 0) observablePairPartition
             (fun p => (a ω) p.1.1 p.1.2 * (c ω) p.2.1 p.2.2))) +
-        PowerSeries.coeff n (normalizedSingleObservableDysonSeries (ε ω) β μ 0 (g ω) (d ω))) := by
+        PowerSeries.coeff n (normalizedWeightedSourceDysonSeries (E := 1) (ε ω) β μ (g ω)
+          creationAnnihilationSourceLabels (fun _ => 0) (fun p => d ω p.1 p.2))) := by
   dsimp only
   let F (ω : Ω) := peierlsThermalResponse (b ω) geometry measured source
     (K ω) (ε ω) β μ q hbar m (g ω)

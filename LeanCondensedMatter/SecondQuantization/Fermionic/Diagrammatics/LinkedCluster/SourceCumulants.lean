@@ -360,6 +360,47 @@ theorem sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitio
     sourceDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries
       (fun k => ε k - μ) β hβ, mul_assoc]
 
+/-- Vacuum-normalized physical Dyson moment for a finite weighted family of
+even external sources. The common partition denominator is independent of the labels. -/
+noncomputable def normalizedWeightedSourceDysonSeries {ι : Type*} [Fintype ι]
+    (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
+    (labels : ι → Fin (2 * E) → Common.FieldLabel Mode)
+    (times : Fin (2 * E) → ℝ) (w : ι → ℂ) : PowerSeries ℂ :=
+  (∑ p, PowerSeries.C (w p) * sourceVertexDysonSeries (E := E) ε β μ g (labels p) times) *
+    (PowerSeries.normalizeByConstantCoeff
+      (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
+        (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)))⁻¹
+
+/-- Removing vacuum components preserves the physical external-field factors,
+without imposing connectedness on externally supported components. -/
+theorem normalizedWeightedSourceDysonSeries_eq_vacuumFree {ι : Type*} [Fintype ι]
+    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
+    (g : NumberConservingVertexLabel Mode r → ℂ)
+    (labels : ι → Fin (2 * E) → Common.FieldLabel Mode)
+    (times : Fin (2 * E) → ℝ) (w : ι → ℂ) :
+    normalizedWeightedSourceDysonSeries (E := E) ε β μ g labels times w =
+      ∑ p, PowerSeries.C (w p) *
+        (PowerSeries.C (externalFieldFamilyChemicalPotentialFactor μ (labels p) times) *
+          vacuumFreeSourceDysonSeries (E := E) (fun k => ε k - μ) β g (labels p) times) := by
+  rw [normalizedWeightedSourceDysonSeries, Common.mul_inv_normalizedDysonTraceSeries_eq_iff]
+  simp only [Finset.sum_mul, sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
+    (E := E) ε β μ hβ g, mul_assoc]
+
+/-- For neutral external sources, vacuum cancellation needs no physical-to-effective scalar. -/
+theorem normalizedWeightedSourceDysonSeries_eq_vacuumFree_of_neutral {ι : Type*} [Fintype ι]
+    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
+    (g : NumberConservingVertexLabel Mode r → ℂ)
+    (labels : ι → Fin (2 * E) → Common.FieldLabel Mode)
+    (times : Fin (2 * E) → ℝ) (w : ι → ℂ)
+    (hneutral : ∀ p, externalFieldFamilyChemicalPotentialFactor μ (labels p) times = 1) :
+    normalizedWeightedSourceDysonSeries (E := E) ε β μ g labels times w =
+      ∑ p, PowerSeries.C (w p) *
+        vacuumFreeSourceDysonSeries (E := E) (fun k => ε k - μ) β g (labels p) times := by
+  rw [normalizedWeightedSourceDysonSeries_eq_vacuumFree (E := E) ε β μ hβ]
+  apply Finset.sum_congr rfl
+  intro p _
+  rw [hneutral p, map_one, one_mul]
+
 /-- For every nonempty even subset, the explicit-μ source moment recovers the
 physical-H operator Dyson series upon multiplication by the normalized grand-canonical
 vacuum series. This identifies the physical normalization independently of the

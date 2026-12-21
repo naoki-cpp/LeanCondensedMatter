@@ -532,7 +532,7 @@
     "weightedGroupedSourceCumulantSeries_eq_sum_connectedOver",
     "constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs",
     "hasFPowerSeriesAt_weightedGroupedSourceCumulantSeries_pair",
-    "hasFPowerSeriesAt_normalizedSingleObservableDysonSeries",
+    "hasFPowerSeriesAt_normalizedWeightedSourceDysonSeries_single",
     "analyticAt_and_coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace",
     "coeff_taylorSeries_integral_eq_weightedGroupedSourceCumulantSeries_pair",
     "coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
