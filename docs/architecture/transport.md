@@ -386,7 +386,7 @@ between these regularizations.
   inverse of the averaged Green operator on a complex Hilbert space. `Disorder.TwoGreen` keeps the connected
   insertion. Only the [trace comparison](../roadmaps/transport.md#dressed-traces-and-conductivity)
   requires finite dimension here.
-- **Approximations.** `Disorder.Moments` supplies the raw second moment
+- **Approximations.** `Disorder.Finite` supplies the raw second moment
   `C₂(X) = E[Vω X Vω]`, a covariance for centered disorder. `Disorder.Born`
   applies it to the clean Green operator; `Disorder.SCBA` instead solves a
   fixed-point problem. Neither is the exact self-energy by definition.
