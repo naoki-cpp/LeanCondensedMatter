@@ -672,7 +672,8 @@ theorem inner_regularizedBornCollisionIntegral
   rw [ensemble.regularizedBornCollisionIntegral_eq_laplaceTransform hbar hbar_pos η hη,
     map_smul]
   change ((1 / hbar ^ 2 : ℝ) : ℂ) • L (ensemble.average F) = _
-  rw [ensemble.map_average L.toLinearMap F]
+  rw [show L (ensemble.average F) = ensemble.average (fun ω => L (F ω)) from
+    ensemble.map_average L.toLinearMap F]
   have hprod (S T : Op) (i j : ι) :
       inner ℂ (b i) ((S * T) (b j)) =
         ∑ n : ι, inner ℂ (b i) (S (b n)) * inner ℂ (b n) (T (b j)) := by
