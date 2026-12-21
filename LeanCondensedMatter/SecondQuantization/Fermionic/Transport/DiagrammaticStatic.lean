@@ -127,6 +127,8 @@ private theorem peierlsResponseChannel_source_eq_commutator
     change V * d X = d X * V at hV
     rw [add_mul, mul_add, smul_mul_assoc, mul_smul_comm, hV]
     exact congrArg (c • ·) (by abel)
+  dsimp only [peierlsResponseChannel]
+  dsimp only [d, X, L, c] at hsource
   exact hsource
 
 /-- A source-independent interaction that commutes with the lifted source
