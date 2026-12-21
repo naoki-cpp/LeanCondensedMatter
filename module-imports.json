@@ -7233,6 +7233,7 @@
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.Born",
         "LeanCondensedMatter.Transport.Disorder.Finite",
+        "LeanCondensedMatter.Transport.Disorder.Ladder",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Resolvent.Basic",
         "LeanCondensedMatter.Transport.Resolvent.SelfEnergy"
@@ -7257,15 +7258,6 @@
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.Transport.Disorder.Ward",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/Ward.lean",
-      "imports": [
-        "LeanCondensedMatter.Transport.Disorder.Ladder",
-        "LeanCondensedMatter.Transport.Disorder.SCBA"
-      ],
-      "externalImportCount": 3
-    },
-    {
       "name": "LeanCondensedMatter.Transport.Disorder",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder.lean",
       "imports": [
@@ -7283,8 +7275,7 @@
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.SCBA",
         "LeanCondensedMatter.Transport.Disorder.TMatrix",
-        "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace",
-        "LeanCondensedMatter.Transport.Disorder.Ward"
+        "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace"
       ],
       "externalImportCount": 0
     },

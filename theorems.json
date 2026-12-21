@@ -160477,13 +160477,13 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.ChargeSymmetry.of_impurityPotential_commute",
-    "module": "LeanCondensedMatter.Transport.Disorder.Ward",
+    "module": "LeanCondensedMatter.Transport.Disorder.Finite",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.Ward.1559610859._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.Finite.1559610859._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -160512,8 +160512,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.ChargeSymmetry.one"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_secondMoment_of_commutes",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_mul_of_commutes"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_secondMoment_mul_of_commutes"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -160556,13 +160555,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.ChargeSymmetry.one",
-    "module": "LeanCondensedMatter.Transport.Disorder.Ward",
+    "module": "LeanCondensedMatter.Transport.Disorder.Finite",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.Ward.603995082._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.Finite.603995082._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       }
@@ -160872,18 +160871,18 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Finite SCBA charge-vertex Ward-consistency identity using supplied SCBA data, charge-symmetry equivariance and invertible RA ladder; not a full electromagnetic Ward–Takahashi theorem.",
+    "retainedRationale": "Finite SCBA charge-vertex Ward consistency at independent retarded and advanced spectral points. The conditional identity needs supplied SCBA data, charge-symmetry equivariance and an invertible RA ladder, not the sufficient contraction bound used to construct a solution. It is not a full electromagnetic Ward–Takahashi theorem.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_charge_ward_consistency",
-    "module": "LeanCondensedMatter.Transport.Disorder.Ward",
+    "module": "LeanCondensedMatter.Transport.Disorder.SCBA",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.Ward.1190427329._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.SCBA.1190427329._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -161081,13 +161080,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.tendsto_norm_charge_insertion_atTop_of_green_jump",
-    "module": "LeanCondensedMatter.Transport.Disorder.Ward",
+    "module": "LeanCondensedMatter.Transport.Disorder.SCBA",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.Ward.1497757130._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.SCBA.1497757130._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -163542,8 +163541,8 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_secondMoment_mul_of_commutes",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_average",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_mul_of_commutes",
       "_private.LeanCondensedMatter.Transport.Disorder.Finite.0.QuantumTheory.Transport.FiniteDisorderEnsemble.average_smul_operator"
     ],
     "dependencies": [
@@ -163557,8 +163556,8 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_secondMoment_mul_of_commutes",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_average",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_mul_of_commutes",
       "_private.LeanCondensedMatter.Transport.Disorder.Finite.0.QuantumTheory.Transport.FiniteDisorderEnsemble.average_smul_operator"
     ],
     "compiledConsumerCount": 8,
@@ -163577,7 +163576,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (left kernel : H →L[ℂ] H),\n  (∀ (ω : Ω), Commute (↑(ensemble.impurityPotential ω)) left) →\n    left * ensemble.secondMoment kernel = ensemble.secondMoment (left * kernel)",
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (left kernel right : H →L[ℂ] H),\n  (∀ (ω : Ω), Commute (↑(ensemble.impurityPotential ω)) left) →\n    (∀ (ω : Ω), Commute (↑(ensemble.impurityPotential ω)) right) →\n      left * ensemble.secondMoment kernel * right = ensemble.secondMoment (left * kernel * right)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163586,7 +163585,7 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_secondMoment_of_commutes",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_secondMoment_mul_of_commutes",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.ChargeSymmetry.of_impurityPotential_commute",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.ChargeSymmetry.one"
     ],
@@ -163601,14 +163600,14 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_secondMoment_of_commutes",
+    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_secondMoment_mul_of_commutes",
     "module": "LeanCondensedMatter.Transport.Disorder.Finite",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.Finite.1269990078._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.Finite.3970416428._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -163616,21 +163615,29 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hcommute",
-        "index": 9,
+        "name": "hleft",
+        "index": 10,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hright",
+        "index": 11,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "Left equivariance of the second-moment map. If every impurity potential commutes with a\nbounded operator, that operator can be moved through the left side of the second-moment action.",
+    "docString": "The finite second-moment map respects the left and right actions of operators\nthat commute pointwise with the impurity potentials. The two operators need not commute\nwith each other, and the kernel is arbitrary.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.ChargeSymmetry.of_impurityPotential_commute"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_mul_of_commutes",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_star"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.map_average",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_average"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -166182,10 +166189,10 @@
     "dependents": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_secondMoment_mul_of_commutes",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_dissipative",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_diagonal_site_sum",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_scalarSecondMomentStrength_smul_id",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_mul_of_commutes",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_rankOne_of_eigenvectors",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_star",
       "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_secondMoment_of_diagonal"
@@ -166198,10 +166205,10 @@
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_secondMoment_mul_of_commutes",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_dissipative",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_diagonal_site_sum",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_scalarSecondMomentStrength_smul_id",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_mul_of_commutes",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_rankOne_of_eigenvectors",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_star",
       "_private.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_secondMoment_of_diagonal"
@@ -166371,76 +166378,6 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (kernel right : H →L[ℂ] H),\n  (∀ (ω : Ω), Commute (↑(ensemble.impurityPotential ω)) right) →\n    ensemble.secondMoment kernel * right = ensemble.secondMoment (kernel * right)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_mul_of_commutes",
-    "module": "LeanCondensedMatter.Transport.Disorder.Finite",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.Finite.1408597316._hygCtx._hyg.13",
-        "index": 4,
-        "implicit": true
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hcommute",
-        "index": 9,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Right equivariance of the second-moment map. If every impurity potential commutes with a\nbounded operator, that operator can be moved through the right side of the second-moment action.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.ChargeSymmetry.of_impurityPotential_commute",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_secondMoment_of_commutes"
-    ],
-    "dependencies": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.map_average",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_average"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.ChargeSymmetry.of_impurityPotential_commute",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_secondMoment_of_commutes"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": true,
     "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  {S : Type u_3} (u : Ω → S → ℝ) (a b : S) (v w : H),\n  (∀ (ω : Ω), ↑(ensemble.impurityPotential ω) v = ↑(u ω a) • v) →\n    (∀ (ω : Ω), ↑(ensemble.impurityPotential ω) w = ↑(u ω b) • w) →\n      ensemble.secondMoment (((InnerProductSpace.rankOne ℂ) v) w) =\n        ensemble.scalarPairMoment u a b • ((InnerProductSpace.rankOne ℂ) v) w",
     "standardAxioms": [
@@ -166551,7 +166488,6 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.shift_inverse_pair",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_secondMoment_of_commutes",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.star_bornSelfEnergyOfRegulator"
     ],
     "dependencies": [
@@ -166561,10 +166497,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.shift_inverse_pair",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_secondMoment_of_commutes",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.star_bornSelfEnergyOfRegulator"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
