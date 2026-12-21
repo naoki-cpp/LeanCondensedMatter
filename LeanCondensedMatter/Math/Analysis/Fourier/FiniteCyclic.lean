@@ -258,9 +258,9 @@ private theorem entry_product (B : K → Matrix ι ι ℂ) (a b : AddChar K ℂ)
   intro k _
   linear_combination (a k * (B k i j) * conj (b k)) * hsq
 
-/-- The four block formulas used by the crossed trace follow from one Fourier identity:
-the entry is a function of the site separation, not the two individual sites. -/
-theorem matrixBlock_matrixMultiplier (B : K → Matrix ι ι ℂ) (a b : AddChar K ℂ) :
+/-- The block of a finite Fourier multiplier between two character fibers is its
+inverse Fourier coefficient at their oriented separation. -/
+theorem characterFiberBlock_matrixMultiplier (B : K → Matrix ι ι ℂ) (a b : AddChar K ℂ) :
     (Matrix.toEuclideanCLM (n := ι) (𝕜 := ℂ)).symm
         ((characterFiberEmbedding a).adjoint.comp ((matrixMultiplier B).comp (characterFiberEmbedding b))) =
       inverseFourierCoeff B (a - b) := by
@@ -279,7 +279,7 @@ theorem adjoint_characterFiberEmbedding_comp_characterFiberEmbedding (a b : AddC
     (characterFiberEmbedding (ι := ι) a).adjoint.comp (characterFiberEmbedding b) =
       if a = b then 1 else 0 := by
   classical
-  have h := matrixBlock_matrixMultiplier (fun _ : K => (1 : Matrix ι ι ℂ)) a b
+  have h := characterFiberBlock_matrixMultiplier (fun _ : K => (1 : Matrix ι ι ℂ)) a b
   have h1 : matrixMultiplier (fun _ : K => (1 : Matrix ι ι ℂ)) = 1 := map_one matrixMultiplier
   have hsum : inverseFourierCoeff (fun _ : K => (1 : Matrix ι ι ℂ)) (a - b) =
       if a = b then 1 else 0 := by

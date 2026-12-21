@@ -122,9 +122,7 @@ theorem cutoffSample_mul {ι : Type*} [Fintype ι] (R : ℝ) (n : ℕ) {N : ℕ}
     (B C : (Fin 2 → ℝ) → Matrix ι ι ℂ) :
     cutoffSample (N := N) R n (B * C) = cutoffSample R n B * cutoffSample R n C := by
   funext k
-  by_cases hk : centeredMomentum n k ∈ momentumDisk R
-  · simp only [cutoffSample, Set.indicator_of_mem hk, Pi.mul_apply]
-  · simp only [cutoffSample, Set.indicator_of_notMem hk, Pi.mul_apply, zero_mul]
+  exact congrFun (Set.indicator_mul (momentumDisk R) B C) (centeredMomentum n k)
 
 section FixedDisplacement
 

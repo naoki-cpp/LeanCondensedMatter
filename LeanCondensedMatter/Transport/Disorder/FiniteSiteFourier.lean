@@ -58,7 +58,7 @@ theorem fourSiteTrace_multipliers (B C D E : K → Matrix ι ι ℂ) (a b c d : 
     fourBlockTrace (fun s : AddChar K ℂ => (characterFiberEmbedding (ι := ι) s).comp (characterFiberEmbedding s).adjoint)
       (matrixMultiplier B) (matrixMultiplier C) (matrixMultiplier D) (matrixMultiplier E) a b c d =
       Matrix.trace (inverseFourierCoeff B (a - b) * inverseFourierCoeff C (b - c) * inverseFourierCoeff D (c - d) * inverseFourierCoeff E (d - a)) := by
-  simpa only [matrixBlock, matrixBlock_matrixMultiplier] using fourBlockTrace_eq_matrix_trace
+  simpa only [matrixBlock, characterFiberBlock_matrixMultiplier] using fourBlockTrace_eq_matrix_trace
     (characterFiberEmbedding (K := K) (ι := ι)) (fun s => (characterFiberEmbedding s).adjoint)
     (matrixMultiplier B) (matrixMultiplier C) (matrixMultiplier D) (matrixMultiplier E) a b c d
 

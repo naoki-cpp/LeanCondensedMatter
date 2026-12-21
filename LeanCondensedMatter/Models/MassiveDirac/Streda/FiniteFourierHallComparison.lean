@@ -54,13 +54,13 @@ private theorem quarticFourierCrossingInterior_eq_crossedTrace
     (fun _ => by rw [IsSelfAdjoint, star_eq_adjoint, adjoint_comp, adjoint_adjoint])
     (matrixMultiplier X) (matrixMultiplier R) (matrixMultiplier Y) (matrixMultiplier A)
     hXX hYY (star_matrixMultiplier R) (· - ·) (fun s t => (neg_sub s t).symm)
-    (inverseFourierCoeff R) (inverseFourierCoeff A) J (matrixBlock_matrixMultiplier R) (matrixBlock_matrixMultiplier A)
+    (inverseFourierCoeff R) (inverseFourierCoeff A) J (characterFiberBlock_matrixMultiplier R) (characterFiberBlock_matrixMultiplier A)
     (fun s t => by
       change _ = inverseFourierCoeff (A * X * R) (s - t)
-      simpa only [map_mul] using matrixBlock_matrixMultiplier (A * X * R) s t)
+      simpa only [matrixBlock, map_mul] using characterFiberBlock_matrixMultiplier (A * X * R) s t)
     (fun s t => by
       change _ = inverseFourierCoeff (R * Y * A) (s - t)
-      simpa only [map_mul] using matrixBlock_matrixMultiplier (R * Y * A) s t)
+      simpa only [matrixBlock, map_mul] using characterFiberBlock_matrixMultiplier (R * Y * A) s t)
   exact sub_eq_iff_eq_add'.mpr h
 
 /-- Per-area opposite-site fourth-order contraction with the two endpoint words

@@ -386,6 +386,14 @@ between these regularizations.
   inverse of the averaged Green operator on a complex Hilbert space. The same module keeps
   the exact connected two-Green insertion. Only the [trace comparison](../roadmaps/transport.md#dressed-traces-and-conductivity)
   requires finite dimension here.
+- **Finite sites.** [Finite Fourier algebra](../../LeanCondensedMatter/Math/Analysis/Fourier/FiniteCyclic.lean)
+  owns the normalized inverse coefficient and character-fiber maps.
+  [Finite trace](../../LeanCondensedMatter/Math/OperatorAlgebra/FiniteTrace.lean)
+  owns the ordered four-block trace expansion, which does not presume Wick moments.
+  [Momentum meshes](../../LeanCondensedMatter/Transport/Analysis/MomentumGrid.lean)
+  identify the torus representatives with the Cartesian disk strictly below Nyquist;
+  the disorder modules still own local insertions, explicit fourth-moment hypotheses
+  and the fixed-window crossed-trace comparison.
 - **Approximations.** `Disorder.Finite` supplies the raw second moment
   `C₂(X) = E[Vω X Vω]`, a covariance for centered disorder. `Disorder.Born`
   applies it to the clean Green operator; `Disorder.SCBA` instead solves a
