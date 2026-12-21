@@ -17,6 +17,14 @@ The normed coordinate and Euclidean Hilbert realizations transport the
 same algebraic endomorphisms. For a self-adjoint interacting Hamiltonian,
 the connected trace with its second insertion at zero is the canonical
 Gibbs connected correlation used by the finite Lehmann response.
+
+At finite dimension the two ordered thermal products extend in complex time.
+Their real-time difference gives the causal commutator of
+[Panhans–Ortmann, Eqs. (1)–(3)](https://arxiv.org/pdf/2104.08608#page=2),
+with the source convention `H′ = -f B`. This is a time-domain identity, not
+continuation of a zero-index Matsubara anomaly; compare the distinct ordered
+correlations and the frequency subtraction in
+[Watzenböck et al., Eqs. (10)–(13), (27)](https://arxiv.org/pdf/2112.02903#page=6).
 -/
 
 namespace SecondQuantization.Common
@@ -24,6 +32,8 @@ namespace SecondQuantization.Common
 open QuantumTheory QuantumTheory.LinearResponse ContinuousLinearMap
 
 noncomputable section
+
+attribute [local instance 100] LieRing.ofAssociativeRing
 
 variable {Config : Type*} [Fintype Config]
 
@@ -97,6 +107,148 @@ theorem analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation
     map_mul, hilbertTransport_exp energy V lam H hH, hilbertTransport_apply,
     connectedCorrelation, imaginaryTimeEvolution, gibbsState_expectation_eq_trace_mul_inv,
     ← mul_assoc, hcompose]
+
+section ComplexTime
+
+variable {ℱ : Type*} [NormedAddCommGroup ℱ] [NormedSpace ℂ ℱ] [CompleteSpace ℱ]
+  [FiniteDimensional ℂ ℱ]
+
+/-- The ordinary finite Gibbs trace functional of a possibly complex Hamiltonian.
+At a zero of the partition function the scalar inverse is totalized; no normalized
+state is asserted there. -/
+def finiteComplexGibbsFunctional (K : ℱ →L[ℂ] ℱ) (β : ℝ) :
+    (ℱ →L[ℂ] ℱ) →L[ℂ] ℂ :=
+  let W := NormedSpace.exp ((-β) • K)
+  (finiteDimensionalOperatorTrace W)⁻¹ •
+    finiteDimensionalOperatorTrace.comp ((ContinuousLinearMap.mul ℂ _) W)
+
+omit [CompleteSpace ℱ] in
+theorem finiteComplexGibbsFunctional_apply (K A : ℱ →L[ℂ] ℱ) (β : ℝ) :
+    finiteComplexGibbsFunctional K β A =
+      finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K) * A) *
+        (finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K)))⁻¹ := by
+  change (finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K)))⁻¹ *
+    finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K) * A) = _
+  exact mul_comm _ _
+
+/-- The Gibbs state really is the restriction of the ordinary complex Gibbs
+functional to a compatible self-adjoint Hamiltonian. -/
+theorem finiteComplexGibbsFunctional_eq_gibbs_expectation
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [FiniteDimensional ℂ H] [Nontrivial H] (K : Observable H) (β : ℝ) (A : H →L[ℂ] H) :
+    finiteComplexGibbsFunctional K.1 β A = (gibbsState K β).expectation A := by
+  rw [finiteComplexGibbsFunctional_apply, ← gibbsOp_eq_exp,
+    gibbsState_expectation_eq_trace_mul_inv]
+
+/-- For a holomorphic Hamiltonian family, normalized Gibbs expectation is
+holomorphic as a continuous linear functional wherever its partition trace
+is nonzero. No analyticity of eigenvectors or eigenvalues is needed. -/
+theorem analyticAt_finiteComplexGibbsFunctional
+    (K : ℂ → ℱ →L[ℂ] ℱ) (β : ℝ) (lam : ℂ) (hK : AnalyticAt ℂ K lam)
+    (hZ : finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K lam)) ≠ 0) :
+    AnalyticAt ℂ (fun w => finiteComplexGibbsFunctional (K w) β) lam := by
+  let Op := ℱ →L[ℂ] ℱ
+  let tr : Op →L[ℂ] ℂ := finiteDimensionalOperatorTrace
+  let F : Op →L[ℂ] Op →L[ℂ] ℂ :=
+    (ContinuousLinearMap.compL ℂ Op Op ℂ tr).comp (ContinuousLinearMap.mul ℂ Op)
+  have hW : AnalyticAt ℂ (fun w => NormedSpace.exp ((-β) • K w)) lam := by
+    have hc : AnalyticAt ℂ (fun _ : ℂ => ((-β : ℝ) : ℂ)) lam := analyticAt_const
+    have hA : AnalyticAt ℂ (fun w => ((-β : ℝ) : ℂ) • K w) lam := hc.fun_smul hK
+    simpa only [RCLike.real_smul_eq_coe_smul (K := ℂ), RCLike.ofReal_eq_complex_ofReal,
+      Function.comp_def] using (NormedSpace.exp_analytic _).comp hA
+  exact (((tr.analyticAt _).comp hW).inv hZ).fun_smul ((F.analyticAt _).comp hW)
+
+private def complexTimeOrbit (K A : ℱ →L[ℂ] ℱ) (z : ℂ) : ℱ →L[ℂ] ℱ :=
+  NormedSpace.exp (z • K) * A * NormedSpace.exp ((-z) • K)
+
+omit [CompleteSpace ℱ] [FiniteDimensional ℂ ℱ] in
+@[simp]
+private theorem complexTimeOrbit_zero (K A : ℱ →L[ℂ] ℱ) : complexTimeOrbit K A 0 = A := by
+  simp [complexTimeOrbit]
+
+/-- Ordered connected continuation, with independent complex times in
+inverse-energy units. The first argument remains on the left; the operation
+does not impose time ordering, insert a contact, or take a frequency limit. -/
+def finiteComplexTimeConnectedTrace (K A B : ℱ →L[ℂ] ℱ) (β : ℝ) (z w : ℂ) : ℂ :=
+  connectedCorrelation (finiteComplexGibbsFunctional K β)
+    (complexTimeOrbit K A z) (complexTimeOrbit K B w)
+
+/-- The ordered complex-time trace is entire in its first time, even when
+the second time is held at a nonreal value. -/
+theorem analyticAt_finiteComplexTimeConnectedTrace
+    (K A B : ℱ →L[ℂ] ℱ) (β : ℝ) (z w : ℂ) :
+    AnalyticAt ℂ (fun x => finiteComplexTimeConnectedTrace K A B β x w) z := by
+  let ω := finiteComplexGibbsFunctional K β
+  have hL : AnalyticAt ℂ (fun x : ℂ => NormedSpace.exp (x • K)) z :=
+    (NormedSpace.exp_analytic _).comp (analyticAt_id.smul analyticAt_const)
+  have hR : AnalyticAt ℂ (fun x : ℂ => NormedSpace.exp ((-x) • K)) z :=
+    (NormedSpace.exp_analytic _).comp (analyticAt_id.neg.smul analyticAt_const)
+  have hA : AnalyticAt ℂ (fun x => complexTimeOrbit K A x) z :=
+    (hL.mul analyticAt_const).mul hR
+  exact ((ω.analyticAt _).comp (hA.mul analyticAt_const)).sub
+    (((ω.analyticAt _).comp hA).mul analyticAt_const)
+
+end ComplexTime
+
+private theorem complexTimeOrbit_real_eq_heisenberg {H : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (system : BoundedFreeSystem H) (A : H →L[ℂ] H) (t : ℝ) :
+    complexTimeOrbit system.hamiltonian.1 A (Complex.I * (t : ℂ) / (system.hbar : ℂ)) =
+      heisenbergEvolution (freePropagatorGroup system) t A := by
+  have hep (s : ℝ) : NormedSpace.exp
+      ((-(Complex.I * (s : ℂ) / (system.hbar : ℂ))) • system.hamiltonian.1) =
+      freePropagator system s := by
+    have hcoef : -(Complex.I * (s : ℂ) / (system.hbar : ℂ)) =
+        (s : ℂ) * (-(Complex.I / (system.hbar : ℂ))) := by ring
+    rw [freePropagator_eq_exp, schrodingerGenerator, smul_smul, hcoef]
+  rw [complexTimeOrbit, heisenbergEvolution_freePropagatorGroup_apply, ← hep (-t), ← hep t]
+  simp only [Complex.ofReal_neg, mul_neg, neg_div, neg_neg]
+
+/-- At a physical real time, the difference of the two ordered connected traces
+is the finite retarded channel kernel after imposing causality. The two products
+of Gibbs means cancel; the explicit source-variation contact is separate. -/
+theorem retardedKernel_eq_finiteComplexTimeConnectedTrace_sub {H : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [FiniteDimensional ℂ H]
+    [Nontrivial H] (system : BoundedFreeSystem H) (channel : ResponseChannel H)
+    (β t : ℝ) (ht : 0 ≤ t) :
+    let z := Complex.I * (t : ℂ) / (system.hbar : ℂ)
+    channel.retardedKernel (freePropagatorGroup system) system.hbar
+      (gibbsState system.hamiltonian β).toNormalizedFunctional t 0 =
+      (Complex.I / (system.hbar : ℂ)) *
+        (finiteComplexTimeConnectedTrace system.hamiltonian.1 channel.measured channel.source β z 0 -
+          finiteComplexTimeConnectedTrace system.hamiltonian.1 channel.source channel.measured β 0 z) := by
+  dsimp only [ResponseChannel.retardedKernel]
+  rw [retardedSusceptibility_eq_commutatorSusceptibility_of_le _ _ _ _ _ ht]
+  simp only [commutatorSusceptibility, heisenbergEvolution_zero, finiteComplexTimeConnectedTrace,
+    complexTimeOrbit_zero, complexTimeOrbit_real_eq_heisenberg, connectedCorrelation,
+    finiteComplexGibbsFunctional_eq_gibbs_expectation, DensityOperator.toNormalizedFunctional_apply]
+  congr 1
+  change (gibbsState system.hamiltonian β).expectation (_ - _) = _
+  rw [map_sub]
+  ring
+
+/-- The same entire ordered branch restricts on the imaginary-time axis to
+the existing two-insertion Dyson trace with second insertion at zero.
+The nonnegative ordered interval used for its Dyson coefficients remains
+unmodified. -/
+theorem analyticConnectedTwoInsertionTrace_zero_eq_finiteComplexTimeConnectedTrace
+    [Nonempty Config] (energy : Config → ℝ)
+    (V A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (β τ : ℝ) (lam : ℂ)
+    (H : Observable (FiniteHilbertFock Config))
+    (hH : H.1 = finiteHilbertOperatorAlgEquiv
+      (Finsupp.diagonalOperator (fun c => (energy c : ℂ)) + lam • V)) :
+    analyticConnectedTwoInsertionTrace energy V
+      (finiteContinuousOperatorAlgEquiv A) (finiteContinuousOperatorAlgEquiv B) β τ 0 lam =
+      finiteComplexTimeConnectedTrace H.1
+        (finiteHilbertOperatorAlgEquiv A) (finiteHilbertOperatorAlgEquiv B) β (τ : ℂ) 0 := by
+  rw [analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation energy V A B β τ lam H hH]
+  have horbit : complexTimeOrbit H.1 (finiteHilbertOperatorAlgEquiv A) (τ : ℂ) =
+      imaginaryTimeEvolution H τ (finiteHilbertOperatorAlgEquiv A) := by
+    simp only [complexTimeOrbit, imaginaryTimeEvolution, gibbsOp_eq_exp, neg_neg,
+      RCLike.real_smul_eq_coe_smul (K := ℂ), RCLike.ofReal_eq_complex_ofReal, Complex.ofReal_neg]
+  simp only [finiteComplexTimeConnectedTrace, complexTimeOrbit_zero, connectedCorrelation,
+    finiteComplexGibbsFunctional_eq_gibbs_expectation, horbit]
 
 /-- On the entire integer Matsubara grid, the integrated connected trace
 plus the normalized contact is the channel's complex-energy response
