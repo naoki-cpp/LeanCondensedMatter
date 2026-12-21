@@ -73,6 +73,7 @@ private theorem collision_paths_iff {ι : Type*} [Fintype ι]
 
 -- In a diagonal output entry, only the two endpoint terms can survive the
 -- moment constraints. Their common zero-detuning resolvent cancels them.
+omit [Fintype Ω] in
 private theorem map_diagonal_of_coherence_eq_zero {R ι : Type*} [CommRing R] [Fintype ι]
     (L : (Ω → R) →ₗ[R] R) (v : Ω → ι → ι → R) (r a : ι → ι → R)
     (hr : ∀ i j, r i i = r j j) (ha : ∀ i, a i i = 0)
