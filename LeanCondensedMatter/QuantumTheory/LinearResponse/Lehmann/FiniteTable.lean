@@ -151,6 +151,18 @@ def FiniteLehmannTable.residueAt {ι : Type*} [Fintype ι]
   ∑ mn : ι × ι with ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z = 0,
     table.transitionNumerator mn.1 mn.2
 
+/-- The zero-gap Lehmann residue vanishes when the spectral weight is constant
+on each eigenspace. This does not determine a static contact term. -/
+theorem FiniteLehmannTable.residueAt_zero_of_equalEnergy
+    {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι)
+    (h : ∀ i j, table.energy i = table.energy j → table.probability i = table.probability j) :
+    table.residueAt 0 = 0 := by
+  unfold FiniteLehmannTable.residueAt
+  refine Finset.sum_eq_zero fun (i, j) hij => ?_
+  have he : table.energy i = table.energy j := by
+    simpa [sub_eq_zero] using (Finset.mem_filter.mp hij).2
+  simp [FiniteLehmannTable.transitionNumerator, h i j he]
+
 /-- Separate all fractions sharing a candidate pole. Totalized division is retained, so this
 identity includes evaluation at the pole, where the last fraction is zero. -/
 theorem finiteLehmannTableComplexEnergyResponse_decompose
