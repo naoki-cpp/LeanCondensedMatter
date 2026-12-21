@@ -35,6 +35,25 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 variable {ι : Type*}
 variable (system : BoundedFreeSystem H)
 
+/-- The Hamiltonian commutator multiplies each energy-basis matrix entry
+by the row energy minus the column energy, including repeated eigenvalues. -/
+theorem EnergyEigenbasisLehmannData.hamiltonianCommutator_matrixEntry
+    (data : EnergyEigenbasisLehmannData system ι) (X : H →L[ℂ] H) (n m : ι) :
+    inner ℂ (data.basis n)
+      ((system.hamiltonian.1 * X - X * system.hamiltonian.1) (data.basis m)) =
+      ((data.energy n - data.energy m : ℝ) : ℂ) *
+        inner ℂ (data.basis n) (X (data.basis m)) := by
+  have hK : ContinuousLinearMap.adjoint system.hamiltonian.1 = system.hamiltonian.1 := by
+    simpa only [ContinuousLinearMap.star_eq_adjoint] using system.hamiltonian.2.star_eq
+  have hleft : inner ℂ (data.basis n) ((system.hamiltonian.1 * X) (data.basis m)) =
+      (data.energy n : ℂ) * inner ℂ (data.basis n) (X (data.basis m)) := by
+    rw [mul_apply_eq_comp, ← ContinuousLinearMap.adjoint_inner_left, hK,
+      data.hamiltonian_apply_basis, inner_smul_left, Complex.conj_ofReal]
+  have hright : inner ℂ (data.basis n) ((X * system.hamiltonian.1) (data.basis m)) =
+      (data.energy m : ℂ) * inner ℂ (data.basis n) (X (data.basis m)) := by
+    rw [mul_apply_eq_comp, data.hamiltonian_apply_basis, map_smul, inner_smul_right]
+  rw [ContinuousLinearMap.sub_apply, inner_sub_right, hleft, hright, Complex.ofReal_sub, sub_mul]
+
 /-- The canonical density operator represented by the eigenbasis probabilities. -/
 noncomputable def eigenbasisDensityOperator
     (data : EnergyEigenbasisLehmannData system ι) : DensityOperator H :=
