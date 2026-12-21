@@ -230,7 +230,7 @@ theorem finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed
           rest B D + (∑ a, ∑ b, (variance : ℂ)^2 * W₂ B D a b b a) +
             (∑ a, ∑ b, (variance : ℂ)^2 * W₂ B D a a b b) := by
       have hii := diagonal_noncrossing_contractions C (variance : ℂ) hpair (W₂ B D)
-      rw [← add_assoc, ← hii]
+      rw [add_assoc, ← hii]
       simp only [rest, N, mul_sub, Finset.sum_sub_distrib, sub_add_cancel]
     change Q B D = _
     dsimp only [Q, all]
