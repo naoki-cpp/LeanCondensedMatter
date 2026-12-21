@@ -75,29 +75,22 @@ noncomputable def resummedLadderVertex
     (ladder : V →L[ℂ] V) (hinvertible : IsUnit (1 - ladder)) : V →L[ℂ] V :=
   ↑(hinvertible.unit⁻¹)
 
-/-- The conditional resummation satisfies the exact ladder fixed-point equation. -/
-theorem resummedLadderVertex_fixedPoint
-    (ladder : V →L[ℂ] V)
-    (hinvertible : IsUnit (1 - ladder))
-    (bareVertex : V) :
-    resummedLadderVertex ladder hinvertible bareVertex =
-      bareVertex + ladder (resummedLadderVertex ladder hinvertible bareVertex) := by
-  apply (sub_eq_iff_eq_add).mp
-  change ((1 - ladder) * (↑(hinvertible.unit⁻¹) : V →L[ℂ] V)) bareVertex = bareVertex
-  simpa using
-    congrArg (fun T : V →L[ℂ] V => T bareVertex) hinvertible.mul_val_inv
-
-/-- When `I - L` is a unit, the ladder fixed point is unique. -/
-theorem eq_resummedLadderVertex_of_fixedPoint
-    (ladder : V →L[ℂ] V)
-    (hinvertible : IsUnit (1 - ladder))
-    (bareVertex dressedVertex : V)
-    (hfixed : dressedVertex = bareVertex + ladder dressedVertex) :
-    dressedVertex = resummedLadderVertex ladder hinvertible bareVertex := by
-  have hshifted : (1 - ladder) dressedVertex = bareVertex :=
-    (sub_eq_iff_eq_add).2 hfixed
-  unfold resummedLadderVertex
-  rw [← hshifted, ← mul_apply_eq_comp, hinvertible.val_inv_mul, one_apply_eq_self]
+/-- Invertibility of `I - L` identifies the resummed ladder vertex with the
+unique solution of the fixed-point equation. -/
+theorem eq_resummedLadderVertex_iff
+    (ladder : V →L[ℂ] V) (hinvertible : IsUnit (1 - ladder))
+    (bareVertex dressedVertex : V) :
+    dressedVertex = resummedLadderVertex ladder hinvertible bareVertex ↔
+      dressedVertex = bareVertex + ladder dressedVertex := by
+  constructor
+  · rintro rfl
+    apply (sub_eq_iff_eq_add).mp
+    change ((1 - ladder) * (↑(hinvertible.unit⁻¹) : V →L[ℂ] V)) bareVertex = bareVertex
+    simpa using congrArg (fun T : V →L[ℂ] V => T bareVertex) hinvertible.mul_val_inv
+  · intro hfixed
+    have hshifted : (1 - ladder) dressedVertex = bareVertex := (sub_eq_iff_eq_add).2 hfixed
+    unfold resummedLadderVertex
+    rw [← hshifted, ← mul_apply_eq_comp, hinvertible.val_inv_mul, one_apply_eq_self]
 
 end
 end Transport

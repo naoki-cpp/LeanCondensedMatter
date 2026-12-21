@@ -3,7 +3,6 @@ import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
-import LeanCondensedMatter.Transport.Disorder.PauliRung
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false

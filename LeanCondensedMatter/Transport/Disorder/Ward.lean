@@ -113,7 +113,7 @@ theorem resummedLadderVertex_charge_ward_consistency
     simp only [dressed, scbaShift, selfEnergy, mul_sub, sub_mul, symmetry.baseHamiltonian_commute.eq,
       Algebra.algebraMap_eq_smul_one, mul_smul_comm, smul_mul_assoc, one_mul, mul_one, sub_smul]
     abel
-  rw [eq_resummedLadderVertex_of_fixedPoint ladder hinvertible _ _ hfixed,
+  rw [(eq_resummedLadderVertex_iff ladder hinvertible _ _).mpr hfixed,
     map_smul] at hinsertion
   simpa only [mul_smul_comm, smul_mul_assoc] using hinsertion
 
