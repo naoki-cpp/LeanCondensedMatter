@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Transport.Disorder.Ladder
@@ -57,53 +58,16 @@ theorem average_fourth_impurityTraceWord_eq_noncrossing_add_crossed
 
 variable {H S : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [FiniteDimensional ℂ H]
 
-/-- Four local impurity insertions separated by independent ordered propagator/current blocks. -/
-def fourSiteTrace (P : S → H →L[ℂ] H) (B C D E : H →L[ℂ] H) (a b c d : S) : ℂ :=
-  finiteDimensionalOperatorTrace (P a * B * P b * C * P c * D * P d * E)
-
-/-- Matrix of the block from site `j` to site `i` in the supplied internal coordinates. -/
-def siteMatrixBlock {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (embed : S → EuclideanSpace ℂ ι →L[ℂ] H) (proj : S → H →L[ℂ] EuclideanSpace ℂ ι)
-    (M : H →L[ℂ] H) (i j : S) : Matrix ι ι ℂ :=
-  (Matrix.toEuclideanCLM (n := ι) (𝕜 := ℂ)).symm ((proj i).comp (M.comp (embed j)))
-
-/-- Resolving a local insertion through its full internal fiber gives a trace of four
-internal matrix blocks. No rank-one replacement, translation symmetry, or inversion law
-for the blocks is required. -/
-theorem fourSiteTrace_eq_matrix_trace {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (embed : S → EuclideanSpace ℂ ι →L[ℂ] H) (proj : S → H →L[ℂ] EuclideanSpace ℂ ι)
-    (B C D E : H →L[ℂ] H) (a b c d : S) :
-    let block := siteMatrixBlock embed proj
-    fourSiteTrace (fun i => (embed i).comp (proj i)) B C D E a b c d =
-      Matrix.trace (block B a b * block C b c * block D c d * block E d a) := by
-  dsimp only
-  rw [← finiteDimensionalOperatorTrace_toEuclideanCLM]
-  simp only [siteMatrixBlock, map_mul, StarAlgEquiv.apply_symm_apply]
-  let P := fun i => (embed i).comp (proj i)
-  let T := B * P b * C * P c * D * P d * E
-  exact LinearMap.trace_comp_comm' (R := ℂ) ((proj a).comp T).toLinearMap (embed a).toLinearMap
-
 /-- All five placements of four impurities in the ordered `Tr(X R Y A)` expansion,
 with the last insertion followed cyclically by the measured current. The first and last
 terms have no insertion on the retarded or advanced branch, respectively. -/
 def quarticTwoGreenSiteWord (P : S → H →L[ℂ] H) (X R Y A : H →L[ℂ] H)
     (a b c d : S) : ℂ :=
-  let F := fun B C D E => fourSiteTrace P B C D E a b c d
+  let F := fun B C D E => fourBlockTrace P B C D E a b c d
   let Jx := A * X * R
   let Jy := R * Y * A
   F (Jx * Y * A) A A A + F Jx Jy A A + F Jx R Jy A + F Jx R R Jy +
     F (Jy * X * R) R R R
-
-private theorem expandFourSiteTrace [Fintype S] (u : S → ℂ) (P : S → H →L[ℂ] H)
-    (B C D E : H →L[ℂ] H) :
-    let V := ∑ a, u a • P a
-    finiteDimensionalOperatorTrace (V * B * V * C * V * D * V * E) =
-      ∑ a, ∑ b, ∑ c, ∑ d, (u a * u b * u c * u d) * fourSiteTrace P B C D E a b c d := by
-  dsimp only
-  -- Expand the right-associated word from its first insertion, without permuting sites.
-  simp only [fourSiteTrace, mul_assoc]
-  simp only [↓Finset.sum_mul, ↓Finset.mul_sum, smul_mul_assoc, mul_smul_comm,
-    map_sum, map_smul, smul_eq_mul]
 
 /-- The crossing contraction of the five-word coefficient has two endpoint words plus X
 and Ψ when each actual matrix block is represented by its site separation. The mirror
@@ -118,33 +82,33 @@ theorem quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
     (hA : star R = A)
     (sep : S → S → T) (hsep : ∀ a b, sep b a = -sep a b)
     (gR gA : T → Matrix ι ι ℂ) (J : Fin 2 → T → Matrix ι ι ℂ)
-    (hr : ∀ a b, siteMatrixBlock embed proj R a b = gR (sep a b))
-    (ha : ∀ a b, siteMatrixBlock embed proj A a b = gA (sep a b))
-    (hx : ∀ a b, siteMatrixBlock embed proj (A * X * R) a b = J 0 (sep a b))
-    (hy : ∀ a b, siteMatrixBlock embed proj (R * Y * A) a b = J 1 (sep a b)) :
+    (hr : ∀ a b, matrixBlock embed proj R a b = gR (sep a b))
+    (ha : ∀ a b, matrixBlock embed proj A a b = gA (sep a b))
+    (hx : ∀ a b, matrixBlock embed proj (A * X * R) a b = J 0 (sep a b))
+    (hy : ∀ a b, matrixBlock embed proj (R * Y * A) a b = J 1 (sep a b)) :
     let P := fun i => (embed i).comp (proj i)
     (∑ a, ∑ b, quarticTwoGreenSiteWord P X R Y A a b a b) =
-      (∑ a, ∑ b, (fourSiteTrace P (A * X * R * Y * A) A A A a b a b +
-        fourSiteTrace P (R * Y * A * X * R) R R R a b a b)) +
+      (∑ a, ∑ b, (fourBlockTrace P (A * X * R * Y * A) A A A a b a b +
+        fourBlockTrace P (R * Y * A * X * R) R R R a b a b)) +
       ∑ a, ∑ b, (gaussianCrossedTraceKernel .x gR gA J (sep a b) +
         gaussianCrossedTraceKernel .psi gR gA J (sep a b)) := by
   let P := fun i => (embed i).comp (proj i)
-  let F := fun B C D E (a b : S) => fourSiteTrace P B C D E a b a b
+  let F := fun B C D E (a b : S) => fourBlockTrace P B C D E a b a b
   let Jx := A * X * R
   let Jy := R * Y * A
   let amp := fun a b => Matrix.trace (J 0 (sep a b) * gR (-sep a b) * gR (sep a b) * J 1 (-sep a b))
   have h₂ (a b : S) : F Jx R Jy A a b = gaussianCrossedTraceKernel .x gR gA J (sep a b) := by
-    rw [show F Jx R Jy A a b = _ from fourSiteTrace_eq_matrix_trace embed proj Jx R Jy A a b a b]
+    rw [show F Jx R Jy A a b = _ from fourBlockTrace_eq_matrix_trace embed proj Jx R Jy A a b a b]
     simp only [Jx, Jy, hx, hy, hr, ha, hsep a b, gaussianCrossedTraceKernel]
   have h₃ (a b : S) : F Jx R R Jy a b = amp a b := by
-    rw [show F Jx R R Jy a b = _ from fourSiteTrace_eq_matrix_trace embed proj Jx R R Jy a b a b]
+    rw [show F Jx R R Jy a b = _ from fourBlockTrace_eq_matrix_trace embed proj Jx R R Jy a b a b]
     simp only [Jx, Jy, hx, hy, hr, hsep a b, amp]
   have ha' : star A = R := by rw [← hA, star_star]
   have hjx : star Jx = Jx := by simp only [Jx, star_mul, hA, ha', hX.star_eq, mul_assoc]
   have hjy : star Jy = Jy := by simp only [Jy, star_mul, hA, ha', hY.star_eq, mul_assoc]
   have h₁ (a b : S) : F Jx Jy A A b a = star (amp a b) := by
     rw [← h₃]
-    dsimp only [F, fourSiteTrace]
+    dsimp only [F, fourBlockTrace]
     rw [← finiteDimensionalOperatorTrace_star]
     simp only [star_mul, hjx, hjy, hA, P, (hP _).star_eq]
     simpa only [mul_assoc, P] using finiteDimensionalOperatorTrace_mul_comm
@@ -166,7 +130,7 @@ namespace FiniteDisorderEnsemble
 variable {Ω : Type*} [CompleteSpace H] [Fintype Ω] [Fintype S] [DecidableEq S]
 
 /-- The two noncrossing contractions with two local impurities on each branch,
-in the cyclic site convention of `fourSiteTrace`. Pairing `(bc)(da)` gives one
+in the cyclic site convention of `fourBlockTrace`. Pairing `(bc)(da)` gives one
 second-moment Born insertion on each branch; pairing `(ab)(cd)` gives exactly
 two applications of the retarded–advanced ladder map. These are individual
 fixed-order identities, not a replacement of the full response by a resummation. -/
@@ -176,21 +140,21 @@ theorem two_two_noncrossing_site_pairings_eq_born_and_ladder
     (hV : ∀ ω, (ens.impurityPotential ω).1 = ∑ a, (u ω a : ℂ) • P a)
     (hpair : ∀ a b, ens.scalarPairMoment u a b = if b = a then (variance : ℂ) else 0)
     (X R Y A : H →L[ℂ] H) :
-    let W := fourSiteTrace P (A * X * R) R (R * Y * A) A
+    let W := fourBlockTrace P (A * X * R) R (R * Y * A) A
     let L := ens.retardedAdvancedLadderCLM R A
     ((∑ a, ∑ b, (variance : ℂ)^2 * W a b b a), (∑ a, ∑ b, (variance : ℂ)^2 * W a a b b)) =
       (twoGreenVertexTraceKernel X (R * ens.secondMoment R * R) Y (A * ens.secondMoment A * A),
         twoGreenVertexTraceKernel X R (L (L Y)) A) := by
   let Jx := A * X * R
   let Jy := R * Y * A
-  let W := fourSiteTrace P Jx R Jy A
+  let W := fourBlockTrace P Jx R Jy A
   have hb (a b) : W a b b a = finiteDimensionalOperatorTrace
       (X * (R * (P b * R * P b) * R) * Y * (A * (P a * A * P a) * A)) := by
-    simpa only [W, fourSiteTrace, Jx, Jy, mul_assoc] using finiteDimensionalOperatorTrace_mul_comm
+    simpa only [W, fourBlockTrace, Jx, Jy, mul_assoc] using finiteDimensionalOperatorTrace_mul_comm
       (P a * A) (X * R * P b * R * P b * R * Y * A * P a * A)
   have hl (a b) : W a a b b = finiteDimensionalOperatorTrace
       (X * R * (P a * (R * (P b * (R * Y * A) * P b) * A) * P a) * A) := by
-    simpa only [W, fourSiteTrace, Jx, Jy, mul_assoc] using finiteDimensionalOperatorTrace_mul_comm
+    simpa only [W, fourBlockTrace, Jx, Jy, mul_assoc] using finiteDimensionalOperatorTrace_mul_comm
       (P a * A) (X * R * P a * R * P b * R * Y * A * P b * A)
   change ((∑ a, ∑ b, (variance : ℂ)^2 * W a b b a), (∑ a, ∑ b, (variance : ℂ)^2 * W a a b b)) = _
   simp only [hb, hl, retardedAdvancedLadderCLM_apply,
@@ -247,9 +211,9 @@ theorem averagedTwoGreenTrace_fourthOrder_of_site_wick
       let v := fun a => (u ω a : ℂ)
       let F := fun B C D E => finiteDimensionalOperatorTrace (V * B * V * C * V * D * V * E)
       have hex (B C D E : H →L[ℂ] H) : F B C D E =
-          ∑ a, ∑ b, ∑ c, ∑ d, (v a * v b * v c * v d) * fourSiteTrace P B C D E a b c d := by
+          ∑ a, ∑ b, ∑ c, ∑ d, (v a * v b * v c * v d) * fourBlockTrace P B C D E a b c d := by
         have hv : V = ∑ a, v a • P a := hV ω
-        simpa only [F, hv] using expandFourSiteTrace v P B C D E
+        simpa only [F, hv] using trace_four_weighted_insertions v P B C D E
       change (∑ p ∈ Finset.range 5, twoGreenVertexTraceKernel X ((R * V) ^ p * R)
           Y ((A * V) ^ (4 - p) * A)) = ∑ a, ∑ b, ∑ c, ∑ d, (v a * v b * v c * v d) * W a b c d
       let Jx := A * X * R

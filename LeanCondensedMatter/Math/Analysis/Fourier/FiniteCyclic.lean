@@ -1,3 +1,5 @@
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Normed.Algebra.Spectrum
 import Mathlib.Analysis.Fourier.FiniteAbelian.Orthogonality
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
@@ -174,3 +176,125 @@ theorem cyclicLaplacianEigenvalue_pos (w : ℝ) (hw : 0 < w) (q : ZMod N) (hq : 
 
 end
 end ZMod
+
+/-! ## Matrix-valued Fourier multipliers on finite abelian groups
+
+The Hilbert-space basis is orthonormal for counting measure. The inverse
+Fourier coefficient therefore uses `1 / |K|` and the positive character,
+while the fiber inclusion in momentum coordinates uses the negative character.
+-/
+
+namespace FiniteFourier
+
+open ContinuousLinearMap
+open scoped BigOperators ComplexConjugate
+
+noncomputable section
+
+variable {K ι : Type*} [Fintype K] [DecidableEq K]
+  [Fintype ι] [DecidableEq ι]
+
+/-- A momentum-diagonal matrix symbol acting on the internal-space × momentum
+Hilbert space. Composition preserves the order of factors at each momentum. -/
+def matrixMultiplier : (K → Matrix ι ι ℂ) →ₐ[ℂ]
+    (EuclideanSpace ℂ (ι × K) →L[ℂ] EuclideanSpace ℂ (ι × K)) :=
+  Matrix.toEuclideanCLM.toAlgEquiv.toAlgHom.comp
+    { Matrix.blockDiagonalRingHom ι K ℂ with
+      commutes' := fun z => by simp [Algebra.algebraMap_eq_smul_one] }
+
+/-- Taking the adjoint of a finite Fourier multiplier takes each symbol to its pointwise adjoint. -/
+theorem star_matrixMultiplier (B : K → Matrix ι ι ℂ) :
+    star (matrixMultiplier B) = matrixMultiplier (fun k => (B k).conjTranspose) := by
+  change star (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι × K) (Matrix.blockDiagonal B)) =
+    Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι × K) _
+  rw [← map_star]
+  exact congrArg (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι × K))
+    (Matrix.blockDiagonal_conjTranspose B)
+
+/-- Resolvent of the full translation-invariant Hamiltonian at a common regular
+spectral parameter. A singular block cannot be substituted into this identity. -/
+theorem resolvent_matrixMultiplier (H : K → Matrix ι ι ℂ) (z : ℂ)
+    (hz : ∀ k, z ∈ resolventSet ℂ (H k)) :
+    resolvent (matrixMultiplier H) z = matrixMultiplier (fun k => resolvent (H k) z) := by
+  let D := algebraMap ℂ (K → Matrix ι ι ℂ) z - H
+  have hD : IsUnit D := Pi.isUnit_iff.mpr hz
+  have he (k : K) := hD.map_ringInverse (Pi.evalRingHom (fun _ : K => Matrix ι ι ℂ) k)
+  have hG : (Ring.inverse D) = fun k => resolvent (H k) z := funext he
+  rw [← hG, hD.map_ringInverse matrixMultiplier]
+  simp only [D, map_sub, AlgHom.commutes, resolvent]
+
+variable [AddCommGroup K]
+
+/-- The normalized inverse Fourier coefficient of a module-valued symbol,
+with the positive character convention. -/
+def inverseFourierCoeff {V : Type*} [AddCommMonoid V] [Module ℂ V]
+    (B : K → V) (s : AddChar K ℂ) : V :=
+  (Fintype.card K : ℂ)⁻¹ • ∑ k, s k • B k
+
+private def siteColumn (s : AddChar K ℂ) : Matrix (ι × K) ι ℂ :=
+  fun p j => if p.1 = j then (Real.sqrt (Fintype.card K) : ℂ)⁻¹ * s (-p.2) else 0
+
+/-- Embedding an entire internal fiber at a site, expressed in momentum coordinates. -/
+def characterFiberEmbedding (s : AddChar K ℂ) :
+    EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ (ι × K) :=
+  (Matrix.toEuclideanLin (siteColumn s)).toContinuousLinearMap
+
+private theorem entry_product (B : K → Matrix ι ι ℂ) (a b : AddChar K ℂ) :
+    (siteColumn a).conjTranspose * (Matrix.blockDiagonal B * siteColumn b) =
+      inverseFourierCoeff B (a - b) := by
+  classical
+  have hsq : (Real.sqrt (Fintype.card K) : ℂ)⁻¹ *
+      (Real.sqrt (Fintype.card K) : ℂ)⁻¹ = (Fintype.card K : ℂ)⁻¹ := by
+    rw [← pow_two, inv_pow, ← Complex.ofReal_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
+    rfl
+  ext i j
+  suffices h : (∑ k, (Real.sqrt (Fintype.card K) : ℂ)⁻¹ * a k *
+      (B k i j * ((Real.sqrt (Fintype.card K) : ℂ)⁻¹ * conj (b k)))) =
+      ∑ k, (Fintype.card K : ℂ)⁻¹ * (a k * conj (b k) * B k i j) by
+    simpa [siteColumn, Matrix.mul_apply, Matrix.blockDiagonal_apply, Fintype.sum_prod_type,
+    Matrix.conjTranspose_apply, inverseFourierCoeff, apply_ite, Matrix.sum_apply, Matrix.smul_apply,
+    AddChar.sub_apply, AddChar.map_neg_eq_conj, ite_mul, Finset.mul_sum] using h
+  apply Finset.sum_congr rfl
+  intro k _
+  linear_combination (a k * (B k i j) * conj (b k)) * hsq
+
+/-- The four block formulas used by the crossed trace follow from one Fourier identity:
+the entry is a function of the site separation, not the two individual sites. -/
+theorem matrixBlock_matrixMultiplier (B : K → Matrix ι ι ℂ) (a b : AddChar K ℂ) :
+    (Matrix.toEuclideanCLM (n := ι) (𝕜 := ℂ)).symm
+        ((characterFiberEmbedding a).adjoint.comp ((matrixMultiplier B).comp (characterFiberEmbedding b))) =
+      inverseFourierCoeff B (a - b) := by
+  rw [← entry_product]
+  apply (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι)).symm_apply_eq.mpr
+  apply ContinuousLinearMap.coe_injective
+  change (Matrix.toEuclideanLin (siteColumn a)).toContinuousLinearMap.adjoint.toLinearMap.comp
+      ((Matrix.toEuclideanLin (Matrix.blockDiagonal B)).comp (Matrix.toEuclideanLin (siteColumn b))) = _
+  rw [← LinearMap.adjoint_toContinuousLinearMap, ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
+  change _ = Matrix.toLpLin 2 2 _
+  simp only [Matrix.toLpLin_mul_same, LinearMap.coe_toContinuousLinearMap]
+
+omit [DecidableEq K] in
+/-- Fourier coefficients of the identity give orthogonal, isometric site fibers. -/
+theorem adjoint_characterFiberEmbedding_comp_characterFiberEmbedding (a b : AddChar K ℂ) :
+    (characterFiberEmbedding (ι := ι) a).adjoint.comp (characterFiberEmbedding b) =
+      if a = b then 1 else 0 := by
+  classical
+  have h := matrixBlock_matrixMultiplier (fun _ : K => (1 : Matrix ι ι ℂ)) a b
+  have h1 : matrixMultiplier (fun _ : K => (1 : Matrix ι ι ℂ)) = 1 := map_one matrixMultiplier
+  have hsum : inverseFourierCoeff (fun _ : K => (1 : Matrix ι ι ℂ)) (a - b) =
+      if a = b then 1 else 0 := by
+    rw [inverseFourierCoeff, ← Finset.sum_smul, AddChar.sum_eq_ite]
+    split_ifs with h₁ h₂ h₂
+    · simp [smul_smul, Fintype.card_ne_zero]
+    · exact (h₂ (sub_eq_zero.mp h₁)).elim
+    · exact (h₁ (sub_eq_zero.mpr h₂)).elim
+    · simp
+  rw [hsum, h1] at h
+  have h' := (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ι)).symm_apply_eq.mp h
+  have idb : (1 : EuclideanSpace ℂ (ι × K) →L[ℂ] EuclideanSpace ℂ (ι × K)).comp
+      (characterFiberEmbedding (ι := ι) b) = characterFiberEmbedding b := rfl
+  rw [idb] at h'
+  by_cases hab : a = b <;> simpa [hab] using h'
+
+end
+end FiniteFourier

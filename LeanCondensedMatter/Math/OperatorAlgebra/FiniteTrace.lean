@@ -107,6 +107,49 @@ theorem finiteDimensionalOperatorTrace_toEuclideanCLM
     Matrix.toEuclideanLin_eq_toLin_orthonormal]
   exact Matrix.trace_toLin_eq M (EuclideanSpace.basisFun ι ℂ).toBasis
 
+section Blocks
+
+variable {S : Type*}
+
+/-- Ordinary trace of an alternating cycle through four supplied insertions and intervening operators. -/
+def fourBlockTrace (P : S → H →L[ℂ] H) (B C D E : H →L[ℂ] H) (a b c d : S) : ℂ :=
+  finiteDimensionalOperatorTrace (P a * B * P b * C * P c * D * P d * E)
+
+/-- Matrix of a compressed operator between two supplied fibers. -/
+def matrixBlock {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (embed : S → EuclideanSpace ℂ ι →L[ℂ] H) (proj : S → H →L[ℂ] EuclideanSpace ℂ ι)
+    (M : H →L[ℂ] H) (i j : S) : Matrix ι ι ℂ :=
+  (Matrix.toEuclideanCLM (n := ι) (𝕜 := ℂ)).symm ((proj i).comp (M.comp (embed j)))
+
+/-- Resolving each insertion as an embedding followed by its projection gives the ordinary
+trace of four matrix blocks in the same cyclic order. The maps need not be orthogonal. -/
+theorem fourBlockTrace_eq_matrix_trace {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (embed : S → EuclideanSpace ℂ ι →L[ℂ] H) (proj : S → H →L[ℂ] EuclideanSpace ℂ ι)
+    (B C D E : H →L[ℂ] H) (a b c d : S) :
+    let block := matrixBlock embed proj
+    fourBlockTrace (fun i => (embed i).comp (proj i)) B C D E a b c d =
+      Matrix.trace (block B a b * block C b c * block D c d * block E d a) := by
+  dsimp only
+  rw [← finiteDimensionalOperatorTrace_toEuclideanCLM]
+  simp only [matrixBlock, map_mul, StarAlgEquiv.apply_symm_apply]
+  let P := fun i => (embed i).comp (proj i)
+  let T := B * P b * C * P c * D * P d * E
+  exact LinearMap.trace_comp_comm' (R := ℂ) ((proj a).comp T).toLinearMap (embed a).toLinearMap
+
+/-- Expand a common weighted insertion at all four positions of an ordered trace. -/
+theorem trace_four_weighted_insertions [Fintype S] (u : S → ℂ) (P : S → H →L[ℂ] H)
+    (B C D E : H →L[ℂ] H) :
+    let V := ∑ a, u a • P a
+    finiteDimensionalOperatorTrace (V * B * V * C * V * D * V * E) =
+      ∑ a, ∑ b, ∑ c, ∑ d, (u a * u b * u c * u d) * fourBlockTrace P B C D E a b c d := by
+  dsimp only
+  -- Expand the right-associated word from its first insertion, without permuting the indices.
+  simp only [fourBlockTrace, mul_assoc]
+  simp only [↓Finset.sum_mul, ↓Finset.mul_sum, smul_mul_assoc, mul_smul_comm,
+    map_sum, map_smul, smul_eq_mul]
+
+end Blocks
+
 /-- Cyclicity of the bundled ordinary trace for two bounded endomorphisms. -/
 theorem finiteDimensionalOperatorTrace_mul_comm
     (left right : H →L[ℂ] H) :

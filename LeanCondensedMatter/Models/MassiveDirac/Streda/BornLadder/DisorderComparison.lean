@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace
 
@@ -28,7 +29,7 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
+open QuantumTheory.Transport ContinuousLinearMap
 
 variable {Ω : Type*} [Fintype Ω]
 variable (ensemble : FiniteDisorderEnsemble (H := DiracHilbert) (Ω := Ω))
@@ -209,7 +210,7 @@ theorem two_two_site_pairings_eq_bornDyson_terms_with_residuals
     let A := g .advanced
     let X := currentOperator measured e v
     let Y := currentOperator source e v
-    let W := fourSiteTrace P (A * X * R) R (R * Y * A) A
+    let W := fourBlockTrace P (A * X * R) R (R * Y * A) A
     let L := ensemble.retardedAdvancedLadderCLM R A
     let r := finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax
     let K := inPlaneLadderCLM r

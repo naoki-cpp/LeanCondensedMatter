@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace
 import LeanCondensedMatter.Transport.Streda.TraceRepresentation
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.BlockDefect
@@ -89,9 +90,9 @@ def finiteSiteOrderedRAFourthTopology
   let L := ens.retardedAdvancedLadderCLM R A
   let rest := ∑ a, ∑ b, ∑ c, ∑ d, (C a b * C c d + C a d * C b c) *
     (quarticTwoGreenSiteWord P B R D A a b c d -
-      fourSiteTrace P (A * B * R) R (R * D * A) A a b c d)
-  let ends := ∑ a, ∑ b, (fourSiteTrace P (A * B * R * D * A) A A A a b a b +
-    fourSiteTrace P (R * D * A * B * R) R R R a b a b)
+      fourBlockTrace P (A * B * R) R (R * D * A) A a b c d)
+  let ends := ∑ a, ∑ b, (fourBlockTrace P (A * B * R * D * A) A A A a b a b +
+    fourBlockTrace P (R * D * A * B * R) R R R a b a b)
   twoGreenVertexTraceKernel B (R * ens.secondMoment R * R) D (A * ens.secondMoment A * A) +
     twoGreenVertexTraceKernel B R (L (L D)) A + rest + (variance : ℂ)^2 * (ends + cross)
 
@@ -192,12 +193,12 @@ theorem finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed
     (X Y : H →L[ℂ] H) (hX : IsSelfAdjoint X) (hY : IsSelfAdjoint Y)
     (sep : S → S → D) (hsep : ∀ a b, sep b a = -sep a b)
     (gR gA : D → Matrix (Fin 2) (Fin 2) ℂ) (J : Bool → Fin 2 → D → Matrix (Fin 2) (Fin 2) ℂ)
-    (hr : ∀ a b, siteMatrixBlock embed proj (ens.freeGreenOfRegulator μ η) a b = gR (sep a b))
-    (ha : ∀ a b, siteMatrixBlock embed proj (ens.freeGreenOfRegulator μ (-η)) a b = gA (sep a b))
-    (hm : ∀ (s : Bool) a b, siteMatrixBlock embed proj
+    (hr : ∀ a b, matrixBlock embed proj (ens.freeGreenOfRegulator μ η) a b = gR (sep a b))
+    (ha : ∀ a b, matrixBlock embed proj (ens.freeGreenOfRegulator μ (-η)) a b = gA (sep a b))
+    (hm : ∀ (s : Bool) a b, matrixBlock embed proj
       (ens.freeGreenOfRegulator μ (-η) * (if s then Y else X) * ens.freeGreenOfRegulator μ η)
       a b = J s 0 (sep a b))
-    (hs : ∀ (s : Bool) a b, siteMatrixBlock embed proj
+    (hs : ∀ (s : Bool) a b, matrixBlock embed proj
       (ens.freeGreenOfRegulator μ η * (if s then X else Y) * ens.freeGreenOfRegulator μ (-η))
       a b = J s 1 (sep a b)) :
     let P := fun a => (embed a).comp (proj a)
@@ -215,10 +216,10 @@ theorem finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed
   let N := fun a b c d => C a b * C c d + C a d * C b c
   let L := ens.retardedAdvancedLadderCLM R A
   let W := fun B D => quarticTwoGreenSiteWord P B R D A
-  let W₂ := fun B D => fourSiteTrace P (A * B * R) R (R * D * A) A
+  let W₂ := fun B D => fourBlockTrace P (A * B * R) R (R * D * A) A
   let rest := fun B D => ∑ a, ∑ b, ∑ c, ∑ d, N a b c d * (W B D a b c d - W₂ B D a b c d)
-  let ends := fun B D => ∑ a, ∑ b, (fourSiteTrace P (A * B * R * D * A) A A A a b a b +
-    fourSiteTrace P (R * D * A * B * R) R R R a b a b)
+  let ends := fun B D => ∑ a, ∑ b, (fourBlockTrace P (A * B * R * D * A) A A A a b a b +
+    fourBlockTrace P (R * D * A * B * R) R R R a b a b)
   have hWick :=
     finiteSiteBastinHall_fourthOrder_of_site_wick ens P u variance hV hpair hfour μ η lo hi hη hμ X Y
   unfold HasFiniteSiteBastinHallRAFourthCoefficient at hWick ⊢
@@ -276,15 +277,15 @@ theorem finiteSiteCrossing_eq_endpoints_add_massiveDiracCrossed
     (sep : S → S → (Fin 2 → ℝ)) (hsep : ∀ a b, sep b a = -sep a b)
     (gR gA : (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ)
     (J : Fin 2 → (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ)
-    (hr : ∀ a b, siteMatrixBlock embed proj R a b = gR (sep a b))
-    (ha : ∀ a b, siteMatrixBlock embed proj A a b = gA (sep a b))
-    (hx : ∀ a b, siteMatrixBlock embed proj (A * X * R) a b = J 0 (sep a b))
-    (hy : ∀ a b, siteMatrixBlock embed proj (R * Y * A) a b = J 1 (sep a b))
+    (hr : ∀ a b, matrixBlock embed proj R a b = gR (sep a b))
+    (ha : ∀ a b, matrixBlock embed proj A a b = gA (sep a b))
+    (hx : ∀ a b, matrixBlock embed proj (A * X * R) a b = J 0 (sep a b))
+    (hy : ∀ a b, matrixBlock embed proj (R * Y * A) a b = J 1 (sep a b))
     (v m μ η g hbar pMax : ℝ) :
     let P := fun i => (embed i).comp (proj i)
     (∑ a, ∑ b, quarticTwoGreenSiteWord P X R Y A a b a b) =
-      (∑ a, ∑ b, (fourSiteTrace P (A * X * R * Y * A) A A A a b a b +
-        fourSiteTrace P (R * Y * A * X * R) R R R a b a b)) +
+      (∑ a, ∑ b, (fourBlockTrace P (A * X * R * Y * A) A A A a b a b +
+        fourBlockTrace P (R * Y * A * X * R) R R R a b a b)) +
       ∑ a, ∑ b, ∑ d : GaussianCrossedDiagram,
         (finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel d v m μ η g hbar pMax (sep a b) +
           finiteSiteGaussianCrossedBlockDefect d v m μ η g hbar pMax gR gA J (sep a b)) := by
@@ -318,12 +319,12 @@ theorem finiteSiteBastinHall_fourthOrder_eq_massiveDirac_add_blockDefects
     (sep : S → S → (Fin 2 → ℝ)) (hsep : ∀ a b, sep b a = -sep a b)
     (gR gA : (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ)
     (J : Bool → Fin 2 → (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ)
-    (hr : ∀ a b, siteMatrixBlock embed proj (ens.freeGreenOfRegulator μ η) a b = gR (sep a b))
-    (ha : ∀ a b, siteMatrixBlock embed proj (ens.freeGreenOfRegulator μ (-η)) a b = gA (sep a b))
-    (hm : ∀ (s : Bool) a b, siteMatrixBlock embed proj
+    (hr : ∀ a b, matrixBlock embed proj (ens.freeGreenOfRegulator μ η) a b = gR (sep a b))
+    (ha : ∀ a b, matrixBlock embed proj (ens.freeGreenOfRegulator μ (-η)) a b = gA (sep a b))
+    (hm : ∀ (s : Bool) a b, matrixBlock embed proj
       (ens.freeGreenOfRegulator μ (-η) * (if s then Y else X) * ens.freeGreenOfRegulator μ η)
       a b = J s 0 (sep a b))
-    (hs : ∀ (s : Bool) a b, siteMatrixBlock embed proj
+    (hs : ∀ (s : Bool) a b, matrixBlock embed proj
       (ens.freeGreenOfRegulator μ η * (if s then X else Y) * ens.freeGreenOfRegulator μ (-η))
       a b = J s 1 (sep a b))
     (v m g hbar pMax : ℝ) :
