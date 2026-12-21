@@ -186,6 +186,12 @@
       "externalImportCount": 3
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/ExponentialIntegral.lean",
+      "imports": [],
+      "externalImportCount": 1
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.IntervalConcentration",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/IntervalConcentration.lean",
       "imports": [],
@@ -306,8 +312,10 @@
     {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.OscillatoryIntegral",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/OscillatoryIntegral.lean",
-      "imports": [],
-      "externalImportCount": 8
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral"
+      ],
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics",
@@ -3092,8 +3100,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteFourierHallComparison",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/FiniteFourierHallComparison.lean",
       "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteHallComparison",
-        "LeanCondensedMatter.Transport.Analysis.MomentumGrid",
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.BlockDefect",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier"
       ],
       "externalImportCount": 0
@@ -3102,7 +3109,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteHallComparison",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/FiniteSiteHallComparison.lean",
       "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace",
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.BlockDefect",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
         "LeanCondensedMatter.Transport.Streda.TraceRepresentation"
       ],
@@ -3115,6 +3122,14 @@
         "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteHallComparison"
       ],
       "externalImportCount": 3
+    },
+    {
+      "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.BlockDefect",
+      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/BlockDefect.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace"
+      ],
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation",
@@ -4624,12 +4639,13 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/Matsubara.lean",
       "imports": [
         "LeanCondensedMatter.Math.Algebra.ConnectedCorrelation",
+        "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
         "LeanCondensedMatter.QuantumTheory.Gibbs.State",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Passivity",
@@ -6684,8 +6700,9 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/ParticleHoleBubble.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.PartitionFunction",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
@@ -7180,10 +7197,7 @@
     {
       "name": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/GaussianCrossed.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
-        "LeanCondensedMatter.Transport.Disorder.Moments"
-      ],
+      "imports": [],
       "externalImportCount": 6
     },
     {
@@ -7480,7 +7494,8 @@
       "sourceFile": "LeanCondensedMatter/Transport/Streda/InterbandPole.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
-        "LeanCondensedMatter.Transport.Resolvent.Spectral"
+        "LeanCondensedMatter.Transport.Resolvent.Spectral",
+        "LeanCondensedMatter.Transport.Streda.OperatorKernel"
       ],
       "externalImportCount": 5
     },
@@ -7491,7 +7506,6 @@
         "LeanCondensedMatter.Transport.FiniteConductivityTable",
         "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
         "LeanCondensedMatter.Transport.Streda.InterbandIntegral",
-        "LeanCondensedMatter.Transport.Streda.InterbandPole",
         "LeanCondensedMatter.Transport.Streda.TraceSpectral"
       ],
       "externalImportCount": 4
