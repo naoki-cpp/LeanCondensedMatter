@@ -131,8 +131,10 @@ the established thermal diagram and contact series at each positive Matsubara
 energy by the identity principle in the **coupling**, not in frequency. The
 [affine coefficient formula](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/Eigenbasis/LiouvilleTaylor.lean)
 `ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine` gives an ordered
-Liouville inverse and Gibbs-functional convolution at fixed nonreal energy.
-That formula is not a termwise continuation of the original diagram weights.
+Liouville inverse and Gibbs-functional convolution at fixed energy where the
+unperturbed shift is invertible. For a self-adjoint center, nonreal energy
+guarantees this; it does not for a general complex Hamiltonian. That formula
+is not a termwise continuation of the original diagram weights.
 The [high-frequency Peierls bound](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticHighFrequency.lean)
 distinguishes the normalized instantaneous contact from the dispersive response at a
 fixed compatible interacting Gibbs system. At positive Matsubara energy `ν`, the
