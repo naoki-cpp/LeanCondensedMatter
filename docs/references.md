@@ -182,7 +182,7 @@ Annotated reference list. One entry per source: full citation, what it is used f
     `Models/MassiveDirac/Conductivity/Hall/NonCrossingMechanismClassification.lean`.
   - **Finite topology:** [Eq. (1b) and Eqs. (13a,b)–(14)](https://arxiv.org/pdf/1504.03658)
     supply the local pair weight and the X/Ψ trace order; Eq. (2) fixes the conductivity convention. In the
-    [finite trace comparison](../LeanCondensedMatter/Transport/Disorder/GaussianCrossed.lean),
+    [finite trace comparison](../LeanCondensedMatter/Transport/Disorder/FiniteSiteTrace.lean),
     Kronecker deltas replace Dirac deltas and the fourth Wick moment is an independent
     hypothesis. The `(13)(24)` impurity pairing is not a fermionic pairing.
   - **Caveat:** The project formalizes ordered finite-cutoff ladder expressions, not the paper's
