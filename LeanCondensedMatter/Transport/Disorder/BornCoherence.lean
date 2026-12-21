@@ -13,8 +13,8 @@ set_option linter.style.header false
 /-!
 # Population–coherence decoupling in the regularized Born collision integral
 
-The interband source of Culcer, Sekine and MacDonald, arXiv:1612.06865,
-Eq. (48), motivates the question. Here the full complex detunings are kept
+Culcer, Sekine and MacDonald, arXiv:1612.06865, Eqs. (48)–(49), motivate
+both directions of coupling. Here the full complex detunings are kept
 at positive switching rate in a finite clean energy basis.
 -/
 
@@ -73,31 +73,33 @@ private theorem collision_paths_iff {ι : Type*} [Fintype ι]
 
 -- In a diagonal output entry, only the two endpoint terms can survive the
 -- moment constraints. Their common zero-detuning resolvent cancels them.
-private theorem diagonal_of_coherence_eq_zero {ι : Type*} [Fintype ι]
-    (v : Ω → ι → ι → ℂ) (r a : ι → ι → ℂ)
+omit [Fintype Ω] in
+private theorem map_diagonal_of_coherence_eq_zero {R ι : Type*} [CommRing R] [Fintype ι]
+    (L : (Ω → R) →ₗ[R] R) (v : Ω → ι → ι → R) (r a : ι → ι → R)
     (hr : ∀ i j, r i i = r j j) (ha : ∀ i, a i i = 0)
     (hc : ∀ m l : ι, m ≠ l →
-      let c := fun n => ensemble.average (fun ω => v ω m n * v ω n l)
+      let c := fun n => L (fun ω => v ω m n * v ω n l)
       (∀ n, n ≠ m → n ≠ l → c n = 0) ∧ c m = c l) (m : ι) :
     let k := fun ω i j => ∑ n, (r i n * v ω i n * a n j - a i n * (r n j * v ω n j))
-    ensemble.average (fun ω => ∑ n, (v ω m n * k ω n m - k ω m n * v ω n m)) = 0 := by
+    L (fun ω => ∑ n, (v ω m n * k ω n m - k ω m n * v ω n m)) = 0 := by
   classical
   intro k
-  let c := fun i j n => ensemble.average (fun ω => v ω i n * v ω n j)
-  let t := fun n p => c m p n * r n p * a p m - c p n m * r p m * a n p -
-    c n p m * r m p * a p n + c p m n * r p n * a m p
-  have hsum : ensemble.average (fun ω => ∑ n, (v ω m n * k ω n m - k ω m n * v ω n m)) =
+  let vpair (i j n : ι) := fun ω => v ω i n * v ω n j
+  let c := fun i j n => L (vpair i j n)
+  let t := fun n p => (r n p * a p m) * c m p n - (r p m * a n p) * c p n m -
+    (r m p * a p n) * c n p m + (r p n * a m p) * c p m n
+  have hsum : L (fun ω => ∑ n, (v ω m n * k ω n m - k ω m n * v ω n m)) =
       ∑ n, ∑ p, t n p := by
-    simp only [k, average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
-      smul_eq_mul, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun n _ => ?_
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun p _ => ?_
-    simp only [t, c, average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
-      smul_eq_mul, Finset.sum_mul, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun ω _ => ?_
-    ring
+    let term (n p : ι) := (r n p * a p m) • vpair m p n - (r p m * a n p) • vpair p n m -
+      (r m p * a p n) • vpair n p m + (r p n * a m p) • vpair p m n
+    have hcongr : (fun ω => ∑ n, (v ω m n * k ω n m - k ω m n * v ω n m)) =
+        ∑ n, ∑ p, term n p := by
+      funext ω
+      simp only [k, Finset.sum_apply, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib]
+      exact Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun p _ => by
+        simp only [term, vpair, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+        ring
+    simp only [hcongr, term, t, c, map_sum, map_add, map_sub, map_smul, smul_eq_mul]
   rw [hsum]
   refine Finset.sum_eq_zero fun n _ => ?_
   by_cases hnm : n = m
@@ -105,21 +107,14 @@ private theorem diagonal_of_coherence_eq_zero {ι : Type*} [Fintype ι]
     refine Finset.sum_eq_zero fun p _ => ?_
     dsimp only [t]
     ring
-  change n ≠ m at hnm
   rw [← Finset.sum_subset (Finset.subset_univ {n, m}) ?_, Finset.sum_pair hnm]
-  · have hmn : c m n m = c m n n := (hc m n hnm.symm).2
-    have hnm' : c n m n = c n m m := (hc n m hnm).2
-    simp only [t, hmn, hnm', ha, hr n m]
+  · simp only [t, c, vpair, (hc m n (Ne.symm hnm)).2, (hc n m hnm).2, ha, hr n m]
     ring
   · intro p _ hp
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hp
-    change p ≠ n ∧ p ≠ m at hp
     obtain ⟨hpn, hpm⟩ := hp
-    have h₁ : c m p n = 0 := (hc m p hpm.symm).1 n hnm hpn.symm
-    have h₂ : c p n m = 0 := (hc p n hpn).1 m hpm.symm hnm.symm
-    have h₃ : c n p m = 0 := (hc n p hpn.symm).1 m hnm.symm hpm.symm
-    have h₄ : c p m n = 0 := (hc p m hpm).1 n hpn.symm hnm
-    simp [t, h₁, h₂, h₃, h₄]
+    simp [t, c, vpair, (hc m p (Ne.symm hpm)).1 n hnm (Ne.symm hpn), (hc p n hpn).1 m (Ne.symm hpm) (Ne.symm hnm),
+      (hc n p (Ne.symm hpn)).1 m (Ne.symm hnm) (Ne.symm hpm), (hc p m hpm).1 n (Ne.symm hpn) hnm]
 
 /-- In a fixed clean energy basis the regulated Born collision operator separates
 real populations from coherences iff each intermediate impurity moment vanishes
@@ -178,7 +173,7 @@ theorem regularizedBornCollisionIntegral_decouples_iff
     · intro A hA l
       rw [ensemble.inner_regularizedBornCollisionIntegral hbar hbar_pos η hη b energy heigen A l l]
       apply mul_eq_zero_of_right
-      exact ensemble.diagonal_of_coherence_eq_zero
+      exact map_diagonal_of_coherence_eq_zero ensemble.average
         (fun ω i j => inner ℂ (b i) ((ensemble.impurityPotential ω).1 (b j)))
         (fun i j => (d i j)⁻¹) (fun i j => inner ℂ (b i) (A (b j)))
         (by intros; simp [d]) hA h l
