@@ -321,8 +321,12 @@ Both external propagators remain.
 [`vacuumFreeSourceDysonSeries_eq_connected_two`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/PartitionFactorization.lean)
 and [`connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/TwoPoint.lean)
 hold for any real `β`. Annihilation at `τ` and creation at `τ'` give the physical-H factor `exp(μ(τ' − τ))`.
-`partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDysonSeries`
-requires `0 ≤ β` and divides out a vacuum series of constant coefficient one.
+`twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries`
+requires `0 ≤ β` and identifies the vacuum factor of constant coefficient one.
+For actual partition normalization, `normalizedWeightedSourceDysonSeries_eq_vacuumFree`
+uses a singleton index family and the physical two-point factor as its effective weight.
+`normalizedWeightedSourceDysonSeries_eq_grandCanonicalMoments` identifies the same
+weighted normalization with the existing full-subset grand-canonical moments.
 
 The [Dyson product](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/MixedTimeOrdering.lean)
 has the exchange sign, not the overall minus sign of the

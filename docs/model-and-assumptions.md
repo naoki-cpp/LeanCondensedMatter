@@ -123,14 +123,14 @@ SecondQuantization.Fermionic.
 SecondQuantization.Fermionic.
   iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude
 SecondQuantization.Fermionic.
-  partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDysonSeries
+  twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries
 ```
 
 The first two allow finite families of even-width vertices. At every order
 the formal log coefficients apply for any real `β`; the matching derivatives
 at zero coupling require `β ≥ 0`. The third uses number-conserving quartic
-vertices and `β ≥ 0`. It divides the two-field series by the normalized
-zero-field series; this does not put the thermal state in the vacuum.
+vertices and `β ≥ 0`. Factoring out the normalized zero-field series
+identifies the connected two-field series; this does not put the thermal state in the vacuum.
 
 The statistics-independent moment boundary compares `PowerSeries.egfCoeff Z S.card` directly
 with `W.objectMoment S` for a `Combinatorics.MultiplicativeWeight` and a formal series `Z`.

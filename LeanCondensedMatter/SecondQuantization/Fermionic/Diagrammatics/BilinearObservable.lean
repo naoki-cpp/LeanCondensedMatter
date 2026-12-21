@@ -295,15 +295,19 @@ private theorem weightedGroupedSourceCumulantSeries_pair_eq_covariance
             creationAnnihilationSourceLabels (fun _ => τ') (fun p => rightKernel p.1 p.2) := by
   classical
   symm
-  rw [normalizedWeightedSourceDysonSeries_eq_vacuumFree_of_neutral (E := 2)
-    ε β μ hβ g pairedObservableExternalLabels (Common.pairedExternalTimes τ τ') _
-    (externalFieldFamilyChemicalPotentialFactor_pairedObservable μ τ τ'),
-    normalizedWeightedSourceDysonSeries_eq_vacuumFree_of_neutral (E := 1)
-      ε β μ hβ g creationAnnihilationSourceLabels (fun _ => τ) _
-      (externalFieldFamilyChemicalPotentialFactor_creationAnnihilation μ τ),
-    normalizedWeightedSourceDysonSeries_eq_vacuumFree_of_neutral (E := 1)
-      ε β μ hβ g creationAnnihilationSourceLabels (fun _ => τ') _
-      (externalFieldFamilyChemicalPotentialFactor_creationAnnihilation μ τ')]
+  rw [normalizedWeightedSourceDysonSeries_eq_vacuumFree (E := 2)
+    ε β μ hβ g pairedObservableExternalLabels (Common.pairedExternalTimes τ τ')
+    (fun p => leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)
+    (fun p => leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)
+    (fun p => by rw [externalFieldFamilyChemicalPotentialFactor_pairedObservable μ τ τ' p, mul_one]),
+    normalizedWeightedSourceDysonSeries_eq_vacuumFree (E := 1)
+      ε β μ hβ g creationAnnihilationSourceLabels (fun _ => τ)
+      (fun p => leftKernel p.1 p.2) (fun p => leftKernel p.1 p.2)
+      (fun p => by rw [externalFieldFamilyChemicalPotentialFactor_creationAnnihilation μ τ p, mul_one]),
+    normalizedWeightedSourceDysonSeries_eq_vacuumFree (E := 1)
+      ε β μ hβ g creationAnnihilationSourceLabels (fun _ => τ')
+      (fun p => rightKernel p.1 p.2) (fun p => rightKernel p.1 p.2)
+      (fun p => by rw [externalFieldFamilyChemicalPotentialFactor_creationAnnihilation μ τ' p, mul_one])]
   unfold weightedGroupedSourceCumulantSeries
   simp only [Fintype.sum_prod_type, vacuumFreeSourceDysonSeries_eq_connected_two]
   simp_rw [groupedPairedObservableMoment_eq_covariance (fun m => ε m - μ) β g τ τ']
@@ -416,9 +420,8 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
   let Z : ℂ := QuantumTheory.eigenbasisPartitionFunction energy β
   let labels : Fin 2 → Common.FieldLabel Mode := fun e =>
     if e = 0 then .creation i else .annihilation j
-  have hphase : externalFieldFamilyChemicalPotentialFactor μ labels (fun _ => τ) = 1 := by
-    simp [labels, externalFieldFamilyChemicalPotentialFactor, Fin.prod_univ_two,
-      externalFieldChemicalPotentialFactor, ← Complex.exp_add]
+  have hphase : externalFieldFamilyChemicalPotentialFactor μ labels (fun _ => τ) = 1 :=
+    externalFieldFamilyChemicalPotentialFactor_creationAnnihilation μ τ (i, j)
   change Z * sourceVertexDysonCoefficient (E := 1) ε β μ g labels (fun _ => τ) n = _
   rw [sourceVertexDysonCoefficient_eq_shiftedDispersion (E := 1) ε β μ,
     hphase, one_mul]

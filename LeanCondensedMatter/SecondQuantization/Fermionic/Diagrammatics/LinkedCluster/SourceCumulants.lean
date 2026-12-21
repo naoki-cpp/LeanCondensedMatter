@@ -336,28 +336,27 @@ noncomputable def grandCanonicalExternalSubsetConnectedDiagramSeries
   (∏ i ∈ S, PowerSeries.C (externalFieldChemicalPotentialFactor μ (times i) (labels i))) *
     externalSubsetConnectedDiagramSeries (fun k => ε k - μ) β g labels times S
 
-/-- On the full nonempty external sector, the local numbering agrees with
-the original numbering up to the cardinality cast. The grand-canonical
-connected subset series is therefore the scalar-weighted connected series. -/
-theorem grandCanonicalExternalSubsetConnectedDiagramSeries_univ
+/-- On the full nonempty external sector the moment and connected series
+are their effective-dispersion diagram sums with the physical field factor. -/
+theorem grandCanonicalExternalSubsetSeries_univ
     (hE : 0 < E) (ε : Mode → ℝ) (β μ : ℝ)
     (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ) :
+    grandCanonicalExternalSubsetMomentSeries ε β μ g labels times Finset.univ =
+      PowerSeries.C (externalFieldFamilyChemicalPotentialFactor μ labels times) *
+        vacuumFreeSourceDysonSeries (fun k => ε k - μ) β g labels times ∧
     grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times Finset.univ =
       PowerSeries.C (externalFieldFamilyChemicalPotentialFactor μ labels times) *
         connectedSourceDysonSeries (fun k => ε k - μ) β g labels times := by
   classical
-  unfold grandCanonicalExternalSubsetConnectedDiagramSeries
-  change (∏ p : Fin (2 * E), PowerSeries.C
-    (externalFieldChemicalPotentialFactor μ (times p) (labels p))) *
-      externalSubsetConnectedDiagramSeries (fun k => ε k - μ) β g labels times Finset.univ = _
-  rw [← map_prod, ← externalFieldFamilyChemicalPotentialFactor]
-  apply congrArg (fun z : PowerSeries ℂ =>
-    PowerSeries.C (externalFieldFamilyChemicalPotentialFactor μ labels times) * z)
-  exact (externalSubsetSeries_eq_of_enumeration (E := E)
+  have h := externalSubsetSeries_eq_of_enumeration (E := E)
     (fun k => ε k - μ) β g labels times (S := Finset.univ) (K := E)
-    (by simp) hE id strictMono_id (fun _ => Finset.mem_univ _)).2
+    (by simp) hE id strictMono_id (fun _ => Finset.mem_univ _)
+  simp only [Function.comp_id] at h
+  unfold grandCanonicalExternalSubsetMomentSeries grandCanonicalExternalSubsetConnectedDiagramSeries
+  rw [h.1, h.2, ← map_prod, ← externalFieldFamilyChemicalPotentialFactor]
+  exact ⟨rfl, rfl⟩
 
 /-- The physical-H vertex series at arbitrary μ factors into its effective-dispersion
 vacuum-free diagram series (with the physical external-field scalar) and normalized
@@ -389,35 +388,40 @@ noncomputable def normalizedWeightedSourceDysonSeries {ι : Type*} [Fintype ι]
       (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
         (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)))⁻¹
 
-/-- Removing vacuum components preserves the physical external-field factors,
-without imposing connectedness on externally supported components. -/
+/-- Vacuum cancellation absorbs the physical external-field factors into
+the weights. Neutral insertions retain their original weights. -/
 theorem normalizedWeightedSourceDysonSeries_eq_vacuumFree {ι : Type*} [Fintype ι]
     (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
+    (g : NumberConservingVertexLabel Mode r → ℂ)
+    (labels : ι → Fin (2 * E) → Common.FieldLabel Mode)
+    (times : Fin (2 * E) → ℝ) (w v : ι → ℂ)
+    (hweight : ∀ p, w p * externalFieldFamilyChemicalPotentialFactor μ (labels p) times = v p) :
+    normalizedWeightedSourceDysonSeries (E := E) ε β μ g labels times w =
+      ∑ p, PowerSeries.C (v p) *
+        vacuumFreeSourceDysonSeries (E := E) (fun k => ε k - μ) β g (labels p) times := by
+  rw [normalizedWeightedSourceDysonSeries, Common.mul_inv_normalizedDysonTraceSeries_eq_iff]
+  simp only [Finset.sum_mul, sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
+    (E := E) ε β μ hβ g]
+  apply Finset.sum_congr rfl
+  intro p _
+  simp only [← mul_assoc, ← map_mul, hweight p]
+
+/-- The weighted physical normalization agrees with the existing full-subset
+grand-canonical moments on every nonempty even external sector. -/
+theorem normalizedWeightedSourceDysonSeries_eq_grandCanonicalMoments {ι : Type*} [Fintype ι]
+    (hE : 0 < E) (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : ι → Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ) (w : ι → ℂ) :
     normalizedWeightedSourceDysonSeries (E := E) ε β μ g labels times w =
       ∑ p, PowerSeries.C (w p) *
-        (PowerSeries.C (externalFieldFamilyChemicalPotentialFactor μ (labels p) times) *
-          vacuumFreeSourceDysonSeries (E := E) (fun k => ε k - μ) β g (labels p) times) := by
-  rw [normalizedWeightedSourceDysonSeries, Common.mul_inv_normalizedDysonTraceSeries_eq_iff]
-  simp only [Finset.sum_mul, sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
-    (E := E) ε β μ hβ g, mul_assoc]
-
-/-- For neutral external sources, vacuum cancellation needs no physical-to-effective scalar. -/
-theorem normalizedWeightedSourceDysonSeries_eq_vacuumFree_of_neutral {ι : Type*} [Fintype ι]
-    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
-    (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : ι → Fin (2 * E) → Common.FieldLabel Mode)
-    (times : Fin (2 * E) → ℝ) (w : ι → ℂ)
-    (hneutral : ∀ p, externalFieldFamilyChemicalPotentialFactor μ (labels p) times = 1) :
-    normalizedWeightedSourceDysonSeries (E := E) ε β μ g labels times w =
-      ∑ p, PowerSeries.C (w p) *
-        vacuumFreeSourceDysonSeries (E := E) (fun k => ε k - μ) β g (labels p) times := by
-  rw [normalizedWeightedSourceDysonSeries_eq_vacuumFree (E := E) ε β μ hβ]
+        grandCanonicalExternalSubsetMomentSeries ε β μ g (labels p) times Finset.univ := by
+  rw [normalizedWeightedSourceDysonSeries_eq_vacuumFree (E := E) ε β μ hβ g labels times w
+    (fun p => w p * externalFieldFamilyChemicalPotentialFactor μ (labels p) times) (fun _ => rfl)]
   apply Finset.sum_congr rfl
   intro p _
-  rw [hneutral p, map_one, one_mul]
+  rw [(grandCanonicalExternalSubsetSeries_univ hE ε β μ g (labels p) times).1,
+    map_mul, mul_assoc]
 
 /-- For every nonempty even subset, the explicit-μ source moment recovers the
 physical-H operator Dyson series upon multiplication by the normalized grand-canonical

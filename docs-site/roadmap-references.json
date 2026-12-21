@@ -409,7 +409,9 @@
   "docs/roadmaps/linked-cluster-theorem.md#two-point-series-and-self-energy": [
     "vacuumFreeSourceDysonSeries_eq_connected_two",
     "connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant",
-    "partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDysonSeries",
+    "twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries",
+    "normalizedWeightedSourceDysonSeries_eq_vacuumFree",
+    "normalizedWeightedSourceDysonSeries_eq_grandCanonicalMoments",
     "unamputatedOneParticleIrreducibleTwoPointDysonSeries",
     "PairingOn.preconnected_withoutPair_iff_marked_connected",
     "SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization",

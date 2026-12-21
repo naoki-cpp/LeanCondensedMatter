@@ -55,13 +55,6 @@ noncomputable def connectedTwoPointDysonSeries (ε : Mode → ℝ) (β μ : ℝ)
     connectedSourceDysonSeries (K := 1) (fun k => ε k - μ) β g
       (twoPointExternalLabels i j) (twoPointExternalTimes τ τ')
 
-/-- The physical two-point series divided by the free-state-normalized vacuum series. -/
-noncomputable def partitionFunctionNormalizedTwoPointDysonSeries (ε : Mode → ℝ) (β μ : ℝ)
-    (g : NumberConservingVertexLabel Mode r → ℂ) (i j : Mode) (τ τ' : ℝ) : PowerSeries ℂ :=
-  twoPointDysonSeries ε β μ g i j τ τ' *
-    (PowerSeries.normalizeByConstantCoeff
-      (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β (Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)))⁻¹
-
 /-- The full physical two-point series factors into the connected and vacuum series. -/
 theorem twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries
     (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
@@ -95,17 +88,6 @@ theorem twoPointDysonCoefficient_eq_sum_connectedTwoPointDysonCoefficient_mul_no
     twoPointDysonCoefficient, connectedTwoPointDysonCoefficient,
     PowerSeries.coeff_C_mul, PowerSeries.coeff_mk] using h
 
-/-- The finite-mode two-point linked-cluster theorem. -/
-theorem partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDysonSeries
-    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
-    (g : NumberConservingVertexLabel Mode r → ℂ) (i j : Mode) (τ τ' : ℝ) :
-    partitionFunctionNormalizedTwoPointDysonSeries ε β μ g i j τ τ' =
-      connectedTwoPointDysonSeries ε β μ g i j τ τ' := by
-  rw [partitionFunctionNormalizedTwoPointDysonSeries,
-    Common.mul_inv_normalizedDysonTraceSeries_eq_iff]
-  exact twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries
-    ε β μ hβ g i j τ τ'
-
 /-- The two-point connected series equals the full two-external source cumulant, for any β. -/
 theorem connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant
     (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
@@ -117,7 +99,8 @@ theorem connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant
   rw [grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries
       (E := 1) ε β μ g _ _ Finset.univ (by simp),
     connectedTwoPointDysonSeries,
-    grandCanonicalExternalSubsetConnectedDiagramSeries_univ (by decide : 0 < 1),
+    (grandCanonicalExternalSubsetSeries_univ (by decide : 0 < 1) ε β μ g
+      (twoPointExternalLabels i j) (twoPointExternalTimes τ τ')).2,
     externalFieldFamilyChemicalPotentialFactor_twoPoint]
 
 private theorem oneParticleIrreducible_selector_iff_preconnected_of_unique_internal
