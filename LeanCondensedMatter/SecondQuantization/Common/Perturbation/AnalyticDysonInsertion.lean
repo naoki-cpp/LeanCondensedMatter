@@ -266,44 +266,40 @@ theorem analyticAt_and_coeff_taylorSeries_integral_analyticConnectedTwoInsertion
       (Pi.evalRingHom (fun _ : T => Op) t).comp ContinuousMap.coeFnRingHom
     have hev : Continuous ev := (ContinuousMap.evalCLM ℂ t).continuous
     change ev (NormedSpace.exp (Q s H₀ + z • Q s Vc)) = _
-    have hball : Q s H₀ + z • Q s Vc ∈
-        Metric.eball (0 : C(T, Op)) (NormedSpace.expSeries ℂ C(T, Op)).radius := by
-      rw [NormedSpace.expSeries_radius_eq_top]
-      exact edist_lt_top _ _
-    rw [NormedSpace.map_exp_of_mem_ball ev hev _ hball]
+    letI : NormedAlgebra ℚ C(T, Op) := NormedAlgebra.restrictScalars ℚ ℂ _
+    letI : NormedAlgebra ℚ Op := NormedAlgebra.restrictScalars ℚ ℂ _
+    rw [NormedSpace.map_exp ev hev]
     congr 1
     change s t • H₀ + z • (s t • Vc) = s t • continuousInteractingHamiltonian energy V z
     rw [continuousInteractingHamiltonian, smul_add, smul_comm (s t) z]
   let s : C(T, ℝ) := ⟨fun t => -(β - (t : ℝ)), by fun_prop⟩
   let u : C(T, ℝ) := ⟨fun t => -(t : ℝ), by fun_prop⟩
-  let v : C(T, ℝ) := ContinuousMap.const T (-β)
   let AC := ContinuousMap.const T A
   let BC := ContinuousMap.const T B
   let trace : Op →L[ℂ] ℂ := ContinuousLinearMap.finiteDimensionalOperatorTrace
   let tr := ContinuousLinearMap.compLeftContinuous ℂ T trace
   let FA (z : ℂ) := tr (E s z * AC * E u z)
-  let FB (z : ℂ) := tr (E v z * BC)
+  let FB := analyticNormalizedOneInsertionTrace energy V B β
   let FAB (z : ℂ) := tr (E s z * AC * (E u z * BC))
   have hPA : AnalyticAt ℂ (fun z => E s z * AC) 0 := (hE s).mul analyticAt_const
   have hQB : AnalyticAt ℂ (fun z => E u z * BC) 0 := (hE u).mul analyticAt_const
   have ha : AnalyticAt ℂ FA 0 := (tr.analyticAt _).comp (hPA.mul (hE u))
   have hb : AnalyticAt ℂ FB 0 :=
-    (tr.analyticAt _).comp ((hE v).mul analyticAt_const)
+    (hasFPowerSeriesAt_analyticNormalizedOneInsertionTrace energy V B hβ).analyticAt
   have hab : AnalyticAt ℂ FAB 0 := (tr.analyticAt _).comp (hPA.mul hQB)
   let Z := analyticDysonPartitionFunction energy β V
   have hz : AnalyticAt ℂ Z 0 :=
     (hasFPowerSeriesAt_analyticDysonPartitionFunction energy hβ V).analyticAt
   have hi := hz.inv (analyticDysonPartitionFunction_zero_ne_zero energy β V)
-  let F (z : ℂ) := (Z z)⁻¹ • FAB z - ((Z z)⁻¹ • FA z) * ((Z z)⁻¹ • FB z)
-  have hF : AnalyticAt ℂ F 0 := (hi.smul hab).sub ((hi.smul ha).mul (hi.smul hb))
+  let F (z : ℂ) := (Z z)⁻¹ • FAB z - FB z • ((Z z)⁻¹ • FA z)
+  have hF : AnalyticAt ℂ F 0 := (hi.smul hab).sub (hb.smul (hi.smul ha))
   apply PowerSeries.analyticAt_and_coeff_taylorSeries_intervalIntegral hβ w hw _ F hF _ n
   intro z t
   change (Z z)⁻¹ * trace (E s z t * A * (E u z t * B)) -
-    ((Z z)⁻¹ * trace (E s z t * A * E u z t)) *
-    ((Z z)⁻¹ * trace (E v z t * B)) = _
-  simp only [hEval, s, u, v, ContinuousMap.coe_mk, ContinuousMap.const_apply,
+    FB z * ((Z z)⁻¹ * trace (E s z t * A * E u z t)) = _
+  simp only [hEval, s, u, ContinuousMap.coe_mk, analyticNormalizedOneInsertionTrace,
     analyticConnectedTwoInsertionTrace, sub_zero, neg_zero, zero_smul,
-    NormedSpace.exp_zero, mul_one, Z, trace]
+    NormedSpace.exp_zero, mul_one, FB, Z, trace]
   ring
 
 /-- The same unnormalized free Gibbs weight is used for every insertion sector. -/
