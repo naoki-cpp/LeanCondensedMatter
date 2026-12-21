@@ -50,6 +50,25 @@ theorem continuous_bornDysonRealSpaceGreen
   exact continuous_finiteCutoffMomentumPolarInverseFourier hbar pMax hpMax f
     ((continuous_finiteCutoffContinuumBornDysonGreenMatrix side v m μ η g hbar pMax hη hg hpMax).matrix_elem i j)
 
+/-- With cutoff, width, and displacement fixed, Cartesian momentum quadrature
+of an actual massive-Dirac Born-Dyson Green entry tends to its existing
+polar inverse-Fourier block. This limit does not identify the Cartesian
+grid with a chosen torus grid or change the disorder or external regulator. -/
+theorem tendsto_massiveDiracGreenEntry_cutoffMomentumGrid
+    (side : SpectralSide) (v m μ η g hbar pMax : ℝ)
+    (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax)
+    (r : Fin 2 → ℝ) (i j : Fin 2) :
+    Tendsto (fun n : ℕ => (momentumMeasurePrefactor hbar : ℂ) *
+      ((∑' k : cutoffMomentumGrid pMax n,
+        Complex.exp (Complex.I * (((dotProduct (k : Fin 2 → ℝ) r / hbar : ℝ) : ℂ))) *
+          finiteCutoffContinuumBornDysonGreenMatrix side v m (k.1 0) (k.1 1)
+            μ η g hbar pMax i j) / (n : ℂ)^2)) atTop
+      (𝓝 (finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar pMax r i j)) := by
+  let f := fun k : Fin 2 → ℝ =>
+    finiteCutoffContinuumBornDysonGreenMatrix side v m (k 0) (k 1) μ η g hbar pMax i j
+  exact tendsto_cutoffMomentumGrid_inverseFourier hbar pMax hpMax f
+    ((continuous_finiteCutoffContinuumBornDysonGreenMatrix side v m μ η g hbar pMax hη hg hpMax).matrix_elem i j) r
+
 /-- An ordered finite-cutoff current Fourier block is continuous in displacement. -/
 theorem continuous_finiteCutoffContinuumBornDysonFourierVertex
     (side : SpectralSide) (V : Matrix2) (v m μ η g hbar pMax : ℝ)

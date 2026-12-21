@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace
 import LeanCondensedMatter.Transport.Streda.TraceRepresentation
-import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace
+import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.BlockDefect
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FieldSimp
 
@@ -261,67 +261,6 @@ theorem finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed
   refine ⟨rem, hcont, ?_, hrem⟩
   rw [hraw, show Q X Y = all false from hclassified false,
     show Q Y X = all true from hclassified true]
-
-private def fourMatrixBlockDefect (B C D E b c d e : Matrix (Fin 2) (Fin 2) ℂ) : ℂ :=
-  Matrix.trace ((B - b) * C * D * E) + Matrix.trace (b * (C - c) * D * E) +
-    Matrix.trace (b * c * (D - d) * E) + Matrix.trace (b * c * d * (E - e))
-
-private theorem trace_four_blocks_sub (B C D E b c d e : Matrix (Fin 2) (Fin 2) ℂ) :
-    Matrix.trace (B * C * D * E) - Matrix.trace (b * c * d * e) =
-      fourMatrixBlockDefect B C D E b c d e := by
-  simp only [fourMatrixBlockDefect, sub_mul, mul_sub, Matrix.trace_sub]
-  abel
-
-/-- Difference between two ordered crossed kernels, expanded so that each
-trace contains one explicit block difference. The arguments are finite retarded,
-advanced and ordered current blocks, followed by their reference blocks. -/
-def gaussianCrossedBlockDefect (diagram : GaussianCrossedDiagram)
-    (gR gA R A : (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ)
-    (J j : Fin 2 → (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ) (r : Fin 2 → ℝ) : ℂ :=
-  match diagram with
-  | .x => fourMatrixBlockDefect (J 0 r) (gR (-r)) (J 1 r) (gA (-r))
-      (j 0 r) (R (-r)) (j 1 r) (A (-r))
-  | .psi =>
-    let z := fourMatrixBlockDefect (J 0 r) (gR (-r)) (gR r) (J 1 (-r))
-      (j 0 r) (R (-r)) (R r) (j 1 (-r))
-    z + (starRingEnd ℂ) z
-
-private theorem gaussianCrossedTraceKernel_eq_reference_add_defect (diagram : GaussianCrossedDiagram)
-    (gR gA R A : (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ)
-    (J j : Fin 2 → (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ) (r : Fin 2 → ℝ) :
-    gaussianCrossedTraceKernel diagram gR gA J r =
-      gaussianCrossedTraceKernel diagram R A j r + gaussianCrossedBlockDefect diagram gR gA R A J j r := by
-  apply sub_eq_iff_eq_add'.mp
-  cases diagram <;>
-    simp only [gaussianCrossedBlockDefect, gaussianCrossedTraceKernel,
-      ← trace_four_blocks_sub, map_sub]
-  abel
-
-/-- The error in using the physical model's Born-Dyson Fourier blocks in place of
-the actual finite-site Green and ordered current blocks. Each traced error term
-contains one explicit block difference. In Ψ the retarded block occurs twice. -/
-def finiteSiteGaussianCrossedBlockDefect (diagram : GaussianCrossedDiagram)
-    (v m μ η g hbar pMax : ℝ) (gR gA : (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ)
-    (J : Fin 2 → (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ) (r : Fin 2 → ℝ) : ℂ :=
-  let R := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix .retarded v m μ η g hbar pMax
-  let A := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix .advanced v m μ η g hbar pMax
-  let j := fun i => finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock
-    i v m μ η g hbar pMax
-  gaussianCrossedBlockDefect diagram gR gA R A J j r
-
-/-- A direct comparison between the spinor blocks from the finite-site crossing
-contraction and the existing massive-Dirac crossed trace kernel. In particular
-the source-block residual compares the finite `R Y A` orientation with the
-model's Eq. (14) `A (F σy) R`; equal vertex order is not an input. Bare-to-Born,
-dressing and discretization discrepancies need not vanish. -/
-theorem finiteSiteGaussianCrossedTraceKernel_eq_model_add_blockDefect
-    (diagram : GaussianCrossedDiagram) (v m μ η g hbar pMax : ℝ)
-    (gR gA : (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ)
-    (J : Fin 2 → (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℂ) (r : Fin 2 → ℝ) :
-    gaussianCrossedTraceKernel diagram gR gA J r =
-      finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel diagram v m μ η g hbar pMax r +
-        finiteSiteGaussianCrossedBlockDefect diagram v m μ η g hbar pMax gR gA J r := by
-  exact gaussianCrossedTraceKernel_eq_reference_add_defect diagram gR gA _ _ J _ r
 
 omit [DecidableEq S] in
 /-- In the finite-site crossing contraction, the existing model kernels account
