@@ -3,7 +3,8 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFr
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara
+import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
@@ -260,30 +261,18 @@ private theorem integral_fermiDirac_sum_eq_response_add_zeroMode
     Finset.mul_sum, ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro j _
-  unfold g
-  rw [intervalIntegral.integral_const_mul,
-    QuantumTheory.LinearResponse.integral_matsubara_mode β ν (d i j) hphase,
-    mul_add]
-  apply congrArg₂ (· + ·)
-  swap
-  · by_cases he : ε i = ε j
-    · simp only [d, sub_eq_zero.mpr he, ite_eq_left he, ite_true, mul_one]
-      exact mul_comm _ _
-    · simp [d, sub_eq_zero, he]
-  change w i j * ((Complex.exp ((d i j : ℂ) * (β : ℂ)) - 1) /
-      ((d i j : ℂ) + Complex.I * (ν : ℂ))) =
+  have hw : w i j * (Complex.exp ((d i j : ℂ) * (β : ℂ)) - 1) =
       ((Common.thermalOccupation .fermion (fun k => ε k - μ) β j -
         Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℝ) : ℂ) *
-          leftKernel i j * rightKernel j i / ((d i j : ℂ) + Complex.I * (ν : ℂ))
-  rw [show ((Common.thermalOccupation .fermion (fun k => ε k - μ) β j -
-      Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℝ) : ℂ) = f j - f i by
-    simp only [f, Complex.ofReal_sub]]
-  have hbal : f i * (1 - f j) *
-      (Complex.exp ((d i j : ℂ) * (β : ℂ)) - 1) = f j - f i :=
-    fermiDirac_pair_matsubara_numerator ε β μ i j
-  unfold w
-  rw [← hbal]
-  ring
+          leftKernel i j * rightKernel j i := by
+    have hbal : f i * (1 - f j) *
+        (Complex.exp ((d i j : ℂ) * (β : ℂ)) - 1) = f j - f i :=
+      fermiDirac_pair_matsubara_numerator ε β μ i j
+    rw [Complex.ofReal_sub, ← hbal]
+    unfold w
+    ring
+  rw [g, integral_const_mul_periodic_complex_exp_mode β ν _ _ _ hphase hw]
+  simp [d, sub_eq_zero, w]
 
 /-- Every periodic bosonic Fourier mode of the connected free-fermion bubble gives the
 complex-energy Lehmann response plus `β C` only at zero frequency. The static term is

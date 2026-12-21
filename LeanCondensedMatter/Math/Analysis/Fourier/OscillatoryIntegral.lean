@@ -1,4 +1,4 @@
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Tactic.Linarith
 import Mathlib.MeasureTheory.Integral.PeakFunction
@@ -30,9 +30,8 @@ theorem timeIntegral_of_ne_zero (frequency time : ℝ) (hfrequency : frequency �
         (Complex.I * (frequency : ℂ)) := by
   have hc : Complex.I * (frequency : ℂ) ≠ 0 :=
     mul_ne_zero Complex.I_ne_zero (by exact_mod_cast hfrequency)
-  simpa only [timeIntegral, Complex.ofReal_mul, mul_assoc, Complex.ofReal_zero,
-    mul_zero, Complex.exp_zero] using
-    (integral_exp_mul_complex (a := 0) (b := time) hc)
+  simpa [timeIntegral, Complex.ofReal_mul, mul_assoc, hc] using
+    integral_exp_mul_complex_zero_left (Complex.I * (frequency : ℂ)) time
 
 /-- The resonant phase integral is the elapsed time. -/
 theorem timeIntegral_zero (time : ℝ) : timeIntegral 0 time = (time : ℂ) := by
