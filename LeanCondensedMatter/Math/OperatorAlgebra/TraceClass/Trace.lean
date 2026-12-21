@@ -255,7 +255,7 @@ theorem isTraceClass_rankOne (x y : H) : IsTraceClass (InnerProductSpace.rankOne
     ext w
     simp
   · rw [show inner ℂ x z = 1 by
-      rw [z, inner_smul_right, inv_mul_cancel₀ (inner_self_ne_zero.mpr hx)], one_smul]
+      simp only [z, inner_smul_right, inv_mul_cancel₀ (inner_self_ne_zero.mpr hx)], one_smul]
 
 /-! ## Positive trace-class operators -/
 
