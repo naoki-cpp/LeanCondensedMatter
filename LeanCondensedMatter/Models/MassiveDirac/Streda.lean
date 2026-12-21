@@ -20,6 +20,7 @@ import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.Orientatio
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments
 import LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteHallComparison
 import LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteFourierHallComparison
+import LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteWickValidation
 
 set_option linter.style.header false
 
