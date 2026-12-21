@@ -214,17 +214,6 @@ private theorem continuous_fermiWeight (β μ : ℝ) :
   exact ((Real.continuous_exp.comp hlin).add continuous_const).inv₀
     (fun u => ne_of_gt (by change 0 < Real.exp (β * (u - μ)) + 1; positivity))
 
-omit [LinearOrder Mode] in
-private theorem residueAt_zero_oneBody (ε : Mode → ℝ) (n : ℝ → ℝ)
-    (A B : OneBody →L[ℂ] OneBody) :
-    (oneBodyLehmannTable ε (fun i => n (ε i)) A B).residueAt 0 = 0 := by
-  unfold FiniteLehmannTable.residueAt
-  apply Finset.sum_eq_zero
-  intro p hp
-  have h : ε p.1 = ε p.2 := by
-    simpa [oneBodyLehmannTable, sub_eq_zero] using (Finset.mem_filter.mp hp).2
-  simp [FiniteLehmannTable.transitionNumerator, oneBodyLehmannTable, h]
-
 /-- In a finite ensemble of quadratic samples, the real grand-canonical Fock
 conductivity and the normalized ordinary one-particle Bastin trace have the same
 clean limit under independent switching and broadening paths. The currents and
@@ -263,7 +252,7 @@ theorem tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin
   intro s _
   let T := oneBodyLehmannTable (ε s) (fun i => f (ε s i)) (A s) (B s)
   let C := ∑ i, inner ℂ (basis i) (V s (basis i)) * (f (ε s i) : ℂ)
-  have hres : T.residueAt 0 = 0 := residueAt_zero_oneBody (ε s) f (A s) (B s)
+  have hres : T.residueAt 0 = 0 := T.residueAt_zero_of_equalEnergy (fun _ _ h => congrArg f h)
   have htable := tendsto_finiteConductivityTableValue_re_zero_rate vol (one s).hbar
     ⟨T, C⟩ (one s).hbar_pos hres (hstatic s)
   have hb := tendsto_regularizedTracedBastinEnergyIntegral_of_interband vol (one s).hbar
@@ -323,7 +312,8 @@ theorem tendsto_quadraticConductivity_sub_swap_sub_bastin
       ← neg_sub (ε j : ℂ) (ε i : ℂ)]
     simp only [neg_mul, neg_div_neg_eq, mul_right_comm]
   have hlim (X Y : OneBody →L[ℂ] OneBody) := tendsto_finiteConductivityTableValue_re_zero_rate
-    vol one.hbar ⟨T X Y, -S X Y⟩ one.hbar_pos (residueAt_zero_oneBody ε f X Y) (add_neg_cancel _)
+    vol one.hbar ⟨T X Y, -S X Y⟩ one.hbar_pos ((T X Y).residueAt_zero_of_equalEnergy (fun _ _ h => congrArg f h))
+    (add_neg_cancel _)
   have hs := ((hlim A B).sub (hlim B A)).comp hη
   have hb := (tendsto_regularizedTracedBastinEnergyIntegral_sub_swap vol one.hbar lower upper radius
     basis one.hamiltonian.1 A B ε f one.hamiltonian.2 he (continuous_fermiWeight β μ) hr hgap hl hu).comp hΓ

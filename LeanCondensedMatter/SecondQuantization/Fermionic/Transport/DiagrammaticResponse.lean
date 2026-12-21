@@ -263,24 +263,6 @@ def freePeierlsConductivityTable
      matrixB := fun i j => b.repr (J K source (b j)) i },
     ∑ i, b.repr (C (b i)) i * (Common.thermalOccupation .fermion (fun j => ε j - μ) β i : ℂ)⟩
 
-omit [LinearOrder Mode] in
-/-- Fermi occupations agree throughout an equal-energy block, so the
-regular one-particle Peierls response has no zero-energy pole. This does
-not remove the zero Matsubara covariance or the conductivity's independent
-static contact residual. -/
-theorem freePeierlsConductivityTable_residueAt_zero
-    (b : Module.Basis Mode ℂ (Site →₀ ℂ))
-    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (ε : Mode → ℝ) (β μ q hbar : ℝ) :
-    (freePeierlsConductivityTable b geometry measured source K ε β μ q hbar).lehmann.residueAt 0 = 0 := by
-  unfold FiniteLehmannTable.residueAt
-  apply Finset.sum_eq_zero
-  intro mn hm
-  have he : ε mn.1 = ε mn.2 := by
-    simpa [freePeierlsConductivityTable, sub_eq_zero] using (Finset.mem_filter.mp hm).2
-  simp [FiniteLehmannTable.transitionNumerator, freePeierlsConductivityTable, Common.thermalOccupation, he]
-
 /-- The zeroth coupling response, on the entire Matsubara grid, is the
 one-particle Lehmann function plus the occupation-weighted contact and the
 free equal-energy covariance at zero index. The latter is a particle-hole
@@ -682,8 +664,10 @@ theorem tendsto_freePeierlsConductivity_re_zero
       (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
   classical
   let T := freePeierlsConductivityTable b geometry measured source K ε β μ q one.hbar
+  have hres := T.lehmann.residueAt_zero_of_equalEnergy (fun _ _ h =>
+    congrArg (Common.thermalOccupation .fermion (fun e : ℝ => e - μ) β) h)
   have ht := QuantumTheory.Transport.tendsto_finiteConductivityTableValue_re_zero_rate vol one.hbar T
-    one.hbar_pos (freePeierlsConductivityTable_residueAt_zero ..)
+    one.hbar_pos hres
     (freePeierlsConductivityTable_static_add_contact b geometry measured source K ε β μ q one.hbar one.hbar_pos.ne' hK)
   let M := LinearMap.toMatrixAlgEquiv b
   let P (d : E →ₗ[ℝ] ℝ) := M (SiteGeometry.directionalPosition geometry d)
