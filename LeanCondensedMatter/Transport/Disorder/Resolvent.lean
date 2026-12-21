@@ -130,19 +130,9 @@ theorem norm_configurationGreen_sub_free_le
     norm_resolvent_spectralParameterOfRegulator_le
       (ensemble.configurationHamiltonian ω).1
       (ensemble.configurationHamiltonian ω).2 energy regulator hregulator
-  have hdyson : Gω - G₀ = G₀ * V * Gω :=
-    sub_eq_iff_eq_add'.mpr (ensemble.configurationGreenOfRegulator_isSelfEnergy
-      energy regulator hregulator ω).leftDyson
   change ‖Gω - G₀‖ ≤ B ^ 2 * potentialBound
-  rw [hdyson]
-  calc
-    ‖G₀ * V * Gω‖ ≤ (‖G₀‖ * ‖V‖) * ‖Gω‖ :=
-      norm_mul₃_le
-    _ ≤ (B * potentialBound) * B := by
-      gcongr
-      exact mul_nonneg (inv_nonneg.mpr (abs_nonneg regulator))
-        ((norm_nonneg V).trans hpotential)
-    _ = B ^ 2 * potentialBound := by ring
+  rw [(ensemble.configurationGreenOfRegulator_isSelfEnergy energy regulator hregulator ω).leftDyson_sub]
+  exact (norm_mul_le_of_le (norm_mul_le_of_le hfree hpotential) hconfig).trans_eq (by ring)
 
 /-- A finite disorder average is as close to the clean Green operator as each configuration
 at a common uniform potential bound. -/
@@ -324,13 +314,9 @@ theorem exactSelfEnergyOfRegulator_dissipative
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) (v : H) :
     regulator * (inner ℂ v (ensemble.exactSelfEnergyOfRegulator energy regulator hregulator v)).im ≤
       0 := by
-  let G := ensemble.averagedGreenOfRegulator energy regulator
-  have hG : IsUnit G := ensemble.averagedGreenOfRegulator_isUnit energy regulator hregulator
-  let w := (↑(hG.unit⁻¹) : H →L[ℂ] H) v
-  have hv : ensemble.averagedGreenOfRegulator energy regulator w = v := by
-    simpa only [mul_apply_eq_comp, one_apply_eq_self] using
-      congrArg (fun A : H →L[ℂ] H => A v) hG.mul_val_inv
-  rw [← hv, ensemble.im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen
+  obtain ⟨w, rfl⟩ := (ContinuousLinearMap.isUnit_iff_bijective.mp
+    (ensemble.averagedGreenOfRegulator_isUnit energy regulator hregulator)).2 v
+  rw [ensemble.im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen
     energy regulator hregulator w, ← mul_assoc, mul_neg, ← pow_two, neg_mul]
   exact neg_nonpos.mpr (mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun ω _ =>
     mul_nonneg (ensemble.probability_nonneg ω) (sq_nonneg _)))

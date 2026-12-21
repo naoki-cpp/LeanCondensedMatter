@@ -105,12 +105,11 @@ theorem norm_scbaStep_sub_le
   have hG₁ := ensemble.norm_green_le_of_scbaShift_mul_eq_one hγ hdiss₁ h₁
   have hG₂ := ensemble.norm_green_le_of_scbaShift_mul_eq_one hγ hdiss₂ h₂
   have hu₁ := ensemble.scbaShift_isUnit_of_dissipative (energy := energy) hγ hdiss₁
-  have hu₂ := ensemble.scbaShift_isUnit_of_dissipative (energy := energy) hγ hdiss₂
-  have hG₁inv := left_inv_eq_right_inv (Ring.inverse_mul_cancel _ hu₁) h₁
-  have hG₂inv := left_inv_eq_right_inv (Ring.inverse_mul_cancel _ hu₂) h₂
+  have hleft : G₁ * ensemble.scbaShift side energy broadening selfEnergy₁ = 1 :=
+    hu₁.mul_left_cancel (by rw [← mul_assoc, h₁, one_mul, mul_one])
   have hdiff : G₁ - G₂ = G₁ * (selfEnergy₁ - selfEnergy₂) * G₂ := by
-    rw [← hG₁inv, ← hG₂inv, Ring.inverse_sub_inverse (iff_of_true hu₁ hu₂)]
-    exact congrArg (fun X => _ * X * _) (sub_sub_sub_cancel_left _ _ _)
+    simpa only [one_mul, mul_one, scbaShift, sub_sub_sub_cancel_left] using
+      (resolvent_intertwining_defect_eq (1 : H →L[ℂ] H) hleft h₂).symm
   rw [← ensemble.secondMoment.map_sub, hdiff]
   exact (ensemble.secondMoment.le_opNorm_of_le
     (norm_mul_le_of_le (norm_mul_le_of_le hG₁ (le_refl ‖selfEnergy₁ - selfEnergy₂‖)) hG₂)).trans_eq
@@ -244,9 +243,7 @@ theorem norm_averagedGreen_sub_green_le_of_centered (side : SpectralSide)
     ensemble.norm_green_le_of_scbaShift_mul_eq_one hγ
       ((solution.green_dissipative_iff_selfEnergy_dissipative side).mp hdiss)
       ((solution.shift_inverse_pair side).1)
-  have hdiff : G - G₀ = G₀ * C G * G := by
-    apply sub_eq_iff_eq_add'.mpr
-    exact (solution.isSelfEnergy side).leftDyson
+  have hdiff : G - G₀ = G₀ * C G * G := (solution.isSelfEnergy side).leftDyson_sub
   have hinsert {X Y : H →L[ℂ] H} {x y : ℝ} (hx : ‖X‖ ≤ x) (hy : ‖Y‖ ≤ y) :
       ‖G₀ * C X * Y‖ ≤ B * (‖C‖ * x) * y :=
     norm_mul_le_of_le (norm_mul_le_of_le hfree (C.le_opNorm_of_le hx)) hy
