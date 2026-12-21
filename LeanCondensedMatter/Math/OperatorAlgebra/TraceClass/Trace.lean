@@ -170,11 +170,9 @@ theorem hasSum_trace {T : H →L[ℂ] H} (hT : IsTraceClass T)
     simp_rw [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
     exact innerHS_eq_of_isHilbertSchmidt _ d hA hB
   rw [heq]
-  have hs : Summable (fun i => inner ℂ (d i) (T (d i))) := by
-    simpa only [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right] using
-      Summable.of_norm (summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ)
-        (hA.hasSum_norm_sq_apply d) (hB.hasSum_norm_sq_apply d)).1
-  exact hs.hasSum
+  exact (Summable.of_norm (by simpa only [id_apply] using
+    (summable_norm_inner_left_and_tsum_le_of_factorization hA hB hfactor
+      (ContinuousLinearMap.id ℂ H) norm_id_le d).1)).hasSum
 
 /-- The trace of a rank-one operator is the inner product of its defining vectors. -/
 theorem trace_rankOne {x y : H}
@@ -243,29 +241,23 @@ theorem hasSum_realTrace {T : H →L[ℂ] H}
 
 end IsTraceClass
 
-/-! ## Positive trace-class operators -/
+/-- A rank-one operator is trace class, with no equality or normalization of its
+defining vectors. Factor it through the one-dimensional span of its left vector. -/
+theorem isTraceClass_rankOne (x y : H) : IsTraceClass (InnerProductSpace.rankOne ℂ x y) := by
+  let z := (inner ℂ x x)⁻¹ • x
+  refine isTraceClass_iff_exists_hilbertSchmidt_factorization.mpr
+    ⟨InnerProductSpace.rankOne ℂ x x, InnerProductSpace.rankOne ℂ z y,
+      isHilbertSchmidt_rankOne x x, isHilbertSchmidt_rankOne z y, ?_⟩
+  rw [star_eq_adjoint, InnerProductSpace.adjoint_rankOne, mul_def,
+    InnerProductSpace.rankOne_comp_rankOne]
+  by_cases hx : x = 0
+  · subst x
+    ext w
+    simp
+  · rw [show inner ℂ x z = 1 by
+      rw [z, inner_smul_right, inv_mul_cancel₀ (inner_self_ne_zero.mpr hx)], one_smul]
 
-/-- A positive rank-one operator is trace class, without any normalization of its vector. -/
-theorem isTraceClass_rankOne_self (x : H) :
-    IsTraceClass (InnerProductSpace.rankOne ℂ x x) := by
-  obtain ⟨w, b, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  let T : H →L[ℂ] H := InnerProductSpace.rankOne ℂ x x
-  have hpos : T.IsPositive := InnerProductSpace.isPositive_rankOne_self x
-  have hdiag (i : w) :
-      diagonalExpectationValue T hpos.isSelfAdjoint (b i) =
-        ‖(inner ℂ x (b i) : ℂ)‖ ^ 2 := by
-    apply Complex.ofReal_injective
-    rw [coe_diagonalExpectationValue_right]
-    simp only [T, InnerProductSpace.rankOne_apply, inner_smul_right]
-    rw [show (inner ℂ (b i) x : ℂ) = starRingEnd ℂ (inner ℂ x (b i)) from
-      (inner_conj_symm (b i) x).symm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-  apply (isTraceClass_iff_isTraceClassWrt b T).mpr
-  have habs : CFC.abs T = T :=
-    CFC.abs_of_nonneg T (nonneg_iff_isPositive.mpr hpos)
-  have hsum : HasSum (fun i => ‖(inner ℂ x (b i) : ℂ)‖ ^ 2) (‖x‖ ^ 2) := by
-    simpa only [norm_inner_symm (𝕜 := ℂ) x] using b.hasSum_norm_sq_inner x
-  simpa only [IsTraceClassWrt, habs] using
-    (hsum.summable.congr fun i => (hdiag i).symm)
+/-! ## Positive trace-class operators -/
 
 namespace IsTraceClass
 
