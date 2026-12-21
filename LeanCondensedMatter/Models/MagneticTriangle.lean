@@ -52,12 +52,15 @@ private theorem hermitian (z : ℂ) : (hamiltonian z).IsHermitian := by
 private def coord (i : Fin 2) : Fin 3 → ℝ :=
   if i = 0 then ![0,1,0] else ![0,0,1]
 
+private def position (i : Fin 2) : Mat :=
+  Matrix.diagonal (fun x => (coord i x : ℂ))
+
 private def velocity (A : Mat) (i : Fin 2) : Mat :=
-  heisenbergDerivation 1 A (Matrix.diagonal (fun x => (coord i x : ℂ)))
+  heisenbergDerivation 1 A (position i)
 
 private theorem velocity_apply (A : Mat) (i : Fin 2) (x y : Fin 3) :
     velocity A i x y = Complex.I * A x y * ((coord i y : ℂ) - coord i x) := by
-  simp only [velocity, heisenbergDerivation_apply, heisenbergScale, Complex.ofReal_one,
+  simp only [velocity, position, heisenbergDerivation_apply, heisenbergScale, Complex.ofReal_one,
     div_one, LieRing.of_associative_ring_bracket, Matrix.smul_apply, smul_eq_mul,
     Matrix.sub_apply, Matrix.mul_diagonal, Matrix.diagonal_mul]
   ring
@@ -70,15 +73,22 @@ private theorem velocity_hermitian {A : Mat} (h : A.IsHermitian) (i : Fin 2) :
   simp only [star_sub, Complex.star_def, Complex.conj_I, Complex.conj_ofReal]
   ring
 
-private theorem hamiltonian_reverse (z : ℂ) (x y : Fin 3) :
-    star (hamiltonian z x y) = hamiltonian (star z) x y := by
-  fin_cases x <;> fin_cases y <;> simp [hamiltonian]
+private abbrev conjugateMatrix : Mat →+* Mat := (starRingEnd ℂ).mapMatrix
 
-private theorem current_reverse (z : ℂ) (i : Fin 2) (x y : Fin 3) :
-    star (velocity (hamiltonian z) i x y) = -velocity (hamiltonian (star z)) i x y := by
-  rw [velocity_apply, velocity_apply, star_mul, star_mul, hamiltonian_reverse]
-  simp only [star_sub, Complex.star_def, Complex.conj_I, Complex.conj_ofReal]
-  ring
+private theorem hamiltonian_reverse (z : ℂ) :
+    conjugateMatrix (hamiltonian z) = hamiltonian (star z) := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [RingHom.mapMatrix_apply, hamiltonian]
+
+private theorem velocity_reverse (A : Mat) (i : Fin 2) :
+    conjugateMatrix (velocity A i) = -velocity (conjugateMatrix A) i := by
+  have hp : conjugateMatrix (position i) = position i := by
+    rw [position, RingHom.mapMatrix_apply, Matrix.diagonal_map (map_zero _)]
+    simp
+  have hf (c : ℂ) (B : Mat) : conjugateMatrix (c • B) = star c • conjugateMatrix B := by
+    ext x y
+    simp [RingHom.mapMatrix_apply, smul_eq_mul]
+  simpa only [velocity, hp] using map_heisenbergDerivation_conj conjugateMatrix hf 1 A (position i)
 
 private def uniformVector : ↥(Metric.sphere (0 : Space) 1) :=
   ⟨WithLp.toLp 2 (fun _ => ((Real.sqrt 3 : ℂ)⁻¹)), by
@@ -126,7 +136,7 @@ def reciprocityData : KuboTimeReversalData ℂ (Fin 2) (EuclideanSpace ℂ (Fin 
       simp [Matrix.mul_apply, Fin.sum_univ_three, hamiltonian] <;> ring
   timeReversal := EuclideanSpace.coordinateConjugation (Fin 3)
   hamiltonian_reverse z := EuclideanSpace.coordinateConjugation_toEuclideanCLM _ _
-    (hamiltonian_reverse z)
+    (fun x y => congrArg (fun M : Mat => M x y) (hamiltonian_reverse z))
   density_reverse _ := by
     change (EuclideanSpace.coordinateConjugation (Fin 3)).conjugateOperator
       (QuantumTheory.pure uniformVector).op = (QuantumTheory.pure uniformVector).op
@@ -143,7 +153,9 @@ def reciprocityData : KuboTimeReversalData ℂ (Fin 2) (EuclideanSpace ℂ (Fin 
       (op (velocity (hamiltonian z) i)) =
       ((-1 : ℝ) : ℂ) • op (velocity (hamiltonian (star z)) i)
     rw [Complex.ofReal_neg, Complex.ofReal_one, neg_one_smul, ← map_neg]
-    exact EuclideanSpace.coordinateConjugation_toEuclideanCLM _ _ (current_reverse z i)
+    apply EuclideanSpace.coordinateConjugation_toEuclideanCLM
+    intro x y
+    exact congrArg (fun M : Mat => M x y) (by rw [velocity_reverse, hamiltonian_reverse])
 
 /-- Instantaneous variation of the current in direction i under source j. -/
 def contact (z : ℂ) (i j : Fin 2) : Observable (EuclideanSpace ℂ (Fin 3)) :=
@@ -160,9 +172,12 @@ private theorem contact_reverse (z : ℂ) (i j : Fin 2) :
   rw [neg_mul_neg, one_mul, Complex.ofReal_one, one_smul]
   apply EuclideanSpace.coordinateConjugation_toEuclideanCLM
   intro x y
-  simp only [velocity_apply, Matrix.neg_apply, star_mul, star_neg, star_sub, hamiltonian_reverse]
-  simp only [Complex.star_def, Complex.conj_I, Complex.conj_ofReal]
-  ring
+  apply congrArg (fun M : Mat => M x y)
+  have hneg (A : Mat) (d : Fin 2) : velocity (-A) d = -velocity A d := by
+    simp [velocity, neg_lie, smul_neg]
+  change conjugateMatrix (velocity (-velocity (hamiltonian z) j) i) = _
+  rw [velocity_reverse, map_neg, velocity_reverse, neg_neg, hamiltonian_reverse, hneg, neg_inj]
+  exact heisenbergDerivation_swap_of_commute 1 _ _ _ (Matrix.commute_diagonal _ _)
 
 /-- The coherent circulating state detects the difference of the two oriented
 two-hop amplitudes. At z = (√3 ± i)/2 this is ±i√3. -/
