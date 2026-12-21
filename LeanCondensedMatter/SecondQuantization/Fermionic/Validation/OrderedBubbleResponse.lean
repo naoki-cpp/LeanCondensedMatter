@@ -2,6 +2,9 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearOb
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble
 import LeanCondensedMatter.Transport.FiniteConductivityTable
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -39,15 +42,15 @@ def y (i j : Fin 2) : ℂ :=
   if i = j then 0 else if i = 0 then -Complex.I else Complex.I
 
 private theorem occupation_eq (i : Fin 2) :
-    Common.thermalOccupation .fermion (fun k => energy k - 0) (Real.log 2) i =
+    Common.thermalOccupation .fermion energy (Real.log 2) i =
       if i = 0 then 1 / 2 else 1 / 3 := by
   fin_cases i <;>
     norm_num [energy, Common.thermalOccupation, Common.Statistics.zetaInt_fermion,
       Real.exp_log (by norm_num : (0 : ℝ) < 2)]
 
 /-- The signed elementary fourth cumulant vanishes for each of the elementary
-strings contributing to these off-diagonal bilinears. Its two cross contractions
-do not vanish merely because this elementary cumulant does. -/
+strings contributing to these off-diagonal bilinears. The particle–hole cross contraction
+can still contribute to the covariance of the two bilinears. -/
 theorem elementaryFourFieldCumulant_eq_zero
     (i j k l : Fin 2) :
     let ξ := fun k => energy k - 0
@@ -89,26 +92,28 @@ theorem constantCoeff_groupedSource_swap_and_zeroMode {r : ℕ}
   dsimp only
   constructor
   · rw [constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs energy (Real.log 2)
-      0 0 0 hβ, if_neg (lt_irrefl (0 : ℝ))]
+      0 0 0 hβ, ite_eq_right (lt_irrefl (0 : ℝ))]
     change connectedCorrelation _ _ _ = _
     rw [connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum]
+    simp only [sub_zero, occupation_eq]
     apply Complex.ext <;>
-      norm_num [Fin.sum_univ_two, occupation_eq, x, y, Complex.div_re, Complex.div_im,
+      norm_num [Fin.sum_univ_two, x, y, Complex.div_re, Complex.div_im,
         Complex.normSq_apply]
   constructor
   · rw [constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs energy (Real.log 2)
-      0 0 0 hβ, if_neg (lt_irrefl (0 : ℝ))]
+      0 0 0 hβ, ite_eq_right (lt_irrefl (0 : ℝ))]
     change connectedCorrelation _ _ _ = _
     rw [connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum]
+    simp only [sub_zero, occupation_eq]
     apply Complex.ext <;>
-      norm_num [Fin.sum_univ_two, occupation_eq, x, y, Complex.div_re, Complex.div_im,
+      norm_num [Fin.sum_univ_two, x, y, Complex.div_re, Complex.div_im,
         Complex.normSq_apply]
   constructor <;> norm_num [freeBilinearZeroModeCovariance, Fin.sum_univ_two, energy, x, y]
 
 /-- The two-level Lehmann inputs use the same Fermi weights and vertex order as the bubble. -/
 def table (A B : Fin 2 → Fin 2 → ℂ) : FiniteLehmannTable (Fin 2) where
   energy := energy
-  probability := Common.thermalOccupation .fermion (fun k => energy k - 0) (Real.log 2)
+  probability := Common.thermalOccupation .fermion energy (Real.log 2)
   matrixA := A
   matrixB := B
 
@@ -122,20 +127,17 @@ theorem unitRate_conductivity_swap (contact : ℂ) :
   have hxy : finiteLehmannTableResponse 1 0 1 (table x y) = -(1 : ℂ) / 6 := by
     rw [finiteLehmannTableResponse_eq_complexEnergyResponse 1 0 1 _ one_ne_zero,
       finiteLehmannTableComplexEnergyResponse, Fintype.sum_prod_type]
-    apply Complex.ext <;> norm_num [table, FiniteLehmannTable.transitionNumerator,
-      Fin.sum_univ_two, energy, occupation_eq, x, y, Complex.div_re, Complex.div_im,
+    simp only [table, FiniteLehmannTable.transitionNumerator, occupation_eq]
+    apply Complex.ext <;> norm_num [Fin.sum_univ_two, energy, x, y, Complex.div_re, Complex.div_im,
       Complex.normSq_apply]
   have hyx : finiteLehmannTableResponse 1 0 1 (table y x) = (1 : ℂ) / 6 := by
     rw [finiteLehmannTableResponse_eq_complexEnergyResponse 1 0 1 _ one_ne_zero,
       finiteLehmannTableComplexEnergyResponse, Fintype.sum_prod_type]
-    apply Complex.ext <;> norm_num [table, FiniteLehmannTable.transitionNumerator,
-      Fin.sum_univ_two, energy, occupation_eq, x, y, Complex.div_re, Complex.div_im,
+    simp only [table, FiniteLehmannTable.transitionNumerator, occupation_eq]
+    apply Complex.ext <;> norm_num [Fin.sum_univ_two, energy, x, y, Complex.div_re, Complex.div_im,
       Complex.normSq_apply]
   norm_num [finiteConductivityTableValue, hxy, hyx, finiteVolumeConductivityFromVectorPotential,
-    finiteVolumeConductivityNormalization, adiabaticElectricFieldFactor]
-  constructor
-  · ring
-  constructor <;> ring
+    finiteVolumeConductivityNormalization, adiabaticElectricFieldFactor] <;> constructor
 
 end
 end SecondQuantization.Fermionic.Validation.OrderedBubbleResponse
