@@ -90,6 +90,45 @@ noncomputable def finiteLehmannTableComplexEnergyResponse
   ∑ mn : ι × ι, table.transitionNumerator mn.1 mn.2 /
     (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z)
 
+private theorem im_le_norm_gap_add (d : ℝ) {z : ℂ} (hz : 0 < z.im) :
+    z.im ≤ ‖(d : ℂ) + z‖ := by
+  simpa only [Complex.add_im, Complex.ofReal_im, zero_add, abs_of_pos hz] using
+    Complex.abs_im_le_norm ((d : ℂ) + z)
+
+/-- The dispersive finite response tends to zero at large positive imaginary energy:
+the finite spectral weight gives an explicit bound even with degenerate gaps. -/
+theorem norm_finiteLehmannTableComplexEnergyResponse_le
+    {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) {z : ℂ} (hz : 0 < z.im) :
+    ‖finiteLehmannTableComplexEnergyResponse table z‖ ≤
+      (∑ mn : ι × ι, ‖table.transitionNumerator mn.1 mn.2‖) / z.im := by
+  rw [finiteLehmannTableComplexEnergyResponse, Finset.sum_div]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun mn _ => ?_)
+  rw [norm_div]
+  exact div_le_div_of_nonneg_left (norm_nonneg _) hz (im_le_norm_gap_add _ hz)
+
+/-- After multiplying by complex energy, the leading coefficient is the signed total
+transition weight. The remainder is bounded by the first absolute gap moment divided
+by the imaginary energy. This is not a zero-regulator or thermodynamic estimate. -/
+theorem norm_mul_finiteLehmannTableComplexEnergyResponse_sub_sum_le
+    {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) {z : ℂ} (hz : 0 < z.im) :
+    ‖z * finiteLehmannTableComplexEnergyResponse table z -
+      (∑ mn : ι × ι, table.transitionNumerator mn.1 mn.2)‖ ≤
+      (∑ mn : ι × ι, ‖table.transitionNumerator mn.1 mn.2‖ *
+        |table.energy mn.1 - table.energy mn.2|) / z.im := by
+  rw [finiteLehmannTableComplexEnergyResponse, Finset.mul_sum, ← Finset.sum_sub_distrib,
+    Finset.sum_div]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun mn _ => ?_)
+  let a := table.transitionNumerator mn.1 mn.2
+  let d := table.energy mn.1 - table.energy mn.2
+  have h : (d : ℂ) + z ≠ 0 := norm_pos_iff.mp (hz.trans_le (im_le_norm_gap_add d hz))
+  change ‖z * (a / ((d : ℂ) + z)) - a‖ ≤ ‖a‖ * |d| / z.im
+  have he : z * (a / ((d : ℂ) + z)) - a = -(a * (d : ℂ)) / ((d : ℂ) + z) := by
+    field_simp
+    ring
+  rw [he, norm_div, norm_neg, norm_mul, Complex.norm_real]
+  exact div_le_div_of_nonneg_left (mul_nonneg (norm_nonneg _) (abs_nonneg _)) hz
+    (im_le_norm_gap_add d hz)
+
 /-- The fixed-rate evaluation is the complex-energy response at
 `z = ℏω + iℏη`. No positive-rate assumption is needed for this algebraic identity. -/
 theorem finiteLehmannTableResponse_eq_complexEnergyResponse
