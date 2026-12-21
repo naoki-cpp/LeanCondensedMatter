@@ -80,7 +80,7 @@ theorem secondMoment_eq_diagonal_site_sum {S : Type*} [Fintype S] [DecidableEq S
       ∑ a, ∑ b, fun ω => z a b ω • T a b := by
     funext ω
     rw [hV, Finset.sum_mul, Fintype.sum_mul_sum]
-    simp only [Finset.sum_apply, smul_mul_assoc, mul_smul_comm, smul_smul, T, z]
+    simp only [Finset.sum_apply, smul_mul_assoc, mul_smul_comm, smul_smul, T, z, mul_comm]
   change ∀ a b, ensemble.average (z a b) = _ at hpair
   rw [secondMoment_eq_average, hv]
   simp only [map_sum, average_smul_operator, hpair, ite_smul, zero_smul, Finset.sum_ite_eq',
@@ -99,9 +99,9 @@ theorem secondMoment_rankOne_of_eigenvectors
       (ensemble.impurityPotential ω).1 * InnerProductSpace.rankOne ℂ v w *
           (ensemble.impurityPotential ω).1 =
         ((u ω a : ℂ) * (u ω b : ℂ)) • InnerProductSpace.rankOne ℂ v w := by
-    simp only [ContinuousLinearMap.mul_def, InnerProductSpace.comp_rankOne,
-      InnerProductSpace.rankOne_comp, (ensemble.impurityPotential ω).2.adjoint_eq, hv, hw,
-      map_smul, ContinuousLinearMap.smul_apply, map_smulₛₗ, Complex.conj_ofReal, smul_smul]
+    rw [ContinuousLinearMap.mul_def, ContinuousLinearMap.mul_def, InnerProductSpace.comp_rankOne,
+      InnerProductSpace.rankOne_comp, (ensemble.impurityPotential ω).2.adjoint_eq, hv, hw]
+    simp only [map_smul, smul_apply, map_smulₛₗ, Complex.conj_ofReal, smul_smul]
   rw [secondMoment_eq_average]
   simp only [h, scalarPairMoment, average_smul_operator]
 
@@ -129,7 +129,7 @@ theorem secondMoment_dissipative
   intro ω _
   let V := (ensemble.impurityPotential ω).1
   change γ * (ensemble.probability ω * (inner ℂ ψ (V (kernel (V ψ)))).im) ≤ 0
-  rw [← (ensemble.impurityPotential ω).2.isSymmetric ψ (kernel (V ψ)), mul_left_comm]
+  rw [← (ensemble.impurityPotential ω).2.isSymmetric.apply_clm ψ (kernel (V ψ)), mul_left_comm]
   exact mul_nonpos_of_nonneg_of_nonpos (ensemble.probability_nonneg ω) (hkernel (V ψ))
 
 /-- For scalar impurities the entire second-moment map is `E[uω²] • id`.
