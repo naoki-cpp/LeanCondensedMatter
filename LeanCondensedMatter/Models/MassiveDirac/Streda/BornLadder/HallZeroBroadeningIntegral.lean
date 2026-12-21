@@ -86,7 +86,7 @@ private theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMome
     unfold finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialNumerator
     dsimp only
     simp only [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
-      Matrix.transpose_apply, inPlaneIsotropicMatrix_apply_x_x, inPlaneIsotropicMatrix_apply_y_x]
+      Matrix.transpose_apply, Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_one_zero]
     dsimp only [pref] at hpref ⊢
     have hdenp :
         finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct

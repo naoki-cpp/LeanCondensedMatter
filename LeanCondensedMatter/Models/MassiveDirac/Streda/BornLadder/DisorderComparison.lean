@@ -148,7 +148,7 @@ theorem norm_averagedTwoGreenTrace_sub_bornDysonSurface_le_residuals
 rotates its transverse component, so the y-source column starts with a minus sign. -/
 private def currentColumn (source : Fin 2) (e v : ℝ) :
     InPlaneCoefficientVector →ₗ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) where
-  toFun z := inPlaneCurrentOperator e v ((inPlaneIsotropicMatrix z).transpose source)
+  toFun z := inPlaneCurrentOperator e v ((Matrix.planarRotationBlock z).transpose source)
   map_add' x y := by
     let jx := currentOperator 0 e v
     let jy := currentOperator 1 e v
@@ -213,7 +213,7 @@ theorem two_two_site_pairings_eq_bornDyson_terms_with_residuals
     let L := ensemble.retardedAdvancedLadderCLM R A
     let r := finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax
     let K := inPlaneLadderCLM r
-    let J := fun c => inPlaneCurrentOperator e v ((inPlaneIsotropicMatrix c).transpose source)
+    let J := fun c => inPlaneCurrentOperator e v ((Matrix.planarRotationBlock c).transpose source)
     let b := inPlaneLadderBareXSource
     let c := inPlaneLadderSolvedVector r
     let Γ := finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
@@ -323,7 +323,7 @@ theorem norm_resummedFreeLadder_sub_bornDysonDressedSource_le_column_gaps
     let L := ensemble.retardedAdvancedLadderCLM R A
     let r := finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax
     let K := inPlaneLadderCLM r
-    let J := fun z => inPlaneCurrentOperator e v ((inPlaneIsotropicMatrix z).transpose source)
+    let J := fun z => inPlaneCurrentOperator e v ((Matrix.planarRotationBlock z).transpose source)
     let gap := fun z => J (K z) - L (J z)
     let c := inPlaneLadderSolvedVector r
     ∀ hsmall : ‖L‖ < 1,

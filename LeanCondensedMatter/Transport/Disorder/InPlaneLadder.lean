@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
 import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Transport.Disorder.Ladder
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -32,34 +33,17 @@ abbrev InPlaneCoefficientVector := Fin 2 → ℂ
 /-- In-plane coefficient vector with components `(x,y)`. -/
 def inPlaneCoefficientVector (x y : ℂ) : InPlaneCoefficientVector := ![x, y]
 
-/-- The matrix `[[X,-Y],[Y,X]]` of a two-component coefficient vector `(X,Y)`.
-It is invariant under conjugation by planar rotations; no orthogonality or unitarity is imposed. -/
-def inPlaneIsotropicMatrix (rung : InPlaneCoefficientVector) : Matrix (Fin 2) (Fin 2) ℂ :=
-  !![rung 0, -(rung 1); rung 1, rung 0]
-
-@[simp] theorem inPlaneIsotropicMatrix_apply_x_x (rung : InPlaneCoefficientVector) :
-    inPlaneIsotropicMatrix rung 0 0 = rung 0 := rfl
-
-@[simp] theorem inPlaneIsotropicMatrix_apply_x_y (rung : InPlaneCoefficientVector) :
-    inPlaneIsotropicMatrix rung 0 1 = -(rung 1) := rfl
-
-@[simp] theorem inPlaneIsotropicMatrix_apply_y_x (rung : InPlaneCoefficientVector) :
-    inPlaneIsotropicMatrix rung 1 0 = rung 1 := rfl
-
-@[simp] theorem inPlaneIsotropicMatrix_apply_y_y (rung : InPlaneCoefficientVector) :
-    inPlaneIsotropicMatrix rung 1 1 = rung 0 := rfl
-
 /-- In-plane ladder action on the complete coefficient vector. -/
 def inPlaneLadderAction
     (rung coefficients : InPlaneCoefficientVector) : InPlaneCoefficientVector :=
-  (inPlaneIsotropicMatrix rung).mulVec coefficients
+  (Matrix.planarRotationBlock rung).mulVec coefficients
 
 /-- The two-component ladder as a bounded complex-linear endomorphism, suitable for
 the generic ladder resummation API. -/
 noncomputable def inPlaneLadderCLM
     (rung : InPlaneCoefficientVector) :
     InPlaneCoefficientVector →L[ℂ] InPlaneCoefficientVector :=
-  LinearMap.toContinuousLinearMap (Matrix.mulVecLin (inPlaneIsotropicMatrix rung))
+  LinearMap.toContinuousLinearMap (Matrix.mulVecLin (Matrix.planarRotationBlock rung))
 
 @[simp]
 theorem inPlaneLadderCLM_apply
@@ -68,8 +52,8 @@ theorem inPlaneLadderCLM_apply
   rfl
 
 /-- The represented isotropic matrix depends continuously on the full coefficient vector. -/
-theorem continuous_inPlaneIsotropicMatrix :
-    Continuous inPlaneIsotropicMatrix := by
+theorem continuous_planarRotationBlock :
+    Continuous (Matrix.planarRotationBlock : InPlaneCoefficientVector → _) := by
   apply continuous_matrix
   simp only [Fin.forall_fin_two]
   exact ⟨⟨continuous_apply 0, (continuous_apply 1).neg⟩, ⟨continuous_apply 1, continuous_apply 0⟩⟩
@@ -80,7 +64,7 @@ theorem inPlaneLadderAction_apply_x
     inPlaneLadderAction rung coefficients 0 =
       rung 0 * coefficients 0 - rung 1 * coefficients 1 := by
   simp [inPlaneLadderAction, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
-    inPlaneIsotropicMatrix, sub_eq_add_neg]
+    Matrix.planarRotationBlock, sub_eq_add_neg]
 
 @[simp]
 theorem inPlaneLadderAction_apply_y
@@ -88,7 +72,7 @@ theorem inPlaneLadderAction_apply_y
     inPlaneLadderAction rung coefficients 1 =
       rung 1 * coefficients 0 + rung 0 * coefficients 1 := by
   simp [inPlaneLadderAction, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
-    inPlaneIsotropicMatrix]
+    Matrix.planarRotationBlock]
 
 /-- Convergence of rung and coefficient vectors propagates to the complete ladder action. -/
 theorem tendsto_inPlaneLadderAction
@@ -99,7 +83,7 @@ theorem tendsto_inPlaneLadderAction
       (nhds (inPlaneLadderAction rung₀ coefficients₀)) := by
   have h : Continuous (fun x : InPlaneCoefficientVector × InPlaneCoefficientVector =>
       inPlaneLadderAction x.1 x.2) :=
-    (continuous_inPlaneIsotropicMatrix.comp continuous_fst).matrix_mulVec continuous_snd
+    (continuous_planarRotationBlock.comp continuous_fst).matrix_mulVec continuous_snd
   simpa only [Function.comp_def] using (h.tendsto (rung₀, coefficients₀)).comp (hrung.prodMk_nhds hcoefficients)
 
 /-- Integrating the in-plane ladder action against a fixed coefficient vector amounts to
@@ -132,10 +116,11 @@ theorem inPlaneLadderShift_isUnit_iff
   let E : Matrix (Fin 2) (Fin 2) ℂ ≃ₐ[ℂ]
       (InPlaneCoefficientVector →L[ℂ] InPlaneCoefficientVector) :=
     Matrix.toLinAlgEquiv'.trans (Module.End.toContinuousLinearMap InPlaneCoefficientVector)
-  change IsUnit (1 - E (inPlaneIsotropicMatrix rung)) ↔ inPlaneLadderDeterminant rung ≠ 0
+  change IsUnit (1 - E (Matrix.planarRotationBlock rung)) ↔ inPlaneLadderDeterminant rung ≠ 0
   rw [← map_one E, ← map_sub E, isUnit_map_iff E]
-  rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, Matrix.det_fin_two]
-  simp [inPlaneLadderDeterminant, pow_two, mul_neg]
+  rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, Matrix.one_sub_planarRotationBlock,
+    Matrix.det_planarRotationBlock]
+  simp [inPlaneLadderDeterminant]
 
 /-- Convergence of rung vectors propagates to the shifted-ladder determinant. -/
 theorem tendsto_inPlaneLadderDeterminant
@@ -203,14 +188,23 @@ theorem inPlaneLadderSolvedVector_fixedPoint
     (rung : InPlaneCoefficientVector) (hdet : inPlaneLadderDeterminant rung ≠ 0) :
     inPlaneLadderSolvedVector rung =
       inPlaneLadderBareXSource + inPlaneLadderAction rung (inPlaneLadderSolvedVector rung) := by
-  funext direction
-  fin_cases direction
-  · simp [inPlaneLadderBareXSource, inPlaneCoefficientVector]
-    field_simp [hdet]
-    unfold inPlaneLadderDeterminant
-    ring
-  · simpa [inPlaneLadderBareXSource, inPlaneCoefficientVector] using
-      (inPlaneLadderAction_solved_apply_y rung).symm
+  let M := 1 - Matrix.planarRotationBlock rung
+  have hM : M.det = inPlaneLadderDeterminant rung := by
+    simp [M, Matrix.one_sub_planarRotationBlock, Matrix.det_planarRotationBlock, inPlaneLadderDeterminant]
+  have hv : inPlaneLadderSolvedVector rung = M⁻¹.mulVec inPlaneLadderBareXSource := by
+    have hM' : M = Matrix.planarRotationBlock ![1 - rung 0, -(rung 1)] :=
+      Matrix.one_sub_planarRotationBlock rung
+    have h := Matrix.inv_planarRotationBlock_mulVec_first
+      (![1 - rung 0, -(rung 1)] : Fin 2 → ℂ)
+    rw [← hM', hM] at h
+    simpa [inPlaneLadderSolvedVector, inPlaneLadderBareXSource, inPlaneCoefficientVector] using h.symm
+  have hunit : IsUnit M.det := isUnit_iff_ne_zero.mpr (by rwa [hM])
+  apply sub_eq_iff_eq_add.mp
+  calc
+    _ = M.mulVec (inPlaneLadderSolvedVector rung) := by
+      simp only [M, Matrix.sub_mulVec, Matrix.one_mulVec, inPlaneLadderAction]
+    _ = _ := by
+      rw [hv, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv M hunit, Matrix.one_mulVec]
 
 /-- The explicit two-component solution is the generic algebraically resummed ladder vertex. -/
 theorem inPlaneLadderSolvedVector_eq_resummedLadderVertex

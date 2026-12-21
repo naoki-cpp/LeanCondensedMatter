@@ -316,10 +316,10 @@ private theorem tendsto_scaled_current_error {ι : Type*} {l : Filter ι}
     (hx : Tendsto (fun q => (S q 0 - F q) / w q) l (nhds 0))
     (hy : Tendsto (fun q => S q 1 / w q) l (nhds k)) :
     Tendsto (fun q => (w q)⁻¹ •
-      (inPlaneCurrentOperator e v ((inPlaneIsotropicMatrix (S q)).transpose s) -
+      (inPlaneCurrentOperator e v ((Matrix.planarRotationBlock (S q)).transpose s) -
         F q • currentOperator s e v)) l
       (nhds (inPlaneCurrentOperator e v
-        ((inPlaneIsotropicMatrix (inPlaneCoefficientVector 0 k)).transpose s))) := by
+        ((Matrix.planarRotationBlock (inPlaneCoefficientVector 0 k)).transpose s))) := by
   let J := fun i => currentOperator i e v
   fin_cases s
   · have h := (hx.smul (tendsto_const_nhds (x := J 0))).add
@@ -356,7 +356,7 @@ theorem tendsto_bornDysonDressedSource_sub_longitudinal_div_disorder
       (v ^ 2 * (E ^ 2 + m ^ 2)) : ℝ) : ℂ)
     Tendsto (fun q => (q.1 : ℂ)⁻¹ • (Γ q - F q • currentOperator s e v)) (l.curry l)
       (nhds (inPlaneCurrentOperator e v
-        ((inPlaneIsotropicMatrix (inPlaneCoefficientVector 0 (b / a ^ 2))).transpose s))) := by
+        ((Matrix.planarRotationBlock (inPlaneCoefficientVector 0 (b / a ^ 2))).transpose s))) := by
   intro l Γ F a b
   let S (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonLadderSolvedVector v m E q.2 q.1 ℏ P
   obtain ⟨hx, hy⟩ := tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered v m E ℏ P hv hh hP hmetal hcut
