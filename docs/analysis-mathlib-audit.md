@@ -259,6 +259,16 @@ even when it has no current re-audit signal. Multi-step compiled single-consumer
 published on their starting declarations and use the same paths as the Markdown report. A chain
 records observed dependency use, not an API stability promise or an instruction to delete its members.
 
+Before acting on a row, inspect its source references as well as its observed graph edges. The priority
+terminal label means no **source-declared compiled** consumer was counted. For example,
+[the slot-shuffle equivalence](../LeanCondensedMatter/Math/Combinatorics/Shuffle/SlotShuffle.lean)
+uses `SlotShuffle.ofLeftSlotSet_leftSlots` through generated proof declarations, and
+[the Laplacian proof](../LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Hamiltonian/LaplacianSelfAdjoint1D.lean)
+names `schwartzConj1D_apply` in simplification even though no declaration edge survives. Neither
+case licenses deletion without migrating the actual proof. A completed milestone can still have a
+structural wrapper flag: the [finite Gibbs pairing endpoint](../LeanCondensedMatter/SecondQuantization/Common/Thermal/BlochDeDominicis/GibbsExpectation/Recursion.lean)
+is marked completed, but that flag suppresses terminal review only.
+
 **Limitations:** the syntactic index is intentionally incomplete, and the per-target cap makes
 it a bounded candidate finder, not an exhaustive redundancy proof. Candidates still require
 manual review of abstraction boundaries, downstream use, and total code reduction before removal.
