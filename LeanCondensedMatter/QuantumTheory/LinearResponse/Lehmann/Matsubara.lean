@@ -119,7 +119,8 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response_add_zeroMode
     rw [hp mn.1 mn.2 hzero]
     simp only [w, d, Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_exp]
     ring
-  rw [f, integral_const_mul_periodic_complex_exp_mode β ν _ _ _ hphase hw]
+  dsimp only [f]
+  rw [integral_const_mul_periodic_complex_exp_mode β ν _ _ _ hphase hw]
   simp [d, sub_eq_zero, w]
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]

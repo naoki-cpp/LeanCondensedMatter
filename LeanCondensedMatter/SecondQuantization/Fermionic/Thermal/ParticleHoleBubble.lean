@@ -271,7 +271,8 @@ private theorem integral_fermiDirac_sum_eq_response_add_zeroMode
     rw [Complex.ofReal_sub, ← hbal]
     unfold w
     ring
-  rw [g, integral_const_mul_periodic_complex_exp_mode β ν _ _ _ hphase hw]
+  dsimp only [g]
+  rw [integral_const_mul_periodic_complex_exp_mode β ν _ _ _ hphase hw]
   simp [d, sub_eq_zero, w]
 
 /-- Every periodic bosonic Fourier mode of the connected free-fermion bubble gives the
