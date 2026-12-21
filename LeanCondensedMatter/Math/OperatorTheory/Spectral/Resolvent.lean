@@ -26,6 +26,14 @@ namespace QuantumTheory
 
 noncomputable section
 
+/-- Ordered resolvent identity with an inserted operator. Only the indicated
+one-sided inverse products are needed; the inserted operator need not commute with either shift. -/
+theorem resolvent_intertwining_defect_eq {R : Type*} [Ring R]
+    (Q : R) {L M S T : R} (hL : L * S = 1) (hM : T * M = 1) :
+    L * (Q * T - S * Q) * M = L * Q - Q * M := by
+  simp only [mul_sub, sub_mul, ← mul_assoc]
+  rw [mul_assoc (L * Q), hM, mul_one, hL, one_mul]
+
 /-! ## Dissipative spectral shifts -/
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]

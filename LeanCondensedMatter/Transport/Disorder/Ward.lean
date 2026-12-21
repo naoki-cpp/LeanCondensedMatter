@@ -103,10 +103,9 @@ theorem resummedLadderVertex_charge_ward_consistency
   let dressed := charge * ensemble.scbaShift .advanced eA ηA (sA.selfEnergy .advanced) -
     ensemble.scbaShift .retarded eR ηR (sR.selfEnergy .retarded) * charge
   have hinsertion : sR.green .retarded * dressed * sA.green .advanced =
-      sR.green .retarded * charge - charge * sA.green .advanced := by
-    dsimp only [dressed]
-    rw [mul_sub, sub_mul, ← mul_assoc, mul_assoc _ _ (sA.green .advanced),
-      (sA.shift_inverse_pair .advanced).1, mul_one, ← mul_assoc, (sR.shift_inverse_pair .retarded).2, one_mul]
+      sR.green .retarded * charge - charge * sA.green .advanced :=
+    resolvent_intertwining_defect_eq charge
+      (sR.shift_inverse_pair .retarded).2 (sA.shift_inverse_pair .advanced).1
   have hfixed : dressed = scale • charge + ladder dressed := by
     dsimp only [ladder, scale]
     rw [retardedAdvancedLadderCLM_apply, hinsertion, map_sub,

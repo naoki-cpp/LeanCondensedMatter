@@ -150,34 +150,25 @@ theorem regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq [CompleteSpac
   let A := advancedResolvent hamiltonian E η
   let T (side : SpectralSide) :=
     algebraMap ℂ (H →L[ℂ] H) (spectralParameter side E η) - hamiltonian
-  have hR : R * T .retarded = 1 :=
-    spectralResolvent_mul_spectralShift .retarded hamiltonian hH E η hη.ne'
-  have hA : T .advanced * A = 1 :=
-    spectralShift_mul_spectralResolvent .advanced hamiltonian hH E η hη.ne'
   have hjump : R - A = (-2 * (η : ℂ) * Complex.I) • (R * A) := by
+    have h := resolvent_intertwining_defect_eq (1 : H →L[ℂ] H)
+      (spectralResolvent_mul_spectralShift .retarded hamiltonian hH E η hη.ne')
+      (spectralShift_mul_spectralResolvent .advanced hamiltonian hH E η hη.ne')
+    simp only [one_mul, mul_one] at h
+    change R * (T .advanced - T .retarded) * A = R - A at h
     have hT : T .advanced - T .retarded =
         algebraMap ℂ (H →L[ℂ] H) (-2 * (η : ℂ) * Complex.I) := by
       dsimp only [T]
       rw [sub_sub_sub_cancel_right, ← map_sub]
       congr 1
-      rw [spectralParameter_advanced_ofRegulator, spectralParameter_retarded_ofRegulator]
-      unfold spectralParameterOfRegulator
-      rw [Complex.ofReal_neg]
-      ring
-    calc
-      R - A = R * (T .advanced - T .retarded) * A := by
-        rw [mul_sub, sub_mul, hR, one_mul, mul_assoc, hA, mul_one]
-      _ = _ := by
-        rw [hT, Algebra.algebraMap_eq_smul_one, mul_smul_comm, mul_one, smul_mul_assoc]
+      apply Complex.ext <;> simp; ring
+    rw [← h, hT, Algebra.algebraMap_eq_smul_one, mul_smul_comm, mul_one, smul_mul_assoc]
   let K := A * J * R
   have hstar : star R = A := by
     simpa only [R, A, retardedResolvent, advancedResolvent,
       spectralResolvent_retarded_ofRegulator, spectralResolvent_advanced_ofRegulator] using
         star_resolvent_spectralParameterOfRegulator hamiltonian hH E η
-  have hK : star K = K := by
-    have ha : star A = R := by rw [← hstar, star_star]
-    unfold K
-    rw [star_mul, star_mul, hstar, hJ.star_eq, ha, mul_assoc]
+  have hK : star K = K := by simpa only [K, hstar] using (hJ.conjugate' R).star_eq
   have htrace : finiteDimensionalOperatorTrace (J * (R * A) * J * (R * A)) =
       ((∑ i, ‖K (basis i)‖ ^ 2 : ℝ) : ℂ) := by
     calc
