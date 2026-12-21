@@ -1,5 +1,4 @@
 import Mathlib.Algebra.Star.Basic
-import Mathlib.Algebra.Ring.GeomSum
 
 set_option linter.style.header false
 
@@ -64,15 +63,6 @@ theorem leftDyson_secondOrder [NonUnitalSemiring A] {F G σ : A} (h : IsSelfEner
     G = F + F * σ * F + F * σ * F * σ * G := by
   refine h.leftDyson.trans ?_
   simpa only [mul_add, mul_assoc, add_assoc] using congrArg (fun x => F + F * σ * x) h.leftDyson
-
-/-- Exact finite truncation of the left-oriented Dyson recurrence with combined rung `Q`.
-The order is `Q^k * F`, and the remainder ends in the actual dressed value `G`.
-No two-sided equation, inverse, norm bound or infinite series is needed. -/
-theorem eq_leftDyson_truncation [Ring A] {F G Q : A} (h : G = F + Q * G) (n : ℕ) :
-    G = (∑ k ∈ Finset.range n, Q ^ k) * F + Q ^ n * G := by
-  have hF : F = (1 - Q) * G := by
-    simpa only [sub_mul, one_mul] using eq_sub_of_add_eq h.symm
-  rw [hF, ← mul_assoc, geom_sum_mul_neg, sub_mul, one_mul, sub_add_cancel]
 
 /-- The two-sided Dyson self-energy relation is preserved by adjunction. The two Dyson orientations
 are exchanged because `star` reverses noncommutative multiplication order. -/
