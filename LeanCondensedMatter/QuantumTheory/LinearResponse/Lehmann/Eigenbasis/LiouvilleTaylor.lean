@@ -10,7 +10,8 @@ set_option linter.style.header false
 At fixed complex energy, factoring the affine gap shift on the right gives
 `(S - t D) = (1 - t D R₀) S`, hence the inverse coefficients are
 `R₀ (D R₀)^n`, with composition acting right to left. The geometric
-inverse uses the same local Neumann reasoning as [Teschl, Theorem 2.15 and
+inverse reuses Mathlib's scalar-parameter Neumann series, in the same local form as
+[Teschl, Theorem 2.15 and
 Eq. (2.87)](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=88),
 here for an affine coupling rather than variation of the spectral point.
 
@@ -28,33 +29,6 @@ open scoped Topology BigOperators
 
 noncomputable section
 
-/-- Coupling expansion of a noncommuting inverse at an invertible center. -/
-private theorem hasFPowerSeriesAt_inverse_sub_smul
-    {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [HasSummableGeomSeries A]
-    (S V : A) (hS : IsUnit S) :
-    ∃ p : FormalMultilinearSeries ℂ ℂ A,
-      HasFPowerSeriesAt (fun t => Ring.inverse (S - t • V)) p 0 ∧
-      ∀ n, p.coeff n = Ring.inverse S * (V * Ring.inverse S) ^ n := by
-  let R := Ring.inverse S
-  let L : ℂ →L[ℂ] A := (ContinuousLinearMap.id ℂ ℂ).smulRight (V * R)
-  let M : A →L[ℂ] A := ContinuousLinearMap.mul ℂ A R
-  have hgeo : HasFPowerSeriesAt (fun u : A => Ring.inverse (1 - u))
-      (formalMultilinearSeries_geometric ℂ A) (L 0) := by
-    rw [map_zero]
-    exact ⟨1, hasFPowerSeriesOnBall_inverse_one_sub ℂ A⟩
-  obtain ⟨r, hr⟩ := hgeo.compContinuousLinearMap
-  let q := (formalMultilinearSeries_geometric ℂ A).compContinuousLinearMap L
-  have hM : HasFPowerSeriesAt (M ∘ (fun u : A => Ring.inverse (1 - u)) ∘ L)
-      (M.compFormalMultilinearSeries q) 0 := ⟨r, M.comp_hasFPowerSeriesOnBall hr⟩
-  refine ⟨_, hM.congr (.of_forall fun t => ?_), fun n => ?_⟩
-  · change R * Ring.inverse (1 - t • (V * R)) = Ring.inverse (S - t • V)
-    have hfactor : S - t • V = (1 - t • (V * R)) * S := by
-      rw [sub_mul, one_mul, smul_mul_assoc, Ring.inverse_mul_cancel_right _ _ hS]
-    rw [hfactor, Ring.inverse_mul (.inr hS)]
-  · change R * (List.ofFn fun _ : Fin n => (1 : ℂ) • (V * R)).prod = _
-    simp only [one_smul, List.ofFn_const, List.prod_replicate]
-    rfl
-
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 local notation "Op" => (H →L[ℂ] H)
 
@@ -71,15 +45,28 @@ theorem hasFPowerSeriesAt_liouvilleInverse_affine
     ∃ p : FormalMultilinearSeries ℂ ℂ (Op →L[ℂ] Op),
       HasFPowerSeriesAt (fun t => Ring.inverse (liouvilleShift (K + t • V) z)) p 0 ∧
       ∀ n, p.coeff n = liouvilleNeumannCoefficient K V z n := by
+  let S := liouvilleShift K z
   let D := ContinuousLinearMap.commutator ℂ Op V
-  obtain ⟨p, hp, hc⟩ := hasFPowerSeriesAt_inverse_sub_smul (liouvilleShift K z) D hz
-  refine ⟨p, hp.congr (.of_forall fun t => congrArg Ring.inverse ?_), hc⟩
-  apply ContinuousLinearMap.ext
-  intro X
-  simp only [liouvilleShift_apply, sub_apply, smul_apply, D, ContinuousLinearMap.commutator,
-    ContinuousLinearMap.flip_apply, ContinuousLinearMap.mul_apply', add_mul, mul_add,
-    smul_mul_assoc, mul_smul_comm, smul_sub]
-  abel
+  let R := Ring.inverse S
+  let M := ContinuousLinearMap.mul ℂ (Op →L[ℂ] Op) R
+  have hgeo := (M.comp_hasFPowerSeriesOnBall
+    (hasFPowerSeriesOnBall_inverse_one_sub_smul ℂ (D * R))).hasFPowerSeriesAt
+  refine ⟨_, hgeo.congr (.of_forall fun t => ?_), fun n => ?_⟩
+  · have hshift : liouvilleShift (K + t • V) z = S - t • D := by
+      apply ContinuousLinearMap.ext
+      intro X
+      simp only [S, liouvilleShift_apply, sub_apply, smul_apply, D,
+        ContinuousLinearMap.commutator, ContinuousLinearMap.flip_apply,
+        ContinuousLinearMap.mul_apply', add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
+        smul_sub]
+      abel
+    have hfactor : S - t • D = (1 - t • (D * R)) * S := by
+      rw [sub_mul, one_mul, smul_mul_assoc, Ring.inverse_mul_cancel_right _ _ hz]
+    change R * Ring.inverse (1 - t • (D * R)) = Ring.inverse (liouvilleShift (K + t • V) z)
+    rw [hshift, hfactor, Ring.inverse_mul (.inr hz)]
+  · change R * (ContinuousMultilinearMap.mkPiRing ℂ (Fin n) ((D * R) ^ n) (fun _ => 1)) = _
+    simp only [ContinuousMultilinearMap.mkPiRing_apply, Finset.prod_const_one, one_smul]
+    rfl
 
 private theorem taylorSeries_comp_map {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {f : ℂ → E} {p : FormalMultilinearSeries ℂ ℂ E} (hp : HasFPowerSeriesAt f p 0)
