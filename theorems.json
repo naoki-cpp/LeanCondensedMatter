@@ -26842,6 +26842,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.elementaryFourFieldCumulant_eq_zero",
       "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
       "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_mixed_contractions"
@@ -26850,11 +26851,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.elementaryFourFieldCumulant_eq_zero",
       "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
       "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_mixed_contractions"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -69128,8 +69130,7 @@
       "List.sum_eraseIdx_ofFn",
       "SecondQuantization.Common.BlochDeDominicis.indexedPeel_sum_eq_firstPair",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion.0.SecondQuantization.Common.finiteGibbsExpectation_firstPair",
-      "SecondQuantization.Common.finiteGibbsExpectation_four_point",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_mixed_contractions"
+      "SecondQuantization.Common.finiteGibbsExpectation_four_point"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -102533,7 +102534,9 @@
       "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable",
       "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable",
       "SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable_static_add_contact",
-      "SecondQuantization.Fermionic.Transport.tendsto_quadraticConductivity_sub_swap_sub_bastin"
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_static_eq_zero",
+      "SecondQuantization.Fermionic.Transport.tendsto_quadraticConductivity_sub_swap_sub_bastin",
+      "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.unitRate_conductivity_swap"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.orderedLehmannTransitionData_frequencyTerm_eq_energy"
@@ -102547,9 +102550,11 @@
       "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable",
       "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable",
       "SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable_static_add_contact",
-      "SecondQuantization.Fermionic.Transport.tendsto_quadraticConductivity_sub_swap_sub_bastin"
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_static_eq_zero",
+      "SecondQuantization.Fermionic.Transport.tendsto_quadraticConductivity_sub_swap_sub_bastin",
+      "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.unitRate_conductivity_swap"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -214820,15 +214825,13 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
+    "reviewQueues": [],
     "retainedRationale": "The normalized four-point contraction formula needs exchange relations only for the leading field and allows any complex exchange factor squaring to one.",
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.finiteGibbsExpectation_four_point",
@@ -214896,6 +214899,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.elementaryFourFieldCumulant_eq_zero",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_mixed_contractions"
     ],
     "dependencies": [
@@ -214904,9 +214908,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.elementaryFourFieldCumulant_eq_zero",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_mixed_contractions"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -230835,12 +230840,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -230870,17 +230872,86 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_static_eq_zero",
       "SecondQuantization.Fermionic.Transport.tendsto_freePeierlsConductivity_re_zero"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.finiteLehmannTableResponse_eq_complexEnergyResponse",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse.0.SecondQuantization.Fermionic.Transport.peierlsCurrent_energy_entry",
+      "SecondQuantization.Fermionic.Transport.peierlsCurrent_energy_entry",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse.0.SecondQuantization.Fermionic.Transport.sum_transition_sub_contact"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_static_eq_zero",
       "SecondQuantization.Fermionic.Transport.tendsto_freePeierlsConductivity_re_zero"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : Fintype Mode] [inst_1 : AddCommGroup E]\n  [inst_2 : _root_.Module ℝ E] (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)\n  (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Mode → ℝ) (β μ q hbar : ℝ),\n  (∀ (i : Mode), K (b i) = ↑(ε i) • b i) →\n    have T :=\n      SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable b geometry measured source K ε β μ q hbar;\n    SecondQuantization.Fermionic.freeBilinearZeroModeCovariance ε β μ T.lehmann.matrixA T.lehmann.matrixB = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable_zeroModeCovariance_eq_zero",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_of_eigenbasis",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_static_eq_zero"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable_zeroModeCovariance_eq_zero",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticStatic",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hK",
+        "index": 16,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "A canonical free Peierls current vanishes on the whole equal-energy block,\nincluding its off-diagonal entries. Therefore the free bilinear particle-hole\ncovariance of the two Peierls vertices does not contribute at zero Matsubara\nindex in the hopping eigenbasis.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_of_eigenbasis"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.Transport.peierlsCurrent_energy_entry"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_of_eigenbasis"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -231255,6 +231326,67 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E]\n  (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E) (d : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ)\n  (ε : Mode → ℝ) (hbar q : ℝ),\n  (∀ (i : Mode), K (b i) = ↑(ε i) • b i) →\n    ∀ (i j : Mode),\n      (b.repr ((((LinearMap.oneParticleDirectionalCurrent geometry ↑hbar ↑q) K) d) (b j))) i =\n        QuantumTheory.PeierlsPhase.peierlsCoupling ↑hbar ↑q * (↑(ε i) - ↑(ε j)) *\n          (b.repr (((SiteGeometry.directionalPosition geometry) d) (b j))) i",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Transport.peierlsCurrent_energy_entry",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hK",
+        "index": 12,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "In a hopping eigenbasis, an exact-difference Peierls current entry\nis proportional to the corresponding energy gap, also across degeneracies.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable_static_add_contact",
+      "SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable_zeroModeCovariance_eq_zero",
+      "SecondQuantization.Fermionic.Transport.tendsto_freePeierlsConductivity_re_zero"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable_static_add_contact",
+      "SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable_zeroModeCovariance_eq_zero",
+      "SecondQuantization.Fermionic.Transport.tendsto_freePeierlsConductivity_re_zero"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : LinearOrder Mode] [inst_1 : Fintype Mode]\n  [inst_2 : AddCommGroup E] [inst_3 : _root_.Module ℝ E] {r : ℕ} {ι : Type u_4} [inst_4 : Fintype ι] [Nonempty ι]\n  (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)\n  (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Mode → ℝ) (β μ q : ℝ),\n  β ≠ 0 →\n    ∀ (n : ℤ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (lam : ℂ)\n      (system :\n        QuantumTheory.LinearResponse.BoundedFreeSystem\n          (SecondQuantization.Common.FiniteHilbertFock (SecondQuantization.Fermionic.Occupation Mode))),\n      (∀ (i : Mode), K (b i) = ↑(ε i) • b i) →\n        ↑system.hamiltonian =\n            SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n              ((SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate b)\n                  (SecondQuantization.Fermionic.AlgebraicFock.dGamma (Site →₀ ℂ) (K - ↑μ • LinearMap.id)) +\n                lam •\n                  SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                    SecondQuantization.Fermionic.annihilate\n                    SecondQuantization.Common.NumberConservingVertexLabel.localLeg g) →\n          ∀ (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι),\n            (∀ (m : ι), data.probability m = QuantumTheory.eigenbasisGibbsProbability data.energy β m) →\n              have channel :=\n                SecondQuantization.Fermionic.Transport.peierlsResponseChannel b geometry measured source K system.hbar\n                  q;\n              have ν := 2 * Real.pi * ↑n / β;\n              SecondQuantization.Fermionic.Transport.peierlsThermalResponse b geometry measured source K ε β μ q\n                  system.hbar n g lam =\n                channel.finiteComplexEnergyResponse system data (Complex.I * ↑ν) +\n                  (if n = 0 then ↑β else 0) *\n                    (QuantumTheory.LinearResponse.finiteLehmannTableOfEigenbasis system data channel.measured\n                        channel.source).zeroModeCovariance",
     "standardAxioms": [
       "Classical.choice",
@@ -231464,12 +231596,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -231491,7 +231620,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable"
+      "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_of_eigenbasis"
     ],
     "dependencies": [
       "PowerSeries.constantCoeff_taylorSeries",
@@ -231506,9 +231636,157 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable"
+      "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_of_eigenbasis"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : Fintype Mode] [inst_1 : AddCommGroup E]\n  [inst_2 : _root_.Module ℝ E] {r : ℕ} [inst_3 : LinearOrder Mode] (b : Module.Basis Mode ℂ (Site →₀ ℂ))\n  (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Mode → ℝ) (β μ q hbar : ℝ),\n  0 < β →\n    ∀ (m : ℤ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ),\n      (∀ (i : Mode), K (b i) = ↑(ε i) • b i) →\n        have T :=\n          SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable b geometry measured source K ε β μ q hbar;\n        have ν := 2 * Real.pi * ↑m / β;\n        SecondQuantization.Fermionic.Transport.peierlsThermalResponse b geometry measured source K ε β μ q hbar m g 0 =\n          QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse T.lehmann (Complex.I * ↑ν) + T.contact",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_of_eigenbasis",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticStatic",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hβ",
+        "index": 18,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hK",
+        "index": 21,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "At zero interaction coupling, the thermal response of the canonical Peierls\nvertices in a hopping eigenbasis uses the same finite table plus mixed contact\nat every integer Matsubara index, including zero. This is a raw response,\nbefore dividing by the electric-field frequency factor.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_static_eq_zero"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable_zeroModeCovariance_eq_zero",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_static_eq_zero"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : Fintype Mode] [inst_1 : AddCommGroup E]\n  [inst_2 : _root_.Module ℝ E] {r : ℕ} [inst_3 : LinearOrder Mode] (b : Module.Basis Mode ℂ (Site →₀ ℂ))\n  (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ε : Mode → ℝ) (β μ q hbar : ℝ),\n  0 < β →\n    hbar ≠ 0 →\n      ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ),\n        (∀ (i : Mode), K (b i) = ↑(ε i) • b i) →\n          SecondQuantization.Fermionic.Transport.peierlsThermalResponse b geometry measured source K ε β μ q hbar 0 g\n              0 =\n            0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_static_eq_zero",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticStatic",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hβ",
+        "index": 18,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hhbar",
+        "index": 19,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hK",
+        "index": 21,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "With exact site-coordinate differences the zero Matsubara component\nof the free thermal response (including the actual mixed contact) is zero.\nNo zero-rate conductivity or interacting Ward identity is asserted.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.finiteLehmannTableResponse_eq_complexEnergyResponse",
+      "SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable_static_add_contact",
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_of_eigenbasis"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -231729,7 +232007,7 @@
       "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable",
       "SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable_residueAt_zero",
       "SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable_static_add_contact",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse.0.SecondQuantization.Fermionic.Transport.peierlsCurrent_energy_entry"
+      "SecondQuantization.Fermionic.Transport.peierlsCurrent_energy_entry"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": true,
@@ -232125,6 +232403,159 @@
       "SecondQuantization.Fermionic.Transport.tendsto_twoModeFockHallKuboResponse_re"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {r : ℕ} (g : SecondQuantization.Common.NumberConservingVertexLabel (Fin 2) r → ℂ),\n  have C := fun A B =>\n    PowerSeries.constantCoeff\n      (SecondQuantization.Fermionic.weightedGroupedSourceCumulantSeries\n        (fun k => SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.energy k - 0) (Real.log 2) g\n        SecondQuantization.Fermionic.pairedObservableExternalLabels (SecondQuantization.Common.pairedExternalTimes 0 0)\n        SecondQuantization.Fermionic.observablePairPartition fun p => A p.1.1 p.1.2 * B p.2.1 p.2.2);\n  C SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.x\n        SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.y =\n      Complex.I / 6 ∧\n    C SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.y\n          SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.x =\n        -Complex.I / 6 ∧\n      SecondQuantization.Fermionic.freeBilinearZeroModeCovariance\n            SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.energy (Real.log 2) 0\n            SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.x\n            SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.y =\n          0 ∧\n        SecondQuantization.Fermionic.freeBilinearZeroModeCovariance\n            SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.energy (Real.log 2) 0\n            SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.y\n            SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.x =\n          0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.constantCoeff_groupedSource_swap_and_zeroMode",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.OrderedBubbleResponse",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The zero-coupling connected diagram coefficient records the displayed order at\ncoincident times. Neither ordering has an equal-energy particle–hole zero mode.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum",
+      "SecondQuantization.Fermionic.constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.0.SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.occupation_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (i j k l : Fin 2),\n  have ξ := fun k => SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.energy k - 0;\n  have w :=\n    SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy ξ) (Real.log 2);\n  have a := { time := 0, label := SecondQuantization.Common.FieldLabel.creation i };\n  have b := { time := 0, label := SecondQuantization.Common.FieldLabel.annihilation j };\n  have c := { time := 0, label := SecondQuantization.Common.FieldLabel.creation k };\n  have d := { time := 0, label := SecondQuantization.Common.FieldLabel.annihilation l };\n  have T :=\n    SecondQuantization.Fermionic.timedFieldOperator\n      SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.energy;\n  w (T a * (T b * (T c * T d))) - w (T a * T b) * w (T c * T d) + w (T a * T c) * w (T b * T d) -\n      w (T a * T d) * w (T b * T c) =\n    0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.elementaryFourFieldCumulant_eq_zero",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.OrderedBubbleResponse",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The signed elementary fourth cumulant vanishes for each of the elementary\nstrings contributing to these off-diagonal bilinears. The particle–hole cross contraction\ncan still contribute to the covariance of the two bilinears.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Complex.one_add_exp_ofReal_ne_zero",
+      "SecondQuantization.Common.finiteGibbsExpectation_four_point",
+      "SecondQuantization.Fermionic.heisenbergEvolve_timedFieldOperator",
+      "SecondQuantization.Fermionic.qCommutator_timedFieldOperator"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (contact : ℂ),\n  have vol := { volume := 1, volume_pos := ⋯ };\n  have σ := fun A B =>\n    QuantumTheory.Transport.finiteConductivityTableValue vol 1 0 1\n      { lehmann := SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.table A B, contact := contact };\n  σ SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.x\n        SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.y =\n      -contact + 1 / 6 ∧\n    σ SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.y\n          SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.x =\n        -contact - 1 / 6 ∧\n      σ SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.x\n            SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.y -\n          σ SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.y\n            SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.x =\n        1 / 3",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.unitRate_conductivity_swap",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.OrderedBubbleResponse",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "At zero driving frequency but strictly positive unit switching, a fixed scalar\ncontact contributes the same term in each order, while the regular response changes sign.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.finiteLehmannTableResponse_eq_complexEnergyResponse",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.0.SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.occupation_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -239180,6 +239611,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.constantCoeff_groupedSource_swap_and_zeroMode",
       "SecondQuantization.Fermionic.integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode",
       "SecondQuantization.Fermionic.oneMode_fourFieldCumulant_zero_and_bilinearCovariance_eq_quarter"
     ],
@@ -239191,10 +239623,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.constantCoeff_groupedSource_swap_and_zeroMode",
       "SecondQuantization.Fermionic.integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode",
       "SecondQuantization.Fermionic.oneMode_fourFieldCumulant_zero_and_bilinearCovariance_eq_quarter"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -239484,13 +239917,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
+    "reviewQueues": [],
     "retainedRationale": "Identifies the connected series at zero perturbative order with the free grand-canonical Gibbs cumulant, including the stable equal-time ordering and disconnected subtraction.",
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs",
@@ -239510,7 +239941,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode",
+      "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.constantCoeff_groupedSource_swap_and_zeroMode"
     ],
     "dependencies": [
       "SecondQuantization.Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries",
@@ -239521,9 +239953,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode",
+      "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.constantCoeff_groupedSource_swap_and_zeroMode"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -244326,6 +244759,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.elementaryFourFieldCumulant_eq_zero",
       "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_mixed_contractions"
     ],
@@ -244336,10 +244770,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.elementaryFourFieldCumulant_eq_zero",
       "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_mixed_contractions"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -246266,6 +246701,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.elementaryFourFieldCumulant_eq_zero",
       "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn",
       "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero_eq_symmetric_add_contact",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_mixed_contractions"
@@ -246277,11 +246713,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.elementaryFourFieldCumulant_eq_zero",
       "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn",
       "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero_eq_symmetric_add_contact",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.connected_four_fields_eq_mixed_contractions"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -290767,17 +291204,11 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.constantCoeff_weightedSourceDysonSeries",
-      "SecondQuantization.Fermionic.constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs",
-      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode",
-      "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
+      "singleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -293362,8 +293793,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.fermiDirac_pair_matsubara_numerator",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble.0.SecondQuantization.Fermionic.integral_fermiDirac_sum_eq_response_add_zeroMode",
       "SecondQuantization.Fermionic.integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode",
-      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode",
-      "SecondQuantization.Fermionic.Transport.finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable"
+      "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -293471,65 +293901,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {Mode : Type u_2} {E : Type u_3} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E]\n  (b : Module.Basis Mode ℂ (Site →₀ ℂ)) (geometry : Site → E) (d : E →ₗ[ℝ] ℝ) (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ)\n  (ε : Mode → ℝ) (hbar q : ℝ),\n  (∀ (i : Mode), K (b i) = ↑(ε i) • b i) →\n    ∀ (i j : Mode),\n      (b.repr ((((LinearMap.oneParticleDirectionalCurrent geometry ↑hbar ↑q) K) d) (b j))) i =\n        QuantumTheory.PeierlsPhase.peierlsCoupling ↑hbar ↑q * (↑(ε i) - ↑(ε j)) *\n          (b.repr (((SiteGeometry.directionalPosition geometry) d) (b j))) i",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse.0.SecondQuantization.Fermionic.Transport.peierlsCurrent_energy_entry",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hK",
-        "index": 12,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable_static_add_contact",
-      "SecondQuantization.Fermionic.Transport.tendsto_freePeierlsConductivity_re_zero"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable_static_add_contact",
-      "SecondQuantization.Fermionic.Transport.tendsto_freePeierlsConductivity_re_zero"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Mode : Type u_2} [inst : Fintype Mode] (n : Mode → ℝ) (c : ℂ) (X B : Matrix Mode Mode ℂ),\n  ∑ p, (↑(n p.2) - ↑(n p.1)) * c * X p.1 p.2 * B p.2 p.1 + ∑ i, c * ((X * B) i i - (B * X) i i) * ↑(n i) = 0",
     "standardAxioms": [
       "Classical.choice",
@@ -293538,16 +293909,11 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse.0.SecondQuantization.Fermionic.Transport.sum_transition_sub_contact",
-      "SecondQuantization.Fermionic.Transport.freePeierlsConductivityTable_static_add_contact",
-      "SecondQuantization.Fermionic.Transport.tendsto_freePeierlsConductivity_re_zero"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
+      "singleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -293978,6 +294344,56 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmark_excited_eigenvector",
       "SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmark_ground_eigenvector"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (i : Fin 2),\n  SecondQuantization.Common.thermalOccupation SecondQuantization.Common.Statistics.fermion\n      SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.energy (Real.log 2) i =\n    if i = 0 then 1 / 2 else 1 / 3",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.0.SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.occupation_eq",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.OrderedBubbleResponse",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.constantCoeff_groupedSource_swap_and_zeroMode",
+      "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.unitRate_conductivity_swap"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.constantCoeff_groupedSource_swap_and_zeroMode",
+      "SecondQuantization.Fermionic.Validation.OrderedBubbleResponse.unitRate_conductivity_swap"
     ],
     "compiledConsumerCount": 2,
     "axioms": [

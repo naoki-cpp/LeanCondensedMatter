@@ -6750,6 +6750,14 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticStatic",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticStatic.lean",
+      "imports": [
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.FermiSurface",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/FermiSurface.lean",
       "imports": [
@@ -6808,6 +6816,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticHighFrequency",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticStatic",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.FermiSurface",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticResponse",
@@ -6823,6 +6832,16 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerOperatorBridge"
       ],
       "externalImportCount": 1
+    },
+    {
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.OrderedBubbleResponse",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/OrderedBubbleResponse.lean",
+      "imports": [
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble",
+        "LeanCondensedMatter.Transport.FiniteConductivityTable"
+      ],
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoLevelExplicit",
@@ -6895,7 +6914,8 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.OrderedBubbleResponse"
       ],
       "externalImportCount": 0
     },
