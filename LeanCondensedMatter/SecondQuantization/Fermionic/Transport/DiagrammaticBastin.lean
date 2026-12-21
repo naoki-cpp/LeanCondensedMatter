@@ -74,7 +74,7 @@ theorem tendsto_finiteWeightedSum_peierlsLiouvilleConstantCoeff_sub_bastin
     (many s) (hK s) (hMany s) (h₀ s)
   dsimp only at hrep
   rw [hh s] at hrep
-  simp only [PowerSeries.constantCoeff_taylorSeries, hrep, hh s]
+  simp only [PowerSeries.constantCoeff_taylorSeries, hrep, hh s, j]
 
 end
 end SecondQuantization.Fermionic.Transport
