@@ -121,8 +121,8 @@ theorem peierlsLiouvilleResponse_zero_eq_grandCanonicalCausal
   let C : Op := -((μ : ℂ) • d LinearMap.id)
   have hshift : shifted.hamiltonian.1 = d (K - (μ : ℂ) • LinearMap.id) := by
     change peierlsCouplingHamiltonian b K μ g 0 = _
-    simpa only [peierlsCouplingHamiltonian, zero_smul, add_zero] using
-      (rfl : d (K - (μ : ℂ) • LinearMap.id) = d (K - (μ : ℂ) • LinearMap.id))
+    simp only [peierlsCouplingHamiltonian, zero_smul, add_zero]
+    rfl
   have hstate : gibbsState shifted.hamiltonian β = finiteGrandCanonicalGibbsDensityOperator ε β μ :=
     gibbsState_eq_finiteGrandCanonicalGibbsDensityOperator b K ε β μ hK shifted.hamiltonian hshift
   have hsum : shifted.hamiltonian.1 = unshifted.hamiltonian.1 + C := by
