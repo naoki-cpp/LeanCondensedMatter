@@ -146,6 +146,45 @@ theorem integral_peierlsThermalTrace_eq_channelResponse
     Complex.ofReal_zero, mul_zero, zero_add, ← Complex.ofReal_mul,
     mul_div_cancel₀ _ system.hbar_pos.ne']
 
+/-- At a positive bosonic Matsubara mode, the linked-cluster thermal Peierls response
+is the actual finite-window causal response plus the exact shifted causal tail.
+The tail evolves only the measured current and has no contact. The mixed contact
+belongs to the finite window, and no static covariance is present at this mode.
+This is a fixed-rate identity, not analytic continuation from discrete data or
+a statement about separately differentiating the two real-time terms. -/
+theorem finiteTime_peierlsResponse_add_shiftedTail_eq_peierlsThermalResponse
+    {ι : Type*} [Finite ι] [Nonempty ι]
+    (b : Module.Basis Mode ℂ (Site →₀ ℂ))
+    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+    (ε : Mode → ℝ) (β μ q : ℝ) (hβ : 0 < β) (n : ℤ) (hn : 0 < n)
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (lam : ℂ)
+    (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
+    (hK : ∀ i, K (b i) = (ε i : ℂ) • b i)
+    (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
+      (AlgebraicFock.occupationConjugate b
+        (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
+        lam • Common.fieldInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))
+    (data : EnergyEigenbasisLehmannData system ι)
+    (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m)
+    {T : ℝ} (hT : 0 ≤ T) :
+    let channel := peierlsResponseChannel b geometry measured source K system.hbar q
+    let U := freePropagatorGroup system
+    let η := (2 * Real.pi * (n : ℝ) / β) / system.hbar
+    let state := eigenbasisNormalizedFunctional system data
+    channel.finiteTimeAdiabaticResponse U system.hbar state 0 η T +
+      adiabaticFrequencyPhase 0 η T *
+        ResponseChannel.infiniteTimeAdiabaticResponse
+          (ResponseChannel.fixed (heisenbergEvolution U T channel.measured) channel.source)
+          U system.hbar state 0 η =
+      peierlsThermalResponse b geometry measured source K ε β μ q system.hbar n g lam := by
+  intro channel U η state
+  have hη : 0 < η := by dsimp [η]; positivity
+  exact (channel.finiteTimeAdiabaticResponse_add_shiftedTail system state
+    (isStationary_eigenbasisNormalizedFunctional system data) 0 η hη hT).trans
+    (integral_peierlsThermalTrace_eq_channelResponse b geometry measured source K ε β μ q hβ n hn
+      g lam system hK hH data hp).symm
+
 /-- Every coupling Taylor coefficient of the Peierls thermal response is
 the integrated connected diagram coefficient plus the normalized contact
 coefficient. The current and contact vertices are fixed as coupling varies;
