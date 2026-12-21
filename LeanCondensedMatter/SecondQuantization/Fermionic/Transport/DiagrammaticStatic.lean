@@ -111,20 +111,23 @@ private theorem peierlsResponseChannel_source_eq_commutator
       PeierlsPhase.peierlsCoupling hbar q • (H * P - P * H) := by
   let d := AlgebraicFock.finiteHilbertDgamma b
   let X := SiteGeometry.directionalPosition geometry source
-  let L := K - (μ : ℂ) • (1 : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+  let L := K - (μ : ℂ) • LinearMap.id
   let c := PeierlsPhase.peierlsCoupling (hbar : ℂ) (q : ℂ)
   have hL : L * X - X * L = K * X - X * K := by
-    simp only [L, sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm, one_mul, mul_one]
+    simp only [L, ← LinearMap.one_eq_id, sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm,
+      one_mul, mul_one]
     abel
   have hd : d (L * X - X * L) = d L * d X - d X * d L :=
     d.map_lie L X
-  change d (c • (K * X - X * K)) =
-    c • ((d L + lam • V) * d X - d X * (d L + lam • V))
-  rw [map_smul, ← hL, hd]
-  change V * d X = d X * V at hV
-  rw [add_mul, mul_add, smul_mul_assoc, mul_smul_comm, hV]
-  congr 1
-  abel
+  have hJ : LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source =
+      c • (K * X - X * K) := rfl
+  have hsource : d (LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source) =
+      c • ((d L + lam • V) * d X - d X * (d L + lam • V)) := by
+    rw [hJ, map_smul, ← hL, hd]
+    change V * d X = d X * V at hV
+    rw [add_mul, mul_add, smul_mul_assoc, mul_smul_comm, hV]
+    exact congrArg (c • ·) (by abel)
+  exact hsource
 
 /-- A source-independent interaction that commutes with the lifted source
 position leaves the bare Peierls source equal to the full-Hamiltonian
@@ -173,7 +176,7 @@ theorem peierlsThermalResponse_eq_complexEnergyResponse_of_commute_sourcePositio
       b geometry measured source K μ system.hbar q lam V hV
   have hzero (i j : ι) (he : data.energy i = data.energy j) : T.matrixB i j = 0 := by
     change inner ℂ (data.basis i) (channel.source (data.basis j)) = 0
-    rw [hsource, ContinuousLinearMap.smul_apply, inner_smul_right,
+    rw [hsource, smul_apply, inner_smul_right,
       EnergyEigenbasisLehmannData.hamiltonianCommutator_matrixEntry system data X i j,
       he, sub_self, Complex.ofReal_zero, zero_mul, mul_zero]
   have hdiag (i : ι) : T.matrixB i i = 0 := hzero i i rfl

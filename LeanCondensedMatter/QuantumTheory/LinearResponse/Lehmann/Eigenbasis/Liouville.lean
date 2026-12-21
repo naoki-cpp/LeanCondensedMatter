@@ -37,8 +37,8 @@ private theorem liouvilleShift_matrixEntry (system : BoundedFreeSystem H)
       (((data.energy m - data.energy n : ℝ) : ℂ) + z) *
         inner ℂ (data.basis n) (X (data.basis m)) := by
   rw [liouvilleShift_apply, sub_apply, inner_sub_right, smul_apply, inner_smul_right,
-    EnergyEigenbasisLehmannData.hamiltonianCommutator_matrixEntry system data X n m,
-    Complex.ofReal_sub]
+    EnergyEigenbasisLehmannData.hamiltonianCommutator_matrixEntry system data X n m]
+  simp only [Complex.ofReal_sub]
   ring
 
 private theorem liouvilleDenominator_ne_zero (e : ℝ) {z : ℂ} (hz : z.im ≠ 0) :

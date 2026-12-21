@@ -52,7 +52,7 @@ theorem EnergyEigenbasisLehmannData.hamiltonianCommutator_matrixEntry
   have hright : inner ℂ (data.basis n) ((X * system.hamiltonian.1) (data.basis m)) =
       (data.energy m : ℂ) * inner ℂ (data.basis n) (X (data.basis m)) := by
     rw [mul_apply_eq_comp, data.hamiltonian_apply_basis, map_smul, inner_smul_right]
-  rw [ContinuousLinearMap.sub_apply, inner_sub_right, hleft, hright, Complex.ofReal_sub, sub_mul]
+  rw [sub_apply, inner_sub_right, hleft, hright, Complex.ofReal_sub, sub_mul]
 
 /-- The canonical density operator represented by the eigenbasis probabilities. -/
 noncomputable def eigenbasisDensityOperator
