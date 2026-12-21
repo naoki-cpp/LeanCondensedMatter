@@ -27,7 +27,7 @@ namespace Bosonic
 
 open scoped ENNReal
 
-open Common (algebraicToCompleted completedBasisState)
+open Common (algebraicToCompleted completedBasisState completedBasisState_mem_completedDiagonalDomain)
 
 noncomputable section
 
@@ -136,23 +136,10 @@ theorem completedAnnihilate_apply (i : Mode) (ψ : (completedAnnihilate i).domai
         (ψ : CompletedFockSpace Mode) (createOccupation i n)
   rw [createOccupation_apply_same, Nat.cast_add, Nat.cast_one]
 
-/-- Every occupation-basis vector belongs to the completed creation domain. -/
-theorem completedBasisState_mem_completedCreateDomain (i : Mode) (n : Occupation Mode) :
-    completedBasisState n ∈ completedCreateDomain i := by
-  exact Common.completedBasisState_mem_completedDiagonalDomain
-    (fun m : Occupation Mode => (Real.sqrt (m i + 1 : ℝ) : ℂ)) n
-
-/-- Every occupation-basis vector belongs to the completed annihilation domain. -/
-theorem completedBasisState_mem_completedAnnihilateDomain (i : Mode) (n : Occupation Mode) :
-    completedBasisState n ∈ completedAnnihilateDomain i := by
-  exact Common.completedBasisState_mem_completedDiagonalDomain
-    (fun m : Occupation Mode => (Real.sqrt (m i : ℝ) : ℂ)) n
-
 /-- Occupation-basis action of completed bosonic creation. -/
 @[simp]
-theorem completedCreate_basisState (i : Mode) (n : Occupation Mode)
-    (h : completedBasisState n ∈ (completedCreate i).domain) :
-    completedCreate i ⟨completedBasisState n, h⟩ =
+theorem completedCreate_basisState (i : Mode) (n : Occupation Mode) :
+    completedCreate i ⟨completedBasisState n, completedBasisState_mem_completedDiagonalDomain _ n⟩ =
       (Real.sqrt (n i + 1 : ℝ) : ℂ) •
         completedBasisState (createOccupation i n) := by
   change
@@ -160,16 +147,15 @@ theorem completedCreate_basisState (i : Mode) (n : Occupation Mode)
         (createOccupation i) (createOccupation_injective i)
         (Common.completedDiagonalOperator
           (fun m : Occupation Mode => (Real.sqrt (m i + 1 : ℝ) : ℂ))
-          ⟨completedBasisState n, h⟩) =
+          ⟨completedBasisState n, completedBasisState_mem_completedDiagonalDomain _ n⟩) =
       _
   simp only [Common.completedDiagonalOperator_basisState, map_smul,
     Common.completedCoordinateEmbedding_basisState]
 
 /-- Occupation-basis action of completed bosonic annihilation. -/
 @[simp]
-theorem completedAnnihilate_basisState (i : Mode) (n : Occupation Mode)
-    (h : completedBasisState n ∈ (completedAnnihilate i).domain) :
-    completedAnnihilate i ⟨completedBasisState n, h⟩ =
+theorem completedAnnihilate_basisState (i : Mode) (n : Occupation Mode) :
+    completedAnnihilate i ⟨completedBasisState n, completedBasisState_mem_completedDiagonalDomain _ n⟩ =
       (Real.sqrt (n i : ℝ) : ℂ) •
         completedBasisState (removeOccupation i n) := by
   change
@@ -177,7 +163,7 @@ theorem completedAnnihilate_basisState (i : Mode) (n : Occupation Mode)
         (createOccupation i) (createOccupation_injective i)
         (Common.completedDiagonalOperator
           (fun m : Occupation Mode => (Real.sqrt (m i : ℝ) : ℂ))
-          ⟨completedBasisState n, h⟩) =
+          ⟨completedBasisState n, completedBasisState_mem_completedDiagonalDomain _ n⟩) =
       _
   simp only [Common.completedDiagonalOperator_basisState, map_smul]
   by_cases hni : n i = 0
@@ -190,7 +176,7 @@ theorem completedAnnihilate_basisState (i : Mode) (n : Occupation Mode)
 
 private theorem core_basis (w : Occupation Mode → ℂ) (n : Occupation Mode) :
     Common.algebraicToCompletedDiagonalDomain w (basisState n) =
-      ⟨completedBasisState n, Common.completedBasisState_mem_completedDiagonalDomain w n⟩ :=
+      ⟨completedBasisState n, completedBasisState_mem_completedDiagonalDomain w n⟩ :=
   Subtype.ext (Common.algebraicToCompleted_basisState n)
 
 /-- On the finite-support core, completed bosonic creation agrees with the algebraic creation
@@ -204,7 +190,7 @@ theorem completedCreate_comp_algebraicCore (i : Mode) :
   intro n
   rw [LinearMap.comp_apply algebraicToCompleted, create_basisState_eq, map_smul]
   erw [Common.algebraicToCompleted_basisState, LinearMap.comp_apply, core_basis]
-  exact completedCreate_basisState i n (completedBasisState_mem_completedCreateDomain i n)
+  exact completedCreate_basisState i n
 
 /-- On the finite-support core, completed bosonic annihilation agrees with the algebraic
 annihilation operator. -/
@@ -217,7 +203,7 @@ theorem completedAnnihilate_comp_algebraicCore (i : Mode) :
   intro n
   rw [LinearMap.comp_apply algebraicToCompleted, annihilate_basisState_eq, map_smul]
   erw [Common.algebraicToCompleted_basisState, LinearMap.comp_apply, core_basis]
-  exact completedAnnihilate_basisState i n (completedBasisState_mem_completedAnnihilateDomain i n)
+  exact completedAnnihilate_basisState i n
 
 end
 end Bosonic
