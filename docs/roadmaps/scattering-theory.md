@@ -76,7 +76,7 @@ of replacing the history by clean backward evolution. With `M = λ M₀` and
   `m ≠ l`, set `c(n) = E[Vₘₙ Vₙₗ]`. The real diagonal and zero-diagonal subspaces
   are both invariant under the switched Born collision integral **iff**
   `c(n) = 0` for `n ∉ {m,l}` and `c(m) = c(l)` for every such pair
-  ([`regularizedBornCollisionIntegral_decouples_iff`](../../LeanCondensedMatter/Transport/Disorder/BornCoherence.lean)).
+  ([`regularizedBornCollisionIntegral_decouples_iff`](../../LeanCondensedMatter/Transport/Disorder/BornCollision.lean)).
   This test is independent of the positive switching rate, even at degeneracy.
   Mathlib’s rank-one projections and orthonormal basis expansion suffice to test
   individual occupations and reconstruct the output. The criterion concerns the
