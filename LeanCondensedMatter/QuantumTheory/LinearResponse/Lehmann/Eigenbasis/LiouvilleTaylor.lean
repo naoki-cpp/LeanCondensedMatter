@@ -141,7 +141,12 @@ theorem ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine
     simp only [LinearMap.finiteWeightedSum_apply, one_smul]
     exact congrArg (· + state t channel.observableVariation)
       (hb.symm.trans (Finset.sum_congr rfl fun i _ => mul_comm _ _))
-  rw [he, PowerSeries.taylorSeries_add hW hh.1, map_add, hh.2, PowerSeries.coeff_mk]
+  have hha : AnalyticAt ℂ h 0 := hh.1
+  have hht : PowerSeries.taylorSeries h =
+      PowerSeries.mk (fun i => p.coeff i channel.observableVariation) := hh.2
+  rw [he]
+  change PowerSeries.coeff n (PowerSeries.taylorSeries (W + h)) = _
+  rw [PowerSeries.taylorSeries_add hW hha, map_add, hht, PowerSeries.coeff_mk]
   apply congrArg (· + p.coeff n channel.observableVariation)
   unfold W
   rw [PowerSeries.taylorSeries_finiteWeightedSum _ _ hs]
