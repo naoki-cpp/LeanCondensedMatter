@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Transport.Disorder.Resolvent
-import LeanCondensedMatter.Transport.Disorder.TwoGreen
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Tactic.Abel

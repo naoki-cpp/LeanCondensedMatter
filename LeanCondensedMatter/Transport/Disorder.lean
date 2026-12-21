@@ -5,7 +5,6 @@ import LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Transport.Disorder.Finite
 import LeanCondensedMatter.Transport.Disorder.Resolvent
-import LeanCondensedMatter.Transport.Disorder.TwoGreen
 import LeanCondensedMatter.Transport.Disorder.TwoGreenTrace
 import LeanCondensedMatter.Transport.Disorder.Moments
 import LeanCondensedMatter.Transport.Disorder.QuantumKinetics

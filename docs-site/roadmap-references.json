@@ -299,7 +299,6 @@
     "Transport.Disorder.Finite",
     "Transport.Disorder.Resolvent",
     "Transport.Disorder.Born",
-    "Transport.Disorder.TwoGreen",
     "Transport.Disorder.BornLadder",
     "Transport.Disorder.TwoGreenTrace"
   ],

@@ -182,9 +182,11 @@ discarding it on the basis of a vanishing signed third moment.
 
 Let `L,R` denote position in a product, not spectral side. Take nonzero
 signed regulators with `B_L = 1/|γ_L|`, `B_R = 1/|γ_R|`
-and assume `‖Vω‖ ≤ M`. The [connected insertion](../../LeanCondensedMatter/Transport/Disorder/TwoGreen.lean)
+and assume `‖Vω‖ ≤ M`. The [connected insertion](../../LeanCondensedMatter/Transport/Disorder/Resolvent.lean)
 `C(J) = E[Gᴸ J Gᴿ] − Ḡᴸ J Ḡᴿ` obeys `‖C(J)‖ ≤ B_L² B_R² M² ‖J‖`
-without centering. For centered disorder:
+without centering. This keeps the unit coefficient by applying the finite
+average inequality to the fluctuations on each Hilbert-space vector, rather
+than multiplying two pointwise deviation bounds. For centered disorder:
 
 - The [first Born rung](../../LeanCondensedMatter/Transport/Disorder/BornLadder.lean)
   `G₀ᴸ C₂(G₀ᴸ J G₀ᴿ) G₀ᴿ` differs from `C(J)` by at most

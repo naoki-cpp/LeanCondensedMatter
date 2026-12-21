@@ -14,7 +14,7 @@ import Mathlib.Tactic.Ring
 set_option linter.style.header false
 
 /-!
-# Exact finite-disorder resolvents and Dyson self-energy
+# Exact finite-disorder resolvents, Dyson self-energy and covariance
 
 At the signed regulator `z = E + iγ`, each configuration resolvent satisfies
 Dyson with the impurity potential. Retarded/advanced consumers specialize
@@ -27,11 +27,18 @@ On the range of `Ḡ`, the imaginary part of this self-energy is `−γ` times t
 weighted variance of the configuration resolvent vectors, which fixes the
 dissipative sign. Compare the reciprocal Cauchy transform convention of
 Belinschi, Mai and Speicher, arXiv:1303.3196, Eqs. (2)–(4).
-No centering, Born closure, trace-per-volume construction or limit is used.
+Averaging an ordered insertion `Gᴸ J Gᴿ` differs from multiplying the
+exact means by its samplewise covariance. The two signed regulators are
+independent, and the fixed-width quadratic bound controls the vector
+variance rather than a pointwise centered operator norm. The covariance
+is not a resummed ladder. No centering, Born closure, finite trace or
+continuum limit is used here.
 -/
 
 namespace QuantumTheory
 namespace Transport
+
+open scoped BigOperators
 
 noncomputable section
 
@@ -133,39 +140,6 @@ theorem norm_configurationGreen_sub_free_le
   change ‖Gω - G₀‖ ≤ B ^ 2 * potentialBound
   rw [(ensemble.configurationGreenOfRegulator_isSelfEnergy energy regulator hregulator ω).leftDyson_sub]
   exact (norm_mul_le_of_le (norm_mul_le_of_le hfree hpotential) hconfig).trans_eq (by ring)
-
-/-- A finite disorder average is as close to the clean Green operator as each configuration
-at a common uniform potential bound. -/
-theorem norm_averagedGreen_sub_free_le
-    (energy regulator : ℝ) (hregulator : regulator ≠ 0)
-    (potentialBound : ℝ)
-    (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ potentialBound) :
-    ‖ensemble.averagedGreenOfRegulator energy regulator -
-        ensemble.freeGreenOfRegulator energy regulator‖ ≤
-      (|regulator|⁻¹) ^ 2 * potentialBound := by
-  exact LinearMap.norm_finiteWeightedAverage_sub_le_of_forall ensemble.probability
-    ensemble.probability_nonneg ensemble.probability_sum
-    (ensemble.configurationGreenOfRegulator energy regulator)
-    (ensemble.freeGreenOfRegulator energy regulator) _
-    (fun ω => ensemble.norm_configurationGreen_sub_free_le
-      energy regulator hregulator ω potentialBound (hpotential ω))
-
-/-- The configuration-to-average Green fluctuation is first order in a uniform
-impurity bound, without any centering or Gaussian assumption. -/
-theorem norm_configurationGreen_sub_averaged_le
-    (energy regulator : ℝ) (hregulator : regulator ≠ 0) (ω : Ω)
-    (potentialBound : ℝ)
-    (hpotential : ∀ ξ, ‖(ensemble.impurityPotential ξ).1‖ ≤ potentialBound) :
-    ‖ensemble.configurationGreenOfRegulator energy regulator ω -
-        ensemble.averagedGreenOfRegulator energy regulator‖ ≤
-      2 * (|regulator|⁻¹) ^ 2 * potentialBound := by
-  rw [mul_assoc]
-  exact LinearMap.norm_sub_finiteWeightedAverage_le_of_forall ensemble.probability
-      ensemble.probability_nonneg ensemble.probability_sum
-      (ensemble.configurationGreenOfRegulator energy regulator)
-      (ensemble.freeGreenOfRegulator energy regulator) _
-      (fun ξ => ensemble.norm_configurationGreen_sub_free_le
-        energy regulator hregulator ξ potentialBound (hpotential ξ)) ω
 
 /-- The imaginary part of the averaged resolvent quadratic form is the weighted sum of the
 configuration identities in the convention `G(z) = (z - H)⁻¹`. -/
@@ -320,6 +294,108 @@ theorem exactSelfEnergyOfRegulator_dissipative
     energy regulator hregulator w, ← mul_assoc, mul_neg, ← pow_two, neg_mul]
   exact neg_nonpos.mpr (mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun ω _ =>
     mul_nonneg (ensemble.probability_nonneg ω) (sq_nonneg _)))
+
+
+/-- Exact disorder average of a two-operator insertion with a fixed middle vertex. -/
+noncomputable def averagedOperatorInsertion
+    (left right : Ω → H →L[ℂ] H) (vertex : H →L[ℂ] H) : H →L[ℂ] H :=
+  ensemble.average (fun ω => left ω * vertex * right ω)
+
+/-- Connected disorder insertion, centered separately in both operator factors. -/
+noncomputable def connectedOperatorInsertion
+    (left right : Ω → H →L[ℂ] H) (vertex : H →L[ℂ] H) : H →L[ℂ] H :=
+  ensemble.average (fun ω =>
+    (left ω - ensemble.average left) * vertex *
+      (right ω - ensemble.average right))
+
+/-- Exact two-operator decomposition. The correction is the covariance of the two operator
+families, with their noncommutative order and the middle vertex preserved. -/
+theorem averagedOperatorInsertion_eq_mean_add_connected
+    (left right : Ω → H →L[ℂ] H) (vertex : H →L[ℂ] H) :
+    ensemble.averagedOperatorInsertion left right vertex =
+      ensemble.average left * vertex * ensemble.average right +
+        ensemble.connectedOperatorInsertion left right vertex := by
+  let B : (H →L[ℂ] H) →ₗ[ℂ] (H →L[ℂ] H) →ₗ[ℂ] (H →L[ℂ] H) :=
+    (LinearMap.mul ℂ (H →L[ℂ] H)).comp
+      ((LinearMap.mul ℂ (H →L[ℂ] H)).flip vertex)
+  exact LinearMap.finiteWeightedSum_bilinear_eq_mean_add_centered
+    (fun ω => (ensemble.probability ω : ℂ)) (by exact_mod_cast ensemble.probability_sum) B left right
+
+/-- Exact connected two-Green insertion (disorder covariance), not a ladder approximation. -/
+noncomputable def connectedTwoGreenInsertionOfRegulators
+    (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
+    (vertex : H →L[ℂ] H) : H →L[ℂ] H :=
+  ensemble.connectedOperatorInsertion
+    (fun ω => ensemble.configurationGreenOfRegulator energyLeft regulatorLeft ω)
+    (fun ω => ensemble.configurationGreenOfRegulator energyRight regulatorRight ω)
+    vertex
+
+/-- The two operator families may be controlled around arbitrary deterministic
+reference operators. Hilbert-space variance avoids any pointwise centering factor. -/
+theorem norm_connectedOperatorInsertion_le
+    (L R : Ω → H →L[ℂ] H) (vertex L₀ R₀ : H →L[ℂ] H) {a b : ℝ}
+    (hL : ∀ ω, ‖L ω - L₀‖ ≤ a) (hR : ∀ ω, ‖R ω - R₀‖ ≤ b) :
+    ‖ensemble.connectedOperatorInsertion L R vertex‖ ≤ a * ‖vertex‖ * b := by
+  obtain ⟨ω, _, _⟩ := Finset.exists_ne_zero_of_sum_ne_zero
+    (ensemble.probability_sum.trans_ne one_ne_zero)
+  have ha := (norm_nonneg _).trans (hL ω)
+  have hb := (norm_nonneg _).trans (hR ω)
+  -- Recenter only the left factor at L₀; the right fluctuation has zero mean.
+  have h := ensemble.averagedOperatorInsertion_eq_mean_add_connected
+    (L - fun _ => L₀) (R - fun _ => ensemble.average R) vertex
+  simp only [connectedOperatorInsertion, map_sub, ensemble.average_const, sub_self,
+    mul_zero, zero_add, Pi.sub_apply, sub_zero, sub_sub_sub_cancel_right] at h
+  unfold connectedOperatorInsertion
+  rw [← h]
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x => ?_
+  let d := fun ω => (R ω - ensemble.average R) x
+  have hd : ∑ ω, ensemble.probability ω * ‖d ω‖ ≤ b * ‖x‖ := by
+    have hpoint (ω : Ω) : ‖R ω x - R₀ x‖ ≤ b * ‖x‖ :=
+      ((R ω - R₀).le_opNorm x).trans (mul_le_mul_of_nonneg_right
+        (hR ω) (norm_nonneg _))
+    simpa only [d, sub_apply, average, LinearMap.finiteWeightedAverage,
+      LinearMap.finiteWeightedSum_apply, sum_apply, smul_apply] using
+      LinearMap.sum_norm_sub_finiteWeightedAverage_le_of_forall ensemble.probability
+        ensemble.probability_nonneg ensemble.probability_sum (fun ω => R ω x) (R₀ x)
+        (b * ‖x‖) (mul_nonneg hb (norm_nonneg _)) hpoint
+  have hpoint (ω : Ω) : ‖(L ω - L₀) (vertex (d ω))‖ ≤ a * ‖vertex‖ * ‖d ω‖ := by
+    rw [mul_assoc]
+    exact ((L ω - L₀).le_opNorm _).trans (mul_le_mul
+      (hL ω) (vertex.le_opNorm _) (norm_nonneg _) ha)
+  have havg := LinearMap.norm_finiteWeightedAverage_le_sum_of_forall ensemble.probability
+    ensemble.probability_nonneg _ _ hpoint
+  rw [show (∑ ω, ensemble.probability ω * (a * ‖vertex‖ * ‖d ω‖)) =
+    a * ‖vertex‖ * (∑ ω, ensemble.probability ω * ‖d ω‖) from by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _] at havg
+  refine le_trans ?_ (havg.trans (mul_le_mul_of_nonneg_left hd
+    (mul_nonneg ha (norm_nonneg _))) |>.trans_eq (mul_assoc _ _ _).symm)
+  simp only [d, averagedOperatorInsertion, average, LinearMap.finiteWeightedAverage,
+    LinearMap.finiteWeightedSum_apply, sum_apply, smul_apply, Pi.sub_apply,
+    mul_apply_eq_comp, le_refl]
+
+/-- Exact connected two-Green disorder insertion is quadratically bounded at two
+independent nonzero regulators for a uniform operator-norm potential bound.
+
+This is a **nonasymptotic** estimate for exact disorder covariance, *not* an identification
+with a noncrossing Born-ladder vertex. No assumption `E[V]=0` is required. -/
+theorem norm_connectedTwoGreenInsertion_le_uniformPotential_sq
+    (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
+    (hregLeft : regulatorLeft ≠ 0) (hregRight : regulatorRight ≠ 0)
+    (vertex : H →L[ℂ] H)
+    (potentialBound : ℝ)
+    (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ potentialBound) :
+    ‖ensemble.connectedTwoGreenInsertionOfRegulators
+        energyLeft regulatorLeft energyRight regulatorRight vertex‖ ≤
+      ((|regulatorLeft|⁻¹) ^ 2 * potentialBound) * ‖vertex‖ *
+        ((|regulatorRight|⁻¹) ^ 2 * potentialBound) := by
+  exact ensemble.norm_connectedOperatorInsertion_le _ _ vertex
+    (ensemble.freeGreenOfRegulator energyLeft regulatorLeft)
+    (ensemble.freeGreenOfRegulator energyRight regulatorRight)
+    (fun ω => ensemble.norm_configurationGreen_sub_free_le
+      energyLeft regulatorLeft hregLeft ω potentialBound (hpotential ω))
+    (fun ω => ensemble.norm_configurationGreen_sub_free_le
+      energyRight regulatorRight hregRight ω potentialBound (hpotential ω))
 
 
 end FiniteDisorderEnsemble
