@@ -156,7 +156,8 @@ theorem cumulantFromMoment_pair (m : Finset α → R) {a b : α} (hab : a ≠ b)
     cumulantFromMoment m {a, b} = m {a, b} - m {a} * m {b} := by
   classical
   have hsingle (x : α) : cumulantFromMoment m {x} = m {x} := by
-    letI := (Finset.isAtom_singleton x).uniqueFinpartition
+    letI : Unique (Finpartition ({x} : Finset α)) :=
+      (Finset.isAtom_singleton x).uniqueFinpartition (P := (⊤ : Finpartition ({x} : Finset α)))
     have h := momentFromCumulant_cumulantFromMoment m (S := {x}) (by simp)
     rw [momentFromCumulant_eq_sum, Fintype.sum_unique,
       Subsingleton.elim (default : Finpartition ({x} : Finset α)) ⊤,
@@ -169,7 +170,7 @@ theorem cumulantFromMoment_pair (m : Finset α → R) {a b : α} (hab : a ≠ b)
     have ha : ({a} : Finset α) ∈ (⊤ : Finpartition ({a, b} : Finset α)).parts := by
       rw [← h, hparts]
       simp
-    have he := (mem_parts_top.mp ha).1
+    have he := Finset.mem_singleton.mp ((parts_top_subset _) ha)
     have hb : b ∈ ({a} : Finset α) := by rw [he]; simp
     exact hab (Finset.mem_singleton.mp hb).symm
   have huniv : (Finset.univ : Finset (Finpartition ({a, b} : Finset α))) = {⊥, ⊤} := by
@@ -183,7 +184,6 @@ theorem cumulantFromMoment_pair (m : Finset α → R) {a b : α} (hab : a ≠ b)
     Finset.prod_insert (show ({a} : Finset α) ∉ ({{b}} : Finset (Finset α)) by simp [hab]),
     Finset.prod_singleton] at h
   simp only [hsingle] at h
-  rw [← h]
-  abel
+  rw [← h, add_sub_cancel_left]
 
 end Finpartition
