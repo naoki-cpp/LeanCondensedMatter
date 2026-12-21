@@ -274,6 +274,7 @@ theorem tendsto_physicalCutoffKernel (M : ℕ) [NeZero M] (R ℏ : ℝ) (hR : 0 
     exact mul_lt_mul_of_pos_right hNyquist (Nat.cast_pos.mpr hn)
   simp only [Function.comp_apply, physicalCutoffKernel, Matrix.smul_apply, smul_eq_mul]
   rw [kernel_cutoffSample (M * (n + 1)) (n + 1) hn R a ℏ ha hℏ hm hy B z.1 z.2 i j]
+  change _ = ((a : ℂ) ^ 2)⁻¹ * ((a : ℂ) ^ 2 * _ * _)
   simp only [← mul_assoc, inv_mul_cancel₀ ha₂, one_mul]
 
 private theorem tendsto_trace {L : Filter ℕ} {f : ℕ → Matrix ι ι ℂ} {A : Matrix ι ι ℂ}
