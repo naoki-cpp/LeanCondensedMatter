@@ -80,3 +80,48 @@ with the operator-level Kubo/Lehmann result.
 
 Likewise, fixed positive `η` and finite physical volume are explicit inputs. This workflow does not
 silently take a zero-broadening/DC or thermodynamic limit.
+
+## Affine Gibbs response through a degenerate center
+
+The [finite Liouville representation](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/Eigenbasis/Liouville.lean)
+evaluates the ordered response with the shifted commutator operator. At `ℏ = η = 1`,
+`ω = 0` its complex energy is `z = i`; this is the causal finite response at
+positive switching, not continuation from discrete Matsubara values or a DC limit.
+For the Lehmann orientation, compare
+[Rostami et al., Eqs. (39)–(41)](https://arxiv.org/pdf/2102.04425#page=12)
+with the repository's source convention `−F B`.
+
+In the [optional three-level benchmark](../../scripts/gibbs_liouville_affine_benchmark.py),
+`K(s) = diag(0,0,1) + s W` with self-adjoint `W` both mixing the equal-energy
+doublet and coupling it to the third level; `[K(0),W] ≠ 0`. Use `β = log 2`,
+`P(s) = exp(−β K(s))`, `X(s) = (z − ad K(s))⁻¹ B` and
+`R_AB(s) = tr(P(s)([X(s),A] + C)) / tr(P(s))`, with the same fixed contact
+operator `C` in both ordered channels.
+
+The exact center derivative differentiates `P`, the normalization, and `X`.
+The derivative of the exponential uses the divided difference of
+`E ↦ exp(−β E)`, with true derivative `−β exp(−β E)` in equal-energy blocks.
+Differentiating the inverse equation gives `X' = (z − ad K)⁻¹ [W,X]`.
+For the two orders, the exact values and slopes are:
+
+| Order | `R(0)` | `R'(0)` |
+| --- | ---: | ---: |
+| `A,B` | `1/5` | `2 log(2)/25` |
+| `B,A` | `3/5` | `−34 log(2)/25` |
+
+The fixed contact has a coupling-*dependent* normalized expectation with slope
+`−2/5 − 6 log(2)/25`. It cancels only in the ordered difference. The
+resolvent-derivative contribution happens to be `1/5` in both channels too,
+so checking only the difference would also miss a missing resolvent derivative.
+Adding a scalar multiple of the identity to `W` leaves the value and slope
+unchanged. Dropping the normalizer derivative or zeroing the repeated-energy
+divided differences changes the slope.
+
+With optional `sympy` and `mpmath` installed, run
+`python scripts/gibbs_liouville_affine_benchmark.py` for exact symbolic arithmetic
+and independent high-precision finite differences along the real and imaginary
+coupling axes. These use the full matrix exponential and gap solve, not a
+differentiable eigenbasis. Only real couplings give Hermitian Hamiltonians here;
+the imaginary direction only checks the analytic extension. This checks the
+explicit matrices, not the Lean implementation, and does not assert a physical
+Peierls realization of the supplied contact.
