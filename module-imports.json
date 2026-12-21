@@ -6755,14 +6755,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticHighFrequency",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticHighFrequency.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticLiouville.lean",
       "imports": [
@@ -6770,6 +6762,14 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse"
       ],
       "externalImportCount": 1
+    },
+    {
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticMatsubaraBoundary",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticMatsubaraBoundary.lean",
+      "imports": [
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse"
+      ],
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
@@ -6789,14 +6789,6 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticResponse"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticStatic",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticStatic.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse"
       ],
       "externalImportCount": 0
     },
@@ -6866,10 +6858,9 @@
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticBastin",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticHighFrequency",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticMatsubaraBoundary",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticStatic",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.FermiSurface",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.GrandCanonicalResponse",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse",
