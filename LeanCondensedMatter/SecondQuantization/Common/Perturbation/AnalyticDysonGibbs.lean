@@ -126,7 +126,8 @@ theorem finiteComplexGibbsFunctional_apply (K A : ℱ →L[ℂ] ℱ) (β : ℝ) 
     finiteComplexGibbsFunctional K β A =
       finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K) * A) *
         (finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K)))⁻¹ := by
-  change _ * _ = _
+  change (finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K)))⁻¹ *
+    finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K) * A) = _
   exact mul_comm _ _
 
 /-- The Gibbs state really is the restriction of the ordinary complex Gibbs
@@ -150,15 +151,16 @@ theorem analyticAt_finiteComplexGibbsFunctional
   let F : Op →L[ℂ] Op →L[ℂ] ℂ :=
     (ContinuousLinearMap.compL ℂ Op Op ℂ tr).comp (ContinuousLinearMap.mul ℂ Op)
   have hW : AnalyticAt ℂ (fun w => NormedSpace.exp ((-β) • K w)) lam := by
-    have hA : AnalyticAt ℂ (fun w => ((-β : ℝ) : ℂ) • K w) lam :=
-      analyticAt_const.smul hK
+    have hc : AnalyticAt ℂ (fun _ : ℂ => ((-β : ℝ) : ℂ)) lam := analyticAt_const
+    have hA : AnalyticAt ℂ (fun w => ((-β : ℝ) : ℂ) • K w) lam := hc.fun_smul hK
     simp only [← RCLike.real_smul_eq_coe_smul (K := ℂ)] at hA
     exact (NormedSpace.exp_analytic _).comp hA
-  exact (((tr.analyticAt _).comp hW).inv hZ).smul ((F.analyticAt _).comp hW)
+  exact (((tr.analyticAt _).comp hW).inv hZ).fun_smul ((F.analyticAt _).comp hW)
 
 private def complexTimeOrbit (K A : ℱ →L[ℂ] ℱ) (z : ℂ) : ℱ →L[ℂ] ℱ :=
   NormedSpace.exp (z • K) * A * NormedSpace.exp ((-z) • K)
 
+omit [CompleteSpace ℱ] [FiniteDimensional ℂ ℱ] in
 @[simp]
 private theorem complexTimeOrbit_zero (K A : ℱ →L[ℂ] ℱ) : complexTimeOrbit K A 0 = A := by
   simp [complexTimeOrbit]
@@ -192,9 +194,14 @@ private theorem complexTimeOrbit_real_eq_heisenberg {H : Type*}
     (system : BoundedFreeSystem H) (A : H →L[ℂ] H) (t : ℝ) :
     complexTimeOrbit system.hamiltonian.1 A (Complex.I * (t : ℂ) / (system.hbar : ℂ)) =
       heisenbergEvolution (freePropagatorGroup system) t A := by
-  simp only [complexTimeOrbit, heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp,
-    schrodingerGenerator, Complex.ofReal_neg, smul_smul]
-  congr 2 <;> ring
+  have hep (s : ℝ) : NormedSpace.exp
+      ((-(Complex.I * (s : ℂ) / (system.hbar : ℂ))) • system.hamiltonian.1) =
+      freePropagator system s := by
+    have hcoef : -(Complex.I * (s : ℂ) / (system.hbar : ℂ)) =
+        (s : ℂ) * (-(Complex.I / (system.hbar : ℂ))) := by ring
+    rw [freePropagator_eq_exp, schrodingerGenerator, smul_smul, hcoef]
+  rw [complexTimeOrbit, heisenbergEvolution_freePropagatorGroup_apply, ← hep (-t), ← hep t]
+  simp only [Complex.ofReal_neg, mul_neg, neg_div, neg_neg]
 
 /-- At a physical real time, the difference of the two ordered connected traces
 is the finite retarded channel kernel after imposing causality. The two products
@@ -235,9 +242,12 @@ theorem analyticConnectedTwoInsertionTrace_zero_eq_finiteComplexTimeConnectedTra
       finiteComplexTimeConnectedTrace H.1
         (finiteHilbertOperatorAlgEquiv A) (finiteHilbertOperatorAlgEquiv B) β (τ : ℂ) 0 := by
   rw [analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation energy V A B β τ lam H hH]
+  have horbit : complexTimeOrbit H.1 (finiteHilbertOperatorAlgEquiv A) (τ : ℂ) =
+      imaginaryTimeEvolution H τ (finiteHilbertOperatorAlgEquiv A) := by
+    simp only [complexTimeOrbit, imaginaryTimeEvolution, gibbsOp_eq_exp, neg_neg,
+      RCLike.real_smul_eq_coe_smul (K := ℂ), RCLike.ofReal_eq_complex_ofReal, Complex.ofReal_neg]
   simp only [finiteComplexTimeConnectedTrace, complexTimeOrbit_zero, connectedCorrelation,
-    finiteComplexGibbsFunctional_eq_gibbs_expectation, complexTimeOrbit, imaginaryTimeEvolution,
-    gibbsOp_eq_exp, RCLike.real_smul_eq_coe_smul (K := ℂ), neg_neg, Complex.ofReal_neg]
+    finiteComplexGibbsFunctional_eq_gibbs_expectation, horbit]
 
 /-- On the entire integer Matsubara grid, the integrated connected trace
 plus the normalized contact is the channel's complex-energy response
