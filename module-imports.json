@@ -6793,6 +6793,14 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.GrandCanonicalResponse",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/GrandCanonicalResponse.lean",
+      "imports": [
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/OneParticleResponse.lean",
       "imports": [
@@ -6845,6 +6853,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticStatic",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.FermiSurface",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.GrandCanonicalResponse",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticResponse",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.TwoModeResponse"
