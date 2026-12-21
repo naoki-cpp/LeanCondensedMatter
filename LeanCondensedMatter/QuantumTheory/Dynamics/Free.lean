@@ -144,13 +144,18 @@ theorem heisenbergEvolution_freePropagatorGroup_apply (t : ℝ) (A : H →L[ℂ]
 theorem continuous_freePropagator : Continuous (freePropagator system) :=
   LinearPMap.boundedEvolution_continuous _
 
+/-- Free Heisenberg evolution preserves norm continuity of a time-dependent observable. -/
+theorem continuous_heisenbergEvolution_of_continuous
+    (A : ℝ → H →L[ℂ] H) (hA : Continuous A) :
+    Continuous (fun t => heisenbergEvolution (freePropagatorGroup system) t (A t)) := by
+  simp_rw [heisenbergEvolution_freePropagatorGroup_apply]
+  exact (((continuous_freePropagator system).comp continuous_neg).mul hA).mul
+    (continuous_freePropagator system)
+
 /-- Free Heisenberg evolution of a fixed bounded observable is norm-continuous in time. -/
 theorem continuous_heisenbergEvolution (A : H →L[ℂ] H) :
-    Continuous (fun t : ℝ => heisenbergEvolution (freePropagatorGroup system) t A) := by
-  have hneg : Continuous (fun t : ℝ => freePropagator system (-t)) :=
-    (continuous_freePropagator system).comp continuous_neg
-  simp_rw [heisenbergEvolution_freePropagatorGroup_apply]
-  exact (hneg.mul continuous_const).mul (continuous_freePropagator system)
+    Continuous (fun t : ℝ => heisenbergEvolution (freePropagatorGroup system) t A) :=
+  continuous_heisenbergEvolution_of_continuous system (fun _ => A) continuous_const
 
 /-- Backward free Heisenberg orbit with inverse-time switching rate `η`. -/
 noncomputable def backwardHeisenbergLaplaceIntegrand

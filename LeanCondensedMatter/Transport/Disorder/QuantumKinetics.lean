@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.Born
 import LeanCondensedMatter.Transport.Disorder.Ladder
 import LeanCondensedMatter.Transport.Disorder.Resolvent
@@ -134,16 +135,9 @@ theorem hasDerivAt_fluctuation_of_vonNeumann
 private theorem continuous_average_operators (Y : Ω → ℝ → Op)
     (hY : ∀ ω, Continuous (Y ω)) :
     Continuous (fun s => ensemble.average (fun ω => Y ω s)) := by
-  simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply]
-  exact continuous_finsetSum _ fun ω _ =>
-    (hY ω).const_smul (ensemble.probability ω : ℂ)
-
-private theorem continuous_heisenberg_source (system : BoundedFreeSystem H)
-    (F : ℝ → Op) (hF : Continuous F) :
-    Continuous (fun s => heisenbergEvolution (freePropagatorGroup system) s (F s)) := by
-  simp only [heisenbergEvolution_freePropagatorGroup_apply]
-  exact (((continuous_freePropagator system).comp continuous_neg).mul hF).mul
-    (continuous_freePropagator system)
+  exact continuous_iff_continuousAt.mpr fun t =>
+    LinearMap.tendsto_finiteWeightedAverage ensemble.probability (a := fun ω => Y ω t)
+      (fun ω => (hY ω).continuousAt)
 
 /-- Exact finite-time interaction-picture fluctuation equation. The source
 retains the entire impurity commutator minus its ensemble mean; the initial
@@ -183,7 +177,7 @@ theorem fluctuation_interactionPicture_eq_initial_add_integral
   have hF : IntervalIntegrable
       (fun s => heisenbergEvolution (freePropagatorGroup system) s (F s))
       MeasureTheory.volume t₀ t :=
-    (continuous_heisenberg_source system F hsource).intervalIntegrable t₀ t
+    (continuous_heisenbergEvolution_of_continuous system F hsource).intervalIntegrable t₀ t
   refine heisenbergEvolution_eq_add_integral_of_vonNeumann_source system g F t₀ t
     (fun s => ?_) hF
   simpa only [system, g, F, smul_add, smul_sub, add_sub_assoc] using
@@ -243,8 +237,8 @@ theorem fluctuation_interactionPicture_eq_born_add_remainder
           ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))) at h
   simp_rw [hsplit, map_add] at h
   rw [intervalIntegral.integral_add
-    ((continuous_heisenberg_source system A hA).intervalIntegrable t₀ t)
-    ((continuous_heisenberg_source system B hB).intervalIntegrable t₀ t)] at h
+    ((continuous_heisenbergEvolution_of_continuous system A hA).intervalIntegrable t₀ t)
+    ((continuous_heisenbergEvolution_of_continuous system B hB).intervalIntegrable t₀ t)] at h
   rw [← add_assoc] at h
   exact h
 
@@ -828,13 +822,8 @@ theorem tendsto_finiteTimeRegularizedBornCollisionIntegral
         (integrableOn_backwardHeisenbergLaplaceIntegrand
           ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩ η hη (ensemble.impurityPotential ω).1))
       Filter.tendsto_id
-  have hmean : Filter.Tendsto
-      (fun t : ℝ => ensemble.average (fun ω => ∫ τ in (0 : ℝ)..t, f ω τ))
-      Filter.atTop (nhds (ensemble.average (fun ω => ∫ τ in Set.Ioi (0 : ℝ), f ω τ))) := by
-    simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply]
-    exact tendsto_finsetSum _ fun ω _ =>
-      tendsto_const_nhds.smul (hω ω)
-  exact tendsto_const_nhds.smul hmean
+  exact tendsto_const_nhds.smul
+    (LinearMap.tendsto_finiteWeightedAverage ensemble.probability hω)
 
 /-- If the earlier mean operator is reconstructed by free backward
 evolution of its present value, the time-nonlocal Born scattering term
@@ -876,7 +865,7 @@ theorem bornScatteringTerm_free_backward_eq_neg_collisionIntegral
     have hC (Y : Op) : C Y = ⁅V, Y⁆ := rfl
     let f : ℝ → Op := fun s => E s ⁅V, E (t - s) A⁆
     have hf : Continuous f := by
-      apply continuous_heisenberg_source
+      apply continuous_heisenbergEvolution_of_continuous
       exact (commutator ℂ Op V).continuous.comp
         ((continuous_heisenbergEvolution system A).comp (continuous_const.sub continuous_id))
     have hi : IntervalIntegrable f MeasureTheory.volume 0 t :=
@@ -929,10 +918,10 @@ theorem norm_bornScatteringTerm_sub_le
     let C := commutator ℂ Op (ensemble.impurityPotential ω).1
     have him : IntervalIntegrable (fun s => E s ⁅(ensemble.impurityPotential ω).1, m s⁆)
         MeasureTheory.volume 0 t :=
-      (continuous_heisenberg_source system _ (C.continuous.comp hm)).intervalIntegrable 0 t
+      (continuous_heisenbergEvolution_of_continuous system _ (C.continuous.comp hm)).intervalIntegrable 0 t
     have hin : IntervalIntegrable (fun s => E s ⁅(ensemble.impurityPotential ω).1, n s⁆)
         MeasureTheory.volume 0 t :=
-      (continuous_heisenberg_source system _ (C.continuous.comp hn)).intervalIntegrable 0 t
+      (continuous_heisenbergEvolution_of_continuous system _ (C.continuous.comp hn)).intervalIntegrable 0 t
     have hsplit (s : ℝ) : E s ⁅(ensemble.impurityPotential ω).1, d s⁆ =
         E s ⁅(ensemble.impurityPotential ω).1, m s⁆ -
           E s ⁅(ensemble.impurityPotential ω).1, n s⁆ := by
@@ -1072,7 +1061,7 @@ theorem norm_average_sub_free_backward_le
       (fun ξ => (commutator ℂ Op (ensemble.impurityPotential ξ).1).continuous.comp
         ((hcont ξ).sub hm))).const_smul c
   have hi : IntervalIntegrable (fun u => E u (F u)) MeasureTheory.volume s t :=
-    (continuous_heisenberg_source system F hF).intervalIntegrable s t
+    (continuous_heisenbergEvolution_of_continuous system F hF).intervalIntegrable s t
   have hFTC : (∫ u in s..t, E u (F u)) = E t (m t) - E s (m s) := by
     have h := heisenbergEvolution_eq_add_integral_of_vonNeumann_source system m F s t
       (fun u => by
