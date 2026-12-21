@@ -54,6 +54,47 @@ private theorem zeroTemperatureBastin_hall_eq_RA_add_cutoff_sea (K X Y : H →L[
   unfold hallCutoffSea
   linear_combination h
 
+/-- The actual finite strict-step Bastin Hall response, after isolating its
+retarded–advanced part by subtracting the cutoff primitive and sea integral,
+has the stated fourth-order coefficient. The same configuration average
+is used for the response and every lower-order term. -/
+def HasFiniteSiteBastinHallRAFourthCoefficient
+    (ens : FiniteDisorderEnsemble (H := H) (Ω := Ω)) (μ η lo hi : ℝ)
+    (X Y : H →L[ℂ] H) (coefficient : ℂ) : Prop :=
+  let R := ens.freeGreenOfRegulator μ η
+  let A := ens.freeGreenOfRegulator μ (-η)
+  let low := fun (t : ℝ) B D => ens.average (fun ω =>
+    ∑ p ∈ Finset.range 4, ∑ q ∈ Finset.range (4 - p),
+      (t : ℂ) ^ (p + q) *
+        twoGreenVertexTraceKernel B ((R * (ens.impurityPotential ω).1)^p * R)
+          D ((A * (ens.impurityPotential ω).1)^q * A))
+  ∃ rem : ℝ → ℂ, ContinuousAt rem 0 ∧ rem 0 = coefficient ∧
+    ∀ t : ℝ, ens.average (fun ω =>
+        let K := scaleHamiltonian ens t ω
+        let f := fun E => (zeroTemperatureOccupation μ E : ℂ)
+        (regularizedTracedBastinEnergyIntegral K X Y η lo hi f -
+          regularizedTracedBastinEnergyIntegral K Y X η lo hi f) / 2 -
+          hallCutoffSea K X Y μ η lo) =
+      (low t X Y - low t Y X) / 2 + (t : ℂ)^4 * rem t
+
+/-- The finite ordered Born, two-rung ladder, remaining noncrossing placements,
+and two crossed endpoint words, plus a supplied unweighted sum of the mixed X/Ψ
+traces. For the diagonal-covariance specialization, the crossed and noncrossing
+pair contractions have the same square of the site variance. -/
+def finiteSiteOrderedRAFourthTopology
+    (ens : FiniteDisorderEnsemble (H := H) (Ω := Ω)) (P : S → H →L[ℂ] H)
+    (C : S → S → ℂ) (variance μ η : ℝ) (B D : H →L[ℂ] H) (cross : ℂ) : ℂ :=
+  let R := ens.freeGreenOfRegulator μ η
+  let A := ens.freeGreenOfRegulator μ (-η)
+  let L := ens.retardedAdvancedLadderCLM R A
+  let rest := ∑ a, ∑ b, ∑ c, ∑ d, (C a b * C c d + C a d * C b c) *
+    (quarticTwoGreenSiteWord P B R D A a b c d -
+      fourSiteTrace P (A * B * R) R (R * D * A) A a b c d)
+  let ends := ∑ a, ∑ b, (fourSiteTrace P (A * B * R * D * A) A A A a b a b +
+    fourSiteTrace P (R * D * A * B * R) R R R a b a b)
+  twoGreenVertexTraceKernel B (R * ens.secondMoment R * R) D (A * ens.secondMoment A * A) +
+    twoGreenVertexTraceKernel B R (L (L D)) A + rest + (variance : ℂ)^2 * (ends + cross)
+
 /-- On the same finite impurity Hamiltonians, the Hall-antisymmetric strict-step
 Bastin integral minus its actual cutoff and sea terms has the fourth-order RA
 expansion. The coefficient is determined by the continuous remainder at zero and
@@ -72,31 +113,19 @@ theorem finiteSiteBastinHall_fourthOrder_of_site_wick
           ens.scalarPairMoment u a c * ens.scalarPairMoment u b d +
           ens.scalarPairMoment u a d * ens.scalarPairMoment u b c)
     (μ η lo hi : ℝ) (hη : 0 < η) (hμ : μ ∈ Set.Icc lo hi) (X Y : H →L[ℂ] H) :
-    let V := fun ω => (ens.impurityPotential ω).1
     let R := ens.freeGreenOfRegulator μ η
     let A := ens.freeGreenOfRegulator μ (-η)
     let C := ens.scalarPairMoment u
     let W := fun a b c d => (quarticTwoGreenSiteWord P X R Y A a b c d -
       quarticTwoGreenSiteWord P Y R X A a b c d) / 2
-    let L := fun t X Y => ens.average (fun ω =>
-      ∑ p ∈ Finset.range 4, ∑ q ∈ Finset.range (4 - p),
-        (t : ℂ) ^ (p + q) * twoGreenVertexTraceKernel X ((R * V ω)^p * R)
-          Y ((A * V ω)^q * A))
-    ∃ rem : ℝ → ℂ, ContinuousAt rem 0 ∧
-      rem 0 =
-        (∑ a, ∑ b, ∑ c, ∑ d, (C a b * C c d + C a d * C b c) * W a b c d) +
-          ∑ a, ∑ b, (variance : ℂ)^2 * W a b a b ∧
-      ∀ t : ℝ, ens.average (fun ω =>
-          let K := scaleHamiltonian ens t ω
-          let f := fun E => (zeroTemperatureOccupation μ E : ℂ)
-          (regularizedTracedBastinEnergyIntegral K X Y η lo hi f -
-            regularizedTracedBastinEnergyIntegral K Y X η lo hi f) / 2 -
-            hallCutoffSea K X Y μ η lo) =
-        (L t X Y - L t Y X) / 2 + (t : ℂ)^4 * rem t := by
+    HasFiniteSiteBastinHallRAFourthCoefficient ens μ η lo hi X Y
+      ((∑ a, ∑ b, ∑ c, ∑ d, (C a b * C c d + C a d * C b c) * W a b c d) +
+        ∑ a, ∑ b, (variance : ℂ)^2 * W a b a b) := by
   obtain ⟨rx, hcx, hx₀, hx⟩ := ens.averagedTwoGreenTrace_fourthOrder_of_site_wick
     P u variance hV hpair hfour μ η hη X Y
   obtain ⟨ry, hcy, hy₀, hy⟩ := ens.averagedTwoGreenTrace_fourthOrder_of_site_wick
     P u variance hV hpair hfour μ η hη Y X
+  unfold HasFiniteSiteBastinHallRAFourthCoefficient
   refine ⟨fun t => (rx t - ry t) / 2, (hcx.sub hcy).div_const _, ?_, fun t => ?_⟩
   · dsimp only
     rw [hx₀, hy₀, add_sub_add_comm, add_div]
@@ -172,40 +201,28 @@ theorem finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed
       (ens.freeGreenOfRegulator μ η * (if s then X else Y) * ens.freeGreenOfRegulator μ (-η))
       a b = J s 1 (sep a b)) :
     let P := fun a => (embed a).comp (proj a)
-    let R := ens.freeGreenOfRegulator μ η
-    let A := ens.freeGreenOfRegulator μ (-η)
     let C := ens.scalarPairMoment u
-    let N := fun a b c d => C a b * C c d + C a d * C b c
-    let L := ens.retardedAdvancedLadderCLM R A
-    let W := fun B D => quarticTwoGreenSiteWord P B R D A
-    let W₂ := fun B D => fourSiteTrace P (A * B * R) R (R * D * A) A
-    let rest := fun B D => ∑ a, ∑ b, ∑ c, ∑ d, N a b c d * (W B D a b c d - W₂ B D a b c d)
-    let ends := fun B D => ∑ a, ∑ b, (fourSiteTrace P (A * B * R * D * A) A A A a b a b +
-      fourSiteTrace P (R * D * A * B * R) R R R a b a b)
     let cross := fun (s : Bool) => ∑ a, ∑ b,
       (gaussianCrossedTraceKernel .x gR gA (J s) (sep a b) +
         gaussianCrossedTraceKernel .psi gR gA (J s) (sep a b))
     let all := fun (s : Bool) =>
-      let B := if s then Y else X
-      let D := if s then X else Y
-      twoGreenVertexTraceKernel B (R * ens.secondMoment R * R) D (A * ens.secondMoment A * A) +
-        twoGreenVertexTraceKernel B R (L (L D)) A + rest B D + (variance : ℂ)^2 * (ends B D + cross s)
-    let low := fun (t : ℝ) B D => ens.average (fun ω =>
-      ∑ p ∈ Finset.range 4, ∑ q ∈ Finset.range (4 - p),
-        (t : ℂ) ^ (p + q) *
-          twoGreenVertexTraceKernel B ((R * (ens.impurityPotential ω).1)^p * R)
-            D ((A * (ens.impurityPotential ω).1)^q * A))
-    ∃ rem : ℝ → ℂ, ContinuousAt rem 0 ∧ rem 0 = (all false - all true) / 2 ∧
-      ∀ t : ℝ, ens.average (fun ω =>
-          let K := scaleHamiltonian ens t ω
-          let f := fun E => (zeroTemperatureOccupation μ E : ℂ)
-          (regularizedTracedBastinEnergyIntegral K X Y η lo hi f -
-            regularizedTracedBastinEnergyIntegral K Y X η lo hi f) / 2 -
-            hallCutoffSea K X Y μ η lo) =
-        (low t X Y - low t Y X) / 2 + (t : ℂ)^4 * rem t := by
-  intro P R A C N L W W₂ rest ends cross all low
-  obtain ⟨rem, hcont, hvalue, hrem⟩ :=
+      finiteSiteOrderedRAFourthTopology ens P C variance μ η
+        (if s then Y else X) (if s then X else Y) (cross s)
+    HasFiniteSiteBastinHallRAFourthCoefficient ens μ η lo hi X Y ((all false - all true) / 2) := by
+  intro P C cross all
+  let R := ens.freeGreenOfRegulator μ η
+  let A := ens.freeGreenOfRegulator μ (-η)
+  let N := fun a b c d => C a b * C c d + C a d * C b c
+  let L := ens.retardedAdvancedLadderCLM R A
+  let W := fun B D => quarticTwoGreenSiteWord P B R D A
+  let W₂ := fun B D => fourSiteTrace P (A * B * R) R (R * D * A) A
+  let rest := fun B D => ∑ a, ∑ b, ∑ c, ∑ d, N a b c d * (W B D a b c d - W₂ B D a b c d)
+  let ends := fun B D => ∑ a, ∑ b, (fourSiteTrace P (A * B * R * D * A) A A A a b a b +
+    fourSiteTrace P (R * D * A * B * R) R R R a b a b)
+  have hWick :=
     finiteSiteBastinHall_fourthOrder_of_site_wick ens P u variance hV hpair hfour μ η lo hi hη hμ X Y
+  unfold HasFiniteSiteBastinHallRAFourthCoefficient at hWick ⊢
+  obtain ⟨rem, hcont, hvalue, hrem⟩ := hWick
   let Q := fun B D =>
     (∑ a, ∑ b, ∑ c, ∑ d, N a b c d * W B D a b c d) +
       ∑ a, ∑ b, (variance : ℂ)^2 * W B D a b a b
@@ -233,7 +250,7 @@ theorem finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed
       rw [add_assoc, ← hii]
       simp only [rest, N, mul_sub, Finset.sum_sub_distrib, sub_add_cancel]
     change Q B D = _
-    dsimp only [Q, all]
+    dsimp only [Q, all, finiteSiteOrderedRAFourthTopology]
     rw [hsplit,
       show (∑ a, ∑ b, (variance : ℂ)^2 * W₂ B D a b b a) = _ from congrArg Prod.fst htwo,
       show (∑ a, ∑ b, (variance : ℂ)^2 * W₂ B D a a b b) = _ from congrArg Prod.snd htwo]
@@ -338,47 +355,6 @@ theorem finiteSiteCrossing_eq_endpoints_add_massiveDiracCrossed
   simp only [sum_gaussianCrossedDiagram,
     finiteSiteGaussianCrossedTraceKernel_eq_model_add_blockDefect _ v m μ η g hbar pMax]
 
-/-- The actual finite strict-step Bastin Hall response, after isolating its
-retarded–advanced part by subtracting the cutoff primitive and sea integral,
-has the stated fourth-order coefficient. The same configuration average
-is used for the response and every lower-order term. -/
-def HasFiniteSiteBastinHallRAFourthCoefficient
-    (ens : FiniteDisorderEnsemble (H := H) (Ω := Ω)) (μ η lo hi : ℝ)
-    (X Y : H →L[ℂ] H) (coefficient : ℂ) : Prop :=
-  let R := ens.freeGreenOfRegulator μ η
-  let A := ens.freeGreenOfRegulator μ (-η)
-  let low := fun (t : ℝ) B D => ens.average (fun ω =>
-    ∑ p ∈ Finset.range 4, ∑ q ∈ Finset.range (4 - p),
-      (t : ℂ) ^ (p + q) *
-        twoGreenVertexTraceKernel B ((R * (ens.impurityPotential ω).1)^p * R)
-          D ((A * (ens.impurityPotential ω).1)^q * A))
-  ∃ rem : ℝ → ℂ, ContinuousAt rem 0 ∧ rem 0 = coefficient ∧
-    ∀ t : ℝ, ens.average (fun ω =>
-        let K := scaleHamiltonian ens t ω
-        let f := fun E => (zeroTemperatureOccupation μ E : ℂ)
-        (regularizedTracedBastinEnergyIntegral K X Y η lo hi f -
-          regularizedTracedBastinEnergyIntegral K Y X η lo hi f) / 2 -
-          hallCutoffSea K X Y μ η lo) =
-      (low t X Y - low t Y X) / 2 + (t : ℂ)^4 * rem t
-
-/-- The finite ordered Born, two-rung ladder, remaining noncrossing placements,
-and two crossed endpoint words, plus a supplied unweighted sum of the mixed X/Ψ
-traces. For the diagonal-covariance specialization, the crossed and noncrossing
-pair contractions have the same square of the site variance. -/
-def finiteSiteOrderedRAFourthTopology
-    (ens : FiniteDisorderEnsemble (H := H) (Ω := Ω)) (P : S → H →L[ℂ] H)
-    (C : S → S → ℂ) (variance μ η : ℝ) (B D : H →L[ℂ] H) (cross : ℂ) : ℂ :=
-  let R := ens.freeGreenOfRegulator μ η
-  let A := ens.freeGreenOfRegulator μ (-η)
-  let L := ens.retardedAdvancedLadderCLM R A
-  let rest := ∑ a, ∑ b, ∑ c, ∑ d, (C a b * C c d + C a d * C b c) *
-    (quarticTwoGreenSiteWord P B R D A a b c d -
-      fourSiteTrace P (A * B * R) R (R * D * A) A a b c d)
-  let ends := ∑ a, ∑ b, (fourSiteTrace P (A * B * R * D * A) A A A a b a b +
-    fourSiteTrace P (R * D * A * B * R) R R R a b a b)
-  twoGreenVertexTraceKernel B (R * ens.secondMoment R * R) D (A * ens.secondMoment A * A) +
-    twoGreenVertexTraceKernel B R (L (L D)) A + rest + (variance : ℂ)^2 * (ends + cross)
-
 /-- On the same finite strict-step Bastin Hall response, replace the mixed
 crossed terms by the actual massive-Dirac finite-cutoff model kernels plus
 their explicit block defects. The model axes are permuted **only** in the
@@ -425,14 +401,14 @@ theorem finiteSiteBastinHall_fourthOrder_eq_massiveDirac_add_blockDefects
       ((finiteSiteOrderedRAFourthTopology ens P C variance μ η X Y (cross false) -
         finiteSiteOrderedRAFourthTopology ens P C variance μ η Y X (cross true)) / 2) := by
   intro P C R A j model cross
-  obtain ⟨rem, hcont, hcoef, hrem⟩ := finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed
-    ens embed proj hP u variance hV hpair hfour μ η lo hi hη hμ X Y hX hY sep hsep gR gA J hr ha hm hs
   let finite := fun (s : Bool) => ∑ a, ∑ b,
     (gaussianCrossedTraceKernel .x gR gA (J s) (sep a b) +
       gaussianCrossedTraceKernel .psi gR gA (J s) (sep a b))
-  have hfinite : rem 0 =
-      (finiteSiteOrderedRAFourthTopology ens P C variance μ η X Y (finite false) -
-        finiteSiteOrderedRAFourthTopology ens P C variance μ η Y X (finite true)) / 2 := hcoef
+  have hfinite := finiteSiteBastinHall_fourthOrder_eq_born_ladder_and_crossed
+    ens embed proj hP u variance hV hpair hfour μ η lo hi hη hμ X Y hX hY sep hsep gR gA J hr ha hm hs
+  change HasFiniteSiteBastinHallRAFourthCoefficient ens μ η lo hi X Y
+    ((finiteSiteOrderedRAFourthTopology ens P C variance μ η X Y (finite false) -
+      finiteSiteOrderedRAFourthTopology ens P C variance μ η Y X (finite true)) / 2) at hfinite
   have hmodel (s : Bool) (d : GaussianCrossedDiagram) (r : Fin 2 → ℝ) :
       gaussianCrossedTraceKernel d gR gA (J s) r = model s d r := by
     cases s
@@ -440,8 +416,7 @@ theorem finiteSiteBastinHall_fourthOrder_eq_massiveDirac_add_blockDefects
     · exact gaussianCrossedTraceKernel_eq_reference_add_defect d gR gA R A (J true) (j true) r
   have hcross (s : Bool) : finite s = cross s := by
     simp only [finite, cross, hmodel]
-  refine ⟨rem, hcont, ?_, hrem⟩
-  rw [hfinite, hcross false, hcross true]
+  simpa only [hcross false, hcross true] using hfinite
 
 end
 
