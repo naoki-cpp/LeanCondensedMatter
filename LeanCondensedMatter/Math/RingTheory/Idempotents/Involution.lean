@@ -1,7 +1,5 @@
 module
 
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
 public import Mathlib.RingTheory.Idempotents
 public import Mathlib.Algebra.Algebra.Basic
 
@@ -25,12 +23,8 @@ theorem signed_normalization_mul_self
     (H : A) (E s : K) (hE : E ≠ 0)
     (hquad : H * H = E ^ 2 • (1 : A)) (hs : s ^ 2 = 1) :
     ((s / E) • H) * ((s / E) • H) = 1 := by
-  rw [smul_mul_assoc, mul_smul_comm, smul_smul, hquad, smul_smul]
-  have hc : (s / E) * (s / E) * E ^ 2 = 1 := by
-    calc
-      _ = s ^ 2 := by field_simp [hE]
-      _ = 1 := hs
-  rw [hc, one_smul]
+  rw [smul_mul_assoc, mul_smul_comm, smul_smul, hquad, smul_smul, ← sq, div_pow,
+    div_mul_cancel₀ _ (pow_ne_zero 2 hE), hs, one_smul]
 
 section Projectors
 
@@ -63,20 +57,17 @@ theorem quadratic_shift_mul_signed_half_sum
 
 variable [NeZero (2 : K)]
 
-private theorem half_add_half_eq_one : (1 / 2 : K) + 1 / 2 = 1 := by
-  rw [← add_div, one_add_one_eq_two, div_self (NeZero.ne (2 : K))]
-
 /-- The half-sum of an involution and the identity is idempotent. -/
 theorem involution_half_sum_isIdempotent (Q : A) (hQ : Q * Q = 1) :
     IsIdempotentElem ((1 / 2 : K) • ((1 : A) + Q)) := by
   rw [IsIdempotentElem, smul_mul_assoc, add_mul, one_mul,
-    involution_mul_half_sum Q hQ, smul_add, ← add_smul, half_add_half_eq_one, one_smul]
+    involution_mul_half_sum Q hQ, smul_add, ← add_smul, add_halves, one_smul]
 
 /-- The complementary half-sums resolve the identity for any algebra element. -/
 theorem half_sum_add_neg (Q : A) :
     (1 / 2 : K) • ((1 : A) + Q) + (1 / 2 : K) • ((1 : A) + -Q) = 1 := by
-  rw [← smul_add, show (1 + Q) + (1 + -Q) = (1 : A) + 1 by abel,
-    smul_add, ← add_smul, half_add_half_eq_one, one_smul]
+  rw [← smul_add, add_add_add_comm (1 : A) Q, add_neg_cancel, add_zero,
+    smul_add, ← add_smul, add_halves, one_smul]
 
 /-- Half-sums of pairwise opposite involutions form a complete orthogonal family
 whenever they resolve the identity. -/
