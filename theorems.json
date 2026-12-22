@@ -431,7 +431,6 @@
     "terminal": false,
     "statement": "∀ {K : Type u_1} {A : Type u_2} [inst : Field K] [inst_1 : Ring A] [inst_2 : Algebra K A] [NeZero 2] (Q : A),\n  (1 / 2) • (1 + Q) + (1 / 2) • (1 + -Q) = 1",
     "standardAxioms": [
-      "Classical.choice",
       "Quot.sound",
       "propext"
     ],
@@ -465,9 +464,7 @@
       "Algebra.involution_half_sums_completeOrthogonalIdempotents",
       "QuantumTheory.TwoBand.sum_quadraticProjector_eq_one"
     ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.RingTheory.Idempotents.Involution.0.Algebra.half_add_half_eq_one"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -476,7 +473,6 @@
     ],
     "compiledConsumerCount": 2,
     "axioms": [
-      "Classical.choice",
       "Quot.sound",
       "propext"
     ],
@@ -492,7 +488,6 @@
     "terminal": false,
     "statement": "∀ {K : Type u_1} {A : Type u_2} [inst : Field K] [inst_1 : Ring A] [inst_2 : Algebra K A] [NeZero 2] (Q : A),\n  Q * Q = 1 → IsIdempotentElem ((1 / 2) • (1 + Q))",
     "standardAxioms": [
-      "Classical.choice",
       "Quot.sound",
       "propext"
     ],
@@ -542,7 +537,6 @@
       "Algebra.involution_half_sums_completeOrthogonalIdempotents"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.RingTheory.Idempotents.Involution.0.Algebra.half_add_half_eq_one",
       "_private.LeanCondensedMatter.Math.RingTheory.Idempotents.Involution.0.Algebra.involution_mul_half_sum"
     ],
     "crossModuleDirectWrapper": false,
@@ -552,7 +546,6 @@
     ],
     "compiledConsumerCount": 1,
     "axioms": [
-      "Classical.choice",
       "Quot.sound",
       "propext"
     ],
@@ -18423,16 +18416,11 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "Combinatorics.SlotShuffle.leftSlot_consLeft_succ",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft_boundary",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": true,
     "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
+      "retainedReaudit"
     ],
     "retainedRationale": "canonical outer-slot decomposition rule on the ambient shuffle representation.",
     "retainedNeedsReview": true,
@@ -18478,16 +18466,11 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "Combinatorics.SlotShuffle.leftSlot_consLeft_zero",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft_boundary",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": true,
     "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
+      "retainedReaudit"
     ],
     "retainedRationale": "canonical outer-slot decomposition rule on the ambient shuffle representation.",
     "retainedNeedsReview": true,
@@ -18533,16 +18516,11 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "Combinatorics.SlotShuffle.leftSlot_consRight",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight_boundary",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": true,
     "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
+      "retainedReaudit"
     ],
     "retainedRationale": "canonical outer-slot decomposition rule on the ambient shuffle representation.",
     "retainedNeedsReview": true,
@@ -18648,16 +18626,11 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "Combinatorics.SlotShuffle.rightSlot_consLeft",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft_boundary",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": true,
     "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
+      "retainedReaudit"
     ],
     "retainedRationale": "canonical outer-slot decomposition rule on the ambient shuffle representation.",
     "retainedNeedsReview": true,
@@ -18703,16 +18676,11 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "Combinatorics.SlotShuffle.rightSlot_consRight_succ",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight_boundary",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": true,
     "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
+      "retainedReaudit"
     ],
     "retainedRationale": "canonical outer-slot decomposition rule on the ambient shuffle representation.",
     "retainedNeedsReview": true,
@@ -18758,16 +18726,11 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "Combinatorics.SlotShuffle.rightSlot_consRight_zero",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight_boundary",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": true,
     "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
+      "retainedReaudit"
     ],
     "retainedRationale": "canonical outer-slot decomposition rule on the ambient shuffle representation.",
     "retainedNeedsReview": true,
@@ -54137,7 +54100,7 @@
       "retainedReaudit",
       "consumerChain"
     ],
-    "retainedRationale": "Point-group trace integrality follows from the translation lattice in arbitrary finite rank, independently of planar bounds.",
+    "retainedRationale": "For a periodic configuration in any finite dimension, the ambient trace is integral: in a basis of its full translation lattice it is the trace of an integer matrix.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -54204,7 +54167,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Restricts the planar trace to the five integral values from minus two to two without assuming a rotation.",
+    "retainedRationale": "Every point-group element of a periodic planar configuration has trace in {−2, −1, 0, 1, 2}. Integrality comes from the lattice action, not from the planar isometry bound; no determinant-one assumption is needed.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -54596,7 +54559,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Faithfulness of the integral lattice action lets point-group elements be distinguished using lattice data alone.",
+    "retainedRationale": "For a periodic configuration, the translation lattice spans the ambient space, so two point-group elements that agree on every translation vector are equal. This is faithfulness, not a claim that every lattice symmetry preserves the motif.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -54774,7 +54737,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Provides the allowed powers of determinant-one planar symmetries separately from the reflection argument.",
+    "retainedRationale": "For a determinant-one symmetry of a periodic planar configuration, some exponent in {1, 2, 3, 4, 6} gives the identity. The minimal-order statement, including reflections, is the separate crystallographic restriction.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -91938,8 +91901,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D_eq_coordinates",
-      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D.0.QuantumMechanics.SingleParticle.Continuum.velocityScalar_eq"
+      "QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D_eq_coordinates"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -155244,8 +155206,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.Models.RashbaExchange.spinOrbitEnergy_sq",
-      "QuantumTheory.TwoBand.bandSign_sq"
+      "QuantumTheory.Models.RashbaExchange.spinOrbitEnergy_sq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -157852,10 +157813,10 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.RashbaExchange.spinOrbitEnergy_sq",
-    "module": "LeanCondensedMatter.Models.RashbaExchange.Model.Spectral",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.Model",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "Squaring the positive spin-orbit energy recovers its defining polynomial.",
+    "docString": "Squaring the nonnegative spin-orbit energy recovers its defining polynomial.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -183652,7 +183613,6 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature",
-      "QuantumTheory.Models.RashbaExchange.bandEnergy_eq_iff",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.Weyl.Node.berryCurvature_eq",
       "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents",
@@ -183664,13 +183624,12 @@
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature",
-      "QuantumTheory.Models.RashbaExchange.bandEnergy_eq_iff",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.Weyl.Node.berryCurvature_eq",
       "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents",
       "QuantumTheory.TwoBand.shifted_mul_quadraticProjector"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -258256,6 +258215,73 @@
   },
   {
     "terminal": true,
+    "statement": "∀ {N k : ℕ} (h : N = k + 1) {F : (Fin N → ℝ) → ℂ} {v : ℝ → ℂ} (β : ℝ),\n  (∀ (t : ℝ), v t = intervalIntegral.orderedSimplexIntegral k t fun rest => F fun i => Fin.cons t rest (Fin.cast h i)) →\n    intervalIntegral.orderedSimplexIntegral N β F = ∫ (t : ℝ) in 0..β, v t",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.integral_of_boundary",
+    "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 2,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hv",
+        "index": 6,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Use a boundary computed in any definitionally or propositionally equal successor arity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "intervalIntegral.orderedSimplexIntegral_cast",
+      "intervalIntegral.orderedSimplexIntegral_succ"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
     "statement": "∀ {m n : ℕ} (shuffle : Combinatorics.SlotShuffle m n) (f : (Fin m → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ),\n  intervalIntegral.MeasurableLocallyBounded f →\n    intervalIntegral.MeasurableLocallyBounded g → intervalIntegral.MeasurableLocallyBounded (shuffle.integrand f g)",
     "standardAxioms": [
       "Classical.choice",
@@ -258323,7 +258349,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {m n : ℕ} (σ : Combinatorics.SlotShuffle m n) (β : ℝ) (f : (Fin (m + 1) → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ),\n  intervalIntegral.orderedSimplexIntegral (m + 1 + n) β (σ.consLeft.integrand f g) =\n    ∫ (t : ℝ) in 0..β,\n      intervalIntegral.orderedSimplexIntegral (m + n) t (σ.integrand (fun rest => f (Fin.cons t rest)) g)",
+    "statement": "∀ {m n : ℕ} (σ : Combinatorics.SlotShuffle m n) (t : ℝ) (f : (Fin (m + 1) → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ),\n  intervalIntegral.orderedSimplexIntegral (m + n) t (σ.integrand (fun rest => f (Fin.cons t rest)) g) =\n    intervalIntegral.orderedSimplexIntegral (m + n) t fun rest =>\n      σ.consLeft.integrand f g fun i => Fin.cons t rest (Fin.cast ⋯ i)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -258342,56 +258368,6 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft",
-    "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The outer left slot gives the ordinary ordered-simplex boundary integral.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft_boundary",
-      "intervalIntegral.orderedSimplexIntegral_cast",
-      "intervalIntegral.orderedSimplexIntegral_succ"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {m n : ℕ} (σ : Combinatorics.SlotShuffle m n) (t : ℝ) (f : (Fin (m + 1) → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ),\n  intervalIntegral.orderedSimplexIntegral (m + n) t (σ.integrand (fun rest => f (Fin.cons t rest)) g) =\n    intervalIntegral.orderedSimplexIntegral (m + n) t fun rest =>\n      σ.consLeft.integrand f g fun i => Fin.cons t rest (Fin.cast ⋯ i)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
     "name": "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft_boundary",
     "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle",
     "hypotheses": [],
@@ -258399,9 +258375,7 @@
     "docString": "The inner integrand exposed by a left outer shuffle step is the ordered-simplex boundary of the\nfixed ambient shuffled product.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft"
-    ],
+    "dependents": [],
     "dependencies": [
       "Combinatorics.SlotShuffle.leftSlot_consLeft_succ",
       "Combinatorics.SlotShuffle.leftSlot_consLeft_zero",
@@ -258410,10 +258384,8 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -258429,7 +258401,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {m n : ℕ} (σ : Combinatorics.SlotShuffle m n) (β : ℝ) (f : (Fin m → ℝ) → ℂ) (g : (Fin (n + 1) → ℝ) → ℂ),\n  intervalIntegral.orderedSimplexIntegral (m + (n + 1)) β (σ.consRight.integrand f g) =\n    ∫ (t : ℝ) in 0..β, intervalIntegral.orderedSimplexIntegral (m + n) t (σ.integrand f fun rest => g (Fin.cons t rest))",
+    "statement": "∀ {m n : ℕ} (σ : Combinatorics.SlotShuffle m n) (t : ℝ) (f : (Fin m → ℝ) → ℂ) (g : (Fin (n + 1) → ℝ) → ℂ),\n  intervalIntegral.orderedSimplexIntegral (m + n) t (σ.integrand f fun rest => g (Fin.cons t rest)) =\n    intervalIntegral.orderedSimplexIntegral (m + n) t fun rest =>\n      σ.consRight.integrand f g fun i => Fin.cons t rest (Fin.cast ⋯ i)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -258448,56 +258420,6 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight",
-    "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The outer right slot gives the ordinary ordered-simplex boundary integral.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight_boundary",
-      "intervalIntegral.orderedSimplexIntegral_cast",
-      "intervalIntegral.orderedSimplexIntegral_succ"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {m n : ℕ} (σ : Combinatorics.SlotShuffle m n) (t : ℝ) (f : (Fin m → ℝ) → ℂ) (g : (Fin (n + 1) → ℝ) → ℂ),\n  intervalIntegral.orderedSimplexIntegral (m + n) t (σ.integrand f fun rest => g (Fin.cons t rest)) =\n    intervalIntegral.orderedSimplexIntegral (m + n) t fun rest =>\n      σ.consRight.integrand f g fun i => Fin.cons t rest (Fin.cast ⋯ i)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
     "name": "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight_boundary",
     "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle",
     "hypotheses": [],
@@ -258505,9 +258427,7 @@
     "docString": "The inner integrand exposed by a right outer shuffle step is the ordered-simplex boundary of the\nfixed ambient shuffled product.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight"
-    ],
+    "dependents": [],
     "dependencies": [
       "Combinatorics.SlotShuffle.leftSlot_consRight",
       "Combinatorics.SlotShuffle.rightSlot_consRight_succ",
@@ -258516,10 +258436,8 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -271039,65 +270957,6 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupMap_inner"
     ],
     "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {K : Type u_1} [inst : Field K] [NeZero 2], 1 / 2 + 1 / 2 = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.RingTheory.Idempotents.Involution.0.Algebra.half_add_half_eq_one",
-    "module": "LeanCondensedMatter.Math.RingTheory.Idempotents.Involution",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Math.RingTheory.Idempotents.Involution.4259185001._hygCtx._hyg.14",
-        "index": 2,
-        "implicit": true
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Algebra.half_sum_add_neg",
-      "Algebra.involution_half_sum_isIdempotent"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Algebra.half_sum_add_neg",
-      "Algebra.involution_half_sum_isIdempotent"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -285690,65 +285549,6 @@
       "QuantumMechanics.SingleParticle.orbitalAngularMomentum_eq_rotationDerivative"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (ℏ κ : ℝ), ℏ ≠ 0 → 2 * (Complex.I / ↑ℏ) * -↑κ = ↑(-(2 * κ / ℏ)) * Complex.I",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D.0.QuantumMechanics.SingleParticle.Continuum.velocityScalar_eq",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hℏ",
-        "index": 2,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D_eq_velocityExpectation"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D_eq_velocityExpectation"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -300950,8 +300750,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.FamilySlotShuffle.orderedSimplexIntegral_cons",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight",
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.integral_of_boundary",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_left",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_right",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.FamilyShuffle.0.Combinatorics.FamilySlotShuffle.sum_integral_eq_prod"
@@ -300961,13 +300760,12 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.FamilySlotShuffle.orderedSimplexIntegral_cons",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight",
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.integral_of_boundary",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_left",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_right",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.FamilyShuffle.0.Combinatorics.FamilySlotShuffle.sum_integral_eq_prod"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -301033,9 +300831,7 @@
       "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut",
       "intervalIntegral.orderedSimplexTwoCutIntegral_eq_zero_of_lt"
     ],
-    "dependencies": [
-      "intervalIntegral.orderedSimplexIntegral_succ"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -301908,9 +301704,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Dyson.orderedSimplexIntegral_map_prod",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight",
-      "intervalIntegral.orderedSimplexIntegral_congr",
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.integral_of_boundary",
       "intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti",
       "intervalIntegral.orderedSimplexIntegral_const",
       "intervalIntegral.orderedSimplexIntegral_cut_eq",
@@ -301922,16 +301716,14 @@
     "completedMention": false,
     "compiledConsumers": [
       "Dyson.orderedSimplexIntegral_map_prod",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consLeft",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_consRight",
-      "intervalIntegral.orderedSimplexIntegral_congr",
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.integral_of_boundary",
       "intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti",
       "intervalIntegral.orderedSimplexIntegral_const",
       "intervalIntegral.orderedSimplexIntegral_cut_eq",
       "intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded",
       "intervalIntegral.orderedSimplexIntegral_smul"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
