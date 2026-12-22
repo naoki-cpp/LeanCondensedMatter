@@ -2754,6 +2754,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundary",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Vertex/Ladder/RegulatorBoundary.lean",
       "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryIntegral",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
       ],
@@ -3113,7 +3114,8 @@
         "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.BlockDefect",
-        "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace"
+        "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
+        "LeanCondensedMatter.Transport.Disorder.GaussianCrossed"
       ],
       "externalImportCount": 0
     },
@@ -3140,7 +3142,8 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.BlockDefect",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/BlockDefect.lean",
       "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace"
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace",
+        "LeanCondensedMatter.Transport.Disorder.GaussianCrossed"
       ],
       "externalImportCount": 1
     },
@@ -3150,7 +3153,8 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder",
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent"
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent",
+        "LeanCondensedMatter.Transport.Disorder.GaussianCrossed"
       ],
       "externalImportCount": 0
     },
@@ -3190,7 +3194,8 @@
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral",
         "LeanCondensedMatter.Transport.Analysis.MomentumGrid",
-        "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace"
+        "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
+        "LeanCondensedMatter.Transport.Disorder.GaussianCrossed"
       ],
       "externalImportCount": 1
     },
@@ -3228,7 +3233,8 @@
         "LeanCondensedMatter.Math.Analysis.Calculus.CurriedDominatedConvergence",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation",
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid"
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid",
+        "LeanCondensedMatter.Transport.Disorder.GaussianCrossed"
       ],
       "externalImportCount": 1
     },

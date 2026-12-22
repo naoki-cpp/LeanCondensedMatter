@@ -36639,12 +36639,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The first moment of the spectral PVM with the inclusion of the real spectrum as readout is the original bounded self-adjoint operator. This identifies the Born mean without requiring a finite-dimensional space or a pure-point spectrum.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "ContinuousLinearMap.spectralPVM_represents",
     "module": "LeanCondensedMatter.Math.OperatorTheory.POVM.SpectralResolution",
@@ -59777,12 +59776,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "A finite exact-difference Peierls conjugation equals half the ordered double sum of its link Hamiltonians with source (f y − f x) A, including diagonal entries. This does not identify arbitrary link phases with a scalar potential.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "LinearMap.peierlsDiagonalHamiltonian_eq_bondSum",
     "module": "LeanCondensedMatter.QuantumTheory.Dynamics.Peierls",
@@ -72554,7 +72552,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommRing R] (c : Fin 2 → R), (Matrix.planarRotationBlock c).det = c 0 ^ 2 + c 1 ^ 2",
+    "statement": "∀ {R : Type u_1} [inst : CommRing R] (c : Fin 2 → R), (1 - Matrix.planarRotationBlock c).det = (1 - c 0) ^ 2 + c 1 ^ 2",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -72570,6 +72568,72 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
+    "name": "Matrix.det_one_sub_planarRotationBlock",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Determinant of the shifted planar block.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderSolvedVector_zero_disorder",
+      "QuantumTheory.Models.MassiveDirac.tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero",
+      "QuantumTheory.Transport.inPlaneLadderSolvedVector_sub_firstOrder",
+      "QuantumTheory.Transport.inPlaneLadderSolvedVector_zero_transverse",
+      "QuantumTheory.Transport.tendsto_inPlaneLadderDeterminant",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.weakDisorderTargetLadderDeterminant_ne_zero"
+    ],
+    "dependencies": [
+      "Matrix.det_planarRotationBlock",
+      "Matrix.one_sub_planarRotationBlock"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderSolvedVector_zero_disorder",
+      "QuantumTheory.Models.MassiveDirac.tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero",
+      "QuantumTheory.Transport.inPlaneLadderSolvedVector_sub_firstOrder",
+      "QuantumTheory.Transport.inPlaneLadderSolvedVector_zero_transverse",
+      "QuantumTheory.Transport.tendsto_inPlaneLadderDeterminant",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.weakDisorderTargetLadderDeterminant_ne_zero"
+    ],
+    "compiledConsumerCount": 7,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : CommRing R] (c : Fin 2 → R), (Matrix.planarRotationBlock c).det = c 0 ^ 2 + c 1 ^ 2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
     "name": "Matrix.det_planarRotationBlock",
     "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
     "hypotheses": [],
@@ -72578,17 +72642,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.inPlaneLadderShift_isUnit_iff",
-      "QuantumTheory.Transport.inPlaneLadderSolvedVector_fixedPoint"
+      "Matrix.det_one_sub_planarRotationBlock"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.inPlaneLadderShift_isUnit_iff",
-      "QuantumTheory.Transport.inPlaneLadderSolvedVector_fixedPoint"
+      "Matrix.det_one_sub_planarRotationBlock"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -73282,7 +73344,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_2} [inst : Field K] (c : Fin 2 → K),\n  (Matrix.planarRotationBlock c)⁻¹.mulVec ![1, 0] =\n    ![c 0 / (Matrix.planarRotationBlock c).det, -c 1 / (Matrix.planarRotationBlock c).det]",
+    "statement": "∀ {K : Type u_2} [inst : Field K] (c : Fin 2 → K),\n  (1 - Matrix.planarRotationBlock c)⁻¹.mulVec ![1, 0] =\n    ![(1 - c 0) / (1 - Matrix.planarRotationBlock c).det, c 1 / (1 - Matrix.planarRotationBlock c).det]",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -73301,6 +73363,65 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
+    "name": "Matrix.inv_one_sub_planarRotationBlock_mulVec_first",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "First inverse column of the identity minus a planar block.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.inPlaneLadderSolvedVector_fixedPoint"
+    ],
+    "dependencies": [
+      "Matrix.inv_planarRotationBlock_mulVec_first",
+      "Matrix.one_sub_planarRotationBlock"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.inPlaneLadderSolvedVector_fixedPoint"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {K : Type u_2} [inst : Field K] (c : Fin 2 → K),\n  (Matrix.planarRotationBlock c)⁻¹.mulVec ![1, 0] =\n    ![c 0 / (Matrix.planarRotationBlock c).det, -c 1 / (Matrix.planarRotationBlock c).det]",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "Matrix.inv_planarRotationBlock_mulVec_first",
+      "Matrix.inv_one_sub_planarRotationBlock_mulVec_first",
+      "QuantumTheory.Transport.inPlaneLadderSolvedVector_fixedPoint"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
     "name": "Matrix.inv_planarRotationBlock_mulVec_first",
     "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
     "hypotheses": [],
@@ -73309,13 +73430,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.inPlaneLadderSolvedVector_fixedPoint"
+      "Matrix.inv_one_sub_planarRotationBlock_mulVec_first"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.inPlaneLadderSolvedVector_fixedPoint"
+      "Matrix.inv_one_sub_planarRotationBlock_mulVec_first"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -73357,15 +73478,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.inPlaneLadderShift_isUnit_iff",
-      "QuantumTheory.Transport.inPlaneLadderSolvedVector_fixedPoint"
+      "Matrix.det_one_sub_planarRotationBlock",
+      "Matrix.inv_one_sub_planarRotationBlock_mulVec_first"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.inPlaneLadderShift_isUnit_iff",
-      "QuantumTheory.Transport.inPlaneLadderSolvedVector_fixedPoint"
+      "Matrix.det_one_sub_planarRotationBlock",
+      "Matrix.inv_one_sub_planarRotationBlock_mulVec_first"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -73780,12 +73901,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "Two symmetric Gauss-reduced planar Gram forms related by an invertible integral basis change agree on both ordered diagonal entries and the absolute off-diagonal entry. The sign of that entry need not agree.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "Matrix.reduced_gram_entries_eq_of_congruent",
     "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram",
@@ -93589,12 +93709,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "Under the Cartesian position and momentum realization hypotheses, the symmetrized local orbital operator is the pointwise derivative of the half-density-weighted inverse rotation, with factor iℏ. This is not a global unitary flow.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumMechanics.SingleParticle.orbitalAngularMomentum_symmetrizedLocalization_eq_rotationDerivative",
     "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
@@ -93688,12 +93807,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "For nonzero ℏ and the specified derivative-localizer and velocity representation, conventional symmetrized orbital flux agrees with weak transport on exact differentials exactly when the outer velocity commutator vanishes there. It does not select a current on arbitrary one-forms.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumMechanics.SingleParticle.orbitalTransport_eq_symmetrizedCurrentFlux_comp_iff",
     "module": "LeanCondensedMatter.QuantumMechanics.AngularMomentum.Orbital",
@@ -97855,12 +97973,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "For the supplied stationary time-reversal data, taking the adjoint exchanges the slots of the antiunitarily transformed correlation, and stationarity restores the original time lag. Only the reversed observables require self-adjointness; the two real reversal factors need not be signs.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.LinearResponse.KuboTimeReversalData.correlation_reverse",
     "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal",
@@ -127569,6 +127686,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_zero_disorder"
     ],
     "dependencies": [
+      "Matrix.det_one_sub_planarRotationBlock",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_zero_disorder"
     ],
     "crossModuleDirectWrapper": false,
@@ -136350,7 +136468,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (source : Fin 2)\n  (e v m energy η strength hbar pMax : ℝ),\n  QuantumTheory.Transport.inPlaneLadderDeterminant\n        (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar\n          pMax) ≠\n      0 →\n    have R := ensemble.freeGreenOfRegulator energy η;\n    have A := ensemble.freeGreenOfRegulator energy (-η);\n    let L := ensemble.retardedAdvancedLadderCLM R A;\n    have r :=\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax;\n    have K := QuantumTheory.Transport.inPlaneLadderCLM r;\n    have J := fun z =>\n      QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator e v ((Matrix.planarRotationBlock z).transpose source);\n    have gap := fun z => J (K z) - L (J z);\n    have c := QuantumTheory.Transport.inPlaneLadderSolvedVector r;\n    ∀ (hsmall : ‖L‖ < 1),\n      ‖(QuantumTheory.Transport.resummedLadderVertex L ⋯)\n              (QuantumTheory.Models.MassiveDirac.currentOperator source e v) -\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator\n              source e v m energy η strength hbar pMax‖ ≤\n        (‖c 0‖ * ‖gap ![1, 0]‖ + ‖c 1‖ * ‖gap ![0, 1]‖) / (1 - ‖L‖)",
+    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (source : Fin 2)\n  (e v m energy η strength hbar pMax : ℝ),\n  (1 -\n          Matrix.planarRotationBlock\n            (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength\n              hbar pMax)).det ≠\n      0 →\n    have R := ensemble.freeGreenOfRegulator energy η;\n    have A := ensemble.freeGreenOfRegulator energy (-η);\n    let L := ensemble.retardedAdvancedLadderCLM R A;\n    have r :=\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax;\n    have K := QuantumTheory.Transport.inPlaneLadderCLM r;\n    have J := fun z =>\n      QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator e v ((Matrix.planarRotationBlock z).transpose source);\n    have gap := fun z => J (K z) - L (J z);\n    have c := QuantumTheory.Transport.inPlaneLadderSolvedVector r;\n    ∀ (hsmall : ‖L‖ < 1),\n      ‖(QuantumTheory.Transport.resummedLadderVertex L ⋯)\n              (QuantumTheory.Models.MassiveDirac.currentOperator source e v) -\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator\n              source e v m energy η strength hbar pMax‖ ≤\n        (‖c 0‖ * ‖gap ![1, 0]‖ + ‖c 1‖ * ‖gap ![0, 1]‖) / (1 - ‖L‖)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -139716,6 +139834,7 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_bornDysonDressedSource_sub_longitudinal_div_disorder"
     ],
     "dependencies": [
+      "Matrix.det_one_sub_planarRotationBlock",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffBornDyson_ordered_fourierData",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one",
@@ -141818,7 +141937,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (regime : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization regime.v regime.m\n        regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax <\n      1 →\n    Filter.Tendsto\n      (fun broadening =>\n        QuantumTheory.Transport.inPlaneLadderDeterminant\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector regime.v regime.m\n            regime.probeEnergy broadening regime.disorderStrength regime.hbar regime.pMax))\n      (nhdsWithin 0 (Set.Ioi 0))\n      (nhds\n        (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary\n          regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax))",
+    "statement": "∀ (regime : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization regime.v regime.m\n        regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax <\n      1 →\n    Filter.Tendsto\n      (fun broadening =>\n        (1 -\n            Matrix.planarRotationBlock\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector regime.v regime.m\n                regime.probeEnergy broadening regime.disorderStrength regime.hbar regime.pMax)).det)\n      (nhdsWithin 0 (Set.Ioi 0))\n      (nhds\n        (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary\n          regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142031,6 +142150,7 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenance_disorder_zero"
     ],
     "dependencies": [
+      "Matrix.det_one_sub_planarRotationBlock",
       "QuantumTheory.Models.MassiveDirac.inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero",
@@ -146223,7 +146343,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) {S : Type u_2}\n  [inst_1 : Fintype S] [inst_2 : DecidableEq S]\n  (P : S → QuantumTheory.Models.MassiveDirac.DiracHilbert →L[ℂ] QuantumTheory.Models.MassiveDirac.DiracHilbert)\n  (u : Ω → S → ℝ) (variance : ℝ),\n  (∀ (ω : Ω), ↑(ensemble.impurityPotential ω) = ∑ a, ↑(u ω a) • P a) →\n    (∀ (a b : S), ensemble.scalarPairMoment u a b = if b = a then ↑variance else 0) →\n      ∀ (measured source : Fin 2) (e v m px py energy η strength hbar pMax : ℝ),\n        ↑ensemble.baseHamiltonian = QuantumTheory.Models.MassiveDirac.hamiltonianOperator v m px py →\n          0 < η →\n            0 ≤ strength →\n              0 ≤ pMax →\n                QuantumTheory.Transport.inPlaneLadderDeterminant\n                      (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m energy η\n                        strength hbar pMax) ≠\n                    0 →\n                  have g := fun side => ensemble.freeGreenOfRegulator energy (side.regulator η);\n                  have G := fun side =>\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenOperator side v m px py energy\n                      η strength hbar pMax;\n                  have sigmaB := fun side =>\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergy side v m energy η strength\n                      hbar pMax;\n                  have sigmaGap := fun side => ensemble.secondMoment (g side) - sigmaB side;\n                  have B := fun side =>\n                    G side - g side - (g side * sigmaB side) ^ 2 * G side + g side * sigmaGap side * g side;\n                  have R := g QuantumTheory.Transport.SpectralSide.retarded;\n                  have A := g QuantumTheory.Transport.SpectralSide.advanced;\n                  have X := QuantumTheory.Models.MassiveDirac.currentOperator measured e v;\n                  have Y := QuantumTheory.Models.MassiveDirac.currentOperator source e v;\n                  have W := ContinuousLinearMap.fourBlockTrace P (A * X * R) R (R * Y * A) A;\n                  have L := ensemble.retardedAdvancedLadderCLM R A;\n                  have r :=\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m energy η\n                      strength hbar pMax;\n                  have K := QuantumTheory.Transport.inPlaneLadderCLM r;\n                  have J := fun c =>\n                    QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator e v\n                      ((Matrix.planarRotationBlock c).transpose source);\n                  have b := ![1, 0];\n                  have c := QuantumTheory.Transport.inPlaneLadderSolvedVector r;\n                  have Γ :=\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator\n                      source e v m energy η strength hbar pMax;\n                  have rungGap := fun z => J (K z) - L (J z);\n                  (∑ a, ∑ b, ↑variance ^ 2 * W a b b a, ∑ a, ∑ b, ↑variance ^ 2 * W a a b b) =\n                    (QuantumTheory.Transport.twoGreenVertexTraceKernel X\n                        (B QuantumTheory.Transport.SpectralSide.retarded) Y\n                        (B QuantumTheory.Transport.SpectralSide.advanced),\n                      QuantumTheory.Transport.twoGreenVertexTraceKernel X R\n                        (Γ - Y - J (K b) - J (K (K (K c))) - L (rungGap b) - rungGap (K b)) A)",
+    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) {S : Type u_2}\n  [inst_1 : Fintype S] [inst_2 : DecidableEq S]\n  (P : S → QuantumTheory.Models.MassiveDirac.DiracHilbert →L[ℂ] QuantumTheory.Models.MassiveDirac.DiracHilbert)\n  (u : Ω → S → ℝ) (variance : ℝ),\n  (∀ (ω : Ω), ↑(ensemble.impurityPotential ω) = ∑ a, ↑(u ω a) • P a) →\n    (∀ (a b : S), ensemble.scalarPairMoment u a b = if b = a then ↑variance else 0) →\n      ∀ (measured source : Fin 2) (e v m px py energy η strength hbar pMax : ℝ),\n        ↑ensemble.baseHamiltonian = QuantumTheory.Models.MassiveDirac.hamiltonianOperator v m px py →\n          0 < η →\n            0 ≤ strength →\n              0 ≤ pMax →\n                (1 -\n                        Matrix.planarRotationBlock\n                          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m energy\n                            η strength hbar pMax)).det ≠\n                    0 →\n                  have g := fun side => ensemble.freeGreenOfRegulator energy (side.regulator η);\n                  have G := fun side =>\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenOperator side v m px py energy\n                      η strength hbar pMax;\n                  have sigmaB := fun side =>\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergy side v m energy η strength\n                      hbar pMax;\n                  have sigmaGap := fun side => ensemble.secondMoment (g side) - sigmaB side;\n                  have B := fun side =>\n                    G side - g side - (g side * sigmaB side) ^ 2 * G side + g side * sigmaGap side * g side;\n                  have R := g QuantumTheory.Transport.SpectralSide.retarded;\n                  have A := g QuantumTheory.Transport.SpectralSide.advanced;\n                  have X := QuantumTheory.Models.MassiveDirac.currentOperator measured e v;\n                  have Y := QuantumTheory.Models.MassiveDirac.currentOperator source e v;\n                  have W := ContinuousLinearMap.fourBlockTrace P (A * X * R) R (R * Y * A) A;\n                  have L := ensemble.retardedAdvancedLadderCLM R A;\n                  have r :=\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m energy η\n                      strength hbar pMax;\n                  have K := QuantumTheory.Transport.inPlaneLadderCLM r;\n                  have J := fun c =>\n                    QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator e v\n                      ((Matrix.planarRotationBlock c).transpose source);\n                  have b := ![1, 0];\n                  have c := QuantumTheory.Transport.inPlaneLadderSolvedVector r;\n                  have Γ :=\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator\n                      source e v m energy η strength hbar pMax;\n                  have rungGap := fun z => J (K z) - L (J z);\n                  (∑ a, ∑ b, ↑variance ^ 2 * W a b b a, ∑ a, ∑ b, ↑variance ^ 2 * W a a b b) =\n                    (QuantumTheory.Transport.twoGreenVertexTraceKernel X\n                        (B QuantumTheory.Transport.SpectralSide.retarded) Y\n                        (B QuantumTheory.Transport.SpectralSide.advanced),\n                      QuantumTheory.Transport.twoGreenVertexTraceKernel X R\n                        (Γ - Y - J (K b) - J (K (K (K c))) - L (rungGap b) - rungGap (K b)) A)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -171233,7 +171353,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {H : Type u_2} {Ω : Type u_3} {S : Type u_4} {R : Type u_5}\n  [inst_1 : NormedAddCommGroup H] [inst_2 : InnerProductSpace ℂ H] [inst_3 : CompleteSpace H] [inst_4 : Fintype Ω]\n  [inst_5 : Fintype S] [inst_6 : DecidableEq S] [inst_7 : Neg R] (ens : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (u : Ω → S → ℝ) (variance : ℝ),\n  (∀ (a b : S), ens.scalarPairMoment u a b = if b = a then ↑variance else 0) →\n    (∀ (a b c d : S),\n        (ens.average fun ω => ↑(u ω a) * ↑(u ω b) * ↑(u ω c) * ↑(u ω d)) =\n          ens.scalarPairMoment u a b * ens.scalarPairMoment u c d +\n              ens.scalarPairMoment u a c * ens.scalarPairMoment u b d +\n            ens.scalarPairMoment u a d * ens.scalarPairMoment u b c) →\n      ∀ (diagram : QuantumTheory.Transport.GaussianCrossedDiagram) (separation : S → S → R),\n        (∀ (a b : S), separation b a = -separation a b) →\n          ∀ (greenR greenA : R → Matrix ι ι ℂ) (current : Fin 2 → R → Matrix ι ι ℂ),\n            have W := QuantumTheory.Transport.impurityTraceWord diagram separation greenR greenA current;\n            have C := ens.scalarPairMoment u;\n            (ens.average fun ω => ∑ a, ∑ b, ∑ c, ∑ d, ↑(u ω a) * ↑(u ω b) * ↑(u ω c) * ↑(u ω d) * W a b c d) =\n              ∑ a, ∑ b, ∑ c, ∑ d, (C a b * C c d + C a d * C b c) * W a b c d +\n                ∑ a,\n                  ∑ b,\n                    ↑variance ^ 2 *\n                      QuantumTheory.Transport.gaussianCrossedTraceKernel diagram greenR greenA current (separation a b)",
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {H : Type u_2} {Ω : Type u_3} {S : Type u_4} {R : Type u_5}\n  [inst_1 : NormedAddCommGroup H] [inst_2 : InnerProductSpace ℂ H] [inst_3 : CompleteSpace H] [inst_4 : Fintype Ω]\n  [inst_5 : Fintype S] [inst_6 : DecidableEq S] [inst_7 : Neg R] (ens : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (u : Ω → S → ℝ) (variance : ℝ),\n  (∀ (a b : S), ens.scalarPairMoment u a b = if b = a then ↑variance else 0) →\n    (∀ (a b c d : S),\n        (ens.average fun ω => ↑(u ω a) * ↑(u ω b) * ↑(u ω c) * ↑(u ω d)) =\n          ens.scalarPairMoment u a b * ens.scalarPairMoment u c d +\n              ens.scalarPairMoment u a c * ens.scalarPairMoment u b d +\n            ens.scalarPairMoment u a d * ens.scalarPairMoment u b c) →\n      ∀ (diagram : QuantumTheory.Transport.GaussianCrossedDiagram) (separation : S → S → R),\n        (∀ (a b : S), separation b a = -separation a b) →\n          ∀ (greenR greenA : R → Matrix ι ι ℂ) (current : Fin 2 → R → Matrix ι ι ℂ),\n            have W := fun a b c d =>\n              QuantumTheory.Transport.gaussianCrossedTraceWord diagram greenR greenA current (separation a b)\n                (separation b c) (separation c d) (separation d a);\n            have C := ens.scalarPairMoment u;\n            (ens.average fun ω => ∑ a, ∑ b, ∑ c, ∑ d, ↑(u ω a) * ↑(u ω b) * ↑(u ω c) * ↑(u ω d) * W a b c d) =\n              ∑ a, ∑ b, ∑ c, ∑ d, (C a b * C c d + C a d * C b c) * W a b c d +\n                ∑ a,\n                  ∑ b,\n                    ↑variance ^ 2 *\n                      QuantumTheory.Transport.gaussianCrossedTraceKernel diagram greenR greenA current (separation a b)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -175099,7 +175219,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (rung : Fin 2 → ℂ),\n  IsUnit (1 - QuantumTheory.Transport.inPlaneLadderCLM rung) ↔ QuantumTheory.Transport.inPlaneLadderDeterminant rung ≠ 0",
+    "statement": "∀ (rung : Fin 2 → ℂ),\n  IsUnit (1 - QuantumTheory.Transport.inPlaneLadderCLM rung) ↔ (1 - Matrix.planarRotationBlock rung).det ≠ 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -175126,10 +175246,7 @@
       "QuantumTheory.Models.MassiveDirac.eventually_isUnit_finiteCutoffContinuumBornDysonLadderShift_broadening_zero_of_boundary_realRenormalization_lt_one",
       "QuantumTheory.Transport.inPlaneLadderSolvedVector_eq_resummedLadderVertex"
     ],
-    "dependencies": [
-      "Matrix.det_planarRotationBlock",
-      "Matrix.one_sub_planarRotationBlock"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -175152,7 +175269,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (rung : Fin 2 → ℂ),\n  QuantumTheory.Transport.inPlaneLadderSolvedVector rung 0 =\n    (1 - rung 0) / QuantumTheory.Transport.inPlaneLadderDeterminant rung",
+    "statement": "∀ (rung : Fin 2 → ℂ),\n  QuantumTheory.Transport.inPlaneLadderSolvedVector rung 0 = (1 - rung 0) / (1 - Matrix.planarRotationBlock rung).det",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -175209,7 +175326,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (rung : Fin 2 → ℂ),\n  QuantumTheory.Transport.inPlaneLadderSolvedVector rung 1 =\n    rung 1 / QuantumTheory.Transport.inPlaneLadderDeterminant rung",
+    "statement": "∀ (rung : Fin 2 → ℂ),\n  QuantumTheory.Transport.inPlaneLadderSolvedVector rung 1 = rung 1 / (1 - Matrix.planarRotationBlock rung).det",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -175329,7 +175446,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (rung : Fin 2 → ℂ),\n  QuantumTheory.Transport.inPlaneLadderDeterminant rung ≠ 0 →\n    QuantumTheory.Transport.inPlaneLadderSolvedVector rung =\n      ![1, 0] + (Matrix.planarRotationBlock rung).mulVec (QuantumTheory.Transport.inPlaneLadderSolvedVector rung)",
+    "statement": "∀ (rung : Fin 2 → ℂ),\n  (1 - Matrix.planarRotationBlock rung).det ≠ 0 →\n    QuantumTheory.Transport.inPlaneLadderSolvedVector rung =\n      ![1, 0] + (Matrix.planarRotationBlock rung).mulVec (QuantumTheory.Transport.inPlaneLadderSolvedVector rung)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -175368,9 +175485,7 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison.0.QuantumTheory.Models.MassiveDirac.norm_resummed_sub_column_le"
     ],
     "dependencies": [
-      "Matrix.det_planarRotationBlock",
-      "Matrix.inv_planarRotationBlock_mulVec_first",
-      "Matrix.one_sub_planarRotationBlock"
+      "Matrix.inv_one_sub_planarRotationBlock_mulVec_first"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -175396,7 +175511,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (rung : Fin 2 → ℂ),\n  1 - rung 0 ≠ 0 →\n    QuantumTheory.Transport.inPlaneLadderDeterminant rung ≠ 0 →\n      have F := (1 - rung 0)⁻¹;\n      QuantumTheory.Transport.inPlaneLadderSolvedVector rung - ![F, F ^ 2 * rung 1] =\n        -(F * rung 1) ^ 2 • QuantumTheory.Transport.inPlaneLadderSolvedVector rung",
+    "statement": "∀ (rung : Fin 2 → ℂ),\n  1 - rung 0 ≠ 0 →\n    (1 - Matrix.planarRotationBlock rung).det ≠ 0 →\n      have F := (1 - rung 0)⁻¹;\n      QuantumTheory.Transport.inPlaneLadderSolvedVector rung - ![F, F ^ 2 * rung 1] =\n        -(F * rung 1) ^ 2 • QuantumTheory.Transport.inPlaneLadderSolvedVector rung",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -175439,7 +175554,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [],
+    "dependencies": [
+      "Matrix.det_one_sub_planarRotationBlock"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -175487,7 +175604,9 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_disorder_zero"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "Matrix.det_one_sub_planarRotationBlock"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -181866,7 +181985,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {l : Filter ι} {rung : ι → Fin 2 → ℂ} {rung₀ : Fin 2 → ℂ},\n  Filter.Tendsto rung l (nhds rung₀) →\n    Filter.Tendsto (fun a => QuantumTheory.Transport.inPlaneLadderDeterminant (rung a)) l\n      (nhds (QuantumTheory.Transport.inPlaneLadderDeterminant rung₀))",
+    "statement": "∀ {ι : Type u_1} {l : Filter ι} {rung : ι → Fin 2 → ℂ} {rung₀ : Fin 2 → ℂ},\n  Filter.Tendsto rung l (nhds rung₀) →\n    Filter.Tendsto (fun a => (1 - Matrix.planarRotationBlock (rung a)).det) l\n      (nhds (1 - Matrix.planarRotationBlock rung₀).det)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -181904,7 +182023,9 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero",
       "QuantumTheory.Transport.tendsto_inPlaneLadderSolvedVector"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "Matrix.det_one_sub_planarRotationBlock"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -181929,7 +182050,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {l : Filter ι} {rung : ι → Fin 2 → ℂ} {rung₀ : Fin 2 → ℂ},\n  Filter.Tendsto rung l (nhds rung₀) →\n    QuantumTheory.Transport.inPlaneLadderDeterminant rung₀ ≠ 0 →\n      Filter.Tendsto (fun a => QuantumTheory.Transport.inPlaneLadderSolvedVector (rung a)) l\n        (nhds (QuantumTheory.Transport.inPlaneLadderSolvedVector rung₀))",
+    "statement": "∀ {ι : Type u_1} {l : Filter ι} {rung : ι → Fin 2 → ℂ} {rung₀ : Fin 2 → ℂ},\n  Filter.Tendsto rung l (nhds rung₀) →\n    (1 - Matrix.planarRotationBlock rung₀).det ≠ 0 →\n      Filter.Tendsto (fun a => QuantumTheory.Transport.inPlaneLadderSolvedVector (rung a)) l\n        (nhds (QuantumTheory.Transport.inPlaneLadderSolvedVector rung₀))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -181998,7 +182119,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {l : Filter ι} {rung : ι → Fin 2 → ℂ} {scale : ι → ℂ} {b D : ℂ},\n  Filter.Tendsto (fun q => rung q 1 / scale q) l (nhds b) →\n    Filter.Tendsto (fun q => QuantumTheory.Transport.inPlaneLadderDeterminant (rung q)) l (nhds D) →\n      D ≠ 0 →\n        Filter.Tendsto (fun q => QuantumTheory.Transport.inPlaneLadderSolvedVector (rung q) 1 / scale q) l\n          (nhds (b / D))",
+    "statement": "∀ {ι : Type u_1} {l : Filter ι} {rung : ι → Fin 2 → ℂ} {scale : ι → ℂ} {b D : ℂ},\n  Filter.Tendsto (fun q => rung q 1 / scale q) l (nhds b) →\n    Filter.Tendsto (fun q => (1 - Matrix.planarRotationBlock (rung q)).det) l (nhds D) →\n      D ≠ 0 →\n        Filter.Tendsto (fun q => QuantumTheory.Transport.inPlaneLadderSolvedVector (rung q) 1 / scale q) l\n          (nhds (b / D))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -184451,12 +184572,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "For an almost-everywhere measurable dispersion, the energy count at or below the threshold is the strict occupied-region measure plus the Fermi-level point mass. Flat bands and finite spectra need not have zero point mass.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.bandEnergyMeasure_Iic",
     "module": "LeanCondensedMatter.QuantumTheory.Occupation.StateMeasure",
@@ -219601,13 +219721,12 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
+      "retainedReaudit",
       "consumerChain"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "When the external slots are arranged in consecutive even-sized owner blocks with a common time in each block, their mixed ordering with the even internal blocks has positive permutation sign, including equal-time ties.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.legOrderPerm_sign_of_even_blocks",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.LegOrder",
@@ -245513,12 +245632,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The right limit minus the left limit of the free grand-canonical Green function is −δᵢⱼ, independently of the assigned equal-time value. This is distinct from the thermal seam condition.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_equalTime_jump",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction",
@@ -251398,6 +251516,7 @@
     "terminal": false,
     "statement": "∀ {V : Type u_2} {ι : Type u_3} {W : Type u_4} {H : SimpleGraph W} {G : SimpleGraph V} {f : ι → V} {g : ι → W}\n  (φ : G ≃g H),\n  (∀ (a : ι), φ (f a) = g a) →\n    (Function.Surjective (G.connectedComponentMk ∘ f) ↔ Function.Surjective (H.connectedComponentMk ∘ g))",
     "standardAxioms": [
+      "Classical.choice",
       "Quot.sound",
       "propext"
     ],
@@ -251442,9 +251561,7 @@
     "dependents": [
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul"
     ],
-    "dependencies": [
-      "SimpleGraph.surjective_componentMk_comp_iff"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -251452,6 +251569,7 @@
     ],
     "compiledConsumerCount": 1,
     "axioms": [
+      "Classical.choice",
       "Quot.sound",
       "propext"
     ],
@@ -251901,13 +252019,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
+    "reviewQueues": [],
     "retainedRationale": "Establishes connectivity of the graph induced on a finite component block, not just ambient reachability.",
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SimpleGraph.connected_induce_componentBlock",
@@ -251918,7 +252034,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected"
+      "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
+      "SimpleGraph.connected_induce_componentBlockOn"
     ],
     "dependencies": [
       "SimpleGraph.mem_componentBlock"
@@ -251926,9 +252043,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected"
+      "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
+      "SimpleGraph.connected_induce_componentBlockOn"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -251956,12 +252074,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "For a graph on a finite subtype, the subgraph induced on the preimage of its ambient component block is connected. Vertex-diagram restriction uses this bridge; arbitrary ambient subsets need not be connected.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SimpleGraph.connected_induce_componentBlockOn",
     "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
@@ -251974,6 +252091,8 @@
       "Combinatorics.VertexDiagram.restrictComponent_isConnected"
     ],
     "dependencies": [
+      "SimpleGraph.connected_induce_componentBlock",
+      "SimpleGraph.mem_componentBlock",
       "SimpleGraph.mem_componentBlockOn"
     ],
     "crossModuleDirectWrapper": false,
@@ -252027,6 +252146,7 @@
       "SimpleGraph.componentBlock_eq_iff_reachable",
       "SimpleGraph.componentPartition_eq_fibers_iff",
       "SimpleGraph.connected_induce_componentBlock",
+      "SimpleGraph.connected_induce_componentBlockOn",
       "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.mem_componentBlock_iff_of_reachable",
       "SimpleGraph.pairwiseReachable_finTwo_of_even_left_components",
@@ -252043,13 +252163,14 @@
       "SimpleGraph.componentBlock_eq_iff_reachable",
       "SimpleGraph.componentPartition_eq_fibers_iff",
       "SimpleGraph.connected_induce_componentBlock",
+      "SimpleGraph.connected_induce_componentBlockOn",
       "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.mem_componentBlock_iff_of_reachable",
       "SimpleGraph.pairwiseReachable_finTwo_of_even_left_components",
       "SimpleGraph.self_mem_componentBlock",
       "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.Combinatorics.HasNoVacuumComponent.exists_mem_part"
     ],
-    "compiledConsumerCount": 11,
+    "compiledConsumerCount": 12,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -253210,7 +253331,6 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.hasNoVacuumComponent_iff_reachable_internal",
-      "SimpleGraph.Iso.surjective_componentMk_comp_iff",
       "SimpleGraph.preconnected_iff_surjective_and_pairwiseReachable",
       "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.Combinatorics.HasNoVacuumComponent.exists_mem_part"
     ],
@@ -253219,11 +253339,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.hasNoVacuumComponent_iff_reachable_internal",
-      "SimpleGraph.Iso.surjective_componentMk_comp_iff",
       "SimpleGraph.preconnected_iff_surjective_and_pairwiseReachable",
       "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.Combinatorics.HasNoVacuumComponent.exists_mem_part"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -275886,7 +276005,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (m probeEnergy : ℝ),\n  |m| < probeEnergy →\n    QuantumTheory.Transport.inPlaneLadderDeterminant\n        ![↑(QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m\n              probeEnergy),\n          0] ≠\n      0",
+    "statement": "∀ (m probeEnergy : ℝ),\n  |m| < probeEnergy →\n    (1 -\n          Matrix.planarRotationBlock\n            ![↑(QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient\n                  m probeEnergy),\n              0]).det ≠\n      0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -275924,6 +276043,7 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero"
     ],
     "dependencies": [
+      "Matrix.det_one_sub_planarRotationBlock",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.weakDisorderTargetOneMinusRung_ne_zero"
     ],
     "crossModuleDirectWrapper": false,
@@ -276597,7 +276717,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {V : Type u_2} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℂ V] [inst_2 : CompleteSpace V]\n  (j : (Fin 2 → ℂ) →ₗ[ℂ] V) (r : Fin 2 → ℂ),\n  QuantumTheory.Transport.inPlaneLadderDeterminant r ≠ 0 →\n    ∀ (L : V →L[ℂ] V) (hsmall : ‖L‖ < 1),\n      have c := QuantumTheory.Transport.inPlaneLadderSolvedVector r;\n      have d := j ∘ₗ ↑(QuantumTheory.Transport.inPlaneLadderCLM r) - ↑L ∘ₗ j;\n      ‖(QuantumTheory.Transport.resummedLadderVertex L ⋯) (j ![1, 0]) - j c‖ ≤\n        (‖c 0‖ * ‖d ![1, 0]‖ + ‖c 1‖ * ‖d ![0, 1]‖) / (1 - ‖L‖)",
+    "statement": "∀ {V : Type u_2} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℂ V] [inst_2 : CompleteSpace V]\n  (j : (Fin 2 → ℂ) →ₗ[ℂ] V) (r : Fin 2 → ℂ),\n  (1 - Matrix.planarRotationBlock r).det ≠ 0 →\n    ∀ (L : V →L[ℂ] V) (hsmall : ‖L‖ < 1),\n      have c := QuantumTheory.Transport.inPlaneLadderSolvedVector r;\n      have d := j ∘ₗ ↑(QuantumTheory.Transport.inPlaneLadderCLM r) - ↑L ∘ₗ j;\n      ‖(QuantumTheory.Transport.resummedLadderVertex L ⋯) (j ![1, 0]) - j c‖ ≤\n        (‖c 0‖ * ‖d ![1, 0]‖ + ‖c 1‖ * ‖d ![0, 1]‖) / (1 - ‖L‖)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
