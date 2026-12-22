@@ -281,9 +281,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumMechanics.SingleParticle.Continuum.hasDerivAt_probabilityDensityValue` —
   Chain rule for probability density along a real-parameter curve, used for both time and space;
   its directional value is already in real coordinates in `Probability.Basic1D`.
-- `QuantumTheory.finiteDimensional_of_gibbsOp_isCompact` — bounded-Gibbs obstruction theorem:
-  compactness of the invertible Gibbs exponential forces finite dimensionality, documenting why the
-  bounded Gibbs API is explicitly finite-dimensional.
+- `QuantumTheory.finiteDimensional_of_gibbsOp_isCompact` — For a bounded Hamiltonian, the Gibbs exponential exists in arbitrary Hilbert-space dimension. Its invertibility forces finite dimension if it is compact, so in infinite dimension it cannot be trace-normalized to a Gibbs state.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.star_averagedGreenOfRegulator` — Adjointing the
   exact finite disorder-averaged Green operator reverses the signed regulator.
 - `QuantumTheory.Models.MassiveDirac.bandProjectorOperator_ne_zero` — Every band projector
@@ -632,8 +630,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.bornMeasure_pure` — Identifies the spectral mixture for a pure state with the normalized vector's diagonal measure.
 - `QuantumTheory.bornProbability_le_one` — Bounds the NNReal trace probability directly without requiring callers to coerce into extended reals.
 - `QuantumTheory.damping_eq_hbar_div_two_lifetime` — Recovers the pole half-width from the single-particle lifetime under the total reciprocal convention, without a nonzero damping hypothesis.
-- `QuantumTheory.eigenbasisGibbsProbability_add_const` — Common energy shifts leave the normalized Gibbs law invariant before any density operator is chosen.
-- `QuantumTheory.gibbsState_minimizes_helmholtzFreeEnergy` — The positive-temperature variational principle directly compares the Gibbs state with any density operator.
+- `QuantumTheory.eigenbasisGibbsProbability_add_const` — A common energy shift leaves each scalar Gibbs weight divided by the partition sum unchanged, even when the weights are not summable. Unit total mass is a separate conclusion requiring a nonempty, summable family.
+- `QuantumTheory.gibbsState_minimizes_helmholtzFreeEnergy` — For β > 0 on a nonzero finite-dimensional Hilbert space, the Gibbs state minimizes Helmholtz free energy over all density operators, not just states diagonal in the energy basis.
 - `QuantumTheory.hasSum_negMulLog_eigenbasisGibbsProbability` — The scalar Gibbs entropy identity separates finite mean energy from partition summability without assuming a Hilbert basis.
 - `QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState` — The equality criterion identifies the unique saturating state for every nonzero inverse temperature, independently of the positive-temperature bound.
 - `QuantumTheory.integral_bandEnergyMeasure` — The test-function identity transfers energy averages to momentum space without assuming an absolutely continuous spectrum.
@@ -1141,11 +1139,11 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine` — Scalar intertwining ρC = qCρ rotates the operator across the trace expectation with factor q, independently of a Gibbs or ladder realization.
 - `QuantumTheory.DensityOperator.expectation_eq_linearMap_trace` — Identifies the canonical trace-class expectation with the ordinary finite-dimensional linear-map trace of ρA, linking general density operators to matrix calculations.
 - `QuantumTheory.pure_eq_iff_exists_phase` — Equality of pure density operators is exactly equivalence of their normalized vector representatives up to a unit-modulus phase, not equality of the vectors.
-- `QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal` — A convergent diagonal Shannon-entropy series proves finiteness and the exact real value of von Neumann entropy, with trace-classness derived rather than assumed.
+- `QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal` — If the Shannon series of the density operator’s eigenvalues in a Hilbert basis sums to S, its von Neumann entropy is finite and equals S. The proof derives trace-classness of the entropy operator, not of the supplied density operator.
 - `QuantumTheory.bddBelow_range_helmholtzFreeEnergy_iff` — For β > 0 the Helmholtz functional on diagonal distributions of finite absolute mean energy is bounded below exactly when the Boltzmann weights are summable.
 - `QuantumTheory.exists_isLeast_range_helmholtzFreeEnergy_iff` — For β > 0 a diagonal minimum exists exactly when the Gibbs law is normalizable and has finite absolute mean energy; a finite partition sum alone does not ensure attainment.
 - `QuantumTheory.gibbsVariational_helmholtzFreeEnergy_eq_iff_eq_equilibrium` — At positive inverse temperature with summable Boltzmann weights and integrable Gibbs energy, only the normalized Gibbs distribution attains the Helmholtz bound.
-- `QuantumTheory.isTraceClass_heat_of_eventually_log_le` — An explicit eventual p log n lower bound with p > 1 yields trace-class heat data in a supplied basis indexed by ℕ, counting each vector even at degenerate energies.
+- `QuantumTheory.isTraceClass_heat_of_eventually_log_le` — For heat eigenvalues exp(−βEₙ) in a supplied Hilbert basis indexed by ℕ, the eventual bound βEₙ ≥ p log n with p > 1 implies trace class. The bound is on the scaled energies, counted with multiplicity.
 - `QuantumTheory.LinearResponse.isStationary_pure_iff_exists_eigenvalue` — Characterizes stationary pure density states by energy eigenvectors of the bounded Hamiltonian; the unit-vector representative may still acquire a time-dependent phase.
 - `QuantumTheory.LinearResponse.isStationary_toNormalizedFunctional_iff_commute_hamiltonian` — For bounded free dynamics, invariance of every bounded-operator expectation at every time is equivalent to density–Hamiltonian commutation, with no Gibbs or nondegeneracy assumption.
 - `QuantumTheory.LinearResponse.ResponseChannel.finiteTimeAdiabaticResponse_exists_intertwiningMap` — Packages the full finite-time response including observable variation as an intertwiner of independent input and output representations, with the dual source action explicit.
