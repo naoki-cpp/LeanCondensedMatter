@@ -131,8 +131,8 @@ theorem orderedXYRungSolvedProvenanceConductivityLimit_eq_intrinsic_sideJumpType
   have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by positivity
   rw [intrinsicHallConductivity_eq_massiveDirac]
   unfold planckConstantFromReduced
-  funext i
-  fin_cases i <;> norm_cast <;> field_simp [hhbar, hprobe, hden, Real.pi_ne_zero] <;> ring
+  refine congrArg₂ (fun x y : ℂ => (![x, y] : Fin 2 → ℂ)) ?_ ?_ <;>
+    norm_cast <;> field_simp [hhbar, hprobe, hden, Real.pi_ne_zero] <;> ring
 
 end
 
