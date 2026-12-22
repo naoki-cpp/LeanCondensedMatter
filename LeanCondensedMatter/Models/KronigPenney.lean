@@ -322,14 +322,9 @@ private theorem cosine_second_derivative (period k : ℝ) :
     HasDerivAt
       (fun x => deriv (fun q => Real.cos (q * period)) x)
       (-(period ^ 2 * Real.cos (k * period))) k := by
-  have hlin : HasDerivAt (fun q => q * period) period k := by
-    simpa using (hasDerivAt_id k).mul_const period
-  have hfirst : deriv (fun q => Real.cos (q * period)) =
-      fun x => -Real.sin (x * period) * period :=
-    funext fun x => (cosine_derivative period x).deriv
-  rw [hfirst]
-  convert hlin.sin.neg.mul_const period using 1
-  ring
+  simp_rw [(cosine_derivative period _).deriv]
+  simpa only [id_eq, one_mul, Pi.neg_apply, pow_two, neg_mul, mul_neg, mul_comm, mul_left_comm, mul_assoc]
+    using (((hasDerivAt_id k).mul_const period).sin.neg.mul_const period)
 
 /-- The second-order Bloch dispersion identity follows from the local Bloch relation and the
 explicit differentiability assumptions. -/
