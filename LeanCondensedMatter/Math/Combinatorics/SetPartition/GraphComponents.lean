@@ -223,13 +223,13 @@ theorem mem_componentBlockOn (G : SimpleGraph ↥s) (v : ↥s) {x : α} :
 /-- The induced graph on an ambient connected-component block is connected. -/
 theorem connected_induce_componentBlockOn (G : SimpleGraph ↥s) (v : ↥s) :
     (G.induce {u : ↥s | u.1 ∈ G.componentBlockOn v}).Connected := by
-  have h : {u : ↥s | u.1 ∈ G.componentBlockOn v} = (G.connectedComponentMk v).supp := by
+  have hs : {u : ↥s | u.1 ∈ G.componentBlockOn v} = (↑(G.componentBlock v) : Set ↥s) := by
     ext u
-    change u.1 ∈ G.componentBlockOn v ↔ G.connectedComponentMk u = G.connectedComponentMk v
-    rw [G.mem_componentBlockOn, SimpleGraph.ConnectedComponent.eq]
+    change u.1 ∈ G.componentBlockOn v ↔ u ∈ G.componentBlock v
+    rw [G.mem_componentBlockOn, G.mem_componentBlock]
     exact ⟨fun ⟨_, hr⟩ => hr, fun hr => ⟨u.2, hr⟩⟩
-  rw [h]
-  exact (G.connectedComponentMk v).connected_toSimpleGraph
+  rw [hs]
+  exact G.connected_induce_componentBlock v
 
 /-- Reachable subtype vertices determine the same ambient component block. -/
 theorem componentBlockOn_eq_of_reachable (G : SimpleGraph ↥s) {v w : ↥s}
@@ -328,10 +328,9 @@ theorem Iso.surjective_componentMk_comp_iff {W : Type*} {H : SimpleGraph W}
     (h : ∀ a, φ (f a) = g a) :
     Function.Surjective (G.connectedComponentMk ∘ f) ↔
       Function.Surjective (H.connectedComponentMk ∘ g) := by
-  rw [G.surjective_componentMk_comp_iff, H.surjective_componentMk_comp_iff]
-  exact φ.toEquiv.forall_congr fun v => exists_congr fun a => by
-    rw [← h a]
-    exact (Iso.reachable_iff (φ := φ) (u := f a) (v := v)).symm
+  simpa only [Function.comp_def, connectedComponentEquiv, Equiv.coe_fn_mk,
+    ConnectedComponent.map_mk, RelEmbedding.coe_toRelHom, RelIso.coe_toRelEmbedding, h] using
+    (φ.connectedComponentEquiv.comp_surjective (G.connectedComponentMk ∘ f)).symm
 
 theorem preconnected_iff_surjective_and_pairwiseReachable [Nonempty ι] :
     G.Preconnected ↔ Function.Surjective (G.connectedComponentMk ∘ f) ∧ G.PairwiseReachable f := by
