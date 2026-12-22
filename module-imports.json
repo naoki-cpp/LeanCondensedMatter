@@ -1338,6 +1338,7 @@
       "name": "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
       "sourceFile": "LeanCondensedMatter/Math/Geometry/Berry/Pointwise.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation"
@@ -2115,7 +2116,7 @@
       "sourceFile": "LeanCondensedMatter/Models/MagneticTriangle.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean",
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Finite",
         "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal",
         "LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime",
