@@ -156,7 +156,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroade
       field_simp [hden]
       ring)
   have hlimit := (tendsto_pi_nhds.mp hsolved 0).sub_const (1 : ℂ)
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, htarget] at hlimit
+  simp only [Matrix.cons_val_zero, htarget] at hlimit
   apply Tendsto.congr' ?_ hlimit
   filter_upwards
     [eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero
@@ -165,7 +165,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroade
     (inPlaneLadderSolvedVector_fixedPoint
       (finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
         v m probeEnergy disorderStrength hbar pMax) hdet)
-  simp only [Pi.add_apply, Matrix.cons_val_zero, Matrix.cons_val_one] at hfixed
+  simp only [Pi.add_apply, Matrix.cons_val_zero] at hfixed
   apply sub_eq_iff_eq_add.mpr
   simpa only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
     add_comm] using hfixed
