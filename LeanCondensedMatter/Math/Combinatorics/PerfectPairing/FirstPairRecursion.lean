@@ -35,17 +35,10 @@ theorem Pairing.crossingCount_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)
       ¬ OrientedCrosses p pairing.firstPair := by
     rintro ⟨h, -, -⟩
     exact absurd h (by simp [Pairing.firstPair])
-  simp only [PairingOn.crossingCount, Pairing.crossingsWithFirstPair, Finset.card_filter]
-  change (∑ pq ∈ pairing.pairs ×ˢ pairing.pairs, if OrientedCrosses pq.1 pq.2 then (1 : ℕ) else 0) =
-    (∑ pq ∈ pairing.eraseZeroPair.pairs ×ˢ pairing.eraseZeroPair.pairs,
-      if OrientedCrosses pq.1 pq.2 then (1 : ℕ) else 0) +
-      ∑ q ∈ pairing.pairs, if OrientedCrosses pairing.firstPair q then 1 else 0
-  rw [Finset.sum_product' pairing.pairs pairing.pairs
-      (fun p q => if OrientedCrosses p q then (1 : ℕ) else 0),
-    Finset.sum_product' pairing.eraseZeroPair.pairs pairing.eraseZeroPair.pairs
-      (fun p q => if OrientedCrosses p q then (1 : ℕ) else 0),
-    pairing.sum_pairs_eq_firstPair_add
-      (fun p => ∑ q ∈ pairing.pairs, if OrientedCrosses p q then 1 else 0), Nat.add_comm]
+  simp only [PairingOn.crossingCount, Pairing.crossingsWithFirstPair, Finset.card_filter,
+    Finset.product_eq_sprod, Finset.sum_product]
+  rw [pairing.sum_pairs_eq_firstPair_add
+    (fun p => ∑ q ∈ pairing.pairs, if OrientedCrosses p q then 1 else 0), Nat.add_comm]
   congr 1
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [pairing.sum_pairs_eq_firstPair_add,
