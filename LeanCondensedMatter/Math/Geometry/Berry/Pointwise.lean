@@ -112,25 +112,6 @@ private theorem inner_simpleSpectrumEigenvectorDerivative [DecidableEq ι]
         inner ℂ (eigenbasis m) (hamiltonianDerivative μ (eigenbasis n)) /
           (((energy n - energy m : ℝ) : ℂ))) k
 
-private theorem inner_hamiltonian_right_of_eigenbasis
-    (hamiltonian : H →L[ℂ] H) (hamiltonian_selfAdjoint : IsSelfAdjoint hamiltonian)
-    (eigenbasis : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
-    (hamiltonian_eigenvector :
-      ∀ n, hamiltonian (eigenbasis n) = ((energy n : ℝ) : ℂ) • eigenbasis n)
-    (n : ι) (x : H) :
-    inner ℂ (eigenbasis n) (hamiltonian x) =
-      ((energy n : ℝ) : ℂ) * inner ℂ (eigenbasis n) x := by
-  calc
-    inner ℂ (eigenbasis n) (hamiltonian x) =
-        inner ℂ (hamiltonian (eigenbasis n)) x := by
-      symm
-      exact hamiltonian_selfAdjoint.isSymmetric.apply_clm _ _
-    _ = inner ℂ (((energy n : ℝ) : ℂ) • eigenbasis n) x := by
-      rw [hamiltonian_eigenvector]
-    _ = ((energy n : ℝ) : ℂ) * inner ℂ (eigenbasis n) x := by
-      rw [inner_smul_left]
-      simp
-
 /-- Construct pointwise differentiated eigenbasis data from a simple finite spectrum.
 
 The simple-spectrum hypothesis is expressed by injectivity of the band-energy map.
@@ -171,8 +152,8 @@ noncomputable def ofSimpleSpectrum
     ext k
     rw [eigenbasis.repr_apply_apply, eigenbasis.repr_apply_apply]
     simp only [inner_add_right, inner_smul_right]
-    rw [inner_hamiltonian_right_of_eigenbasis hamiltonian hamiltonian_selfAdjoint
-      eigenbasis energy hamiltonian_eigenvector]
+    rw [← hamiltonian_selfAdjoint.isSymmetric.apply_clm (eigenbasis k),
+      hamiltonian_eigenvector, inner_smul_left, Complex.conj_ofReal]
     change
       inner ℂ (eigenbasis k) (hamiltonianDerivative μ (eigenbasis n)) +
           ((energy k : ℝ) : ℂ) *
@@ -225,9 +206,8 @@ using the eigenpair equation multiplies by the corresponding real eigenenergy. -
 theorem inner_hamiltonian_right (m : ι) (x : H) :
     inner ℂ (data.eigenbasis m) (data.hamiltonian x) =
       ((data.energy m : ℝ) : ℂ) * inner ℂ (data.eigenbasis m) x := by
-  exact inner_hamiltonian_right_of_eigenbasis
-    data.hamiltonian data.hamiltonian_selfAdjoint data.eigenbasis data.energy
-    data.hamiltonian_eigenvector m x
+  rw [← data.hamiltonian_selfAdjoint.isSymmetric.apply_clm, data.hamiltonian_eigenvector,
+    inner_smul_left, Complex.conj_ofReal]
 
 /-- The Berry-connection matrix is Hermitian in band indices for every parameter direction:
 `(A_mn^μ)⁎ = A_nm^μ`. In particular, off-diagonal entries are not asserted to be real. -/
