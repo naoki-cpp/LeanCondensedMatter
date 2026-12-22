@@ -49,20 +49,6 @@ noncomputable def shuffleOfFibers (π : Finpartition s) {total : ℕ}
       (Equiv.sigmaFiberEquiv (fun p => (⟨π.part (f p), π.part_mem.2 (hf p)⟩ : π.parts)))
   strictMono := hmono
 
-/-- The slots occupied by a partition fiber are precisely the slots mapping into its block. -/
-theorem shuffleOfFibers_blockSlotSet (π : Finpartition s) {total : ℕ}
-    (f : Fin total → α) (hf : ∀ p, f p ∈ s) {size : π.parts → ℕ}
-    (e : ∀ B : π.parts, Fin (size B) ≃ {p : Fin total // f p ∈ B.1})
-    (hmono : ∀ B, StrictMono (fun p => (e B p).1)) (B : π.parts) :
-    (π.shuffleOfFibers f hf e hmono).blockSlotSet B =
-      Finset.univ.filter (fun p => f p ∈ B.1) := by
-  classical
-  ext p
-  change p ∈ Finset.univ.image (fun i : Fin (size B) => (e B i).1) ↔ _
-  simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
-  exact ⟨fun ⟨i, hi⟩ => hi ▸ (e B i).2, fun hp =>
-    ⟨(e B).symm ⟨p, hp⟩, congrArg Subtype.val ((e B).apply_symm_apply ⟨p, hp⟩)⟩⟩
-
 /-- The disjoint union of part-local slots, identified with the ambient finite set using the chosen
 local order on every part. -/
 noncomputable def partEquiv (π : Finpartition s) (orders : π.PartOrders) :
