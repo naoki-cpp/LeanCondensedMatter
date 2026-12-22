@@ -29,17 +29,9 @@ private theorem precessionTrace_re_eq_zero (ℏ : ℝ) (H X : Matrix n n ℂ) (h
     rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
       Matrix.conjTranspose_conjTranspose, hH, Matrix.mul_assoc]
     rw [Matrix.trace_mul_comm H, Matrix.mul_assoc]
-  have imA : (Xᴴ * (H * X)).trace.im = 0 := by
-    have h := congrArg Complex.im hA
-    simp only [Complex.star_def, Complex.conj_im] at h
-    linarith
-  have imB : (Xᴴ * (X * H)).trace.im = 0 := by
-    have h := congrArg Complex.im hB
-    simp only [Complex.star_def, Complex.conj_im] at h
-    linarith
   rw [Matrix.mul_smul, Matrix.trace_smul, Matrix.mul_sub, Matrix.trace_sub, smul_eq_mul,
     Complex.mul_re, Complex.inv_re, Complex.mul_re, Complex.I_re, Complex.ofReal_im,
-    Complex.sub_im, imA, imB]
+    Complex.sub_im, Complex.conj_eq_iff_im.mp hA, Complex.conj_eq_iff_im.mp hB]
   simp
 
 private theorem hasDerivAt_kineticNormSq {f : ℝ → ℂ} {f' : ℂ} {t : ℝ}
@@ -92,24 +84,6 @@ private theorem scalarCollision_nonpos (data : AngularKernelMoments Ω)
       mul_nonneg (data.kernel_nonneg p q) (sq_nonneg _)
   linarith [two_mul_sum_mul_finiteCollision_eq_neg_sum_sq data.kernel hK f]
 
-private theorem matrixCollisionRe_eq (data : AngularKernelMoments Ω)
-    (X : Ω → ComplexOrbitalMatrix) (p : Ω) (i j : Fin 3) :
-    (matrixAngularCollision data X p i j).re =
-      finiteCollision data.kernel (fun q => (X q i j).re) p := by
-  rw [matrixAngularCollision, Matrix.sum_apply, finiteCollision_eq]
-  change Complex.reCLM (∑ q, (data.kernel p q • (X q - X p)) i j) = _
-  simp only [map_sum, Complex.reCLM_apply, Matrix.smul_apply, Complex.smul_re,
-    Matrix.sub_apply, Complex.sub_re, smul_eq_mul, mul_sub, Finset.sum_sub_distrib, Finset.sum_mul]
-
-private theorem matrixCollisionIm_eq (data : AngularKernelMoments Ω)
-    (X : Ω → ComplexOrbitalMatrix) (p : Ω) (i j : Fin 3) :
-    (matrixAngularCollision data X p i j).im =
-      finiteCollision data.kernel (fun q => (X q i j).im) p := by
-  rw [matrixAngularCollision, Matrix.sum_apply, finiteCollision_eq]
-  change Complex.imCLM (∑ q, (data.kernel p q • (X q - X p)) i j) = _
-  simp only [map_sum, Complex.imCLM_apply, Matrix.smul_apply, Complex.smul_im,
-    Matrix.sub_apply, Complex.sub_im, smul_eq_mul, mul_sub, Finset.sum_sub_distrib, Finset.sum_mul]
-
 private theorem finiteCollisionEnergy_nonpos (data : AngularKernelMoments Ω)
     (hK : ∀ p q, data.kernel p q = data.kernel q p) (X : Ω → ComplexOrbitalMatrix) :
     (∑ p, ∑ i, ∑ j, (star (X p i j) * matrixAngularCollision data X p i j).re) ≤ 0 := by
@@ -119,10 +93,10 @@ private theorem finiteCollisionEnergy_nonpos (data : AngularKernelMoments Ω)
   rw [Finset.sum_comm]
   apply Finset.sum_nonpos
   intro j _
-  simp only [Complex.star_def, Complex.mul_re, Complex.conj_re, Complex.conj_im,
-    neg_mul, sub_neg_eq_add, matrixCollisionRe_eq, matrixCollisionIm_eq, Finset.sum_add_distrib]
-  exact add_nonpos (scalarCollision_nonpos data hK (fun p => (X p i j).re))
-    (scalarCollision_nonpos data hK (fun p => (X p i j).im))
+  simpa [matrixAngularCollision_apply, finiteCollision, Complex.mul_re, Complex.star_def,
+    Finset.sum_add_distrib] using add_nonpos
+      (scalarCollision_nonpos data hK (fun p => (X p i j).re))
+      (scalarCollision_nonpos data hK (fun p => (X p i j).im))
 
 private theorem orbitalKineticRHS_energyPair_nonpos (ℏ : ℝ) (data : AngularKernelMoments Ω)
     (hK : ∀ p q, data.kernel p q = data.kernel q p) (H X : Ω → ComplexOrbitalMatrix)

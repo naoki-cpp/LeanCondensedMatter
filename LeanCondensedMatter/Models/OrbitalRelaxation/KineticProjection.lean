@@ -185,21 +185,12 @@ private noncomputable def precessionInHamiltonian (ℏ : ℝ) (L : ComplexOrbita
     simp only [orbitalPrecession, RingHom.id_apply, smul_mul_assoc, mul_smul_comm, ← smul_sub]
     exact smul_comm _ _ _
 
-private theorem matrixAngularCollision_add (data : AngularKernelMoments Ω)
-    (A B : Ω → ComplexOrbitalMatrix) (p : Ω) :
-    matrixAngularCollision data (fun q => A q + B q) p =
-      matrixAngularCollision data A p + matrixAngularCollision data B p := by
-  simp only [matrixAngularCollision, add_sub_add_comm, smul_add, Finset.sum_add_distrib]
-
 private theorem matrixAngularCollision_sum {ι : Type*} (s : Finset ι)
     (data : AngularKernelMoments Ω) (A : ι → Ω → ComplexOrbitalMatrix) (p : Ω) :
     matrixAngularCollision data (fun q => ∑ i ∈ s, A i q) p =
       ∑ i ∈ s, matrixAngularCollision data (A i) p := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp
-  | insert i s h hi =>
-    simp only [Finset.sum_insert h, matrixAngularCollision_add, hi]
+  simp only [matrixAngularCollision, ← Finset.sum_sub_distrib, Finset.smul_sum]
+  rw [Finset.sum_comm]
 
 /-- The precession of a direction-independent orbital observable is a purely
 traceless degree-two test field, with collision eigenvalue -I₂ like the
