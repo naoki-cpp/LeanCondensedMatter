@@ -3911,7 +3911,7 @@
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Continuity/CurrentRepresentation1D.lean",
       "imports": [
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Schwartz1D",
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D"
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Multiplication1D"
       ],
       "externalImportCount": 5
     },

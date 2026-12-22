@@ -10316,7 +10316,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "strict monotonicity of a flat block map induced by a strictly increasing block-index map. Retain the generic order theorem independently of its current slot-order consumer.",
+    "retainedRationale": "A strictly increasing reindexing of fixed-width blocks preserves the flattened order when the slot within each block is unchanged.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -19319,7 +19319,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "canonical `[simp]` evaluation of the right image-subtype equivalence, symmetric to the already reviewed left-side rule and independent of the present pairing-split consumer.",
+    "retainedRationale": "Canonical `[simp]` rule: coercing the image of a right-summand element back to the ambient type gives `e (Sum.inr b)`.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -21576,7 +21576,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "round-trip law for component restriction after reassembly for arbitrary dependent leg types; the quartic equivalence is transported from the general component decomposition.",
+    "retainedRationale": "When an input block is a connected component after reassembly, restriction recovers its labelled diagram. This is the right-inverse step of `componentDecompositionEquiv` for arbitrary label-dependent legs.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -46302,7 +46302,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Coherence of increasing finite-set enumerations under restriction to a subset of indices, independently of its diagrammatic consumer.",
+    "retainedRationale": "Enumerating a subset of indices and then enumerating the ambient finite set agrees pointwise with the increasing enumeration of the image subset.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -89827,7 +89827,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (ℏ κ : ℝ) (ψ : ↥(QuantumMechanics.SingleParticle.Continuum.continuumSobolevDomain1D 1)),\n  MeasureTheory.Integrable\n    (fun x =>\n      QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (↑↑↑ψ x)\n        (↑↑(↑QuantumMechanics.SingleParticle.Continuum.continuumH1Derivative1D ψ) x))\n    MeasureTheory.volume",
+    "statement": "∀ (ℏ κ : ℝ) (ψ χ : QuantumMechanics.SingleParticle.Continuum.ContinuumL2Wavefunction1D),\n  MeasureTheory.Integrable\n    (fun x => QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (↑↑ψ x) (↑↑χ x))\n    MeasureTheory.volume",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89840,67 +89840,7 @@
     "simpLemma": false,
     "reviewQueues": [
       "terminal",
-      "priorityTerminal",
-      "replacement"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.integrable_probabilityCurrentValue1D_of_H1",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "A Sobolev wavefunction of order one has an integrable probability current, with its unique\nweak derivative as the second argument of the existing pointwise current.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.integrable_probabilityCurrentValue1D_of_l2"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [
-      "QuantumMechanics.SingleParticle.Continuum.integrable_probabilityCurrentValue1D_of_l2"
-    ],
-    "replacementCandidateCount": 1,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": [
-      {
-        "name": "QuantumMechanics.SingleParticle.Continuum.integrable_probabilityCurrentValue1D_of_l2",
-        "relation": "specialization",
-        "scope": "project",
-        "evidence": "proofDependency",
-        "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D"
-      }
-    ]
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (ℏ κ : ℝ) (ψ χ : QuantumMechanics.SingleParticle.Continuum.ContinuumL2Wavefunction1D),\n  MeasureTheory.Integrable\n    (fun x => QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (↑↑ψ x) (↑↑χ x))\n    MeasureTheory.volume",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "priorityTerminal"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -89910,19 +89850,15 @@
     "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "The standard probability current is integrable for any two square-integrable representatives\nof a wavefunction and its first derivative, by the Hilbert-space Hölder estimate.",
+    "docString": "The pointwise current pairing is integrable for any two square-integrable inputs, by Hölder.\nFor an `H¹` wavefunction, the second input can be its weak derivative.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.integrable_probabilityCurrentValue1D_of_H1"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.integrable_probabilityCurrentValue1D_of_H1"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -149038,7 +148974,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Exact degree-one collision rate for the six-direction octahedral scattering kernel, I₁ = 2W(-1) + 4W(0); the single transport-sum consumer does not make the rate disposable.",
+    "retainedRationale": "The degree-one loss rate for the six-direction kernel is I₁ = 2W(−1) + 4W(0): forward scattering drops out, while backward and orthogonal scattering contribute with different weights.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -200530,11 +200466,11 @@
     "dependencies": [
       "SecondQuantization.Bosonic.completedAnnihilate_basisState",
       "SecondQuantization.Bosonic.completedAnnihilate_denseDomain",
-      "SecondQuantization.Bosonic.completedBasisState_mem_completedAnnihilateDomain",
       "SecondQuantization.Bosonic.completedCreate_isFormalAdjoint_completedAnnihilate",
       "SecondQuantization.Bosonic.createOccupation_apply_same",
       "SecondQuantization.Bosonic.createOccupation_injective",
       "SecondQuantization.Bosonic.removeOccupation_createOccupation",
+      "SecondQuantization.Common.completedBasisState_mem_completedDiagonalDomain",
       "SecondQuantization.Common.completedCoordinatePullback_apply",
       "SecondQuantization.Common.inner_completedBasisState_left",
       "SecondQuantization.Common.mem_completedDiagonalDomain_iff"
@@ -200616,7 +200552,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (i : Mode) (n : SecondQuantization.Bosonic.Occupation Mode)\n  (h : SecondQuantization.Common.completedBasisState n ∈ (SecondQuantization.Bosonic.completedAnnihilate i).domain),\n  ↑(SecondQuantization.Bosonic.completedAnnihilate i) ⟨SecondQuantization.Common.completedBasisState n, h⟩ =\n    ↑√↑(n i) • SecondQuantization.Common.completedBasisState (SecondQuantization.Bosonic.removeOccupation i n)",
+    "statement": "∀ {Mode : Type u_1} (i : Mode) (n : SecondQuantization.Bosonic.Occupation Mode),\n  ↑(SecondQuantization.Bosonic.completedAnnihilate i) ⟨SecondQuantization.Common.completedBasisState n, ⋯⟩ =\n    ↑√↑(n i) • SecondQuantization.Common.completedBasisState (SecondQuantization.Bosonic.removeOccupation i n)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -200634,16 +200570,7 @@
     "projectAxioms": [],
     "name": "SecondQuantization.Bosonic.completedAnnihilate_basisState",
     "module": "LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 3,
-        "implicit": false
-      }
-    ],
+    "hypotheses": [],
     "externalAxioms": [],
     "docString": "Occupation-basis action of completed bosonic annihilation.",
     "directWrapperTargetModule": null,
@@ -200655,6 +200582,7 @@
     "dependencies": [
       "SecondQuantization.Bosonic.createOccupation_injective",
       "SecondQuantization.Bosonic.createOccupation_removeOccupation_of_pos",
+      "SecondQuantization.Common.completedBasisState_mem_completedDiagonalDomain",
       "SecondQuantization.Common.completedCoordinatePullback_basisState_of_image",
       "SecondQuantization.Common.completedDiagonalOperator_basisState"
     ],
@@ -200711,7 +200639,6 @@
     "dependencies": [
       "SecondQuantization.Bosonic.annihilate_basisState_eq",
       "SecondQuantization.Bosonic.completedAnnihilate_basisState",
-      "SecondQuantization.Bosonic.completedBasisState_mem_completedAnnihilateDomain",
       "SecondQuantization.Common.algebraicToCompleted_basisState",
       "SecondQuantization.Common.completedBasisState_mem_completedDiagonalDomain",
       "SecondQuantization.Common.linearMap_ext_basisState",
@@ -200847,134 +200774,6 @@
     "mathlibReplacementCandidates": [],
     "mathlibReplacementCandidateCount": 0,
     "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (i : Mode) (n : SecondQuantization.Bosonic.Occupation Mode),\n  SecondQuantization.Common.completedBasisState n ∈ SecondQuantization.Bosonic.completedAnnihilateDomain i",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "replacement"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Bosonic.completedBasisState_mem_completedAnnihilateDomain",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Every occupation-basis vector belongs to the completed annihilation domain.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
-      "SecondQuantization.Bosonic.completedAnnihilate_comp_algebraicCore"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.completedBasisState_mem_completedDiagonalDomain"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
-      "SecondQuantization.Bosonic.completedAnnihilate_comp_algebraicCore"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [
-      "SecondQuantization.Common.completedBasisState_mem_completedDiagonalDomain"
-    ],
-    "replacementCandidateCount": 1,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": [
-      {
-        "name": "SecondQuantization.Common.completedBasisState_mem_completedDiagonalDomain",
-        "relation": "specialization",
-        "scope": "project",
-        "evidence": "proofDependency",
-        "module": "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal"
-      }
-    ]
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (i : Mode) (n : SecondQuantization.Bosonic.Occupation Mode),\n  SecondQuantization.Common.completedBasisState n ∈ SecondQuantization.Bosonic.completedCreateDomain i",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "replacement"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Bosonic.completedBasisState_mem_completedCreateDomain",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Every occupation-basis vector belongs to the completed creation domain.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.completedCreate_comp_algebraicCore",
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_apply"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.completedBasisState_mem_completedDiagonalDomain"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.completedCreate_comp_algebraicCore",
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_apply"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [
-      "SecondQuantization.Common.completedBasisState_mem_completedDiagonalDomain"
-    ],
-    "replacementCandidateCount": 1,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": [
-      {
-        "name": "SecondQuantization.Common.completedBasisState_mem_completedDiagonalDomain",
-        "relation": "specialization",
-        "scope": "project",
-        "evidence": "proofDependency",
-        "module": "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal"
-      }
-    ]
   },
   {
     "terminal": true,
@@ -201294,7 +201093,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (i : Mode) (n : SecondQuantization.Bosonic.Occupation Mode)\n  (h : SecondQuantization.Common.completedBasisState n ∈ (SecondQuantization.Bosonic.completedCreate i).domain),\n  ↑(SecondQuantization.Bosonic.completedCreate i) ⟨SecondQuantization.Common.completedBasisState n, h⟩ =\n    ↑√(↑(n i) + 1) • SecondQuantization.Common.completedBasisState (SecondQuantization.Bosonic.createOccupation i n)",
+    "statement": "∀ {Mode : Type u_1} (i : Mode) (n : SecondQuantization.Bosonic.Occupation Mode),\n  ↑(SecondQuantization.Bosonic.completedCreate i) ⟨SecondQuantization.Common.completedBasisState n, ⋯⟩ =\n    ↑√(↑(n i) + 1) • SecondQuantization.Common.completedBasisState (SecondQuantization.Bosonic.createOccupation i n)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -201312,16 +201111,7 @@
     "projectAxioms": [],
     "name": "SecondQuantization.Bosonic.completedCreate_basisState",
     "module": "LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 3,
-        "implicit": false
-      }
-    ],
+    "hypotheses": [],
     "externalAxioms": [],
     "docString": "Occupation-basis action of completed bosonic creation.",
     "directWrapperTargetModule": null,
@@ -201332,6 +201122,7 @@
     ],
     "dependencies": [
       "SecondQuantization.Bosonic.createOccupation_injective",
+      "SecondQuantization.Common.completedBasisState_mem_completedDiagonalDomain",
       "SecondQuantization.Common.completedCoordinateEmbedding_basisState",
       "SecondQuantization.Common.completedDiagonalOperator_basisState"
     ],
@@ -201386,7 +201177,6 @@
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.quartic_mem_graph"
     ],
     "dependencies": [
-      "SecondQuantization.Bosonic.completedBasisState_mem_completedCreateDomain",
       "SecondQuantization.Bosonic.completedCreate_basisState",
       "SecondQuantization.Bosonic.create_basisState_eq",
       "SecondQuantization.Common.algebraicToCompleted_basisState",
@@ -210349,16 +210139,18 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
+      "SecondQuantization.Bosonic.completedAnnihilate_basisState",
       "SecondQuantization.Bosonic.completedAnnihilate_comp_algebraicCore",
-      "SecondQuantization.Bosonic.completedBasisState_mem_completedAnnihilateDomain",
-      "SecondQuantization.Bosonic.completedBasisState_mem_completedCreateDomain",
+      "SecondQuantization.Bosonic.completedCreate_basisState",
       "SecondQuantization.Bosonic.completedCreate_comp_algebraicCore",
       "SecondQuantization.Common.completedDiagonalOperator_adjoint_eq",
       "SecondQuantization.Common.completedDiagonalOperator_basisState",
       "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator",
       "SecondQuantization.Common.stoneEvolution_completedDiagonalOperator_apply",
       "SecondQuantization.Fermionic.hasSum_grandCanonicalGibbsDensityOperator_totalNumber_diagonal",
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder.0.SecondQuantization.Bosonic.core_basis"
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder.0.SecondQuantization.Bosonic.core_basis",
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_apply"
     ],
     "dependencies": [
       "SecondQuantization.Common.algebraicToCompleted_basisState",
@@ -210367,18 +210159,20 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Bosonic.completedAnnihilate_adjoint_eq_completedCreate",
+      "SecondQuantization.Bosonic.completedAnnihilate_basisState",
       "SecondQuantization.Bosonic.completedAnnihilate_comp_algebraicCore",
-      "SecondQuantization.Bosonic.completedBasisState_mem_completedAnnihilateDomain",
-      "SecondQuantization.Bosonic.completedBasisState_mem_completedCreateDomain",
+      "SecondQuantization.Bosonic.completedCreate_basisState",
       "SecondQuantization.Bosonic.completedCreate_comp_algebraicCore",
       "SecondQuantization.Common.completedDiagonalOperator_adjoint_eq",
       "SecondQuantization.Common.completedDiagonalOperator_basisState",
       "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator",
       "SecondQuantization.Common.stoneEvolution_completedDiagonalOperator_apply",
       "SecondQuantization.Fermionic.hasSum_grandCanonicalGibbsDensityOperator_totalNumber_diagonal",
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder.0.SecondQuantization.Bosonic.core_basis"
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder.0.SecondQuantization.Bosonic.core_basis",
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_apply"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 12,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -235591,7 +235385,7 @@
   },
   {
     "terminal": true,
-    "statement": "SecondQuantization.Fermionic.Validation.twoSiteDimerEnergyBasisCurrent 1 1 = 0",
+    "statement": "∀ (n : Fin 2), SecondQuantization.Fermionic.Validation.twoSiteDimerEnergyBasisCurrent n n = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -235610,7 +235404,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Validation.twoSiteDimerEnergyBasisCurrent_one_one",
+    "name": "SecondQuantization.Fermionic.Validation.twoSiteDimerEnergyBasisCurrent_diag",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerLehmann",
     "hypotheses": [],
     "externalAxioms": [],
@@ -235723,53 +235517,6 @@
       "SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmarkTable_current_zero_one_from_operator"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "SecondQuantization.Fermionic.Validation.twoSiteDimerEnergyBasisCurrent 0 0 = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Validation.twoSiteDimerEnergyBasisCurrent_zero_zero",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerLehmann",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -248828,7 +248575,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Dividing the finite quartic Dyson series by its normalized partition series removes pure-vacuum components for an arbitrary even external family at β ≥ 0; external components need not be mutually connected.",
+    "retainedRationale": "For finitely many modes and any fixed number-conserving vertex arity (r creation and r annihilation legs), partition-function normalization of the formal Dyson series cancels the pure-vacuum components at β ≥ 0. Components meeting the even external family need not be connected to one another.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -253950,11 +253697,13 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "retainedReaudit"
+    ],
     "retainedRationale": "Identifies the normalized continuous fourth moment of any Cartesian axis as r⁴/5, independently of finite cubature.",
-    "retainedNeedsReview": false,
+    "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SphericalMoments.sphericalAverage_coordinate_four",
@@ -253965,9 +253714,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_004",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_040",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_400"
+      "SphericalMoments.sphericalAverage_fourthMoment"
     ],
     "dependencies": [
       "SphericalMoments.sphericalAverage_coordinate_sq_mul_coordinate_sq"
@@ -253975,11 +253722,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_004",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_040",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_400"
+      "SphericalMoments.sphericalAverage_fourthMoment"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -254020,9 +253765,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SphericalMoments.sphericalAverage_coordinate_four",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_022",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_202",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_220"
+      "SphericalMoments.sphericalAverage_fourthMoment"
     ],
     "dependencies": [
       "SphericalMoments.sphericalAverage_evenQuarticPolynomial"
@@ -254031,11 +253774,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SphericalMoments.sphericalAverage_coordinate_four",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_022",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_202",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_220"
+      "SphericalMoments.sphericalAverage_fourthMoment"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -254136,9 +253877,10 @@
       "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_transverse_mul_mul_longitudinal"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
+      "SphericalMoments.sphericalAverage_coordinate_four",
+      "SphericalMoments.sphericalAverage_coordinate_sq_mul_coordinate_sq",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_x",
+      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_y"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -264695,807 +264437,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 0 0 4) = r ^ 4 / 5",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_004",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2",
-      "SphericalMoments.sphericalAverage_fourthMoment"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_004",
-    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "dependencies": [
-      "SphericalMoments.sphericalAverage_coordinate_four"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 0 1 3) = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_013",
-    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_y"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 0 2 2) = r ^ 4 / 15",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_022",
-    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "dependencies": [
-      "SphericalMoments.sphericalAverage_coordinate_sq_mul_coordinate_sq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 0 3 1) = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_031",
-    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_y"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 0 4 0) = r ^ 4 / 5",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_040",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
-      "SphericalMoments.sphericalAverage_fourthMoment"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_040",
-    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1"
-    ],
-    "dependencies": [
-      "SphericalMoments.sphericalAverage_coordinate_four"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 1 0 3) = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_103",
-    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_x"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 1 1 2) = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_112",
-    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_x"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 1 2 1) = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_121",
-    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_x"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 1 3 0) = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_130",
-    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_x"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 2 0 2) = r ^ 4 / 15",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_202",
-    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "dependencies": [
-      "SphericalMoments.sphericalAverage_coordinate_sq_mul_coordinate_sq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 2 1 1) = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_211",
-    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_y"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 2 2 0) = r ^ 4 / 15",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_220",
-    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1"
-    ],
-    "dependencies": [
-      "SphericalMoments.sphericalAverage_coordinate_sq_mul_coordinate_sq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 3 0 1) = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_301",
-    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_x"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 3 1 0) = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_310",
-    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_coordinateMonomial_odd_x"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (r : ℝ), SphericalMoments.sphericalAverage r (SphericalMoments.coordinateMonomial 4 0 0) = r ^ 4 / 5",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_400",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-      "SphericalMoments.sphericalAverage_fourthMoment"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_400",
-    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0"
-    ],
-    "dependencies": [
-      "SphericalMoments.sphericalAverage_coordinate_four"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∫ (φ : ℝ) in 0..2 * Real.pi, Real.cos φ ^ 4 = 3 * Real.pi / 4",
     "standardAxioms": [
       "Classical.choice",
@@ -265805,9 +264746,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -265820,12 +264763,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_103",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_112",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_121",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_130",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_301",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_310"
+      "SphericalMoments.sphericalAverage_fourthMoment"
     ],
     "dependencies": [
       "SphericalMoments.integral_coordinateMonomial_sphericalMomentum"
@@ -265833,14 +264771,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_103",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_112",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_121",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_130",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_301",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_310"
+      "SphericalMoments.sphericalAverage_fourthMoment"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -265865,9 +264798,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -265880,197 +264815,10 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_013",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_031",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_211"
+      "SphericalMoments.sphericalAverage_fourthMoment"
     ],
     "dependencies": [
       "SphericalMoments.integral_coordinateMonomial_sphericalMomentum"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_013",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_031",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_211"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (r : ℝ) (j a b : Fin 3),\n  (SphericalMoments.sphericalAverage r fun k => k 0 * k j * k a * k b) =\n    r ^ 4 / 15 * (((if 0 = j ∧ a = b then 1 else 0) + if 0 = a ∧ j = b then 1 else 0) + if 0 = b ∧ j = a then 1 else 0)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_0",
-    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SphericalMoments.sphericalAverage_fourthMoment"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_103",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_112",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_121",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_130",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_202",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_211",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_220",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_301",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_310",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_400"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SphericalMoments.sphericalAverage_fourthMoment"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (r : ℝ) (j a b : Fin 3),\n  (SphericalMoments.sphericalAverage r fun k => k 1 * k j * k a * k b) =\n    r ^ 4 / 15 * (((if 1 = j ∧ a = b then 1 else 0) + if 1 = a ∧ j = b then 1 else 0) + if 1 = b ∧ j = a then 1 else 0)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_1",
-    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SphericalMoments.sphericalAverage_fourthMoment"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_013",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_022",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_031",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_040",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_112",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_121",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_130",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_211",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_220",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_310"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SphericalMoments.sphericalAverage_fourthMoment"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (r : ℝ) (j a b : Fin 3),\n  (SphericalMoments.sphericalAverage r fun k => k 2 * k j * k a * k b) =\n    r ^ 4 / 15 * (((if 2 = j ∧ a = b then 1 else 0) + if 2 = a ∧ j = b then 1 else 0) + if 2 = b ∧ j = a then 1 else 0)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.sphericalAverage_fourthMoment_2",
-    "module": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SphericalMoments.sphericalAverage_fourthMoment"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_004",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_013",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_022",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_031",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_103",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_112",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_121",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_202",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_211",
-      "_private.LeanCondensedMatter.Math.Geometry.SphericalMoments.0.SphericalMoments.fourthMonomial_301"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -289403,9 +288151,9 @@
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_domain_le_annihilateDomain"
     ],
     "dependencies": [
-      "SecondQuantization.Bosonic.completedBasisState_mem_completedCreateDomain",
       "SecondQuantization.Bosonic.completedCreate_basisState",
       "SecondQuantization.Bosonic.completedCreate_denseDomain",
+      "SecondQuantization.Common.completedBasisState_mem_completedDiagonalDomain",
       "SecondQuantization.Common.inner_completedBasisState_left"
     ],
     "crossModuleDirectWrapper": false,
