@@ -88,20 +88,17 @@ theorem embeddedBlochMatrix_periodic_iff (δ : A → V) {H : V → Matrix A A �
     (hH : ∀ G ∈ reciprocalLattice L, H (k + G) = H k) :
     (∀ G ∈ reciprocalLattice L, embeddedBlochMatrix δ H (k + G) = embeddedBlochMatrix δ H k) ↔
       ∀ a b, H k a b ≠ 0 → δ b - δ a ∈ reciprocalLattice (reciprocalLattice L) := by
-  have hphase (v : V) : v ∈ reciprocalLattice (reciprocalLattice L) ↔
-      ∀ G ∈ reciprocalLattice L, blochPhase G v = 1 := by
-    rw [mem_reciprocalLattice_iff_blochPhase_eq_one]
-    exact forall_congr' fun G => by simp only [blochPhase_apply, real_inner_comm v G]
   have hentry (G : V) (hG : G ∈ reciprocalLattice L) (a b : A) :
       embeddedBlochMatrix δ H (k + G) a b = embeddedBlochMatrix δ H k a b ↔
-        (H k a b ≠ 0 → blochPhase G (δ b - δ a) = 1) := by
-    rw [embeddedBlochEntry_add δ (hH G hG), ← sub_eq_zero, ← sub_one_mul, mul_eq_zero,
-      sub_eq_zero, embeddedBlochMatrix, Matrix.of_apply,
-      mul_eq_zero_iff_left ((blochPhase k).val_isUnit _).ne_zero, or_iff_not_imp_right]
-  simp only [hphase]
-  exact ⟨fun h a b hab G hG =>
-    (hentry G hG a b).mp (congrArg (fun M : Matrix A A ℂ => M a b) (h G hG)) hab,
-    fun h G hG => Matrix.ext fun a b => (hentry G hG a b).mpr (fun hab => h a b hab G hG)⟩
+        (H k a b ≠ 0 → blochPhase (δ b - δ a) G = 1) := by
+    rw [embeddedBlochEntry_add δ (hH G hG), mul_left_eq_self₀, embeddedBlochMatrix,
+      Matrix.of_apply, mul_eq_zero_iff_left ((blochPhase k).val_isUnit _).ne_zero,
+      or_iff_not_imp_right]
+    simp only [blochPhase_apply, real_inner_comm G (δ b - δ a)]
+  simp only [mem_reciprocalLattice_iff_blochPhase_eq_one (L := reciprocalLattice L)]
+  refine (forall₂_congr fun G hG =>
+    Matrix.ext_iff.symm.trans (forall₂_congr (hentry G hG))).trans ?_
+  exact ⟨fun h a b hab G hG => h G hG a b hab, fun h G hG a b hab => h a b hab G hG⟩
 
 variable [Fintype A]
 
