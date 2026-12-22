@@ -66,18 +66,9 @@ matrix element. Self-adjointness of the operator is not required. -/
 theorem DensityOperator.expectation_pure
     (ψ : ↥(Metric.sphere (0 : H) 1)) (A : H →L[ℂ] H) :
     (pure ψ).expectation A = inner ℂ ψ.1 (A ψ.1) := by
-  have hproduct : (pure ψ).op * A =
-      InnerProductSpace.rankOne ℂ ψ.1 (star A ψ.1) := by
-    change (InnerProductSpace.rankOne ℂ ψ.1 ψ.1).comp A = _
-    rw [InnerProductSpace.rankOne_comp, ContinuousLinearMap.star_eq_adjoint]
-  have htrace : IsTraceClass
-      (InnerProductSpace.rankOne ℂ ψ.1 (star A ψ.1)) := by
-    rw [← hproduct]
-    exact (pure ψ).isTraceClass.comp_right A
-  rw [DensityOperator.expectation_apply,
-    IsTraceClass.trace_congr ((pure ψ).isTraceClass.comp_right A) htrace hproduct,
-    htrace.trace_rankOne]
-  exact ContinuousLinearMap.adjoint_inner_left A ψ.1 ψ.1
+  rw [DensityOperator.expectation_apply, (pure ψ).isTraceClass.trace_comp_comm A]
+  exact (IsTraceClass.trace_congr _ (isTraceClass_rankOne (A ψ.1) ψ.1)
+    (InnerProductSpace.comp_rankOne ψ.1 ψ.1 A)).trans (IsTraceClass.trace_rankOne _)
 
 /-- Expectations are contractive in the operator norm. -/
 theorem DensityOperator.norm_expectation_le (ρ : DensityOperator H) (A : H →L[ℂ] H) :
@@ -154,11 +145,10 @@ theorem DensityOperator.expectation_conjStarAlgEquiv_of_fixed
     ρ.expectation (W.conjStarAlgEquiv A) = ρ.expectation A := by
   rw [← Unitary.conjStarAlgAut_symm_unitaryLinearIsometryEquiv] at hρ ⊢
   let U := Unitary.linearIsometryEquiv.symm W
-  have hfixed : ρ.unitaryConjugate U = ρ := DensityOperator.ext hρ
   let F := Unitary.conjStarAlgAut ℂ (H →L[ℂ] H) U
-  have h : (ρ.unitaryConjugate U).expectation (F A) = ρ.expectation (F.symm (F A)) :=
-    ρ.expectation_unitaryConjugate U (F A)
-  simpa only [hfixed, StarAlgEquiv.symm_apply_apply] using h
+  nth_rw 1 [← DensityOperator.ext (ρ := ρ.unitaryConjugate U) hρ]
+  exact (ρ.expectation_unitaryConjugate U (F A)).trans
+    (congrArg ρ.expectation (F.symm_apply_apply A))
 
 /-- The normalized functional associated with the density operator's trace expectation. -/
 noncomputable def DensityOperator.toNormalizedFunctional
