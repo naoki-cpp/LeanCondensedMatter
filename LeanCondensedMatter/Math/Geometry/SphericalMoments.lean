@@ -285,231 +285,53 @@ private theorem sphericalAverage_coordinateMonomial_odd_y
     Real.cos_zero, Real.cos_two_pi, intervalIntegral.integral_same, mul_zero, zero_mul,
     intervalIntegral.integral_zero, zero_div]
 
-private theorem fourthMonomial_004 (r : ℝ) :
-    sphericalAverage r (coordinateMonomial 0 0 4) = r ^ 4 / 5 := by
-  rw [show coordinateMonomial 0 0 4 = (fun k => k 2 ^ 4) by
-    funext k; simp [coordinateMonomial]
-  ]
-  simpa using sphericalAverage_coordinate_four 2 r
-
-private theorem fourthMonomial_013 (r : ℝ) :
-    sphericalAverage r (coordinateMonomial 0 1 3) = 0 := by
-  exact sphericalAverage_coordinateMonomial_odd_y r 0 0 3
-
-private theorem fourthMonomial_022 (r : ℝ) :
-    sphericalAverage r (coordinateMonomial 0 2 2) = r ^ 4 / 15 := by
-  rw [show coordinateMonomial 0 2 2 = (fun k => k 1 ^ 2 * k 2 ^ 2) by
-    funext k; simp [coordinateMonomial]
-  ]
-  simpa using sphericalAverage_coordinate_sq_mul_coordinate_sq 1 2 r
-
-private theorem fourthMonomial_031 (r : ℝ) :
-    sphericalAverage r (coordinateMonomial 0 3 1) = 0 := by
-  exact sphericalAverage_coordinateMonomial_odd_y r 0 1 1
-
-private theorem fourthMonomial_040 (r : ℝ) :
-    sphericalAverage r (coordinateMonomial 0 4 0) = r ^ 4 / 5 := by
-  rw [show coordinateMonomial 0 4 0 = (fun k => k 1 ^ 4) by
-    funext k; simp [coordinateMonomial]
-  ]
-  simpa using sphericalAverage_coordinate_four 1 r
-
-private theorem fourthMonomial_103 (r : ℝ) :
-    sphericalAverage r (coordinateMonomial 1 0 3) = 0 := by
-  exact sphericalAverage_coordinateMonomial_odd_x r 0 0 3
-
-private theorem fourthMonomial_112 (r : ℝ) :
-    sphericalAverage r (coordinateMonomial 1 1 2) = 0 := by
-  exact sphericalAverage_coordinateMonomial_odd_x r 0 1 2
-
-private theorem fourthMonomial_121 (r : ℝ) :
-    sphericalAverage r (coordinateMonomial 1 2 1) = 0 := by
-  exact sphericalAverage_coordinateMonomial_odd_x r 0 2 1
-
-private theorem fourthMonomial_130 (r : ℝ) :
-    sphericalAverage r (coordinateMonomial 1 3 0) = 0 := by
-  exact sphericalAverage_coordinateMonomial_odd_x r 0 3 0
-
-private theorem fourthMonomial_202 (r : ℝ) :
-    sphericalAverage r (coordinateMonomial 2 0 2) = r ^ 4 / 15 := by
-  rw [show coordinateMonomial 2 0 2 = (fun k => k 0 ^ 2 * k 2 ^ 2) by
-    funext k; simp [coordinateMonomial]
-  ]
-  simpa using sphericalAverage_coordinate_sq_mul_coordinate_sq 0 2 r
-
-private theorem fourthMonomial_211 (r : ℝ) :
-    sphericalAverage r (coordinateMonomial 2 1 1) = 0 := by
-  exact sphericalAverage_coordinateMonomial_odd_y r 2 0 1
-
-private theorem fourthMonomial_220 (r : ℝ) :
-    sphericalAverage r (coordinateMonomial 2 2 0) = r ^ 4 / 15 := by
-  rw [show coordinateMonomial 2 2 0 = (fun k => k 0 ^ 2 * k 1 ^ 2) by
-    funext k; simp [coordinateMonomial]
-  ]
-  simpa using sphericalAverage_coordinate_sq_mul_coordinate_sq 0 1 r
-
-private theorem fourthMonomial_301 (r : ℝ) :
-    sphericalAverage r (coordinateMonomial 3 0 1) = 0 := by
-  exact sphericalAverage_coordinateMonomial_odd_x r 1 0 1
-
-private theorem fourthMonomial_310 (r : ℝ) :
-    sphericalAverage r (coordinateMonomial 3 1 0) = 0 := by
-  exact sphericalAverage_coordinateMonomial_odd_x r 1 1 0
-
-private theorem fourthMonomial_400 (r : ℝ) :
-    sphericalAverage r (coordinateMonomial 4 0 0) = r ^ 4 / 5 := by
-  rw [show coordinateMonomial 4 0 0 = (fun k => k 0 ^ 4) by
-    funext k; simp [coordinateMonomial]
-  ]
-  simpa using sphericalAverage_coordinate_four 0 r
-
-private theorem sphericalAverage_fourthMoment_0 (r : ℝ) (j a b : Fin 3) :
-    sphericalAverage r (fun k => k 0 * k j * k a * k b) =
-      r ^ 4 / 15 * ((if 0 = j ∧ a = b then 1 else 0) +
-        (if 0 = a ∧ j = b then 1 else 0) + (if 0 = b ∧ j = a then 1 else 0)) := by
-  fin_cases j <;> fin_cases a <;> fin_cases b <;> norm_num
-  case «2».«2».«2» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_103 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «1».«2».«2» | «2».«1».«2» | «2».«2».«1» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_112 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «1».«1».«2» | «1».«2».«1» | «2».«1».«1» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_121 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «1».«1».«1» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_130 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «0».«2».«2» | «2».«0».«2» | «2».«2».«0» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_202 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «0».«1».«2» | «0».«2».«1» | «1».«0».«2» | «1».«2».«0» | «2».«0».«1» | «2».«1».«0» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_211 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «0».«1».«1» | «1».«0».«1» | «1».«1».«0» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_220 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «0».«0».«2» | «0».«2».«0» | «2».«0».«0» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_301 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «0».«0».«1» | «0».«1».«0» | «1».«0».«0» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_310 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «0».«0».«0» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_400 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-
-private theorem sphericalAverage_fourthMoment_1 (r : ℝ) (j a b : Fin 3) :
-    sphericalAverage r (fun k => k 1 * k j * k a * k b) =
-      r ^ 4 / 15 * ((if 1 = j ∧ a = b then 1 else 0) +
-        (if 1 = a ∧ j = b then 1 else 0) + (if 1 = b ∧ j = a then 1 else 0)) := by
-  fin_cases j <;> fin_cases a <;> fin_cases b <;> norm_num
-  case «0».«2».«2» | «2».«0».«2» | «2».«2».«0» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_112 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «0».«1».«2» | «0».«2».«1» | «1».«0».«2» | «1».«2».«0» | «2».«0».«1» | «2».«1».«0» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_121 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «0».«1».«1» | «1».«0».«1» | «1».«1».«0» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_130 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «0».«0».«2» | «0».«2».«0» | «2».«0».«0» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_211 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «0».«0».«1» | «0».«1».«0» | «1».«0».«0» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_220 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «0».«0».«0» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_310 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «1».«1».«1» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_040 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «1».«1».«2» | «1».«2».«1» | «2».«1».«1» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_031 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «1».«2».«2» | «2».«1».«2» | «2».«2».«1» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_022 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «2».«2».«2» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_013 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-
-private theorem sphericalAverage_fourthMoment_2 (r : ℝ) (j a b : Fin 3) :
-    sphericalAverage r (fun k => k 2 * k j * k a * k b) =
-      r ^ 4 / 15 * ((if 2 = j ∧ a = b then 1 else 0) +
-        (if 2 = a ∧ j = b then 1 else 0) + (if 2 = b ∧ j = a then 1 else 0)) := by
-  fin_cases j <;> fin_cases a <;> fin_cases b <;> norm_num
-  case «0».«2».«2» | «2».«0».«2» | «2».«2».«0» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_103 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «0».«1».«2» | «0».«2».«1» | «1».«0».«2» | «1».«2».«0» | «2».«0».«1» | «2».«1».«0» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_112 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «0».«1».«1» | «1».«0».«1» | «1».«1».«0» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_121 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «0».«0».«2» | «0».«2».«0» | «2».«0».«0» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_202 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «0».«0».«1» | «0».«1».«0» | «1».«0».«0» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_211 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «0».«0».«0» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_301 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «1».«1».«1» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_031 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «1».«1».«2» | «1».«2».«1» | «2».«1».«1» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_022 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «1».«2».«2» | «2».«1».«2» | «2».«2».«1» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_013 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-  case «2».«2».«2» =>
-    refine (congrArg (sphericalAverage r) ?_).trans ((fourthMonomial_004 r).trans ?_)
-    · funext k; simp only [coordinateMonomial]; ring
-    · ring
-
 /-- A Cartesian fourth moment is the sum of the three Kronecker-delta
 pairings, each weighted by r⁴/15 in the continuous spherical chart. -/
 theorem sphericalAverage_fourthMoment (r : ℝ) (i j a b : Fin 3) :
     sphericalAverage r (fun k => k i * k j * k a * k b) =
       r ^ 4 / 15 * ((if i = j ∧ a = b then 1 else 0) +
         (if i = a ∧ j = b then 1 else 0) + (if i = b ∧ j = a then 1 else 0)) := by
-  fin_cases i
-  · exact sphericalAverage_fourthMoment_0 r j a b
-  · exact sphericalAverage_fourthMoment_1 r j a b
-  · exact sphericalAverage_fourthMoment_2 r j a b
+  -- Classify a quartic monomial by its exponents, rather than by the order
+  -- in which its four factors occur. Odd x or y powers integrate to zero.
+  let weight (x y z : ℕ) : ℕ :=
+    if x % 2 = 1 ∨ y % 2 = 1 then 0 else if x = 4 ∨ y = 4 ∨ z = 4 then 3 else 1
+  have moment (x y z : ℕ) (h : x + y + z = 4) :
+      sphericalAverage r (coordinateMonomial x y z) = r ^ 4 / 15 * weight x y z := by
+    by_cases hx : x % 2 = 1
+    · simpa [weight, hx, show 2 * (x / 2) + 1 = x by omega] using
+        sphericalAverage_coordinateMonomial_odd_x r (x / 2) y z
+    by_cases hy : y % 2 = 1
+    · simpa [weight, hy, show 2 * (y / 2) + 1 = y by omega] using
+        sphericalAverage_coordinateMonomial_odd_y r x (y / 2) z
+    -- With even x and y powers, the only shapes are 4 or 2 + 2.
+    have small (v : ℕ) (hv : v ≤ 4) (he : v % 2 ≠ 1) : v = 0 ∨ v = 2 ∨ v = 4 := by omega
+    have hz : z = 4 - (x + y) := by omega
+    subst z
+    change sphericalAverage r (fun k => k 0 ^ x * k 1 ^ y * k 2 ^ (4 - (x + y))) = _
+    rcases small x (by omega) hx with rfl | rfl | rfl <;>
+      rcases small y (by omega) hy with rfl | rfl | rfl <;>
+      first | omega | norm_num [weight, sphericalAverage_coordinate_four,
+        sphericalAverage_coordinate_sq_mul_coordinate_sq]
+    all_goals ring
+  let e (t l : Fin 3) : ℕ := if l = t then 1 else 0
+  let n (t i j a b : Fin 3) := e t i + e t j + e t a + e t b
+  have coord (l : Fin 3) (k : Fin 3 → ℝ) :
+      k l = coordinateMonomial (e 0 l) (e 1 l) (e 2 l) k := by
+    fin_cases l <;> norm_num [e, coordinateMonomial]
+  have product_eq : (fun k : Fin 3 → ℝ => k i * k j * k a * k b) =
+      coordinateMonomial (n 0 i j a b) (n 1 i j a b) (n 2 i j a b) := by
+    funext k
+    rw [coord i k, coord j k, coord a k, coord b k]
+    simp only [coordinateMonomial, n, pow_add]
+    ac_rfl
+  -- Pure finite counting: the number of equal-index pairings is the weight.
+  have counts : ∀ i j a b : Fin 3,
+      n 0 i j a b + n 1 i j a b + n 2 i j a b = 4 ∧
+      weight (n 0 i j a b) (n 1 i j a b) (n 2 i j a b) =
+        (if i = j ∧ a = b then 1 else 0) + (if i = a ∧ j = b then 1 else 0) +
+        (if i = b ∧ j = a then 1 else 0) := by decide
+  obtain ⟨total, pairings⟩ := counts i j a b
+  rw [product_eq, moment _ _ _ total, pairings]
+  simp only [Nat.cast_add, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
 
 end SphericalMoments
