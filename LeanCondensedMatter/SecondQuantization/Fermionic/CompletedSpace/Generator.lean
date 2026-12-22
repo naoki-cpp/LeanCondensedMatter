@@ -83,12 +83,7 @@ theorem completedFock_stoneEvolution_hasDerivAt_zero
           (completedExterior (ExteriorAlgebra.map D.subtype x)))
       ((-Complex.I) • completedExterior
         (ExteriorAlgebra.map D.subtype (AlgebraicFock.dGamma D T x))) 0 := by
-  change HasDerivAt (fun t : ℝ => completedFockUnitary
-    (Unitary.linearIsometryEquiv (LinearPMap.stoneEvolutionUnitaryGroup A hA
-      (Multiplicative.ofAdd t))) (completedExterior (ExteriorAlgebra.map D.subtype x)))
-    ((-Complex.I) • completedExterior
-      (ExteriorAlgebra.map D.subtype (AlgebraicFock.dGamma D T x))) 0
-  apply completedFockUnitary_completedExterior_hasDerivAt_zero D.subtype T
+  refine completedFockUnitary_completedExterior_hasDerivAt_zero D.subtype T
     (fun t : ℝ => Unitary.linearIsometryEquiv
       (LinearPMap.stoneEvolutionUnitaryGroup A hA (Multiplicative.ofAdd t))) ?_ ?_ x
   · apply LinearIsometryEquiv.ext
