@@ -69,12 +69,9 @@ theorem twoSiteDimerGroundStateLehmannTable_probability_one :
     twoSiteDimerGroundStateLehmannTable.probability 1 = 0 := rfl
 
 @[simp]
-theorem twoSiteDimerEnergyBasisCurrent_zero_zero :
-    twoSiteDimerEnergyBasisCurrent 0 0 = 0 := rfl
-
-@[simp]
-theorem twoSiteDimerEnergyBasisCurrent_one_one :
-    twoSiteDimerEnergyBasisCurrent 1 1 = 0 := rfl
+theorem twoSiteDimerEnergyBasisCurrent_diag (n : Fin 2) :
+    twoSiteDimerEnergyBasisCurrent n n = 0 := by
+  simp [twoSiteDimerEnergyBasisCurrent]
 
 @[simp]
 theorem twoSiteDimerEnergyBasisCurrent_zero_one :
