@@ -99,11 +99,8 @@ theorem transform_heisenbergEvolution (m : M) (t : ℝ)
       heisenbergEvolution
         (freePropagatorGroup (data.system (data.reverse m))) (-t)
           (data.timeReversal.conjugateOperator A) := by
-  rw [heisenbergEvolution_freePropagatorGroup_apply,
-    heisenbergEvolution_freePropagatorGroup_apply,
-    data.timeReversal.conjugateOperator_mul, data.timeReversal.conjugateOperator_mul,
-    data.transform_freePropagator m (-t),
-    data.transform_freePropagator m t]
+  simp only [heisenbergEvolution_freePropagatorGroup_apply,
+    data.timeReversal.conjugateOperator_mul, data.transform_freePropagator, neg_neg]
 
 /-- Time reversal exchanges two stationary correlation slots, with the
 product of their real reversal factors. Stationarity restores the original lag.
@@ -125,9 +122,8 @@ theorem correlation_reverse (m : M) (t : ℝ)
       data.timeReversal.conjugateOperator
         (heisenbergEvolution (freePropagatorGroup (data.system m)) t A * B) =
       c • (heisenbergEvolution U (-t) A' * B') := by
-    rw [data.timeReversal.conjugateOperator_mul, data.transform_heisenbergEvolution, hTA, hTB]
-    simp only [U, c, map_smul, smul_mul_assoc, mul_smul_comm, smul_smul, Complex.ofReal_mul]
-    rw [mul_comm (q : ℂ) (p : ℂ)]
+    simp only [data.timeReversal.conjugateOperator_mul, data.transform_heisenbergEvolution,
+      hTA, hTB, map_smul, smul_mul_smul_comm, Complex.ofReal_mul, U, c]
   -- The adjoint exchanges the slots; stationarity moves the lag back to the first.
   rw [← star_star ((data.density m).expectation _), ← data.expectation_reverse,
     hprod, map_smul, smul_eq_mul, star_mul, hc, ← DensityOperator.expectation_star,
