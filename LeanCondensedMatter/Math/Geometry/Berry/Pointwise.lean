@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
@@ -424,19 +425,12 @@ The sum is over the complete frame, not just occupied bands. No gap is needed
 once compatible pointwise derivative data are given. -/
 theorem sum_berryCurvature_eq_zero (μ ν : κ) :
     ∑ n : ι, data.berryCurvature μ ν n = 0 := by
-  have h : ∑ n : ι, data.berryCurvature μ ν n = -∑ n : ι, data.berryCurvature μ ν n := by
-    have expand (n : ι) := data.eigenbasis.sum_inner_mul_inner
-      (data.eigenvectorDerivative μ n) (data.eigenvectorDerivative ν n)
-    simp_rw [berryCurvature, ← expand, Complex.im_sum, Finset.mul_sum]
-    conv_lhs => rw [Finset.sum_comm]
-    rw [← Finset.sum_neg_distrib]
-    apply Finset.sum_congr rfl
-    intro n _
-    rw [← Finset.sum_neg_distrib]
-    apply Finset.sum_congr rfl
-    intro m _
-    rw [data.curvatureInnerTerm_swap μ ν m n, mul_neg]
-  linarith
+  have expand (n : ι) := data.eigenbasis.sum_inner_mul_inner
+    (data.eigenvectorDerivative μ n) (data.eigenvectorDerivative ν n)
+  simp_rw [berryCurvature, ← expand, Complex.im_sum]
+  rw [← Finset.mul_sum, Combinatorics.sum_antisymmetric_eq_zero _
+    (data.curvatureInnerTerm_swap μ ν)
+    (fun n => eq_zero_of_neg_eq (data.curvatureInnerTerm_swap μ ν n n).symm), mul_zero]
 
 /-- Force/Hamiltonian-derivative matrix-element representation of Berry curvature for a
 nondegenerate band.
