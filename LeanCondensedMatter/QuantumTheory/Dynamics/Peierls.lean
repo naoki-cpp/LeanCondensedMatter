@@ -160,26 +160,9 @@ theorem peierlsDiagonalHamiltonian_eq_bondSum [Fintype Site]
     K.peierlsDiagonalHamiltonian f ℏ q A =
       (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
         K.peierlsBondHamiltonian ℏ q x y ((f y - f x) * A) := by
-  let H := K.peierlsDiagonalHamiltonian f ℏ q A
-  have hentry (x y : Site) : H (Finsupp.single y 1) x =
-      peierlsPhase (peierlsCoupling ℏ q) ((f y - f x) * A) * K.amplitude x y :=
-    K.peierlsDiagonalHamiltonian_entry f ℏ q A x y
-  have hs (x y : Site) : peierlsPhase (peierlsCoupling ℏ q) ((f x - f y) * A) =
-      peierlsPhase (-peierlsCoupling ℏ q) ((f y - f x) * A) :=
-    peierlsPhase_swap_difference _ _ _ _
-  change H = _
-  calc
-    H = (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
-        (H (Finsupp.single y 1) x • Finsupp.matrixUnit x y +
-          H (Finsupp.single x 1) y • Finsupp.matrixUnit y x) :=
-      Finsupp.eq_half_sum_matrixUnit_add_swap H
-    _ = _ := by
-      refine congrArg (fun T : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) => (2 : ℂ)⁻¹ • T) ?_
-      apply Finset.sum_congr rfl
-      intro x _
-      apply Finset.sum_congr rfl
-      intro y _
-      simp only [hentry x y, hentry y x, hs x y, peierlsBondHamiltonian, smul_smul]
+  conv_lhs => rw [Finsupp.eq_half_sum_matrixUnit_add_swap (K.peierlsDiagonalHamiltonian f ℏ q A)]
+  simp_rw [peierlsDiagonalHamiltonian_entry, peierlsBondHamiltonian, smul_smul,
+    peierlsPhase_swap_difference (peierlsCoupling ℏ q) (f _) (f _) A]
 
 
 /-- The one-particle continuity-derived current on an oriented bond. -/
