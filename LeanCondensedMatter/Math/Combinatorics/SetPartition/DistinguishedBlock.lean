@@ -22,33 +22,16 @@ namespace Finpartition
 
 variable {α : Type*} [DecidableEq α]
 
-private theorem insert_part_parts_avoid {s : Finset α} (P : Finpartition s) {a : α}
-    (ha : a ∈ s) :
-    insert (P.part a) (P.avoid (P.part a)).parts = P.parts := by
+private theorem parts_avoid_block {s B : Finset α} (P : Finpartition s) (hB : B ∈ P.parts) :
+    (P.avoid B).parts = P.parts.erase B := by
   classical
-  have hp : P.part a ∈ P.parts := P.part_mem.mpr ha
-  have hmap :
-      (P.parts.erase (P.part a)).image (· \ P.part a) =
-        P.parts.erase (P.part a) :=
-    (Finset.image_congr (g := id) (fun B hB =>
-      (P.disjoint (Finset.mem_of_mem_erase hB) hp
-        (Finset.ne_of_mem_erase hB)).sdiff_eq_left)).trans Finset.image_id
-  change insert (P.part a) ((P.parts.image (· \ P.part a)).erase ∅) = P.parts
-  rw [← Finset.insert_erase hp, Finset.image_insert, hmap]
-  simp [hp]
-
-private theorem avoid_extend_eq {s B : Finset α} {a : α}
-    (hBsub : B ⊆ s) (haB : a ∈ B) (Q : Finpartition (s \ B)) :
-    (Q.extend (Finset.ne_empty_of_mem haB) disjoint_sdiff_self_left
-      (Finset.sdiff_union_of_subset hBsub)).avoid B = Q := by
-  classical
-  have hmap : Q.parts.image (· \ B) = Q.parts :=
+  have hmap : (P.parts.erase B).image (· \ B) = P.parts.erase B :=
     (Finset.image_congr (g := id) (fun D hD =>
-      (disjoint_sdiff_self_left.mono_left (Q.le hD)).sdiff_eq_left)).trans
-      Finset.image_id
-  apply Finpartition.ext
-  change ((insert B Q.parts).image (· \ B)).erase ∅ = Q.parts
-  simp [Finset.image_insert, hmap]
+      (P.disjoint (Finset.mem_of_mem_erase hD) hB
+        (Finset.ne_of_mem_erase hD)).sdiff_eq_left)).trans Finset.image_id
+  change ((P.parts.image (· \ B)).erase ∅) = _
+  conv_lhs => rw [← Finset.insert_erase hB, Finset.image_insert, hmap]
+  simp
 
 /-- A partition is equivalent to its distinguished block and a partition of the complement. -/
 def distinguishedBlockEquiv (s : Finset α) (a : α) (ha : a ∈ s) :
@@ -57,17 +40,24 @@ def distinguishedBlockEquiv (s : Finset α) (a : α) (ha : a ∈ s) :
     P.avoid (P.part a)⟩
   invFun x := x.2.extend (Finset.ne_empty_of_mem (Finset.singleton_subset_iff.mp x.1.2.1))
     disjoint_sdiff_self_left (Finset.sdiff_union_of_subset x.1.2.2)
-  left_inv P := Finpartition.ext (insert_part_parts_avoid P ha)
+  left_inv P := Finpartition.ext (by
+    change insert (P.part a) (P.avoid (P.part a)).parts = P.parts
+    rw [parts_avoid_block P (P.part_mem.mpr ha), Finset.insert_erase (P.part_mem.mpr ha)])
   right_inv x := by
     rcases x with ⟨B, Q⟩
-    let P := Q.extend (Finset.ne_empty_of_mem (Finset.singleton_subset_iff.mp B.2.1))
+    have haB : a ∈ B.1 := Finset.singleton_subset_iff.mp B.2.1
+    let P := Q.extend (Finset.ne_empty_of_mem haB)
       disjoint_sdiff_self_left (Finset.sdiff_union_of_subset B.2.2)
     have hpart : P.part a = B.1 :=
-      P.part_eq_of_mem (Finset.mem_insert_self _ _) (Finset.singleton_subset_iff.mp B.2.1)
+      P.part_eq_of_mem (Finset.mem_insert_self _ _) haB
     apply Sigma.ext (Subtype.ext hpart)
     change HEq (P.avoid (P.part a)) Q
     rw [hpart]
-    exact heq_of_eq (avoid_extend_eq B.2.2 (Finset.singleton_subset_iff.mp B.2.1) Q)
+    apply heq_of_eq (Finpartition.ext ?_)
+    rw [parts_avoid_block P (Finset.mem_insert_self _ _)]
+    change (insert B.1 Q.parts).erase B.1 = Q.parts
+    apply Finset.erase_insert
+    exact fun hB => (Finset.mem_sdiff.mp (Q.le hB haB)).2 haB
 
 /-- Partitions of `s` with `k + 1` blocks are equivalent to a choice of the block containing
 `a` together with a `k`-block partition of its complement. -/
