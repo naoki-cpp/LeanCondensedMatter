@@ -126,11 +126,15 @@ theorem conductivityYX_eq_finiteLehmannTable :
     conductivityYX = -finiteLehmannTableResponse 1 (7 / 10) (1 / 5)
       (finiteLehmannTableOfEigenbasis system data (F spinDisplacementY) (F chargeSourceX)) / 6 := by
   intro F data
-  simpa only [F, finiteSecondQuantization_ofAlgebraic] using
-    displacementConductivity_oneParticleFock_eq_finiteLehmannTable
-      ⟨6, by norm_num⟩ system many (finiteSecondQuantization_ofAlgebraic hopping).symm rfl data occupied
-      (by simp [data, EnergyEigenbasisLehmannData.ofSingleOccupied])
-      (F spinDisplacementY) (F chargeSourceX) (7 / 10) (1 / 5) (by norm_num)
+  have h := displacementConductivity_oneParticleFock_eq_finiteLehmannTable
+    ⟨6, by norm_num⟩ system many (finiteSecondQuantization_ofAlgebraic hopping).symm rfl data occupied
+    (by simp [data, EnergyEigenbasisLehmannData.ofSingleOccupied])
+    (F spinDisplacementY) (F chargeSourceX) (7 / 10) (1 / 5) (by norm_num)
+  have lift (A : Module.End ℂ (SpinfulMode Site →₀ ℂ)) :
+      finiteSecondQuantization (F A) = boundedOneBodyOperator A := finiteSecondQuantization_ofAlgebraic A
+  dsimp only at h
+  rw [lift spinDisplacementY, lift chargeSourceX] at h
+  exact h
 
 end RectangleBenchmark
 end
