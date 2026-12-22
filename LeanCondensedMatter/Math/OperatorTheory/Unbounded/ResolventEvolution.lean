@@ -274,18 +274,12 @@ theorem stoneEvolution_star
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) :
     star (stoneEvolution A hA t) =
       stoneEvolution A hA (-t) := by
-  have hleft : star (stoneEvolution A hA t) * stoneEvolution A hA t = 1 := by
-    rw [ContinuousLinearMap.star_eq_adjoint]
+  apply left_inv_eq_right_inv (a := stoneEvolution A hA t)
+  · rw [ContinuousLinearMap.star_eq_adjoint]
     exact (ContinuousLinearMap.norm_map_iff_adjoint_comp_self (stoneEvolution A hA t)).mp
       (fun x => resolventEvolutionStrongLimit_apply_norm A hA t x)
-  have hright : stoneEvolution A hA t * stoneEvolution A hA (-t) = 1 := by
-    rw [← stoneEvolution_add]
+  · rw [← stoneEvolution_add]
     simp
-  calc
-    star (stoneEvolution A hA t) =
-        star (stoneEvolution A hA t) * (stoneEvolution A hA t * stoneEvolution A hA (-t)) := by
-      rw [hright, mul_one]
-    _ = stoneEvolution A hA (-t) := by rw [← mul_assoc, hleft, one_mul]
 
 /-- The Stone propagators as a one-parameter group of unitary bounded operators.
 The generator is allowed to be unbounded; no operator-norm continuity is asserted. -/
@@ -566,18 +560,11 @@ theorem stoneEvolution_apply_hasDerivAt_div
       ((-(Complex.I / (hbar : ℂ))) •
         A ⟨stoneEvolution A hA (t / hbar) (x : H),
           stoneEvolution_mem_domain A hA (t / hbar) x⟩) t := by
-  have hU := stoneEvolution_apply_hasDerivAt A hA x (t / hbar)
-  have hscale : HasDerivAt (fun s : ℝ => s / hbar) (1 / hbar) t := by
-    simpa [div_eq_mul_inv] using (hasDerivAt_id t).mul_const hbar⁻¹
-  have hcoeff : (hbar⁻¹ : ℝ) • (-Complex.I : ℂ) =
-      -(Complex.I / (hbar : ℂ)) := by
+  have hcoeff : (hbar⁻¹ : ℝ) • (-Complex.I : ℂ) = -(Complex.I / (hbar : ℂ)) := by
     change ((hbar⁻¹ : ℝ) : ℂ) * (-Complex.I) = _
-    rw [show ((hbar⁻¹ : ℝ) : ℂ) = (hbar : ℂ)⁻¹ from RCLike.ofReal_inv hbar]
-    ring
-  have hcomp := HasDerivAt.scomp (𝕜 := ℝ) (𝕜' := ℝ) (F := H)
-    (g₁ := fun s : ℝ => stoneEvolution A hA s (x : H))
-    (h := fun s : ℝ => s / hbar) t hU hscale
-  simpa only [one_div, ← smul_assoc, hcoeff, Function.comp_def] using hcomp
+    simp [div_eq_mul_inv, mul_comm]
+  simpa only [id_eq, one_div, ← smul_assoc, hcoeff, Function.comp_def] using
+    (stoneEvolution_apply_hasDerivAt A hA x (t / hbar)).scomp t ((hasDerivAt_id t).div_const hbar)
 
 /-- A Stone orbit preserves vector norms under either direction of time. -/
 private theorem norm_stoneEvolution_orbit
