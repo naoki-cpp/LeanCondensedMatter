@@ -93,28 +93,16 @@ theorem sum_mul_norm_sub_finiteWeightedAverage_sq_add {E : Type*}
     (∑ ω, w ω * ‖response ω - finiteWeightedAverage w response‖ ^ 2) +
       ‖finiteWeightedAverage w response - center‖ ^ 2 =
       ∑ ω, w ω * ‖response ω - center‖ ^ 2 := by
-  let μ := finiteWeightedAverage w response
-  let d := fun ω => response ω - μ
-  have hzero : ∑ ω, (w ω : ℂ) • d ω = 0 := by
-    change finiteWeightedAverage w (response - fun _ => μ) = 0
-    rw [map_sub, finiteWeightedAverage_const w hsum, sub_self]
-  have hcross : ∑ ω, w ω * (inner ℂ (μ - center) (d ω)).re = 0 := by
-    simpa only [inner_sum, inner_smul_right, Complex.re_sum, Complex.mul_re, Complex.ofReal_re,
-      Complex.ofReal_im, zero_mul, sub_zero, inner_zero_right, Complex.zero_re] using
-      congrArg (fun x => (inner ℂ (μ - center) x).re) hzero
-  have hmean : ∑ ω, w ω * ‖μ - center‖ ^ 2 = ‖μ - center‖ ^ 2 := by
-    rw [← Finset.sum_mul, hsum, one_mul]
-  calc
-    _ = ∑ ω, w ω * (‖μ - center‖ ^ 2 + 2 * (inner ℂ (μ - center) (d ω)).re +
-        ‖d ω‖ ^ 2) := by
-      change (∑ ω, w ω * ‖d ω‖ ^ 2) + ‖μ - center‖ ^ 2 = _
-      simp only [mul_add, Finset.sum_add_distrib, mul_left_comm _ (2 : ℝ),
-        ← Finset.mul_sum, hcross, hmean, mul_zero, add_zero]
-      exact add_comm _ _
-    _ = _ := by
-      refine Finset.sum_congr rfl fun ω _ => ?_
-      rw [show response ω - center = μ - center + d ω by unfold d; abel,
-        norm_add_sq (𝕜 := ℂ), RCLike.re_eq_complex_re]
+  letI : InnerProductSpace ℝ E := InnerProductSpace.complexToReal
+  let d : Ω → E := response - fun _ => center
+  have hmean : finiteWeightedSum w d = finiteWeightedAverage w response - center := by
+    rw [show d = response - fun _ => center from rfl, map_sub, finiteWeightedSum_const w hsum]
+    rfl
+  let B : E →ₗ[ℝ] E →ₗ[ℝ] ℝ := innerₛₗ ℝ
+  have hsq (x : E) : B x x = ‖x‖ ^ 2 := real_inner_self_eq_norm_sq x
+  simpa only [hsq, hmean, d, Pi.sub_apply, sub_sub_sub_cancel_right,
+    finiteWeightedSum_apply, smul_eq_mul, add_comm] using
+    (finiteWeightedSum_bilinear_eq_mean_add_centered w hsum B d d).symm
 
 /-- In a complex inner product space the mean distance from the mean is at most
 the radius of any enclosing ball. Individual centered distances can be larger. -/
