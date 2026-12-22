@@ -69,12 +69,8 @@ theorem energy_eq_zero_iff (k : PauliAxis → ℝ) : n.energy k = 0 ↔ k = n.po
     add_eq_zero_iff_of_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) (sq_nonneg _),
     sq_add_sq_eq_zero, sq_eq_zero_iff]
   simp only [coefficients, mul_eq_zero, n.slope_ne_zero, false_or, sub_eq_zero]
-  constructor
-  · rintro ⟨⟨hx, hy⟩, hz⟩
-    funext i
-    cases i <;> assumption
-  · rintro rfl
-    exact ⟨⟨rfl, rfl⟩, rfl⟩
+  refine ⟨fun ⟨⟨hx, hy⟩, hz⟩ => funext fun i => ?_, fun h => h ▸ ⟨⟨rfl, rfl⟩, rfl⟩⟩
+  cases i <;> assumption
 
 /-- Quadratic dispersion identity, also valid at the node. -/
 theorem hamiltonian_mul_self (k : PauliAxis → ℝ) :
@@ -104,10 +100,9 @@ def hamiltonianDerivative (i : PauliAxis) : PauliMatrix :=
 
 private theorem pauliCombination_realSingle (i : PauliAxis) (a : ℝ) :
     pauliCombination (fun j => ((Pi.single (M := fun _ => ℝ) i a j) : ℂ)) = (a : ℂ) • pauliBasis i := by
-  have h : (fun j => ((Pi.single (M := fun _ => ℝ) i a j) : ℂ)) = Pi.single i (a : ℂ) := by
-    funext j
-    by_cases hji : j = i <;> simp [hji]
-  rw [h, pauliCombination, Fintype.linearCombination_apply_single]
+  rw [show (fun j => ((Pi.single (M := fun _ => ℝ) i a j) : ℂ)) = Pi.single i (a : ℂ) from
+    funext (Pi.apply_single (fun _ => Complex.ofReal) (fun _ => Complex.ofReal_zero) i a),
+    pauliCombination, Fintype.linearCombination_apply_single]
 
 open scoped Matrix.Norms.L2Operator in
 theorem hasDerivAt_hamiltonian (k : PauliAxis → ℝ) (i : PauliAxis) :
@@ -115,13 +110,11 @@ theorem hasDerivAt_hamiltonian (k : PauliAxis → ℝ) (i : PauliAxis) :
       (n.hamiltonianDerivative i) 0 := by
   have h (t : ℝ) : n.hamiltonian (k + Pi.single i t) =
       n.hamiltonian k + t • n.hamiltonianDerivative i := by
-    have hc : (fun a => (n.coefficients (k + Pi.single i t) a : ℂ)) =
-        (fun a => (n.coefficients k a : ℂ)) + (t : ℂ) • (fun a => ((Pi.single (M := fun _ => ℝ) i (n.slope i) a) : ℂ)) := by
-      funext a
-      by_cases ha : a = i <;> simp [coefficients, Pi.single_apply, ha]
-      ring
-    rw [hamiltonian, hc, map_add, map_smul, pauliCombination_realSingle, Complex.coe_smul]
-    rfl
+    simp only [hamiltonian, hamiltonianDerivative, ← pauliCombination_realSingle,
+      ← Complex.coe_smul, ← map_smul, ← map_add]
+    congr 1
+    funext a
+    by_cases ha : a = i <;> simp [coefficients, Pi.single_apply, ha]; ring
   simp_rw [h]
   simpa only [one_smul] using HasDerivAt.const_add (n.hamiltonian k)
     ((hasDerivAt_id' (0 : ℝ)).smul_const (n.hamiltonianDerivative i))
