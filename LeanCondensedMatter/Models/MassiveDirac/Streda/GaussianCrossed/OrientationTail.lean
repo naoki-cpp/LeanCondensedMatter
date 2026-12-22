@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid
+import LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail
 import Mathlib.MeasureTheory.Function.L2Space
 import LeanCondensedMatter.Math.Analysis.Calculus.CurriedDominatedConvergence
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary
@@ -356,7 +357,7 @@ theorem tendsto_integral_univ_weightedCrossedDressingError
   have hΔ : ∀ᶠ q in l.curry l, ∀ i x, ‖Δ q i x‖ ≤ M := by
     filter_upwards [hb] with q h i x
     exact crossed_rowNorm_le (le_max_left _ _) (fun j k' => (h i x j k').trans (le_max_right _ _))
-  apply tendsto_integral_of_window_tail_le_mul_norm volume (l.curry l) K R S
+  apply MeasureTheory.tendsto_integral_of_window_tail_le_mul_norm volume (l.curry l) K R S
     window (fun n => (hD n).measurableSet) B hB
   · filter_upwards [crossed_eventually_pos, hMass] with q hq hm
     exact ⟨(hK q hq.2 hq.1.le).aestronglyMeasurable, hm⟩

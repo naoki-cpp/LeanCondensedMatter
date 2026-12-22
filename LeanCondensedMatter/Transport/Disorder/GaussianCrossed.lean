@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -258,76 +259,7 @@ theorem integral_norm_gaussianCrossedTraceKernel_le
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
           (mul_le_mul hr.1 hr.2 (norm_nonneg _) hδ) (by positivity)) (by positivity)
       _ = _ := by dsimp [C]; ring
-  have hi : Integrable (fun r => ‖G (-r)‖ * ‖S r‖) μ := hG.norm.integrable_mul hS.norm
-  have hiC := hi.const_mul C
-  have hI := hiC.mono' hm hb
-  refine ⟨hI, (integral_mono_ae hI.norm hiC hb).trans ?_⟩
-  rw [integral_const_mul]
-  apply mul_le_mul_of_nonneg_left _ hC
-  have hG' : MemLp (fun r => G (-r)) (ENNReal.ofReal 2) μ := by simpa using hG
-  have hS' : MemLp S (ENNReal.ofReal 2) μ := by simpa using hS
-  simpa [Real.sqrt_eq_rpow] using integral_mul_norm_le_Lp_mul_Lq Real.HolderConjugate.two_two hG' hS'
-
-private theorem sqrt_mass_restrict_le {R : Type*} [MeasurableSpace R] {μ : Measure R}
-    {F : R → Matrix ι ι ℂ} (hF : MemLp F 2 μ) (s : Set R) :
-    Real.sqrt (∫ r in s, ‖F r‖ ^ 2 ∂μ) ≤ Real.sqrt (∫ r, ‖F r‖ ^ 2 ∂μ) := by
-  apply Real.sqrt_le_sqrt
-  exact integral_mono_measure Measure.restrict_le_self (.of_forall fun _ => sq_nonneg _)
-    (hF.integrable_norm_pow (p := 2) (by decide))
-
-/-- Vanishing compact-window integrals extend to the whole displacement domain
-when the tail is bounded by an arbitrarily small multiple of the product of
-two functions with bounded product of L² norms. This form also applies to sums
-of crossed words whose small currents occur in different positions. -/
-theorem tendsto_integral_of_window_tail_le_mul_norm
-    {R T : Type*} [MeasurableSpace R] (μ : Measure R) (L : Filter T)
-    (K : T → R → ℂ) (G A : T → R → Matrix ι ι ℂ)
-    (D : ℕ → Set R) (hD : ∀ n, MeasurableSet (D n))
-    (B : ℝ) (hB : 0 ≤ B)
-    (hG : ∀ᶠ u in L, AEStronglyMeasurable (K u) μ ∧ MemLp (G u) 2 μ ∧
-      MemLp (A u) 2 μ ∧
-      Real.sqrt (∫ r, ‖G u r‖ ^ 2 ∂μ) * Real.sqrt (∫ r, ‖A u r‖ ^ 2 ∂μ) ≤ B)
-    (hlocal : ∀ n, (∀ᶠ u in L, IntegrableOn (K u) (D n) μ) ∧
-      Filter.Tendsto (fun u => ∫ r in D n, K u r ∂μ) L (𝓝 0))
-    (htail : ∀ δ > 0, ∃ n, ∀ᶠ u in L, ∀ᵐ r ∂(μ.restrict (D n)ᶜ),
-      ‖K u r‖ ≤ δ * (‖G u r‖ * ‖A u r‖)) :
-    Filter.Tendsto (fun u => ∫ r, K u r ∂μ) L (𝓝 0) := by
-  apply Metric.tendsto_nhds.mpr
-  intro ε hε
-  let δ := (ε / 2) / (B + 1)
-  have hδ : 0 < δ := by dsimp [δ]; positivity
-  obtain ⟨n, hn⟩ := htail δ hδ
-  obtain ⟨hI, hlim⟩ := hlocal n
-  filter_upwards [hG, hI, Metric.tendsto_nhds.mp hlim (ε / 2) (half_pos hε), hn]
-    with u hu hi hsmall hj
-  obtain ⟨hm, hR, hS, hmass⟩ := hu
-  let μ' := μ.restrict (D n)ᶜ
-  have hR' : MemLp (G u) 2 μ' := hR.restrict _
-  have hS' : MemLp (A u) 2 μ' := hS.restrict _
-  have hI' : Integrable (fun r => ‖G u r‖ * ‖A u r‖) μ' :=
-    hR'.norm.integrable_mul hS'.norm
-  have hc : Integrable (K u) μ' := (hI'.const_mul δ).mono' hm.restrict hj
-  have hbound : ‖∫ r in (D n)ᶜ, K u r ∂μ‖ ≤ δ * B := by
-    refine (norm_integral_le_integral_norm _).trans
-      ((integral_mono_ae hc.norm (hI'.const_mul δ) hj).trans ?_)
-    rw [integral_const_mul]
-    apply mul_le_mul_of_nonneg_left _ hδ.le
-    have hR'' : MemLp (G u) (ENNReal.ofReal 2) μ' := by simpa using hR'
-    have hS'' : MemLp (A u) (ENNReal.ofReal 2) μ' := by simpa using hS'
-    calc
-      _ ≤ Real.sqrt (∫ r in (D n)ᶜ, ‖G u r‖ ^ 2 ∂μ) *
-          Real.sqrt (∫ r in (D n)ᶜ, ‖A u r‖ ^ 2 ∂μ) := by
-        simpa [μ', Real.sqrt_eq_rpow] using integral_mul_norm_le_Lp_mul_Lq
-          Real.HolderConjugate.two_two hR'' hS''
-      _ ≤ _ := (mul_le_mul (sqrt_mass_restrict_le hR _) (sqrt_mass_restrict_le hS _)
-        (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)).trans hmass
-  have hi' : Integrable (K u) μ := by
-    simpa only [Set.union_compl_self, integrableOn_univ] using hi.union hc
-  rw [dist_zero_right, ← integral_add_compl (hD n) hi']
-  apply (norm_add_le _ _).trans_lt
-  rw [dist_zero_right] at hsmall
-  have heq : δ * (B + 1) = ε / 2 := div_mul_cancel₀ _ (by linarith : B + 1 ≠ 0)
-  linarith only [hsmall, hbound, heq, hδ]
+  exact integrable_and_integral_norm_le_mul_sqrt_mass hC hm hG hS hb
 
 /-- A finite-window limit extends to the full displacement integral if the first current
 becomes uniformly small outside suitably large windows, the defect current stays bounded
@@ -352,7 +284,7 @@ theorem tendsto_integral_gaussianCrossedTraceKernel_of_window_tail
   intro K S t hG hlocal htail
   let k : ℝ := match d with | .x => 1 | .psi => 2
   have hk : 0 ≤ k := by cases d <;> norm_num [k]
-  apply tendsto_integral_of_window_tail_le_mul_norm μ L K (fun u r => G u (-r)) S D hD B hB hG hlocal
+  apply MeasureTheory.tendsto_integral_of_window_tail_le_mul_norm μ L K (fun u r => G u (-r)) S D hD B hB hG hlocal
   intro ε hε
   let C := k * (Fintype.card ι : ℝ) * M
   let δ := ε / (C + 1)

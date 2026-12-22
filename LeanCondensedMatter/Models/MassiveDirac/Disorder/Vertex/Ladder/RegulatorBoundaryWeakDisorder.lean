@@ -64,7 +64,7 @@ theorem eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadening
   have hrung :=
     tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
-  have hdet := tendsto_inPlaneLadderDeterminant hrung
+  have hdet := Matrix.tendsto_det_one_sub_planarRotationBlock hrung
   simpa [finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary] using
     hdet.eventually_ne (weakDisorderTargetLadderDeterminant_ne_zero m probeEnergy hmetal)
 
@@ -208,7 +208,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
   have hdet0 : (1 - Matrix.planarRotationBlock targetRung).det ≠ 0 := by
     simpa only [targetRung, κ] using
       weakDisorderTargetLadderDeterminant_ne_zero m probeEnergy hmetal
-  have hdet := tendsto_inPlaneLadderDeterminant hrung
+  have hdet := Matrix.tendsto_det_one_sub_planarRotationBlock hrung
   have hslope :=
     tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff

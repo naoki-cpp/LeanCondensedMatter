@@ -7,6 +7,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.Basic.Real.Basic
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Topology.Instances.Matrix
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
@@ -134,5 +135,39 @@ theorem sq_eq_one_of_mul_transpose_eq_one_det_neg_one
     (horth : M * Mᵀ = 1) (hdet : M.det = -1) : M ^ 2 = 1 :=
   M.sq_eq_one_of_trace_zero_det_neg_one
     (M.trace_eq_zero_of_mul_transpose_eq_one_det_neg_one horth hdet) hdet
+
+open Filter
+
+/-- A planar block depends continuously on both coefficients. -/
+theorem continuous_planarRotationBlock {S : Type*} [TopologicalSpace S] [Neg S]
+    [ContinuousNeg S] : Continuous (Matrix.planarRotationBlock : (Fin 2 → S) → _) := by
+  apply continuous_matrix
+  simp only [Fin.forall_fin_two]
+  exact ⟨⟨continuous_apply 0, (continuous_apply 1).neg⟩, ⟨continuous_apply 1, continuous_apply 0⟩⟩
+
+/-- Joint convergence of a planar block and its input vector. -/
+theorem tendsto_planarRotationBlock_mulVec
+    {S : Type*} [Ring S] [TopologicalSpace S] [IsTopologicalRing S]
+    {ι : Type*} {l : Filter ι} {rung coefficients : ι → (Fin 2 → S)}
+    {rung₀ coefficients₀ : Fin 2 → S} (hrung : Tendsto rung l (nhds rung₀))
+    (hcoefficients : Tendsto coefficients l (nhds coefficients₀)) :
+    Tendsto (fun a => (planarRotationBlock (rung a)).mulVec (coefficients a)) l
+      (nhds ((planarRotationBlock rung₀).mulVec coefficients₀)) := by
+  have h : Continuous (fun x : (Fin 2 → S) × (Fin 2 → S) =>
+      ((Matrix.planarRotationBlock x.1).mulVec x.2)) :=
+    (continuous_planarRotationBlock.comp continuous_fst).matrix_mulVec continuous_snd
+  exact (h.tendsto (rung₀, coefficients₀)).comp (hrung.prodMk_nhds hcoefficients)
+
+/-- Convergence of planar coefficients propagates to the shifted determinant. -/
+theorem tendsto_det_one_sub_planarRotationBlock
+    {S : Type*} [CommRing S] [TopologicalSpace S] [IsTopologicalRing S]
+    {ι : Type*} {l : Filter ι}
+    {rung : ι → (Fin 2 → S)} {rung₀ : (Fin 2 → S)}
+    (hrung : Tendsto rung l (nhds rung₀)) :
+    Tendsto (fun a => (1 - Matrix.planarRotationBlock (rung a)).det) l
+      (nhds ((1 - Matrix.planarRotationBlock rung₀).det)) := by
+  have h : Continuous (fun c : Fin 2 → S => (1 - planarRotationBlock c).det) :=
+    (continuous_const.sub continuous_planarRotationBlock).matrix_det
+  exact (h.tendsto rung₀).comp hrung
 
 end Matrix

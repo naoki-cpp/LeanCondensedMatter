@@ -13,3 +13,4 @@ set_option linter.style.header false
 
 Absolute continuity of Bochner primitives, algebraic derivatives, compact-support interval identities, positive-kernel concentration, midpoint quadrature, exponential conjugation, and coordinatewise finite-dimensional and finite-support integration.
 -/
+import LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail
