@@ -120,7 +120,7 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
       rw [rightSubtypeSector_eq_filter C.1 (fun v => (σ.slotEquiv.symm v).1 = B)
         (fun v => mem_component_iff_externalBlockOwner π _ d.vertexGraph hfull C B hB (.inr v))]
       ext v
-      simp only [Finset.mem_filter, Finset.mem_inter, σ.mem_blockSlotSet]
+      simp only [S, Finset.mem_filter, Finset.mem_inter, σ.mem_blockSlotSet]
     have hcount : d.externalPairCount C = B.1.card / 2 :=
       congrArg (fun t : Finset (Fin (2 * E)) => t.card / 2) hB
     refine sum_orderedDysonAmplitude_slotCongr_eq
