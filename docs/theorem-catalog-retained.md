@@ -1013,9 +1013,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.OrbitalRelaxation.mul_advanced_sub_retarded_mul_t2gHamiltonian` — Exact finite-width source separates the longitudinal spectral term from two transverse projector corrections before shell or frequency limits.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian_isHermitian` — Certifies Hermiticity of the two-site Hamiltonian for arbitrary real crystal-field splitting and hopping.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation_generator` — Derives the local angular momentum from the active full-angle spatial rotation while leaving the inactive block fixed.
-- `QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque_zero_eq` — Evaluates the site-zero crystal-field torque with the explicit factor of twice the splitting.
+- `QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque_zero_eq` — For onsite energies +Δ and −Δ, the two off-diagonal entries of the site-zero torque operator are 2Δ. Their magnitude equals the level spacing 2|Δ|, but their sign follows Δ.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque_zero_ne_zero` — Nonzero orbital splitting produces a nonzero local torque even without spin–orbit coupling.
-- `QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_zero_eq_conventionalCurrent` — Identifies the outgoing orbital flux with the conventional charge-current product, not the torque-corrected dipole derivative.
+- `QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_zero_eq_conventionalCurrent` — At site zero the outgoing orbital flux equals the symmetrized product of the unit-charge bond flux and the total internal orbital moment. For this orbital-preserving hopping and site-zero position convention, the orbital dipole derivative is the onsite torque minus this outgoing flux.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.totalOrbitalEvolution` — The two bond fluxes cancel in total orbital evolution, leaving the sum of onsite torques.
 - `QuantumTheory.Models.Parabolic2DEG.UsesCanonicalMomentumMeasure.mul_two_pi_eq_fullAngleMomentumMeasurePrefactor` — Under the explicit canonical measure hypothesis, full angular integration converts the stored normalization into the radial measure prefactor.
 - `QuantumTheory.Models.Parabolic2DEG.angularIntegratedCurrentProduct_eq` — The angular contraction fixes the unnormalized factor π and diagonal selection rule for the two physical current vertices.
@@ -1043,7 +1043,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.exactSelfEnergyOfRegulator_isSelfEnergy` — Supplies the two-sided Dyson witness for the exact ensemble average without assuming a Born or self-consistent approximation.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_self_averagedGreenOfRegulator_apply` — Relates the averaged Green quadratic form to configuration norm squares, with the half-plane sign fixed by the signed regulator.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.isSelfEnergy_iff_eq_exactSelfEnergyOfRegulator` — Characterizes the unique exact self-energy by the two-sided Dyson relation in arbitrary Hilbert-space dimension.
-- `QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator` — Identifies the dimensionful Cartesian generator with the entrywise derivative of the finite rotation at zero.
+- `QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator` — The physical Cartesian angular momentum equals iℏ times the entrywise rotation derivative at angle zero. The bare derivative is the skew generator, not the Hermitian observable.
 - `QuantumTheory.cartesianOrbitalFunction_pullback` — Transports a linear orbital coefficient by the transpose of an arbitrary finite-dimensional matrix under radial invariance.
 - `Matrix.cartesianRotationGenerator_commutator` — Fixes the cyclic Cartesian bracket orientation over arbitrary commutative rings.
 - `Matrix.cartesianRotation_transpose` — Relates the transpose of the finite vector rotation to the opposite angle, independently of a wavefunction model.
