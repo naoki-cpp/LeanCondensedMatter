@@ -58,17 +58,9 @@ theorem Finset.orderEmbOfFin_comp_image
     (S.orderEmbOfFin hS) (B.orderEmbOfFin hB i) =
       ((B.map (S.orderEmbOfFin hS).toEmbedding).orderEmbOfFin
         (by simp [hB])) i := by
-  classical
-  let e := S.orderEmbOfFin hS
-  let T := B.map e.toEmbedding
-  have hcard : T.card = k := by simp [T, hB]
-  have hmem (j : Fin k) : e (B.orderEmbOfFin hB j) ∈ T := by
-    exact Finset.mem_map.mpr
-      ⟨B.orderEmbOfFin hB j, Finset.orderEmbOfFin_mem B hB j, rfl⟩
-  have hmono : StrictMono (fun j : Fin k => e (B.orderEmbOfFin hB j)) :=
-    e.strictMono.comp (B.orderEmbOfFin hB).strictMono
-  have hu := Finset.orderEmbOfFin_unique hcard hmem hmono
-  exact congrFun hu i
+  refine congrFun (Finset.orderEmbOfFin_unique _ (fun j => Finset.mem_map.mpr
+    ⟨B.orderEmbOfFin hB j, Finset.orderEmbOfFin_mem B hB j, rfl⟩)
+    ((S.orderEmbOfFin hS).strictMono.comp (B.orderEmbOfFin hB).strictMono)) i
 
 namespace Combinatorics
 
