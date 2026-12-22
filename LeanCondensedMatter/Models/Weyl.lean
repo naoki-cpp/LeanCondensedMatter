@@ -124,16 +124,13 @@ theorem stredaI_eq_iterated (i j : PauliAxis) :
         ∫ qx in p.window, ∫ qy in p.window, ∫ qz in p.window,
           regularizedStredaSurfacePrimitiveTrace (p.hamiltonianOperator (qx, qy, qz))
             (p.currentOperator i) (p.currentOperator j) p.chemicalPotential p.broadening := by
-  rw [stredaI, Measure.volume_eq_prod, setIntegral_prod _ (p.integrableOn_stredaIKernel i j)]
+  have h := p.integrableOn_stredaIKernel i j
+  rw [stredaI, Measure.volume_eq_prod, setIntegral_prod _ h]
   congr 1
   apply integral_congr_ae
-  filter_upwards with x
-  have h : IntegrableOn (fun yz : ℝ × ℝ => p.stredaIKernel i j (x, yz))
-      (p.window ×ˢ p.window) :=
-    ((p.continuous_stredaIKernel i j).comp
-      (continuous_const.prodMk continuous_id)).continuousOn.integrableOn_compact
-        (isCompact_Icc.prod isCompact_Icc)
-  rw [Measure.volume_eq_prod, setIntegral_prod _ h]
+  rw [IntegrableOn, Measure.volume_eq_prod, ← Measure.prod_restrict] at h
+  filter_upwards [h.prod_right_ae] with x hx
+  rw [Measure.volume_eq_prod, setIntegral_prod _ hx]
   simp only [regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen, stredaIKernel, green,
     retardedResolvent, advancedResolvent]
 
