@@ -63,11 +63,7 @@ def occupied : Fin (Module.finrank ℂ OneParticleSpace) :=
 theorem occupied_energy_min (i : Fin (Module.finrank ℂ OneParticleSpace)) :
     (EnergyEigenbasisLehmannData.ofSingleOccupied system occupied).energy occupied ≤
       (EnergyEigenbasisLehmannData.ofSingleOccupied system occupied).energy i := by
-  have hi : i ≤ occupied := by
-    change i.val ≤ Module.finrank ℂ OneParticleSpace - 1
-    have h := i.isLt
-    omega
-  exact system.hamiltonian.2.isSymmetric.eigenvalues_antitone rfl hi
+  exact system.hamiltonian.2.isSymmetric.eigenvalues_antitone rfl (Nat.le_sub_one_of_lt i.isLt)
 
 local notation "Fock" => Common.FiniteHilbertFock (Occupation (SpinfulMode Site))
 local notation "Xy" => SiteGeometry.directionalPosition (spinfulGeometry geometry) (LinearMap.snd ℝ ℝ ℝ)
@@ -130,17 +126,11 @@ theorem conductivityYX_eq_finiteLehmannTable :
     conductivityYX = -finiteLehmannTableResponse 1 (7 / 10) (1 / 5)
       (finiteLehmannTableOfEigenbasis system data (F spinDisplacementY) (F chargeSourceX)) / 6 := by
   intro F data
-  have h := displacementConductivity_oneParticleFock_eq_finiteLehmannTable
-    ⟨6, by norm_num⟩ system many (finiteSecondQuantization_ofAlgebraic hopping).symm rfl data occupied
-    (by simp [data, EnergyEigenbasisLehmannData.ofSingleOccupied])
-    (F spinDisplacementY) (F chargeSourceX) (7 / 10) (1 / 5) (by norm_num)
-  have hD : finiteSecondQuantization (F spinDisplacementY) = boundedOneBodyOperator spinDisplacementY :=
-    finiteSecondQuantization_ofAlgebraic _
-  have hB : finiteSecondQuantization (F chargeSourceX) = boundedOneBodyOperator chargeSourceX :=
-    finiteSecondQuantization_ofAlgebraic _
-  dsimp only at h
-  rw [hD, hB] at h
-  exact h
+  simpa only [F, finiteSecondQuantization_ofAlgebraic] using
+    displacementConductivity_oneParticleFock_eq_finiteLehmannTable
+      ⟨6, by norm_num⟩ system many (finiteSecondQuantization_ofAlgebraic hopping).symm rfl data occupied
+      (by simp [data, EnergyEigenbasisLehmannData.ofSingleOccupied])
+      (F spinDisplacementY) (F chargeSourceX) (7 / 10) (1 / 5) (by norm_num)
 
 end RectangleBenchmark
 end
