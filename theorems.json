@@ -3604,9 +3604,7 @@
       "BerryGeometry.PointwiseEigenbasisData.hellmannFeynman",
       "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.hamiltonianDerivativeMatrixElement_eq_mul_gap"
     ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.inner_hamiltonian_right_of_eigenbasis"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -86656,7 +86654,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D.IsClosed",
     "standardAxioms": [
       "Classical.choice",
@@ -86665,12 +86663,17 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleConsumerChain": [
+      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_isClosed",
+      "QuantumMechanics.SingleParticle.Continuum.continuumSchrodingerHamiltonian1D_isClosed",
+      "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_isClosed"
+    ],
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -86683,14 +86686,18 @@
     "docString": "The distributional Laplacian on the full `H²` domain is closed.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.continuumSchrodingerHamiltonian1D_isClosed"
+    ],
     "dependencies": [
       "QuantumMechanics.SingleParticle.Continuum.mem_continuumH2LaplacianPMap1D_graph_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.continuumSchrodingerHamiltonian1D_isClosed"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -87159,19 +87166,10 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "QuantumMechanics.SingleParticle.Continuum.continuumSchrodingerHamiltonian1D_apply",
-      "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_continuumSchrodingerHamiltonian1D",
-      "QuantumMechanics.SingleParticle.Continuum.mem_continuumSchrodingerHamiltonian1D_graph_iff",
-      "QuantumMechanics.SingleParticle.Continuum.continuumSchrodingerHamiltonian1D_isClosed",
-      "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_isClosed"
-    ],
-    "singleCompiledConsumer": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": true,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -87184,15 +87182,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_continuumSchrodingerHamiltonian1D"
+      "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_continuumSchrodingerHamiltonian1D",
+      "QuantumMechanics.SingleParticle.Continuum.mem_continuumSchrodingerHamiltonian1D_graph_iff"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_continuumSchrodingerHamiltonian1D"
+      "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_continuumSchrodingerHamiltonian1D",
+      "QuantumMechanics.SingleParticle.Continuum.mem_continuumSchrodingerHamiltonian1D_graph_iff"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -87294,7 +87294,9 @@
       "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_isClosed"
     ],
     "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.mem_continuumSchrodingerHamiltonian1D_graph_iff"
+      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_isClosed",
+      "QuantumMechanics.SingleParticle.Continuum.mem_continuumSchrodingerHamiltonian1D_graph_iff",
+      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Closed1D.0.QuantumMechanics.SingleParticle.Continuum.mem_rescaled_laplacian_graph_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -90413,12 +90415,18 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_continuumSchrodingerHamiltonian1D",
+      "QuantumMechanics.SingleParticle.Continuum.mem_continuumSchrodingerHamiltonian1D_graph_iff",
+      "QuantumMechanics.SingleParticle.Continuum.continuumSchrodingerHamiltonian1D_isClosed",
+      "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_isClosed"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer"
+      "publicSingleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -90486,8 +90494,7 @@
       "QuantumMechanics.SingleParticle.Continuum.continuumH1Derivative1D_multiplication",
       "QuantumMechanics.SingleParticle.Continuum.continuumH2Laplacian1D_schwartz_toLp",
       "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_continuumH1Derivative1D",
-      "QuantumMechanics.SingleParticle.Continuum.mem_continuumH2LaplacianPMap1D_graph_iff",
-      "QuantumMechanics.SingleParticle.Continuum.mem_continuumSchrodingerHamiltonian1D_graph_iff"
+      "QuantumMechanics.SingleParticle.Continuum.mem_continuumH2LaplacianPMap1D_graph_iff"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -90497,10 +90504,9 @@
       "QuantumMechanics.SingleParticle.Continuum.continuumH2Laplacian1D_schwartz_toLp",
       "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_continuumH1Derivative1D",
       "QuantumMechanics.SingleParticle.Continuum.mem_continuumH2LaplacianPMap1D_graph_iff",
-      "QuantumMechanics.SingleParticle.Continuum.mem_continuumSchrodingerHamiltonian1D_graph_iff",
       "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D.0.QuantumMechanics.SingleParticle.Continuum.continuumH1DerivativeAction1D"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90841,8 +90847,7 @@
     "dependents": [
       "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_adjoint_domain_le",
       "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_eq_compOnNaturalDomain",
-      "QuantumMechanics.SingleParticle.Continuum.mem_continuumH2LaplacianPMap1D_graph_iff",
-      "QuantumMechanics.SingleParticle.Continuum.mem_continuumSchrodingerHamiltonian1D_graph_iff"
+      "QuantumMechanics.SingleParticle.Continuum.mem_continuumH2LaplacianPMap1D_graph_iff"
     ],
     "dependencies": [
       "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_continuumH2Laplacian1D",
@@ -90854,10 +90859,9 @@
     "compiledConsumers": [
       "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_adjoint_domain_le",
       "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_eq_compOnNaturalDomain",
-      "QuantumMechanics.SingleParticle.Continuum.mem_continuumH2LaplacianPMap1D_graph_iff",
-      "QuantumMechanics.SingleParticle.Continuum.mem_continuumSchrodingerHamiltonian1D_graph_iff"
+      "QuantumMechanics.SingleParticle.Continuum.mem_continuumH2LaplacianPMap1D_graph_iff"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90882,12 +90886,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -90900,7 +90901,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_isClosed"
+      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_isClosed",
+      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Closed1D.0.QuantumMechanics.SingleParticle.Continuum.mem_rescaled_laplacian_graph_iff"
     ],
     "dependencies": [
       "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_continuumH2Laplacian1D",
@@ -90910,9 +90912,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_isClosed"
+      "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_isClosed",
+      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Closed1D.0.QuantumMechanics.SingleParticle.Continuum.mem_rescaled_laplacian_graph_iff"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90967,9 +90970,9 @@
       "QuantumMechanics.SingleParticle.Continuum.continuumSchrodingerHamiltonian1D_isClosed"
     ],
     "dependencies": [
+      "QuantumMechanics.SingleParticle.Continuum.continuumSchrodingerHamiltonian1D_apply",
       "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_continuumSchrodingerHamiltonian1D",
-      "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_injective",
-      "QuantumMechanics.SingleParticle.Continuum.mem_continuumH2Domain1D_iff_exists_laplacian"
+      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Closed1D.0.QuantumMechanics.SingleParticle.Continuum.mem_rescaled_laplacian_graph_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -104336,7 +104339,7 @@
       "retainedReaudit",
       "consumerChain"
     ],
-    "retainedRationale": "corrected-current retarded-response decomposition on exact differentials for any linear observable realization.",
+    "retainedRationale": "For a flux represented by nested symmetrization on exact differentials, its retarded response splits into the symmetrized-flux response and a localization correction. This correction is not the torque dipole in the derivative of an orbital or spin displacement.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -104405,7 +104408,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "physical commuting-localizer limit of the corrected-current response.",
+    "retainedRationale": "If the transported observable commutes with every localizer of an exact differential, the localization correction drops out on those differentials. This is an exact identity, not a limit or a commutation requirement on all one-forms.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -199195,7 +199198,6 @@
     "dependents": [
       "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_dGamma",
       "SecondQuantization.Bosonic.annihilate_oneParticleEmbedding",
-      "SecondQuantization.Bosonic.dGamma_comp_oneParticleEmbedding",
       "SecondQuantization.Bosonic.dGamma_one_basisState"
     ],
     "dependencies": [],
@@ -199204,10 +199206,9 @@
     "compiledConsumers": [
       "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_dGamma",
       "SecondQuantization.Bosonic.annihilate_oneParticleEmbedding",
-      "SecondQuantization.Bosonic.dGamma_comp_oneParticleEmbedding",
       "SecondQuantization.Bosonic.dGamma_one_basisState"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -202241,53 +202242,6 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (v : EuclideanSpace ℂ Mode),\n  (SecondQuantization.Bosonic.createVector v) (SecondQuantization.Common.basisState SecondQuantization.Bosonic.vacuum) =\n    SecondQuantization.Bosonic.oneParticleEmbedding v",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Bosonic.createVector_fockVacuum",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.OneParticle",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The embedded vector is obtained by creating that one-particle amplitude from the vacuum.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] [inst_1 : DecidableEq Mode] (i : Mode),\n  SecondQuantization.Bosonic.createVector (EuclideanSpace.single i 1) = SecondQuantization.Bosonic.create i",
     "standardAxioms": [
@@ -202558,10 +202512,8 @@
     ],
     "dependencies": [
       "ScalarExchange.qCommutator_apply",
-      "SecondQuantization.Bosonic.annihilateVector_single",
       "SecondQuantization.Bosonic.annihilate_fockVacuum",
-      "SecondQuantization.Bosonic.comm_dGamma_createVector",
-      "SecondQuantization.Bosonic.dGamma_eq_sum_of_basis"
+      "SecondQuantization.Bosonic.comm_dGamma_createVector"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -202610,7 +202562,6 @@
     "dependents": [
       "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_dGamma",
       "SecondQuantization.Bosonic.comm_dGamma_createVector",
-      "SecondQuantization.Bosonic.dGamma_comp_oneParticleEmbedding",
       "SecondQuantization.Bosonic.dGamma_eq_sum_of_eigenbasis",
       "SecondQuantization.Bosonic.dGamma_one_basisState"
     ],
@@ -202622,11 +202573,10 @@
     "compiledConsumers": [
       "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_dGamma",
       "SecondQuantization.Bosonic.comm_dGamma_createVector",
-      "SecondQuantization.Bosonic.dGamma_comp_oneParticleEmbedding",
       "SecondQuantization.Bosonic.dGamma_eq_sum_of_eigenbasis",
       "SecondQuantization.Bosonic.dGamma_one_basisState"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -263168,126 +263118,6 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {s B : Finset α} {a : α} (hBsub : B ⊆ s) (haB : a ∈ B)\n  (Q : Finpartition (s \\ B)), (Q.extend ⋯ ⋯ ⋯).avoid B = Q",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.DistinguishedBlock.0.Finpartition.avoid_extend_eq",
-    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.DistinguishedBlock",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hBsub",
-        "index": 5,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "haB",
-        "index": 6,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {s : Finset α} (P : Finpartition s) {a : α},\n  a ∈ s → insert (P.part a) (P.avoid (P.part a)).parts = P.parts",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.DistinguishedBlock.0.Finpartition.insert_part_parts_avoid",
-    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.DistinguishedBlock",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "ha",
-        "index": 5,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": false,
     "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {R : Type u_2} [inst_1 : CommSemiring R] (m : Finset α → R) {s : Finset α}\n  {a : α} (ha : a ∈ s) (k : ℕ) (x : (B : ↑(Set.Icc {a} s)) × { Q // Q.parts.card = k }),\n  Finpartition.partitionProduct m ↑((Finpartition.partsCardSuccEquiv ha k).symm x) =\n    m ↑x.fst * Finpartition.partitionProduct m ↑x.snd",
     "standardAxioms": [
@@ -263335,6 +263165,62 @@
       "Finpartition.sum_partitionProduct_partsCard_eq_of_recurrence"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {s B : Finset α} (P : Finpartition s),\n  B ∈ P.parts → (P.avoid B).parts = P.parts.erase B",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.DistinguishedBlock.0.Finpartition.parts_avoid_block",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.DistinguishedBlock",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hB",
+        "index": 5,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -263956,81 +263842,6 @@
       "BerryGeometry.PointwiseEigenbasisData.star_hamiltonianDerivativeMatrixElement"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} [inst_3 : Fintype ι] (hamiltonian : H →L[ℂ] H),\n  IsSelfAdjoint hamiltonian →\n    ∀ (eigenbasis : OrthonormalBasis ι ℂ H) (energy : ι → ℝ),\n      (∀ (n : ι), hamiltonian (eigenbasis n) = ↑(energy n) • eigenbasis n) →\n        ∀ (n : ι) (x : H), inner ℂ (eigenbasis n) (hamiltonian x) = ↑(energy n) * inner ℂ (eigenbasis n) x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.inner_hamiltonian_right_of_eigenbasis",
-    "module": "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.2482135875._hygCtx._hyg.12",
-        "index": 3,
-        "implicit": true
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hamiltonian_selfAdjoint",
-        "index": 7,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hamiltonian_eigenvector",
-        "index": 10,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "BerryGeometry.PointwiseEigenbasisData.inner_hamiltonian_right"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "BerryGeometry.PointwiseEigenbasisData.inner_hamiltonian_right"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -285596,6 +285407,67 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (κ : ℝ) (potential : QuantumMechanics.SingleParticle.Continuum.ContinuumLInfMultiplier1D),\n  κ ≠ 0 →\n    ∀\n      (z :\n        QuantumMechanics.SingleParticle.Continuum.ContinuumL2Wavefunction1D ×\n          QuantumMechanics.SingleParticle.Continuum.ContinuumL2Wavefunction1D),\n      (z.1, (-↑κ)⁻¹ • (z.2 - (QuantumMechanics.SingleParticle.Continuum.l2MultiplicationOperator1D potential) z.1)) ∈\n          QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D.graph ↔\n        QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D\n            (z.2 - (QuantumMechanics.SingleParticle.Continuum.l2MultiplicationOperator1D potential) z.1) =\n          -↑κ • Laplacian.laplacian (QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D z.1)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Closed1D.0.QuantumMechanics.SingleParticle.Continuum.mem_rescaled_laplacian_graph_iff",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Closed1D",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hκ",
+        "index": 2,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.continuumSchrodingerHamiltonian1D_isClosed",
+      "QuantumMechanics.SingleParticle.Continuum.mem_continuumSchrodingerHamiltonian1D_graph_iff"
+    ],
+    "dependencies": [
+      "QuantumMechanics.SingleParticle.Continuum.mem_continuumH2LaplacianPMap1D_graph_iff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.continuumSchrodingerHamiltonian1D_isClosed",
+      "QuantumMechanics.SingleParticle.Continuum.mem_continuumSchrodingerHamiltonian1D_graph_iff"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
