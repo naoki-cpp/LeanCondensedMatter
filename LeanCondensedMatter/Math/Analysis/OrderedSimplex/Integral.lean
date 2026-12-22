@@ -57,11 +57,7 @@ theorem orderedSimplexIntegral_succ (n : ℕ) (β : ℝ) (f : (Fin (n + 1) → �
 
 theorem orderedSimplexIntegral_congr {n : ℕ} {β : ℝ} {f g : (Fin n → ℝ) → ℂ}
     (h : ∀ τ, f τ = g τ) : orderedSimplexIntegral n β f = orderedSimplexIntegral n β g := by
-  induction n generalizing β with
-  | zero => simp [h]
-  | succ n ih =>
-    rw [orderedSimplexIntegral_succ, orderedSimplexIntegral_succ]
-    exact intervalIntegral.integral_congr fun τ _ => ih fun rest => h (Fin.cons τ rest)
+  exact congrArg (orderedSimplexIntegral n β) (funext h)
 
 /-- Changing the presentation of the finite coordinate count only precomposes the integrand with the
 corresponding `Fin.cast`. -/

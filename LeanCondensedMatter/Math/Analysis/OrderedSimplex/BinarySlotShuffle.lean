@@ -162,31 +162,14 @@ private theorem orderedSimplexIntegral_consRight_boundary {m n : ℕ}
     funext j
     cases j using Fin.cases <;> simp
 
-/-- The outer left slot gives the ordinary ordered-simplex boundary integral. -/
-private theorem orderedSimplexIntegral_consLeft {m n : ℕ}
-    (σ : SlotShuffle m n) (β : ℝ)
-    (f : (Fin (m + 1) → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ) :
-    orderedSimplexIntegral (m + 1 + n) β ((consLeft σ).integrand f g) =
-      ∫ t in (0 : ℝ)..β,
-        orderedSimplexIntegral (m + n) t
-          (σ.integrand (fun rest => f (Fin.cons t rest)) g) := by
-  rw [intervalIntegral.orderedSimplexIntegral_cast
-    (show m + 1 + n = (m + n) + 1 by lia), orderedSimplexIntegral_succ]
-  exact intervalIntegral.integral_congr fun t _ =>
-    (orderedSimplexIntegral_consLeft_boundary σ t f g).symm
-
-/-- The outer right slot gives the ordinary ordered-simplex boundary integral. -/
-private theorem orderedSimplexIntegral_consRight {m n : ℕ}
-    (σ : SlotShuffle m n) (β : ℝ)
-    (f : (Fin m → ℝ) → ℂ) (g : (Fin (n + 1) → ℝ) → ℂ) :
-    orderedSimplexIntegral (m + (n + 1)) β ((consRight σ).integrand f g) =
-      ∫ t in (0 : ℝ)..β,
-        orderedSimplexIntegral (m + n) t
-          (σ.integrand f (fun rest => g (Fin.cons t rest))) := by
-  rw [intervalIntegral.orderedSimplexIntegral_cast
-    (show m + (n + 1) = (m + n) + 1 by lia), orderedSimplexIntegral_succ]
-  exact intervalIntegral.integral_congr fun t _ =>
-    (orderedSimplexIntegral_consRight_boundary σ t f g).symm
+/-- Use a boundary computed in any definitionally or propositionally equal successor arity. -/
+private theorem integral_of_boundary {N k : ℕ} (h : N = k + 1)
+    {F : (Fin N → ℝ) → ℂ} {v : ℝ → ℂ} (β : ℝ)
+    (hv : ∀ t, v t = orderedSimplexIntegral k t (fun rest =>
+      F (fun i => (Fin.cons t rest : Fin (k + 1) → ℝ) (Fin.cast h i)))) :
+    orderedSimplexIntegral N β F = ∫ t in (0 : ℝ)..β, v t := by
+  rw [orderedSimplexIntegral_cast h, orderedSimplexIntegral_succ]
+  exact intervalIntegral.integral_congr fun t _ => (hv t).symm
 
 private theorem orderedSimplexIntegral_zero_left {n : ℕ} (σ : SlotShuffle 0 n)
     (β : ℝ) (f : (Fin 0 → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ) :
@@ -250,7 +233,11 @@ theorem sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded 
       simp [orderedSimplexIntegral_zero_right, card_eq_choose]
   | m + 1, n + 1, β, f, g, hf, hg => by
       rw [sum_succ_succ]
-      simp_rw [orderedSimplexIntegral_consLeft, orderedSimplexIntegral_consRight]
+      have left (σ : SlotShuffle m (n + 1)) := integral_of_boundary (by lia) β
+        (fun t => orderedSimplexIntegral_consLeft_boundary σ t f g)
+      have right (σ : SlotShuffle (m + 1) n) := integral_of_boundary (by lia) β
+        (fun t => orderedSimplexIntegral_consRight_boundary σ t f g)
+      simp_rw [left, right]
       have hleft := fun t : ℝ =>
         sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded
           m (n + 1) t (fun rest => f (Fin.cons t rest)) g (hf.finCons t) hg
