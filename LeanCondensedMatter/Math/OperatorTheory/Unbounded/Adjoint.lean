@@ -59,24 +59,14 @@ variable (A : E →ₗ.[𝕜] F)
 theorem adjoint_denseDomain_of_isClosed
     (hDense : Dense (A.domain : Set E)) (hClosed : A.IsClosed) :
     Dense (A.adjoint.domain : Set F) := by
-  have hgraph : A.graph.adjoint.adjoint = A.graph :=
-    Submodule.adjoint_adjoint_eq_of_isClosed A.graph hClosed
-  have hbot : (A.adjoint.domain : Submodule 𝕜 F)ᗮ = ⊥ := by
-    rw [eq_bot_iff]
-    intro y hy
-    have hy0 : (0, y) ∈ A.graph.adjoint.adjoint := by
-      rw [Submodule.mem_adjoint_iff]
-      intro u v huv
-      have hmem : (u, v) ∈ A.adjoint.graph := by
-        simpa only [A.adjoint_graph_eq_graph_adjoint hDense] using huv
-      have horth : inner 𝕜 u y = 0 :=
-        (A.adjoint.domain.mem_orthogonal y).1 hy u (LinearPMap.mem_domain_of_mem_graph hmem)
-      simpa using horth
-    rw [hgraph] at hy0
-    exact A.graph_fst_eq_zero_snd hy0 rfl
-  rw [dense_iff_closure_eq, ← Submodule.topologicalClosure_coe]
-  rw [(Submodule.topologicalClosure_eq_top_iff).2 hbot]
-  rfl
+  rw [dense_iff_closure_eq, ← Submodule.topologicalClosure_coe, Submodule.coe_eq_univ,
+    Submodule.topologicalClosure_eq_top_iff, eq_bot_iff]
+  intro y hy
+  apply A.graph_fst_eq_zero_snd _ rfl
+  rw [← Submodule.adjoint_adjoint_eq_of_isClosed A.graph hClosed,
+    ← A.adjoint_graph_eq_graph_adjoint hDense, Submodule.mem_adjoint_iff]
+  intro u v huv
+  simp [(A.adjoint.domain.mem_orthogonal y).mp hy u (LinearPMap.mem_domain_of_mem_graph huv)]
 
 /-- A densely defined closed operator equals its double adjoint. -/
 theorem adjoint_adjoint_eq_of_isClosed
