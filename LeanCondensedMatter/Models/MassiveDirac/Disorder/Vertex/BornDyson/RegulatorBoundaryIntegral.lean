@@ -63,7 +63,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZero
 
 /-- Canonical zero-broadening boundary of the source-`σₓ` current rung. -/
 noncomputable def finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) : InPlaneCoefficientVector :=
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) : Fin 2 → ℂ :=
   fun output =>
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary
       output 0 v m probeEnergy disorderStrength hbar pMax

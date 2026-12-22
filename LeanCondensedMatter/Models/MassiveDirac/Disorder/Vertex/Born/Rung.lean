@@ -123,13 +123,13 @@ theorem continuumBornAngularRetardedAdvancedPauliXIntegral_eq
       inPlanePauliOperator
         (continuumBornRetardedAdvancedPauliXAngularCoefficient
           v m p probeEnergy disorderStrength hbar) := by
-  have hbare : (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX = inPlanePauliOperator inPlaneLadderBareXSource := by
-    simp [inPlaneLadderBareXSource, inPlaneCoefficientVector]
+  have hbare : (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX = inPlanePauliOperator (![1, 0] : Fin 2 → ℂ) := by
+    simp [Matrix.cons_val_zero, Matrix.cons_val_one]
   unfold continuumBornAngularRetardedAdvancedPauliXIntegral
   simp_rw [continuumBornPauliGreenOperator_polar_eq, hbare]
   rw [integral_inPlanePauliRung]
   simp [continuumBornRetardedAdvancedPauliXAngularCoefficient,
-    inPlanePauliOperator_apply, inPlaneLadderBareXSource, inPlaneCoefficientVector]
+    inPlanePauliOperator_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
 
 /-- Real numerator multiplying the common retarded-advanced denominator product in the selected
 output direction. -/

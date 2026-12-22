@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundary
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import LeanCondensedMatter.Models.MassiveDirac.Model.Operator
@@ -32,7 +33,7 @@ open QuantumTheory.Transport Filter
 /-- Source-indexed finite-cutoff finite-`η` Born-Dyson dressed in-plane coefficient vector. -/
 noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector
     (source : Fin 2)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : InPlaneCoefficientVector :=
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : Fin 2 → ℂ :=
   Matrix.transpose (Matrix.planarRotationBlock
     (finiteCutoffContinuumBornDysonLadderSolvedVector
       v m probeEnergy broadening disorderStrength hbar pMax)) source
@@ -65,7 +66,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperat
               (finiteCutoffContinuumBornDysonCurrentRungVector
                 v m probeEnergy broadening disorderStrength hbar pMax))
             hunit
-            inPlaneLadderBareXSource)) source) := by
+            (![1, 0] : Fin 2 → ℂ))) source) := by
   rw [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator,
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
     finiteCutoffContinuumBornDysonLadderSolvedVector,
@@ -80,7 +81,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperat
     simp [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator,
       finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
       inPlaneCurrentOperator, Matrix.transpose, Matrix.planarRotationBlock,
-      inPlaneLadderBareXSource, inPlaneCoefficientVector]
+      Matrix.cons_val_zero, Matrix.cons_val_one]
 
 /-! ## Fixed-disorder zero-broadening insertion -/
 
@@ -116,7 +117,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurre
   have hSolved :=
     tendsto_finiteCutoffContinuumBornDysonLadderSolvedVector_broadening_zero_of_boundary_realRenormalization_lt_one
       regime hrenorm hdet
-  have hInsertion : Continuous fun coefficients : InPlaneCoefficientVector =>
+  have hInsertion : Continuous fun coefficients : (Fin 2 → ℂ) =>
       inPlaneCurrentOperator e regime.v (Matrix.transpose (Matrix.planarRotationBlock coefficients) source) := by
     exact (continuous_inPlaneCurrentOperator e regime.v).comp
       ((continuous_apply source).comp continuous_planarRotationBlock.matrix_transpose)

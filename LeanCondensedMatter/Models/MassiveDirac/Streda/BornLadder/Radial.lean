@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialIntegrand
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
@@ -46,7 +47,7 @@ def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadi
   let dressed :=
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector
       source v m probeEnergy broadening disorderStrength hbar pMax
-  let bare := Matrix.transpose (Matrix.planarRotationBlock inPlaneLadderBareXSource) source
+  let bare := Matrix.transpose (Matrix.planarRotationBlock (![1, 0] : Fin 2 → ℂ)) source
   let aR := finiteCutoffContinuumBornDysonScalarCoefficient
     .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
   let dR := finiteCutoffContinuumBornDysonPauliCoefficient .z
@@ -59,10 +60,10 @@ def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadi
   let rrRung := pauliRungAngularCoefficient aR aR dR dR
   let aaRung := pauliRungAngularCoefficient aA aA dA dA
   2 * q ^ 2 *
-    (inPlaneLadderAction raRung dressed measured -
+    (((Matrix.planarRotationBlock raRung).mulVec dressed) measured -
       (1 / 2 : ℂ) *
-        (inPlaneLadderAction rrRung bare measured +
-          inPlaneLadderAction aaRung bare measured))
+        (((Matrix.planarRotationBlock rrRung).mulVec bare) measured +
+          ((Matrix.planarRotationBlock aaRung).mulVec bare) measured))
 
 /-- Every pair-indexed finite-`η` dressed Středa angular trace equals the same canonical radial
 coefficient as an unconditional algebraic identity. -/
@@ -77,7 +78,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
   let dressed :=
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector
       source v m probeEnergy broadening disorderStrength hbar pMax
-  let bare := Matrix.transpose (Matrix.planarRotationBlock inPlaneLadderBareXSource) source
+  let bare := Matrix.transpose (Matrix.planarRotationBlock (![1, 0] : Fin 2 → ℂ)) source
   let aR := finiteCutoffContinuumBornDysonScalarCoefficient
     .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
   let bR := finiteCutoffContinuumBornDysonPauliCoefficient .x
@@ -94,7 +95,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
       q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (inPlanePauli measured) := by
     simp only [currentOperator_eq_charge_smul_velocityOperator, velocityOperator,
       velocity, map_smul, smul_smul, q]
-  have hcurrent (coefficients : InPlaneCoefficientVector) :
+  have hcurrent (coefficients : Fin 2 → ℂ) :
       inPlaneCurrentOperator e v coefficients =
         inPlanePauliOperator (q • coefficients) := by
     rw [inPlaneCurrentOperator_eq_chargeVelocity_smul_inPlanePauliOperator]
@@ -102,17 +103,17 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
   have hbareInPlane :
       currentOperator source e v = inPlaneCurrentOperator e v bare := by
     fin_cases source <;>
-      simp [bare, inPlaneLadderBareXSource, Matrix.transpose, Matrix.planarRotationBlock,
-        inPlaneCoefficientVector, inPlaneCurrentOperator]
+      simp [bare, Matrix.transpose, Matrix.planarRotationBlock,
+        Matrix.cons_val_zero, Matrix.cons_val_one, inPlaneCurrentOperator]
   let angularTrace (aL aR bL bR dL dR : ℂ)
-      (coefficients : InPlaneCoefficientVector) : ℝ → ℂ :=
+      (coefficients : Fin 2 → ℂ) : ℝ → ℂ :=
     fun θ =>
       finiteDimensionalOperatorTrace
         ((q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (inPlanePauli measured)) *
           polarPauliOperator aL bL dL θ *
           inPlanePauliOperator coefficients *
           polarPauliOperator aR bR dR θ)
-  have hIntegrable (aL aR bL bR dL dR : ℂ) (c : InPlaneCoefficientVector) :
+  have hIntegrable (aL aR bL bR dL dR : ℂ) (c : Fin 2 → ℂ) :
       IntervalIntegrable (angularTrace aL aR bL bR dL dR c) volume 0 (2 * Real.pi) := by
     apply Continuous.intervalIntegrable
     exact (finiteDimensionalOperatorTrace (H := DiracHilbert)).continuous.comp
@@ -179,11 +180,10 @@ private theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngu
     unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient <;>
     dsimp only <;>
     simp only [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
-      Matrix.transpose_apply, inPlaneLadderAction_apply_x,
-      inPlaneLadderAction_apply_y, Matrix.planarRotationBlock_apply_zero_zero,
+      Matrix.transpose_apply, Matrix.planarRotationBlock_mulVec_zero,
+      Matrix.planarRotationBlock_mulVec_one, Matrix.planarRotationBlock_apply_zero_zero,
       Matrix.planarRotationBlock_apply_zero_one, Matrix.planarRotationBlock_apply_one_zero,
-      Matrix.planarRotationBlock_apply_one_one, inPlaneLadderBareXSource, inPlaneCoefficientVector,
-      Matrix.cons_val_zero, Matrix.cons_val_one] <;>
+      Matrix.planarRotationBlock_apply_one_one, Matrix.cons_val_zero, Matrix.cons_val_one] <;>
     ring
 
 /-- After radial integration, the finite-`η` ordered `yx` Středa response is the negative of `xy`. -/

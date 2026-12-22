@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide
@@ -66,7 +67,7 @@ theorem tendsto_disorder_mul_momentum_integral
   have hdisorderC : (disorderStrength : ℂ) ≠ 0 := by
     exact_mod_cast ne_of_gt hdisorder
   unfold finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary
-  simp only [inPlaneLadderAction_apply_x,
+  simp only [Matrix.planarRotationBlock_mulVec_zero,
     finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary,
     weightedMomentumMeasurePrefactor]
   push_cast

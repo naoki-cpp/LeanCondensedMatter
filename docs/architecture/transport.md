@@ -505,7 +505,7 @@ at the result boundaries that consume them; the regime package is not a replacem
 domain or for generic denominator APIs.
 
 The Hall and longitudinal Středa radial integrals use the shared integration law for
-`inPlaneLadderAction` from `Transport.Disorder.InPlaneLadder`. Their fixed-disorder zero-broadening proofs use
+the action of `Matrix.planarRotationBlock` via `Matrix.mulVec`. Their fixed-disorder zero-broadening proofs use
 the existing full-vector convergence law for the same action. The ordered Hall sign and the
 longitudinal bare RR/AA remainder remain with their respective response constructions.
 

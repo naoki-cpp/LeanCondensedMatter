@@ -31,7 +31,7 @@ noncomputable def finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningB
 
 /-- Canonical zero-broadening boundary of the solved in-plane ladder for a bare `σₓ` source. -/
 noncomputable def finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) : InPlaneCoefficientVector :=
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) : Fin 2 → ℂ :=
   inPlaneLadderSolvedVector
     (finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
       v m probeEnergy disorderStrength hbar pMax)

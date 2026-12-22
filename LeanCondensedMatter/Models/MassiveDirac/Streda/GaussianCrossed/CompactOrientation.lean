@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder
 
@@ -64,8 +65,11 @@ private theorem norm_weighted_crossed_sub_le {R : Type*} [Neg R] (d : GaussianCr
     (ha : ∀ r i j, ‖((√W : ℝ) : ℂ) * A r i j‖ ≤ t) :
     ‖(W : ℂ)^2 * (gaussianCrossedTraceKernel d G A ![X,Y] r -
       gaussianCrossedTraceKernel d G A ![X,Z] r)‖ ≤ 32 * a * b * t^2 := by
-  rw [gaussianCrossedTraceKernel_weighted_source_sub _ _ _ _ _ _ _ _ hW]
-  exact norm_crossed_le_of_entries d _ _ _ _ r a b t hx hy hg ha
+  rw [gaussianCrossedTraceKernel_weighted_sub d G A X Y X Z r W hW]
+  have h := norm_crossed_le_of_entries d
+    (fun x => ((√W : ℝ) : ℂ) • G x) (fun x => ((√W : ℝ) : ℂ) • A x)
+    (fun x => (W : ℂ) • X x) (fun x => Y x - Z x) r a b t hx hy hg ha
+  cases d <;> simpa [gaussianCrossedTraceKernel] using h
 
 /-- The impurity-weighted error from replacing the mixed source orientation by the
 same AR orientation in either diagonal-dressed crossed trace. -/
@@ -181,7 +185,7 @@ theorem tendsto_integral_weightedCrossedOrientationError (d : GaussianCrossedDia
   have hu := tendstoUniformly_weightedCrossedOrientationError d v m E ℏ P hv hh hP hmetal hcut
   exact tendsto_integral_polar_of_tendstoUniformly_zero hR hu
 
-private def inPlaneLadderPauliSource (S : InPlaneCoefficientVector) (i : Fin 2) : Matrix2 :=
+private def inPlaneLadderPauliSource (S : Fin 2 → ℂ) (i : Fin 2) : Matrix2 :=
   ((Matrix.planarRotationBlock S).transpose i 0) • InternalSpace.inPlanePauli 0 +
     ((Matrix.planarRotationBlock S).transpose i 1) • InternalSpace.inPlanePauli 1
 
@@ -213,9 +217,9 @@ def weightedCrossedDressingError (d : GaussianCrossedDiagram) (side : Fin 2 → 
       (fun i => bornDysonDiagonalDressedFourierCurrent (side i) i v m E η W ℏ P) r)
 
 private theorem pauliSource_sub_eq_weighted
-    (S : InPlaneCoefficientVector) (F w : ℂ) (hw : w ≠ 0) (i : Fin 2) :
+    (S : Fin 2 → ℂ) (F w : ℂ) (hw : w ≠ 0) (i : Fin 2) :
     inPlaneLadderPauliSource S i - F • InternalSpace.inPlanePauli i =
-      w • inPlaneLadderPauliSource (inPlaneCoefficientVector ((S 0 - F) / w) (S 1 / w)) i := by
+      w • inPlaneLadderPauliSource ((![((S 0 - F) / w), (S 1 / w)] : Fin 2 → ℂ)) i := by
   have hx : w * ((S 0 - F) / w) = S 0 - F := by field_simp
   have hy : w * (S 1 / w) = S 1 := by field_simp
   have hn : w * (-(S 1 / w)) = -(S 1) := by rw [mul_neg, hy]
@@ -230,7 +234,7 @@ private theorem pauliSource_sub_eq_weighted
     rw [add_sub_assoc, ← sub_smul, smul_add, smul_smul, smul_smul, hx, hn]
 
 private theorem norm_inPlaneLadderPauliSource_le (x y : ℂ) (i : Fin 2) :
-    ‖inPlaneLadderPauliSource (inPlaneCoefficientVector x y) i‖ ≤
+    ‖inPlaneLadderPauliSource ((![x, y] : Fin 2 → ℂ)) i‖ ≤
       (‖x‖ + ‖y‖) * (‖InternalSpace.inPlanePauli 0‖ + ‖InternalSpace.inPlanePauli 1‖) := by
   fin_cases i
   · change ‖x • InternalSpace.inPlanePauli 0 + y • InternalSpace.inPlanePauli 1‖ ≤ _
@@ -289,7 +293,7 @@ theorem eventually_bounded_bornDysonDressedFourierCurrent_sub
   refine ⟨b, ?_⟩
   filter_upwards [hpos, hB, hC] with q hp hqb hqc
   intro i r j k
-  let A := inPlaneLadderPauliSource (inPlaneCoefficientVector (x q) (y q)) i
+  let A := inPlaneLadderPauliSource ((![(x q), (y q)] : Fin 2 → ℂ)) i
   have h := pauliSource_sub_eq_weighted (S q) (F q) (q.1 : ℂ) (Complex.ofReal_ne_zero.mpr hp.1.ne') i
   have he : U q i r j k - D q i r j k = (q.1 : ℂ) * J q i A r j k := by
     change (U q i r - D q i r) j k = _

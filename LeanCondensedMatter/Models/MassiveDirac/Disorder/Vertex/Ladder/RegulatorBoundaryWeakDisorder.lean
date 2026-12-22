@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.WeakDisorder
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
@@ -46,10 +47,9 @@ private theorem weakDisorderTargetOneMinusRung_ne_zero
 private theorem weakDisorderTargetLadderDeterminant_ne_zero
     (m probeEnergy : ℝ) (hmetal : |m| < probeEnergy) :
     inPlaneLadderDeterminant
-        (inPlaneCoefficientVector
-          (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-            m probeEnergy : ℂ) 0) ≠ 0 := by
-  simpa [inPlaneLadderDeterminant, inPlaneCoefficientVector] using
+        ((![(continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
+            m probeEnergy : ℂ), 0] : Fin 2 → ℂ)) ≠ 0 := by
+  simpa [inPlaneLadderDeterminant, Matrix.cons_val_zero, Matrix.cons_val_one] using
     pow_ne_zero 2 (weakDisorderTargetOneMinusRung_ne_zero m probeEnergy hmetal)
 
 /-- The canonical zero-broadening ladder determinant is nonzero for all sufficiently small positive
@@ -85,15 +85,14 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
           v m probeEnergy disorderStrength hbar pMax)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
-        (inPlaneCoefficientVector
-          (((2 * (probeEnergy ^ 2 + m ^ 2) /
-            (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)) 0)) := by
+        ((![(((2 * (probeEnergy ^ 2 + m ^ 2) /
+            (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)), 0] : Fin 2 → ℂ))) := by
   have hrung :=
     tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
   let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
     m probeEnergy
-  let targetRung := inPlaneCoefficientVector κ 0
+  let targetRung := (![κ, 0] : Fin 2 → ℂ)
   have hdet := weakDisorderTargetLadderDeterminant_ne_zero m probeEnergy hmetal
   have hsolved :
       Tendsto
@@ -119,9 +118,8 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
     simpa [κ] using hcast
   have htarget :
       inPlaneLadderSolvedVector targetRung =
-        inPlaneCoefficientVector
-          (((2 * (probeEnergy ^ 2 + m ^ 2) /
-            (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)) 0 := by
+        (![(((2 * (probeEnergy ^ 2 + m ^ 2) /
+            (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)), 0] : Fin 2 → ℂ) := by
     simpa only [targetRung, inPlaneLadderSolvedVector_zero_transverse, hfactor]
   simpa only [htarget] using hsolved
 
@@ -134,11 +132,9 @@ theorem tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroade
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
       (fun disorderStrength : ℝ =>
-        inPlaneLadderAction
-          (finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
-            v m probeEnergy disorderStrength hbar pMax)
-          (finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary
-            v m probeEnergy disorderStrength hbar pMax) 0)
+        ((Matrix.planarRotationBlock (finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
+            v m probeEnergy disorderStrength hbar pMax)).mulVec (finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary
+            v m probeEnergy disorderStrength hbar pMax)) 0)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
         (((probeEnergy ^ 2 - m ^ 2) /
@@ -160,17 +156,16 @@ theorem tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroade
       field_simp [hden]
       ring)
   have hlimit := (tendsto_pi_nhds.mp hsolved 0).sub_const (1 : ℂ)
-  simp only [inPlaneCoefficientVector, Matrix.cons_val_zero, htarget] at hlimit
+  simp only [Matrix.cons_val_zero, htarget] at hlimit
   apply Tendsto.congr' ?_ hlimit
   filter_upwards
     [eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff] with disorderStrength hdet
-  have hfixed := congrArg (fun coefficients : InPlaneCoefficientVector => coefficients 0)
+  have hfixed := congrArg (fun coefficients : (Fin 2 → ℂ) => coefficients 0)
     (inPlaneLadderSolvedVector_fixedPoint
       (finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
         v m probeEnergy disorderStrength hbar pMax) hdet)
-  simp only [Pi.add_apply, inPlaneLadderBareXSource,
-    inPlaneCoefficientVector, Matrix.cons_val_zero] at hfixed
+  simp only [Pi.add_apply, Matrix.cons_val_zero] at hfixed
   apply sub_eq_iff_eq_add.mpr
   simpa only [finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary,
     add_comm] using hfixed
@@ -201,7 +196,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
       v m probeEnergy disorderStrength hbar pMax
   let κ : ℝ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
     m probeEnergy
-  let targetRung : InPlaneCoefficientVector := inPlaneCoefficientVector (κ : ℂ) 0
+  let targetRung : Fin 2 → ℂ := (![(κ : ℂ), 0] : Fin 2 → ℂ)
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hsum : 0 < probeEnergy ^ 2 + m ^ 2 := by
     nlinarith [sq_pos_of_ne_zero (ne_of_gt hprobe), sq_nonneg m]
@@ -222,7 +217,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
   have hdetInv :
       (inPlaneLadderDeterminant targetRung)⁻¹ =
         (((2 * (probeEnergy ^ 2 + m ^ 2) / (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)) ^ 2 := by
-    simpa [targetRung, κ, inPlaneLadderDeterminant, inPlaneCoefficientVector, ← inv_pow] using
+    simpa [targetRung, κ, inPlaneLadderDeterminant, Matrix.cons_val_zero, Matrix.cons_val_one, ← inv_pow] using
       congrArg (fun x : ℝ => ((x : ℂ) ^ 2))
         (inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
           m probeEnergy (ne_of_gt hden))
@@ -312,14 +307,14 @@ theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
   · exact tendsto_inPlaneLadderSolvedVector_y_div hB hD hd
 
 private theorem tendsto_scaled_current_error {ι : Type*} {l : Filter ι}
-    (s : Fin 2) (e v : ℝ) (S : ι → InPlaneCoefficientVector) (F w : ι → ℂ) (k : ℂ)
+    (s : Fin 2) (e v : ℝ) (S : ι → (Fin 2 → ℂ)) (F w : ι → ℂ) (k : ℂ)
     (hx : Tendsto (fun q => (S q 0 - F q) / w q) l (nhds 0))
     (hy : Tendsto (fun q => S q 1 / w q) l (nhds k)) :
     Tendsto (fun q => (w q)⁻¹ •
       (inPlaneCurrentOperator e v ((Matrix.planarRotationBlock (S q)).transpose s) -
         F q • currentOperator s e v)) l
       (nhds (inPlaneCurrentOperator e v
-        ((Matrix.planarRotationBlock (inPlaneCoefficientVector 0 k)).transpose s))) := by
+        ((Matrix.planarRotationBlock ((![0, k] : Fin 2 → ℂ))).transpose s))) := by
   let J := fun i => currentOperator i e v
   fin_cases s
   · have h := (hx.smul (tendsto_const_nhds (x := J 0))).add
@@ -356,7 +351,7 @@ theorem tendsto_bornDysonDressedSource_sub_longitudinal_div_disorder
       (v ^ 2 * (E ^ 2 + m ^ 2)) : ℝ) : ℂ)
     Tendsto (fun q => (q.1 : ℂ)⁻¹ • (Γ q - F q • currentOperator s e v)) (l.curry l)
       (nhds (inPlaneCurrentOperator e v
-        ((Matrix.planarRotationBlock (inPlaneCoefficientVector 0 (b / a ^ 2))).transpose s))) := by
+        ((Matrix.planarRotationBlock ((![0, (b / a ^ 2)] : Fin 2 → ℂ))).transpose s))) := by
   intro l Γ F a b
   let S (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonLadderSolvedVector v m E q.2 q.1 ℏ P
   obtain ⟨hx, hy⟩ := tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered v m E ℏ P hv hh hP hmetal hcut
