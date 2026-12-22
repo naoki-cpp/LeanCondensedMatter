@@ -81771,8 +81771,7 @@
     "dependents": [],
     "dependencies": [
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_neg",
-      "PolarRadialKernels.polarFourierRadialPhase_conj",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.integral_polarFourier_conj"
+      "PolarRadialKernels.polarFourierRadialPhase_conj"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -82408,8 +82407,7 @@
     "dependents": [],
     "dependencies": [
       "PolarRadialKernels.polarFourierRadialPhase_conj",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_neg",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.integral_polarFourier_conj"
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_neg"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -82676,8 +82674,7 @@
     ],
     "dependencies": [
       "PolarRadialKernels.polarFourierRadialPhase_conj",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_neg",
-      "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.integral_polarFourier_conj"
+      "PolarRadialKernels.polarFourierZerothAngularKernel_neg"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -96912,7 +96909,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "A convergent diagonal Shannon-entropy series proves finiteness and the exact real value of von Neumann entropy, with trace-classness derived rather than assumed.",
+    "retainedRationale": "If the Shannon series of the density operator’s eigenvalues in a Hilbert basis sums to S, its von Neumann entropy is finite and equals S. The proof derives trace-classness of the entropy operator, not of the supplied density operator.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -186721,7 +186718,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Common energy shifts leave the normalized Gibbs law invariant before any density operator is chosen.",
+    "retainedRationale": "A common energy shift leaves each scalar Gibbs weight divided by the partition sum unchanged, even when the weights are not summable. Unit total mass is a separate conclusion requiring a nonempty, summable family.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -187598,7 +187595,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "bounded-Gibbs obstruction theorem: compactness of the invertible Gibbs exponential forces finite dimensionality, documenting why the bounded Gibbs API is explicitly finite-dimensional.",
+    "retainedRationale": "For a bounded Hamiltonian, the Gibbs exponential exists in arbitrary Hilbert-space dimension. Its invertibility forces finite dimension if it is compact, so in infinite dimension it cannot be trace-normalized to a Gibbs state.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -188846,7 +188843,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "The positive-temperature variational principle directly compares the Gibbs state with any density operator.",
+    "retainedRationale": "For β > 0 on a nonzero finite-dimensional Hilbert space, the Gibbs state minimizes Helmholtz free energy over all density operators, not just states diagonal in the energy basis.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -190643,7 +190640,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "An explicit eventual p log n lower bound with p > 1 yields trace-class heat data in a supplied basis indexed by ℕ, counting each vector even at degenerate energies.",
+    "retainedRationale": "For heat eigenvalues exp(−βEₙ) in a supplied Hilbert basis indexed by ℕ, the eventual bound βEₙ ≥ p log n with p > 1 implies trace class. The bound is on the scaled energies, counted with multiplicity.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -256459,58 +256456,6 @@
       "FourierPlancherel.integral_norm_fourier_sq"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (f : ℝ → ℂ), ∫ (θ : ℝ) in 0..2 * Real.pi, (starRingEnd ℂ) (f θ) = (starRingEnd ℂ) (∫ (θ : ℝ) in 0..2 * Real.pi, f θ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel.0.PolarRadialKernels.integral_polarFourier_conj",
-    "module": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Complex conjugation commutes with full-angle integration.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_conj",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_conj",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_conj"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "PolarRadialKernels.polarFourierFirstCosineAngularKernel_conj",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_conj",
-      "PolarRadialKernels.polarFourierZerothAngularKernel_conj"
-    ],
-    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
