@@ -669,8 +669,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.completedAnticomm_createField_createField` — Establishes the creation-creation CAR for arbitrary square-summable coefficients, used to prove nilpotence in the exterior lift.
 - `SecondQuantization.Fermionic.completedCreateField_basisState` — Normalizes a smeared creation field on a basis vector to the original mode operator, as needed for exterior-lift density.
 - `SecondQuantization.Fermionic.completedCreate_mem_completedFreeHamiltonianDomain` — Creation preserves the maximal weighted domain, so the unbounded free Hamiltonian can act after raising occupation.
-- `SecondQuantization.Fermionic.completedFreeHamiltonian_annihilate_commutator` — The annihilation commutator on the invariant domain realizes the negative mode-energy shift as an equality of linear maps.
-- `SecondQuantization.Fermionic.completedFreeHamiltonian_create_commutator` — The creation commutator on the invariant domain realizes the positive mode-energy shift as an equality of linear maps.
+- `SecondQuantization.Fermionic.completedFreeHamiltonian_annihilate_commutator` — On the invariant free-Hamiltonian domain, the commutator with the Hamiltonian first is the restricted annihilation operator multiplied by −εᵢ. The mode energy εᵢ itself need not be nonnegative.
+- `SecondQuantization.Fermionic.completedFreeHamiltonian_create_commutator` — On the invariant free-Hamiltonian domain, the commutator with the Hamiltonian first is the restricted creation operator multiplied by εᵢ. The mode energy εᵢ itself need not be nonnegative.
 - `SecondQuantization.Fermionic.completedModeTruncation_apply` — Normalizes finite-mode truncation coefficients by testing whether every occupied mode lies in the cutoff.
 - `SecondQuantization.Fermionic.completedNumberOperator_apply` — Reduces a number-operator coefficient on an arbitrary completed Fock vector to the occupation membership test.
 - `SecondQuantization.Fermionic.completedNumberOperator_basisState` — Gives the zero-or-one action on occupation basis vectors without expanding coordinates.
@@ -836,8 +836,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmark_conductivity_zero_one` — Provides the exact gapped finite-conductivity benchmark of 16/145 at zero frequency and unit broadening.
 - `SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmark_lehmannResponse_zero_one` — Separates the exact gapped Lehmann response of 20/29 from contact and volume normalization at unit broadening.
 - `SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_fields` — Expands both full bilinear kernels into four ordered elementary fields at the operator level before applying an expectation.
-- `SecondQuantization.Fermionic.completedExterior_map_denseRange` — The dense exterior realization transfers a one-particle core to a Fock core without a source norm.
-- `SecondQuantization.Fermionic.completedFockUnitaryGroup_apply_continuous` — Supplies strong continuity of the lifted one-parameter group in the bounded-operator unitary representation used by linear response.
+- `SecondQuantization.Fermionic.completedExterior_map_denseRange` — A dense linear one-particle realization gives Hilbert-space density of the image of finite exterior expressions in completed Fock space. No source norm is needed, and no operator graph-norm core is asserted.
+- `SecondQuantization.Fermionic.completedFockUnitaryGroup_apply_continuous` — Norm continuity of each fixed-vector orbit of the one-particle representation implies the same for every Fock vector orbit. The representation need not be a one-parameter group, and operator-norm continuity is not assumed.
 - `SecondQuantization.Fermionic.completedFockUnitary_joint_continuous` — Gives joint continuity for arbitrary strongly continuous one-particle families without norm continuity.
 - `SecondQuantization.Fermionic.completedFockUnitary_refl` — The identity law fixes the normalization of the lift on the entire completed Fock space.
 - `SecondQuantization.Fermionic.completedFockUnitary_trans` — Functoriality fixes the order of lifted unitary composition, independently of one-parameter groups.
