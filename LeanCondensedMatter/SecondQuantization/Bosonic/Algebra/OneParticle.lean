@@ -31,15 +31,11 @@ theorem oneParticleEmbedding_single (i : Mode) :
     oneParticleEmbedding (EuclideanSpace.single i 1) = basisState (singleOccupation i) := by
   rw [oneParticleEmbedding, LinearMap.flip_apply, createVector_single, create_fockVacuum]
 
-/-- The embedded vector is obtained by creating that one-particle amplitude from the vacuum. -/
-theorem createVector_fockVacuum (v : EuclideanSpace ℂ Mode) :
-    createVector v (basisState (vacuum : Occupation Mode)) = oneParticleEmbedding v := rfl
-
 /-- Annihilation recovers the corresponding one-particle amplitude as a vacuum coefficient. -/
 @[simp]
 theorem annihilate_oneParticleEmbedding (i : Mode) (v : EuclideanSpace ℂ Mode) :
     annihilate i (oneParticleEmbedding v) = v i • (basisState (vacuum : Occupation Mode)) := by
-  simpa [ScalarExchange.qCommutator_apply, createVector_fockVacuum,
+  simpa [ScalarExchange.qCommutator_apply, oneParticleEmbedding,
     EuclideanSpace.inner_single_left] using
     LinearMap.congr_fun (comm_annihilateVector_createVector (EuclideanSpace.single i 1) v)
       (basisState (vacuum : Occupation Mode))
@@ -66,12 +62,11 @@ theorem dGamma_comp_oneParticleEmbedding
     (T : Module.End ℂ (EuclideanSpace ℂ Mode)) :
     (dGamma T).comp oneParticleEmbedding = oneParticleEmbedding.comp T := by
   have hΩ : dGamma T (basisState vacuum) = 0 := by
-    rw [dGamma_eq_sum_of_basis (EuclideanSpace.basisFun Mode ℂ)]
-    simp [LinearMap.sum_apply, Module.End.mul_eq_comp, EuclideanSpace.basisFun_apply]
+    simp [dGamma, LinearMap.sum_apply, Module.End.mul_eq_comp]
   apply LinearMap.ext
   intro v
   simpa only [LinearMap.comp_apply, ScalarExchange.qCommutator_apply, hΩ, map_zero, smul_zero, sub_zero,
-    createVector_fockVacuum] using
+    oneParticleEmbedding, LinearMap.flip_apply] using
     LinearMap.congr_fun (comm_dGamma_createVector T v) (basisState vacuum)
 
 end
