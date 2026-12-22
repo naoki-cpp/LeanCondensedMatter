@@ -180,20 +180,13 @@ open scoped ComplexOrder in
 /-- The trace of the product of two positive operators is nonnegative when one is trace class. -/
 theorem trace_comp_right_nonneg {T A : H →L[ℂ] H} (hT : IsTraceClass T)
     (hTpos : T.IsPositive) (hA : A.IsPositive) : 0 ≤ (hT.comp_right A).trace := by
-  let S : H →L[ℂ] H := CFC.sqrt A
-  have hS : IsSelfAdjoint S := (CFC.sqrt_nonneg A).isSelfAdjoint
-  have hSS : star S * S = A := by
-    rw [hS.star_eq]
-    exact CFC.sqrt_mul_sqrt_self A (nonneg_iff_isPositive.mpr hA)
-  have hpos : (ContinuousLinearMap.adjointConjugate S T).IsPositive := by
-    change (S ∘SL T ∘SL ContinuousLinearMap.adjoint S).IsPositive
-    exact hTpos.conj_adjoint S
-  have htrace : (hT.comp_right A).trace = (hT.adjointConjugate S).trace := by
-    simpa only [ContinuousLinearMap.adjointConjugate, hSS] using
-      (hT.trace_comp_left_right S (star S)).symm
+  obtain ⟨S, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (nonneg_iff_isPositive.mpr hA)
+  have hpos : (ContinuousLinearMap.adjointConjugate S T).IsPositive := hTpos.conj_adjoint S
+  have htrace : (hT.comp_right (star S * S)).trace = (hT.adjointConjugate S).trace :=
+    (hT.trace_comp_left_right S (star S)).symm
   rw [htrace, ← (hT.adjointConjugate S).coe_realTrace hpos.isSelfAdjoint,
     ← (hT.adjointConjugate S).traceNorm_eq_realTrace hpos]
-  exact Complex.nonneg_iff.mpr ⟨by simpa using (hT.adjointConjugate S).traceNorm_nonneg, by simp⟩
+  exact Complex.zero_le_real.mpr (hT.adjointConjugate S).traceNorm_nonneg
 
 end IsTraceClass
 
@@ -236,12 +229,7 @@ private theorem traceNorm_adjoint_le {T : H →L[ℂ] H} (hT : IsTraceClass T) :
 theorem traceNorm_adjoint {T : H →L[ℂ] H} (hT : IsTraceClass T) :
     hT.adjoint.traceNorm = hT.traceNorm := by
   apply le_antisymm (traceNorm_adjoint_le hT)
-  have hrev := traceNorm_adjoint_le hT.adjoint
-  have hTT : IsTraceClass T := by
-    simpa only [star_star] using hT.adjoint.adjoint
-  have hrev' : hTT.traceNorm ≤ hT.adjoint.traceNorm := by
-    simpa only [star_star] using hrev
-  exact hrev'
+  simpa only [star_star] using traceNorm_adjoint_le hT.adjoint
 
 /-- Right multiplication by a bounded operator scales the trace norm by at most its
 operator norm. -/
@@ -303,11 +291,9 @@ noncomputable def tracePairing {T : H →L[ℂ] H} (hT : IsTraceClass T) :
 /-- The trace pairing against a rank-one operator recovers the corresponding matrix element. -/
 theorem tracePairing_rankOne {T : H →L[ℂ] H} (hT : IsTraceClass T) (x y : H) :
     hT.tracePairing (InnerProductSpace.rankOne ℂ x y) = inner ℂ y (T x) := by
-  have hp : T * InnerProductSpace.rankOne ℂ x y = InnerProductSpace.rankOne ℂ (T x) y :=
-    InnerProductSpace.comp_rankOne x y T
-  have hr := hT.comp_right (InnerProductSpace.rankOne ℂ x y)
-  have hrank : IsTraceClass (InnerProductSpace.rankOne ℂ (T x) y) := hp ▸ hr
-  exact (hr.trace_congr hrank hp).trans hrank.trace_rankOne
+  have hrank := isTraceClass_rankOne (T x) y
+  exact ((hT.comp_right _).trace_congr hrank (InnerProductSpace.comp_rankOne x y T)).trans
+    hrank.trace_rankOne
 
 /-- Equality of trace pairings on bounded operators separates trace-class operators. -/
 theorem eq_of_tracePairing_eq {T S : H →L[ℂ] H} (hT : IsTraceClass T) (hS : IsTraceClass S)
