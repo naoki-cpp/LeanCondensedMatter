@@ -152005,7 +152005,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Evaluates the site-zero crystal-field torque with the explicit factor of twice the splitting.",
+    "retainedRationale": "For onsite energies +Δ and −Δ, the two off-diagonal entries of the site-zero torque operator are 2Δ. Their magnitude equals the level spacing 2|Δ|, but their sign follows Δ.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -152378,7 +152378,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Identifies the outgoing orbital flux with the conventional charge-current product, not the torque-corrected dipole derivative.",
+    "retainedRationale": "At site zero the outgoing orbital flux equals the symmetrized product of the unit-charge bond flux and the total internal orbital moment. For this orbital-preserving hopping and site-zero position convention, the orbital dipole derivative is the onsite torque minus this outgoing flux.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -185265,7 +185265,7 @@
       "retainedReaudit",
       "consumerChain"
     ],
-    "retainedRationale": "Identifies the dimensionful Cartesian generator with the entrywise derivative of the finite rotation at zero.",
+    "retainedRationale": "The physical Cartesian angular momentum equals iℏ times the entrywise rotation derivative at angle zero. The bare derivative is the skew generator, not the Hermitian observable.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
