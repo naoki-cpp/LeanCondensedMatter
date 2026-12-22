@@ -42,12 +42,8 @@ theorem wholeSpaceSmearedChargeDensity1D_eq_charge_mul_probability
     (q : ℝ) (test : ℝ → ℝ) (ψ : ℝ → ℂ) :
     wholeSpaceSmearedChargeDensity1D q test ψ =
       q * wholeSpaceSmearedProbabilityDensity1D test ψ := by
-  unfold wholeSpaceSmearedChargeDensity1D wholeSpaceSmearedProbabilityDensity1D
-  rw [← integral_const_mul]
-  apply integral_congr_ae
-  filter_upwards with x
-  simp [chargeDensityValue]
-  ring
+  simp only [wholeSpaceSmearedChargeDensity1D, wholeSpaceSmearedProbabilityDensity1D,
+    chargeDensityValue, mul_left_comm _ q, integral_const_mul]
 
 /-- Total probability of a one-dimensional wavefunction. -/
 def totalProbability1D (ψ : ℝ → ℂ) : ℝ :=
