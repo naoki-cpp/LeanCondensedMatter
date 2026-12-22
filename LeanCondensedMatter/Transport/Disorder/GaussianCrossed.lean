@@ -43,6 +43,18 @@ theorem sum_gaussianCrossedDiagram {M : Type*} [AddCommMonoid M]
 
 variable {ι : Type*} [Fintype ι]
 
+/-- Ordered X/Ψ trace with four independent directed separations, before the
+crossing identifies opposite impurity positions. The Ψ mirror is included by
+conjugating the scalar trace, not by changing the order of matrix factors. -/
+def gaussianCrossedTraceWord {R : Type*} (diagram : GaussianCrossedDiagram)
+    (greenR greenA : R → Matrix ι ι ℂ)
+    (current : Fin 2 → R → Matrix ι ι ℂ) (p q r s : R) : ℂ :=
+  match diagram with
+  | .x => Matrix.trace (current 0 p * greenR q * current 1 r * greenA s)
+  | .psi =>
+      let amplitude := Matrix.trace (current 0 p * greenR q * greenR r * current 1 s)
+      amplitude + (starRingEnd ℂ) amplitude
+
 /-- Pointwise trace kernel for the two leading crossed Gaussian Hall topologies.
 
 The separation type is required only to support `r ↦ -r`, allowing the same topology to be reused
@@ -61,17 +73,7 @@ def gaussianCrossedTraceKernel {R : Type*} [Neg R]
     (greenRetarded greenAdvanced : R → Matrix ι ι ℂ)
     (realSpaceCurrentBlock : Fin 2 → R → Matrix ι ι ℂ)
     (r : R) : ℂ :=
-  match diagram with
-  | .x =>
-      Matrix.trace
-        (realSpaceCurrentBlock 0 r * greenRetarded (-r) *
-          realSpaceCurrentBlock 1 r * greenAdvanced (-r))
-  | .psi =>
-      let amplitude :=
-        Matrix.trace
-          (realSpaceCurrentBlock 0 r * greenRetarded (-r) * greenRetarded r *
-            realSpaceCurrentBlock 1 (-r))
-      amplitude + (starRingEnd ℂ) amplitude
+  gaussianCrossedTraceWord diagram greenRetarded greenAdvanced realSpaceCurrentBlock r (-r) r (-r)
 
 /-- Scaling all four blocks by a common real factor scales the crossed trace by
 its fourth power, including the conjugate Ψ word. -/
@@ -81,7 +83,7 @@ theorem gaussianCrossedTraceKernel_smul_real {D : Type*} [Neg D]
     gaussianCrossedTraceKernel d (fun r => (a : ℂ) • R r) (fun r => (a : ℂ) • A r)
         (fun i r => (a : ℂ) • J i r) r =
       (a : ℂ)^4 * gaussianCrossedTraceKernel d R A J r := by
-  cases d <;> simp only [gaussianCrossedTraceKernel, smul_mul_assoc, mul_smul_comm,
+  cases d <;> simp only [gaussianCrossedTraceKernel, gaussianCrossedTraceWord, smul_mul_assoc, mul_smul_comm,
     smul_smul, Matrix.trace_smul, smul_eq_mul, map_mul, Complex.conj_ofReal, mul_add]
   all_goals ring
 
@@ -98,28 +100,9 @@ theorem gaussianCrossedTraceKernel_weighted_sub {R : Type*} [Neg R] (d : Gaussia
       gaussianCrossedTraceKernel d R' A' ![(fun x => X x - U x), (fun x => (W : ℂ) • V x)] r := by
   have hs : ((√W : ℝ) : ℂ)^2 = (W : ℂ) := by exact_mod_cast Real.sq_sqrt hW
   rw [← hs]
-  cases d <;> simp only [gaussianCrossedTraceKernel, Matrix.cons_val_zero, Matrix.cons_val_one,
+  cases d <;> simp only [gaussianCrossedTraceKernel, gaussianCrossedTraceWord, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.mul_sub, Matrix.sub_mul, Matrix.trace_sub, smul_mul_assoc, mul_smul_comm, Matrix.trace_smul,
     smul_smul, smul_eq_mul, map_mul, map_sub, map_pow, Complex.conj_ofReal] <;> ring
-
-/-- Ordered trace around four impurity positions, before any identification of positions.
-The two current blocks each include one retarded and one advanced leg in Eq. (14);
-the extra propagators come from the placement of the four impurities. In the Ψ case the
-mirror trace is included by conjugation. Impurity amplitudes themselves are real scalars
-and multiply this word outside the internal matrix trace. -/
-def impurityTraceWord {S R : Type*} (diagram : GaussianCrossedDiagram)
-    (separation : S → S → R) (greenR greenA : R → Matrix ι ι ℂ)
-    (current : Fin 2 → R → Matrix ι ι ℂ) (a b c d : S) : ℂ :=
-  match diagram with
-  | .x =>
-      Matrix.trace
-        (current 0 (separation a b) * greenR (separation b c) *
-          current 1 (separation c d) * greenA (separation d a))
-  | .psi =>
-      let amplitude := Matrix.trace
-        (current 0 (separation a b) * greenR (separation b c) *
-          greenR (separation c d) * current 1 (separation d a))
-      amplitude + (starRingEnd ℂ) amplitude
 
 /-- The four-current tensor values that enter a rotated crossed source pair.
 In the `Psi` branch the Hermitian-conjugate trace is included exactly as in
@@ -146,7 +129,7 @@ theorem gaussianCrossedTraceKernel_rotated_sources
             (fun _ ρ => current 1 ρ) r) := by
   have h10 : (1 : Fin 2) ≠ 0 := by decide
   cases diagram <;>
-    simp only [gaussianCrossedTraceKernel, ↓reduceIte, ite_eq_right h10, Matrix.sub_mul,
+    simp only [gaussianCrossedTraceKernel, gaussianCrossedTraceWord, ↓reduceIte, ite_eq_right h10, Matrix.sub_mul,
       Matrix.mul_add, Matrix.add_mul, smul_mul_assoc, mul_smul_comm, Matrix.trace_add,
       Matrix.trace_sub, Matrix.trace_smul, smul_eq_mul, map_add, map_sub, map_mul,
       Complex.conj_ofReal] <;> ring
@@ -172,9 +155,9 @@ theorem gaussianCrossedTraceKernel_sub_swapped {R : Type*} [Neg R]
               current 1 r * greenR (-r) * greenR r * current 0 (-r))
           amplitude + (starRingEnd ℂ) amplitude := by
   cases diagram with
-  | x => simp [gaussianCrossedTraceKernel, Matrix.sub_mul, Matrix.trace_sub]
+  | x => simp [gaussianCrossedTraceKernel, gaussianCrossedTraceWord, Matrix.sub_mul, Matrix.trace_sub]
   | psi =>
-      simp [gaussianCrossedTraceKernel, Matrix.trace_sub]
+      simp [gaussianCrossedTraceKernel, gaussianCrossedTraceWord, Matrix.trace_sub]
       abel
 
 /-- The trace-level `Psi` kernel is real by construction of its Hermitian-conjugate pair. -/
@@ -183,7 +166,7 @@ theorem gaussianCrossedTraceKernel_sub_swapped {R : Type*} [Neg R]
     (realSpaceCurrentBlock : Fin 2 → R → Matrix ι ι ℂ)
     (r : R) :
     (gaussianCrossedTraceKernel .psi greenRetarded greenAdvanced realSpaceCurrentBlock r).im = 0 := by
-  simp [gaussianCrossedTraceKernel]
+  simp [gaussianCrossedTraceKernel, gaussianCrossedTraceWord]
 
 /-- A common similarity transformation cancels in the X trace and in both terms of Ψ. -/
 theorem gaussianCrossedTraceKernel_conjugate [DecidableEq ι] {R : Type*} [Neg R]
@@ -201,7 +184,7 @@ theorem gaussianCrossedTraceKernel_conjugate [DecidableEq ι] {R : Type*} [Neg R
         simp only [Matrix.mul_assoc]
         repeat rw [← Matrix.mul_assoc V U, hVU, Matrix.one_mul]
       _ = _ := by rw [Matrix.trace_mul_cycle, hVU, Matrix.one_mul]
-  cases diagram <;> simp only [gaussianCrossedTraceKernel, h]
+  cases diagram <;> simp only [gaussianCrossedTraceKernel, gaussianCrossedTraceWord, h]
 
 open scoped Topology Matrix.Norms.Operator
 open Filter MeasureTheory

@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral
+import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
 import LeanCondensedMatter.Transport.Analysis.MomentumGrid
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace
@@ -246,7 +247,7 @@ private theorem inner_finiteSiteMixedCrossedDisplacementSum
     convert h using 2
     change w * T (pos z) = w * gaussianCrossedTraceKernel d (B' (G .retarded)) (B' (G .advanced))
       ![B' (G .advanced * (fun _ => Vx) * G .retarded), B' (G .retarded * (fun _ => Vy) * G .advanced)] z
-    cases d <;> simp only [T, mixedBornDysonTrace, gaussianCrossedTraceKernel, B',
+    cases d <;> simp only [T, mixedBornDysonTrace, gaussianCrossedTraceKernel, gaussianCrossedTraceWord, B',
       Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue, one_ne_zero, ite_false, hneg] <;> rfl
   change Tendsto (fun n => w * ∑' q : D, B n (displacementIndex (M+1) q)) atTop
     (𝓝 (w * ∑' q : D, T (c • q.val)))

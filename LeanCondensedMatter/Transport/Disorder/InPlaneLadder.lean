@@ -78,43 +78,39 @@ theorem inPlaneLadderAction_integrable_and_integral_eq
       rw [intervalIntegral.integral_add ((hrung 1).mul_const _) ((hrung 0).mul_const _),
         intervalIntegral.integral_mul_const, intervalIntegral.integral_mul_const]⟩
 
-/-- Determinant of the shifted two-component ladder equation `I - L`. -/
-def inPlaneLadderDeterminant (rung : Fin 2 → ℂ) : ℂ :=
-  (1 - rung 0) ^ 2 + (rung 1) ^ 2
-
 /-- The shifted ladder endomorphism is invertible exactly when its matrix determinant is nonzero. -/
 theorem inPlaneLadderShift_isUnit_iff
     (rung : Fin 2 → ℂ) :
-    IsUnit (1 - inPlaneLadderCLM rung) ↔ inPlaneLadderDeterminant rung ≠ 0 := by
+    IsUnit (1 - inPlaneLadderCLM rung) ↔ (1 - Matrix.planarRotationBlock rung).det ≠ 0 := by
   let E : Matrix (Fin 2) (Fin 2) ℂ ≃ₐ[ℂ]
       ((Fin 2 → ℂ) →L[ℂ] (Fin 2 → ℂ)) :=
     Matrix.toLinAlgEquiv'.trans (Module.End.toContinuousLinearMap (Fin 2 → ℂ))
-  change IsUnit (1 - E (Matrix.planarRotationBlock rung)) ↔ inPlaneLadderDeterminant rung ≠ 0
+  change IsUnit (1 - E (Matrix.planarRotationBlock rung)) ↔ (1 - Matrix.planarRotationBlock rung).det ≠ 0
   rw [← map_one E, ← map_sub E, isUnit_map_iff E]
-  rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, Matrix.one_sub_planarRotationBlock,
-    Matrix.det_planarRotationBlock]
-  simp [inPlaneLadderDeterminant]
+  rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
 
 /-- Convergence of rung vectors propagates to the shifted-ladder determinant. -/
 theorem tendsto_inPlaneLadderDeterminant
     {ι : Type*} {l : Filter ι}
     {rung : ι → (Fin 2 → ℂ)} {rung₀ : (Fin 2 → ℂ)}
     (hrung : Tendsto rung l (nhds rung₀)) :
-    Tendsto (fun a => inPlaneLadderDeterminant (rung a)) l
-      (nhds (inPlaneLadderDeterminant rung₀)) := by
+    Tendsto (fun a => (1 - Matrix.planarRotationBlock (rung a)).det) l
+      (nhds ((1 - Matrix.planarRotationBlock rung₀).det)) := by
   have hc := tendsto_pi_nhds.mp hrung
+  simp only [Matrix.det_one_sub_planarRotationBlock]
   exact ((tendsto_const_nhds.sub (hc 0)).pow 2).add ((hc 1).pow 2)
 
 /-- Exact coefficient vector of the ladder fixed point for the first Cartesian basis vector. -/
 def inPlaneLadderSolvedVector (rung : Fin 2 → ℂ) : Fin 2 → ℂ :=
-  ![(1 - rung 0) / inPlaneLadderDeterminant rung, rung 1 / inPlaneLadderDeterminant rung]
+  ![(1 - rung 0) / (1 - Matrix.planarRotationBlock rung).det,
+    rung 1 / (1 - Matrix.planarRotationBlock rung).det]
 
 @[simp] theorem inPlaneLadderSolvedVector_apply_x (rung : Fin 2 → ℂ) :
     inPlaneLadderSolvedVector rung 0 =
-      (1 - rung 0) / inPlaneLadderDeterminant rung := rfl
+      (1 - rung 0) / (1 - Matrix.planarRotationBlock rung).det := rfl
 
 @[simp] theorem inPlaneLadderSolvedVector_apply_y (rung : Fin 2 → ℂ) :
-    inPlaneLadderSolvedVector rung 1 = rung 1 / inPlaneLadderDeterminant rung := rfl
+    inPlaneLadderSolvedVector rung 1 = rung 1 / (1 - Matrix.planarRotationBlock rung).det := rfl
 
 /-- Convergence of rung vectors propagates to the solved ladder vector whenever the limiting
 shifted-ladder determinant is nonzero. -/
@@ -122,7 +118,7 @@ theorem tendsto_inPlaneLadderSolvedVector
     {ι : Type*} {l : Filter ι}
     {rung : ι → (Fin 2 → ℂ)} {rung₀ : (Fin 2 → ℂ)}
     (hrung : Tendsto rung l (nhds rung₀))
-    (hdet : inPlaneLadderDeterminant rung₀ ≠ 0) :
+    (hdet : (1 - Matrix.planarRotationBlock rung₀).det ≠ 0) :
     Tendsto
       (fun a => inPlaneLadderSolvedVector (rung a))
       l (nhds (inPlaneLadderSolvedVector rung₀)) := by
@@ -138,7 +134,7 @@ the normalization scale nor the bare rung needs a separate nonzero limit. -/
 theorem tendsto_inPlaneLadderSolvedVector_y_div
     {ι : Type*} {l : Filter ι} {rung : ι → (Fin 2 → ℂ)} {scale : ι → ℂ}
     {b D : ℂ} (hy : Tendsto (fun q => rung q 1 / scale q) l (nhds b))
-    (hdet : Tendsto (fun q => inPlaneLadderDeterminant (rung q)) l (nhds D)) (hD : D ≠ 0) :
+    (hdet : Tendsto (fun q => (1 - Matrix.planarRotationBlock (rung q)).det) l (nhds D)) (hD : D ≠ 0) :
     Tendsto (fun q => inPlaneLadderSolvedVector (rung q) 1 / scale q) l (nhds (b / D)) := by
   exact (hy.div hdet hD).congr' (.of_forall fun _ => div_right_comm _ _ _)
 
@@ -152,20 +148,13 @@ theorem inPlaneLadderAction_solved_apply_y (rung : Fin 2 → ℂ) :
 
 /-- The explicit coefficient vector solves the two-component ladder fixed-point equation. -/
 theorem inPlaneLadderSolvedVector_fixedPoint
-    (rung : Fin 2 → ℂ) (hdet : inPlaneLadderDeterminant rung ≠ 0) :
+    (rung : Fin 2 → ℂ) (hdet : (1 - Matrix.planarRotationBlock rung).det ≠ 0) :
     inPlaneLadderSolvedVector rung =
       (![1, 0] : Fin 2 → ℂ) + ((Matrix.planarRotationBlock rung).mulVec (inPlaneLadderSolvedVector rung)) := by
   let M := 1 - Matrix.planarRotationBlock rung
-  have hM : M.det = inPlaneLadderDeterminant rung := by
-    simp [M, Matrix.one_sub_planarRotationBlock, Matrix.det_planarRotationBlock, inPlaneLadderDeterminant]
-  have hv : inPlaneLadderSolvedVector rung = M⁻¹.mulVec (![1, 0] : Fin 2 → ℂ) := by
-    have hM' : M = Matrix.planarRotationBlock ![1 - rung 0, -(rung 1)] :=
-      Matrix.one_sub_planarRotationBlock rung
-    have h := Matrix.inv_planarRotationBlock_mulVec_first
-      (![1 - rung 0, -(rung 1)] : Fin 2 → ℂ)
-    rw [← hM', hM] at h
-    simpa [inPlaneLadderSolvedVector, Matrix.cons_val_zero, Matrix.cons_val_one] using h.symm
-  have hunit : IsUnit M.det := isUnit_iff_ne_zero.mpr (by rwa [hM])
+  have hv : inPlaneLadderSolvedVector rung = M⁻¹.mulVec (![1, 0] : Fin 2 → ℂ) :=
+    (Matrix.inv_one_sub_planarRotationBlock_mulVec_first rung).symm
+  have hunit : IsUnit M.det := isUnit_iff_ne_zero.mpr hdet
   apply sub_eq_iff_eq_add.mp
   calc
     _ = M.mulVec (inPlaneLadderSolvedVector rung) := by
@@ -189,7 +178,7 @@ the supplied rung: the paper uses `Gᴬ σₓ Gᴿ`. The longitudinal rung is he
 No weak-disorder scaling or convergence of the ladder series is assumed. -/
 theorem inPlaneLadderSolvedVector_sub_firstOrder
     (rung : Fin 2 → ℂ)
-    (hx : 1 - rung 0 ≠ 0) (hdet : inPlaneLadderDeterminant rung ≠ 0) :
+    (hx : 1 - rung 0 ≠ 0) (hdet : (1 - Matrix.planarRotationBlock rung).det ≠ 0) :
     let F := (1 - rung 0)⁻¹
     inPlaneLadderSolvedVector rung - (![F, F ^ 2 * rung 1] : Fin 2 → ℂ) =
       (-(F * rung 1) ^ 2) • inPlaneLadderSolvedVector rung := by
@@ -197,7 +186,7 @@ theorem inPlaneLadderSolvedVector_sub_firstOrder
   funext i
   fin_cases i <;>
     simp [F, Matrix.cons_val_zero, Matrix.cons_val_one] <;>
-    field_simp [hx, hdet] <;> unfold inPlaneLadderDeterminant <;> ring
+    field_simp [hx, hdet] <;> simp only [Matrix.det_one_sub_planarRotationBlock] <;> ring
 
 /-- With no transverse mixing, the explicit formula reduces to the scalar longitudinal
 factor. At `x = 1` both expressions are totalized to zero, not a solution of the
@@ -206,7 +195,7 @@ theorem inPlaneLadderSolvedVector_zero_transverse (x : ℂ) :
     inPlaneLadderSolvedVector ((![x, 0] : Fin 2 → ℂ)) =
       (![(1 - x)⁻¹, 0] : Fin 2 → ℂ) := by
   funext direction
-  fin_cases direction <;> simp [Matrix.cons_val_zero, Matrix.cons_val_one, inPlaneLadderDeterminant, pow_two]
+  fin_cases direction <;> simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.det_one_sub_planarRotationBlock, pow_two]
 
 
 /-! ## Polar Pauli rung

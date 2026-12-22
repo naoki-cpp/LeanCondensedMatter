@@ -198,8 +198,8 @@ theorem two_two_site_pairings_eq_bornDyson_terms_with_residuals
     (measured source : Fin 2) (e v m px py energy η strength hbar pMax : ℝ)
     (hbase : ensemble.baseHamiltonian.1 = hamiltonianOperator v m px py)
     (hη : 0 < η) (hstrength : 0 ≤ strength) (hcut : 0 ≤ pMax)
-    (hdet : inPlaneLadderDeterminant
-      (finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax) ≠ 0) :
+    (hdet : (1 - Matrix.planarRotationBlock
+      (finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax)).det ≠ 0) :
     let g := fun side : SpectralSide => ensemble.freeGreenOfRegulator energy (side.regulator η)
     let G := fun side => finiteCutoffContinuumBornDysonGreenOperator
       side v m px py energy η strength hbar pMax
@@ -272,7 +272,7 @@ theorem two_two_site_pairings_eq_bornDyson_terms_with_residuals
 private theorem norm_resummed_sub_column_le
     {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [CompleteSpace V]
     (j : (Fin 2 → ℂ) →ₗ[ℂ] V) (r : Fin 2 → ℂ)
-    (hdet : inPlaneLadderDeterminant r ≠ 0) (L : V →L[ℂ] V) (hsmall : ‖L‖ < 1) :
+    (hdet : (1 - Matrix.planarRotationBlock r).det ≠ 0) (L : V →L[ℂ] V) (hsmall : ‖L‖ < 1) :
     let c := inPlaneLadderSolvedVector r
     let d : (Fin 2 → ℂ) →ₗ[ℂ] V := j.comp (inPlaneLadderCLM r).toLinearMap -
       L.toLinearMap.comp j
@@ -318,8 +318,8 @@ that span. A unit continuum determinant and strict **finite** contraction suffic
 The factor `(1 - ‖L‖)⁻¹` is not a uniform DC or weak-disorder bound. -/
 theorem norm_resummedFreeLadder_sub_bornDysonDressedSource_le_column_gaps
     (source : Fin 2) (e v m energy η strength hbar pMax : ℝ)
-    (hdet : inPlaneLadderDeterminant
-      (finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax) ≠ 0) :
+    (hdet : (1 - Matrix.planarRotationBlock
+      (finiteCutoffContinuumBornDysonCurrentRungVector v m energy η strength hbar pMax)).det ≠ 0) :
     let R := ensemble.freeGreenOfRegulator energy η
     let A := ensemble.freeGreenOfRegulator energy (-η)
     let L := ensemble.retardedAdvancedLadderCLM R A

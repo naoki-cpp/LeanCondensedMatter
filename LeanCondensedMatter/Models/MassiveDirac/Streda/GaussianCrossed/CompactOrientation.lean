@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
+import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder
 
@@ -69,7 +70,7 @@ private theorem norm_weighted_crossed_sub_le {R : Type*} [Neg R] (d : GaussianCr
   have h := norm_crossed_le_of_entries d
     (fun x => ((√W : ℝ) : ℂ) • G x) (fun x => ((√W : ℝ) : ℂ) • A x)
     (fun x => (W : ℂ) • X x) (fun x => Y x - Z x) r a b t hx hy hg ha
-  cases d <;> simpa [gaussianCrossedTraceKernel] using h
+  cases d <;> simpa [gaussianCrossedTraceKernel, gaussianCrossedTraceWord] using h
 
 /-- The impurity-weighted error from replacing the mixed source orientation by the
 same AR orientation in either diagonal-dressed crossed trace. -/

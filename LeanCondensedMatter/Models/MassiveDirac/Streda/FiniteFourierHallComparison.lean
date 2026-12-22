@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
+import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.BlockDefect
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace
 import LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic
@@ -101,7 +102,7 @@ theorem finiteFourierCrossing_tracePerArea_eq_massiveDirac_model_add_defect
     dsimp only [out]
     rw [← finiteSiteGaussianCrossedTraceKernel_eq_model_add_blockDefect,
       ← gaussianCrossedTraceKernel_smul_real]
-    cases d <;> simp only [gaussianCrossedTraceKernel, ← hneg, hphys]
+    cases d <;> simp only [gaussianCrossedTraceKernel, gaussianCrossedTraceWord, ← hneg, hphys]
   change _ * (∑ s, ∑ t,
     (gaussianCrossedTraceKernel .x (inverseFourierCoeff R) (inverseFourierCoeff A) J (s - t) +
       gaussianCrossedTraceKernel .psi (inverseFourierCoeff R) (inverseFourierCoeff A) J (s - t))) = _

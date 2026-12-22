@@ -47,17 +47,19 @@ theorem average_fourth_impurityTraceWord_eq_noncrossing_add_crossed
     (diagram : GaussianCrossedDiagram) (separation : S → S → R)
     (hsep : ∀ a b, separation b a = -separation a b)
     (greenR greenA : R → Matrix ι ι ℂ) (current : Fin 2 → R → Matrix ι ι ℂ) :
-    let W := impurityTraceWord diagram separation greenR greenA current
+    let W := fun a b c d => gaussianCrossedTraceWord diagram greenR greenA current
+      (separation a b) (separation b c) (separation c d) (separation d a)
     let C := ens.scalarPairMoment u
     ens.average (fun ω => ∑ a, ∑ b, ∑ c, ∑ d,
         ((u ω a : ℂ) * u ω b * u ω c * u ω d) * W a b c d) =
       (∑ a, ∑ b, ∑ c, ∑ d, (C a b * C c d + C a d * C b c) * W a b c d) +
         ∑ a, ∑ b, (variance : ℂ) ^ 2 *
           gaussianCrossedTraceKernel diagram greenR greenA current (separation a b) := by
-  let W := impurityTraceWord diagram separation greenR greenA current
+  let W := fun a b c d => gaussianCrossedTraceWord diagram greenR greenA current
+      (separation a b) (separation b c) (separation c d) (separation d a)
   have h (a b : S) :
       W a b a b = gaussianCrossedTraceKernel diagram greenR greenA current (separation a b) := by
-    cases diagram <;> simp only [W, impurityTraceWord, gaussianCrossedTraceKernel, hsep a b]
+    simp only [W, gaussianCrossedTraceKernel, hsep a b]
   simpa only [← pow_two, h] using ens.average.map_fourth_moment_sum_of_wick
     (fun ω i => (u ω i : ℂ)) (ens.scalarPairMoment u) (fun _ => (variance : ℂ)) hpair hfour W
 
@@ -104,7 +106,7 @@ theorem quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
   let amp := fun a b => Matrix.trace (J 0 (sep a b) * gR (-sep a b) * gR (sep a b) * J 1 (-sep a b))
   have h₂ (a b : S) : F Jx R Jy A a b = gaussianCrossedTraceKernel .x gR gA J (sep a b) := by
     rw [show F Jx R Jy A a b = _ from fourBlockTrace_eq_matrix_trace embed proj Jx R Jy A a b a b]
-    simp only [Jx, Jy, hx, hy, hr, ha, hsep a b, gaussianCrossedTraceKernel]
+    simp only [Jx, Jy, hx, hy, hr, ha, hsep a b, gaussianCrossedTraceKernel, gaussianCrossedTraceWord]
   have h₃ (a b : S) : F Jx R R Jy a b = amp a b := by
     rw [show F Jx R R Jy a b = _ from fourBlockTrace_eq_matrix_trace embed proj Jx R R Jy a b a b]
     simp only [Jx, Jy, hx, hy, hr, hsep a b, amp]
@@ -126,7 +128,7 @@ theorem quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
         F Jx R R Jy a b + F (Jy * X * R) R R R a b := rfl
   change (∑ a, ∑ b, quarticTwoGreenSiteWord P X R Y A a b a b) = _
   simp_rw [hW]
-  simp only [Finset.sum_add_distrib, hm, h₂, h₃, gaussianCrossedTraceKernel]
+  simp only [Finset.sum_add_distrib, hm, h₂, h₃, gaussianCrossedTraceKernel, gaussianCrossedTraceWord]
   have reorder (e m x t f : ℂ) : e + m + x + t + f = (e + f) + (x + (t + m)) := by abel
   exact reorder _ _ _ _ _
 

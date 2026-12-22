@@ -64,6 +64,12 @@ theorem one_sub_planarRotationBlock (c : Fin 2 → R) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [planarRotationBlock]
 
+omit [Nontrivial R] in
+/-- Determinant of the shifted planar block. -/
+theorem det_one_sub_planarRotationBlock (c : Fin 2 → R) :
+    (1 - planarRotationBlock c).det = (1 - c 0)^2 + (c 1)^2 := by
+  simp [one_sub_planarRotationBlock, det_planarRotationBlock]
+
 /-- The first inverse column of a planar block, using the totalized inverse.
 The actual inverse property is supplied separately by nonzero determinant. -/
 theorem inv_planarRotationBlock_mulVec_first {K : Type*} [Field K] (c : Fin 2 → K) :
@@ -73,6 +79,13 @@ theorem inv_planarRotationBlock_mulVec_first {K : Type*} [Field K] (c : Fin 2 �
   ext i
   fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_two, div_eq_mul_inv, mul_comm]
 
+/-- First inverse column of the identity minus a planar block. -/
+theorem inv_one_sub_planarRotationBlock_mulVec_first {K : Type*} [Field K] (c : Fin 2 → K) :
+    (1 - planarRotationBlock c)⁻¹ *ᵥ ![1, 0] =
+      ![(1 - c 0) / (1 - planarRotationBlock c).det, c 1 / (1 - planarRotationBlock c).det] := by
+  have h := inv_planarRotationBlock_mulVec_first (![1 - c 0, -(c 1)] : Fin 2 → K)
+  rw [← one_sub_planarRotationBlock c] at h
+  simpa [Matrix.cons_val_zero, Matrix.cons_val_one] using h
 
 /-- A determinant-one `2 × 2` matrix of trace zero has fourth power one. -/
 theorem pow_four_eq_one_of_trace_zero_det_one (M : Matrix (Fin 2) (Fin 2) R)

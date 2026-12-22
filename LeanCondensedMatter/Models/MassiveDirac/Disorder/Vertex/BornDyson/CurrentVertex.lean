@@ -206,7 +206,7 @@ theorem finiteCutoffContinuumBornDysonLadderSolvedVector_zero_disorder
     simp [finiteCutoffContinuumBornDysonLadderSolvedVector,
       finiteCutoffContinuumBornDysonCurrentRungVector,
       inPlaneLadderSolvedVector, Matrix.cons_val_zero, Matrix.cons_val_one,
-      inPlaneLadderDeterminant]
+      Matrix.det_one_sub_planarRotationBlock]
 
 end
 
