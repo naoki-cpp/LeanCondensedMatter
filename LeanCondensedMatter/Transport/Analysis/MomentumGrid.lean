@@ -65,27 +65,17 @@ private theorem centered_mem_grid {N : ℕ} (n : ℕ) (R : ℝ) (k : ZMod N × Z
     fin_cases j
     · exact ⟨k.1.valMinAbs, rfl⟩
     · exact ⟨k.2.valMinAbs, rfl⟩
-  refine ⟨_, h, ?_⟩
-  funext j
-  fin_cases j
-  · change (n : ℝ)⁻¹ * (k.1.valMinAbs : ℝ) = (k.1.valMinAbs : ℝ) / n
-    rw [div_eq_mul_inv, mul_comm]
-  · change (n : ℝ)⁻¹ * (k.2.valMinAbs : ℝ) = (k.2.valMinAbs : ℝ) / n
-    rw [div_eq_mul_inv, mul_comm]
+  refine ⟨_, h, funext fun j => ?_⟩
+  fin_cases j <;> exact (div_eq_inv_mul _ _).symm
 
 private theorem centered_injective {N : ℕ} {n : ℕ} (hn : 0 < n) :
     Function.Injective (centeredMomentum n : ZMod N × ZMod N → Fin 2 → ℝ) := by
-  intro k l hg
-  have hnr : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
-  apply Prod.ext
-  · apply ZMod.injective_valMinAbs
-    have he := congrFun hg (0 : Fin 2)
-    change (k.1.valMinAbs : ℝ) / n = (l.1.valMinAbs : ℝ) / n at he
-    exact_mod_cast (div_left_inj₀ hnr).mp he
-  · apply ZMod.injective_valMinAbs
-    have he := congrFun hg (1 : Fin 2)
-    change (k.2.valMinAbs : ℝ) / n = (l.2.valMinAbs : ℝ) / n at he
-    exact_mod_cast (div_left_inj₀ hnr).mp he
+  have hcoord : Function.Injective (fun k : ZMod N => (k.valMinAbs : ℝ) / n) := by
+    intro k l h
+    apply ZMod.injective_valMinAbs
+    exact_mod_cast (div_left_inj₀ (Nat.cast_ne_zero.mpr hn.ne')).mp h
+  intro k l h
+  exact Prod.ext (hcoord (congrFun h 0)) (hcoord (congrFun h 1))
 
 private theorem exists_centered_of_mem_grid {N n : ℕ} [NeZero N] (hn : 0 < n) {R : ℝ}
     (hNyquist : 2 * R * (n : ℝ) < (N : ℝ)) {p : Fin 2 → ℝ}
