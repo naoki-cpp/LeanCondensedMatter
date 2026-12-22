@@ -152,26 +152,9 @@ theorem oneDimensional_electromagnetic_charge_continuity
     deriv (fun s => chargeDensityValue q (ψTime s)) t +
       deriv (fun y => electromagneticChargeCurrentValue1D
         q ℏ mass (vectorPotential y) (ψSpace y) (ψx y)) x = 0 := by
-  have hdensity := hasDerivAt_probabilityDensityValue htime
-  have hcurrent := hasDerivAt_electromagneticProbabilityCurrentValue1D
-    q ℏ mass hℏ hmass hvectorPotential hspace
-    hspaceDerivative
-  have hchargeDensity :
-      HasDerivAt (fun s => chargeDensityValue q (ψTime s))
-        (q * probabilityDensityDirectionalDerivativeValue (ψTime t) ψt) t := by
-    simpa [chargeDensityValue] using hdensity.const_mul q
-  have hchargeCurrent :
-      HasDerivAt
-        (fun y => electromagneticChargeCurrentValue1D
-          q ℏ mass (vectorPotential y) (ψSpace y) (ψx y))
-        (q * electromagneticProbabilityCurrentDivergenceValue1D
-          q ℏ mass (vectorPotential x) vectorPotentialDerivative
-          (ψSpace x) (ψx x) ψxx) x := by
-    simpa [electromagneticChargeCurrentValue1D] using hcurrent.const_mul q
-  rw [hchargeDensity.deriv, hchargeCurrent.deriv, hsame, ← mul_add]
-  rw [electromagnetic_probability_continuity_balance_of_schrodinger
-    q ℏ mass (vectorPotential x) vectorPotentialDerivative scalarPotential
-    (ψSpace x) ψt (ψx x) ψxx hℏ hmass hschrodinger, mul_zero]
+  simp only [chargeDensityValue, electromagneticChargeCurrentValue1D, deriv_const_mul_field,
+    ← mul_add, oneDimensional_electromagnetic_schrodinger_continuity q ℏ mass scalarPotential
+      hℏ hmass hsame htime hspace hspaceDerivative hvectorPotential hschrodinger, mul_zero]
 
 end
 end Continuum
