@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryIntegral
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 
 set_option linter.style.header false
 
@@ -25,9 +26,8 @@ open Filter
 /-- Zero-broadening boundary of the determinant of the normalized in-plane Born-Dyson ladder. -/
 noncomputable def finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary
     (v m probeEnergy disorderStrength hbar pMax : ℝ) : ℂ :=
-  inPlaneLadderDeterminant
-    (finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
-      v m probeEnergy disorderStrength hbar pMax)
+  (1 - Matrix.planarRotationBlock (finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
+      v m probeEnergy disorderStrength hbar pMax)).det
 
 /-- Canonical zero-broadening boundary of the solved in-plane ladder for a bare `σₓ` source. -/
 noncomputable def finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary
@@ -44,9 +44,8 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderDeterminant_broadening_zero_
         regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax < 1) :
     Tendsto
       (fun broadening : ℝ =>
-        inPlaneLadderDeterminant
-          (finiteCutoffContinuumBornDysonCurrentRungVector
-            regime.v regime.m regime.probeEnergy broadening regime.disorderStrength regime.hbar regime.pMax))
+        (1 - Matrix.planarRotationBlock (finiteCutoffContinuumBornDysonCurrentRungVector
+            regime.v regime.m regime.probeEnergy broadening regime.disorderStrength regime.hbar regime.pMax)).det)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
         (finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary
@@ -99,9 +98,8 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVector_broadening_zero
     tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one
       regime hrenorm
   have hdet' :
-      inPlaneLadderDeterminant
-        (finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
-          regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax) ≠ 0 := by
+      (1 - Matrix.planarRotationBlock (finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
+          regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax)).det ≠ 0 := by
     simpa [finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary] using hdet
   simpa [finiteCutoffContinuumBornDysonLadderSolvedVector,
     finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary] using

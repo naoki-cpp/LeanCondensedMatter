@@ -46,10 +46,9 @@ private theorem weakDisorderTargetOneMinusRung_ne_zero
 
 private theorem weakDisorderTargetLadderDeterminant_ne_zero
     (m probeEnergy : ℝ) (hmetal : |m| < probeEnergy) :
-    inPlaneLadderDeterminant
-        ((![(continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-            m probeEnergy : ℂ), 0] : Fin 2 → ℂ)) ≠ 0 := by
-  simpa [inPlaneLadderDeterminant, Matrix.cons_val_zero, Matrix.cons_val_one] using
+    (1 - Matrix.planarRotationBlock ((![(continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
+            m probeEnergy : ℂ), 0] : Fin 2 → ℂ))).det ≠ 0 := by
+  simpa [Matrix.det_one_sub_planarRotationBlock, Matrix.cons_val_zero, Matrix.cons_val_one] using
     pow_ne_zero 2 (weakDisorderTargetOneMinusRung_ne_zero m probeEnergy hmetal)
 
 /-- The canonical zero-broadening ladder determinant is nonzero for all sufficiently small positive
@@ -206,7 +205,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
     simpa [rung, l, targetRung, κ] using
       tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero
         v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
-  have hdet0 : inPlaneLadderDeterminant targetRung ≠ 0 := by
+  have hdet0 : (1 - Matrix.planarRotationBlock targetRung).det ≠ 0 := by
     simpa only [targetRung, κ] using
       weakDisorderTargetLadderDeterminant_ne_zero m probeEnergy hmetal
   have hdet := tendsto_inPlaneLadderDeterminant hrung
@@ -215,16 +214,16 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
   have hclosed := tendsto_inPlaneLadderSolvedVector_y_div hslope hdet hdet0
   have hdetInv :
-      (inPlaneLadderDeterminant targetRung)⁻¹ =
+      ((1 - Matrix.planarRotationBlock targetRung).det)⁻¹ =
         (((2 * (probeEnergy ^ 2 + m ^ 2) / (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)) ^ 2 := by
-    simpa [targetRung, κ, inPlaneLadderDeterminant, Matrix.cons_val_zero, Matrix.cons_val_one, ← inv_pow] using
+    simpa [targetRung, κ, Matrix.det_one_sub_planarRotationBlock, Matrix.cons_val_zero, Matrix.cons_val_one, ← inv_pow] using
       congrArg (fun x : ℝ => ((x : ℂ) ^ 2))
         (inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
           m probeEnergy (ne_of_gt hden))
   have htarget :
       (((Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m /
           (v ^ 2 * (probeEnergy ^ 2 + m ^ 2)) : ℝ) : ℂ)) /
-          inPlaneLadderDeterminant targetRung =
+          (1 - Matrix.planarRotationBlock targetRung).det =
         (((4 * Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m *
           (probeEnergy ^ 2 + m ^ 2) /
           (v ^ 2 * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) := by
@@ -254,7 +253,7 @@ theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
   intro l S F a b
   let R (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonCurrentRungVector v m E q.2 q.1 ℏ P
   let A (q : ℝ × ℝ) := 1 - R q 0
-  let D (q : ℝ × ℝ) := inPlaneLadderDeterminant (R q)
+  let D (q : ℝ × ℝ) := (1 - Matrix.planarRotationBlock (R q)).det
   have ha : a ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
   have hA : Tendsto A (l.curry l) (nhds a) := tendsto_const_nhds.sub
     (finiteCutoffBornDyson_ordered_fourierData v m E ℏ P hv hh hP hmetal hcut).1
@@ -291,7 +290,7 @@ theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
     filter_upwards [hwpos] with q hq
     exact div_mul_cancel₀ _ (Complex.ofReal_ne_zero.mpr hq.ne')
   have hD : Tendsto D (l.curry l) (nhds (a ^ 2)) := by
-    simpa only [D, inPlaneLadderDeterminant, A, zero_pow (by decide : 2 ≠ 0), add_zero]
+    simpa only [D, Matrix.det_one_sub_planarRotationBlock, A, zero_pow (by decide : 2 ≠ 0), add_zero]
       using (hA.pow 2).add (hy0.pow 2)
   have hd := pow_ne_zero 2 ha
   refine ⟨?_, ?_⟩
@@ -302,7 +301,7 @@ theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
     change -(R q 1 / (q.1 : ℂ)) ^ 2 / (A q * D q) =
       (A q / D q - (A q)⁻¹) / (q.1 : ℂ) ^ 2
     field_simp [hAq, hDq, Complex.ofReal_ne_zero.mpr hq.ne']
-    dsimp only [D, inPlaneLadderDeterminant, A]
+    simp only [D, Matrix.det_one_sub_planarRotationBlock, A]
     ring
   · exact tendsto_inPlaneLadderSolvedVector_y_div hB hD hd
 

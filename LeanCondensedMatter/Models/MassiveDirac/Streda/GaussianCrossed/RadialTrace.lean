@@ -261,7 +261,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_radialAxis_eq
   cases diagram <;>
     simp only [finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel,
       finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceKernel,
-      gaussianCrossedTraceKernel] <;>
+      gaussianCrossedTraceKernel, gaussianCrossedTraceWord] <;>
     rw [hneg] <;>
     simp only [finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq,
       finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_radialAxis_eq]

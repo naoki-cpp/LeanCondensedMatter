@@ -318,7 +318,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq
           (fun source ρ => U * rotated source ρ * Ui) radius := by
     cases diagram <;>
       simp only [finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel,
-        gaussianCrossedTraceKernel] <;>
+        gaussianCrossedTraceKernel, gaussianCrossedTraceWord] <;>
       rw [hposition] <;>
       simp only [hJ, hR, hA]
   calc

@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
+import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder
 
@@ -48,12 +49,13 @@ private theorem norm_crossed_le_of_entries {R : Type*} [Neg R] (d : GaussianCros
   cases d with
   | x =>
     have h := trace_four_bound (X r) (G (-r)) (Y r) (A (-r)) (hx r) (hg (-r)) (hy r) (ha (-r))
-    change ‖Matrix.trace (_ * _ * _ * _)‖ ≤ _
+    change ‖Matrix.trace (X r * G (-r) * Y r * A (-r))‖ ≤ _
     have hnon : 0 ≤ 16 * a * t * b * t := (norm_nonneg _).trans h
     exact h.trans (by linarith only [hnon])
   | psi =>
     have h := trace_four_bound (X r) (G (-r)) (G r) (Y (-r)) (hx r) (hg (-r)) (hg r) (hy (-r))
-    change ‖_ + (starRingEnd ℂ) _‖ ≤ _
+    let z := Matrix.trace (X r * G (-r) * G r * Y (-r))
+    change ‖z + (starRingEnd ℂ) z‖ ≤ _
     apply (norm_add_le _ _).trans
     rw [Complex.norm_conj]
     exact (add_le_add h h).trans_eq (by ring)
@@ -69,7 +71,7 @@ private theorem norm_weighted_crossed_sub_le {R : Type*} [Neg R] (d : GaussianCr
   have h := norm_crossed_le_of_entries d
     (fun x => ((√W : ℝ) : ℂ) • G x) (fun x => ((√W : ℝ) : ℂ) • A x)
     (fun x => (W : ℂ) • X x) (fun x => Y x - Z x) r a b t hx hy hg ha
-  cases d <;> simpa [gaussianCrossedTraceKernel] using h
+  cases d <;> simpa [gaussianCrossedTraceKernel, gaussianCrossedTraceWord] using h
 
 /-- The impurity-weighted error from replacing the mixed source orientation by the
 same AR orientation in either diagonal-dressed crossed trace. -/

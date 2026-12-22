@@ -848,7 +848,7 @@ private theorem crossedTrace_right_defect {R : Type*} [Neg R] (d : GaussianCross
       gaussianCrossedTraceKernel d G A J r +
         gaussianCrossedTraceKernel d G A
           (fun s ρ => if s = 0 then J 0 ρ else Z ρ - J 1 ρ) r := by
-  cases d <;> simp [gaussianCrossedTraceKernel, hY, Matrix.mul_sub, Matrix.sub_mul, Matrix.trace_sub]
+  cases d <;> simp [gaussianCrossedTraceKernel, gaussianCrossedTraceWord, hY, Matrix.mul_sub, Matrix.sub_mul, Matrix.trace_sub]
   abel
 
 /-- Exact finite-cutoff comparison of the mixed ordered bubble with the published X/Ψ

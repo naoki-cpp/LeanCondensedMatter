@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation
+import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid
 import Mathlib.MeasureTheory.Function.L2Space
 import LeanCondensedMatter.Math.Analysis.Calculus.CurriedDominatedConvergence
@@ -235,7 +236,7 @@ theorem tendsto_integral_univ_weightedCrossedOrientationError (d : GaussianCross
     rw [eqJ]
     have h := gaussianCrossedTraceKernel_weighted_sub d (U q .retarded) (U q .advanced)
       (J q .advanced 0) (J q .retarded 1) (J q .advanced 0) (J q .advanced 1) x q.1 hq
-    cases d <;> simpa [K, G, H, gaussianCrossedTraceKernel] using h
+    cases d <;> simpa [K, G, H, gaussianCrossedTraceKernel, gaussianCrossedTraceWord] using h
   have hK (q : ℝ × ℝ) (hη : 0 < q.2) (hW : 0 ≤ q.1) : Continuous (K q) := by
     have hG (s : SpectralSide) : Continuous (G q s) := by
       change Continuous (fun x => ((√q.1 : ℝ) : ℂ) • U q s x)
@@ -771,7 +772,7 @@ theorem tendsto_integral_disk_fullBornDysonCrossed_ordered
   apply integral_congr_ae
   apply Eventually.of_forall
   intro x
-  cases d <;> simp only [gaussianCrossedTraceKernel, smul_mul_assoc, mul_smul_comm, smul_smul, Matrix.trace_smul,
+  cases d <;> simp only [gaussianCrossedTraceKernel, gaussianCrossedTraceWord, smul_mul_assoc, mul_smul_comm, smul_smul, Matrix.trace_smul,
     smul_eq_mul, map_mul, Complex.conj_ofReal, mul_add] <;> ring
 
 end QuantumTheory.Models.MassiveDirac
