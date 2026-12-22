@@ -270,20 +270,13 @@ theorem exists_ball_subset_resolventSet_of_isCompact
     {S : Set X} {f : X → A} (hS : IsCompact S) (hf : Continuous f)
     (z : 𝕜) (hz : ∀ x ∈ S, z ∉ spectrum 𝕜 (f x)) :
     ∃ δ > 0, ∀ x ∈ S, Metric.ball z δ ⊆ resolventSet 𝕜 (f x) := by
-  have hU : IsOpen {p : X × 𝕜 | IsUnit (algebraMap 𝕜 A p.2 - f p.1)} :=
-    Units.isOpen.preimage (((continuous_algebraMap 𝕜 A).comp continuous_snd).sub
-      (hf.comp continuous_fst))
-  have hprod : S ×ˢ ({z} : Set 𝕜) ⊆ {p : X × 𝕜 | IsUnit (algebraMap 𝕜 A p.2 - f p.1)} := by
-    rintro ⟨x, w⟩ ⟨hx, hw⟩
-    change w = z at hw
-    subst w
-    exact spectrum.notMem_iff.mp (hz x hx)
-  obtain ⟨u, v, _, hv, hSu, hzv, huv⟩ := generalized_tube_lemma hS isCompact_singleton hU hprod
-  obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp hv z (hzv rfl)
-  refine ⟨δ, hδ, ?_⟩
-  intro x hx w hw
-  have hmem : (x, w) ∈ {p : X × 𝕜 | IsUnit (algebraMap 𝕜 A p.2 - f p.1)} :=
-    huv (show (x, w) ∈ u ×ˢ v from ⟨hSu hx, hball hw⟩)
-  exact hmem
+  have hU : IsOpen {p : 𝕜 × X | p.1 ∈ resolventSet 𝕜 (f p.2)} :=
+    Units.isOpen.preimage (((continuous_algebraMap 𝕜 A).comp continuous_fst).sub
+      (hf.comp continuous_snd))
+  have h := hS.eventually_forall_of_forall_eventually (x₀ := z)
+    (P := fun w x => w ∈ resolventSet 𝕜 (f x))
+    (fun x hx => hU.mem_nhds (spectrum.notMem_iff.mp (hz x hx)))
+  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp h
+  exact ⟨δ, hδ, fun x hx _ hw => hball hw x hx⟩
 
 end spectrum
