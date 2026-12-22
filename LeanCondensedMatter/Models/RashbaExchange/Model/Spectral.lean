@@ -38,11 +38,6 @@ noncomputable section
 def spinHamiltonian (params : HamiltonianParameters) (px py : ℝ) : InternalSpace.PauliMatrix :=
   InternalSpace.pauliCombination (rashbaPauliCoefficients params px py)
 
-/-- Squaring the positive spin-orbit energy recovers its defining polynomial. -/
-theorem spinOrbitEnergy_sq (params : HamiltonianParameters) (px py : ℝ) :
-    spinOrbitEnergy params px py ^ 2 = spinOrbitEnergySq params px py :=
-  Real.sq_sqrt (by unfold spinOrbitEnergySq; positivity)
-
 /-- The traceless spin Hamiltonian squares to `E² I`. -/
 theorem spinHamiltonian_mul_self (params : HamiltonianParameters) (px py : ℝ) :
     spinHamiltonian params px py * spinHamiltonian params px py =
