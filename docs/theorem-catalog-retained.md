@@ -230,8 +230,7 @@ using a zero-consumer signal as grounds for changing its retention.
   bounded resolvent-approximation evolution and part of its one-parameter evolution API.
 - `SecondQuantization.Fermionic.timedFieldOperator_eq_smul` — canonical normal form expressing a
   time-labelled external field as its scalar imaginary-time factor times the bare field operator.
-- `POVM.hasSum_inner_apply` — canonical diagonal singleton normalization from the general POVM scalar measure on countable
-  outcome spaces.
+- `POVM.hasSum_inner_apply` — For countable outcomes with measurable singletons, the diagonal singleton effects sum to the squared norm of the supplied vector. The vector need not be normalized.
 - `QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator_eq_closedForm` —
   canonical closed numerator/denominator form of the arbitrary-regulator Massive Dirac Green
   operator.
@@ -566,8 +565,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Lorentzian.strictThresholdPoleWeight_of_above` — Canonical simplification to zero weight strictly above the cutoff.
 - `Lorentzian.strictThresholdPoleWeight_of_below` — Canonical simplification to full weight π strictly below the cutoff.
 - `Lorentzian.tendsto_strictThreshold_spectralKernel_finite_window` — One-sided zero-width limit of the finite-window Lorentzian integral for every positive window radius and all three cutoff regimes.
-- `OscillatoryIntegral.spectralProfile_decay` — Decay of the spectral profile at infinity independently of a unit-mass condition.
-- `OscillatoryIntegral.tendsto_scaled_spectralProfile_of_mass` — Approximate-identity limit for the scaled spectral kernel with explicit unit mass.
+- `OscillatoryIntegral.spectralProfile_decay` — The unit-time profile multiplied by absolute frequency tends to zero at infinity. This is the decay required by the approximate-identity proof, independently of unit mass.
+- `OscillatoryIntegral.tendsto_scaled_spectralProfile_of_mass` — As time tends to positive infinity, the scaled profile recovers the value at zero of an integrable test density continuous there. Unit mass of the sinc-squared profile is an explicit hypothesis, not a result of this theorem.
 - `OscillatoryIntegral.timeIntegral_of_ne_zero` — Nonresonant complex time-integral formula retaining the phase, not only its norm.
 - `OscillatoryIntegral.timeIntegral_zero` — The resonant case excluded by the nonzero-frequency formula, used by the static-transition theory.
 - `QuantumTheory.LinearResponse.ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retarded` — The derivative of the source-dependent measured expectation including its contact variation.
@@ -615,7 +614,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map` — Identifies the full Born distribution after merging degenerate eigenvalue labels, not just its mean.
 - `QuantumTheory.Observable.integral_spectralMeasure` — Identifies the scalar spectral integral of a continuous test function with the density-state expectation of its continuous functional calculus.
 - `QuantumTheory.Observable.measurementExpectation_eq_discrete` — Connects the general spectral mean to the finite eigenbasis measurement via integration against the pushed-forward distribution.
-- `QuantumTheory.Observable.measurementExpectation_spectralOperatorIntegral` — Represents Born means of bounded measurable functions by spectral operator integrals without assuming continuity.
+- `QuantumTheory.Observable.measurementExpectation_spectralOperatorIntegral` — A measurable real function on the observable's spectrum with a uniform pointwise bound has a Born mean equal to the density state's real expectation of its spectral operator integral. Continuity and finite dimension are not required.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.norm_retardedAdvancedLadderCLM_le` — Bounds the supplied-Green ladder by the actual second-moment norm and the two propagator norms.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.norm_secondMoment_le` — Bounds the raw second-moment map by the probability-weighted mean squared potential norm.
 - `QuantumTheory.Transport.inPlaneLadderCLM_apply` — Normalizes the bounded ladder operator to its vector action for coordinate simplification.
@@ -746,8 +745,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `LinearPMap.cayleyTransform_shift_apply` — The action on shifted domain vectors characterizes the Cayley transform without expanding a bounded inverse.
 - `LinearPMap.inner_stoneEvolution_eigenvector` — Stationarity of bounded-observable expectations in an energy eigenvector requires no additional observable domain assumption.
 - `LinearPMap.mem_domain_iff_stoneEvolution_differentiableAt_zero` — Differentiability of the orbit at zero characterizes the full domain of the self-adjoint generator rather than just a core.
-- `LinearPMap.nonrealResolvent_apply_eq_laplace_integral` — The positive-time Laplace representation fixes the upper-half-plane phase and prefactor for the resolvent convention.
-- `LinearPMap.nonrealResolvent_eq_resolvent_of_apply_eq` — The domain-level compatibility criterion identifies the partial-operator resolvent with the Banach-algebra resolvent.
+- `LinearPMap.nonrealResolvent_apply_eq_laplace_integral` — For R(z) = (z − A)⁻¹ and Im z > 0, R(z)x is −i times the positive-time integral of exp(itz) U(t)x, where U is the Stone evolution generated by −iA. This is a vectorwise formula for every Hilbert-space vector.
+- `LinearPMap.nonrealResolvent_eq_resolvent_of_apply_eq` — If a bounded operator agrees with the self-adjoint partial operator on its domain, their resolvents at a nonreal parameter coincide. Self-adjointness of the bounded realization and invertibility of its shift are derived, not additional hypotheses.
 - `LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply` — The first resolvent identity fixes the sign and order of the product for the chosen shift convention.
 - `LinearPMap.norm_stoneEvolution_apply_sub_le_domain` — The generator-domain orbit estimate gives a quantitative time bound in terms of the unbounded generator, stronger than continuity alone.
 - `LinearPMap.resolvent_eq_integral_boundedEvolution_neg_time` — The lower-half-plane resolvent uses reversed evolution and positive imaginary prefactor, fixing the advanced transport sign convention.
@@ -783,8 +782,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.KronigPenney.BandEdgeData.abs_discriminant_eq_one` — Stationarity at nonzero period forces saturation of the allowed-band discriminant bound.
 - `QuantumTheory.Models.KronigPenney.BandEdgeData.curvature_eq` — Expresses band curvature directly in terms of the discriminant slope and Bloch phase, independently of effective mass.
 - `QuantumTheory.Models.KronigPenney.BandEdgeData.curvature_ne_zero` — Rules out a flat smooth stationary edge under the local Bloch relation and nonzero period.
-- `QuantumTheory.Models.KronigPenney.BandEdgeData.discriminantSlope_ne_zero` — Provides the nonzero discriminant derivative required to divide the band-edge identity without an extra regularity hypothesis.
-- `QuantumTheory.Models.KronigPenney.oneCellTransfer_det` — Establishes unimodularity of a full well–barrier cell even at zero wave number, without a regular energy-domain witness.
+- `QuantumTheory.Models.KronigPenney.BandEdgeData.discriminantSlope_ne_zero` — The supplied stationary Bloch branch, differentiability data and nonzero period force a nonzero discriminant slope. The slope itself is not assumed nonzero.
+- `QuantumTheory.Models.KronigPenney.oneCellTransfer_det` — The specified real well–barrier transfer matrix has determinant one for all formal parameters, including threshold. The real wave numbers do not describe evanescent propagation below a barrier.
 - `QuantumTheory.Models.KronigPenney.regionTransfer_det` — Gives the determinant invariant of a single constant-potential segment, independent of cell geometry.
 - `QuantumTheory.Models.MassiveDirac.AheScalingParameters.finiteBroadeningPair_sxx` — Canonical simp rule for the normalized longitudinal coordinate of the finite-regulator tensor.
 - `QuantumTheory.Models.MassiveDirac.AheScalingParameters.finiteBroadeningPair_sxy` — Rotational closure identifies the finite-regulator Hall projection with ordered xy, fixing the orientation of the measured coordinate.
@@ -908,7 +907,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.sum_leftSlotSet` — Reindexes sums over fixed-cardinality supports by order-preserving shuffles for arbitrary additive commutative monoids.
 - `Combinatorics.FamilySlotShuffleTo.sum_integral_eq_mul_prod` — Interleaving fixed local orders gives the product of their simplex integrals, with a common scalar and possibly empty blocks. No sum over local orders or factorial normalization is needed.
 - `Dyson.coeff_one` — Fixes the negative interaction integral as the first coefficient before inserting a scalar coupling.
-- `Dyson.coeff_zero` — Canonical normalization of the uncoupled zeroth Dyson coefficient to the algebra unit at every time.
+- `Dyson.coeff_zero` — The zeroth coefficient is the algebra unit at every time for any supplied interaction. This coefficient-level simplification is distinct from evaluating the full evolution at zero coupling.
 - `Dyson.continuous_coeff` — Continuity holds at every finite order without a completeness assumption or a global interaction bound.
 - `Dyson.evolution_neg_neg` — Simultaneous reversal of the interaction and coupling preserves the series without a separate summability hypothesis.
 - `Dyson.hasDerivAt_evolution_linear_coupling_zero_of_bound` — Identifies the first variation at zero for real perturbation parameters and complex coupling slopes using the bounded interaction estimate.
@@ -948,7 +947,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `POVM.effect_univ` — Normalizes the full outcome space to the identity operator by diagonal extensionality.
 - `POVM.map_effect` — Identifies the effect of a measurable event after relabeling with the original preimage effect.
 - `POVM.vectorMeasure_apply` — Recovers the nonnegative extended-real event measure from a bounded effect without assuming a unit vector.
-- `PVM.orthogonalIdempotents` — Bundles idempotence of sharp singleton effects and the zero product for distinct outcomes without a countability assumption.
+- `PVM.orthogonalIdempotents` — With measurable singleton outcomes, sharp effects are idempotent and have zero product at distinct outcomes. No finiteness or countability assumption is needed.
 - `PolarRadialKernels.polarFourierZerothAngularKernel_eq_tsum_moments` — Identifies the zeroth Fourier kernel with its real cosine-moment expansion before comparison with a special function.
 - `PolarRadialKernels.polarFourierZerothMoments_summable` — Establishes absolute summability of the Fourier moment series for every real argument, independently of the Bessel identification.
 - `PowerSeries.coefficientSum_C_mul` — Multiplication by a constant commutes with the total coefficient sum even for nonsummable coefficient sequences.
@@ -1077,7 +1076,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part` — Characterizes the ambient partition of a subtype graph by equality of the prescribed part indices.
 - `SimpleGraph.connected_induce_componentBlock` — Establishes connectivity of the graph induced on a finite component block, not just ambient reachability.
 - `SimpleGraph.mem_componentBlock_iff_of_reachable` — Transports membership in an arbitrary rooted block along a reachable pair without assuming a distinguished root.
-- `SimpleGraph.pairwiseReachable_finTwo_of_even_left_components` — Even incidence at each component forces the two distinguished vertices into one connected component.
+- `SimpleGraph.pairwiseReachable_finTwo_of_even_left_components` — With exactly two distinguished vertices, they lie in the same connected component if every component contains an even number of distinguished vertices. The parity condition is on these vertex counts, not on graph degrees.
 - `SimpleGraph.reachable_iff_same_fiber` — Identifies reachability with equality of dependent fiber indices under edge preservation and within-fiber reachability.
 - `SimpleGraph.reachable_sup_edge_of_reachable` — Adding an edge inside a component preserves reachability even for infinite graphs.
 - `SphericalMoments.sphericalAverage_coordinate_four` — Identifies the normalized continuous fourth moment of any Cartesian axis as r⁴/5, independently of finite cubature.
