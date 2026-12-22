@@ -405,49 +405,29 @@ theorem integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_seco
   simp only [polarFourierSecondCosineAngularKernel_eq_besselJ, Complex.ofReal_neg,
     heven]
 
-/-- Complex conjugation commutes with full-angle integration. -/
-private theorem integral_polarFourier_conj (f : ℝ → ℂ) :
-    (∫ θ in (0 : ℝ)..(2 * Real.pi), conj (f θ)) =
-      conj (∫ θ in (0 : ℝ)..(2 * Real.pi), f θ) := by
-  simpa using (Complex.conjLIE.toLinearIsometry).intervalIntegral_comp_comm
-    (f := f) (a := (0 : ℝ)) (b := 2 * Real.pi)
-
 /-- The zeroth angular Fourier kernel is real for real radial arguments. -/
 @[simp] theorem polarFourierZerothAngularKernel_conj (z : ℝ) :
     conj (polarFourierZerothAngularKernel z) =
       polarFourierZerothAngularKernel z := by
-  calc
-    conj (polarFourierZerothAngularKernel z) =
-        polarFourierZerothAngularKernel (-z) := by
-      unfold polarFourierZerothAngularKernel
-      rw [← integral_polarFourier_conj]
-      simp_rw [polarFourierRadialPhase_conj]
-    _ = polarFourierZerothAngularKernel z := polarFourierZerothAngularKernel_neg z
+  refine Eq.trans ?_ (polarFourierZerothAngularKernel_neg z)
+  simp only [polarFourierZerothAngularKernel, ← intervalIntegral.intervalIntegral_conj,
+    polarFourierRadialPhase_conj]
 
 /-- The first cosine angular Fourier kernel is purely imaginary for real radial arguments. -/
 @[simp] theorem polarFourierFirstCosineAngularKernel_conj (z : ℝ) :
     conj (polarFourierFirstCosineAngularKernel z) =
       -polarFourierFirstCosineAngularKernel z := by
-  calc
-    conj (polarFourierFirstCosineAngularKernel z) =
-        polarFourierFirstCosineAngularKernel (-z) := by
-      unfold polarFourierFirstCosineAngularKernel
-      rw [← integral_polarFourier_conj]
-      simp_rw [map_mul, Complex.conj_ofReal, polarFourierRadialPhase_conj]
-    _ = -polarFourierFirstCosineAngularKernel z := polarFourierFirstCosineAngularKernel_neg z
+  refine Eq.trans ?_ (polarFourierFirstCosineAngularKernel_neg z)
+  simp only [polarFourierFirstCosineAngularKernel, ← intervalIntegral.intervalIntegral_conj,
+    map_mul, Complex.conj_ofReal, polarFourierRadialPhase_conj]
 
 /-- The second cosine angular Fourier kernel is real for real radial arguments. -/
 @[simp] theorem polarFourierSecondCosineAngularKernel_conj (z : ℝ) :
     conj (polarFourierSecondCosineAngularKernel z) =
       polarFourierSecondCosineAngularKernel z := by
-  calc
-    conj (polarFourierSecondCosineAngularKernel z) =
-        polarFourierSecondCosineAngularKernel (-z) := by
-      unfold polarFourierSecondCosineAngularKernel
-      rw [← integral_polarFourier_conj]
-      simp_rw [map_mul, map_sub, map_pow, Complex.conj_ofReal,
-        polarFourierRadialPhase_conj]
-    _ = polarFourierSecondCosineAngularKernel z := polarFourierSecondCosineAngularKernel_neg z
+  refine Eq.trans ?_ (polarFourierSecondCosineAngularKernel_neg z)
+  simp only [polarFourierSecondCosineAngularKernel, ← intervalIntegral.intervalIntegral_conj,
+    map_mul, map_sub, map_pow, Complex.conj_ofReal, polarFourierRadialPhase_conj]
 
 end
 end PolarRadialKernels
