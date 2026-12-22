@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Euclidean
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
-import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Finite
 import LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal
 import LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime
 import LeanCondensedMatter.Transport.OnsagerCasimir
@@ -87,25 +87,18 @@ private def uniformVector : ↥(Metric.sphere (0 : Space) 1) :=
     norm_num [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _),
       inv_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]⟩
 
-private theorem uniformWeight :
-    ((Real.sqrt 3 : ℂ)⁻¹) * star ((Real.sqrt 3 : ℂ)⁻¹) = 1 / 3 := by
+private theorem uniform_op :
+    (QuantumTheory.pure uniformVector).op = op (Matrix.of fun _ _ => (1 / 3 : ℂ)) := by
+  apply ContinuousLinearMap.coe_injective
+  change (InnerProductSpace.rankOne ℂ uniformVector.val uniformVector.val).toLinearMap =
+    Matrix.toEuclideanLin _
+  apply Matrix.toEuclideanLin.symm.injective
+  rw [InnerProductSpace.symm_toEuclideanLin_rankOne, LinearEquiv.symm_apply_apply]
+  ext i j
+  change ((Real.sqrt 3 : ℂ)⁻¹) * star ((Real.sqrt 3 : ℂ)⁻¹) = 1 / 3
   have hs : (Real.sqrt 3 : ℂ) ^ 2 = 3 := by
     exact_mod_cast Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
   rw [Complex.star_def, map_inv₀, Complex.conj_ofReal, ← sq, inv_pow, hs, one_div]
-
-private theorem uniform_op :
-    (QuantumTheory.pure uniformVector).op = op (Matrix.of fun _ _ => (1 / 3 : ℂ)) := by
-  apply ContinuousLinearMap.ext
-  intro x
-  apply PiLp.ext
-  intro i
-  rw [QuantumTheory.pure, InnerProductSpace.rankOne_apply]
-  change (∑ j, x j * star ((Real.sqrt 3 : ℂ)⁻¹)) * (Real.sqrt 3 : ℂ)⁻¹ =
-    ∑ j, (1 / 3 : ℂ) * x j
-  rw [Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [mul_assoc, mul_comm (star ((Real.sqrt 3 : ℂ)⁻¹)), uniformWeight, mul_comm]
 
 /-- Microscopic time-reversal data for the two Cartesian currents. -/
 def reciprocityData : KuboTimeReversalData ℂ (Fin 2) (EuclideanSpace ℂ (Fin 3)) where
@@ -180,13 +173,12 @@ theorem expectation_current_commutator (z : ℂ) :
         z ^ 2 - star z ^ 2 := by
   let J := velocity (hamiltonian z)
   change (QuantumTheory.pure uniformVector).expectation ⁅op (J 0), op (J 1)⁆ = _
-  rw [DensityOperator.expectation_pure, LieRing.of_associative_ring_bracket, ← map_mul,
-    ← map_mul, ← map_sub, EuclideanSpace.inner_eq_star_dotProduct, Matrix.ofLp_toEuclideanCLM]
-  have h : WithLp.ofLp uniformVector.1 = (Real.sqrt 3 : ℂ)⁻¹ • (1 : Fin 3 → ℂ) := by
-    ext i
-    simp [uniformVector]
-  rw [h, star_smul, star_one, Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul, smul_smul, uniformWeight]
-  simp [dotProduct, Matrix.mulVec, J, Fin.sum_univ_three, Matrix.mul_apply, velocity_apply,
+  rw [DensityOperator.expectation_eq_linearMap_trace]
+  change ContinuousLinearMap.finiteDimensionalOperatorTrace
+    ((QuantumTheory.pure uniformVector).op * ⁅op (J 0), op (J 1)⁆) = _
+  rw [uniform_op, LieRing.of_associative_ring_bracket, ← map_mul, ← map_mul,
+    ← map_sub, ← map_mul, ContinuousLinearMap.finiteDimensionalOperatorTrace_toEuclideanCLM]
+  simp [Matrix.trace_fin_three, Matrix.mul_apply, Fin.sum_univ_three, J, velocity_apply,
     coord, hamiltonian]
   ring_nf
   simp
