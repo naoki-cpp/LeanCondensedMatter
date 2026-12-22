@@ -18209,6 +18209,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.SlotShuffle.eq_of_leftSlots_eq",
       "Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
@@ -18218,11 +18219,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.SlotShuffle.eq_of_leftSlots_eq",
       "Combinatorics.SlotShuffle.sdiffLeftSlotsOrderEquiv",
       "Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -18274,11 +18276,11 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "Combinatorics.SlotShuffle.card_sdiff_leftSlots",
       "Combinatorics.SlotShuffle.ext",
-      "Combinatorics.SumEquiv.mem_leftImage_iff",
-      "Combinatorics.SumEquiv.mem_rightImage_iff",
-      "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage",
-      "StrictMono.eq_of_fin_range_subset"
+      "Combinatorics.SlotShuffle.leftSlots_orderEmbOfFin",
+      "Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin",
+      "Combinatorics.SumEquiv.card_leftImage"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -18562,22 +18564,13 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "Combinatorics.SlotShuffle.leftSlots_orderEmbOfFin",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.fixedSupportFiberSum_eq_cauchyFactor",
-      "SecondQuantization.Fermionic.sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoeff",
-      "SecondQuantization.Fermionic.sourceDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries"
-    ],
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
-    ],
+    "reviewQueues": [],
     "retainedRationale": "canonical identification of the increasing enumeration of ambient left slots with the slot-shuffle embedding; it identifies the canonical support-slot enumeration in binary shuffle constructions.",
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Combinatorics.SlotShuffle.leftSlots_orderEmbOfFin",
@@ -18588,6 +18581,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.SlotShuffle.eq_of_leftSlots_eq",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
     "dependencies": [
@@ -18597,9 +18591,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.SlotShuffle.eq_of_leftSlots_eq",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -18772,22 +18767,13 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.fixedSupportFiberSum_eq_cauchyFactor",
-      "SecondQuantization.Fermionic.sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoeff",
-      "SecondQuantization.Fermionic.sourceDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries"
-    ],
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
-    ],
+    "reviewQueues": [],
     "retainedRationale": "The complement enumeration recovers right slots in increasing order, independently of the particular perturbation integrand.",
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin",
@@ -18798,6 +18784,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.SlotShuffle.eq_of_leftSlots_eq",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
     "dependencies": [
@@ -18808,9 +18795,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.SlotShuffle.eq_of_leftSlots_eq",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -18970,6 +18958,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.SlotShuffle.card_sdiff_leftSlots",
+      "Combinatorics.SlotShuffle.eq_of_leftSlots_eq",
       "Combinatorics.SlotShuffle.leftSlots_orderEmbOfFin",
       "Combinatorics.SumEquiv.card_rightImage",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
@@ -18979,11 +18968,12 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.SlotShuffle.card_sdiff_leftSlots",
+      "Combinatorics.SlotShuffle.eq_of_leftSlots_eq",
       "Combinatorics.SlotShuffle.leftSlots_orderEmbOfFin",
       "Combinatorics.SumEquiv.card_rightImage",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -19126,7 +19116,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.SlotShuffle.eq_of_leftSlots_eq",
       "Combinatorics.SlotShuffle.leftSlots_orderEmbOfFin",
       "Combinatorics.SumEquiv.mem_rightImage_iff",
       "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage",
@@ -19136,13 +19125,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.SlotShuffle.eq_of_leftSlots_eq",
       "Combinatorics.SlotShuffle.leftSlots_orderEmbOfFin",
       "Combinatorics.SumEquiv.mem_rightImage_iff",
       "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage",
       "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle.0.Combinatorics.SlotShuffle.ofLeftSlotSet_leftSlots"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -19184,7 +19172,6 @@
     "directWrapperTargetModule": "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition",
     "directWrapperOf": "Combinatorics.SumEquiv.mem_leftImage_iff",
     "dependents": [
-      "Combinatorics.SlotShuffle.eq_of_leftSlots_eq",
       "Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin",
       "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage"
     ],
@@ -19194,11 +19181,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.SlotShuffle.eq_of_leftSlots_eq",
       "Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin",
       "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -19238,7 +19224,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.SlotShuffle.eq_of_leftSlots_eq",
       "Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin",
       "Combinatorics.SumEquiv.rightImage_eq_sdiff_leftImage"
     ],
@@ -19249,11 +19234,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.SlotShuffle.eq_of_leftSlots_eq",
       "Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin",
       "Combinatorics.SumEquiv.rightImage_eq_sdiff_leftImage"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -19283,7 +19267,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "finite-set complement identity for the two images of a sum equivalence. Although it currently serves a slot-shuffle cardinality argument, the result is independent of slot shuffles and is the natural set-level companion of `mem_rightImage_iff_not_mem_leftImage`.",
+    "retainedRationale": "For a sum equivalence with finite target, the right image is the full target minus the left image. This finite-set complement identity is independent of slot shuffles.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -43962,12 +43946,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "Moment products are unchanged by meeting every partition with a fixed partition exactly when cumulant products vanish outside its refinements. The mixed-cumulant vanishing theorem uses this algebraic criterion under a separate factorization hypothesis.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "Finpartition.partitionProduct_inf_eq_iff_cumulant_support",
     "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence",
@@ -60768,12 +60751,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The adjoint of a closed densely defined partial operator between complete real or complex Hilbert spaces is densely defined. This is the domain result used to identify the double adjoint, not merely symmetry of the original operator.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "LinearPMap.adjoint_denseDomain_of_isClosed",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Adjoint",
@@ -101493,13 +101475,12 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
+      "retainedReaudit",
       "consumerChain"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "A finite Lehmann response is analytic at a complex energy exactly when the aggregate resonant numerator vanishes there. Equal-gap transitions can cancel without each numerator vanishing; this is a scalar finite-table statement.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.LinearResponse.analyticAt_finiteLehmannTableComplexEnergyResponse_iff_residueAt_eq_zero",
     "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
@@ -159047,12 +159028,18 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "QuantumTheory.Models.Weyl.Parameters.continuous_green",
+      "QuantumTheory.Models.Weyl.Parameters.continuous_stredaIKernel",
+      "QuantumTheory.Models.Weyl.Parameters.integrableOn_stredaIKernel",
+      "QuantumTheory.Models.Weyl.Parameters.stredaI_eq_iterated"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer"
+      "publicSingleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -159104,9 +159091,12 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -159119,8 +159109,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.Weyl.Parameters.integrableOn_stredaIKernel",
-      "QuantumTheory.Models.Weyl.Parameters.stredaI_eq_iterated"
+      "QuantumTheory.Models.Weyl.Parameters.integrableOn_stredaIKernel"
     ],
     "dependencies": [
       "QuantumTheory.Models.Weyl.Parameters.continuous_green"
@@ -159128,10 +159117,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.Weyl.Parameters.integrableOn_stredaIKernel",
-      "QuantumTheory.Models.Weyl.Parameters.stredaI_eq_iterated"
+      "QuantumTheory.Models.Weyl.Parameters.integrableOn_stredaIKernel"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -159228,7 +159216,6 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.Models.Weyl.Parameters.continuous_stredaIKernel",
       "QuantumTheory.Models.Weyl.Parameters.integrableOn_stredaIKernel",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen"
     ],
@@ -161089,12 +161076,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "If a real planar orthogonal matrix has determinant +1 and square different from the identity, invariance on both polar slots is equivalent to planar isotropy of the complex conductivity tensor. The antisymmetric Hall part need not vanish.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.ConductivityTensor.properOrthogonalInvariant_iff_isPlanarIsotropic",
     "module": "LeanCondensedMatter.Transport.Core.ConductivityTensor",
@@ -213677,7 +213663,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Canonical cancellation rule for positive then negative imaginary time in the diagonal evolution automorphism.",
+    "retainedRationale": "Right-inverse simp rule for diagonal imaginary-time evolution: E(τ) E(−τ) = 1 for every real τ, with E(−τ) acting first.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -213732,13 +213718,12 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
+      "retainedReaudit",
       "consumerChain"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "An algebraic operator supported on a fixed real energy increase q obeys E(τ)A = exp(τq) A E(τ) for the diagonal evolution E. The bosonic Gibbs peel uses τ = −β; the identity itself imposes no temperature or boundedness condition.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.diagonalEvolution_comp_of_carriesShift",
     "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
@@ -213859,7 +213844,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Canonical cancellation rule for negative then positive imaginary time in the diagonal evolution automorphism.",
+    "retainedRationale": "Left-inverse simp rule for diagonal imaginary-time evolution: E(−τ) E(τ) = 1 for every real τ, with E(τ) acting first.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -218615,13 +218600,12 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
+      "retainedReaudit",
       "consumerChain"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "Successive algebraic imaginary-time conjugations of any operator add their real times, including negative times. This is the time-translation law used by the continuous Dyson interaction picture, not a claim about bounded evolution on completed Fock space.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.heisenbergEvolve_add",
     "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
@@ -230784,12 +230768,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "With matched ℏ and a second-quantized free Hamiltonian, the two-time commutator susceptibility on a normalized embedded one-particle state equals the one-particle kernel. The adiabatic transform uses this pointwise identity; no stationarity or eigenbasis is assumed.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_oneParticleFock",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse",
@@ -231016,12 +230999,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "Given a hopping-preserving lift, a matching Hamiltonian, positive normalization volume, and T ≥ 0, a crystal reflection of determinant −1 makes the Hall projection of the Gibbs–Peierls tensor vanish, with the contact contribution included. Symmetric off-diagonal entries can survive.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.Transport.finiteTimeCrystalConductivity_hallComponent_eq_zero_of_reflection",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization",
@@ -231099,12 +231081,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "Given a hopping-preserving lift, a matching Hamiltonian, positive normalization volume, and T ≥ 0, a crystal rotation of determinant +1 whose square is not the identity makes the Gibbs–Peierls tensor planar-isotropic in any orthonormal frame. The Hall part may survive.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.Transport.finiteTimeCrystalConductivity_isPlanarIsotropic_of_rotation",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization",
@@ -253951,7 +253932,6 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.FamilySlotShuffleTo.localEmbedding_eq_of_owner",
-      "Combinatorics.SlotShuffle.eq_of_leftSlots_eq",
       "Combinatorics.familyOrder_eq_of_strictMono",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_left",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_right"
@@ -253961,12 +253941,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.FamilySlotShuffleTo.localEmbedding_eq_of_owner",
-      "Combinatorics.SlotShuffle.eq_of_leftSlots_eq",
       "Combinatorics.familyOrder_eq_of_strictMono",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_left",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_right"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
