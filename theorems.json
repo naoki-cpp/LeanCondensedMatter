@@ -28872,6 +28872,7 @@
       "ContinuousLinearMap.IsTraceClass.trace_comp_left_right",
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
       "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine",
+      "QuantumTheory.DensityOperator.expectation_pure",
       "QuantumTheory.DensityOperator.expectation_star",
       "QuantumTheory.DensityOperator.expectation_unitaryConjugate",
       "QuantumTheory.LinearResponse.isTraceClass_densityOperatorFirstVariation",
@@ -28892,12 +28893,13 @@
       "ContinuousLinearMap.IsTraceClass.trace_comp_left_right",
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
       "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine",
+      "QuantumTheory.DensityOperator.expectation_pure",
       "QuantumTheory.DensityOperator.expectation_star",
       "QuantumTheory.DensityOperator.expectation_unitaryConjugate",
       "QuantumTheory.LinearResponse.isTraceClass_densityOperatorFirstVariation",
       "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
     ],
-    "compiledConsumerCount": 12,
+    "compiledConsumerCount": 13,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31455,7 +31457,8 @@
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.comp_right",
       "ContinuousLinearMap.IsTraceClass.trace_congr",
-      "ContinuousLinearMap.IsTraceClass.trace_rankOne"
+      "ContinuousLinearMap.IsTraceClass.trace_rankOne",
+      "ContinuousLinearMap.isTraceClass_rankOne"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -31753,6 +31756,7 @@
       "ContinuousLinearMap.IsTraceClass.trace_adjointConjugate",
       "ContinuousLinearMap.IsTraceClass.trace_comp_left_right",
       "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine",
+      "QuantumTheory.DensityOperator.expectation_pure",
       "QuantumTheory.DensityOperator.expectation_star"
     ],
     "dependencies": [
@@ -31770,9 +31774,10 @@
       "ContinuousLinearMap.IsTraceClass.trace_adjointConjugate",
       "ContinuousLinearMap.IsTraceClass.trace_comp_left_right",
       "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine",
+      "QuantumTheory.DensityOperator.expectation_pure",
       "QuantumTheory.DensityOperator.expectation_star"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -35560,7 +35565,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H] (x y : H),\n  (((InnerProductSpace.rankOne ℂ) x) y).IsTraceClass",
     "standardAxioms": [
       "Classical.choice",
@@ -35572,10 +35577,7 @@
     "singleConsumerChain": [],
     "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -35596,15 +35598,21 @@
     "docString": "A rank-one operator is trace class, with no equality or normalization of its\ndefining vectors. Factor it through the one-dimensional span of its left vector.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "ContinuousLinearMap.IsTraceClass.tracePairing_rankOne",
+      "QuantumTheory.DensityOperator.expectation_pure"
+    ],
     "dependencies": [
       "ContinuousLinearMap.isHilbertSchmidt_rankOne",
       "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "ContinuousLinearMap.IsTraceClass.tracePairing_rankOne",
+      "QuantumTheory.DensityOperator.expectation_pure"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -95435,9 +95443,12 @@
       "SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation"
     ],
     "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.comp_left",
       "ContinuousLinearMap.IsTraceClass.comp_right",
+      "ContinuousLinearMap.IsTraceClass.trace_comp_comm",
       "ContinuousLinearMap.IsTraceClass.trace_congr",
       "ContinuousLinearMap.IsTraceClass.trace_rankOne",
+      "ContinuousLinearMap.isTraceClass_rankOne",
       "QuantumTheory.DensityOperator.expectation_apply"
     ],
     "crossModuleDirectWrapper": false,
@@ -158898,9 +158909,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Models.Weyl.Node.0.QuantumTheory.Models.Weyl.Node.pauliCombination_realSingle"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -236796,7 +236805,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Checks the reversed transition’s negative imaginary sign directly against the normalized operator matrix element.",
+    "retainedRationale": "The entry `(1,0)` is −i, with the excited-state bra and ground-state ket. The two eigenvectors each have squared norm 5, giving the same factor 1/5 as for `(0,1)`.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -236847,7 +236856,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Checks the positive imaginary transition entry against the normalized ground-to-excited current matrix element.",
+    "retainedRationale": "The entry `(0,1)` is +i, with the ground-state bra and excited-state ket. The matrix element is divided by 5 because each eigenvector contributes a normalization factor of 1/√5.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -285228,9 +285237,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -285243,17 +285254,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.Weyl.Node.berryCurvature_eq",
-      "QuantumTheory.Models.Weyl.Node.hasDerivAt_hamiltonian"
+      "QuantumTheory.Models.Weyl.Node.berryCurvature_eq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.Weyl.Node.berryCurvature_eq",
-      "QuantumTheory.Models.Weyl.Node.hasDerivAt_hamiltonian"
+      "QuantumTheory.Models.Weyl.Node.berryCurvature_eq"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
