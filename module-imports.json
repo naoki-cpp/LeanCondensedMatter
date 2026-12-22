@@ -6396,6 +6396,7 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude",

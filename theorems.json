@@ -7201,7 +7201,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {r E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N))\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel ((↑B).card / 2) N\n        (Combinatorics.ComponentAssembly.interactionBlock σ S B))\n  (B : ↥π.parts) (i : Fin (2 * ((↑B).card / 2))),\n  (Combinatorics.ComponentAssembly.assembleDiagram π heven σ S F).externalLabel\n      ((Combinatorics.ComponentAssembly.sourceEquiv π heven).symm ⟨B, i⟩) =\n    (F B).externalLabel i",
+    "statement": "∀ {r E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N))\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel ((↑B).card / 2) N (S ∩ σ.blockSlotSet B))\n  (B : ↥π.parts) (i : Fin (2 * ((↑B).card / 2))),\n  (Combinatorics.ComponentAssembly.assembleDiagram π heven σ S F).externalLabel\n      ((Combinatorics.ComponentAssembly.sourceEquiv π heven).symm ⟨B, i⟩) =\n    (F B).externalLabel i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -7262,7 +7262,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {r E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N))\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel ((↑B).card / 2) N\n        (Combinatorics.ComponentAssembly.interactionBlock σ S B)),\n  (Combinatorics.ComponentAssembly.assembleDiagram π heven σ S F).pairing =\n    (Combinatorics.PairingOn.sigmaCongrRight fun B => (F B).pairing).transport\n      (Combinatorics.ComponentAssembly.legEquiv π heven σ S)",
+    "statement": "∀ {r E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N))\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel ((↑B).card / 2) N (S ∩ σ.blockSlotSet B)),\n  (Combinatorics.ComponentAssembly.assembleDiagram π heven σ S F).pairing =\n    (Combinatorics.PairingOn.sigmaCongrRight fun B => (F B).pairing).transport\n      (Combinatorics.ComponentAssembly.legEquiv π heven σ S)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -7325,7 +7325,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {r E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N))\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel ((↑B).card / 2) N\n        (Combinatorics.ComponentAssembly.interactionBlock σ S B))\n  (B : ↥π.parts) (v : ↥(Combinatorics.ComponentAssembly.interactionBlock σ S B)),\n  (Combinatorics.ComponentAssembly.assembleDiagram π heven σ S F).vertexLabel\n      ((Combinatorics.ComponentAssembly.interactionEquiv✝ σ S).symm ⟨B, v⟩) =\n    (F B).vertexLabel v",
+    "statement": "∀ {r E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N))\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel ((↑B).card / 2) N (S ∩ σ.blockSlotSet B))\n  (B : ↥π.parts) (v : ↥(S ∩ σ.blockSlotSet B)),\n  (Combinatorics.ComponentAssembly.assembleDiagram π heven σ S F).vertexLabel\n      ((Combinatorics.ComponentAssembly.interactionEquiv✝ σ S).symm ⟨B, v⟩) =\n    (F B).vertexLabel v",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -7447,7 +7447,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {r E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N))\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel ((↑B).card / 2) N\n        (Combinatorics.ComponentAssembly.interactionBlock σ S B)),\n  (∀ (B : ↥π.parts), (Combinatorics.VertexDiagram.Data.vertexGraph (F B)).Preconnected) →\n    (Combinatorics.VertexDiagram.Data.vertexGraph\n          (Combinatorics.ComponentAssembly.assembleDiagram π heven σ S F)).componentPartition =\n      Finpartition.fibers (Combinatorics.externalBlockOwner π fun v => (σ.slotEquiv.symm ↑v).fst)",
+    "statement": "∀ {r E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N))\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel ((↑B).card / 2) N (S ∩ σ.blockSlotSet B)),\n  (∀ (B : ↥π.parts), (Combinatorics.VertexDiagram.Data.vertexGraph (F B)).Preconnected) →\n    (Combinatorics.VertexDiagram.Data.vertexGraph\n          (Combinatorics.ComponentAssembly.assembleDiagram π heven σ S F)).componentPartition =\n      Finpartition.fibers (Combinatorics.externalBlockOwner π fun v => (σ.slotEquiv.symm ↑v).fst)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -7521,7 +7521,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {r E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N)) (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S),\n  (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition =\n      Finpartition.fibers (Combinatorics.externalBlockOwner π fun v => (σ.slotEquiv.symm ↑v).fst) →\n    ∀ (C : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts) (B : ↥π.parts),\n      (↑C).toLeft = ↑B →\n        ∀\n          (P :\n            Combinatorics.Pairing (r * (Combinatorics.ComponentAssembly.interactionBlock σ S B).card + (↑B).card / 2))\n          (hcards :\n            r * (Combinatorics.rightSubtypeSector ↑C).card + d.externalPairCount C =\n              r * (Combinatorics.ComponentAssembly.interactionBlock σ S B).card + (↑B).card / 2),\n          (∀ (i : Fin (2 * (r * (Combinatorics.ComponentAssembly.interactionBlock σ S B).card + (↑B).card / 2))),\n              d.pairing.partner ((Combinatorics.ComponentAssembly.legEquiv π heven σ S).symm ⟨B, i⟩) =\n                (Combinatorics.ComponentAssembly.legEquiv π heven σ S).symm ⟨B, P.partner i⟩) →\n            Combinatorics.PairingOn.transport (d.restrictComponent C).pairing (finCongr ⋯).symm = P",
+    "statement": "∀ {r E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N)) (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S),\n  (Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition =\n      Finpartition.fibers (Combinatorics.externalBlockOwner π fun v => (σ.slotEquiv.symm ↑v).fst) →\n    ∀ (C : ↥(Combinatorics.VertexDiagram.Data.vertexGraph d).componentPartition.parts) (B : ↥π.parts),\n      (↑C).toLeft = ↑B →\n        ∀ (P : Combinatorics.Pairing (r * (S ∩ σ.blockSlotSet B).card + (↑B).card / 2))\n          (hcards :\n            r * (Combinatorics.rightSubtypeSector ↑C).card + d.externalPairCount C =\n              r * (S ∩ σ.blockSlotSet B).card + (↑B).card / 2),\n          (∀ (i : Fin (2 * (r * (S ∩ σ.blockSlotSet B).card + (↑B).card / 2))),\n              d.pairing.partner ((Combinatorics.ComponentAssembly.legEquiv π heven σ S).symm ⟨B, i⟩) =\n                (Combinatorics.ComponentAssembly.legEquiv π heven σ S).symm ⟨B, P.partner i⟩) →\n            Combinatorics.PairingOn.transport (d.restrictComponent C).pairing (finCongr ⋯).symm = P",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -8481,7 +8481,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {ι : Type u_4} {size : ι → ℕ} {total : ℕ} (σ : Combinatorics.FamilySlotShuffleTo size total) (i : ι),\n  Fintype.card { v // (σ.slotEquiv.symm v).fst = i } = size i",
     "standardAxioms": [
       "Classical.choice",
@@ -8491,9 +8491,13 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "terminal",
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -8505,17 +8509,14 @@
     "docString": "Every shuffle has exactly the prescribed number of ambient slots\nowned by each block, including empty blocks.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial_mul_signedProduct"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.familyShuffleOwnerEquiv",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial_mul_signedProduct"
+      "Combinatorics.familyShuffleOwnerEquiv"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -9059,6 +9060,56 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} {size : ι → ℕ} {total : ℕ} (σ : Combinatorics.FamilySlotShuffleTo size total) (i : ι) (v : Fin total),\n  v ∈ σ.blockSlotSet i ↔ (σ.slotEquiv.symm v).fst = i",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "A slot belongs to the occupied set of its unique shuffle owner.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20046,7 +20097,6 @@
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_restrictComponent_partner",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
       "SecondQuantization.Fermionic.fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock",
       "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_connected_two",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv_block",
@@ -20067,7 +20117,6 @@
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent",
       "Combinatorics.VertexDiagram.EvenBlocks.restrictComponent_preconnected",
       "SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
       "SecondQuantization.Fermionic.fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock",
       "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_connected_two",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.componentBlockLegEquiv",
@@ -20076,7 +20125,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.MixedTimePairing.Components.0.Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
-    "compiledConsumerCount": 14,
+    "compiledConsumerCount": 13,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -44780,84 +44829,6 @@
       "Finpartition.mu_eq_prod_restrict"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {s : Finset α} (π : Finpartition s) {total : ℕ} (f : Fin total → α)\n  (hf : ∀ (p : Fin total), f p ∈ s) {size : ↥π.parts → ℕ} (e : (B : ↥π.parts) → Fin (size B) ≃ { p // f p ∈ ↑B })\n  (hmono : ∀ (B : ↥π.parts), StrictMono fun p => ↑((e B) p)) (B : ↥π.parts),\n  (π.shuffleOfFibers f hf e hmono).blockSlotSet B = {p | f p ∈ ↑B}",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "Finpartition.shuffleOfFibers_blockSlotSet",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_nonempty_even",
-      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Finpartition.shuffleOfFibers_blockSlotSet",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hf",
-        "index": 6,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hmono",
-        "index": 9,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The slots occupied by a partition fiber are precisely the slots mapping into its block.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -243220,13 +243191,13 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "dependencies": [
+      "Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet",
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet",
-      "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
       "Combinatorics.vacuumFreeComponentsEquivExternalBlocks_apply",
-      "Finpartition.shuffleOfFibers_blockSlotSet",
       "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet",
       "Finpartition.shuffleOfIncreasingOrderFull_orderedBlockInversionCount",
-      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_of_blockOrder"
+      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_of_blockOrder",
+      "SimpleGraph.componentBlock_eq_iff_mem"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -251750,6 +251721,7 @@
     "dependents": [
       "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq",
       "Combinatorics.componentPartition_eq_externalBlockOwner_fibers_iff",
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
       "SimpleGraph.mem_markedComponentParts",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner"
     ],
@@ -251759,10 +251731,11 @@
     "compiledConsumers": [
       "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq",
       "Combinatorics.componentPartition_eq_externalBlockOwner_fibers_iff",
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
       "SimpleGraph.mem_markedComponentParts",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents.0.Combinatorics.VertexDiagram.EvenBlocks.mem_component_iff_partner"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -293310,7 +293283,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n        (SecondQuantization.Common.NumberConservingVertexLabel Mode r) ((↑B).card / 2) n\n        (Combinatorics.ComponentAssembly.interactionBlock σ Finset.univ B)),\n  (∀ (B : ↥π.parts), (Combinatorics.VertexDiagram.Data.vertexGraph (F B)).Preconnected) →\n    ∀ (ε : Mode → ℝ) (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (externalTime : Fin (2 * E) → ℝ),\n      have d := Combinatorics.ComponentAssembly.assembleDiagram π heven σ Finset.univ F;\n      ∑ order, d.orderedDysonAmplitude ε β g externalTime order =\n        SecondQuantization.Fermionic.externalPartitionSourceSign π *\n          ∏ B,\n            ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv\n                    (Combinatorics.standardSlotEquiv\n                      (Combinatorics.ComponentAssembly.interactionBlock σ Finset.univ B)))\n                  (F B))\n                ε β g (Finset.restrictEvenOrder externalTime ↑B ⋯) order",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (F :\n    (B : ↥π.parts) →\n      Combinatorics.VertexDiagram.EvenBlocks r (SecondQuantization.Common.FieldLabel Mode)\n        (SecondQuantization.Common.NumberConservingVertexLabel Mode r) ((↑B).card / 2) n\n        (Finset.univ ∩ σ.blockSlotSet B)),\n  (∀ (B : ↥π.parts), (Combinatorics.VertexDiagram.Data.vertexGraph (F B)).Preconnected) →\n    ∀ (ε : Mode → ℝ) (β : ℝ) (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (externalTime : Fin (2 * E) → ℝ),\n      have d := Combinatorics.ComponentAssembly.assembleDiagram π heven σ Finset.univ F;\n      ∑ order, d.orderedDysonAmplitude ε β g externalTime order =\n        SecondQuantization.Fermionic.externalPartitionSourceSign π *\n          ∏ B,\n            ∑ order,\n              SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv\n                    (Combinatorics.standardSlotEquiv (Finset.univ ∩ σ.blockSlotSet B)))\n                  (F B))\n                ε β g (Finset.restrictEvenOrder externalTime ↑B ⋯) order",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -293361,6 +293334,7 @@
       "Combinatorics.ComponentAssembly.assembleDiagram_vertexLabel",
       "Combinatorics.ComponentAssembly.componentPartition_assembleDiagram",
       "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq",
+      "Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet",
       "Combinatorics.PairingOn.sigmaCongrRight_transport_partner",
       "Combinatorics.VertexDiagram.EvenBlocks.externalSector_card_even",
       "Combinatorics.componentPartition_eq_externalBlockOwner_fibers_iff",
@@ -293394,7 +293368,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (times : Fin (2 * E) → ℝ),\n      (∑ τ,\n          SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∑ F,\n              ∏ B,\n                if (↑(F B)).externalLabel = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  ∑ order,\n                    SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                      ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv\n                          (Combinatorics.standardSlotEquiv\n                            (Combinatorics.ComponentAssembly.interactionBlock τ Finset.univ B)))\n                        ↑(F B))\n                      ε β g (Finset.restrictEvenOrder times ↑B ⋯) order\n                else 0) =\n        ↑n.factorial *\n          (SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∏ B,\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ) (times : Fin (2 * E) → ℝ),\n      (∑ τ,\n          SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∑ F,\n              ∏ B,\n                if (↑(F B)).externalLabel = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  ∑ order,\n                    SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude\n                      ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv\n                          (Combinatorics.standardSlotEquiv (Finset.univ ∩ τ.blockSlotSet B)))\n                        ↑(F B))\n                      ε β g (Finset.restrictEvenOrder times ↑B ⋯) order\n                else 0) =\n        ↑n.factorial *\n          (SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∏ B,\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -293448,7 +293422,6 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct"
     ],
     "dependencies": [
-      "Combinatorics.FamilySlotShuffleTo.card_ownerFiber",
       "SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr"
     ],
     "crossModuleDirectWrapper": false,
