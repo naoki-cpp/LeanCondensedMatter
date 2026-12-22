@@ -16646,7 +16646,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Partners stay within the same component after arbitrary ambient relabeling, which constrains adjacency in the vertex graph.",
+    "retainedRationale": "After transport of independent fiber pairings to the ambient type, a leg and its partner have the same specified fiber index. This does not assert that each fiber is connected.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -17611,7 +17611,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Incidence-preserving leg inclusion induces precisely the ambient adjacency under a local coverage condition.",
+    "retainedRationale": "Under the injective vertex map, the leg inclusion induces exactly the ambient adjacency on the retained vertices when it preserves incidence, intertwines the partner involutions, and covers every ambient leg incident to those vertices.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -28471,6 +28471,7 @@
     "directWrapperOf": null,
     "dependents": [
       "ContinuousLinearMap.IsHilbertSchmidt.normSq_comp_right_le_of_norm_le_one",
+      "ContinuousLinearMap.IsHilbertSchmidt.normSq_pos",
       "ContinuousLinearMap.IsTraceClass.exists_hilbertSchmidt_factorization_normSq_eq_traceNorm",
       "ContinuousLinearMap.IsTraceClass.traceNorm_nonneg"
     ],
@@ -28479,10 +28480,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "ContinuousLinearMap.IsHilbertSchmidt.normSq_comp_right_le_of_norm_le_one",
+      "ContinuousLinearMap.IsHilbertSchmidt.normSq_pos",
       "ContinuousLinearMap.IsTraceClass.exists_hilbertSchmidt_factorization_normSq_eq_traceNorm",
       "ContinuousLinearMap.IsTraceClass.traceNorm_nonneg"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28553,7 +28555,8 @@
       "ContinuousLinearMap.IsTraceClass.realTrace_pos"
     ],
     "dependencies": [
-      "ContinuousLinearMap.IsHilbertSchmidt.hasSum_norm_sq_apply"
+      "ContinuousLinearMap.IsHilbertSchmidt.hasSum_norm_sq_apply",
+      "ContinuousLinearMap.IsHilbertSchmidt.normSq_nonneg"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -58708,7 +58711,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "one-particle local continuity identity expressing the hopping/projector commutator as the finite outgoing bond-operator sum.",
+    "retainedRationale": "With both incoming and outgoing hopping absent outside the finite incident set, the commutator [K,Pₓ] is minus the sum of the outward-oriented bond operators. The whole site type need not be finite.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -65208,12 +65211,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "Two partial operator graph pairs with a matching intermediate value compose to a graph pair on the natural product domain. This supports the ordered two-annihilator/two-creator graph construction without requiring the entire domain of the first operator to map into the second domain.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "LinearPMap.mem_graph_compOnNaturalDomain",
     "module": "LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition",
@@ -78303,12 +78305,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "In a complete complex normed algebra, the forward Laplace integral of the bounded-generator exponential equals the resolvent when Re z exceeds the supplied exponential growth rate. The proof identifies the inverse on both sides; it does not assert inversion of the transform or a theorem for an unbounded generator.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "NormedSpace.integral_exp_smul_eq_resolvent",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Exponential",
@@ -92600,12 +92601,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "For a componentwise Schwartz Schrödinger operator with a temperate scalar potential, adding a perturbation that commutes with every scalar localizer leaves the velocity-flux representation unchanged. Spin pumping uses this exact common-domain identity, not an identity on completed unbounded domains.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumMechanics.SingleParticle.Continuum.schwartzComponentVelocityLocalizationFlux_eq_comp1D",
     "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.SchwartzCurrent1D",
@@ -97671,12 +97671,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "For stationary data at T ≥ 0, the lag-based conductivity component equals the causal finite-time response of the same ordered observables and contact, with the same positive volume and electric-field normalization. This makes no claim at negative time or about a DC limit.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.LinearResponse.KuboTimeReversalData.conductivityFamily_component_eq_finiteTimeAdiabaticResponse",
     "module": "LeanCondensedMatter.Transport.OnsagerCasimir",
@@ -170007,12 +170006,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "For two smooth periodic projector families on the same finite-dimensional band space that are orthogonal at every momentum, the traced Berry curvature of their sum is the sum of their curvatures. This does not assert additivity of the full ordered geometric tensor or require an eigenvector gauge.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_orthogonalSum",
     "module": "LeanCondensedMatter.Transport.Topology",
@@ -184677,7 +184675,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "On a strictly increasing branch, this identifies the restricted energy count with the momentum interval below the Fermi point.",
+    "retainedRationale": "On an arbitrary strictly increasing branch s with dispersion almost everywhere measurable for the restricted state measure, the strict energy count at ε(kF) equals the original state measure of Iio kF ∩ s. The branch need not itself be an interval.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -204690,13 +204688,12 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
+      "retainedReaudit",
       "consumerChain"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The algebraic annihilation coefficient is √nᵢ at the removed-occupation target and zero elsewhere. In particular an empty input mode has zero amplitude even if the remove map fixes the configuration; the coordinate-action formula uses this selection rule.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Bosonic.matrixCoeff_annihilate",
     "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation",
@@ -212738,12 +212735,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "On a finite configuration space at β ≥ 0, the inverse free propagator times the interaction-picture Dyson evolution is the interacting imaginary-time exponential for arbitrary complex coupling. The inverse factor must multiply on the left; no interchange of operator order is used.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.continuousDiagonalEvolution_neg_mul_dysonEvolution_eq_exp",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExponential",
@@ -215481,12 +215477,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "For finite nonempty configurations and arbitrary real β, the algebraic Gibbs expectation equals the completed bounded-operator expectation when the latter operator extends the former on the algebraic finite-support core. This is not an infinite-mode truncation result.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.finiteGibbsExpectation_eq_completed_of_algebraicCore",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteCompletedGibbsCompatibility",
@@ -240879,12 +240874,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "For a self-adjoint one-particle generator and a supplied invariant subspace in its domain, the lifted Stone orbit of an embedded finite exterior expression has derivative −i dΓ(T) at zero. This determines the restricted generator action without asserting a maximal domain or an operator core.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.completedFock_stoneEvolution_hasDerivAt_zero",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Generator",
