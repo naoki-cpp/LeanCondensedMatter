@@ -95,14 +95,9 @@ theorem diagonalOp_isPositive (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
     (ha : Summable fun i => ‖a i‖) (ha_nonneg : ∀ i, 0 ≤ a i) :
     (diagonalOp b (fun i => (a i : ℂ))).IsPositive := by
   apply ContinuousLinearMap.nonneg_iff_isPositive.mp
-  have hac : Summable fun i => ‖(a i : ℂ)‖ := by simpa using ha
-  refine hasSum_le (fun i => ?_)
-    (hasSum_zero : HasSum (fun _ : ι => (0 : H →L[ℂ] H)) 0)
-    (summable_diagonalTerm b (fun i => (a i : ℂ)) hac).hasSum
-  apply ContinuousLinearMap.nonneg_iff_isPositive.mpr
-  have hcoeff : 0 ≤ (a i : ℂ) :=
-    (RCLike.ofReal_nonneg (K := ℂ)).mpr (ha_nonneg i)
-  simpa [diagonalTerm] using
-    (InnerProductSpace.isPositive_rankOne_self (𝕜 := ℂ) (b i)).smul_of_nonneg hcoeff
+  refine (summable_diagonalTerm b _ (by simpa using ha)).hasSum.nonneg fun i => ?_
+  exact ContinuousLinearMap.nonneg_iff_isPositive.mpr
+    ((InnerProductSpace.isPositive_rankOne_self (𝕜 := ℂ) (b i)).smul_of_nonneg
+      ((RCLike.ofReal_nonneg (K := ℂ)).mpr (ha_nonneg i)))
 
 end HilbertBasis
