@@ -94,7 +94,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenance_diso
   rw [tendsto_pi_nhds]
   intro i
   fin_cases i
-  · simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+  · try simp only [Matrix.cons_val_zero]
     have hslope :=
       tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero
         v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
@@ -102,7 +102,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenance_diso
       tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_disorder_zero
         v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
     have hsolvedX := tendsto_pi_nhds.mp hsolved (0 : Fin 2)
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at hsolvedX
+    try simp only [Matrix.cons_val_zero] at hsolvedX
     have hscaled := (hslope.mul hsolvedX).const_mul ((-2 : ℂ) * q ^ 2 * measure⁻¹)
     have htargetReal :
         (-2 : ℝ) * ((-e) * v) ^ 2 * (momentumMeasurePrefactor hbar)⁻¹ *
@@ -125,12 +125,12 @@ theorem tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenance_diso
     dsimp [q, measure, weightedMomentumMeasurePrefactor]
     push_cast
     field_simp [hdisorderC, hmeasure]
-  · simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+  · try simp only [Matrix.cons_val_one]
     have hrung :=
       tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero
         v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
     have hrungX := tendsto_pi_nhds.mp hrung (0 : Fin 2)
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at hrungX
+    try simp only [Matrix.cons_val_zero] at hrungX
     have hsolvedSlope :=
       tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero
         v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff

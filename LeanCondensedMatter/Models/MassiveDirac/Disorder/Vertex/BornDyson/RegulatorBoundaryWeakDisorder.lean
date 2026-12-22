@@ -327,11 +327,10 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
             m probeEnergy : ℂ), 0] : Fin 2 → ℂ) output := by
     fin_cases output
     · dsimp [n0]
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
       unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
       push_cast
       field_simp [Real.pi_ne_zero, ne_of_gt hsum]
-    · simp [n0, Matrix.cons_val_zero, Matrix.cons_val_one]
+    · simp [n0, Matrix.cons_val_one]
   rw [htarget] at hclosed
   apply Tendsto.congr' ?_ hclosed
   filter_upwards with disorderStrength
