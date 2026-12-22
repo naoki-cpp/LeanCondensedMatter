@@ -70,19 +70,21 @@ def kineticMomentumValue1D
     (q ℏ vectorPotential : ℝ) (ψ ψx : ℂ) : ℂ :=
   -(Complex.I * (ℏ : ℂ)) * ψx - ((q * vectorPotential : ℝ) : ℂ) * ψ
 
+private theorem mul_phaseGradient (q ℏ χ : ℝ) (hℏ : ℏ ≠ 0) :
+    (Complex.I * (ℏ : ℂ)) * (Complex.I * (gaugeConnectionCoefficientValue1D q ℏ χ : ℂ)) =
+      -((q * χ : ℝ) : ℂ) := by
+  push_cast [gaugeConnectionCoefficientValue1D]
+  rw [mul_mul_mul_comm, ← sq, Complex.I_sq, neg_one_mul,
+    mul_div_cancel₀ _ (Complex.ofReal_ne_zero.mpr hℏ)]
+
 /-- The explicit minimal-coupling momentum is exactly `-iℏ D_A`. -/
 theorem kineticMomentumValue1D_eq_neg_I_hbar_mul_covariantDerivative
     (q ℏ vectorPotential : ℝ) (ψ ψx : ℂ) (hℏ : ℏ ≠ 0) :
     kineticMomentumValue1D q ℏ vectorPotential ψ ψx =
       -(Complex.I * (ℏ : ℂ)) *
         gaugeCovariantDerivativeValue1D q ℏ vectorPotential ψ ψx := by
-  have hℏC : (ℏ : ℂ) ≠ 0 := by exact_mod_cast hℏ
   unfold kineticMomentumValue1D gaugeCovariantDerivativeValue1D
-    gaugeConnectionCoefficientValue1D
-  push_cast
-  linear_combination (norm := skip) -((q : ℂ) * (vectorPotential : ℂ) * ψ) * Complex.I_sq
-  field_simp [hℏC]
-  ring
+  linear_combination -ψ * mul_phaseGradient q ℏ vectorPotential hℏ
 
 /-- Pointwise action of the composition `π_A (π_A ψ)`. Its derivative input uses
 `∂ₓ(π_A ψ) = π_A(∂ₓψ) - q (∂ₓA) ψ`. -/
@@ -200,12 +202,8 @@ theorem minimallyCoupledSchrodingerResidualValue1D_gauge_transform
   dsimp only
   unfold minimallyCoupledSchrodingerRhsValue1D
   rw [kineticMomentumSquaredValue1D_gauge_transform q ℏ A Ax χx χxx phase ψ ψx ψxx hℏ]
-  have hℏC : (ℏ : ℂ) ≠ 0 := by exact_mod_cast hℏ
-  unfold gaugeConnectionCoefficientValue1D
-  push_cast
-  linear_combination (norm := skip) (phase * ψ * (q : ℂ) * (χt : ℂ)) * Complex.I_sq
-  field_simp [hℏC]
-  ring
+  simp only [mul_sub, Complex.ofReal_sub]
+  linear_combination (phase * ψ) * mul_phaseGradient q ℏ χt hℏ
 
 end
 end Continuum
