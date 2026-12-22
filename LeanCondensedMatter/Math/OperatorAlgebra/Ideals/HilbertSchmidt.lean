@@ -237,18 +237,14 @@ namespace IsHilbertSchmidt
 /-- The squared Hilbert--Schmidt norm is strictly positive for a nonzero operator. -/
 theorem normSq_pos {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) (hne : T ≠ 0) :
     0 < hT.normSq := by
-  by_contra! hle
+  refine lt_of_le_of_ne hT.normSq_nonneg fun hz => hne ?_
   obtain ⟨w, b, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  have hb (i : w) : T (b i) = 0 := by
-    by_contra hi
-    apply (not_lt_of_ge hle)
-    rw [← (hT.hasSum_norm_sq_apply b).tsum_eq]
-    exact (hT.hasSum_norm_sq_apply b).summable.tsum_pos (fun _ => sq_nonneg _) i
-      (pow_pos (norm_pos_iff.mpr hi) 2)
-  apply hne
-  ext x
-  have hsum := (b.hasSum_repr x).mapL T
-  simpa [hb] using hsum.tsum_eq.symm
+  refine ContinuousLinearMap.ext_on (Submodule.dense_iff_topologicalClosure_eq_top.mpr b.dense_span) ?_
+  rintro _ ⟨i, rfl⟩
+  have hs := hT.hasSum_norm_sq_apply b
+  have hi := hs.summable.le_tsum i (fun j _ => sq_nonneg ‖T (b j)‖)
+  rw [hs.tsum_eq, ← hz] at hi
+  simpa using le_antisymm hi (sq_nonneg ‖T (b i)‖)
 
 /-- Taking the adjoint preserves the squared Hilbert--Schmidt norm. -/
 theorem normSq_adjoint {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) :
