@@ -2,7 +2,6 @@ import Mathlib.Analysis.Normed.Field.Basic
 import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
-import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -41,18 +40,15 @@ theorem hasSum_coefficientSum_mul (f g : R⟦X⟧) (x : R)
     (hfn : Summable (fun n : ℕ => ‖PowerSeries.coeff n f * x ^ n‖))
     (hgn : Summable (fun n : ℕ => ‖PowerSeries.coeff n g * x ^ n‖)) :
     HasSum (fun n : ℕ => PowerSeries.coeff n (f * g) * x ^ n) (a * b) := by
-  have hs := summable_sum_mul_antidiagonal_of_summable_norm'
-    hfn hf.summable hgn hg.summable
-  rw [← hf.tsum_eq, ← hg.tsum_eq,
-    tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm'
-      hfn hf.summable hgn hg.summable]
-  convert hs.hasSum using 1
-  funext n
-  rw [PowerSeries.coeff_mul, Finset.sum_mul]
+  have hfg := summable_mul_of_summable_norm' hfn hf.summable hgn hg.summable
+  apply (Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd.hasSum_iff.mpr (hf.mul hg hfg)).sigma
+  intro n
+  rw [PowerSeries.coeff_mul, Finset.sum_mul, ← Finset.sum_finset_coe]
+  convert hasSum_fintype _ using 1
   apply Finset.sum_congr rfl
-  intro p hp
-  rw [← Finset.mem_antidiagonal.mp hp, pow_add]
-  ring
+  rintro ⟨⟨i, j⟩, hij⟩ _
+  obtain rfl := Finset.mem_antidiagonal.mp hij
+  exact pow_add x i j ▸ mul_mul_mul_comm _ _ _ _
 
 /-- Addition of convergent formal coefficient series. -/
 theorem hasSum_coefficientSum_add (f g : R⟦X⟧) (x : R) {a b : R}
@@ -92,14 +88,11 @@ theorem hasSum_coefficientSum_X_mul (f : R⟦X⟧) (x : R) {a : R}
 coefficient permits an unconditional shift of the series. -/
 theorem coefficientSum_X_mul (f : R⟦X⟧) (x : R) :
     coefficientSum (PowerSeries.X * f) x = x * coefficientSum f x := by
-  unfold coefficientSum
-  rw [← Nat.succ_injective.tsum_eq
-    (f := fun n : ℕ => PowerSeries.coeff n (PowerSeries.X * f) * x ^ n) ?_]
-  · simp_rw [PowerSeries.coeff_succ_X_mul, pow_succ, ← mul_assoc]
-    rw [tsum_mul_right, mul_comm]
-  · rintro (_ | n) hn
-    · exact (hn (by simp)).elim
-    · exact ⟨n, rfl⟩
+  let F (n : ℕ) := PowerSeries.coeff n (PowerSeries.X * f) * x ^ n
+  change (∑' n, F n) = _
+  rw [← tsum_pnat_eq_tsum_of_eq_zero (f := F) (by simp [F]), tsum_pnat_eq_tsum_succ (f := F)]
+  simp only [F, PowerSeries.coeff_succ_X_mul, pow_succ, ← mul_assoc, tsum_mul_right, coefficientSum]
+  rw [mul_comm]
 
 /-- The unit formal power series evaluates to one. -/
 theorem coefficientSum_one (x : R) :
