@@ -39,8 +39,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `LinearMap.symmetrizedProduct_eq_mul_sub_half_lie` — the symmetric localization equals left multiplication with the half-commutator correction; also yields ordinary multiplication for commuting factors.
 - `QuantumMechanics.SingleParticle.lie_position_orbitalAngularMomentum_of_canonical` — the infinitesimal orbital action on position for canonical position-momentum commutators.
 
-- `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_add_correction` — corrected-current retarded-response decomposition on exact differentials for any linear observable realization.
-- `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_of_commutes` — physical commuting-localizer limit of the corrected-current response.
+- `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_add_correction` — For a flux represented by nested symmetrization on exact differentials, its retarded response splits into the symmetrized-flux response and a localization correction. This correction is not the torque dipole in the derivative of an orbital or spin displacement.
+- `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_of_commutes` — If the transported observable commutes with every localizer of an exact differential, the localization correction drops out on those differentials. This is an exact identity, not a limit or a commutation requirement on all one-forms.
 - `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_smul_one` — scalar transported quantity has no localization-correction contribution to the retarded response.
 
 - `Combinatorics.SlotShuffle.leftSlot_consRight` — canonical outer-slot decomposition rule on the ambient shuffle representation.
