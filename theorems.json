@@ -90216,7 +90216,9 @@
     "dependents": [
       "QuantumMechanics.SingleParticle.Continuum.kineticMomentumValue1D_gauge_transform"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Electromagnetic.MinimalCoupling1D.0.QuantumMechanics.SingleParticle.Continuum.mul_phaseGradient"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -91103,7 +91105,8 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.kineticMomentumSquaredValue1D_gauge_transform"
+      "QuantumMechanics.SingleParticle.Continuum.kineticMomentumSquaredValue1D_gauge_transform",
+      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Electromagnetic.MinimalCoupling1D.0.QuantumMechanics.SingleParticle.Continuum.mul_phaseGradient"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -239941,7 +239944,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "The dense exterior realization transfers a one-particle core to a Fock core without a source norm.",
+    "retainedRationale": "A dense linear one-particle realization gives Hilbert-space density of the image of finite exterior expressions in completed Fock space. No source norm is needed, and no operator graph-norm core is asserted.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -240310,7 +240313,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "Supplies strong continuity of the lifted one-parameter group in the bounded-operator unitary representation used by linear response.",
+    "retainedRationale": "Norm continuity of each fixed-vector orbit of the one-particle representation implies the same for every Fock vector orbit. The representation need not be a one-parameter group, and operator-norm continuity is not assumed.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -240862,7 +240865,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "The annihilation commutator on the invariant domain realizes the negative mode-energy shift as an equality of linear maps.",
+    "retainedRationale": "On the invariant free-Hamiltonian domain, the commutator with the Hamiltonian first is the restricted annihilation operator multiplied by −εᵢ. The mode energy εᵢ itself need not be nonnegative.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -240912,7 +240915,7 @@
     "reviewQueues": [
       "retainedReaudit"
     ],
-    "retainedRationale": "The creation commutator on the invariant domain realizes the positive mode-energy shift as an equality of linear maps.",
+    "retainedRationale": "On the invariant free-Hamiltonian domain, the commutator with the Hamiltonian first is the restricted creation operator multiplied by εᵢ. The mode energy εᵢ itself need not be nonnegative.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
@@ -285364,6 +285367,65 @@
     "compiledConsumers": [
       "QuantumMechanics.SingleParticle.localPlanarRotationJacobian_eq",
       "QuantumMechanics.SingleParticle.orbitalAngularMomentum_eq_rotationDerivative"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (q ℏ χ : ℝ),\n  ℏ ≠ 0 →\n    Complex.I * ↑ℏ *\n        (Complex.I * ↑(QuantumMechanics.SingleParticle.Continuum.gaugeConnectionCoefficientValue1D q ℏ χ)) =\n      -↑(q * χ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Electromagnetic.MinimalCoupling1D.0.QuantumMechanics.SingleParticle.Continuum.mul_phaseGradient",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Electromagnetic.MinimalCoupling1D",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hℏ",
+        "index": 3,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.kineticMomentumValue1D_eq_neg_I_hbar_mul_covariantDerivative",
+      "QuantumMechanics.SingleParticle.Continuum.minimallyCoupledSchrodingerResidualValue1D_gauge_transform"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.kineticMomentumValue1D_eq_neg_I_hbar_mul_covariantDerivative",
+      "QuantumMechanics.SingleParticle.Continuum.minimallyCoupledSchrodingerResidualValue1D_gauge_transform"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
