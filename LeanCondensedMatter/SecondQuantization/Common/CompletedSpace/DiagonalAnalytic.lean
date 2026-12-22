@@ -29,14 +29,10 @@ theorem completedBoundedDiagonalOperator_isPositive_of_nonneg
   have hp (c : Config) : ((w c : ℂ) • (1 : ℂ →L[ℂ] ℂ)).IsPositive :=
     ContinuousLinearMap.isPositive_one.smul_of_nonneg
       ((RCLike.ofReal_nonneg (K := ℂ)).mpr (hnonneg c))
-  rw [ContinuousLinearMap.isPositive_iff]
-  constructor
-  · intro x y
-    rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
-    exact tsum_congr fun c => (hp c).isSymmetric (x c) (y c)
-  · intro x
-    rw [lp.inner_eq_tsum]
-    exact tsum_nonneg fun c => (hp c).inner_nonneg_left (x c)
+  refine (ContinuousLinearMap.isPositive_iff_complex _).2 fun x => ?_
+  rw [lp.inner_eq_tsum]
+  have h := tsum_nonneg (L := .unconditional Config) fun c => (hp c).inner_nonneg_left (x c)
+  exact ⟨(Complex.eq_re_of_ofReal_le (r := 0) h).symm, (Complex.nonneg_iff.mp h).1⟩
 
 /-- The maximal diagonal operator is densely defined for every scalar configuration weight. -/
 theorem completedDiagonalOperator_denseDomain (w : Config → ℂ) :
