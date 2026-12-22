@@ -637,16 +637,9 @@ theorem tendsto_heatOperator_differenceQuotient_zero_iff
     have hR : IsSelfAdjoint R := (lowerResolvent_isPositive hA (sub_one_lt m) hm).isSelfAdjoint
     have hcomm (t : ℝ) (ht : 0 < t) : Commute R (heatOperator A hA hm ht) := by
       let f := heatResolventFunction a t
-      have hf : ContinuousOn f (spectrum ℝ R) :=
-        (continuous_heatResolventFunction _ _).continuousOn
-      change R * cfc f R = cfc f R * R
-      calc
-        _ = cfc (fun r : ℝ => r) R * cfc f R := by rw [cfc_id' ℝ R hR]
-        _ = cfc f R * cfc (fun r : ℝ => r) R := by
-          rw [← cfc_mul (fun r : ℝ => r) f R continuousOn_id hf,
-            ← cfc_mul f (fun r : ℝ => r) R hf continuousOn_id]
-          exact cfc_congr fun r _ => mul_comm _ _
-        _ = _ := by rw [cfc_id' ℝ R hR]
+      change Commute R (cfc f R)
+      nth_rewrite 1 [← cfc_id' ℝ R hR]
+      exact cfc_commute_cfc id f R
     have hy := tendsto_heatOperator_differenceQuotient_zero hA hm y
     have hz := R.continuous.continuousAt.tendsto.comp h
     have he : R v = -A y := by
