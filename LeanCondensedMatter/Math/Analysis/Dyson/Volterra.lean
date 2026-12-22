@@ -197,38 +197,25 @@ theorem eqOn_of_volterra_of_bound {V U W : ℝ → A} (hVcont : Continuous V)
     (hWEq : ∀ t ∈ Icc (0 : ℝ) β,
       W t = 1 - lam • ∫ σ in (0 : ℝ)..t, V σ * W σ) :
     EqOn U W (Icc (0 : ℝ) β) := by
-  let d : ℝ → A := fun t => U t - W t
-  let d' : ℝ → A := fun t =>
-    -(lam • (V t * U t)) - (-(lam • (V t * W t)))
-  have hd : ContinuousOn d (Icc (0 : ℝ) β) := hU.sub hW
-  have hd' : ∀ t ∈ Ico (0 : ℝ) β,
-      HasDerivWithinAt d (d' t) (Ici t) t := by
-    intro t ht
-    exact (hasDerivWithinAt_of_volterra hVcont hβ ht lam hU hUEq).sub
-      (hasDerivWithinAt_of_volterra hVcont hβ ht lam hW hWEq)
-  have hd0 : d 0 = 0 := by
-    have h0 : (0 : ℝ) ∈ Icc (0 : ℝ) β := ⟨le_rfl, hβ⟩
-    rw [show d 0 = U 0 - W 0 by rfl, hUEq 0 h0, hWEq 0 h0]
-    simp
-  have hbound : ∀ t ∈ Ico (0 : ℝ) β, ‖d' t‖ ≤ (‖lam‖ * M) * ‖d t‖ := by
-    intro t ht
-    have htIcc : t ∈ Icc (0 : ℝ) β := ⟨ht.1, ht.2.le⟩
-    have hd'eq : d' t = -(lam • (V t * d t)) := by
-      simp only [d', d, mul_sub, smul_sub]
-      abel
-    rw [hd'eq, norm_neg, norm_smul]
-    calc
-      ‖lam‖ * ‖V t * d t‖ ≤ ‖lam‖ * (‖V t‖ * ‖d t‖) :=
-        mul_le_mul_of_nonneg_left (norm_mul_le _ _) (norm_nonneg lam)
-      _ ≤ ‖lam‖ * (M * ‖d t‖) := by
-        gcongr
-        exact hV t htIcc
-      _ = (‖lam‖ * M) * ‖d t‖ := by ring
-  have hzero := eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right
-    (f := d) (f' := d') (K := ‖lam‖ * M) (a := (0 : ℝ)) (b := β)
-    hd hd' hd0 hbound
+  let v (t : ℝ) (x : A) := -(lam • (V t * x))
+  have h0 : (0 : ℝ) ∈ Icc (0 : ℝ) β := ⟨le_rfl, hβ⟩
+  have hM : 0 ≤ M := (norm_nonneg _).trans (hV 0 h0)
+  have hLip (t : ℝ) (ht : t ∈ Ico (0 : ℝ) β) :
+      LipschitzOnWith (‖lam‖₊ * ⟨M, hM⟩) (v t) univ := by
+    apply LipschitzWith.lipschitzOnWith
+    apply LipschitzWith.of_dist_le_mul
+    intro x y
+    change dist (-(lam • (V t * x))) (-(lam • (V t * y))) ≤ (‖lam‖ * M) * dist x y
+    rw [dist_neg_neg, dist_eq_norm, dist_eq_norm, ← smul_sub, ← mul_sub, norm_smul, mul_assoc]
+    exact mul_le_mul_of_nonneg_left ((norm_mul_le _ _).trans
+      (mul_le_mul_of_nonneg_right (hV t (Ico_subset_Icc_self ht)) (norm_nonneg _))) (norm_nonneg _)
+  have hinit : dist (U 0) (W 0) ≤ 0 := by rw [hUEq 0 h0, hWEq 0 h0]; simp
   intro t ht
-  exact sub_eq_zero.mp (hzero t ht)
+  have hdist := dist_le_of_trajectories_ODE_of_mem hLip hU
+    (fun s hs => hasDerivWithinAt_of_volterra hVcont hβ hs lam hU hUEq) (fun _ _ => mem_univ _)
+    hW (fun s hs => hasDerivWithinAt_of_volterra hVcont hβ hs lam hW hWEq)
+    (fun _ _ => mem_univ _) hinit t ht
+  simpa only [zero_mul, dist_le_zero] using hdist
 
 /-- The generic Dyson evolution is the unique continuous solution of its bounded Volterra equation
 on `[0, β]`. -/
