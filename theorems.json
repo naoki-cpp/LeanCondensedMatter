@@ -6330,12 +6330,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The concrete second-kind series satisfy J₁(z)Y₀(z) − J₀(z)Y₁(z) = 2/(πz) for every nonzero complex z. This fixes the sign and normalization before restriction to real arguments.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "BesselSecondKind.besselY0Y1Series_wronskian",
     "module": "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.AnalyticWronskian",
@@ -30722,12 +30721,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "For a positive trace-class operator the diagonal expectations along any orthonormal family are summable, with sum at most the trace norm. Completeness of the family is not required.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "ContinuousLinearMap.IsTraceClass.sum_diagonalExpectationValue_le_traceNorm",
     "module": "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.General",
@@ -37522,12 +37520,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "Every coefficient of a continuous Dyson interaction transforms under a fixed two-sided similarity. The factors need not be unitary; the result applies to the time-translation similarity in the interaction picture.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "Dyson.coeff_conj",
     "module": "LeanCondensedMatter.Math.Analysis.Dyson.Series",
@@ -38496,12 +38493,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "For a continuous bounded interaction self-adjoint on the forward time interval and a skew-adjoint scalar coupling, Dyson evolution is two-sided unitary in a C⋆-algebra. A one-sided isometry alone would not give the propagator law.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "Dyson.evolution_mem_unitary_of_isSelfAdjoint",
     "module": "LeanCondensedMatter.Math.Analysis.Dyson.EvolutionProperties",
@@ -85453,12 +85449,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "For H² initial data and a bounded real potential, the derivative of the smeared Born density along the L² propagator is the current paired with the test derivative. Both test and derivative satisfy the boundedness and temperate-growth hypotheses; the flux uses a weak spatial derivative.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hasDerivAt_weak_continuity",
     "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Probability1D",
@@ -86620,12 +86615,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "Identifies the one-dimensional Laplacian with the square of the first weak derivative as partial operators, including equality of their natural domains, not just agreement on Schwartz functions.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_eq_compOnNaturalDomain",
     "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Regularity1D",
@@ -87807,7 +87801,6 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumMechanics.SingleParticle.Continuum.electromagnetic_schrodinger_weak_continuity_interval",
-      "QuantumMechanics.SingleParticle.Continuum.oneDimensional_electromagnetic_charge_continuity",
       "QuantumMechanics.SingleParticle.Continuum.oneDimensional_electromagnetic_schrodinger_continuity"
     ],
     "dependencies": [
@@ -87817,10 +87810,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumMechanics.SingleParticle.Continuum.electromagnetic_schrodinger_weak_continuity_interval",
-      "QuantumMechanics.SingleParticle.Continuum.oneDimensional_electromagnetic_charge_continuity",
       "QuantumMechanics.SingleParticle.Continuum.oneDimensional_electromagnetic_schrodinger_continuity"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88554,7 +88546,6 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumMechanics.SingleParticle.Continuum.electromagnetic_schrodinger_weak_continuity_interval",
-      "QuantumMechanics.SingleParticle.Continuum.oneDimensional_electromagnetic_charge_continuity",
       "QuantumMechanics.SingleParticle.Continuum.oneDimensional_electromagnetic_schrodinger_continuity"
     ],
     "dependencies": [
@@ -88568,10 +88559,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumMechanics.SingleParticle.Continuum.electromagnetic_schrodinger_weak_continuity_interval",
-      "QuantumMechanics.SingleParticle.Continuum.oneDimensional_electromagnetic_charge_continuity",
       "QuantumMechanics.SingleParticle.Continuum.oneDimensional_electromagnetic_schrodinger_continuity"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89154,7 +89144,6 @@
       "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_electromagneticProbabilityCurrentValue1D",
       "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_intervalSmearedProbabilityDensity1D",
       "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_totalProbability1D",
-      "QuantumMechanics.SingleParticle.Continuum.oneDimensional_electromagnetic_charge_continuity",
       "QuantumMechanics.SingleParticle.Continuum.oneDimensional_electromagnetic_schrodinger_continuity",
       "QuantumMechanics.SingleParticle.Continuum.oneDimensional_schrodinger_continuity"
     ],
@@ -89166,11 +89155,10 @@
       "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_electromagneticProbabilityCurrentValue1D",
       "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_intervalSmearedProbabilityDensity1D",
       "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_totalProbability1D",
-      "QuantumMechanics.SingleParticle.Continuum.oneDimensional_electromagnetic_charge_continuity",
       "QuantumMechanics.SingleParticle.Continuum.oneDimensional_electromagnetic_schrodinger_continuity",
       "QuantumMechanics.SingleParticle.Continuum.oneDimensional_schrodinger_continuity"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -91289,9 +91277,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.electromagnetic_probability_continuity_balance_of_schrodinger",
-      "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_electromagneticProbabilityCurrentValue1D",
-      "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_probabilityDensityValue"
+      "QuantumMechanics.SingleParticle.Continuum.oneDimensional_electromagnetic_schrodinger_continuity"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -91311,7 +91297,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ (q ℏ mass scalarPotential : ℝ),\n  ℏ ≠ 0 →\n    mass ≠ 0 →\n      ∀ {ψTime ψSpace ψx : ℝ → ℂ} {vectorPotential : ℝ → ℝ} {ψt ψxx : ℂ} {vectorPotentialDerivative t x : ℝ},\n        ψTime t = ψSpace x →\n          HasDerivAt ψTime ψt t →\n            HasDerivAt ψSpace (ψx x) x →\n              HasDerivAt ψx ψxx x →\n                HasDerivAt vectorPotential vectorPotentialDerivative x →\n                  Complex.I * ↑ℏ * ψt =\n                      QuantumMechanics.SingleParticle.Continuum.minimallyCoupledSchrodingerRhsValue1D q ℏ mass\n                        (vectorPotential x) vectorPotentialDerivative scalarPotential (ψSpace x) (ψx x) ψxx →\n                    deriv (fun s => QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψTime s)) t +\n                        deriv\n                          (fun y =>\n                            QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentValue1D q ℏ mass\n                              (vectorPotential y) (ψSpace y) (ψx y))\n                          x =\n                      0",
     "standardAxioms": [
       "Classical.choice",
@@ -91321,11 +91307,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "singleConsumer",
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -91403,7 +91389,9 @@
     "docString": "One-dimensional pointwise electromagnetic Schrödinger continuity equation. All time, space,\nand vector-potential derivatives used in the proof are explicit hypotheses.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.oneDimensional_electromagnetic_charge_continuity"
+    ],
     "dependencies": [
       "QuantumMechanics.SingleParticle.Continuum.electromagnetic_probability_continuity_balance_of_schrodinger",
       "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_electromagneticProbabilityCurrentValue1D",
@@ -91411,8 +91399,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.oneDimensional_electromagnetic_charge_continuity"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -202624,12 +202614,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "On algebraic bosonic Fock space a complete finite orthonormal eigenbasis, with supplied complex eigenvalues, diagonalizes the additive lift as a sum of mode number operators weighted by those eigenvalues. The quadratic magnon Fourier formula is one specialization.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Bosonic.dGamma_eq_sum_of_eigenbasis",
     "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FiniteModes",
@@ -226253,12 +226242,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "If a given one-particle unitary is represented by a map f in algebraic basis coordinates and fT = Sf, its exterior lift conjugates dΓ(T) to dΓ(S). No inner product is required on the coordinate space; site permutations apply this to matrix units.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_conj_dGamma_of_basis",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
@@ -226548,12 +226536,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The additive one-body lift intertwines ordered exponential conjugation of an observable, as used in Heisenberg evolution. This uses preservation of commutators, not of arbitrary products or exponentials.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_exp_conjugate",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
