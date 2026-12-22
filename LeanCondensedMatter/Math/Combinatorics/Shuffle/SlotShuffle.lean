@@ -96,20 +96,11 @@ theorem SlotShuffle.eq_of_leftSlots_eq {m n : ℕ} {σ τ : SlotShuffle m n}
     (hslots : σ.leftSlots = τ.leftSlots) : σ = τ := by
   apply SlotShuffle.ext
   apply Equiv.ext
-  intro x
-  cases x with
-  | inl i =>
-      exact congrFun (σ.strictMonoLeft.eq_of_fin_range_subset τ.strictMonoLeft
-        (fun k => (SumEquiv.mem_leftImage_iff σ.slotEquiv _).1 (by
-          rw [show SumEquiv.leftImage σ.slotEquiv = SumEquiv.leftImage τ.slotEquiv from hslots]
-          exact (SumEquiv.mem_leftImage_iff τ.slotEquiv _).2 ⟨k, rfl⟩))) i
-  | inr j =>
-      exact congrFun (σ.strictMonoRight.eq_of_fin_range_subset τ.strictMonoRight
-        (fun k => (SumEquiv.mem_rightImage_iff σ.slotEquiv _).1 (by
-          rw [SumEquiv.mem_rightImage_iff_not_mem_leftImage,
-            show SumEquiv.leftImage σ.slotEquiv = SumEquiv.leftImage τ.slotEquiv from hslots,
-            ← SumEquiv.mem_rightImage_iff_not_mem_leftImage τ.slotEquiv]
-          exact (SumEquiv.mem_rightImage_iff τ.slotEquiv _).2 ⟨k, rfl⟩))) j
+  rintro (i | j)
+  · rw [← σ.leftSlots_orderEmbOfFin, ← τ.leftSlots_orderEmbOfFin]
+    simp only [hslots]
+  · rw [← σ.sdiffLeftSlots_orderEmbOfFin, ← τ.sdiffLeftSlots_orderEmbOfFin]
+    simp only [hslots]
 
 /-- Record only the ambient set occupied by the left family. -/
 def SlotShuffle.toLeftSlotSet {m n : ℕ} (σ : SlotShuffle m n) : Set.powersetCard (Fin (m + n)) m :=
