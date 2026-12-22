@@ -68,9 +68,9 @@ private theorem completedCreate_adjoint_apply
       (Real.sqrt (n i + 1 : ℝ) : ℂ) *
         (y : CompletedFockSpace Mode) (createOccupation i n) := by
   have h := ((completedCreate i).adjoint_isFormalAdjoint (completedCreate_denseDomain i)).symm
-    (⟨Common.completedBasisState n, completedBasisState_mem_completedCreateDomain i n⟩ :
+    (⟨Common.completedBasisState n, Common.completedBasisState_mem_completedDiagonalDomain _ n⟩ :
       (completedCreate i).domain) y
-  rw [completedCreate_basisState i n (completedBasisState_mem_completedCreateDomain i n)] at h
+  rw [completedCreate_basisState i n] at h
   simpa only [inner_smul_left, Common.inner_completedBasisState_left,
     Complex.conj_ofReal] using h.symm
 
@@ -113,10 +113,10 @@ theorem completedAnnihilate_adjoint_eq_completedCreate (i : Mode) :
     (createOccupation i) (createOccupation_injective i) ((completedAnnihilate i).adjoint z)) using 1
   funext n
   rw [Common.completedCoordinatePullback_apply]
-  have hm := completedBasisState_mem_completedAnnihilateDomain i (createOccupation i n)
   have ha := ((completedAnnihilate i).adjoint_isFormalAdjoint (completedAnnihilate_denseDomain i)).symm
-    (⟨Common.completedBasisState (createOccupation i n), hm⟩ : (completedAnnihilate i).domain) z
-  rw [completedAnnihilate_basisState i _ hm, createOccupation_apply_same,
+    (⟨Common.completedBasisState (createOccupation i n),
+      Common.completedBasisState_mem_completedDiagonalDomain _ _⟩ : (completedAnnihilate i).domain) z
+  rw [completedAnnihilate_basisState i _, createOccupation_apply_same,
     removeOccupation_createOccupation] at ha
   simpa only [inner_smul_left, Common.inner_completedBasisState_left,
     Complex.conj_ofReal, Nat.cast_add_one] using ha
