@@ -135,19 +135,13 @@ private noncomputable def decomposePermutation (S : Finset α) (σ : SupportedPe
   ⟨orbitFinpartitionOn S σ.1, fun B => restrictOrbitBlockConnected σ B⟩
 
 private noncomputable def connectedSubtypePerm {B : Finset α} (τ : SingleOrbitPerm B) :
-    Equiv.Perm B :=
-  τ.1.subtypePerm_of_support_le τ.2.1
-
-private theorem connectedSubtypePerm_isCycleOn {B : Finset α} (τ : SingleOrbitPerm B) :
-    (connectedSubtypePerm τ).IsCycleOn Set.univ :=
-  ⟨(connectedSubtypePerm τ).bijOn (fun _ => by simp),
-    fun x _ y _ => (sameCycle_subtypePerm (h := isInvariant_of_support_le τ.2.1)
-      (x := x) (y := y)).mpr (τ.2.2.1.2 x.2 y.2)⟩
+    {σ : Equiv.Perm B // σ.IsCycleOn Set.univ} :=
+  ⟨τ.1.subtypePerm_of_support_le τ.2.1, τ.2.2.1.subtypePerm⟩
 
 private noncomputable def assembleSubtypePermutation {S : Finset α} (π : Finpartition S)
     (c : ∀ B : π.parts, SingleOrbitPerm B.1) : Equiv.Perm S :=
   π.equivSigmaParts.symm.permCongr
-    (Equiv.Perm.sigmaCongrRight fun B => connectedSubtypePerm (c B))
+    (Equiv.Perm.sigmaCongrRight fun B => (connectedSubtypePerm (c B)).1)
 
 private noncomputable def assemblePermutation {S : Finset α} (π : Finpartition S)
     (c : ∀ B : π.parts, SingleOrbitPerm B.1) : SupportedPerm S := by
@@ -163,9 +157,7 @@ private theorem assembleSubtype_sameCycle_iff {S : Finset α} (π : Finpartition
     (c : ∀ B : π.parts, SingleOrbitPerm B.1) (x y : S) :
     (assembleSubtypePermutation π c).SameCycle x y ↔
       π.part x.1 = π.part y.1 := by
-  let d := fun B : π.parts =>
-    (⟨connectedSubtypePerm (c B), connectedSubtypePerm_isCycleOn (c B)⟩ :
-      {σ : Equiv.Perm B.1 // σ.IsCycleOn Set.univ})
+  let d := fun B : π.parts => connectedSubtypePerm (c B)
   let e := π.equivSigmaParts
   have hcongr := sameCycle_permCongr_iff e.symm
     (Equiv.Perm.sigmaCongrRight fun B => (d B).1) (e x) (e y)

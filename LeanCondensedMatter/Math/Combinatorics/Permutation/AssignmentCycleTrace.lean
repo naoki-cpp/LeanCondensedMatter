@@ -97,34 +97,19 @@ private theorem cycleAssignmentKernelSum_fullCycle [CommSemiring R] [DecidableEq
   obtain ⟨e, he⟩ := (_root_.isConj_iff).1 h
   rw [← cycleAssignmentKernelSum_conj K e σ.1, he, cycleAssignmentKernelSum_finRotate_eq_trace]
 
-private noncomputable def fullCycleEquivCycleTypeAddTwo (n : ℕ) :
-    {σ : Equiv.Perm (Fin (n + 2)) // σ.IsCycleOn (Set.univ : Set (Fin (n + 2)))} ≃
-      ↥({σ : Equiv.Perm (Fin (n + 2)) | σ.cycleType = {n + 2}} :
-        Finset (Equiv.Perm (Fin (n + 2)))) :=
-  Equiv.subtypeEquivRight fun σ => by
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    simpa using Equiv.Perm.isCycleOn_univ_iff_cycleType_eq_singleton_card σ
-
-private theorem fullCycle_card_add_two (n : ℕ) :
-    Fintype.card
-      {σ : Equiv.Perm (Fin (n + 2)) // σ.IsCycleOn (Set.univ : Set (Fin (n + 2)))} =
-      Nat.factorial (n + 1) := by
+private theorem fullCycle_card (n : ℕ) :
+    Fintype.card {σ : Equiv.Perm (Fin (n + 1)) // σ.IsCycleOn Set.univ} = n.factorial := by
   classical
-  rw [Fintype.card_congr (fullCycleEquivCycleTypeAddTwo n), Fintype.card_coe]
-  simpa using
-    (Equiv.Perm.card_of_cycleType_singleton (α := Fin (n + 2)) (n := n + 2)
-      (by omega) (by simp))
-
-private theorem fullCycle_card_one :
-    Fintype.card {σ : Equiv.Perm (Fin 1) // σ.IsCycleOn (Set.univ : Set (Fin 1))} = 1 := by
-  classical
-  let defaultCycle :
-      {σ : Equiv.Perm (Fin 1) // σ.IsCycleOn (Set.univ : Set (Fin 1))} :=
-    ⟨1, Equiv.Perm.isCycleOn_one.mpr (fun x _ y _ => Subsingleton.elim x y)⟩
-  letI : Unique {σ : Equiv.Perm (Fin 1) // σ.IsCycleOn (Set.univ : Set (Fin 1))} :=
-    { default := defaultCycle
-      uniq := fun σ => Subsingleton.elim σ defaultCycle }
-  exact Fintype.card_unique
+  cases n with
+  | zero =>
+      change Fintype.card {σ : Equiv.Perm (Fin 1) // σ.IsCycleOn Set.univ} = 1
+      exact Fintype.card_eq_one_iff.mpr
+        ⟨⟨1, Equiv.Perm.isCycleOn_of_subsingleton _ _⟩, fun _ => Subsingleton.elim _ _⟩
+  | succ n =>
+      rw [Fintype.card_of_subtype {σ : Equiv.Perm (Fin (n + 2)) | σ.cycleType = {n + 2}}
+        (fun σ => by simpa using (Equiv.Perm.isCycleOn_univ_iff_cycleType_eq_singleton_card σ).symm)]
+      simpa using Equiv.Perm.card_of_cycleType_singleton (α := Fin (n + 2)) (n := n + 2)
+        (by omega) (by simp)
 
 /-- Summing the connected single-cycle contribution over all physical-index assignments gives
 `ζ^(m-1) (m-1)! tr(K^m)` for positive label count `m`. This is the public trace bridge; the raw
@@ -144,8 +129,6 @@ theorem sum_singleCycleContribution_assignments_eq_factorial_mul_trace
   change _ * (∑ σ : {σ : Equiv.Perm (Fin (m + 1)) //
     σ.IsCycleOn (Set.univ : Set (Fin (m + 1)))}, cycleAssignmentKernelSum K σ.1) = _
   simp_rw [cycleAssignmentKernelSum_fullCycle]
-  cases m with
-  | zero => simp [fullCycle_card_one]
-  | succ n => simp [fullCycle_card_add_two]
+  simp [fullCycle_card]
 
 end Combinatorics
