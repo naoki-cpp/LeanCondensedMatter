@@ -52,6 +52,11 @@ def spinOrbitEnergySq (params : HamiltonianParameters) (px py : ℝ) : ℝ :=
 def spinOrbitEnergy (params : HamiltonianParameters) (px py : ℝ) : ℝ :=
   Real.sqrt (spinOrbitEnergySq params px py)
 
+/-- Squaring the nonnegative spin-orbit energy recovers its defining polynomial. -/
+theorem spinOrbitEnergy_sq (params : HamiltonianParameters) (px py : ℝ) :
+    spinOrbitEnergy params px py ^ 2 = spinOrbitEnergySq params px py :=
+  Real.sq_sqrt (by unfold spinOrbitEnergySq; positivity)
+
 /-- Pauli-vector coefficients (α p_y, -α p_x, Δ). -/
 def rashbaPauliCoefficients (params : HamiltonianParameters) (px py : ℝ) : InternalSpace.PauliAxis → ℂ
   | .x => ((params.rashbaVelocity * py : ℝ) : ℂ)

@@ -1,6 +1,4 @@
 import LeanCondensedMatter.Models.RashbaExchange.Model
-import LeanCondensedMatter.Models.RashbaExchange.Model.Spectral
-import LeanCondensedMatter.QuantumTheory.TwoBand
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -36,23 +34,13 @@ theorem bandEnergy_eq_iff (b : TwoBand) (px py μ : ℝ) :
       (μ - kineticEnergy p px py) ^ 2 =
         spinOrbitEnergySq p px py ∧
       0 ≤ bandSign b * (μ - kineticEnergy p px py) := by
-  rw [bandEnergy, ← spinOrbitEnergy_sq]
-  let K := kineticEnergy p px py
-  let E := spinOrbitEnergy p px py
-  let t := bandSign b
-  have hE : 0 ≤ E := Real.sqrt_nonneg _
-  have ht : t ^ 2 = 1 := bandSign_sq b
-  change K + t * E = μ ↔ (μ - K) ^ 2 = E ^ 2 ∧ 0 ≤ t * (μ - K)
-  constructor
-  · intro h
-    have he : μ - K = t * E := by linarith
-    rw [he, mul_pow, ht, one_mul, ← mul_assoc, ← sq, ht, one_mul]
-    exact ⟨rfl, hE⟩
-  · rintro ⟨hSq, hsign⟩
-    have he : t * (μ - K) = E := (sq_eq_sq₀ hsign hE).mp (by rw [mul_pow, ht, one_mul, hSq])
-    have h := congrArg (t * ·) he
-    rw [← mul_assoc, ← sq, ht, one_mul] at h
-    linarith
+  have hE : 0 ≤ spinOrbitEnergy p px py := Real.sqrt_nonneg _
+  rw [bandEnergy, ← spinOrbitEnergy_sq, sq_eq_sq_iff_eq_or_eq_neg]
+  cases b <;> simp only [bandSign_lower, bandSign_upper, neg_one_mul, one_mul]
+  all_goals
+    constructor
+    · rintro rfl; simp [hE]
+    · rintro ⟨h | h, hs⟩ <;> linarith
 
 private theorem kineticEnergy_nonneg (hm : 0 < p.effectiveMass) (px py : ℝ) :
     0 ≤ kineticEnergy p px py := by
