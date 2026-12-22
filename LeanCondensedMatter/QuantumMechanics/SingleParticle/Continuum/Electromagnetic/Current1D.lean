@@ -63,12 +63,9 @@ theorem electromagneticProbabilityCurrentValue1D_zero_vectorPotential
     (q ℏ mass : ℝ) (ψ ψx : ℂ) (hℏ : ℏ ≠ 0) (hmass : mass ≠ 0) :
     electromagneticProbabilityCurrentValue1D q ℏ mass 0 ψ ψx =
       probabilityCurrentValue1D ℏ (ℏ ^ 2 / (2 * mass)) ψ ψx := by
-  rw [electromagneticProbabilityCurrentValue1D_eq_expanded
-    q ℏ mass 0 ψ ψx hℏ hmass]
-  rw [probabilityCurrentValue1D_eq_coordinates]
-  simp only [mul_zero, zero_mul, sub_zero]
-  congr 1
-  field_simp [hℏ, hmass]
+  have hscale : 2 * (ℏ ^ 2 / (2 * mass)) / ℏ = ℏ / mass := by field_simp
+  simp [electromagneticProbabilityCurrentValue1D, probabilityCurrentValue1D,
+    gaugeCovariantDerivativeValue1D, gaugeConnectionCoefficientValue1D, hscale]
 
 /-- Electromagnetic charge current obtained by multiplying the gauge-covariant probability current
 by the particle charge. -/
