@@ -78,8 +78,10 @@ It applies to anisotropic momentum mixing, conditional on an SCBA solution
 on each side and an invertible ladder. In an [exact two-point test](../../scripts/rashba_spin_ladder_benchmark.py)
 the two signs of a pure backscattering potential have equal weight,
 the rung norm is at most 1/2, and dropping either term gives a wrong
-nonzero Green jump. This tests the conserving insertion, not isotropic
-DC spin Hall cancellation after an energy integral.
+nonzero Green jump. A second two-direction sample has equal forward and
+backward transfer weights and a strictly contractive rung, yet its single-energy
+ordered RA bubble is −1. Neither sample is the continuously rotation-invariant
+2D Fermi surface or the DC conductivity after angular and energy integration.
 
 **Position obstruction.** At fixed momentum `Tr v_i = 2 p_i/m_eff`, whereas
 a matrix commutator is traceless.

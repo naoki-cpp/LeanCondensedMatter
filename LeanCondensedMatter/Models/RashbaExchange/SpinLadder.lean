@@ -22,18 +22,16 @@ open SecondQuantization InternalSpace
 
 noncomputable section
 
-variable {Grid Ω : Type*} [LinearOrder Grid] [Fintype Grid] [Fintype Ω]
+variable {Grid Ω : Type*} [Fintype Grid] [Fintype Ω]
 local notation "Mode" => SpinfulMode Grid
 local notation "F" => Common.finiteHilbertOperatorAlgEquiv (Config := Mode)
 
-omit [LinearOrder Grid] in
 private theorem impurity_spin_commute (V : Matrix Grid Grid ℂ) (spinScale : ℝ) (direction : Fin 2) :
     Commute (F (Finsupp.blockDiagonalLinear ((Equiv.prodComm (Fin 2) Grid).trans toLex) (fun _ => V)))
       (F (spinOneBodyLinear (Site := Grid) spinScale (cartesianBasisVector (inPlanePauliAxis direction)))) := by
   exact (Finsupp.blockDiagonalLinear_commute_swap (toLex : Grid × Fin 2 ≃ Mode) V
     (spinMatrix spinScale (cartesianBasisVector (inPlanePauliAxis direction)))).map F
 
-omit [LinearOrder Grid] in
 private theorem hilbert_spin_torque (params : HamiltonianParameters) (hm : params.effectiveMass ≠ 0)
     (hΔ : params.exchangeSplitting = 0) (momentum : Grid → ℝ × ℝ) (direction : Fin 2) (spinScale : ℝ) :
     let K := F (finiteRashbaMomentumHamiltonian params momentum)
@@ -54,7 +52,7 @@ private theorem hilbert_spin_torque (params : HamiltonianParameters) (hm : param
     _ = F (c • J) := congrArg F hmapped
     _ = _ := map_smul F c J
 
-/-- A spin-independent but otherwise anisotropic finite ensemble dresses the spectral spin
+/-- A spin-independent, possibly anisotropic finite ensemble dresses the spectral spin
 insertion and the bare conventional current together. The right hand side is the spin-weighted
 Green jump. Existence of the retarded/advanced SCBA solutions and invertibility of the
 ladder are explicit hypotheses; neither stationarity nor a DC limit is substituted. -/
