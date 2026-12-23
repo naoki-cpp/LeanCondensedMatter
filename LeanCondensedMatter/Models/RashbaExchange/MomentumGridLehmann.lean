@@ -28,7 +28,6 @@ local notation "Fock" => Common.FiniteHilbertFock (Occupation Mode)
 
 /-- The finite Fock response can be evaluated in a prescribed eigenframe, not just in
 the spectral theorem's arbitrary basis inside degenerate eigenspaces. -/
-theorem's eigenbasis; no uniqueness is asserted. -/
 theorem finiteRashbaMomentum_response_of_occupied_eigenbasis {ι : Type*} [Fintype ι]
     (params : HamiltonianParameters) (momentum : Grid → ℝ × ℝ) (hbar : ℝ) (hhbar : 0 < hbar)
     (data : EnergyEigenbasisLehmannData (finiteHoppingOneParticleFreeSystem
