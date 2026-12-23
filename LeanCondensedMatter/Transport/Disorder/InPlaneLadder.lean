@@ -40,44 +40,6 @@ theorem inPlaneLadderCLM_apply
     inPlaneLadderCLM rung coefficients = ((Matrix.planarRotationBlock rung).mulVec coefficients) :=
   rfl
 
-/-- The represented isotropic matrix depends continuously on the full coefficient vector. -/
-theorem continuous_planarRotationBlock :
-    Continuous (Matrix.planarRotationBlock : (Fin 2 → ℂ) → _) := by
-  apply continuous_matrix
-  simp only [Fin.forall_fin_two]
-  exact ⟨⟨continuous_apply 0, (continuous_apply 1).neg⟩, ⟨continuous_apply 1, continuous_apply 0⟩⟩
-
-/-- Convergence of rung and coefficient vectors propagates to the complete ladder action. -/
-theorem tendsto_inPlaneLadderAction
-    {ι : Type*} {l : Filter ι} {rung coefficients : ι → (Fin 2 → ℂ)}
-    {rung₀ coefficients₀ : (Fin 2 → ℂ)} (hrung : Tendsto rung l (nhds rung₀))
-    (hcoefficients : Tendsto coefficients l (nhds coefficients₀)) :
-    Tendsto (fun a => ((Matrix.planarRotationBlock (rung a)).mulVec (coefficients a))) l
-      (nhds (((Matrix.planarRotationBlock rung₀).mulVec coefficients₀))) := by
-  have h : Continuous (fun x : (Fin 2 → ℂ) × (Fin 2 → ℂ) =>
-      ((Matrix.planarRotationBlock x.1).mulVec x.2)) :=
-    (continuous_planarRotationBlock.comp continuous_fst).matrix_mulVec continuous_snd
-  simpa only [Function.comp_def] using (h.tendsto (rung₀, coefficients₀)).comp (hrung.prodMk_nhds hcoefficients)
-
-/-- Integrating the in-plane ladder action against a fixed coefficient vector amounts to
-integrating its rung vector. Integrability and the integral identity share the same hypotheses. -/
-theorem inPlaneLadderAction_integrable_and_integral_eq
-    (rung : ℝ → (Fin 2 → ℂ)) (coefficients : Fin 2 → ℂ)
-    (a b : ℝ) (hrung : ∀ i, IntervalIntegrable (fun p => rung p i) MeasureTheory.volume a b)
-    (direction : Fin 2) :
-    IntervalIntegrable (fun p => ((Matrix.planarRotationBlock (rung p)).mulVec coefficients) direction)
-      MeasureTheory.volume a b ∧
-    (∫ p in a..b, ((Matrix.planarRotationBlock (rung p)).mulVec coefficients) direction) =
-      ((Matrix.planarRotationBlock (fun i => ∫ p in a..b, rung p i)).mulVec coefficients) direction := by
-  fin_cases direction <;> simp only [Fin.zero_eta, Fin.mk_one,
-    Matrix.planarRotationBlock_mulVec_zero, Matrix.planarRotationBlock_mulVec_one]
-  · exact ⟨((hrung 0).mul_const _).sub ((hrung 1).mul_const _), by
-      rw [intervalIntegral.integral_sub ((hrung 0).mul_const _) ((hrung 1).mul_const _),
-        intervalIntegral.integral_mul_const, intervalIntegral.integral_mul_const]⟩
-  · exact ⟨((hrung 1).mul_const _).add ((hrung 0).mul_const _), by
-      rw [intervalIntegral.integral_add ((hrung 1).mul_const _) ((hrung 0).mul_const _),
-        intervalIntegral.integral_mul_const, intervalIntegral.integral_mul_const]⟩
-
 /-- The shifted ladder endomorphism is invertible exactly when its matrix determinant is nonzero. -/
 theorem inPlaneLadderShift_isUnit_iff
     (rung : Fin 2 → ℂ) :
@@ -88,17 +50,6 @@ theorem inPlaneLadderShift_isUnit_iff
   change IsUnit (1 - E (Matrix.planarRotationBlock rung)) ↔ (1 - Matrix.planarRotationBlock rung).det ≠ 0
   rw [← map_one E, ← map_sub E, isUnit_map_iff E]
   rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-
-/-- Convergence of rung vectors propagates to the shifted-ladder determinant. -/
-theorem tendsto_inPlaneLadderDeterminant
-    {ι : Type*} {l : Filter ι}
-    {rung : ι → (Fin 2 → ℂ)} {rung₀ : (Fin 2 → ℂ)}
-    (hrung : Tendsto rung l (nhds rung₀)) :
-    Tendsto (fun a => (1 - Matrix.planarRotationBlock (rung a)).det) l
-      (nhds ((1 - Matrix.planarRotationBlock rung₀).det)) := by
-  have hc := tendsto_pi_nhds.mp hrung
-  simp only [Matrix.det_one_sub_planarRotationBlock]
-  exact ((tendsto_const_nhds.sub (hc 0)).pow 2).add ((hc 1).pow 2)
 
 /-- Exact coefficient vector of the ladder fixed point for the first Cartesian basis vector. -/
 def inPlaneLadderSolvedVector (rung : Fin 2 → ℂ) : Fin 2 → ℂ :=
@@ -123,7 +74,7 @@ theorem tendsto_inPlaneLadderSolvedVector
       (fun a => inPlaneLadderSolvedVector (rung a))
       l (nhds (inPlaneLadderSolvedVector rung₀)) := by
   have hcoord := tendsto_pi_nhds.mp hrung
-  have hdetLimit := tendsto_inPlaneLadderDeterminant hrung
+  have hdetLimit := Matrix.tendsto_det_one_sub_planarRotationBlock hrung
   refine tendsto_pi_nhds.mpr (Fin.forall_fin_two.mpr ⟨?_, ?_⟩)
   · exact (tendsto_const_nhds.sub (hcoord 0)).div hdetLimit hdet
   · exact (hcoord 1).div hdetLimit hdet

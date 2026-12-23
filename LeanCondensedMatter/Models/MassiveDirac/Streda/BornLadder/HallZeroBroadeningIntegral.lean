@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialDenominator
@@ -103,7 +104,7 @@ private theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMome
     (continuous_finiteBroadeningBornCurrentRungRadialIntegrand
       output 0 v m probeEnergy broadening disorderStrength hbar pMax
       hbroadening hdisorder.le hpMax).intervalIntegrable (μ := volume) 0 pMax
-  obtain ⟨_, hActionEq⟩ := inPlaneLadderAction_integrable_and_integral_eq
+  obtain ⟨_, hActionEq⟩ := Matrix.planarRotationBlock_mulVec_intervalIntegrable_and_integral_eq (μ := volume)
     radialRung solved 0 pMax hRadialRung 1
   unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral
   calc
@@ -144,7 +145,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSu
       regime hrenorm hdet
   rcases regime with ⟨v, m, probeEnergy, disorderStrength, hbar, pMax, hpMax, hvelocity, hhbar,
     hdisorder, hmetal, hcutoff⟩
-  have hAction := tendsto_inPlaneLadderAction hRung hSolved
+  have hAction := Matrix.tendsto_planarRotationBlock_mulVec hRung hSolved
   apply Tendsto.congr' ?_ (by
     simpa only [finiteBroadeningOrderedXYMomentumEndpointForm,
       finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary] using

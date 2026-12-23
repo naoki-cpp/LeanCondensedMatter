@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
@@ -119,7 +120,7 @@ private theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMome
     (continuous_finiteBroadeningBornCurrentRungRadialIntegrand
       output 0 v m probeEnergy broadening disorderStrength hbar pMax
       hbroadening hdisorder.le hpMax).intervalIntegrable (μ := volume) 0 pMax
-  obtain ⟨hActionInt, hActionEq⟩ := inPlaneLadderAction_integrable_and_integral_eq
+  obtain ⟨hActionInt, hActionEq⟩ := Matrix.planarRotationBlock_mulVec_intervalIntegrable_and_integral_eq (μ := volume)
     radialRung solved 0 pMax hRadialRung 0
   obtain ⟨hrr, hrrEq⟩ := finiteBroadeningSameSide_integrable_and_integral_eq_endpoint
     .retarded v m probeEnergy broadening disorderStrength hbar pMax
@@ -170,7 +171,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDresse
       regime hrenorm hdet
   rcases regime with ⟨v, m, probeEnergy, disorderStrength, hbar, pMax, hpMax, hvelocity, hhbar,
     hdisorder, hmetal, hcutoff⟩
-  have hAction := tendsto_inPlaneLadderAction hRung hSolved
+  have hAction := Matrix.tendsto_planarRotationBlock_mulVec hRung hSolved
   have hden (side : SpectralSide) (p : ℝ) :=
     finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
       side v m p probeEnergy disorderStrength hbar pMax

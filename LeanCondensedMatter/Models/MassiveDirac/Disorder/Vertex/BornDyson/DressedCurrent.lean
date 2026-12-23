@@ -120,7 +120,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurre
   have hInsertion : Continuous fun coefficients : (Fin 2 → ℂ) =>
       inPlaneCurrentOperator e regime.v (Matrix.transpose (Matrix.planarRotationBlock coefficients) source) := by
     exact (continuous_inPlaneCurrentOperator e regime.v).comp
-      ((continuous_apply source).comp continuous_planarRotationBlock.matrix_transpose)
+      ((continuous_apply source).comp Matrix.continuous_planarRotationBlock.matrix_transpose)
   unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperatorZeroBroadeningBoundary

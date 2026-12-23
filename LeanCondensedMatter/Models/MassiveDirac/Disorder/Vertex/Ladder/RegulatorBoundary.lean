@@ -54,7 +54,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderDeterminant_broadening_zero_
     tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one
       regime hrenorm
   simpa [finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary] using
-    tendsto_inPlaneLadderDeterminant hrung
+    Matrix.tendsto_det_one_sub_planarRotationBlock hrung
 
 /-- A nonzero boundary determinant implies invertibility of the shifted finite-`η` ladder operator for all sufficiently small
 positive broadenings. -/
