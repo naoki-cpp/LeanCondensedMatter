@@ -101,15 +101,9 @@ theorem externalSubsetMomentPolynomial_eq_exp_sourceCumulants
   have hc (T : Finset (Fin (2 * E))) :=
     externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries ε β g labels times T (hlocal T)
   simp_rw [hc]
-  apply b.ExteriorAlgebra.repr.injective
-  apply Finsupp.ext
-  intro S
-  rw [repr_exp_connectedSources_eq_externalSubsetMomentSeries b ε β g labels times S (hlocal S)]
-  let coeff : ExteriorAlgebra (PowerSeries ℂ) V →ₗ[PowerSeries ℂ] PowerSeries ℂ :=
-    (Finsupp.lapply S).comp b.ExteriorAlgebra.repr.toLinearMap
-  change coeff _ = _
-  rw [map_sum]
-  simp [coeff, Finsupp.single_apply]
+  simpa only [fun S => repr_exp_connectedSources_eq_externalSubsetMomentSeries b ε β g labels times S (hlocal S)] using
+    b.ExteriorAlgebra.sum_repr (IsNilpotent.exp (∑ T,
+      externalSubsetConnectedDiagramSeries ε β g labels times T • b.ExteriorAlgebra T))
 
 /-- The same signed triangular cumulant polynomial is the finite exterior logarithm
 of the normalized moment polynomial; its nonconstant part is nilpotent. -/
