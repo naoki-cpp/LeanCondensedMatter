@@ -25,7 +25,15 @@ for the Pauli-matrix convention.
 lifts Hermitian momentum blocks and a [bare current pair](https://arxiv.org/abs/cond-mat/0512210)
 (Grimaldi et al., Eqs. (5)–(6); here `q v_j`, `q ∈ ℝ`) to fermionic Fock space.
 The observable variation is supplied, not derived from Peierls phases.
-The grid fixes neither a state nor a chemical potential. The identity within
+The grid does not prescribe a chemical potential. For one occupied spectral orbital,
+[`finiteRashbaMomentum_singleOccupied_response`](../../LeanCondensedMatter/Models/RashbaExchange/MomentumGridLehmann.lean)
+constructs a stationary one-electron Fock state and evaluates the mixed response at positive
+switching rate by the one-body Lehmann table plus the contact expectation. The [exact matrix benchmark](../../scripts/rashba_momentum_spin_benchmark.py) takes
+`p=(0,0),(0,1)`, unit mass, Rashba velocity, signed charge, volume and both ℏ scales,
+zero exchange, and one electron in the lowest orbital. For y flow of z spin driven by
+the x charge vertex, at `ω=η=1` and zero contact it gives `(3−i)/10` before
+field normalization and `−(2+i)/10` afterwards. This is an independent exact
+finite check, not yet a Lean proof evaluating that particular eigenbasis. The identity within
 one momentum block lifts to the total occupation of its two spin modes,
 not a scalar on Fock space. To drop that term from the retarded kernel,
 show that this occupation commutes with both the free Hamiltonian and the
