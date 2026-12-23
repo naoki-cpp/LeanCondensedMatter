@@ -84,21 +84,12 @@ theorem replicaCoeffPolynomial_eval_nat [CharZero R]
           (n.choose k : R) * coeff m (U ^ k)) =
         ∑ k ∈ Finset.range (n + 1),
           (n.choose k : R) * coeff m (U ^ k) := by
-    rcases le_total n m with hnm | hmn
-    · symm
-      apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hnm))
-      intro k hkm hkn
-      have hnk : n < k := by
-        simp only [Finset.mem_range] at hkm hkn
-        exact Nat.lt_of_not_ge fun hk =>
-          hkn (Nat.lt_succ_of_le hk)
+    refine Finset.sum_congr_of_eq_on_inter ?_ ?_ (fun _ _ _ => rfl)
+    · intro k _ hk
+      have hnk : n < k := by simpa only [Finset.mem_range_succ_iff, not_le] using hk
       rw [Nat.choose_eq_zero_of_lt hnk, Nat.cast_zero, zero_mul]
-    · apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hmn))
-      intro k hkn hkm
-      have hmk : m < k := by
-        simp only [Finset.mem_range] at hkn hkm
-        exact Nat.lt_of_not_ge fun hk =>
-          hkm (Nat.lt_succ_of_le hk)
+    · intro k _ hk
+      have hmk : m < k := by simpa only [Finset.mem_range_succ_iff, not_le] using hk
       rw [coeff_sub_one_pow_eq_zero_of_lt hZ hmk, mul_zero]
   rw [hEval, hTruncate, ← hPow, egfCoeff]
 
