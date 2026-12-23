@@ -1,4 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
+import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws
 import LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
@@ -111,19 +112,14 @@ theorem commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody
   let D := heisenbergEvolution (freePropagatorGroup one) s B
   let c (X : OneBody →L[ℂ] OneBody) (i j : Mode) := inner ℂ (basis i) (X (basis j))
   let f (i : Mode) := (n i : ℂ)
-  have hmul (X Y : OneBody →L[ℂ] OneBody) (i : Mode) :
-      c (X * Y) i i = ∑ j, c X i j * c Y j i := by
-    have h := OrthonormalBasis.sum_inner_mul_inner basis (X.adjoint (basis i)) (Y (basis i))
-    simpa only [c, ContinuousLinearMap.adjoint_inner_left, mul_apply_eq_comp] using h.symm
   rw [commutatorSusceptibility, hhbar,
     ← finiteSecondQuantization_heisenbergEvolution one many hH hhbar A t,
     ← finiteSecondQuantization_heisenbergEvolution one many hH hhbar B s,
     ← finiteSecondQuantization_lie (b := basis),
     DensityOperator.toNormalizedFunctional_apply, hmean, LieRing.of_associative_ring_bracket]
   change (Complex.I / (one.hbar : ℂ)) * (∑ i, c (C * D - D * C) i i * f i) = _
-  have hsub (i : Mode) : c (C * D - D * C) i i = c (C * D) i i - c (D * C) i i := by
-    simp only [c, sub_apply, inner_sub_right]
-  simp only [hsub, hmul, sub_mul, Finset.sum_sub_distrib, Finset.sum_mul]
+  simp only [c, sub_apply, inner_sub_right, basis.inner_clm_mul_eq_sum,
+    sub_mul, Finset.sum_sub_distrib, Finset.sum_mul]
   rw [Finset.sum_comm (f := fun i j => c D i j * c C j i * f i),
     ← Finset.sum_sub_distrib, Finset.mul_sum, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun i _ => ?_
