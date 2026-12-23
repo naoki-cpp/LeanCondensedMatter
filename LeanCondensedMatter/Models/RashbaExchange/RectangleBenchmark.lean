@@ -114,7 +114,8 @@ private theorem twice_forwardAmplitude_eq (u v : Site) (a b : Fin 2) :
         norm_num [realSpaceRashbaForwardAmplitude, referenceForwardEntry, rectangularRashbaBonds,
           huv, hb, rashbaBondBlock, params, geometry, Matrix.one_apply, InternalSpace.pauliX,
           InternalSpace.pauliY, Prod.fst_sub, Prod.snd_sub, Complex.I_mul_I] <;>
-        ring_nf <;> try simp [Complex.I_sq] <;> ring
+        ring_nf <;> simp [Complex.I_sq]
+      all_goals ring
     · simp [realSpaceRashbaForwardAmplitude, rectangularRashbaBonds, referenceForwardEntry, huv, hb]
 
 
@@ -129,7 +130,7 @@ theorem twice_hopping_amplitude_eq (u v : Site) (a b : Fin 2) :
   simp only [Matrix.add_apply, Matrix.star_apply, mul_add]
   dsimp only [A]
   rw [← twice_forwardAmplitude_eq u v a b, ← twice_forwardAmplitude_eq v u b a]
-  simp [mul_comm]
+  simp
 
 /-- Charge source entry of the reference matrix: the commutator multiplies
 the hopping by the oriented column-minus-row position difference. -/
