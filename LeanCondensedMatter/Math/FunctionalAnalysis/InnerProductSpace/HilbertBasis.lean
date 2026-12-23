@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.MeanInequalities
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
@@ -15,7 +17,7 @@ public section
 
 Absolute summability and Cauchy–Schwarz bounds for arbitrary square-summable vector families,
 Hilbert-basis extension of orthonormal families, Parseval identities and weighted coefficient
-summability. The initial series estimate does not require a Hilbert basis or completeness.
+summability, and finite-basis product coefficients. The initial series estimate does not require a Hilbert basis or completeness.
 -/
 
 section Series
@@ -63,6 +65,17 @@ theorem exists_hilbertBasis_extension_injective {d : ι → E} (hd : Orthonormal
     rw [hb]
 
 end Orthonormal
+
+open scoped BigOperators
+
+/-- The matrix coefficient of a product in a finite orthonormal basis. -/
+theorem OrthonormalBasis.inner_clm_mul_eq_sum
+    {ι H : Type*} [Fintype ι] [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (b : OrthonormalBasis ι ℂ H) (S T : H →L[ℂ] H) (i j : ι) :
+    inner ℂ (b i) ((S * T) (b j)) =
+      ∑ n, inner ℂ (b i) (S (b n)) * inner ℂ (b n) (T (b j)) := by
+  have h := b.sum_inner_mul_inner (S.adjoint (b i)) (T (b j))
+  simpa only [ContinuousLinearMap.adjoint_inner_left, mul_apply_eq_comp] using h.symm
 
 namespace HilbertBasis
 
