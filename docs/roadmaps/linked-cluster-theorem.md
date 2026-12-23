@@ -329,10 +329,19 @@ grouped graph. This uses a nonempty source set, separated even groups and
 `0 ≤ β`. Grouping decides which diagrams survive; it does not change their
 order or signs.
 
-An explicit signed comparison with the two kernel-weighted bilinears and
-a concrete positive-order tied insertion are still separate checks. Even block
-exchange does not imply that the operators commute. Neither nonlocal groupings
-nor convergence in the coupling follow from this coefficient formula.
+As a sign check at a tied first-order insertion, take two modes with zero free
+Hamiltonian, normalized trace, and bilinears
+`A = c†₀ c₁`, `B = c†₁ c₀`, `V = c†₀ c₀`. In stable order `A B V` the
+connected trace is `⟨ABV⟩ − ⟨AB⟩⟨V⟩ = 1/4 − (1/4)(1/2) = 1/8`, since
+`⟨A⟩ = ⟨B⟩ = 0`. Reversing the two source events gives `−1/8`; the
+single Dyson interaction contributes a further minus in either order.
+This checks the pointwise integrand, not its simplex integral.
+
+An explicit signed comparison for general kernel-weighted bilinears is still
+separate. Interpreting a group as one time-local operator requires its slot times
+to agree. Even block exchange does not imply that the operators commute.
+Neither nonlocal groupings nor convergence in the coupling follow from this
+coefficient formula.
 
 ## Two-point series and self-energy
 
