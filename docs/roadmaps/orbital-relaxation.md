@@ -180,7 +180,14 @@ On that locus `octahedral_centered_feedback_energy` gives
 the tracking estimate specializes to
 `e(t) ≤ e(a) + A [E(a)−E(t)]/(144 d m)` since `N=6`.
 This is neither pointwise cancellation at the nodes nor a decay time.
-An anisotropic physical shell still requires its own centering argument.
+The axes-and-corners quadrature takes eight copies of each signed axis and
+nine of each normalized cube corner, giving 120 equally weighted labels.
+Its full matrix feedback sum vanishes for arbitrary couplings
+(`axesCorners_sum_shellFeedbackProbe`), in contrast to the six-axis result.
+`axesCornersConstantMoments` realizes the grid with a nonnegative constant
+scattering kernel, and strictly positive rate supplies the lower bound for
+the existing two-mode energy estimate. This is a finite-grid example:
+an anisotropic physical shell still requires its own centering argument.
 
 Nor can the residual be set to zero on grounds of parity:
 [ModeObstruction](../../LeanCondensedMatter/Models/OrbitalRelaxation/ModeObstruction.lean)
