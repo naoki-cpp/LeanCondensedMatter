@@ -53,7 +53,9 @@ or a single energy pole requires a different benchmark.
   and continuity of the existing projector curvature. They do not give an integer finite-grid
   invariant or derive the [clean Kubo response](transport.md#clean-tknn-target).
   `tendsto_finiteCleanHall_hallComponent_zero_of_two_lt_abs` evaluates that limit
-  in the outer phases; the two inner gapped intervals remain unevaluated.
+  in the outer phases. In the two inner phases the same limit is respectively
+  +e²/h for 0 < m < 2 and −e²/h for −2 < m < 0, as follows from the
+  following occupied-integral calculation.
   For `0 < m < 2`, `northChart_singular_iff` locates the **only** northern-gauge
   singularity on `[0,2π)²` at M = (π,π). Away from M,
   `berryCurvature_lower_eq_northCurl_of_ne_M` gives the occupied projector curvature
@@ -66,9 +68,19 @@ or a single energy pole requires a different benchmark.
   differential in the transverse sine coordinates. The explicit lifted circle
   `mSineCircle` has north-minus-south circulation `2π`
   (`gaugeTransition_circulation_M`), with counterclockwise orientation in those
-  coordinates. **Still open:** connect the local transition integral to the
-  signed occupied curvature integral by a punctured-cell boundary argument, then
-  use mass reversal. Neither inner-phase integral is evaluated here.
+  coordinates. To evaluate the global integral, divide the quarter cell [0,π]²
+  at π/2 in each coordinate. Use the southern chart on the square containing M
+  and the northern chart on the other three rectangles. On each internal
+  chart boundary the remaining integrand is d(arctan(sin t)); integrating from
+  π/2 to π gives −π/4. The two edges and four reflected quarters give total
+  curvature −2π. With the occupied normalization −1/(2π),
+  `chernIntegral_eq_one_of_pos_of_lt_two` gives +1; mass reversal gives −1
+  in `chernIntegral_eq_neg_one_of_neg_of_neg_two_lt`. Neither the proof nor
+  the finite-grid limiting Hall value uses rounding or a global eigenvector.
+  `chernIntegral_eq_neg_southPoleDegree` compares all gapped phases with the
+  oriented sum over the four crossings: only negative masses map south, and
+  the transverse Jacobian sign is cos kₓ cos kᵧ (+, −, −, +). The southern
+  sphere orientation and the occupied normalization each supply a minus sign.
   Independently, `finiteCleanHall_hallComponent_eq_interbandSum` identifies each finite
   Hall quadrature with the two-current spectral dc expression
   of [Qi–Wu–Zhang, Eqs. (3) and (A2)](https://arxiv.org/pdf/cond-mat/0505308#page=7).

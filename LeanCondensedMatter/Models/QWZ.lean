@@ -17,6 +17,7 @@ import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -989,6 +990,423 @@ theorem chernIntegral_eq_zero_of_two_lt_abs (hm : 2 < |m|) :
       ⟨by linarith, by linarith, by linarith⟩
     apply neg_eq_zero.mp
     exact (chernIntegral_neg_mass hgap hg).symm.trans (chernIntegral_eq_zero_of_two_lt hg hm')
+
+private def halfShift (k : ℝ × ℝ) : ℝ × ℝ := (k.1 + π, k.2 + π)
+
+private theorem energy_halfShift (m : ℝ) (k : ℝ × ℝ) :
+    energySq (-m) (halfShift k) = energySq m k := by
+  simp only [halfShift, energySq, sin_add_pi, cos_add_pi]
+  ring
+
+private theorem mass_halfShift (m : ℝ) (k : ℝ × ℝ) :
+    northMass (-m) (halfShift k) = -northMass m k := by
+  simp only [halfShift, northMass, cos_add_pi]
+  ring
+
+private theorem south_via_north (m : ℝ) (k : ℝ × ℝ) :
+    southConnectionY m k = -northConnectionY (-m) (halfShift k) := by
+  simp only [southConnectionY, northConnectionY, energy_halfShift, mass_halfShift]
+  simp only [halfShift, sin_add_pi, cos_add_pi, neg_mul_neg, ← sub_eq_add_neg, neg_div]
+
+private theorem regular_north_quarter (hm₀ : 0 < m) (hm₂ : m < 2)
+    {k : ℝ × ℝ} (hx : k.1 ∈ Set.Icc 0 π) (hy : k.2 ∈ Set.Icc 0 π)
+    (h : k.1 ≤ π / 2 ∨ k.2 ≤ π / 2) :
+    √(energySq m k) + northMass m k ≠ 0 := by
+  apply (northChart_singular_iff hm₀ hm₂ (k := k)
+    ⟨⟨hx.1, by linarith [hx.2, pi_pos]⟩, ⟨hy.1, by linarith [hy.2, pi_pos]⟩⟩).not.mpr
+  rintro rfl
+  rcases h with h | h <;> dsimp at h <;> linarith [pi_pos]
+
+private theorem regular_south_quarter (hm₂ : m < 2) {k : ℝ × ℝ}
+    (hx : k.1 ∈ Set.Icc (π / 2) π) (hy : k.2 ∈ Set.Icc (π / 2) π) :
+    √(energySq m k) - northMass m k ≠ 0 := by
+  intro hz
+  have he := Real.sq_sqrt (energySq_nonneg m k)
+  have he' := sub_eq_zero.mp hz
+  rw [he'] at he
+  change northMass m k ^ 2 = sin k.1 ^ 2 + sin k.2 ^ 2 + northMass m k ^ 2 at he
+  have s₁ : sin k.1 = 0 := by nlinarith [sq_nonneg (sin k.2)]
+  have s₂ : sin k.2 = 0 := by nlinarith [sq_nonneg (sin k.1)]
+  have v (x : ℝ) (hx : x ∈ Set.Icc (π / 2) π) (hs : sin x = 0) : x = π := by
+    rcases eq_zero_or_pi_of_sin_eq_zero (show x ∈ Set.Ico 0 (2 * π) from
+      ⟨by linarith [hx.1, pi_pos], by linarith [hx.2, pi_pos]⟩) hs with h | h
+    · linarith [hx.1, pi_pos]
+    · exact h
+  have hn := Real.sqrt_nonneg (energySq m k)
+  rw [he'] at hn
+  simp only [northMass, v _ hx s₁, v _ hy s₂, cos_pi] at hn
+  linarith
+
+include hgap in
+private theorem continuousOn_northDx {s : Set (ℝ × ℝ)}
+    (h : ∀ k ∈ s, √(energySq m k) + northMass m k ≠ 0) :
+    ContinuousOn (northConnectionDerivativeX m) s := by
+  let E (k : ℝ × ℝ) := √(energySq m k)
+  let Z := northMass m
+  let A (k : ℝ × ℝ) := cos k.1 * cos k.2 * E k ^ 2 * (E k + Z k) +
+    sin k.1 ^ 2 * cos k.2 * ((2 * E k + Z k) * (m + cos k.2) + E k ^ 2)
+  let D (k : ℝ × ℝ) := 2 * E k ^ 3 * (E k + Z k) ^ 2
+  have hA : Continuous A := by dsimp [A, E, Z, energySq, northMass]; fun_prop
+  have hD : Continuous D := by dsimp [D, E, Z, energySq, northMass]; fun_prop
+  exact hA.continuousOn.div hD.continuousOn fun k hk =>
+    mul_ne_zero (mul_ne_zero two_ne_zero (pow_ne_zero 3 (energy_pos hgap k).ne'))
+      (pow_ne_zero 2 (h k hk))
+
+private def southDx (m : ℝ) (k : ℝ × ℝ) := -northConnectionDerivativeX (-m) (halfShift k)
+
+private theorem hasDerivAt_southY (hn : (blochHamiltonian (-m)).IsFermiGapped 0)
+    (x y : ℝ) (h : √(energySq m (x, y)) - northMass m (x, y) ≠ 0) :
+    HasDerivAt (fun t => southConnectionY m (t, y)) (southDx m (x, y)) x := by
+  have hz : √(energySq (-m) (halfShift (x, y))) + northMass (-m) (halfShift (x, y)) ≠ 0 := by
+    simpa only [energy_halfShift, mass_halfShift, ← sub_eq_add_neg] using h
+  have hd := ((hasDerivAt_northConnectionY hn (x + π) (y + π) hz).comp x
+    ((hasDerivAt_id x).add_const π)).neg
+  simpa only [south_via_north, halfShift, southDx, Function.comp_def, Pi.neg_def, id_eq, mul_one] using hd
+
+private theorem lower_eq_southCurl (hn : (blochHamiltonian (-m)).IsFermiGapped 0) (k : ℝ × ℝ)
+    (h : √(energySq m k) - northMass m k ≠ 0) :
+    (bandProjector hgap .lower).berryCurvature k (1, 0) (0, 1) =
+      southDx m k + southDx m k.swap := by
+  have hc := berryCurvature_lower_eq_northCurl hn (halfShift k) (by
+    simpa only [energy_halfShift, mass_halfShift, ← sub_eq_add_neg] using h)
+  rw [berryCurvature_xy_eq] at hc ⊢
+  rw [energy_halfShift] at hc
+  change _ = -northConnectionDerivativeX (-m) (halfShift k) +
+    -northConnectionDerivativeX (-m) (halfShift k).swap
+  rw [← neg_add, ← hc]
+  simp only [halfShift, cos_add_pi, TwoBand.bandSign_lower]
+  ring
+
+private def cell (f : ℝ × ℝ → ℝ) (a b c d : ℝ) : ℝ :=
+  ∫ x in a..b, ∫ y in c..d, f (x, y)
+
+private theorem cell_eq_set {f : ℝ × ℝ → ℝ} {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d)
+    (hf : ContinuousOn f (Set.Icc a b ×ˢ Set.Icc c d)) :
+    cell f a b c d = ∫ k in Set.Ico a b ×ˢ Set.Ico c d, f k := by
+  have hi : IntegrableOn f (Set.Ico a b ×ˢ Set.Ico c d) :=
+    (hf.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
+      (Set.prod_mono Set.Ico_subset_Icc_self Set.Ico_subset_Icc_self)
+  rw [Measure.volume_eq_prod, setIntegral_prod f hi]
+  simp only [cell, intervalIntegral.integral_of_le hab, intervalIntegral.integral_of_le hcd,
+    integral_Ico_eq_integral_Ioc]
+
+private theorem cell_swap {f : ℝ × ℝ → ℝ} {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d)
+    (hf : ContinuousOn f (Set.Icc a b ×ˢ Set.Icc c d)) :
+    cell (fun k => f k.swap) c d a b = cell f a b c d := by
+  rw [cell_eq_set (f := fun k => f k.swap) hcd hab (hf.comp continuous_swap.continuousOn (fun _ h => ⟨h.2, h.1⟩)),
+    cell_eq_set hab hcd hf, Measure.volume_eq_prod, setIntegral_prod_swap]
+
+private def edge (B : ℝ × ℝ → ℝ) (x c d : ℝ) := ∫ y in c..d, B (x, y)
+
+private theorem green_cell {f B g : ℝ × ℝ → ℝ} {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d)
+    (h : ∀ k ∈ Set.Icc a b ×ˢ Set.Icc c d, f k = g k + g k.swap)
+    (hc : ContinuousOn g (Set.Icc a b ×ˢ Set.Icc c d))
+    (hc' : ContinuousOn g (Set.Icc c d ×ˢ Set.Icc a b))
+    (hB : ContinuousOn B (Set.Icc a b ×ˢ Set.Icc c d))
+    (hB' : ContinuousOn B (Set.Icc c d ×ˢ Set.Icc a b))
+    (hx : ∀ x ∈ Set.Icc a b, ∀ y ∈ Set.Icc c d, HasDerivAt (fun t => B (t, y)) (g (x, y)) x)
+    (hy : ∀ y ∈ Set.Icc c d, ∀ x ∈ Set.Icc a b, HasDerivAt (fun t => B (t, x)) (g (y, x)) y) :
+    cell f a b c d = edge B b c d - edge B a c d + (edge B d a b - edge B c a b) := by
+  have int_x {u v w z : ℝ} (huv : u ≤ v) (hwz : w ≤ z)
+      (H : ContinuousOn g (Set.Icc u v ×ˢ Set.Icc w z))
+      (K : ContinuousOn B (Set.Icc u v ×ˢ Set.Icc w z))
+      (D : ∀ x ∈ Set.Icc u v, ∀ y ∈ Set.Icc w z,
+        HasDerivAt (fun t => B (t, y)) (g (x, y)) x) :
+      cell (fun k => g k.swap) w z u v = edge B v w z - edge B u w z := by
+    have slice (x : ℝ) (hx : x ∈ Set.Icc u v) : IntervalIntegrable (fun y => B (x, y)) volume w z :=
+      (K.comp (continuous_const.prodMk continuous_id).continuousOn
+        (fun _ hy => ⟨hx, hy⟩)).intervalIntegrable_of_Icc hwz
+    unfold cell edge
+    rw [← intervalIntegral.integral_sub (slice v ⟨huv, le_rfl⟩) (slice u ⟨le_rfl, huv⟩)]
+    apply intervalIntegral.integral_congr
+    rw [Set.uIcc_of_le hwz]
+    intro y hy
+    apply intervalIntegral.integral_eq_sub_of_hasDerivAt
+    · rw [Set.uIcc_of_le huv]
+      exact fun x hx => D x hx y hy
+    · exact (H.comp (continuous_id.prodMk continuous_const).continuousOn
+        (fun _ hx => ⟨hx, hy⟩)).intervalIntegrable_of_Icc huv
+  have hs : ContinuousOn (fun k : ℝ × ℝ => g k.swap) (Set.Icc a b ×ˢ Set.Icc c d) :=
+    hc'.comp continuous_swap.continuousOn (fun _ h => ⟨h.2, h.1⟩)
+  have hi {g : ℝ × ℝ → ℝ} (Hg : ContinuousOn g (Set.Icc a b ×ˢ Set.Icc c d)) :
+      IntegrableOn g (Set.Ico a b ×ˢ Set.Ico c d) :=
+    (Hg.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
+      (Set.prod_mono Set.Ico_subset_Icc_self Set.Ico_subset_Icc_self)
+  calc
+    _ = cell (fun k => g k + g k.swap) a b c d := by
+      apply intervalIntegral.integral_congr
+      rw [Set.uIcc_of_le hab]
+      intro x hx'
+      apply intervalIntegral.integral_congr
+      rw [Set.uIcc_of_le hcd]
+      exact fun y hy' => h (x, y) ⟨hx', hy'⟩
+    _ = cell g a b c d + cell (fun k => g k.swap) a b c d := by
+      rw [cell_eq_set (f := fun k => g k + g k.swap) hab hcd (hc.add hs), cell_eq_set hab hcd hc, cell_eq_set (f := fun k => g k.swap) hab hcd hs,
+        integral_add (hi hc) (hi hs)]
+    _ = _ := by rw [← cell_swap hab hcd hc, int_x hab hcd hc hB hx, int_x hcd hab hc' hB' hy]
+
+include hgap in
+private theorem continuousOn_northY {s : Set (ℝ × ℝ)}
+    (h : ∀ k ∈ s, √(energySq m k) + northMass m k ≠ 0) :
+    ContinuousOn (northConnectionY m) s := by
+  have hN : Continuous (fun k : ℝ × ℝ => sin k.1 * cos k.2) := by fun_prop
+  have hD : Continuous (fun k : ℝ × ℝ =>
+      2 * √(energySq m k) * (√(energySq m k) + northMass m k)) := by
+    unfold energySq northMass
+    fun_prop
+  exact hN.continuousOn.div hD.continuousOn fun k hk =>
+    mul_ne_zero (mul_ne_zero two_ne_zero (energy_pos hgap k).ne') (h k hk)
+
+private abbrev curv (hgap : (blochHamiltonian m).IsFermiGapped 0) :=
+  fun k => (bandProjector hgap .lower).berryCurvature k (1, 0) (0, 1)
+
+private theorem north_rectangle {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d)
+    (h : ∀ k ∈ Set.Icc a b ×ˢ Set.Icc c d, √(energySq m k) + northMass m k ≠ 0) :
+    cell (curv hgap) a b c d =
+      edge (northConnectionY m) b c d - edge (northConnectionY m) a c d +
+      (edge (northConnectionY m) d a b - edge (northConnectionY m) c a b) := by
+  have hs : ∀ k ∈ Set.Icc c d ×ˢ Set.Icc a b, √(energySq m k) + northMass m k ≠ 0 := by
+    intro k hk
+    convert h k.swap ⟨hk.2, hk.1⟩ using 1
+    simp [energySq, northMass, add_comm, add_left_comm, add_assoc]
+  exact green_cell hab hcd (fun k hk => berryCurvature_lower_eq_northCurl hgap k (h k hk))
+    (continuousOn_northDx hgap h) (continuousOn_northDx hgap hs)
+    (continuousOn_northY hgap h) (continuousOn_northY hgap hs)
+    (fun x hx y hy => hasDerivAt_northConnectionY hgap x y (h _ ⟨hx, hy⟩))
+    (fun y hy x hx => hasDerivAt_northConnectionY hgap y x (hs _ ⟨hy, hx⟩))
+
+private theorem south_square {a b : ℝ} (hab : a ≤ b)
+    (hn : (blochHamiltonian (-m)).IsFermiGapped 0)
+    (h : ∀ k ∈ Set.Icc a b ×ˢ Set.Icc a b, √(energySq m k) - northMass m k ≠ 0) :
+    cell (curv hgap) a b a b = 2 *
+      (edge (southConnectionY m) b a b - edge (southConnectionY m) a a b) := by
+  let K := Set.Icc a b ×ˢ Set.Icc a b
+  have hj : ∀ q ∈ halfShift '' K, √(energySq (-m) q) + northMass (-m) q ≠ 0 := by
+    rintro _ ⟨k, hk, rfl⟩
+    simpa only [energy_halfShift, mass_halfShift, ← sub_eq_add_neg] using h k hk
+  have cont : Continuous halfShift := by unfold halfShift; fun_prop
+  have hg : ContinuousOn (southDx m) K :=
+    ((continuousOn_northDx hn hj).comp cont.continuousOn (Set.mapsTo_image _ _)).neg
+  have hB : ContinuousOn (southConnectionY m) K := by
+    rw [show southConnectionY m = (fun k => -northConnectionY (-m) (halfShift k)) from
+      funext (south_via_north m)]
+    exact ((continuousOn_northY hn hj).comp cont.continuousOn (Set.mapsTo_image _ _)).neg
+  have hd := fun x (hx : x ∈ Set.Icc a b) y (hy : y ∈ Set.Icc a b) =>
+    hasDerivAt_southY hn x y (h _ ⟨hx, hy⟩)
+  rw [green_cell hab hab (fun k hk => lower_eq_southCurl hgap hn k (h k hk)) hg hg hB hB hd hd]
+  ring
+
+private theorem cell_split {f : ℝ × ℝ → ℝ} (hf : Continuous f) (a u b c v d : ℝ) :
+    cell f a b c d = cell f a u c v + cell f a u v d +
+      cell f u b c v + cell f u b v d := by
+  have hi (p q : ℝ) : Continuous (fun x => ∫ y in p..q, f (x, y)) :=
+    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+      (f := fun x y => f (x, y)) hf _ _
+  have hj (x : ℝ) : Continuous (fun y => f (x, y)) := hf.comp (continuous_const.prodMk continuous_id)
+  have sp (p q : ℝ) : cell f p q c d = cell f p q c v + cell f p q v d := by
+    unfold cell
+    rw [← intervalIntegral.integral_add ((hi c v).intervalIntegrable _ _)
+      ((hi v d).intervalIntegrable _ _)]
+    exact intervalIntegral.integral_congr (fun x _ =>
+      (intervalIntegral.integral_add_adjacent_intervals ((hj x).intervalIntegrable _ _)
+        ((hj x).intervalIntegrable _ _)).symm)
+  calc
+    _ = cell f a u c d + cell f u b c d :=
+      (intervalIntegral.integral_add_adjacent_intervals ((hi c d).intervalIntegrable _ _)
+        ((hi c d).intervalIntegrable _ _)).symm
+    _ = _ := by rw [sp a u, sp u b]; ring
+
+private theorem symm_cell_four {f : ℝ × ℝ → ℝ} (hf : Continuous f) (b : ℝ)
+    (he₁ : ∀ x y, f (-x, y) = f (x, y)) (he₂ : ∀ x y, f (x, -y) = f (x, y)) :
+    cell f (-b) b (-b) b = 4 * cell f 0 b 0 b := by
+  have even_int (g : ℝ → ℝ) (hg : Continuous g) (he : ∀ x, g (-x) = g x) :
+      (∫ x in (-b)..b, g x) = 2 * ∫ x in 0..b, g x := by
+    have h := intervalIntegral.integral_comp_neg (a := 0) (b := b) g
+    simp only [neg_zero, he] at h
+    rw [← intervalIntegral.integral_add_adjacent_intervals
+      (hg.intervalIntegrable (-b) 0) (hg.intervalIntegrable 0 b), ← h]
+    ring
+  unfold cell
+  simp_rw [fun x => even_int (fun y => f (x, y)) (hf.comp (continuous_const.prodMk continuous_id))
+    (he₂ x), intervalIntegral.integral_const_mul]
+  rw [even_int _ (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+      (f := fun x y => f (x, y)) hf _ _)
+    (fun x => by simp only [he₁])]
+  ring
+
+include hgap in
+private theorem chart_edge_jump (hm₂ : m < 2) (hm₀ : 0 < m) :
+    edge (northConnectionY m) (π / 2) (π / 2) π -
+      edge (southConnectionY m) (π / 2) (π / 2) π = -(π / 4) := by
+  let p := π / 2
+  have hp : p ≤ π := by dsimp [p]; linarith [pi_pos]
+  have hreg : ∀ k ∈ Set.Icc p p ×ˢ Set.Icc p π, √(energySq m k) + northMass m k ≠ 0 := by
+    intro k hk
+    apply regular_north_quarter hm₀ hm₂
+    · exact ⟨le_trans (by dsimp [p]; positivity) hk.1.1, le_trans hk.1.2 hp⟩
+    · exact ⟨le_trans (by dsimp [p]; positivity) hk.2.1, hk.2.2⟩
+    · exact Or.inl hk.1.2
+  have hN : ContinuousOn (fun y => northConnectionY m (p, y)) (Set.Icc p π) :=
+    (continuousOn_northY hgap hreg).comp (continuous_const.prodMk continuous_id).continuousOn
+      (fun _ hy => ⟨⟨le_rfl, le_rfl⟩, hy⟩)
+  have hS : ContinuousOn (fun y => southConnectionY m (p, y)) (Set.Icc p π) := by
+    have hA : Continuous (fun y : ℝ => -(sin p * cos y)) := by fun_prop
+    have hD : Continuous (fun y : ℝ => 2 * √(energySq m (p, y)) *
+        (√(energySq m (p, y)) - northMass m (p, y))) := by
+      unfold energySq northMass
+      fun_prop
+    exact hA.continuousOn.div hD.continuousOn fun y hy =>
+      mul_ne_zero (mul_ne_zero two_ne_zero (energy_pos hgap _).ne')
+        (regular_south_quarter hm₂ (k := (p, y)) ⟨le_rfl, hp⟩ hy)
+  unfold edge
+  rw [← intervalIntegral.integral_sub (hN.intervalIntegrable_of_Icc hp) (hS.intervalIntegrable_of_Icc hp)]
+  have eqn (y : ℝ) : northConnectionY m (π / 2, y) - southConnectionY m (π / 2, y) =
+      cos y / (1 + sin y ^ 2) := by
+    rw [northConnectionY_sub_southConnectionY m (π / 2, y) (by simp only [sin_pi_div_two, one_pow]; positivity)]
+    simp
+  change (∫ y in (π / 2)..π, northConnectionY m (π / 2, y) - southConnectionY m (π / 2, y)) = _
+  simp_rw [eqn]
+  have hc : Continuous (fun y : ℝ => cos y / (1 + sin y ^ 2)) :=
+    continuous_cos.div (continuous_const.add (continuous_sin.pow 2)) (fun _ => by positivity)
+  have he := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := π / 2) (b := π)
+    (f := fun y : ℝ => arctan (sin y)) (f' := fun y => cos y / (1 + sin y ^ 2))
+    (fun y _ => by simpa only [Function.comp_def, one_div, div_eq_mul_inv, one_mul, mul_comm] using
+      ((hasDerivAt_arctan (sin y)).comp y (hasDerivAt_sin y))) (hc.intervalIntegrable _ _)
+  simpa only [sin_pi, sin_pi_div_two, arctan_zero, arctan_one, zero_sub] using he
+
+/-- Occupied QWZ Chern integral in the positive inner gapped phase. On one
+quarter of the centered cell, use the southern chart only on the rectangle
+touching M. The other three use the northern chart. Common edges cancel;
+the transition along the remaining two edges integrates to minus π / 2.
+Coordinate reflections multiply this by four before the occupied −1/(2π)
+normalization. No globally smooth periodic eigenvector is assumed. -/
+theorem chernIntegral_eq_one_of_pos_of_lt_two (hm₀ : 0 < m) (hm₂ : m < 2) :
+    (bandProjector hgap .lower).chernIntegral (Set.Ico (-π) π ×ˢ Set.Ico (-π) π) = 1 := by
+  let p := π / 2
+  have h0 : 0 ≤ p := by dsimp [p]; positivity
+  have hp : p ≤ π := by dsimp [p]; linarith [pi_pos]
+  have hn : (blochHamiltonian (-m)).IsFermiGapped 0 := (isFermiGapped_iff _).2
+    ⟨by linarith, by linarith, by linarith⟩
+  have hb₀ : ∀ c d, edge (northConnectionY m) 0 c d = 0 := by simp [edge, northConnectionY]
+  have hbπ : ∀ c d, edge (northConnectionY m) π c d = 0 := by simp [edge, northConnectionY]
+  have hsπ : ∀ c d, edge (southConnectionY m) π c d = 0 := by simp [edge, southConnectionY]
+  have hcont := (bandProjector hgap .lower).continuous_berryCurvature (1, 0) (0, 1)
+  have hll := north_rectangle hgap (a := 0) (c := 0) h0 h0 (fun k hk =>
+    regular_north_quarter hm₀ hm₂ ⟨hk.1.1, hk.1.2.trans hp⟩ ⟨hk.2.1, hk.2.2.trans hp⟩ (Or.inl hk.1.2))
+  have hlh := north_rectangle hgap (a := 0) (c := p) h0 hp (fun k hk =>
+    regular_north_quarter hm₀ hm₂ ⟨hk.1.1, hk.1.2.trans hp⟩ ⟨h0.trans hk.2.1, hk.2.2⟩ (Or.inl hk.1.2))
+  have hhl := north_rectangle hgap (a := p) (c := 0) hp h0 (fun k hk =>
+    regular_north_quarter hm₀ hm₂ ⟨h0.trans hk.1.1, hk.1.2⟩ ⟨hk.2.1, hk.2.2.trans hp⟩ (Or.inr hk.2.2))
+  have hhh := south_square hgap hp hn (fun k hk => regular_south_quarter hm₂ hk.1 hk.2)
+  have hQ : cell (curv hgap) 0 π 0 π = -(π / 2) := by
+    rw [cell_split hcont 0 p π 0 p π, hll, hlh, hhl, hhh]
+    simp only [hb₀, hbπ, hsπ, sub_zero, zero_sub]
+    have hj : edge (northConnectionY m) p p π - edge (southConnectionY m) p p π = -(π / 4) :=
+      chart_edge_jump hgap hm₂ hm₀
+    linarith only [hj]
+  have e₁ (x y : ℝ) : curv hgap (-x, y) = curv hgap (x, y) := by
+    simp only [curv, berryCurvature_xy_eq, energySq, sin_neg, cos_neg, even_two.neg_pow]
+  have e₂ (x y : ℝ) : curv hgap (x, -y) = curv hgap (x, y) := by
+    simp only [curv, berryCurvature_xy_eq, energySq, sin_neg, cos_neg, even_two.neg_pow]
+  have hπ : -π ≤ π := by linarith [pi_pos]
+  change -(∫ k in Set.Ico (-π) π ×ˢ Set.Ico (-π) π, curv hgap k) / (2 * π) = 1
+  rw [← cell_eq_set hπ hπ hcont.continuousOn, symm_cell_four hcont π e₁ e₂, hQ]
+  field_simp [pi_ne_zero]
+  ring
+
+/-- The negative inner phase has the opposite occupied Chern integral by
+mass reversal, in the same oriented cell and with the same normalization. -/
+theorem chernIntegral_eq_neg_one_of_neg_of_neg_two_lt (hm₀ : m < 0) (hm₂ : -2 < m) :
+    (bandProjector hgap .lower).chernIntegral (Set.Ico (-π) π ×ˢ Set.Ico (-π) π) = -1 := by
+  have hn : (blochHamiltonian (-m)).IsFermiGapped 0 := (isFermiGapped_iff _).2
+    ⟨by linarith, by linarith, by linarith⟩
+  have h := chernIntegral_neg_mass hgap hn
+  dsimp only at h
+  rw [chernIntegral_eq_one_of_pos_of_lt_two hn (by linarith) (by linarith)] at h
+  linarith
+include hgap in
+/-- At a transverse crossing the normalization contributes a positive scalar
+to each tangent axis. Thus the sign of the planar Jacobian is exactly the
+sign of cos x cos y, without differentiating a singular eigenvector. -/
+theorem fderiv_transverse_at_crossing (x y : ℝ) (hx : sin x = 0) (hy : sin y = 0)
+    (v : ℝ × ℝ) :
+    fderiv ℝ (fun k : ℝ × ℝ => (√(energySq m k))⁻¹ • (sin k.1, sin k.2)) (x, y) v =
+      (√(energySq m (x, y)))⁻¹ • (cos x * v.1, cos y * v.2) := by
+  have hd : DifferentiableAt ℝ (fun k : ℝ × ℝ => (√(energySq m k))⁻¹) (x, y) := by
+    apply DifferentiableAt.inv
+    · apply DifferentiableAt.sqrt _ (sqrt_pos.mp (energy_pos hgap _)).ne'
+      unfold energySq
+      fun_prop
+    · exact (energy_pos hgap _).ne'
+  have hs := (hasDerivAt_sin x).hasFDerivAt.prodMap (p := (x, y)) (hasDerivAt_sin y).hasFDerivAt
+  have H := congrArg (fun A : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) => A v) (hd.hasFDerivAt.smul hs).fderiv
+  change (fderiv ℝ ((fun k : ℝ × ℝ => (√(energySq m k))⁻¹) • Prod.map sin sin) (x, y)) v = _
+  simpa [Prod.map, hx, hy, ContinuousLinearMap.smulRight_apply, mul_comm] using H
+
+/-- In the angle cell, the two transverse components vanish only at Γ, X,
+Y and M. At such points the third component selects the north or south pole. -/
+private theorem transverse_zero_iff_corner {k : ℝ × ℝ}
+    (hk : k ∈ Set.Ico 0 (2 * π) ×ˢ Set.Ico 0 (2 * π)) :
+    (sin k.1 = 0 ∧ sin k.2 = 0) ↔
+      k.1 ∈ ({0, π} : Finset ℝ) ∧ k.2 ∈ ({0, π} : Finset ℝ) := by
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  constructor
+  · exact fun h => ⟨eq_zero_or_pi_of_sin_eq_zero hk.1 h.1, eq_zero_or_pi_of_sin_eq_zero hk.2 h.2⟩
+  · rintro ⟨h₁, h₂⟩
+    constructor
+    · rcases h₁ with h | h <;> simp [h]
+    · rcases h₂ with h | h <;> simp [h]
+
+include hgap in
+/-- Preimages of the south pole of the normalized Pauli vector are exactly
+the negative-mass corners of the half-open Brillouin cell. -/
+theorem normalized_south_iff_corner_negative {k : ℝ × ℝ}
+    (hk : k ∈ Set.Ico 0 (2 * π) ×ˢ Set.Ico 0 (2 * π)) :
+    (coefficients m k .x / √(energySq m k) = 0 ∧
+      coefficients m k .y / √(energySq m k) = 0 ∧
+      coefficients m k .z / √(energySq m k) = -1) ↔
+      k.1 ∈ ({0, π} : Finset ℝ) ∧ k.2 ∈ ({0, π} : Finset ℝ) ∧ coefficients m k .z < 0 := by
+  have he := energy_pos hgap k
+  change (sin k.1 / _ = 0 ∧ sin k.2 / _ = 0 ∧ northMass m k / _ = -1) ↔
+    _ ∧ _ ∧ northMass m k < 0
+  simp only [div_eq_iff he.ne', zero_mul, neg_one_mul]
+  constructor
+  · rintro ⟨hx, hy, hz⟩
+    have hc := (transverse_zero_iff_corner hk).mp ⟨hx, hy⟩
+    exact ⟨hc.1, hc.2, by linarith⟩
+  · rintro ⟨hx, hy, hz⟩
+    obtain ⟨h₁, h₂⟩ := (transverse_zero_iff_corner hk).mpr ⟨hx, hy⟩
+    refine ⟨h₁, h₂, ?_⟩
+    have hE : √(energySq m k) = -northMass m k := by
+      change √(sin k.1 ^ 2 + sin k.2 ^ 2 + northMass m k ^ 2) = _
+      simp [h₁, h₂, Real.sqrt_sq_eq_abs, abs_of_neg hz]
+    linarith
+
+/-- The occupied Chern integral equals minus the oriented south-pole preimage
+count of this normalized QWZ Pauli vector. In the south chart the outward
+sphere orientation contributes a minus sign to the transverse cos x cos y
+Jacobian; the occupied normalization contributes the second minus. The sum
+includes only crossings with negative mass, not all four crossings. -/
+theorem chernIntegral_eq_neg_southPoleDegree :
+    (bandProjector hgap .lower).chernIntegral (Set.Ico (-π) π ×ˢ Set.Ico (-π) π) =
+      -(∑ x ∈ ({0, π} : Finset ℝ), ∑ y ∈ ({0, π} : Finset ℝ),
+        if coefficients m (x, y) .z < 0 then -(cos x * cos y) else 0) := by
+  have hg := (isFermiGapped_iff _).mp hgap
+  have hπ : (0 : ℝ) ≠ π := pi_pos.ne
+  have hn : (0 : ℝ) ∉ ({π} : Finset ℝ) := by simpa using hπ
+  simp only [Finset.sum_insert hn, Finset.sum_singleton, coefficients,
+    pauliAxisComponent, cos_zero, cos_pi, one_mul, mul_one, neg_mul, neg_neg]
+  rcases lt_or_gt_of_ne hg.1 with h | h
+  · rw [chernIntegral_eq_zero_of_two_lt_abs hgap (by rw [abs_of_neg (by linarith)]; linarith)]
+    repeat' split_ifs <;> norm_num <;> linarith
+  rcases lt_or_gt_of_ne hg.2.1 with h' | h'
+  · rw [chernIntegral_eq_neg_one_of_neg_of_neg_two_lt hgap h' h]
+    repeat' split_ifs <;> norm_num <;> linarith
+  rcases lt_or_gt_of_ne hg.2.2 with h'' | h''
+  · rw [chernIntegral_eq_one_of_pos_of_lt_two hgap h' h'']
+    repeat' split_ifs <;> norm_num <;> linarith
+  · rw [chernIntegral_eq_zero_of_two_lt_abs hgap (by rw [abs_of_pos h']; exact h'')]
+    repeat' split_ifs <;> norm_num <;> linarith
 
 end NorthernChart
 
