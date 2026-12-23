@@ -670,7 +670,6 @@ theorem gaugeTransition_apply_sineAngularVelocity (m : ℝ) (k : ℝ × ℝ)
 def mSineCircle (r t : ℝ) : ℝ × ℝ :=
   (π - arcsin (r * cos t), π - arcsin (r * sin t))
 
-set_option maxHeartbeats 600000 in
 private theorem mSineCircle_transition_density (m r t : ℝ) (hr : 0 < r) (hr' : r < 1) :
     let k := mSineCircle r t;
     -(northConnectionY m k.swap - southConnectionY m k.swap) *
@@ -700,12 +699,16 @@ private theorem mSineCircle_transition_density (m r t : ℝ) (hr : 0 < r) (hr' :
     (Real.hasDerivAt_cos t).const_mul r
   have hdy : HasDerivAt (fun u : ℝ => r * sin u) (r * cos t) t :=
     (Real.hasDerivAt_sin t).const_mul r
+  have hax : HasDerivAt Real.arcsin (1 / √(1 - (r * cos t) ^ 2)) (r * cos t) :=
+    Real.hasDerivAt_arcsin hc₁.ne' hc₂.ne
+  have hay : HasDerivAt Real.arcsin (1 / √(1 - (r * sin t) ^ 2)) (r * sin t) :=
+    Real.hasDerivAt_arcsin hs₁.ne' hs₂.ne
   have hx : HasDerivAt (fun u : ℝ => π - arcsin (r * cos u))
-      (-((1 / √(1 - (r * cos t) ^ 2)) * (r * -sin t))) t :=
-    ((Real.hasDerivAt_arcsin hc₁.ne' hc₂.ne).comp t hdx).const_sub π
+      (-((1 / √(1 - (r * cos t) ^ 2)) * (r * -sin t))) t := by
+    simpa only [Function.comp_apply] using (hax.comp t hdx).const_sub π
   have hy : HasDerivAt (fun u : ℝ => π - arcsin (r * sin u))
-      (-((1 / √(1 - (r * sin t) ^ 2)) * (r * cos t))) t :=
-    ((Real.hasDerivAt_arcsin hs₁.ne' hs₂.ne).comp t hdy).const_sub π
+      (-((1 / √(1 - (r * sin t) ^ 2)) * (r * cos t))) t := by
+    simpa only [Function.comp_apply] using (hay.comp t hdy).const_sub π
   have hd₁ : deriv (fun u => (mSineCircle r u).1) t =
       -sin (mSineCircle r t).2 / cos (mSineCircle r t).1 := by
     rw [hys, hcosx]
