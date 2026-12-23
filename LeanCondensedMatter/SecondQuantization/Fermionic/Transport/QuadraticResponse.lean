@@ -118,7 +118,7 @@ theorem commutatorSusceptibility_eq_lehmann_of_diagonal_oneBody
     ← finiteSecondQuantization_lie (b := basis),
     DensityOperator.toNormalizedFunctional_apply, hmean, LieRing.of_associative_ring_bracket]
   change (Complex.I / (one.hbar : ℂ)) * (∑ i, c (C * D - D * C) i i * f i) = _
-  simp only [c, sub_apply, inner_sub_right, basis.inner_clm_mul_eq_sum,
+  simp only [c, sub_apply, inner_sub_right, OrthonormalBasis.inner_clm_mul_eq_sum,
     sub_mul, Finset.sum_sub_distrib, Finset.sum_mul]
   rw [Finset.sum_comm (f := fun i j => c D i j * c C j i * f i),
     ← Finset.sum_sub_distrib, Finset.mul_sum, Fintype.sum_prod_type]
