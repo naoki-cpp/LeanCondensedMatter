@@ -396,8 +396,18 @@ C_w f(φ) = ⟨w(θ) [f(φ + θ) − f(φ)]⟩,    r₁ = ⟨w(θ) (1 − cos θ
 For continuous `f` and `⟨w⟩ ≠ 0`, `circleCollision_eq_neg_source_iff_gain_fixedPoint`
 rewrites `C_w f = −s` as `f(φ) = (s(φ) + ⟨w(θ) f(φ + θ)⟩)/⟨w⟩`.
 This is not a microscopic ladder or uniqueness result: constants lie in the kernel.
-Reflection symmetry `w(2π−θ) = w(θ)` gives eigenvalue `−r₁` on first harmonics
-(`circleCollision_firstHarmonic`). With collision prefactor `A`, `τ > 0` and
+On continuous periodic profiles, the collision conserves the mean, annihilates
+constant profiles, and has quadratic form
+`⟨f C_w f⟩ = −⟨w(θ)⟨[f(φ + θ) − f(φ)]²⟩_φ⟩_θ / 2`.
+A nonnegative kernel thus gives a nonpositive form without assuming reflection
+symmetry. The constant mode also prevents inversion of the normalized gain
+fixed-point equation on the whole angular space at zero frequency and wavevector.
+Reflection symmetry `w(2π−θ) = w(θ)` separately gives eigenvalue
+`−⟨w(θ) (1 − cos(n θ))⟩` on each integer harmonic
+(`circleCollision_harmonic`), with `n = 0` the density mode and
+`n = 1` the existing transport rate. This does not prove a nonconstant-mode
+gap, eliminate streaming-induced harmonics, or identify a microscopic diffuson.
+With collision prefactor `A`, `τ > 0` and
 `A r₁ τ = 1`, `circleCollision_stationary_electricField` gives a particular solution
 `q E v τ cos φ` of `A C_w f = −q E v cos φ`; `circle_electricField_current_eq`
 gives current `E q² ν v² τ/2`.
