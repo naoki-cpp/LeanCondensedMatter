@@ -39,34 +39,18 @@ theorem canonicalFullGibbsDensityOperator_eq_sector_embedding
             (Subtype.val : ParticleNumberSector Mode Config N → Config)
             Subtype.val_injective)) := by
   classical
-  let e := completedCoordinateEmbedding
-    (Subtype.val : ParticleNumberSector Mode Config N → Config) Subtype.val_injective
-  let p := completedCoordinatePullback
-    (Subtype.val : ParticleNumberSector Mode Config N → Config) Subtype.val_injective
-  let ρ := canonicalGibbsDensityOperator (Config := Config) ε β N hsum
-  let σ := canonicalFullGibbsDensityOperator (Config := Config) ε β N hsum
-  change σ.op = e.toContinuousLinearMap.comp (ρ.op.comp p)
   apply continuousLinearMap_ext_completedBasis
   intro c
-  change σ.op (completedBasisState c) = e (ρ.op (p (completedBasisState c)))
-  by_cases hc : particleNumber (Mode := Mode) c = N
-  · let n : ParticleNumberSector Mode Config N := ⟨c, hc⟩
-    change σ.op (completedBasisState n.val) = e (ρ.op (p (completedBasisState n.val)))
-    simp only [σ, ρ, p, e, canonicalFullGibbsDensityOperator_apply_basis_of_sector,
-      completedCoordinatePullback_basisState_of_image,
-      canonicalGibbsDensityOperator_apply_basis, map_smul,
-      completedCoordinateEmbedding_basisState]
-  · have hnot : c ∉ Set.range
-        (Subtype.val : ParticleNumberSector Mode Config N → Config) := by
-      rintro ⟨n, rfl⟩
-      exact hc n.property
-    rw [show σ.op (completedBasisState c) = 0 from
-      canonicalFullGibbsDensityOperator_apply_basis_of_ne ε β N hsum c hc,
-      show p (completedBasisState c) = 0 from
-        completedCoordinatePullback_basisState_of_not_mem
-          (Subtype.val : ParticleNumberSector Mode Config N → Config)
-          Subtype.val_injective c hnot]
-    simp
+  by_cases hc : c ∈ Set.range (Subtype.val : ParticleNumberSector Mode Config N → Config)
+  · obtain ⟨n, rfl⟩ := hc
+    simp only [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap,
+      canonicalFullGibbsDensityOperator_apply_basis_of_sector,
+      completedCoordinatePullback_basisState_of_image, canonicalGibbsDensityOperator_apply_basis,
+      map_smul, completedCoordinateEmbedding_basisState]
+  · have hN : particleNumber (Mode := Mode) c ≠ N := fun h => hc ⟨⟨c, h⟩, rfl⟩
+    simp only [ContinuousLinearMap.comp_apply,
+      canonicalFullGibbsDensityOperator_apply_basis_of_ne ε β N hsum c hN,
+      completedCoordinatePullback_basisState_of_not_mem _ Subtype.val_injective c hc, map_zero]
 
 /-- The fixed-number canonical state on the full completed Fock space is
 invariant under a common one-particle energy offset. The proof transports
