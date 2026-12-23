@@ -1566,46 +1566,6 @@ theorem bhz_midpointHallComponents (e hbar : ℝ) (n : ℕ) (hhbar : 0 < hbar) :
 open Filter
 open scoped Topology
 
-private theorem tendsto_antisymm_twoPoles (A B d : ℂ) (hd : d ≠ 0) :
-    Tendsto (fun z : ℂ => Complex.I / (2 * z) *
-      ((A / (z - d) - B / (z + d)) - (B / (z - d) - A / (z + d))))
-      (𝓝[≠] 0) (𝓝 (-Complex.I * (A - B) / d ^ 2)) := by
-  have hc : ContinuousAt (fun z : ℂ => Complex.I * (A - B) / ((z - d) * (z + d))) 0 := by
-    have hn : ContinuousAt (fun _ : ℂ => Complex.I * (A - B)) 0 := continuousAt_const
-    have hden : ContinuousAt (fun z : ℂ => (z - d) * (z + d)) 0 := by fun_prop
-    exact hn.div hden (by simpa using mul_ne_zero (neg_ne_zero.mpr hd) hd)
-  have hm : ∀ᶠ z in 𝓝 (0 : ℂ), z ≠ d := continuousAt_id.eventually_ne hd.symm
-  have hp : ∀ᶠ z in 𝓝 (0 : ℂ), z ≠ -d := continuousAt_id.eventually_ne (neg_ne_zero.mpr hd).symm
-  apply Tendsto.congr' (f₁ := fun z : ℂ => Complex.I * (A - B) / ((z - d) * (z + d)))
-  · filter_upwards [self_mem_nhdsWithin, hm.filter_mono nhdsWithin_le_nhds,
-      hp.filter_mono nhdsWithin_le_nhds] with z hz h1 h2
-    have hz' : z ≠ 0 := hz
-    have h2' : z + d ≠ 0 := by simpa only [sub_neg_eq_add] using sub_ne_zero.mpr h2
-    field_simp [hz', sub_ne_zero.mpr h1, h2']
-    ring
-  · simpa [pow_two, div_neg, neg_div] using hc.tendsto.mono_left (nhdsWithin_le_nhds (s := ({0}ᶜ : Set ℂ)))
-
-/-- Removal of the complex energy regulator at fixed grid size in the gapped, half-filled
-two-band model. This includes approach from the upper half-plane, without exchanging it
-with grid refinement or invoking a many-body Kubo identity. -/
-theorem tendsto_interbandCurrentCorrelator_sum (e hbar : ℝ) (n : ℕ) :
-    Tendsto (fun z : ℂ => (((e ^ 2 / hbar) * (midpointCellArea n / (2 * π) ^ 2) : ℝ) : ℂ) *
-      ∑ ij : Fin n × Fin n, Complex.I / (2 * z) *
-        (interbandCurrentCorrelator hgap (midpointMomentum ij) (1, 0) (0, 1) z -
-         interbandCurrentCorrelator hgap (midpointMomentum ij) (0, 1) (1, 0) z))
-      (𝓝[≠] 0) (𝓝 ((finiteCleanHall hgap e hbar n).hallComponent 0 1)) := by
-  rw [finiteCleanHall_hallComponent_eq_interbandSum]
-  apply tendsto_const_nhds.mul
-  apply tendsto_finsetSum
-  intro ij _
-  let k := midpointMomentum ij
-  have hd : ((2 * √(energySq m k) : ℝ) : ℂ) ≠ 0 := by
-    exact_mod_cast (mul_pos zero_lt_two (energy_pos hgap k)).ne'
-  simpa only [interbandCurrentCorrelator, interbandHallWeight, interbandCurrentTrace,
-    map_sub, k] using tendsto_antisymm_twoPoles
-      (interbandCurrentTrace hgap k (1, 0) (0, 1))
-      (interbandCurrentTrace hgap k (0, 1) (1, 0)) _ hd
-
 /-- The actual finite sums converge to the existing signed Chern integral with fixed
 smooth projector and centered reciprocal cell. This is geometric quadrature, not a
 quantization result or a limit of a many-body Kubo response. -/
@@ -1638,6 +1598,192 @@ theorem tendsto_finiteCleanHall_hallComponent_zero_of_two_lt_abs
     Tendsto (fun n => (finiteCleanHall hgap e hbar n).hallComponent 0 1) atTop (𝓝 0) := by
   simpa only [gappedBlochSystem, chernIntegral_eq_zero_of_two_lt_abs hgap hm,
     mul_zero, Complex.ofReal_zero] using tendsto_finiteCleanHall_hallComponent hgap e hbar hhbar
+
+/-- Midpoint sum of the antisymmetric half-filled interband current formula,
+at complex energy transfer `z`. For a retarded regulator take `0 < z.im`.
+It uses the vertices in Qi–Wu–Zhang [Eq. (A2)](https://arxiv.org/pdf/cond-mat/0505308#page=7)
+and the same charge and wave-vector measure as the dc grid benchmark. -/
+def regularizedFiniteInterbandHall (e hbar : ℝ) (n : ℕ) (z : ℂ) : ℂ :=
+  (((e ^ 2 / hbar) * (midpointCellArea n / (2 * π) ^ 2) : ℝ) : ℂ) *
+    ∑ ij : Fin n × Fin n, Complex.I / (2 * z) *
+      (interbandCurrentCorrelator hgap (midpointMomentum ij) (1, 0) (0, 1) z -
+       interbandCurrentCorrelator hgap (midpointMomentum ij) (0, 1) (1, 0) z)
+
+private theorem pole_sub_dc (A B d z : ℂ)
+    (hd : d ≠ 0) (hz : z ≠ 0) (hden : d ^ 2 - z ^ 2 ≠ 0) :
+    Complex.I / (2 * z) *
+      ((A / (z - d) - B / (z + d)) - (B / (z - d) - A / (z + d))) -
+      (-Complex.I * (A - B) / d ^ 2) =
+      (-Complex.I * (A - B) / d ^ 2) * (z ^ 2 / (d ^ 2 - z ^ 2)) := by
+  have hminus : z - d ≠ 0 := by
+    intro h; apply hden; rw [sub_eq_zero.mp h, sub_self]
+  have hplus : z + d ≠ 0 := by
+    intro h
+    have he : z = -d := eq_neg_of_add_eq_zero_left h
+    apply hden
+    rw [he]
+    ring
+  field_simp [hd, hz, hminus, hplus, hden]
+  ring
+
+private theorem interband_sub_dc (k u v : ℝ × ℝ) (z : ℂ)
+    (hz : z ≠ 0) (hden : (((2 * √(energySq m k) : ℝ) : ℂ) ^ 2 - z ^ 2) ≠ 0) :
+    Complex.I / (2 * z) *
+      (interbandCurrentCorrelator hgap k u v z - interbandCurrentCorrelator hgap k v u z) -
+      interbandHallWeight hgap k u v =
+      interbandHallWeight hgap k u v *
+        (z ^ 2 / (((2 * √(energySq m k) : ℝ) : ℂ) ^ 2 - z ^ 2)) := by
+  have hd : ((2 * √(energySq m k) : ℝ) : ℂ) ≠ 0 := by
+    exact_mod_cast (mul_pos zero_lt_two (energy_pos hgap k)).ne'
+  simp only [interbandHallWeight, map_sub, interbandCurrentCorrelator]
+  exact pole_sub_dc _ _ _ z hd hz hden
+
+/-- Quadratic regulator error uniform over the grid size, including the empty grid.
+The condition `‖z‖² ≤ 2 minimumEnergySq m` leaves the two-pole denominator bounded
+below by half the least squared interband splitting. No bound uniform in the mass
+as the gap closes is asserted. -/
+theorem exists_norm_regularizedFiniteInterbandHall_sub_le (e hbar : ℝ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (n : ℕ) (z : ℂ), z ≠ 0 → ‖z‖ ^ 2 ≤ 2 * minimumEnergySq m →
+      ‖regularizedFiniteInterbandHall hgap e hbar n z -
+        (finiteCleanHall hgap e hbar n).hallComponent 0 1‖ ≤ C * ‖z‖ ^ 2 := by
+  have hL : 0 < minimumEnergySq m := by
+    obtain ⟨k, hk⟩ := (isLeast_energySq m).1
+    rw [← hk]
+    exact Real.sqrt_pos.mp (energy_pos hgap k)
+  obtain ⟨B, hB⟩ := (isCompact_Icc.prod (isCompact_Icc (a := -π) (b := π))).exists_bound_of_continuousOn
+    ((bandProjector hgap .lower).continuous_berryCurvature (1, 0) (0, 1)).continuousOn
+  let L := 2 * minimumEnergySq m
+  have hLp : 0 < L := mul_pos zero_lt_two hL
+  let C := |e ^ 2 / hbar| * (max B 0 / L)
+  refine ⟨C, mul_nonneg (abs_nonneg _) (div_nonneg (le_max_right _ _) hLp.le), ?_⟩
+  intro n z hz hzL
+  cases n with
+  | zero =>
+    rw [regularizedFiniteInterbandHall, finiteCleanHall_hallComponent_eq_interbandSum]
+    simp
+    positivity
+  | succ n =>
+    let N := n + 1
+    change ‖regularizedFiniteInterbandHall hgap e hbar N z -
+      (finiteCleanHall hgap e hbar N).hallComponent 0 1‖ ≤ C * ‖z‖ ^ 2
+    have hN : (N : ℝ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
+    rw [regularizedFiniteInterbandHall, finiteCleanHall_hallComponent_eq_interbandSum,
+      ← mul_sub, ← Finset.sum_sub_distrib, norm_mul]
+    have hcoef : (e ^ 2 / hbar) * (midpointCellArea N / (2 * π) ^ 2) =
+        (e ^ 2 / hbar) / (N : ℝ) ^ 2 := by
+      unfold midpointCellArea
+      field_simp [Real.pi_ne_zero, hN]
+    rw [Complex.norm_real, Real.norm_eq_abs, hcoef, abs_div, abs_of_nonneg (sq_nonneg (N : ℝ))]
+    let F (ij : Fin N × Fin N) : ℂ :=
+      Complex.I / (2 * z) *
+        (interbandCurrentCorrelator hgap (midpointMomentum ij) (1, 0) (0, 1) z -
+          interbandCurrentCorrelator hgap (midpointMomentum ij) (0, 1) (1, 0) z) -
+      interbandHallWeight hgap (midpointMomentum ij) (1, 0) (0, 1)
+    let D := max B 0 * (‖z‖ ^ 2 / L)
+    have hpoint (ij : Fin N × Fin N) : ‖F ij‖ ≤ D := by
+      let k := midpointMomentum ij
+      let d : ℂ := ((2 * √(energySq m k) : ℝ) : ℂ)
+      have hgapL : 4 * minimumEnergySq m ≤ ‖d‖ ^ 2 := by
+        rw [show ‖d‖ ^ 2 = 4 * energySq m k by
+          dsimp [d]
+          rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity), mul_pow,
+            Real.sq_sqrt (Real.sqrt_pos.mp (energy_pos hgap k)).le]
+          norm_num]
+        exact mul_le_mul_of_nonneg_left (minimumEnergySq_le m k) (by norm_num)
+      have hlower : L ≤ ‖d ^ 2 - z ^ 2‖ := by
+        have h := norm_sub_norm_le (d ^ 2) (z ^ 2)
+        rw [norm_pow, norm_pow] at h
+        dsimp [L] at hzL ⊢
+        linarith
+      have hne : d ^ 2 - z ^ 2 ≠ 0 := fun he => by
+        rw [he, norm_zero] at hlower
+        exact (not_le_of_gt hLp) hlower
+      have hW : ‖interbandHallWeight hgap k (1, 0) (0, 1)‖ ≤ max B 0 := by
+        rw [interbandHallWeight_eq_neg_berryCurvature, norm_neg, Complex.norm_real]
+        have hk := midpointMomentum_mem_cell ij
+        exact (hB k ⟨Set.Ico_subset_Icc_self hk.1, Set.Ico_subset_Icc_self hk.2⟩).trans (le_max_left _ _)
+      change ‖Complex.I / (2 * z) *
+        (interbandCurrentCorrelator hgap k (1, 0) (0, 1) z -
+         interbandCurrentCorrelator hgap k (0, 1) (1, 0) z) -
+        interbandHallWeight hgap k (1, 0) (0, 1)‖ ≤ D
+      rw [interband_sub_dc hgap k _ _ z hz hne, norm_mul, norm_div, norm_pow]
+      exact mul_le_mul hW (div_le_div_of_nonneg_left (sq_nonneg _) hLp hlower)
+        (div_nonneg (sq_nonneg _) (norm_nonneg _)) (le_max_right _ _)
+    have hsum : ‖∑ ij, F ij‖ ≤ (N : ℝ) ^ 2 * D :=
+      (norm_sum_le _ _).trans <| (Finset.sum_le_sum fun ij _ => hpoint ij).trans_eq (by
+        simp only [Finset.sum_const, Finset.card_univ, Fintype.card_prod, Fintype.card_fin,
+          nsmul_eq_mul, Nat.cast_mul, pow_two])
+    change (|e ^ 2 / hbar| / (N : ℝ) ^ 2) * ‖∑ ij, F ij‖ ≤ C * ‖z‖ ^ 2
+    refine (mul_le_mul_of_nonneg_left hsum (div_nonneg (abs_nonneg _) (sq_nonneg _))).trans_eq ?_
+    dsimp [C, D]
+    field_simp
+
+private theorem tendsto_regularizedFiniteInterbandHall_sub_dc {α : Type*} {l : Filter α}
+    (e hbar : ℝ) (n : α → ℕ) {z : α → ℂ} (hz : Tendsto z l (𝓝[≠] 0)) :
+    Tendsto (fun x => regularizedFiniteInterbandHall hgap e hbar (n x) (z x) -
+      (finiteCleanHall hgap e hbar (n x)).hallComponent 0 1) l (𝓝 0) := by
+  obtain ⟨C, _, hC⟩ := exists_norm_regularizedFiniteInterbandHall_sub_le hgap e hbar
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  simp only [sub_zero]
+  have hz0 := hz.mono_right nhdsWithin_le_nhds
+  have hnorm : Tendsto (fun x => ‖z x‖ ^ 2) l (𝓝 0) := by simpa using hz0.norm.pow 2
+  have hbound : Tendsto (fun x => C * ‖z x‖ ^ 2) l (𝓝 0) := by
+    simpa using hnorm.const_mul C
+  have hp : 0 < 2 * minimumEnergySq m := by
+    obtain ⟨k, hk⟩ := (isLeast_energySq m).1
+    rw [← hk]
+    exact mul_pos zero_lt_two (Real.sqrt_pos.mp (energy_pos hgap k))
+  refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_ hbound
+  filter_upwards [hz.eventually self_mem_nhdsWithin, hnorm.eventually_le_const hp] with x hzx hxs
+  exact hC (n x) (z x) hzx hxs
+
+/-- Removal of the complex energy regulator at fixed grid size in the gapped, half-filled
+two-band model. This includes approach from the upper half-plane. -/
+theorem tendsto_interbandCurrentCorrelator_sum (e hbar : ℝ) (n : ℕ) :
+    Tendsto (fun z : ℂ => (((e ^ 2 / hbar) * (midpointCellArea n / (2 * π) ^ 2) : ℝ) : ℂ) *
+      ∑ ij : Fin n × Fin n, Complex.I / (2 * z) *
+        (interbandCurrentCorrelator hgap (midpointMomentum ij) (1, 0) (0, 1) z -
+         interbandCurrentCorrelator hgap (midpointMomentum ij) (0, 1) (1, 0) z))
+      (𝓝[≠] 0) (𝓝 ((finiteCleanHall hgap e hbar n).hallComponent 0 1)) := by
+  have hc : Tendsto (fun _ : ℂ => (finiteCleanHall hgap e hbar n).hallComponent 0 1)
+      (𝓝[≠] 0) (𝓝 ((finiteCleanHall hgap e hbar n).hallComponent 0 1)) := tendsto_const_nhds
+  have h := (tendsto_regularizedFiniteInterbandHall_sub_dc hgap e hbar
+    (fun _ : ℂ => n) (z := id) tendsto_id).add hc
+  simpa only [id_eq, sub_add_cancel, zero_add, regularizedFiniteInterbandHall] using h
+
+/-- The interband response converges as the grid is refined and the complex energy
+regulator tends to zero through nonzero values, along any common filter. This is
+a statement about the clean half-filled two-band interband formula, not general
+many-body Kubo transport or a gap-closing limit. -/
+theorem tendsto_regularizedFiniteInterbandHall {α : Type*} {l : Filter α}
+    (e hbar : ℝ) (hhbar : 0 < hbar) {n : α → ℕ} (hn : Tendsto n l atTop)
+    {z : α → ℂ} (hz : Tendsto z l (𝓝[≠] 0)) :
+    Tendsto (fun x => regularizedFiniteInterbandHall hgap e hbar (n x) (z x)) l
+      (𝓝 (((e ^ 2 / planckConstantFromReduced hbar) *
+        (gappedBlochSystem hgap).occupiedProjector.chernIntegral
+          (Set.Ico (-π) π ×ˢ Set.Ico (-π) π) : ℝ) : ℂ)) := by
+  have h := (tendsto_regularizedFiniteInterbandHall_sub_dc hgap e hbar n hz).add
+    ((tendsto_finiteCleanHall_hallComponent hgap e hbar hhbar).comp hn)
+  simpa only [Function.comp_apply, sub_add_cancel, zero_add] using h
+
+/-- In the two inner QWZ phases the clean interband Hall limit is `e²/h`
+times the sign of the mass. The ordered response is x measured, y source. -/
+theorem tendsto_regularizedFiniteInterbandHall_inner {α : Type*} {l : Filter α}
+    (hm : |m| < 2) (e hbar : ℝ) (hhbar : 0 < hbar) {n : α → ℕ} (hn : Tendsto n l atTop)
+    {z : α → ℂ} (hz : Tendsto z l (𝓝[≠] 0)) :
+    Tendsto (fun x => regularizedFiniteInterbandHall hgap e hbar (n x) (z x)) l
+      (𝓝 ((e ^ 2 / planckConstantFromReduced hbar * (if 0 < m then 1 else -1) : ℝ) : ℂ)) := by
+  have hg := (isFermiGapped_iff m).mp hgap
+  have hc : (gappedBlochSystem hgap).occupiedProjector.chernIntegral
+      (Set.Ico (-π) π ×ˢ Set.Ico (-π) π) = if 0 < m then 1 else -1 := by
+    obtain ⟨hmlo, hmhi⟩ := abs_lt.mp hm
+    split_ifs with h
+    · exact chernIntegral_eq_one_of_pos_of_lt_two hgap h hmhi
+    · have hm0 : m ≠ 0 := hg.2.1
+      exact chernIntegral_eq_neg_one_of_neg_of_neg_two_lt hgap
+        (lt_of_le_of_ne (le_of_not_gt h) hm0) hmlo
+  rw [← hc]
+  exact tendsto_regularizedFiniteInterbandHall hgap e hbar hhbar hn hz
 
 end FiniteHall
 
