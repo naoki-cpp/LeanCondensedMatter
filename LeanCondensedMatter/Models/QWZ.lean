@@ -447,6 +447,58 @@ private theorem bandProjector_oppositeBand_eq_complement (band : TwoBand) :
   rw [TwoBand.sum_band_eq_add_oppositeBand _ band] at h
   exact eq_sub_of_add_eq' h
 
+/-- Dimensionless clean interband dc Hall weight at half filling, with measured
+direction `u` first. The two Hamiltonian derivatives are the current vertices
+without the external charge/Planck prefactor. This is the spectral dc expression
+of [Qi–Wu–Zhang, Eqs. (3), (A2)](https://arxiv.org/pdf/cond-mat/0505308#page=7),
+not a definition in terms of projector curvature. -/
+def interbandHallWeight (k u v : ℝ × ℝ) : ℂ :=
+  let H := (blochHamiltonian m).hamiltonian
+  let X := fderiv ℝ H k u
+  let Y := fderiv ℝ H k v
+  let P := (bandProjector hgap .lower).projector k
+  let Q := (bandProjector hgap .upper).projector k
+  (-Complex.I) * ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (P * X * Q * Y - P * Y * Q * X) / ((2 * √(energySq m k) : ℝ) : ℂ) ^ 2
+
+/-- The omitted intraband term in the antisymmetric numerator is a trace commutator. -/
+private theorem interband_trace_sub (P X Y : BlochOperator) :
+    ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (P * X * (1 - P) * Y - P * Y * (1 - P) * X) =
+    ContinuousLinearMap.finiteDimensionalOperatorTrace (P * (X * Y - Y * X)) := by
+  have h := ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm (P * X) (P * Y)
+  simp only [← mul_assoc] at h
+  simp only [mul_sub, sub_mul, mul_one, map_sub, ← mul_assoc]
+  linear_combination -h
+
+/-- For a filled lower band and empty upper band, the two oriented current
+insertions over the squared interband gap give minus the occupied projector curvature. -/
+theorem interbandHallWeight_eq_neg_berryCurvature (k u v : ℝ × ℝ) :
+    interbandHallWeight hgap k u v = -((bandProjector hgap .lower).berryCurvature k u v : ℂ) := by
+  have hd (w : ℝ × ℝ) :
+      fderiv ℝ (blochHamiltonian m).hamiltonian k w = hamiltonianDirectional k w := by
+    have hl : HasDerivAt (fun t : ℝ => k + t • w) w 0 := by
+      simpa only [one_smul, id_eq] using ((hasDerivAt_id (0 : ℝ)).smul_const w).const_add k
+    exact (((blochHamiltonian m).smooth.differentiable (by simp) k).hasFDerivAt.comp_hasDerivAt_of_eq
+      0 hl (by simp)).unique (hasDerivAt_hamiltonian_line m k w)
+  have hQ : (bandProjector hgap .upper).projector k = 1 - (bandProjector hgap .lower).projector k :=
+    congrArg (fun P => PeriodicBlochProjector.projector P k)
+      (bandProjector_oppositeBand_eq_complement hgap .lower)
+  obtain ⟨r, hr⟩ := bandProjector_derivative_has_pauli_form hgap .lower k u
+  obtain ⟨s, hs⟩ := bandProjector_derivative_has_pauli_form hgap .lower k v
+  rw [interbandHallWeight, hd, hd, hQ, interband_trace_sub, PeriodicBlochProjector.coe_berryCurvature, hr, hs]
+  change _ = -(BerryGeometry.projectorCurvatureComplex
+    ((1 / 2 : ℂ) • (1 + ((TwoBand.lower.bandSign / √(energySq m k) : ℝ) : ℂ) • (blochHamiltonian m).hamiltonian k))
+    _ _)
+  rw [projectorCurvatureComplex_smul_pauli_form]
+  simp only [bandProjector, TwoBand.bandSign_lower, smul_mul_assoc, add_mul, one_mul,
+    map_smul, map_add, map_sub, smul_eq_mul, Complex.ofReal_mul, Complex.ofReal_div,
+    Complex.ofReal_neg, Complex.ofReal_one, Complex.ofReal_ofNat,
+    ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm (hamiltonianDirectional k u) (hamiltonianDirectional k v)]
+  have hE : (√(energySq m k) : ℂ) ≠ 0 := by exact_mod_cast (energy_pos hgap k).ne'
+  field_simp [hE]
+  ring
+
 /-- Complementary bands of this single Hamiltonian have opposite Chern integrals.
 This is not cancellation between time-reversed blocks. -/
 theorem chernIntegral_oppositeBand (band : TwoBand) :
@@ -821,6 +873,18 @@ private theorem midpointCurvatureIntegral_timeReversed (n : ℕ) :
 /-- Half-filled gapped QWZ block evaluated using the finite centered midpoint rule. -/
 def finiteCleanHall (e hbar : ℝ) (n : ℕ) : ConductivityTensor (Fin 2) :=
   midpointHallTensor (gappedBlochSystem hgap).occupiedProjector e hbar n
+
+/-- The finite Hall benchmark equals the midpoint quadrature of the independently
+formed dc interband weight, with measure `d²k/(2π)²` and prefactor `e²/ℏ`.
+This identifies the spectral formula, not a thermodynamic or adiabatic limit. -/
+theorem finiteCleanHall_hallComponent_eq_interbandSum (e hbar : ℝ) (n : ℕ) :
+    (finiteCleanHall hgap e hbar n).hallComponent 0 1 =
+      (((e ^ 2 / hbar) * (midpointCellArea n / (2 * π) ^ 2) : ℝ) : ℂ) *
+        ∑ ij : Fin n × Fin n, interbandHallWeight hgap (midpointMomentum ij) (1, 0) (0, 1) := by
+  simp only [interbandHallWeight_eq_neg_berryCurvature, Finset.sum_neg_distrib, ← Complex.ofReal_sum]
+  simp [finiteCleanHall, ConductivityTensor.hallComponent, midpointHallTensor, midpointHallValue,
+    midpointCurvatureIntegral, gappedBlochSystem]
+  ring
 
 /-- The charge Hall projection of the two occupied BHZ blocks cancels on every common
 midpoint grid. Their ordered block difference doubles the first block's projection;

@@ -11,7 +11,7 @@ or a single energy pole requires a different benchmark.
 - **Qi–Wu–Zhang.** In [the square-lattice model](../../LeanCondensedMatter/Models/QWZ.lean)
   the Pauli vector is `(sin kₓ, sin kᵧ, m + cos kₓ + cos kᵧ)`.
   This is [Qi–Wu–Zhang Eq. (7)](https://arxiv.org/pdf/cond-mat/0505308#page=3)
-  at `c = −1, eₛ = m+2` after rotating the Pauli axes about z. At fixed `eₛ),
+  at `c = −1, eₛ = m+2` after rotating the Pauli axes about z. At fixed `eₛ`,
   reversing the sign of `c` reflects the third Pauli component, reversing the
   degree in Eq. (6). The table in Eq. (8) assumes `c > 0`: using `eₛ = m+2`
   to compare its signed Hall values requires reversing the signs, not just
@@ -58,9 +58,16 @@ or a single energy pole requires a different benchmark.
   [Sticlet et al.'s oriented degree count, Eqs. (4), (6), (12)–(13) and Table I](https://arxiv.org/pdf/1201.6613#page=3).
   At Γ, X, Y and M the chiralities are `+,−,−,+` and the masses are
   `m+2,m,m,m−2`. Prove the signed count equals the existing occupied integral
-  with its minus sign, then use mass reversal for the other interval. Independently,
-  derive the clean response from the two current vertices and the lower-band filling
-  as in [Qi–Wu–Zhang, Eqs. (2)–(6) and Appendix A](https://arxiv.org/pdf/cond-mat/0505308#page=2).
+  with its minus sign, then use mass reversal for the other interval.
+  Independently, `finiteCleanHall_hallComponent_eq_interbandSum` identifies each finite
+  Hall quadrature with the two-current spectral dc expression
+  of [Qi–Wu–Zhang, Eqs. (3) and (A2)](https://arxiv.org/pdf/cond-mat/0505308#page=7).
+  The vertices are derivatives of the Hamiltonian, the lower band is filled, the upper
+  band is empty, and the denominator is the squared band separation `(2E)²`.
+  The physical quadrature uses a nonempty grid and positive ℏ; the algebraic equality
+  also allows an empty sum and Lean’s totalized division. This calculation starts at
+  the dc spectral expression; deriving it from a positive-regulator response is a
+  separate step.
   Rounding the midpoint sum cannot serve as either proof: at `m = −1, N = 1`
   the existing formula gives `−π`.
 - **Bernevig–Hughes–Zhang.** In the [decoupled lattice model](https://arxiv.org/pdf/cond-mat/0611399#page=6)
