@@ -789,6 +789,15 @@
       "externalImportCount": 2
     },
     {
+      "name": "LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph",
+      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Cumulant/GroupedGraph.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Product",
+        "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Cumulant/Independence.lean",
       "imports": [
@@ -3477,7 +3486,8 @@
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/OctahedralScattering.lean",
       "imports": [
         "LeanCondensedMatter.Math.Geometry.AngularKernel",
-        "LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure"
+        "LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure",
+        "LeanCondensedMatter.Models.OrbitalRelaxation.MicroscopicReduction"
       ],
       "externalImportCount": 3
     },
@@ -3620,6 +3630,16 @@
         "LeanCondensedMatter.Models.RashbaExchange.Response",
         "LeanCondensedMatter.QuantumTheory.TwoBand",
         "LeanCondensedMatter.Transport.Streda.OperatorKernel"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Models.RashbaExchange.CollinearGrid",
+      "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/CollinearGrid.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.RashbaExchange.Model",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable"
       ],
       "externalImportCount": 0
     },
@@ -3795,8 +3815,7 @@
       "name": "LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/TwoMomentumBenchmark.lean",
       "imports": [
-        "LeanCondensedMatter.Models.RashbaExchange.Model",
-        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
+        "LeanCondensedMatter.Models.RashbaExchange.CollinearGrid",
         "LeanCondensedMatter.Transport.FiniteConductivityTable"
       ],
       "externalImportCount": 0
@@ -6438,7 +6457,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/GroupedSourceMoments.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Product",
+        "LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph",
         "LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.PartitionRefinement",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants"
       ],

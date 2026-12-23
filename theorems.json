@@ -8420,8 +8420,7 @@
       "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": true,
@@ -8584,8 +8583,7 @@
       "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -8924,8 +8922,7 @@
       "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -9115,8 +9112,7 @@
     "singleConsumerChain": [
       "Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -11871,8 +11867,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -16565,8 +16560,7 @@
       "Combinatorics.PairingOn.sigmaCongrRight_transport_partner",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -23347,8 +23341,7 @@
       "Combinatorics.hasNoVacuumComponent_of_externalBlockOwner_fibers",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -24837,8 +24830,7 @@
       "Combinatorics.rightSubtypeSector_eq_filter",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -28989,6 +28981,7 @@
       "ContinuousLinearMap.IsTraceClass.trace_comp_comm",
       "ContinuousLinearMap.IsTraceClass.trace_comp_left_right",
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
+      "LinearPMap.traceNorm_heatOperator_unoccupied_le",
       "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine",
       "QuantumTheory.DensityOperator.expectation_eq_linearMap_trace",
       "QuantumTheory.DensityOperator.expectation_id",
@@ -29023,6 +29016,7 @@
       "ContinuousLinearMap.IsTraceClass.trace_comp_comm",
       "ContinuousLinearMap.IsTraceClass.trace_comp_left_right",
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
+      "LinearPMap.traceNorm_heatOperator_unoccupied_le",
       "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine",
       "QuantumTheory.DensityOperator.expectation_eq_linearMap_trace",
       "QuantumTheory.DensityOperator.expectation_id",
@@ -29037,7 +29031,7 @@
       "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right",
       "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint"
     ],
-    "compiledConsumerCount": 26,
+    "compiledConsumerCount": 27,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30967,20 +30961,12 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "ContinuousLinearMap.IsTraceClass.traceNorm_comp_right_le",
-      "ContinuousLinearMap.IsTraceClass.norm_trace_comp_right_le",
-      "QuantumTheory.DensityOperator.norm_expectation_le",
-      "SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation"
-    ],
-    "singleCompiledConsumer": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
-    ],
+    "reviewQueues": [],
     "retainedRationale": "The trace norm is bounded under composition with an arbitrary bounded right factor; this is the trace-ideal inequality rather than a consumer-specific estimate.",
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "ContinuousLinearMap.IsTraceClass.traceNorm_comp_right_le",
@@ -31008,7 +30994,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ContinuousLinearMap.IsTraceClass.norm_trace_comp_right_le"
+      "ContinuousLinearMap.IsTraceClass.norm_trace_comp_right_le",
+      "LinearPMap.traceNorm_heatOperator_unoccupied_le"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsHilbertSchmidt.normSq_comp_right_le",
@@ -31021,9 +31008,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ContinuousLinearMap.IsTraceClass.norm_trace_comp_right_le"
+      "ContinuousLinearMap.IsTraceClass.norm_trace_comp_right_le",
+      "LinearPMap.traceNorm_heatOperator_unoccupied_le"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31265,6 +31253,7 @@
     "dependents": [
       "ContinuousLinearMap.IsTraceClass.traceNorm_comp_right_le",
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
+      "LinearPMap.traceNorm_heatOperator_unoccupied_le",
       "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.summable_norm_inner_left_and_tsum_le_traceNorm",
       "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.traceNorm_adjoint_le"
     ],
@@ -31276,10 +31265,11 @@
     "compiledConsumers": [
       "ContinuousLinearMap.IsTraceClass.traceNorm_comp_right_le",
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
+      "LinearPMap.traceNorm_heatOperator_unoccupied_le",
       "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.summable_norm_inner_left_and_tsum_le_traceNorm",
       "_private.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.traceNorm_adjoint_le"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -32738,6 +32728,7 @@
       "ContinuousLinearMap.isStarProjection_cfc_belowGap",
       "LinearPMap.gapProjection_apply_of_eigenvector",
       "LinearPMap.gapProjection_shiftedEnergy",
+      "LinearPMap.norm_heatOperator_mul_one_sub_gapProjection_le",
       "QuantumTheory.Transport.Topology.GappedBlochSystem.occupiedProjector_eq_cfc",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.0.LinearPMap.gapProjection_change_anchor"
     ],
@@ -32748,10 +32739,11 @@
       "ContinuousLinearMap.isStarProjection_cfc_belowGap",
       "LinearPMap.gapProjection_apply_of_eigenvector",
       "LinearPMap.gapProjection_shiftedEnergy",
+      "LinearPMap.norm_heatOperator_mul_one_sub_gapProjection_le",
       "QuantumTheory.Transport.Topology.GappedBlochSystem.occupiedProjector_eq_cfc",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.0.LinearPMap.gapProjection_change_anchor"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43256,7 +43248,8 @@
     "dependents": [
       "Combinatorics.componentPartition_eq_externalBlockOwner_fibers_iff",
       "Combinatorics.mem_component_iff_externalBlockOwner",
-      "SimpleGraph.componentPartition_eq_fibers_iff"
+      "SimpleGraph.componentPartition_eq_fibers_iff",
+      "SimpleGraph.map_inl_preconnected_iff_connectedOver"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -43264,9 +43257,10 @@
     "compiledConsumers": [
       "Combinatorics.componentPartition_eq_externalBlockOwner_fibers_iff",
       "Combinatorics.mem_component_iff_externalBlockOwner",
-      "SimpleGraph.componentPartition_eq_fibers_iff"
+      "SimpleGraph.componentPartition_eq_fibers_iff",
+      "SimpleGraph.map_inl_preconnected_iff_connectedOver"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -45192,8 +45186,7 @@
       "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -46667,8 +46660,7 @@
       "Finset.restrictEvenOrder_eq_of_eq",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -52133,6 +52125,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination",
+      "QuantumTheory.Models.RashbaExchange.CollinearGrid.table_eigenframe",
       "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_eq",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
@@ -52140,8 +52133,7 @@
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hamiltonian_eq_pauliOperator",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hasDerivAt_hamiltonian_line",
       "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin",
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson",
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.frame_spectral"
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli.0.InternalSpace.sum_pauliAxis"
@@ -52157,6 +52149,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination",
+      "QuantumTheory.Models.RashbaExchange.CollinearGrid.table_eigenframe",
       "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_eq",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
@@ -52164,8 +52157,7 @@
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hamiltonian_eq_pauliOperator",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hasDerivAt_hamiltonian_line",
       "_private.LeanCondensedMatter.Models.RashbaExchange.SpinTorque.0.QuantumTheory.Models.RashbaExchange.lie_hamiltonian_inPlaneSpin",
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson",
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.frame_spectral"
+      "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.angular_dyson"
     ],
     "compiledConsumerCount": 17,
     "axioms": [
@@ -63901,7 +63893,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {m : ℝ} (hA : IsSelfAdjoint A) (hm : A.HasFormLowerBound m) {β γ : ℝ} (hβ : 0 < β) (hγ : 0 < γ),\n  A.heatOperator hA hm ⋯ = A.heatOperator hA hm hβ * A.heatOperator hA hm hγ",
     "standardAxioms": [
       "Classical.choice",
@@ -63911,11 +63903,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "singleConsumer",
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -63969,7 +63961,9 @@
     "docString": "Positive times add under multiplication, without an exponential\nseries for an unbounded operator.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "LinearPMap.traceNorm_heatOperator_unoccupied_le"
+    ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.continuous_heatResolventFunction",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heatResolventFunction_of_nonpos",
@@ -63978,8 +63972,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "LinearPMap.traceNorm_heatOperator_unoccupied_le"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -66188,6 +66184,7 @@
       "LinearPMap.heatOperator_le",
       "LinearPMap.isTraceClass_heatOperator_of_isHilbertSchmidt_lowerResolvent",
       "LinearPMap.lowerResolvent_eq_cfc_of_anchor_le",
+      "LinearPMap.norm_heatOperator_mul_one_sub_gapProjection_le",
       "LinearPMap.one_le_norm_heatOperator_sub_one_of_zero_mem_lowerResolvent_spectrum",
       "LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor",
@@ -66216,6 +66213,7 @@
       "LinearPMap.heatOperator_le",
       "LinearPMap.isTraceClass_heatOperator_of_isHilbertSchmidt_lowerResolvent",
       "LinearPMap.lowerResolvent_eq_cfc_of_anchor_le",
+      "LinearPMap.norm_heatOperator_mul_one_sub_gapProjection_le",
       "LinearPMap.one_le_norm_heatOperator_sub_one_of_zero_mem_lowerResolvent_spectrum",
       "LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor",
@@ -66223,7 +66221,7 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolventCalculus.0.LinearPMap.gapProjection_change_anchor"
     ],
-    "compiledConsumerCount": 19,
+    "compiledConsumerCount": 20,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -67615,6 +67613,121 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_domain_cauchySeq"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {m β : ℝ} (hA : IsSelfAdjoint A) (hm : A.HasFormLowerBound m) (hβ : 0 < β) {a μ : ℝ} (ha : a < m)\n  (hμ : a < μ) (hg : -(μ - a)⁻¹ ∉ spectrum ℝ (-A.lowerResolvent hA ha hm)),\n  ‖A.heatOperator hA hm hβ * (1 - A.gapProjection hA ha hm hμ hg)‖ ≤ Real.exp (-β * μ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.norm_heatOperator_mul_one_sub_gapProjection_le",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.1772345903._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hA",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hβ",
+        "index": 9,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ha",
+        "index": 12,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hμ",
+        "index": 13,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hg",
+        "index": 14,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The heat discarded by a sharp occupied-energy cutoff is at most the Boltzmann\nfactor at the cut in operator norm. No compactness, basis or trace assumption is used.\nThe zero resolvent coordinate represents infinite energy and contributes zero.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.traceNorm_heatOperator_unoccupied_le"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.continuousOn_belowGap",
+      "LinearPMap.lowerResolvent_isPositive",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.continuous_heatResolventFunction",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heatOperator_eq_cfc_heatResolventFunction",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heatResolventFunction_of_nonpos",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heatResolventFunction_of_pos"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.traceNorm_heatOperator_unoccupied_le"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -70136,6 +70249,132 @@
       "LinearPMap.lowerResolvent_mem_domain",
       "LinearPMap.tendsto_heatOperator_differenceQuotient_zero",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.sub_one_lt"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {a m β : ℝ} (hA : IsSelfAdjoint A) (ha : a < m) (hm : A.HasFormLowerBound m) (hβ : 0 < β) {μ γ : ℝ}\n  (hγ : 0 < γ) (hμ : a < μ) (hg : -(μ - a)⁻¹ ∉ spectrum ℝ (-A.lowerResolvent hA ha hm))\n  (hK : (A.heatOperator hA hm hβ).IsTraceClass),\n  ∃ (h : (A.heatOperator hA hm ⋯ * (1 - A.gapProjection hA ha hm hμ hg)).IsTraceClass),\n    h.traceNorm ≤ Real.exp (-γ * μ) * hK.traceNorm",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.traceNorm_heatOperator_unoccupied_le",
+    "module": "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Heat",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Heat.1309876919._hygCtx._hyg.12",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hA",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ha",
+        "index": 9,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 10,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hβ",
+        "index": 11,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hγ",
+        "index": 14,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hμ",
+        "index": 15,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hg",
+        "index": 16,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hK",
+        "index": 17,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Thermal truncation error in trace norm: trace-class heat at the earlier time `β`\nsuffices to control the unoccupied tail at `β + γ`. This requires neither a compact\nresolvent nor a finite-dimensional occupied subspace.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.comp_right",
+      "ContinuousLinearMap.IsTraceClass.traceNorm_comp_right_le",
+      "ContinuousLinearMap.IsTraceClass.traceNorm_nonneg",
+      "LinearPMap.heatOperator_add",
+      "LinearPMap.norm_heatOperator_mul_one_sub_gapProjection_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -151058,6 +151297,91 @@
     "reviewFindings": []
   },
   {
+    "terminal": true,
+    "statement": "∀ (W : ℝ → ℝ) (hp : 0 ≤ W 1) (hm : 0 ≤ W (-1)) (ho : 0 ≤ W 0) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ),\n  c₁ ^ 2 = c₂ ^ 2 →\n    have B :=\n      QuantumTheory.Models.OrbitalRelaxation.shellFeedbackProbe\n        (QuantumTheory.Models.OrbitalRelaxation.octahedralMoments W hp hm ho) axis ℏ c₁ c₂ r;\n    ∑ p, B p = 0 ∧\n      QuantumTheory.Models.OrbitalRelaxation.orbitalKineticEnergy B =\n        6 * QuantumTheory.Models.OrbitalRelaxation.orbitalRate axis ℏ 1 c₁ c₂ r ^ 2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.OrbitalRelaxation.octahedral_centered_feedback_energy",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hp",
+        "index": 1,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 2,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ho",
+        "index": 3,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hc",
+        "index": 9,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "On the isotropic-square locus the six-node matrix centering hypothesis of\n`shellMoments_twoMode_error_sq_le_energy_drop` holds and its probe budget is\nexactly six times the squared coupling, not an assumed residual bound.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.OrbitalRelaxation.octahedral_sum_shellFeedbackProbe",
+      "QuantumTheory.Models.OrbitalRelaxation.orbitalRate_eq",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.dipole_sq_norm",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.octahedralFeedback_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": false,
     "statement": "∀ (W : ℝ → ℝ) (hplus : 0 ≤ W 1) (hminus : 0 ≤ W (-1)) (horth : 0 ≤ W 0),\n  (QuantumTheory.Models.OrbitalRelaxation.octahedralMoments W hplus hminus horth).degreeTwoRate = 6 * W 0",
     "standardAxioms": [
@@ -151380,6 +151704,174 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (W : ℝ → ℝ) (hp : 0 ≤ W 1) (hm : 0 ≤ W (-1)) (ho : 0 ≤ W 0) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ),\n  ∑ p,\n      QuantumTheory.Models.OrbitalRelaxation.shellFeedbackProbe\n        (QuantumTheory.Models.OrbitalRelaxation.octahedralMoments W hp hm ho) axis ℏ c₁ c₂ r p =\n    (12 * r ^ 4 / (5 * ℏ ^ 2) * (c₁ ^ 2 - c₂ ^ 2)) • QuantumTheory.cartesianAngularMomentum 1 axis",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.OrbitalRelaxation.octahedral_sum_shellFeedbackProbe",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hp",
+        "index": 1,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 2,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ho",
+        "index": 3,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The six axial nodes resolve diagonal quadrupoles but miss the mixed fourth\nmoments. Their *matrix* residual sum is proportional to the dipole, with a\ncoefficient measuring the mismatch of the two squared orbital couplings.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.octahedral_centered_feedback_energy",
+      "QuantumTheory.Models.OrbitalRelaxation.octahedral_sum_shellFeedbackProbe_eq_zero_iff"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.OrbitalRelaxation.orbitalRate_eq",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.octahedralFeedback_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.octahedral_centered_feedback_energy",
+      "QuantumTheory.Models.OrbitalRelaxation.octahedral_sum_shellFeedbackProbe_eq_zero_iff"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (W : ℝ → ℝ) (hp : 0 ≤ W 1) (hm : 0 ≤ W (-1)) (ho : 0 ≤ W 0) (axis : Fin 3) {ℏ r : ℝ},\n  ℏ ≠ 0 →\n    r ≠ 0 →\n      ∀ (c₁ c₂ : ℝ),\n        ∑ p,\n              QuantumTheory.Models.OrbitalRelaxation.shellFeedbackProbe\n                (QuantumTheory.Models.OrbitalRelaxation.octahedralMoments W hp hm ho) axis ℏ c₁ c₂ r p =\n            0 ↔\n          c₁ ^ 2 = c₂ ^ 2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.OrbitalRelaxation.octahedral_sum_shellFeedbackProbe_eq_zero_iff",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hp",
+        "index": 1,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 2,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ho",
+        "index": 3,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hℏ",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hr",
+        "index": 8,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "For nonzero radius and Planck scale, the six-axis centering criterion is\nexact. In particular a pure off-diagonal coupling is invisible on these nodes.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.OrbitalRelaxation.octahedral_sum_shellFeedbackProbe"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -151789,6 +152281,8 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.OrbitalRelaxation.QuasistationaryOrbitalKineticClosure.polarization_eq_exp_momentumScatteringTime",
+      "QuantumTheory.Models.OrbitalRelaxation.octahedral_centered_feedback_energy",
+      "QuantumTheory.Models.OrbitalRelaxation.octahedral_sum_shellFeedbackProbe",
       "QuantumTheory.Models.OrbitalRelaxation.orbitalRate_eq_weightedShellDoubleCommutator",
       "QuantumTheory.Models.OrbitalRelaxation.orbitalRate_nonneg",
       "QuantumTheory.Models.OrbitalRelaxation.polarization_eq_two_exponentials_of_overdamped_continuousZonalDynamics",
@@ -151801,12 +152295,14 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.OrbitalRelaxation.QuasistationaryOrbitalKineticClosure.polarization_eq_exp_momentumScatteringTime",
+      "QuantumTheory.Models.OrbitalRelaxation.octahedral_centered_feedback_energy",
+      "QuantumTheory.Models.OrbitalRelaxation.octahedral_sum_shellFeedbackProbe",
       "QuantumTheory.Models.OrbitalRelaxation.orbitalRate_eq_weightedShellDoubleCommutator",
       "QuantumTheory.Models.OrbitalRelaxation.orbitalRate_nonneg",
       "QuantumTheory.Models.OrbitalRelaxation.polarization_eq_two_exponentials_of_overdamped_continuousZonalDynamics",
       "QuantumTheory.Models.OrbitalRelaxation.polarization_error_le_of_continuousZonalDynamics"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -155727,6 +156223,98 @@
     "reviewFindings": []
   },
   {
+    "terminal": true,
+    "statement": "∀ {m : ℝ} (hgap : (QuantumTheory.Models.QWZ.blochHamiltonian m).IsFermiGapped 0),\n  0 < m →\n    m < 2 →\n      ∀ {k : ℝ × ℝ},\n        k ∈ Set.Ico 0 (2 * Real.pi) ×ˢ Set.Ico 0 (2 * Real.pi) →\n          k ≠ (Real.pi, Real.pi) →\n            (QuantumTheory.Models.QWZ.bandProjector hgap QuantumTheory.TwoBand.lower).berryCurvature k (1, 0) (0, 1) =\n              deriv (fun x => QuantumTheory.Models.QWZ.northConnectionY m (x, k.2)) k.1 +\n                deriv (fun y => QuantumTheory.Models.QWZ.northConnectionY m (y, k.1)) k.2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl_of_ne_M",
+    "module": "LeanCondensedMatter.Models.QWZ",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hgap",
+        "index": 1,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm₀",
+        "index": 2,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm₂",
+        "index": 3,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hk",
+        "index": 5,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hM",
+        "index": 6,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Away from M in the positive inner phase, the occupied projector curvature is\nthe curl of the northern connection, with Aₓ(x,y) = −Aᵧ(y,x). No globally\nsmooth gauge or evaluation of the curvature integral is assumed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.QWZ.northChart_singular_iff",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hasDerivAt_northConnectionY"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": false,
     "statement": "∀ {m : ℝ} (hgap : (QuantumTheory.Models.QWZ.blochHamiltonian m).IsFermiGapped 0) (b : QuantumTheory.TwoBand)\n  (k : ℝ × ℝ),\n  (QuantumTheory.Models.QWZ.bandProjector hgap b).berryCurvature k (1, 0) (0, 1) =\n    -(b.bandSign * (Real.cos k.1 + Real.cos k.2 + m * Real.cos k.1 * Real.cos k.2)) /\n      (2 * √(QuantumTheory.Models.QWZ.energySq m k) ^ 3)",
     "standardAxioms": [
@@ -156033,7 +156621,7 @@
       }
     ],
     "externalAxioms": [],
-    "docString": "For gapped masses `m` and `−m`, the centered-cell occupied Chern integrals\nare opposite. Translation by `(π,π)` preserves area and orientation and swaps\nthe occupied band with its complement. This proves the relative sign, not the\ninteger on either side. Compare the model and phase intervals in\n[Qi–Wu–Zhang, Eqs. (7)–(8)](https://arxiv.org/pdf/cond-mat/0505308#page=3).",
+    "docString": "For gapped masses `m` and `−m`, the centered-cell occupied Chern integrals\nare opposite. Translation by `(π, π)` preserves area and orientation and swaps\nthe occupied band with its complement. This proves the relative sign, not the\ninteger on either side. Compare the model and phase intervals in\n[Qi–Wu–Zhang, Eqs. (7)–(8)](https://arxiv.org/pdf/cond-mat/0505308#page=3).",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -156166,6 +156754,7 @@
       "QuantumTheory.Models.QWZ.tendsto_interbandCurrentCorrelator_sum",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.bandProjector_derivative_has_pauli_form",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.continuous_northConnectionDerivativeX",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hasDerivAt_northConnectionY"
     ],
@@ -156182,10 +156771,11 @@
       "QuantumTheory.Models.QWZ.tendsto_interbandCurrentCorrelator_sum",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.bandProjector_derivative_has_pauli_form",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.continuous_northConnectionDerivativeX",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hasDerivAt_northConnectionY"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -156364,6 +156954,62 @@
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.zero_mem_spectrum_iff_energySq_eq_zero"
     ],
     "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ m < 2,\n  HasFDerivAt (fun k => (√(QuantumTheory.Models.QWZ.energySq m k))⁻¹ • (Real.sin k.1, Real.sin k.2))\n    (-(2 - m)⁻¹ • ContinuousLinearMap.id ℝ (ℝ × ℝ)) (Real.pi, Real.pi)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.QWZ.hasFDerivAt_transverse_at_M",
+    "module": "LeanCondensedMatter.Models.QWZ",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 1,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The transverse components of the normalized Pauli vector have linearization\n−I/(2−m) at M. Its planar determinant is positive; the south-pole chart has\nthe opposite orientation on the sphere. This is local data, not quantization.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -156747,6 +157393,85 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.QWZ.isLeast_energySq"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {m : ℝ},\n  0 < m →\n    m < 2 →\n      ∀ {k : ℝ × ℝ},\n        k ∈ Set.Ico 0 (2 * Real.pi) ×ˢ Set.Ico 0 (2 * Real.pi) →\n          (√(QuantumTheory.Models.QWZ.energySq m k) +\n                QuantumTheory.Models.QWZ.coefficients m k InternalSpace.PauliAxis.z =\n              0 ↔\n            k = (Real.pi, Real.pi))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.QWZ.northChart_singular_iff",
+    "module": "LeanCondensedMatter.Models.QWZ",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm₀",
+        "index": 1,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm₂",
+        "index": 2,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hk",
+        "index": 4,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "In the positive inner phase, M is the unique south-pole preimage in the\nhalf-open angle cell: exactly there the northern gauge denominator vanishes.\nThe band gap itself stays open.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl_of_ne_M"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.energySq_nonneg",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.eq_zero_or_pi_of_sin_eq_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl_of_ne_M"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -157180,6 +157905,113 @@
     "reviewFindings": []
   },
   {
+    "terminal": false,
+    "statement": "∀ {κ : Type u_1} [inst : DecidableEq κ] [inst_1 : Fintype κ] (m α q h : ℝ) (p : κ → ℝ) (f : κ × Fin 2 → ℝ) (z : ℂ),\n  QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse\n      (QuantumTheory.Models.RashbaExchange.CollinearGrid.table m α q h p f) z =\n    ∑ k,\n      have r := Complex.I * ↑((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α / 2);\n      have g := ↑(2 * α * p k);\n      r / (-g + z) + r / (g + z)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.RashbaExchange.CollinearGrid.spectralResponse",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.CollinearGrid",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "Each momentum contributes two ordered poles with the *same* residue. It vanishes\nat equal spin populations, zero momentum, zero charge, or zero Rashba coupling. The\nidentity is algebraic at a pole; a retarded response uses positive imaginary part.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.spectralResponse"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.RashbaExchange.CollinearGrid.0.QuantumTheory.Models.RashbaExchange.CollinearGrid.measured_entry",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.CollinearGrid.0.QuantumTheory.Models.RashbaExchange.CollinearGrid.source_entry"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.spectralResponse"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {κ : Type u_1} [inst : DecidableEq κ] (m α q h : ℝ) (p : κ → ℝ) (f : κ × Fin 2 → ℝ) (k : κ),\n  have t := QuantumTheory.Models.RashbaExchange.CollinearGrid.table m α q h p f;\n  ∃ S,\n    Matrix.conjTranspose S * S = 2 • 1 ∧\n      (QuantumTheory.Models.RashbaExchange.hamiltonian\n              { effectiveMass := m, rashbaVelocity := α, exchangeSplitting := 0 } 0 (p k) *\n            S =\n          S * Matrix.diagonal fun b => ↑(t.energy (k, b))) ∧\n        (∀ (a b : Fin 2),\n            t.matrixA (k, a) (k, b) =\n              ((1 / 2) •\n                  (Matrix.conjTranspose S *\n                      (QuantumTheory.ConservationLaw.conventionalCurrent\n                          (QuantumTheory.Models.RashbaExchange.velocityOperator\n                            { effectiveMass := m, rashbaVelocity := α, exchangeSplitting := 0 } 1 0 (p k)))\n                        ((↑h / 2) • InternalSpace.pauliZ) *\n                    S))\n                a b) ∧\n          ∀ (a b : Fin 2),\n            t.matrixB (k, a) (k, b) =\n              ((1 / 2) •\n                  (Matrix.conjTranspose S *\n                      ↑q •\n                        QuantumTheory.Models.RashbaExchange.velocityOperator\n                          { effectiveMass := m, rashbaVelocity := α, exchangeSplitting := 0 } 0 0 (p k) *\n                    S))\n                a b",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.RashbaExchange.CollinearGrid.table_eigenframe",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.CollinearGrid",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The actual sampled Hamiltonian and both physical vertices use one orthogonal\nframe, including at degeneracy. The factor of two is each column's squared norm.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.table_eigenframe"
+    ],
+    "dependencies": [
+      "InternalSpace.pauliCombination_eq_components"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.table_eigenframe"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": true,
     "statement": "have F := SecondQuantization.Fermionic.boundedOneBodyOperator;\nhave j := fun k =>\n  F\n    ((QuantumTheory.ConservationLaw.conventionalCurrent\n        ((QuantumTheory.ConservationLaw.heisenbergDerivation 1 k)\n          ((SiteGeometry.directionalPosition\n              (QuantumTheory.SpinfulModes.spinfulGeometry\n                QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry))\n            (LinearMap.snd ℝ ℝ ℝ))))\n      ((QuantumTheory.SpinfulModes.spinOneBodyLinear 1)\n        (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z)));\nhave Pτ := fun k =>\n  F\n    ((LinearMap.symmetrizedProduct\n        ((SiteGeometry.directionalPosition\n            (QuantumTheory.SpinfulModes.spinfulGeometry\n              QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry))\n          (LinearMap.snd ℝ ℝ ℝ)))\n      ((QuantumTheory.ConservationLaw.heisenbergDerivation 1 k)\n        ((QuantumTheory.SpinfulModes.spinOneBodyLinear 1)\n          (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z))));\nQuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX =\n  QuantumTheory.Models.RashbaExchange.RectangleBenchmark.channelConductivity\n      { measured := j QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping,\n        source := F QuantumTheory.Models.RashbaExchange.RectangleBenchmark.chargeSourceX,\n        observableVariation := j (-QuantumTheory.Models.RashbaExchange.RectangleBenchmark.chargeSourceX) } +\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.channelConductivity\n      { measured := Pτ QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping,\n        source := F QuantumTheory.Models.RashbaExchange.RectangleBenchmark.chargeSourceX,\n        observableVariation := Pτ (-QuantumTheory.Models.RashbaExchange.RectangleBenchmark.chargeSourceX) }",
     "standardAxioms": [
@@ -157458,8 +158290,7 @@
       "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.response_at_unit_rate"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.measured_entry",
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.source_entry"
+      "QuantumTheory.Models.RashbaExchange.CollinearGrid.spectralResponse"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -157510,7 +158341,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.frame_spectral"
+      "QuantumTheory.Models.RashbaExchange.CollinearGrid.table_eigenframe"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -239877,8 +240708,7 @@
       "SecondQuantization.Fermionic.WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -240931,6 +241761,100 @@
       "SecondQuantization.Fermionic.lie_totalNumberOperator_create"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} {B : Type u_2}\n  (group : Fin (2 * E) → B),\n  Function.Surjective group →\n    ∀ (ε : Mode → ℝ) (β : ℝ),\n      0 ≤ β →\n        ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n          (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ),\n          0 < E →\n            ∀ (n : ℕ),\n              (∀ (A : ↥(Finpartition.fibers group).parts), Even (↑A).card) →\n                (∀ (A B_1 : ↥(Finpartition.fibers group).parts),\n                    A ≠ B_1 → (∀ x ∈ ↑A, ∀ y ∈ ↑B_1, x < y) ∨ ∀ x ∈ ↑A, ∀ y ∈ ↑B_1, y < x) →\n                  (PowerSeries.coeff n)\n                      (Finpartition.cumulantFromMoment\n                        (fun C => SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times (C.sup id))\n                        (Finpartition.fibers group).parts) =\n                    ∑ d,\n                      if\n                          (SimpleGraph.map (Sum.map group id)\n                              (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d)).Preconnected then\n                        (↑↑d).dysonAmplitude ε β g times\n                      else 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.coeff_groupedSourceCumulant_eq_sum_preconnected",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hs",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hβ",
+        "index": 10,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hE",
+        "index": 14,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "heven",
+        "index": 16,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hsep",
+        "index": 17,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "At each finite interaction order, a grouped cumulant is the sum of the\nactual vacuum-free amplitudes whose full vertex graph becomes preconnected\nwhen only the source slots are identified. Neither grouping nor discarding\ndisconnected terms changes the orientation or signs in the amplitude.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SecondQuantization.Fermionic.externalSubsetSeries_eq_zero_of_odd",
+      "SecondQuantization.Fermionic.fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock",
+      "SecondQuantization.Fermionic.groupedSourceCumulant_eq_sum_connectedOver",
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
+      "SimpleGraph.map_inl_preconnected_iff_connectedOver"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -243609,8 +244533,7 @@
       "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -246097,6 +247020,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Fermionic.coeff_groupedSourceCumulant_eq_sum_preconnected",
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
       "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_eq_zero_of_odd",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantPolynomial_eq_finiteLog_moments",
@@ -246109,6 +247033,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Fermionic.coeff_groupedSourceCumulant_eq_sum_preconnected",
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
       "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_eq_zero_of_odd",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantPolynomial_eq_finiteLog_moments",
@@ -246117,7 +247042,7 @@
       "SecondQuantization.Fermionic.sum_signedConnectedRefinements_eq_partitionProduct_moments",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_nonempty_even"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -247422,12 +248347,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -247449,6 +248371,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Fermionic.coeff_groupedSourceCumulant_eq_sum_preconnected",
       "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
     ],
     "dependencies": [
@@ -247457,9 +248380,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Fermionic.coeff_groupedSourceCumulant_eq_sum_preconnected",
       "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -248616,13 +249540,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "retainedReaudit"
-    ],
+    "reviewQueues": [],
     "retainedRationale": "For a nonempty support partitioned into separated even blocks, the ordinary cumulant of normalized subset moments selects signed elementary partitions connected over those blocks. Nonnegative β is required when at least four support slots exist. This is the unweighted identity underlying the weighted sum.",
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.groupedSourceCumulant_eq_sum_connectedOver",
@@ -248666,6 +249588,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Fermionic.coeff_groupedSourceCumulant_eq_sum_preconnected",
       "SecondQuantization.Fermionic.weightedGroupedSourceCumulantSeries_eq_sum_connectedOver"
     ],
     "dependencies": [
@@ -248677,9 +249600,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Fermionic.coeff_groupedSourceCumulant_eq_sum_preconnected",
       "SecondQuantization.Fermionic.weightedGroupedSourceCumulantSeries_eq_sum_connectedOver"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -252002,6 +252926,76 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then\n            (↑↑d).dysonAmplitude ε β g times\n          else 0) =\n        SecondQuantization.Fermionic.externalPartitionSourceSign π *\n          (PowerSeries.coeff n)\n            (∏ B,\n              SecondQuantization.Fermionic.connectedSourceDysonSeries ε β g (Finset.restrictEvenOrder labels ↑B ⋯)\n                (Finset.restrictEvenOrder times ↑B ⋯))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "heven",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hβ",
+        "index": 10,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The integrated Dyson coefficient at a fixed external partition and\ninteraction order is the Koszul-signed Cauchy coefficient of the product\nof connected Dyson diagram series.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.coeff_groupedSourceCumulant_eq_sum_preconnected",
+      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_preconnectedDyson_eq_connectedCoefficient"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.coeff_groupedSourceCumulant_eq_sum_preconnected",
+      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E n : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  ∑ d, (↑d).fixedTimeAmplitude ε β g externalTime σ =\n    SecondQuantization.Fermionic.sourceOrderSign externalTime *\n      ∑ q,\n        (∏ i, g (q i)) *\n          (SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy ε) β)\n            (List.ofFn fun p =>\n                SecondQuantization.Fermionic.timedFieldOperator ε\n                  (SecondQuantization.Common.timeOrderedFields externalLabel externalTime q σ p)).prod",
     "standardAxioms": [
       "Classical.choice",
@@ -253409,7 +254403,7 @@
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -253805,8 +254799,7 @@
       "SimpleGraph.Iso.componentPartitionAlong_eq",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -253874,8 +254867,7 @@
       "SimpleGraph.Iso.surjective_componentMk_comp_iff",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -254304,8 +255296,7 @@
       "Combinatorics.ComponentAssembly.componentPartition_assembleDiagram",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -254443,6 +255434,82 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.VertexDiagram.restrictComponent_isConnected"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E : Type u_1} {I : Type u_2} {B : Type u_3} [inst : Fintype E] [inst_1 : DecidableEq E] (G : SimpleGraph (E ⊕ I))\n  (group : E → B),\n  Function.Surjective group →\n    Combinatorics.HasNoVacuumComponent G →\n      ((SimpleGraph.map (Sum.map group id) G).Preconnected ↔\n        (G.componentPartitionAlong Sum.inl).IsConnectedOver (Finpartition.fibers group))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SimpleGraph.map_inl_preconnected_iff_connectedOver",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hs",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hv",
+        "index": 8,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Group the marked vertices, leaving other vertices untouched. When every original\ncomponent meets a mark and every group is represented, the quotient graph is\npreconnected precisely when the original marked-component partition and the\ngrouping have no proper common coarsening.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.coeff_groupedSourceCumulant_eq_sum_preconnected"
+    ],
+    "dependencies": [
+      "Finpartition.mem_fibers_part",
+      "SimpleGraph.mem_componentPartitionAlong_part",
+      "SimpleGraph.pairwiseReachable_iff_componentPartitionAlong_eq_top",
+      "SimpleGraph.surjective_componentMk_comp_iff",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph.0.Finpartition.le_iff_mem_part_imp",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph.0.SimpleGraph.eq_of_reachable_of_adj",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph.0.SimpleGraph.reachable_map_of_reachable"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.coeff_groupedSourceCumulant_eq_sum_preconnected"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -254679,6 +255746,7 @@
     "dependents": [
       "Combinatorics.componentPartitionAlong_inl_part",
       "SimpleGraph.Iso.componentPartitionAlong_eq",
+      "SimpleGraph.map_inl_preconnected_iff_connectedOver",
       "SimpleGraph.pairwiseReachable_iff_componentPartitionAlong_eq_top"
     ],
     "dependencies": [],
@@ -254687,9 +255755,10 @@
     "compiledConsumers": [
       "Combinatorics.componentPartitionAlong_inl_part",
       "SimpleGraph.Iso.componentPartitionAlong_eq",
+      "SimpleGraph.map_inl_preconnected_iff_connectedOver",
       "SimpleGraph.pairwiseReachable_iff_componentPartitionAlong_eq_top"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -254928,18 +255997,10 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "SimpleGraph.pairwiseReachable_iff_componentPartitionAlong_eq_top",
-      "SimpleGraph.pairwiseReachable_iff_parts_card_eq_one",
-      "SecondQuantization.Fermionic.vacuumFreeExternalComponentPolynomial_coeff_one"
-    ],
-    "singleCompiledConsumer": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -254952,6 +256013,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SimpleGraph.map_inl_preconnected_iff_connectedOver",
       "SimpleGraph.pairwiseReachable_iff_parts_card_eq_one"
     ],
     "dependencies": [
@@ -254961,9 +256023,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SimpleGraph.map_inl_preconnected_iff_connectedOver",
       "SimpleGraph.pairwiseReachable_iff_parts_card_eq_one"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -255675,6 +256738,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.hasNoVacuumComponent_iff_reachable_internal",
+      "SimpleGraph.map_inl_preconnected_iff_connectedOver",
       "SimpleGraph.preconnected_iff_surjective_and_pairwiseReachable",
       "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.Combinatorics.HasNoVacuumComponent.exists_mem_part"
     ],
@@ -255683,10 +256747,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.hasNoVacuumComponent_iff_reachable_internal",
+      "SimpleGraph.map_inl_preconnected_iff_connectedOver",
       "SimpleGraph.preconnected_iff_surjective_and_pairwiseReachable",
       "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.Combinatorics.HasNoVacuumComponent.exists_mem_part"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -262138,6 +263203,189 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] (P Q : Finpartition Finset.univ),\n  P ≤ Q ↔ ∀ (a b : α), b ∈ P.part a → b ∈ Q.part a",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph.0.Finpartition.le_iff_mem_part_imp",
+      "SimpleGraph.map_inl_preconnected_iff_connectedOver",
+      "SecondQuantization.Fermionic.coeff_groupedSourceCumulant_eq_sum_preconnected"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph.0.Finpartition.le_iff_mem_part_imp",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SimpleGraph.map_inl_preconnected_iff_connectedOver"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SimpleGraph.map_inl_preconnected_iff_connectedOver"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {V : Type u_1} {W : Type u_2} {G : SimpleGraph V} (f : V → W),\n  (∀ (a b : V), G.Adj a b → f a = f b) → ∀ {x y : V}, G.Reachable x y → f x = f y",
+    "standardAxioms": [],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph.0.SimpleGraph.eq_of_reachable_of_adj",
+      "SimpleGraph.map_inl_preconnected_iff_connectedOver",
+      "SecondQuantization.Fermionic.coeff_groupedSourceCumulant_eq_sum_preconnected"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph.0.SimpleGraph.eq_of_reachable_of_adj",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 4,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hxy",
+        "index": 7,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SimpleGraph.map_inl_preconnected_iff_connectedOver"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SimpleGraph.map_inl_preconnected_iff_connectedOver"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {V : Type u_1} {W : Type u_2} {G : SimpleGraph V} (f : V → W) {a b : V},\n  G.Reachable a b → (SimpleGraph.map f G).Reachable (f a) (f b)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph.0.SimpleGraph.reachable_map_of_reachable",
+      "SimpleGraph.map_inl_preconnected_iff_connectedOver",
+      "SecondQuantization.Fermionic.coeff_groupedSourceCumulant_eq_sum_preconnected"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph.0.SimpleGraph.reachable_map_of_reachable",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.GroupedGraph",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hab",
+        "index": 6,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SimpleGraph.map_inl_preconnected_iff_connectedOver"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SimpleGraph.map_inl_preconnected_iff_connectedOver"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {S : Finset α} (π ρ : Finpartition S),\n  Finpartition.commonCoarsening✝ π ρ = ⊤ ↔ π.IsConnectedOver ρ",
     "standardAxioms": [
       "Classical.choice",
@@ -262323,8 +263571,7 @@
       "Combinatorics.ComponentAssembly.restrictComponent_pairing_transport_eq",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -266904,8 +268151,7 @@
       "_private.LeanCondensedMatter.Math.LinearAlgebra.ExteriorAlgebra.PartitionRefinement.0.Finpartition.map_partitionProduct_eq_exteriorWeight",
       "Finpartition.exteriorWeight_bind",
       "SecondQuantization.Fermionic.sum_signedConnectedRefinements_eq_partitionProduct_moments",
-      "SecondQuantization.Fermionic.groupedSourceCumulant_eq_sum_connectedOver",
-      "SecondQuantization.Fermionic.weightedGroupedSourceCumulantSeries_eq_sum_connectedOver"
+      "SecondQuantization.Fermionic.groupedSourceCumulant_eq_sum_connectedOver"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -270348,6 +271594,7 @@
       "LinearPMap.heatOperator_eq_cfc_of_boundedRealization",
       "LinearPMap.heatOperator_injective",
       "LinearPMap.heatOperator_le",
+      "LinearPMap.norm_heatOperator_mul_one_sub_gapProjection_le",
       "LinearPMap.one_le_norm_heatOperator_sub_one_of_zero_mem_lowerResolvent_spectrum",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatGeneratorError_mul_lowerResolvent_le",
@@ -270364,12 +271611,13 @@
       "LinearPMap.heatOperator_eq_cfc_of_boundedRealization",
       "LinearPMap.heatOperator_injective",
       "LinearPMap.heatOperator_le",
+      "LinearPMap.norm_heatOperator_mul_one_sub_gapProjection_le",
       "LinearPMap.one_le_norm_heatOperator_sub_one_of_zero_mem_lowerResolvent_spectrum",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatGeneratorError_mul_lowerResolvent_le",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le"
     ],
-    "compiledConsumerCount": 11,
+    "compiledConsumerCount": 12,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -270546,6 +271794,7 @@
     "dependents": [
       "LinearPMap.continuousWithinAt_heatOperator_zero_iff",
       "LinearPMap.heatOperator_eq_cfc_lowerResolvent",
+      "LinearPMap.norm_heatOperator_mul_one_sub_gapProjection_le",
       "LinearPMap.one_le_norm_heatOperator_sub_one_of_zero_mem_lowerResolvent_spectrum"
     ],
     "dependencies": [
@@ -270557,9 +271806,10 @@
     "compiledConsumers": [
       "LinearPMap.continuousWithinAt_heatOperator_zero_iff",
       "LinearPMap.heatOperator_eq_cfc_lowerResolvent",
+      "LinearPMap.norm_heatOperator_mul_one_sub_gapProjection_le",
       "LinearPMap.one_le_norm_heatOperator_sub_one_of_zero_mem_lowerResolvent_spectrum"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -270619,6 +271869,7 @@
       "LinearPMap.heatOperator_add",
       "LinearPMap.heatOperator_eq_cfc_lowerResolvent",
       "LinearPMap.heatOperator_le",
+      "LinearPMap.norm_heatOperator_mul_one_sub_gapProjection_le",
       "LinearPMap.one_le_norm_heatOperator_sub_one_of_zero_mem_lowerResolvent_spectrum",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor"
     ],
@@ -270629,10 +271880,11 @@
       "LinearPMap.heatOperator_add",
       "LinearPMap.heatOperator_eq_cfc_lowerResolvent",
       "LinearPMap.heatOperator_le",
+      "LinearPMap.norm_heatOperator_mul_one_sub_gapProjection_le",
       "LinearPMap.one_le_norm_heatOperator_sub_one_of_zero_mem_lowerResolvent_spectrum",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -270696,6 +271948,7 @@
       "LinearPMap.heatOperator_eq_cfc_of_boundedRealization",
       "LinearPMap.heatOperator_injective",
       "LinearPMap.heatOperator_le",
+      "LinearPMap.norm_heatOperator_mul_one_sub_gapProjection_le",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heatGeneratorSymbol_mul_bound",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le"
@@ -270711,11 +271964,12 @@
       "LinearPMap.heatOperator_eq_cfc_of_boundedRealization",
       "LinearPMap.heatOperator_injective",
       "LinearPMap.heatOperator_le",
+      "LinearPMap.norm_heatOperator_mul_one_sub_gapProjection_le",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heatGeneratorSymbol_mul_bound",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.heat_cfc_change_anchor",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.0.LinearPMap.norm_heatOperator_mul_lowerResolvent_sub_le"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 11,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -286034,6 +287288,184 @@
     "reviewFindings": []
   },
   {
+    "terminal": false,
+    "statement": "∀ (axis : Fin 3) (s : ℝ), ∑ i, ∑ j, Complex.normSq ((s • QuantumTheory.cartesianAngularMomentum 1 axis) i j) = 2 * s ^ 2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.dipole_sq_norm",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.octahedral_centered_feedback_energy"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.octahedral_centered_feedback_energy"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (ℏ : ℝ) (D : Fin 3 → ℂ) (X : QuantumTheory.Models.OrbitalRelaxation.ComplexOrbitalMatrix) (i j : Fin 3),\n  -QuantumTheory.Models.OrbitalRelaxation.orbitalPrecession ℏ (Matrix.diagonal D)\n        (QuantumTheory.Models.OrbitalRelaxation.orbitalPrecession ℏ (Matrix.diagonal D) X) i j =\n    ((D i - D j) / ↑ℏ) ^ 2 * X i j",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.neg_precession_twice_diag",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.octahedralFeedback_apply"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.octahedralFeedback_apply"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (W : ℝ → ℝ) (hp : 0 ≤ W 1) (hm : 0 ≤ W (-1)) (ho : 0 ≤ W 0) (axis : Fin 3) (ℏ c₁ c₂ r : ℝ) (a : Fin 3) (s : Fin 2),\n  QuantumTheory.Models.OrbitalRelaxation.shellFeedbackProbe\n      (QuantumTheory.Models.OrbitalRelaxation.octahedralMoments W hp hm ho) axis ℏ c₁ c₂ r (a, s) =\n    ((if a = axis then 0 else (c₁ * r ^ 2 / ℏ) ^ 2) -\n        QuantumTheory.Models.OrbitalRelaxation.orbitalRate axis ℏ 1 c₁ c₂ r) •\n      QuantumTheory.cartesianAngularMomentum 1 axis",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.octahedralFeedback_apply",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hp",
+        "index": 1,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 2,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ho",
+        "index": 3,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.octahedral_centered_feedback_energy",
+      "QuantumTheory.Models.OrbitalRelaxation.octahedral_sum_shellFeedbackProbe"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.neg_precession_twice_diag",
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.signedAxisHamiltonian"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.octahedral_centered_feedback_energy",
+      "QuantumTheory.Models.OrbitalRelaxation.octahedral_sum_shellFeedbackProbe"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
     "terminal": true,
     "statement": "∀ (W : ℝ → ℝ) (p : Fin 3 × Fin 2), ∑ q, W (AngularKernel.signedAxisCosine p q) = W 1 + W (-1) + 4 * W 0",
     "standardAxioms": [
@@ -286069,6 +287501,81 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.OrbitalRelaxation.octahedralMoments"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (W : ℝ → ℝ) (hp : 0 ≤ W 1) (hm : 0 ≤ W (-1)) (ho : 0 ≤ W 0) (c₁ c₂ r : ℝ) (a : Fin 3) (s : Fin 2),\n  QuantumTheory.Models.OrbitalRelaxation.fixedRadiusOrbitalHamiltonian\n      (QuantumTheory.Models.OrbitalRelaxation.octahedralMoments W hp hm ho) c₁ c₂ r (a, s) =\n    Matrix.diagonal fun i => if a = i then 0 else ↑(c₁ * r ^ 2)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.signedAxisHamiltonian",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hp",
+        "index": 1,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 2,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ho",
+        "index": 3,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.octahedralFeedback_apply"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering.0.QuantumTheory.Models.OrbitalRelaxation.octahedralFeedback_apply"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -286474,20 +287981,18 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m : ℝ} (hgap : (QuantumTheory.Models.QWZ.blochHamiltonian m).IsFermiGapped 0),\n  2 < m →\n    ∀ (k : ℝ × ℝ),\n      (QuantumTheory.Models.QWZ.bandProjector hgap QuantumTheory.TwoBand.lower).berryCurvature k (1, 0) (0, 1) =\n        QuantumTheory.Models.QWZ.northConnectionDerivativeX✝ m k +\n          QuantumTheory.Models.QWZ.northConnectionDerivativeX✝ m k.swap",
+    "statement": "∀ {m : ℝ} (hgap : (QuantumTheory.Models.QWZ.blochHamiltonian m).IsFermiGapped 0) (k : ℝ × ℝ),\n  √(QuantumTheory.Models.QWZ.energySq m k) + QuantumTheory.Models.QWZ.northMass✝ m k ≠ 0 →\n    (QuantumTheory.Models.QWZ.bandProjector hgap QuantumTheory.TwoBand.lower).berryCurvature k (1, 0) (0, 1) =\n      QuantumTheory.Models.QWZ.northConnectionDerivativeX✝ m k +\n        QuantumTheory.Models.QWZ.northConnectionDerivativeX✝ m k.swap",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -286507,8 +288012,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hm",
-        "index": 2,
+        "name": "hchart",
+        "index": 3,
         "implicit": false
       }
     ],
@@ -286517,20 +288022,21 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl_of_ne_M",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt"
     ],
     "dependencies": [
       "QuantumTheory.Models.QWZ.berryCurvature_xy_eq",
       "QuantumTheory.Models.QWZ.energy_pos",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.energySq_nonneg",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.northMass_pos"
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.energySq_nonneg"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl_of_ne_M",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -286593,9 +288099,11 @@
     ],
     "dependencies": [
       "MeasureTheory.setIntegral_prod_Ico_eq_zero_of_hasDerivAt_snd",
+      "QuantumTheory.Models.QWZ.energy_pos",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.continuous_northConnectionDerivativeX",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hasDerivAt_northConnectionY"
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hasDerivAt_northConnectionY",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.northMass_pos"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -286720,6 +288228,7 @@
     "dependents": [
       "QuantumTheory.Models.QWZ.energy_pos",
       "QuantumTheory.Models.QWZ.hamiltonian_mul_bandProjector",
+      "QuantumTheory.Models.QWZ.northChart_singular_iff",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl"
     ],
     "dependencies": [],
@@ -286728,9 +288237,82 @@
     "compiledConsumers": [
       "QuantumTheory.Models.QWZ.energy_pos",
       "QuantumTheory.Models.QWZ.hamiltonian_mul_bandProjector",
+      "QuantumTheory.Models.QWZ.northChart_singular_iff",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {x : ℝ}, x ∈ Set.Ico 0 (2 * Real.pi) → Real.sin x = 0 → x = 0 ∨ x = Real.pi",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.eq_zero_or_pi_of_sin_eq_zero",
+      "QuantumTheory.Models.QWZ.northChart_singular_iff",
+      "QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl_of_ne_M"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.eq_zero_or_pi_of_sin_eq_zero",
+    "module": "LeanCondensedMatter.Models.QWZ",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hx",
+        "index": 1,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hs",
+        "index": 2,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.QWZ.northChart_singular_iff"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.QWZ.northChart_singular_iff"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -286958,26 +288540,18 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m : ℝ},\n  (QuantumTheory.Models.QWZ.blochHamiltonian m).IsFermiGapped 0 →\n    2 < m →\n      ∀ (x y : ℝ),\n        HasDerivAt (fun t => QuantumTheory.Models.QWZ.northConnectionY✝ m (t, y))\n          (QuantumTheory.Models.QWZ.northConnectionDerivativeX✝ m (x, y)) x",
+    "statement": "∀ {m : ℝ},\n  (QuantumTheory.Models.QWZ.blochHamiltonian m).IsFermiGapped 0 →\n    ∀ (x y : ℝ),\n      √(QuantumTheory.Models.QWZ.energySq m (x, y)) + QuantumTheory.Models.QWZ.northMass✝ m (x, y) ≠ 0 →\n        HasDerivAt (fun t => QuantumTheory.Models.QWZ.northConnectionY m (t, y))\n          (QuantumTheory.Models.QWZ.northConnectionDerivativeX✝ m (x, y)) x",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hasDerivAt_northConnectionY",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt",
-      "QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt_abs",
-      "QuantumTheory.Models.QWZ.tendsto_finiteCleanHall_hallComponent_zero_of_two_lt_abs"
-    ],
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -286997,8 +288571,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hm",
-        "index": 2,
+        "name": "hchart",
+        "index": 4,
         "implicit": false
       }
     ],
@@ -287007,18 +288581,19 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl_of_ne_M",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt"
     ],
     "dependencies": [
-      "QuantumTheory.Models.QWZ.energy_pos",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.northMass_pos"
+      "QuantumTheory.Models.QWZ.energy_pos"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl_of_ne_M",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -287289,19 +288864,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.continuous_northConnectionDerivativeX",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hasDerivAt_northConnectionY"
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.continuous_northConnectionDerivativeX"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.continuous_northConnectionDerivativeX",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hasDerivAt_northConnectionY"
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.continuous_northConnectionDerivativeX"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -287509,10 +289082,7 @@
     "singleConsumerChain": [
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.trace_pauli_xy_commutator",
       "QuantumTheory.Models.QWZ.berryCurvature_xy_eq",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt",
-      "QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt_abs",
-      "QuantumTheory.Models.QWZ.tendsto_finiteCleanHall_hallComponent_zero_of_two_lt_abs"
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -287746,6 +289316,118 @@
       "QuantumTheory.Models.RashbaExchange.tendsto_antisymmetricCleanBastinPointResponse_targetCentered"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (m α p h : ℝ),\n  QuantumTheory.Models.RashbaExchange.CollinearGrid.inFrame✝\n      (QuantumTheory.Models.RashbaExchange.CollinearGrid.measured✝ m α p h) =\n    ↑(p / m * h / 2) • InternalSpace.pauliX",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Models.RashbaExchange.CollinearGrid.0.QuantumTheory.Models.RashbaExchange.CollinearGrid.measured_entry",
+      "QuantumTheory.Models.RashbaExchange.CollinearGrid.spectralResponse",
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.spectralResponse",
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.response_at_unit_rate"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.RashbaExchange.CollinearGrid.0.QuantumTheory.Models.RashbaExchange.CollinearGrid.measured_entry",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.CollinearGrid",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.CollinearGrid.spectralResponse"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.CollinearGrid.spectralResponse"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (m α p q : ℝ),\n  QuantumTheory.Models.RashbaExchange.CollinearGrid.inFrame✝\n      (QuantumTheory.Models.RashbaExchange.CollinearGrid.source✝ m α p q) =\n    -↑(q * α) • InternalSpace.pauliY",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Models.RashbaExchange.CollinearGrid.0.QuantumTheory.Models.RashbaExchange.CollinearGrid.source_entry",
+      "QuantumTheory.Models.RashbaExchange.CollinearGrid.spectralResponse",
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.spectralResponse",
+      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.response_at_unit_rate"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.RashbaExchange.CollinearGrid.0.QuantumTheory.Models.RashbaExchange.CollinearGrid.source_entry",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.CollinearGrid",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.CollinearGrid.spectralResponse"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.CollinearGrid.spectralResponse"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -288116,168 +289798,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (k : Fin 2),\n  Matrix.conjTranspose (QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.frame✝ k) *\n        QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.frame✝ k =\n      ↑(QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.normSq✝ k) • 1 ∧\n    QuantumTheory.Models.RashbaExchange.hamiltonian QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.params✝ 0\n          (QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.py✝ k) *\n        QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.frame✝ k =\n      QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.frame✝ k *\n        Matrix.diagonal fun b => ↑(QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.energy✝ k b)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.frame_spectral",
-    "module": "LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Orthogonal equal-norm columns and diagonalization of the *model Hamiltonian*,\nincluding the scalar kinetic energy shift.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.table_eigenframe"
-    ],
-    "dependencies": [
-      "InternalSpace.pauliCombination_eq_components"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.table_eigenframe"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (k : Fin 2),\n  QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.inFrame✝ k\n      (QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.measured✝ k) =\n    if k = 0 then 0 else (1 / 2) • InternalSpace.pauliX",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.measured_entry",
-      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.spectralResponse",
-      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.response_at_unit_rate"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.measured_entry",
-    "module": "LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.spectralResponse"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.spectralResponse"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (k : Fin 2),\n  QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.inFrame✝ k\n      (QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.source✝ k) =\n    -InternalSpace.pauliY",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.source_entry",
-      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.spectralResponse",
-      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.response_at_unit_rate"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark.0.QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.source_entry",
-    "module": "LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.spectralResponse"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark.spectralResponse"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -295611,8 +297131,7 @@
     "singleConsumerChain": [
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments.0.SecondQuantization.Fermionic.exteriorWeight_eq_sourceWeight",
       "SecondQuantization.Fermionic.sum_signedConnectedRefinements_eq_partitionProduct_moments",
-      "SecondQuantization.Fermionic.groupedSourceCumulant_eq_sum_connectedOver",
-      "SecondQuantization.Fermionic.weightedGroupedSourceCumulantSeries_eq_sum_connectedOver"
+      "SecondQuantization.Fermionic.groupedSourceCumulant_eq_sum_connectedOver"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -296009,8 +297528,7 @@
     "singleConsumerChain": [
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial_mul_signedProduct",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -296073,76 +297591,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then\n            (↑↑d).dysonAmplitude ε β g times\n          else 0) =\n        SecondQuantization.Fermionic.externalPartitionSourceSign π *\n          (PowerSeries.coeff n)\n            (∏ B,\n              SecondQuantization.Fermionic.connectedSourceDysonSeries ε β g (Finset.restrictEvenOrder labels ↑B ⋯)\n                (Finset.restrictEvenOrder times ↑B ⋯))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "heven",
-        "index": 7,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hβ",
-        "index": 10,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The integrated Dyson coefficient at a fixed external partition and\ninteraction order is the Koszul-signed Cauchy coefficient of the product\nof connected Dyson diagram series.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_preconnectedDyson_eq_connectedCoefficient"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r K n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if (Combinatorics.VertexDiagram.Data.vertexGraph ↑↑d).componentPartitionAlong Sum.inl = π then\n            (↑↑d).dysonAmplitude ε β g times\n          else 0) =\n        ∑ size ∈ Finset.univ.piAntidiag n,\n          SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∏ B,\n              ∑ d,\n                if Combinatorics.VertexDiagram.EvenBlocks.externalLabel ↑d = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0",
     "standardAxioms": [
       "Classical.choice",
@@ -296150,7 +297598,7 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
@@ -296186,7 +297634,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "dependencies": [
       "Combinatorics.ComponentAssembly.assembleDiagram_externalLabel",
@@ -296199,7 +297647,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -296390,17 +297838,12 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_preconnectedDyson_eq_connectedCoefficient",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries",
-      "SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries"
-    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
+      "singleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -296423,7 +297866,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.sum_vacuumFreeFixedWickDiagram_eq_sum_if",
@@ -296432,7 +297875,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization.0.SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
