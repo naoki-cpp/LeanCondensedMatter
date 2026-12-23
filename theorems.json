@@ -34099,6 +34099,7 @@
       "BerryGeometry.projectorCurvatureComplex_isSelfAdjoint",
       "BerryGeometry.projectorCurvatureComplex_one_sub",
       "QuantumTheory.Models.MassiveDirac.bandCurrentBlockTrace_swap",
+      "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature",
       "QuantumTheory.Models.RashbaExchange.currentBandBlockTrace_swap",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedTwoGreenTrace_fourthOrder_of_site_wick",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.two_two_noncrossing_site_pairings_eq_born_and_ladder",
@@ -34106,6 +34107,7 @@
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq",
       "QuantumTheory.Transport.star_trace_bastinOperatorKernelFromPropagators",
       "QuantumTheory.Transport.twoGreenVertexTraceKernel_swap_pairs",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.interband_trace_sub",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.projectorCurvatureComplex_smul_pauli_form",
       "_private.LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin.0.QuantumTheory.Transport.finiteProjectorTraceDoubleSum",
       "_private.LeanCondensedMatter.Transport.Streda.TraceKernel.0.QuantumTheory.Transport.trace_rotate",
@@ -34120,6 +34122,7 @@
       "BerryGeometry.projectorCurvatureComplex_isSelfAdjoint",
       "BerryGeometry.projectorCurvatureComplex_one_sub",
       "QuantumTheory.Models.MassiveDirac.bandCurrentBlockTrace_swap",
+      "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature",
       "QuantumTheory.Models.RashbaExchange.currentBandBlockTrace_swap",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedTwoGreenTrace_fourthOrder_of_site_wick",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.two_two_noncrossing_site_pairings_eq_born_and_ladder",
@@ -34127,12 +34130,13 @@
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq",
       "QuantumTheory.Transport.star_trace_bastinOperatorKernelFromPropagators",
       "QuantumTheory.Transport.twoGreenVertexTraceKernel_swap_pairs",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.interband_trace_sub",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.projectorCurvatureComplex_smul_pauli_form",
       "_private.LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin.0.QuantumTheory.Transport.finiteProjectorTraceDoubleSum",
       "_private.LeanCondensedMatter.Transport.Streda.TraceKernel.0.QuantumTheory.Transport.trace_rotate",
       "_private.LeanCondensedMatter.Transport.Topology.0.QuantumTheory.Transport.Topology.PeriodicBlochProjector.trace_orthogonal_block"
     ],
-    "compiledConsumerCount": 14,
+    "compiledConsumerCount": 16,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -155661,6 +155665,7 @@
     "dependents": [
       "QuantumTheory.Models.QWZ.berryCurvature_xy_eq",
       "QuantumTheory.Models.QWZ.hamiltonian_mul_bandProjector",
+      "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.bandProjector_derivative_has_pauli_form",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.continuous_northConnectionDerivativeX",
@@ -155675,12 +155680,71 @@
     "compiledConsumers": [
       "QuantumTheory.Models.QWZ.berryCurvature_xy_eq",
       "QuantumTheory.Models.QWZ.hamiltonian_mul_bandProjector",
+      "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.bandProjector_derivative_has_pauli_form",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.continuous_northConnectionDerivativeX",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hasDerivAt_northConnectionY"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 7,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {m : ℝ} (hgap : (QuantumTheory.Models.QWZ.blochHamiltonian m).IsFermiGapped 0) (e hbar : ℝ) (n : ℕ),\n  (QuantumTheory.Models.QWZ.finiteCleanHall hgap e hbar n).hallComponent 0 1 =\n    ↑(e ^ 2 / hbar * (QuantumTheory.Models.QWZ.midpointCellArea n / (2 * Real.pi) ^ 2)) *\n      ∑ ij,\n        QuantumTheory.Models.QWZ.interbandHallWeight hgap (QuantumTheory.Models.QWZ.midpointMomentum ij) (1, 0) (0, 1)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.QWZ.finiteCleanHall_hallComponent_eq_interbandSum",
+    "module": "LeanCondensedMatter.Models.QWZ",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hgap",
+        "index": 1,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The finite Hall benchmark equals the midpoint quadrature of the independently\nformed dc interband weight, with measure `d²k/(2π)²` and prefactor `e²/ℏ`.\nThis identifies the spectral formula, not a thermodynamic or adiabatic limit.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -155855,6 +155919,75 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {m : ℝ} (hgap : (QuantumTheory.Models.QWZ.blochHamiltonian m).IsFermiGapped 0) (k u v : ℝ × ℝ),\n  QuantumTheory.Models.QWZ.interbandHallWeight hgap k u v =\n    -↑((QuantumTheory.Models.QWZ.bandProjector hgap QuantumTheory.TwoBand.lower).berryCurvature k u v)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature",
+    "module": "LeanCondensedMatter.Models.QWZ",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hgap",
+        "index": 1,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "For a filled lower band and empty upper band, the two oriented current\ninsertions over the squared interband gap give minus the occupied projector curvature.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.QWZ.finiteCleanHall_hallComponent_eq_interbandSum"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm",
+      "QuantumTheory.Models.QWZ.energy_pos",
+      "QuantumTheory.Transport.Topology.PeriodicBlochProjector.coe_berryCurvature",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.bandProjector_derivative_has_pauli_form",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.bandProjector_oppositeBand_eq_complement",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hasDerivAt_hamiltonian_line",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.interband_trace_sub",
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.projectorCurvatureComplex_smul_pauli_form"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.QWZ.finiteCleanHall_hallComponent_eq_interbandSum"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -172463,6 +172596,7 @@
     "dependents": [
       "QuantumTheory.Models.QWZ.berryCurvature_xy_eq",
       "QuantumTheory.Models.QWZ.chernIntegral_neg_mass",
+      "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_complement",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_orthogonalSum",
@@ -172477,6 +172611,7 @@
     "compiledConsumers": [
       "QuantumTheory.Models.QWZ.berryCurvature_xy_eq",
       "QuantumTheory.Models.QWZ.chernIntegral_neg_mass",
+      "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_complement",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_orthogonalSum",
@@ -172485,7 +172620,7 @@
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.continuous_berryCurvature"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 10,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -285265,11 +285400,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -285291,7 +285424,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.QWZ.berryCurvature_xy_eq"
+      "QuantumTheory.Models.QWZ.berryCurvature_xy_eq",
+      "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature"
     ],
     "dependencies": [
       "QuantumTheory.Models.QWZ.energy_pos",
@@ -285300,9 +285434,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.QWZ.berryCurvature_xy_eq"
+      "QuantumTheory.Models.QWZ.berryCurvature_xy_eq",
+      "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -285352,7 +285487,8 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.QWZ.chernIntegral_neg_mass",
-      "QuantumTheory.Models.QWZ.chernIntegral_oppositeBand"
+      "QuantumTheory.Models.QWZ.chernIntegral_oppositeBand",
+      "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature"
     ],
     "dependencies": [
       "QuantumTheory.TwoBand.sum_band_eq_add_oppositeBand",
@@ -285362,9 +285498,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.QWZ.chernIntegral_neg_mass",
-      "QuantumTheory.Models.QWZ.chernIntegral_oppositeBand"
+      "QuantumTheory.Models.QWZ.chernIntegral_oppositeBand",
+      "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -285818,22 +285955,11 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.hasDerivAt_hamiltonian_line",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.bandProjector_derivative_has_pauli_form",
-      "QuantumTheory.Models.QWZ.berryCurvature_xy_eq",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt",
-      "QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt_abs",
-      "QuantumTheory.Models.QWZ.tendsto_finiteCleanHall_hallComponent_zero_of_two_lt_abs"
-    ],
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -285846,6 +285972,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.bandProjector_derivative_has_pauli_form"
     ],
     "dependencies": [
@@ -285855,9 +285982,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature",
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.bandProjector_derivative_has_pauli_form"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -285932,6 +286060,63 @@
     "completedMention": false,
     "compiledConsumers": [
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (P X Y : QuantumTheory.Models.QWZ.BlochOperator✝),\n  ContinuousLinearMap.finiteDimensionalOperatorTrace (P * X * (1 - P) * Y - P * Y * (1 - P) * X) =\n    ContinuousLinearMap.finiteDimensionalOperatorTrace (P * (X * Y - Y * X))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.interband_trace_sub",
+      "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature",
+      "QuantumTheory.Models.QWZ.finiteCleanHall_hallComponent_eq_interbandSum"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.interband_trace_sub",
+    "module": "LeanCondensedMatter.Models.QWZ",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The omitted intraband term in the antisymmetric numerator is a trace commutator.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -286182,20 +286367,10 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.projectorCurvatureComplex_smul_pauli_form",
-      "QuantumTheory.Models.QWZ.berryCurvature_xy_eq",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl",
-      "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt",
-      "QuantumTheory.Models.QWZ.chernIntegral_eq_zero_of_two_lt_abs",
-      "QuantumTheory.Models.QWZ.tendsto_finiteCleanHall_hallComponent_zero_of_two_lt_abs"
-    ],
-    "singleCompiledConsumer": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -286208,7 +286383,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.QWZ.berryCurvature_xy_eq"
+      "QuantumTheory.Models.QWZ.berryCurvature_xy_eq",
+      "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature"
     ],
     "dependencies": [
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm"
@@ -286216,9 +286392,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.QWZ.berryCurvature_xy_eq"
+      "QuantumTheory.Models.QWZ.berryCurvature_xy_eq",
+      "QuantumTheory.Models.QWZ.interbandHallWeight_eq_neg_berryCurvature"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
