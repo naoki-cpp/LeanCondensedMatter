@@ -82,7 +82,9 @@ theorem norm_heatObservable_div_sub_occupied_le
     simp
   have hadd := hOcc.trace_add (hTail.comp_right W)
   have htrace : (hTotal.comp_right W).trace = hOcc.trace + (hTail.comp_right W).trace := by
-    exact ((hTotal.comp_right W).trace_congr _ heq.symm).trans hadd
+    have hcongr {S T : H →L[ℂ] H} (e : S = T) (hS : IsTraceClass S)
+        (hT : IsTraceClass T) : hT.trace = hS.trace := by cases e; rfl
+    exact (hcongr heq _ _).trans hadd
   rw [← sub_div, htrace, add_sub_cancel_left, norm_div]
   exact div_le_div_of_nonneg_right
     ((hTail.norm_trace_comp_right_le W).trans
