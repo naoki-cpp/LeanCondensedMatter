@@ -114,7 +114,7 @@ private theorem forward_reverse (M : Site → ℝ) (i j : Ix Site) :
   · subst v
     fin_cases a <;> fin_cases b <;>
       norm_num [forward, realSpaceRashbaForwardAmplitude, flip, phase, 
-        InternalSpace.pauliZ, Matrix.one_apply, Complex.star_def]
+        InternalSpace.pauliZ, Matrix.one_apply, Complex.star_def] <;> ring
   · cases hb : bond u v with
     | none =>
       fin_cases a <;> fin_cases b <;>
@@ -181,7 +181,7 @@ private theorem displacement_reverse (i : Bool) :
   · subst b
     simp only [Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_apply_eq]
     obtain ⟨⟨s,k⟩,rfl⟩ := (toLex : Site × Fin 2 ≃ Ix Site).surjective a
-    cases i <;> fin_cases k <;> norm_num [phase, flip, coordinate, parity, Complex.star_def] <;> ring
+    cases i <;> fin_cases k <;> norm_num [phase, flip, coordinate, parity, Complex.star_def]
   · have nh : flip a ≠ flip b := fun e => h (by simpa using congrArg flip e)
     simp [Matrix.diagonal, Matrix.smul_apply, h, nh]
 
