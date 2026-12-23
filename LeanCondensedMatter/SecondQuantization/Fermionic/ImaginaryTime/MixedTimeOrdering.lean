@@ -40,6 +40,27 @@ noncomputable def sourceVertexProduct {E n k : ℕ}
     ((Combinatorics.stableEventOrder externalTime σ).map
       (vertexEventOperator ε externalLabel externalTime q σ)).prod
 
+/-- The signed elementary product of contiguous even source blocks equals the
+stable product of whole blocks and interaction vertices. Each block is a
+noncommutative word in its original slots; there is no operator-commutation
+assumption, including at equal times. -/
+theorem sourceVertexProduct_eq_evenBlockProduct {E n k r : ℕ}
+    (ε : Mode → ℝ) (labels : Fin (2 * E) → FieldLabel Mode)
+    (owner : Fin (2 * E) → Fin k) (hmono : Monotone owner)
+    (heven : ∀ v, 2 ∣ Fintype.card {i // owner i = v})
+    (time : Fin k → ℝ) (q : Fin n → NumberConservingVertexLabel Mode r) (σ : Fin n → ℝ) :
+    sourceVertexProduct ε labels (time ∘ owner) q σ =
+      ((Combinatorics.stableEventOrder time σ).map fun e =>
+        ((Combinatorics.sourceEventBlock owner e).map
+          (vertexEventOperator ε labels (time ∘ owner) q σ)).prod).prod := by
+  have hs : sourceOrderSign (time ∘ owner) = 1 := by
+    unfold sourceOrderSign
+    rw [legOrderPerm_sign_of_even_blocks (r := 0) owner hmono heven time (Fin.elim0 : Fin 0 → ℝ)]
+    simp
+  rw [sourceVertexProduct, hs, one_smul, Combinatorics.stableEventOrder_expandSourceEvent owner hmono,
+    List.map_flatMap]
+  simp only [List.flatMap_def, List.prod_flatten, List.map_map, Function.comp_def]
+
 /-- A uniform energy shift contributes exactly the product of the external field
 factors. The number-conserving interaction vertices and the ordering sign are unchanged. -/
 theorem sourceVertexProduct_eq_shiftedDispersion {E n k : ℕ}

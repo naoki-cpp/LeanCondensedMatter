@@ -459,39 +459,13 @@ theorem stableEventOrder_paired {n : ℕ}
     stableEventOrder (m := 4) (pairedExternalTimes τ τ') σ =
       (stableEventOrder (m := 2)
         (fun e => if e = 0 then τ else τ') σ).flatMap pairedExternalEventBlock := by
-  classical
-  let times := twoPointExternalTimes τ τ'
-  let owner := Sum.map pairedExternalOwner (id : Fin n → Fin n)
-  refine stableEventOrder_eq_flatMap_of_monotone
-    (ι := (Fin 2 ⊕ Fin n)) (m := 4)
-    (pairedExternalTimes τ τ') σ (Sum.elim times σ)
-    eventRank
-    (fun _ _ h => finSumFinEquiv.injective (Fin.ext h))
-    (stableEventOrder (m := 2) times σ)
-    (stableEventOrder_nodup (m := 2) times σ)
-    (stableEventOrder_all_mem (m := 2) times σ)
-    ?_ owner pairedExternalEventBlock ?_ ?_ ?_ ?_
-  · exact (stableEventOrder_pairwise (m := 2) times σ).imp
-      fun {a b} h => (eventPrecedes_iff (m := 2) times σ a b).1 h
-  · rintro (a | a) (x | x)
-    · fin_cases a <;> fin_cases x <;> simp [pairedExternalEventBlock, owner, pairedExternalOwner]
-    · fin_cases a <;> simp [pairedExternalEventBlock, owner]
-    · simp [pairedExternalEventBlock, owner]
-    · simp [pairedExternalEventBlock, owner, eq_comm]
-  · rintro (e | v)
-    · exact congrFun (pairedExternalTimes_eq_comp τ τ') e
-    · rfl
-  · rintro (x | x) (y | y) h
-    · exact monotone_pairedExternalOwner h
-    · exact (pairedExternalOwner x).isLt.le.trans (Nat.le_add_right _ y.val)
-    · exact False.elim (not_le_of_gt y.isLt (Nat.le_trans (Nat.le_add_right _ x.val) h))
-    · simpa [eventRank, owner] using
-        Nat.add_le_add_left (Nat.le_of_add_le_add_left h) 2
-  · rintro (a | v)
-    · fin_cases a <;> norm_num [pairedExternalEventBlock, eventRank,
-        List.pairwise_cons]
-      all_goals exact Nat.lt_succ_self _
-    · simp [pairedExternalEventBlock]
+  rw [pairedExternalTimes_eq_comp, stableEventOrder_expandSourceEvent
+    pairedExternalOwner monotone_pairedExternalOwner]
+  congr 1
+  funext e
+  rcases e with a | v
+  · fin_cases a <;> rfl
+  · rfl
 
 /-- Time-local composite sources of even fermionic parity have no overall
 exchange sign. A monotone owner map describes consecutive external blocks;
