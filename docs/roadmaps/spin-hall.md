@@ -48,8 +48,11 @@ splitting, and every exactly degenerate block contributes zero. The two-momentum
 certificate gives `−1/(4+η²)` and limit `−1/4` at the same unit scales.
 This fixed finite model does not interchange a thermodynamic, disorder, or
 continuum limit with removal of switching.
-The two-point specialization evaluates the ordered four-orbital Lehmann table; it does not identify this explicit
-eigenframe with the noncanonical one chosen by the full-Fock theorem. The identity within
+[The full-Fock benchmark](../../LeanCondensedMatter/Models/RashbaExchange/BenchmarkFock.lean)
+embeds the occupied lower spin-x state of the positive-momentum sample into Fock space.
+Its full mixed response equals the four-orbital table for every positive switching
+rate, even with the degeneracy at zero momentum. The exact 16-state CAR benchmark
+independently checks the resolvent order, the unit-rate result and three static rates. The identity within
 one momentum block lifts to the total occupation of its two spin modes,
 not a scalar on Fock space. To drop that term from the retarded kernel,
 show that this occupation commutes with both the free Hamiltonian and the
@@ -174,10 +177,7 @@ The entrywise Lean identification and formal certificate remain open.
 
 ## Open targets
 
-1. **Finite response.** Complete the rectangle certificate in Lean. Separately
-   connect the explicit two-momentum spectral certificate to the full-Fock response
-   in its specified occupied state and extend the collinear-grid evaluation to general two-dimensional
-   grids. Fix the source, contact and volume normalization before
+1. **Finite response.** Complete the rectangle certificate in Lean. Extend the clean collinear evaluation to general two-dimensional grids. Fix the source, contact and volume normalization before
    comparing with the [intrinsic benchmark](https://doi.org/10.1103/PhysRevLett.92.126603);
    justify the order of continuum and broadening limits.
 2. **Proper and inverse currents.** Derive a local torque-divergence law under

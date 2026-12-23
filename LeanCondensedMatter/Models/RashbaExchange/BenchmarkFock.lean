@@ -80,7 +80,7 @@ private theorem eigen (i : Ix) :
       norm_num [vec, inner_smul_right, inner_add_right, coordInner, sample, params, hamiltonian, kineticEnergy,
         pauliCombination_eq_components, rashbaPauliCoefficients, pauliX, pauliY, pauliZ,
         Matrix.one_apply] <;> ring
-  · simp [h, vec, inner_smul_right, inner_add_right, coordInner]
+  · simp [h]
 
 private def data : EnergyEigenbasisLehmannData one Ix where
   basis := B.toHilbertBasis
@@ -128,15 +128,17 @@ private theorem transformed (M : Fin 2 → PauliMatrix) (i j : Ix) :
       ring_nf <;> norm_num [Complex.I_sq, h2] <;> ring
   · simp [h]
 
+private theorem basis_vec (i : Ix) : data.basis i = vec i := by
+  simp [data, B, OrthonormalBasis.coe_toHilbertBasis]
+
 private theorem physicalTable : finiteLehmannTableOfEigenbasis one data (F J) (F V) = table := by
-  have hv (i : Ix) : data.basis i = vec i := by simp [data, B, OrthonormalBasis.coe_toHilbertBasis]
   have hA : (fun i j : Ix => inner ℂ (data.basis i) (F J (data.basis j))) = table.matrixA := by
     funext i j
-    rw [hv, hv, current_block]
+    rw [basis_vec, basis_vec, current_block]
     exact transformed matA i j
   have hB : (fun i j : Ix => inner ℂ (data.basis i) (F V (data.basis j))) = table.matrixB := by
     funext i j
-    rw [hv, hv]
+    rw [basis_vec, basis_vec]
     change _ = (if i.1 = j.1 then
       ((1/2:ℂ) • (frame.conjTranspose * ((1:ℂ) • matB i.1) * frame)) i.2 j.2 else 0)
     rw [one_smul]
@@ -146,7 +148,7 @@ private theorem physicalTable : finiteLehmannTableOfEigenbasis one data (F J) (F
 /-- A single electron in the lower spin-x orbital of the positive-momentum sample
 gives the nonzero two-momentum response on the entire fermionic Fock space. The
 volume is one, the charge is positive, and the mixed observable variation is zero.
-The other zero-momentum doublet is included; there is no broadening or bulk limit. -/
+The other zero-momentum doublet is included; there is no broadening-removal or bulk limit. -/
 theorem exists_stationary_fock_response :
     let p : Fin 2 → ℝ × ℝ := fun k => (0, if k = 0 then 0 else 1)
     let h : HamiltonianParameters := ⟨1, 1, 0⟩
@@ -155,6 +157,8 @@ theorem exists_stationary_fock_response :
       (SpinHalf.cartesianBasisVector .z) 1 0 1 0
     ∃ ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ (SpinfulMode (Fin 2))) 1),
       let ρ := (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedFunctional
+      ψ.1 = ((1 + Complex.I)/2) • Common.finiteHilbertBasisState (toLex ((1,0) : Fin 2 × Fin 2)) +
+        (-((1 + Complex.I)/2)) • Common.finiteHilbertBasisState (toLex ((1,1) : Fin 2 × Fin 2)) ∧
       IsStationary (freePropagatorGroup many) ρ ∧
       (∀ ω η : ℝ, 0 < η → channel.infiniteTimeAdiabaticResponse
         (freePropagatorGroup many) 1 ρ ω η = finiteLehmannTableResponse 1 ω η table) ∧
@@ -180,7 +184,12 @@ theorem exists_stationary_fock_response :
         (F (((1:ℝ):ℂ) • V))) + ρ 0 at hh
     rw [Complex.ofReal_one, one_smul, physicalTable, map_zero, add_zero] at hh
     exact hh
-  refine ⟨ψ, (resp 1 1 (by norm_num)).1, eqn, (eqn 1 1 (by norm_num)).trans response_at_unit_rate.1, ?_⟩
+  have hψ : ψ.1 = u • e 1 0 + (-u) • e 1 1 := by
+    change data.basis (1,0) = _
+    rw [basis_vec]
+    rfl
+  refine ⟨ψ, hψ, (resp 1 1 (by norm_num)).1, eqn,
+    (eqn 1 1 (by norm_num)).trans response_at_unit_rate.1, ?_⟩
   rw [eqn 1 1 (by norm_num)]
   simpa only [Transport.finiteConductivityTableValue, add_zero] using response_at_unit_rate.2
 
