@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.Models.RashbaExchange.Model.Spectral
+import LeanCondensedMatter.Models.RashbaExchange.IsotropicFermiShell
 import LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion
 import LeanCondensedMatter.Models.RashbaExchange.Model.Interband
 import LeanCondensedMatter.Models.RashbaExchange.Model.OperatorSpectral
